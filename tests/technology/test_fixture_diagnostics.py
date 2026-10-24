@@ -50,6 +50,11 @@ class FixtureDiagnostics(unittest.TestCase):
             self.assertEqual(retained, stream.getvalue())
             value = json.loads(retained)
             self.assertEqual({k: value[k] for k in ['run_id', 'stage', 'event', 'exit_code', 'elapsed_seconds']}, dict(run_id='owned-run-01', stage='native', event='completed', exit_code=2, elapsed_seconds=.5))
+        with patch.object(Path, 'open', side_effect=OSError('private-error-canary-7921')), redirect_stderr(io.StringIO()) as stream:
+            failed = diagnostics.stage_event(Path('/unused-owned-folder'), 'owned-run-02', 'cleanup', 'started')
+            self.assertEqual(failed, ['file'])
+            self.assertEqual(json.loads(stream.getvalue())['diagnostic_sink_failures'], ['file'])
+            self.assertNotIn('private-error-canary-7921', stream.getvalue())
 
 
 if __name__ == '__main__':

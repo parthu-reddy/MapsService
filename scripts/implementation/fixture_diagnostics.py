@@ -13,9 +13,21 @@ def stage_event(folder, run_id, stage, event, **fields):
     value = dict(time=dt.datetime.now(dt.timezone.utc).isoformat(),
                  run_id=run_id, stage=stage, event=event, **fields)
     line = json.dumps(value, sort_keys=True) + '\n'
-    with (folder / 'progress.jsonl').open('a') as output:
-        output.write(line)
-    print(line.rstrip(), file=sys.stderr, flush=True)
+    failed = []
+    try:
+        with (folder / 'progress.jsonl').open('a') as output:
+            output.write(line)
+    except OSError:
+        failed.append('file')
+        value['diagnostic_sink_failures'] = list(failed)
+        line = json.dumps(value, sort_keys=True) + '\n'
+    try:
+        print(line.rstrip(), file=sys.stderr, flush=True)
+    except OSError:
+        failed.append('stderr')
+    # A diagnostic write must not prevent command execution or owned cleanup.
+    # The runner records these bounded sink names and fails its evidence gate.
+    return failed
 
 
 class ProviderStartupError(RuntimeError):

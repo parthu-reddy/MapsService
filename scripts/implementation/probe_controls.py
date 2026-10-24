@@ -26,14 +26,17 @@ def main():
         files += [p for p in (ROOT/folder).rglob('*') if p.suffix in ['.go','.sql']]
     originals={p:sha(ROOT/p) for p in ['Self-Hosted Maps Server Prompt.md','maps-deep-research-report.md']}
     report=dict(started_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),commands=[],errors=[],inputs_sha256={str(p.relative_to(ROOT)):sha(p) for p in files},scope='W04 actual Keycloak/HTTPS BFF sessions and least-privilege PostGIS mutation transactions: lost response, concurrent retries, current-grant replay, atomic redacted audit/outbox, CSRF/CORS/body bounds and at-least-once local sink dispatch. Synthetic domain fixture, no rendered journey, real external delivery, source admission or active release.',production_ready=False)
+    def emit(stage,event,**fields):
+        failed=stage_event(run,rid,stage,event,**fields)
+        if failed:report.setdefault('logging_failures',[]).append(dict(stage=stage,event=event,sinks=failed))
     def call(tag,args,timeout=120,required=True):
-        begin=datetime.datetime.now(datetime.timezone.utc).isoformat();at=time.monotonic();stage_event(run,rid,tag,'started')
+        begin=datetime.datetime.now(datetime.timezone.utc).isoformat();at=time.monotonic();emit(tag,'started')
         try:p=subprocess.run([str(a) for a in args],cwd=ROOT,env=env,capture_output=True,text=True,timeout=timeout);out,err,code=p.stdout,p.stderr,p.returncode
         except subprocess.TimeoutExpired as e:out=e.stdout or '';out=out.decode() if isinstance(out,bytes) else out;err='Bounded command deadline exceeded';code=124
         for secret in [material['password'],material['otp_secret'],material['admin_password'],*passwords.values()]:out=out.replace(secret,'[REDACTED]');err=err.replace(secret,'[REDACTED]')
         (run/(tag+'.stdout')).write_text(out);(run/(tag+'.stderr')).write_text(err)
         report['commands'].append(dict(name=tag,argv=[str(a) for a in args],started_at_utc=begin,exit_code=code,finished_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),elapsed_seconds=time.monotonic()-at))
-        stage_event(run,rid,tag,'completed',exit_code=code,elapsed_seconds=time.monotonic()-at,stdout_path=tag+'.stdout',stderr_path=tag+'.stderr')
+        emit(tag,'completed',exit_code=code,elapsed_seconds=time.monotonic()-at,stdout_path=tag+'.stdout',stderr_path=tag+'.stderr')
         if code and required:raise ValueError(tag+' failed; retained output')
         return out,code
     try:
@@ -51,7 +54,7 @@ def main():
             else:args+=['--publish',f'127.0.0.1:{dp}:5432','--env','POSTGRES_USER=maps_bootstrap','--env','POSTGRES_DB=maps','--env','POSTGRES_PASSWORD_FILE=/run/secrets/database_password','--mount','type=bind,src='+str(runtime/'database-password')+',dst=/run/secrets/database_password,readonly',image]
             call('start-'+key,args,timeout=30)
         try:
-            discovery,diagnostic=wait_for_discovery(material['issuer'],75,lambda event,**fields:stage_event(run,rid,'provider_discovery',event,**fields))
+            discovery,diagnostic=wait_for_discovery(material['issuer'],75,lambda event,**fields:emit('provider_discovery',event,**fields))
             report['discovery_sha256']=hashlib.sha256(discovery).hexdigest();report['provider_startup']=diagnostic
         except ProviderStartupError as error:
             report['provider_startup']=error.diagnostic
@@ -76,6 +79,7 @@ def main():
         if any(sha(ROOT/p)!=h for p,h in report['inputs_sha256'].items()):report['errors'].append('input drift during run')
         report['originals_preserved']=all(sha(ROOT/p)==h for p,h in originals.items());report['original_source_sha256']=originals
         if not report['originals_preserved']:report['errors'].append('original source changed')
+        if report.get('logging_failures'):report['errors'].append('diagnostic sink failure; see logging_failures')
         if report['errors']:report['status']='failed'
         report.update(finished_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),private_fixture_sha256={p.name:sha(p) for p in runtime.iterdir() if p.is_file()},artifacts_sha256={str(p.relative_to(run)):sha(p) for p in run.rglob('*') if p.is_file()})
         (run/'report.json').write_text(json.dumps(report,indent=2)+'\n')
