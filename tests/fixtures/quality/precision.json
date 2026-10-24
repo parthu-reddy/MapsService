@@ -1,0 +1,79 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "source_feature_id": "left",
+        "postal_code": "123456",
+        "review_stratum": "rural",
+        "state_id": "s1",
+        "source_label": "official-labelled synthetic fixture"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              0.99,
+              1
+            ],
+            [
+              1.0,
+              1
+            ],
+            [
+              1.0,
+              1.01
+            ],
+            [
+              0.99,
+              1.01
+            ],
+            [
+              0.99,
+              1
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "source_feature_id": "tiny-right",
+        "postal_code": "234567",
+        "review_stratum": "rural",
+        "state_id": "s1",
+        "source_label": "official-labelled synthetic fixture"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1.00000001,
+              1
+            ],
+            [
+              1.00000001,
+              1.00000001
+            ],
+            [
+              1,
+              1.00000001
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

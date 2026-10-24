@@ -1,0 +1,55 @@
+# OG23 — Implementation checklist
+
+**State:** P10-W07 maps/domain slice verified. Native/restart/engine, required regressions and current foundation browser checks pass. Full original acceptance remains open.
+
+- [x] Read the current folder, contracts, tracker and available completed-predecessor lessons.
+- [x] Resolve maps-slice prerequisites and independent owned fixtures; retain deferred product/source/device gates.
+
+## Work packages
+
+- [ ] **P10-W07 — Integrate typed authorised routing controls, approval/withdrawal and graph/time/profile-scoped compilation**
+  - [ ] Acceptance: Approved controls affect pathfinding as advertised; descriptive fields remain data; route/cache exposes control revision and never ignores unsupported required rules.
+  - [ ] Retain actual invocation, versions, observed results and evidence.
+
+## Primary scenario execution
+
+- [ ] `P10-T036` — Typed control approval changes pre-pathfinding result; execute all variants.
+- [ ] `P10-T037` — Unsupported mandatory routing control fails closed; execute all variants.
+- [ ] `P10-T038` — Control scope direction and profile isolation; execute all variants.
+- [ ] `P10-T039` — Control validity at timezone and expiry boundary; execute all variants.
+- [ ] `P10-T040` — Control withdrawal invalidates policy cache; execute all variants.
+- [ ] `P10-T041` — Control authorisation and approval race; execute all variants.
+- [ ] `P10-T042` — Conflicting or impossible controls have explicit outcome; execute all variants.
+- [ ] `P10-T043` — Graph change invalidates incompatible controls; execute all variants.
+- [ ] `P10-T044` — Control body and compilation resource limits; execute all variants.
+- [ ] `P10-T050` — Soft preference cannot bypass hard legal restrictions; execute all variants.
+- [ ] `P10-T051` — Future departure determines applicable control revision; execute all variants.
+- [ ] `P10-T052` — Rule expiry during in-flight calculation preserves one context; execute all variants.
+- [ ] `P10-T056` — Departure validity does not imply per-edge-time policy; execute all variants.
+
+## Participating scenarios
+
+Coordinate the linked procedures in validation.md with their primary owners. Do not create a second test implementation or count one run twice.
+
+## Closeout
+
+- [ ] Review participating regressions, recovery and all applicable external gates.
+- [ ] Preserve failures and record pass/fail/blocked truthfully.
+- [ ] Update implementation progress and source milestone acceptance references.
+- [ ] After actual whole-unit completion, record observed mistakes and improvements.
+
+## Maps/domain supporting checks (not original scenario acceptance)
+
+- [x] Strict typed rules, exact decimal bounds, geometry/time/byte limits and schema.
+- [x] Immutable proposal/revision, separate current publisher approval, stale/self/revoked denial.
+- [x] Atomic audit/outbox/retry integration and native concurrency; current authority library reused.
+- [x] Current cross-instance compilation, departure offsets/expiry, graph/profile/direction/fraction scopes.
+- [x] Conflicts, hard restrictions, unknown support and graph changes fail closed.
+- [x] Actual database/process restart and immutable accepted policy context.
+- [x] Thirteen application-compiled native payload cases with exact wire artifacts and independent corridor/no-route evidence.
+- [x] Current required regressions and fresh foundation browser inventory.
+- [x] Canonical proof and 105 predecessor versions recorded; final integrity result is linked through `execution/CHECKPOINT.json` (`typed_control_final_evidence`).
+
+See [implementation.md](implementation.md) for actual runs and limits. Product
+control/route/cache adapters and authenticated approval/withdrawal UI remain open.
+No new human input or whole-unit lessons file is due.

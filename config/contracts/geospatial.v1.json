@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "contract_revision": "1.0.0",
+  "canonical_crs": "EPSG:4326",
+  "coordinate_order": [
+    "longitude",
+    "latitude"
+  ],
+  "postal_identity": [
+    "country_iso",
+    "postal_code"
+  ],
+  "geometry_identity": [
+    "country_iso",
+    "postal_code",
+    "boundary_release_id"
+  ],
+  "default_neighbour_relation": "EDGE_NEIGHBOUR",
+  "relation_priority": [
+    "IDENTICAL",
+    "CONTAINS",
+    "WITHIN",
+    "OVERLAP_DEFECT",
+    "EDGE_NEIGHBOUR",
+    "POINT_CONTACT",
+    "PROXIMITY_DIAGNOSTIC",
+    "DISJOINT"
+  ],
+  "edge_requires": {
+    "distinct_entities": true,
+    "valid_nonempty_canonical_geometry": true,
+    "interior_intersection": false,
+    "common_line_length_m": ">0_without_prerounding"
+  },
+  "corner_is_default_neighbour": false,
+  "positive_gap_is_default_neighbour": false,
+  "proximity_diagnostic_distance_m": 3,
+  "proximity_diagnostic_is_adjacency": false,
+  "canonical_geometry_may_be_simplified_for_adjacency": false,
+  "silent_repair": false,
+  "silent_area_clipping": false,
+  "coverage_point_predicate": "covers",
+  "shared_boundary_lookup": "return_all_matches_and_explicit_ambiguity",
+  "coverage_holes": "excluded",
+  "route_coverage_checks": [
+    "requested_inputs",
+    "snapped_points",
+    "entire_unsimplified_result_path"
+  ],
+  "separate_concepts": [
+    "political_display_boundary",
+    "supported_coverage",
+    "dataset_completeness",
+    "network_reachability"
+  ],
+  "release_requires": [
+    "canonical_boundary_release",
+    "algorithm_version",
+    "quality_admission"
+  ],
+  "fixture_scope": "P00 decision fixtures only. PostGIS/geodesic implementation and real Indian data acceptance remain P02/P04/P07 work."
+}

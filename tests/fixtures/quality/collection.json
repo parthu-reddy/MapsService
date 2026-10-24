@@ -1,0 +1,54 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "source_feature_id": "spike",
+        "postal_code": "123456",
+        "review_stratum": "rural",
+        "state_id": "s1",
+        "source_label": "official-labelled synthetic fixture"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1.02,
+              1
+            ],
+            [
+              1.02,
+              1.02
+            ],
+            [
+              1.01,
+              1.02
+            ],
+            [
+              1.01,
+              1.03
+            ],
+            [
+              1.01,
+              1.02
+            ],
+            [
+              1,
+              1.02
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "tiny-synthetic-regional-v1",
+  "bounds": [77.58, 12.96, 77.62, 13.0],
+  "minzoom": 0,
+  "maxzoom": 14,
+  "threads": 2,
+  "limits": {"source_bytes": 1048576, "elements": 1000, "references": 10000, "tile_count": 256, "tile_features": 128, "tile_uncompressed_bytes": 262144, "archive_bytes": 8388608, "scratch_bytes": 67108864, "memory_bytes": 1610612736, "heap_bytes": 805306368, "cpus": 2, "pids": 128, "build_seconds": 150},
+  "output_format": "MBTiles1.3",
+  "determinism": "Compare every decoded tile address, layer, property, string identity and quantised geometry. Container paths, elapsed times and SQLite page layout are not semantic inputs. Record both raw archive hashes; do not require byte equality.",
+  "publication": "inactive candidate only; no activation pointer or serving path is written",
+  "source_gate": "synthetic=true only; actual source requires a separately admitted adapter and operator resource gate"
+}

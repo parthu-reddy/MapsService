@@ -1,0 +1,18 @@
+{
+  "oracle": "GeographicLib 2.1 Python WGS84 polygon accumulator; independently invoked from Go/PostGIS",
+  "oracle_source_sha256": "5e86ba762b63b1c433dce94dab16d47a583aec180d42eed07573d58a3ba09f29",
+  "area_absolute_tolerance_m2": 0.002,
+  "length_absolute_tolerance_m": 2e-06,
+  "records": [
+    {
+      "source_feature_id": "metric-10",
+      "area_m2": 1212678.3238768578,
+      "perimeter_m": 4404.9097077597235
+    },
+    {
+      "source_feature_id": "metric-30",
+      "area_m2": 1069521.1739587784,
+      "perimeter_m": 4146.679388054826
+    }
+  ]
+}

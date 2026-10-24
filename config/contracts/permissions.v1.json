@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "contract_revision": "1.0.0",
+  "audience": "public_map_approved_editors",
+  "default": "deny",
+  "actions": [
+    "read",
+    "create",
+    "edit",
+    "export",
+    "publish",
+    "grant",
+    "revoke",
+    "withdraw",
+    "approve_editor",
+    "administer_sources",
+    "approve_routing_control"
+  ],
+  "roles": [
+    "anonymous",
+    "viewer",
+    "unapproved",
+    "editor",
+    "publisher",
+    "operator"
+  ],
+  "rule_order": [
+    "invalid_or_revoked_identity_denies_private_operations",
+    "public_published_read_and_export",
+    "approved_editor_creation",
+    "owner_or_current_resource_grant",
+    "publisher_role_and_publish_entitlement",
+    "operator_editor_approval_and_source_administration_only"
+  ],
+  "protected_representations": [
+    "api",
+    "tile",
+    "search",
+    "export",
+    "history",
+    "derived_response",
+    "queued_job"
+  ],
+  "approval_does_not_imply": [
+    "publisher",
+    "another_resource_read",
+    "another_resource_write",
+    "another_resource_publish"
+  ],
+  "publication_requires_role": "publisher",
+  "operator_private_content_bypass": false,
+  "resource_grant_actions": [
+    "read",
+    "edit",
+    "export",
+    "publish"
+  ],
+  "identity_source": "verified_server_context_not_request_parameters",
+  "revocation": "Current resource/session epoch checked at commit and response projection; graph snapshot does not freeze access rights.",
+  "publication_default": "private_draft",
+  "source_moderation_and_retention": "G-PUBLICATION-RETENTION remains open before real publication."
+}

@@ -1,0 +1,87 @@
+# OG15 — Implementation checklist
+
+**State:** P11-W01/W02/W03 inactive synthetic maps engineering/API, W04 English-only fixture engineering and W05 public maps UI slices are verified. Full work-package, source and product acceptance remains open; OG15 is in progress.
+
+- [x] Read the current folder, contracts, tracker and OG01's actual completed-predecessor lessons. OG06 is unfinished and has no whole-unit lessons file.
+- [x] Verify P04-W04's owned-input contract and isolate native fixtures from the concurrent routing chat and existing releases.
+- [ ] Admit actual search sources and satisfy G-SEARCH-DATA; existing OG02 source follow-up remains parked, with no new human request.
+
+## Work packages
+
+- [ ] **P11-W01 — Build separately managed local geocoder/index release**
+  - [x] Scoped maps engineering: acquired-object/source/config identity, real native import/freeze, actual forward/reverse canaries and separately sealed index snapshot.
+  - [x] Eight native inventories and five Go race methods pass; full CI passes 84 ordinary Go methods. Commands, source/config/binary/dump hashes and first failures are retained in [canonical evidence](../../../evidence/P11/P11-W01/manifest.json).
+  - [x] Real snapshot ENOSPC, fresh QA retry, read-only query role, wrong/stale release, new-cluster restore, same-cluster restart, actual database outage/recovery and snapshot corruption/repair are verified on owned fixtures.
+  - [ ] Acceptance: No public Nominatim production dependency; import/update/recovery recorded.
+  - [x] Retain actual invocation, versions, observed results and evidence for the maps engineering slice.
+  - Full acceptance remains unchecked for admitted sources and original product/scenario obligations; no full work-package or original scenario pass follows.
+- [ ] **P11-W02 — Implement coordinate/PIN/content/place/address dispatch, feature details and bounded category/nearby POI discovery**
+  - [x] Public maps candidate: deterministic coordinate/PIN/native dispatch, typed owned details, indexed category/bbox/metric-radius POIs and encrypted release/query pagination.
+  - [x] Eight native inventories, 30 schema-checked HTTPS observations and native/application log privacy pass on owned fixtures. All first failures and the earlier native access-log privacy gap are retained.
+  - [x] Current discovery/database proof and canonical manifest recorded; frozen-source full CI (96 ordinary Go race methods), eight lifecycle and five packaging checks pass. Only discovery/database inputs are asserted current; foreign routing code retains its frozen scope.
+  - [ ] Integrate private content through current grants in the deferred identity stage; mount admitted product endpoints and complete original scenario/source acceptance.
+  - [ ] Acceptance: Deterministic exact parsing; ACL/source/coverage checks; owned indexed POI results bounded and paginated.
+  - [x] Retain actual invocation, versions, observed results and evidence in [canonical W02 proof](../../../evidence/P11/P11-W02/manifest.json).
+- [ ] **P11-W03 — Add coverage enforcement, language preferences and source/confidence labels**
+  - [x] Inactive API/native policy: bounded language fallback, stable source identity/geometry, language-bound cursors and explicit unassessed confidence/unverified reverse semantics.
+  - [x] Twelve native inventories / 43 schema-checked HTTPS observations pass, including holes/gaps/whole geometries/edges/unions, outside reverse candidates and independent metric oracles at two latitudes. First failures remain retained.
+  - [x] Current shared-boundary private-copy CI (103 ordinary Go race methods), eight lifecycle and five packaging cases pass; canonical maps-slice proof records original failures and exact hashes.
+  - [ ] Acceptance: No unsupported geography admitted; reverse result does not claim exact verified address.
+  - [ ] Retain actual invocation, versions, observed results and evidence.
+- [ ] **P11-W04 — Build reviewed multilingual/typo/address corpus and tune relevance**
+  - [x] Direct scope amendment: English only; further language work parked; stop after this item. Original independent review/source gates remain open.
+  - [x] Immutable operator-built English source dictionary and explicit opt-in candidate ranking; exact name/state/address and bounded one-edit name matches retain native readiness, source context, full geometry coverage and uncertainty.
+  - [x] Fifteen native inventories, 44 prerequisite HTTPS observations and 76 native/tuned corpus HTTPS observations pass, with retained first failures. All 38 fixture queries are self-authored, with zero independent judgments.
+  - [x] Separate development/acceptance, per-geography English metrics and independent rank/recall/edit/dispatch/outage/identity oracles pass; absent strata block, weak strata fail and duplicates cannot pad the corpus.
+  - [x] Current shared-boundary frozen CI (109 ordinary Go race methods), unmodified selective lifecycle (eight inventories) and packaging (five cases) pass; canonical predecessor proof history retained.
+  - [ ] Future independent >=1,000-query actual-source English corpus, source admission and reviewer validation; recorded as parked in HumanResponsibility, with no immediate request.
+  - [ ] Acceptance: Agreed recall/MRR targets pass by geography and language, not only aggregate.
+  - [ ] Retain actual invocation, versions, observed results and evidence.
+- [ ] **P11-W05 — Complete basic suggestion/result selection, cancellation and route-endpoint integration; decide advanced autocomplete separately**
+  - [x] Scoped English maps UI: submit search, exact PIN/coordinate dispatch, checked source details, reverse/manual/map lookup and bounded category discovery; advanced autocomplete remains unavailable.
+  - [x] Chosen canonical Point/explicit coordinate preserves its exact route endpoint and source identity through later search/reordering; edits clear identity, and requested/routed coordinates are separate.
+  - [x] Fifteen native search inventories, 44 prerequisite plus 76 corpus HTTPS observations, 90 routing legality cases and three native directions inventories pass on owned fixtures.
+  - [x] All 80 search, 80 directions, 120 map, 80 postal and 70 foundation browser cells pass; 14 model methods/typecheck, current CI (112 active Go race methods), database, eight lifecycle and five packaging inventories pass.
+  - [x] Retain actual commands, binaries/input/artifact hashes, original failures, selective retries, source snapshots and reviewed metadata copies in [canonical W05 proof](../../../evidence/P11/P11-W05/manifest.json).
+  - [ ] Full mounted product/private/source/original-scenario and physical-device acceptance; Android full-page capture duplication remains an explicit visual gap.
+  - [ ] Acceptance: Core submit search/forward/reverse and PIN/name suggestions pass; no advanced prefix claim without suitable local index/corpus.
+
+## Primary scenario execution
+
+- [ ] `P11-T001` — Local search release has owned inputs and independent lifecycle; execute all variants.
+- [ ] `P11-T002` — Exact coordinate parsing is deterministic; execute all variants.
+- [ ] `P11-T003` — PIN dispatch preserves leading zeros and known missing geometry; execute all variants.
+- [ ] `P11-T004` — Public place and address search selects source-backed result; execute all variants.
+- [ ] `P11-T005` — Reverse lookup does not promise verified address; execute all variants.
+- [ ] `P11-T006` — Search and reverse coverage apply to result geometry; execute all variants.
+- [ ] `P11-T007` — Boundary ambiguity in area and address lookup; execute all variants.
+- [ ] `P11-T008` — Multilingual corpus quality is stratified; execute all variants.
+- [ ] `P11-T009` — Language preference fallback retains identity; execute all variants.
+- [ ] `P11-T010` — Typos and same-name ambiguity avoid silent certainty; execute all variants.
+- [ ] `P11-T011` — Private content search applies actor resource grants; execute all variants.
+- [ ] `P11-T012` — Malformed and hostile search text stays bounded; execute all variants.
+- [ ] `P11-T013` — Location and query privacy in logs and links; execute all variants.
+- [ ] `P11-T014` — POI category and area limits are enforced; execute all variants.
+- [ ] `P11-T015` — POI cursor pagination is stable and duplicate-free; execute all variants.
+- [ ] `P11-T016` — Stable public feature details tolerate missing fields; execute all variants.
+- [ ] `P11-T017` — Click detail and discovery use owned POI inventory; execute all variants.
+- [ ] `P11-T018` — Nearby POI metric radius uses real units; execute all variants.
+- [ ] `P11-T019` — Search result cancellation and stale response race; execute all variants.
+- [ ] `P11-T020` — Selected result preserves route endpoint identity; execute all variants.
+- [ ] `P11-T021` — Advanced autocomplete remains independently gated; execute all variants.
+- [ ] `P11-T022` — Geocoder outage degrades truthfully; execute all variants.
+- [ ] `P11-T023` — Index build interruption preserves serving release; execute all variants.
+- [ ] `P11-T024` — Concurrent search quotas preserve bounded resources; execute all variants.
+- [ ] `P11-T025` — Search release skew and stale feature selection; execute all variants.
+- [ ] `P11-T026` — Denied location permission does not block manual discovery; execute all variants.
+
+## Participating scenarios
+
+Coordinate the linked procedures in validation.md with their primary owners. Do not create a second test implementation or count one run twice.
+
+## Closeout
+
+- [ ] Review participating regressions, recovery and all applicable external gates.
+- [ ] Preserve failures and record pass/fail/blocked truthfully.
+- [ ] Update implementation progress and source milestone acceptance references.
+- [ ] After actual whole-unit completion, record observed mistakes and improvements.

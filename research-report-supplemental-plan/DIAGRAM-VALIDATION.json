@@ -1,0 +1,278 @@
+{
+  "scope": "Supplemental Mermaid syntax only. No layout, runtime or application correctness claim.",
+  "parser": "mermaid",
+  "parser_version": "11.12.2",
+  "checked_at_utc": "2026-10-19T13:51:36.959Z",
+  "passed": true,
+  "catalogue_diagrams": [
+    {
+      "id": "FD-RS01",
+      "sha256": "18e3ca9628ad34eec8c81a4bd88d4f95c0e62ea15c12d0ace88e4759cf87ee51",
+      "syntax_valid": true
+    },
+    {
+      "id": "FD-RS02",
+      "sha256": "2fb306161e1a9ab2bfd5963d28249157e3080e07bf4cac763672a6fc48abe99b",
+      "syntax_valid": true
+    },
+    {
+      "id": "FD-RS03",
+      "sha256": "cab196f0bc42abc87f380039ffb1816953e3415e92fd3e6d2f06b0ab662c189d",
+      "syntax_valid": true
+    },
+    {
+      "id": "FD-RS04",
+      "sha256": "097b08d844202f2d9b7866f58111448ce151ce0d26db4f77de85224a25c0d4b1",
+      "syntax_valid": true
+    },
+    {
+      "id": "FD-RS05",
+      "sha256": "d4be866e74711f22e80d80227a11297ac0bb0018d45c959834b64a8c8285caff",
+      "syntax_valid": true
+    },
+    {
+      "id": "FD-RS06",
+      "sha256": "369e1a8c70f9ce9aa3061a64c5c4deba45987d1d16da17ca38d37a2896eeebe1",
+      "syntax_valid": true
+    },
+    {
+      "id": "FD-RS07",
+      "sha256": "d75e77006229c3217dd12fe6003d88bbd6a40881aeed41a463fd34df6161edd7",
+      "syntax_valid": true
+    },
+    {
+      "id": "FD-RS08",
+      "sha256": "a3155640074823fc99d1d8821f368d7973c7f1c9d7d5fdb0431402f1dafb5269",
+      "syntax_valid": true
+    },
+    {
+      "id": "FD-RS09",
+      "sha256": "b079848341ed82f243a9925d13cafafe627c3bd3a0116c49c5b9e29adf321827",
+      "syntax_valid": true
+    },
+    {
+      "id": "FD-RS10",
+      "sha256": "e1abafada16ac57fb7ca1cc363a5b51df02ee9482da9a2546d15921668d37ab5",
+      "syntax_valid": true
+    },
+    {
+      "id": "FD-RS11",
+      "sha256": "e8183447526192ee0c9efaae1291e2725b326637d4122b1caa35819b4595aa16",
+      "syntax_valid": true
+    },
+    {
+      "id": "FD-RS12",
+      "sha256": "3479fc9eef46f050cc510b129f16d02ea3009a8fff56042457c9457730d2c93c",
+      "syntax_valid": true
+    },
+    {
+      "id": "FD-RS13",
+      "sha256": "5b948fe7d27c74c972725289db2192d91de0f7ec9d0d119cbbfd6e69ce045cf7",
+      "syntax_valid": true
+    },
+    {
+      "id": "FD-RS14",
+      "sha256": "39e1cd92a47e9c85c9ef6c8970e9994a2ca82d06477c8a6cecda257a66438be5",
+      "syntax_valid": true
+    },
+    {
+      "id": "FD-RS15",
+      "sha256": "2acf339ac3a928ec6d039f1b358055370391db5f94bcdbd19f2bf3a6aa9d5296",
+      "syntax_valid": true
+    }
+  ],
+  "markdown_blocks": [
+    {
+      "path": "01_ProductionAndSecurity/Phase1_DataResidencyEnforcement_P0_Critical/plan.md",
+      "block": 1,
+      "sha256": "18e3ca9628ad34eec8c81a4bd88d4f95c0e62ea15c12d0ace88e4759cf87ee51",
+      "syntax_valid": true
+    },
+    {
+      "path": "01_ProductionAndSecurity/Phase2_ProductionInfrastructure_P1_Required/plan.md",
+      "block": 1,
+      "sha256": "2fb306161e1a9ab2bfd5963d28249157e3080e07bf4cac763672a6fc48abe99b",
+      "syntax_valid": true
+    },
+    {
+      "path": "01_ProductionAndSecurity/Phase3_ArtifactSigning_P1_Required/plan.md",
+      "block": 1,
+      "sha256": "cab196f0bc42abc87f380039ffb1816953e3415e92fd3e6d2f06b0ab662c189d",
+      "syntax_valid": true
+    },
+    {
+      "path": "01_ProductionAndSecurity/Phase4_SecurityLogGovernance_P1_Required/plan.md",
+      "block": 1,
+      "sha256": "097b08d844202f2d9b7866f58111448ce151ce0d26db4f77de85224a25c0d4b1",
+      "syntax_valid": true
+    },
+    {
+      "path": "02_MapGeometryAndCoverage/Phase15_DetailedTileCoverage_P1_Required/plan.md",
+      "block": 1,
+      "sha256": "2acf339ac3a928ec6d039f1b358055370391db5f94bcdbd19f2bf3a6aa9d5296",
+      "syntax_valid": true
+    },
+    {
+      "path": "02_MapGeometryAndCoverage/Phase5_SharedBoundaryGeneralisation_P1_Required/plan.md",
+      "block": 1,
+      "sha256": "d4be866e74711f22e80d80227a11297ac0bb0018d45c959834b64a8c8285caff",
+      "syntax_valid": true
+    },
+    {
+      "path": "02_MapGeometryAndCoverage/Phase6_CircleAreas_P2_Extension/plan.md",
+      "block": 1,
+      "sha256": "369e1a8c70f9ce9aa3061a64c5c4deba45987d1d16da17ca38d37a2896eeebe1",
+      "syntax_valid": true
+    },
+    {
+      "path": "03_RoutingExtensions/Phase14_TwoWheelerRoutingProfiles_P2_Extension/plan.md",
+      "block": 1,
+      "sha256": "39e1cd92a47e9c85c9ef6c8970e9994a2ca82d06477c8a6cecda257a66438be5",
+      "syntax_valid": true
+    },
+    {
+      "path": "03_RoutingExtensions/Phase7_GuidedNavigationAndRerouting_P2_Extension/plan.md",
+      "block": 1,
+      "sha256": "d75e77006229c3217dd12fe6003d88bbd6a40881aeed41a463fd34df6161edd7",
+      "syntax_valid": true
+    },
+    {
+      "path": "03_RoutingExtensions/Phase9_BoundedStopOptimisation_P2_Extension/plan.md",
+      "block": 1,
+      "sha256": "b079848341ed82f243a9925d13cafafe627c3bd3a0116c49c5b9e29adf321827",
+      "syntax_valid": true
+    },
+    {
+      "path": "04_SearchAndAddressing/Phase13_DIGIPINLookup_P3_Optional/plan.md",
+      "block": 1,
+      "sha256": "5b948fe7d27c74c972725289db2192d91de0f7ec9d0d119cbbfd6e69ce045cf7",
+      "syntax_valid": true
+    },
+    {
+      "path": "04_SearchAndAddressing/Phase8_AdvancedAutocomplete_P2_Extension/plan.md",
+      "block": 1,
+      "sha256": "a3155640074823fc99d1d8821f368d7973c7f1c9d7d5fdb0431402f1dafb5269",
+      "syntax_valid": true
+    },
+    {
+      "path": "05_DataUpdates/Phase10_IncrementalOSMUpdates_P2_Extension/plan.md",
+      "block": 1,
+      "sha256": "e1abafada16ac57fb7ca1cc363a5b51df02ee9482da9a2546d15921668d37ab5",
+      "syntax_valid": true
+    },
+    {
+      "path": "06_EvaluationAndResearch/Phase11_RoutingEngineComparison_P2_Evaluation/plan.md",
+      "block": 1,
+      "sha256": "e8183447526192ee0c9efaae1291e2725b326637d4122b1caa35819b4595aa16",
+      "syntax_valid": true
+    },
+    {
+      "path": "06_EvaluationAndResearch/Phase12_AlgorithmReferenceBenchmarks_P3_Research/plan.md",
+      "block": 1,
+      "sha256": "3479fc9eef46f050cc510b129f16d02ea3009a8fff56042457c9457730d2c93c",
+      "syntax_valid": true
+    },
+    {
+      "path": "DEPENDENCIES-AND-OWNERSHIP.md",
+      "block": 1,
+      "sha256": "3faa4ef0b5d90fb8da37781c65a6a159a06c421f000999cf1fa34d9815f2b8de",
+      "syntax_valid": true
+    },
+    {
+      "path": "DEPENDENCIES-AND-OWNERSHIP.md",
+      "block": 2,
+      "sha256": "80bf990a1d6bff929059c8e2d9b84cf4b320f2b660bd80014912904cdcce02e3",
+      "syntax_valid": true
+    },
+    {
+      "path": "FLOW-DIAGRAMS.md",
+      "block": 1,
+      "sha256": "18e3ca9628ad34eec8c81a4bd88d4f95c0e62ea15c12d0ace88e4759cf87ee51",
+      "syntax_valid": true
+    },
+    {
+      "path": "FLOW-DIAGRAMS.md",
+      "block": 2,
+      "sha256": "2fb306161e1a9ab2bfd5963d28249157e3080e07bf4cac763672a6fc48abe99b",
+      "syntax_valid": true
+    },
+    {
+      "path": "FLOW-DIAGRAMS.md",
+      "block": 3,
+      "sha256": "cab196f0bc42abc87f380039ffb1816953e3415e92fd3e6d2f06b0ab662c189d",
+      "syntax_valid": true
+    },
+    {
+      "path": "FLOW-DIAGRAMS.md",
+      "block": 4,
+      "sha256": "097b08d844202f2d9b7866f58111448ce151ce0d26db4f77de85224a25c0d4b1",
+      "syntax_valid": true
+    },
+    {
+      "path": "FLOW-DIAGRAMS.md",
+      "block": 5,
+      "sha256": "d4be866e74711f22e80d80227a11297ac0bb0018d45c959834b64a8c8285caff",
+      "syntax_valid": true
+    },
+    {
+      "path": "FLOW-DIAGRAMS.md",
+      "block": 6,
+      "sha256": "369e1a8c70f9ce9aa3061a64c5c4deba45987d1d16da17ca38d37a2896eeebe1",
+      "syntax_valid": true
+    },
+    {
+      "path": "FLOW-DIAGRAMS.md",
+      "block": 7,
+      "sha256": "d75e77006229c3217dd12fe6003d88bbd6a40881aeed41a463fd34df6161edd7",
+      "syntax_valid": true
+    },
+    {
+      "path": "FLOW-DIAGRAMS.md",
+      "block": 8,
+      "sha256": "a3155640074823fc99d1d8821f368d7973c7f1c9d7d5fdb0431402f1dafb5269",
+      "syntax_valid": true
+    },
+    {
+      "path": "FLOW-DIAGRAMS.md",
+      "block": 9,
+      "sha256": "b079848341ed82f243a9925d13cafafe627c3bd3a0116c49c5b9e29adf321827",
+      "syntax_valid": true
+    },
+    {
+      "path": "FLOW-DIAGRAMS.md",
+      "block": 10,
+      "sha256": "e1abafada16ac57fb7ca1cc363a5b51df02ee9482da9a2546d15921668d37ab5",
+      "syntax_valid": true
+    },
+    {
+      "path": "FLOW-DIAGRAMS.md",
+      "block": 11,
+      "sha256": "e8183447526192ee0c9efaae1291e2725b326637d4122b1caa35819b4595aa16",
+      "syntax_valid": true
+    },
+    {
+      "path": "FLOW-DIAGRAMS.md",
+      "block": 12,
+      "sha256": "3479fc9eef46f050cc510b129f16d02ea3009a8fff56042457c9457730d2c93c",
+      "syntax_valid": true
+    },
+    {
+      "path": "FLOW-DIAGRAMS.md",
+      "block": 13,
+      "sha256": "5b948fe7d27c74c972725289db2192d91de0f7ec9d0d119cbbfd6e69ce045cf7",
+      "syntax_valid": true
+    },
+    {
+      "path": "FLOW-DIAGRAMS.md",
+      "block": 14,
+      "sha256": "39e1cd92a47e9c85c9ef6c8970e9994a2ca82d06477c8a6cecda257a66438be5",
+      "syntax_valid": true
+    },
+    {
+      "path": "FLOW-DIAGRAMS.md",
+      "block": 15,
+      "sha256": "2acf339ac3a928ec6d039f1b358055370391db5f94bcdbd19f2bf3a6aa9d5296",
+      "syntax_valid": true
+    }
+  ]
+}

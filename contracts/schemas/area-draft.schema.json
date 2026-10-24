@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maps.local/schemas/area-draft.v1.json",
+  "title": "Unmounted custom area draft v1",
+  "description": "An unvalidated private draft. Go additionally enforces UTF-8 byte budgets, unique JSON keys, safe numbers and metadata depth. This schema does not establish valid geometry or coverage. Authority and identifiers come from trusted application context.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "attributes",
+    "geometry"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "category": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "address": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "formatted": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "house_number": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "street": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "locality": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "district": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "state": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "postal_code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "country_iso": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z]{2}$"
+        }
+      }
+    },
+    "attributes": {
+      "type": "object",
+      "maxProperties": 64,
+      "description": "Template-free inert JSON. Missing, null, empty, false and zero differ. Removal uses a future explicit patch operation. Byte limit includes the implicit custom_area, generated UUID and revision-1 subject envelope."
+    },
+    "geometry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "Polygon",
+            "MultiPolygon"
+          ]
+        },
+        "coordinates": {
+          "type": "array"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,2084 @@
+# Implementation progress
+
+## Current checkpoint — P10-W03 road authoring and diagnostics (24 October 2026, acceptance pending)
+
+Opt-in routing-owned road metadata authoring now shares the generic editor and
+transport: exact raw create/replacement, immutable history/reasons and separate
+publication/withdrawal. Related road/section/catalogue checks also run before
+committed receipt replay. Private product routes remain unmounted.
+
+Before the subsequent logging change, 80 road and 90 area browser executions
+passed, with 25 road native inventories/restart at each prefix. Those reports
+retain their exact earlier source and are historical after shared diagnostics
+changed; they are not current final acceptance. The user required actionable
+logs to distinguish observed failures from assumptions. Area dependency failures
+now emit safe correlated stage/SQLSTATE/duration JSON, and fixture setup writes
+live run/stage/readiness records. The current five-case native telemetry/privacy
+harness and three readiness/stage unit tests pass.
+
+Required shared gates remain open. Three permission startups and one control
+startup exceeded the unchanged 75-second Keycloak discovery budget before native
+permission assertions ran. Native metadata setup hit the unchanged 750 ms PostGIS
+statement timeout during geometry measurement, now directly identified by the
+application JSON log (SQLSTATE 57014). Host load/free-space observations do not
+establish the reason for slow startup/query execution. Independent current gates
+continue; no canonical proof or full scenario is promoted from these failures.
+
+See the [OG19 implementation record](phased-plan/05_MetadataAndSavedRoutes/OG19_GenericMetadataAndTemplates/implementation.md)
+and [development evidence](evidence/P10/road-authoring-development/20261024T001942.700413Z/).
+Next: finish current native prerequisite diagnosis and required gates, then refresh
+both affected road/area browser matrices and canonical/final integrity evidence.
+Reuse only exact-current children. Keep source/India, physical devices, product
+identity and production acceptance open.
+
+
+## Previous checkpoint — P10-W05 map-section inspection (23–24 October 2026)
+
+Explicit current road sections now support point, interval, ordered/repeated and
+whole-road metadata inspection without treating them as calculated paths. Fresh
+section/road authority is held through exact catalogue/revision verification and
+bounded current-publication projection. The existing selector exposes a separate
+metadata panel and clears/fences old replies on edits, cancellation and denial.
+
+All **84 required current browser executions** pass: 60 selector, 20 affected
+calculated/persisted-route and four existing workflow checks. Five pinned browser
+configurations and both hosting prefixes are exercised by the selector/route
+matrices; the workflow checks use Chromium at both prefixes. All **25 owning road
+native inventories per prefix**, 15 saved-route inventories, 90 legality cases,
+four native routing/HTTP inventories and actual database/process restart pass.
+Each prefix restores exact metadata for **35 browser-created sections**. Three
+retained desktop/Android/iOS-emulated captures were reviewed.
+
+Current CI passes **178 Go race methods**, integration compilation, vet, generated
+types/web build and 54 HTTP observations. All eight lifecycle/five packaging cases
+and nine runner tests pass. The reuse verifier now checks browser children while
+preserving native-binary checks. CI uses existing process-group supervision for
+timeouts; its 240-second total and 120-second command limits are unchanged. The
+workflow cap and scanner batching trials were reverted to their original bytes.
+First failures, focused retries, complete scanner-corpus hashes and restoration
+receipts remain separate from acceptance.
+
+[Selector matrix](evidence/P10/road-selection-matrix/20261023T171435.835341Z/report.json),
+[affected paths](evidence/P09/directions-runs/20261023T172816.985450Z/report.json),
+[scoped regressions](evidence/P10/saved-selection-regressions/20261023T190252.285056Z/report.json),
+[canonical proof](evidence/P10/P10-W05/manifest.json) and
+[OG22 record](phased-plan/05_MetadataAndSavedRoutes/OG22_MetadataEnrichmentAndCorrections/implementation.md)
+retain exact commands, hashes, reuse decisions and failed attempts. [Recording receipt](evidence/P10/live-enrichment-acceptance/20261023T192735.332842Z/receipt.json) passes with 97 preserved predecessor proof versions. [Final scoped checks](evidence/P10/live-enrichment-final-checks/20261023T193242.006339Z/report.json) pass.
+
+Next safe work is **P10-W03 / OG19 live road-section metadata authoring and
+separate publisher actions**, reusing the existing generic area editor/value
+contracts with current section/road/revision/catalogue authority. The current
+editor adapter is area-only; road domain publication methods already exist.
+Default product handlers remain unmounted. Full original/authenticated/source/
+India/operator/device/production acceptance stays open. Identity/session and
+source/language/corpus follow-up remain deferred. Original scenarios, uploads,
+active resources/releases and independent P13 evidence are preserved; no whole-
+unit lessons file or new human resource is due.
+
+## Previous checkpoint — P10-W05 persisted-path road metadata (23 October 2026)
+
+Current persisted saved paths now support public-road metadata inspection without
+staging data or recalculation. Fresh route authority is held through exact native
+path/catalogue verification and current published-record projection. Separate
+**Your path notes** and **Road metadata along this path** panels retain independent
+scopes, budgets and signed cursor targets. Replacement/history clear both panels;
+late old replies cannot restore old records. Exact values and independent
+contradictory provenance remain intact.
+
+All **20 affected browser executions**, **four existing workflow checks**, **15
+saved-route native inventories/restart**, 90 native legality cases and the four
+native routing/HTTP inventories pass. Real database/process restart reprojects
+two dedicated persisted native paths without staging; the 12 existing recovery
+seeds retain 34 paths, 56 annotation rows and 101 historical snapshots. Current
+CI passes **177 Go race methods**, integration compilation, vet, generated types,
+web build and 54 HTTP observations; all eight lifecycle/five packaging cases pass.
+Three desktop/emulated-mobile captures were reviewed. Runtime was 259.781 seconds
+for native/browser/restart and 500.347 seconds for the final scoped regressions.
+
+[Runtime proof](evidence/P09/directions-runs/20261023T161229.177668Z/report.json),
+[scoped regressions](evidence/P10/saved-selection-regressions/20261023T162248.491009Z/report.json)
+and the [OG22 record](phased-plan/05_MetadataAndSavedRoutes/OG22_MetadataEnrichmentAndCorrections/implementation.md#persisted-inspection-runtime-verification)
+retain commands, hashes, coverage/reuse/runtime decisions, the first sandbox
+failure, account-limit interruption and corrected workflow-locator failure.
+[Canonical proof](evidence/P10/P10-W05/manifest.json) and
+[recording receipt](evidence/P10/live-enrichment-acceptance/20261023T163207.677647Z/receipt.json)
+retain 97 exact predecessor proof versions and 24 fresh browser executions.
+[Final scoped checks](evidence/P10/live-enrichment-final-checks/20261023T163613.904265Z/report.json) pass.
+
+Next safe work is **P10-W05 / OG22 explicit map-section metadata inspection**,
+with current section/road authority, exact selection/revision/catalogue pins and
+point/interval/ordered/whole-road matching. Multi-catalogue/profile deployment,
+complete original/authenticated/source/India/operator/device/production acceptance
+remain open. Product inspection handlers remain unmounted; identity/session and
+source/language/corpus follow-up stay deferred. No human upload or whole-unit
+lessons file is due. Originals, uploads, active resources/releases and independent
+P13 evidence remain preserved.
+
+
+## Previous checkpoint — P10-W05 live native metadata inspection (23 October 2026)
+
+Calculated-route inspection now binds the complete staged native calculation and
+selected alternative, verifies its exact directed path against the configured
+native catalogue, and projects current published road metadata. Different
+corridors retain different records, exact decimal tokens and independent
+contradictory provenance. Metadata does not change the path or ETA. Current
+saved-path note inspection rechecks route authority and clears after edits,
+replacement or historical selection.
+
+All **20 affected browser executions**, **four existing private-workflow checks**,
+**15 owning native saved-route inventories**, 90 native legality cases and four
+extended routing/HTTP inventories pass. Actual database/process restart preserves
+**12 routes, 34 paths, 56 annotation rows and 101 historical snapshots**, plus
+exact public native-road metadata identities. Current CI passes **177 Go race
+methods**, vet, integration compilation and web build; all eight lifecycle and
+five packaging cases pass. The native/browser/restart run took 214.641 seconds;
+the scoped regression/reuse composition took 579.576 seconds. Three retained
+desktop/emulated-mobile captures were reviewed.
+
+The [native/runtime report](evidence/P09/directions-runs/20261023T151110.492595Z/report.json),
+[scoped regressions](evidence/P10/saved-selection-regressions/20261023T151713.971784Z/report.json),
+[canonical proof](evidence/P10/P10-W05/manifest.json) and
+[OG22 record](phased-plan/05_MetadataAndSavedRoutes/OG22_MetadataEnrichmentAndCorrections/implementation.md#live-inspection-runtime-and-regression-verification--23-october-2026)
+retain commands, exact hashes, assertion/reuse/runtime decisions, initial sandbox
+launch and React key-collision failures, separate passing matrices and 97 exact
+predecessor proof versions. [Final scoped checks](evidence/P10/live-enrichment-final-checks/20261023T154120.809343Z/report.json) pass.
+
+Next safe work remains **P10-W05 / OG22: persisted saved-path public-road metadata
+and explicit map-section inspection composition**, using the verified native
+bridge and current-authority readers with separate scopes/pagination. Current
+calculated-route public records and private saved-path notes are verified only in
+the owned fixed-principal fixture. Product inspection handlers remain unmounted.
+Multi-catalogue/profile deployment, full original/authenticated/source/India/
+operator/device/production acceptance remain open. Identity/session and source/
+language/corpus follow-up stay deferred. No new human upload or whole-unit
+lessons file is due; independent P13 evidence and original resources are preserved.
+
+## Previous checkpoint — P10-W04 live path replacement and annotations (23 October 2026)
+
+Explicit native path replacement/recalculation, whole/point/segment annotation
+creation/edit/removal and read-only historical selection are verified in the owned
+fixed-principal fixture. Every replacement creates a new immutable path revision
+with no inherited notes. Historical paths and notes remain intact under current
+authority. Exact metadata values and same-command lost-reply/cancellation recovery
+are preserved; removing a historical note through the current path is refused.
+
+All **100 affected browser executions** and **four existing workflow checks**
+pass. All **15 owning native inventories**, 90 native legality cases and four
+live routing inventories pass. Actual database/process restart preserves **42
+created routes, 84 paths, 56 annotation rows and 151 exact historical snapshots**,
+with unchanged event/receipt counts after replay with an empty staging store.
+Current CI passes **176 Go race methods**, vet, integration compilation and web
+build; eight lifecycle and five packaging cases pass. Three retained desktop/
+emulated mobile captures were inspected.
+
+The [runtime report](evidence/P09/directions-runs/20261023T125625.545474Z/report.json),
+[complete source-provenance supplement](evidence/P10/saved-edit-native-matrix/20261023T131129.013649Z/report.json),
+[scoped regressions](evidence/P10/saved-selection-regressions/20261023T131133.729536Z/report.json)
+and [OG21 record](phased-plan/05_MetadataAndSavedRoutes/OG21_SavedRoutesAndAnnotations/implementation.md#live-path-replacement-and-annotations--23-october-2026-in-progress)
+retain exact commands/hashes, first failures and coverage/reuse/runtime decisions.
+The compile-closure audit repaired missing transitive input declarations without
+reducing fixture, binary or failure evidence. The [canonical proof](evidence/P10/P10-W04/manifest.json) and [final scoped closeout](evidence/P10/saved-edit-closeout/20261023T143800Z/report.json) pass.
+
+Next safe maps work is **P10-W05 / OG22 live native road/route metadata enrichment
+and inspection composition**, using exact P10-W02/P10-W03/P10-W04 maps
+prerequisites and existing matching/correction code. Read owner records, current
+common pitfalls and mandatory coverage/reuse/runtime preflight first. Identity/
+session and source/language/corpus follow-up remain deferred. Full original/
+authenticated/source/India/operator/device/production acceptance, independent note
+ACLs/templates/publication and cross-navigation pending-mutation recovery remain
+open. Product saved-route handlers remain unmounted; no whole-unit lessons or
+new human upload is due. Independent P13 tile/search evidence remains separate.
+
+## Previous checkpoint — P10-W04 live selected-path save/reload (23 October 2026)
+
+The live native create/name/save/reload maps slice is verified in the owned
+fixed-principal fixture. Users save an exact selected alternative or ordered/
+repeated-stop path, reload without recalculation, edit its name without replacing
+path bytes, and recover a committed save after an interrupted reply/cancellation.
+An explicit native calculation timestamp closes the retry identity gap.
+
+All **100 affected browser executions** pass across five pinned desktop/emulated
+mobile configurations and both hosting prefixes, plus **four existing workflow
+checks**. All **15 owning native inventories**, seven ordinary methods, 90 native
+legality cases and four live routing inventories pass. Forty browser-created
+routes and two native creations retain exact bytes after real database/process
+restart with an empty staging store, without duplicate rows/events/receipts.
+Current CI passes **176 Go race methods**, vet, integration compilation and web
+build; all eight lifecycle and five packaging cases pass. Earlier setup/audit/
+timing failures and source-invalidated runs remain retained separately.
+
+[Current runtime proof](evidence/P09/directions-runs/20261023T113137.268067Z/report.json),
+[scoped regressions](evidence/P10/saved-selection-regressions/20261023T115428.604096Z/report.json)
+and [OG21 record](phased-plan/05_MetadataAndSavedRoutes/OG21_SavedRoutesAndAnnotations/implementation.md#live-selected-path-runtime-closeout--23-october-2026)
+record commands, exact hashes, coverage/reuse/runtime decisions and limitations.
+The [canonical proof](evidence/P10/P10-W04/manifest.json) and [final scoped checks](evidence/P10/saved-selection-final-checks/20261023T120949.179880Z/report.json) pass.
+The 920 prior shared browser checks retain historical scope. Product saved-route
+handlers remain unmounted; original scenarios and full authenticated/source/
+India/operator/device/production acceptance remain open.
+
+Next safe work is **P10-W04 / OG21 explicit live path replacement/recalculation
+and path-specific annotation editing**, using exact P10-W01/P09-W05 maps
+prerequisites and the current P10-W02 native bridge. New path revisions must not
+inherit notes implicitly. Read owner records, current common pitfalls and the
+mandatory coverage/reuse/runtime preflight first. Keep identity/session and
+source/language/corpus follow-up deferred. No new human upload or whole-unit
+lessons is due. Preserve independent concurrent slices and original evidence.
+
+Independent concurrent work (23 October): **P13-W03's bounded public search
+release adapter is verified**. Existing native search/reverse and owned detail/
+POI handlers now have exact sealed-index/read-model descriptor binding through
+the release pool. Both hosting prefixes retain old results across a switch to
+changed supported coverage. Two exact bindings and seven response bodies survive
+actual database/process restart. The final 35.758-second native run passes two
+methods/16 parent-subtest events; 25 unchanged ordinary race methods are reused
+after full input/command/artifact checks, with fresh native/compile/vet evidence.
+[Scoped proof](evidence/P13/search-adapter-runs/20261023T115331.300263Z/manifest.json)
+and [owner record](phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/implementation.md#p13-w03-public-search-adapter--23-october-2026)
+retain first failures, exact inputs and limits. Two read models share one native
+index. Native namespace/transport composition for distinct indexes, browser/
+product mounting, distributed retention and full source/India/operator/device/
+production acceptance remain open. Route/web code, canonical proofs and the
+shared execution tracker are untouched; the other chat still owns P10-W04.
+
+Independent concurrent work (23 October): **P13-W03's bounded public tile
+adapter is verified**. A new Go package connects actual tiny Martin tiles and
+hash-locked styles/glyphs/fonts/sprites to the existing release pool. Three fresh
+integration methods (19 parent/subtest events) pass at root/subpath, comparing
+29 tiles per release/prefix and retaining an old style across a switch to changed
+style bytes. Seventeen unchanged race methods are reused after exact checks.
+[Scoped evidence](evidence/P13/tile-adapter-runs/20261023T112003.605212Z/manifest.json)
+and [owner record](phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/implementation.md#p13-w03-public-tile-adapter--23-october-2026)
+retain commands, hashes, limits and concurrent prerequisite drift. This chat
+leaves route/web code, canonical phase proofs and the shared tracker unchanged;
+the other chat continues P10-W04. Tile transport/search/product integration and
+full source/India/device/operator/production gates remain open.
+
+## Previous checkpoint — P10-W02 bounded native catalogue breadth (23 October 2026)
+
+The bounded native breadth slice is verified: explicit forward-only and
+reverse-only catalogues retain uniquely verified opposite topology, authored
+one-way routes preserve exact partial fractions and genuinely refuse illegal
+reverse travel, and a closed source loop traverses the pinned engine's actual
+two-edge cycle. Separate Go fixtures cover single closed physical edges, seam
+identity, full/repeated traversals and malformed closure. Missing or ambiguous
+native topology still requires review; no selected opposite is fabricated.
+
+All **25 road inventories** and actual database/process restart pass using one
+combined graph/profile catalogue. All **175 shared Go race methods**, vet,
+integration compilation and independent 8191/8192/8193 vertex/literal legacy-byte
+checks pass. The previous 980 browser executions retain historical scope; no web,
+HTTP, SQL migration or product mount changed, and no new browser pass is claimed.
+First topology and registry-fixture failures remain retained separately.
+
+The [canonical proof](evidence/P10/P10-W02/manifest.json) and
+[owner record](phased-plan/05_MetadataAndSavedRoutes/OG20_RoadSectionIdentityAndBinding/implementation.md#native-catalogue-breadth-closeout--23-october-2026)
+record current sources/artifact hashes, assertion-to-test mapping, scoped
+regression selection and historical predecessor continuations. Full original
+scenario/package gates, source/India/operator/device/production acceptance,
+general graph enumeration and single-closed-edge browser support remain open.
+No whole-unit lessons or new human upload is due. Identity/session and
+source/language/corpus follow-up stay deferred.
+
+Next safe work is **P10-W04 / OG21 live native selected-path creation and rendered
+save/reload**, using exact P10-W01/P09-W05 maps prerequisites and the current
+P10-W02 bridge. Read that owner's plan/checklist/validation, current common
+pitfalls and coverage/reuse/runtime preflight before beginning it.
+
+Independent parallel tooling (23 October): the
+[prerequisite-proof auditor](docs/testing/PREREQUISITE-AUDIT.md) is verified with
+six CLI tests, twelve unchanged verifier/runner regressions and a real
+four-manifest declared-byte audit. It shares hashes and retains stale/failure
+diagnostics; owners still decide coverage and reuse. [Record](evidence/P03/prerequisite-audit-development/20261023T084316.651890Z/README.md).
+Application code, acceptance runners, shared trackers and the P10-W04 next action
+are unchanged. This grants no new product or whole-unit acceptance.
+
+## Previous checkpoint — P10-W02 rendered road selection (23 October 2026)
+
+The bounded rendered selector is verified on the retained tiny native curved
+catalogue. Users explicitly choose a durable road and directed partial, point,
+ordered or whole-road scope, inspect clipped map geometry and exact identity,
+then save/reload through actual routing-owned private fixture storage. Exact
+integer fractions/uint64 IDs, graph/profile/catalogue pins, lost-reply same-key
+retry, cancellation/denial and visible style recovery pass. Default product road
+handlers remain unmounted; fixed fixture principals do not establish real login
+or private product acceptance.
+
+All **60 road-selector executions** pass across five pinned desktop/emulated
+mobile configurations and both hosting prefixes. Both road wrappers pass 25
+native/HTTP/rendered inventories and independently preserve every captured
+browser-created canonical section after database/process restart. All **920
+shared browser checks** and all eight native regression groups pass. CI has
+174 Go race methods, lifecycle eight and packaging five cases. First image/setup,
+browser and concurrent-resource-audit failures, focused retries and separate full
+passes remain retained. Accepted matrices have no skipped/flaky/unexpected cases.
+
+The [canonical proof](evidence/P10/P10-W02/manifest.json),
+[composition receipt](evidence/P10/road-selection-acceptance/20261023T054344.215313Z/receipt.json)
+and [owner record](phased-plan/05_MetadataAndSavedRoutes/OG20_RoadSectionIdentityAndBinding/implementation.md)
+record exact commands/input/artifact hashes, 980 browser executions, visual
+review and 106 versioned predecessor continuations. Original scenario outcomes,
+full-package dependencies/gates, source documents/uploads and active resources/
+releases are preserved. No whole-unit lessons file is due.
+
+The user required a permanent testing-efficiency rule after this overly broad
+serial sweep. Every future session and phase must inspect existing test bodies,
+map new assertions, extend/consolidate appropriate tests and justify distinct
+tests, reuse exact-current prerequisites, and record scoped regression selection
+and runtime before expansion. Root `AGENTS.md`, the shared
+[automation preflight](docs/testing/AUTOMATION.md#mandatory-coverage-and-runtime-preflight),
+phase index, CP-018 and the explicitly requested memory note persist this rule.
+[Overlap review](evidence/P10/road-selection-development/regression-overlap/report.json)
+finds repeated prerequisites and journey steps; no consolidation speedup is yet
+implemented or measured. Required gates and unique assertions remain intact.
+
+Next safe implementation is **P10-W02 / OG20 general native catalogue breadth**:
+one-way/missing-opposite/closed-loop forms on tiny owned graphs under exact
+P10-W01/P02-W05/P09-W04 maps prerequisites. Downstream saved-path/enrichment/
+control/release composition, complete original/source/India/operator/device/
+production acceptance remain open. Maps stays in progress; identity/session and
+source/language/corpus follow-up remain deferred.
+
+## Previous checkpoint — P10-W02 native road bridge (23 October 2026)
+
+The bounded native-road bridge is verified. Trusted native curved polylines,
+explicit opposite-edge/durable-road groups and exact graph/profile/source pins
+now connect to the durable road catalogue. The strict JSON path is cross-checked
+against pinned protobuf IDs, geometry and float32 fractions. Native forward and
+reverse intervals, legacy canonical bytes, catalogue vertex limits, real road
+storage and database/process restart pass.
+
+The current [proof](evidence/P10/P10-W02/manifest.json) composes the tiny owned
+[native graph run](evidence/P10/native-road-runs/20261023T020329.367850Z/report.json),
+23 [road/metadata/correction/native-bridge inventories and restart](evidence/P10/road-runs/20261023T023255.269883Z/report.json),
+independent 8191/8192/8193 vertex and literal legacy-byte checks, and all eight
+[required regression groups](evidence/P10/road-regressions/20261023T022535.085231Z/report.json).
+CI passes 174 Go race methods; lifecycle passes eight and packaging five cases.
+First fixture/CI/dependency setup failures remain separate from current passes.
+The [composition](evidence/P10/native-road-acceptance/20261023T023406.333607Z/receipt.json)
+versions 102 predecessor proofs with exact source diffs and continued scope.
+
+The user-approved [cleanup](evidence/maintenance/cleanup-runs/20261023T014716.513580Z/report.json)
+removed 37 disposable cache/dependency directories and one old MapsService test
+volume; observed free space rose by 10.24 GB. The reusable
+[on-demand cleanup command](docs/development/CLEANUP.md) has six safety tests and
+a passing final dry-run. Required images, original data/uploads, source and
+failed evidence, active resources/releases and other projects remain protected.
+Fresh useful build cache is retained; no background schedule or global prune is added.
+
+Next safe work is **P10-W02 / OG20 rendered explicit road selection** on this
+verified bridge, under exact P10-W01/P02-W05/P09-W04 maps prerequisites and
+existing maps UI automation. This does not start that rendered slice. General
+catalogue enumeration, missing opposite/loop forms, downstream native/product
+composition and full original/source/India/operator/device/production acceptance
+remain open. The 920 browser checks retain historical P12-W05 scope; no browser
+journey changes. Maps remains in progress; identity/session and source/language/
+corpus follow-up stay deferred. No new human upload or whole-unit lessons is due.
+
+## Previous checkpoint — maps completion review (23 October 2026)
+
+The required review covers all **46 maps work packages**. It finds **15 unfinished
+implementation slices**, **26 retained bounded slices**, and **five source- or
+dependency-gated packages**. Maps implementation remains in progress; identity
+and sessions stay deferred. The [review](docs/implementation-plan/14-MAPS-COMPLETION-REVIEW.md)
+names each gap and the [audit](evidence/planning/maps-core-review/20261023T011340.800422Z/audit-2/report.json) checks current canonical proof hashes,
+exact prerequisites and preservation. This is review/integrity evidence; no
+application/native/browser acceptance is rerun or promoted.
+
+Next safe work is **P10-W02 / OG20: trusted native road catalogue and curved-edge/
+fraction bridge**, under exact P10-W01/P02-W05/P09-W04 maps prerequisites. Current
+road catalogues use straight two-point primitives; native route edge inspection
+explicitly makes no fractional/durable road binding claim. Rendered road
+selection, live saved-path creation, native enrichment/control composition and
+real release/upgrade adapters remain unfinished. The next slice is selected,
+not implemented by this review.
+
+The stale OG07 P13-W05 “Not run” summary is corrected to its existing verified
+test-only supporting scope. Original scenario statuses, full work-package
+statuses/dependencies, application code, canonical proofs, sources/uploads and
+active resources/releases remain unchanged. Source/language/corpus follow-up
+stays parked; existing source/device/operator/production gates remain open.
+No new human upload or whole-unit lessons is due.
+
+Continue P10-W02 / OG20 bounded trusted native graph catalogue and curved-edge/fraction bridge on tiny owned graphs, using exact P10-W01/P02-W05/P09-W04 maps evidence. The 23 October maps completion review found 15 unfinished implementation slices; maps_core remains in progress and identity/session stays deferred. Read the review, owner plan/checklist/validation, common pitfalls and current prerequisite proofs before implementation. Preserve original scenarios, sources, uploads, releases/resources and canonical proof history. Source/language/corpus follow-up remains parked; P07-W05/P09-W06/P12-W02/P13-W02/P13-W06 retain original source/dependency gates.
+
+## Previous checkpoint — P13-W05 database upgrade tests (22 October 2026)
+
+The P13-W05 validation engineering slice is verified. Six owned SQL-consumer
+inventories exercise expansion, bounded checkpoint backfill/kill/retry,
+independent current owner/revision checks, unknown-field retention, live-old and
+incomplete-backfill contract refusal, lock budgets and unsafe downgrade denial.
+Actual release/area/metadata/saved-route stores retain all **55 spatial/routing
+base-table hashes**, grants/revocations, immutable history, receipts/outbox and
+selected path across synthetic whole-set rollback. Both rehearsal and actual
+user-domain state pass real database/process restart.
+
+Current unchanged 24-migration database and 16 release-native inventories,
+CI with 170 Go race methods through eight lifecycle cases and five packaging cases pass. Existing **920
+browser checks** retain exact P12-W05 historical scope; no new rendered journey
+is introduced. First attempts and current evidence stay separate. The canonical
+[proof](evidence/P13/P13-W05/manifest.json) and
+[OG07 record](phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/implementation.md)
+retain input/artifact hashes and 99 versioned predecessor proofs.
+
+SQL versions/floors/contract and backfill policies are test-only rehearsal
+fixtures. Installed migrations and application/browser behavior are unchanged.
+Actual prior/current product binaries, API/browser mixed-version negotiation,
+production startup/contract gates, distributed draining, large backfills and full
+original/source/India/operator/device/production acceptance remain open.
+Original sources/scenario outcomes, uploads and active resources/releases are
+preserved. No immediate human resource or whole-unit lessons is due.
+
+Continue the maps-core completion review against every remaining tracker implementation and exact prerequisite evidence. P13-W05 bounded upgrade tests are verified; actual product-version/startup/distributed upgrade gates remain open. P13-W02 and P13-W06 remain source-admission/dependency-gated. Identify independent unfinished maps implementation before any next package; do not unlock identity/session until the required recorded maps completion review. Further language/source/corpus follow-up stays deferred. Preserve original scenarios, sources, uploads and active resources/releases.
+
+
+## Previous checkpoint — P13-W04 graph-upgrade reviews (22 October 2026)
+
+P13-W04 unmounted graph-upgrade queue engineering is verified. Jobs pin both
+release review generations and trusted catalogue/profile bridges. Explicit road
+split/merge/quarantine decisions commit with the queue, audit, receipts and
+outbox. Current authority, source revisions, generation/delegation limits and
+revoked-input cancellation are enforced. Stored saved paths stay immutable;
+control approvals never migrate to G2.
+
+All **16 native inventories**, independent schema checks and actual database/
+process restart pass. The 24-migration database and required release/road/saved/
+typed-control/jobs/metadata/catalogue/permission/control gates, 170 top-level
+Go race methods in current CI, 70 fresh foundation-browser checks, eight lifecycle
+and five packaging cases pass. The 850 unchanged feature-browser checks retain
+P12-W05 historical scope; no rendered queue/product review journey is claimed.
+
+[Canonical proof](evidence/P13/P13-W04/manifest.json) and
+[OG07 record](phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/implementation.md)
+retain commands/hashes, first failures, selective attempts and
+98 versioned predecessor proofs with exact shared-file diffs.
+[Reusable commands](docs/development/GRAPH-UPGRADE-REVIEWS.md) retain the contract.
+
+Release payloads, straight-edge catalogues and route observations are synthetic.
+Actual native source/catalogue adapters and retirement/replay, rendered product
+identity/review, distributed workers/catalogue verifier/retention, all original
+scenarios, source/India/operator/device and production acceptance remain open.
+Original sources/scenario outcomes, uploads and active resources/releases are
+preserved. No immediate human upload or whole-unit lessons is due.
+
+Continue P13-W05 / OG07 expand/migrate/contract database upgrade and application rollback tests using exact P13-W01/P03-W04 maps prerequisites. Read owner contracts, common pitfalls and prerequisite observations first. P13-W02 remains source-admission-gated and P13-W06 waits on its full dependencies. Keep identity/session and further language/source/corpus follow-up deferred. Full original/native source/operator/device/production gates remain open. No next package is started.
+
+## Previous checkpoint — P13-W03 release pools and client pins (22 October 2026)
+
+The P13-W03 unmounted engineering coordinator and standalone public client are
+verified: complete warmed graph/tile/search adapter sets; immutable bounded
+request chains; explicit old-client windows and safe drain/retirement; current
+admission/review-generation checks; bounded public projection; release-aware
+conditionals and explicit reload/upgrade errors.
+
+All **20 current browser checks** pass at root and `/maps-service/` in five pinned
+projects, with mobile settings explicitly emulated. Actual pinned native G1/G2
+engines preserve graph/profile identity across a switch. Seventeen durable
+registry inventories, schema checks, real database/process restart, eight pool
+race methods and all required database/jobs/metadata/catalogue/permission/control,
+CI, 70 fresh foundation-browser, eight lifecycle and five packaging gates pass.
+Three current desktop/emulated-mobile rasters were reviewed. The 850 unchanged
+product feature-browser checks retain their P12-W05 historical scope.
+
+[Canonical proof](evidence/P13/P13-W03/manifest.json) and the
+[OG07 record](phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/implementation.md)
+retain exact sources, commands/hashes, first failures, selective attempts and the
+92 versioned predecessor proofs with exact shared-tooling continuation diffs. No original scenario is marked passed.
+
+Native G1/G2 fixtures use tiny self-authored OSM; coordinator registry/tile/search
+and browser style/GeoJSON/route/search adapters are synthetic. Complete native
+cross-service/artifact admission, product mounting/identity, distributed retention
+and restart reconstruction, full original/source/India/operator/physical-device
+and production acceptance remain open. Sources, uploads, user/release state and
+active resources remain preserved. No immediate human upload or whole-unit
+lessons is due.
+
+Continue P13-W04 / OG07 section/path rebinding and graph-upgrade review queues using exact P13-W01/P10-W06/P10-W07 maps prerequisites. Read owner contracts, common pitfalls and prerequisite observations first. P13-W02 remains blocked by P04-W06/source admission. Keep identity/session and further language/source/corpus follow-up deferred. Actual native cross-service integration, source/operator/device/full original/production gates remain open. No next package is started.
+
+## Previous checkpoint — P13-W01 compatible release sets (22 October 2026)
+
+The P13-W01 unmounted release-domain engineering slice is verified: 21 required
+component descriptors and checksummed bounded payloads; exact dependency and
+source-skew gates; distinct current publisher review; atomic whole-set CAS
+publish/revert and rejection withdrawal; durable receipts/audit/outbox.
+
+All 16 native inventories, independent schema checks and actual database/process
+restart pass, including publisher backend termination before commit, concurrent
+publishers, current authority, quotas and service-role isolation. The 23-migration
+database, ingestion-job/metadata prerequisites, catalogue, permissions/controls,
+161 Go race methods, 70 fresh foundation browser checks, eight lifecycle and
+five packaging cases pass. The 850 unchanged feature-browser checks retain their
+P12-W05 historical scope; no rendered release publisher journey was added.
+
+[Canonical proof](evidence/P13/P13-W01/manifest.json) and
+[OG07 record](phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/implementation.md)
+retain exact inputs/artifacts, first failures, selective attempts and
+96 versioned predecessor proofs.
+
+Native source/component decoders and registry admission adapters, product identity/
+mounting, actual serving pools/client pinning, full original scenarios, source/
+India/operator, physical-device and production acceptance remain open. Synthetic
+payloads establish checksum/dependency contracts only. Original sources/scenario
+outcomes, uploads and active resources/releases remain preserved. No immediate
+human upload or whole-unit lessons is due.
+
+Next safe maps work is P13-W03 / OG07 blue/green graph/tile/search serving pools and client release pinning using exact P13-W01/P09-W01/P06-W06 maps prerequisites. Read owner contracts and prerequisite observations first. P13-W02 remains blocked by P04-W06/source admission. Keep identity/session and further languages/source/corpus follow-up deferred; actual source/operator/physical-device/full original/production gates remain open. No next package is started.
+
+## Previous checkpoint — P12-W05 client compatibility (22 October 2026)
+
+The English maps client engineering slice is verified: keyboard region
+navigation and exact area import/edit/save/export; bounded one-shot location
+age/uncertainty/cancellation/revocation; native MapLibre resize/DPR handling;
+and graphics loss/restore/retry with retained forms, results and drafts.
+
+All **920 browser checks** pass: 110 compatibility, 70 integrated workflows,
+120 public-map, 80 postal, 80 search, 80 directions, 100 editor, 120 saved-area,
+90 metadata and 70 foundation. Both root and `/maps-service/` use five pinned
+projects, with mobile settings explicitly emulated. All 16 required regression
+gates pass, including actual isolated native stores, CI, lifecycle and packaging.
+Four current rasters were reviewed and location/TypeScript boundary checks pass.
+
+[Canonical proof](evidence/P12/P12-W05/manifest.json) and
+[composition receipt](evidence/P12/compatibility-acceptance/20261022T120245.383280Z/receipt.json)
+retain exact hashes, failures, selective retries and 87 previous proof versions.
+The recorder corrections affect bookkeeping/path normalization only; they do
+not require repeating passed product tests. See the
+[OG25 record](phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/implementation.md)
+and [reusable commands](docs/development/CLIENT-COMPATIBILITY.md). The final
+integrity report is referenced by `execution/STATE.json` and `CHECKPOINT.json`.
+
+Physical devices, assistive technology, authenticated product/private journeys,
+all six full original OG25 scenarios, source/India/operator and production
+acceptance remain open. The work package stays in progress with a verified maps
+slice. Original source documents, scenario outcomes and active resources/releases
+are preserved; no whole-unit lessons file is due.
+
+Next safe maps work is P13-W01 / OG07 compatible release-set manifests and atomic active pointers, using exact P04-W05/P10-W01 maps prerequisites. Identity/session, further languages/source/corpus follow-up and full original acceptance stay deferred. Physical-device/source/operator/production gates remain open. P13-W01 has not started.
+
+## Previous checkpoint — P12-W04 catalogue and release domain (22 October 2026)
+
+The P12-W04 unmounted catalogue/domain slice is verified: immutable safe source,
+layer and style bundles; private inventory/preview; separate current publisher
+admission; atomic whole-bundle publish/revert and rejection withdrawal; durable
+audit/receipts/outbox; and bounded generation-fenced jobs with rebinding review state.
+
+All 15 native inventories and 15 retained/schema-checked TLS observations pass,
+including real database/process restart, concurrent publishers, cancellation,
+eight-attempt/128-review/32-job limits, current actor revocation/expiry and SQL
+isolation. The 22-migration database, permissions/controls, prerequisite road/restart,
+158 current Go race methods, nine Python foundation tests, all 70 fresh foundation
+browser cells, eight lifecycle and five packaging cases pass. The 740 unchanged
+feature browser cells retain historical scope; no new rendered catalogue UI is claimed.
+
+Real source/India admission, authenticated publisher/product mounting, actual asset
+serving/deployment, build/rebinding workers and current road-review verifier integration,
+full original scenarios, physical devices and production remain open. Original
+sources/scenario outcomes, uploads and active resources/releases are preserved.
+No immediate new human action or whole-unit lessons is due.
+
+[Canonical proof](evidence/P12/P12-W04/manifest.json) and
+[OG18 record](phased-plan/04_MapAndSpatialFeatures/OG18_SourceLayerStyleAdministration/implementation.md)
+retain exact commands/hashes, source diffs and 94 versioned predecessor proofs.
+
+Next safe maps work is P12-W05 / OG25 client accessibility and compatibility under P12-W01. Preserve the English-only stopping point; further languages/source/corpus follow-up stay parked. Source/DEM, privileged publisher/session, operator deployment, physical devices and production remain open. No next package is started.
+
+## Previous checkpoint — P12-W03 bounded routing analyses (22 October 2026)
+
+The P12-W03 unmounted maps/API slice is verified: ordered SI matrices with
+whole-path proof and explicit null states, exact bounded static stop ordering,
+source-guarded Dijkstra expansion coverage before isochrone polygons, approximate
+trace matching without durable road authority, and immutable synthetic/data-gated
+elevation profiles. Five separate capped native workers isolate the analyses
+from ordinary routing. A missing DEM remains unavailable.
+
+All 18 native inventories and 120 TLS observations pass, including 5000 trace
+points, repeated stops, unreachable and outside-coverage paths, worker stop/restart,
+cancellation recovery and separate quotas. The 90-case profile prerequisite,
+independent authored reachability/order oracles, 156 current Go race methods,
+eight Python foundation tests, fresh native directions, all 70 foundation browser
+cells, eight lifecycle and five packaging cases pass. The 740 unchanged feature
+browser cells retain their historical scope. No new rendered analysis UI is claimed.
+
+The distinct 25×25 matrix measured 16.4 seconds within the 20-second engineering
+deadline; the separate three-second pilot target remains unmet. Real DEM/source/
+India admission, product mounting and identity, full original scenarios, physical
+devices, distributed/native CPU-preemption capacity and production remain open.
+Original sources/scenario outcomes, uploads and active resources/releases are
+preserved. No whole-unit lessons or immediate new human upload action is due.
+
+[Canonical proof](evidence/P12/P12-W03/manifest.json) and
+[OG17 record](phased-plan/04_MapAndSpatialFeatures/OG17_BoundedRoutingAnalyses/implementation.md)
+retain exact hashes, first failures, scoped retries and predecessor proof versions.
+
+Next safe maps work is P12-W04 / OG18 source/layer/style catalogue, candidate previews and release/job domain logic under P10-W06. Privileged publisher/session integration stays deferred. P12-W02 and actual elevation remain source/DEM-gated. Identity and source/corpus/language follow-up stay parked; no next package is started.
+
+## Previous checkpoint — P12-W01 integrated maps workflows (22 October 2026)
+
+The P12-W01 maps integration slice is verified: release-bound public search,
+PIN and tile selections, view/filter restoration, PIN-to-boundary navigation,
+private area references and read-only immutable saved paths with permitted
+path-specific metadata. Public links exclude private payloads and routing/search
+input. Restored area overlays do not select a write target; movement clears
+one-time tile replay.
+
+All **810 current browser cells** pass: 70 new root/subpath workflow cells and
+740 shared regressions, across five pinned desktop/emulated-mobile projects.
+Current CI passes 150 top-level Go race methods and eight Python foundation
+tests. Actual private-store read/authority/archive checks, fresh native public
+search/postal/directions regressions, lifecycle and packaging pass. Native
+saved-route/revision restart proof is reused only with exact-current hashes.
+[Canonical proof](evidence/P12/P12-W01/manifest.json) and
+[OG24 record](phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys/implementation.md)
+retain first failures, actual commands/hashes, three reviewed viewports and
+89 versioned predecessor proofs. All new workflow public responses
+replay hash-attributed native captures; current fixed-principal private fixture
+reads remain separate from authenticated product acceptance.
+
+Full P12-W01 and the original five scenarios remain open. Live saved-path
+creation/recalculation, actual-engine road-catalog selection, product identity,
+independent-origin full scenarios, source/India, physical devices and production
+acceptance remain open. Default saved-route product routes remain unmounted.
+Original source/scenario states, uploads and active releases/resources are
+preserved. No new human action or whole-unit lessons is due.
+
+Next safe maps work is P12-W03 / OG17 bounded routing analyses under P09-W04. P12-W02 remains blocked by P04-W06/source admission and G-DEM-SOURCE. Identity/session and source/corpus/language follow-up stay deferred; no next package is started.
+
+## Previous checkpoint — P10-W07 typed routing controls (22 October 2026)
+
+The P10-W07 unmounted maps/domain slice is verified: separate typed controls,
+immutable proposals/revisions, distinct current publisher approval, withdrawal,
+and graph/profile/direction/fraction-scoped pre-pathfinding compilation. New
+requests reread current policy across instances; accepted work retains one
+labelled departure-time context. Conflicts, unknown support/restrictions, stale
+approval and incompatible graphs fail closed. Extreme numeric exponents are
+bounded before exact decimal parsing.
+
+Ten native inventories and actual database/process restart pass. Thirteen actual
+application-compiled payloads pass independent corridor/no-route checks against
+the pinned native engine. Current CI has 149 top-level Go race passes; the
+21-migration database and required permission/control/metadata/road/saved/area,
+eight lifecycle and five packaging cases pass. All 70 current foundation browser
+cells pass; 670 unchanged non-foundation cells retain their historical scope.
+[Canonical proof](evidence/P10/P10-W07/manifest.json) and
+[OG23 record](phased-plan/05_MetadataAndSavedRoutes/OG23_TypedRoutingControls/implementation.md)
+retain exact hashes, initial failures, current-source retries, explicit reuse and
+105 predecessor proof versions. The initial browser launch failure and the
+source-drift lifecycle rejection remain separate from passing evidence.
+
+Product control/route/cache adapters and privileged rendered approval remain
+unmounted/deferred. General engine-catalog import, distributed deployment/recovery,
+full original/authenticated/source/India/device/production acceptance remain open.
+Original sources/scenario outcomes, releases/resources and uploads are preserved.
+No new human action or whole-unit lessons is due. Next: P12-W01 / OG24 integrated
+maps workflows and safe view links using the exact maps prerequisites. Identity
+and source/corpus/language follow-up stay deferred; no next package is started.
+
+## Previous checkpoint — P10-W06 metadata corrections and transfer (21 October 2026)
+
+The P10-W06 maps/domain slice is verified: immutable reviewed split/merge graph
+changes, quarantine for deleted/realigned/reused-ID associations, exact metadata
+binding corrections and strict road/area/saved-note import/export. Graph edits
+cannot bypass review; record rebinding produces a private draft with separate
+publication. Current section-head locking prevents stale projection, and exact
+numeric context checks refuse forged coordinates that round to the same float.
+
+All 52 native inventories and domain restart checks pass. Current CI has 145
+top-level Go race passes; twenty-migration database, permission/control, area,
+eight lifecycle and five packaging cases pass. All 70 fresh foundation browser
+cells pass; 670 unchanged non-foundation cells retain their historical scope.
+[Canonical proof](evidence/P10/P10-W06/manifest.json) and
+[OG22 record](phased-plan/05_MetadataAndSavedRoutes/OG22_MetadataEnrichmentAndCorrections/implementation.md)
+retain exact hashes, first failures, selective reuse and 90 predecessor versions.
+
+Product transfer/review routes remain unmounted. Actual-engine catalog/path
+bridging, operator jobs/releases, authenticated product/distributed caches, full
+original scenarios, source/India, physical devices and production remain open.
+Original sources/scenarios, releases/resources and uploads are preserved. No new
+human action or whole-unit lessons is due. Next: P10-W07 / OG23 typed authorised
+routing controls under the maps-first P02-W08/P09-W04/P10-W02 prerequisites.
+W07 has not started; identity and source/corpus/language follow-up stay deferred.
+
+## Previous checkpoint — P10-W05 permitted metadata enrichment (21 October 2026)
+
+The maps engineering slice is verified: bounded current published area/road
+records and independently authorised current saved-path notes, exact graph/
+profile/catalog/direction/interval matching, record/occurrence deduplication,
+contradictory provenance and effective dates. Separate routing publisher actions
+and private edits/withdrawal retain immutable revisions with atomic audit/outbox.
+Descriptive fields leave paths/ETA unchanged. Generic inert inspection preserves
+exact numeric tokens, renders readable strings, replaces bounded pages and clears
+denied/cancelled/changed selections. Saved-note authority is reacquired and held
+through projection; a barrier revocation after snapshot loading prevents disclosure.
+
+Fourteen road and fourteen saved-route native inventories pass, with retained
+prerequisite restart, actual pinned-path/publication HTTP barrier and a measured
+128-span response (20 records, 260,868 bytes, 12.520042 ms). All **740 current
+browser cells** pass. Current CI has 138 active plus four retained-baseline Go
+race methods; nineteen-migration database, permission/control, metadata/restart,
+canonical area/restart, eight lifecycle and five packaging cases pass.
+[Canonical proof](evidence/P10/P10-W05/manifest.json) and
+[OG22 record](phased-plan/05_MetadataAndSavedRoutes/OG22_MetadataEnrichmentAndCorrections/implementation.md)
+retain exact inputs/artifacts, original failures, selective reuse/retries, three
+reviewed viewports and 89 versioned predecessor proofs. The browser sequence took
+about 48 minutes serially before the late native fix; a fresh foundation run and
+hash-checked reuse compose the final current proof.
+
+Product inspection routes remain unmounted. Actual-engine path/catalog bridging,
+private road/area enrichment policy, routing templates, actual authenticated/
+private/session integration, full original scenarios, source/India, physical
+devices and production remain open. Original sources/scenario states, active
+releases/resources and uploads are preserved. No new human resource or whole-unit
+lessons file is due. Next safe maps work is P10-W06 / OG22 correction/revocation,
+reviewed graph rebinding and metadata import/export under P10-W05 engineering
+prerequisites. P10-W06 has not started. Identity remains deferred and source/
+corpus/language follow-up stays parked.
+
+## Previous checkpoint — P10-W04 saved routes and path annotations (21 October 2026)
+
+The unmounted routing-domain engineering slice is verified: stable saved-route
+identities, immutable exact selected paths and bounded whole-route/point/segment
+JSON annotations. Ordered/repeated stops, selected alternative, geometry, native
+string IDs, metrics/narratives and engine/graph/profile/coverage/source/time pins
+persist. Name/metadata edits preserve paths. Explicit reverse/changed/identical/
+graph-switch recalculations inherit no notes; old paths and annotations remain
+readable in history. Current route authority governs notes, history and durable
+retries; required revisions, concurrency, revocation, audit/outbox, rollback,
+cancellation, archive/restore and SQL domain isolation pass.
+
+Five race methods, twelve native inventories and actual database/process restart
+pass, including persistence replay of six retained native directions paths.
+Current CI passes 136 active plus four retained-baseline Go race methods;
+eighteen-migration database, permission/control, metadata/restart, roads/restart,
+canonical area/restart, eight lifecycle and five packaging cases pass. All 70
+browser inputs match the retained 720-cell proof; no new rendered saving journey
+is claimed. [Canonical proof](evidence/P10/P10-W04/manifest.json) and
+[OG21 record](phased-plan/05_MetadataAndSavedRoutes/OG21_SavedRoutesAndAnnotations/implementation.md)
+retain exact hashes, both first native failures, the final complete run and 88
+versioned predecessor proofs. Native summary validation now follows the owning
+parser's independent per-leg rounding allowance and preserves the original totals.
+
+Product saved-route routes remain unmounted. Fixed principals, discarded committed
+receipts and retained response replay are domain/native evidence. Full rendered
+save/reload, actual authenticated/private/HTTP disconnect journeys, independent
+annotation ACLs, approved routing templates/publication, enrichment/rebinding,
+original scenarios, source/India, physical devices and production remain open.
+Original documents/scenarios, active release/resources and uploads are preserved.
+No new human resource or whole-unit lessons file is due. Next safe maps work is
+P10-W05 / OG22 permitted route/map metadata enrichment and generic inspection under
+P10-W02/W03/W04 engineering prerequisites. Identity remains deferred; source/corpus/
+language follow-up stays parked. P10-W05 has not started.
+
+## Previous checkpoint — P10-W03 metadata editor and publication (21 October 2026)
+
+The maps-only metadata slice is verified: arbitrary JSON forms, an optional typed
+schema builder, pinned template evolution, immutable history, exact decimal/
+Unicode/presence values, explicit replacement/removal and UTC effective dates.
+Publication and withdrawal require separate current publisher authority; content
+corrections become private drafts. Lost/cancelled responses, stale comparisons,
+late loads and denied reads retain local drafts and the original mutation target.
+The bounded spatial HTTP adapter is mounted only in the owned test fixture.
+
+All 720 current browser cells pass: 70 metadata, 120 saved areas, 100 area editor,
+120 map, 80 postal, 70 foundation, 80 search and 80 directions. Fourteen metadata
+native inventories plus actual database/process restart pass. Current CI passes
+131 active Go race methods plus four retained-baseline methods; the schema
+observation method passes separately in the owned metadata harness. Seventeen-
+migration database, road/revision restart, permissions/controls, eight lifecycle
+and five packaging cases pass. [Canonical proof](evidence/P10/P10-W03/manifest.json)
+and [OG19 record](phased-plan/05_MetadataAndSavedRoutes/OG19_GenericMetadataAndTemplates/implementation.md)
+retain exact inputs/artifacts/builds, first failures, selective retries/reuse,
+three reviewed viewports and 87 versioned predecessor proofs. The first search
+subpath audit missed a delivered response at requestfinished; capture now begins
+at response headers, retaining the same response/cookie assertions. Both search
+and directions matrices pass after that audit-only correction. A recorder-only
+JSON-number parsing failure is retained; it left all canonical proofs unchanged.
+
+Default product metadata routes remain unmounted while identity/private/session
+integration is deferred. Fixed-principal publication and an injected 401 are not
+an authenticated user journey. Full original scenarios, road/saved-route metadata
+adapters and enrichment/rebinding, actual-source/India, physical-device/assistive-
+technology and production acceptance stay open. Original documents/scenarios,
+active release/resources and uploads remain preserved. No new human resource or
+whole-unit lessons file is due. Next safe maps work is P10-W04 / OG21 saved-route
+identity, immutable selected paths and path-specific annotations using P10-W01/
+P09-W05 engineering prerequisites. Source/corpus/language follow-up stays parked.
+P10-W04 has not started.
+
+## Previous checkpoint — P10-W02 road identity and graph bindings (21 October 2026)
+
+The unmounted routing-domain engineering slice is verified: explicit durable road/
+section identity, whole-road grouping, precise point/interval scopes, selected/both
+directions, carriageway/level/node isolation and immutable graph/profile/catalog
+pins. Integer fractions and string uint64 IDs survive storage/replay/restart.
+Noisy or anchor-mismatched candidates stay private review-required and cannot
+match. Current-authority grants/revocation/retries, revision concurrency, atomic
+audit/outbox, rollback/cancellation and SQL isolation pass. Seven ordinary race
+methods, nine native inventories and actual database/process restart pass.
+Current CI has 130 active plus four retained-baseline Go race methods; sixteen-
+migration database, permission/control, metadata/restart, canonical area/restart,
+eight lifecycle and five packaging cases pass. [Canonical proof](evidence/P10/P10-W02/manifest.json)
+and [OG20 record](phased-plan/05_MetadataAndSavedRoutes/OG20_RoadSectionIdentityAndBinding/implementation.md)
+retain exact commands/hashes, all runs, shared-authority diffs and 86 predecessor
+proof continuations. Browser sources match 67 retained inputs; no new rendered
+road journey is claimed.
+
+The catalog currently uses synthetic straight edges. Actual-engine catalog import,
+curved-edge/native fraction compatibility, road selection UI, saved-path annotation
+persistence, metadata enrichment/publication and reviewed graph-rebinding jobs
+remain open in their owning work. Original complete scenarios, authenticated/
+private integration, actual sources/India, physical devices and production remain
+open. Original source documents, active releases/resources and drafts/uploads are
+preserved. No new human action or whole-unit lessons file is due. Next safe maps
+work is P10-W03 / OG19 metadata forms, optional schema builder, history, effective
+dates and maps-only publication under P10-W01/P06-W04 engineering prerequisites.
+Identity stays deferred; source/corpus/language follow-up stays parked. W03 has
+not started.
+
+## Previous checkpoint — P10-W01 metadata and templates (21 October 2026)
+
+The unmounted maps/domain slice is verified: arbitrary bounded JSON, shared
+subject/revision contracts, optional typed templates and spatial-owned private
+area metadata snapshots. Exact decimal/Unicode/presence values survive storage;
+template evolution/retirement cannot reinterpret prior records. Current-authority
+retries, concurrency, atomic audit/outbox, rollback/cancellation and actual
+PostGIS/process restart pass. Seven contract methods, ten schema observations and
+nine native metadata inventories pass. Current CI has 123 active Go race methods
+plus four retained-baseline methods; database (fifteen migrations), permission/
+control, area draft/geometry/revision/restart, lifecycle and packaging pass.
+[Canonical proof](evidence/P10/P10-W01/manifest.json) and
+[OG19 record](phased-plan/05_MetadataAndSavedRoutes/OG19_GenericMetadataAndTemplates/implementation.md)
+retain hashes, the first CI evidence-copy failure, snapshot relocation, selective
+retry/reuse and versioned predecessor proofs. Browser sources match 67 retained
+inputs; no new rendered metadata journey is claimed.
+
+Road/saved-route types have no runtime binding adapter here. Metadata HTTP,
+record editing/publication/effective-time selection, identity/private integration,
+original complete scenarios, actual source/India, devices and production acceptance
+stay open. Original documents/scenarios, active release/resources and drafts remain
+preserved. No new human resource or whole-unit lessons file is due. Next safe maps
+work is P10-W02 / OG20 precise road-section identity/graph-release bindings using
+P10-W01/P02-W05/P09-W04 engineering prerequisites. Identity remains deferred;
+source/corpus/language follow-up stays parked. P10-W02 has not started.
+
+## Previous checkpoint — P08-W06 area maps acceptance (21 October 2026)
+
+The maps-only acceptance slice is verified. Explicit modal focus wrapping fixes a
+Firefox keyboard trap. Native-key import/correction/validation/save/export/exit,
+551-position two-part/one-hole emulation and injected-401 exact draft/retry
+preservation pass. Real HTTP abuse covers 40 refusal variants plus two accepted
+expanded-byte boundaries before native work. All 650 current browser cells pass:
+120 saved, 100 editor, 120 map, 80 postal, 70 foundation, 80 search and 80 directions.
+Nine native geometry cases, current CI (117 active Go race methods plus 4
+retained-baseline methods), eight lifecycle and five packaging cases pass.
+Unchanged revision/restart/database/permission/control proof is reused by exact
+hash. Foundation and packaging reran with complete nested-source hashing. The
+retained build audit verifies 114 files. [Canonical proof](evidence/P08/P08-W06/manifest.json)
+and [OG13 record](phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/implementation.md)
+retain commands/hashes, original failures, visual review and predecessor versions.
+
+The Chrome popup diagnosis matches the earlier sandbox-blocked PID 8831 launch:
+macOS aborted application registration before map load. Permitted host launches
+passed. Follow [the launch guide](docs/testing/MACOS-BROWSER-LAUNCH.md) for local
+E2E so the known restricted-context abort is not repeated. Physical devices, assistive technology, actual session/grant/private
+integration, publication, original scenarios, actual source/India and production
+acceptance remain open. Deferred device responsibilities carry forward the
+existing gap; no immediate upload/source action is requested. Original sources,
+active release/resources and drafts remain preserved. Next safe maps work is
+P10-W01 / OG19 metadata and optional-template contracts under the P03-W04 override.
+Identity remains deferred; source/language follow-up stays parked. No whole-unit
+lessons file is due and P10-W01 has not started.
+
+## Previous checkpoint — P08-W05 saved-area maps integration (21 October 2026)
+
+The saved-editor maps slice is verified: canonical save/reload/export, immediate
+selected revision overlays with style/map retry reconstruction, stale comparison
+and explicit reload, exact-key lost/cancelled-response recovery, and preservation
+of newer edits, unfinished drawing and unsaved lifecycle drafts. All 620 current
+rendered cells pass: 90 saved areas, 100 editor, 120 map, 80 postal, 70 foundation,
+80 search and 80 directions. Current CI passes 116 active Go race methods plus
+four retained-baseline methods. Native revision/restart, eight lifecycle and five
+packaging cases pass; unchanged fourteen-migration database and permission/control
+evidence is reused by exact input/artifact hash. The retained-build audit verifies
+105 files. [Canonical proof](evidence/P08/P08-W05/manifest.json) and
+[OG13 record](phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/implementation.md)
+retain exact source/build/artifact hashes, original failures, selective retries,
+interrupted runs and versioned predecessor proofs.
+
+Mutation HTTP exists only in the owned integration fixture with fixed principals;
+sixteen actual default product-edge reads/writes remain 404. Authenticated/private
+overlays, grant epochs, session recovery, publication, original scenarios, actual
+source/India, physical devices and production acceptance remain open. Original
+sources, active releases/resources and drafts are preserved. Next safe work is
+P08-W06 maps-only area E2E/keyboard/mobile-emulation and complexity/abuse work.
+Identity remains deferred and source/language follow-up stays parked. No new
+human resource or whole-unit lessons file is due.
+
+## Previous checkpoint — P08-W04 canonical area revisions (21 October 2026)
+
+The unmounted area maps/domain slice is verified: canonical validated saves,
+explicit typed replacement/removal, immutable history and strong revision tags,
+current-authority durable retries, single-commit concurrent edits, archive/restore
+and bounded permission-filtered covers-style list/point queries. Saved canonical
+bytes and decimal metadata survive export/import and an actual database/process
+restart. Both save/revocation orderings, rollback/cancellation, boundary/hole/island
+matches and original unvalidated draft isolation pass. Twelve new native cases,
+one restart case, six W01 and nine W02 regressions pass. Current CI passes 120
+ordinary Go race methods; database fourteen-migration, permission/control, native
+editor, eight lifecycle and five packaging inventories pass. [Canonical proof](evidence/P08/P08-W04/manifest.json)
+and [OG13 record](phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/implementation.md)
+retain exact commands/hashes, the first integration-build failure and predecessor
+proof versions.
+
+This continuation supersedes historical stopping points below. No new rendered
+journey is claimed; HTTP/private overlays remain unmounted, identity deferred,
+and source/language follow-up parked. Original scenarios, actual source/India,
+authenticated/product, physical-device and production acceptance stay open.
+Original sources, active release/resources and existing drafts are preserved.
+Next safe work is P08-W05 saved-editor/read-your-write maps integration under
+maps-first dependencies. No new human resource or whole-unit lessons file is due.
+
+## Previous checkpoint — P08-W03 area editor and resource review (21 October 2026)
+
+The maps editor slice is verified: native drawing/holes/parts and precise edits,
+bounded undo/redo, explicit import/repair preview and acceptance, canonical
+precision-preserving download/file reimport, WGS84 metrics, cancellation/stale
+response protection and style/reopen recovery. All 530 current rendered cells
+pass: 100 editor, 120 map, 80 postal, 70 foundation, 80 search and 80 directions.
+Current CI passes 119 Go race methods; native editor/geometry/search/routing,
+eight lifecycle and five packaging cases pass. Six unchanged database cases are
+explicitly reused by exact input/artifact hash. [Canonical proof](evidence/P08/P08-W03/manifest.json)
+and [OG13 record](phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/implementation.md)
+retain first failures, restart/retry history and versioned predecessor evidence.
+
+The requested [resource review](evidence/P08/editor-resource-review/20261021T053348.523084Z/report.json)
+fixed unbounded history and cleanup/streaming gaps. Eighty browser teardown cycles,
+360 native HTTP stress requests, 120 cancelled repairs and deliberate real fixture
+SIGTERM pass; no owned host/Docker resources remain. Finite retained JS/Go heap
+checks pass, with no indefinite/device/GPU/production guarantee. The retained-build
+audit verifies 136 files. HTTP remains read-only and unmounted. Original scenarios,
+source/India, durable saves, identity/private, physical-device and production gates
+remain open. Original sources and active release/resource records are preserved.
+Next safe work is P08-W04 canonical validated saves, history/concurrency,
+archive/restore and covers-style point queries. Identity remains deferred;
+source/language follow-up stays parked. No new human action or whole-unit lessons
+file is due. W04 has not started.
+
+## Previous checkpoint — P11-W05 search and route selection (21 October 2026)
+
+The public maps UI slice is verified: submit name/address/PIN/coordinate search,
+source-backed result/details selection, reverse and nearby discovery, exact chosen
+route endpoints, stale-response/cancellation protection and style/retry recovery.
+Advanced autocomplete stays unavailable. All 430 rendered cells pass: 80 search,
+80 directions, 120 map, 80 postal explorer and 70 foundation. Fifteen native search
+inventories, 44 prerequisite plus 76 corpus HTTPS observations, 90 routing legality
+cases, three native directions inventories, 14 model methods/typecheck, current CI
+(112 active Go race methods), database, eight lifecycle and five packaging cases
+pass. [Canonical proof](evidence/P11/P11-W05/manifest.json) and
+[OG15 record](phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/implementation.md)
+retain source/binary/artifact hashes, original failures and selective retries.
+
+The user's continuation supersedes the historical W04 stopping point below;
+English-only scope and parked source/corpus/language follow-up remain in force.
+Raw functional evidence is unchanged; reviewed copies isolate incidental Finder
+metadata. Android full-page screenshot duplication remains an explicit visual
+gap. Full source/India/relevance, private/product, original scenario, physical-device
+and production acceptance stays open. Original sources, scenarios, active resources
+and the other chat's P08-W02 work remain preserved. Next safe work is P08-W03 area
+drawing/editing/import/export and explicit repair preview after its prerequisites
+are read; identity integration remains deferred. No new human action or whole-unit
+lessons file is due.
+
+## Independent areas work — P08-W02 geometry/coverage/metrics (21 October 2026)
+
+P08-W02 / OG13 has a verified unmounted read-only maps/domain slice: strict
+geometry budgets, OGC topology diagnostics, exact oriented canonical coordinates,
+holes/parts, full source-bound product coverage and WGS84 area/perimeter. Nine
+native geometry inventories, six W01 draft regressions and seven ordinary area
+methods pass. Independent metric oracles cover 12°/28°; all position/part/total-hole
+L−1/L/L+1 cases, native SQL timeout, cancellation, capacity and recovery pass.
+The worker peaked at 40,452,096 bytes under its 256 MiB cap. Frozen full CI passes
+112 ordinary Go race methods, contracts, eight lifecycle and five packaging cases.
+[Canonical proof](evidence/P08/P08-W02/manifest.json) and
+[OG13 record](phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/implementation.md)
+retain exact commands/hashes, first failures and original source bytes. Foreign
+search/UI remains in its frozen scope; no current whole-workspace or browser
+acceptance is claimed.
+
+Existing drafts remain unvalidated and unpublished. W03 owns the editor and
+explicit repair/export; W04 must bind canonical validation to authorised,
+concurrent, idempotent revision saves and add lifecycle/history/point queries.
+Full original/P08-W02/OG13, identity/product, actual source/India, physical-device
+and production gates remain open. The main search chat's checkpoint and active
+releases/resources are preserved. No new human action, source follow-up or
+whole-unit lessons file is due. This chat starts no subsequent work package.
+
+## Independent areas work — P08-W01 draft/schema contracts (21 October 2026)
+
+P08-W01 / OG13 has a verified unmounted maps/schema slice: owner-derived private
+unvalidated area drafts, immutable typed name/address/attribute snapshots,
+strict JSON/Unicode/safe-number handling, adopted inclusive metadata budgets,
+actor/operation-scoped durable retries, concurrent single effects and rollback.
+Four ordinary area race methods, six native area and six database inventories,
+ten permission and ten control inventories pass. Frozen full CI passes 109
+ordinary Go race methods; the final eight-case lifecycle and five-case packaging
+inventories pass after retained selective retries. [Canonical proof](evidence/P08/P08-W01/manifest.json)
+and [OG13's record](phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/implementation.md)
+retain commands/hashes, first failures, the private provider startup allowance
+and exact predecessor proof history. Five concurrent foreign proofs remain with
+their owner; no current whole-workspace, search or rendered acceptance is claimed.
+
+The main chat's checkpoint and active releases/resources are preserved. P08-W02
+canonical geometry/coverage/geodesic validation is the next independent area
+slice. Full original P08-W01/OG13, geometry, identity/product, source, physical
+mobile and production gates remain open. No source follow-up or human request
+is added; identity remains deferred and no whole-unit lessons file is due.
+
+
+## Final English search item — verified engineering slice (21 October 2026)
+
+Per the user's latest direction, P11-W04 is scoped to **English only**; further
+language work is parked and this chat stops after this item. The inactive
+source-bound exact-name/state/address and bounded one-edit name candidate passes
+all 15 native inventories and 120 schema-checked HTTPS observations. The 38
+self-authored queries pass each declared English fixture geography's targets;
+there are zero independent judgments. Twenty automation methods, frozen-source
+full CI (109 ordinary Go race methods), the selectively retried unchanged eight
+lifecycle inventories and five packaging cases pass. Original failed runs,
+selective retries, source snapshots and hashes are retained in the
+[canonical W04 proof](evidence/P11/P11-W04/manifest.json) and
+[OG15 record](phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/implementation.md).
+
+Full W04/original scenario/product/source acceptance remains open for admitted
+actual data and the >=1,000 independently judged English queries. This is a
+verified tiny-fixture engineering result, with no mounted search release or new
+rendered/device/production claim. Future corpus review is parked with no immediate
+human action. Prior active resources/releases and the other chat's area work are
+preserved. **No next work package is started by this chat.**
+
+## Maps work — P09-W05 directions UI (21 October 2026)
+
+P09-W05 has a verified inactive directions maps slice: 80 fresh root/subpath
+browser cells cover native alternative selection, matching path/metrics/instructions,
+ordered/repeated waypoint editing, map picking, explicit truck/static/dismount
+states, cancellation/stale responses and style/retry reconstruction. Three native
+inventories, all 90 prerequisite legality cases and 12 first-party HTTP/schema
+observations pass. Current affected regressions pass: 120 map, 80 postal explorer
+and 70 foundation browser cells, 107 ordinary Go race methods, eight lifecycle
+and five packaging cases. The retained root map pass was hash-verified with only the exact final screenshot timeout change; the subpath map inventory reran. [Canonical W05 proof](evidence/P09/P09-W05/manifest.json)
+and [OG14 implementation](phased-plan/04_MapAndSpatialFeatures/OG14_RoutingAndDirections/implementation.md)
+retain commands/hashes, first failures, source snapshots and the mobile capture
+limitation. Full original/P06/save-reload/source/physical-device/production gates
+stay open; unverifiable short reverse paths are explicitly refused. P09-W06 waits
+on P04-W06/source admission. Independent P11-W03 maps/API work is already verified. Next is P11-W04 reviewed multilingual/typo/address relevance corpus;
+source follow-up stays parked and identity remains deferred.
+
+## Independent maps work — P11-W03 search coverage and language (20 October 2026)
+
+P11-W03 / OG15 has a verified inactive maps/API slice: full canonical coverage
+with holes/gaps/edges/unions, outside native reverse-result rejection, bounded
+language fallback with stable source identity, language-bound POI cursors and
+explicit unassessed confidence/unverified reverse semantics. Twelve native
+inventories / 43 schema-checked HTTPS observations pass, including all eight
+W02 regressions and independent metric oracles at two latitudes. Current shared
+search/database inputs match a private source copy whose full CI (103 ordinary
+Go race methods), eight lifecycle and five packaging cases pass. Foreign routing
+code retains its frozen scope; no current whole-workspace or browser pass is
+claimed. [OG15's record](phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/implementation.md)
+and [canonical W03 proof](evidence/P11/P11-W03/manifest.json) preserve exact
+commands/hashes, first failures, selective retries and the W02 predecessor proof.
+Full source/product/private/corpus/rendered/original acceptance remains open.
+The routing chat's main checkpoint and active releases are preserved;
+P11-W04 is the next independent search slice. Source follow-up remains parked,
+with no new human request and no whole-unit lessons file due. The current search
+proof is intact. Its historical global audit retained concurrent routing-UI hash
+mismatches; W05 records their explicit refresh with preserved proof history. Eight automation methods pass after a test-only
+startup allowance correction; first failed inventories remain recorded.
+
+## Independent maps work — P11-W02 public search and POIs (20 October 2026)
+
+P11-W02 / OG15 now has a verified inactive public maps candidate: exact
+coordinate/PIN dispatch, local source-backed forward/reverse results, typed
+feature details and bounded indexed category/bbox/nearby POI pages. Eight
+native inventories / 30 HTTPS schema observations and six current database
+inventories pass. The corrected private-copy regression passes 96 ordinary
+Go race methods/full CI, eight lifecycle and five packaging checks on frozen
+source whose discovery/database inputs match this workspace. Foreign routing
+code retains its recorded frozen scope; no current whole-workspace or browser
+pass is claimed. [OG15 implementation](phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/implementation.md)
+and [canonical W02 proof](evidence/P11/P11-W02/manifest.json) retain first
+failures, exact commands/hashes, native log-privacy correction and dependency
+isolation repair. Full private/content/ACL/product/source/corpus/scenario
+acceptance remains open. Product discovery stays unmounted. The routing chat's
+main checkpoint and active resources/releases remain preserved; P11-W03 is the
+next independent search slice. Source follow-up remains parked with no new
+human action.
+
+## Parallel maps work — P11-W01 local search index (20 October 2026)
+
+While P09-W02 is owned by the other active chat, P11-W01 / OG15 now has a
+verified inactive synthetic maps engineering slice. Eight native Nominatim
+inventories and five Go race methods pass: separate import/freeze, exact
+source/config/engine/snapshot identity, actual forward/reverse canaries,
+read-only queries, real dump/restore, wrong/stale context, candidate snapshot
+ENOSPC, restart/database-outage recovery, corruption/repair and last-good
+isolation. Full local CI passes 84 ordinary Go methods. [OG15's record](phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/implementation.md)
+and [canonical proof](evidence/P11/P11-W01/manifest.json) retain first failures,
+commands, hashes and measured resource limits. Product search routes remain
+unmounted; full W01/G-SEARCH-DATA, actual-source/relevance/coverage and original
+scenario acceptance stay open. Source follow-up remains parked; no new human
+action, active release or browser result is claimed. P11-W02 is the next
+independent public-search slice under maps-first dependencies. The routing
+chat's main checkpoint is preserved; `parallel_maps_work` records this handoff.
+
+## Faster test feedback — 20 October 2026
+
+Use `python3 scripts/testing/run.py` during edits: the fresh ordinary Go race
+inventory and small Python/model/type checks passed in 5.95 seconds, with at
+most two independent commands at once. For maps UI use
+`python3 scripts/testing/run.py --suite map`: 12 root Chromium cases passed in
+50.67 seconds, versus the retained 243.96-second five-project/60-case baseline.
+This reduces the development inventory; full CI, affected native integration
+and required browser/base-path matrices remain completion gates. Existing
+acceptance runners/configs and assertions are unchanged; no previous pass is
+silently reused. [Usage and selection limits](docs/testing/FAST-FEEDBACK.md),
+[actual commands, hashes and first failures](evidence/P03/test-runtime-optimization/20261020T095204.254607Z/report.json).
+The retained 5.95 s / 50.67 s timings describe the earlier measured inputs. The current unit selector also includes two postal guard tests; no new timing claim is made here.
+This OG04 tooling continuation did not advance the maps checkpoint; the postal graph/cache continuations below are recorded separately.
+
+## Current priority — maps first (20 October 2026)
+
+The user prioritised completing **core maps implementation before further login
+and session work**. The [revised execution schedule](docs/implementation-plan/13-MAPS-FIRST-EXECUTION.md)
+and tracker `maps_first_execution` now put public hosting/assets/map UI, postal
+exploration, routing, search/POIs, areas, metadata/saved routes and remaining map
+capabilities first. Login/session/account work, protected overlays and final
+identity/permission product integration are deferred until the maps stage finishes.
+
+**Current stop: the English P11-W04 engineering slice is verified; this chat stops as requested. Further language and subsequent implementation work is parked pending a new user request.**
+P09-W04 has a verified inactive four-profile maps slice: all 90 authored
+legality cases and 121 HTTPS observations pass for car, truck, bicycle and
+pedestrian. Directed one-way/turn/flyover/carriageway paths, conservative source
+access, dismount modes, hard ferry exclusion, exact SI truck bounds/precision,
+profile/coverage gates and cancellation/recovery are verified. Current CI has
+98 ordinary Go race methods; eight lifecycle and five packaging cases pass.
+[W04 implementation and canonical proof](phased-plan/04_MapAndSpatialFeatures/OG14_RoutingAndDirections/implementation.md)
+retain exact hashes, first failures, the isolated schema runtime and the additive
+discovery migration's prerequisite refresh. Full actual-source/India corpus,
+product/matching/original scenario and production acceptance remain open.
+The W04 run remains native/API evidence; the new W05 rendered maps slice is recorded above. Source follow-up remains parked.
+
+P09-W03 has a verified inactive synthetic coverage slice: nine native/API
+inventories and 30 HTTPS observations cover graph/source-bound immutable product
+coverage, every input and per-leg snapped endpoint, entire polyline6 segments,
+holes/gaps/inclusive edges/shared-region unions and genuine disconnected NO_ROUTE.
+Actual database stop/restart, read-only denials, strict snapshot/context budgets,
+cancellation and recovery pass. Current CI has 86 ordinary Go race methods;
+eight lifecycle and five packaging cases pass. [W03 implementation and proof](phased-plan/04_MapAndSpatialFeatures/OG14_RoutingAndDirections/implementation.md)
+retain commands, hashes and first failures. Full actual-source/admitted coverage,
+mounted product, ferry/profile/original scenario and production acceptance remain
+open; no new rendered journey or human source follow-up is claimed.
+
+P09-W02 has a verified inactive maps candidate slice: seven fresh native/API
+inventories and 55 HTTPS schema observations cover explicit car/auto mapping,
+SI/polyline conversion, ordered/repeated waypoints, immutable graph/profile
+context, strict inputs/budgets, unavailable modes/options, quota/backpressure,
+timeout/cancellation/recovery and safe telemetry. Current CI passes 84 ordinary
+Go race methods; eight lifecycle and five packaging cases pass. Prior native
+and rendered scopes are reused only after exact input/artifact checks.
+[OG14 implementation and canonical W02 proof](phased-plan/04_MapAndSpatialFeatures/OG14_RoutingAndDirections/implementation.md)
+retain the strict-empty-graph regression, schema-harness failure and separate
+concurrent-workspace invalidations. Default product routing stays unavailable;
+coverage, full profile legality, exact-edge/matching integration, identity,
+original scenarios and production acceptance remain open. W02 remains in
+progress for full acceptance; its verified maps slice supports W03.
+P09-W01 is locally verified: eight native inventories and five ordinary graph
+race methods pass on tiny owned inactive candidates. Two frozen builds produce
+identical 12,906-byte bundles; a profile-only rebuild changes release identity.
+The Go supervisor verifies graph bytes, native status and actual known-route
+endpoints before reporting candidate readiness. Corruption, wrong-graph snap,
+missing graph, stop/restart and last-good isolation are verified. Current CI
+passes 76 ordinary Go methods, with eight lifecycle and five packaging cases.
+[OG14 implementation and canonical proof](phased-plan/04_MapAndSpatialFeatures/OG14_RoutingAndDirections/implementation.md)
+retain commands, hashes, first failures and resource measurements. Product
+calculation/coverage/profile integration, full P09 scenarios, actual-source and
+production acceptance remain open. Existing rendered scopes are reused only
+after exact unchanged-input/artifact checks; no new browser result is claimed.
+P07-W06 has a verified unmounted maps/domain slice: six native inventories cover
+28 topology fixtures in both directions, independent geodesic metrics, explicit
+or finite release-pinned public postal selection, signed pages, canonical inline
+geometry, strict budgets, cancellation/recovered capacity and official-cache
+preservation. Four ordinary domain race methods and current affected regressions
+pass. Current full CI has 71 ordinary Go race methods. Prior explorer/map/foundation
+rendered results are reused only after exact unchanged input/artifact checks.
+[OG12 implementation and evidence](phased-plan/04_MapAndSpatialFeatures/OG12_BoundedSpatialRelations/implementation.md)
+retain first failures and limitations. Full W06/OG12 authenticated/private/original
+scenario acceptance remains in progress; the POST route stays unmounted. No
+source admission, new human action, active release or production claim follows.
+Continue postal/routing/search priority before areas; login/sessions stay deferred.
+P07-W04 public maps implementation is verified; full work-package acceptance awaits the original P06-W04 dependency. Verified scope: PIN search, canonical highlights, edge/corner pages,
+API lengths, keyboard selection, coverage/failure states and stale-response guards
+pass 80 fresh root/subpath browser cells. Current 120 map and 70 foundation
+regressions, CI (67 Go methods), seven model checks and scoped native proof pass.
+[Canonical W04 evidence](evidence/P07/P07-W04/manifest.json) retains first failures,
+WebKit/picker fixes and exact visual reuse. P07-W05 actual India review waits on
+P04-W06/source admission; source follow-up remains parked. Full OG11/scenarios,
+physical devices, source/rights/coverage and production gates remain open.
+P07-W03 is locally verified: seven new native inventories / 76 HTTPS schema
+observations cover actual Valkey fallback/restart, signed release-pinned pages,
+canonical inline geometry, ETags, bounds and concurrent serving snapshots.
+Current affected graph/API/telemetry/lifecycle/packaging and full CI pass (67 Go
+methods); exact-current database/import proof is reused. Four rebuilt root/subpath
+browser asset sets exactly match prior rendered runs. [Canonical W03 proof](evidence/P07/P07-W03/manifest.json)
+retains first harness failures and synthetic limits. Original full scenario,
+actual-source, rendered explorer and production gates remain open.
+P07-W02 is locally verified on tiny synthetic sources: eight native graph
+inventories, 28 topology fixtures / 56 directed classifications, independent
+GeographicLib length/gap oracles and the actual operator CLI pass. Exact
+edges/corners are symmetric and deduplicated; proximity/quality findings stay
+separate. Deterministic concurrent retries, immutable inputs, resource limits,
+role denial and cancellation/rollback pass. Current postal API, database/import,
+telemetry/lifecycle/packaging and local CI regressions pass (64 Go methods,
+54 scaffold HTTP observations). The [canonical graph proof](evidence/P07/P07-W02/manifest.json)
+and [OG11 implementation](phased-plan/04_MapAndSpatialFeatures/OG11_PostalBoundaryExplorer/implementation.md)
+retain failures and the bounded synthetic scope. No browser code or API schema
+changed; existing rendered evidence is reused in its original scope. W04 UI, actual-source admission and full scenarios remain open;
+source follow-up stays parked. P07-W01's nine native cases / 36 HTTPS observations
+continue to pass with the new migration.
+P06-W06 has a verified independent public-client slice: 80/80 fresh root/subpath
+browser cells, six Go regression methods and 48 HTTPS observations per run pass.
+Direct asset integration, z0–22/native overzoom, controls/filters/resize, exact
+128-boundary membership, viewport convergence and graphics/resource recovery
+are verified. Raw ingress confirms public requests omit the normal-navigation
+cookie canary. [OG27 evidence and limits](phased-plan/06_IntegrationAndAcceptance/OG27_IndependentHostingIntegration/implementation.md)
+retain first failures, superseded runs and the fixed mobile scale/attribution overlap.
+Full W06/private/device/source/release acceptance remains open; current product
+CI/W04 evidence is reused only after exact unchanged-input/artifact verification.
+
+P06-W04 has a verified public maps implementation slice: 120 fresh root/subpath
+browser cells, current CI and 70 foundation regressions pass. Full W04/OG09
+acceptance remains in progress for deferred private/ACL, canonical detail and
+stable administrative/postal source assertions. P06-W05 stays deferred.
+P06-W03 is locally verified at root and subpath; the execution checkpoint is authoritative.
+P06-W01 is locally verified: seven-layer synthetic archives, eight native
+inventories and current local CI pass; two isolated builds match exactly.
+P06-W02 is locally verified: ten public-hosting native inventories, 67 HTTPS
+response observations, every native tile through both archive readers, six
+current database regressions and local CI pass. Exact ranges, encoding, CORS,
+conditional/cache identity, private-source denial and outage/corruption isolation
+are verified in bounded synthetic scope.
+Continue independent maps engineering when another maps task is blocked. Existing
+P05-W01–W05 locally verified code/evidence is preserved; OG05 is not closed.
+Scoped maps implementation dependencies are recorded separately from the unchanged
+full completion/acceptance graph. Map-only proof cannot close authenticated or
+source/operator gates. Source follow-up remains parked; no new human action, full scenario pass,
+national build or active release is implied.
+
+This section supersedes earlier historical next-step notes about identity work.
+
+[Planning amendment verification](evidence/planning/maps-first/20261020T041628.578271Z/report.json): plan, contract, execution
+and maps-first dependency checks pass. All 28 locally verified work-package
+records and original scenario results are preserved; no application suite was
+rerun for this documentation-only change. First failed planning/evidence checks
+and their corrections are retained separately from the passing checks.
+
+
+**Main plan:** implementation in progress. The supplemental plan stays separate.
+
+| Work | Current result | Actual evidence |
+|---|---|---|
+| P00 / OG01 requirements and scope | Complete; 5 work packages locally verified, 16/16 contract-review cases passed | [Phase record](phased-plan/01_PlanningAndFeasibility/OG01_RequirementsAndScope/implementation.md) |
+| P01-W01 source-manifest and immutable intake | Locally verified; 18/18 source-tool tests passed | [Phase progress](phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/implementation.md) |
+| P01 source acquisition/admission | Partial; 11 postal files and seven larger OSM PBFs received/preserved, tiny actual OSM engines exercised; exact provenance/terms/full quality open, political work deferred | [Feasibility dossier](evidence/P01/feasibility-dossier.json) |
+| P02 / OG03 technology experiments | W01/W02/W04/W05/W06/W08 locally verified; five-project browser cells reconciled; physical touch/W03 and final W07 open | [Phase record](phased-plan/01_PlanningAndFeasibility/OG03_TechnologyProofAndVersionLock/implementation.md), [current evidence](evidence/P02/PROGRESS.json) |
+| P03 / OG04 engineering foundation | W01–W06 locally verified (6/6); eight native lifecycle cases pass; remaining whole-unit scenarios stay open | [Implementation and limits](phased-plan/02_PlatformAndSecurity/OG04_EngineeringFoundation/implementation.md) |
+| P04 / OG06 ingestion and quality | W01–W05 locally verified; nine acquired-object, ten postal-domain, eleven quality/review, eight OSM preparation and ten inactive-job native cases pass on tiny synthetic inputs; W06 remains open | [Implementation and evidence](phased-plan/03_DataAndReleaseEngineering/OG06_DataIngestionAndQuality/implementation.md) |
+| P07-W06 / OG12 bounded relations | Verified unmounted maps/domain slice; 6 native inventories / 28 pair fixtures / 56 directions, current affected regressions and full CI; authenticated/private/full acceptance pending | [Canonical proof](evidence/P07/P07-W06/manifest.json) |
+| P07-W04 / OG11 postal explorer | Public maps implementation verified; full work-package acceptance pending; 80 explorer, 120 map and 70 foundation browser cells, current CI and scoped native proof | [Canonical proof](evidence/P07/P07-W04/manifest.json) |
+| P07-W03 / OG11 cache/pages | Locally verified; 7 native inventories / 76 HTTPS schema observations, actual Valkey/database recovery and current affected regressions | [Canonical proof](evidence/P07/P07-W03/manifest.json) |
+| P07-W02 / OG11 exact graph | Locally verified; 8 native inventories, 28 pair fixtures / 56 directions, independent metrics, actual CLI and current affected regressions; synthetic only | [Canonical proof](evidence/P07/P07-W02/manifest.json) |
+| P07-W01 / OG11 postal APIs | Locally verified; nine native cases, 36 HTTPS responses, four postal race methods and current affected regressions pass; UI/source/full acceptance gates remain open | [Canonical proof](evidence/P07/P07-W01/manifest.json) |
+| P06-W01 / OG08 basemap archives | Locally verified; eight native inventories pass, including seven layers, exact IDs/geometry/zooms, reproducible builds and 127/128/129 feature limits | [Implementation and evidence](phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/implementation.md) |
+| P06-W02 / OG08 public hosting | Locally verified; ten native inventories, 67 HTTPS observations, exact PMTiles ranges, gzip/identity/ETag/CORS and read-only public-source checks pass | [Canonical proof](evidence/P06/P06-W02/manifest.json) |
+| P05 / OG05 identity | W01–W05 locally verified in shared engineering scope; five native recovery inventories, ten recovery / twenty identity / seventy foundation rendered cells and affected regressions pass; full feature/scenario acceptance remains open | [Identity record](phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/implementation.md) |
+
+## Required human actions
+
+1. [OG02: received files, recovered download metadata and parked source follow-up](phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/human-responsibility.md).
+2. [OG03: current environment notes](phased-plan/01_PlanningAndFeasibility/OG03_TechnologyProofAndVersionLock/HumanResponsibility/human-responsibility.md). Docker and browser permission/access are resolved. The user requested isolated reusable E2E; current browser/emulation tests are agent-owned work. Android/iPhone/desktop support is confirmed; physical-device evidence remains pending.
+
+OG04 also records the fulfilled [browser access action](phased-plan/02_PlatformAndSecurity/OG04_EngineeringFoundation/HumanResponsibility/human-responsibility.md). These files give exact steps, required outputs and affected work. No passwords,
+OTP/API keys, paid production provisioning or national builds are requested.
+
+## Verified and limited
+
+Actual commands and failed/passing run evidence are retained under `evidence/`.
+The initial P00 boundary-fixture failure and its correction are recorded in
+OG01's actual lessons. A final contract-helper classification issue was also corrected with independent field-boundary tests and all affected proof was refreshed; previous proof versions are preserved. OG02 is unfinished and has no lessons file.
+
+The earlier incomplete OSM sample is retained. A new tiny actual sample has
+2,321 nodes, 280 ways, 2 relations and zero missing references in its returned
+set; native graph/archive/route/matrix/map-matching and tile decoding support
+bounded interoperability. The user supplied 11 postal-format/preview files;
+all immutable copies match their upload hashes. Both GeoJSONs have 19,312 PINs;
+nine representation differences are valid/topologically equal in sampled
+PostGIS checks. Uploaded PMTiles serving/decoding also passed. Exact official
+provenance, source dates, terms, separate directory, full-source quality, DEM
+and source admission remain open. Commercial/public use is confirmed, with
+MapsDataApprover as the source review role. Political/coverage acquisition is
+deferred by user; no current human political-data action is requested.
+See the [detailed source review](phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/source-review-2026-10-19.md).
+
+Separately, reference-complete self-authored fixtures now build a real Valhalla
+graph and Planetiler archive. PostGIS/Martin SQL tiles and Martin archive tiles
+decode correctly. The graph/archive probes run on native arm64 and emulated
+amd64. Go compiler/runtime probes run in three platform cells. Five Python
+tooling tests and 13 editor logic tests passed, with actual type checks,
+capability findings and raw logs retained. These are supporting experiments;
+P02-W01/W04/W05/W06/W08 now have local engineering acceptance. Current isolated browser tests are recorded separately below; physical touch and final version lock remain open.
+
+The native editor rejects holes/MultiPolygon, so a thin composition prototype
+keeps those requested features in scope. Its local preview is built at
+`http://127.0.0.1:8765/`. Actual desktop pointer/keyboard and narrow-layout
+checks pass 44/44 supporting assertions, including native vertex insert/drag/delete,
+hole/multipart reload, undo/redo through style changes and invalid input. Three
+observed defects were fixed and failed evidence retained. A separate updated preview now implements new-ring operations and serialized durable component IDs with 30 passing document/vendor tests. Its current browser lifecycle and physical touch acceptance remain open. Exact graph/direction/ambiguity guards are separately verified for the routing/metadata candidate. National capacity, complete product UI, full product APIs and production deployment remain unclaimed. First-party
+application service tests: four top-level scaffold methods with 47 actual HTTP response checks; actual third-party engine probes are
+recorded separately.
+
+## Resume
+
+Read OG01 lessons and the active phase files. Check `execution/STATE.json` and
+`execution/CHECKPOINT.json`. Obtain/verify the requested inputs, retain explicit
+gates, then continue by exact task dependencies. Do not regenerate completed
+phase files or reset data. The checksum-pinned Go SDK is available under
+`.tools/go/go1.27.2-darwin-arm64/go/`; Docker is verified. Finish P02 decisions
+and required runtime/domain scenarios before dependent acceptance or final lock.
+
+Useful commands: `make contracts-check`, `make contracts-test`,
+`make source-tests`, `make doctor`, and
+`python3 tools/validate_execution.py --write-report`. Technology commands and
+their precise limits are in [the experiment README](experiments/P02/README.md).
+
+## Latest source receipt
+
+Seven actual OSM extracts (India and six regions, 3.42 GB total) now match dated
+Geofabrik checksums and have verified immutable copies/header timestamps. A
+bounded smallest-region relation scan confirms administrative boundary data.
+No national import/build or production source approval was performed. See
+[latest OSM review](phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/osm-extract-review-2026-10-19.md).
+
+## Current foundation and resume
+
+The root is now a local Git repository with nothing staged or committed. Go edge/spatial/routing and a typed React client are implemented as a foundation; no active map/data/graph is advertised. Browser build and HTTP contract checks pass; new foundation rendered UI remains unverified; browser access is available and automation is now authorised. The earlier editor browser run is historical evidence for that build. [OG04 human action steps](phased-plan/02_PlatformAndSecurity/OG04_EngineeringFoundation/HumanResponsibility/human-responsibility.md) record the access issue; backend/data/CI work continues.
+
+The local foundation preview is on 8784 with edge 8780; the old editor preview is retained. Disposable Compose fixture resources were removed. Current next work is W03 dependency/release readiness and recovery, then W04 migrations/roles/fixtures and W06 lifecycle. P02 remaining capabilities continue by exact dependencies. Source checks additionally assembled one actual regional boundary, verified its complete selected references and valid PostGIS geometry, and rejected a deliberately missing member; this does not establish full-country boundary correctness.
+
+## Latest verified continuation
+
+P02-W06 passed 19 frozen topology cases (38 directed classifications), six independent GeographicLib distance/length comparisons at 10°/30° latitude, and 21 spatial query plans over 902 geometries / 4,896 vertices. Microscopic gaps stay diagnostics, point contacts stay non-neighbours, and a positive microscopic shared edge remains an edge without rounding. Stored EWKB hashes are unchanged. The benchmark records a first query after a database restart separately from 20 warm measurements; OS/VM cache was not evicted and no national capacity is inferred. [Exact experiment and scope](evidence/P02/postal-topology/20261019T105817.972658Z/report.json).
+
+The actual local TLS fixture now verifies trusted SAN/chain, rejects mismatched Host/SNI and untrusted CA, preserves `/maps-service/` assets/API/redirects, blocks private ports by DNS and direct IP, and preserves data after database/cache stop/restore. [Raw proof](evidence/P03/tls-recovery/20261019T105907.283534Z/report.json). P03-T005/T007/T009 pass; full ready identity/data recovery and future authentication redirects remain open, so W03 is not yet accepted and W04 is not activated. No new human input is needed for continued backend/experiment work.
+
+P02-W04 is now locally verified: actual Go/native-engine profiles, matrix units, precise protobuf partial/repeated directed edge walks and conservative parallel/flyover ambiguity. [Current proof](evidence/P02/P02-W04/manifest.json). Metadata and typed controls have separate accepted engineering proofs; native matching confidence alone cannot bind metadata.
+
+P02-W05 is now locally verified: generic Go metadata storage, exact directed-interval binding and saved-path revision isolation, with native requests proving descriptive values do not change routing. [Current proof](evidence/P02/P02-W05/manifest.json). W08 explicit native controls are now locally verified; remaining browser/editor/source gates stay open.
+
+P02-W08 is locally verified from 50 native checks with pre-routing legality/current-state guards. A first weak path oracle missed a forbidden low-road segment; that acceptance was invalidated and preserved, then replaced by a stronger regression and corrected proof. [Current proof](evidence/P02/P02-W08/manifest.json). Unknown restrictions stay unsupported and conflicting preferences reject; this is not product RBAC or production routing acceptance.
+
+
+## Current local previews and remaining Phase 1 gates
+
+Planning/feasibility now has **12 of 18 work packages locally verified**:
+OG01 5/5, OG02 1/5, OG03 6/8. This count is work-package progress, not a
+percentage of total implementation effort or production readiness.
+
+- Editor lifecycle: `http://127.0.0.1:8785/`; stable part/ring identities, explicit new holes/parts, structural and vertex undo/redo, stale/invalid atomic rejection. **30 unit/vendor tests passed**; current browser/emulated lifecycle is verified, physical touch remains open. Historical 8765 editor is unchanged.
+- Tiny cartographic map: `http://127.0.0.1:8787/`; actual archive layers, matching style, pinned local fonts and native glyph coverage pass. Tile/font service: loopback 8786. Actual rendering/local runtime network is verified; limited Indic samples were visually inspected. Full typography/product acceptance remains separate.
+- Exact commands, failed attempts, hashes and flow diagrams: [OG03 implementation](phased-plan/01_PlanningAndFeasibility/OG03_TechnologyProofAndVersionLock/implementation.md).
+
+Browser access is now available after the earlier setting/tool mismatch. The
+user explicitly requested reusable E2E. No repeat permission, toggle, raw map
+upload or device/platform decision is needed for agent-owned browser checks.
+Source provenance/rights/directory/DEM and deferred political gates remain
+separate. Foundation readiness/recovery work also remains unfinished.
+
+
+## Browser setting confirmation received
+
+The user confirmed **Already enabled, still blocked** and supplied a screenshot
+showing Browser enabled. It is preserved with a verified copy hash in
+[OG03 HumanResponsibility](phased-plan/01_PlanningAndFeasibility/OG03_TechnologyProofAndVersionLock/HumanResponsibility/checklist.md).
+That explicit @Browser retry failed before opening 8765; subsequent native IAB
+interaction succeeded. The setting confirmation and effective access are now
+fulfilled. The earlier failure remains historical evidence. No repeat toggle
+or full-CDP request is needed. Isolated E2E implements the user's later request.
+
+
+## Current automation and available map data
+
+Repeatable browser work now uses `python3 scripts/e2e/run.py`, with pinned
+Chromium/Firefox/WebKit and Android/iPhone emulation, owned fixtures, zero
+retries and retained first failures. The rule is linked from every main and
+supplemental phase plan; the trackers and feature activation remain separate.
+See [the current E2E phase record](phased-plan/01_PlanningAndFeasibility/OG03_TechnologyProofAndVersionLock/implementation.md).
+
+The prior full run stopped with 39 passing cells, one failure and 20 unrun;
+selective follow-ups exposed/fixed touch-status handling and an ambiguous
+small-scale drawing fixture. Three affected Android-emulation tests passed.
+Follow-up runs now provide 58 validated passing cells and two explicit inapplicable
+emulated pointer cells, reconciled against unchanged application/test inputs.
+This is combined original/selective evidence, not a fresh full-suite pass.
+
+Actual Bengaluru streets/buildings/water render at `http://127.0.0.1:8788/`
+from the already-built tiny real OSM archive. The uploaded India PMTiles contains
+postal boundaries, not a national street basemap. Raw India OSM is also present.
+Planetiler builds vector archives, Martin serves them and MapLibre renders the
+local style/fonts. No new national build, source admission or deployment ran.
+Physical-device evidence, source rights/directory/DEM and final lock remain open.
+
+Current [canonical W02 proof](evidence/P02/P02-W02/manifest.json) accepts tiny map rendering/local assets. [Combined browser evidence](evidence/P02/e2e/20261019T134836.064497Z-combined/report.json) accepts P02-T002–T006, with first failures preserved. W03/T007 physical touch and W07 final lock remain open. No new browser permission or raw India upload is requested. Foundation readiness/recovery continues as independent ordered work.
+
+
+## Postal source follow-up parked by user
+
+On 2026-10-19 the user supplied file-properties evidence and asked to park the
+remaining source information. Saved WhereFroms metadata was recovered from six
+exact Downloads counterparts with matching uploaded-file SHA-256: Bharatlas/R2
+for the Datagov files and Kaggle storage for the other GeoJSON. The explanatory
+screenshot is preserved/hash-verified in OG02 HumanResponsibility. Remaining
+upstream official publisher/version, effective dates and exact terms review are
+deferred, not approved. No repeat source-info upload, metadata research or new
+directory acquisition is requested now. Directory purpose was explained; its
+existing planned scope remains. Independent implementation can continue.
+[Detailed findings](phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/download-properties-review-2026-10-19.md).
+
+## Directory and boundary metadata supplied after deferral
+
+The new CSV supplies the previously missing separate post-office directory:
+165,627 records, 19,586 distinct PINs. Six inspector tests and full-file independent
+count reconciliation passed. A PIN set comparison reuses the verified existing
+boundary index: 19,302 shared, 284 directory-only and ten boundary-only. Missing/
+invalid/suspect coordinates and duplicate identity candidates are recorded for
+later quality work; original values are retained. No application import ran.
+
+The new PDF supplies boundary catalogue metadata, a 2025-06-30 catalogue date and
+the label Open Government License, India. Full terms/exact-version applicability,
+effective dates and source admission remain pending. These PDF claims do not
+establish the separate CSV's metadata. Both originals/copies were SHA-256 verified;
+20 source/preview/metadata files are now recorded. Remaining follow-up stays
+parked, with no new human action requested. Main work-package/scenario acceptance
+and the research supplemental plan are unchanged.
+[New findings](phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/directory-metadata-review-2026-10-19.md).
+
+## Historical handoff: W04 migrations, roles and fixtures
+
+P03-W03 infrastructure is now locally verified: bounded Go dependency checks,
+real authenticated PostGIS/Valkey outage recovery, stale/deadline/cancellation
+safety, and refreshed private-network/TLS/base-path proof. Current foundation
+checks pass **13 top-level Go tests and 50 actual HTTP schema checks**; local CI,
+module checksum verification and the web build pass. Both deliberate CI controls
+reject their defects. Failed runs and previous proof versions remain preserved.
+[Canonical W03 proof](evidence/P03/P03-W03/manifest.json).
+
+The earlier note requiring full ready data/identity before W03 acceptance added
+a cycle: identity P05-W01 depends on W03, while source staging P04-W01 follows
+W04 which depends on W03. W03's actual acceptance is infrastructure isolation
+and proxy/TLS configuration; it is now met. Full P03-T008 ready-data/identity
+recovery and future P03-T010 authentication redirects remain open. Runtime
+release/identity checks fail closed and no map/graph/feature is advertised.
+This does not close OG04 or claim production readiness.
+
+Continue P03-W04 forward transactional migrations, least-privilege service roles
+and deterministic synthetic fixtures, then W06 by its W04/W05 dependencies.
+Reuse [the readiness automation](docs/development/READINESS.md). No new human
+action, source-info follow-up, national build, paid provisioning or replacement
+of current previews is required. P02 physical-device/final-lock and source
+admission gates remain separate. Exact evidence and retained first failures are
+in the [owning implementation record](phased-plan/02_PlatformAndSecurity/OG04_EngineeringFoundation/implementation.md#current-continuation-w03-infrastructure-accepted).
+
+## Historical handoff: W06 complete development lifecycle
+
+P03-W04 migrations, service DB roles and synthetic fixtures are now locally
+verified. OG04 has **5 of 6** work packages locally verified. Six native database
+integration cases pass, including two overlapping actual migration CLI processes,
+transactional failure recovery, independent service credential denials and
+idempotent non-overwriting fixtures. Current local CI passes **15 ordinary
+top-level Go race tests** and **50 actual HTTP schema checks**, and now compiles
+integration-tagged sources. Both deliberate CI rejection controls pass.
+
+[Canonical W04 proof](evidence/P03/P03-W04/manifest.json) and the
+[owning implementation record](phased-plan/02_PlatformAndSecurity/OG04_EngineeringFoundation/implementation.md#current-continuation-w04-migrations-roles-and-fixtures-accepted)
+retain exact commands, hashes, the failed intermediate compile and the corrected
+run. Previous canonical CI/scenario proof versions are preserved. Reusable native
+command: `make database-test` (or `python3 scripts/implementation/probe_database.py`);
+the Go operator contract and forward recovery are in
+[DATABASE.md](docs/development/DATABASE.md).
+
+Continue P03-W06 doctor/dev-up/dev-down/migrate/fixtures/validate by its accepted
+W04/W05 prerequisites. Ordinary shutdown must preserve acknowledged state;
+destructive reset must remain a distinct explicit action. Reuse the existing
+Go database tool and database/readiness automation. No new human input is needed.
+Original documents, previews and source uploads remain preserved. No map/data
+release was activated and no UI changed. Source admission, P02 physical-device/
+final-lock, ready identity/data recovery and production acceptance stay open.
+
+## Current continuation: W06 locally verified; finish remaining foundation acceptance
+
+P03-W06 now supplies `make doctor`, `dev-up`, `dev-down`, `migrate`, `fixtures`,
+`validate`, `dev-status`, explicit `dev-reset` and reusable `lifecycle-test`.
+The owned stack defaults to loopback 8790 and preserves existing previews.
+All **6 of 6** OG04 work packages have scoped local engineering acceptance;
+OG04 itself remains in progress until its required acceptance finishes.
+
+The [current native run](evidence/P03/lifecycle-commands/20261019T160448.681162Z/report.json)
+passes eight cases: missing-tool diagnosis, measured resource refusal, pinned
+boot, explicit/idempotent DB actions, persisted area/revision/geometry across
+normal shutdown, denied implicit reset, bounded cancellation and actual CI.
+The command stops in 1.1 seconds; its real DB connection releases in 1.8 seconds.
+Five foundation Python tests, 15 ordinary top-level Go race tests and 50 actual
+HTTP schema responses pass in CI. Both secret/schema rejection controls pass.
+These are native integration/CI results, not rendered browser E2E.
+
+[Canonical W06 proof](evidence/P03/P03-W06/manifest.json),
+[operator guide](docs/development/LIFECYCLE.md) and
+[owning record](phased-plan/02_PlatformAndSecurity/OG04_EngineeringFoundation/implementation.md#current-continuation-w06-development-lifecycle-accepted)
+retain commands, hashes and first failures. Prior W04/W05 proof versions remain
+in adjacent history folders; unchanged W04 native evidence was reused with the
+current CI/command documentation. No database implementation or UI changed.
+
+Next, finish independent foundation hygiene/telemetry and rendered UI acceptance.
+P03-T019 has measured resource-admission proof only; physical constrained-volume/
+VM-exhaustion variants remain open. T008 ready identity/data recovery and T010
+auth redirects await their owning integrations. P04-W01/P05-W01 are dependency
+eligible, with tiny fixtures and their exact plans required before work. No
+new human input, source follow-up, national build or paid provisioning is needed.
+Original source documents, uploads and existing resources are preserved.
+
+## Current continuation: hygiene and foundation browser acceptance
+
+P03-T016 now passes five native Git/archive/build-context/image-export cases.
+A real force-staged local-environment guard gap was fixed with an independent
+regression. The fresh foundation browser inventory passes **60/60** cells across
+five browser/emulation projects and both `/` and `/maps-service/`, with zero
+skips, automatic retries or flaky results. Desktop/emulated-iPhone screenshots
+were visually reviewed. Actual availability/retry uses the owned Go edge;
+HTTP fault tests are explicitly synthetic. The P02 map/editor suite is unchanged.
+
+[Current evidence, exact commands and retained failures](phased-plan/02_PlatformAndSecurity/OG04_EngineeringFoundation/implementation.md#current-continuation-repository-hygiene-and-foundation-ui-accepted)
+records six Python tests, 15 ordinary top-level Go race tests, 50 actual HTTP
+schema observations and both CI rejection controls. Seventeen affected canonical
+manifests were versioned/refreshed for the repository-policy change; earlier native
+database/lifecycle results are explicitly reused unchanged, not new runs.
+
+OG04 stays in progress with all six work packages locally verified. Continue
+**P03-T018 request telemetry/privacy canaries** next. Ready identity/data recovery,
+future authentication redirects, physical constrained-resource variants and
+physical devices remain open. P04-W01/P05-W01 remain dependency-eligible. No source
+follow-up, admission, national build, paid provisioning or production acceptance
+was activated. Existing previews, uploads, original documents and data are preserved.
+
+The final source guard also caught the screenshot-embedded raw browser JSON
+exceeding the source size cap. It is now ignored by Git and retained locally
+with exact manifest hashes. The affected five-case native hygiene run passed
+again; the unchanged 60-cell browser result was reused. The initial failed final
+check and both canonical-proof refresh versions remain preserved.
+
+## Current continuation: request telemetry and privacy locally verified
+
+P03-T018 now passes: safe generated request/error/trace correlation, JSON
+request/server and child-handler spans, fixed metric labels, internal metrics
+with public-proxy denial, and synthetic token/address/coordinate/metadata
+canaries. Panic/cancel/concurrent/unknown-label cases and actual loopback
+edge/spatial/routing processes are covered. Reusable command: `make telemetry-test`.
+[Implementation, exact commands, hashes and failure history](phased-plan/02_PlatformAndSecurity/OG04_EngineeringFoundation/implementation.md#current-continuation-request-telemetry-and-privacy-accepted).
+
+Current CI passes six Python methods, 18 ordinary top-level Go race methods and
+51 HTTP schema observations (50 foundation cases plus one injected panic
+endpoint). Dependency/TLS recovery, eight native lifecycle cases and five native
+hygiene cases pass. A fresh foundation browser run passes **60/60** cells with
+zero skips/automatic retries; its launch/screenshot failures and two-cell
+selective retry remain separate. The first lifecycle inventory failure caused
+by concurrent owned-fixture cleanup is retained; its independent rerun passes.
+Six unchanged native W04 database cases are reused explicitly.
+
+[Canonical T018 proof](evidence/P03/scenarios/P03-T018/manifest.json) versions
+prior P03 acceptance with current evidence. OG04 stays open for T008 ready
+identity/data, T010 auth redirects and remaining T019 constrained-resource
+variants. Continue isolated bounded T019 cases next; P04-W01/P05-W01 are also
+eligible by exact prerequisites. Distributed DB/engine traces, physical devices,
+source admission and production acceptance remain separate. Original source
+documents, uploads, previews and active resources are preserved; no new human
+input, national build or paid provisioning is required. No whole-unit lessons
+file is created.
+
+## Current continuation: bounded resource failures locally verified
+
+P03-T019 now passes five isolated native cases. A reproduced runtime-filesystem
+admission defect is fixed: doctor and build preparation check both repository
+and runtime free space before creating partial work. Real artifact staging hits
+ENOSPC on an 8 MiB tmpfs; a capped synthetic child is kernel-confirmed OOM-killed
+at 64 MiB; retry preserves the acknowledged checkpoint and exact Go artifact
+hash. Independent sentinel data, original specifications, locks and all existing
+containers are preserved. This is contained resource-failure evidence, not
+whole-host/VM exhaustion or production capacity.
+
+Affected regressions pass: **eight lifecycle cases, five native hygiene/build
+cases, seven Python tests, 18 Go race tests, 51 HTTP schema observations and both
+CI rejection controls**. No UI changed; the unchanged prior 60-cell browser
+inventory is reused explicitly. First fixture/application failures and an
+incorrect CI helper input selection remain retained separately from passing
+runs. Twenty-three affected canonical manifests were versioned/refreshed.
+
+[Canonical T019 evidence](evidence/P03/scenarios/P03-T019/manifest.json),
+[exact commands and failures](phased-plan/02_PlatformAndSecurity/OG04_EngineeringFoundation/implementation.md#current-continuation-constrained-resource-acceptance)
+and [resource/recovery guide](docs/development/RESOURCES.md) define the scope.
+Reusable command: `make resource-test`.
+
+OG04 remains open for T008 ready identity/data recovery and T010 authentication
+redirects. Continue **P04-W01 synthetic ingestion staging** under OG06 by its
+accepted P03-W04/P01-W01 prerequisites; P05-W01 is also eligible. No new human
+input, source follow-up, national build, paid provisioning or whole-unit lessons
+is required. Originals, uploads, existing previews and data are preserved.
+
+## Current continuation: acquired-object validation and staging accepted
+
+**P04-W01 is locally verified.** The Go ingestion command verifies an acquired
+object's hash before parsing, enforces tiny plain/gzip byte limits and explicit
+CRS, rejects malformed/unsafe inputs, and atomically writes candidate-scoped
+PostGIS staging. A separate restricted role has no serving-table write or
+admission/activation capability. Original geometry, canonical 4326 coordinates
+and separate display derivatives remain distinguishable.
+
+**Nine native cases pass**, covering P04-T001–T007 at the synthetic staging
+boundary, actual P01 manifest compatibility and six database-role denials.
+Compressed/plain acquired and expanded gzip L−1/L/L+1 cases pass. Actual worker
+cgroup peak is 58,097,664 bytes under a 268,435,456-byte cap; this is bounded
+fixture resource evidence. No actual India source or active product release was
+admitted. [Canonical proof](evidence/P04/P04-W01/manifest.json) and
+[commands, failures and scope](phased-plan/03_DataAndReleaseEngineering/OG06_DataIngestionAndQuality/implementation.md)
+retain the evidence.
+
+The forward migration and new ingestion role pass **six native database cases,
+eight lifecycle cases, five native hygiene/build cases, seven Python methods,
+24 ordinary Go race methods and 51 HTTP schema observations**. Affected prior
+foundation proof is versioned/refreshed. Unchanged browser and other named
+foundation implementations reuse their prior scoped evidence explicitly; no
+fresh browser run is claimed. The initial fixture-permission failure and a
+premature integrity check during proof refresh remain preserved separately.
+
+Continue **P04-W02 tiny synthetic postal entity/provenance import** under OG06.
+P04-W04/W05 are also eligible by exact prerequisites. OG04 remains open for T008
+ready identity/data and T010 authentication redirects. Source follow-up stays
+parked; no new human input, real-source import/admission, national build, paid
+provisioning or whole-unit lessons are due. Originals, uploads, existing previews,
+failed evidence and unrelated resources are preserved.
+
+## Current continuation: postal entities, provenance and coverage accepted
+
+**P04-W02 is locally verified.** The Go importer keeps offices, PINs, source
+features and polygon parts separate, retains exact source/record provenance,
+reports missing/conflicting data, rejects duplicate IDs and preserves valid holes
+and islands. Full canonical coverage checks distinguish supported coverage from
+political display and reject unsupported components without clipping.
+
+**Ten native cases pass**, including 20 actual command invocations and six
+permission denials. The fixture has four offices, four PINs, two boundary features,
+three polygon parts and two coverage regions. Measured whole-worker peak is
+37,150,720 bytes under a 268,435,456-byte cap. Reusable command:
+`make postal-import-test`. [Proof](evidence/P04/P04-W02/manifest.json) and
+[exact commands, hashes and retained attempts](phased-plan/03_DataAndReleaseEngineering/OG06_DataIngestionAndQuality/implementation.md#p04-w02-postal-domain-import-and-coverage-accepted)
+record the scope.
+
+Affected regressions pass: **nine W01 ingestion cases, six database cases, eight
+lifecycle cases, five hygiene/build cases, seven Python methods, 26 Go race
+methods and 51 HTTP schema observations**. The initial database regression caught
+two outdated migration-count assertions; its failure and corrected rerun remain
+separate. Prior foundation proofs were versioned/refreshed, and unchanged UI and
+other named implementations explicitly reuse their prior scoped evidence.
+
+Next is **P04-W03 quality and repair review** under OG06. Actual-source follow-up
+stays parked. No actual India source import/admission, national build, paid
+provisioning, production release or whole-unit lessons were performed. OG04
+T008/T010 remain open. Originals, uploads, previews and unrelated resources are
+preserved; no new human input is required.
+
+## Current continuation: quality, quarantine and explicit review accepted
+
+**P04-W03 is locally verified.** The Go QA command preserves invalid source
+geometry unchanged, creates separate repair previews and requires hash-bound
+explicit review. Split/collapse/collection output, canonical/display lineage,
+WGS84 area/perimeter and stratified state/PIN/island drift are explicit. Review
+approval cannot import, publish or admit data.
+
+**Eleven native cases pass**, with 29 actual command invocations, 13 retained
+reports and six review receipts. Tests include the 31/32/33 feature limit,
+nonfinite/range rejection, valid holes/islands, source JSON preservation, a tiny
+positive canonical edge lost in its display derivative and two-latitude metric
+oracles. Whole-worker peak: 38,662,144 bytes under a 268,435,456-byte cap.
+[Canonical proof](evidence/P04/P04-W03/manifest.json) and
+[exact commands, failures and scope](phased-plan/03_DataAndReleaseEngineering/OG06_DataIngestionAndQuality/implementation.md#p04-w03-quality-quarantine-and-explicit-review-accepted).
+Reusable command: `make quality-test`.
+
+Current CI passes seven Python methods, 30 ordinary Go race methods, integration
+compilation and 51 HTTP schema observations, plus vet/locked modules/client
+build/contracts. Prior native/browser implementation is unchanged and its
+scoped evidence is reused explicitly. Thirty-eight affected canonical manifests
+were versioned for the appended Makefile target. The first native failure
+exposed geography distance tolerance collapsing a microscopic gap to zero; the
+corrected, labelled diagnostic and all first-failure artifacts are retained.
+
+Next is **P04-W04: bounded reference-complete OSM and public feature/POI inputs**.
+W05 is also eligible. Source follow-up stays parked; no actual India import,
+source admission, national build, paid provisioning or whole-unit lessons were
+performed. W06 and OG04 T008/T010 remain open. Originals, uploads, previews and
+unrelated resources are preserved; no new human input is required.
+
+
+## Current continuation: OSM inputs and owned public subset accepted
+
+**P04-W04 is locally verified.** The bounded Go OSM XML command checks all way
+and relation references, preserves original grade/access/turn topology and
+prepares hash-pinned graph/basemap/search inputs. Its indexed inactive public
+feature/POI subset keeps type-qualified string IDs and explicit unknown fields
+across releases. Source/config/source-manifest snapshots remain exact.
+
+**Eight native cases pass**, with 14 actual command invocations. Worker peak is
+36,339,712 bytes under a 268,435,456-byte cap. Reusable command:
+`make osm-input-test`. [Proof](evidence/P04/P04-W04/manifest.json) and
+[commands, retained failures and scope](phased-plan/03_DataAndReleaseEngineering/OG06_DataIngestionAndQuality/implementation.md#p04-w04-osm-build-inputs-and-owned-public-subset-accepted).
+
+All seven affected regression suites pass: database, ingestion, postal, quality,
+lifecycle, hygiene/build and local CI. CI passes seven Python methods, 33 Go race
+methods, integration compilation and 51 HTTP schema observations plus the
+remaining locked build/contract gates. A collector-only lifecycle-report
+ambiguity was fixed by replaying retained outputs; passing suites were not
+repeated. Forty-four prior proofs were versioned for migration 0004, its test
+count/future-version update and the appended Makefile target. No rendered UI
+changed; previous scoped browser/engine evidence remains explicitly reused.
+
+Next is **P04-W05: checkpointed jobs, quotas, retry/idempotency and inactive
+candidate cleanup**. W06 still waits on W05/P01-W05. Source follow-up stays
+parked. The adapter is plain bounded XML; actual PBF/large-source import, engine
+builds, source admission and production acceptance remain open. No new human
+action, actual India import, national build, paid provisioning or whole-unit
+lessons were performed. OG04 T008/T010, originals, uploads, existing previews and
+unrelated resources remain preserved.
+
+## Current continuation: checkpointed inactive jobs accepted
+
+**P04-W05 is locally verified.** The Go job command adds durable checkpoints,
+source/config identity, concurrent/repeated job deduplication, lost-commit
+reconciliation, worker/scratch/retry quotas, explicit parser/SQL cancellation
+and owner-safe failed inactive scratch cleanup. Histories and originals remain.
+
+**Ten native cases pass**, including actual SIGKILL recovery with unchanged
+parser output, real 2 MiB tmpfs ENOSPC and retry, signal/SQL/parser deadlines,
+cross-workspace locking and preserved live synthetic serving data. Worker peak:
+43,479,040 bytes under a 268,435,456-byte cap. Reusable command:
+`make ingestion-jobs-test`. [Proof](evidence/P04/P04-W05/manifest.json) and
+[exact commands, failures, hashes and limits](phased-plan/03_DataAndReleaseEngineering/OG06_DataIngestionAndQuality/implementation.md#p04-w05-checkpointed-inactive-jobs-accepted).
+
+Current CI passes seven Python methods, 39 Go race methods, integration
+compilation and 51 HTTP schema observations plus vet/locked modules/client
+build/contracts. The Makefile change only appends the new target; 48 affected
+prior manifests were versioned. All earlier implementation inputs are unchanged
+and their scoped native/browser/engine evidence is reused explicitly. First
+failures and the intermediate passing run remain separate from the final pass.
+
+**P04-W06 remains blocked by P01-W05/source admission and rights gates.**
+Source follow-up stays parked. Next independent work is **P05-W01 under OG05:
+OIDC/BFF sessions, privileged MFA and test identities**; its P03-W02/W03
+prerequisites are accepted. No new human action is required. Other job adapters,
+actual India import, national builds, production readiness and whole-unit
+lessons remain unclaimed. OG04 T008/T010, originals, uploads, current previews,
+unrelated resources and failed evidence remain preserved.
+
+## Current continuation: OIDC/BFF identity accepted (2026-10-20)
+
+**P05-W01 is locally verified.** The Go BFF implements browser/session-bound
+one-use state, S256 PKCE and nonce, exact issuer/audience/subject/time validation,
+privileged `pwd`+`otp` MFA, secure opaque server-held cookies, session rotation,
+expiry/logout and current signer revocation. The typed browser has rendered
+Sign in/MFA/Sign out controls. Tokens do not enter browser persistent storage or
+final app URLs. Sessions are bounded and single-process; restart logs out all
+sessions. Resource grants and production identity acceptance remain separate.
+
+**Seven native cases and 20 fresh rendered identity cells pass** across five
+projects at root and `/maps-service/`. The foundation regression passes **60/60**;
+current CI passes seven Python methods, 47 ordinary Go race methods and 54 HTTP
+schema observations plus integration compilation, vet/locked modules, generated
+types/client build and contracts. Five native packaging/hygiene cases pass.
+[Canonical proof](evidence/P05/P05-W01/manifest.json) and
+[commands, failed attempts, hashes and limits](phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/implementation.md).
+Reusable commands: `make identity-test`, `python3 scripts/e2e/identity.py`, and
+`python3 scripts/e2e/identity.py --base /maps-service/` (run browser suites serially).
+
+First failures are retained: double-slash config, shared test HTTP client/cookie
+jar and race, a provider-burned code oracle, sandbox launch, fixture referrer
+policy, overlapping browser timeouts, OTP replay and an exact OTP step-boundary
+race. Per-project identities and a bounded pre-submission fresh-step wait fix
+the OTP fixtures without automatic retry or weakened MFA. Sixty prior manifests
+were versioned; current emitted frontend/edge bytes match foundation evidence,
+and unchanged scoped data/lifecycle/TLS/engine proofs are reused explicitly.
+
+Next is **P05-W02: trusted scopes, ownership/grants and separate publisher
+permissions**. W03/W04 wait for W02. P04-W06 still waits on source admission and
+P01-W05; source follow-up stays parked. OG04 T008/T010, protected mutation cases,
+full T032 grants/outbox variants, physical devices and whole-unit/production
+acceptance remain open. No new human action, actual India import, national
+build, paid provisioning, active release or whole-unit lessons were performed.
+Originals, uploads, previews, unrelated resources and all failed evidence remain.
+
+## Current continuation: trusted resource permissions accepted (2026-10-20)
+
+**P05-W02 is locally verified.** The Go authority primitive uses current trusted
+approvals and exact issuer+subject identity, derives private-draft ownership on
+the server, enforces explicit resource grants and requires separate MFA publisher
+entitlement. Domain changes, revision/epoch updates and a minimal redacted
+permission journal share one locked transaction. This journal is not the W04
+idempotent audit/outbox. Product API/representation integration remains with W03
+and the owning domains; no product mutation or real publication was activated.
+
+**Ten native BFF/PostGIS cases pass.** They cover anonymous/viewer denials,
+role/owner forgery, editor A/B isolation, granted reads/edits, separate publish
+scope, current approval/MFA/expiry, service-credential isolation, callback rollback
+and both observed SQL-lock revoke/edit orderings. The native HTTP adapter uses
+synthetic non-geographic domain documents and is compiled only for integration
+tests. T001–T004/T023 gain support at that boundary; their full product/outbox/
+representation/session procedures remain open. No new full scenario is accepted.
+[Canonical proof](evidence/P05/P05-W02/manifest.json),
+[commands, failed runs and scope](phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/implementation.md#w02-continuation-locally-verified),
+and [integration contract](docs/development/PERMISSIONS.md) retain the details.
+Reusable command: `make permissions-test`.
+
+Affected regressions pass: **six database, nine ingestion, ten postal, eleven
+quality, eight OSM, ten job, eight lifecycle and five hygiene/build cases**. The
+current locked CI passes seven Python methods, 48 ordinary Go race tests and
+54 HTTP schema observations, integration compilation, vet/modules, typed client
+generation/build and contracts. Fifty-seven prior canonical manifests were
+versioned for the appended target and migration-count/future-version assertions.
+No existing migration, browser/route/OpenAPI code or dependency lock changed;
+prior rendered/provider/TLS/readiness/telemetry/resource/engine evidence is reused
+within its original scope. No fresh browser inventory is claimed.
+
+First failures are retained: normal absence of an explicit grant wrongly
+propagated `pgx.ErrNoRows`; a parent test helper obscured a later failure; a
+statistics-barrier fixture had malformed SQL; and a database regression still
+expected four migrations. All are corrected. A later ten-case passing native
+run failed only its inventory guard when the concurrent database suite removed
+its own labelled fixture. Exact retained Docker destroy events and that suite's
+successful owner-checked cleanup reconciled the inventory without rerunning the
+passing tests or waiving another disappearance. Later suites ran serially.
+
+Next is **P05-W03**: authorisation across API/tile/search/export/history/jobs and
+scoped machine access when needed. W04 is also eligible. P04-W06 still waits on
+P01-W05/source admission; source follow-up stays parked. OG04 T008/T010, whole-unit
+acceptance, production identity/publication and physical-device gaps remain open.
+No new human action, actual India import, national build, paid provisioning,
+active release or whole-unit lessons were performed. Originals, uploads,
+previews, unrelated resources and all failed evidence remain preserved.
+
+Final review also corrected anonymous private-versus-missing read status
+disclosure. The current fresh ten-case native inventory passes the same-404
+status/body assertion without an inventory exception. Fresh lifecycle/CI/
+packaging passes; the unchanged database/data reports are reused only after
+verifying every input/artifact hash. The initial W02 proof is retained in history;
+the current canonical proof covers the correction. Next remains P05-W03.
+
+## Current continuation: shared representation authorization verified (2026-10-20)
+
+**P05-W03 is locally verified.** The shared Go boundary checks current authority
+for API/MVT/list/search/export/history and durable export jobs, uses encrypted
+actor-bound cursors and keeps responses private/no-store. Machine credentials
+have explicit worker scope, expiry/revocation/rotation and shared client quotas;
+they cannot read private user content. Actual feature adapters remain with their
+owners; default binaries keep domain adapters unmounted.
+
+**Thirteen native inventories pass**, including actual HTTPS/BFF/PostGIS,
+decoded MVT privacy, revoked link/cursor/job denial, queued-status and inclusive
+input bounds, and observed SQL barriers for both response/revoke orders.
+Reusable command: `make delivery-test`. [Canonical proof](evidence/P05/P05-W03/manifest.json)
+and [commands, hashes, review findings and limits](phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/implementation.md#w03-continuation-locally-verified).
+
+Current affected regressions pass: six database, ten W02 permission, nine
+ingestion, ten postal, eleven quality, eight OSM, ten ingestion-job, eight
+lifecycle and five packaging cases. Current CI passes seven Python methods,
+49 ordinary Go race tests, 54 HTTP schema observations and all locked
+compile/vet/client/contract gates. 58 prior proofs were
+versioned against retained source baselines and current regressions; unchanged
+rendered/provider/engine evidence is reused explicitly. No new browser inventory
+or full scenario is claimed. The original 12-case and intermediate 13-case runs
+are retained separately from the final current-input proof. A baseline-snapshot
+filename error caused the first lifecycle/CI failure; exact retained bytes now
+use .go.snapshot, and current lifecycle/CI/packaging rerun separately from the
+individually hash-verified reused native children.
+
+Next is **P05-W04**: transactional redacted audit/outbox, idempotent mutations
+and general CSRF/CORS/rate/payload controls. W05, owning feature integrations,
+OG04 T008/T010 and whole-unit/production acceptance remain open. P04-W06 still
+waits on P01-W05/source admission; source follow-up stays parked. No new human
+action, India import, national build, paid provisioning or active release was
+performed. Originals, uploads, previews, unrelated resources and all failed
+evidence remain preserved. No whole-unit lessons file is due.
+
+
+## Latest identity audit/control continuation (2026-10-20)
+
+**P05-W04 is locally verified.** Go mutation transactions now commit one
+redacted audit/outbox identity and durable actor/key/complete-command retry
+receipt with the domain effect. Retries check current access; native tests
+prove a real lost response, eight simultaneous duplicates, both revoke/replay
+SQL orderings and complete rollback after a post-event failure. Shared request
+controls enforce current-session CSRF, exact credentialed CORS, peer-IP and
+verified-actor budgets, and wire/expanded gzip limits before expensive work.
+Outbox delivery is at least once and its consumer must deduplicate event UUIDs.
+
+`make controls-test` passes **ten native inventories**. Current affected suites
+pass seven provider, ten permission, thirteen delivery, six database cases over
+seven forward migrations, all five ingestion/quality/job inventories, eight
+lifecycle and five packaging cases. Fresh rendered identity runs pass **20/20**
+at root and subpath; current CI passes **52 ordinary Go race methods**,
+seven Python methods, 54 HTTP observations and locked build/contracts checks.
+[Canonical proof](evidence/P05/P05-W04/manifest.json) and
+[implementation/limits](phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/implementation.md#w04-continuation-locally-verified)
+retain exact commands, hashes, failures, explicit fixture budgets and prior-proof
+reuse. A sandboxed browser launch failure is preserved separately from the
+permitted fresh passing inventories.
+
+Next is **P05-W05**: current revocation/inactive accounts, cache isolation and
+session failure/private-state clearing. Feature-specific adapters/full
+scenarios, distributed quota/deployment integration and whole-unit acceptance
+remain open. No full scenario, source admission, India import, production
+readiness, paid provisioning or whole-unit lessons is claimed. No new human
+input is required; source follow-up stays parked and existing resources remain
+preserved.
+
+
+## Latest continuation — P05-W05 session and private-state recovery
+
+P05-W05 is locally verified: current account checks invalidate disabled cookies;
+new server reads recheck grants; the shared client clears registered private
+state within an eight-second visible/responsive bound, clears on hidden/offline
+events and fences late responses. A rendered test exposed and verified the fix
+for sign-in after a stale expired cookie. Draft recovery is tab-memory only;
+full-page sign-in/reload discards it. Product map/edit/search adapters remain open.
+
+Five native recovery inventories and ten fresh root/subpath recovery cells pass.
+Current provider/permission/delivery/control suites pass 7/10/13/10; twenty fresh
+identity and seventy fresh foundation cells pass, with lifecycle/CI/packaging
+regressions. Exact-current database/data/job evidence is explicitly reused after
+hash verification. [Canonical proof](evidence/P05/P05-W05/manifest.json) and
+[implementation, failures and limits](phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/implementation.md#w05-continuation-locally-verified)
+preserve commands, first failures, screenshots/traces and source/build hashes.
+
+Next safe work is **P06-W01 / OG08 PublicMapHosting**, using tiny owned fixtures
+after reading its plan/checklist/validation and prerequisites. P04-W06 still waits
+on source admission/P01-W05. OG05 whole-unit/full feature/scenario acceptance,
+physical-device evidence, actual-source rights and production acceptance remain
+open. No new human input or lessons file is due. Source follow-up stays parked;
+original documents, uploads, previews and active releases remain preserved.
+
+[Final integrity checks](evidence/P05/session-final-checks/20261020T040633.024231Z/report.json)
+pass: 28 locally verified work packages, preserved scenario states and original
+source hashes. This is engineering progress, not production acceptance.
+
+
+## Latest maps continuation — P06-W01 regional archive build
+
+P06-W01 is locally verified on a tiny self-authored source: Go preparation reuses
+P04 validation, and a versioned Planetiler profile emits land, water, roads,
+buildings, boundaries, labels and POIs with exact string references. Two isolated
+builds produce the same 29 decoded tiles and identical 36,864-byte archives. Eight
+native inventories pass, including zoom/Unicode/large-ID/geometry/seam oracles,
+no-clobber, exact 127/128-feature acceptance and 129-feature whole-candidate
+rejection, invalid polygon failure and preservation checks. Current local CI passes.
+
+[Canonical proof](evidence/P06/P06-W01/manifest.json) and
+[owner record](phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/implementation.md)
+retain commands, hashes, first failures, fixes, measurements and limits. Archive
+candidates remain inactive and unadmitted. Full integrated P06 scenario states are
+unchanged; no new rendered map, actual-source coverage/rights, national build or
+production acceptance is claimed.
+
+Next is **P06-W02 / OG08 public hosting**, then W03 local styles/assets and W04
+map UI. Identity remains deferred under the maps-first policy. Source follow-up
+stays parked; no new human action or whole-unit lessons file is due.
+
+[W01 final integrity checks](evidence/P06/archive-final-checks/20261020T044812.207567Z/report.json) retain the stale derived-index check and its repair, current proof/plan/contract results and preserved sources.
+
+[W01 final integrity checks](evidence/P06/archive-final-checks/20261020T044904.485580Z/report.json) retain the stale derived-index check and its repair, current proof/plan/contract results and preserved sources.
+
+## Latest public-hosting continuation — 20 October 2026
+
+**P06-W02 is locally verified.** The bounded Go public snapshot, explicit Martin
+sources/read-only SQL, versioned TileJSON/PMTiles, trusted local HTTPS, exact
+ranges, encoding/conditional/cache/CORS and private-source denial pass ten native
+inventories with 67 HTTP observations. Every MBTiles/PMTiles tile is checked
+against the verified W01 archive. Six current database regressions and current
+CI (54 top-level Go race methods) pass. Initial protocol/setup/regression failures
+and subsequent corrections are retained. See [the phase record](phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/implementation.md)
+and [canonical proof](evidence/P06/P06-W02/manifest.json).
+
+Next is **P06-W03 local streets/dark styles and local assets**, then **P06-W04 map
+UI**. Identity/session/private-overlay integration remains deferred. Full P06
+scenarios, independent rendered client, source rights/admission, physical devices,
+national resources and production remain open. Original documents, uploads,
+previews, active-release state and failed evidence are preserved; no new human
+action or whole-unit lessons file is due.
+
+## Latest local-asset continuation — 20 October 2026
+
+**P06-W03 is locally verified.** Streets/dark styles now use local licensed
+fonts, glyphs and POI sprites with synthetic attribution and explicit unavailable
+terrain/imagery capabilities. The Go asset snapshot binds exact operator URLs
+and hashes; the typed browser verifier diagnoses missing resources and supports
+Retry. A reusable Vite helper bundles the pinned renderer worker/shared module.
+
+**40/40 fresh browser cells pass** across five projects at root and
+`/maps-service/`, including Hindi/Kannada/Latin labels, both styles and recovery
+from missing glyph/sprite/font resources. Four native Go methods, 43 HTTPS
+observations per inventory and current CI pass; CI includes seven Python,
+58 top-level Go race methods and 54 HTTP observations. Five actual screenshots
+were visually reviewed. [Canonical evidence](evidence/P06/P06-W03/manifest.json)
+and [the phase record](phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/implementation.md)
+retain exact commands, hashes, six failed attempts and their corrections.
+
+Next is **P06-W04 / OG09: product map shell, filters, inspector and map controls**.
+The validation page is scoped engineering evidence. Full integrated scenarios,
+other-script/language-wide acceptance, physical devices, actual India coverage,
+source rights/admission and production remain open. Existing identity/private
+integration stays deferred; originals, uploads, previews, unrelated resources,
+inactive releases and failed evidence remain preserved. No new human action
+or whole-unit lessons file is due.
+
+
+## P06-W04 public maps slice — 20 October 2026
+
+The actual configured product app now renders the local public map with
+Streets/Dark styles, road/POI/highway presentation filters, release-qualified
+feature inspection and a keyboard-accessible visible-feature list. Navigation,
+scale, coordinates, consent-based bounded location and safe public view links
+are implemented. The unconfigured app retains its previous unavailable-release UI.
+State/PIN/private-area and elevation/imagery capabilities remain explicitly gated.
+
+[Scoped proof](evidence/P06/P06-W04/manifest.json),
+[owner record](phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/implementation.md)
+and [acceptance receipt](evidence/P06/map-acceptance/20261020T082228.134518Z/receipt.json)
+retain two fresh 60/60 browser inventories (root/subpath), six native race methods,
+five public-state methods, 47 HTTPS observations per base, current local CI and
+70/70 foundation regressions. Browser retries are off. Earlier failed/incomplete
+and selective runs remain separate. Desktop/iOS and supplemental Android ready
+images were inspected; an earlier transient Android full-page capture is retained
+and its cause is unconfirmed. Physical-device acceptance stays open.
+
+Source documents, uploads, earlier previews, active-release state and all original
+scenario outcomes are preserved. Sixty-four earlier proofs were versioned and
+narrowly refreshed for the current shared client/CI boundary, with unchanged
+backend/native scopes reused explicitly. This creates no new historical native
+pass. W04 and OG09 remain in progress, with a separate verified public maps slice;
+all nine complete OG09 scenarios and whole-unit lessons remain pending.
+
+Next is **P06-W06 / OG27**, using the verified public slice under the maps-first
+implementation schedule. Continue independent public map integration, including
+complete gesture/viewport coverage; keep login/session/private overlays at the
+end. No actual India/source-rights/admission, national build, paid provisioning,
+production acceptance or new human action follows from these tiny fixtures.

@@ -1,0 +1,1301 @@
+{
+  "schema_version": 1,
+  "contract_revision": "1.0.0",
+  "authority": "main_plan_only",
+  "tasks": [
+    {
+      "id": "P00-W01",
+      "owner": "OG01",
+      "milestone": "P00",
+      "scope": "core",
+      "dependencies": [],
+      "external_gates": [],
+      "evidence_target": "evidence/P00/P00-W01/manifest.json"
+    },
+    {
+      "id": "P00-W02",
+      "owner": "OG01",
+      "milestone": "P00",
+      "scope": "core",
+      "dependencies": [
+        "P00-W01"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P00/P00-W02/manifest.json"
+    },
+    {
+      "id": "P00-W03",
+      "owner": "OG01",
+      "milestone": "P00",
+      "scope": "core",
+      "dependencies": [
+        "P00-W01"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P00/P00-W03/manifest.json"
+    },
+    {
+      "id": "P00-W04",
+      "owner": "OG01",
+      "milestone": "P00",
+      "scope": "core",
+      "dependencies": [
+        "P00-W01"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P00/P00-W04/manifest.json"
+    },
+    {
+      "id": "P00-W05",
+      "owner": "OG01",
+      "milestone": "P00",
+      "scope": "core",
+      "dependencies": [
+        "P00-W02",
+        "P00-W03",
+        "P00-W04"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P00/P00-W05/manifest.json"
+    },
+    {
+      "id": "P01-W01",
+      "owner": "OG02",
+      "milestone": "P01",
+      "scope": "core",
+      "dependencies": [
+        "P00-W01"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P01/P01-W01/manifest.json"
+    },
+    {
+      "id": "P01-W02",
+      "owner": "OG02",
+      "milestone": "P01",
+      "scope": "core",
+      "dependencies": [
+        "P01-W01"
+      ],
+      "external_gates": [
+        "G-POSTAL-SOURCE"
+      ],
+      "evidence_target": "evidence/P01/P01-W02/manifest.json"
+    },
+    {
+      "id": "P01-W03",
+      "owner": "OG02",
+      "milestone": "P01",
+      "scope": "core",
+      "dependencies": [
+        "P01-W01"
+      ],
+      "external_gates": [
+        "G-COVERAGE-SOURCE"
+      ],
+      "evidence_target": "evidence/P01/P01-W03/manifest.json"
+    },
+    {
+      "id": "P01-W04",
+      "owner": "OG02",
+      "milestone": "P01",
+      "scope": "core",
+      "dependencies": [
+        "P01-W01"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P01/P01-W04/manifest.json"
+    },
+    {
+      "id": "P01-W05",
+      "owner": "OG02",
+      "milestone": "P01",
+      "scope": "core",
+      "dependencies": [
+        "P01-W02",
+        "P01-W03",
+        "P01-W04"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P01/P01-W05/manifest.json"
+    },
+    {
+      "id": "P02-W01",
+      "owner": "OG03",
+      "milestone": "P02",
+      "scope": "core",
+      "dependencies": [
+        "P00-W05"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P02/P02-W01/manifest.json"
+    },
+    {
+      "id": "P02-W02",
+      "owner": "OG03",
+      "milestone": "P02",
+      "scope": "core",
+      "dependencies": [
+        "P02-W01"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P02/P02-W02/manifest.json"
+    },
+    {
+      "id": "P02-W03",
+      "owner": "OG03",
+      "milestone": "P02",
+      "scope": "core",
+      "dependencies": [
+        "P02-W01"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P02/P02-W03/manifest.json"
+    },
+    {
+      "id": "P02-W04",
+      "owner": "OG03",
+      "milestone": "P02",
+      "scope": "core",
+      "dependencies": [
+        "P02-W01"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P02/P02-W04/manifest.json"
+    },
+    {
+      "id": "P02-W05",
+      "owner": "OG03",
+      "milestone": "P02",
+      "scope": "core",
+      "dependencies": [
+        "P02-W04"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P02/P02-W05/manifest.json"
+    },
+    {
+      "id": "P02-W06",
+      "owner": "OG03",
+      "milestone": "P02",
+      "scope": "core",
+      "dependencies": [
+        "P02-W01"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P02/P02-W06/manifest.json"
+    },
+    {
+      "id": "P02-W07",
+      "owner": "OG03",
+      "milestone": "P02",
+      "scope": "core",
+      "dependencies": [
+        "P02-W02",
+        "P02-W03",
+        "P02-W04",
+        "P02-W05",
+        "P02-W06",
+        "P02-W08"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P02/P02-W07/manifest.json"
+    },
+    {
+      "id": "P02-W08",
+      "owner": "OG03",
+      "milestone": "P02",
+      "scope": "core",
+      "dependencies": [
+        "P02-W04",
+        "P02-W05"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P02/P02-W08/manifest.json"
+    },
+    {
+      "id": "P03-W01",
+      "owner": "OG04",
+      "milestone": "P03",
+      "scope": "core",
+      "dependencies": [
+        "P00-W05",
+        "P02-W01"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P03/P03-W01/manifest.json"
+    },
+    {
+      "id": "P03-W02",
+      "owner": "OG04",
+      "milestone": "P03",
+      "scope": "core",
+      "dependencies": [
+        "P03-W01"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P03/P03-W02/manifest.json"
+    },
+    {
+      "id": "P03-W03",
+      "owner": "OG04",
+      "milestone": "P03",
+      "scope": "core",
+      "dependencies": [
+        "P03-W01",
+        "P02-W01"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P03/P03-W03/manifest.json"
+    },
+    {
+      "id": "P03-W04",
+      "owner": "OG04",
+      "milestone": "P03",
+      "scope": "core",
+      "dependencies": [
+        "P03-W03"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P03/P03-W04/manifest.json"
+    },
+    {
+      "id": "P03-W05",
+      "owner": "OG04",
+      "milestone": "P03",
+      "scope": "core",
+      "dependencies": [
+        "P03-W02"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P03/P03-W05/manifest.json"
+    },
+    {
+      "id": "P03-W06",
+      "owner": "OG04",
+      "milestone": "P03",
+      "scope": "core",
+      "dependencies": [
+        "P03-W04",
+        "P03-W05"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P03/P03-W06/manifest.json"
+    },
+    {
+      "id": "P04-W01",
+      "owner": "OG06",
+      "milestone": "P04",
+      "scope": "core",
+      "dependencies": [
+        "P03-W04",
+        "P01-W01"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P04/P04-W01/manifest.json"
+    },
+    {
+      "id": "P04-W02",
+      "owner": "OG06",
+      "milestone": "P04",
+      "scope": "core",
+      "dependencies": [
+        "P04-W01"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P04/P04-W02/manifest.json"
+    },
+    {
+      "id": "P04-W03",
+      "owner": "OG06",
+      "milestone": "P04",
+      "scope": "core",
+      "dependencies": [
+        "P04-W02"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P04/P04-W03/manifest.json"
+    },
+    {
+      "id": "P04-W04",
+      "owner": "OG06",
+      "milestone": "P04",
+      "scope": "core",
+      "dependencies": [
+        "P04-W01",
+        "P02-W04"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P04/P04-W04/manifest.json"
+    },
+    {
+      "id": "P04-W05",
+      "owner": "OG06",
+      "milestone": "P04",
+      "scope": "core",
+      "dependencies": [
+        "P04-W01"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P04/P04-W05/manifest.json"
+    },
+    {
+      "id": "P04-W06",
+      "owner": "OG06",
+      "milestone": "P04",
+      "scope": "core",
+      "dependencies": [
+        "P04-W03",
+        "P04-W04",
+        "P04-W05",
+        "P01-W05"
+      ],
+      "external_gates": [
+        "G-POSTAL-SOURCE",
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS"
+      ],
+      "evidence_target": "evidence/P04/P04-W06/manifest.json"
+    },
+    {
+      "id": "P05-W01",
+      "owner": "OG05",
+      "milestone": "P05",
+      "scope": "core",
+      "dependencies": [
+        "P03-W02",
+        "P03-W03"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P05/P05-W01/manifest.json"
+    },
+    {
+      "id": "P05-W02",
+      "owner": "OG05",
+      "milestone": "P05",
+      "scope": "core",
+      "dependencies": [
+        "P05-W01",
+        "P00-W02"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P05/P05-W02/manifest.json"
+    },
+    {
+      "id": "P05-W03",
+      "owner": "OG05",
+      "milestone": "P05",
+      "scope": "core",
+      "dependencies": [
+        "P05-W02"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P05/P05-W03/manifest.json"
+    },
+    {
+      "id": "P05-W04",
+      "owner": "OG05",
+      "milestone": "P05",
+      "scope": "core",
+      "dependencies": [
+        "P05-W02"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P05/P05-W04/manifest.json"
+    },
+    {
+      "id": "P05-W05",
+      "owner": "OG05",
+      "milestone": "P05",
+      "scope": "core",
+      "dependencies": [
+        "P05-W03",
+        "P05-W04"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P05/P05-W05/manifest.json"
+    },
+    {
+      "id": "P06-W01",
+      "owner": "OG08",
+      "milestone": "P06",
+      "scope": "core",
+      "dependencies": [
+        "P02-W02",
+        "P04-W04"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P06/P06-W01/manifest.json"
+    },
+    {
+      "id": "P06-W02",
+      "owner": "OG08",
+      "milestone": "P06",
+      "scope": "core",
+      "dependencies": [
+        "P06-W01",
+        "P03-W03"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P06/P06-W02/manifest.json"
+    },
+    {
+      "id": "P06-W03",
+      "owner": "OG08",
+      "milestone": "P06",
+      "scope": "core",
+      "dependencies": [
+        "P06-W01"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P06/P06-W03/manifest.json"
+    },
+    {
+      "id": "P06-W04",
+      "owner": "OG09",
+      "milestone": "P06",
+      "scope": "core",
+      "dependencies": [
+        "P06-W02",
+        "P06-W03"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P06/P06-W04/manifest.json"
+    },
+    {
+      "id": "P06-W05",
+      "owner": "OG10",
+      "milestone": "P06",
+      "scope": "core",
+      "dependencies": [
+        "P06-W04",
+        "P05-W05"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P06/P06-W05/manifest.json"
+    },
+    {
+      "id": "P06-W06",
+      "owner": "OG27",
+      "milestone": "P06",
+      "scope": "core",
+      "dependencies": [
+        "P06-W05"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P06/P06-W06/manifest.json"
+    },
+    {
+      "id": "P07-W01",
+      "owner": "OG11",
+      "milestone": "P07",
+      "scope": "core",
+      "dependencies": [
+        "P04-W02"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P07/P07-W01/manifest.json"
+    },
+    {
+      "id": "P07-W02",
+      "owner": "OG11",
+      "milestone": "P07",
+      "scope": "core",
+      "dependencies": [
+        "P07-W01",
+        "P02-W06"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P07/P07-W02/manifest.json"
+    },
+    {
+      "id": "P07-W03",
+      "owner": "OG11",
+      "milestone": "P07",
+      "scope": "core",
+      "dependencies": [
+        "P07-W02"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P07/P07-W03/manifest.json"
+    },
+    {
+      "id": "P07-W04",
+      "owner": "OG11",
+      "milestone": "P07",
+      "scope": "core",
+      "dependencies": [
+        "P07-W03",
+        "P06-W04"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P07/P07-W04/manifest.json"
+    },
+    {
+      "id": "P07-W05",
+      "owner": "OG11",
+      "milestone": "P07",
+      "scope": "core",
+      "dependencies": [
+        "P07-W04",
+        "P04-W06"
+      ],
+      "external_gates": [
+        "G-POSTAL-SOURCE"
+      ],
+      "evidence_target": "evidence/P07/P07-W05/manifest.json"
+    },
+    {
+      "id": "P07-W06",
+      "owner": "OG12",
+      "milestone": "P07",
+      "scope": "core",
+      "dependencies": [
+        "P07-W01",
+        "P07-W02",
+        "P05-W05"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P07/P07-W06/manifest.json"
+    },
+    {
+      "id": "P08-W01",
+      "owner": "OG13",
+      "milestone": "P08",
+      "scope": "core",
+      "dependencies": [
+        "P03-W04",
+        "P05-W05"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P08/P08-W01/manifest.json"
+    },
+    {
+      "id": "P08-W02",
+      "owner": "OG13",
+      "milestone": "P08",
+      "scope": "core",
+      "dependencies": [
+        "P08-W01",
+        "P04-W02"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P08/P08-W02/manifest.json"
+    },
+    {
+      "id": "P08-W03",
+      "owner": "OG13",
+      "milestone": "P08",
+      "scope": "core",
+      "dependencies": [
+        "P08-W02",
+        "P02-W03",
+        "P06-W04"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P08/P08-W03/manifest.json"
+    },
+    {
+      "id": "P08-W04",
+      "owner": "OG13",
+      "milestone": "P08",
+      "scope": "core",
+      "dependencies": [
+        "P08-W02"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P08/P08-W04/manifest.json"
+    },
+    {
+      "id": "P08-W05",
+      "owner": "OG13",
+      "milestone": "P08",
+      "scope": "core",
+      "dependencies": [
+        "P08-W03",
+        "P08-W04",
+        "P06-W05"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P08/P08-W05/manifest.json"
+    },
+    {
+      "id": "P08-W06",
+      "owner": "OG13",
+      "milestone": "P08",
+      "scope": "core",
+      "dependencies": [
+        "P08-W05"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P08/P08-W06/manifest.json"
+    },
+    {
+      "id": "P09-W01",
+      "owner": "OG14",
+      "milestone": "P09",
+      "scope": "core",
+      "dependencies": [
+        "P04-W04",
+        "P02-W04"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P09/P09-W01/manifest.json"
+    },
+    {
+      "id": "P09-W02",
+      "owner": "OG14",
+      "milestone": "P09",
+      "scope": "core",
+      "dependencies": [
+        "P09-W01",
+        "P05-W05"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P09/P09-W02/manifest.json"
+    },
+    {
+      "id": "P09-W03",
+      "owner": "OG14",
+      "milestone": "P09",
+      "scope": "core",
+      "dependencies": [
+        "P09-W02",
+        "P04-W02"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P09/P09-W03/manifest.json"
+    },
+    {
+      "id": "P09-W04",
+      "owner": "OG14",
+      "milestone": "P09",
+      "scope": "core",
+      "dependencies": [
+        "P09-W03"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P09/P09-W04/manifest.json"
+    },
+    {
+      "id": "P09-W05",
+      "owner": "OG14",
+      "milestone": "P09",
+      "scope": "core",
+      "dependencies": [
+        "P09-W04",
+        "P06-W04"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P09/P09-W05/manifest.json"
+    },
+    {
+      "id": "P09-W06",
+      "owner": "OG14",
+      "milestone": "P09",
+      "scope": "core",
+      "dependencies": [
+        "P09-W05",
+        "P04-W06"
+      ],
+      "external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS"
+      ],
+      "evidence_target": "evidence/P09/P09-W06/manifest.json"
+    },
+    {
+      "id": "P10-W01",
+      "owner": "OG19",
+      "milestone": "P10",
+      "scope": "core",
+      "dependencies": [
+        "P03-W04",
+        "P05-W05"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P10/P10-W01/manifest.json"
+    },
+    {
+      "id": "P10-W02",
+      "owner": "OG20",
+      "milestone": "P10",
+      "scope": "core",
+      "dependencies": [
+        "P10-W01",
+        "P02-W05",
+        "P09-W04"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P10/P10-W02/manifest.json"
+    },
+    {
+      "id": "P10-W03",
+      "owner": "OG19",
+      "milestone": "P10",
+      "scope": "core",
+      "dependencies": [
+        "P10-W01",
+        "P06-W04"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P10/P10-W03/manifest.json"
+    },
+    {
+      "id": "P10-W04",
+      "owner": "OG21",
+      "milestone": "P10",
+      "scope": "core",
+      "dependencies": [
+        "P10-W01",
+        "P09-W05"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P10/P10-W04/manifest.json"
+    },
+    {
+      "id": "P10-W05",
+      "owner": "OG22",
+      "milestone": "P10",
+      "scope": "core",
+      "dependencies": [
+        "P10-W02",
+        "P10-W03",
+        "P10-W04"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P10/P10-W05/manifest.json"
+    },
+    {
+      "id": "P10-W06",
+      "owner": "OG22",
+      "milestone": "P10",
+      "scope": "core",
+      "dependencies": [
+        "P10-W05"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P10/P10-W06/manifest.json"
+    },
+    {
+      "id": "P10-W07",
+      "owner": "OG23",
+      "milestone": "P10",
+      "scope": "core",
+      "dependencies": [
+        "P02-W08",
+        "P09-W04",
+        "P10-W02",
+        "P05-W05"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P10/P10-W07/manifest.json"
+    },
+    {
+      "id": "P11-W01",
+      "owner": "OG15",
+      "milestone": "P11",
+      "scope": "core",
+      "dependencies": [
+        "P04-W04"
+      ],
+      "external_gates": [
+        "G-SEARCH-DATA"
+      ],
+      "evidence_target": "evidence/P11/P11-W01/manifest.json"
+    },
+    {
+      "id": "P11-W02",
+      "owner": "OG15",
+      "milestone": "P11",
+      "scope": "core",
+      "dependencies": [
+        "P11-W01",
+        "P07-W01",
+        "P05-W05"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P11/P11-W02/manifest.json"
+    },
+    {
+      "id": "P11-W03",
+      "owner": "OG15",
+      "milestone": "P11",
+      "scope": "core",
+      "dependencies": [
+        "P11-W02",
+        "P04-W02"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P11/P11-W03/manifest.json"
+    },
+    {
+      "id": "P11-W04",
+      "owner": "OG15",
+      "milestone": "P11",
+      "scope": "core",
+      "dependencies": [
+        "P11-W03"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P11/P11-W04/manifest.json"
+    },
+    {
+      "id": "P11-W05",
+      "owner": "OG15",
+      "milestone": "P11",
+      "scope": "core",
+      "dependencies": [
+        "P11-W04"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P11/P11-W05/manifest.json"
+    },
+    {
+      "id": "P12-W01",
+      "owner": "OG24",
+      "milestone": "P12",
+      "scope": "core",
+      "dependencies": [
+        "P07-W04",
+        "P08-W05",
+        "P09-W05",
+        "P10-W05",
+        "P11-W05"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P12/P12-W01/manifest.json"
+    },
+    {
+      "id": "P12-W02",
+      "owner": "OG16",
+      "milestone": "P12",
+      "scope": "core",
+      "dependencies": [
+        "P06-W06",
+        "P04-W06"
+      ],
+      "external_gates": [
+        "G-DEM-SOURCE"
+      ],
+      "evidence_target": "evidence/P12/P12-W02/manifest.json"
+    },
+    {
+      "id": "P12-W03",
+      "owner": "OG17",
+      "milestone": "P12",
+      "scope": "core",
+      "dependencies": [
+        "P09-W04"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P12/P12-W03/manifest.json"
+    },
+    {
+      "id": "P12-W04",
+      "owner": "OG18",
+      "milestone": "P12",
+      "scope": "core",
+      "dependencies": [
+        "P10-W06",
+        "P05-W05"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P12/P12-W04/manifest.json"
+    },
+    {
+      "id": "P12-W05",
+      "owner": "OG25",
+      "milestone": "P12",
+      "scope": "core",
+      "dependencies": [
+        "P12-W01"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P12/P12-W05/manifest.json"
+    },
+    {
+      "id": "P12-W06",
+      "owner": "OG26",
+      "milestone": "P12",
+      "scope": "core",
+      "dependencies": [
+        "P12-W01",
+        "P12-W02",
+        "P12-W03",
+        "P12-W04",
+        "P12-W05",
+        "P10-W07",
+        "P07-W06"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P12/P12-W06/manifest.json"
+    },
+    {
+      "id": "P13-W01",
+      "owner": "OG07",
+      "milestone": "P13",
+      "scope": "core",
+      "dependencies": [
+        "P04-W05",
+        "P10-W01"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P13/P13-W01/manifest.json"
+    },
+    {
+      "id": "P13-W02",
+      "owner": "OG07",
+      "milestone": "P13",
+      "scope": "core",
+      "dependencies": [
+        "P13-W01",
+        "P04-W06"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P13/P13-W02/manifest.json"
+    },
+    {
+      "id": "P13-W03",
+      "owner": "OG07",
+      "milestone": "P13",
+      "scope": "core",
+      "dependencies": [
+        "P13-W01",
+        "P09-W01",
+        "P06-W06"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P13/P13-W03/manifest.json"
+    },
+    {
+      "id": "P13-W04",
+      "owner": "OG07",
+      "milestone": "P13",
+      "scope": "core",
+      "dependencies": [
+        "P13-W01",
+        "P10-W06",
+        "P10-W07"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P13/P13-W04/manifest.json"
+    },
+    {
+      "id": "P13-W05",
+      "owner": "OG07",
+      "milestone": "P13",
+      "scope": "core",
+      "dependencies": [
+        "P13-W01",
+        "P03-W04"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P13/P13-W05/manifest.json"
+    },
+    {
+      "id": "P13-W06",
+      "owner": "OG07",
+      "milestone": "P13",
+      "scope": "core",
+      "dependencies": [
+        "P13-W02",
+        "P13-W03",
+        "P13-W04",
+        "P13-W05"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P13/P13-W06/manifest.json"
+    },
+    {
+      "id": "P14-W01",
+      "owner": "OG28",
+      "milestone": "P14",
+      "scope": "core",
+      "dependencies": [
+        "P12-W06",
+        "P13-W06"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P14/P14-W01/manifest.json"
+    },
+    {
+      "id": "P14-W02",
+      "owner": "OG28",
+      "milestone": "P14",
+      "scope": "core",
+      "dependencies": [
+        "P14-W01"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P14/P14-W02/manifest.json"
+    },
+    {
+      "id": "P14-W03",
+      "owner": "OG28",
+      "milestone": "P14",
+      "scope": "core",
+      "dependencies": [
+        "P14-W02",
+        "P14-W04"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P14/P14-W03/manifest.json"
+    },
+    {
+      "id": "P14-W04",
+      "owner": "OG28",
+      "milestone": "P14",
+      "scope": "core",
+      "dependencies": [
+        "P14-W02"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P14/P14-W04/manifest.json"
+    },
+    {
+      "id": "P14-W05",
+      "owner": "OG28",
+      "milestone": "P14",
+      "scope": "core",
+      "dependencies": [
+        "P14-W01"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P14/P14-W05/manifest.json"
+    },
+    {
+      "id": "P14-W06",
+      "owner": "OG28",
+      "milestone": "P14",
+      "scope": "core",
+      "dependencies": [
+        "P14-W03",
+        "P14-W04",
+        "P14-W05"
+      ],
+      "external_gates": [
+        "G-PRODUCTION-WORKLOAD-BUDGET"
+      ],
+      "evidence_target": "evidence/P14/P14-W06/manifest.json"
+    },
+    {
+      "id": "P15-W01",
+      "owner": "OG29",
+      "milestone": "P15",
+      "scope": "core",
+      "dependencies": [
+        "P12-W06"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P15/P15-W01/manifest.json"
+    },
+    {
+      "id": "P15-W02",
+      "owner": "OG30",
+      "milestone": "P15",
+      "scope": "core",
+      "dependencies": [
+        "P13-W06"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P15/P15-W02/manifest.json"
+    },
+    {
+      "id": "P15-W03",
+      "owner": "OG30",
+      "milestone": "P15",
+      "scope": "core",
+      "dependencies": [
+        "P15-W02",
+        "P14-W06"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P15/P15-W03/manifest.json"
+    },
+    {
+      "id": "P15-W04",
+      "owner": "OG31",
+      "milestone": "P15",
+      "scope": "core",
+      "dependencies": [
+        "P01-W05",
+        "P07-W05",
+        "P09-W06",
+        "P10-W06",
+        "P11-W04"
+      ],
+      "external_gates": [
+        "G-DATA-RIGHTS",
+        "G-PUBLICATION-RETENTION"
+      ],
+      "evidence_target": "evidence/P15/P15-W04/manifest.json"
+    },
+    {
+      "id": "P15-W05",
+      "owner": "OG32",
+      "milestone": "P15",
+      "scope": "core",
+      "dependencies": [
+        "P15-W01",
+        "P15-W02",
+        "P15-W03",
+        "P15-W04",
+        "P14-W06",
+        "P02-W07",
+        "P03-W05",
+        "P03-W06",
+        "P08-W06",
+        "P07-W06"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P15/P15-W05/manifest.json"
+    },
+    {
+      "id": "P15-W06",
+      "owner": "OG33",
+      "milestone": "P15",
+      "scope": "core",
+      "dependencies": [
+        "P15-W07"
+      ],
+      "external_gates": [
+        "G-DEPLOYMENT-AUTHORITY"
+      ],
+      "evidence_target": "evidence/P15/P15-W06/manifest.json"
+    },
+    {
+      "id": "P15-W07",
+      "owner": "OG32",
+      "milestone": "P15",
+      "scope": "core",
+      "dependencies": [
+        "P15-W05",
+        "P10-W07",
+        "P11-W05"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P15/P15-W07/manifest.json"
+    },
+    {
+      "id": "P16-W01",
+      "owner": "OG34",
+      "milestone": "P16",
+      "scope": "future_extension",
+      "dependencies": [
+        "P00-W03",
+        "P03-W04"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P16/P16-W01/manifest.json"
+    },
+    {
+      "id": "P16-W02",
+      "owner": "OG34",
+      "milestone": "P16",
+      "scope": "future_extension",
+      "dependencies": [
+        "P16-W01"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P16/P16-W02/manifest.json"
+    },
+    {
+      "id": "P16-W03",
+      "owner": "OG34",
+      "milestone": "P16",
+      "scope": "future_extension",
+      "dependencies": [
+        "P16-W02",
+        "P13-W06"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P16/P16-W03/manifest.json"
+    },
+    {
+      "id": "P16-W04",
+      "owner": "OG34",
+      "milestone": "P16",
+      "scope": "future_extension",
+      "dependencies": [
+        "P16-W03"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P16/P16-W04/manifest.json"
+    },
+    {
+      "id": "P17-W01",
+      "owner": "OG35",
+      "milestone": "P17",
+      "scope": "future_extension",
+      "dependencies": [
+        "P00-W01"
+      ],
+      "external_gates": [
+        "G-IMAGERY-RIGHTS-BUDGET"
+      ],
+      "evidence_target": "evidence/P17/P17-W01/manifest.json"
+    },
+    {
+      "id": "P17-W02",
+      "owner": "OG35",
+      "milestone": "P17",
+      "scope": "future_extension",
+      "dependencies": [
+        "P17-W01",
+        "P06-W02"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P17/P17-W02/manifest.json"
+    },
+    {
+      "id": "P17-W03",
+      "owner": "OG35",
+      "milestone": "P17",
+      "scope": "future_extension",
+      "dependencies": [
+        "P17-W02"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P17/P17-W03/manifest.json"
+    },
+    {
+      "id": "P17-W04",
+      "owner": "OG35",
+      "milestone": "P17",
+      "scope": "future_extension",
+      "dependencies": [
+        "P17-W03",
+        "P13-W06",
+        "P14-W01"
+      ],
+      "external_gates": [],
+      "evidence_target": "evidence/P17/P17-W04/manifest.json"
+    }
+  ],
+  "completion_states": [
+    "planned",
+    "in_progress",
+    "blocked",
+    "implementation_complete",
+    "locally_verified",
+    "staging_accepted",
+    "production_validated"
+  ],
+  "completion_requires": [
+    "nonempty_actual_evidence",
+    "matching_current_input_hashes",
+    "passed_applicable_acceptance",
+    "completed_dependencies",
+    "applicable_external_gates"
+  ],
+  "resume_required": [
+    "current_task_id",
+    "failed_checks",
+    "external_blockers",
+    "active_release",
+    "next_safe_action"
+  ],
+  "destructive_reset_on_resume": false,
+  "lessons_rule": "Create only after actual entire implementation-unit completion and required validation, from observed events."
+}

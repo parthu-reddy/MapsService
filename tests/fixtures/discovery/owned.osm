@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<osm version="0.6" generator="MapsService-owned-synthetic-fixture">
+  <node id="100" version="1" timestamp="2026-10-01T00:00:00Z" lat="12.98" lon="77.6">
+    <tag k="place" v="town" />
+    <tag k="name" v="Meridian Test Town" />
+  </node>
+  <node id="101" version="1" timestamp="2026-10-01T00:00:00Z" lat="12.98" lon="77.6">
+    <tag k="amenity" v="cafe" />
+    <tag k="name" v="Meridian Test Cafe" />
+    <tag k="name:kn" v="ಪರೀಕ್ಷಾ ಕೆಫೆ" />
+    <tag k="addr:street" v="Meridian Test Road" />
+    <tag k="addr:housenumber" v="7" />
+  </node>
+  <node id="102" version="1" timestamp="2026-10-01T00:00:00Z" lat="12.98" lon="77.61">
+    <tag k="amenity" v="library" />
+    <tag k="name" v="Meridian Test Library" />
+  </node>
+  <node id="103" version="1" lat="12.981" lon="77.601">
+    <tag k="amenity" v="cafe" />
+  </node>
+  <node id="104" version="1" lat="12.982" lon="77.602">
+    <tag k="amenity" v="cafe" />
+    <tag k="name" v="Meridian Test Cafe" />
+  </node>
+  <node id="110" version="1" lat="13.2" lon="77.8">
+    <tag k="amenity" v="cafe" />
+    <tag k="name" v="Outside Test Cafe" />
+  </node>
+  <node id="201" version="1" timestamp="2026-10-01T00:00:00Z" lat="12.98" lon="77.59" />
+  <node id="202" version="1" timestamp="2026-10-01T00:00:00Z" lat="12.98" lon="77.615" />
+  <node id="401" version="1" lat="12.983" lon="77.603" />
+  <node id="402" version="1" lat="12.983" lon="77.604" />
+  <node id="403" version="1" lat="12.984" lon="77.604" />
+  <node id="404" version="1" lat="12.984" lon="77.603" />
+  <way id="101" version="1">
+    <nd ref="401" />
+    <nd ref="402" />
+    <nd ref="403" />
+    <nd ref="404" />
+    <nd ref="401" />
+    <tag k="amenity" v="cafe" />
+    <tag k="name" v="Square Test Cafe" />
+  </way>
+  <way id="301" version="1" timestamp="2026-10-01T00:00:00Z">
+    <nd ref="201" />
+    <nd ref="202" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Meridian Test Road" />
+  </way>
+  <relation id="101" version="1">
+    <member type="way" ref="101" role="outer" />
+    <tag k="type" v="multipolygon" />
+    <tag k="name" v="Relation Test Area" />
+  </relation>
+</osm>

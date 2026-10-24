@@ -1,0 +1,77 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "source_feature_id": "metric-10",
+        "postal_code": "123456",
+        "state_id": "synthetic-state",
+        "review_stratum": "rural"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.123456789012,
+              10
+            ],
+            [
+              77.133456789012,
+              10
+            ],
+            [
+              77.133456789012,
+              10.01
+            ],
+            [
+              77.123456789012,
+              10.01
+            ],
+            [
+              77.123456789012,
+              10
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "source_feature_id": "metric-30",
+        "postal_code": "123456",
+        "state_id": "synthetic-state",
+        "review_stratum": "rural"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.123456789012,
+              30
+            ],
+            [
+              77.133456789012,
+              30
+            ],
+            [
+              77.133456789012,
+              30.01
+            ],
+            [
+              77.123456789012,
+              30.01
+            ],
+            [
+              77.123456789012,
+              30
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<osm version="0.6" generator="MapsService-P02-self-authored-routing-only">
+  <bounds minlat="12.96" minlon="77.58" maxlat="12.99" maxlon="77.62" />
+  <node id="1" version="1" lat="12.970" lon="77.590" />
+  <node id="2" version="1" lat="12.970" lon="77.600" />
+  <node id="3" version="1" lat="12.970" lon="77.610" />
+  <node id="4" version="1" lat="12.980" lon="77.600" />
+  <way id="101" version="1">
+    <nd ref="1" /><nd ref="2" /><nd ref="3" />
+    <tag k="highway" v="residential" /><tag k="name" v="Low Corridor" />
+    <tag k="maxspeed" v="30" /><tag k="maxheight" v="2.5" />
+    <tag k="fixture_id" v="road-101" />
+  </way>
+  <way id="102" version="1">
+    <nd ref="1" /><nd ref="4" /><nd ref="3" />
+    <tag k="highway" v="residential" /><tag k="name" v="High Corridor" />
+    <tag k="maxspeed" v="30" /><tag k="fixture_id" v="road-102" />
+  </way>
+  <way id="105" version="1"><nd ref="2" /><nd ref="4" /><tag k="highway" v="residential" /><tag k="name" v="Center Connector" /><tag k="maxspeed" v="30" /></way></osm>

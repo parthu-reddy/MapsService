@@ -1,0 +1,90 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "source_feature_id": "archipelago",
+        "postal_code": "123456",
+        "review_stratum": "rural",
+        "state_id": "s1",
+        "source_label": "official-labelled synthetic fixture"
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [
+                2,
+                2
+              ],
+              [
+                2.02,
+                2
+              ],
+              [
+                2.02,
+                2.02
+              ],
+              [
+                2,
+                2.02
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            [
+              [
+                2.005,
+                2.005
+              ],
+              [
+                2.01,
+                2.005
+              ],
+              [
+                2.01,
+                2.01
+              ],
+              [
+                2.005,
+                2.01
+              ],
+              [
+                2.005,
+                2.005
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                2.03,
+                2
+              ],
+              [
+                2.0349999999999997,
+                2
+              ],
+              [
+                2.0349999999999997,
+                2.005
+              ],
+              [
+                2.03,
+                2.005
+              ],
+              [
+                2.03,
+                2
+              ]
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

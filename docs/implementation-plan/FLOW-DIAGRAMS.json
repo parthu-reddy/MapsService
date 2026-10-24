@@ -1,0 +1,746 @@
+{
+  "schema_version": 1,
+  "scope": "planned_flows_not_implemented_runtime",
+  "diagrams": [
+    {
+      "id": "FD-P00",
+      "title": "Requirements and scope admission",
+      "phase_ids": [
+        "P00"
+      ],
+      "mermaid": "flowchart TD\n    A[\"Read original file and user clarifications\"] --> B[\"Map every requested item to stable requirement IDs\"]\n    B --> C{\"Ambiguity or source contradiction?\"}\n    C -->|Yes| D[\"Record proposed correction and affected gate\"]\n    D --> E[\"Adopt explicit scope and acceptance contract\"]\n    C -->|No| E\n    E --> F[\"Define workload, permissions and test oracles\"]\n    F --> G[\"Validate traceability and dependencies\"]\n    G --> H[\"Implementation-ready work packages; no runtime claims\"]",
+      "key_invariants": [
+        "Keep user-confirmed choices separate from recommendations and source corrections; a plan is not implemented evidence."
+      ]
+    },
+    {
+      "id": "FD-P01",
+      "title": "Source feasibility and admission",
+      "phase_ids": [
+        "P01"
+      ],
+      "mermaid": "flowchart TD\n    A[\"Find publisher resource and exact terms\"] --> B{\"Authorised acquisition succeeds?\"}\n    B -->|No| C[\"Record acquisition blocker; continue synthetic engineering\"]\n    B -->|Yes| D[\"Preserve original bytes, metadata and hash\"]\n    D --> E[\"Check authority, permission and technical sample\"]\n    E --> F{\"All required source gates pass?\"}\n    F -->|No| G[\"Quarantine or keep production admission blocked\"]\n    F -->|Yes| H[\"Admit versioned source for its declared role\"]",
+      "key_invariants": [
+        "A download, official announcement or licence assumption alone cannot establish a production-admitted dataset."
+      ]
+    },
+    {
+      "id": "FD-P02",
+      "title": "Technology feasibility before architecture lock",
+      "phase_ids": [
+        "P02"
+      ],
+      "mermaid": "flowchart TD\n    A[\"Resolve pinned versions and architectures\"] --> B[\"Run tile, editor, graph and topology fixtures\"]\n    B --> C[\"Prove road binding and explicit routing controls\"]\n    C --> D{\"Required capability and correctness pass?\"}\n    D -->|No| E[\"Capture failure; choose adapter or explicit feasibility decision\"]\n    E --> B\n    D -->|Yes| F[\"Record resource measurements and limitations\"]\n    F --> G[\"Complete W08 controls proof before W07 final lock\"]",
+      "key_invariants": [
+        "No dependency is accepted solely because an example uses it; unsupported required controls remain an open gate."
+      ]
+    },
+    {
+      "id": "FD-P03",
+      "title": "Non-destructive engineering bootstrap",
+      "phase_ids": [
+        "P03"
+      ],
+      "mermaid": "flowchart TD\n    A[\"Inspect workspace and preserve existing state\"] --> B[\"Doctor validates tools and environment\"]\n    B --> C{\"Prerequisites available?\"}\n    C -->|No| D[\"Report exact missing dependency; preserve state\"]\n    C -->|Yes| E[\"Start isolated services and least-privilege roles\"]\n    E --> F[\"Apply compatible migrations and idempotent fixtures\"]\n    F --> G[\"Exercise CI, contracts and secret checks\"]\n    G --> H[\"Restart and verify persistence; record bootstrap evidence\"]",
+      "key_invariants": [
+        "Developer commands and CI are mandatory final-acceptance ancestors; failed setup never automatically deletes volumes."
+      ]
+    },
+    {
+      "id": "FD-P04",
+      "title": "Ingest without changing active data",
+      "phase_ids": [
+        "P04"
+      ],
+      "mermaid": "flowchart TD\n    A[\"Immutable admitted source\"] --> B[\"Parse under byte, time and resource limits\"]\n    B --> C[\"Load release-scoped staging\"]\n    C --> D[\"Validate IDs, CRS, topology, rights and completeness\"]\n    D --> E{\"Quality accepted?\"}\n    E -->|No| F[\"Quarantine; preserve originals and active release\"]\n    E -->|Yes| G[\"Build canonical data and display/search/graph inputs\"]\n    G --> H[\"Checkpoint and publish compatible candidate manifest\"]",
+      "key_invariants": [
+        "Retries are idempotent and operate on inactive staging; display repair or simplification cannot replace canonical meaning."
+      ]
+    },
+    {
+      "id": "FD-P05",
+      "title": "Identity and resource authorisation",
+      "phase_ids": [
+        "P05"
+      ],
+      "mermaid": "flowchart TD\n    A[\"Incoming API, tile, search, export or job request\"] --> B{\"Public-safe operation?\"}\n    B -->|Yes| C[\"Apply public quota and safe projection\"]\n    B -->|No| D[\"Validate session or scoped machine credential\"]\n    D --> E{\"Scope, ownership and current grant allow action?\"}\n    E -->|No| F[\"Deny without private existence or data leakage\"]\n    E -->|Yes| G[\"Execute under least-privilege service role\"]\n    C --> H[\"Return scoped response; record redacted telemetry\"]\n    G --> H",
+      "key_invariants": [
+        "Browser keys and role query parameters never grant private access; revocation is checked before returning data."
+      ]
+    },
+    {
+      "id": "FD-P06",
+      "title": "Public hosting and private overlay paths",
+      "phase_ids": [
+        "P06"
+      ],
+      "mermaid": "flowchart TD\n    A[\"Browser or independent client\"] --> B[\"Fetch versioned style and source metadata\"]\n    B --> C[\"Load operator-hosted glyphs and sprites\"]\n    C --> D{\"Requested content visibility?\"}\n    D -->|Public| E[\"Martin: immutable archive or public dynamic MVT\"]\n    D -->|Private| F[\"Authenticated spatial API: current resource grants\"]\n    E --> G[\"Correct encoding, range, CORS and cache contract\"]\n    F --> H[\"Private no-store projection and revision refresh\"]\n    G --> I[\"Render with controls, filters and honest coverage\"]\n    H --> I",
+      "key_invariants": [
+        "Do not merge private records into public composite caches; schema, bounds and max zoom must match the style."
+      ]
+    },
+    {
+      "id": "FD-P07",
+      "title": "Exact postal relations and bounded diagnostics",
+      "phase_ids": [
+        "P07"
+      ],
+      "mermaid": "flowchart TD\n    A[\"Canonical valid postal polygons or bounded authorised query\"] --> B{\"Interiors overlap?\"}\n    B -->|Yes| C[\"Overlap defect; never an exact neighbour\"]\n    B -->|No| D{\"Common lineal boundary has positive length?\"}\n    D -->|Yes| E[\"Edge neighbour; geodesic shared length\"]\n    D -->|No| F{\"Boundary point contact?\"}\n    F -->|Yes| G[\"Corner contact; separate from default neighbours\"]\n    F -->|No| H[\"Disjoint or gap; optional separate metric proximity finding\"]\n    E --> I[\"Version-pinned summary or requested inline GeoJSON\"]\n    G --> I\n    H --> I",
+      "key_invariants": [
+        "Ad-hoc queries cannot mutate canonical adjacency. A gap is not a neighbour; explicit geometry requests cannot be silently downgraded."
+      ]
+    },
+    {
+      "id": "FD-P08",
+      "title": "Area edit, validation and overlay refresh",
+      "phase_ids": [
+        "P08"
+      ],
+      "mermaid": "flowchart TD\n    A[\"Approved editor draws or imports draft\"] --> B[\"Client preview, area and metadata form\"]\n    B --> C[\"Server: authorisation, limits, topology and coverage\"]\n    C --> D{\"Valid intended geometry?\"}\n    D -->|No| E[\"Return diagnostics or explicit repair preview\"]\n    E --> B\n    D -->|Yes| F[\"Check current grant, revision and idempotency; commit area, audit and outbox\"]\n    F --> G[\"Show committed authorised geometry\"]\n    G --> H[\"Refresh private overlay by revision; deduplicate events\"]",
+      "key_invariants": [
+        "Server validation is authoritative; null fields, stale edits and private access retain explicit semantics."
+      ]
+    },
+    {
+      "id": "FD-P09",
+      "title": "Route request admission and legal path selection",
+      "phase_ids": [
+        "P09"
+      ],
+      "mermaid": "flowchart TD\n    A[\"Locations, ordered waypoints and selected profile\"] --> B[\"Validate limits, coverage, time and snapping\"]\n    B --> C[\"Pin graph and supported profile/control context\"]\n    C --> D[\"Valhalla pathfinding with hard legality constraints\"]\n    D --> E{\"Legal reachable path within supported coverage?\"}\n    E -->|No| F[\"Typed no-route, coverage or dependency state\"]\n    E -->|Yes| G[\"Validate full path and derive matching instructions/metrics\"]\n    G --> H[\"Return versioned result; cancel stale UI requests\"]",
+      "key_invariants": [
+        "No unsupported profile silently becomes car routing; endpoint checks alone do not establish whole-path coverage."
+      ]
+    },
+    {
+      "id": "FD-P10",
+      "title": "Descriptive metadata versus explicit controls",
+      "phase_ids": [
+        "P10"
+      ],
+      "mermaid": "flowchart TD\n    A[\"Approved editor input\"] --> B{\"Record type?\"}\n    B -->|Descriptive metadata| C[\"Bind subject, revision, direction and interval\"]\n    C --> D[\"Validate arbitrary fields, ACL, history and publication\"]\n    D --> E[\"Enrich permitted matching route intervals after calculation\"]\n    B -->|Explicit routing control| F[\"Validate typed rule and obtain separate approval\"]\n    F --> G[\"Resolve legality, conflicts, effective time and graph version\"]\n    G --> H[\"Compile supported controls before pathfinding\"]\n    H --> I[\"Return pinned control revision or explicit unsupported/conflict error\"]",
+      "key_invariants": [
+        "Ordinary attributes remain data. Preferences never override hard road legality, and graph rebuilds cannot silently move records."
+      ]
+    },
+    {
+      "id": "FD-P11",
+      "title": "Search dispatch and POI discovery",
+      "phase_ids": [
+        "P11"
+      ],
+      "mermaid": "flowchart TD\n    A[\"Query, clicked point or POI category\"] --> B{\"Query class?\"}\n    B -->|PIN or coordinates| C[\"Deterministic first-party parser and postal lookup\"]\n    B -->|Address or place| D[\"Local forward or reverse geocoder\"]\n    B -->|POI category or nearby| E[\"Bounded indexed owned POI query\"]\n    B -->|Private content| F[\"Authorised first-party name search\"]\n    C --> G[\"Coverage, permissions, provenance and bounded result projection\"]\n    D --> G\n    E --> G\n    F --> G\n    G --> H[\"Select result or route endpoint; discard stale responses\"]",
+      "key_invariants": [
+        "Basic search is distinct from separately tested advanced autocomplete; reverse results do not prove a legal street address."
+      ]
+    },
+    {
+      "id": "FD-P12",
+      "title": "Complete workflows and guarded advanced features",
+      "phase_ids": [
+        "P12"
+      ],
+      "mermaid": "flowchart TD\n    A[\"Public or approved-editor map workflow\"] --> B[\"Search, select, inspect, edit or route\"]\n    B --> C{\"Additional capability requested?\"}\n    C -->|Terrain or elevation profile| D[\"Require admitted DEM and honest units/no-data\"]\n    C -->|Matrix, match, isochrone or stop order| E[\"Validate quotas, algorithm limits and coverage proof\"]\n    C -->|Layer administration| F[\"Authorised candidate preview and admission\"]\n    D --> G[\"Browser/mobile/accessibility and E2E verification\"]\n    E --> G\n    F --> G\n    C -->|Ordinary workflow| G\n    G --> H[\"Core journey evidence; unavailable extensions stay explicit\"]",
+      "key_invariants": [
+        "Terrain visuals are not route-height profiles; clipped isochrone output alone cannot prove path coverage."
+      ]
+    },
+    {
+      "id": "FD-P13",
+      "title": "Compatible release activation and rollback",
+      "phase_ids": [
+        "P13"
+      ],
+      "mermaid": "flowchart TD\n    A[\"New source, graph, style, search or control candidate\"] --> B[\"Build immutable artefacts and validate manifest\"]\n    B --> C[\"Rebind section/path/control references and review ambiguity\"]\n    C --> D{\"Compatibility and acceptance pass?\"}\n    D -->|No| E[\"Reject candidate; retain known-good active release\"]\n    D -->|Yes| F[\"Compare-and-swap active manifest and serving pools\"]\n    F --> G[\"Pin in-flight requests and preserve old browser assets\"]\n    G --> H{\"Operational regression?\"}\n    H -->|Yes| I[\"Revert compatible manifest/pools; retain user state\"]\n    H -->|No| J[\"Retain evidence and required rollback sets\"]",
+      "key_invariants": [
+        "Source rollback never rolls back user-created rows; multiple publishers cannot switch the same revision unnoticed."
+      ]
+    },
+    {
+      "id": "FD-P14",
+      "title": "Rated capacity and regression-safe optimisation",
+      "phase_ids": [
+        "P14"
+      ],
+      "mermaid": "flowchart TD\n    A[\"Freeze corpus, versions, hardware and arrival-rate mixture\"] --> B[\"Warm, cold, hotspot and independent service tests\"]\n    B --> C[\"Rated load, step stress, recovery and long soak\"]\n    C --> D[\"Record latency, errors, resource growth and omitted work\"]\n    D --> E{\"Correctness, privacy and performance pass?\"}\n    E -->|No| F[\"Locate bottleneck; tune or revise capacity explicitly\"]\n    F --> B\n    E -->|Yes| G[\"Real browser/device verification and measured cost envelope\"]",
+      "key_invariants": [
+        "Do not improve performance by dropping features, illegal routes, failed requests or privacy checks."
+      ]
+    },
+    {
+      "id": "FD-P15",
+      "title": "Final acceptance cannot skip core gates",
+      "phase_ids": [
+        "P15"
+      ],
+      "mermaid": "flowchart TD\n    A[\"All required core work-package evidence\"] --> B[\"Verify source checklist and full dependency closure\"]\n    B --> C[\"Review security, source rights and publication obligations\"]\n    C --> D[\"Restore actual backups and rehearse failure/TLS/rollback\"]\n    D --> E{\"Any required failure, missing evidence or external blocker?\"}\n    E -->|Yes| F[\"No-go; preserve evidence and remediate precise gate\"]\n    E -->|No| G[\"Concrete deployment/canary plan and actual operator authority\"]\n    G --> H[\"Staging readiness; production validation follows authorised traffic\"]",
+      "key_invariants": [
+        "CI, version lock, developer validation and area E2E are mandatory ancestors; planning checks do not certify the application."
+      ]
+    },
+    {
+      "id": "FD-P16",
+      "title": "Isolated future country onboarding",
+      "phase_ids": [
+        "P16"
+      ],
+      "mermaid": "flowchart TD\n    A[\"Country-specific source and product policy\"] --> B[\"Validate postal formats, coverage, language and rights\"]\n    B --> C[\"Test antimeridian, high latitude and cross-border semantics\"]\n    C --> D[\"Build isolated country candidate with quotas\"]\n    D --> E{\"Country acceptance passes?\"}\n    E -->|No| F[\"Reject new country candidate; India unaffected\"]\n    E -->|Yes| G[\"Activate approved country release and rollback plan\"]",
+      "key_invariants": [
+        "Global readiness is not a bbox-only switch; future activation does not block core India acceptance."
+      ]
+    },
+    {
+      "id": "FD-P17",
+      "title": "Lawful imagery and hybrid activation",
+      "phase_ids": [
+        "P17"
+      ],
+      "mermaid": "flowchart TD\n    A[\"Selected imagery product and exact permitted use\"] --> B{\"Rights, coverage, data and budget admitted?\"}\n    B -->|No| C[\"Keep imagery unavailable; preserve base map\"]\n    B -->|Yes| D[\"Build raster/archive or approved COG delivery\"]\n    D --> E[\"Validate CRS, no-data, date, resolution and attribution\"]\n    E --> F[\"Test hybrid labels, performance, costs and rollback\"]\n    F --> G{\"Activation approved and accepted?\"}\n    G -->|No| C\n    G -->|Yes| H[\"Publish versioned imagery capability\"]",
+      "key_invariants": [
+        "An arbitrary mounted file or pre-wired toggle is not admitted satellite imagery."
+      ]
+    },
+    {
+      "id": "FD-SYSTEM",
+      "title": "Runtime trust boundaries",
+      "phase_ids": [
+        "P03",
+        "P04",
+        "P05",
+        "P06",
+        "P09",
+        "P11"
+      ],
+      "mermaid": "flowchart TD\n    U[\"Public browser or approved editor\"] --> I[\"TLS ingress: quotas and request limits\"]\n    I --> T[\"Public Martin tile and asset delivery\"]\n    T --> A[\"Immutable admitted public archives / public read views\"]\n    I --> B[\"Edge API and secure browser session\"]\n    B --> ID[\"OIDC identity provider\"]\n    B --> S[\"Spatial service: coverage, postal, areas\"]\n    B --> R[\"Routing service: paths, road metadata and explicit controls\"]\n    B --> Q[\"Local search and owned POI adapter\"]\n    S --> DB[\"Least-privilege PostgreSQL and PostGIS\"]\n    R --> DB\n    R --> V[\"Valhalla pinned graph pool\"]\n    Q --> N[\"Local geocoder and POI index\"]\n    S --> C[\"Disposable versioned cache\"]\n    R --> C\n    J[\"Isolated acquisition and build jobs\"] --> K[\"Inactive candidates and QA\"]\n    K --> M[\"Compatible active-release manifest\"]\n    M --> A\n    M --> V\n    M --> N",
+      "key_invariants": [
+        "Private overlays use authenticated spatial reads, not the public tile cache; build workers never run on the request path."
+      ]
+    },
+    {
+      "id": "FD-WRITE",
+      "title": "Atomic write, retry and outbox",
+      "phase_ids": [
+        "P05",
+        "P08",
+        "P10",
+        "P13"
+      ],
+      "mermaid": "flowchart TD\n    A[\"Authenticated mutation with idempotency key and expected revision\"] --> B[\"Validate current grant, body, limits and domain rules\"]\n    B --> C{\"Same actor, operation and key already committed?\"}\n    C -->|Yes, same body| D[\"Reauthorise and return prior result; no duplicate effect\"]\n    C -->|Yes, changed body| E[\"409 idempotency conflict\"]\n    C -->|No| F[\"Transaction: lock revision and current authorisation epoch\"]\n    F --> G{\"Revision current?\"}\n    G -->|No| H[\"412 stale revision or 428 missing precondition\"]\n    G -->|Yes| R{\"Current grant valid and authorisation epoch matches?\"}\n    R -->|No| S[\"Deny and roll back under revoke serialisation\"]\n    R -->|Yes| I[\"Commit resource revision, audit and outbox together\"]\n    I --> J[\"Return committed response\"]\n    I --> K[\"Worker retries/deduplicates event by ID and revision\"]\n    K --> L[\"Invalidate derived data; stale events cannot resurrect withdrawn records\"]\n    J -->|Response lost| A",
+      "key_invariants": [
+        "A lost response does not mean an uncommitted mutation. Duplicate/reordered events cannot duplicate writes or re-publish stale private state.",
+        "Commit-time grant validation shares revoke serialisation; locking an epoch without validating it does not authorise a write."
+      ]
+    },
+    {
+      "id": "FD-ROUTE",
+      "title": "Route controls before selection, metadata after",
+      "phase_ids": [
+        "P05",
+        "P09",
+        "P10",
+        "P12"
+      ],
+      "mermaid": "flowchart TD\n    A[\"Route request: locations, mode and time\"] --> B[\"Admission and snap checks\"]\n    B --> C[\"Pin graph, profile and approved control revision\"]\n    C --> D[\"Validate control support, conflicts and effective time\"]\n    D --> E{\"All required controls representable and legal?\"}\n    E -->|No| F[\"Explicit typed error; never ignore a rule\"]\n    E -->|Yes| G[\"Pathfinding preserves hard road legality\"]\n    G --> H{\"Reachable full path covered?\"}\n    H -->|No| I[\"Typed no-route or out-of-coverage state\"]\n    H -->|Yes| J[\"Obtain exact same-graph directed edge intervals\"]\n    J --> K[\"Read currently authorised descriptive metadata\"]\n    K --> L[\"Return directions, metrics, scoped metadata and all relevant versions\"]",
+      "key_invariants": [
+        "Custom field names are inert unless deliberately represented as an approved typed rule. Preference cannot bypass access, direction or turn restrictions."
+      ]
+    },
+    {
+      "id": "FD-RELEASE",
+      "title": "Rebinding, review and version-safe rollback",
+      "phase_ids": [
+        "P04",
+        "P10",
+        "P13",
+        "P15"
+      ],
+      "mermaid": "flowchart TD\n    A[\"Candidate graph G2; serving graph G1 remains active\"] --> B[\"Rebind durable road/path subjects using original anchors\"]\n    B --> C{\"Association exact and reviewed?\"}\n    C -->|Yes| D[\"Write G2 binding without overwriting G1 history\"]\n    C -->|Ambiguous or missing| E[\"Review-required; no silent metadata transfer\"]\n    D --> F[\"Validate graph, control, postal, style and search compatibility\"]\n    E --> F\n    F --> G{\"Candidate meets declared readiness policy?\"}\n    G -->|No| H[\"Keep G1 release active\"]\n    G -->|Yes| I[\"Atomic manifest switch; pin each in-flight chain\"]\n    I --> J[\"Rollback manifest and pools if needed; retain user revisions\"]",
+      "key_invariants": [
+        "Metadata bindings are graph-versioned derivatives of stable subjects. An engine edge ID alone is not a durable road identifier."
+      ]
+    },
+    {
+      "id": "FD-LESSONS",
+      "title": "Phase implementation and actual lessons lifecycle",
+      "phase_ids": [
+        "P00",
+        "P03",
+        "P15"
+      ],
+      "mermaid": "flowchart TD\n    A[\"Read plan, checklist, validation and completed predecessor lessons\"] --> B[\"Implement bounded work package\"]\n    B --> C[\"Execute required validation and preserve actual evidence\"]\n    C --> D{\"Entire phase and every required work package complete?\"}\n    D -->|No| E[\"Record failure/blocker; fix and resume safely\"]\n    E --> B\n    D -->|Yes| F[\"Record actual implementation completion time\"]\n    F --> G[\"Create mistakes_and_improvements.md from observed events\"]\n    G --> H[\"Close phase handoff with evidence and prevention steps\"]\n    H --> I[\"Later phases read these actual lessons before starting\"]",
+      "key_invariants": [
+        "No mistakes file exists during planning; a speculative lesson is not an observed implementation mistake."
+      ]
+    },
+    {
+      "id": "FD-FINAL-GATE",
+      "title": "Mandatory evidence closure and independent review",
+      "phase_ids": [
+        "P02",
+        "P03",
+        "P08",
+        "P14",
+        "P15"
+      ],
+      "mermaid": "flowchart TD\n    A[\"Final dependency and source-feature audit\"] --> V[\"Final version and ADR lock\"]\n    A --> CI[\"CI and validation commands accepted\"]\n    A --> AR[\"Area E2E, mobile and abuse checks accepted\"]\n    A --> PF[\"All other mandatory core gates and external admissions\"]\n    V --> D[\"Complete evidence dossier and final crosscheck\"]\n    CI --> D\n    AR --> D\n    PF --> D\n    D --> Q{\"Any missing prerequisite or failed scenario?\"}\n    Q -->|Yes| N[\"No-go; fix the exact gate\"]\n    Q -->|No| R[\"Review concrete release, canary and rollback authority\"]",
+      "key_invariants": [
+        "The final gate checks transitive closure over every required core work package, not only narrative phase summaries."
+      ]
+    },
+    {
+      "id": "FD-OG01",
+      "title": "RequirementsAndScope ownership and acceptance",
+      "phase_ids": [
+        "P00"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P00_W01[\"P00-W01: Freeze requirement manifest with original-feature checklist, hosting additions and core/future classifications\"]\n    READY -->|Yes| P00_W01\n    P00_W02[\"P00-W02: Record public map + approved editors; define publisher/editor/owner permissions\"]\n    P00_W01 --> P00_W02\n    P00_W03[\"P00-W03: Freeze exact postal, coverage and extensible metadata semantics\"]\n    P00_W01 --> P00_W03\n    P00_W04[\"P00-W04: Define workload tiers, payloads, device profile and source-date expectations\"]\n    P00_W01 --> P00_W04\n    P00_W05[\"P00-W05: Produce initial ADRs, blocker ledger, task/evidence schema and completion states\"]\n    P00_W02 --> P00_W05\n    P00_W03 --> P00_W05\n    P00_W04 --> P00_W05\n    P00_W05 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG02",
+      "title": "SourceFeasibilityAndRights ownership and acceptance",
+      "phase_ids": [
+        "P01"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P01_W01[\"P01-W01: Create source/resource/licence manifest schema and immutable storage convention\"]\n    READY -->|Yes| P01_W01\n    P01_W02[\"P01-W02: Acquire official postal directory/boundary resource and exact metadata/terms\"]\n    P01_W01 --> P01_W02\n    P01_W03[\"P01-W03: Acquire approved coverage/political and administrative data\"]\n    P01_W01 --> P01_W03\n    P01_W04[\"P01-W04: Admit OSM/auxiliary/DEM samples and define optional metadata import/source intake\"]\n    P01_W01 --> P01_W04\n    P01_W05[\"P01-W05: Produce feasibility dossier: counts, sample geography, costs and source blockers\"]\n    P01_W02 --> P01_W05\n    P01_W03 --> P01_W05\n    P01_W04 --> P01_W05\n    P01_W05 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG03",
+      "title": "TechnologyProofAndVersionLock ownership and acceptance",
+      "phase_ids": [
+        "P02"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P02_W01[\"P02-W01: Resolve dependency versions/digests and local/production architecture matrix\"]\n    READY -->|Yes| P02_W01\n    P02_W02[\"P02-W02: Build and render a tiny Planetiler archive through Martin with matching styles\"]\n    P02_W01 --> P02_W02\n    P02_W03[\"P02-W03: Exercise Terra Draw adapter against the pinned MapLibre pair\"]\n    P02_W01 --> P02_W03\n    P02_W04[\"P02-W04: Test Valhalla routes, matching, matrix and route-edge extraction on fixtures\"]\n    P02_W01 --> P02_W04\n    P02_W05[\"P02-W05: Prove extensible metadata and road-section association on parallel-road/flyover/partial-edge fixtures\"]\n    P02_W04 --> P02_W05\n    P02_W06[\"P02-W06: Measure postal exact-topology candidates and small representative spatial queries\"]\n    P02_W01 --> P02_W06\n    P02_W07[\"P02-W07: Record ADRs, limitations, reproducible commands and version lock\"]\n    P02_W02 --> P02_W07\n    P02_W03 --> P02_W07\n    P02_W04 --> P02_W07\n    P02_W05 --> P02_W07\n    P02_W06 --> P02_W07\n    P02_W08 --> P02_W07\n    P02_W08[\"P02-W08: Prove explicit original routing controls on known alternate-corridor fixtures using the pinned engine\"]\n    P02_W04 --> P02_W08\n    P02_W05 --> P02_W08\n    P02_W07 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG04",
+      "title": "EngineeringFoundation ownership and acceptance",
+      "phase_ids": [
+        "P03"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P03_W01[\"P03-W01: Initialise repository, navigation/progress records, formatting and dependency locks\"]\n    READY -->|Yes| P03_W01\n    P03_W02[\"P03-W02: Scaffold edge/spatial/routing services, web client and typed OpenAPI contract\"]\n    P03_W01 --> P03_W02\n    P03_W03[\"P03-W03: Add Compose networks, volumes, readiness and deployment DNS/TLS/proxy configuration contract\"]\n    P03_W01 --> P03_W03\n    P03_W04[\"P03-W04: Add forward SQL migrations, service DB roles and deterministic fixture seed\"]\n    P03_W03 --> P03_W04\n    P03_W05[\"P03-W05: Add CI, build/lint/unit/contract checks, dependency/secret scanning and evidence output\"]\n    P03_W02 --> P03_W05\n    P03_W06[\"P03-W06: Implement/document doctor, dev-up/down, migrate, fixtures and validate commands\"]\n    P03_W04 --> P03_W06\n    P03_W05 --> P03_W06\n    P03_W06 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG05",
+      "title": "IdentityAndResourcePermissions ownership and acceptance",
+      "phase_ids": [
+        "P05"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P05_W01[\"P05-W01: Configure OIDC/BFF sessions, privileged MFA and test identities\"]\n    READY -->|Yes| P05_W01\n    P05_W02[\"P05-W02: Implement scopes, ownership/grants and separate publisher permissions\"]\n    P05_W01 --> P05_W02\n    P05_W03[\"P05-W03: Add authorisation to API/tile/search/export/history/jobs and scoped machine-client access when needed\"]\n    P05_W02 --> P05_W03\n    P05_W04[\"P05-W04: Add redacted audit/outbox events, CSRF/CORS and rate/payload controls\"]\n    P05_W02 --> P05_W04\n    P05_W05[\"P05-W05: Verify revocation, inactive accounts, cache isolation and session failure UX\"]\n    P05_W03 --> P05_W05\n    P05_W04 --> P05_W05\n    P05_W05 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG06",
+      "title": "DataIngestionAndQuality ownership and acceptance",
+      "phase_ids": [
+        "P04"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P04_W01[\"P04-W01: Implement acquired-object validation, checksums and release-scoped staging\"]\n    READY -->|Yes| P04_W01\n    P04_W02[\"P04-W02: Import postal directory, boundaries and coverage with provenance\"]\n    P04_W01 --> P04_W02\n    P04_W03[\"P04-W03: Add quality/repair-review workflow, geometry metrics and stratified review report\"]\n    P04_W02 --> P04_W03\n    P04_W04[\"P04-W04: Prepare reference-complete OSM, graph/basemap/search inputs and owned indexed public feature/POI subset\"]\n    P04_W01 --> P04_W04\n    P04_W05[\"P04-W05: Add checkpointed jobs, quotas, retry/idempotency and inactive-release cleanup\"]\n    P04_W01 --> P04_W05\n    P04_W06[\"P04-W06: Produce admitted source release manifests and compatible dataset pointers\"]\n    P04_W03 --> P04_W06\n    P04_W04 --> P04_W06\n    P04_W05 --> P04_W06\n    P04_W06 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG07",
+      "title": "UpdatesAndCompatibleRollback ownership and acceptance",
+      "phase_ids": [
+        "P13"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P13_W01[\"P13-W01: Implement compatible release-set manifest and atomic active pointer\"]\n    READY -->|Yes| P13_W01\n    P13_W02[\"P13-W02: Automate candidate builds, QA, freshness checks and source-change reports\"]\n    P13_W01 --> P13_W02\n    P13_W03[\"P13-W03: Implement blue/green graph/tile/search pools and client release pinning\"]\n    P13_W01 --> P13_W03\n    P13_W04[\"P13-W04: Implement section/path rebinding and review queue for graph upgrades\"]\n    P13_W01 --> P13_W04\n    P13_W05[\"P13-W05: Add expand/migrate/contract database upgrade and application rollback tests\"]\n    P13_W01 --> P13_W05\n    P13_W06[\"P13-W06: Execute update, bad-release rejection and rollback drill\"]\n    P13_W02 --> P13_W06\n    P13_W03 --> P13_W06\n    P13_W04 --> P13_W06\n    P13_W05 --> P13_W06\n    P13_W06 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG08",
+      "title": "PublicMapHosting ownership and acceptance",
+      "phase_ids": [
+        "P06"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P06_W01[\"P06-W01: Implement tile schema/profile and reproducible regional archive build\"]\n    READY -->|Yes| P06_W01\n    P06_W02[\"P06-W02: Configure Martin public sources, versioned hosting URLs, ingress, TileJSON, encoding, CORS and cache headers\"]\n    P06_W01 --> P06_W02\n    P06_W03[\"P06-W03: Bundle streets/dark styles, fonts, glyphs, sprites and attribution\"]\n    P06_W01 --> P06_W03\n    P06_W02 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    P06_W03 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG09",
+      "title": "MapExperienceAndFeatureInspection ownership and acceptance",
+      "phase_ids": [
+        "P06"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P06_W04[\"P06-W04: Implement map shell, filters, feature/POI inspector, navigation/scale/coordinate/location controls and capabilities\"]\n    READY -->|Yes| P06_W04\n    P06_W04 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG10",
+      "title": "PrivateOverlays ownership and acceptance",
+      "phase_ids": [
+        "P06"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P06_W05[\"P06-W05: Add private overlay adapter, revision refresh and style-switch reconstruction\"]\n    READY -->|Yes| P06_W05\n    P06_W05 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG11",
+      "title": "PostalBoundaryExplorer ownership and acceptance",
+      "phase_ids": [
+        "P07"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P07_W01[\"P07-W01: Implement code/directory/geometry states and country-qualified APIs\"]\n    READY -->|Yes| P07_W01\n    P07_W02[\"P07-W02: Build exact relationship graph, corner relations and separate quality diagnostics\"]\n    P07_W01 --> P07_W02\n    P07_W03[\"P07-W03: Implement versioned cache/fallback, query bounds and response schemas\"]\n    P07_W02 --> P07_W03\n    P07_W04[\"P07-W04: Build select/search/highlight/sidebar neighbour explorer\"]\n    P07_W03 --> P07_W04\n    P07_W05[\"P07-W05: Review actual India sample pairs and establish production acceptance set\"]\n    P07_W04 --> P07_W05\n    P07_W05 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG12",
+      "title": "BoundedSpatialRelations ownership and acceptance",
+      "phase_ids": [
+        "P07"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P07_W06[\"P07-W06: Implement authenticated bounded ad-hoc spatial relations and explicit inline neighbour GeoJSON\"]\n    READY -->|Yes| P07_W06\n    P07_W06 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG13",
+      "title": "CustomAreas ownership and acceptance",
+      "phase_ids": [
+        "P08"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P08_W01[\"P08-W01: Add area/revision/grant schemas and typed name/address/metadata contracts\"]\n    READY -->|Yes| P08_W01\n    P08_W02[\"P08-W02: Implement server geometry/coverage validation and geodesic metrics\"]\n    P08_W01 --> P08_W02\n    P08_W03[\"P08-W03: Implement drawing, edits, undo, import/export and repair preview\"]\n    P08_W02 --> P08_W03\n    P08_W04[\"P08-W04: Add CRUD/history, optimistic concurrency, archive/restore and point queries\"]\n    P08_W02 --> P08_W04\n    P08_W05[\"P08-W05: Integrate authorised overlays, read-your-write and permission-aware UI\"]\n    P08_W03 --> P08_W05\n    P08_W04 --> P08_W05\n    P08_W06[\"P08-W06: Run area E2E, mobile/keyboard and complexity/abuse acceptance\"]\n    P08_W05 --> P08_W06\n    P08_W06 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG14",
+      "title": "RoutingAndDirections ownership and acceptance",
+      "phase_ids": [
+        "P09"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P09_W01[\"P09-W01: Build versioned graph artefacts and candidate serving pool\"]\n    READY -->|Yes| P09_W01\n    P09_W02[\"P09-W02: Implement bounded first-party routing adapter and capability discovery\"]\n    P09_W01 --> P09_W02\n    P09_W03[\"P09-W03: Implement input/snapped/path coverage and no-route states\"]\n    P09_W02 --> P09_W03\n    P09_W04[\"P09-W04: Validate auto, truck, bicycle and pedestrian profiles; optional motorcycle separately\"]\n    P09_W03 --> P09_W04\n    P09_W05[\"P09-W05: Build route panel, alternatives, instructions, waypoint editing and cancellation\"]\n    P09_W04 --> P09_W05\n    P09_W06[\"P09-W06: Run reviewed India route corpus and short/long/dense/unreachable measurements\"]\n    P09_W05 --> P09_W06\n    P09_W06 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG15",
+      "title": "LocationSearchAndPOIs ownership and acceptance",
+      "phase_ids": [
+        "P11"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P11_W01[\"P11-W01: Build separately managed local geocoder/index release\"]\n    READY -->|Yes| P11_W01\n    P11_W02[\"P11-W02: Implement coordinate/PIN/content/place/address dispatch, feature details and bounded category/nearby POI discovery\"]\n    P11_W01 --> P11_W02\n    P11_W03[\"P11-W03: Add coverage enforcement, language preferences and source/confidence labels\"]\n    P11_W02 --> P11_W03\n    P11_W04[\"P11-W04: Build reviewed multilingual/typo/address corpus and tune relevance\"]\n    P11_W03 --> P11_W04\n    P11_W05[\"P11-W05: Complete basic suggestion/result selection, cancellation and route-endpoint integration; decide advanced autocomplete separately\"]\n    P11_W04 --> P11_W05\n    P11_W05 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG16",
+      "title": "TerrainAndHillshade ownership and acceptance",
+      "phase_ids": [
+        "P12"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P12_W02[\"P12-W02: Add admitted terrain/hillshade assets and honest imagery capability state\"]\n    READY -->|Yes| P12_W02\n    P12_W02 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG17",
+      "title": "BoundedRoutingAnalyses ownership and acceptance",
+      "phase_ids": [
+        "P12"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P12_W03[\"P12-W03: Expose bounded matrix, isochrone, matching, stop ordering and data-gated route elevation profiles\"]\n    READY -->|Yes| P12_W03\n    P12_W03 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG18",
+      "title": "SourceLayerStyleAdministration ownership and acceptance",
+      "phase_ids": [
+        "P12"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P12_W04[\"P12-W04: Implement source/layer/style catalogue, candidate preview, admission/publish/revert and job/rebinding review\"]\n    READY -->|Yes| P12_W04\n    P12_W04 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG19",
+      "title": "GenericMetadataAndTemplates ownership and acceptance",
+      "phase_ids": [
+        "P10"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P10_W01[\"P10-W01: Implement subject/metadata-record/revision and optional template contracts\"]\n    READY -->|Yes| P10_W01\n    P10_W03[\"P10-W03: Implement editor forms, optional schema builder, history, effective dates and publication\"]\n    P10_W01 --> P10_W03\n    P10_W03 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG20",
+      "title": "RoadSectionIdentityAndBinding ownership and acceptance",
+      "phase_ids": [
+        "P10"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P10_W02[\"P10-W02: Implement road/section selection, point/interval scopes and graph-release bindings\"]\n    READY -->|Yes| P10_W02\n    P10_W02 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG21",
+      "title": "SavedRoutesAndAnnotations ownership and acceptance",
+      "phase_ids": [
+        "P10"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P10_W04[\"P10-W04: Implement saved-route identity, immutable path revisions and path-specific annotations\"]\n    READY -->|Yes| P10_W04\n    P10_W04 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG22",
+      "title": "MetadataEnrichmentAndCorrections ownership and acceptance",
+      "phase_ids": [
+        "P10"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P10_W05[\"P10-W05: Enrich route/map responses with permitted matching metadata and generic inspection UI\"]\n    READY -->|Yes| P10_W05\n    P10_W06[\"P10-W06: Add correction/revocation, graph rebinding and metadata import/export tests\"]\n    P10_W05 --> P10_W06\n    P10_W06 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG23",
+      "title": "TypedRoutingControls ownership and acceptance",
+      "phase_ids": [
+        "P10"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P10_W07[\"P10-W07: Integrate typed authorised routing controls, approval/withdrawal and graph/time/profile-scoped compilation\"]\n    READY -->|Yes| P10_W07\n    P10_W07 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG24",
+      "title": "IntegratedUserJourneys ownership and acceptance",
+      "phase_ids": [
+        "P12"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P12_W01[\"P12-W01: Complete search/POI/PIN/area/metadata/saved-route workflows and safe map-view links\"]\n    READY -->|Yes| P12_W01\n    P12_W01 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG25",
+      "title": "ClientAccessibilityAndCompatibility ownership and acceptance",
+      "phase_ids": [
+        "P12"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P12_W05[\"P12-W05: Finish mobile/keyboard/languages, map controls and Chromium/Firefox/WebKit/real-mobile compatibility\"]\n    READY -->|Yes| P12_W05\n    P12_W05 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG26",
+      "title": "VerticalEndToEndAcceptance ownership and acceptance",
+      "phase_ids": [
+        "P12"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P12_W06[\"P12-W06: Run full vertical E2E with real service dependencies and reviewed fixtures\"]\n    READY -->|Yes| P12_W06\n    P12_W06 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG27",
+      "title": "IndependentHostingIntegration ownership and acceptance",
+      "phase_ids": [
+        "P06"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P06_W06[\"P06-W06: Verify independent MapLibre client integration, viewport, UI z0–22/overzoom, headers/assets, empty/dense tiles and WebGL fallback\"]\n    READY -->|Yes| P06_W06\n    P06_W06 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG28",
+      "title": "PerformanceAndCapacity ownership and acceptance",
+      "phase_ids": [
+        "P14"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P14_W01[\"P14-W01: Freeze benchmark environment, request corpus, mixture and data/version metadata\"]\n    READY -->|Yes| P14_W01\n    P14_W02[\"P14-W02: Run warm/cold/hotspot tests and query-plan/memory profiling\"]\n    P14_W01 --> P14_W02\n    P14_W03[\"P14-W03: Run rated-load, step-stress, recovery and eight-hour soak\"]\n    P14_W02 --> P14_W03\n    P14_W04 --> P14_W03\n    P14_W04[\"P14-W04: Tune indexes, tile generalisation, caches and bounded batch metadata fetch\"]\n    P14_W02 --> P14_W04\n    P14_W05[\"P14-W05: Measure real browser viewport/panning/editing across agreed devices/networks\"]\n    P14_W01 --> P14_W05\n    P14_W06[\"P14-W06: Establish capacity envelope, autoscale/rate limits and measured regional cost model\"]\n    P14_W03 --> P14_W06\n    P14_W04 --> P14_W06\n    P14_W05 --> P14_W06\n    P14_W06 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG29",
+      "title": "SecurityAcceptance ownership and acceptance",
+      "phase_ids": [
+        "P15"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P15_W01[\"P15-W01: Complete threat model, dependency review and API/upload/cache penetration scenarios\"]\n    READY -->|Yes| P15_W01\n    P15_W01 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG30",
+      "title": "RecoveryAndResilienceAcceptance ownership and acceptance",
+      "phase_ids": [
+        "P15"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P15_W02[\"P15-W02: Exercise encrypted backups, PITR and environment/region restore\"]\n    READY -->|Yes| P15_W02\n    P15_W03[\"P15-W03: Execute dependency/node/storage/identity/cache/engine and DNS/TLS/proxy failure drills\"]\n    P15_W02 --> P15_W03\n    P15_W03 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG31",
+      "title": "SourcePrivacyAndGeographicAcceptance ownership and acceptance",
+      "phase_ids": [
+        "P15"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P15_W04[\"P15-W04: Complete source/licence, privacy, metadata-publication and geographic acceptance\"]\n    READY -->|Yes| P15_W04\n    P15_W04 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG32",
+      "title": "EvidenceDossierAndRunbookReview ownership and acceptance",
+      "phase_ids": [
+        "P15"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P15_W05[\"P15-W05: Produce requirement-to-test-to-evidence dossier and rehearse incident runbooks\"]\n    READY -->|Yes| P15_W05\n    P15_W07[\"P15-W07: Audit every original requested feature and clarification against contracts, work packages and stored evidence\"]\n    P15_W05 --> P15_W07\n    P15_W07 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG33",
+      "title": "ProductionReleaseDecision ownership and acceptance",
+      "phase_ids": [
+        "P15"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P15_W06[\"P15-W06: Prepare production plan, canary, rollback triggers and go-live decision\"]\n    READY -->|Yes| P15_W06\n    P15_W06 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG34",
+      "title": "CountryExpansion ownership and acceptance",
+      "phase_ids": [
+        "P16"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P16_W01[\"P16-W01: Add synthetic second-country codes, coverage and source strategy\"]\n    READY -->|Yes| P16_W01\n    P16_W02[\"P16-W02: Test antimeridian/high-latitude, languages, units and cross-border policy\"]\n    P16_W01 --> P16_W02\n    P16_W03[\"P16-W03: Rehearse isolated country import/build/release with quotas\"]\n    P16_W02 --> P16_W03\n    P16_W04[\"P16-W04: Produce real-country onboarding and planetary capacity plan\"]\n    P16_W03 --> P16_W04\n    P16_W04 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    },
+    {
+      "id": "FD-OG35",
+      "title": "SatelliteAndHybrid ownership and acceptance",
+      "phase_ids": [
+        "P17"
+      ],
+      "mermaid": "flowchart TD\n    INPUT[\"Accepted prerequisite contracts and applicable fixtures\"] --> READY{\"Inputs, source rights and grants valid?\"}\n    READY -->|No| BLOCK[\"Record affected gate blocked; continue independent work\"]\n    P17_W01[\"P17-W01: Admit imagery product, acquisition dates, coverage, attribution and caching/redistribution terms\"]\n    READY -->|Yes| P17_W01\n    P17_W02[\"P17-W02: Generate/validate raster archive or approved COG-serving path\"]\n    P17_W01 --> P17_W02\n    P17_W03[\"P17-W03: Integrate satellite/hybrid styles and compatible road/label overlays\"]\n    P17_W02 --> P17_W03\n    P17_W04[\"P17-W04: Run visual/performance/cost/residency and rollback acceptance\"]\n    P17_W03 --> P17_W04\n    P17_W04 --> CHECK[\"Run owned scenarios and participating regressions\"]\n    CHECK --> PASS{\"All applicable assertions have current evidence?\"}\n    PASS -->|No| REPAIR[\"Preserve failure and fix or record blocker\"]\n    REPAIR --> CHECK\n    PASS -->|Yes| DONE[\"Close implementation unit and record observed lessons\"]",
+      "key_invariants": [
+        "One implementation owner per work package and scenario.",
+        "Acceptance uses actual current evidence; planning is not execution.",
+        "External rights, permissions and activation gates remain applicable."
+      ]
+    }
+  ]
+}

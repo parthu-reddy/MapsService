@@ -1,0 +1,2041 @@
+{
+  "scope": "Historical native public response replay only; current private area/saved-route operations use actual PostGIS. No new native search/postal/routing capability acceptance.",
+  "sources_sha256": {
+    "evidence/P11/search-browser/20261021T150029.441499Z/artifacts/search-submit-suggestions--53a99-oute-preserves-its-identity-firefox-desktop/diagnostics.json": "4c341b59c7f12eed12aa978575b3a245f9492156008ae95d71f7adaa20d10033",
+    "evidence/P07/explorer-runs/20261021T145332.722709Z/artifacts/explorer-canonical-selecti-c1dd6-recreation-resize-and-retry-webkit-ios-emulated/diagnostics.json": "42048bdc445e9a9006fed2c32596d1eb574fc615cd42338dd84781052c375cd4",
+    "evidence/P07/explorer-runs/20261021T145332.722709Z/artifacts/explorer-search-pages-exac-4683c-st-lengths-match-actual-API-chromium-android-emulated/diagnostics.json": "9c3756e9ce479545376624cd04d333c1120d56cf96378ee5bc5a9808f4413171"
+  },
+  "responses": {
+    "/api/v1/search?q=Twin%20Stop": {
+      "status": 200,
+      "body": {
+        "ranking_policy": "english-source-one-edit-v1",
+        "interpretation": {
+          "method": "native_forward_candidates",
+          "confidence": "unassessed",
+          "address_verified": false,
+          "ambiguity": "not_resolved",
+          "coverage_rule": "full_canonical_geometry"
+        },
+        "release": {
+          "release_id": "00000000-0000-4000-8000-000000001101",
+          "index_release": "sha256:7dd564e9ae27ddfb2088ac92d05e96f59fb6e6ccdcb644c343454f468a4f3180",
+          "source_id": "synthetic-discovery",
+          "source_sha256": "746973eddd8ef6227838c47bc54ca60468cf00527773ed5adc6f27c6bf8d1f51",
+          "prepared_sha256": "cb40e06f52de192feb85b377b4f0b3fa7bffe35463a9b8c2a52d71c60e192ecc",
+          "coverage_release_id": "00000000-0000-4000-8000-000000001101",
+          "source_effective_at": null,
+          "production_admitted": false
+        },
+        "features": [
+          {
+            "label": {
+              "text": "Twin Stop",
+              "language": null,
+              "basis": "source_name"
+            },
+            "id": "osm:node:9101",
+            "osm_type": "node",
+            "osm_id": "9101",
+            "name": "Twin Stop",
+            "category": null,
+            "names": {
+              "name": "Twin Stop"
+            },
+            "address": {},
+            "geometry": {
+              "type": "Point",
+              "coordinates": [
+                77.594,
+                12.97
+              ]
+            },
+            "geometry_status": "available",
+            "supported_coverage": true,
+            "distance_m": null
+          },
+          {
+            "label": {
+              "text": "Twin Stop",
+              "language": null,
+              "basis": "source_name"
+            },
+            "id": "osm:node:9102",
+            "osm_type": "node",
+            "osm_id": "9102",
+            "name": "Twin Stop",
+            "category": null,
+            "names": {
+              "name": "Twin Stop"
+            },
+            "address": {},
+            "geometry": {
+              "type": "Point",
+              "coordinates": [
+                77.602,
+                12.97
+              ]
+            },
+            "geometry_status": "available",
+            "supported_coverage": true,
+            "distance_m": null
+          }
+        ],
+        "next_cursor": null,
+        "exhaustive": false
+      }
+    },
+    "/api/v1/features/osm:node:9102": {
+      "status": 200,
+      "body": {
+        "interpretation": {
+          "method": "owned_feature_details",
+          "confidence": "unassessed",
+          "address_verified": false,
+          "ambiguity": "not_resolved",
+          "coverage_rule": "full_canonical_geometry"
+        },
+        "release": {
+          "release_id": "00000000-0000-4000-8000-000000001101",
+          "index_release": "sha256:7dd564e9ae27ddfb2088ac92d05e96f59fb6e6ccdcb644c343454f468a4f3180",
+          "source_id": "synthetic-discovery",
+          "source_sha256": "746973eddd8ef6227838c47bc54ca60468cf00527773ed5adc6f27c6bf8d1f51",
+          "prepared_sha256": "cb40e06f52de192feb85b377b4f0b3fa7bffe35463a9b8c2a52d71c60e192ecc",
+          "coverage_release_id": "00000000-0000-4000-8000-000000001101",
+          "source_effective_at": null,
+          "production_admitted": false
+        },
+        "features": [
+          {
+            "label": {
+              "text": "Twin Stop",
+              "language": null,
+              "basis": "source_name"
+            },
+            "id": "osm:node:9102",
+            "osm_type": "node",
+            "osm_id": "9102",
+            "name": "Twin Stop",
+            "category": null,
+            "names": {
+              "name": "Twin Stop"
+            },
+            "address": {},
+            "geometry": {
+              "type": "Point",
+              "coordinates": [
+                77.602,
+                12.97
+              ]
+            },
+            "geometry_status": "available",
+            "supported_coverage": true,
+            "distance_m": null
+          }
+        ],
+        "next_cursor": null,
+        "exhaustive": false
+      }
+    },
+    "/api/v1/search?q=lonlat%3A77.608%2C12.97": {
+      "status": 200,
+      "body": {
+        "kind": "coordinate",
+        "location": {
+          "lat": 12.97,
+          "lon": 77.608
+        },
+        "postal": {
+          "state": "MATCH",
+          "supported_coverage": true,
+          "dataset_complete": true,
+          "ambiguous": false,
+          "matches": [
+            {
+              "country_iso": "IN",
+              "postal_code": "012345",
+              "on_boundary": true
+            }
+          ],
+          "release": {
+            "release_id": "00000000-0000-4000-8000-000000001101",
+            "country_iso": "IN",
+            "source_kind": "synthetic",
+            "directory_release_id": "00000000-0000-4000-8000-000000001101",
+            "boundary_release_id": "00000000-0000-4000-8000-000000001101",
+            "coverage_release_id": "00000000-0000-4000-8000-000000001101",
+            "directory_complete": true,
+            "boundary_complete": true,
+            "sources": [
+              {
+                "role": "boundaries",
+                "source_id": "synthetic-discovery-boundaries",
+                "sha256": "1d78f047ce2e3302b380786a5b0632f566c36928b9eabc6ce0782fda9d8864d4",
+                "effective_at": null,
+                "acquired_at": null
+              },
+              {
+                "role": "coverage",
+                "source_id": "synthetic-discovery-coverage",
+                "sha256": "1d78f047ce2e3302b380786a5b0632f566c36928b9eabc6ce0782fda9d8864d4",
+                "effective_at": null,
+                "acquired_at": null
+              },
+              {
+                "role": "directory",
+                "source_id": "synthetic-discovery-directory",
+                "sha256": "1d78f047ce2e3302b380786a5b0632f566c36928b9eabc6ce0782fda9d8864d4",
+                "effective_at": null,
+                "acquired_at": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    "/api/v1/routes/capabilities": {
+      "status": 200,
+      "body": {
+        "scope": "inactive_synthetic_validated_profiles",
+        "graph_release": "sha256:033b03f625a14751104396e47ddd0e3febc68b771c8285fe5ea10b74fa048a47",
+        "coverage_snapshot": "sha256:4d7dc7095796cd859419d991389174952bc4b1aac628e60cd5a09759162b38a1",
+        "profile_gate": "sha256:a5ce1be21a6a6c8bbb9359c6b9e7702c0bb876e2270be7d9498267485c048e73",
+        "production_admitted": false,
+        "modes": [
+          {
+            "profile": "car",
+            "available": true,
+            "reason": "SYNTHETIC_CORPUS_ONLY"
+          },
+          {
+            "profile": "truck",
+            "available": true,
+            "reason": "SYNTHETIC_CORPUS_ONLY"
+          },
+          {
+            "profile": "bicycle",
+            "available": true,
+            "reason": "SYNTHETIC_CORPUS_ONLY"
+          },
+          {
+            "profile": "pedestrian",
+            "available": true,
+            "reason": "SYNTHETIC_CORPUS_ONLY"
+          },
+          {
+            "profile": "motorcycle",
+            "available": false,
+            "reason": "PROFILE_NOT_VALIDATED"
+          },
+          {
+            "profile": "transit",
+            "available": false,
+            "reason": "PROFILE_NOT_VALIDATED"
+          }
+        ],
+        "truck_dimensions": [
+          "height_m",
+          "width_m",
+          "length_m",
+          "weight_kg"
+        ],
+        "ferry_exclusion": true,
+        "access_policy": "source_guarded_private_denial_destination_endpoints_only",
+        "eta_model": "static_model",
+        "departure_time": false,
+        "live_traffic": false
+      }
+    },
+    "/api/v1/search?q=Meridian%20Test%20Cafe": {
+      "status": 200,
+      "body": {
+        "ranking_policy": "english-source-one-edit-v1",
+        "interpretation": {
+          "method": "native_forward_candidates",
+          "confidence": "unassessed",
+          "address_verified": false,
+          "ambiguity": "not_resolved",
+          "coverage_rule": "full_canonical_geometry"
+        },
+        "release": {
+          "release_id": "00000000-0000-4000-8000-000000001101",
+          "index_release": "sha256:7dd564e9ae27ddfb2088ac92d05e96f59fb6e6ccdcb644c343454f468a4f3180",
+          "source_id": "synthetic-discovery",
+          "source_sha256": "746973eddd8ef6227838c47bc54ca60468cf00527773ed5adc6f27c6bf8d1f51",
+          "prepared_sha256": "cb40e06f52de192feb85b377b4f0b3fa7bffe35463a9b8c2a52d71c60e192ecc",
+          "coverage_release_id": "00000000-0000-4000-8000-000000001101",
+          "source_effective_at": null,
+          "production_admitted": false
+        },
+        "features": [
+          {
+            "label": {
+              "text": "Test Cafe",
+              "language": "en",
+              "basis": "preferred_name"
+            },
+            "id": "osm:node:101",
+            "osm_type": "node",
+            "osm_id": "101",
+            "name": "Meridian Test Cafe",
+            "category": "amenity:cafe",
+            "names": {
+              "name": "Meridian Test Cafe",
+              "name:en": "Test Cafe",
+              "name:hi": "\u092a\u0930\u0940\u0915\u094d\u0937\u0923 \u0915\u0948\u092b\u0947",
+              "name:kn": "\u0caa\u0cb0\u0cc0\u0c95\u0ccd\u0cb7\u0cbe \u0c95\u0cc6\u0cab\u0cc6"
+            },
+            "address": {
+              "addr:housenumber": "7",
+              "addr:street": "Meridian Test Road"
+            },
+            "geometry": {
+              "type": "Point",
+              "coordinates": [
+                77.6,
+                12.98
+              ]
+            },
+            "geometry_status": "available",
+            "supported_coverage": true,
+            "distance_m": null
+          },
+          {
+            "label": {
+              "text": "Meridian Test Cafe",
+              "language": null,
+              "basis": "source_name"
+            },
+            "id": "osm:node:104",
+            "osm_type": "node",
+            "osm_id": "104",
+            "name": "Meridian Test Cafe",
+            "category": "amenity:cafe",
+            "names": {
+              "name": "Meridian Test Cafe"
+            },
+            "address": {},
+            "geometry": {
+              "type": "Point",
+              "coordinates": [
+                77.602,
+                12.982
+              ]
+            },
+            "geometry_status": "available",
+            "supported_coverage": true,
+            "distance_m": null
+          }
+        ],
+        "next_cursor": null,
+        "exhaustive": false
+      }
+    },
+    "/api/v1/countries/IN/postal-codes/123456": {
+      "status": 200,
+      "body": {
+        "country_iso": "IN",
+        "postal_code": "123456",
+        "status": "active",
+        "directory_present": true,
+        "geometry_available": true,
+        "dataset_complete": true,
+        "state": "AVAILABLE",
+        "offices": [
+          {
+            "name": "Synthetic North",
+            "status": "active",
+            "coordinates": [
+              1,
+              1
+            ],
+            "postal_code": "123456",
+            "source_office_id": "office-a"
+          },
+          {
+            "name": "Synthetic Island",
+            "status": "active",
+            "coordinates": [
+              6.5,
+              6.5
+            ],
+            "postal_code": "123456",
+            "source_office_id": "office-b"
+          }
+        ],
+        "release": {
+          "release_id": "00000000-0000-4000-8000-000000000701",
+          "country_iso": "IN",
+          "source_kind": "synthetic",
+          "directory_release_id": "00000000-0000-4000-8000-000000000701",
+          "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+          "coverage_release_id": "00000000-0000-4000-8000-000000000701",
+          "directory_complete": true,
+          "boundary_complete": true,
+          "sources": [
+            {
+              "role": "boundaries",
+              "source_id": "p01-postal-boundaries",
+              "sha256": "5315a95841242a9e4e05dc5d7b3e022eb962bfa970b2864dc38f3ee50caa52e0",
+              "effective_at": null,
+              "acquired_at": null
+            },
+            {
+              "role": "coverage",
+              "source_id": "p01-postal-coverage",
+              "sha256": "5de9f34edf6c80e2a16c710fab8cf449b69e94870d8305faceac275ad8a39ad2",
+              "effective_at": null,
+              "acquired_at": null
+            },
+            {
+              "role": "directory",
+              "source_id": "p01-postal-directory",
+              "sha256": "d307161636e5046a45aee7b9c98a9798a793a900aa017535f93f259f70505cce",
+              "effective_at": "2026-10-01T00:00:00Z",
+              "acquired_at": "2026-10-02T00:00:00Z"
+            }
+          ]
+        }
+      }
+    },
+    "/api/v1/countries/IN/postal-codes/123456/geometry": {
+      "status": 200,
+      "body": {
+        "geometry": {
+          "type": "MultiPolygon",
+          "coordinates": [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  4.000000000123456,
+                  -1e-10
+                ],
+                [
+                  4,
+                  0
+                ],
+                [
+                  4,
+                  4
+                ],
+                [
+                  0,
+                  4
+                ],
+                [
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  1.5,
+                  1.5
+                ],
+                [
+                  1.5,
+                  2.5
+                ],
+                [
+                  2.5,
+                  2.5
+                ],
+                [
+                  2.5,
+                  1.5
+                ],
+                [
+                  1.5,
+                  1.5
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  6,
+                  6
+                ],
+                [
+                  7,
+                  6
+                ],
+                [
+                  7,
+                  7
+                ],
+                [
+                  6,
+                  7
+                ],
+                [
+                  6,
+                  6
+                ]
+              ]
+            ]
+          ]
+        },
+        "id": "IN:123456",
+        "properties": {
+          "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+          "country_iso": "IN",
+          "dataset_complete": true,
+          "postal_code": "123456",
+          "source_feature_ids": [
+            "main-and-island"
+          ]
+        },
+        "release": {
+          "release_id": "00000000-0000-4000-8000-000000000701",
+          "country_iso": "IN",
+          "source_kind": "synthetic",
+          "directory_release_id": "00000000-0000-4000-8000-000000000701",
+          "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+          "coverage_release_id": "00000000-0000-4000-8000-000000000701",
+          "directory_complete": true,
+          "boundary_complete": true,
+          "sources": [
+            {
+              "role": "boundaries",
+              "source_id": "p01-postal-boundaries",
+              "sha256": "5315a95841242a9e4e05dc5d7b3e022eb962bfa970b2864dc38f3ee50caa52e0",
+              "effective_at": null,
+              "acquired_at": null
+            },
+            {
+              "role": "coverage",
+              "source_id": "p01-postal-coverage",
+              "sha256": "5de9f34edf6c80e2a16c710fab8cf449b69e94870d8305faceac275ad8a39ad2",
+              "effective_at": null,
+              "acquired_at": null
+            },
+            {
+              "role": "directory",
+              "source_id": "p01-postal-directory",
+              "sha256": "d307161636e5046a45aee7b9c98a9798a793a900aa017535f93f259f70505cce",
+              "effective_at": "2026-10-01T00:00:00Z",
+              "acquired_at": "2026-10-02T00:00:00Z"
+            }
+          ]
+        },
+        "type": "Feature"
+      }
+    },
+    "/api/v1/countries/IN/postal-codes/123456/neighbors?include_corners=false": {
+      "status": 200,
+      "body": {
+        "adjacency_release_id": "00000000-0000-4000-8000-000000000701",
+        "algorithm_version": "authored-explorer-read-v1",
+        "complete": true,
+        "features": [
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      0.23529411764705882
+                    ],
+                    [
+                      4,
+                      0.47058823529411764
+                    ],
+                    [
+                      5,
+                      0.47058823529411764
+                    ],
+                    [
+                      5,
+                      0.23529411764705882
+                    ],
+                    [
+                      4,
+                      0.23529411764705882
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230001",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230001",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26017.486944401993
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      0.47058823529411764
+                    ],
+                    [
+                      4,
+                      0.7058823529411765
+                    ],
+                    [
+                      5,
+                      0.7058823529411765
+                    ],
+                    [
+                      5,
+                      0.47058823529411764
+                    ],
+                    [
+                      4,
+                      0.47058823529411764
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230002",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230002",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26017.50456749927
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      0.7058823529411765
+                    ],
+                    [
+                      4,
+                      0.9411764705882353
+                    ],
+                    [
+                      5,
+                      0.9411764705882353
+                    ],
+                    [
+                      5,
+                      0.7058823529411765
+                    ],
+                    [
+                      4,
+                      0.7058823529411765
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230003",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230003",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26017.531000696436
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      0.9411764705882353
+                    ],
+                    [
+                      4,
+                      1.1764705882352942
+                    ],
+                    [
+                      5,
+                      1.1764705882352942
+                    ],
+                    [
+                      5,
+                      0.9411764705882353
+                    ],
+                    [
+                      4,
+                      0.9411764705882353
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230004",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230004",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26017.566242255118
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      1.1764705882352942
+                    ],
+                    [
+                      4,
+                      1.411764705882353
+                    ],
+                    [
+                      5,
+                      1.411764705882353
+                    ],
+                    [
+                      5,
+                      1.1764705882352942
+                    ],
+                    [
+                      4,
+                      1.1764705882352942
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230005",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230005",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26017.610289857574
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      1.411764705882353
+                    ],
+                    [
+                      4,
+                      1.6470588235294117
+                    ],
+                    [
+                      5,
+                      1.6470588235294117
+                    ],
+                    [
+                      5,
+                      1.411764705882353
+                    ],
+                    [
+                      4,
+                      1.411764705882353
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230006",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230006",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26017.663140607132
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      1.6470588235294117
+                    ],
+                    [
+                      4,
+                      1.8823529411764706
+                    ],
+                    [
+                      5,
+                      1.8823529411764706
+                    ],
+                    [
+                      5,
+                      1.6470588235294117
+                    ],
+                    [
+                      4,
+                      1.6470588235294117
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230007",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230007",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26017.724791027777
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      1.8823529411764706
+                    ],
+                    [
+                      4,
+                      2.1176470588235294
+                    ],
+                    [
+                      5,
+                      2.1176470588235294
+                    ],
+                    [
+                      5,
+                      1.8823529411764706
+                    ],
+                    [
+                      4,
+                      1.8823529411764706
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230008",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230008",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26017.795237064955
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      2.1176470588235294
+                    ],
+                    [
+                      4,
+                      2.3529411764705883
+                    ],
+                    [
+                      5,
+                      2.3529411764705883
+                    ],
+                    [
+                      5,
+                      2.1176470588235294
+                    ],
+                    [
+                      4,
+                      2.1176470588235294
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230009",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230009",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26017.87447408573
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      2.3529411764705883
+                    ],
+                    [
+                      4,
+                      2.588235294117647
+                    ],
+                    [
+                      5,
+                      2.588235294117647
+                    ],
+                    [
+                      5,
+                      2.3529411764705883
+                    ],
+                    [
+                      4,
+                      2.3529411764705883
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230010",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230010",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26017.962496878346
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      2.588235294117647
+                    ],
+                    [
+                      4,
+                      2.823529411764706
+                    ],
+                    [
+                      5,
+                      2.823529411764706
+                    ],
+                    [
+                      5,
+                      2.588235294117647
+                    ],
+                    [
+                      4,
+                      2.588235294117647
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230011",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230011",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26018.05929965399
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      2.823529411764706
+                    ],
+                    [
+                      4,
+                      3.0588235294117645
+                    ],
+                    [
+                      5,
+                      3.0588235294117645
+                    ],
+                    [
+                      5,
+                      2.823529411764706
+                    ],
+                    [
+                      4,
+                      2.823529411764706
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230012",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230012",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26018.16487604538
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      3.0588235294117645
+                    ],
+                    [
+                      4,
+                      3.2941176470588234
+                    ],
+                    [
+                      5,
+                      3.2941176470588234
+                    ],
+                    [
+                      5,
+                      3.0588235294117645
+                    ],
+                    [
+                      4,
+                      3.0588235294117645
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230013",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230013",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26018.27921910871
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      3.2941176470588234
+                    ],
+                    [
+                      4,
+                      3.5294117647058822
+                    ],
+                    [
+                      5,
+                      3.5294117647058822
+                    ],
+                    [
+                      5,
+                      3.2941176470588234
+                    ],
+                    [
+                      4,
+                      3.2941176470588234
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230014",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230014",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26018.402321323003
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      3.5294117647058822
+                    ],
+                    [
+                      4,
+                      3.764705882352941
+                    ],
+                    [
+                      5,
+                      3.764705882352941
+                    ],
+                    [
+                      5,
+                      3.5294117647058822
+                    ],
+                    [
+                      4,
+                      3.5294117647058822
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230015",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230015",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26018.534174591237
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      3.764705882352941
+                    ],
+                    [
+                      4,
+                      4
+                    ],
+                    [
+                      5,
+                      4
+                    ],
+                    [
+                      5,
+                      3.764705882352941
+                    ],
+                    [
+                      4,
+                      3.764705882352941
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230016",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230016",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26018.674770240446
+            },
+            "type": "Feature"
+          }
+        ],
+        "next_cursor": "eyJjb250ZXh0IjoiOWI3ZTJiNGVjNDk1N2QwYjE5NDEzOGFkNmNiZTJmYTIyOTUxNDg1NzI4ZjUxOTBkZjhiM2U2MjA2ZTk0NTc4NSIsImFmdGVyIjoiMjMwMDE2IiwiZXhwaXJlcyI6MTc5MjU5NDg1MH0.pxnNS54aAtyL8yXjWVuX6xZtov5eQmpUViDlEAQOMJs",
+        "returned_count": 16,
+        "state": "COMPLETE",
+        "target": {
+          "country_iso": "IN",
+          "postal_code": "123456",
+          "status": "active",
+          "directory_present": true,
+          "geometry_available": true,
+          "dataset_complete": true,
+          "state": "AVAILABLE",
+          "offices": [
+            {
+              "name": "Synthetic North",
+              "status": "active",
+              "coordinates": [
+                1,
+                1
+              ],
+              "postal_code": "123456",
+              "source_office_id": "office-a"
+            },
+            {
+              "name": "Synthetic Island",
+              "status": "active",
+              "coordinates": [
+                6.5,
+                6.5
+              ],
+              "postal_code": "123456",
+              "source_office_id": "office-b"
+            }
+          ],
+          "release": {
+            "release_id": "00000000-0000-4000-8000-000000000701",
+            "country_iso": "IN",
+            "source_kind": "synthetic",
+            "directory_release_id": "00000000-0000-4000-8000-000000000701",
+            "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+            "coverage_release_id": "00000000-0000-4000-8000-000000000701",
+            "directory_complete": true,
+            "boundary_complete": true,
+            "sources": [
+              {
+                "role": "boundaries",
+                "source_id": "p01-postal-boundaries",
+                "sha256": "5315a95841242a9e4e05dc5d7b3e022eb962bfa970b2864dc38f3ee50caa52e0",
+                "effective_at": null,
+                "acquired_at": null
+              },
+              {
+                "role": "coverage",
+                "source_id": "p01-postal-coverage",
+                "sha256": "5de9f34edf6c80e2a16c710fab8cf449b69e94870d8305faceac275ad8a39ad2",
+                "effective_at": null,
+                "acquired_at": null
+              },
+              {
+                "role": "directory",
+                "source_id": "p01-postal-directory",
+                "sha256": "d307161636e5046a45aee7b9c98a9798a793a900aa017535f93f259f70505cce",
+                "effective_at": "2026-10-01T00:00:00Z",
+                "acquired_at": "2026-10-02T00:00:00Z"
+              }
+            ]
+          }
+        },
+        "total_count": 17,
+        "type": "FeatureCollection"
+      }
+    },
+    "/api/v1/search?q=123456": {
+      "status": 200,
+      "body": {
+        "kind": "pin",
+        "postal": {
+          "country_iso": "IN",
+          "postal_code": "123456",
+          "status": "active",
+          "directory_present": true,
+          "geometry_available": true,
+          "dataset_complete": true,
+          "state": "AVAILABLE",
+          "offices": [
+            {
+              "name": "Synthetic North",
+              "status": "active",
+              "coordinates": [
+                1,
+                1
+              ],
+              "postal_code": "123456",
+              "source_office_id": "office-a"
+            },
+            {
+              "name": "Synthetic Island",
+              "status": "active",
+              "coordinates": [
+                6.5,
+                6.5
+              ],
+              "postal_code": "123456",
+              "source_office_id": "office-b"
+            }
+          ],
+          "release": {
+            "release_id": "00000000-0000-4000-8000-000000000701",
+            "country_iso": "IN",
+            "source_kind": "synthetic",
+            "directory_release_id": "00000000-0000-4000-8000-000000000701",
+            "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+            "coverage_release_id": "00000000-0000-4000-8000-000000000701",
+            "directory_complete": true,
+            "boundary_complete": true,
+            "sources": [
+              {
+                "role": "boundaries",
+                "source_id": "p01-postal-boundaries",
+                "sha256": "5315a95841242a9e4e05dc5d7b3e022eb962bfa970b2864dc38f3ee50caa52e0",
+                "effective_at": null,
+                "acquired_at": null
+              },
+              {
+                "role": "coverage",
+                "source_id": "p01-postal-coverage",
+                "sha256": "5de9f34edf6c80e2a16c710fab8cf449b69e94870d8305faceac275ad8a39ad2",
+                "effective_at": null,
+                "acquired_at": null
+              },
+              {
+                "role": "directory",
+                "source_id": "p01-postal-directory",
+                "sha256": "d307161636e5046a45aee7b9c98a9798a793a900aa017535f93f259f70505cce",
+                "effective_at": "2026-10-01T00:00:00Z",
+                "acquired_at": "2026-10-02T00:00:00Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "/api/v1/countries/IN/postal-codes/123456/neighbors?include_corners=true": {
+      "status": 200,
+      "body": {
+        "adjacency_release_id": "00000000-0000-4000-8000-000000000701",
+        "algorithm_version": "authored-explorer-read-v1",
+        "complete": true,
+        "features": [
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      0.23529411764705882
+                    ],
+                    [
+                      4,
+                      0.47058823529411764
+                    ],
+                    [
+                      5,
+                      0.47058823529411764
+                    ],
+                    [
+                      5,
+                      0.23529411764705882
+                    ],
+                    [
+                      4,
+                      0.23529411764705882
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230001",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230001",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26017.486944401993
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      0.47058823529411764
+                    ],
+                    [
+                      4,
+                      0.7058823529411765
+                    ],
+                    [
+                      5,
+                      0.7058823529411765
+                    ],
+                    [
+                      5,
+                      0.47058823529411764
+                    ],
+                    [
+                      4,
+                      0.47058823529411764
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230002",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230002",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26017.50456749927
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      0.7058823529411765
+                    ],
+                    [
+                      4,
+                      0.9411764705882353
+                    ],
+                    [
+                      5,
+                      0.9411764705882353
+                    ],
+                    [
+                      5,
+                      0.7058823529411765
+                    ],
+                    [
+                      4,
+                      0.7058823529411765
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230003",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230003",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26017.531000696436
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      0.9411764705882353
+                    ],
+                    [
+                      4,
+                      1.1764705882352942
+                    ],
+                    [
+                      5,
+                      1.1764705882352942
+                    ],
+                    [
+                      5,
+                      0.9411764705882353
+                    ],
+                    [
+                      4,
+                      0.9411764705882353
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230004",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230004",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26017.566242255118
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      1.1764705882352942
+                    ],
+                    [
+                      4,
+                      1.411764705882353
+                    ],
+                    [
+                      5,
+                      1.411764705882353
+                    ],
+                    [
+                      5,
+                      1.1764705882352942
+                    ],
+                    [
+                      4,
+                      1.1764705882352942
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230005",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230005",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26017.610289857574
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      1.411764705882353
+                    ],
+                    [
+                      4,
+                      1.6470588235294117
+                    ],
+                    [
+                      5,
+                      1.6470588235294117
+                    ],
+                    [
+                      5,
+                      1.411764705882353
+                    ],
+                    [
+                      4,
+                      1.411764705882353
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230006",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230006",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26017.663140607132
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      1.6470588235294117
+                    ],
+                    [
+                      4,
+                      1.8823529411764706
+                    ],
+                    [
+                      5,
+                      1.8823529411764706
+                    ],
+                    [
+                      5,
+                      1.6470588235294117
+                    ],
+                    [
+                      4,
+                      1.6470588235294117
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230007",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230007",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26017.724791027777
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      1.8823529411764706
+                    ],
+                    [
+                      4,
+                      2.1176470588235294
+                    ],
+                    [
+                      5,
+                      2.1176470588235294
+                    ],
+                    [
+                      5,
+                      1.8823529411764706
+                    ],
+                    [
+                      4,
+                      1.8823529411764706
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230008",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230008",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26017.795237064955
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      2.1176470588235294
+                    ],
+                    [
+                      4,
+                      2.3529411764705883
+                    ],
+                    [
+                      5,
+                      2.3529411764705883
+                    ],
+                    [
+                      5,
+                      2.1176470588235294
+                    ],
+                    [
+                      4,
+                      2.1176470588235294
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230009",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230009",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26017.87447408573
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      2.3529411764705883
+                    ],
+                    [
+                      4,
+                      2.588235294117647
+                    ],
+                    [
+                      5,
+                      2.588235294117647
+                    ],
+                    [
+                      5,
+                      2.3529411764705883
+                    ],
+                    [
+                      4,
+                      2.3529411764705883
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230010",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230010",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26017.962496878346
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      2.588235294117647
+                    ],
+                    [
+                      4,
+                      2.823529411764706
+                    ],
+                    [
+                      5,
+                      2.823529411764706
+                    ],
+                    [
+                      5,
+                      2.588235294117647
+                    ],
+                    [
+                      4,
+                      2.588235294117647
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230011",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230011",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26018.05929965399
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      2.823529411764706
+                    ],
+                    [
+                      4,
+                      3.0588235294117645
+                    ],
+                    [
+                      5,
+                      3.0588235294117645
+                    ],
+                    [
+                      5,
+                      2.823529411764706
+                    ],
+                    [
+                      4,
+                      2.823529411764706
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230012",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230012",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26018.16487604538
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      3.0588235294117645
+                    ],
+                    [
+                      4,
+                      3.2941176470588234
+                    ],
+                    [
+                      5,
+                      3.2941176470588234
+                    ],
+                    [
+                      5,
+                      3.0588235294117645
+                    ],
+                    [
+                      4,
+                      3.0588235294117645
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230013",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230013",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26018.27921910871
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      3.2941176470588234
+                    ],
+                    [
+                      4,
+                      3.5294117647058822
+                    ],
+                    [
+                      5,
+                      3.5294117647058822
+                    ],
+                    [
+                      5,
+                      3.2941176470588234
+                    ],
+                    [
+                      4,
+                      3.2941176470588234
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230014",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230014",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26018.402321323003
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      3.5294117647058822
+                    ],
+                    [
+                      4,
+                      3.764705882352941
+                    ],
+                    [
+                      5,
+                      3.764705882352941
+                    ],
+                    [
+                      5,
+                      3.5294117647058822
+                    ],
+                    [
+                      4,
+                      3.5294117647058822
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230015",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230015",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26018.534174591237
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      4,
+                      3.764705882352941
+                    ],
+                    [
+                      4,
+                      4
+                    ],
+                    [
+                      5,
+                      4
+                    ],
+                    [
+                      5,
+                      3.764705882352941
+                    ],
+                    [
+                      4,
+                      3.764705882352941
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "id": "IN:230016",
+            "properties": {
+              "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+              "country_iso": "IN",
+              "postal_code": "230016",
+              "relation": "EDGE_NEIGHBOUR",
+              "shared_border_m": 26018.674770240446
+            },
+            "type": "Feature"
+          }
+        ],
+        "next_cursor": "eyJjb250ZXh0IjoiMzViN2M4YmQ2MDVhMGY0MGVjOTI5ZGRiOTA1NTUwMDk5OTc5Y2RlZmQ4NDNkNTU0MWRhYWZmMWY5YmZhMzI5NCIsImFmdGVyIjoiMjMwMDE2IiwiZXhwaXJlcyI6MTc5MjU5NDgwMH0.dvLPdIvVmVzNj-qT4UnrCMfMHsBT9quIqJbAcWUK9aM",
+        "returned_count": 16,
+        "state": "COMPLETE",
+        "target": {
+          "country_iso": "IN",
+          "postal_code": "123456",
+          "status": "active",
+          "directory_present": true,
+          "geometry_available": true,
+          "dataset_complete": true,
+          "state": "AVAILABLE",
+          "offices": [
+            {
+              "name": "Synthetic North",
+              "status": "active",
+              "coordinates": [
+                1,
+                1
+              ],
+              "postal_code": "123456",
+              "source_office_id": "office-a"
+            },
+            {
+              "name": "Synthetic Island",
+              "status": "active",
+              "coordinates": [
+                6.5,
+                6.5
+              ],
+              "postal_code": "123456",
+              "source_office_id": "office-b"
+            }
+          ],
+          "release": {
+            "release_id": "00000000-0000-4000-8000-000000000701",
+            "country_iso": "IN",
+            "source_kind": "synthetic",
+            "directory_release_id": "00000000-0000-4000-8000-000000000701",
+            "boundary_release_id": "00000000-0000-4000-8000-000000000701",
+            "coverage_release_id": "00000000-0000-4000-8000-000000000701",
+            "directory_complete": true,
+            "boundary_complete": true,
+            "sources": [
+              {
+                "role": "boundaries",
+                "source_id": "p01-postal-boundaries",
+                "sha256": "5315a95841242a9e4e05dc5d7b3e022eb962bfa970b2864dc38f3ee50caa52e0",
+                "effective_at": null,
+                "acquired_at": null
+              },
+              {
+                "role": "coverage",
+                "source_id": "p01-postal-coverage",
+                "sha256": "5de9f34edf6c80e2a16c710fab8cf449b69e94870d8305faceac275ad8a39ad2",
+                "effective_at": null,
+                "acquired_at": null
+              },
+              {
+                "role": "directory",
+                "source_id": "p01-postal-directory",
+                "sha256": "d307161636e5046a45aee7b9c98a9798a793a900aa017535f93f259f70505cce",
+                "effective_at": "2026-10-01T00:00:00Z",
+                "acquired_at": "2026-10-02T00:00:00Z"
+              }
+            ]
+          }
+        },
+        "total_count": 18,
+        "type": "FeatureCollection"
+      }
+    }
+  },
+  "derivations": {
+    "/api/v1/search?q=123456": "Presentation fixture wraps the retained native postal projection in the existing PIN search envelope; this is not a fresh native search invocation."
+  }
+}

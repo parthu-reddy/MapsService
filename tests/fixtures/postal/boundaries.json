@@ -1,0 +1,197 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "source_feature_id": "main-and-island",
+        "country_iso": "IN",
+        "postal_code": "123456"
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                4.000000000123456,
+                -1e-10
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                4,
+                4
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                1.5,
+                1.5
+              ],
+              [
+                1.5,
+                2.5
+              ],
+              [
+                2.5,
+                2.5
+              ],
+              [
+                2.5,
+                1.5
+              ],
+              [
+                1.5,
+                1.5
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                6,
+                6
+              ],
+              [
+                7,
+                6
+              ],
+              [
+                7,
+                7
+              ],
+              [
+                6,
+                7
+              ],
+              [
+                6,
+                6
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "source_feature_id": "adjacent",
+        "country_iso": "IN",
+        "postal_code": "234567"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              4,
+              0
+            ],
+            [
+              8,
+              0
+            ],
+            [
+              8,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "source_feature_id": "incomplete",
+        "country_iso": "IN",
+        "postal_code": "456789"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              8,
+              8
+            ],
+            [
+              10,
+              8
+            ],
+            [
+              10,
+              10
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              8,
+              8
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "source_feature_id": "isolated",
+        "country_iso": "IN",
+        "postal_code": "567890"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              10,
+              1
+            ],
+            [
+              11,
+              1
+            ],
+            [
+              11,
+              2
+            ],
+            [
+              10,
+              2
+            ],
+            [
+              10,
+              1
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

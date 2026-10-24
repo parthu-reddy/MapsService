@@ -1,0 +1,249 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maps.local/schemas/source-manifest.v1.json",
+  "title": "Acquired original or derived candidate manifest; not an admission approval",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "source_id",
+    "record_kind",
+    "parent_sha256",
+    "publisher",
+    "resource_id",
+    "origin_url",
+    "resolved_download_url",
+    "acquired_at_utc",
+    "published_at",
+    "source_effective_at",
+    "country_iso",
+    "data_roles",
+    "source_label",
+    "synthetic",
+    "sha256",
+    "bytes",
+    "original_object_uri",
+    "derived_object_uri",
+    "licence_evidence_sha256",
+    "licence_original_object_uri",
+    "crs_declared",
+    "acquisition_status",
+    "reviews",
+    "production_admitted",
+    "intended_use",
+    "job_id",
+    "availability_gate",
+    "authority_gate",
+    "permission_gate",
+    "technical_quality_gate"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,79}$"
+    },
+    "record_kind": {
+      "enum": [
+        "original",
+        "derived"
+      ]
+    },
+    "parent_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "publisher": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "resource_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "origin_url": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "resolved_download_url": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "acquired_at_utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "(Z|\\+00:00)$"
+    },
+    "published_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_effective_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Preserve actual source granularity: ISO calendar date or explicit UTC timestamp; null means unknown. Do not fabricate midnight."
+    },
+    "country_iso": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "data_roles": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "source_label": {
+      "type": "string"
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "bytes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "original_object_uri": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "derived_object_uri": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "licence_evidence_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "licence_original_object_uri": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "crs_declared": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "acquisition_status": {
+      "const": "acquired"
+    },
+    "reviews": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object"
+      }
+    },
+    "production_admitted": {
+      "const": false
+    },
+    "intended_use": {
+      "type": "string"
+    },
+    "job_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "availability_gate": {
+      "enum": [
+        "pending",
+        "passed",
+        "rejected"
+      ]
+    },
+    "authority_gate": {
+      "enum": [
+        "pending",
+        "passed",
+        "rejected"
+      ]
+    },
+    "permission_gate": {
+      "enum": [
+        "pending",
+        "passed",
+        "rejected"
+      ]
+    },
+    "technical_quality_gate": {
+      "enum": [
+        "pending",
+        "passed",
+        "rejected"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "record_kind": {
+            "const": "derived"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "original_object_uri": {
+            "type": "null"
+          },
+          "derived_object_uri": {
+            "type": "string",
+            "minLength": 1
+          },
+          "parent_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "original_object_uri": {
+            "type": "string",
+            "minLength": 1
+          },
+          "derived_object_uri": {
+            "type": "null"
+          },
+          "parent_sha256": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# Dedicated public maps ingress. Replace the host/upstream in operator config.
+# Mount no private upstream routes here. Preserve this prefix in PublicURL.
+{
+ servers {
+  strict_sni_host on
+ }
+}
+{$MAPS_PUBLIC_HOST} {
+ header X-Content-Type-Options nosniff
+ handle /maps/public/* {
+  reverse_proxy public:8792
+ }
+ handle {
+  respond 404
+ }
+}

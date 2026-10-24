@@ -1,0 +1,745 @@
+# OG07 — Detailed validation
+
+**Execution status:** P13-W01 unmounted domain and P13-W03 coordinator/client and P13-W04 queue/P13-W05 test-only upgrade engineering verified in the supporting scope recorded in [implementation.md](implementation.md). The 28 full original procedures and their statuses below remain open, including native artifact adapters, independent-client rendering, actual service sampling, source/operator and authenticated product acceptance.
+
+## Shared fixture and evidence requirements
+
+Use the shared fixture/oracle strategy and all explicit case preconditions. Freeze independent expected results and exact implementation/data/config/release/workload context. Execute every stated variant separately, including boundaries and adverse paths. Missing sources, capabilities or environments are blocked. Record actual effects and errors; a response status or screenshot alone is insufficient.
+
+## Work-package acceptance
+
+| Work ID | Required result | Execution |
+|---|---|---|
+| P13-W01 | Mixed incompatible postal/adjacency/graph/style combinations cannot activate | Supporting 16-inventory synthetic domain proof verified; full original acceptance open |
+| P13-W02 | Failed/new malformed source never replaces known-good data | Not run |
+| P13-W03 | In-flight requests and old browser sessions remain on compatible assets | Supporting coordinator/native and 20 rendered standalone checks verified; full original/native cross-service/production acceptance open |
+| P13-W04 | Changed geometry does not silently move metadata; record availability explicit | Supporting sixteen-inventory queue/domain/schema/restart proof verified; full original/native/product acceptance open |
+| P13-W05 | Old/new application overlap safe; user data retained through data rollback | Supporting six test-only schema/consumer inventories and actual-domain rollback/restart verified; actual product-version/startup and full original acceptance open |
+| P13-W06 | Actual timings/artifact IDs captured; old assets retained for tested recovery window | Not run |
+
+## Primary scenario index
+
+Independent 23 October supporting evidence: the
+[bounded public tile adapter](implementation.md#p13-w03-public-tile-adapter--23-october-2026) passes actual tiny Martin
+and asset-chain checks at both hosting prefixes, changed-style release switching,
+exact descriptor bindings, fault/budget/isolation cases and affected race checks.
+These backend checks do not close any of the complete original procedures below.
+
+The independent [bounded public search adapter](implementation.md#p13-w03-public-search-adapter--23-october-2026)
+also verifies actual restored Nominatim/PostGIS search, reverse, detail and POI
+results across root/subpath release switches, exact descriptor/read-model binding,
+fault/budget/privacy/cancellation boundaries and two bindings/seven response bodies
+after actual database/process restart. Its two native methods/16 parent-subtest
+events and 25 affected ordinary race methods retain separate execution/reuse
+evidence. Both read models share one native index; full native namespace hosting,
+browser/product/source and all original procedures below remain open.
+
+| Case | Category | Participating work |
+|---|---|---|
+| [P13-T001](#p13-t001) — Release manifest covers all coupled artefacts | happy_path | P13-W01 |
+| [P13-T002](#p13-t002) — Incompatible postal and adjacency cannot activate | negative | P13-W01 |
+| [P13-T003](#p13-t003) — Style tile schema glyph and sprite compatibility | compatibility | P13-W01, P13-W03 |
+| [P13-T004](#p13-t004) — Graph profile bindings and controls share compatible context | negative | P13-W01, P13-W04 |
+| [P13-T005](#p13-t005) — Atomic active pointer never exposes partial release | concurrency | P13-W01, P13-W06 |
+| [P13-T006](#p13-t006) — Concurrent publisher uses compare-and-swap | concurrency | P13-W01, P13-W06 |
+| [P13-T007](#p13-t007) — Malformed changed upstream source remains quarantined | data_quality | P13-W02 |
+| [P13-T008](#p13-t008) — Freshness clocks source acquired and active time differ | data_quality | P13-W02 |
+| [P13-T009](#p13-t009) — Source count and geographic changes require explanation | data_quality | P13-W02 |
+| [P13-T010](#p13-t010) — Interrupted build resumes only its inactive staging | recovery | P13-W02 |
+| [P13-T011](#p13-t011) — Build disk memory and worker limits protect serving | performance | P13-W02 |
+| [P13-T012](#p13-t012) — Blue green switch drains old graph pool safely | concurrency | P13-W03 |
+| [P13-T013](#p13-t013) — Old browser sessions retain versioned map assets | compatibility | P13-W03 |
+| [P13-T014](#p13-t014) — Client and API compatibility window is enforced | compatibility | P13-W03, P13-W05 |
+| [P13-T015](#p13-t015) — Search POI and map allowed skew is explicit | data_quality | P13-W01, P13-W03 |
+| [P13-T016](#p13-t016) — Road split and merge rebind only reviewed associations | data_quality | P13-W04 |
+| [P13-T017](#p13-t017) — Deleted or realigned road marks records stale | negative | P13-W04 |
+| [P13-T018](#p13-t018) — Saved path history remains pinned after graph retirement | compatibility | P13-W04 |
+| [P13-T019](#p13-t019) — Rebinding jobs are idempotent and revision-safe | concurrency | P13-W04 |
+| [P13-T020](#p13-t020) — Expand migrate contract preserves rolling overlap | compatibility | P13-W05 |
+| [P13-T021](#p13-t021) — Backfill interruption and lock budget | recovery | P13-W05 |
+| [P13-T022](#p13-t022) — Application rollback retains new user content | recovery | P13-W05, P13-W06 |
+| [P13-T023](#p13-t023) — New schema incompatibility blocks unsafe downgrade | negative | P13-W05 |
+| [P13-T024](#p13-t024) — Archive graph and source checksum corruption blocks promotion | security | P13-W01, P13-W06 |
+| [P13-T025](#p13-t025) — Cache namespace and revocation survive release switch | security | P13-W03, P13-W06 |
+| [P13-T026](#p13-t026) — Release retention and garbage collection protect references | boundary | P13-W06 |
+| [P13-T027](#p13-t027) — Bad release canary triggers measured rollback | recovery | P13-W06 |
+| [P13-T028](#p13-t028) — Unauthorised publish import or rollback cannot mutate active set | security | P13-W01, P13-W06 |
+
+## Reproducible procedures
+
+<a id="p13-t001"></a>
+### P13-T001 — Release manifest covers all coupled artefacts
+
+**Status:** planned / not run. **Category:** happy_path. **Stable milestone:** P13. **Work:** P13-W01. **Coverage:** R03, R18, R32, R33, R36, U07, U20, U37, U48.
+
+**Preconditions**
+
+- Valid coverage/postal/adjacency/tiles/style/glyph/sprite/graph/profile/search/metadata/control releases exist.
+
+**Procedure**
+
+1. Create candidate release set and resolve every artefact by checksum.
+
+**Observable pass assertions**
+
+- Manifest names exact compatible artefact IDs and allowed source-time skew including metadata bindings and routing controls.
+- Missing/unresolved required objects prevent publishability; active response context is inspectable.
+
+**Planned evidence**
+
+- `Planned: evidence/P13/P13-T001/manifest.json`
+- `Planned: evidence/P13/P13-T001/release-set-manifest.json`
+
+<a id="p13-t002"></a>
+### P13-T002 — Incompatible postal and adjacency cannot activate
+
+**Status:** planned / not run. **Category:** negative. **Stable milestone:** P13. **Work:** P13-W01. **Coverage:** R03, R07, R09, R32, U14, U16, U20, U48.
+
+**Preconditions**
+
+- B1/B2 postal releases have different topology and A1 was built from B1.
+
+**Procedure**
+
+1. Attempt manifest containing B2+A1, then matching B2+A2.
+
+**Observable pass assertions**
+
+- B2+A1 fails compatibility before activation; last-good release stays active.
+- B2+A2 can progress only after its own required quality checks.
+
+**Planned evidence**
+
+- `Planned: evidence/P13/P13-T002/manifest.json`
+- `Planned: evidence/P13/P13-T002/postal-adjacency-compatibility.json`
+
+<a id="p13-t003"></a>
+### P13-T003 — Style tile schema glyph and sprite compatibility
+
+**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P13. **Work:** P13-W01, P13-W03. **Coverage:** R04, R05, R32, R33, U05, U06, U10, U48.
+
+**Preconditions**
+
+- Candidate changes source-layer name/property type or asset references.
+
+**Procedure**
+
+1. Attempt activation with old style/assets, then test complete compatible set using independent client.
+
+**Observable pass assertions**
+
+- Mismatch fails decode/render compatibility gate rather than producing blank map.
+- Complete set resolves immutable local assets, matching source-layer/property types and correct public headers.
+
+**Planned evidence**
+
+- `Planned: evidence/P13/P13-T003/manifest.json`
+- `Planned: evidence/P13/P13-T003/asset-compatibility-report.json`
+
+<a id="p13-t004"></a>
+### P13-T004 — Graph profile bindings and controls share compatible context
+
+**Status:** planned / not run. **Category:** negative. **Stable milestone:** P13. **Work:** P13-W01, P13-W04. **Coverage:** R16, R18, R32, R37, U32, U37, U39, U48.
+
+**Preconditions**
+
+- G2 changes graph format/IDs; binding/control release supports only G1.
+
+**Procedure**
+
+1. Construct G2+G1-binding/control candidate and run activation gate.
+
+**Observable pass assertions**
+
+- Incompatible set is rejected or explicit degraded capability blocks required release acceptance.
+- Graph-specific records/controls cannot be silently dropped or reuse bare edge IDs.
+
+**Planned evidence**
+
+- `Planned: evidence/P13/P13-T004/manifest.json`
+- `Planned: evidence/P13/P13-T004/graph-control-binding-gate.json`
+
+<a id="p13-t005"></a>
+### P13-T005 — Atomic active pointer never exposes partial release
+
+**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P13. **Work:** P13-W01, P13-W06. **Coverage:** R23, R25, R32, U46, U47, U48.
+
+**Preconditions**
+
+- Two valid manifests and concurrent request probes exist.
+
+**Procedure**
+
+1. Interrupt activation between object publication and pointer commit; sample all services.
+
+**Observable pass assertions**
+
+- Requests resolve complete previous or complete new compatible set under pinned context.
+- No active manifest references partial/missing unverified objects; audit distinguishes prepared/active states.
+
+**Planned evidence**
+
+- `Planned: evidence/P13/P13-T005/manifest.json`
+- `Planned: evidence/P13/P13-T005/activation-interruption-timeline.json`
+
+<a id="p13-t006"></a>
+### P13-T006 — Concurrent publisher uses compare-and-swap
+
+**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P13. **Work:** P13-W01, P13-W06. **Coverage:** R14, R25, R32, R36, U47, U48.
+
+**Preconditions**
+
+- Publishers A/B hold same active revision and different admitted candidates.
+
+**Procedure**
+
+1. Activate both concurrently and replay one request with same idempotency key.
+
+**Observable pass assertions**
+
+- One current-revision activation succeeds; stale publish conflicts safely.
+- Replay creates no duplicate logical activation/audit effect; active pointer remains deterministic.
+
+**Planned evidence**
+
+- `Planned: evidence/P13/P13-T006/manifest.json`
+- `Planned: evidence/P13/P13-T006/publisher-race.json`
+
+<a id="p13-t007"></a>
+### P13-T007 — Malformed changed upstream source remains quarantined
+
+**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P13. **Work:** P13-W02. **Coverage:** R03, R32, U14, U46, U48.
+
+**Preconditions**
+
+- Last-good source exists and same latest URL now serves malformed/different bytes.
+
+**Procedure**
+
+1. Acquire new bytes; validate hash/schema/geometry and run candidate build.
+
+**Observable pass assertions**
+
+- Different content creates distinct immutable source object; malformed candidate is quarantined with reason.
+- Known-good serving release is unchanged; latest URL alone does not overwrite provenance.
+
+**Planned evidence**
+
+- `Planned: evidence/P13/P13-T007/manifest.json`
+- `Planned: evidence/P13/P13-T007/source-change-rejection.json`
+
+<a id="p13-t008"></a>
+### P13-T008 — Freshness clocks source acquired and active time differ
+
+**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P13. **Work:** P13-W02. **Coverage:** R03, R24, R32, U14, U48.
+
+**Preconditions**
+
+- Source-effective, publication, acquisition and activation timestamps differ; stale upstream fixture exists.
+
+**Procedure**
+
+1. Inspect freshness dashboard/capabilities and test failed scheduled update.
+
+**Observable pass assertions**
+
+- Timestamps are labelled independently and source-age alert reflects actual source age.
+- A new acquisition time never disguises an old source as fresh; failure does not advance last-success marker.
+
+**Planned evidence**
+
+- `Planned: evidence/P13/P13-T008/manifest.json`
+- `Planned: evidence/P13/P13-T008/freshness-report.json`
+
+<a id="p13-t009"></a>
+### P13-T009 — Source count and geographic changes require explanation
+
+**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P13. **Work:** P13-W02. **Coverage:** R02, R03, R32, U02, U14, U48.
+
+**Preconditions**
+
+- Candidate has removed roads/PIN geometry and new coverage with material count/extent deltas.
+
+**Procedure**
+
+1. Run source-diff QA and stratified review before publication.
+
+**Observable pass assertions**
+
+- Material deltas are visible with source feature/code/office distinctions and geographic strata.
+- Unexplained loss or unsupported geography blocks admission rather than accepting matching total count.
+
+**Planned evidence**
+
+- `Planned: evidence/P13/P13-T009/manifest.json`
+- `Planned: evidence/P13/P13-T009/source-delta-review.json`
+
+<a id="p13-t010"></a>
+### P13-T010 — Interrupted build resumes only its inactive staging
+
+**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P13. **Work:** P13-W02. **Coverage:** R03, R24, R25, R32, U46, U47, U48.
+
+**Preconditions**
+
+- Two candidate jobs and active release share storage under isolated namespaces.
+
+**Procedure**
+
+1. Crash candidate J1 at each checkpoint; retry while J2 runs.
+
+**Observable pass assertions**
+
+- J1 resumes/idempotently rebuilds its own staging and cannot delete J2/active artefacts.
+- Checkpoint and retry records retain exact input hashes and failed-run evidence.
+
+**Planned evidence**
+
+- `Planned: evidence/P13/P13-T010/manifest.json`
+- `Planned: evidence/P13/P13-T010/build-checkpoint-recovery.json`
+
+<a id="p13-t011"></a>
+### P13-T011 — Build disk memory and worker limits protect serving
+
+**Status:** planned / not run. **Category:** performance. **Stable milestone:** P13. **Work:** P13-W02. **Coverage:** R22, R23, R24, R32, U44, U46, U48.
+
+**Preconditions**
+
+- Heavy candidate build has explicit CPU/RAM/scratch quotas separate from serving pools.
+
+**Procedure**
+
+1. Exhaust candidate resources during concurrent rated browsing/routing.
+
+**Observable pass assertions**
+
+- Candidate fails/pauses visibly within quota; active data remains intact.
+- Serving interference stays within adopted bound and no unbounded retry fills disk again.
+
+**Planned evidence**
+
+- `Planned: evidence/P13/P13-T011/manifest.json`
+- `Planned: evidence/P13/P13-T011/build-isolation-metrics.json`
+
+<a id="p13-t012"></a>
+### P13-T012 — Blue green switch drains old graph pool safely
+
+**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P13. **Work:** P13-W03. **Coverage:** R16, R24, R32, U32, U35, U48.
+
+**Preconditions**
+
+- G1 serves long route/match requests; warmed G2 candidate passes probes.
+
+**Procedure**
+
+1. Shift traffic to G2 and drain G1 with recorded in-flight deadline.
+
+**Observable pass assertions**
+
+- Existing G1 chains finish under G1 or documented explicit failure, without mixed graph context.
+- New requests identify G2; G1 is removed only after drain/retention policy permits.
+- Any private metadata projection still checks current grants/authorisation epoch before returning bytes.
+
+**Planned evidence**
+
+- `Planned: evidence/P13/P13-T012/manifest.json`
+- `Planned: evidence/P13/P13-T012/graph-blue-green-timeline.json`
+
+<a id="p13-t013"></a>
+### P13-T013 — Old browser sessions retain versioned map assets
+
+**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P13. **Work:** P13-W03. **Coverage:** R04, R05, R32, R33, U05, U10, U48.
+
+**Preconditions**
+
+- Browser loaded release S1; S2 changes tile/style assets and old retention window is frozen.
+
+**Procedure**
+
+1. Keep S1 session open across S2 activation, conditional revalidation and pan to uncached area.
+
+**Observable pass assertions**
+
+- S1 still resolves compatible versioned assets throughout supported session window.
+- No one asset is silently redirected to incompatible S2; expired session has explicit reload path.
+
+**Planned evidence**
+
+- `Planned: evidence/P13/P13-T013/manifest.json`
+- `Planned: evidence/P13/P13-T013/old-browser-release-test.har`
+
+<a id="p13-t014"></a>
+### P13-T014 — Client and API compatibility window is enforced
+
+**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P13. **Work:** P13-W03, P13-W05. **Coverage:** R23, R32, R33, U46, U48.
+
+**Preconditions**
+
+- Old/new application and contract versions share an expanded schema.
+
+**Procedure**
+
+1. Run clients/APIs in supported mixed-version matrix while activating data update.
+
+**Observable pass assertions**
+
+- Supported combinations preserve field/units/error semantics and private ACLs.
+- Unsupported versions receive documented upgrade response rather than malformed data or runtime panic.
+
+**Planned evidence**
+
+- `Planned: evidence/P13/P13-T014/manifest.json`
+- `Planned: evidence/P13/P13-T014/version-compatibility-matrix.json`
+
+<a id="p13-t015"></a>
+### P13-T015 — Search POI and map allowed skew is explicit
+
+**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P13. **Work:** P13-W01, P13-W03. **Coverage:** R28, R32, R35, U06, U48.
+
+**Preconditions**
+
+- Search/POI index and basemap originate from different admitted timestamps.
+
+**Procedure**
+
+1. Activate allowed/over-limit skew sets and click a moved/deleted feature.
+
+**Observable pass assertions**
+
+- Only recorded allowed skew can activate; stale detail selection is handled explicitly.
+- Response/date labels do not claim one source instant across differing datasets.
+
+**Planned evidence**
+
+- `Planned: evidence/P13/P13-T015/manifest.json`
+- `Planned: evidence/P13/P13-T015/release-skew-matrix.json`
+
+<a id="p13-t016"></a>
+### P13-T016 — Road split and merge rebind only reviewed associations
+
+**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P13. **Work:** P13-W04. **Coverage:** R18, R19, R20, R32, U37, U38, U48, U50.
+
+**Preconditions**
+
+- G2 splits one section, merges another and keeps independent anchor expectations.
+
+**Procedure**
+
+1. Build candidate bindings; review proposed maps; query new routes.
+
+**Observable pass assertions**
+
+- Durable subjects and interval/direction meaning survive only through verified mapping.
+- Ambiguous merge/split is queued for review with provenance; no nearest-road silent reassignment.
+
+**Planned evidence**
+
+- `Planned: evidence/P13/P13-T016/manifest.json`
+- `Planned: evidence/P13/P13-T016/split-merge-rebinding.json`
+
+<a id="p13-t017"></a>
+### P13-T017 — Deleted or realigned road marks records stale
+
+**Status:** planned / not run. **Category:** negative. **Stable milestone:** P13. **Work:** P13-W04. **Coverage:** R18, R19, R20, R32, U37, U38, U48, U50.
+
+**Preconditions**
+
+- G2 removes or materially relocates a G1 road with published records.
+
+**Procedure**
+
+1. Build/preview G2 and query relevant map/route records.
+
+**Observable pass assertions**
+
+- Affected binding is unavailable/review-required and record history retains original G1 anchors.
+- Record is never attached to unrelated parallel road just to eliminate review backlog.
+
+**Planned evidence**
+
+- `Planned: evidence/P13/P13-T017/manifest.json`
+- `Planned: evidence/P13/P13-T017/deleted-road-review.json`
+
+<a id="p13-t018"></a>
+### P13-T018 — Saved path history remains pinned after graph retirement
+
+**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P13. **Work:** P13-W04. **Coverage:** R17, R18, R32, U36, U37, U48.
+
+**Preconditions**
+
+- Saved path revision refers to G1; current release is G2 and old engine retention is bounded.
+
+**Procedure**
+
+1. Open old saved path before/after G1 engine retirement; recalculate explicitly.
+
+**Observable pass assertions**
+
+- Stored original geometry/selection/history remains readable under ACL.
+- Recalculation creates new revision; inability to replay old engine is explicit and not an altered historical route.
+
+**Planned evidence**
+
+- `Planned: evidence/P13/P13-T018/manifest.json`
+- `Planned: evidence/P13/P13-T018/historic-path-compatibility.json`
+
+<a id="p13-t019"></a>
+### P13-T019 — Rebinding jobs are idempotent and revision-safe
+
+**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P13. **Work:** P13-W04. **Coverage:** R18, R20, R25, R32, U37, U47, U50.
+
+**Preconditions**
+
+- Editor corrects section while G2 rebinding job holds old subject revision.
+
+**Procedure**
+
+1. Deliver binding task twice; finish old task after edit.
+
+**Observable pass assertions**
+
+- Duplicate task produces one logical result; stale subject revision conflicts/requeues.
+- Binding never overwrites a newer reviewed section revision or approval.
+
+**Planned evidence**
+
+- `Planned: evidence/P13/P13-T019/manifest.json`
+- `Planned: evidence/P13/P13-T019/rebinding-race.json`
+
+<a id="p13-t020"></a>
+### P13-T020 — Expand migrate contract preserves rolling overlap
+
+**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P13. **Work:** P13-W05. **Coverage:** R23, R32, U46, U48.
+
+**Preconditions**
+
+- Migration adds compatible columns/indexes and data backfill to active user schema.
+
+**Procedure**
+
+1. Run old/new services during expansion/backfill; exercise reads/writes and then contract.
+
+**Observable pass assertions**
+
+- Allowed overlap works with consistent revisions/ACLs and no missing writes.
+- Contract step is blocked while old consumers remain; rollback preconditions are documented.
+
+**Planned evidence**
+
+- `Planned: evidence/P13/P13-T020/manifest.json`
+- `Planned: evidence/P13/P13-T020/schema-rolling-upgrade.json`
+
+<a id="p13-t021"></a>
+### P13-T021 — Backfill interruption and lock budget
+
+**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P13. **Work:** P13-W05. **Coverage:** R22, R24, R32, U44, U46, U48.
+
+**Preconditions**
+
+- Large backfill has checkpoints, bounded batch size and lock timeout.
+
+**Procedure**
+
+1. Kill/retry backfill; measure concurrent editor write latency/locks.
+
+**Observable pass assertions**
+
+- Backfill resumes idempotently and no duplicate/partial logical values appear.
+- Blocking locks obey adopted budget; aborted migration leaves serving schema compatible.
+
+**Planned evidence**
+
+- `Planned: evidence/P13/P13-T021/manifest.json`
+- `Planned: evidence/P13/P13-T021/backfill-recovery-locks.json`
+
+<a id="p13-t022"></a>
+### P13-T022 — Application rollback retains new user content
+
+**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P13. **Work:** P13-W05, P13-W06. **Coverage:** R17, R20, R24, R32, U26, U36, U48, U50.
+
+**Preconditions**
+
+- Users create areas/metadata/saved routes after new app release; prior app is within compatibility window.
+
+**Procedure**
+
+1. Rollback app/data release using rehearsed path; inspect post-release user writes.
+
+**Observable pass assertions**
+
+- Acknowledged content/grants/history survives; data rollback does not restore an old user-state snapshot.
+- Destructive down migration is not used as routine rollback.
+
+**Planned evidence**
+
+- `Planned: evidence/P13/P13-T022/manifest.json`
+- `Planned: evidence/P13/P13-T022/rollback-user-state-report.json`
+
+<a id="p13-t023"></a>
+### P13-T023 — New schema incompatibility blocks unsafe downgrade
+
+**Status:** planned / not run. **Category:** negative. **Stable milestone:** P13. **Work:** P13-W05. **Coverage:** R23, R24, R32, U46, U48.
+
+**Preconditions**
+
+- Candidate writes data old app cannot safely interpret; compatibility rule is known.
+
+**Procedure**
+
+1. Attempt rollback directly to unsupported app version.
+
+**Observable pass assertions**
+
+- Gate rejects unsafe downgrade and follows documented forward-fix/compatible restoration path.
+- No guessed field removal or user-data truncation occurs.
+
+**Planned evidence**
+
+- `Planned: evidence/P13/P13-T023/manifest.json`
+- `Planned: evidence/P13/P13-T023/unsafe-downgrade-gate.json`
+
+<a id="p13-t024"></a>
+### P13-T024 — Archive graph and source checksum corruption blocks promotion
+
+**Status:** planned / not run. **Category:** security. **Stable milestone:** P13. **Work:** P13-W01, P13-W06. **Coverage:** R03, R23, R32, U01, U46, U48.
+
+**Preconditions**
+
+- Candidate object is corrupted after build; last-good objects remain verified.
+
+**Procedure**
+
+1. Resolve candidate checksums, attempt warm pool and activate.
+
+**Observable pass assertions**
+
+- Corruption is detected and candidate cannot serve as ready/active.
+- Rollback uses verified compatible artefacts and alert names affected object without leaking secrets.
+
+**Planned evidence**
+
+- `Planned: evidence/P13/P13-T024/manifest.json`
+- `Planned: evidence/P13/P13-T024/object-corruption-drill.json`
+
+<a id="p13-t025"></a>
+### P13-T025 — Cache namespace and revocation survive release switch
+
+**Status:** planned / not run. **Category:** security. **Stable milestone:** P13. **Work:** P13-W03, P13-W06. **Coverage:** R14, R19, R32, U20, U30, U38, U48.
+
+**Preconditions**
+
+- Warm public/private caches exist for S1; grant revoked while S2 activates.
+
+**Procedure**
+
+1. Switch release; request same URLs/IDs with multiple actors and old cache keys.
+
+**Observable pass assertions**
+
+- Data release and authorisation revision are present in applicable cache identity.
+- No stale private/withdrawn response is revived by release rollback or namespace collision.
+- A pinned release or rollback never revives revoked private access; current grants are rechecked before response projection.
+
+**Planned evidence**
+
+- `Planned: evidence/P13/P13-T025/manifest.json`
+- `Planned: evidence/P13/P13-T025/release-cache-authz.json`
+
+<a id="p13-t026"></a>
+### P13-T026 — Release retention and garbage collection protect references
+
+**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P13. **Work:** P13-W06. **Coverage:** R24, R32, R33, U48.
+
+**Preconditions**
+
+- Active and agreed prior sets/old-session references exist with frozen retention window.
+
+**Procedure**
+
+1. Run dry-run/actual garbage collection at cutoff boundary and during rollback.
+
+**Observable pass assertions**
+
+- Referenced active/rollback/session artefacts are retained; unreferenced deletion follows explicit policy.
+- GC cannot remove user records or corrupt manifest references; insufficient storage is an explicit capacity gate.
+
+**Planned evidence**
+
+- `Planned: evidence/P13/P13-T026/manifest.json`
+- `Planned: evidence/P13/P13-T026/retention-gc-report.json`
+
+<a id="p13-t027"></a>
+### P13-T027 — Bad release canary triggers measured rollback
+
+**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P13. **Work:** P13-W06. **Coverage:** R23, R24, R32, U45, U46, U48.
+
+**Preconditions**
+
+- Candidate passes build but fails a canary route/style/ACL correctness probe.
+
+**Procedure**
+
+1. Attempt controlled promotion and rehearse rollback with recorded trigger thresholds.
+
+**Observable pass assertions**
+
+- Promotion stops and prior compatible manifest/pool restores critical journeys within adopted recovery budget.
+- Actual failure/trigger/timings/artefact IDs remain in evidence; no pass is invented from successful pointer write.
+
+**Planned evidence**
+
+- `Planned: evidence/P13/P13-T027/manifest.json`
+- `Planned: evidence/P13/P13-T027/canary-rollback-timeline.json`
+
+<a id="p13-t028"></a>
+### P13-T028 — Unauthorised publish import or rollback cannot mutate active set
+
+**Status:** planned / not run. **Category:** security. **Stable milestone:** P13. **Work:** P13-W01, P13-W06. **Coverage:** R14, R23, R25, R32, R36, U29, U46, U47, U48, U49.
+
+**Preconditions**
+
+- Anonymous/editor/publisher/admin permissions distinguish build, approve, activate and rollback.
+
+**Procedure**
+
+1. Call admin jobs and release endpoints directly; forge role/header/manifest object paths.
+
+**Observable pass assertions**
+
+- Only authorised current-revision operations can mutate active set and audit names trusted actor.
+- Untrusted input cannot select arbitrary filesystem/network source or bypass rights/QA gates.
+
+**Planned evidence**
+
+- `Planned: evidence/P13/P13-T028/manifest.json`
+- `Planned: evidence/P13/P13-T028/release-admin-security.json`
+
+## Participating procedures owned elsewhere
+
+- [XC-T002 — Metadata withdrawal across route search and export](../../06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/validation.md#xc-t002); primary owner `OG30`. Coordinate inputs and evidence; execute once.
+- [XC-T004 — Duplicate and reordered outbox delivery](../../06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/validation.md#xc-t004); primary owner `OG30`. Coordinate inputs and evidence; execute once.
+- [XC-T005 — Graph switch between calculation and edge binding](../../06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/validation.md#xc-t005); primary owner `OG30`. Coordinate inputs and evidence; execute once.
+- [XC-T006 — Reused edge number points to a different road](../../06_IntegrationAndAcceptance/OG31_SourcePrivacyAndGeographicAcceptance/validation.md#xc-t006); primary owner `OG31`. Coordinate inputs and evidence; execute once.
+- [XC-T007 — Failed import under live request load](../../06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/validation.md#xc-t007); primary owner `OG30`. Coordinate inputs and evidence; execute once.
+- [XC-T008 — Competing publishers switch one active manifest](../../06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/validation.md#xc-t008); primary owner `OG30`. Coordinate inputs and evidence; execute once.
+- [XC-T009 — Source rollback during acknowledged user write](../../06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/validation.md#xc-t009); primary owner `OG30`. Coordinate inputs and evidence; execute once.
+- [XC-T014 — Old browser assets survive a new release](../../06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/validation.md#xc-t014); primary owner `OG30`. Coordinate inputs and evidence; execute once.
+- [XC-T018 — Required control dependency fails before pathfinding](../../06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/validation.md#xc-t018); primary owner `OG30`. Coordinate inputs and evidence; execute once.
+- [XC-T020 — Restore user state with identity and graph compatibility](../../06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/validation.md#xc-t020); primary owner `OG30`. Coordinate inputs and evidence; execute once.
+
+## Exit decision
+
+Every applicable primary assertion, participating contract and work-package gate needs current real evidence. Keep unrelated optional capabilities unactivated. Planning consistency and diagram syntax checks do not execute these scenarios or establish production readiness.
+
+
+## P13-W05 scoped engineering observation — 22 October 2026
+
+The canonical [P13-W05 proof](../../../evidence/P13/P13-W05/manifest.json)
+records six owned test-only schema/SQL-consumer inventories and actual-domain
+rollback of 55 spatial/routing base tables, plus real database/process restart
+of both rehearsal and actual user state. Current database/release/CI/lifecycle/
+packaging regressions pass; prior browser evidence retains exact historical scope.
+This supports bounded mechanisms underlying T020–T023 and XC-T009. It does not
+execute the full original T014/API/browser matrix, historical product binaries,
+large backfill/operator/distributed/production variants. Every original planned
+scenario status and assertion above remains unchanged. No full original scenario
+or whole OG07 acceptance is claimed; see implementation.md for commands and limits.

@@ -1,0 +1,153 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "source_feature_id": "area-0",
+        "postal_code": "123450",
+        "review_stratum": "metro",
+        "state_id": "s2",
+        "source_label": "official-labelled synthetic fixture"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              10,
+              10
+            ],
+            [
+              10.01,
+              10
+            ],
+            [
+              10.01,
+              10.01
+            ],
+            [
+              10,
+              10.01
+            ],
+            [
+              10,
+              10
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "source_feature_id": "area-1",
+        "postal_code": "123451",
+        "review_stratum": "peri_urban",
+        "state_id": "s1",
+        "source_label": "official-labelled synthetic fixture"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11,
+              10
+            ],
+            [
+              11.01,
+              10
+            ],
+            [
+              11.01,
+              10.01
+            ],
+            [
+              11,
+              10.01
+            ],
+            [
+              11,
+              10
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "source_feature_id": "area-2",
+        "postal_code": "123452",
+        "review_stratum": "rural",
+        "state_id": "s1",
+        "source_label": "official-labelled synthetic fixture"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              12,
+              10
+            ],
+            [
+              12.01,
+              10
+            ],
+            [
+              12.01,
+              10.01
+            ],
+            [
+              12,
+              10.01
+            ],
+            [
+              12,
+              10
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "source_feature_id": "area-3",
+        "postal_code": "123453",
+        "review_stratum": "mountain",
+        "state_id": "s1",
+        "source_label": "official-labelled synthetic fixture"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              13,
+              10
+            ],
+            [
+              13.01,
+              10
+            ],
+            [
+              13.01,
+              10.01
+            ],
+            [
+              13,
+              10.01
+            ],
+            [
+              13,
+              10
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

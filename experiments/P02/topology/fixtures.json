@@ -1,0 +1,25 @@
+{
+  "scope": "Self-authored geometric decision fixtures; no real PIN identity, data admission or India coverage assertion",
+  "base": "POLYGON((77 12,77.001 12,77.001 12.001,77 12.001,77 12))",
+  "cases": [
+    {"id":"edge","b":"POLYGON((77.001 12,77.002 12,77.002 12.001,77.001 12.001,77.001 12))","expected":"EDGE_NEIGHBOUR"},
+    {"id":"edge_reversed_ring","b":"POLYGON((77.001 12,77.001 12.001,77.002 12.001,77.002 12,77.001 12))","expected":"EDGE_NEIGHBOUR"},
+    {"id":"partial_edge","b":"POLYGON((77.001 12.0002,77.002 12.0002,77.002 12.0008,77.001 12.0008,77.001 12.0002))","expected":"EDGE_NEIGHBOUR"},
+    {"id":"tiny_positive_edge","b":"POLYGON((77.001 12.000999999,77.002 12.000999999,77.002 12.002,77.001 12.002,77.001 12.000999999))","expected":"EDGE_NEIGHBOUR"},
+    {"id":"corner","b":"POLYGON((77.001 12.001,77.002 12.001,77.002 12.002,77.001 12.002,77.001 12.001))","expected":"POINT_CONTACT"},
+    {"id":"micro_gap","b":"POLYGON((77.001000001 12,77.002 12,77.002 12.001,77.001000001 12.001,77.001000001 12))","expected":"PROXIMITY_DIAGNOSTIC"},
+    {"id":"large_gap","b":"POLYGON((77.002 12,77.003 12,77.003 12.001,77.002 12.001,77.002 12))","expected":"DISJOINT"},
+    {"id":"overlap","b":"POLYGON((77.0005 12,77.0015 12,77.0015 12.001,77.0005 12.001,77.0005 12))","expected":"OVERLAP_DEFECT"},
+    {"id":"contains","b":"POLYGON((77.0002 12.0002,77.0008 12.0002,77.0008 12.0008,77.0002 12.0008,77.0002 12.0002))","expected":"CONTAINS"},
+    {"id":"within","b":"POLYGON((76.999 11.999,77.002 11.999,77.002 12.002,76.999 12.002,76.999 11.999))","expected":"WITHIN"},
+    {"id":"identical","b":"POLYGON((77 12,77.001 12,77.001 12.001,77 12.001,77 12))","expected":"IDENTICAL"},
+    {"id":"identical_extra_vertex","b":"POLYGON((77 12,77.0005 12,77.001 12,77.001 12.001,77 12.001,77 12))","expected":"IDENTICAL"},
+    {"id":"hole_interior","a":"POLYGON((77 12,77.01 12,77.01 12.01,77 12.01,77 12),(77.002 12.002,77.002 12.008,77.008 12.008,77.008 12.002,77.002 12.002))","b":"POLYGON((77.004 12.004,77.006 12.004,77.006 12.006,77.004 12.006,77.004 12.004))","expected":"DISJOINT"},
+    {"id":"hole_edge","a":"POLYGON((77 12,77.01 12,77.01 12.01,77 12.01,77 12),(77.002 12.002,77.002 12.008,77.008 12.008,77.008 12.002,77.002 12.002))","b":"POLYGON((77.002 12.003,77.004 12.003,77.004 12.005,77.002 12.005,77.002 12.003))","expected":"EDGE_NEIGHBOUR"},
+    {"id":"multipart_remote_contact","b":"MULTIPOLYGON(((77.001 12,77.002 12,77.002 12.001,77.001 12.001,77.001 12)),((78 13,78.001 13,78.001 13.001,78 13.001,78 13)))","expected":"EDGE_NEIGHBOUR"},
+    {"id":"multipart_gap_is_not_filled","a":"MULTIPOLYGON(((77 12,77.001 12,77.001 12.001,77 12.001,77 12)),((77.003 12,77.004 12,77.004 12.001,77.003 12.001,77.003 12)))","b":"POLYGON((77.0015 12.0002,77.0025 12.0002,77.0025 12.0008,77.0015 12.0008,77.0015 12.0002))","expected":"DISJOINT"},
+    {"id":"invalid_bow_tie","b":"POLYGON((77 12,77.001 12.001,77 12.001,77.001 12,77 12))","expected":"INVALID_GEOMETRY"},
+    {"id":"empty","b":"POLYGON EMPTY","expected":"INVALID_GEOMETRY"},
+    {"id":"wrong_geometry_kind","b":"LINESTRING(77 12,77.001 12)","expected":"INVALID_GEOMETRY"}
+  ]
+}

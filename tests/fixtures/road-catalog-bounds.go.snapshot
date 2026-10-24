@@ -1,0 +1,26 @@
+package main
+
+import (
+ "bytes"
+ "encoding/json"
+ "fmt"
+ "strings"
+ "mapsservice.local/maps/internal/roads"
+)
+func main(){
+ for _,total:=range []int{8191,8192,8193}{
+  d:=roads.CatalogDocument{Schema:1,Graph:"G",Profile:"P",SourceSHA256:strings.Repeat("a",64)}
+  for i:=0;i<33;i++{
+   count:=256;if i==31{count=total-7938};if i==32{count=2}
+   shape:=make([]roads.Point,count);for j:=range shape{shape[j]=roads.Point{77+float64(i)*.001+float64(j)*.000001,12}}
+   d.Edges=append(d.Edges,roads.Edge{ID:fmt.Sprint(i+1),Segment:fmt.Sprint("segment",i),RoadID:"10000000-0000-4000-8000-000000000001",Carriageway:"east",Forward:true,Geometry:[2]roads.Point{shape[0],shape[len(shape)-1]},Nodes:[2]string{fmt.Sprint("from",i),fmt.Sprint("to",i)},Shape:shape})
+  }
+  _,err:=roads.NewCatalog(d)
+  if total<=8192&&err!=nil||total==8193&&err!=roads.ErrComplex{panic(fmt.Sprint(total,err))}
+ }
+ // This literal is the legacy schema's exact serialized bytes for one edge.
+ legacy:=`{"schema_version":1,"graph_release":"G","profile_release":"P","source_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","edges":[{"edge_id":"1","segment_id":"s","road_id":"10000000-0000-4000-8000-000000000001","forward":true,"carriageway":"east","level":0,"geometry":[[77,12],[77.001,12]],"node_ids":["n1","n2"]}]}`
+ var doc roads.CatalogDocument;if json.Unmarshal([]byte(legacy),&doc)!=nil{panic("golden")};c,e:=roads.NewCatalog(doc)
+ if e!=nil||!bytes.Equal(c.JSON(),[]byte(legacy)){panic("legacy canonical bytes changed")}
+ fmt.Println(`{"passed":true,"catalogue_vertices":[8191,8192,8193],"legacy_canonical_bytes_unchanged":true}`)
+}

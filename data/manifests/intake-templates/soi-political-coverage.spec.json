@@ -1,0 +1,18 @@
+{
+  "source_id": "soi-political-coverage",
+  "publisher": "Survey of India",
+  "resource_id": null,
+  "origin_url": "https://onlinemaps.surveyofindia.gov.in/",
+  "resolved_download_url": null,
+  "published_at": null,
+  "source_effective_at": null,
+  "country_iso": "IN",
+  "data_roles": [
+    "political_display_candidate",
+    "supported_coverage_candidate"
+  ],
+  "crs_declared": null,
+  "source_label": "publisher_route_known_original_unverified",
+  "synthetic": false,
+  "intended_use": "candidate_only_requires_resource_specific_rights_and_quality_review"
+}

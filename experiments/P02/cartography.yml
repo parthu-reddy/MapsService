@@ -1,0 +1,45 @@
+schema_name: MapsService Synthetic Technology Fixture
+schema_description: Tiny self-authored roads, water, buildings and Unicode labels
+attribution: MapsService synthetic fixture; not a real map
+version: 1
+sources:
+  osm:
+    type: osm
+    local_path: /data/fixture.osm.pbf
+layers:
+  - id: roads
+    features:
+      - source: osm
+        geometry: line
+        min_zoom: 0
+        include_when: { highway: residential }
+        attributes:
+          - { key: name, tag_value: name }
+          - { key: fixture_id, tag_value: fixture_id }
+  - id: water
+    features:
+      - source: osm
+        geometry: polygon
+        min_zoom: 0
+        include_when: { natural: water }
+        attributes:
+          - { key: name, tag_value: name }
+          - { key: fixture_id, tag_value: fixture_id }
+  - id: buildings
+    features:
+      - source: osm
+        geometry: polygon
+        min_zoom: 0
+        include_when: { building: "yes" }
+        attributes:
+          - { key: name, tag_value: name }
+          - { key: fixture_id, tag_value: fixture_id }
+  - id: labels
+    features:
+      - source: osm
+        geometry: point
+        min_zoom: 0
+        include_when: { place: locality }
+        attributes:
+          - { key: name, tag_value: name }
+          - { key: fixture_id, tag_value: fixture_id }

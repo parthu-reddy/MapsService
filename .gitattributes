@@ -1,0 +1,10 @@
+* text=auto
+*.go text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.pbf binary
+*.pmtiles binary
+*.mbtiles binary
+*.png binary

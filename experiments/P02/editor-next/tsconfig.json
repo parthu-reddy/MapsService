@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": "..",
+    "outDir": "../../../.tools/P02/editor-next-preview",
+    "rewriteRelativeImportExtensions": true
+  },
+  "include": ["*.ts"]
+}

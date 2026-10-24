@@ -1,0 +1,7 @@
+{
+  "scope": "Local P03 development stack, source/production gates remain separate",
+  "postgis": "docker.io/postgis/postgis:18-3.6@sha256:c544c933c3e4b10812048f1bbd19e21597be98bb8b5f9d359f97aba3f2747c71",
+  "gateway": "docker.io/caddy:2-alpine@sha256:84058f1a0e5beb97664a9b79dcfd267b594c033d5bb88d8463cdfb59c0779197",
+  "cache": "docker.io/valkey/valkey:9-alpine@sha256:eb5a657e070199befde516f47a1015338b752f083e09c7736cb8c07d9ec99bdd",
+  "resolution_evidence": "evidence/P03/image-resolution/20261019T103635.847224Z"
+}

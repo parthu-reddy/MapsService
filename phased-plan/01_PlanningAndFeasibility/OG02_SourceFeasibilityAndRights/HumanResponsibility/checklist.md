@@ -1,0 +1,121 @@
+# OG02 — Human input and resource receipt checklist
+
+The agent maintains this checklist. `[x]` means **provided**, `[ ]` means
+**not provided or incomplete**. Receipt, source verification and production
+admission are separate. See [human-responsibility.md](human-responsibility.md).
+
+Last inspected: 2026-10-19. **20 source/preview/metadata files, 3,808,469,407 bytes** received;
+all originals retained here and copies verified against SHA-256. Commercial
+and public use is confirmed. Political/coverage work is **deferred by the user**;
+no separate political-data submission is currently requested. Seven raw OSM extracts
+are now supplied; boundary candidates are present, with geometry/conformity review separate.
+
+## Requested inputs
+
+- [x] HR02-01 — Intended use supplied in chat: business/commercial and daily public users. Agent-selected reviewer role: **MapsDataApprover** (display: Maps Data Approver). This records a review responsibility, not a permission/account grant.
+- [x] HR02-02 — Postal boundary candidate data supplied: two GeoJSON files plus KML, Shapefile components, Parquet and PMTiles. **Publisher-original authenticity remains unverified**; this checkbox acknowledges data receipt only.
+- [ ] HR02-03 — Exact resource metadata/source-info partially supplied. New AIKosh boundary metadata PDF names Ministry of Communications, Department of Posts, IndiaAI, a catalogue URL and 2025-06-30 catalogue labels. It has no resource checksum binding the uploaded boundary versions, dataset-effective date or CRS. Existing CRS/download evidence is retained. Remaining follow-up parked by user.
+- [ ] HR02-04 — Applicable full terms/licence snapshot tied to the exact resource/version not supplied. The new PDF states **Open Government License, India**; record this useful metadata claim separately from full terms/version applicability and review. Follow-up remains parked; no current terms upload requested.
+- [x] HR02-05 — Separate directory CSV supplied and preserved: **165,627 office records, 19,586 distinct valid PINs**, including Delivery and Non Delivery records. Full read-only inventory and independent count reconciliation completed. This is received candidate data, not authenticated/current/complete official-source admission.
+- [ ] HR02-06 — Directory metadata/terms partially supplied: saved WhereFroms identifies data.gov.in API resource `5c2f62fe-5afa-4119-a499-fec9d604d5bd` on both upload and hash-matching Downloads file. Exact publisher version/effective date, full terms and coordinate datum remain unverified. The boundary metadata PDF does not establish CSV metadata. No current action requested.
+- [ ] HR02-07 — Political/coverage product metadata/terms **deferred by user**; not currently requested. Production gate remains open pending the later scope decision.
+- [ ] HR02-08 — Political/coverage geometry **deferred by user**; not currently requested. No missing-data acceptance has been invented.
+
+- [x] HR02-09 — Actual OSM raw data received: India plus Central, Eastern, North-Eastern, Northern, Southern and Western zones, dated filename 261018. All seven match dated Geofabrik MD5 sidecars and have verified SHA-256 copies.
+- [x] HR02-10 — OSM source metadata received/independently verified: source URLs/checksums, PBF replication timestamp/base URLs and saved upstream copyright snapshot. This is not final source-rights or geometry-quality approval.
+
+## Agent processing and copy log
+
+Full machine-readable names, byte sizes, acquisition paths and hashes:
+[receipt](../../../../evidence/P01/resource-receipts/20261019T084822.369267Z/receipt.json)
+and [copy verification](../../../../evidence/P01/resource-intake/20261019T085724.151791Z/report.json).
+[Previous combined receipt](../../../../evidence/P01/combined-upload-receipt/20261019T094759.788257Z/report.json) covers the first 18 files.
+The [new pair's receipt](../../../../evidence/P01/directory-metadata-review/20261019T144236.302132Z/receipt.json)
+adds the CSV and metadata PDF, with original bytes and immutable copies verified.
+The copied object's SHA-256 equals the upload SHA-256 in every row below.
+
+| Uploaded file | Upload and verified copy SHA-256 | Immutable copy destination |
+|---|---|---|
+| `All_India_pincode_Boundary-19312.geojson` | `fda259ea5e9a44ad992080f9edb9b21d81e4dc64d27a1812436943d956661947` | `data/originals/sha256/fd/fda259ea5e9a44ad992080f9edb9b21d81e4dc64d27a1812436943d956661947/original` |
+| `Datagov_Pincode_Boundaries.cpg` | `3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824` | `data/originals/sha256/3a/3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824/original` |
+| `Datagov_Pincode_Boundaries.dbf` | `d768c689d7c92320fa055c1deda2b5468eb470e647f2b74a5a56f0877f1e5944` | `data/originals/sha256/d7/d768c689d7c92320fa055c1deda2b5468eb470e647f2b74a5a56f0877f1e5944/original` |
+| `Datagov_Pincode_Boundaries.geojson` | `5405c3d79e0f0dee854ffaa05007b45caa3da10775873e5551701714480b8f5e` | `data/originals/sha256/54/5405c3d79e0f0dee854ffaa05007b45caa3da10775873e5551701714480b8f5e/original` |
+| `Datagov_Pincode_Boundaries.kml` | `757719a8e8d14b64233acebaac577a0dfbc5af1e903b2258aa73a0af64256bde` | `data/originals/sha256/75/757719a8e8d14b64233acebaac577a0dfbc5af1e903b2258aa73a0af64256bde/original` |
+| `Datagov_Pincode_Boundaries.parquet` | `6e9ea296b91f691e265656f4b596dc65546f37bf79518b37a9156c5aabc42a0e` | `data/originals/sha256/6e/6e9ea296b91f691e265656f4b596dc65546f37bf79518b37a9156c5aabc42a0e/original` |
+| `Datagov_Pincode_Boundaries.pmtiles` | `704f733e46e010ef040e36593c9882dff07418c83205a1b566b3bd01b69248f7` | `data/originals/sha256/70/704f733e46e010ef040e36593c9882dff07418c83205a1b566b3bd01b69248f7/original` |
+| `Datagov_Pincode_Boundaries.prj` | `a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4` | `data/originals/sha256/a0/a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4/original` |
+| `Datagov_Pincode_Boundaries.shp` | `2a6f67a24168dde96a2442522cef2ddf18af98e3021cb25bdf958f9e14c80a38` | `data/originals/sha256/2a/2a6f67a24168dde96a2442522cef2ddf18af98e3021cb25bdf958f9e14c80a38/original` |
+| `Datagov_Pincode_Boundaries.shx` | `17db7136f4111a3f0054195d370cf226c1f44e7d870bce476a7a09f839b95847` | `data/originals/sha256/17/17db7136f4111a3f0054195d370cf226c1f44e7d870bce476a7a09f839b95847/original` |
+| `bharatlas-datagov_pincodes-20261019-0817.png` | `d44b4f76cf973b74e8bf0e65e916296b02379895fe3e3cb45f9cdb08a74fa336` | `data/originals/sha256/d4/d44b4f76cf973b74e8bf0e65e916296b02379895fe3e3cb45f9cdb08a74fa336/original` |
+
+## New OSM upload copy log
+
+All seven matched the corresponding dated Geofabrik published checksum; all headers
+report source time **2026-10-18T20:25:06Z**. SHA-256 is used for local identity.
+
+| Uploaded file | Bytes | Upload / verified copy SHA-256 | Immutable destination |
+|---|---:|---|---|
+| `india-261018.osm.pbf` | 1,711,013,503 | `ac4a79b54db8f4b1e8fe61ba04b5f176d4067f6ef648fea4bed17121f09b6c06` | `data/originals/sha256/ac/ac4a79b54db8f4b1e8fe61ba04b5f176d4067f6ef648fea4bed17121f09b6c06/original` |
+| `central-zone-261018.osm.pbf` | 351,826,632 | `9c13d13a845c59476aba96e8c9067b7df8cf22ebc99c34ca5ab1784c7629d0b7` | `data/originals/sha256/9c/9c13d13a845c59476aba96e8c9067b7df8cf22ebc99c34ca5ab1784c7629d0b7/original` |
+| `eastern-zone-261018.osm.pbf` | 247,326,794 | `b4fec3e20110d9e1c5c01029e663ae882fc00641b8731c5f48d48eaa0a343cc6` | `data/originals/sha256/b4/b4fec3e20110d9e1c5c01029e663ae882fc00641b8731c5f48d48eaa0a343cc6/original` |
+| `north-eastern-zone-261018.osm.pbf` | 109,793,483 | `92b0e9a9ba3b4c86e25e61d54c5da3df950be29b53b96b5442c450ce06e93536` | `data/originals/sha256/92/92b0e9a9ba3b4c86e25e61d54c5da3df950be29b53b96b5442c450ce06e93536/original` |
+| `northern-zone-261018.osm.pbf` | 224,036,134 | `a68b4ad1ec4e46897dfd94e48474e4731b1ed76c8153b659ea4221d4eda6f27f` | `data/originals/sha256/a6/a68b4ad1ec4e46897dfd94e48474e4731b1ed76c8153b659ea4221d4eda6f27f/original` |
+| `southern-zone-261018.osm.pbf` | 558,363,781 | `8895361363703f104ccd3755349a23b99c860216f4ba2740706b560c46a48dbc` | `data/originals/sha256/88/8895361363703f104ccd3755349a23b99c860216f4ba2740706b560c46a48dbc/original` |
+| `western-zone-261018.osm.pbf` | 221,370,789 | `c5e3e05cb687fb5269232fdab481adb21a8d955d774af55d4e84ef3e4cce1076` | `data/originals/sha256/c5/c5e3e05cb687fb5269232fdab481adb21a8d955d774af55d4e84ef3e4cce1076/original` |
+
+[Exact publisher checksum/header/intake evidence](../../../../evidence/P01/osm-extract-receipt/20261019T094452.137794Z/report.json).
+Copies were made under a recorded 4 GB total / 2 GB per-file raw-preservation
+budget, with over 60 GB disk free after copying; this does not authorise a
+national importer/graph/tile build.
+
+## Review outcomes
+
+- Two GeoJSON files: 19,312 features and unique PINs each, 21,204 polygon components, 514 holes and 3,340,177 coordinate positions. No missing/invalid PINs or simple closure/range findings. These are observations, not a fixed acceptance invariant for future datasets.
+- Nine features differ in representation; all nine sampled pairs are valid and topologically equal in pinned PostGIS. Properties match across all 19,312 PINs. PIN 509129 also differs in coordinate content; originals remain distinct.
+- Initial selected PostGIS sample: 22 feature instances; targeted difference sample: 18 instances; zero invalid/empty geometries in those samples. Entire-source topological validity, gaps/overlaps and positional accuracy remain unverified.
+- Shapefile headers/index and DBF counts were inspected; KML prefix and Parquet framing/footer length were checked. Full cross-format semantic equivalence remains unverified.
+- Uploaded PMTiles served through pinned Martin and one Bengaluru tile decoded: 111 polygon feature instances. Archive max zoom is 10, and generator metadata describes simplification/coalescing. This is a display candidate, not canonical border/adjacency geometry.
+- New OSM regional tag inspection found 1,150 administrative boundary relations in the North-Eastern file. No geometry was assembled, no country coverage approved and no national import/build run. See [new OSM review](osm-extract-review-2026-10-19.md).
+- No actual production source is admitted. Source authority, exact terms, dates and full quality evidence remain open. [Detailed review](source-review-2026-10-19.md).
+
+When new resources arrive, retain originals, verify receipt/copy hashes and update
+this checklist without turning a checked receipt into rights or quality approval.
+
+
+## File properties received; remaining follow-up parked
+
+- [x] HR02-11 — Human supplied Finder KML Get Info screenshot. Preserved at
+  `resources/source-properties/Screenshot 2026-10-19 at 20.03.30.png`; SHA-256 `9292dd47c8d7340c5b71f81fb66e22376b247f6bf870799a3b0aa9fb3b8d6ca3`.
+  Original upload: `/var/folders/0h/ntc9lth93bq3sgfrgr9f9ylm0000gn/T/TemporaryItems/NSIRD_screencaptureui_nKh9cq/Screenshot 2026-10-19 at 20.03.30.png`. Copy SHA-256 matches.
+- [x] HR02-12 — Agent read saved WhereFroms for six exact Downloads files that
+  match their upload SHA-256. Bharatlas/R2 and Kaggle storage locations recorded
+  in [the detailed findings](download-properties-review-2026-10-19.md).
+- [x] Remaining publisher/effective-date/terms follow-up parked by direct human
+  request. No additional source-info upload or research is requested now.
+- [ ] Exact upstream official resource/version authority, publisher dates and
+  resource-specific rights admitted. Remains pending; local file timestamps and
+  URLs are not a fabricated admission. Keep HR02-03/04 partially/missing marked.
+
+The source-properties screenshot is an explanatory resource outside the source/
+preview/metadata file count above. The previous 18 files and their copy hashes
+are retained; the supplied CSV and metadata PDF bring that count to 20. No new
+acquisition is requested. Existing scope is retained for later discussion.
+
+## New directory and boundary metadata supplied
+
+- [x] HR02-13 — Both new files received, read, preserved and copied with SHA-256
+  verification. CSV inventory was checked independently with pandas. Six tiny
+  inspector tests passed before the actual CSV run. See [the findings](directory-metadata-review-2026-10-19.md).
+- [x] HR02-14 — Two-page boundary metadata PDF extracted, rendered and visually
+  inspected. Its claims are recorded for the boundary dataset only; no licence,
+  source-effective date, geometry quality or CSV metadata approval was inferred.
+- [ ] Directory positional quality, identity collisions, version reconciliation
+  and exact source/terms admission completed. Remaining follow-up stays parked.
+
+| Supplied file | Bytes | Upload / verified copy SHA-256 | Immutable destination |
+|---|---:|---|---|
+| `5c2f62fe-5afa-4119-a499-fec9d604d5bd.csv` | 23,066,077 | `701ee84ba125a914e7ffc979c0308b3a041b8adffa85ec9d5f4e0579ecf062e5` | `data/originals/sha256/70/701ee84ba125a914e7ffc979c0308b3a041b8adffa85ec9d5f4e0579ecf062e5/original` |
+| `Delivery Post office Pincode Boundary [Dataset Metadata].pdf` | 712,673 | `8451c9d9f4cd94a0286d42fb2ce971e4a2377463749dd598f7535b19613ea0bb` | `data/originals/sha256/84/8451c9d9f4cd94a0286d42fb2ce971e4a2377463749dd598f7535b19613ea0bb/original` |
+
+The originals remain in `resources/`. Copies are receipt preservation, with all
+production gates pending. No application DB import or national map build ran.

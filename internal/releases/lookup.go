@@ -1,0 +1,42 @@
+package releases
+
+import (
+	"context"
+	"time"
+
+	"mapsservice.local/maps/internal/access"
+)
+
+// Lookup rechecks an admitted set and every artifact. Revision is the candidate
+// review revision, not the active pointer revision. Pool adapters use it as an
+// admission fence so rejection followed by readmission cannot revive old leases.
+// It does not publish a candidate or imply that it has ever served traffic.
+func (s Store) Lookup(parent context.Context, hash string) (Snapshot, error) {
+	if !hashPattern.MatchString(hash) {
+		return Snapshot{}, ErrInput
+	}
+	ctx, cancel := context.WithTimeout(parent, 6*time.Second)
+	defer cancel()
+	tx, err := s.DB.Begin(ctx)
+	if err != nil {
+		return Snapshot{}, access.ErrUnavailable
+	}
+	defer rollback(tx)
+	if _, err = tx.Exec(ctx, `SET LOCAL lock_timeout='2s'; SET LOCAL statement_timeout='4s'`); err != nil {
+		return Snapshot{}, access.ErrUnavailable
+	}
+	v, err := load(ctx, tx, hash, false)
+	if err != nil {
+		return Snapshot{}, err
+	}
+	if v.State != "admitted" {
+		return Snapshot{}, ErrGate
+	}
+	if err = s.resolve(ctx, tx, v.Manifest); err != nil {
+		return Snapshot{}, err
+	}
+	if err = tx.Commit(ctx); err != nil {
+		return Snapshot{}, access.ErrUnavailable
+	}
+	return Snapshot{SHA256: hash, Revision: v.Revision, Manifest: &v.Manifest, Synthetic: s.Engineering}, nil
+}

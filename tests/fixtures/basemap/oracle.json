@@ -1,0 +1,25 @@
+{
+  "authorship": "Hand-authored expectations for region.osm; do not derive expected membership from the profile.",
+  "z14_references": {
+    "land": ["osm:way:301"],
+    "water": ["osm:relation:1"],
+    "roads": ["osm:way:1", "osm:way:2", "osm:way:9007199254740993"],
+    "buildings": ["osm:way:401"],
+    "boundaries": ["osm:way:501"],
+    "labels": ["osm:node:1", "osm:node:3", "osm:node:5"],
+    "pois": ["osm:node:2", "osm:node:4", "osm:way:401"]
+  },
+  "zoom_transitions": [
+    {"layer": "roads", "ref": "osm:way:1", "absent": 3, "present": 4},
+    {"layer": "roads", "ref": "osm:way:2", "absent": 11, "present": 12},
+    {"layer": "roads", "ref": "osm:way:9007199254740993", "absent": 11, "present": 12},
+    {"layer": "buildings", "ref": "osm:way:401", "absent": 12, "present": 13},
+    {"layer": "labels", "ref": "osm:node:1", "absent": 5, "present": 6},
+    {"layer": "labels", "ref": "osm:node:3", "absent": 13, "present": 14},
+    {"layer": "pois", "ref": "osm:node:2", "absent": 11, "present": 12}
+  ],
+  "point": {"layer":"labels", "ref":"osm:node:1", "tile":[14,11723,7596], "lon":77.596, "lat":12.974},
+  "seam": {"ref":"osm:way:1", "tiles":[[14,11723,7596],[14,11724,7596]], "edge_x":11724},
+  "polygon_hole": {"ref":"osm:relation:1", "tile":[14,11723,7596], "rings":2},
+  "limits": {"dense_success_boundaries":[127,128], "dense_rejected_boundaries":129, "per_tile_feature_cap":128}
+}

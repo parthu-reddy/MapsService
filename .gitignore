@@ -1,0 +1,37 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*.local
+node_modules/
+data/originals/
+data/inbox/
+data/derived/
+data/runtime/
+evidence/P01/source-probes/**/*.body
+.tools/
+*.pbf
+*.mbtiles
+*.pmtiles
+*.sqlite
+*.sqlite3
+*.gpkg
+*.tif
+*.tiff
+*.key
+*.pem
+
+# Human uploads are local intake; instructions and receipt checklists stay reviewable.
+**/HumanResponsibility/resources/**
+!**/HumanResponsibility/resources/.gitkeep
+
+# Application output and local runtime configuration.
+apps/web/dist/
+bin/
+coverage/
+*.test
+*.prof
+config/local/
+# Local test and run evidence remains on disk
+evidence/

@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "contract_revision": "1.0.0",
+  "blockers": [
+    {
+      "id": "G-POSTAL-SOURCE",
+      "status": "open",
+      "description": "Official postal original and metadata acquired; provenance, permission and quality admitted.",
+      "affected_work_packages": [
+        "P01-W02",
+        "P04-W06",
+        "P07-W05"
+      ],
+      "local_fixture_work_allowed": true,
+      "owner": "operator_and_phase_implementation_owner",
+      "default": "No production admission; continue labelled local synthetic work.",
+      "resolution_evidence": []
+    },
+    {
+      "id": "G-COVERAGE-SOURCE",
+      "status": "open",
+      "description": "Approved official coverage/political product and terms admitted.",
+      "affected_work_packages": [
+        "P01-W03",
+        "P04-W06",
+        "P09-W06"
+      ],
+      "local_fixture_work_allowed": true,
+      "owner": "operator_and_phase_implementation_owner",
+      "default": "No production admission; continue labelled local synthetic work.",
+      "resolution_evidence": []
+    },
+    {
+      "id": "G-DATA-RIGHTS",
+      "status": "open",
+      "description": "Exact production use/publication terms and applicable operator obligations established.",
+      "affected_work_packages": [
+        "P04-W06",
+        "P09-W06",
+        "P15-W04"
+      ],
+      "local_fixture_work_allowed": true,
+      "owner": "operator_and_phase_implementation_owner",
+      "default": "No production admission; continue labelled local synthetic work.",
+      "resolution_evidence": []
+    },
+    {
+      "id": "G-DEM-SOURCE",
+      "status": "open",
+      "description": "DEM admitted for actual terrain/hillshade.",
+      "affected_work_packages": [
+        "P12-W02"
+      ],
+      "local_fixture_work_allowed": true,
+      "owner": "operator_and_phase_implementation_owner",
+      "default": "No production admission; continue labelled local synthetic work.",
+      "resolution_evidence": []
+    },
+    {
+      "id": "G-PRODUCTION-WORKLOAD-BUDGET",
+      "status": "open",
+      "description": "Operator workload/budget agreed before production capacity commitment.",
+      "affected_work_packages": [
+        "P14-W06"
+      ],
+      "local_fixture_work_allowed": true,
+      "owner": "operator_and_phase_implementation_owner",
+      "default": "No production admission; continue labelled local synthetic work.",
+      "resolution_evidence": []
+    },
+    {
+      "id": "G-PUBLICATION-RETENTION",
+      "status": "open",
+      "description": "Public user-content/metadata publication, moderation and retention policy adopted.",
+      "affected_work_packages": [
+        "P15-W04"
+      ],
+      "local_fixture_work_allowed": true,
+      "owner": "operator_and_phase_implementation_owner",
+      "default": "No production admission; continue labelled local synthetic work.",
+      "resolution_evidence": []
+    },
+    {
+      "id": "G-DEPLOYMENT-AUTHORITY",
+      "status": "open",
+      "description": "Actual deployment environment, secrets/DNS identities and go-live authority supplied.",
+      "affected_work_packages": [
+        "P15-W06"
+      ],
+      "local_fixture_work_allowed": true,
+      "owner": "operator_and_phase_implementation_owner",
+      "default": "No production admission; continue labelled local synthetic work.",
+      "resolution_evidence": []
+    },
+    {
+      "id": "G-IMAGERY-RIGHTS-BUDGET",
+      "status": "open",
+      "description": "Selected imagery product rights/data/budget established.",
+      "affected_work_packages": [
+        "P17-W01"
+      ],
+      "local_fixture_work_allowed": true,
+      "owner": "operator_and_phase_implementation_owner",
+      "default": "No production admission; continue labelled local synthetic work.",
+      "resolution_evidence": []
+    },
+    {
+      "id": "G-SEARCH-DATA",
+      "status": "open",
+      "description": "Owned search/geocoding/POI inputs admitted; core relevance/coverage/privacy acceptance passes.",
+      "affected_work_packages": [
+        "P11-W01"
+      ],
+      "local_fixture_work_allowed": true,
+      "owner": "operator_and_phase_implementation_owner",
+      "default": "No production admission; continue labelled local synthetic work.",
+      "resolution_evidence": []
+    },
+    {
+      "id": "ENV-GO",
+      "status": "open",
+      "description": "Go executable not found in current shell; version selection belongs to P02.",
+      "affected_work_packages": [
+        "P02-W01",
+        "P03-W01"
+      ],
+      "local_fixture_work_allowed": true,
+      "owner": "implementation_agent",
+      "default": "Do not claim Go builds; use Python standard-library contract checks for P00/P01.",
+      "resolution_evidence": []
+    },
+    {
+      "id": "ENV-DOCKER",
+      "status": "open",
+      "description": "Docker CLI exists but daemon socket is absent; engine integration experiments cannot run yet.",
+      "affected_work_packages": [
+        "P02-W02",
+        "P02-W04",
+        "P03-W03"
+      ],
+      "local_fixture_work_allowed": true,
+      "owner": "operator_if_desktop_initialisation_is_required",
+      "default": "Do not claim container or PostGIS/Valhalla tests pass.",
+      "resolution_evidence": []
+    }
+  ]
+}

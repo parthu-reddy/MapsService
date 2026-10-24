@@ -1,0 +1,338 @@
+{
+  "captured_at_utc": "2026-10-19T03:58:13.640056+00:00",
+  "scope": "Protect original sources and existing plan during research-report supplemental audit",
+  "files": {
+    "IMPLEMENTATION-PLAN.md": {
+      "sha256": "677b3e2f71cde183389f4eef4f22fc5a581a8564d25377a7abb41436b5aec37f",
+      "bytes": 16134
+    },
+    "Self-Hosted Maps Server Prompt.md": {
+      "sha256": "ef72a08b1a05a71d391ed4e639a899b2c20db3de952c839b4a9488d13b90ca4b",
+      "bytes": 522800
+    },
+    "docs/implementation-plan/01-SOURCE-REVIEW.md": {
+      "sha256": "49a8012b20554aaf70bd0aae91719d53a95a15e539bc33cb2a1612337e3852d8",
+      "bytes": 18268
+    },
+    "docs/implementation-plan/02-ARCHITECTURE-AND-CONTRACTS.md": {
+      "sha256": "b3d6655dfb02b8b494f525276e7a4fcd808c658205a683a330e895cd239a1196",
+      "bytes": 34264
+    },
+    "docs/implementation-plan/03-DATA-AND-GEOSPATIAL.md": {
+      "sha256": "3ffa6aac4769cf1ea8a1e0a1b0a0957c02d0fbf1c8513a47cdfd5b37acbd6cb6",
+      "bytes": 18420
+    },
+    "docs/implementation-plan/04-DELIVERY-PHASES.md": {
+      "sha256": "08aaeb73e3091bf9c373664ddd077d9789484b359547e95b40f1731f2faca2d3",
+      "bytes": 32116
+    },
+    "docs/implementation-plan/05-VERIFICATION-AND-OPERATIONS.md": {
+      "sha256": "1fb8b8efdb852e0f429c1bb74f7eff39772e3a9091748080341ec654982794b9",
+      "bytes": 23461
+    },
+    "docs/implementation-plan/06-DECISIONS-RISKS-ESTIMATES.md": {
+      "sha256": "d687046449f525aedbd3a3a4b3ac3214ff9d350adbaa755a74f550f126d18e6d",
+      "bytes": 16077
+    },
+    "docs/implementation-plan/07-EVIDENCE-AND-REFERENCES.md": {
+      "sha256": "215c56894e0c95b02c484f403716f785c05f3bd86e86a2eb15f3c68abb3fad90",
+      "bytes": 8535
+    },
+    "docs/implementation-plan/08-MAP-HOSTING-COVERAGE-AUDIT.md": {
+      "sha256": "48cf4232f870be55437c17dd8b5d4b8a1424d0d199292e0cc1f489d30a9a5887",
+      "bytes": 11538
+    },
+    "docs/implementation-plan/09-REQUESTED-FEATURE-CHECKLIST.md": {
+      "sha256": "80db7573f06dd32e0556ba809b3546de969e04ad72803bc766c2582e269830ea",
+      "bytes": 13129
+    },
+    "docs/implementation-plan/10-FLOW-DIAGRAMS.md": {
+      "sha256": "21bbf774066faee994192054e87d13fc6c27bcb62eb697a66bb75e36f943a800",
+      "bytes": 20824
+    },
+    "docs/implementation-plan/11-TEST-STRATEGY-AND-FIXTURES.md": {
+      "sha256": "bb6dbc8ac63c068b140b402663fe5558c886964ac3dc03c63ffaa4b27e6c59e0",
+      "bytes": 21694
+    },
+    "docs/implementation-plan/12-FINAL-CROSSCHECK.md": {
+      "sha256": "778626922113b9bc6b7ebde54d023a2c95221d1869b4dc7fae526fc2d91ed13e",
+      "bytes": 15335
+    },
+    "docs/implementation-plan/DIAGRAM-VALIDATION.json": {
+      "sha256": "7056508251cf8eb51def7eb6f433d6c0f7e73ee9562a3327d672d282215cd5ae",
+      "bytes": 14948
+    },
+    "docs/implementation-plan/FLOW-DIAGRAMS.json": {
+      "sha256": "79166e532f6fc7824af140b2650d4a61fbca727284fd4c6c39ef953e96cccb0c",
+      "bytes": 22832
+    },
+    "docs/implementation-plan/PLAN-TRACKER.json": {
+      "sha256": "8346b52a869f8a0f37b1b5a69cd00546ec7f1d7cbb548c4ee7b9ee71efcfb7bb",
+      "bytes": 141864
+    },
+    "docs/implementation-plan/PLAN-VALIDATION.json": {
+      "sha256": "ae8b86e96bdbf672c13c0de60560650d5d0d407d54c6c5f5f4039f5f5f625ae4",
+      "bytes": 7876
+    },
+    "docs/implementation-plan/SCENARIO-COVERAGE.json": {
+      "sha256": "769e1a709a53161ef6c72be880f2c0d6b9a88075b880782cc2312cc0612f1d6b",
+      "bytes": 105181
+    },
+    "docs/implementation-plan/SCENARIOS-CROSSCUTTING.json": {
+      "sha256": "f15c26f5f945b05b185dcd50c1453649585f347de6d34f34029abc60cce68faa",
+      "bytes": 40618
+    },
+    "docs/implementation-plan/SCENARIOS-DOMAINS.json": {
+      "sha256": "d84d00555787ef47e621126564c041e5a14b9b73cda4e92bc1d9c1cae60038f9",
+      "bytes": 291451
+    },
+    "docs/implementation-plan/SCENARIOS-FOUNDATION.json": {
+      "sha256": "0a9a581b86764add45decb0f570baefe7a219e5b8df278064b63c8d39ae75ae2",
+      "bytes": 335473
+    },
+    "docs/implementation-plan/TEST-SCENARIO-COVERAGE.md": {
+      "sha256": "0f1fe89dd24bdd64cf6b03b3b82bbc23e418934053ba94596f01bd94fc6c4bde",
+      "bytes": 161099
+    },
+    "maps-deep-research-report.md": {
+      "sha256": "d2f5871126b822207b99dfe619fd36a7ffa4165cc9307f3b0fc1f959cf15ce82",
+      "bytes": 44007
+    },
+    "phased-plan/Phase10_Routing/checklist.md": {
+      "sha256": "b23db611d3ac4f8ebc1e4ec24b70cd6e5d6ef402478d7dbdd3575cacabf08ec7",
+      "bytes": 3383
+    },
+    "phased-plan/Phase10_Routing/plan.md": {
+      "sha256": "7603e3934e68014cc7ed8398a0c41a1bb52ddb2a32fe3054fc7df8e33d58e7cd",
+      "bytes": 6291
+    },
+    "phased-plan/Phase10_Routing/validation.md": {
+      "sha256": "ef50879e539cc1eed0da3fb349585a6b9fd869746d1924915807d423df5bbf55",
+      "bytes": 33146
+    },
+    "phased-plan/Phase11_MetadataAndRoutingControls/checklist.md": {
+      "sha256": "8548db78606b0f42ebe96047b345d971be0eeb3e8a6fca3ec66125803a7cdbad",
+      "bytes": 4029
+    },
+    "phased-plan/Phase11_MetadataAndRoutingControls/plan.md": {
+      "sha256": "0512fc59781097ebb878894280b0f8f64b77d0ba5dfb668f9c3397b9506ef498",
+      "bytes": 7148
+    },
+    "phased-plan/Phase11_MetadataAndRoutingControls/validation.md": {
+      "sha256": "67770f9727fc97fc3a2bcd76128379db8ae0affce63d88e687a07e285a5362fb",
+      "bytes": 60193
+    },
+    "phased-plan/Phase12_SearchAndPOIs/checklist.md": {
+      "sha256": "c48398a637340934615ec79535df7d671d01a545e567fa9e7d2ba4bcede364eb",
+      "bytes": 3231
+    },
+    "phased-plan/Phase12_SearchAndPOIs/plan.md": {
+      "sha256": "f79c123366da4b03c3adedf734c7c3d0d229bcf9b2755443613ba9e1d58e2bb2",
+      "bytes": 6105
+    },
+    "phased-plan/Phase12_SearchAndPOIs/validation.md": {
+      "sha256": "f38827bdd69e990b44a5a9f4a4458e423e467ee929fd0cf5d4250b2dcd1adb45",
+      "bytes": 30110
+    },
+    "phased-plan/Phase13_CompleteMapWorkflows/checklist.md": {
+      "sha256": "81c9294ea4c810ebf3ffb57abcf9d84acbd602e461272b3ef5aa26f5594d4ad0",
+      "bytes": 3722
+    },
+    "phased-plan/Phase13_CompleteMapWorkflows/plan.md": {
+      "sha256": "2e879a86238cbca2c33930d7049f9add6f0f78600001880b0f3c9dbce8ad1781",
+      "bytes": 7597
+    },
+    "phased-plan/Phase13_CompleteMapWorkflows/validation.md": {
+      "sha256": "e54b2011d5dfa90e838c52f46b020960472bc80df34301f71cb93cacd92fe138",
+      "bytes": 40314
+    },
+    "phased-plan/Phase14_UpdatesAndRollback/checklist.md": {
+      "sha256": "a07ddfbebc042d34109522c3dd038d9ac116101418920c758bead8a1f2165b4e",
+      "bytes": 3505
+    },
+    "phased-plan/Phase14_UpdatesAndRollback/plan.md": {
+      "sha256": "f78ff00a39231cee2e88f59f51de3bb50d4fc014374400983688753c5222c19a",
+      "bytes": 6934
+    },
+    "phased-plan/Phase14_UpdatesAndRollback/validation.md": {
+      "sha256": "b5dbde1f0b6053ed1192e849d1f4b0c696c00176dfd40966b682222d33cdb44a",
+      "bytes": 32637
+    },
+    "phased-plan/Phase15_PerformanceAndCapacity/checklist.md": {
+      "sha256": "5f62ed0ad4ee20ece9123568268003bb666c067c81e7a992e5e1feaeb56c4f1a",
+      "bytes": 3361
+    },
+    "phased-plan/Phase15_PerformanceAndCapacity/plan.md": {
+      "sha256": "88821f79f0ab36b5c236b15095dc811aae695c002c082bf7d46ee1e9accbd229",
+      "bytes": 5662
+    },
+    "phased-plan/Phase15_PerformanceAndCapacity/validation.md": {
+      "sha256": "ddbb0d05857a2234267cf30d4a4e5c81d1c0758df74fc93fac47b292e6599470",
+      "bytes": 27512
+    },
+    "phased-plan/Phase16_ProductionAcceptance/checklist.md": {
+      "sha256": "fe5aab12f2d69ad2e9742adc5cfea7361f0a38e6b0da3273bb12225a94a0ef3c",
+      "bytes": 4122
+    },
+    "phased-plan/Phase16_ProductionAcceptance/plan.md": {
+      "sha256": "d52a9b482c115656bac89dbc4d0399a3c18b002f6efd3f2661d78a7ff6ca92f2",
+      "bytes": 8520
+    },
+    "phased-plan/Phase16_ProductionAcceptance/validation.md": {
+      "sha256": "0ba973dda41b2295ae59a0e4cffb420067c3bea21345c2b50bae1b137f025e49",
+      "bytes": 42993
+    },
+    "phased-plan/Phase17_CountryExpansion/checklist.md": {
+      "sha256": "d8fba47172193daec77e5078e7572b2b7eb01a05932e2f6767e51d39bec1944b",
+      "bytes": 2729
+    },
+    "phased-plan/Phase17_CountryExpansion/plan.md": {
+      "sha256": "bb5caccea743f1e9319bed53b308e0122d175e126a94d009258a7ec5798dd26c",
+      "bytes": 5154
+    },
+    "phased-plan/Phase17_CountryExpansion/validation.md": {
+      "sha256": "3c15a76edba49f162c407e71eca255bc8e8f2423c43af1182f67defa9decc69b",
+      "bytes": 22739
+    },
+    "phased-plan/Phase18_SatelliteAndHybrid/checklist.md": {
+      "sha256": "b5ef9576192b57f7ad5ed284cd19fc98a0fd1dbb6804f552e2afc1ef21387727",
+      "bytes": 2734
+    },
+    "phased-plan/Phase18_SatelliteAndHybrid/plan.md": {
+      "sha256": "82f4975f6d219b52aa80971f000471f47e3207ac708f287c934b704aee59df8f",
+      "bytes": 5360
+    },
+    "phased-plan/Phase18_SatelliteAndHybrid/validation.md": {
+      "sha256": "d0fa322637f86a0c8cb3fc09e1115ce9b114f5558700deef6b48cff1e89ea769",
+      "bytes": 23289
+    },
+    "phased-plan/Phase1_RequirementsAndScope/checklist.md": {
+      "sha256": "53d6964e8151f5c790bb6aeaff132da3e2039ab20c99086a8fb0f34a202ce57c",
+      "bytes": 3145
+    },
+    "phased-plan/Phase1_RequirementsAndScope/plan.md": {
+      "sha256": "92151b6fde90885877c45356a706eed46abe016b7bfb5079e3ba409c556f3dbf",
+      "bytes": 5527
+    },
+    "phased-plan/Phase1_RequirementsAndScope/validation.md": {
+      "sha256": "e9574862f49a90f4e8adeea69864225e4cda205d857eda9af6bbca6c027d782a",
+      "bytes": 12857
+    },
+    "phased-plan/Phase2_DataFeasibility/checklist.md": {
+      "sha256": "2f8c16e122883fb7191a232d3e1e1058ede6f12d33b3f54a357d9002ac37fd1c",
+      "bytes": 3117
+    },
+    "phased-plan/Phase2_DataFeasibility/plan.md": {
+      "sha256": "aba9c5ed8b3c1631c1d4ee8efdda867c6b515f42b04ac711be56ecc74978beb6",
+      "bytes": 5576
+    },
+    "phased-plan/Phase2_DataFeasibility/validation.md": {
+      "sha256": "141971af4c6167b541060bc8dbb5a8d7a3824c4b55a91a34fffbfcdb5c74f66d",
+      "bytes": 13451
+    },
+    "phased-plan/Phase3_TechnologyExperiments/checklist.md": {
+      "sha256": "bae88c9eceb10c646f480177d73b1f9055558c6f9ce9596d09cd8eb37031f321",
+      "bytes": 4175
+    },
+    "phased-plan/Phase3_TechnologyExperiments/plan.md": {
+      "sha256": "b7dba50385d0614a10875bd8d5c9fd683d648d22b08d788bc3e916ff31a0c011",
+      "bytes": 6194
+    },
+    "phased-plan/Phase3_TechnologyExperiments/validation.md": {
+      "sha256": "65a2c1f32aa3a558913c85b86936afa6929db0a4df3bf1539743acb0ad27a183",
+      "bytes": 15775
+    },
+    "phased-plan/Phase4_EngineeringFoundation/checklist.md": {
+      "sha256": "078862563ca369aee0ee99fd540709788001887e7f348597fc71356aa0070313",
+      "bytes": 3507
+    },
+    "phased-plan/Phase4_EngineeringFoundation/plan.md": {
+      "sha256": "aea0b54309d583cef35e3eca5984c3d7c917d95f4f352130c174837892faeb06",
+      "bytes": 5783
+    },
+    "phased-plan/Phase4_EngineeringFoundation/validation.md": {
+      "sha256": "cb8669d43f8070634f05966e21a0057d3dbc2d1135b099585e45209815d4b67c",
+      "bytes": 14114
+    },
+    "phased-plan/Phase5_DataIngestion/checklist.md": {
+      "sha256": "4674573b0dd069da3df811c63bdb978591492c3730a95f13180a189f2131c248",
+      "bytes": 3438
+    },
+    "phased-plan/Phase5_DataIngestion/plan.md": {
+      "sha256": "48d533627b65e24ff660f1432fe335c1ba1cb2daa11899573185e0cc04b689b9",
+      "bytes": 6211
+    },
+    "phased-plan/Phase5_DataIngestion/validation.md": {
+      "sha256": "5e454d3db490b45e50672678373b0a326fe03a30b0250c18a2ab0e5e5d00764d",
+      "bytes": 17139
+    },
+    "phased-plan/Phase6_IdentityAndPermissions/checklist.md": {
+      "sha256": "90912f5fdd0d964465129eb32a054ff0e43fdd7182ed490dfc95297908157196",
+      "bytes": 3301
+    },
+    "phased-plan/Phase6_IdentityAndPermissions/plan.md": {
+      "sha256": "0b0bf8900f099566cbcc91f6059b88210979a8d4b79575aaa8d33106ca9653d7",
+      "bytes": 6070
+    },
+    "phased-plan/Phase6_IdentityAndPermissions/validation.md": {
+      "sha256": "041dff87d74e661799928b184f8021027241316ae10feb8732813bfc2fed2c13",
+      "bytes": 23929
+    },
+    "phased-plan/Phase7_MapHosting/checklist.md": {
+      "sha256": "5ee4618555857a6d152c89e38d6c9d3f23ec8a5d9a7ed774713d81105e203652",
+      "bytes": 3594
+    },
+    "phased-plan/Phase7_MapHosting/plan.md": {
+      "sha256": "d65605d180fb078bb169657dca5c82a3ef8c6bd17f40b3f99d731cf306fbbe75",
+      "bytes": 6148
+    },
+    "phased-plan/Phase7_MapHosting/validation.md": {
+      "sha256": "f5512ba654b1de4cee6af7f74863557c6422de6adeaec6bbf6a19302f3b8a348",
+      "bytes": 19818
+    },
+    "phased-plan/Phase8_PostalBoundaries/checklist.md": {
+      "sha256": "776b2a8c0d8889cc0a44dc901e0fc41c74379b53920ec1af4a7dbe12e0ff9699",
+      "bytes": 3438
+    },
+    "phased-plan/Phase8_PostalBoundaries/plan.md": {
+      "sha256": "ef8dd81ac120b7c588930f9c1d490a5738aa2079f208f3731344f3ccb8bdf736",
+      "bytes": 6153
+    },
+    "phased-plan/Phase8_PostalBoundaries/validation.md": {
+      "sha256": "b69fbfc4e6f96a5a262dee6822c95c57a42ac24efb5bbafdf116b783b1ddfe9e",
+      "bytes": 22459
+    },
+    "phased-plan/Phase9_CustomAreas/checklist.md": {
+      "sha256": "4d3dad0b2d83560f1f6bbf159f617884712379a20fb0bf57f044ea7dc5de29ad",
+      "bytes": 3370
+    },
+    "phased-plan/Phase9_CustomAreas/plan.md": {
+      "sha256": "d56dff6f779392324b8d394681744bcce5940f53783f821bd477fb2d77e5f6da",
+      "bytes": 6075
+    },
+    "phased-plan/Phase9_CustomAreas/validation.md": {
+      "sha256": "598cacbb208f49609efdb98b99215f9a7d47341623aaabfdfdc1ca8a8b1b9770",
+      "bytes": 24703
+    },
+    "phased-plan/README.md": {
+      "sha256": "2ca48a6e0cf95b1889345e79503d1c027218ccb1dc4c4659ec632e787f48b850",
+      "bytes": 8746
+    },
+    "phased-plan/tools/__pycache__/validate_plan.cpython-315.pyc": {
+      "sha256": "ec3892ef80629918ff5742350ee8b86075f6fb6ba894b747a77cc6dd80fc7a57",
+      "bytes": 53927
+    },
+    "phased-plan/tools/build_scenario_coverage.py": {
+      "sha256": "33739f6b9a18f079b031ecc89b3db0ad8336627d0a9435e03a996f9b0b2e66cf",
+      "bytes": 11087
+    },
+    "phased-plan/tools/validate_diagrams.mjs": {
+      "sha256": "76b1da4433c60f58050fcf38e065143e9c9901eb44f9e50a3706b654598f5aed",
+      "bytes": 3838
+    },
+    "phased-plan/tools/validate_plan.py": {
+      "sha256": "f385b5a6604e48eb2f776c219fe1c65fbb5232afcafdb51423b4213b2141f204",
+      "bytes": 33245
+    }
+  }
+}

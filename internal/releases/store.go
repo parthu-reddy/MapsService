@@ -1,0 +1,324 @@
+package releases
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"mapsservice.local/maps/internal/access"
+)
+
+// Store is constructed only by a trusted host. Engineering accepts synthetic
+// operator-registered artifacts exclusively; the zero value never accepts them.
+// Neither mode grants source rights, serves files or mounts a product endpoint.
+type Store struct {
+	DB          access.Beginner
+	Engineering bool
+}
+type Receipt struct {
+	EventID           string `json:"event_id"`
+	SHA256            string `json:"sha256"`
+	CandidateRevision int64  `json:"candidate_revision"`
+	ActiveRevision    int64  `json:"active_revision"`
+}
+type Snapshot struct {
+	Revision  int64     `json:"revision"`
+	SHA256    string    `json:"sha256,omitempty"`
+	Manifest  *Manifest `json:"manifest,omitempty"`
+	Synthetic bool      `json:"synthetic"`
+}
+type candidate struct {
+	Manifest                         Manifest
+	Revision                         int64
+	State, OwnerIssuer, OwnerSubject string
+}
+type command struct {
+	Operation, SHA256 string
+	Expected          int64
+	Evidence          string
+	Body              *Manifest
+}
+
+func (s Store) resolve(ctx context.Context, tx pgx.Tx, m Manifest) error {
+	if m.Validate() != nil {
+		return ErrInput
+	}
+	resolved := make(map[string]Artifact, len(m.Components))
+	// Shared row locks hold all checked immutable bytes/admission through commit.
+	// Sorted order is required when independent hosts inspect the same artifacts.
+	for _, kind := range kinds() {
+		ref := m.Components[kind]
+		var raw, payload []byte
+		var payloadHash string
+		var eligible, synthetic bool
+		e := tx.QueryRow(ctx, `SELECT document,payload,payload_sha256,eligible,synthetic FROM platform.release_artifacts WHERE sha256=$1 FOR SHARE`, ref.SHA256).Scan(&raw, &payload, &payloadHash, &eligible, &synthetic)
+		if errors.Is(e, pgx.ErrNoRows) {
+			return ErrGate
+		}
+		if e != nil {
+			return access.ErrUnavailable
+		}
+		a, e := DecodeArtifact(raw)
+		if e != nil || digest(raw) != ref.SHA256 || a.PayloadSHA256 != payloadHash || len(payload) < 1 || len(payload) > MaxPayloadBytes || digest(payload) != payloadHash {
+			return ErrCompatibility
+		}
+		if !eligible || synthetic != s.Engineering {
+			return ErrGate
+		}
+		resolved[kind] = a
+	}
+	return Compatible(m, resolved)
+}
+func load(ctx context.Context, tx pgx.Tx, h string, lock bool) (candidate, error) {
+	var v candidate
+	var raw []byte
+	clause := " FOR SHARE"
+	if lock {
+		clause = " FOR UPDATE"
+	}
+	e := tx.QueryRow(ctx, `SELECT document,revision,state,owner_issuer,owner_subject FROM platform.release_sets WHERE sha256=$1`+clause, h).Scan(&raw, &v.Revision, &v.State, &v.OwnerIssuer, &v.OwnerSubject)
+	if errors.Is(e, pgx.ErrNoRows) {
+		return v, access.ErrNotFound
+	}
+	if e != nil {
+		return v, access.ErrUnavailable
+	}
+	m, e := Decode(raw)
+	if e != nil || digest(raw) != h {
+		return candidate{}, access.ErrUnavailable
+	}
+	v.Manifest = m
+	return v, nil
+}
+func precondition(want, have int64) error {
+	if want < 1 {
+		return access.ErrPreconditionRequired
+	}
+	if want != have {
+		return access.ErrStale
+	}
+	return nil
+}
+
+func (s Store) mutate(ctx context.Context, p access.Identity, key string, c command, publisher bool, work func(context.Context, pgx.Tx, actor, *Receipt, candidate) error) (Receipt, error) {
+	if !keyPattern.MatchString(key) || !hashPattern.MatchString(c.SHA256) {
+		return Receipt{}, ErrInput
+	}
+	ctx, cancel := context.WithTimeout(ctx, 6*time.Second)
+	defer cancel()
+	tx, a, e := s.begin(ctx, p, publisher)
+	if e != nil {
+		return Receipt{}, e
+	}
+	defer rollback(tx)
+	// One singleton order for prepare/review/publish and durable retry accounting.
+	var activeRevision int64
+	if e = tx.QueryRow(ctx, `SELECT revision FROM platform.release_active WHERE singleton FOR UPDATE`).Scan(&activeRevision); e != nil {
+		return Receipt{}, access.ErrUnavailable
+	}
+	var v candidate
+	if c.Operation != "prepare" {
+		v, e = load(ctx, tx, c.SHA256, true)
+		if e != nil {
+			return Receipt{}, e
+		}
+		if a.role != "publisher" && (a.issuer != v.OwnerIssuer || a.subject != v.OwnerSubject) {
+			return Receipt{}, access.ErrNotFound
+		}
+	}
+	request, _ := json.Marshal(c)
+	requestHash := digest(request)
+	keyHash := digest([]byte(key))
+	var previousHash string
+	var previous []byte
+	e = tx.QueryRow(ctx, `SELECT request_sha256,receipt FROM platform.release_events WHERE actor_issuer=$1 AND actor_subject=$2 AND key_sha256=$3`, a.issuer, a.subject, keyHash).Scan(&previousHash, &previous)
+	if e == nil {
+		if requestHash != previousHash {
+			return Receipt{}, access.ErrIdempotencyConflict
+		}
+		var r Receipt
+		if json.Unmarshal(previous, &r) != nil {
+			return Receipt{}, access.ErrUnavailable
+		}
+		return r, commit(ctx, tx, a)
+	}
+	if !errors.Is(e, pgx.ErrNoRows) {
+		return Receipt{}, access.ErrUnavailable
+	}
+	var count int
+	if e = tx.QueryRow(ctx, `SELECT count(*) FROM platform.release_events`).Scan(&count); e != nil {
+		return Receipt{}, access.ErrUnavailable
+	}
+	if count >= 8192 {
+		return Receipt{}, ErrQuota
+	}
+	eventSeed, _ := json.Marshal([]string{a.issuer, a.subject, key})
+	r := Receipt{EventID: digest(eventSeed), SHA256: c.SHA256, CandidateRevision: v.Revision, ActiveRevision: activeRevision}
+	if e = work(ctx, tx, a, &r, v); e != nil {
+		return Receipt{}, e
+	}
+	raw, _ := json.Marshal(r)
+	_, e = tx.Exec(ctx, `INSERT INTO platform.release_events(id,actor_issuer,actor_subject,key_sha256,request_sha256,operation,release_sha256,receipt) VALUES($1,$2,$3,$4,$5,$6,$7,$8)`, r.EventID, a.issuer, a.subject, keyHash, requestHash, c.Operation, c.SHA256, raw)
+	if e == nil {
+		_, e = tx.Exec(ctx, `INSERT INTO platform.release_outbox(event_id) VALUES($1)`, r.EventID)
+	}
+	if e != nil {
+		return Receipt{}, access.ErrUnavailable
+	}
+	if e = commit(ctx, tx, a); e != nil {
+		return Receipt{}, e
+	}
+	return r, nil
+}
+
+// Prepare freezes a complete resolved set. It does not admit or activate it.
+func (s Store) Prepare(ctx context.Context, p access.Identity, key string, m Manifest) (Receipt, error) {
+	if m.Validate() != nil {
+		return Receipt{}, ErrInput
+	}
+	raw, _ := json.Marshal(m)
+	h := digest(raw)
+	return s.mutate(ctx, p, key, command{Operation: "prepare", SHA256: h, Body: &m}, false, func(ctx context.Context, tx pgx.Tx, a actor, r *Receipt, _ candidate) error {
+		if e := s.resolve(ctx, tx, m); e != nil {
+			return e
+		}
+		var count, total int
+		if e := tx.QueryRow(ctx, `SELECT count(*) FILTER(WHERE owner_issuer=$1 AND owner_subject=$2),count(*) FROM platform.release_sets`, a.issuer, a.subject).Scan(&count, &total); e != nil {
+			return access.ErrUnavailable
+		}
+		if count >= 128 || total >= 1024 {
+			return ErrQuota
+		}
+		var exists bool
+		if e := tx.QueryRow(ctx, `SELECT EXISTS(SELECT FROM platform.release_sets WHERE sha256=$1)`, h).Scan(&exists); e != nil {
+			return access.ErrUnavailable
+		}
+		if exists {
+			return access.ErrConflict
+		}
+		if _, e := tx.Exec(ctx, `INSERT INTO platform.release_sets(sha256,document,owner_issuer,owner_subject) VALUES($1,$2,$3,$4)`, h, raw, a.issuer, a.subject); e != nil {
+			return access.ErrUnavailable
+		}
+		r.CandidateRevision = 1
+		return nil
+	})
+}
+
+// Review is distinct from preparation and publication. Rejection atomically
+// withdraws an active set; later admission requires a new explicit publication.
+func (s Store) Review(ctx context.Context, p access.Identity, key, h string, expected int64, admit bool, evidence string) (Receipt, error) {
+	if !hashPattern.MatchString(evidence) {
+		return Receipt{}, ErrInput
+	}
+	op := "reject"
+	if admit {
+		op = "admit"
+	}
+	return s.mutate(ctx, p, key, command{Operation: op, SHA256: h, Expected: expected, Evidence: evidence}, true, func(ctx context.Context, tx pgx.Tx, a actor, r *Receipt, v candidate) error {
+		if e := precondition(expected, v.Revision); e != nil {
+			return e
+		}
+		if a.issuer == v.OwnerIssuer && a.subject == v.OwnerSubject {
+			return access.ErrDenied
+		}
+		state := "rejected"
+		if admit {
+			if e := s.resolve(ctx, tx, v.Manifest); e != nil {
+				return e
+			}
+			state = "admitted"
+		}
+		if _, e := tx.Exec(ctx, `UPDATE platform.release_sets SET state=$2,revision=revision+1,review_evidence=$3 WHERE sha256=$1`, h, state, evidence); e != nil {
+			return access.ErrUnavailable
+		}
+		r.CandidateRevision++
+		if !admit {
+			var active *string
+			if e := tx.QueryRow(ctx, `SELECT release_sha256 FROM platform.release_active WHERE singleton`).Scan(&active); e != nil {
+				return access.ErrUnavailable
+			}
+			if active != nil && *active == h {
+				if _, e := tx.Exec(ctx, `UPDATE platform.release_active SET release_sha256=NULL,revision=revision+1 WHERE singleton`); e != nil {
+					return access.ErrUnavailable
+				}
+				r.ActiveRevision++
+			}
+		}
+		return nil
+	})
+}
+
+// Switch re-verifies every required descriptor/payload and atomically moves one
+// whole-set pointer. Revert targets must have been active. No user table is written.
+func (s Store) Switch(ctx context.Context, p access.Identity, key, h string, expected int64, revert bool) (Receipt, error) {
+	op := "publish"
+	if revert {
+		op = "revert"
+	}
+	return s.mutate(ctx, p, key, command{Operation: op, SHA256: h, Expected: expected}, true, func(ctx context.Context, tx pgx.Tx, a actor, r *Receipt, v candidate) error {
+		if e := precondition(expected, r.ActiveRevision); e != nil {
+			return e
+		}
+		if v.State != "admitted" {
+			return ErrGate
+		}
+		if e := s.resolve(ctx, tx, v.Manifest); e != nil {
+			return e
+		}
+		if revert {
+			var used bool
+			if e := tx.QueryRow(ctx, `SELECT EXISTS(SELECT FROM platform.release_events WHERE release_sha256=$1 AND operation IN ('publish','revert'))`, h).Scan(&used); e != nil {
+				return access.ErrUnavailable
+			}
+			if !used {
+				return ErrGate
+			}
+		}
+		if _, e := tx.Exec(ctx, `UPDATE platform.release_active SET release_sha256=$1,revision=revision+1 WHERE singleton`, h); e != nil {
+			return access.ErrUnavailable
+		}
+		r.ActiveRevision++
+		return nil
+	})
+}
+
+// Current returns one complete release context. Callers retain this value for
+// their request; service pool/client pinning and public headers belong to W03.
+func (s Store) Current(ctx context.Context) (Snapshot, error) {
+	ctx, cancel := context.WithTimeout(ctx, 6*time.Second)
+	defer cancel()
+	tx, e := s.DB.Begin(ctx)
+	if e != nil {
+		return Snapshot{}, access.ErrUnavailable
+	}
+	defer rollback(tx)
+	if _, e = tx.Exec(ctx, `SET LOCAL lock_timeout='2s'; SET LOCAL statement_timeout='4s'`); e != nil {
+		return Snapshot{}, access.ErrUnavailable
+	}
+	var out Snapshot
+	var h *string
+	if e = tx.QueryRow(ctx, `SELECT release_sha256,revision FROM platform.release_active WHERE singleton FOR SHARE`).Scan(&h, &out.Revision); e != nil {
+		return Snapshot{}, access.ErrUnavailable
+	}
+	if h != nil {
+		v, e := load(ctx, tx, *h, false)
+		if e != nil {
+			return Snapshot{}, e
+		}
+		if v.State != "admitted" {
+			return Snapshot{}, ErrGate
+		}
+		if e = s.resolve(ctx, tx, v.Manifest); e != nil {
+			return Snapshot{}, e
+		}
+		out.SHA256 = *h
+		out.Manifest = &v.Manifest
+		out.Synthetic = s.Engineering
+	}
+	if e = tx.Commit(ctx); e != nil {
+		return Snapshot{}, access.ErrUnavailable
+	}
+	return out, nil
+}

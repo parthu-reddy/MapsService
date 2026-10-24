@@ -1,0 +1,427 @@
+{
+  "checked_date": "2026-10-19",
+  "checked_at_utc": "2026-10-24T01:45:53.677080+00:00",
+  "scope": "Planning structure, source/request traceability and consistency only. No application or production validation.",
+  "document_revision": "1.6",
+  "passed": true,
+  "checks": [
+    {
+      "check": "input_unchanged_Self-Hosted Maps Server Prompt.md",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "input_unchanged_maps-deep-research-report.md",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "requirements_complete",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "phase_ids_and_display_numbers",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "work_package_count_and_uniqueness",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "thirty_five_feature_or_work_owners",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "every_work_package_owned_exactly_once",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "milestone_context_and_owner_mapping_complete",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "implementation_status_matches_tracker_stage",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "phase_overview_tracker_parity",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "tracker_deliverable_and_acceptance_parity",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "requirement_table_tracker_parity",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "dependency_references_exist",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "dependency_graph_acyclic",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "final_capacity_proof_follows_tuning",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "implementation_owner_handoffs_acyclic",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "core_and_future_work_package_counts",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "launch_transitive_closure_includes_every_core_work_package",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "core_has_no_future_activation_dependency",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "basic_search_is_core",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "required_routing_controls_preserved",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "external_gate_references_exist",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "requirement_phase_references_exist",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "work_package_requirement_references_exist",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "all_52_requested_items_present",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "requested_item_work_references_exist",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "requested_items_have_acceptance",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "requested_feature_table_tracker_parity",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "all_105_feature_work_planning_files_exist",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "human_responsibility_folders_have_checklists",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "human_responsibility_execution_paths_current",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "per_phase_plan_matches_overview",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "per_phase_checklists_match_recorded_progress",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "per_phase_validation_matches_recorded_progress",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "mistakes_files_follow_actual_completion_lifecycle",
+      "passed": true,
+      "detail": {
+        "premature": [],
+        "missing_after_completion": []
+      }
+    },
+    {
+      "check": "phase_completion_times_and_states_consistent",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "later_phase_lesson_reading_rule_present",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "implementation_unit_flows_match_catalogue",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "no_legacy_execution_directories_or_separate_review_root",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "local_markdown_links_resolve",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "scenario_markdown_links_target_explicit_anchors",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "illustrative_json_examples_parse",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "markdown_fences_balanced",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "no_unresolved_research_citation_tokens",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "scenario_catalogue_files_exact",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "scenario_schema_strict",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "scenario_ids_unique_and_owner",
+      "passed": true,
+      "detail": {
+        "count": 545,
+        "invalid_ids": [],
+        "duplicates": []
+      }
+    },
+    {
+      "check": "each_phase_has_at_least_twelve_owned_scenarios",
+      "passed": true,
+      "detail": {
+        "P00": 16,
+        "P01": 18,
+        "P02": 22,
+        "P03": 20,
+        "P04": 27,
+        "P05": 32,
+        "P06": 33,
+        "P07": 39,
+        "P08": 43,
+        "P09": 30,
+        "P10": 56,
+        "P11": 26,
+        "P12": 36,
+        "P13": 28,
+        "P14": 24,
+        "P15": 31,
+        "P16": 18,
+        "P17": 18
+      }
+    },
+    {
+      "check": "scenario_status_matches_planning_or_execution_stage",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "scenario_references_and_applicability_valid",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "scenario_evidence_targets_safe",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "every_work_package_has_owner_phase_scenario",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "every_requested_item_has_non_audit_scenario",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "every_requirement_has_scenario",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "all_scenarios_have_one_primary_implementation_owner",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "all_543_original_scenario_bodies_preserved",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "scenario_owner_hashes_current",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "scenario_participating_owners_match_work_contracts",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "scenario_ids_present_in_own_validation_or_crosscutting_index",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "phase_validation_scenario_references_exist_and_match_owner",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "scenario_coverage_report_stage_and_scope",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "scenario_execution_summary_matches_actual_ledger",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "scenario_coverage_report_source_hashes_current",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "scenario_coverage_report_counts_match_current_sources",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "scenario_coverage_report_category_counts_match",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "scenario_coverage_report_all_linkage_maps_match",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "scenario_coverage_implementation_ownership_matches",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "scenario_coverage_report_closure_and_gap_flags_match",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "diagram_catalogue_schema_ids_and_count",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "central_diagrams_match_catalogue",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "phase_diagrams_match_catalogue",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "diagram_syntax_report_current_hashes_and_pass_flags",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "estimate_table_tracker_parity",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "core_estimate_arithmetic_and_prose",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "generic_metadata_and_user_structure_preserved",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "counts": {
+    "requirements": 37,
+    "requested_feature_items": 52,
+    "phases": 18,
+    "implementation_units": 35,
+    "phase_planning_files": 105,
+    "work_packages": 104,
+    "core_work_packages": 96,
+    "mistakes_files_created": 1,
+    "markdown_documents": 189,
+    "planned_scenarios": 545,
+    "core_scenarios": 509,
+    "future_scenarios": 36,
+    "crosscutting_scenarios": 28,
+    "catalogue_diagrams": 59,
+    "mermaid_markdown_blocks": 131
+  }
+}

@@ -1,0 +1,69 @@
+"""Independent adverse boundaries for the development command supervisor."""
+from pathlib import Path
+import importlib.util
+import os
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[2]
+spec = importlib.util.spec_from_file_location('lifecycle', ROOT/'scripts/dev/lifecycle.py')
+lifecycle = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(lifecycle)
+
+
+class LifecycleTests(unittest.TestCase):
+    def test_runtime_filesystem_budget_is_inclusive_and_does_not_create_paths(self):
+        with tempfile.TemporaryDirectory(dir=ROOT/'.tools') as temp:
+            target = Path(temp)/'not-created'/'runtime'
+            for available, expected in [(4999999999,False),(5000000000,True),(5000000001,True)]:
+                with self.subTest(available=available), patch.object(lifecycle.shutil,'disk_usage') as usage:
+                    usage.return_value.free = available
+                    result = lifecycle.disk_check(target,5000000000)
+                    self.assertEqual(result['ok'],expected)
+                    self.assertEqual(result['required_bytes'],5000000000)
+                    usage.assert_called_once_with(Path(temp))
+                    self.assertFalse(target.parent.exists())
+
+    def test_names_cannot_select_existing_preview_or_escape_runtime(self):
+        for name in ['../P02', '/tmp/state', 'a/b', 'Local', 'a\n', 'x'*33]:
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                lifecycle.runtime_path(name)
+        self.assertEqual(lifecycle.runtime_path('local'), ROOT/'.tools/dev/local')
+
+    def test_supervisor_stops_child_process_group_and_preserves_output(self):
+        # Real child and grandchild; no Docker mock can establish process cancellation.
+        with tempfile.TemporaryDirectory(dir=ROOT/'.tools') as temp:
+            marker = Path(temp)/'child.pid'
+            runner = lifecycle.Runner('bounded-child-regression')
+            stopped = Path(temp)/'stopped'
+            child = "import signal,time,sys;from pathlib import Path;signal.signal(signal.SIGTERM,lambda *_:(Path(sys.argv[1]).write_text('terminated'),sys.exit(0)));print('child-ready',flush=True);time.sleep(60)"
+            script = "import subprocess,sys,time;from pathlib import Path;p=subprocess.Popen([sys.executable,'-c',sys.argv[2],sys.argv[3]]);Path(sys.argv[1]).write_text(str(p.pid));print('started',flush=True);time.sleep(60)"
+            before = time.monotonic()
+            with self.assertRaises(subprocess.TimeoutExpired):
+                runner.call('long-child',[sys.executable,'-c',script,str(marker),child,str(stopped)],timeout=.8)
+            self.assertLess(time.monotonic()-before,5)
+            self.assertEqual(runner.report['commands'][0]['exit_code'],124)
+            self.assertIn('started',(runner.path/'0.stdout').read_text())
+            self.assertEqual(stopped.read_text(),'terminated')
+            self.assertIn('child-ready',(runner.path/'0.stdout').read_text())
+            runner.finish('expected_timeout')
+
+    def test_output_redacts_known_secret_and_error_does_not_echo_it(self):
+        runner = lifecycle.Runner('redaction-regression')
+        value = 'synthetic-private-value-0123456789'
+        runner.redactions.append(value)
+        # Secret arrives over environment; never in command arguments.
+        output, _ = runner.call('redact',[sys.executable,'-c',"import os;print(os.environ['FIXTURE_SECRET'])"],
+                                env=dict(runner.env,FIXTURE_SECRET=value))
+        self.assertEqual(output,'[REDACTED]')
+        self.assertNotIn(value,(runner.path/'0.stdout').read_text())
+        runner.finish('passed')
+
+
+if __name__ == '__main__':
+    unittest.main()

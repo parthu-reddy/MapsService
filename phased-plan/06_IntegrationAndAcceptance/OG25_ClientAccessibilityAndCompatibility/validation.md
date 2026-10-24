@@ -1,0 +1,203 @@
+# OG25 — Detailed validation
+
+**Execution status:** bounded English maps engineering verified with 920 current browser checks and all 16 required native/browser/foundation/lifecycle/packaging gates. All six complete original scenario outcomes remain planned/open; physical devices, assistive technology, full product/source/India and production acceptance are not inferred.
+
+## Shared fixture and evidence requirements
+
+Use the shared fixture/oracle strategy and all explicit case preconditions. Freeze independent expected results and exact implementation/data/config/release/workload context. Execute every stated variant separately, including boundaries and adverse paths. Missing sources, capabilities or environments are blocked. Record actual effects and errors; a response status or screenshot alone is insufficient.
+
+## Work-package acceptance
+
+| Work ID | Required result | Execution |
+|---|---|---|
+| P12-W05 | Textual/non-colour feedback; permission-denied location, high-DPR, resize/orientation and context-loss recovery tested | English maps engineering verified; full original/device/product acceptance open |
+
+## Primary scenario index
+
+| Case | Category | Participating work |
+|---|---|---|
+| [P12-T024](#p12-t024) — Keyboard user completes map and editing workflows | compatibility | P12-W05, P12-W06 |
+| [P12-T025](#p12-t025) — Real mobile touch high-DPR resize and orientation | compatibility | P12-W05, P12-W06 |
+| [P12-T026](#p12-t026) — Current location consent denied timeout and stale location | security | P12-W05 |
+| [P12-T027](#p12-t027) — Map controls and coordinate pick stay consistent | boundary | P12-W05 |
+| [P12-T028](#p12-t028) — WebGL context loss and unsupported GPU recovery | recovery | P12-W05, P12-W06 |
+| [P12-T029](#p12-t029) — Chromium Firefox WebKit workflow compatibility | compatibility | P12-W05, P12-W06 |
+
+## Reproducible procedures
+
+<a id="p12-t024"></a>
+### P12-T024 — Keyboard user completes map and editing workflows
+
+**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P12. **Work:** P12-W05, P12-W06. **Coverage:** R11, R14, R30, R34, U23, U26, U29, U34.
+
+**Preconditions**
+
+- Supported keyboard navigation/focus and non-pointer geometry entry alternative exist.
+
+**Procedure**
+
+1. Browse map, select PIN/POI, calculate route, enter custom area/metadata, save and resolve validation error without mouse.
+
+**Observable pass assertions**
+
+- Actions have reachable labels/focus and deterministic focus return; no keyboard trap.
+- Non-colour/text feedback communicates state and canonical saved data matches entered values.
+
+**Planned evidence**
+
+- `Planned: evidence/P12/P12-T024/manifest.json`
+- `Planned: evidence/P12/P12-T024/keyboard-journey-report.json`
+
+<a id="p12-t025"></a>
+### P12-T025 — Real mobile touch high-DPR resize and orientation
+
+**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P12. **Work:** P12-W05, P12-W06. **Coverage:** R11, R30, R34, U11, U23, U24, U34.
+
+**Preconditions**
+
+- Agreed mid-tier Android device and supported mobile browsers plus high-DPR desktop are available.
+
+**Procedure**
+
+1. Pan/pinch/draw/edit; rotate/resize during route selection and unsaved form.
+
+**Observable pass assertions**
+
+- Controls remain usable without accidental page gesture conflicts; selected/draft state survives supported resize.
+- Labels/buttons remain readable and geometry coordinates are not shifted by DPR/layout changes.
+
+**Planned evidence**
+
+- `Planned: evidence/P12/P12-T025/manifest.json`
+- `Planned: evidence/P12/P12-T025/mobile-device-journeys.json`
+
+<a id="p12-t026"></a>
+### P12-T026 — Current location consent denied timeout and stale location
+
+**Status:** planned / not run. **Category:** security. **Stable milestone:** P12. **Work:** P12-W05. **Coverage:** R30, R34, U34.
+
+**Preconditions**
+
+- Location permission allow/deny/timeout and inaccurate/stale fixes can be simulated.
+
+**Procedure**
+
+1. Invoke location in each state; revoke consent; continue by manual pick.
+
+**Observable pass assertions**
+
+- Location is requested only after user action/consent and shows declared uncertainty/staleness.
+- Denied/unavailable state offers manual continuation and does not start hidden continuous tracking.
+
+**Planned evidence**
+
+- `Planned: evidence/P12/P12-T026/manifest.json`
+- `Planned: evidence/P12/P12-T026/location-consent-matrix.json`
+
+<a id="p12-t027"></a>
+### P12-T027 — Map controls and coordinate pick stay consistent
+
+**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P12. **Work:** P12-W05. **Coverage:** R04, R34, U04, U11, U34.
+
+**Preconditions**
+
+- Map supports UI z0–22, compass, rotate, scale, zoom and coordinate pick.
+
+**Procedure**
+
+1. Exercise all controls at min/max zoom, rotation, high-DPR and changed styles.
+
+**Observable pass assertions**
+
+- Coordinate pick reports canonical lon/lat without swap; scale/unit labels follow map latitude/zoom.
+- Native-source overzoom is explicit; UI does not imply nonexistent z22 source precision.
+
+**Planned evidence**
+
+- `Planned: evidence/P12/P12-T027/manifest.json`
+- `Planned: evidence/P12/P12-T027/map-controls-boundaries.json`
+
+<a id="p12-t028"></a>
+### P12-T028 — WebGL context loss and unsupported GPU recovery
+
+**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P12. **Work:** P12-W05, P12-W06. **Coverage:** R23, R30, R34, U34, U46.
+
+**Preconditions**
+
+- Context-loss injection and unsupported-WebGL browser are available.
+
+**Procedure**
+
+1. Lose/restore context while editing and while route request completes.
+
+**Observable pass assertions**
+
+- Useful textual/retry fallback explains map failure; data forms/results remain protected/recoverable as designed.
+- No duplicate layers/listeners or lost acknowledged saved state after recovery.
+
+**Planned evidence**
+
+- `Planned: evidence/P12/P12-T028/manifest.json`
+- `Planned: evidence/P12/P12-T028/gpu-recovery-report.json`
+
+<a id="p12-t029"></a>
+### P12-T029 — Chromium Firefox WebKit workflow compatibility
+
+**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P12. **Work:** P12-W05, P12-W06. **Coverage:** R30, R33, R34, U11, U23, U34, U45.
+
+**Preconditions**
+
+- Pinned browser builds, permitted independent origin and real-dependency staging exist.
+
+**Procedure**
+
+1. Run full public/editor workflows including downloads, private overlays, styles, copy link and conditional asset loading.
+
+**Observable pass assertions**
+
+- Each supported browser passes the same data/ACL assertions or a compatibility gate remains open.
+- A headless screenshot alone cannot certify real-mobile GPU/performance acceptance.
+
+**Planned evidence**
+
+- `Planned: evidence/P12/P12-T029/manifest.json`
+- `Planned: evidence/P12/P12-T029/cross-browser-e2e-matrix.json`
+
+## Participating procedures owned elsewhere
+
+- [P12-T005 — Deep-link values are bounded and untrusted](../OG24_IntegratedUserJourneys/validation.md#p12-t005); primary owner `OG24`. Coordinate inputs and evidence; execute once.
+- [XC-T026 — Locale change during search editing and style reload](../OG31_SourcePrivacyAndGeographicAcceptance/validation.md#xc-t026); primary owner `OG31`. Coordinate inputs and evidence; execute once.
+
+## Exit decision
+
+Every applicable primary assertion, participating contract and work-package gate needs current real evidence. Keep unrelated optional capabilities unactivated. Planning consistency and diagram syntax checks do not execute these scenarios or establish production readiness.
+
+## Bounded maps engineering evidence (22 October 2026)
+
+The existing isolated workflow harness now has an eleven-case compatibility suite
+for each of five pinned projects at both root and `/maps-service/`. Desktop DPR
+is 2; Android/iPhone settings remain emulated. Keyboard interactions use Tab,
+Shift+Tab and Enter, import exact geometry/metadata, recover validation, save to
+actual isolated stores, export the canonical document and observe a download.
+Search/postal and one exact-request directions response replay retained native
+captures. Real extension context loss/restore, a response completed during loss,
+unsupported-graphics retry, receipt-age/accuracy/platform location faults,
+permission events, resize and enlarged/forced-colour/reduced-motion presentation
+are distinct checks. No application state is injected as a journey.
+
+The first Chromium launch, existing native request timeout, ambiguous test
+selector, Firefox forward-wrap assumption, process permission failure and desktop
+shutdown remain preserved in separate attempts. See [implementation](implementation.md)
+for exact paths and [the reusable command](../../../docs/development/CLIENT-COMPATIBILITY.md).
+The complete P12-T024–T029 procedures above remain unchanged/open: real mobile,
+assistive technology, source/product ACL and full independent real-service
+journeys have not passed. Further language/source/corpus work remains parked.
+
+
+Current exact proof: [P12-W05 manifest](../../../evidence/P12/P12-W05/manifest.json)
+and [composition receipt](../../../evidence/P12/compatibility-acceptance/20261022T120245.383280Z/receipt.json).
+The compatibility matrix passes 110, integrated workflows 70 and shared browser
+inventories 740, with no skipped/flaky cells. First failures, native fixture
+scope, request replay, synthetic location timestamp and current-response clone
+observation remain explicit. Final integrity evidence is referenced by the
+execution state; original procedures above are not marked passed by this slice.

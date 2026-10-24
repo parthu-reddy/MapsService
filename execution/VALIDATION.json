@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "errors": [],
+  "scope": "Actual recorded main-plan evidence integrity and dependency/state consistency. It does not establish source rights or production approval.",
+  "verified_work_packages": 35,
+  "passed_contract_scenarios": 16,
+  "application_service_tests_executed": 107,
+  "production_ready": false
+}

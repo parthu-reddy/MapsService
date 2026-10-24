@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maps.local/schemas/routing-control.schema.json",
+  "title": "Typed routing control proposal; approval is a separate protected command",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "graph_release": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+    },
+    "profile_release": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+    },
+    "profile": {
+      "enum": [
+        "car",
+        "truck",
+        "bicycle",
+        "pedestrian"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "vehicle_constraints",
+        "polygon_exclusion",
+        "road_preference"
+      ]
+    },
+    "valid_from": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "valid_until": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "height_metres": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 10
+    },
+    "polygon": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 65,
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          }
+        ],
+        "minItems": 2,
+        "maxItems": 2
+      }
+    },
+    "section_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "section_revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "factor": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 100
+    }
+  },
+  "required": [
+    "schema_version",
+    "graph_release",
+    "profile_release",
+    "profile",
+    "kind",
+    "valid_from",
+    "valid_until"
+  ],
+  "oneOf": [
+    {
+      "properties": {
+        "kind": {
+          "const": "vehicle_constraints"
+        },
+        "profile": {
+          "const": "truck"
+        }
+      },
+      "required": [
+        "height_metres"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "polygon"
+            ]
+          },
+          {
+            "required": [
+              "section_id"
+            ]
+          },
+          {
+            "required": [
+              "section_revision"
+            ]
+          },
+          {
+            "required": [
+              "factor"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "polygon_exclusion"
+        }
+      },
+      "required": [
+        "polygon"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "height_metres"
+            ]
+          },
+          {
+            "required": [
+              "section_id"
+            ]
+          },
+          {
+            "required": [
+              "section_revision"
+            ]
+          },
+          {
+            "required": [
+              "factor"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "road_preference"
+        }
+      },
+      "required": [
+        "section_id",
+        "section_revision",
+        "factor"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "height_metres"
+            ]
+          },
+          {
+            "required": [
+              "polygon"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

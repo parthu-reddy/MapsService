@@ -1,0 +1,439 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maps.local/schemas/release-set.v1.json",
+  "title": "Compatible release set v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "name",
+    "components",
+    "max_source_skew_seconds",
+    "skew_evidence_sha256"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    },
+    "components": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "coverage_source",
+        "postal_source",
+        "map_source",
+        "search_source",
+        "coverage",
+        "postal",
+        "adjacency",
+        "tile_schema",
+        "tiles",
+        "glyphs",
+        "sprite_json",
+        "sprite_png",
+        "style",
+        "profiles",
+        "graph",
+        "templates",
+        "metadata",
+        "bindings",
+        "controls",
+        "search",
+        "poi"
+      ],
+      "properties": {
+        "coverage_source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "release",
+            "sha256"
+          ],
+          "properties": {
+            "release": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "postal_source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "release",
+            "sha256"
+          ],
+          "properties": {
+            "release": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "map_source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "release",
+            "sha256"
+          ],
+          "properties": {
+            "release": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "search_source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "release",
+            "sha256"
+          ],
+          "properties": {
+            "release": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "coverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "release",
+            "sha256"
+          ],
+          "properties": {
+            "release": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "postal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "release",
+            "sha256"
+          ],
+          "properties": {
+            "release": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "adjacency": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "release",
+            "sha256"
+          ],
+          "properties": {
+            "release": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "tile_schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "release",
+            "sha256"
+          ],
+          "properties": {
+            "release": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "tiles": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "release",
+            "sha256"
+          ],
+          "properties": {
+            "release": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "glyphs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "release",
+            "sha256"
+          ],
+          "properties": {
+            "release": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "sprite_json": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "release",
+            "sha256"
+          ],
+          "properties": {
+            "release": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "sprite_png": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "release",
+            "sha256"
+          ],
+          "properties": {
+            "release": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "style": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "release",
+            "sha256"
+          ],
+          "properties": {
+            "release": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "profiles": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "release",
+            "sha256"
+          ],
+          "properties": {
+            "release": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "graph": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "release",
+            "sha256"
+          ],
+          "properties": {
+            "release": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "templates": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "release",
+            "sha256"
+          ],
+          "properties": {
+            "release": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "release",
+            "sha256"
+          ],
+          "properties": {
+            "release": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "bindings": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "release",
+            "sha256"
+          ],
+          "properties": {
+            "release": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "controls": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "release",
+            "sha256"
+          ],
+          "properties": {
+            "release": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "search": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "release",
+            "sha256"
+          ],
+          "properties": {
+            "release": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "poi": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "release",
+            "sha256"
+          ],
+          "properties": {
+            "release": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        }
+      }
+    },
+    "max_source_skew_seconds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 604800
+    },
+    "skew_evidence_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

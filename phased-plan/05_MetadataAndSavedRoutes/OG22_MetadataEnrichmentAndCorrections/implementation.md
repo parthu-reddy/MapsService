@@ -1,0 +1,648 @@
+# OG22 — Metadata enrichment implementation
+
+
+## Explicit map-section inspection preflight — 23 October 2026
+
+State: bounded section implementation and required runtime gates verified; full
+unit remains open. Read owner plan/checklist/validation, exact
+W02/W03/W04 maps prerequisites and actual owner observations, OG01 completed
+lessons, current common pitfalls and mandatory automation preflight. Applicable
+CP-001/002/005/006/007/009/010/014/018/021. Open prerequisites have no whole-unit
+lessons. Baseline: `evidence/P10/road-selection-baseline/20261023T170411.179492Z/`.
+
+| Assertion | Existing coverage and decision |
+| --- | --- |
+| Exact point, interval, ordered/repeated and disconnected whole-road targets | Existing route matching requires positive continuous paths. Add a distinct pure selection-matching contract test; share identity/intersection logic with current path matching and preserve every path assertion. |
+| Fresh section/road authority, exact selection revision and catalogue | Extend existing SelectionHTTPAuthorityPinsExactScopeAndStrictWire inventory; no duplicate native fixture. Hold section/road authority through bounded projection. |
+| Current published records, provenance, exact inert fields, budgets/cursors | Reuse existing enrichment batch, publication/head barriers and signed inspection handler; extend existing selection HTTP inventory for target pinning/withdrawal. |
+| Rendered inspection, reload, point/whole/ordered scopes and late/denied clearing | Extend existing selector journeys and owned native fixture; no separate browser suite or publisher journey claim. |
+| Restart | Extend existing independent browser-created section recovery to reproject exact metadata after real database/process restart. |
+
+Planned gates: focused ordinary race/TypeScript and integration compile; existing
+road selector at both bases/five projects (60 executions), all native inventories
+and real restart using the hash-verified retained native catalogue; existing
+saved-selection scoped regressions with exact-current prerequisite reuse and
+current lifecycle-owned CI/packaging/workflow gates. Estimated validation 15–25
+minutes, excluding diagnosis/recording. Old shared browser matrices retain
+historical scope. No all-India work, identity integration, paid provisioning or
+supplemental scope. Original scenarios remain open; product handlers stay unmounted.
+
+### Implementation and first attempts
+
+`MatchSelection` shares exact identity/intersection rules with path matching but
+validates two immutable explicit selections. Target points remain zero-radius;
+whole-road targets need no path continuity; actual opposite directions and target
+sequence preserve repeated visits. The common bounded publication batch returns
+`road_selection` occurrences and deduplicates exact record/occurrence keys.
+`EnrichSection` holds current section, road and selection-head locks through
+configured catalogue restoration and public projection. It rejects old revisions,
+missing/mismatched catalogues and review-required selections. The opt-in reader
+uses `road-sections/{id}/{revision}` with the existing signed cursor handler.
+The road panel clears and fences inspection on edit/load/cancel/close/denial.
+No product service mounts change.
+
+The first native attempt (`road-runs/20261023T170917.087147Z`) incorrectly reused
+expired 21–22 October records for a current 23 October selection. The empty page
+was correct; separate evergreen fixture records now isolate this selection test.
+Chromium independently aborted at sandbox startup (SIGABRT/EPERM), so a separately
+permitted attempt retains that environment failure. The next native attempt
+(`road-runs/20261023T171207.971964Z`) verified the new authority barrier but left
+B's temporary road read grant active before an unchanged predecessor denial.
+The helper now restores the prior grant state. Its already-failed wrapper was
+stopped through its owned cancellation handler after three rendered journeys
+passed; the partial run/input drift remains unaccepted. CP-001 records both fixture
+recurrences. No effective-time, permission or predecessor assertion was weakened.
+Existing cursor coverage now checks all public/private/section/revision crossover
+pairs. Focused current race checks pass; full current verification is running.
+
+### Current section/native/browser verification
+
+`GOMAXPROCS=2 python3 scripts/roadselection/matrix.py --native-bridge
+evidence/P10/native-road-runs/20261023T020329.367850Z/results` passes in the
+separately permitted owned-browser context. [The current matrix](../../../evidence/P10/road-selection-matrix/20261023T171435.835341Z/report.json)
+contains **60 browser executions** (all six extended existing journeys, five
+projects, both prefixes), zero skipped/flaky/unexpected cells and **25 native
+inventories per prefix**. Root/subpath wrappers took **378.779 / 385.447 seconds**.
+Each real database/process restart independently reconstructs the configured
+catalogue and compares the exact metadata projection for all **35 browser-created
+sections** against the captured pre-restart body, excluding only the intentionally
+fresh effective-at clock. No staging or recalculation is involved. The owned
+publication fixture is pre-seeded; no rendered publisher/real account proof is
+claimed. Three actual current desktop/Android/iOS-emulated captures were inspected;
+physical device/assistive-technology and whole-product visual acceptance stay open.
+
+`GOMAXPROCS=2 python3 scripts/directions/probe.py --saved-selection --reuse-graph
+.tools/P09/directions/20261023T151110.492595Z/g4 --grep 'native metadata
+inspection|native alternatives switch'` passes all **20 affected route browser
+executions**, **90 native legality cases**, all four native routing/HTTP inventories
+and real saved-path/database/process restart. The [current report](../../../evidence/P09/directions-runs/20261023T172816.985450Z/report.json)
+took **422.529 seconds**. Calculated/persisted public-road records and separate
+private notes retain their original scopes, exact metrics/paths and current
+permission guards. This run is fresh affected regression proof; the old 920 shared
+browser cells retain their historical scope.
+
+The regression reuse map explicitly selects the current root road wrapper as a
+superset of the required owning road inventories; full input/artifact/native-binary
+checks remain mandatory. Existing unchanged database, permission, control,
+metadata and saved-native proofs are reused only when the verifier accepts their
+complete exact closure. Fresh areas, four existing workflow executions and current
+lifecycle-owned CI/packaging are running. Actual validation is longer than the
+initial estimate because the affected route probe took 7.0 minutes rather than
+its prior 4.3-minute baseline; scope, deadlines and all assertions are unchanged.
+
+### Scoped workflow timeout diagnosis
+
+The first current regression aggregate is retained failed at
+`evidence/P10/saved-selection-regressions/20261023T173533.515358Z/report.json`.
+Its root two-case workflow passed; the subpath first case exceeded the existing
+35-second whole-test deadline and its second case did not run. The trace,
+screenshot/video/console/network and independent timing diagnostic are retained
+at `evidence/P10/road-selection-baseline/20261023T170411.179492Z/workflow-timeout-diagnostic.json`.
+Initial map readiness took 13.14 seconds and the final public-link readiness
+completed around teardown in 6.59 seconds, within their individual 25-second
+map bounds. Prior saved-path/metadata/style/reload/storage/privacy assertions
+completed. This does not establish a root cause or erase the whole-test failure.
+CP-008 records the observation. The unchanged focused subpath retry is running;
+a separate unchanged full two-case subpath gate remains required. Application,
+fixture, assertions and deadlines are unchanged. Already passing selector/route
+matrices and exact-current domain/root-workflow children remain reusable.
+
+### Next maps adapter after this slice
+
+Current source review of `apps/web/src/metadata/useMetadata.tsx` and
+`docs/development/METADATA-EDITOR.md` confirms the generic rendered editor still
+accepts canonical area subjects only. Road `PutMetadata`/`PublishMetadata` domain
+methods exist, while the road HTTP adapter currently exposes selection only.
+After this W05 slice's remaining gates close, the next concrete maps step is
+**P10-W03 / OG19 live road-section metadata authoring and separate publication**,
+reusing the generic values/forms and exact current section/road/catalogue authority.
+This is an unblocked adapter gap from the owning record, not a duplicate domain
+implementation. Native correction/transfer composition remains open under W06;
+identity/session and product mounting stay deferred. No new unit starts here.
+
+### Reuse review and execution-budget trial
+
+A 60-second case-only execution-cap trial was applied with byte-proven unchanged
+actions/assertions, but its full attempt then reached the unchanged six-second
+saved-route request limit. The trial is **reverted and unaccepted**; the workflow
+source is byte-identical to the original 35-second-cap source. Both the review and
+restoration receipts are retained. Read-only host sampling found concurrent
+unrelated Java test processes using substantial CPU; no unrelated process was
+stopped and this observation does not establish root cause. No application,
+map/action/request deadline or final accepted test cap is relaxed.
+
+The regression runner's shallow `current()` check incorrectly offered the old
+workflow root parent for reuse after its child browser source changed during that
+trial. Final recursive recording would refuse that child, so no canonical proof
+was admitted. Current source review found the existing recursive verifier in
+`verify_metadata_editor.current`; reuse it while preserving the saved runner's
+native-binary and parent hash checks. Coverage review inspected
+`tests/contract/test_prerequisite_audit.py` (canonical proofs, raw run reports
+rejected) and `tests/testing/test_runner.py` (selection/execution/report shape).
+Neither covers raw parent/browser-child reuse. Extend that existing runner test
+file with distinct child-source, child-artifact and retained native-binary faults;
+no separate test suite/fixture is needed. Preserve a failing-before-fix result,
+then run the nine current runner tests. This test-only/tooling correction leaves
+all Go/web sources and accepted selector/route matrices unchanged. Fresh/resumed
+regressions must use recursive child verification and retain all prior attempts.
+
+### Current workflow pass and lifecycle wrapper correction
+
+The original-deadline full two-case subpath workflow passes at
+`evidence/P12/workflow-runs/20261023T180526.184574Z/report.json`. The root's exact
+original source/child/binary closure passes the new recursive reuse verifier.
+All four required workflow executions therefore pass with the original workflow
+cap; the rejected 60-second trial remains reverted and separately retained.
+Nine existing runner tests pass, including the three added reuse faults.
+
+The next aggregate, `saved-selection-regressions/20261023T180525.354705Z`, retains
+a lifecycle failure: seven inventories pass, then its outer `validate` wrapper
+stops at 210 seconds despite the CLI's existing 240-second CI allowance. Partial
+CI has 178 passing top-level race methods, vet/integration compile and 54 HTTP
+observations, with no final build/report; it is not accepted as completed CI.
+Read OG04 owning plan/checklist/validation and actual source before the bounded
+harness fix. Expose the unchanged inner 240-second cap; derive outer 270 seconds
+including cleanup/evidence. The actual CI/per-command/scanner limits and every
+assertion remain unchanged. Existing foundation tests and the native
+DocumentedValidateRunsCurrentCI inventory cover this wiring; no duplicate test is
+added. Current lifecycle/CI/packaging verification remains required. CP-008 records
+the recurrence; the owned fixture cleans up and unrelated resources are preserved.
+
+## Persisted saved-path public-road inspection preflight — 23 October 2026
+
+State: persisted saved-path public-road composition and canonical scoped recording verified in bounded maps engineering. Reviewed current OG22 plan/checklist/validation,
+P10-W02/W03/W04 manifests and actual owner observations, OG01 lessons, shared
+pitfalls and mandatory automation preflight. Applicable CP-001/002/005/006/007/
+009/010/014/018/019/021. Immutable baseline:
+`evidence/P10/persisted-enrichment-development/20261023T160641.017693Z/`.
+
+| Assertion/gap | Existing coverage and extension decision |
+| --- | --- |
+| Persisted native path, current authority through projection | Extend the existing saved-route enrichment helper and its snapshot/projection revocation barrier; use a trusted bounded callback, never browser geometry. Both note and public-road projections need the same current-path guard. |
+| Exact native corridor, current publications, private separation and missing graph | Extend the existing live enrichment HTTP inventory; reuse the native catalogue/graph fixture and two independent corridors. Saved references do not require an unexpired staging token. |
+| Explicit path replacement, historical refusal, reload without calculation | Extend the existing alternatives/save/note browser journey; add public-road checks before/after replacement and reload, keeping independent panels and budgets. Existing native inspection cancellation/late/denial journey remains an affected smoke. |
+| Revocation after snapshot, current revision changes and locked projection | Extend the existing domain barrier case for both projection types; preserve the owning 15 native inventories and real restart. |
+| Separate cursors/scopes | Extend the existing inspection cursor test to reject public-road/private-note target crossover. |
+
+Scope decision: finish persisted saved-path public-road composition as this
+bounded slice. Explicit point/whole-road map-section inspection is the next
+independent slice and is not claimed by treating a section as a continuous path.
+No new standalone browser test or duplicate setup is needed.
+
+Planned gates: focused ordinary race/inspection tests and integration compile;
+existing directions probe with the hash-verified sealed graph, 90 native legality
+cases, affected two journeys across five configurations and root/subpath, actual
+database/process restart; saved-selection scoped regression runner with exact
+current prerequisite reuse, current saved-native/affected workflow/lifecycle-owned
+CI/packaging; five existing model tests and final contracts/plan/preservation/default
+mount gates. Expected 12–18 minutes using the previous 214.641-second matrix and
+579.576-second regressions; diagnosis/recording excluded. Old 920 shared cells
+remain historical. Full original/authenticated/source/India/operator/device/
+production acceptance and identity/source/language follow-up remain open/deferred.
+No human upload, paid resource or whole-unit lessons file is due.
+
+
+### Persisted-inspection runtime verification
+
+`routeinspection.SavedRoads` resolves `saved-route-roads/{id}/{path-revision}`
+from the exact durable saved path. It does not need a staging token and does not
+calculate another route. `savedroutes.Store.ProjectPath` shares the current-path
+snapshot/authority guard with existing note enrichment. It reacquires current
+route authority after loading, refuses a changed revision and holds authority
+through the trusted read-only native verification and bounded public projection.
+Archived/replaced/historical paths and denied current reads cannot provide geometry
+as an implicit capability. A cancelled projection discards its result.
+
+The existing native bridge verifies every accepted directed native walk, shape,
+graph/profile and configured catalogue. Missing native capability is unavailable,
+not an empty successful page. Published records and contradictory provenance retain
+exact numeric tokens and `road_interval` occurrences. Private notes retain their
+own `saved_path` scopes; neither projection merges IDs or budgets with the other.
+The UI labels each panel independently, clears both across edits/history/replacement,
+and fences a held old response while replacing the path. Signed cursor targets
+refuse public-road/private-note crossover. Default product mounts are unchanged.
+
+Actual commands:
+
+```sh
+GOMAXPROCS=2 python3 scripts/directions/probe.py --saved-selection \
+  --reuse-graph .tools/P09/directions/20261023T151110.492595Z/g4 \
+  --grep 'native metadata inspection|native alternatives switch'
+GOMAXPROCS=2 python3 scripts/savedselection/regress.py \
+  --resume evidence/P10/saved-selection-regressions/20261023T162104.552465Z/report.json
+python3 scripts/savedselection/models.py
+```
+
+- [Current native/browser/restart report](../../../evidence/P09/directions-runs/20261023T161229.177668Z/report.json): **20 affected browser executions**, 90 native legality cases and all four extended native routing/HTTP inventories pass. The complete run took **259.781426 seconds**. Real database/process restart independently reprojects public records for two dedicated persisted-inspection routes with no staging store and the same exact native catalogue. The existing 12 recovery seeds retain 34 paths, 56 annotation rows and 101 historical snapshots, with unchanged replay/event/receipt assertions. The separate scratch route proves replacement/historical/archive refusal.
+- [Saved-domain native/restart report](../../../evidence/P10/saved-route-runs/20261023T161819.525999Z/report.json): all 15 owning inventories pass. Its existing projection barrier now covers private notes, public-path callbacks and a changed route revision. Revocation/changes between snapshot and reauthorization refuse projection before the callback runs and leave no acquired connections. The completed child was reused after exact checks when the account-limit interruption stopped its aggregate.
+- [Independent native closure](../../../evidence/P10/persisted-enrichment-development/20261023T160641.017693Z/native-closure.json) matches all 172 linux/arm64 integration compile inputs to the frozen current runner. [Five existing model checks](../../../evidence/P10/saved-selection-models/20261023T161117.072860Z/report.json), focused ordinary race checks, integration compilation and TypeScript checking pass. [Three actual captures](../../../evidence/P10/persisted-enrichment-development/20261023T160641.017693Z/visual.json) were inspected on desktop and Android/iOS emulation; physical-device acceptance remains open.
+
+[Current scoped regressions](../../../evidence/P10/saved-selection-regressions/20261023T162248.491009Z/report.json)
+pass in **500.346985 seconds** after the test-only locator correction: all four
+existing workflow executions, eight lifecycle and five packaging cases, with
+current CI (**177 Go race methods**, integration compile, vet, locked modules,
+generated types/web build and 54 HTTP observations). Road/area/saved-native
+children from this session and unchanged database/permission/control/metadata
+children are reused after complete input/command/artifact/binary checks. The
+original interrupted aggregate and the failed workflow aggregate remain separate;
+no application/native matrix rerun was needed for the test-only selector fix.
+The [canonical proof](../../../evidence/P10/P10-W05/manifest.json) and
+[recording receipt](../../../evidence/P10/live-enrichment-acceptance/20261023T163207.677647Z/receipt.json)
+pass with 24 fresh browser executions and **97 exact predecessor proof versions**.
+All first-failure/interrupted artifacts, exact source diffs and the original W05
+proof/artifacts remain bound without promoting old shared matrices. Final
+plan/contracts/default-product refusal checks pass. Final proof: evidence/P10/live-enrichment-final-checks/20261023T163613.904265Z/report.json.
+The historical
+920-cell shared matrix retains its original scope; this continuation does not
+invent a new execution for it. Explicit map-section point/interval/ordered/whole-road
+composition remains next; it must respect section identity and need not be a
+continuous native route. Multi-catalogue/profile deployment, complete original/
+authenticated/source/India/operator/device/production acceptance remain open.
+Identity/session and source/language/corpus follow-up remain deferred. No human
+upload/action or completion-only whole-unit lessons file is due.
+
+### Persisted-inspection observed attempts
+
+The first browser run aborted at sandbox Chromium launch before reaching the
+app; retained at `evidence/P09/directions-runs/20261023T161022.403089Z/report.json`.
+The separately permitted unchanged native/browser/restart run passes at
+`evidence/P09/directions-runs/20261023T161229.177668Z/report.json`. CP-009 records
+the environment recurrence. The account-limit interruption stopped the first
+regression aggregate after road/area completion; its saved native child completed
+independently with all 15 inventories/restart. Exact-current child hashes/binaries
+were checked before resuming; the incomplete parent remains unchanged.
+The first resumed workflow check exposed an ancestor-wide inspection-button
+locator that became ambiguous with the two separate panels. CP-010 records the
+failure and exact-region correction. This extends the existing test without
+changing its assertions, application bytes, or the separately passing 20-cell
+native/browser matrix. A new affected workflow/regression attempt is required.
+
+## Live native enrichment preflight — 23 October 2026
+
+Preflight state: implementation in progress. Read the owner plan/checklist/validation,
+current tracker and OG19/OG20/OG21 actual prerequisite records (including the
+current native bridge, calculation-time pin and path-specific removal fix),
+OG01 boundary/oracle lessons and the mandatory automation preflight. These
+predecessor units remain open and have no completion-only lessons files.
+Applicable pitfalls: CP-001/002/005/006/007/009/010/014/016/018/019/021.
+The immutable baseline is
+`evidence/P10/live-enrichment-development/20261023T150205.407560Z/`.
+
+Coverage/reuse decision before adding tests:
+
+| Assertion/gap | Existing coverage | Decision |
+| --- | --- | --- |
+| Exact staged calculation and alternative, expiry and caller immutability | `TestSelectionSnapshotsBoundsAndExpiry` | Extend its existing cases for read-only inspection lookup and immutable native values; the opaque token pins the complete timestamp-bearing snapshot. |
+| Native fractions/curved shapes/profile/catalog matching | `roadnative` bridge tests and native OG20 proof | Extend the bridge to an accepted multi-leg Direction; compare its directed walk to fresh exact native evidence, retaining occurrence order. No recalculation or browser edge input. |
+| Current published metadata, provenance/deduplication, withdrawal and bounded pages | Existing road enrichment native inventories | Reuse these semantics; extend the live directions native fixture with an explicitly grouped tiny alternative-road catalogue and a real HTTP reader. |
+| Live selected-path notes, replacement and current authority | Existing live saved selection/native restart and saved enrichment tests | Extend the live HTTP inventory for inspection, denial, withdrawal and restart; reuse its database setup and exact path/history oracles. |
+| Rendered native route/annotation inspection and target switching | Existing directions alternatives/save journey; area inspector cancellation/denial journey | Extend alternatives for saved-note inspection; add one distinct native-road inspection journey for alternative-specific matching, cancellation/late reply and publication removal. Its native catalogue/route target differs from area coverage. |
+
+Selected gates: focused ordinary race/bridge/inspection tests and integration
+compile; the existing directions runner with one sealed graph reused after its
+current verification, fresh 90-case legality/native HTTP checks, affected browser
+journeys across five pinned configurations and both bases, then actual database/
+process restart; current CI, lifecycle and packaging; plan/coverage/contracts
+integrity. Expected runtime: roughly 6–12 minutes for affected native/browser
+gates, plus 2–4 minutes for shared checks, excluding diagnosis/recording. The
+previous full directions root/subpath browser wrappers measured 282/543 seconds;
+we select affected journeys instead of automatically repeating all ten. Existing
+unmodified road/metadata/permission/control gates may be reused only after full
+input/command/artifact checks; no new historical browser pass or full acceptance
+is inferred from reuse. The old 920-cell shared matrix retains historical scope.
+
+Identity/session, source/corpus/language, operator/device/production and complete
+original scenario acceptance remain open. Private product handlers stay unmounted.
+No new human upload/action or whole-unit lessons file is due.
+
+## Live inspection runtime and regression verification — 23 October 2026
+
+The current bounded live slice passes. `Selections.Inspect` resolves an exact
+server-staged calculation and selected alternative; `Path.Native` returns a deep
+copy. `roadnative.Bridge.Direction` checks each accepted leg against fresh exact
+native trace evidence, then reuses the existing fraction/catalogue matcher. It
+retains occurrence order and refuses missing catalogue/profile coverage. The
+literal calculation timestamp is hashed into a valid road-path revision pin,
+including RFC3339 zero-offset spellings. No route is recalculated during inspection.
+`routeinspection.Native` then projects only current published road records;
+`routeinspection.Saved` projects current private path notes under current authority.
+These projections remain separate and default services do not mount either one.
+
+The rendered native route panel now identifies the exact staged alternative.
+Saved-note inspection resets after every saved-route revision, is locked during
+pending edits and is absent for historical selection. The existing alternatives/
+save/annotation journey now verifies exact inert note values, edit invalidation,
+path replacement and history. The distinct native metadata journey verifies two
+independent contradictory records on each different native corridor, exact values,
+late selection replies, cancellation, denied refresh and recovery. The owned
+HTTP/native fixture proves current publication withdrawal and private-note denial;
+these are integration actions, not authenticated or rendered publisher journeys.
+
+Actual commands and immutable evidence:
+
+```sh
+GOMAXPROCS=2 python3 scripts/directions/probe.py --saved-selection \
+  --reuse-graph .tools/P09/directions/20261023T125625.545474Z/g4 \
+  --grep 'native metadata inspection|native alternatives switch'
+GOMAXPROCS=2 python3 scripts/savedselection/regress.py \
+  --resume evidence/P10/saved-selection-regressions/20261023T131133.729536Z/report.json
+python3 scripts/savedselection/models.py
+```
+
+- [Native/browser/restart report](../../../evidence/P09/directions-runs/20261023T151110.492595Z/report.json): all 20 affected browser executions, 90 native legality cases and the four extended native HTTP/routing inventories pass. Actual database/process restart preserves 12 created routes, 34 paths, 56 annotation rows, 101 historical snapshots and the exact public native-road metadata IDs. Lost-reply command replay/count assertions retain their existing native scope. The complete run took **214.641 seconds**.
+- [Scoped regressions](../../../evidence/P10/saved-selection-regressions/20261023T151713.971784Z/report.json): all 15 owning saved-route inventories/restart, nine affected area inventories/restart, four existing private-workflow browser executions, eight lifecycle and five packaging cases pass. Lifecycle owns one current complete CI run: **177 Go race methods**, vet, integration compilation, locked modules, generated types/web build and HTTP/contracts. Database, permission, control, metadata and road reports are reused after every declared input, artifact and native binary matches. Actual regression composition took **579.576 seconds**; lifecycle recovery/cancellation/CI and fixture setup dominate this run. No historical shared browser count is claimed fresh.
+- [Five model checks](../../../evidence/P10/saved-selection-models/20261023T152332.494651Z/report.json) pass in 0.4 seconds. [Independent native-arm64 closure audit](../../../evidence/P10/live-enrichment-development/20261023T150205.407560Z/native-closure.json) matches all 172 native integration compile inputs to the frozen runner declarations. [Three retained captures](../../../evidence/P10/live-enrichment-development/20261023T150205.407560Z/visual.json) were reviewed on desktop and Android/iOS emulation; physical devices remain open.
+
+First attempts are preserved separately. The [first browser run](../../../evidence/P09/directions-browser/20261023T150832.414828Z/report.json)
+failed at sandbox Chromium startup before reaching the app. The [permitted next
+run](../../../evidence/P09/directions-browser/20261023T151003.557864Z/report.json)
+exposed duplicate React sibling keys shared by SaveSelection and Inspector:
+alternative switches left four save-name controls in the DOM. A component-specific
+key prefix fixes the identity collision; the original exact accessible-name
+assertion remains. CP-010 records this recurrence. Current root/subpath matrices
+pass without retries, skipped/flaky cells or choosing a duplicate control.
+Earlier passing native results keep their pre-correction source scope.
+
+The [canonical scoped proof](../../../evidence/P10/P10-W05/manifest.json) and
+[composition receipt](../../../evidence/P10/live-enrichment-acceptance/20261023T152719.485120Z/receipt.json) pass. The recorder preserves 97 exact predecessor versions and binds all
+24 fresh browser executions without promoting the old shared matrices. Final
+plan/contracts/default-product refusal checks pass. Final proof: evidence/P10/live-enrichment-final-checks/20261023T154120.809343Z/report.json. The remaining next slice is persisted saved-path public-road
+and explicit map-section inspection composition, preserving separate public-road
+and private-note authority/scope/pagination. Multi-catalogue/profile deployment,
+complete original/authenticated/source/India/operator/device/production acceptance
+remain open. Source/corpus/language and identity/session work remain deferred.
+No new human responsibility or whole-unit lessons file is due.
+
+## P10-W06 maps engineering — 21 October 2026
+
+**State:** verified in unmounted maps/domain engineering. Full P10-W06/OG22,
+original scenarios and authenticated product acceptance remain open.
+
+Read the owner plan/checklist/validation, exact W05 canonical proof, W02/W03/W04
+actual implementation observations, shared P10/architecture contracts, automation
+and OG01 boundary/oracle lessons. Open prerequisite units have no whole-unit
+lessons. Identity remains deferred; source/corpus/language follow-up stays parked.
+
+`roads.Store.ReviewRebinding` records an explicit current-editor accept/quarantine
+decision and reason with an immutable section revision, exact target catalog,
+authority/audit/receipt/outbox transaction. Reviewed split/merge mappings preserve
+durable identity, scope, direction, carriageway/grade and bounded trace agreement.
+Deleted, ambiguous, realigned and reused-ID associations remain quarantined on
+the source scope. Ordinary section edits cannot bypass a graph review.
+`CorrectMetadataBinding` moves the same record to the accepted current subject as
+a private draft; publication requires a separate current publisher action.
+No record or saved-path annotation follows a new graph implicitly.
+
+The enrichment batch rechecks the current section head and locks it through
+projection. A native barrier changes the section after candidate selection and
+observes no stale binding in the response. Current publication/access checks,
+private no-store HTTP inspection and absent shared response caches carry forward.
+
+`metadata.Transfer` freezes a bounded single-record schema, actor-scoped source
+key, exact record and domain context. Routing/spatial adapters export only current
+permitted records/notes and import into existing permitted subjects. Road catalog
+context, area geometry/coverage summary and saved-path hash/scope must match.
+Exact decimal tokens, Unicode, null/presence, sources and effective dates survive.
+Unknown/duplicate members, forged owner/approval/context and changed-path notes
+are refused. Exact source-key retries return a durable acknowledgement without
+new rows/events. No ownership, ACL, publication or history is imported. Current
+authority is held through export construction and commit. Source/target/context
+limits and domain rules are documented in [the reusable guide](../../../docs/development/METADATA-CORRECTIONS.md).
+Migration 0020 adds append-only routing review/correction tables; earlier migrations,
+existing authority rules, browser sources and default mounts remain unchanged.
+P13-W04 retains operator release/job orchestration ownership.
+
+### Current evidence and preserved attempts
+
+- [Native composition](../../../evidence/P10/correction-native/20261021T164625.997117Z/report.json): 22 road, 15 area-metadata and 15 saved-route inventories, database/process restart, current race/contract checks and 18 JSON Schema cases pass. Road restart explicitly exports an imported record and verifies review history. Area/saved-route restart retains their existing persistence scope.
+- [Required regressions](../../../evidence/P10/correction-regressions/20261021T164615.838934Z/report.json): twenty-migration database, CI (145 top-level Go race tests, including four retained-baseline methods), permission/control, area/restart, eight lifecycle and five packaging cases pass. The metadata schema observation method is skipped by ordinary CI and passes in its owning native harness. Selective reuse verifies exact source/artifact hashes.
+- [Fresh final foundation matrix](../../../evidence/P03/foundation-e2e/20261021T165408.973840Z/report.json): all 70 cells pass with zero failures, skips or retries. The 76 unchanged browser inputs retain the 670 non-foundation W05 cells in their historical scope; no rendered transfer/review journey is claimed.
+- [Canonical proof](../../../evidence/P10/P10-W06/manifest.json) and [recording receipt](../../../evidence/P10/correction-acceptance/20261021T165620.485925Z/receipt.json) retain exact inputs/artifacts/binaries/images, fourteen reviewed existing-file diffs, original failures and 90 predecessor proof versions.
+
+The first native build caught a test field-name error (`Records` versus `Items`).
+The next run caught an obsolete oracle that treated a quarantined source binding
+as a target-graph binding. Both complete failed runs remain retained under
+`evidence/P10/road-runs/20261021T153727.260063Z/` and
+`evidence/P10/road-runs/20261021T153755.133222Z/`.
+
+Final review found the section-head race above and a lossy float comparison in
+import context validation. Projection now holds the current head, and sorting
+catalog JSON preserves numeric tokens. A forged coordinate that rounds to the
+same float is refused. Both fixes have fresh native/current CI proof. The first
+regression composition correctly failed after compiled inputs changed during
+lifecycle/CI; it remains retained at
+`evidence/P10/enrichment-regressions/20261021T162748.802069Z/report.json`.
+Later passing native/browser/regression attempts before the final numeric fix
+retain their historical scope; the final exact-current composition is linked
+above. The baseline omitted saved-route snapshots; exact W05 retained bytes were
+hash-verified and recorded separately in its supplemental receipt.
+
+### Remaining acceptance and next work
+
+Product transfer/review endpoints remain unmounted. Actual-engine curved-edge/
+fraction catalog/path bridging, authenticated/private product UI and HTTP
+session/disconnects, distributed cache orchestration, full original procedures,
+operator release/rebinding jobs, actual source/India, physical devices and
+production remain open. The synchronous domain review is not the operator job.
+Existing sources, scenario statuses, releases/resources and uploads are preserved.
+No new human upload/action or whole-unit lessons file is due.
+Next safe maps work is P10-W07 / OG23 typed authorised routing controls under
+its maps-first P02-W08/P09-W04/P10-W02 engineering prerequisites. It has not
+started. Identity and source/corpus/language follow-up remain deferred.
+
+
+## P10-W05 maps engineering — 21 October 2026
+
+**State:** verified in maps engineering scope. Full original P10-W05/OG22 and
+authenticated product acceptance remain open.
+
+Read the owner plan/checklist/validation, shared architecture and P10 milestone,
+exact P10-W02/W03/W04 engineering proofs and actual implementation observations,
+automation rule and OG01 boundary/oracle lessons. The prerequisite units remain
+open and have no whole-unit lessons file. Identity remains deferred; source,
+corpus and further language follow-up stay parked. This work activates no
+supplemental feature, actual source import or paid infrastructure.
+
+`metadata.SpatialStore.EnrichArea` projects current published records on the
+explicit selected canonical area revision. `roads.Store.Enrich` matches current
+published road records against exact graph/profile/catalog-pinned paths. Existing
+W02 point/direction/partial/carriageway/level rules remain authoritative. Identical
+record/occurrence/edge/fraction matches deduplicate, while repeated path visits
+retain sequence identity. Contradictory records, optional source strings, effective
+dates, exact arbitrary JSON and pinned area templates remain independent.
+Private subject geometry, labels, author and history are excluded.
+
+Routing-owned road records add immutable revision snapshots, separate publisher
+approval and private corrections/withdrawal. Current actor/resource/subject grants,
+retry identity and atomic audit/outbox use the existing authority transaction.
+Migration 0019 adds routing tables and coherence guards without changing previous
+migrations or authority rules. Routing template references remain refused until a
+routing-owned registry exists. Unpublished road/area records stay editor-only.
+
+Saved-path enrichment independently checks current route authority even when the
+geometry was read before revocation, then reacquires authority and holds it through
+projection. It refuses a concurrently changed route snapshot and returns only
+current active path notes.
+Private notes cannot become public road facts. The companion projection runs
+after calculation and cannot supply engine options or modify geometry/ETA.
+
+`inspection.Handler` is an unmounted Go adapter with trusted identity/readers,
+selection/time-bound HMAC continuations and fresh publication/access checks on
+every page. It rejects browser actor/SQL/routing inputs and uses private no-store
+responses. The TypeScript inspector renders generic fields and exact scopes,
+keeps numerical tokens exact, displays decoded strings as inert React text,
+replaces bounded pages, clears denials/cancellation/changed targets and ignores
+late responses. The owned browser fixture mounts only selected-area inspection
+with a fixed publisher. The route panel uses the same inspector; an actual-engine
+route-to-catalog resolver and product mounting remain open.
+
+See [the reusable guide](../../../docs/development/METADATA-ENRICHMENT.md) for
+commands, adopted bounds and response semantics. The maximum 128-span fixture
+returned 20 records / 260,868 bytes in 12.520042 ms under a 5-second / 262,144-byte
+engineering policy. This is not a production capacity measurement.
+
+## Retained evidence and observed attempts
+
+[Canonical P10-W05 proof](../../../evidence/P10/P10-W05/manifest.json) and
+[recording receipt](../../../evidence/P10/enrichment-acceptance/20261021T151906.734660Z/receipt.json)
+pass with exact current sources/artifacts, reviewed diffs and **89 versioned
+predecessor proofs**. All **740 current rendered cells** pass: 90 metadata, 120
+saved areas, 100 editor, 120 map, 80 postal, 70 foundation, 80 search and 80
+directions. The final composition reuses only unchanged input/artifact proofs;
+foundation reran after the late saved-path Go change. CI passes **138 active Go
+race methods plus four retained-baseline methods**. Full original assertions are
+not marked passed by these supporting runs.
+
+
+Baseline: `evidence/P10/enrichment-baseline/20261021T140354.177020Z/` retains exact
+original sources, native catalogues, execution state and canonical proofs.
+`evidence/P10/enrichment-review/20261021T142057.195880Z/report.json` resolves exact
+previous bytes for all fourteen changed existing input paths.
+
+- [Native composition](../../../evidence/P10/enrichment-native/20261021T151007.919589Z/report.json): fourteen road and fourteen saved-route inventories pass, with predecessor database/process restart checks. Road HTTP actually pauses after path pinning, withdraws publication, then rechecks before projection. Current grant revocation after reading private route geometry prevents saved-note disclosure. Long/repeated paths, explicit truncation, graph refusal, exclusive effective dates, inert custom fields, atomic effects, SQL isolation, cancellation and recovery pass.
+- [Required native regressions](../../../evidence/P10/enrichment-regressions/20261021T151234.348631Z/report.json): nineteen-migration database, CI, permissions, controls, fourteen metadata inventories/restart, canonical area/restart, eight lifecycle and five packaging cases pass.
+- The first browser attempt aborted Chromium at startup inside the sandbox. The second reached the product and exposed escaped strings in generic field display. Strings now decode for readable inert text, while exact canonical JSON remains inspectable. Both failed attempts retain their traces/logs and exact inputs.
+- The next two inspector journeys passed, but their wrapper refused a resource-preservation claim when one Docker container disappeared while native fixtures were finishing concurrently. Its ID alone does not establish ownership. Final browser acceptance runs serially; no failed report is relabelled as passing.
+
+A final concurrency review found that the initial saved-path projection parsed
+its values after the snapshot read transaction had committed. Enrichment now
+reacquires current authority and holds it through projection. A native transaction
+barrier revokes the grant precisely between snapshot and projection and observes
+NOT_FOUND with no leaked lease. This late change has fresh native/race/CI
+proof; unaffected rendered results are reused only by exact input/artifact hashes.
+The first aggregate retained all passing rendered results but correctly reported
+input drift. A selective composition then encountered the same sandbox browser
+startup failure in foundation. The permitted fresh foundation run passes, and
+the final exact-current aggregate passes. Both failed aggregates and the failed
+foundation launch remain retained.
+
+## Remaining scope
+
+Actual-engine catalog/fraction import and accepted-route context bridging,
+rendered road selection/saved-route saving, private road/area enrichment policy,
+routing templates, actual authenticated sessions and private HTTP disconnects,
+independent annotation ACLs, complete original scenario procedures, source/data
+rights/India, physical devices and production remain open. Existing human
+responsibilities carry forward; this slice needs no new upload or operator action.
+Original sources/scenario states, active releases/resources and uploads remain
+preserved. No whole-unit lessons file is due while W06/full OG22 stays open.
+Next safe maps work is P10-W06 correction/revocation, reviewed graph rebinding
+and metadata import/export under P10-W05 engineering prerequisites. It has not
+started. Identity remains deferred and source/corpus/language work stays parked.
+
+### Final documentation digest failure and controlled repair
+
+The first final audit passed default-product refusals, plan/contracts/execution,
+repository and doctor checks but refused the W05 common-pitfalls digest. A late
+CP-010 note edit and restoration overlapped canonical recording; its intermediate
+digest was retained by the new W05 proof. The application/native/browser inputs
+were unchanged. Exact old/intermediate source bytes, the first finalizer, the two
+affected proof versions and the explicit documentation-only revision are retained
+at `evidence/P10/live-enrichment-document-repair/20261023T154055.050306Z/receipt.json`. CP-006 records this recurrence. The failed final report
+remains failed. Its individually passing unchanged binary/HTTP/doctor gates may
+be reused after exact source/artifact/binary checks; all current canonical hashes
+and affected metadata gates rerun. No application regression is fabricated or
+repeated solely for this documentation repair.
+
+
+## Explicit section completion evidence — 24 October 2026
+
+All 84 required current browser cells pass: 60 section selectors, 20 affected
+calculated/persisted native-path inspections and four existing workflows. The
+unchanged focused workflow diagnostic is retained separately and is not counted
+as another required cell. Required workflow root/subpath proof:
+`evidence/P12/workflow-runs/20261023T173625.868739Z/report.json` and
+`evidence/P12/workflow-runs/20261023T180526.184574Z/report.json`. Both use exact
+original 35-second whole-case source and all original request/map/action limits.
+The older full shared browser matrix remains historical.
+
+Final scoped command: `GOMAXPROCS=2 python3 scripts/savedselection/regress.py
+--resume evidence/P10/saved-selection-regressions/20261023T182600.314292Z/report.json`.
+[evidence/P10/saved-selection-regressions/20261023T190252.285056Z/report.json](../../../evidence/P10/saved-selection-regressions/20261023T190252.285056Z/report.json)
+passes all 12 required report slots; exact-current database/permission/control/
+metadata/road/area/saved-native/workflow children are reused with recursive input,
+artifact and native-binary checks. Fresh lifecycle and packaging gate time is
+455.559 seconds (excluding prior successful children and diagnosis).
+[evidence/P03/lifecycle-commands/20261023T190253.398575Z/report.json](../../../evidence/P03/lifecycle-commands/20261023T190253.398575Z/report.json)
+passes all eight native cases with real documented CI; [evidence/P03/ci-runs/20261023T190438.876127Z/report.json](../../../evidence/P03/ci-runs/20261023T190438.876127Z/report.json)
+passes all 178 top-level Go race methods, vet, integration compilation, nine
+foundation tests, 54 HTTP observations, generated types/web build and contracts.
+The measured CI commands total 210.851 seconds, including the unchanged
+scanner's 106.617 seconds. [evidence/P03/repository-hygiene/20261023T190812.781666Z/report.json](../../../evidence/P03/repository-hygiene/20261023T190812.781666Z/report.json)
+passes all five hygiene/build inventories. Nine runner tests also pass in the
+baseline tooling receipt, including unchanged real descendant timeout cleanup.
+
+The 210-second lifecycle outer timeout was shorter than the existing CI 240;
+the outer allowance now derives 270 with bounded cleanup time. CI command/total
+limits remain 120/240. CI reuses the existing process-group supervisor, retains
+timeout output/code 124 in a failed report and starts no later gate after a
+timeout. No application, Go fault-test, workflow, scanner or acceptance deadline
+was increased. One unchanged 100ms routing-fault CI failure passed its unchanged
+focused retry before the complete final CI. Every partial/failed CI remains
+failed. The scanner's four-by-512 trial measured slower on the complete identical
+11.2 GB candidate corpus; its source and test expansion were restored exactly.
+Retained receipts bind all individual corpus hashes, failed measurement, trial
+sources and restoration. No optimization or portable performance claim is made.
+
+Canonical recording binds every first failure, screenshot/trace, nested CLI
+refusal/interruption, partial output, focused retry and current accepted report.
+Original sources/scenario outcomes/uploads/resources/releases remain unchanged.
+Current [canonical recording receipt](../../../evidence/P10/live-enrichment-acceptance/20261023T192735.332842Z/receipt.json) passes with 84 required browser executions and 97 preserved predecessor versions;
+plan/contracts/default-product refusal checks pass. Final proof: evidence/P10/live-enrichment-final-checks/20261023T193242.006339Z/report.json.
+Next safe maps adapter is P10-W03 / OG19 live road-section metadata authoring and
+separate publisher actions; generic area editor/value contracts and road domain
+publication methods are reused. Product mounts/authenticated/full original/
+source/India/operator/device/production acceptance remain open. No whole-unit
+lessons file or new human resource is due.
+
+
+### Recorder preparation refusal — 24 October 2026
+
+The first section recording attempt prepared 41 predecessor versions, then
+refused the changed recorder's own source because its self-input declaration
+occurred after the comparison loop. No canonical write had started; every one
+of the 151 baseline canonical manifest hashes is unchanged. The exact executing
+source and failure/partial copies remain in
+`evidence/P10/live-enrichment-acceptance/20261023T191151.051950Z/`.
+The recorder now pins its own starting bytes before comparison and refuses drift
+before publication. This follows existing runner self-input practice, preserves
+the untested-input gate and adds no allowlist exception. No runtime/source/domain
+assertion changed. Coverage review chooses actual complete recording and the
+independent all-manifest/final audits for this bookkeeping correction, rather
+than a test mirroring assignment order. CP-006 records the prevention rule.
+
+The read-only early closure review also identified the changed finalizer before
+another expensive predecessor audit. Its current syntax/input receipt is now an
+explicit accepted tooling child, preserving every untested-input check. This
+receipt claims syntax only: actual 60 default-route refusals, all-manifest,
+preservation, contract and plan gates still run independently after recording.
+The initial early-review failure and both tool source versions remain retained.
+
+The second preparation completed predecessor audits but refused the final
+manifest because selector matrices delegate start clocks to their child runs.
+No canonical writes started; all 151 original hashes still match. Preserve the
+source, actual command/failure and 97 prepared versions. Resolve the earliest
+accepted root/subpath native start and validate UTC before the long audit, while
+retaining the existing direct-route clock in non-section mode. No timestamp is
+inferred from directory names. Actual complete recording and independent final
+manifest audits remain required; the earlier runtime proof stays unchanged.

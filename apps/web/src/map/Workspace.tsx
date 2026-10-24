@@ -1,0 +1,143 @@
+import type {DirectionSet} from './directions';
+import {useEffect,useRef,useState} from 'react';
+import {Map as MapGL,NavigationControl,ScaleControl,AttributionControl,Marker,type MapGeoJSONFeature,type RequestParameters} from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import {verifyAssets} from '../map-assets/load';
+import {coordinate,DEFAULT_FILTERS,DEFAULT_VIEW,HIGHWAYS,parseView,publicReference,RequestEpoch,validateFilters,viewLink,type Filters,type Theme,type View} from './model';
+import './workspace.css';
+import {PostalExplorer} from './PostalExplorer';
+import {RoutePanel} from './RoutePanel';
+import {SearchPanel} from './SearchPanel';
+import type {EndpointChoice} from './discovery';
+import {recalledView,rememberView,forgetView} from './view-state';
+import {type PublicSelection} from './model';
+import {SavedRoutePanel} from './SavedRoutePanel';
+import {AreaStudio} from '../areas/AreaStudio';
+import {RoadPanel} from '../roads/RoadPanel';
+import {locationFix} from './location';
+
+type Selection={ref:string;layer:string;properties:Record<string,unknown>;release:string};
+function initial(){try{return {...parseView(location.search||recalledView()),error:''};}catch{return {view:DEFAULT_VIEW,filters:DEFAULT_FILTERS,error:'This view link is invalid. The default public view is shown.'};}}
+export function Workspace({releaseURL}:{releaseURL:string}){
+ const [routeCalculation,setRouteCalculation]=useState<{set:DirectionSet;alternative:number}|null>(null);
+ const [savedSelection,setSavedSelection]=useState<{id:string;sequence:number}|null>(null);
+ const [searchPicking,setSearchPicking]=useState(false),[endpointChoice,setEndpointChoice]=useState<EndpointChoice|null>(null);
+ const [postalMap,setPostalMap]=useState<MapGL|null>(null),[routePick,setRoutePick]=useState<number|null>(null);
+ const [start]=useState(initial);
+ const [pinRef,setPinRef]=useState<PublicSelection['pin']>(start.selection?.pin),[searchRef,setSearchRef]=useState<PublicSelection['search']>(start.selection?.search),[tileRef,setTileRef]=useState<PublicSelection['tile']>(start.selection?.tile),[requestedPIN,setRequestedPIN]=useState<{code:string;sequence:number}|null>(null);
+ const publicSelection={pin:pinRef,search:searchRef,tile:tileRef};const tileSelection=useRef(tileRef);tileSelection.current=tileRef;
+ const [theme,setTheme]=useState<Theme>(start.view.theme),[filters,setFilters]=useState<Filters>(start.filters);
+ const [status,setStatus]=useState('Checking public map resources…'),[ready,setReady]=useState(false),[retry,setRetry]=useState(0);
+ const [selection,setSelection]=useState<Selection|null>(null),[selectionState,setSelectionState]=useState('Select a road or place on the map.');
+ const restoredTile=useRef(false),firstFilters=useRef(true);
+ const [visible,setVisible]=useState<Selection[]>([]),tileRelease=useRef('');
+ const [coords,setCoords]=useState<[string,string]>([String(start.view.lon),String(start.view.lat)]),[coordMessage,setCoordMessage]=useState('Longitude first, then latitude.'),[picking,setPicking]=useState(false);
+ const [locationState,setLocationState]=useState('Your location is used only when you choose Locate me.'),[locating,setLocating]=useState(false),[share,setShare]=useState(''),[view,setView]=useState<View>(start.view);
+ const container=useRef<HTMLDivElement>(null),map=useRef<MapGL|null>(null),filterRef=useRef(filters),pickingRef=useRef(picking),viewRef=useRef(view),locationTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
+ const epoch=useRef(new RequestEpoch()),locationEpoch=useRef(new RequestEpoch()),marker=useRef<Marker|null>(null),sensitiveLocation=useRef(false);
+ function clearLocation(message='Location cleared. You can browse and pick coordinates; sharing stays paused after a location fix.'){
+  locationEpoch.current.next();clearTimeout(locationTimer.current);marker.current?.remove();marker.current=null;setLocating(false);setLocationState(message);
+ }
+ useEffect(()=>{
+  let disposed=false,permission:PermissionStatus|undefined;
+  const changed=()=>{if(permission?.state==='denied')clearLocation('Location permission denied or revoked. Location cleared; pick coordinates to continue.');};
+  void navigator.permissions?.query({name:'geolocation'}).then(value=>{if(!disposed){permission=value;permission.addEventListener('change',changed);}}).catch(()=>{});
+  return ()=>{disposed=true;permission?.removeEventListener('change',changed);};
+ },[]);
+ filterRef.current=filters;pickingRef.current=picking;viewRef.current=view;
+ function applyFilters(m:MapGL){
+  const f=validateFilters(filterRef.current);
+  for(const id of ['roads','road-labels'])if(m.getLayer(id)){m.setLayoutProperty(id,'visibility',f.roads?'visible':'none');m.setFilter(id,['in',['get','class'],['literal',f.highways]]);}
+  if(m.getLayer('pois'))m.setLayoutProperty('pois','visibility',f.pois?'visible':'none');
+ }
+ useEffect(()=>{if(!sensitiveLocation.current&&!locating)rememberView(view,filters,publicSelection);setShare('');},[view,filters,pinRef,searchRef,tileRef]);
+ useEffect(()=>{const m=map.current;if(m?.isStyleLoaded())applyFilters(m);
+  if(firstFilters.current)firstFilters.current=false;else{tileSelection.current=undefined;setTileRef(undefined);}
+  setVisible([]);setSelection(null);setSelectionState('Filters changed. Select a visible feature.');
+ },[filters]);
+ useEffect(()=>{
+  const token=epoch.current.next(),abort=new AbortController();let m:MapGL|undefined;
+  restoredTile.current=false;setReady(false);setStatus('Checking public map resources…');setShare('');setSelection(null);setVisible([]);
+  void(async()=>{
+   try{
+    const configured=new URL(releaseURL,location.href);
+    if(configured.username||configured.password||configured.search||configured.hash||!(configured.protocol==='https:'||configured.protocol==='http:'&&['localhost','127.0.0.1'].includes(configured.hostname)))throw Error('Configure a trusted public map release URL.');
+    const release=await verifyAssets(configured.href,abort.signal);if(!epoch.current.current(token))return;
+    const tiles=new URL(release.tilejson),assets=new URL(release.asset_url);
+    if(tiles.origin!==assets.origin||tiles.search||tiles.hash||tiles.username||!/^\/.*public\/[a-f0-9]{64}\/basemap.json$/.test(tiles.pathname))throw Error('Invalid public tile release.');
+    const tilePrefix=tiles.href.slice(0,tiles.href.lastIndexOf('/')+1),assetPrefix=assets.href+'/';
+    tileRelease.current=tiles.pathname.split('/').at(-2)!;
+    const v=viewRef.current;
+    try{m=new MapGL({container:container.current!,trackResize:true,style:assetPrefix+'styles/'+theme+'.json',center:[v.lon,v.lat],zoom:v.zoom,bearing:v.bearing,pitch:v.pitch,minZoom:0,maxZoom:22,maxPitch:60,attributionControl:false,localIdeographFontFamily:false,
+     // MapLibre 6.15's declaration omits Fetch's valid "omit" value. Keep it
+     // at runtime so same-origin public maps also send no account cookies.
+     transformRequest:raw=>{const url=new URL(raw,location.href);if(url.username||url.password||url.search||url.hash||![tilePrefix,assetPrefix].some(prefix=>url.href.startsWith(prefix)))throw Error('Unapproved public map resource.');return {url:url.href,credentials:'omit'} as unknown as RequestParameters;}});}catch{throw Error('Map graphics are unavailable. Search, directions and coordinate forms remain available. Retry map after graphics support returns.');}
+    map.current=m;setPostalMap(m);m.addControl(new NavigationControl({visualizePitch:true}));m.addControl(new ScaleControl({unit:'metric'}));m.addControl(new AttributionControl({compact:false}));
+    m.getCanvas().setAttribute('aria-label','Interactive public map');m.getCanvas().setAttribute('aria-describedby','map-keyboard-help');
+    const current=m;
+    let failed=false,interactive=false,graphicsLost=false;
+    current.on('style.load',()=>{if(epoch.current.current(token))applyFilters(current);});
+    current.on('error',()=>{if(epoch.current.current(token)){failed=true;setReady(false);setStatus('Map resources could not be loaded. Check the release and retry.');}});
+    current.on('webglcontextlost',()=>{if(epoch.current.current(token)){graphicsLost=true;interactive=false;setReady(false);setStatus('Map graphics were interrupted. Forms and results are retained. Restore graphics or Retry map.');}});
+    current.on('webglcontextrestored',()=>{if(epoch.current.current(token)){graphicsLost=false;setStatus('Restoring map graphics…');}});
+    current.on('idle',()=>{
+     if(!epoch.current.current(token)||failed||graphicsLost)return;
+     interactive=true;const c=current.getCenter();setView({lon:c.wrap().lng,lat:c.lat,zoom:current.getZoom(),bearing:current.getBearing(),pitch:current.getPitch(),theme});setReady(true);setStatus((theme==='dark'?'Dark':'Streets')+' map ready.');
+     // Rehydrate at most once for this map instance. Later idles must never
+     // restore a selection cleared by user movement or presentation changes.
+     if(restoredTile.current)return;restoredTile.current=true;
+     const ref=tileSelection.current;if(!ref)return;
+     const hit=tileRelease.current===ref.release?current.queryRenderedFeatures().find(f=>publicReference(f.properties)===ref.id):undefined;
+     if(hit){setSelection({ref:ref.id,layer:hit.sourceLayer??'',properties:{...hit.properties},release:ref.release});setSelectionState('Public tile selection restored from the pinned release.');}
+     else{setTileRef(undefined);setSelectionState('The selected tile feature is unavailable in this view or release. Select it again.');}
+    });
+    current.on('movestart',()=>{if(epoch.current.current(token)){interactive=false;restoredTile.current=true;tileSelection.current=undefined;setTileRef(undefined);setReady(false);setStatus('Updating map view…');setVisible([]);setSelection(null);setSelectionState('View changed. Select a feature in the current view.');}});
+    current.on('moveend',()=>{if(!epoch.current.current(token))return;const c=current.getCenter();setView({lon:c.wrap().lng,lat:c.lat,zoom:current.getZoom(),bearing:current.getBearing(),pitch:current.getPitch(),theme});setShare('');});
+    current.on('click',event=>{
+     if(!epoch.current.current(token))return;
+     if(!interactive){setSelectionState('The view is updating. Select a feature when it is ready.');return;}
+     if(pickingRef.current){setCoords([String(event.lngLat.lng),String(event.lngLat.lat)]);setCoordMessage('Picked longitude and latitude.');setPicking(false);return;}
+     const features=current.queryRenderedFeatures([[event.point.x-4,event.point.y-4],[event.point.x+4,event.point.y+4]],{layers:['roads','pois','buildings','water','land','boundaries','place-labels']});
+     const hit=features.find((f:MapGeoJSONFeature)=>publicReference(f.properties));
+     if(!hit){setTileRef(undefined);setSelection(null);setSelectionState('No public feature at this point in this release.');return;}
+     setSelection({ref:publicReference(hit.properties)!,layer:hit.sourceLayer??'',properties:{...hit.properties},release:tiles.pathname.split('/').at(-2)!});setTileRef({id:publicReference(hit.properties)!,release:tiles.pathname.split('/').at(-2)!});setSelectionState('Display attributes from the pinned public tile release.');
+    });
+    // Permission is requested only by the Locate button, below. No watchPosition.
+   }catch(error){if(epoch.current.current(token)&&!abort.signal.aborted){setReady(false);setStatus(error instanceof Error?error.message:'Map unavailable. Retry map.');}}
+  })();
+  return ()=>{epoch.current.next();locationEpoch.current.next();clearTimeout(locationTimer.current);abort.abort();marker.current?.remove();marker.current=null;m?.remove();map.current=null;setPostalMap(null);setLocating(false);};
+ },[releaseURL,theme,retry]);
+ function goToCoordinate(){try{const p=coordinate(...coords);map.current?.jumpTo({center:p});setCoordMessage(Math.abs(p[1])>85.051129?'Coordinate retained; the map view stops at the Mercator latitude limit.':'Coordinate shown without rounding your input.');}catch(error){setCoordMessage(error instanceof Error?error.message:'Invalid coordinate.');}}
+ function locate(){forgetView();marker.current?.remove();marker.current=null;
+  if(!window.isSecureContext){setLocationState('Location requires a secure connection. You can still browse and pick coordinates.');return;}
+  if(!navigator.geolocation){setLocationState('Location is unsupported. You can still browse and pick coordinates.');return;}
+  setShare('');setLocating(true);setLocationState('Waiting for location permission…');const token=locationEpoch.current.next();
+  const finish=(message:string)=>{if(!locationEpoch.current.current(token))return false;locationEpoch.current.next();clearTimeout(timer);setLocating(false);setLocationState(message);return true;};
+  const timer=setTimeout(()=>finish('Location timed out. Try again or pick coordinates.'),10000);
+  locationTimer.current=timer;
+  navigator.geolocation.getCurrentPosition(position=>{
+   if(!locationEpoch.current.current(token))return;
+   let fix:ReturnType<typeof locationFix>;try{fix=locationFix(position);}catch(error){finish((error as Error).message);return;}
+   if(finish(fix.message)){sensitiveLocation.current=true;marker.current?.remove();if(map.current){marker.current=new Marker({color:'#156a69'}).setLngLat(fix.point).addTo(map.current);map.current.jumpTo({center:fix.point,zoom:14});}}
+  },error=>{finish(error.code===1?'Location permission denied. You can still browse and pick coordinates.':error.code===3?'Location timed out. Try again or pick coordinates.':'Location unavailable. You can still browse and pick coordinates.');},{enableHighAccuracy:false,timeout:8000,maximumAge:0});
+ }
+ function changeTheme(next:Theme){if(next!==theme){locationEpoch.current.next();setLocating(false);setView({...viewRef.current,theme:next});setTheme(next);}}
+ function browseFeatures(){const current=map.current;if(!current?.isStyleLoaded())return;
+  const items=new globalThis.Map<string,Selection>();
+  for(const feature of current.queryRenderedFeatures()){const ref=publicReference(feature.properties);if(ref&&!items.has(ref))items.set(ref,{ref,layer:feature.sourceLayer??'',properties:{...feature.properties},release:tileRelease.current});}
+  setVisible([...items.values()].sort((a,b)=>a.ref.localeCompare(b.ref)));setSelectionState(items.size?'Choose a visible feature below.':'No public features in this view.');
+ }
+ return <><nav className="workspace-shortcuts" aria-label="Workspace shortcuts"><a href="#map-viewport">Skip to map</a><a href="#map-tools">Skip to map tools</a><a href="#feature-details">Skip to feature details</a></nav><div className="workspace">
+  <aside id="map-tools" tabIndex={-1} className="map-sidebar" aria-label="Map tools"><div className="eyebrow">EXPLORE THE MAP</div><h1>A closer look.</h1><p className="map-intro">Choose what you see. Select a place to discover its details.</p><p id="map-keyboard-help" className="map-intro">On the map, use arrow keys to pan, +/− to zoom, and Shift + arrows to rotate or tilt. Use coordinate fields and Browse visible features for a keyboard alternative.</p>
+   <fieldset><legend>Map style</legend><div className="style-options">{(['streets','dark'] as const).map(t=><button key={t} aria-pressed={theme===t} onClick={()=>changeTheme(t)}>{t==='streets'?'Streets':'Dark'}</button>)}</div></fieldset>
+   <fieldset><legend>Layers</legend><label><input type="checkbox" checked={filters.roads} onChange={e=>setFilters({...filters,roads:e.target.checked})}/>Roads</label><label><input type="checkbox" checked={filters.pois} onChange={e=>setFilters({...filters,pois:e.target.checked})}/>Places of interest</label><label><input type="checkbox" disabled/>My areas <small>Private overlays are not connected yet</small></label><label>State<select disabled aria-label="State"><option>Awaiting stable administrative IDs</option></select></label></fieldset>
+   <details><summary>Highway classes</summary><div className="highways">{HIGHWAYS.map(h=><label key={h}><input type="checkbox" checked={filters.highways.includes(h)} onChange={e=>setFilters({...filters,highways:e.target.checked?[...filters.highways,h]:filters.highways.filter(x=>x!==h)})}/>{h}</label>)}</div></details>
+   <fieldset><legend>Go to coordinates</legend><form onSubmit={e=>{e.preventDefault();goToCoordinate();}}><div className="coordinate-fields"><label>Longitude<input aria-label="Longitude" inputMode="decimal" value={coords[0]} onChange={e=>setCoords([e.target.value,coords[1]])}/></label><label>Latitude<input aria-label="Latitude" inputMode="decimal" value={coords[1]} onChange={e=>setCoords([coords[0],e.target.value])}/></label></div><button disabled={!ready}>Show coordinate</button></form><button aria-pressed={picking} disabled={!ready} onClick={()=>{setSearchPicking(false);setRoutePick(null);setPicking(!picking);}}>Pick on map</button><p role="status" aria-label="Coordinate status">{coordMessage}</p></fieldset>
+   <button disabled={!ready||locating} onClick={locate}>Locate me</button><button disabled={!locating&&!sensitiveLocation.current&&!marker.current} onClick={()=>clearLocation()}>Clear location</button><p role="status" aria-label="Location status">{locationState}</p>
+   <button disabled={!ready||sensitiveLocation.current||locating} onClick={()=>setShare(viewLink(location.origin+location.pathname,view,filters,publicSelection))}>Create public view link</button>{share&&<label>Public view link<input aria-label="Public view link" readOnly value={share} onFocus={e=>e.target.select()}/></label>}
+   <RoadPanel map={postalMap}/><AreaStudio releaseURL={releaseURL} workspaceMap={postalMap}/><SearchPanel restore={start.selection?.search} onSelection={setSearchRef} onPIN={code=>setRequestedPIN({code,sequence:(requestedPIN?.sequence??0)+1})} map={postalMap} picking={searchPicking} onPick={active=>{setPicking(false);setRoutePick(null);setSearchPicking(active);}} onEndpoint={setEndpointChoice}/><RoutePanel onSelection={setRouteCalculation} onSaved={id=>setSavedSelection(old=>({id,sequence:(old?.sequence??0)+1}))} map={postalMap} endpointChoice={endpointChoice} pickIndex={routePick} onPick={i=>{setSearchPicking(false);setPicking(false);setRoutePick(i);}}/><SavedRoutePanel calculation={routeCalculation} map={postalMap} requested={savedSelection}/><PostalExplorer restore={start.selection?.pin} requestedPIN={requestedPIN} onSelection={setPinRef} map={postalMap} coordinatePicking={picking||searchPicking||routePick!==null} onStartPointPick={()=>{setSearchPicking(false);setPicking(false);setRoutePick(null);}}/><details className="capability"><summary>Map availability</summary><p>Native detail ends at z14; z15–22 enlarges existing detail.</p><p>Terrain, hillshade, satellite and hybrid are unavailable without admitted elevation or imagery data.</p><p>Submit search to choose source-backed places. Advanced autocomplete is unavailable.</p></details>
+  </aside>
+  <section id="map-viewport" tabIndex={-1} className="map-stage" aria-label="Public map"><div ref={container} className="map-canvas"/><div className="map-notice"><span role="status" aria-label="Map status">{status}</span><button onClick={()=>setRetry(n=>n+1)}>Retry map</button></div>{start.error&&<p className="view-error" role="alert">{start.error}</p>}<output className="view-readout" aria-label="Map view">{view.lon.toFixed(6)}, {view.lat.toFixed(6)} · z{view.zoom.toFixed(2)} · bearing {view.bearing.toFixed(1)}°</output></section>
+  <section id="feature-details" tabIndex={-1} className="feature-inspector" aria-label="Feature inspector"><div className="eyebrow">FEATURE DETAILS</div><h2>{selection?String(selection.properties.name??'Unknown name'):'Discover this place'}</h2><p>{selectionState}</p><button disabled={!ready} onClick={browseFeatures}>Browse visible features</button><ul aria-label="Visible public features">{visible.map(f=><li key={f.ref}><button onClick={()=>{setSelection(f);setTileRef({id:f.ref,release:f.release});setSelectionState('Display attributes from the pinned public tile release.');}} aria-label={'Inspect '+f.ref}>{String(f.properties.name??'Unknown name')}<small>{f.ref}</small></button></li>)}</ul>{selection&&<dl><dt>Reference</dt><dd>{selection.ref}</dd><dt>Source</dt><dd>OpenStreetMap-shaped synthetic fixture</dd><dt>Type</dt><dd>{String(selection.properties.osm_type)}</dd><dt>Layer</dt><dd>{selection.layer}</dd><dt>Release</dt><dd>{selection.release}</dd><dt>Address</dt><dd>{String(selection.properties.address??'Unknown')}</dd><dt>Class</dt><dd>{String(selection.properties.class??'Unknown')}</dd></dl>}<p className="inspector-note">Details describe the selected display feature. Missing attributes stay unknown. Features outside loaded tiles may be unavailable; tile selection does not establish a deletion.</p></section>
+ </div></>;
+}

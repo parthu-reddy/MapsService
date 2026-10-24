@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {"noEmit": false, "outDir": "../../.tools/P02/editor-preview", "rootDir": "."},
+  "include": ["browser-proof.ts", "ring-composition.ts"]
+}

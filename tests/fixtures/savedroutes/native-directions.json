@@ -1,0 +1,1740 @@
+[
+  {
+    "body": {
+      "id": "sha256:11aeca246cc4c2d96f345ad53afff325c6a1041d35f6c6509aace469dfb3da5c",
+      "routes": [
+        {
+          "id": "sha256:f9102c5e05662855b9f97a4f4366f601b92061626b4939be911c9815ec62cbc1",
+          "graph_release": "sha256:033b03f625a14751104396e47ddd0e3febc68b771c8285fe5ea10b74fa048a47",
+          "profile_release": "sha256:8f17f47735e3eb1dbf3dd11050a36f70f64eb4dce584c26652347e2c6060824e",
+          "profile": "car",
+          "eta_model": "static_model",
+          "computed_at_utc": "2026-10-21T01:21:31.518051794Z",
+          "production_admitted": false,
+          "coverage_validated": true,
+          "requested_locations": [
+            {
+              "lon": 77.602,
+              "lat": 13.11
+            },
+            {
+              "lon": 77.638,
+              "lat": 13.11
+            }
+          ],
+          "distance_m": 4842,
+          "duration_s": 581.39,
+          "legs": [
+            {
+              "index": 0,
+              "coordinates": [
+                [
+                  77.602,
+                  13.11
+                ],
+                [
+                  77.61,
+                  13.11
+                ],
+                [
+                  77.62,
+                  13.12
+                ],
+                [
+                  77.63,
+                  13.11
+                ],
+                [
+                  77.638,
+                  13.11
+                ]
+              ],
+              "distance_m": 4842,
+              "duration_s": 581.39,
+              "maneuvers": [
+                {
+                  "instruction": "Drive east on Approach.",
+                  "begin_shape_index": 0,
+                  "end_shape_index": 1,
+                  "distance_m": 867,
+                  "duration_s": 104.059
+                },
+                {
+                  "instruction": "Turn left onto North choice.",
+                  "begin_shape_index": 1,
+                  "end_shape_index": 3,
+                  "distance_m": 3108,
+                  "duration_s": 373.109
+                },
+                {
+                  "instruction": "Turn left onto Departure.",
+                  "begin_shape_index": 3,
+                  "end_shape_index": 4,
+                  "distance_m": 867,
+                  "duration_s": 104.221
+                },
+                {
+                  "instruction": "You have arrived at your destination.",
+                  "begin_shape_index": 4,
+                  "end_shape_index": 4,
+                  "distance_m": 0,
+                  "duration_s": 0
+                }
+              ]
+            }
+          ],
+          "native_mode": "drive",
+          "native_type": "car",
+          "uses_ferry": false,
+          "maneuver_modes": [
+            [
+              {
+                "travel_mode": "drive",
+                "travel_type": "car"
+              },
+              {
+                "travel_mode": "drive",
+                "travel_type": "car"
+              },
+              {
+                "travel_mode": "drive",
+                "travel_type": "car"
+              },
+              {
+                "travel_mode": "drive",
+                "travel_type": "car"
+              }
+            ]
+          ],
+          "edge_walks": [
+            [
+              {
+                "edge_id": "105417778",
+                "osm_way_id": "9001",
+                "forward": true,
+                "begin_shape_index": 0,
+                "end_shape_index": 1
+              },
+              {
+                "edge_id": "38308914",
+                "osm_way_id": "9002",
+                "forward": true,
+                "begin_shape_index": 1,
+                "end_shape_index": 3
+              },
+              {
+                "edge_id": "675843122",
+                "osm_way_id": "9004",
+                "forward": true,
+                "begin_shape_index": 3,
+                "end_shape_index": 4
+              }
+            ]
+          ]
+        },
+        {
+          "id": "sha256:b4e7a4cb79bffedd24f997250b5a13317b9b94f7e9ff3faa2059336f2c97b65b",
+          "graph_release": "sha256:033b03f625a14751104396e47ddd0e3febc68b771c8285fe5ea10b74fa048a47",
+          "profile_release": "sha256:8f17f47735e3eb1dbf3dd11050a36f70f64eb4dce584c26652347e2c6060824e",
+          "profile": "car",
+          "eta_model": "static_model",
+          "computed_at_utc": "2026-10-21T01:21:31.530478878Z",
+          "production_admitted": false,
+          "coverage_validated": true,
+          "requested_locations": [
+            {
+              "lon": 77.602,
+              "lat": 13.11
+            },
+            {
+              "lon": 77.638,
+              "lat": 13.11
+            }
+          ],
+          "distance_m": 4842,
+          "duration_s": 582.308,
+          "legs": [
+            {
+              "index": 0,
+              "coordinates": [
+                [
+                  77.602,
+                  13.11
+                ],
+                [
+                  77.61,
+                  13.11
+                ],
+                [
+                  77.62,
+                  13.1
+                ],
+                [
+                  77.63,
+                  13.11
+                ],
+                [
+                  77.638,
+                  13.11
+                ]
+              ],
+              "distance_m": 4842,
+              "duration_s": 582.308,
+              "maneuvers": [
+                {
+                  "instruction": "Drive east on Approach.",
+                  "begin_shape_index": 0,
+                  "end_shape_index": 1,
+                  "distance_m": 867,
+                  "duration_s": 104.059
+                },
+                {
+                  "instruction": "Turn right onto South choice.",
+                  "begin_shape_index": 1,
+                  "end_shape_index": 3,
+                  "distance_m": 3108,
+                  "duration_s": 373.585
+                },
+                {
+                  "instruction": "Turn right onto Departure.",
+                  "begin_shape_index": 3,
+                  "end_shape_index": 4,
+                  "distance_m": 867,
+                  "duration_s": 104.663
+                },
+                {
+                  "instruction": "You have arrived at your destination.",
+                  "begin_shape_index": 4,
+                  "end_shape_index": 4,
+                  "distance_m": 0,
+                  "duration_s": 0
+                }
+              ]
+            }
+          ],
+          "native_mode": "drive",
+          "native_type": "car",
+          "uses_ferry": false,
+          "maneuver_modes": [
+            [
+              {
+                "travel_mode": "drive",
+                "travel_type": "car"
+              },
+              {
+                "travel_mode": "drive",
+                "travel_type": "car"
+              },
+              {
+                "travel_mode": "drive",
+                "travel_type": "car"
+              },
+              {
+                "travel_mode": "drive",
+                "travel_type": "car"
+              }
+            ]
+          ],
+          "edge_walks": [
+            [
+              {
+                "edge_id": "105417778",
+                "osm_way_id": "9001",
+                "forward": true,
+                "begin_shape_index": 0,
+                "end_shape_index": 1
+              },
+              {
+                "edge_id": "71863346",
+                "osm_way_id": "9003",
+                "forward": true,
+                "begin_shape_index": 1,
+                "end_shape_index": 3
+              },
+              {
+                "edge_id": "675843122",
+                "osm_way_id": "9004",
+                "forward": true,
+                "begin_shape_index": 3,
+                "end_shape_index": 4
+              }
+            ]
+          ]
+        }
+      ],
+      "coverage_snapshot": "sha256:4d7dc7095796cd859419d991389174952bc4b1aac628e60cd5a09759162b38a1",
+      "coverage_source_release_id": "00000000-0000-4000-8000-000000000905",
+      "profile_gate": "sha256:a5ce1be21a6a6c8bbb9359c6b9e7702c0bb876e2270be7d9498267485c048e73",
+      "alternatives_supported": true
+    },
+    "request": {
+      "coverage_snapshot": "sha256:4d7dc7095796cd859419d991389174952bc4b1aac628e60cd5a09759162b38a1",
+      "graph_release": "sha256:033b03f625a14751104396e47ddd0e3febc68b771c8285fe5ea10b74fa048a47",
+      "locations": [
+        {
+          "lat": 13.11,
+          "lon": 77.602
+        },
+        {
+          "lat": 13.11,
+          "lon": 77.638
+        }
+      ],
+      "profile": "car",
+      "profile_gate": "sha256:a5ce1be21a6a6c8bbb9359c6b9e7702c0bb876e2270be7d9498267485c048e73"
+    },
+    "status": 200
+  },
+  {
+    "body": {
+      "id": "sha256:21f1cf535a680b7910a8bb18db4f5e93f09160d39c9e046e069a2211e1639139",
+      "routes": [
+        {
+          "id": "sha256:b2a40ac15ad2c84462fc71181ee47cb0b9af608d833463fc47b3f85ad5855176",
+          "graph_release": "sha256:033b03f625a14751104396e47ddd0e3febc68b771c8285fe5ea10b74fa048a47",
+          "profile_release": "sha256:8f17f47735e3eb1dbf3dd11050a36f70f64eb4dce584c26652347e2c6060824e",
+          "profile": "car",
+          "eta_model": "static_model",
+          "computed_at_utc": "2026-10-21T01:21:31.597009503Z",
+          "production_admitted": false,
+          "coverage_validated": true,
+          "requested_locations": [
+            {
+              "lon": 77.592,
+              "lat": 12.97
+            },
+            {
+              "lon": 77.596,
+              "lat": 12.97
+            },
+            {
+              "lon": 77.604,
+              "lat": 12.97
+            },
+            {
+              "lon": 77.596,
+              "lat": 12.97
+            },
+            {
+              "lon": 77.608,
+              "lat": 12.97
+            }
+          ],
+          "distance_m": 3471,
+          "duration_s": 416.688,
+          "legs": [
+            {
+              "index": 0,
+              "coordinates": [
+                [
+                  77.592,
+                  12.97
+                ],
+                [
+                  77.596,
+                  12.97
+                ]
+              ],
+              "distance_m": 433,
+              "duration_s": 52.07,
+              "maneuvers": [
+                {
+                  "instruction": "Drive east on Low Corridor.",
+                  "begin_shape_index": 0,
+                  "end_shape_index": 1,
+                  "distance_m": 433,
+                  "duration_s": 52.07
+                },
+                {
+                  "instruction": "You have arrived at your destination.",
+                  "begin_shape_index": 1,
+                  "end_shape_index": 1,
+                  "distance_m": 0,
+                  "duration_s": 0
+                }
+              ]
+            },
+            {
+              "index": 1,
+              "coordinates": [
+                [
+                  77.596,
+                  12.97
+                ],
+                [
+                  77.6,
+                  12.97
+                ],
+                [
+                  77.604,
+                  12.97
+                ]
+              ],
+              "distance_m": 868,
+              "duration_s": 104.182,
+              "maneuvers": [
+                {
+                  "instruction": "Drive east on Low Corridor.",
+                  "begin_shape_index": 0,
+                  "end_shape_index": 2,
+                  "distance_m": 868,
+                  "duration_s": 104.182
+                },
+                {
+                  "instruction": "You have arrived at your destination.",
+                  "begin_shape_index": 2,
+                  "end_shape_index": 2,
+                  "distance_m": 0,
+                  "duration_s": 0
+                }
+              ]
+            },
+            {
+              "index": 2,
+              "coordinates": [
+                [
+                  77.604,
+                  12.97
+                ],
+                [
+                  77.6,
+                  12.97
+                ],
+                [
+                  77.596,
+                  12.97
+                ]
+              ],
+              "distance_m": 868,
+              "duration_s": 104.182,
+              "maneuvers": [
+                {
+                  "instruction": "Drive west on Low Corridor.",
+                  "begin_shape_index": 0,
+                  "end_shape_index": 2,
+                  "distance_m": 868,
+                  "duration_s": 104.182
+                },
+                {
+                  "instruction": "You have arrived at your destination.",
+                  "begin_shape_index": 2,
+                  "end_shape_index": 2,
+                  "distance_m": 0,
+                  "duration_s": 0
+                }
+              ]
+            },
+            {
+              "index": 3,
+              "coordinates": [
+                [
+                  77.596,
+                  12.97
+                ],
+                [
+                  77.6,
+                  12.97
+                ],
+                [
+                  77.608,
+                  12.97
+                ]
+              ],
+              "distance_m": 1301,
+              "duration_s": 156.252,
+              "maneuvers": [
+                {
+                  "instruction": "Drive east on Low Corridor.",
+                  "begin_shape_index": 0,
+                  "end_shape_index": 2,
+                  "distance_m": 1301,
+                  "duration_s": 156.252
+                },
+                {
+                  "instruction": "You have arrived at your destination.",
+                  "begin_shape_index": 2,
+                  "end_shape_index": 2,
+                  "distance_m": 0,
+                  "duration_s": 0
+                }
+              ]
+            }
+          ],
+          "native_mode": "drive",
+          "native_type": "car",
+          "uses_ferry": false,
+          "maneuver_modes": [
+            [
+              {
+                "travel_mode": "drive",
+                "travel_type": "car"
+              },
+              {
+                "travel_mode": "drive",
+                "travel_type": "car"
+              }
+            ],
+            [
+              {
+                "travel_mode": "drive",
+                "travel_type": "car"
+              },
+              {
+                "travel_mode": "drive",
+                "travel_type": "car"
+              }
+            ],
+            [
+              {
+                "travel_mode": "drive",
+                "travel_type": "car"
+              },
+              {
+                "travel_mode": "drive",
+                "travel_type": "car"
+              }
+            ],
+            [
+              {
+                "travel_mode": "drive",
+                "travel_type": "car"
+              },
+              {
+                "travel_mode": "drive",
+                "travel_type": "car"
+              }
+            ]
+          ],
+          "edge_walks": [
+            [
+              {
+                "edge_id": "4742962",
+                "osm_way_id": "101",
+                "forward": true,
+                "begin_shape_index": 0,
+                "end_shape_index": 1
+              }
+            ],
+            [
+              {
+                "edge_id": "4742962",
+                "osm_way_id": "101",
+                "forward": true,
+                "begin_shape_index": 0,
+                "end_shape_index": 1
+              },
+              {
+                "edge_id": "105406258",
+                "osm_way_id": "101",
+                "forward": true,
+                "begin_shape_index": 1,
+                "end_shape_index": 2
+              }
+            ],
+            [
+              {
+                "edge_id": "273178418",
+                "osm_way_id": "101",
+                "forward": false,
+                "begin_shape_index": 0,
+                "end_shape_index": 1
+              },
+              {
+                "edge_id": "71851826",
+                "osm_way_id": "101",
+                "forward": false,
+                "begin_shape_index": 1,
+                "end_shape_index": 2
+              }
+            ],
+            [
+              {
+                "edge_id": "4742962",
+                "osm_way_id": "101",
+                "forward": true,
+                "begin_shape_index": 0,
+                "end_shape_index": 1
+              },
+              {
+                "edge_id": "105406258",
+                "osm_way_id": "101",
+                "forward": true,
+                "begin_shape_index": 1,
+                "end_shape_index": 2
+              }
+            ]
+          ]
+        }
+      ],
+      "coverage_snapshot": "sha256:4d7dc7095796cd859419d991389174952bc4b1aac628e60cd5a09759162b38a1",
+      "coverage_source_release_id": "00000000-0000-4000-8000-000000000905",
+      "profile_gate": "sha256:a5ce1be21a6a6c8bbb9359c6b9e7702c0bb876e2270be7d9498267485c048e73",
+      "alternatives_supported": false
+    },
+    "request": {
+      "coverage_snapshot": "sha256:4d7dc7095796cd859419d991389174952bc4b1aac628e60cd5a09759162b38a1",
+      "graph_release": "sha256:033b03f625a14751104396e47ddd0e3febc68b771c8285fe5ea10b74fa048a47",
+      "locations": [
+        {
+          "lat": 12.97,
+          "lon": 77.592
+        },
+        {
+          "lat": 12.97,
+          "lon": 77.596
+        },
+        {
+          "lat": 12.97,
+          "lon": 77.604
+        },
+        {
+          "lat": 12.97,
+          "lon": 77.596
+        },
+        {
+          "lat": 12.97,
+          "lon": 77.608
+        }
+      ],
+      "profile": "car",
+      "profile_gate": "sha256:a5ce1be21a6a6c8bbb9359c6b9e7702c0bb876e2270be7d9498267485c048e73"
+    },
+    "status": 200
+  },
+  {
+    "body": {
+      "id": "sha256:f2c8c11a36dfe5f8ed406f8ec918dd980e7f87551a501a6e443208cfad22c760",
+      "routes": [
+        {
+          "id": "sha256:477dc0c1b4504a3fac3ed5432bd0a87a97d85db568facfe7f6bfec62ffcfa6d4",
+          "graph_release": "sha256:033b03f625a14751104396e47ddd0e3febc68b771c8285fe5ea10b74fa048a47",
+          "profile_release": "sha256:2d1a838cb4d6be2a0db61b459dbe3013f5cd9c84a11ab0be1dd4881091b73408",
+          "profile": "truck",
+          "eta_model": "static_model",
+          "computed_at_utc": "2026-10-21T01:21:31.657367253Z",
+          "production_admitted": false,
+          "coverage_validated": true,
+          "requested_locations": [
+            {
+              "lon": 77.592,
+              "lat": 12.97
+            },
+            {
+              "lon": 77.596,
+              "lat": 12.97
+            },
+            {
+              "lon": 77.604,
+              "lat": 12.97
+            },
+            {
+              "lon": 77.596,
+              "lat": 12.97
+            },
+            {
+              "lon": 77.608,
+              "lat": 12.97
+            }
+          ],
+          "distance_m": 3471,
+          "duration_s": 416.688,
+          "legs": [
+            {
+              "index": 0,
+              "coordinates": [
+                [
+                  77.592,
+                  12.97
+                ],
+                [
+                  77.596,
+                  12.97
+                ]
+              ],
+              "distance_m": 433,
+              "duration_s": 52.07,
+              "maneuvers": [
+                {
+                  "instruction": "Drive east on Low Corridor.",
+                  "begin_shape_index": 0,
+                  "end_shape_index": 1,
+                  "distance_m": 433,
+                  "duration_s": 52.07
+                },
+                {
+                  "instruction": "You have arrived at your destination.",
+                  "begin_shape_index": 1,
+                  "end_shape_index": 1,
+                  "distance_m": 0,
+                  "duration_s": 0
+                }
+              ]
+            },
+            {
+              "index": 1,
+              "coordinates": [
+                [
+                  77.596,
+                  12.97
+                ],
+                [
+                  77.6,
+                  12.97
+                ],
+                [
+                  77.604,
+                  12.97
+                ]
+              ],
+              "distance_m": 868,
+              "duration_s": 104.182,
+              "maneuvers": [
+                {
+                  "instruction": "Drive east on Low Corridor.",
+                  "begin_shape_index": 0,
+                  "end_shape_index": 2,
+                  "distance_m": 868,
+                  "duration_s": 104.182
+                },
+                {
+                  "instruction": "You have arrived at your destination.",
+                  "begin_shape_index": 2,
+                  "end_shape_index": 2,
+                  "distance_m": 0,
+                  "duration_s": 0
+                }
+              ]
+            },
+            {
+              "index": 2,
+              "coordinates": [
+                [
+                  77.604,
+                  12.97
+                ],
+                [
+                  77.6,
+                  12.97
+                ],
+                [
+                  77.596,
+                  12.97
+                ]
+              ],
+              "distance_m": 868,
+              "duration_s": 104.182,
+              "maneuvers": [
+                {
+                  "instruction": "Drive west on Low Corridor.",
+                  "begin_shape_index": 0,
+                  "end_shape_index": 2,
+                  "distance_m": 868,
+                  "duration_s": 104.182
+                },
+                {
+                  "instruction": "You have arrived at your destination.",
+                  "begin_shape_index": 2,
+                  "end_shape_index": 2,
+                  "distance_m": 0,
+                  "duration_s": 0
+                }
+              ]
+            },
+            {
+              "index": 3,
+              "coordinates": [
+                [
+                  77.596,
+                  12.97
+                ],
+                [
+                  77.6,
+                  12.97
+                ],
+                [
+                  77.608,
+                  12.97
+                ]
+              ],
+              "distance_m": 1301,
+              "duration_s": 156.252,
+              "maneuvers": [
+                {
+                  "instruction": "Drive east on Low Corridor.",
+                  "begin_shape_index": 0,
+                  "end_shape_index": 2,
+                  "distance_m": 1301,
+                  "duration_s": 156.252
+                },
+                {
+                  "instruction": "You have arrived at your destination.",
+                  "begin_shape_index": 2,
+                  "end_shape_index": 2,
+                  "distance_m": 0,
+                  "duration_s": 0
+                }
+              ]
+            }
+          ],
+          "native_mode": "drive",
+          "native_type": "truck",
+          "uses_ferry": false,
+          "maneuver_modes": [
+            [
+              {
+                "travel_mode": "drive",
+                "travel_type": "truck"
+              },
+              {
+                "travel_mode": "drive",
+                "travel_type": "truck"
+              }
+            ],
+            [
+              {
+                "travel_mode": "drive",
+                "travel_type": "truck"
+              },
+              {
+                "travel_mode": "drive",
+                "travel_type": "truck"
+              }
+            ],
+            [
+              {
+                "travel_mode": "drive",
+                "travel_type": "truck"
+              },
+              {
+                "travel_mode": "drive",
+                "travel_type": "truck"
+              }
+            ],
+            [
+              {
+                "travel_mode": "drive",
+                "travel_type": "truck"
+              },
+              {
+                "travel_mode": "drive",
+                "travel_type": "truck"
+              }
+            ]
+          ],
+          "edge_walks": [
+            [
+              {
+                "edge_id": "4742962",
+                "osm_way_id": "101",
+                "forward": true,
+                "begin_shape_index": 0,
+                "end_shape_index": 1
+              }
+            ],
+            [
+              {
+                "edge_id": "4742962",
+                "osm_way_id": "101",
+                "forward": true,
+                "begin_shape_index": 0,
+                "end_shape_index": 1
+              },
+              {
+                "edge_id": "105406258",
+                "osm_way_id": "101",
+                "forward": true,
+                "begin_shape_index": 1,
+                "end_shape_index": 2
+              }
+            ],
+            [
+              {
+                "edge_id": "273178418",
+                "osm_way_id": "101",
+                "forward": false,
+                "begin_shape_index": 0,
+                "end_shape_index": 1
+              },
+              {
+                "edge_id": "71851826",
+                "osm_way_id": "101",
+                "forward": false,
+                "begin_shape_index": 1,
+                "end_shape_index": 2
+              }
+            ],
+            [
+              {
+                "edge_id": "4742962",
+                "osm_way_id": "101",
+                "forward": true,
+                "begin_shape_index": 0,
+                "end_shape_index": 1
+              },
+              {
+                "edge_id": "105406258",
+                "osm_way_id": "101",
+                "forward": true,
+                "begin_shape_index": 1,
+                "end_shape_index": 2
+              }
+            ]
+          ]
+        }
+      ],
+      "coverage_snapshot": "sha256:4d7dc7095796cd859419d991389174952bc4b1aac628e60cd5a09759162b38a1",
+      "coverage_source_release_id": "00000000-0000-4000-8000-000000000905",
+      "profile_gate": "sha256:a5ce1be21a6a6c8bbb9359c6b9e7702c0bb876e2270be7d9498267485c048e73",
+      "alternatives_supported": false
+    },
+    "request": {
+      "coverage_snapshot": "sha256:4d7dc7095796cd859419d991389174952bc4b1aac628e60cd5a09759162b38a1",
+      "graph_release": "sha256:033b03f625a14751104396e47ddd0e3febc68b771c8285fe5ea10b74fa048a47",
+      "locations": [
+        {
+          "lat": 12.97,
+          "lon": 77.592
+        },
+        {
+          "lat": 12.97,
+          "lon": 77.596
+        },
+        {
+          "lat": 12.97,
+          "lon": 77.604
+        },
+        {
+          "lat": 12.97,
+          "lon": 77.596
+        },
+        {
+          "lat": 12.97,
+          "lon": 77.608
+        }
+      ],
+      "profile": "truck",
+      "profile_gate": "sha256:a5ce1be21a6a6c8bbb9359c6b9e7702c0bb876e2270be7d9498267485c048e73",
+      "vehicle": {
+        "height_m": 2,
+        "width_m": 2,
+        "length_m": 6,
+        "weight_kg": 5000
+      }
+    },
+    "status": 200
+  },
+  {
+    "body": {
+      "id": "sha256:6915966bf002e591df05d52fd912c46a3313ed9a2929fa8724c5bfbe86ca1a17",
+      "routes": [
+        {
+          "id": "sha256:aea469222a02bddd7228ac791c091c026b5611b7c012830489e6e849afc5d8a3",
+          "graph_release": "sha256:033b03f625a14751104396e47ddd0e3febc68b771c8285fe5ea10b74fa048a47",
+          "profile_release": "sha256:f2096bb76ea1e4a82ca5c73c90dd9d95f103c3684d03bcf0f236a0b7efc7edf5",
+          "profile": "bicycle",
+          "eta_model": "static_model",
+          "computed_at_utc": "2026-10-21T01:21:31.714964711Z",
+          "production_admitted": false,
+          "coverage_validated": true,
+          "requested_locations": [
+            {
+              "lon": 77.592,
+              "lat": 12.97
+            },
+            {
+              "lon": 77.596,
+              "lat": 12.97
+            },
+            {
+              "lon": 77.604,
+              "lat": 12.97
+            },
+            {
+              "lon": 77.596,
+              "lat": 12.97
+            },
+            {
+              "lon": 77.608,
+              "lat": 12.97
+            }
+          ],
+          "distance_m": 3471,
+          "duration_s": 695.741,
+          "legs": [
+            {
+              "index": 0,
+              "coordinates": [
+                [
+                  77.592,
+                  12.97
+                ],
+                [
+                  77.596,
+                  12.97
+                ]
+              ],
+              "distance_m": 433,
+              "duration_s": 86.783,
+              "maneuvers": [
+                {
+                  "instruction": "Bike east on Low Corridor.",
+                  "begin_shape_index": 0,
+                  "end_shape_index": 1,
+                  "distance_m": 433,
+                  "duration_s": 86.783
+                },
+                {
+                  "instruction": "You have arrived at your destination.",
+                  "begin_shape_index": 1,
+                  "end_shape_index": 1,
+                  "distance_m": 0,
+                  "duration_s": 0
+                }
+              ]
+            },
+            {
+              "index": 1,
+              "coordinates": [
+                [
+                  77.596,
+                  12.97
+                ],
+                [
+                  77.6,
+                  12.97
+                ],
+                [
+                  77.604,
+                  12.97
+                ]
+              ],
+              "distance_m": 868,
+              "duration_s": 174.058,
+              "maneuvers": [
+                {
+                  "instruction": "Bike east on Low Corridor.",
+                  "begin_shape_index": 0,
+                  "end_shape_index": 2,
+                  "distance_m": 868,
+                  "duration_s": 174.058
+                },
+                {
+                  "instruction": "You have arrived at your destination.",
+                  "begin_shape_index": 2,
+                  "end_shape_index": 2,
+                  "distance_m": 0,
+                  "duration_s": 0
+                }
+              ]
+            },
+            {
+              "index": 2,
+              "coordinates": [
+                [
+                  77.604,
+                  12.97
+                ],
+                [
+                  77.6,
+                  12.97
+                ],
+                [
+                  77.596,
+                  12.97
+                ]
+              ],
+              "distance_m": 868,
+              "duration_s": 174.058,
+              "maneuvers": [
+                {
+                  "instruction": "Bike west on Low Corridor.",
+                  "begin_shape_index": 0,
+                  "end_shape_index": 2,
+                  "distance_m": 868,
+                  "duration_s": 174.058
+                },
+                {
+                  "instruction": "You have arrived at your destination.",
+                  "begin_shape_index": 2,
+                  "end_shape_index": 2,
+                  "distance_m": 0,
+                  "duration_s": 0
+                }
+              ]
+            },
+            {
+              "index": 3,
+              "coordinates": [
+                [
+                  77.596,
+                  12.97
+                ],
+                [
+                  77.6,
+                  12.97
+                ],
+                [
+                  77.608,
+                  12.97
+                ]
+              ],
+              "distance_m": 1301,
+              "duration_s": 260.841,
+              "maneuvers": [
+                {
+                  "instruction": "Bike east on Low Corridor.",
+                  "begin_shape_index": 0,
+                  "end_shape_index": 2,
+                  "distance_m": 1301,
+                  "duration_s": 260.841
+                },
+                {
+                  "instruction": "You have arrived at your destination.",
+                  "begin_shape_index": 2,
+                  "end_shape_index": 2,
+                  "distance_m": 0,
+                  "duration_s": 0
+                }
+              ]
+            }
+          ],
+          "native_mode": "bicycle",
+          "native_type": "hybrid",
+          "uses_ferry": false,
+          "maneuver_modes": [
+            [
+              {
+                "travel_mode": "bicycle",
+                "travel_type": "hybrid"
+              },
+              {
+                "travel_mode": "bicycle",
+                "travel_type": "hybrid"
+              }
+            ],
+            [
+              {
+                "travel_mode": "bicycle",
+                "travel_type": "hybrid"
+              },
+              {
+                "travel_mode": "bicycle",
+                "travel_type": "hybrid"
+              }
+            ],
+            [
+              {
+                "travel_mode": "bicycle",
+                "travel_type": "hybrid"
+              },
+              {
+                "travel_mode": "bicycle",
+                "travel_type": "hybrid"
+              }
+            ],
+            [
+              {
+                "travel_mode": "bicycle",
+                "travel_type": "hybrid"
+              },
+              {
+                "travel_mode": "bicycle",
+                "travel_type": "hybrid"
+              }
+            ]
+          ],
+          "edge_walks": [
+            [
+              {
+                "edge_id": "4742962",
+                "osm_way_id": "101",
+                "forward": true,
+                "begin_shape_index": 0,
+                "end_shape_index": 1
+              }
+            ],
+            [
+              {
+                "edge_id": "4742962",
+                "osm_way_id": "101",
+                "forward": true,
+                "begin_shape_index": 0,
+                "end_shape_index": 1
+              },
+              {
+                "edge_id": "105406258",
+                "osm_way_id": "101",
+                "forward": true,
+                "begin_shape_index": 1,
+                "end_shape_index": 2
+              }
+            ],
+            [
+              {
+                "edge_id": "273178418",
+                "osm_way_id": "101",
+                "forward": false,
+                "begin_shape_index": 0,
+                "end_shape_index": 1
+              },
+              {
+                "edge_id": "71851826",
+                "osm_way_id": "101",
+                "forward": false,
+                "begin_shape_index": 1,
+                "end_shape_index": 2
+              }
+            ],
+            [
+              {
+                "edge_id": "4742962",
+                "osm_way_id": "101",
+                "forward": true,
+                "begin_shape_index": 0,
+                "end_shape_index": 1
+              },
+              {
+                "edge_id": "105406258",
+                "osm_way_id": "101",
+                "forward": true,
+                "begin_shape_index": 1,
+                "end_shape_index": 2
+              }
+            ]
+          ]
+        }
+      ],
+      "coverage_snapshot": "sha256:4d7dc7095796cd859419d991389174952bc4b1aac628e60cd5a09759162b38a1",
+      "coverage_source_release_id": "00000000-0000-4000-8000-000000000905",
+      "profile_gate": "sha256:a5ce1be21a6a6c8bbb9359c6b9e7702c0bb876e2270be7d9498267485c048e73",
+      "alternatives_supported": false
+    },
+    "request": {
+      "coverage_snapshot": "sha256:4d7dc7095796cd859419d991389174952bc4b1aac628e60cd5a09759162b38a1",
+      "graph_release": "sha256:033b03f625a14751104396e47ddd0e3febc68b771c8285fe5ea10b74fa048a47",
+      "locations": [
+        {
+          "lat": 12.97,
+          "lon": 77.592
+        },
+        {
+          "lat": 12.97,
+          "lon": 77.596
+        },
+        {
+          "lat": 12.97,
+          "lon": 77.604
+        },
+        {
+          "lat": 12.97,
+          "lon": 77.596
+        },
+        {
+          "lat": 12.97,
+          "lon": 77.608
+        }
+      ],
+      "profile": "bicycle",
+      "profile_gate": "sha256:a5ce1be21a6a6c8bbb9359c6b9e7702c0bb876e2270be7d9498267485c048e73"
+    },
+    "status": 200
+  },
+  {
+    "body": {
+      "id": "sha256:e78beb22075a12c40b4c368545b328bd74e586933c50761f0007900a85d6b4d5",
+      "routes": [
+        {
+          "id": "sha256:24e9c74b98fc0085e2ce23c17b7a2f57d7c362bd402f067db09972724033c821",
+          "graph_release": "sha256:033b03f625a14751104396e47ddd0e3febc68b771c8285fe5ea10b74fa048a47",
+          "profile_release": "sha256:6ffe83c76384e4a950d6eda9d67258eb3a86900877a3b42b042db206c492b381",
+          "profile": "pedestrian",
+          "eta_model": "static_model",
+          "computed_at_utc": "2026-10-21T01:21:31.773051878Z",
+          "production_admitted": false,
+          "coverage_validated": true,
+          "requested_locations": [
+            {
+              "lon": 77.592,
+              "lat": 12.97
+            },
+            {
+              "lon": 77.596,
+              "lat": 12.97
+            },
+            {
+              "lon": 77.604,
+              "lat": 12.97
+            },
+            {
+              "lon": 77.596,
+              "lat": 12.97
+            },
+            {
+              "lon": 77.608,
+              "lat": 12.97
+            }
+          ],
+          "distance_m": 3471,
+          "duration_s": 2450.795,
+          "legs": [
+            {
+              "index": 0,
+              "coordinates": [
+                [
+                  77.592,
+                  12.97
+                ],
+                [
+                  77.596,
+                  12.97
+                ]
+              ],
+              "distance_m": 433,
+              "duration_s": 306.296,
+              "maneuvers": [
+                {
+                  "instruction": "Walk east on Low Corridor.",
+                  "begin_shape_index": 0,
+                  "end_shape_index": 1,
+                  "distance_m": 433,
+                  "duration_s": 306.296
+                },
+                {
+                  "instruction": "You have arrived at your destination.",
+                  "begin_shape_index": 1,
+                  "end_shape_index": 1,
+                  "distance_m": 0,
+                  "duration_s": 0
+                }
+              ]
+            },
+            {
+              "index": 1,
+              "coordinates": [
+                [
+                  77.596,
+                  12.97
+                ],
+                [
+                  77.6,
+                  12.97
+                ],
+                [
+                  77.604,
+                  12.97
+                ]
+              ],
+              "distance_m": 868,
+              "duration_s": 612.734,
+              "maneuvers": [
+                {
+                  "instruction": "Walk east on Low Corridor.",
+                  "begin_shape_index": 0,
+                  "end_shape_index": 2,
+                  "distance_m": 868,
+                  "duration_s": 612.734
+                },
+                {
+                  "instruction": "You have arrived at your destination.",
+                  "begin_shape_index": 2,
+                  "end_shape_index": 2,
+                  "distance_m": 0,
+                  "duration_s": 0
+                }
+              ]
+            },
+            {
+              "index": 2,
+              "coordinates": [
+                [
+                  77.604,
+                  12.97
+                ],
+                [
+                  77.6,
+                  12.97
+                ],
+                [
+                  77.596,
+                  12.97
+                ]
+              ],
+              "distance_m": 868,
+              "duration_s": 612.734,
+              "maneuvers": [
+                {
+                  "instruction": "Walk west on Low Corridor.",
+                  "begin_shape_index": 0,
+                  "end_shape_index": 2,
+                  "distance_m": 868,
+                  "duration_s": 612.734
+                },
+                {
+                  "instruction": "You have arrived at your destination.",
+                  "begin_shape_index": 2,
+                  "end_shape_index": 2,
+                  "distance_m": 0,
+                  "duration_s": 0
+                }
+              ]
+            },
+            {
+              "index": 3,
+              "coordinates": [
+                [
+                  77.596,
+                  12.97
+                ],
+                [
+                  77.6,
+                  12.97
+                ],
+                [
+                  77.608,
+                  12.97
+                ]
+              ],
+              "distance_m": 1301,
+              "duration_s": 919.03,
+              "maneuvers": [
+                {
+                  "instruction": "Walk east on Low Corridor.",
+                  "begin_shape_index": 0,
+                  "end_shape_index": 2,
+                  "distance_m": 1301,
+                  "duration_s": 919.03
+                },
+                {
+                  "instruction": "You have arrived at your destination.",
+                  "begin_shape_index": 2,
+                  "end_shape_index": 2,
+                  "distance_m": 0,
+                  "duration_s": 0
+                }
+              ]
+            }
+          ],
+          "native_mode": "pedestrian",
+          "native_type": "foot",
+          "uses_ferry": false,
+          "maneuver_modes": [
+            [
+              {
+                "travel_mode": "pedestrian",
+                "travel_type": "foot"
+              },
+              {
+                "travel_mode": "pedestrian",
+                "travel_type": "foot"
+              }
+            ],
+            [
+              {
+                "travel_mode": "pedestrian",
+                "travel_type": "foot"
+              },
+              {
+                "travel_mode": "pedestrian",
+                "travel_type": "foot"
+              }
+            ],
+            [
+              {
+                "travel_mode": "pedestrian",
+                "travel_type": "foot"
+              },
+              {
+                "travel_mode": "pedestrian",
+                "travel_type": "foot"
+              }
+            ],
+            [
+              {
+                "travel_mode": "pedestrian",
+                "travel_type": "foot"
+              },
+              {
+                "travel_mode": "pedestrian",
+                "travel_type": "foot"
+              }
+            ]
+          ],
+          "edge_walks": [
+            [
+              {
+                "edge_id": "4742962",
+                "osm_way_id": "101",
+                "forward": true,
+                "begin_shape_index": 0,
+                "end_shape_index": 1
+              }
+            ],
+            [
+              {
+                "edge_id": "4742962",
+                "osm_way_id": "101",
+                "forward": true,
+                "begin_shape_index": 0,
+                "end_shape_index": 1
+              },
+              {
+                "edge_id": "105406258",
+                "osm_way_id": "101",
+                "forward": true,
+                "begin_shape_index": 1,
+                "end_shape_index": 2
+              }
+            ],
+            [
+              {
+                "edge_id": "273178418",
+                "osm_way_id": "101",
+                "forward": false,
+                "begin_shape_index": 0,
+                "end_shape_index": 1
+              },
+              {
+                "edge_id": "71851826",
+                "osm_way_id": "101",
+                "forward": false,
+                "begin_shape_index": 1,
+                "end_shape_index": 2
+              }
+            ],
+            [
+              {
+                "edge_id": "4742962",
+                "osm_way_id": "101",
+                "forward": true,
+                "begin_shape_index": 0,
+                "end_shape_index": 1
+              },
+              {
+                "edge_id": "105406258",
+                "osm_way_id": "101",
+                "forward": true,
+                "begin_shape_index": 1,
+                "end_shape_index": 2
+              }
+            ]
+          ]
+        }
+      ],
+      "coverage_snapshot": "sha256:4d7dc7095796cd859419d991389174952bc4b1aac628e60cd5a09759162b38a1",
+      "coverage_source_release_id": "00000000-0000-4000-8000-000000000905",
+      "profile_gate": "sha256:a5ce1be21a6a6c8bbb9359c6b9e7702c0bb876e2270be7d9498267485c048e73",
+      "alternatives_supported": false
+    },
+    "request": {
+      "coverage_snapshot": "sha256:4d7dc7095796cd859419d991389174952bc4b1aac628e60cd5a09759162b38a1",
+      "graph_release": "sha256:033b03f625a14751104396e47ddd0e3febc68b771c8285fe5ea10b74fa048a47",
+      "locations": [
+        {
+          "lat": 12.97,
+          "lon": 77.592
+        },
+        {
+          "lat": 12.97,
+          "lon": 77.596
+        },
+        {
+          "lat": 12.97,
+          "lon": 77.604
+        },
+        {
+          "lat": 12.97,
+          "lon": 77.596
+        },
+        {
+          "lat": 12.97,
+          "lon": 77.608
+        }
+      ],
+      "profile": "pedestrian",
+      "profile_gate": "sha256:a5ce1be21a6a6c8bbb9359c6b9e7702c0bb876e2270be7d9498267485c048e73"
+    },
+    "status": 200
+  },
+  {
+    "body": {
+      "error": {
+        "code": "NO_ROUTE",
+        "message": "No connected route was found in the candidate graph.",
+        "request_id": "45bdd426a9e33527f899b50f939b61cc"
+      }
+    },
+    "request": {
+      "coverage_snapshot": "sha256:4d7dc7095796cd859419d991389174952bc4b1aac628e60cd5a09759162b38a1",
+      "graph_release": "sha256:033b03f625a14751104396e47ddd0e3febc68b771c8285fe5ea10b74fa048a47",
+      "locations": [
+        {
+          "lat": 12.953,
+          "lon": 77.81
+        },
+        {
+          "lat": 12.956,
+          "lon": 77.814
+        }
+      ],
+      "profile": "car",
+      "profile_gate": "sha256:a5ce1be21a6a6c8bbb9359c6b9e7702c0bb876e2270be7d9498267485c048e73"
+    },
+    "status": 422
+  },
+  {
+    "body": {
+      "error": {
+        "code": "ROUTE_ACCESS_REJECTED",
+        "message": "The native path cannot satisfy the declared source access policy.",
+        "request_id": "f3e541acf47f62bf4c3083accb79fcf9"
+      }
+    },
+    "request": {
+      "coverage_snapshot": "sha256:4d7dc7095796cd859419d991389174952bc4b1aac628e60cd5a09759162b38a1",
+      "graph_release": "sha256:033b03f625a14751104396e47ddd0e3febc68b771c8285fe5ea10b74fa048a47",
+      "locations": [
+        {
+          "lat": 12.99,
+          "lon": 77.73
+        },
+        {
+          "lat": 12.99,
+          "lon": 77.738
+        }
+      ],
+      "profile": "bicycle",
+      "profile_gate": "sha256:a5ce1be21a6a6c8bbb9359c6b9e7702c0bb876e2270be7d9498267485c048e73"
+    },
+    "status": 422
+  },
+  {
+    "body": {
+      "error": {
+        "code": "IDENTICAL_LOCATIONS",
+        "message": "Adjacent locations must differ.",
+        "request_id": "c7ba7913b35d703009dd345d7150282f"
+      }
+    },
+    "request": {
+      "coverage_snapshot": "sha256:4d7dc7095796cd859419d991389174952bc4b1aac628e60cd5a09759162b38a1",
+      "graph_release": "sha256:033b03f625a14751104396e47ddd0e3febc68b771c8285fe5ea10b74fa048a47",
+      "locations": [
+        {
+          "lat": 12.97,
+          "lon": 77.592
+        },
+        {
+          "lat": 12.97,
+          "lon": 77.592
+        }
+      ],
+      "profile": "car",
+      "profile_gate": "sha256:a5ce1be21a6a6c8bbb9359c6b9e7702c0bb876e2270be7d9498267485c048e73"
+    },
+    "status": 422
+  },
+  {
+    "body": {
+      "error": {
+        "code": "LOCATIONS_TOO_CLOSE",
+        "message": "Adjacent stops must be more than 5 metres apart for a verified directed path.",
+        "request_id": "1aee827094aeafe732311956c8cdbb56"
+      }
+    },
+    "request": {
+      "coverage_snapshot": "sha256:4d7dc7095796cd859419d991389174952bc4b1aac628e60cd5a09759162b38a1",
+      "graph_release": "sha256:033b03f625a14751104396e47ddd0e3febc68b771c8285fe5ea10b74fa048a47",
+      "locations": [
+        {
+          "lat": 12.97,
+          "lon": 77.592
+        },
+        {
+          "lat": 12.97,
+          "lon": 77.59201
+        }
+      ],
+      "profile": "car",
+      "profile_gate": "sha256:a5ce1be21a6a6c8bbb9359c6b9e7702c0bb876e2270be7d9498267485c048e73"
+    },
+    "status": 422
+  },
+  {
+    "body": {
+      "error": {
+        "code": "LOCATIONS_TOO_CLOSE",
+        "message": "Adjacent stops must be more than 5 metres apart for a verified directed path.",
+        "request_id": "c566f540d0bc5375eb875371196796b0"
+      }
+    },
+    "request": {
+      "coverage_snapshot": "sha256:4d7dc7095796cd859419d991389174952bc4b1aac628e60cd5a09759162b38a1",
+      "graph_release": "sha256:033b03f625a14751104396e47ddd0e3febc68b771c8285fe5ea10b74fa048a47",
+      "locations": [
+        {
+          "lat": 12.97,
+          "lon": 77.59201
+        },
+        {
+          "lat": 12.97,
+          "lon": 77.592
+        }
+      ],
+      "profile": "car",
+      "profile_gate": "sha256:a5ce1be21a6a6c8bbb9359c6b9e7702c0bb876e2270be7d9498267485c048e73"
+    },
+    "status": 422
+  },
+  {
+    "body": {
+      "error": {
+        "code": "PATH_VERIFICATION_UNAVAILABLE",
+        "message": "The native engine could not verify the exact directed path. Move a stop or try a longer route.",
+        "request_id": "9a6ed0de7f55546290464ba8f0ddce24"
+      }
+    },
+    "request": {
+      "coverage_snapshot": "sha256:4d7dc7095796cd859419d991389174952bc4b1aac628e60cd5a09759162b38a1",
+      "graph_release": "sha256:033b03f625a14751104396e47ddd0e3febc68b771c8285fe5ea10b74fa048a47",
+      "locations": [
+        {
+          "lat": 12.97,
+          "lon": 77.5925
+        },
+        {
+          "lat": 12.97,
+          "lon": 77.592
+        }
+      ],
+      "profile": "car",
+      "profile_gate": "sha256:a5ce1be21a6a6c8bbb9359c6b9e7702c0bb876e2270be7d9498267485c048e73"
+    },
+    "status": 422
+  },
+  {
+    "body": {
+      "error": {
+        "code": "OUT_OF_COVERAGE",
+        "message": "The input, snapped endpoint or path leaves candidate coverage.",
+        "request_id": "5d4156267296980093c29260192264cd"
+      }
+    },
+    "request": {
+      "coverage_snapshot": "sha256:4d7dc7095796cd859419d991389174952bc4b1aac628e60cd5a09759162b38a1",
+      "graph_release": "sha256:033b03f625a14751104396e47ddd0e3febc68b771c8285fe5ea10b74fa048a47",
+      "locations": [
+        {
+          "lat": 0,
+          "lon": 0
+        },
+        {
+          "lat": 12.97,
+          "lon": 77.592
+        }
+      ],
+      "profile": "car",
+      "profile_gate": "sha256:a5ce1be21a6a6c8bbb9359c6b9e7702c0bb876e2270be7d9498267485c048e73"
+    },
+    "status": 422
+  }
+]

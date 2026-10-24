@@ -1,0 +1,139 @@
+# Supplemental Phase 14 — TwoWheelerRoutingProfiles
+
+**ID:** `RS14`. **Priority:** `P2_Extension`. **Classification:** `explicitly_deferred`. **Status:** planned; implementation not started.
+
+## 1. Objective and outcome
+
+The report names motorcycle and motor-scooter capabilities without a corresponding tested product profile or India restriction corpus.
+
+## 2. Scope and activation boundary
+
+Only before advertising either two-wheeler mode; engine support does not prove local source legality or safety.
+
+This is an additional feature/contract plan. It does not rewrite or silently widen the preserved baseline. Optional features remain unactivated until their own evidence and scope gates pass.
+
+## 3. Existing coverage and source evidence
+
+**Research report lines:** 65. [Report](../../../maps-deep-research-report.md).
+
+Auto/truck/bicycle/pedestrian are required baseline modes; motorcycle is mentioned only as separately optional and motor-scooter has no positive acceptance.
+
+Read the [comparison audit](../../REPORT-COMPARISON.md) and [priority/index contract](../../README.md). Source recommendations are planning inputs, not deployment instructions.
+
+## 4. Prerequisites and decision gates
+
+**Stage dependencies:** `RS14:design` → `RS14:implementation` (always); `RS14:implementation` → `RS14:acceptance` (always)
+
+Read the [stage/ownership contract](../../DEPENDENCIES-AND-OWNERSHIP.md). Design, implementation and acceptance are separate states. A late acceptance consumer is not a completed predecessor required to start local work.
+
+- `P09-W02` — **routing_adapter_input**; [original owner OG14](../../../phased-plan/04_MapAndSpatialFeatures/OG14_RoutingAndDirections/plan.md). A named contract/source may be required at the relevant stage; late acceptance/consumer references are never prerequisites for starting design or local implementation.
+- `P09-W04` — **profile_legality_baseline**; [original owner OG14](../../../phased-plan/04_MapAndSpatialFeatures/OG14_RoutingAndDirections/plan.md). A named contract/source may be required at the relevant stage; late acceptance/consumer references are never prerequisites for starting design or local implementation.
+- `P09-W06` — **reviewed_corpus_acceptance**; [original owner OG14](../../../phased-plan/04_MapAndSpatialFeatures/OG14_RoutingAndDirections/plan.md). A named contract/source may be required at the relevant stage; late acceptance/consumer references are never prerequisites for starting design or local implementation.
+
+The references identify integration work, not a claim that it is implemented. Resolve contracts early alongside those work packages; numeric folder order is not execution order. Deployment uses a separate combined gate in the supplement README. Conditional edges require an explicit applicability decision: unknown blocks acceptance; not applicable needs evidence, and does not mean the predecessor was implemented.
+
+## 5. Decisions and normative implementation contracts
+
+1. Expose motorcycle and motor-scooter as distinct capabilities only after pinned-engine support and profile tests pass. Never map an unsupported mode silently to car or bicycle.
+2. Freeze legal/access/tag interpretation, vehicle/profile options and source limitations with reviewed India cases. Vehicle class terminology and restrictions require domain/operator review; a source tag or route result is not a road-safety guarantee.
+3. Preserve one-way, turn/access restrictions, bridges/ferries, controlled-access roads and country/product coverage. Profile preferences cannot override hard legality.
+4. Keep mode/profile revision in route/path/control/cache identity. Existing saved paths remain immutable; changing mode creates a new path revision and review of incompatible path annotations.
+5. Collect actual corpus, capacity and error evidence separately per advertised mode. Transit/live traffic assumptions remain independent and unavailable unless separately activated.
+
+## 6. Components and ownership
+
+Reuse the owning baseline services, workers and repository boundaries named above. Keep grants, source ledger, graph construction, release manifests and domain state with their original owners. Add the smallest focused module/adapter needed for this feature; no extra mandatory microservice or cloud product follows from creating this phase. The implementation owner must name the code/config/data migrations and interfaces before starting.
+
+## 7. Ordered work packages
+
+| ID | Deliverable | Acceptance |
+|---|---|---|
+| RS14-W01 | Define two-wheeler capabilities and reviewed profile contract | Motorcycle and scooter meanings/options are separate and validated |
+| RS14-W02 | Implement pinned-engine adapter and UI mode choices | Unsupported mode fails rather than falls back |
+| RS14-W03 | Build India legality/coverage and preference corpus | Hard restrictions hold for both profiles |
+| RS14-W04 | Integrate mode-specific cache, controls and saved revisions | No cross-mode cached path or annotation contamination |
+| RS14-W05 | Measure and activate each mode independently | Only proved mode claims become available |
+
+Work packages proceed in table order unless a recorded dependency allows parallel implementation; required feature acceptance is last. No checklist item is a completed implementation result.
+
+## 8. Flow diagram
+
+**FD-RS14.** The chart describes intended behaviour, including failure paths.
+
+```mermaid
+flowchart TD
+    A["Explicit motorcycle or scooter request"] --> B{"Pinned capability and reviewed profile available?"}
+    B -->|No| C["Unsupported mode; no silent fallback"]
+    B -->|Yes| D["Apply legal profile, controls and coverage"]
+    D --> E["Calculate and identify exact mode/profile revision"]
+    E --> F["Save new path revision if accepted"]
+```
+
+## 9. Completion checklist
+
+Use [checklist.md](checklist.md) for implementation and evidence progress. All items start unchecked.
+
+## 10. Exact fixtures and test procedures
+
+Use the 12 stable `RS14-Tnnn` procedures in [validation.md](validation.md), including every stated variant. The JSON source is [SUPPLEMENTAL-PLAN.json](../../SUPPLEMENTAL-PLAN.json).
+
+## 11. Test classes and independent oracles
+
+Implement unit/property tests for pure logic and admission boundaries, contract/integration tests with actual dependencies, and browser/performance/recovery tests where the case requires them. Freeze independent input/output fixtures and failing seeds. Do not derive the expected answer using the production helper under test.
+
+## 12. Performance and quality gates
+
+Freeze concrete byte/count/time/resource limits and L−1/L/L+1 behaviour before acceptance. Report quoted numerical report targets separately from measured results. Correctness, access control and source/rights gates cannot be weakened to hit latency. A source or environment not supplied remains blocked.
+
+## 13. Negative and concurrency obligations
+
+Run the explicit malformed, unauthorised, stale, concurrent, cancellation and failure variants in validation.md. Use controlled clocks/barriers/crash points; preserve actual state/effects, not only HTTP status or a screenshot.
+
+## 14. Observability
+
+Mode-specific legality failures, unsupported options, profile revision and cold/warm latency.
+
+Use bounded metric dimensions and redacted audit references. Do not put raw coordinates, user content, arbitrary field names or credentials in metric labels or routine logs.
+
+## 15. Deployment, rollback and recovery
+
+Revert or disable the affected profile/capability without silently substituting another vehicle mode.
+
+Actual deployment requires a concrete reviewed target, credentials and authority. Local fixtures do not establish production or India-source acceptance.
+
+## 16. Evidence and go/no-go decision
+
+Each run stores expected/actual status, command, code/tool/data/config/release IDs, actor/context, UTC time, raw artefact hashes and limitations under `evidence/RS14/`. Mark pass/fail/blocked honestly and preserve failed runs. The phase passes only when all applicable work-package and scenario gates pass with real evidence.
+
+## 17. Risks and unresolved inputs
+
+The main unresolved risks are the stated capability/source/version assumptions, interaction with the existing permission/release contracts, and the adopted resource/quality budgets. Record the exact owner and affected gate for any missing prerequisite; continue independent work without fabricating a pass.
+
+## 18. Effort and parallelism
+
+Rough work envelope: 1–3 engineer-weeks for this feature, including tests/review. This is an uncertain planning envelope, not a calendar promise. It overlaps existing work and must not be mechanically added to the unchanged baseline estimate. Optional phase envelopes are not committed first-release scope.
+
+Parallel work may prepare isolated fixtures, contracts and UI/config modules after their interfaces are fixed. Activation still waits for all required dependencies and evidence.
+
+## 19. Downstream entry and resume state
+
+Before starting or resuming, read these three phase files, the supplement tracker/audit, owning baseline files and actual lessons from completed prerequisite phases. Record current work, failed checks, versions/releases, external blockers and next safe action. Preserve existing user data and active releases; never reset because of an action counter.
+
+## 20. Actual completion and lessons lifecycle
+
+Create `mistakes_and_improvements.md` only after this entire phase is actually implemented and its required validation completes. Record observed mistakes/near misses, causes, impact, fixes, verification, prevention and evidence. If none were observed, say so honestly at completion. Do not pre-create speculative mistakes files. Later phases read the actual completed-phase lessons.
+
+## Automate repeatable validation
+
+Follow the [shared automation rule](../../../docs/testing/AUTOMATION.md) before validation. Inspect and reuse
+existing suites; automate repeatable checks and reproducible failures at the
+appropriate test layer, with E2E for rendered user journeys. Run the reusable
+command and retain failed/passing evidence, input/build/browser hashes and
+screenshots/traces. Do not repeat a known manual browser flow on every turn
+when automation can cover it. After a fix, rerun affected tests and required
+regressions; keep selective reruns distinct from full-suite evidence. Reserve
+manual work for exploration, uncovered visual/physical-device checks and actual
+human responsibilities. Never infer physical touch, real-source rights/coverage
+or production acceptance from fixtures or emulation. Keep this phase's existing
+dependencies, scenario assertions, progress and separate-plan scope intact.
+

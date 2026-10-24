@@ -1,0 +1,38 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "source_feature_id": "unknown-metadata"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              5,
+              5
+            ],
+            [
+              5.01,
+              5
+            ],
+            [
+              5.01,
+              5.01
+            ],
+            [
+              5,
+              5.01
+            ],
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

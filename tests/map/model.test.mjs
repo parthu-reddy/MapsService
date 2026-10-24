@@ -1,0 +1,31 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {coordinate,parseView,viewLink,validateFilters,DEFAULT_FILTERS,DEFAULT_VIEW,publicReference,RequestEpoch,HIGHWAYS} from '../../apps/web/src/map/model.ts';
+test('coordinate boundaries, lexical validation and canonical precision',()=>{
+ for(const p of [[-180,-90],[180,90],[77.1234567890123,12.9876543210987],[0,0]])assert.deepEqual(coordinate(...p.map(String)),p);
+ for(const p of [['180.000001','0'],['0','-90.00001'],['NaN','0'],['Infinity','0'],['','0'],['0x10','0'],['1;DROP TABLE','0'],[' ','0']])assert.throws(()=>coordinate(...p));
+});
+test('strict view and filter allowlist rejects duplicates, injection, role, private payload',()=>{
+ for(const q of ['?z=23','?z=-1','?lat=90','?lon=181','?style=terrain','?roads=yes','?highways=primary,primary','?highways=proposed','?highways=primary%27%3BDROP','?role=admin','?area=private','?token=secret','?z=14&z=15','?lat=NaN'])assert.throws(()=>parseView(q),q);
+ assert.deepEqual(parseView('?highways=service,primary').filters.highways,['primary','service']);
+ assert.deepEqual(parseView('?highways=').filters.highways,[]);
+ assert.throws(()=>validateFilters({...DEFAULT_FILTERS,highways:[...HIGHWAYS,'sql']}));
+});
+test('safe link roundtrips public precision and removes original query and hash',()=>{
+ const v={...DEFAULT_VIEW,lon:77.1234567890123,lat:12.9876543210987,zoom:22,bearing:-180,pitch:60,theme:'dark'};
+ const f={roads:false,pois:true,highways:['service','primary']};
+ const link=viewLink('https://atlas.example/maps-service/?token=secret#private-area',v,f);
+ assert.equal(link.includes('secret'),false);assert.equal(link.includes('private'),false);
+ assert.deepEqual(parseView(new URL(link).search),{view:v,filters:{...f,highways:['primary','service']}});
+});
+test('same-number OSM types and large string references remain distinct',()=>{
+ for(const type of ['node','way','relation'])assert.equal(publicReference({feature_ref:`osm:${type}:1`,osm_type:type,osm_id:'1'}),`osm:${type}:1`);
+ assert.equal(publicReference({feature_ref:'osm:way:9007199254740993',osm_type:'way',osm_id:'9007199254740993'}),'osm:way:9007199254740993');
+ for(const f of [{feature_ref:'osm:way:1',osm_type:'node',osm_id:'1'},{feature_ref:'osm:way:0',osm_type:'way',osm_id:'0'},{feature_ref:1}])assert.equal(publicReference(f),null);
+});
+test('reversed asynchronous success and failure cannot replace the current generation',async()=>{
+ const epoch=new RequestEpoch();let resolveOld,rejectOld;const old=epoch.next();
+ const success=new Promise(r=>resolveOld=r).then(()=>{if(epoch.current(old))throw Error('stale success published');});
+ const failure=new Promise((_,r)=>rejectOld=r).catch(()=>{if(epoch.current(old))throw Error('stale failure published');});
+ const latest=epoch.next();assert.equal(epoch.current(latest),true);resolveOld();rejectOld(Error('late fault'));await Promise.all([success,failure]);
+});

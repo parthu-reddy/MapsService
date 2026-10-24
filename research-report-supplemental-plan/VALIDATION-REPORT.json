@@ -1,0 +1,193 @@
+{
+  "checked_at_utc": "2026-10-19T13:52:22.316714+00:00",
+  "scope": "Supplemental planning consistency, diagram syntax-report freshness and protected-source preservation only; no application, infrastructure, legal or production test results.",
+  "passed": true,
+  "checks": [
+    {
+      "check": "immutable_sources_unchanged_after_authorised_reorganisation",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "historical_snapshot_retained_without_freezing_current_plan",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "all_543_original_baseline_scenario_bodies_preserved",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "all_180_original_supplement_scenario_bodies_preserved",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "all_75_supplemental_work_packages_preserved",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "separate_execution_trackers_and_no_review_root",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "correct_report_and_planning_authority",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "unique_fifteen_phase_ids",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "unique_seventy_five_work_ids",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "unique_one_hundred_ninety_five_planned_case_ids",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "phase_states_and_priority_suffixes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "six_internal_categories_with_one_folder_per_feature",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "every_phase_has_one_feature_and_at_least_twelve_cases",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "all_baseline_work_references_exist",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "report_line_ranges_valid",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "forty_five_stage_nodes_and_valid_edges",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "supplemental_stage_dependencies_acyclic_including_conditional_edge",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "seventy_typed_baseline_references_not_whole_phase_prerequisites",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "shared_boundary_dependency_explicitly_conditional",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "stage_states_remain_planned",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "six_production_additions_remain_separate_from_options",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "case_schema_fields_bounds_and_references",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "every_work_package_has_owned_scenarios",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "forty_five_phase_planning_files_only",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "phase_work_case_checklist_flow_and_twenty_part_parity",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "no_premature_lessons_files",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "central_diagrams_match_phase_models",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "local_markdown_links_exist",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "scenario_anchors_exist",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "markdown_fences_balanced",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "no_unresolved_research_citation_tokens",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "diagram_syntax_report_matches_current_sources",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "counts": {
+    "historical_baseline_snapshot_files": 83,
+    "category_folders": 6,
+    "supplemental_phases": 15,
+    "production_profile_additions": 6,
+    "optional_extension_evaluation_research_phases": 9,
+    "work_packages": 75,
+    "planned_application_scenarios": 195,
+    "phase_planning_files": 45,
+    "distinct_flow_diagrams": 15,
+    "mermaid_markdown_blocks": 32,
+    "mistakes_files": 0,
+    "application_tests_executed": 0
+  },
+  "scenario_category_counts": {
+    "boundary": 25,
+    "compatibility": 20,
+    "concurrency": 8,
+    "data_quality": 34,
+    "happy_path": 13,
+    "negative": 22,
+    "performance": 12,
+    "recovery": 27,
+    "security": 34
+  },
+  "model_sha256": "a4bb3b3bb68692bdf5b3bdde8963a12f0b0743ebdd9d61c35dd43bc3a9fa2cb3"
+}

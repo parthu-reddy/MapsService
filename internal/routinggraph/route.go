@@ -1,0 +1,262 @@
+package routinggraph
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"io"
+	"math"
+	"net/http"
+	"time"
+)
+
+var ErrBusy = errors.New("ROUTING_BUSY")
+var ErrNoRoute = errors.New("NO_ROUTE")
+var ErrResponse = errors.New("INVALID_ENGINE_RESPONSE")
+var ErrInput = errors.New("INVALID_ROUTE_INPUT")
+
+const RouteLocationLimit = 16
+const RouteVertexLimit = 1000
+
+type Maneuver struct {
+	Instruction string  `json:"instruction"`
+	Begin       int     `json:"begin_shape_index"`
+	End         int     `json:"end_shape_index"`
+	Distance    float64 `json:"distance_m"`
+	Duration    float64 `json:"duration_s"`
+}
+type Leg struct {
+	Index     int          `json:"index"`
+	Geometry  [][2]float64 `json:"coordinates"`
+	Distance  float64      `json:"distance_m"`
+	Duration  float64      `json:"duration_s"`
+	Maneuvers []Maneuver   `json:"maneuvers"`
+}
+type Route struct {
+	ID                 string  `json:"id"`
+	GraphRelease       string  `json:"graph_release"`
+	ProfileRelease     string  `json:"profile_release"`
+	Profile            string  `json:"profile"`
+	ETAModel           string  `json:"eta_model"`
+	ComputedAt         string  `json:"computed_at_utc"`
+	ProductionAdmitted bool    `json:"production_admitted"`
+	CoverageValidated  bool    `json:"coverage_validated"`
+	Requested          []Point `json:"requested_locations"`
+	Distance           float64 `json:"distance_m"`
+	Duration           float64 `json:"duration_s"`
+	Legs               []Leg   `json:"legs"`
+}
+
+// RouteAuto is an inactive candidate operation. The frozen smoke profile is the
+// only mode verified here; W03 coverage and W04 legality remain separate gates.
+// No arbitrary costing/options, engine origin, or public release activation.
+func (l Lease) RouteAuto(parent context.Context, points []Point) (Route, error) {
+	if len(points) < 2 || len(points) > RouteLocationLimit {
+		return Route{}, ErrInput
+	}
+	for i, point := range points {
+		if !finite(point.Lon) || !finite(point.Lat) || math.Abs(point.Lon) > 180 || math.Abs(point.Lat) > 90 || (i > 0 && point == points[i-1]) {
+			return Route{}, ErrInput
+		}
+	}
+	ctx, cancel := context.WithTimeout(parent, 4*time.Second)
+	defer cancel()
+	if _, err := l.Check(ctx); err != nil {
+		return Route{}, err
+	}
+	p := l.pool
+	select {
+	case p.gate <- struct{}{}:
+		defer func() { <-p.gate }()
+	default:
+		return Route{}, ErrBusy
+	}
+	locations := make([]map[string]any, len(points))
+	for i, point := range points {
+		locations[i] = map[string]any{"lon": point.Lon, "lat": point.Lat, "type": "break", "radius": 50, "search_cutoff": 50}
+	}
+	body, _ := json.Marshal(map[string]any{"locations": locations, "costing": "auto", "units": "kilometers", "language": "en-US", "shape_format": "polyline6", "costing_options": map[string]any{"auto": map[string]any{"use_highways": p.profile.UseHighways}}})
+	req, _ := http.NewRequestWithContext(ctx, "POST", p.base+"/route", bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	response, err := p.client.Do(req)
+	if err != nil {
+		return Route{}, ErrUnavailable
+	}
+	defer response.Body.Close()
+	raw, err := io.ReadAll(io.LimitReader(response.Body, MetadataLimit+1))
+	if err != nil || len(raw) > MetadataLimit {
+		return Route{}, ErrResponse
+	}
+	if response.StatusCode != 200 {
+		m, verifyErr := Verify(ctx, p.root)
+		if verifyErr != nil || m.Release != l.GraphRelease || ctx.Err() != nil {
+			return Route{}, ErrUnavailable
+		}
+		var failure struct {
+			Code *int `json:"error_code"`
+		}
+		// Only the pinned native disconnected-path code is genuine NO_ROUTE.
+		if response.StatusCode == 400 && json.Unmarshal(raw, &failure) == nil && failure.Code != nil && *failure.Code == 442 {
+			return Route{}, ErrNoRoute
+		}
+		return Route{}, ErrUnavailable
+	}
+	result, err := parseRoute(raw, points)
+	if err != nil {
+		return Route{}, err
+	}
+	// Detect live mutation even when Valhalla has cached graph tiles.
+	m, err := Verify(ctx, p.root)
+	if err != nil || m.Release != l.GraphRelease || ctx.Err() != nil {
+		return Route{}, ErrUnavailable
+	}
+	result.GraphRelease, result.ProfileRelease = l.GraphRelease, l.ProfileRelease
+	result.Profile, result.ETAModel = "car", "static_model"
+	result.Requested = append([]Point(nil), points...)
+	identity, _ := json.Marshal(result)
+	sum := sha256.Sum256(identity)
+	result.ID = "sha256:" + hex.EncodeToString(sum[:])
+	result.ComputedAt = time.Now().UTC().Format(time.RFC3339Nano)
+	return result, nil
+}
+
+type nativeSummary struct {
+	Length *float64 `json:"length"`
+	Time   *float64 `json:"time"`
+}
+
+func (s nativeSummary) valid() bool {
+	return s.Length != nil && s.Time != nil && finite(*s.Length*1000) && finite(*s.Time) && *s.Length >= 0 && *s.Time >= 0
+}
+func parseRoute(raw []byte, requested []Point) (Route, error) {
+	var native struct {
+		Trip struct {
+			Status    *int          `json:"status"`
+			Units     string        `json:"units"`
+			Summary   nativeSummary `json:"summary"`
+			Locations []struct {
+				Lon   *float64 `json:"lon"`
+				Lat   *float64 `json:"lat"`
+				Index *int     `json:"original_index"`
+				Type  string   `json:"type"`
+			} `json:"locations"`
+			Legs []struct {
+				Shape     string        `json:"shape"`
+				Summary   nativeSummary `json:"summary"`
+				Maneuvers []struct {
+					Instruction string   `json:"instruction"`
+					Begin       *int     `json:"begin_shape_index"`
+					End         *int     `json:"end_shape_index"`
+					Length      *float64 `json:"length"`
+					Time        *float64 `json:"time"`
+					Mode        string   `json:"travel_mode"`
+					Type        string   `json:"travel_type"`
+				} `json:"maneuvers"`
+			} `json:"legs"`
+		} `json:"trip"`
+	}
+	if json.Unmarshal(raw, &native) != nil {
+		return Route{}, ErrResponse
+	}
+	t := native.Trip
+	if t.Status == nil || *t.Status != 0 || t.Units != "kilometers" || !t.Summary.valid() || len(t.Legs) != len(requested)-1 || len(t.Locations) != len(requested) {
+		return Route{}, ErrResponse
+	}
+	for i, loc := range t.Locations {
+		if loc.Index == nil || *loc.Index != i || loc.Lon == nil || loc.Lat == nil || !finite(*loc.Lon) || !finite(*loc.Lat) || math.Abs(*loc.Lon-requested[i].Lon) > 0.000002 || math.Abs(*loc.Lat-requested[i].Lat) > 0.000002 || loc.Type != "break" {
+			return Route{}, ErrResponse
+		}
+	}
+	out := Route{Distance: *t.Summary.Length * 1000, Duration: *t.Summary.Time, Legs: make([]Leg, 0, len(t.Legs))}
+	vertices, distance, duration := 0, 0.0, 0.0
+	for i, leg := range t.Legs {
+		shape, err := routeShape(leg.Shape)
+		vertices += len(shape)
+		if err != nil || vertices > RouteVertexLimit || !leg.Summary.valid() || len(leg.Maneuvers) < 1 || !nearMetres(shape[0], requested[i], 51) || !nearMetres(shape[len(shape)-1], requested[i+1], 51) {
+			return Route{}, ErrResponse
+		}
+		v := Leg{Index: i, Geometry: shape, Distance: *leg.Summary.Length * 1000, Duration: *leg.Summary.Time, Maneuvers: make([]Maneuver, 0, len(leg.Maneuvers))}
+		end, maneuverDistance, maneuverDuration := 0, 0.0, 0.0
+		for _, m := range leg.Maneuvers {
+			if m.Begin == nil || m.End == nil || *m.Begin != end || *m.End < *m.Begin || *m.End >= len(shape) || m.Instruction == "" || len(m.Instruction) > 1024 || !(nativeSummary{Length: m.Length, Time: m.Time}).valid() || m.Mode != "drive" || m.Type != "car" {
+				return Route{}, ErrResponse
+			}
+			end = *m.End
+			maneuverDistance += *m.Length * 1000
+			maneuverDuration += *m.Time
+			v.Maneuvers = append(v.Maneuvers, Maneuver{m.Instruction, *m.Begin, *m.End, *m.Length * 1000, *m.Time})
+		}
+		if end != len(shape)-1 || math.Abs(maneuverDistance-v.Distance) > float64(len(v.Maneuvers)+1) || math.Abs(maneuverDuration-v.Duration) > 0.01*float64(len(v.Maneuvers)+1) {
+			return Route{}, ErrResponse
+		}
+		distance += v.Distance
+		duration += v.Duration
+		out.Legs = append(out.Legs, v)
+	}
+	// Native summaries round kilometres to three decimals, independently per leg.
+	if math.Abs(distance-out.Distance) > float64(len(t.Legs)+1) || math.Abs(duration-out.Duration) > 0.01*float64(len(t.Legs)+1) {
+		return Route{}, ErrResponse
+	}
+	return out, nil
+}
+func nearMetres(p [2]float64, q Point, limit float64) bool {
+	const rad = math.Pi / 180
+	a, b := (p[1]-q.Lat)*rad, (p[0]-q.Lon)*rad
+	h := math.Sin(a/2)*math.Sin(a/2) + math.Cos(p[1]*rad)*math.Cos(q.Lat*rad)*math.Sin(b/2)*math.Sin(b/2)
+	return h >= 0 && h <= 1 && 2*6371008.8*math.Asin(math.Sqrt(h)) <= limit
+}
+func routeShape(s string) ([][2]float64, error) {
+	if len(s) == 0 || len(s) > MetadataLimit {
+		return nil, ErrResponse
+	}
+	offset, lat, lon := 0, int64(0), int64(0)
+	next := func() (int64, bool) {
+		var n uint64
+		var shift uint
+		for {
+			if offset >= len(s) || shift > 30 {
+				return 0, false
+			}
+			ch := s[offset]
+			offset++
+			if ch < 63 || ch > 126 {
+				return 0, false
+			}
+			v := uint64(ch - 63)
+			n |= (v & 31) << shift
+			if v < 32 {
+				break
+			}
+			shift += 5
+		}
+		if n&1 != 0 {
+			return ^int64(n >> 1), true
+		}
+		return int64(n >> 1), true
+	}
+	out := make([][2]float64, 0)
+	for offset < len(s) {
+		a, ok := next()
+		if !ok {
+			return nil, ErrResponse
+		}
+		b, ok := next()
+		if !ok {
+			return nil, ErrResponse
+		}
+		lat += a
+		lon += b
+		p := [2]float64{float64(lon) / 1e6, float64(lat) / 1e6}
+		if math.Abs(p[0]) > 180 || math.Abs(p[1]) > 90 || len(out) >= RouteVertexLimit {
+			return nil, ErrResponse
+		}
+		out = append(out, p)
+	}
+	if len(out) < 2 {
+		return nil, ErrResponse
+	}
+	return out, nil
+}

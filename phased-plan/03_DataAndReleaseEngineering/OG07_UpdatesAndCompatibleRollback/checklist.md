@@ -1,0 +1,126 @@
+# OG07 — Implementation checklist
+
+**State:** P13-W01 unmounted domain and P13-W03 coordinator/client and P13-W04 graph-upgrade queue/P13-W05 upgrade validation engineering verified; full original/source/operator/product acceptance remains open.
+
+- [x] Read the current folder, contracts, tracker and available completed-predecessor lessons.
+- [ ] Resolve prerequisite contract, source/permission/environment gates and independent fixtures.
+
+## Verified P13-W01 engineering slice
+
+- [x] Strict required 21-component manifest/schema and exact dependency/skew checks.
+- [x] Operator-owned immutable descriptors/checksummed payloads; service admission isolation.
+- [x] Distinct current publisher review and atomic whole-set CAS publish/revert.
+- [x] Rejection withdrawal, explicit republish, durable actor-scoped receipts/audit/outbox.
+- [x] Sixteen native inventories, schema checks, interruption and real DB/process restart.
+- [x] Current required regressions and 70 fresh foundation browser checks; feature UI unchanged.
+- [x] Preserve sources/scenario outcomes, active resources/releases, historical proofs and failures.
+- [ ] Actual source/component adapters/native decoding, product identity/publisher mounting and full original scenarios.
+- [ ] Full native/product pools/client integration, builds/rebinding, rolling upgrades, distributed retention and full drills in W02–W06.
+
+## Verified P13-W03 engineering slice
+
+- [x] Read exact prerequisites/common pitfalls and preserve original sources/scenario/resource states.
+- [x] All-or-nothing adapter warm, whole-set bounded chains and no fallback.
+- [x] Session-window/drain boundaries, cancellation, quotas and revocation/readmission fencing.
+- [x] Actual G1/G2 native engine request contexts across publication.
+- [x] Seventeen native registry inventories, schema and actual database/process restart.
+- [x] Twenty rendered standalone root/subpath browser checks, raw credentials and visual review.
+- [x] Current affected regressions, 70 foundation checks, CI, lifecycle and packaging.
+- [x] Additive bounded native public-tile adapter with exact descriptor/payload/URL binding and root/subpath switch proof; see [independent record](implementation.md#p13-w03-public-tile-adapter--23-october-2026).
+- [x] Additive bounded public search adapter: exact sealed-index/read-model descriptor binding, actual native root/subpath switches and independent database/process byte recovery; see [independent record](implementation.md#p13-w03-public-search-adapter--23-october-2026).
+- [ ] Remaining native artifact/namespace/transport composition, main-product client/identity mounting and distributed retention/reconstruction.
+- [ ] Full original scenarios, real source/India/operator/physical-device and production acceptance.
+
+## Verified P13-W04 engineering slice
+
+- [x] Read exact release/correction/control prerequisites and common pitfalls.
+- [x] Capture pinned private bounded queues with owner seek pagination.
+- [x] Hold current release admissions through atomic road/queue/audit commits.
+- [x] Explicit split/merge/quarantine reviews; stale source heads cannot overwrite edits.
+- [x] Immutable saved-path history and non-migrated control approvals; availability explicit.
+- [x] Generation/delegation/quota/cancellation boundaries and current per-subject ACLs.
+- [x] Sixteen native inventories/schema and actual database/process restart.
+- [x] Required current regressions/CI, seventy foundation browser checks and proof preservation.
+- [ ] Actual native catalogue/retirement/replay and source admission adapters.
+- [ ] Product identity/rendered reviews, distributed workers/catalogue verifier/retention and full original acceptance.
+
+## Verified P13-W05 validation engineering slice
+
+- [x] Read exact prerequisites/common pitfalls and retain source/scenario/resource baselines.
+- [x] Six integration-only expand/backfill/contract/consumer inventories with current owner/revision and payload semantics.
+- [x] Actual process kill/retry, checkpoint replay, independent editor and bounded DDL/backfill locks.
+- [x] Separate live-old and incomplete-backfill contract gates; unsafe downgrade preserves content/history.
+- [x] Actual area/metadata/saved-route stores and all 55 user tables retain acknowledged state through synthetic release rollback.
+- [x] Real database/process restart checks both rehearsal and actual user-domain state, selected path and revoked access.
+- [x] Current database/release native, CI/lifecycle and packaging; exact historical browser evidence, first failures and previous proofs retained.
+- [ ] Actual prior/current product binaries, full API/browser version matrix and production startup/contract gates.
+- [ ] Distributed inventory/draining, large backfills, full original/source/India/operator/device and production acceptance.
+
+## Work packages
+
+- [ ] **P13-W01 — Implement compatible release-set manifest and atomic active pointer**
+  - [ ] Acceptance: Mixed incompatible postal/adjacency/graph/style combinations cannot activate.
+  - [ ] Retain actual invocation, versions, observed results and evidence.
+- [ ] **P13-W02 — Automate candidate builds, QA, freshness checks and source-change reports**
+  - [ ] Acceptance: Failed/new malformed source never replaces known-good data.
+  - [ ] Retain actual invocation, versions, observed results and evidence.
+- [ ] **P13-W03 — Implement blue/green graph/tile/search pools and client release pinning**
+  - [ ] Acceptance: In-flight requests and old browser sessions remain on compatible assets.
+  - [ ] Retain actual invocation, versions, observed results and evidence.
+- [ ] **P13-W04 — Implement section/path rebinding and review queue for graph upgrades**
+  - [ ] Acceptance: Changed geometry does not silently move metadata; record availability explicit.
+  - [ ] Retain actual invocation, versions, observed results and evidence.
+- [ ] **P13-W05 — Add expand/migrate/contract database upgrade and application rollback tests**
+  - [ ] Acceptance: Old/new application overlap safe; user data retained through data rollback.
+  - [ ] Retain actual invocation, versions, observed results and evidence.
+- [ ] **P13-W06 — Execute update, bad-release rejection and rollback drill**
+  - [ ] Acceptance: Actual timings/artifact IDs captured; old assets retained for tested recovery window.
+  - [ ] Retain actual invocation, versions, observed results and evidence.
+
+## Primary scenario execution
+
+- [ ] `P13-T001` — Release manifest covers all coupled artefacts; execute all variants.
+- [ ] `P13-T002` — Incompatible postal and adjacency cannot activate; execute all variants.
+- [ ] `P13-T003` — Style tile schema glyph and sprite compatibility; execute all variants.
+- [ ] `P13-T004` — Graph profile bindings and controls share compatible context; execute all variants.
+- [ ] `P13-T005` — Atomic active pointer never exposes partial release; execute all variants.
+- [ ] `P13-T006` — Concurrent publisher uses compare-and-swap; execute all variants.
+- [ ] `P13-T007` — Malformed changed upstream source remains quarantined; execute all variants.
+- [ ] `P13-T008` — Freshness clocks source acquired and active time differ; execute all variants.
+- [ ] `P13-T009` — Source count and geographic changes require explanation; execute all variants.
+- [ ] `P13-T010` — Interrupted build resumes only its inactive staging; execute all variants.
+- [ ] `P13-T011` — Build disk memory and worker limits protect serving; execute all variants.
+- [ ] `P13-T012` — Blue green switch drains old graph pool safely; execute all variants.
+- [ ] `P13-T013` — Old browser sessions retain versioned map assets; execute all variants.
+- [ ] `P13-T014` — Client and API compatibility window is enforced; execute all variants.
+- [ ] `P13-T015` — Search POI and map allowed skew is explicit; execute all variants.
+- [ ] `P13-T016` — Road split and merge rebind only reviewed associations; execute all variants.
+- [ ] `P13-T017` — Deleted or realigned road marks records stale; execute all variants.
+- [ ] `P13-T018` — Saved path history remains pinned after graph retirement; execute all variants.
+- [ ] `P13-T019` — Rebinding jobs are idempotent and revision-safe; execute all variants.
+- [ ] `P13-T020` — Expand migrate contract preserves rolling overlap; execute all variants.
+- [ ] `P13-T021` — Backfill interruption and lock budget; execute all variants.
+- [ ] `P13-T022` — Application rollback retains new user content; execute all variants.
+- [ ] `P13-T023` — New schema incompatibility blocks unsafe downgrade; execute all variants.
+- [ ] `P13-T024` — Archive graph and source checksum corruption blocks promotion; execute all variants.
+- [ ] `P13-T025` — Cache namespace and revocation survive release switch; execute all variants.
+- [ ] `P13-T026` — Release retention and garbage collection protect references; execute all variants.
+- [ ] `P13-T027` — Bad release canary triggers measured rollback; execute all variants.
+- [ ] `P13-T028` — Unauthorised publish import or rollback cannot mutate active set; execute all variants.
+
+## Participating scenarios
+
+Coordinate the linked procedures in validation.md with their primary owners. Do not create a second test implementation or count one run twice.
+
+## Closeout
+
+- [ ] Review participating regressions, recovery and all applicable external gates.
+- [ ] Preserve failures and record pass/fail/blocked truthfully.
+- [ ] Update implementation progress and source milestone acceptance references.
+- [ ] After actual whole-unit completion, record observed mistakes and improvements.
+
+## 23 October maps completion review
+
+- [x] Review remaining maps implementation against current source and exact scoped proofs; retain original package/scenario acceptance.
+- [x] Select P10-W02 native catalogue/curve/fraction bridge with exact P10-W01/P02-W05/P09-W04 prerequisites; keep identity deferred.
+- [ ] Implement and verify that native bridge before treating rendered selection/native enrichment as complete.

@@ -1,0 +1,7 @@
+{
+  "scope": "Planning-document regeneration determinism only. No application tests.",
+  "passed": true,
+  "generated_files_checked": 155,
+  "changed_files": [],
+  "application_tests_executed": 0
+}

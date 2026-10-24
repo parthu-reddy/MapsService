@@ -1,0 +1,153 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "source_feature_id": "original",
+        "postal_code": "123456",
+        "review_stratum": "rural",
+        "state_id": "s1",
+        "source_label": "official-labelled synthetic fixture"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              3,
+              3
+            ],
+            [
+              3.01,
+              3
+            ],
+            [
+              3.01,
+              3.01
+            ],
+            [
+              3,
+              3.01
+            ],
+            [
+              3,
+              3
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "source_feature_id": "duplicate",
+        "postal_code": "234567",
+        "review_stratum": "rural",
+        "state_id": "s1",
+        "source_label": "official-labelled synthetic fixture"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              3,
+              3
+            ],
+            [
+              3.01,
+              3
+            ],
+            [
+              3.01,
+              3.01
+            ],
+            [
+              3,
+              3.01
+            ],
+            [
+              3,
+              3
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "source_feature_id": "overlap",
+        "postal_code": "345678",
+        "review_stratum": "rural",
+        "state_id": "s1",
+        "source_label": "official-labelled synthetic fixture"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              3.005,
+              3.005
+            ],
+            [
+              3.0149999999999997,
+              3.005
+            ],
+            [
+              3.0149999999999997,
+              3.0149999999999997
+            ],
+            [
+              3.005,
+              3.0149999999999997
+            ],
+            [
+              3.005,
+              3.005
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "source_feature_id": "gap",
+        "postal_code": "456789",
+        "review_stratum": "rural",
+        "state_id": "s1",
+        "source_label": "official-labelled synthetic fixture"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              3.01000001,
+              3
+            ],
+            [
+              3.02000001,
+              3
+            ],
+            [
+              3.02000001,
+              3.01
+            ],
+            [
+              3.01000001,
+              3.01
+            ],
+            [
+              3.01000001,
+              3
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "maps-basemap-v1",
+  "format": "MVT2",
+  "extent": 4096,
+  "buffer_pixels": 8,
+  "buffer_mvt_units": 128,
+  "minzoom": 0,
+  "maxzoom": 14,
+  "ui_maxzoom": 22,
+  "promoteId": "feature_ref",
+  "native_numeric_id": "omitted; use type-qualified feature_ref strings",
+  "common_required": {"feature_ref": "string", "osm_type": "string", "osm_id": "string", "class": "string"},
+  "common_optional": {"name": "string", "name:en": "string", "name:hi": "string", "name:kn": "string", "name:ta": "string", "name:te": "string", "name:bn": "string", "name:mr": "string", "name:gu": "string", "name:pa": "string", "name:ml": "string", "name:or": "string", "name:ur": "string"},
+  "layers": {
+    "land": {"geometry_type": 3, "minzoom": 0, "maxzoom": 14, "optional": {}, "selection": "landuse polygons, or natural wood/grassland/scrub/sand/heath; no inferred land or ocean fill"},
+    "water": {"geometry_type": 3, "minzoom": 0, "maxzoom": 14, "optional": {}, "selection": "natural=water or waterway=riverbank polygons"},
+    "roads": {"geometry_type": 2, "minzoom": 4, "maxzoom": 14, "optional": {"bridge": "string", "tunnel": "string", "layer": "string", "oneway": "string", "access": "string", "surface": "string"}, "minzoom_by_class": {"motorway": 4, "trunk": 4, "primary": 4, "motorway_link": 8, "trunk_link": 8, "primary_link": 8, "secondary": 8, "tertiary": 8, "secondary_link": 10, "tertiary_link": 10, "residential": 12, "unclassified": 12, "service": 12, "living_street": 12, "path": 14, "track": 14, "footway": 14, "cycleway": 14, "pedestrian": 14}},
+    "buildings": {"geometry_type": 3, "minzoom": 13, "maxzoom": 14, "optional": {}, "selection": "building tag except no"},
+    "boundaries": {"geometry_type": 2, "minzoom": 0, "maxzoom": 14, "optional": {"admin_level": "string"}, "selection": "explicit administrative/postal_code boundary lines; polygon relation perimeters including holes; no inferred political/postal borders"},
+    "labels": {"geometry_type": 1, "minzoom": 0, "maxzoom": 14, "optional": {}, "minzoom_by_class": {"continent": 0, "country": 0, "state": 4, "city": 6, "town": 8, "village": 10, "hamlet": 12, "locality": 14}},
+    "pois": {"geometry_type": 1, "minzoom": 12, "maxzoom": 14, "optional": {}, "selection": "node or polygon point-on-surface; first tag in amenity/shop/tourism/leisure order"}
+  },
+  "generalisation": {"tolerance_pixels_below_maxzoom": 0.5, "tolerance_pixels_at_maxzoom": 0.1, "min_size_pixels": 0.25, "boundaries": "0.1 pixel simplification, no minimum length/count cap", "points": "no clustering/count cap; placement collisions belong to the style", "canonical_geometry": "source OSM remains unchanged; display derivatives are quantised"},
+  "scope": "Tiny synthetic bounded regional archive implementation; no complete global basemap ontology, actual India coverage, source admission, rights or rated capacity. Coastline/context/DEM inputs are absent and are never downloaded or inferred."
+}

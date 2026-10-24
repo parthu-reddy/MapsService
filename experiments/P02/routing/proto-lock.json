@@ -1,0 +1,40 @@
+{
+  "source_commit": "bafb69902220615a48307d5c790fb6c943802ba4",
+  "tag": "3.9.1",
+  "compiler_version": "36.1",
+  "compiler_asset_sha256": "sha256:de56d57afe30c5d191b11d24ff93dd4025728d7fb43b773886b2d3613e0bdbb2",
+  "protobuf_go": "v1.36.12",
+  "bootstrap_report": "evidence/P02/routing-proto-bootstrap/20261019T111936.304184Z/report.json",
+  "source_sha256": {
+    "proto/expansion.proto": "ad7c1391b174b314124935d22f695a01598e7cdd4866140255c49fcaba4886e9",
+    "proto/isochrone.proto": "ddbe7070ead996a8b6f78d3fc213884a4852904da5ab55044c23fcedd359f1c2",
+    "proto/matrix.proto": "12d8d53275b0170051cc68d75d338e59664f21b3de79158c8bf9f41e1f3706ea",
+    "proto/api.proto": "f1156ccbf937610838aa396678663dcd17555a6ea819ef3e8fde4c076bb50326",
+    "proto/transit_fetch.proto": "e099382d521669686163c4d5f562b0ae46685716b3f000db28a2ff725c4f0148",
+    "proto/status.proto": "f651baaeef7b0e032febc3e7d9c07c8d41c763880a07d02e02afdf1d0e9f1f31",
+    "proto/sign.proto": "3ff7823334953d7d9386d6d60b8cc4ca02be0cbf94298ffef415901f28a66fdc",
+    "proto/directions.proto": "94fe1152f4424c37242607a034468701b8b8c4820db2cd0928dd55f62bc3adcd",
+    "proto/options.proto": "3ab51023aa9f0f4251f75864ece2decb145438a821418a4f86999a652ccabae1",
+    "proto/transit.proto": "41849f9f3f59dfd58aaa0cd7a1837687e8f5e4b85571c741c942dbdbeda72480",
+    "proto/trip.proto": "6bf575fcffb10d874273205b0bfcf82f43c4094062fea387de2e526d4c78e93e",
+    "proto/info.proto": "2eedcb5d59cccf433cebcf44aef358b5c2764467a8ee484d2f7daa9724442780",
+    "proto/incidents.proto": "5499efae398aed2257b3e646ae8c0f9f13b93db8c92e4dd235780c39cbe8628e",
+    "proto/common.proto": "66219d419906dc417c1e589b9bfe01d8122756c6856a46d43a09a40e69e4d8e3"
+  },
+  "generated_sha256": {
+    "enginepb/expansion.pb.go": "80208f5eac43331df2dbab866b594231dea801aca2b4b8a4e6027ec7d18fd213",
+    "enginepb/isochrone.pb.go": "7e739a8e17d2b3b85c8a307ae2b9b85af37c46e638b5085f0437f743f42add07",
+    "enginepb/matrix.pb.go": "2a816732b8683755dee56684f4b123d05b16801fd0889a1500914cee1107a6a8",
+    "enginepb/transit_fetch.pb.go": "07b10daaea3c7660877d6447968d6cee3f5754b2dbf93d2ad0d8b36ab0bfd8b0",
+    "enginepb/status.pb.go": "652f100aa71dc1795372968bb5f665e85affec34f50c995ce24a7c0f33429f7d",
+    "enginepb/api.pb.go": "b939ef98b25ab79c46c98627a60789bbf3e8aa629b0ec97fbf6bd12a0fcc117e",
+    "enginepb/sign.pb.go": "66e9cb27b5f93a1c143fa6b400d7f50399f609ab959f50d1b383fdafd8e669ad",
+    "enginepb/options.pb.go": "37f1857952fabf3d5e239f590e00cba0b62e810aacb267a210540c50278562dd",
+    "enginepb/transit.pb.go": "18adbec91b2b98c9b7b29c6565e5dcfaabc858c40891ffbb5acde55304ea6eb2",
+    "enginepb/directions.pb.go": "68cb5686c703334df19e8e4e2a356554f2d42845db985da06383829ffd1e0eb5",
+    "enginepb/info.pb.go": "6b72afd817564a28dec4321ab28f915b0c3007384d471257ec6efa058f181567",
+    "enginepb/trip.pb.go": "9c577aed12d0b19b7d53ea57bd8c589f297cf34989c09bde37c9b10dbf3ef9de",
+    "enginepb/incidents.pb.go": "4635f6276479b767744d1f1f59cd74a1fdc4adbba2f0563ca929f69c1d04ee0b",
+    "enginepb/common.pb.go": "80c3735d88a02eb15dd82ee72ea87bebff5745d685812e21be597498a2815b52"
+  }
+}

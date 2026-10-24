@@ -1,0 +1,221 @@
+package routing
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"mapsservice.local/maps/internal/platform/httpapi"
+	"mapsservice.local/maps/internal/routinggraph"
+	"net/http"
+	"time"
+)
+
+type DirectionSet struct {
+	ID                    string                   `json:"id"`
+	Routes                []routinggraph.Direction `json:"routes"`
+	CoverageSnapshot      string                   `json:"coverage_snapshot"`
+	CoverageSourceRelease string                   `json:"coverage_source_release_id"`
+	ProfileGate           string                   `json:"profile_gate"`
+	AlternativesSupported bool                     `json:"alternatives_supported"`
+	SaveSelection         string                   `json:"save_selection,omitempty"`
+}
+
+// DirectionsCandidateHandler is operator-configured, inactive candidate serving.
+// Production commands keep routing unavailable until source/release admission.
+func DirectionsCandidateHandler(pool *routinggraph.Pool, coverage *Coverage, profiles *routinggraph.ProfileGate) http.Handler {
+	return DirectionsWithSelection(pool, coverage, profiles, nil)
+}
+
+// DirectionsWithSelection stages the exact accepted response in an optional
+// trusted in-process store. Public calculations do not acquire private authority.
+func DirectionsWithSelection(pool *routinggraph.Pool, coverage *Coverage, profiles *routinggraph.ProfileGate, publish func(DirectionSet, routinggraph.ProfileOptions) string) http.Handler {
+	mux := http.NewServeMux()
+	gate := make(chan struct{}, 1)
+	enter := func(w http.ResponseWriter, r *http.Request) bool {
+		select {
+		case gate <- struct{}{}:
+			return true
+		default:
+			httpapi.Fail(w, r, 429, "ROUTING_BUSY", "The routing worker is busy. Retry later.")
+			return false
+		}
+	}
+	ready := func(ctx context.Context) bool {
+		if pool == nil || coverage == nil || profiles == nil || profiles.Graph() != coverage.graph {
+			return false
+		}
+		lease, e := pool.Pin(profiles.Graph())
+		if e != nil {
+			return false
+		}
+		_, e = lease.Check(ctx)
+		if e != nil {
+			return false
+		}
+		tx, e := coverageTx(ctx, coverage.db)
+		if e != nil {
+			return false
+		}
+		defer rollbackCoverage(tx)
+		var valid bool
+		e = tx.QueryRow(ctx, `SELECT public.ST_IsValid(public.ST_GeomFromEWKB($1))`, coverage.ewkb).Scan(&valid)
+		return e == nil && valid
+	}
+	mux.HandleFunc("/api/v1/routes/capabilities", func(w http.ResponseWriter, r *http.Request) {
+		httpapi.Observe(r, httpapi.CapabilitiesOperation)
+		if !httpapi.Method(w, r, "GET") || httpapi.RejectQuery(w, r) {
+			return
+		}
+		if !enter(w, r) {
+			return
+		}
+		defer func() { <-gate }()
+		view := ProfileCandidateCapabilities{Scope: "inactive_synthetic_validated_profiles", ETAModel: "static_model", AccessPolicy: "source_guarded_private_denial_destination_endpoints_only", Modes: []Mode{}, TruckDimensions: []string{}}
+		active := ready(r.Context())
+		if active {
+			view.GraphRelease = profiles.Graph()
+			view.ProfileGate = profiles.Release()
+			view.CoverageSnapshot = coverage.id
+			view.TruckDimensions = []string{"height_m", "width_m", "length_m", "weight_kg"}
+			view.FerryExclusion = true
+		}
+		for _, p := range []string{"car", "truck", "bicycle", "pedestrian", "motorcycle", "transit"} {
+			mode := Mode{Profile: p, Reason: "PROFILE_NOT_VALIDATED"}
+			if profiles.Allows(p) && active {
+				mode.Available = true
+				mode.Reason = "SYNTHETIC_CORPUS_ONLY"
+			}
+			view.Modes = append(view.Modes, mode)
+		}
+		httpapi.JSON(w, 200, view)
+	})
+	mux.HandleFunc("/api/v1/routes/directions", func(w http.ResponseWriter, r *http.Request) {
+		httpapi.Observe(r, httpapi.CalculateRoute)
+		if !httpapi.Method(w, r, "POST") || httpapi.RejectQuery(w, r) {
+			return
+		}
+		var q ProfileCandidateRequest
+		if !httpapi.DecodeObject(w, r, &q) {
+			return
+		}
+		if len(q.Locations) < 2 || len(q.Locations) > routinggraph.RouteLocationLimit {
+			httpapi.Fail(w, r, 400, "MALFORMED_REQUEST", "Provide 2 to 16 locations.")
+			return
+		}
+		points := make([]routinggraph.Point, len(q.Locations))
+		for i, p := range q.Locations {
+			if !p.Valid() {
+				httpapi.Fail(w, r, 400, "MALFORMED_REQUEST", "Provide finite named coordinates.")
+				return
+			}
+			points[i] = routinggraph.Point{Lon: *p.Longitude, Lat: *p.Latitude}
+			if i > 0 && points[i] == points[i-1] {
+				httpapi.Fail(w, r, 422, "IDENTICAL_LOCATIONS", "Adjacent locations must differ.")
+				return
+			}
+		}
+		switch q.Profile {
+		case "car", "truck", "bicycle", "pedestrian":
+		case "motorcycle", "transit":
+			httpapi.Fail(w, r, 422, "CAPABILITY_UNAVAILABLE", "This profile has not passed validation.")
+			return
+		default:
+			httpapi.Fail(w, r, 400, "MALFORMED_REQUEST", "Choose a documented profile.")
+			return
+		}
+		if q.GraphRelease == "" || q.ProfileGate == "" || q.CoverageSnapshot == "" {
+			httpapi.Fail(w, r, 400, "MALFORMED_REQUEST", "Pin the graph, profile gate and coverage from current capabilities.")
+			return
+		}
+
+		options := routinggraph.ProfileOptions{Profile: q.Profile, Vehicle: q.Vehicle, ExcludeFerries: q.ExcludeFerries}
+		profileRelease, e := options.Release(profiles.Graph())
+		if e != nil {
+			httpapi.Fail(w, r, 400, "MALFORMED_REQUEST", "Truck requires four finite named SI dimensions within bounds; other modes cannot supply a vehicle.")
+			return
+		}
+		if !enter(w, r) {
+			return
+		}
+		defer func() { <-gate }()
+		if profiles == nil || !profiles.Allows(q.Profile) {
+			httpapi.Fail(w, r, 503, "PROFILE_UNAVAILABLE", "A validated profile candidate is unavailable.")
+			return
+		}
+		if coverage == nil {
+			httpapi.Fail(w, r, 503, "COVERAGE_UNAVAILABLE", "A verified coverage candidate is unavailable.")
+			return
+		}
+		if pool == nil {
+			httpapi.Fail(w, r, 503, "GRAPH_UNAVAILABLE", "A verified graph candidate is unavailable.")
+			return
+		}
+		if (q.ProfileGate != "" && q.ProfileGate != profiles.Release()) || (q.ProfileRelease != "" && q.ProfileRelease != profileRelease) || (q.CoverageSnapshot != "" && q.CoverageSnapshot != coverage.id) {
+			httpapi.Fail(w, r, 409, "RELEASE_MISMATCH", "The requested profile or coverage context is stale.")
+			return
+		}
+		lease, e := pool.Pin(q.GraphRelease)
+		if e == nil && (lease.GraphRelease != profiles.Graph() || coverage.graph != profiles.Graph()) {
+			e = routinggraph.ErrStale
+		}
+		ctx, cancel := context.WithTimeout(r.Context(), 4*time.Second)
+		defer cancel()
+		if e == nil {
+			e = coverage.inputs(ctx, points)
+		}
+		var routes []routinggraph.Direction
+		if e == nil {
+			routes, e = profiles.Directions(ctx, lease, points, options)
+		}
+		if e == nil {
+			for _, route := range routes {
+				if e = coverage.path(ctx, route.Route); e != nil {
+					break
+				}
+			}
+		}
+
+		if e != nil {
+			switch {
+			case errors.Is(e, routinggraph.ErrDirectionPath):
+				httpapi.Fail(w, r, 422, "PATH_VERIFICATION_UNAVAILABLE", "The native engine could not verify the exact directed path. Move a stop or try a longer route.")
+			case errors.Is(e, routinggraph.ErrLocationsTooClose):
+				httpapi.Fail(w, r, 422, "LOCATIONS_TOO_CLOSE", "Adjacent stops must be more than 5 metres apart for a verified directed path.")
+			case errors.Is(e, ErrOutsideCoverage):
+				httpapi.Fail(w, r, 422, "OUT_OF_COVERAGE", "The input, snapped endpoint or path leaves candidate coverage.")
+			case errors.Is(e, routinggraph.ErrRouteAccess):
+				httpapi.Fail(w, r, 422, "ROUTE_ACCESS_REJECTED", "The native path cannot satisfy the declared source access policy.")
+			case errors.Is(e, routinggraph.ErrNoRoute):
+				httpapi.Fail(w, r, 422, "NO_ROUTE", "No connected route was found in the candidate graph.")
+			case errors.Is(e, ErrCoverageUnavailable):
+				httpapi.Fail(w, r, 503, "COVERAGE_UNAVAILABLE", "Coverage validation is unavailable.")
+			case errors.Is(e, routinggraph.ErrStale):
+				httpapi.Fail(w, r, 409, "RELEASE_MISMATCH", "The requested release context is stale.")
+			case errors.Is(e, routinggraph.ErrBusy):
+				httpapi.Fail(w, r, 429, "ROUTING_BUSY", "The routing worker is busy. Retry later.")
+			default:
+				httpapi.Fail(w, r, 503, "GRAPH_UNAVAILABLE", "The graph or routing engine is unavailable.")
+			}
+			return
+		}
+		out := DirectionSet{Routes: routes, CoverageSnapshot: coverage.id, CoverageSourceRelease: coverage.release, ProfileGate: profiles.Release(), AlternativesSupported: len(points) == 2}
+		for i := range out.Routes {
+			out.Routes[i].CoverageValidated = true
+		}
+		ids := make([]string, len(out.Routes))
+		for i, r := range out.Routes {
+			ids[i] = r.ID
+		}
+		raw, _ := json.Marshal([]any{ids, out.CoverageSnapshot, out.CoverageSourceRelease, out.ProfileGate})
+		sum := sha256.Sum256(raw)
+		out.ID = "sha256:" + hex.EncodeToString(sum[:])
+		if publish != nil {
+			out.SaveSelection = publish(out, options)
+		}
+		httpapi.JSON(w, 200, out)
+	})
+	mux.HandleFunc("/", httpapi.NotFound)
+	return mux
+}

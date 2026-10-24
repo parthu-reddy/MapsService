@@ -1,0 +1,2 @@
+import {resolve} from 'node:path';
+export default {root:resolve(import.meta.dirname,'session-app'),base:process.env.MAPS_PUBLIC_BASE||'/',resolve:{alias:[{find:'react/jsx-runtime',replacement:resolve(import.meta.dirname,'../../apps/web/node_modules/react/jsx-runtime.js')},{find:/^react$/,replacement:resolve(import.meta.dirname,'../../apps/web/node_modules/react/index.js')},{find:'react-dom/client',replacement:resolve(import.meta.dirname,'../../apps/web/node_modules/react-dom/client.js')}]},build:{target:'es2022',sourcemap:false}};

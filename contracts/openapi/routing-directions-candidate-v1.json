@@ -1,0 +1,850 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Inactive routing directions candidate",
+    "version": "1.0.0",
+    "description": "W05 maps engineering contract. Default product remains unavailable. Native legal alternatives, ordered waypoints and directed path verification on owned synthetic sources only."
+  },
+  "paths": {
+    "/api/v1/routes/capabilities": {
+      "get": {
+        "operationId": "candidateRoutingCapabilities",
+        "responses": {
+          "200": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateRoutingCapabilities"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          }
+        },
+        "x-reject-unknown-query-parameters": true
+      }
+    },
+    "/api/v1/routes/directions": {
+      "post": {
+        "operationId": "candidateDirections",
+        "responses": {
+          "200": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectionSet"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          }
+        },
+        "x-reject-unknown-query-parameters": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CandidateRouteRequest"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "APIError": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "MALFORMED_REQUEST",
+                  "PAYLOAD_TOO_LARGE",
+                  "UNSAFE_NUMBER",
+                  "UNSUPPORTED_MEDIA_TYPE",
+                  "METHOD_NOT_ALLOWED",
+                  "NOT_FOUND",
+                  "NOT_READY",
+                  "DATA_RELEASE_UNAVAILABLE",
+                  "GRAPH_UNAVAILABLE",
+                  "INTERNAL_ERROR",
+                  "UNSUPPORTED_COUNTRY",
+                  "UNKNOWN_POSTAL_CODE",
+                  "GEOMETRY_UNAVAILABLE",
+                  "INCOMPLETE_DATASET",
+                  "RELEASE_MISMATCH",
+                  "POSTAL_UNAVAILABLE",
+                  "COVERAGE_UNAVAILABLE",
+                  "ADJACENCY_UNAVAILABLE",
+                  "TOO_COMPLEX",
+                  "CAPABILITY_UNAVAILABLE",
+                  "IDENTICAL_LOCATIONS",
+                  "NO_ROUTE",
+                  "ROUTING_BUSY",
+                  "QUOTA_EXCEEDED",
+                  "RATE_LIMITED",
+                  "OUT_OF_COVERAGE",
+                  "PROFILE_UNAVAILABLE",
+                  "ROUTE_ACCESS_REJECTED",
+                  "LOCATIONS_TOO_CLOSE",
+                  "PATH_VERIFICATION_UNAVAILABLE"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              },
+              "request_id": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{32}$"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "request_id"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "Coordinate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "lon": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          }
+        },
+        "required": [
+          "lon",
+          "lat"
+        ]
+      },
+      "CandidateRouteRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "locations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Coordinate"
+            },
+            "minItems": 2,
+            "maxItems": 16
+          },
+          "profile": {
+            "type": "string",
+            "enum": [
+              "car",
+              "truck",
+              "bicycle",
+              "pedestrian",
+              "motorcycle",
+              "transit"
+            ]
+          },
+          "graph_release": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {},
+            "required": []
+          },
+          "coverage_snapshot": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "profile_gate": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "profile_release": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "exclude_ferries": {
+            "type": "boolean"
+          },
+          "vehicle": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "height_m",
+              "width_m",
+              "length_m",
+              "weight_kg"
+            ],
+            "properties": {
+              "height_m": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 10,
+                "multipleOf": 0.01
+              },
+              "width_m": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 5,
+                "multipleOf": 0.01
+              },
+              "length_m": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 30,
+                "multipleOf": 0.01
+              },
+              "weight_kg": {
+                "type": "number",
+                "minimum": 100,
+                "maximum": 100000,
+                "multipleOf": 10
+              }
+            }
+          }
+        },
+        "required": [
+          "locations",
+          "profile",
+          "graph_release",
+          "coverage_snapshot",
+          "profile_gate"
+        ]
+      },
+      "RouteManeuver": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "instruction": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "begin_shape_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "end_shape_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "distance_m": {
+            "type": "number",
+            "minimum": 0
+          },
+          "duration_s": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "instruction",
+          "begin_shape_index",
+          "end_shape_index",
+          "distance_m",
+          "duration_s"
+        ]
+      },
+      "RouteLeg": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "coordinates": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180
+                },
+                {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 2,
+            "maxItems": 1000
+          },
+          "distance_m": {
+            "type": "number",
+            "minimum": 0
+          },
+          "duration_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "maneuvers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RouteManeuver"
+            },
+            "minItems": 1,
+            "maxItems": 1000
+          }
+        },
+        "required": [
+          "index",
+          "coordinates",
+          "distance_m",
+          "duration_s",
+          "maneuvers"
+        ]
+      },
+      "CandidateRoutingCapabilities": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scope",
+          "graph_release",
+          "coverage_snapshot",
+          "profile_gate",
+          "production_admitted",
+          "modes",
+          "truck_dimensions",
+          "ferry_exclusion",
+          "access_policy",
+          "eta_model",
+          "departure_time",
+          "live_traffic"
+        ],
+        "properties": {
+          "scope": {
+            "type": "string",
+            "const": "inactive_synthetic_validated_profiles"
+          },
+          "graph_release": {
+            "type": "string"
+          },
+          "coverage_snapshot": {
+            "type": "string"
+          },
+          "profile_gate": {
+            "type": "string"
+          },
+          "production_admitted": {
+            "type": "boolean",
+            "const": false
+          },
+          "modes": {
+            "type": "array",
+            "minItems": 6,
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "profile",
+                "available",
+                "reason"
+              ],
+              "properties": {
+                "profile": {
+                  "type": "string"
+                },
+                "available": {
+                  "type": "boolean"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "truck_dimensions": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "enum": [
+                "height_m",
+                "width_m",
+                "length_m",
+                "weight_kg"
+              ]
+            }
+          },
+          "ferry_exclusion": {
+            "type": "boolean"
+          },
+          "access_policy": {
+            "type": "string"
+          },
+          "eta_model": {
+            "type": "string",
+            "const": "static_model"
+          },
+          "departure_time": {
+            "type": "boolean",
+            "const": false
+          },
+          "live_traffic": {
+            "type": "boolean",
+            "const": false
+          }
+        }
+      },
+      "Direction": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "graph_release": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "profile_release": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "profile": {
+            "type": "string",
+            "enum": [
+              "car",
+              "truck",
+              "bicycle",
+              "pedestrian"
+            ]
+          },
+          "eta_model": {
+            "const": "static_model"
+          },
+          "computed_at_utc": {
+            "type": "string",
+            "minLength": 20
+          },
+          "production_admitted": {
+            "const": false
+          },
+          "coverage_validated": {
+            "type": "boolean",
+            "const": true
+          },
+          "requested_locations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Coordinate"
+            },
+            "minItems": 2,
+            "maxItems": 16
+          },
+          "distance_m": {
+            "type": "number",
+            "minimum": 0
+          },
+          "duration_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "legs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RouteLeg"
+            },
+            "minItems": 1,
+            "maxItems": 15
+          },
+          "native_mode": {
+            "type": "string",
+            "enum": [
+              "drive",
+              "bicycle",
+              "pedestrian"
+            ]
+          },
+          "native_type": {
+            "type": "string",
+            "enum": [
+              "car",
+              "truck",
+              "hybrid",
+              "foot"
+            ]
+          },
+          "uses_ferry": {
+            "type": "boolean"
+          },
+          "maneuver_modes": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 15,
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1000,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "travel_mode",
+                  "travel_type"
+                ],
+                "properties": {
+                  "travel_mode": {
+                    "type": "string",
+                    "enum": [
+                      "drive",
+                      "bicycle",
+                      "pedestrian"
+                    ]
+                  },
+                  "travel_type": {
+                    "type": "string",
+                    "enum": [
+                      "car",
+                      "truck",
+                      "hybrid",
+                      "foot"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "edge_walks": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 15,
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1000,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "edge_id",
+                  "osm_way_id",
+                  "forward",
+                  "begin_shape_index",
+                  "end_shape_index"
+                ],
+                "properties": {
+                  "edge_id": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]{0,19}$"
+                  },
+                  "osm_way_id": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]{0,19}$"
+                  },
+                  "forward": {
+                    "type": "boolean"
+                  },
+                  "begin_shape_index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 999
+                  },
+                  "end_shape_index": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 999
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "id",
+          "graph_release",
+          "profile_release",
+          "profile",
+          "eta_model",
+          "computed_at_utc",
+          "production_admitted",
+          "coverage_validated",
+          "requested_locations",
+          "distance_m",
+          "duration_s",
+          "legs",
+          "native_mode",
+          "native_type",
+          "uses_ferry",
+          "maneuver_modes",
+          "edge_walks"
+        ]
+      },
+      "DirectionSet": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "routes",
+          "coverage_snapshot",
+          "coverage_source_release_id",
+          "profile_gate",
+          "alternatives_supported"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "routes": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "$ref": "#/components/schemas/Direction"
+            }
+          },
+          "coverage_snapshot": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "coverage_source_release_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "profile_gate": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "alternatives_supported": {
+            "type": "boolean"
+          },
+          "save_selection": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "Optional opaque reference to a staged exact server calculation; confers no private authority."
+          }
+        }
+      }
+    }
+  }
+}

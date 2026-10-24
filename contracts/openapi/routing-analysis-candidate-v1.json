@@ -1,0 +1,1064 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Inactive bounded analysis candidate",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/routes/matrix": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/matrixRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Inactive synthetic analysis with per-request proof",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/matrixResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Typed bounded failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/routes/optimise": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/optimiseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Inactive synthetic analysis with per-request proof",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/optimiseResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Typed bounded failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/routes/match": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/matchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Inactive synthetic analysis with per-request proof",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/matchResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Typed bounded failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/routes/isochrones": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/isochronesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Inactive synthetic analysis with per-request proof",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/isochronesResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Typed bounded failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/routes/elevation": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/elevationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Inactive synthetic analysis with per-request proof",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/elevationResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Typed bounded failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-scope": "Owned synthetic native/API engineering; default product paths stay unmounted.",
+  "components": {
+    "schemas": {
+      "point": {
+        "type": "object",
+        "required": [
+          "lon",
+          "lat"
+        ],
+        "properties": {
+          "lon": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          }
+        },
+        "additionalProperties": false
+      },
+      "cell": {
+        "type": "object",
+        "properties": {
+          "source_index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 24
+          },
+          "target_index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 24
+          },
+          "distance_m": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "duration_s": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "status": {
+            "enum": [
+              "OK",
+              "IDENTITY_NO_TRAVEL",
+              "UNREACHABLE",
+              "OUT_OF_COVERAGE_PATH",
+              "ACCESS_REJECTED"
+            ]
+          },
+          "path_id": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "source_index",
+          "target_index",
+          "distance_m",
+          "duration_s",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "matrixRequest": {
+        "type": "object",
+        "properties": {
+          "profile": {
+            "enum": [
+              "car",
+              "truck",
+              "bicycle",
+              "pedestrian"
+            ]
+          },
+          "vehicle": {
+            "type": "object",
+            "required": [
+              "height_m",
+              "width_m",
+              "length_m",
+              "weight_kg"
+            ],
+            "properties": {
+              "height_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "width_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "length_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "weight_kg": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "exclude_ferries": {
+            "type": "boolean"
+          },
+          "graph_release": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "profile_release": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "profile_gate": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "coverage_snapshot": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/point"
+            },
+            "minItems": 1,
+            "maxItems": 25
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/point"
+            },
+            "minItems": 1,
+            "maxItems": 25
+          }
+        },
+        "required": [
+          "profile",
+          "sources",
+          "targets"
+        ],
+        "additionalProperties": false
+      },
+      "optimiseRequest": {
+        "type": "object",
+        "properties": {
+          "profile": {
+            "enum": [
+              "car",
+              "truck",
+              "bicycle",
+              "pedestrian"
+            ]
+          },
+          "vehicle": {
+            "type": "object",
+            "required": [
+              "height_m",
+              "width_m",
+              "length_m",
+              "weight_kg"
+            ],
+            "properties": {
+              "height_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "width_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "length_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "weight_kg": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "exclude_ferries": {
+            "type": "boolean"
+          },
+          "graph_release": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "profile_release": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "profile_gate": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "coverage_snapshot": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "stops": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/point"
+            },
+            "minItems": 2,
+            "maxItems": 10
+          },
+          "endpoint_policy": {
+            "enum": [
+              "fixed_start_fixed_end",
+              "fixed_start_roundtrip"
+            ]
+          }
+        },
+        "required": [
+          "profile",
+          "stops",
+          "endpoint_policy"
+        ],
+        "additionalProperties": false
+      },
+      "matchRequest": {
+        "type": "object",
+        "properties": {
+          "profile": {
+            "enum": [
+              "car",
+              "truck",
+              "bicycle",
+              "pedestrian"
+            ]
+          },
+          "vehicle": {
+            "type": "object",
+            "required": [
+              "height_m",
+              "width_m",
+              "length_m",
+              "weight_kg"
+            ],
+            "properties": {
+              "height_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "width_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "length_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "weight_kg": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "exclude_ferries": {
+            "type": "boolean"
+          },
+          "graph_release": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "profile_release": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "profile_gate": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "coverage_snapshot": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "trace": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "lon",
+                "lat"
+              ],
+              "properties": {
+                "lon": {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180
+                },
+                "lat": {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90
+                },
+                "time": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4102444800
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 2,
+            "maxItems": 5000
+          }
+        },
+        "required": [
+          "profile",
+          "trace"
+        ],
+        "additionalProperties": false
+      },
+      "isochronesRequest": {
+        "type": "object",
+        "properties": {
+          "profile": {
+            "enum": [
+              "car",
+              "truck",
+              "bicycle",
+              "pedestrian"
+            ]
+          },
+          "vehicle": {
+            "type": "object",
+            "required": [
+              "height_m",
+              "width_m",
+              "length_m",
+              "weight_kg"
+            ],
+            "properties": {
+              "height_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "width_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "length_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "weight_kg": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "exclude_ferries": {
+            "type": "boolean"
+          },
+          "graph_release": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "profile_release": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "profile_gate": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "coverage_snapshot": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/point"
+          },
+          "metric": {
+            "enum": [
+              "time_s",
+              "distance_m"
+            ]
+          },
+          "cutoffs": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 20000
+            },
+            "minItems": 1,
+            "maxItems": 4
+          }
+        },
+        "required": [
+          "profile",
+          "origin",
+          "metric",
+          "cutoffs"
+        ],
+        "additionalProperties": false
+      },
+      "elevationRequest": {
+        "type": "object",
+        "properties": {
+          "geometry": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 2,
+            "maxItems": 1000
+          },
+          "spacing_m": {
+            "type": "number",
+            "minimum": 10,
+            "maximum": 10000
+          },
+          "elevation_unit": {
+            "enum": [
+              "m",
+              "ft"
+            ]
+          },
+          "interpolation": {
+            "const": "none"
+          },
+          "graph_release": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "dem_release": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "geometry",
+          "spacing_m",
+          "elevation_unit",
+          "interpolation",
+          "graph_release"
+        ],
+        "additionalProperties": false
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "minLength": 1
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              },
+              "request_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "request_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "matrixResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "graph_release": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "profile_release": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "profile_gate": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "coverage_snapshot": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "coverage_source_release_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "coverage_proof": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope": {
+            "const": "inactive_owned_synthetic_analysis"
+          },
+          "computed_at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "sources": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/point"
+                },
+                "minItems": 1,
+                "maxItems": 25
+              },
+              "targets": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/point"
+                },
+                "minItems": 1,
+                "maxItems": 25
+              },
+              "cells": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/cell"
+                  },
+                  "minItems": 1,
+                  "maxItems": 25
+                },
+                "minItems": 1,
+                "maxItems": 25
+              },
+              "paths": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object"
+                }
+              },
+              "semantics": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "sources",
+              "targets",
+              "cells",
+              "paths",
+              "semantics"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "graph_release",
+          "scope",
+          "computed_at",
+          "data",
+          "profile_release",
+          "profile_gate",
+          "coverage_snapshot",
+          "coverage_source_release_id",
+          "coverage_proof"
+        ],
+        "additionalProperties": false
+      },
+      "optimiseResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "graph_release": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "profile_release": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "profile_gate": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "coverage_snapshot": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "coverage_source_release_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "coverage_proof": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope": {
+            "const": "inactive_owned_synthetic_analysis"
+          },
+          "computed_at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "data": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "graph_release",
+          "scope",
+          "computed_at",
+          "data",
+          "profile_release",
+          "profile_gate",
+          "coverage_snapshot",
+          "coverage_source_release_id",
+          "coverage_proof"
+        ],
+        "additionalProperties": false
+      },
+      "matchResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "graph_release": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "profile_release": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "profile_gate": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "coverage_snapshot": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "coverage_source_release_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "coverage_proof": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope": {
+            "const": "inactive_owned_synthetic_analysis"
+          },
+          "computed_at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "geometry",
+              "edges",
+              "matched_points",
+              "native_relative_confidence",
+              "quality",
+              "durable_road_binding",
+              "input",
+              "timestamp_policy"
+            ],
+            "properties": {
+              "geometry": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "minItems": 2,
+                "maxItems": 1000
+              },
+              "edges": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                },
+                "minItems": 1,
+                "maxItems": 1000
+              },
+              "matched_points": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                },
+                "minItems": 2,
+                "maxItems": 5000
+              },
+              "native_relative_confidence": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "durable_road_binding": {
+                "const": false
+              },
+              "quality": {
+                "const": "approximate_match_ambiguity_possible"
+              }
+            }
+          }
+        },
+        "required": [
+          "id",
+          "graph_release",
+          "scope",
+          "computed_at",
+          "data",
+          "profile_release",
+          "profile_gate",
+          "coverage_snapshot",
+          "coverage_source_release_id",
+          "coverage_proof"
+        ],
+        "additionalProperties": false
+      },
+      "isochronesResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "graph_release": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "profile_release": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "profile_gate": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "coverage_snapshot": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "coverage_source_release_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "coverage_proof": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope": {
+            "const": "inactive_owned_synthetic_analysis"
+          },
+          "computed_at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "data": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "graph_release",
+          "scope",
+          "computed_at",
+          "data",
+          "profile_release",
+          "profile_gate",
+          "coverage_snapshot",
+          "coverage_source_release_id",
+          "coverage_proof"
+        ],
+        "additionalProperties": false
+      },
+      "elevationResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "graph_release": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "profile_release": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "profile_gate": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "coverage_snapshot": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "coverage_source_release_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "coverage_proof": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope": {
+            "const": "inactive_owned_synthetic_analysis"
+          },
+          "computed_at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "data": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "graph_release",
+          "scope",
+          "computed_at",
+          "data"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

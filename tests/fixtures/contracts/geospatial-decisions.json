@@ -1,0 +1,331 @@
+{
+  "scope": "Synthetic planar-metre decision examples, not authoritative geographic polygons or a production geometry engine.",
+  "cases": [
+    {
+      "id": "edge",
+      "a": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "b": [
+        [
+          10,
+          0
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          10
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          10,
+          0
+        ]
+      ],
+      "facts": {
+        "common_line_m": 10,
+        "point_contact": false,
+        "gap_m": 0,
+        "interior_overlap": false
+      },
+      "expected": "EDGE_NEIGHBOUR"
+    },
+    {
+      "id": "corner",
+      "a": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "b": [
+        [
+          10,
+          10
+        ],
+        [
+          20,
+          10
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          10,
+          20
+        ],
+        [
+          10,
+          10
+        ]
+      ],
+      "facts": {
+        "common_line_m": 0,
+        "point_contact": true,
+        "gap_m": 0,
+        "interior_overlap": false
+      },
+      "expected": "POINT_CONTACT"
+    },
+    {
+      "id": "gap_3m",
+      "a": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "b": [
+        [
+          13,
+          0
+        ],
+        [
+          23,
+          0
+        ],
+        [
+          23,
+          10
+        ],
+        [
+          13,
+          10
+        ],
+        [
+          13,
+          0
+        ]
+      ],
+      "facts": {
+        "common_line_m": 0,
+        "point_contact": false,
+        "gap_m": 3,
+        "interior_overlap": false
+      },
+      "expected": "PROXIMITY_DIAGNOSTIC"
+    },
+    {
+      "id": "overlap",
+      "a": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "b": [
+        [
+          5,
+          0
+        ],
+        [
+          15,
+          0
+        ],
+        [
+          15,
+          10
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          5,
+          0
+        ]
+      ],
+      "facts": {
+        "common_line_m": 10,
+        "point_contact": false,
+        "gap_m": 0,
+        "interior_overlap": true
+      },
+      "expected": "OVERLAP_DEFECT"
+    },
+    {
+      "id": "contains",
+      "a": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "b": [
+        [
+          2,
+          2
+        ],
+        [
+          8,
+          2
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "facts": {
+        "common_line_m": 0,
+        "point_contact": false,
+        "gap_m": 0,
+        "interior_overlap": true,
+        "contains": true
+      },
+      "expected": "CONTAINS"
+    },
+    {
+      "id": "identical",
+      "a": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "b": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "facts": {
+        "common_line_m": 40,
+        "point_contact": false,
+        "gap_m": 0,
+        "interior_overlap": true,
+        "identical": true
+      },
+      "expected": "IDENTICAL"
+    }
+  ]
+}

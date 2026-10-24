@@ -1,0 +1,329 @@
+# P07-W01 — Public postal identity and geometry API
+
+**20 October 2026:** W01/W02 are locally verified on tiny self-authored sources.
+OG11 remains in progress. Next is P07-W03, versioned cache/fallback, pagination
+and response bounds. The W02 continuation is recorded below; the W01 account
+retains its historical scope. Login/session work stays deferred.
+
+The owning plan, checklist, validation, milestone, current tracker/checkpoint,
+shared API/geospatial contracts, automation rule and P04-W02 import evidence were
+read. OG01's actual lessons were read. OG06 is unfinished and has no whole-unit
+lessons; no OG11 lessons file is due. The two original source Markdown documents,
+uploads, inactive candidates, previews, active release (null), full scenario
+statuses and supplemental plan remain unchanged. There is no new human request;
+the existing OG02 source follow-up stays parked. Actual India/source/rights and
+future production admission remain open.
+
+The Go spatial process now composes an optional read-only postal store pinned to
+an explicit release. Migration 0009 adds separate postal release/source/code,
+office, full MultiPolygon, coverage and graph read tables. Only the operator can
+populate them; maps_spatial receives SELECT, while ingest/routing/tile roles
+cannot publish or read these sources. W01 adds no promotion or active pointer.
+The native setup uses the real P01 intake and P04 parser/stager, then a test-only
+operator copies the owned synthetic candidate into the read model.
+
+Country-qualified lookup, explicit canonical geometry, neighbours and at-point
+reads expose source hashes, separate directory/boundary/coverage IDs and nullable
+effective/acquired dates. Unknown code, missing geometry, incomplete coverage,
+missing graph, release mismatch and database failure differ. Complete-empty
+requires explicit completeness and a compatible completed graph. A fixture
+isolated code exercises that state; its graph is manually populated and is not
+W02 graph-generation proof. Holes, islands, tiny coordinate precision and all
+shared-boundary candidates survive the canonical read. Any incomplete code
+conservatively prevents a complete point answer, including an empty one.
+
+Each read uses one read-only repeatable-read transaction. There are deadlines,
+statement/lock timeouts, a bounded pool, inclusive 128-result and 1 MiB encoded
+output budgets, safe typed errors and no-store responses. Oversized results fail
+atomically with TOO_COMPLEX. W03 still owns pagination, conditional HTTP/cache,
+fallback and release-switch protocols. Private DSN file and verified-TLS
+configuration are checked; synthetic access needs an explicit local engineering
+setting. The default process and edge capabilities still advertise no active
+postal data. The production proxy example routes the new country paths. Fixed
+telemetry operation/error labels retain privacy and bounded cardinality.
+
+See [the API and state table](../../../docs/development/POSTAL-API.md),
+[canonical acceptance](../../../evidence/P07/P07-W01/manifest.json) and
+[acceptance receipt](../../../evidence/P07/acceptance/20261020T093706.965639Z/receipt.json).
+
+Actual validation in this continuation:
+
+| Layer | Actual result and retained evidence |
+|---|---|
+| Unit/contract | Four postal Go race-test methods; 16 malformed/default-availability variants, inclusive encoded-output budget and private-file/TLS guards. Current CI passes **62 top-level Go methods**, seven Python methods, generated TypeScript/build, vet/integration compilation and **54 existing scaffold HTTP observations**. [CI](../../../evidence/P03/ci-runs/20261020T093357.113517Z/report.json) |
+| Postal native/API | **9/9** inventories and **36 actual HTTPS responses** covering all five OpenAPI response families; literal independent point/code fixtures, multiple offices, null dates, parts/holes/precision, unknown/partial/empty states, missing/mismatched sources/graph, read-role write denial, cancellation, 127/128/129 offices and a controlled snapshot interleaving. [Current run](../../../evidence/P07/api-runs/20261020T093207.354843Z/report.json) |
+| Affected native regressions | **6 database**, **10 P04 postal import**, **5 telemetry/privacy**, **8 lifecycle** and **5 packaging/hygiene** inventories pass. The selective resume reuses only the exact-current passing database/import reports from earlier in this turn. [Current collector](../../../evidence/P07/regressions/20261020T093207.283952Z/report.json) |
+| Browser reuse | No new rendered journey. Four current root/subpath map/foundation builds match every file from their earlier browser inventories. Existing product UI tests retain their original scope. [Rebuild comparison](../../../evidence/P07/browser-reuse/20261020T093256.990504Z/report.json) |
+| Proxy example | Pinned Caddy syntax validation passes for the additional public country path matcher. No ingress or deployment test is claimed. [Syntax run](../../../evidence/P07/gateway/20261020T093637.935166Z/report.json) |
+
+Reusable commands:
+
+```sh
+make postal-api-test
+python3 scripts/postal/regressions.py
+python3 scripts/postal/browser_reuse.py
+python3 scripts/postal/gateway.py
+```
+
+The regression runner can resume a retained run with `--resume <report.json>`;
+only individually passing reports with exact current inputs/artifacts are reused.
+`--rerun postal` forces the selected inventory. It preserves first failures and
+never performs hidden retries. Raw HTTP observations, source/manifest/fixture,
+application/build/tool/image hashes, stdout/stderr and owner-checked cleanup are
+retained with each run. Native Go workers are capped arm64 Linux; PostGIS is
+amd64-emulated. These are bounded local engineering results, not national
+capacity, admitted India data, real database TLS deployment or production proof.
+
+Observed failed and superseded runs remain separate:
+
+- The first copied runner referenced a nonexistent command path; it was fixed
+  before native acceptance. Early passes preceded the current schema, snapshot,
+  completeness, TLS and telemetry checks and are not the accepted inventory.
+- Migration tests initially retained the old cleanup version after moving the
+  injected future migration to 10. The fault fixture deleted version 9 instead,
+  causing recovery and subsequent lock checks to fail in its disposable DB.
+  The cleanup now targets 10; the fresh six-case native run passes.
+- A concurrently finishing owned DB made the first postal-import preservation
+  check fail. [Exact Docker events](../../../evidence/P07/regression-reconciliation/20261020T092935.328620Z/report.json)
+  identify its ownership and destruction. That original run remains failed;
+  the new sequential import run passes without waiving an unknown loss.
+- The expanded telemetry test initially mounted only the old postal prefix;
+  its new country requests reached a 404. The fixture now mounts the new public
+  route, and all privacy/cardinality and actual-process inventories pass.
+- The pinned Caddy binary carries NET_BIND_SERVICE file capability, so a check
+  dropping every capability failed to execute it. Validation passes with only
+  that binary-required capability, no network and a read-only container.
+
+The acceptance recorder hash-verified historical artifacts, archived the previous
+65 affected canonical proofs and reconciled only the reviewed shared inputs
+against the current native/CI/build evidence. Old source/engine/identity/browser
+results keep their original limits. All original full scenarios stay unchanged;
+in particular T004's sidebar and the explorer's W04 browser journeys remain
+open. No new source admission, graph-generation, physical-device, publication,
+full OG11 acceptance or production readiness is claimed.
+
+[Final proof/plan/source/contracts/repository checks](../../../evidence/P07/final-checks/20261020T094038.490740Z/report.json) record the actual final outcome. Passed application inventories were not repeated.
+
+# P07-W02 — Exact postal graph and separate quality findings
+
+**20 October 2026:** W02 has local synthetic engineering acceptance.
+The graph does not certify source completeness or establish source rights,
+actual India coverage/quality, a published release or production readiness.
+W03/W04/W05 and the complete original scenario inventory remain open. There is
+no new human request; the existing OG02 source follow-up remains parked.
+
+The owning plan/checklist/validation, milestone, shared geographic/API rules,
+tracker/checkpoint, P07-W01 and P02-W06 evidence and OG01 lessons were read.
+OG03/OG06 are unfinished and have no whole-unit lessons to read. The baseline
+preserves previous sources, state and code under
+`evidence/P07/graph-baseline/20261020T094602.100749Z/`; Go copies use `.go.snapshot`.
+The two original source Markdown documents, uploads, active release (null),
+previews, scenario statuses and separate supplemental plan remain unchanged.
+The other chat's test-runtime tooling and evidence remain separately owned.
+
+The Go package `internal/postalgraph` and `cmd/maps-postal-graph` now build an
+explicit inactive synthetic read snapshot. Migration 0010 adds coordinate-range
+constraints, an indexed geography candidate path, a restricted SQL classifier
+and operator-only build reports. No existing migration is rewritten. Runtime
+spatial/ingestion/routing/tile roles cannot call the classifier, read quality
+reports or escalate to build. The operator CLI reads a private DSN file with
+verified TLS by default and prints safe result/error codes. It refuses every
+admitted-labelled snapshot until the separate source-admission path exists.
+
+One unordered entity pair is classified on whole unsimplified canonical
+geometry. Identical/containment/interior overlap takes priority over common
+boundaries. A positive full-precision geodesic line is `EDGE_NEIGHBOUR`; a point
+is `POINT_CONTACT` with zero length. Holes/multipart lines are combined once,
+without snapping, clipping, repair, display rounding or a hidden length floor.
+Gap findings use separate inclusive reported `distance_m <= 3` diagnostics.
+The 3.001-metre broad-phase candidate margin never changes that final threshold.
+Defects commit an operator-only `quality_rejected` report and no public graph.
+The read API therefore keeps unavailable graph distinct from complete-empty.
+
+Builds lock canonical inputs and serialise graph writes, then commit the report
+and public graph atomically. Canonical EWKB/source/code/release/algorithm/engine
+identity and sorted full-precision results determine the hashes and a custom
+v8 adjacency UUID. Retries verify actual persisted graph rows as well as the
+report. Changed canonical input, corrupted graph rows or an existing hand-seeded
+graph cannot be replaced. Concurrent workers return one deterministic result.
+There are explicit 128-code/boundary, 20,000-vertex and 2,048-candidate bounds,
+20-second context, 15-second statement and 3-second lock limits. These table
+locks and caps are engineering bounds, not measured national build capacity.
+See [operator/algorithm contract](../../../docs/development/POSTAL-GRAPH.md).
+
+## Actual commands and results
+
+`python3 scripts/postalgraph/probe.py` passed
+[eight native inventories](../../../evidence/P07/graph-runs/20261020T095413.813282Z/report.json).
+The run records input/fixture/binary/artifact SHA-256 values, pinned engine and
+worker images, caps, raw stdout/stderr and label-checked cleanup. It exercises
+the real CLI, real PostGIS and real postal read store, with 28 topology fixtures /
+56 directed classifications. Frozen independent GeographicLib common-border
+vertices and gaps at 2.999/3/3.001 m at 10°/30° verify lengths/distances within
+2e-6 m. Both directions, corner exclusion, canonical hashes, invalid admission,
+immutable retries, actual code/vertex limits, candidate overflow, injected write
+rollback, cancellation at an advisory-lock barrier, concurrent builders and
+real runtime-login denial pass. These are native integration checks; no new
+rendered user journey is claimed.
+
+`python3 scripts/postal/regressions.py` passed
+[the fresh sequential inventory](../../../evidence/P07/regressions/20261020T095513.250034Z/report.json):
+nine postal API inventories / 36 HTTPS schema observations, six database cases
+over ten forward migrations, ten postal import inventories, five telemetry,
+eight lifecycle and five packaging/hygiene inventories. Full local CI passes
+seven Python tests, 64 ordinary Go race-test methods, all integration test
+compilation, vet/module verification, typed browser build/generated-schema
+stability and 54 scaffold HTTP observations. Existing UI/domain behavior is
+unchanged; historical rendered/source/engine evidence keeps its original limits.
+The quick feedback inventory from the other chat is not counted as graph or
+full browser acceptance.
+
+`python3 scripts/postalgraph/record.py --graph evidence/P07/graph-runs/20261020T095413.813282Z/report.json --regressions evidence/P07/regressions/20261020T095513.250034Z/report.json --baseline evidence/P07/graph-baseline/20261020T094602.100749Z`
+hash-verified current reports and historical artifacts, archived affected
+canonical proofs and refreshed only reviewed existing database test changes
+against the current native/CI evidence. [Canonical W02 proof](../../../evidence/P07/P07-W02/manifest.json)+and [acceptance receipt](../../../evidence/P07/graph-acceptance/20261020T101235.958212Z/receipt.json)
+record the exact validation and reuse boundary. Database test oracles advance
+from nine migrations / future version ten to ten / eleven. No original full
+scenario status was advanced and no OG11 lessons file is due.
+
+## Retained failures and fixes
+
+- [First graph run](../../../evidence/P07/graph-runs/20261020T095047.775398Z/report.json):
+  all 28 topology fixtures passed, then an already-cancelled call closed the
+  shared operator connection. The builder now checks an already-cancelled
+  context before starting a transaction; a dedicated connection tests actual
+  cancellation while waiting on an advisory lock. Helpers now use each active
+  subtest's `testing.T`, preserving the correct failure location.
+- [High-vertex failure](../../../evidence/P07/graph-runs/20261020T095145.949206Z/report.json):
+  the 20,000-vertex boundary reached the real 15-second statement timeout. A
+  sequential OR plan evaluated costly geodesic distances for far polygons.
+  Separate indexed bbox/geography candidate queries, with sequential scans
+  disabled only during candidate enumeration, pass the same actual vertex
+  boundaries without increasing the timeout. The subsequent earlier pass at
+  `20261020T095319.291076Z` is superseded by the final run adding coordinate
+  range/CRS and actual runtime-login checks.
+- The first acceptance-recording invocation rejected a relative baseline path
+  before writing progress/proof. The recorder now resolves its input path;
+  [retained recording attempts](../../../evidence/P07/graph-record-attempts/)
+  distinguish that failure from the passing invocation.
+
+[Final proof/plan/source/contracts/repository checks](../../../evidence/P07/graph-final-checks/20261020T101502.248354Z/report.json) record the actual final outcome. Passed application inventories were not repeated.
+
+
+# P07-W03 — Postal cache, bounded pages and inline geometry (20 October 2026)
+
+P07-W03 is locally verified in synthetic native/API scope. The exact prerequisite
+P07-W02 and P02/P04 proofs, this owner plan/checklist/validation, shared API/cache
+contracts and actual OG01 lessons were inspected. OG03/OG06 remain unfinished
+and have no whole-unit lessons. [Canonical W03 proof](../../../evidence/P07/P07-W03/manifest.json)
+and [acceptance receipt](../../../evidence/P07/cache-acceptance/20261020T103753.158787Z/receipt.json)
+record current inputs and artifacts. Original sources, inactive data, active
+releases/previews, original scenario statuses and separate supplemental scope
+are preserved. No new human action is required; source follow-up stays parked.
+Next is P07-W04, the public rendered postal explorer.
+
+The Go postal reader now supports edge/corner summaries and explicit canonical
+inline FeatureCollections with total/returned counts and a signed stable cursor.
+Default page size is 32, maximum page/total candidates 128. Every page pins the
+postal/boundary/adjacency release, three source records, graph algorithm, target,
+corner/format flags and limit. Tampering/expiry is 400; incompatible context is
+409 RELEASE_MISMATCH. Inline features match the page's identities/relations/lengths
+and preserve all canonical parts, holes and binary64 precision. There is no
+simplification, silent truncation or links-only substitution. Too-complex requests
+return 422 and a smaller-page/individual-detail remedy. Inclusive limits are
+20,000 page vertices, 100 KiB summary and 1 MiB encoded inline/detail output.
+
+An optional pinned Valkey-compatible adapter uses bounded AUTH/GET/SET EX over
+verified TLS in configured deployments. Only signed public complete pages and
+known complete-empty results enter its 60-second namespace. Corruption, cache
+loss/eviction, auth/network failure or expiry falls back to PostgreSQL. Even warm
+hits first verify source/release/graph compatibility in the same read-only
+repeatable-read transaction. A failed DB is 503, never a cached empty success.
+Cache operations have 150 ms limits; the existing three-second read context,
+two-second SQL and 500 ms lock limits remain. HTTP remains no-store; canonical
+GET geometry supports weak/list If-None-Match with an empty 304. The server
+creates no production active pointer; immutable Store values support pinned
+serving configurations and test-only concurrent selection. Shared signing keys
+are necessary for replica/restart cursor continuity; default keys are ephemeral.
+See [API/configuration contract](../../../docs/development/POSTAL-API.md).
+
+Actual verification:
+
+- `make postal-cache-test`: [seven native inventories / 76 HTTPS schema observations](../../../evidence/P07/cache-runs/20261020T103422.933251Z/report.json), including actual Valkey hits, unsigned poison fallback, owned cache/database stop/up controls, exact inline pages, corner exclusion, tampering/expiry/mismatch, canonical ETag/precision, 127/128/129 candidates, 19,999/20,000/20,001 vertices, smaller-page recovery and 20 concurrent A/B serving selections. The runner records source/fixture/binary/image/artifact hashes, caps and ownership-checked cleanup. Native Valkey plaintext is confined to the owned internal network; Go tests additionally exercise verified local TLS RESP and invalid/truncated/oversized frames.
+- `python3 scripts/postalcache/regressions.py --resume evidence/P07/regressions/20261020T095513.250034Z/report.json`: [passing affected inventory](../../../evidence/P07/cache-regressions/20261020T103502.870477Z/report.json). Eight fresh graph inventories (28 topology fixtures), nine fresh W01 inventories / 36 HTTP observations, native telemetry/lifecycle/packaging and full local CI pass. Six database and ten import inventories are reused only after exact current input/artifact verification. CI has 67 ordinary Go race-test methods, seven Python foundation tests, 54 scaffold HTTP observations, integration compilation, vet, module verification and typed/generated browser builds.
+- `python3 scripts/postal/browser_reuse.py`: [four exact root/subpath browser-build comparisons](../../../evidence/P07/browser-reuse/20261020T103503.976561Z/report.json) pass. Only erased API types change in the browser source. Prior rendered results keep their original limits; no new UI or fresh rendered postal E2E is claimed.
+- `python3 scripts/postalcache/record.py` verifies those reports, archives affected old canonical proof contexts and updates current evidence/trackers. The receipt retains its exact arguments. Old runtime/source/identity/browser evidence is reused only within the reviewed unchanged behavior scope.
+
+The [first failed run](../../../evidence/P07/cache-runs/20261020T103208.601155Z/report.json)
+found two harness errors: the summary oracle rejected office point coordinates,
+and a restored admin connection closed before the next subtest. The oracle now
+checks for bulk neighbour geometry, and the restored connection lives through
+the parent suite. The [second failed run](../../../evidence/P07/cache-runs/20261020T103324.248435Z/report.json)
+passed all native assertions but repeated setup from an accidentally duplicated
+hook in deferred evidence output. The hook is now singular; the complete fresh
+passing run is distinct. These events remain evidence, not a whole-unit lessons
+file. OG11/full original scenarios, W04 explorer, W05 actual-source sample,
+production certificate/deployment and national capacity gates remain open.
+
+[Final proof/plan/source/contracts/repository checks](../../../evidence/P07/cache-final-checks/20261020T103927.563601Z/report.json) record the actual final outcome. Passed application inventories were not repeated.
+
+[Final proof/plan/source/contracts/repository checks](../../../evidence/P07/cache-final-checks/20261020T104046.533396Z/report.json) record the actual final outcome. Passed application inventories were not repeated.
+
+## P07-W04 — Verified public postal maps implementation
+
+The product workspace now searches six-digit country-qualified PINs, selects
+canonical polygons from map clicks and offers equivalent keyboard/list actions.
+Selected geometry is blue, exact edges teal and optional corner contacts orange
+with dashed outlines. The sidebar shows API lengths, source dates/release and
+loaded/total counts. It requests 16 explicit inline GeoJSON neighbours per page,
+pinned to the lookup release, and rejects changed graph/release identities,
+duplicate/inconsistent pages and unavailable geometry without substituting MVT.
+Positive lengths below 0.01 m remain visible as `<0.01 m`.
+
+New searches/corner toggles cancel prior requests and advance a generation guard.
+Late responses cannot restore old selections. Style/load/idle installation and
+map retry restore canonical source data. Coordinate picking takes priority over
+postal polygon selection; postal point picking offers ambiguous candidates and
+preserves incomplete coverage instead of declaring an empty result. Public
+postal requests omit account cookies, verified with an HTTP-only canary.
+
+The runner uses the actual Go postal handler/store and a disposable capped
+PostGIS fixture. The existing P04 fixture setup is extended by an authored read
+model with 17 edge neighbours and one corner; this is not another graph-builder
+or source-admission claim. The actual graph builder remains separately verified
+by W02. Native production handlers/stores and private/authentication behavior
+are unchanged. No active release or existing preview is reset.
+
+[Canonical proof](../../../evidence/P07/P07-W04/manifest.json) contains actual
+commands and SHA-256 identifiers. Final fresh root/subpath explorer matrices
+pass 80/80 cells, map regressions 120/120 and foundation 70/70. CI passes 67
+ordinary Go methods; seven model checks pass. Current postal/cache/graph and
+other native proof is retained in its measured scope, with explicit reuse of
+unchanged lifecycle functionality after the picker-only UI edit. Reviewed
+current desktop/Android/iOS screenshot pixels exactly equal the manual visual
+review after that interaction correction. Emulation does not prove physical
+touch, and original full scenario statuses are preserved.
+
+Observed failures and corrections are retained in the proof: internal-network
+fixture publication prevented readiness; sandboxed Chromium failed before any
+test; the first point oracle assumed complete-empty despite incomplete fixture
+coverage; WebKit could miss initial layer installation; a solid corner outline
+under dashed paint weakened the dash pattern; coordinate picking could also
+select a postal polygon. The final implementation fixes these UI issues and
+regressions cover them. Type/visual-harness setup failures and concurrent
+resource/changed-input collection failures are separate from passing product
+cases. Final browser acceptance is serial; previous runs remain immutable.
+
+W05 actual India review still waits on P04-W06/G-POSTAL-SOURCE. The existing
+[OG02 source responsibility](../../01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/human-responsibility.md)
+remains parked by the user; no new human action is requested. Full source,
+rights, coverage, physical-device, original-scenario and production acceptance
+remain open. OG11 is unfinished and has no whole-unit lessons file. The next
+safe maps work is P07-W06 / OG12 bounded spatial relation domain engineering,
+with private/authentication restrictions preserved.
+
+[Final proof/plan/source/contracts/repository checks](../../../evidence/P07/explorer-final-checks/20261020T112835.193340Z/report.json) record the actual final outcome. Passed application inventories were not repeated.
+
+The first final dependency check correctly rejected a full `locally_verified` W04 status while P06-W04 full acceptance is deferred. [Classification correction](../../../evidence/P07/explorer-classification/20261020T113058.276436Z/context.json) records W04 as `in_progress` with `maps_implementation.status=verified`, preserving the full dependency graph and gates. Application code and the 270 passing browser cells are unchanged.
+
+[Final proof/plan/source/contracts/repository checks](../../../evidence/P07/explorer-final-checks/20261020T113658.909314Z/report.json) record the actual final outcome. Passed application inventories were not repeated.

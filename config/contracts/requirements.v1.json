@@ -1,0 +1,1114 @@
+{
+  "schema_version": 1,
+  "contract_revision": "1.0.0",
+  "owner": "OG01",
+  "status": "adopted_for_engineering",
+  "authority": "User authorised main-plan implementation on 2026-10-19. Main-plan engineering defaults adopted; production facts and spend remain externally gated. Supplemental plan is separate and not activated.",
+  "source_sha256": {
+    "Self-Hosted Maps Server Prompt.md": "ef72a08b1a05a71d391ed4e639a899b2c20db3de952c839b4a9488d13b90ca4b",
+    "maps-deep-research-report.md": "d2f5871126b822207b99dfe619fd36a7ffa4165cc9307f3b0fc1f959cf15ce82"
+  },
+  "confirmed_decisions": {
+    "audience": "Public map with approved editors",
+    "metadata": "Arbitrary descriptive custom fields; construction responsibility is an example, not a required schema.",
+    "phase_structure": "One folder per phase with plan.md, checklist.md and validation.md; mistakes_and_improvements.md created only after phase implementation is complete."
+  },
+  "requirements": [
+    {
+      "id": "R01",
+      "description": "Operator-controlled map/routing runtime and local assets",
+      "source_priority": "Core, lines 5–14",
+      "phase_mapping": "P02–P06, P15",
+      "acceptance_suite": "Offline-runtime network audit, reproducible environment",
+      "origin": "original_brief",
+      "implementation_owner_ids": [
+        "OG03",
+        "OG04",
+        "OG05",
+        "OG06",
+        "OG08",
+        "OG09",
+        "OG10",
+        "OG27",
+        "OG29",
+        "OG30",
+        "OG31",
+        "OG32",
+        "OG33"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "R02",
+      "description": "India-first supported geography with reusable country model",
+      "source_priority": "Core, 28–32",
+      "phase_mapping": "P00–P04, P16",
+      "acceptance_suite": "COV suite and second-country contract fixture",
+      "origin": "original_brief",
+      "implementation_owner_ids": [
+        "OG01",
+        "OG02",
+        "OG03",
+        "OG04",
+        "OG06",
+        "OG34"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "R03",
+      "description": "Versioned source provenance, permissions and quality",
+      "source_priority": "Necessary production foundation",
+      "phase_mapping": "P01, P04, P13",
+      "acceptance_suite": "DATA manifests, rejection and rollback evidence",
+      "origin": "necessary_engineering_foundation",
+      "implementation_owner_ids": [
+        "OG02",
+        "OG06",
+        "OG07"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "R04",
+      "description": "Static basemap and dynamic MVT delivery through Martin",
+      "source_priority": "Core, 33–38",
+      "phase_mapping": "P02, P06",
+      "acceptance_suite": "TILE suite, decoder checks, cache headers",
+      "origin": "original_brief",
+      "implementation_owner_ids": [
+        "OG03",
+        "OG08",
+        "OG09",
+        "OG10",
+        "OG27"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "R05",
+      "description": "Streets, dark and terrain views; satellite extension contract",
+      "source_priority": "Core, 469–480",
+      "phase_mapping": "P06, P12, P17",
+      "acceptance_suite": "STYLE visual suite and capability discovery",
+      "origin": "original_brief",
+      "implementation_owner_ids": [
+        "OG08",
+        "OG09",
+        "OG10",
+        "OG16",
+        "OG17",
+        "OG18",
+        "OG24",
+        "OG25",
+        "OG26",
+        "OG27",
+        "OG35"
+      ],
+      "scope": "core_with_explicit_activation_gates"
+    },
+    {
+      "id": "R06",
+      "description": "Layer, POI, highway and state filtering",
+      "source_priority": "Core, 180–184, 473",
+      "phase_mapping": "P06, P12",
+      "acceptance_suite": "FILTER decoded-content and browser tests",
+      "origin": "original_brief",
+      "implementation_owner_ids": [
+        "OG08",
+        "OG09",
+        "OG10",
+        "OG16",
+        "OG17",
+        "OG18",
+        "OG24",
+        "OG25",
+        "OG26",
+        "OG27"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "R07",
+      "description": "PIN lookup and polygon display",
+      "source_priority": "Core, 39–46",
+      "phase_mapping": "P04, P07",
+      "acceptance_suite": "POSTAL states, source counts and display fixtures",
+      "origin": "original_brief",
+      "implementation_owner_ids": [
+        "OG06",
+        "OG11",
+        "OG12"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "R08",
+      "description": "Direct shared-edge neighbours and separate corner classification",
+      "source_priority": "Core, 292–296",
+      "phase_mapping": "P00, P04, P07",
+      "acceptance_suite": "GEO exact-topology suite",
+      "origin": "original_brief",
+      "implementation_owner_ids": [
+        "OG01",
+        "OG06",
+        "OG11",
+        "OG12"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "R09",
+      "description": "Shared-border lengths, precomputation and cache-backed reads",
+      "source_priority": "Core, 303–336",
+      "phase_mapping": "P07, P14",
+      "acceptance_suite": "GEO symmetry/length; PERF warm/cold",
+      "origin": "original_brief",
+      "implementation_owner_ids": [
+        "OG11",
+        "OG12",
+        "OG28"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "R10",
+      "description": "Neighbour explorer with selected polygon and sidebar",
+      "source_priority": "Core, 474",
+      "phase_mapping": "P07, P12",
+      "acceptance_suite": "E2E postal journey with decoded feature identities",
+      "origin": "original_brief",
+      "implementation_owner_ids": [
+        "OG11",
+        "OG12",
+        "OG16",
+        "OG17",
+        "OG18",
+        "OG24",
+        "OG25",
+        "OG26"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "R11",
+      "description": "Custom Polygon/MultiPolygon drawing, holes and vertex edits",
+      "source_priority": "Core, 47–49, 472",
+      "phase_mapping": "P02, P08",
+      "acceptance_suite": "EDITOR suite, canonical round-trip",
+      "origin": "original_brief",
+      "implementation_owner_ids": [
+        "OG03",
+        "OG13"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "R12",
+      "description": "Area names, structured addresses, categories and JSON attributes",
+      "source_priority": "Core, 434–448",
+      "phase_mapping": "P08",
+      "acceptance_suite": "AREA schema/CRUD/search/validation",
+      "origin": "original_brief",
+      "implementation_owner_ids": [
+        "OG13"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "R13",
+      "description": "Canonical geometry validation and geodesic area",
+      "source_priority": "Core, 414",
+      "phase_mapping": "P04, P08",
+      "acceptance_suite": "GEO invalid/ring/hole/metric fixtures",
+      "origin": "original_brief",
+      "implementation_owner_ids": [
+        "OG06",
+        "OG13"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "R14",
+      "description": "Resource-level authorisation and protected writes",
+      "source_priority": "Core, 411–455",
+      "phase_mapping": "P05, P08, P10",
+      "acceptance_suite": "AUTHZ actor×operation×visibility matrix",
+      "origin": "original_brief",
+      "implementation_owner_ids": [
+        "OG05",
+        "OG13",
+        "OG19",
+        "OG20",
+        "OG21",
+        "OG22",
+        "OG23"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "R15",
+      "description": "Live custom overlays and point-in-area queries",
+      "source_priority": "Core, 455, 465",
+      "phase_mapping": "P06, P08",
+      "acceptance_suite": "AREA revision refresh; boundary and ACL tests",
+      "origin": "original_brief",
+      "implementation_owner_ids": [
+        "OG08",
+        "OG09",
+        "OG10",
+        "OG13",
+        "OG27"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "R16",
+      "description": "Route calculation and turn instructions for selected modes",
+      "source_priority": "Core, 348–405",
+      "phase_mapping": "P02, P09",
+      "acceptance_suite": "ROUTE legality/profile/coverage corpus",
+      "origin": "original_brief",
+      "implementation_owner_ids": [
+        "OG03",
+        "OG14"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "R17",
+      "description": "Persistent routes with exact selected path and metadata",
+      "source_priority": "Core, 365–394",
+      "phase_mapping": "P10",
+      "acceptance_suite": "SAVED path identity, replay and mutation suite",
+      "origin": "original_brief",
+      "implementation_owner_ids": [
+        "OG19",
+        "OG20",
+        "OG21",
+        "OG22",
+        "OG23"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "R18",
+      "description": "Directed road association and graph-version-aware rebinding",
+      "source_priority": "Core, 356",
+      "phase_mapping": "P02, P10, P13",
+      "acceptance_suite": "MATCH continuity and release-switch fixtures",
+      "origin": "original_brief",
+      "implementation_owner_ids": [
+        "OG03",
+        "OG07",
+        "OG19",
+        "OG20",
+        "OG21",
+        "OG22",
+        "OG23"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "R19",
+      "description": "Authorised metadata enrichment on overlapping road segments",
+      "source_priority": "Core, 394, 404",
+      "phase_mapping": "P10",
+      "acceptance_suite": "Direction, ACL, duplicate and graph tests",
+      "origin": "original_brief",
+      "implementation_owner_ids": [
+        "OG19",
+        "OG20",
+        "OG21",
+        "OG22",
+        "OG23"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "R20",
+      "description": "Arbitrary custom metadata, optional templates, scoped history and provenance",
+      "source_priority": "User clarification supersedes contractor-only/costing interpretations",
+      "phase_mapping": "P02, P08, P10",
+      "acceptance_suite": "META field/schema/scope suite; ROAD section matching and publication",
+      "origin": "user_clarification",
+      "implementation_owner_ids": [
+        "OG03",
+        "OG13",
+        "OG19",
+        "OG20",
+        "OG21",
+        "OG22",
+        "OG23"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "R21",
+      "description": "Bounded matching, matrix, isochrone, stop ordering and data-gated route elevation profiling",
+      "source_priority": "Core bounded capabilities, 19/353; elevation is source-narrative capability with DEM gate",
+      "phase_mapping": "P09, P12",
+      "acceptance_suite": "ADV limits, unreachable cells, trace/noise and elevation alignment/units/no-data tests",
+      "origin": "original_brief",
+      "implementation_owner_ids": [
+        "OG14",
+        "OG16",
+        "OG17",
+        "OG18",
+        "OG24",
+        "OG25",
+        "OG26"
+      ],
+      "scope": "core_with_explicit_activation_gates"
+    },
+    {
+      "id": "R22",
+      "description": "Measured tile/API/browser performance under concurrency",
+      "source_priority": "Core, 91–95, 286, 493",
+      "phase_mapping": "P14",
+      "acceptance_suite": "PERF reports with versions/hardware/workload",
+      "origin": "original_brief",
+      "implementation_owner_ids": [
+        "OG28"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "R23",
+      "description": "Secure repeatable deployment and health/readiness",
+      "source_priority": "Core/production foundation",
+      "phase_mapping": "P03, P05, P13, P15",
+      "acceptance_suite": "CI, deployment and least-privilege evidence",
+      "origin": "necessary_engineering_foundation",
+      "implementation_owner_ids": [
+        "OG04",
+        "OG05",
+        "OG07",
+        "OG29",
+        "OG30",
+        "OG31",
+        "OG32",
+        "OG33"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "R24",
+      "description": "Monitoring, backup, restore and operational runbooks",
+      "source_priority": "Necessary production foundation",
+      "phase_mapping": "P03, P13–P15",
+      "acceptance_suite": "OPS drills, PITR restore, on-call simulation",
+      "origin": "necessary_engineering_foundation",
+      "implementation_owner_ids": [
+        "OG04",
+        "OG07",
+        "OG28",
+        "OG29",
+        "OG30",
+        "OG31",
+        "OG32",
+        "OG33"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "R25",
+      "description": "Resumable evidence-backed development records",
+      "source_priority": "Core harness intent, 63–105",
+      "phase_mapping": "P00, P03 and all",
+      "acceptance_suite": "Valid task graph and evidence manifests",
+      "origin": "original_brief",
+      "implementation_owner_ids": [
+        "OG01",
+        "OG04"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "R26",
+      "description": "Global-country expansion without rewriting core domains",
+      "source_priority": "Core future, 495–497",
+      "phase_mapping": "P16",
+      "acceptance_suite": "Country contract, antimeridian and compatibility proof",
+      "origin": "original_brief",
+      "implementation_owner_ids": [
+        "OG34"
+      ],
+      "scope": "future_extension"
+    },
+    {
+      "id": "R27",
+      "description": "Licensed satellite/hybrid activation",
+      "source_priority": "Core future, 37, 480",
+      "phase_mapping": "P17",
+      "acceptance_suite": "Imagery rights, ingestion, visual and cost evidence",
+      "origin": "original_brief",
+      "implementation_owner_ids": [
+        "OG35"
+      ],
+      "scope": "future_extension"
+    },
+    {
+      "id": "R28",
+      "description": "Basic place/address search and forward/reverse geocoding; advanced prefix autocomplete separately gated",
+      "source_priority": "Recommended core after hosting audit; informed by companion",
+      "phase_mapping": "P11, P12, P15",
+      "acceptance_suite": "SEARCH relevance, coverage, privacy and route-endpoint selection",
+      "origin": "hosting_recommendation",
+      "implementation_owner_ids": [
+        "OG15",
+        "OG16",
+        "OG17",
+        "OG18",
+        "OG24",
+        "OG25",
+        "OG26",
+        "OG29",
+        "OG30",
+        "OG31",
+        "OG32",
+        "OG33"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "R29",
+      "description": "Rich sharing, publication and registered-user creation",
+      "source_priority": "Companion expansion; core ownership required",
+      "phase_mapping": "P05, P08, P10, P12",
+      "acceptance_suite": "Share/revoke and moderation decisions",
+      "origin": "mixed_brief_and_companion",
+      "implementation_owner_ids": [
+        "OG05",
+        "OG13",
+        "OG16",
+        "OG17",
+        "OG18",
+        "OG19",
+        "OG20",
+        "OG21",
+        "OG22",
+        "OG23",
+        "OG24",
+        "OG25",
+        "OG26"
+      ],
+      "scope": "core_with_explicit_activation_gates"
+    },
+    {
+      "id": "R30",
+      "description": "Localised names, mobile access and accessible workflows",
+      "source_priority": "Core quality/companion expansion",
+      "phase_mapping": "P06, P12, P15",
+      "acceptance_suite": "Language/font and keyboard/mobile evidence",
+      "origin": "mixed_brief_and_companion",
+      "implementation_owner_ids": [
+        "OG08",
+        "OG09",
+        "OG10",
+        "OG16",
+        "OG17",
+        "OG18",
+        "OG24",
+        "OG25",
+        "OG26",
+        "OG27",
+        "OG29",
+        "OG30",
+        "OG31",
+        "OG32",
+        "OG33"
+      ],
+      "scope": "core_with_explicit_activation_gates"
+    },
+    {
+      "id": "R31",
+      "description": "Traffic-aware ETA and public-transit routing",
+      "source_priority": "Optional source-dependent extension",
+      "phase_mapping": "P12 design only",
+      "acceptance_suite": "Feed rights, calibration and feature-specific acceptance",
+      "origin": "original_brief",
+      "implementation_owner_ids": [
+        "OG16",
+        "OG17",
+        "OG18",
+        "OG24",
+        "OG25",
+        "OG26"
+      ],
+      "scope": "future_extension"
+    },
+    {
+      "id": "R32",
+      "description": "Coordinated data/graph/tiles and schema updates",
+      "source_priority": "Necessary production foundation",
+      "phase_mapping": "P04, P13",
+      "acceptance_suite": "RELEASE compatibility, rollback and revocation",
+      "origin": "necessary_engineering_foundation",
+      "implementation_owner_ids": [
+        "OG06",
+        "OG07"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "R33",
+      "description": "Documented versioned hosting assets, independent-client integration, headers and scoped client access",
+      "source_priority": "Recommended core hosting contract",
+      "phase_mapping": "P03, P05, P06, P13, P15",
+      "acceptance_suite": "HOST independent-client, headers, schema and credential/quota suite",
+      "origin": "hosting_recommendation",
+      "implementation_owner_ids": [
+        "OG04",
+        "OG05",
+        "OG07",
+        "OG08",
+        "OG09",
+        "OG10",
+        "OG27",
+        "OG29",
+        "OG30",
+        "OG31",
+        "OG32",
+        "OG33"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "R34",
+      "description": "Explicit map controls, current-location consent, coordinate picking, view links and browser matrix",
+      "source_priority": "Recommended core map usability",
+      "phase_mapping": "P06, P12, P14",
+      "acceptance_suite": "MAPCTRL and browser/mobile compatibility journeys",
+      "origin": "hosting_recommendation",
+      "implementation_owner_ids": [
+        "OG08",
+        "OG09",
+        "OG10",
+        "OG16",
+        "OG17",
+        "OG18",
+        "OG24",
+        "OG25",
+        "OG26",
+        "OG27",
+        "OG28"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "R35",
+      "description": "Road/POI feature details and bounded category/location discovery from owned data",
+      "source_priority": "Recommended core exploration",
+      "phase_mapping": "P04, P06, P11, P12",
+      "acceptance_suite": "POI stable-ID/detail/category/limit/coverage suite",
+      "origin": "hosting_recommendation",
+      "implementation_owner_ids": [
+        "OG06",
+        "OG08",
+        "OG09",
+        "OG10",
+        "OG15",
+        "OG16",
+        "OG17",
+        "OG18",
+        "OG24",
+        "OG25",
+        "OG26",
+        "OG27"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "R36",
+      "description": "Source/layer/style inventory, preview, admission, publish and rollback administration",
+      "source_priority": "Recommended core hosting operations",
+      "phase_mapping": "P06, P12, P13, P15",
+      "acceptance_suite": "CATALOG authorised lifecycle and failure/reversion suite",
+      "origin": "hosting_recommendation",
+      "implementation_owner_ids": [
+        "OG07",
+        "OG08",
+        "OG09",
+        "OG10",
+        "OG16",
+        "OG17",
+        "OG18",
+        "OG24",
+        "OG25",
+        "OG26",
+        "OG27",
+        "OG29",
+        "OG30",
+        "OG31",
+        "OG32",
+        "OG33"
+      ],
+      "scope": "core"
+    },
+    {
+      "id": "R37",
+      "description": "Explicit authorised routing customisation: vehicle/profile limits, polygon exclusions and validated road preference/cost controls",
+      "source_priority": "Original file, lines 19, 50, 393–394; separate from arbitrary descriptive fields",
+      "phase_mapping": "P02, P09, P10, P15",
+      "acceptance_suite": "POLICY pre-pathfinding two-corridor, restriction, ACL and graph-release tests",
+      "origin": "original_brief",
+      "implementation_owner_ids": [
+        "OG03",
+        "OG14",
+        "OG19",
+        "OG20",
+        "OG21",
+        "OG22",
+        "OG23",
+        "OG29",
+        "OG30",
+        "OG31",
+        "OG32",
+        "OG33"
+      ],
+      "scope": "core"
+    }
+  ],
+  "requested_features": [
+    {
+      "id": "U01",
+      "feature": "Self-hosted mapping/routing with operator-controlled runtime data/assets",
+      "source": "Lines 5–14, 65",
+      "work_mapping": "R01; P03-W03, P06-W01–W06",
+      "acceptance": "Independent client renders; no production dependency on public third-party map/font/geocoder services",
+      "scope": "core"
+    },
+    {
+      "id": "U02",
+      "feature": "India-first initial deployment and validated Indian data",
+      "source": "28–30, 65, 133",
+      "work_mapping": "R02/R03; P01-W02–W05, P04-W06, P15-W04",
+      "acceptance": "Actual admitted source coverage and India acceptance, not synthetic fixtures counted as national data",
+      "scope": "core"
+    },
+    {
+      "id": "U03",
+      "feature": "Architecture extensible to other countries/global coverage",
+      "source": "30, 495–497",
+      "work_mapping": "R02/R26; P16-W01–W04",
+      "acceptance": "Second-country/code/coverage and antimeridian tests; real expansion gated by data/rights/capacity",
+      "scope": "future_activation"
+    },
+    {
+      "id": "U04",
+      "feature": "WGS84 canonical geometry and Web Mercator tile derivatives",
+      "source": "30, 132, 153–159",
+      "work_mapping": "R02/R04/R13; P04-W02/W03, P06-W01",
+      "acceptance": "Correct CRS/order/metric calculations; display derivatives do not replace canonical shapes",
+      "scope": "core"
+    },
+    {
+      "id": "U05",
+      "feature": "Martin/PostGIS plus MBTiles/PMTiles serving",
+      "source": "9, 20, 179–184",
+      "work_mapping": "R04; P02-W01/W02, P06-W01/W02",
+      "acceptance": "Supported locked versions, actual archive/dynamic sources and decoded tiles",
+      "scope": "core"
+    },
+    {
+      "id": "U06",
+      "feature": "Roads, landcover/landuse, water, buildings, labels and POIs",
+      "source": "35, 162, 473",
+      "work_mapping": "R04/R06; P04-W04, P06-W01/W03/W04",
+      "acceptance": "Agreed cartographic layers, properties and zoom behaviour render correctly",
+      "scope": "core"
+    },
+    {
+      "id": "U07",
+      "feature": "Static basemap combined with live/dynamic overlays",
+      "source": "33–38, 480",
+      "work_mapping": "R04/R15; P06-W02/W05",
+      "acceptance": "Immutable basemap independent of user edits; committed overlays refresh correctly",
+      "scope": "core"
+    },
+    {
+      "id": "U08",
+      "feature": "Filter PINs, custom borders, POIs and highway classes",
+      "source": "181, 473",
+      "work_mapping": "R06; P06-W04/W06",
+      "acceptance": "Layer/filter UI and decoded server content agree; no ACL bypass",
+      "scope": "core"
+    },
+    {
+      "id": "U09",
+      "feature": "State/administrative filtering",
+      "source": "181, 473",
+      "work_mapping": "R06; P04-W02, P06-W04",
+      "acceptance": "Real administrative identifiers/geometry; consistent filter results",
+      "scope": "core"
+    },
+    {
+      "id": "U10",
+      "feature": "Standard streets, dark and terrain/topographic views",
+      "source": "473",
+      "work_mapping": "R05; P06-W03, P12-W02",
+      "acceptance": "Complete styles; terrain uses admitted elevation-derived content",
+      "scope": "core"
+    },
+    {
+      "id": "U11",
+      "feature": "Map interaction across UI zoom 0–22",
+      "source": "35 and embedded zoom expressions",
+      "work_mapping": "R04/R22/R34; P06-W06, P14-W05",
+      "acceptance": "Usable declared detail/overzoom throughout range; no claim that every level has native source precision",
+      "scope": "core"
+    },
+    {
+      "id": "U12",
+      "feature": "Satellite view extensibility and toggle",
+      "source": "37, 183, 480",
+      "work_mapping": "R05/R27; P12-W02, P17-W01–W04",
+      "acceptance": "Honest unavailable state first; licensed raster activation and visual acceptance later",
+      "scope": "future_activation"
+    },
+    {
+      "id": "U13",
+      "feature": "DEM/hillshade and future 3D-terrain compatibility",
+      "source": "37, 497",
+      "work_mapping": "R05/R27; P12-W02, P17",
+      "acceptance": "Correct raster-dem encoding/no-data; advanced 3D is a separately tested future activation",
+      "scope": "core_dem_gated_with_future_3d_extension"
+    },
+    {
+      "id": "U14",
+      "feature": "Ingest postal polygons and state/district data",
+      "source": "133, 162",
+      "work_mapping": "R03/R07; P01-W02/W03, P04-W02/W03",
+      "acceptance": "Original provenance, release counts, office/PIN distinction and quality report",
+      "scope": "core"
+    },
+    {
+      "id": "U15",
+      "feature": "Search/click a PIN and display its boundary",
+      "source": "474, 490",
+      "work_mapping": "R07/R10; P07-W01/W04/W05",
+      "acceptance": "Selected real feature, source/date, missing/incomplete states and sidebar",
+      "scope": "core"
+    },
+    {
+      "id": "U16",
+      "feature": "Identify directly connecting border neighbours",
+      "source": "39–45, 292–294",
+      "work_mapping": "R08/R09; P07-W02/W05",
+      "acceptance": "Exact shared-edge fixtures and reviewed India pairs pass",
+      "scope": "core"
+    },
+    {
+      "id": "U17",
+      "feature": "Separate shared-edge versus corner-touch relationships",
+      "source": "294, 296",
+      "work_mapping": "R08; P07-W01/W02",
+      "acceptance": "Corner option explicit and absent from default edge-only set",
+      "scope": "core"
+    },
+    {
+      "id": "U18",
+      "feature": "Shared border lengths in metres",
+      "source": "294, 307, 322",
+      "work_mapping": "R09; P07-W02/W04",
+      "acceptance": "True common line measured geodesically; no buffered-proximity length substituted",
+      "scope": "core"
+    },
+    {
+      "id": "U19",
+      "feature": "Detect and handle survey gaps/slivers/overlaps",
+      "source": "45, 293, 329–330",
+      "work_mapping": "R03/R08; P04-W03, P07-W02",
+      "acceptance": "Invalidity and metre-based near-contact findings retained; proposed separation from exact neighbours documented",
+      "scope": "core"
+    },
+    {
+      "id": "U20",
+      "feature": "Precomputed adjacency, cache and database fallback",
+      "source": "45, 336",
+      "work_mapping": "R09; P07-W02/W03, P14-W02",
+      "acceptance": "Equivalent versioned answers warm/cold/cache-down; no stale release pairing",
+      "scope": "core"
+    },
+    {
+      "id": "U21",
+      "feature": "JSON/GeoJSON neighbour results with geometry option",
+      "source": "296, 336",
+      "work_mapping": "R07–R10; P07-W01/W03/W06",
+      "acceptance": "Actual bounded inline geometry/FeatureCollection when requested; links additional, not silent substitutes; typed complexity/pagination/release tests",
+      "scope": "core"
+    },
+    {
+      "id": "U22",
+      "feature": "Point lookup for postal/custom areas and address information",
+      "source": "413, 455",
+      "work_mapping": "R07/R12/R15; P07-W01, P08-W04",
+      "acceptance": "Boundary-inclusive declared semantics, permitted records only and explicit ambiguity",
+      "scope": "core"
+    },
+    {
+      "id": "U23",
+      "feature": "Draw polygons, edit vertices and cut holes",
+      "source": "49, 472",
+      "work_mapping": "R11; P02-W03, P08-W03",
+      "acceptance": "Holes/parts/undo/touch and save/reload preserve intended geometry",
+      "scope": "core"
+    },
+    {
+      "id": "U24",
+      "feature": "Real-time area preview while drawing",
+      "source": "49, 481",
+      "work_mapping": "R13; P08-W02/W03",
+      "acceptance": "Client preview updates; server canonical geodesic area returned and displayed",
+      "scope": "core"
+    },
+    {
+      "id": "U25",
+      "feature": "Validate topology, repair/reject invalid shapes and normalise orientation",
+      "source": "414",
+      "work_mapping": "R13; P04-W03, P08-W02/W03",
+      "acceptance": "Invalid shapes diagnosed; repair preview accepted before changing meaning",
+      "scope": "core"
+    },
+    {
+      "id": "U26",
+      "feature": "Custom-area create/read/edit/delete and persistence",
+      "source": "413, 434–448",
+      "work_mapping": "R11/R14/R15; P08-W01/W04–W06",
+      "acceptance": "Restart/reload, stale edit, deletion/archive and authorised retrieval pass",
+      "scope": "core"
+    },
+    {
+      "id": "U27",
+      "feature": "Custom area name, structured/formatted address and category",
+      "source": "434–448, 475",
+      "work_mapping": "R12; P08-W01/W03",
+      "acceptance": "Typed common fields plus canonical record retrieval/export",
+      "scope": "core"
+    },
+    {
+      "id": "U28",
+      "feature": "Arbitrary JSON/custom attributes",
+      "source": "373, 438, 440, 475–476; user clarification",
+      "work_mapping": "R20; P08-W01, P10-W01/W03",
+      "acceptance": "Template-free unrelated fields work without code or DB migration; limits explicit",
+      "scope": "core"
+    },
+    {
+      "id": "U29",
+      "feature": "Public map plus approved editors/admin roles and protected mutations",
+      "source": "411–455; user confirmation",
+      "work_mapping": "R14/R29; P05-W01–W05",
+      "acceptance": "Anonymous/viewer/editor A/editor B/publisher matrix passes",
+      "scope": "core"
+    },
+    {
+      "id": "U30",
+      "feature": "Public/private/role-restricted visibility",
+      "source": "238, 441, 455",
+      "work_mapping": "R14; P05-W03/W05, P06-W05",
+      "acceptance": "Server-derived identity and resource grants protect API/tile/search/export/history",
+      "scope": "core"
+    },
+    {
+      "id": "U31",
+      "feature": "New custom borders appear without rebuilding basemap",
+      "source": "49, 465",
+      "work_mapping": "R15; P06-W05, P08-W05",
+      "acceptance": "Committed edit visible to permitted users by revision refresh; no stale private cache",
+      "scope": "core"
+    },
+    {
+      "id": "U32",
+      "feature": "Multi-profile routing: auto/truck/bicycle/pedestrian",
+      "source": "19, 118, 476",
+      "work_mapping": "R16; P09-W02/W04/W06",
+      "acceptance": "Actual supported profiles, restriction/vehicle corpus and no silent fallback to car",
+      "scope": "core"
+    },
+    {
+      "id": "U33",
+      "feature": "Route polylines, turn-by-turn maneuvers and metrics",
+      "source": "394, 476, 492",
+      "work_mapping": "R16; P09-W05/W06",
+      "acceptance": "Path, narrative, distance and duration refer to the same result/release",
+      "scope": "core"
+    },
+    {
+      "id": "U34",
+      "feature": "Origin, destination and optional ordered waypoints",
+      "source": "393, 476",
+      "work_mapping": "R16/R17; P09-W02/W05, P10-W04",
+      "acceptance": "Snapping/coverage/order validated; chosen route retained",
+      "scope": "core"
+    },
+    {
+      "id": "U35",
+      "feature": "Map matching and road/edge location",
+      "source": "353, 393",
+      "work_mapping": "R18/R21; P02-W04, P09-W02, P12-W03",
+      "acceptance": "Matching/locate adapters with continuity, ambiguity, quotas and correct graph context",
+      "scope": "core"
+    },
+    {
+      "id": "U36",
+      "feature": "Persist metadata for a particular origin-to-destination route",
+      "source": "355, 365–394",
+      "work_mapping": "R17/R20; P10-W01/W04",
+      "acceptance": "Stable route ID, exact selected path revision and metadata survive reload",
+      "scope": "core"
+    },
+    {
+      "id": "U37",
+      "feature": "Bind route metadata to traversed directed graph edges",
+      "source": "356, 383–393",
+      "work_mapping": "R18/R19; P02-W05, P10-W02/W06",
+      "acceptance": "Directed ordered fractions, graph release and reviewed rebinding; no bare ID reuse",
+      "scope": "core"
+    },
+    {
+      "id": "U38",
+      "feature": "Show relevant metadata on future routes using the same road segments",
+      "source": "394, 404, 481",
+      "work_mapping": "R19; P10-W05",
+      "acceptance": "Exact matched intervals and permissions; parallel/crossing roads do not inherit records",
+      "scope": "core"
+    },
+    {
+      "id": "U39",
+      "feature": "Explicit supported route customisation/constraints",
+      "source": "19, 50, 393–394",
+      "work_mapping": "R37; P02-W08, P09-W04, P10-W07",
+      "acceptance": "Native vehicle/profile/exclusion/cost controls tested before pathfinding; no arbitrary-field auto-execution",
+      "scope": "core"
+    },
+    {
+      "id": "U40",
+      "feature": "Time/distance matrices",
+      "source": "19, 353",
+      "work_mapping": "R21; P09-W02, P12-W03",
+      "acceptance": "Correct units/order/unreachable cells, request limits and coverage proof",
+      "scope": "core"
+    },
+    {
+      "id": "U41",
+      "feature": "Reachable isochrones",
+      "source": "19, 353",
+      "work_mapping": "R21; P12-W03",
+      "acceptance": "Declared mode/time/distance and valid coverage; visual clipping alone not sufficient",
+      "scope": "core"
+    },
+    {
+      "id": "U42",
+      "feature": "Bounded stop-order/optimised-route capability",
+      "source": "19, 353",
+      "work_mapping": "R21; P12-W03",
+      "acceptance": "Explicit small-route semantics/limits; no implied fleet/time-window optimiser",
+      "scope": "core"
+    },
+    {
+      "id": "U43",
+      "feature": "Transit/traffic extensibility described with the routing engine",
+      "source": "19 and later source roadmap",
+      "work_mapping": "R31; P12 design, separate data activation",
+      "acceptance": "No transit/traffic availability claim without real feeds/rights/quality",
+      "scope": "future_activation"
+    },
+    {
+      "id": "U44",
+      "feature": "Low-latency tiles/queries/routing and smooth map interaction",
+      "source": "5, 91–95, 286, 346, 405, 489",
+      "work_mapping": "R22; P14-W01–W06",
+      "acceptance": "Source goals retained; precise workload/boundary measured; missing numeric operands not invented",
+      "scope": "core"
+    },
+    {
+      "id": "U45",
+      "feature": "End-to-end browser validation and 500-rps mixed-load check",
+      "source": "485–493",
+      "work_mapping": "R22/R25; P12-W06, P14-W03, P15-W07",
+      "acceptance": "Real dependency journeys; declared 500-rps mixture plus stress/soak/correctness/security checks",
+      "scope": "core"
+    },
+    {
+      "id": "U46",
+      "feature": "Containers, health checks, separated domains and clean interfaces",
+      "source": "65, 69–84, 107–121",
+      "work_mapping": "R23/R25; P03-W01–W06",
+      "acceptance": "Minimal isolated services, dependency interfaces, migration and CI evidence",
+      "scope": "core"
+    },
+    {
+      "id": "U47",
+      "feature": "Persistent task/progress/decision/test records",
+      "source": "66–105",
+      "work_mapping": "R25; P00-W05, P03-W01/W05, P15-W07",
+      "acceptance": "Stable IDs, resumable state and evidence; document directives do not authorise implementation automatically",
+      "scope": "core"
+    },
+    {
+      "id": "U48",
+      "feature": "Global postal/country and archive expansion path",
+      "source": "138, 495–497",
+      "work_mapping": "R26/R32; P13/P16/P17",
+      "acceptance": "Country-qualified identity, release contracts and format/capacity tests",
+      "scope": "future_activation"
+    },
+    {
+      "id": "U49",
+      "feature": "Public map with approved editors",
+      "source": "Direct user reply",
+      "work_mapping": "R14/R29; P00-W02, P05-W02",
+      "acceptance": "Approved-editor scope enforced without allowing arbitrary public writes",
+      "scope": "core"
+    },
+    {
+      "id": "U50",
+      "feature": "Any metadata; construction is just an example",
+      "source": "Direct user correction",
+      "work_mapping": "R20; P10-W01/W03, META-01–META-03",
+      "acceptance": "No contractor-only schema; distinct arbitrary templates/plain records on correct subjects",
+      "scope": "core"
+    },
+    {
+      "id": "U51",
+      "feature": "Route/path elevation profiling, distinct from terrain styling",
+      "source": "Source narrative, line 19",
+      "work_mapping": "R05/R21; P12-W02/W03",
+      "acceptance": "Data-gated source/datum/units, path/sample alignment, void/no-data/limits and honest precision; not an unconditional six-phase checklist promise",
+      "scope": "core_dem_gated_with_future_3d_extension"
+    },
+    {
+      "id": "U52",
+      "feature": "Authenticated ad-hoc spatial-touch/relation analysis",
+      "source": "Source line 336",
+      "work_mapping": "R08/R13/R14; P07-W06",
+      "acceptance": "Bounded explicit shapes/source candidates; exact relations, ACL/invalidity/metric/complexity tests; no unbounded join or canonical graph mutation",
+      "scope": "core"
+    }
+  ],
+  "future_capabilities": {
+    "country_expansion": {
+      "state": "not_activated",
+      "gate": "P16 acceptance and admitted country data"
+    },
+    "satellite_hybrid": {
+      "state": "not_activated",
+      "gate": "G-IMAGERY-RIGHTS-BUDGET and P17 acceptance"
+    },
+    "advanced_3d": {
+      "state": "not_activated",
+      "gate": "separate client/DEM quality, device and resource acceptance"
+    },
+    "traffic_transit": {
+      "state": "not_activated",
+      "gate": "licensed feeds, calibration and feature acceptance"
+    },
+    "advanced_autocomplete": {
+      "state": "not_activated",
+      "gate": "separate supplemental RS08 activation; core submit search remains required"
+    }
+  },
+  "production_ready": false
+}

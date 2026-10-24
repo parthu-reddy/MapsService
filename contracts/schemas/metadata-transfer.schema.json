@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maps.local/schemas/metadata-transfer.v1.json",
+  "title": "Single metadata record transfer v1",
+  "description": "Inert current content only. Go additionally enforces duplicate keys, exact number/Unicode and expanded/canonical byte limits. Domain adapters validate context under current authority; schema validation cannot admit ownership, publication, a graph, geometry or a path. Context is the exact road binding, area geometry summary, or saved-path hash plus annotation scope. Complete transfer is at most 131072 bytes; context and record are each at most 65536 bytes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "source_key", "record", "context"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "source_key": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"},
+    "record": {"$ref": "https://maps.local/schemas/metadata-record.v1.json"},
+    "context": {"type": "object"}
+  }
+}

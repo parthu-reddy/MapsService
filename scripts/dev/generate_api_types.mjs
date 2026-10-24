@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
+const require=createRequire(path.join(root,'tools/api-types/package.json'));
+const {default:openapiTS,astToString}=require('openapi-typescript');
+const spec=path.join(root,'contracts/openapi/maps-v1.json');
+const generated=astToString(await openapiTS(new URL('file://'+spec)));
+fs.writeFileSync(path.join(root,'apps/web/src/api-schema.d.ts'),generated);
+console.log('Generated TypeScript from contracts/openapi/maps-v1.json');

@@ -1,0 +1,16 @@
+{
+  "version": "search-index-v1",
+  "engine_image": "mediagis/nominatim:5.3@sha256:71ffe5c57d253a00a1f28dc7cd5397f5e352802f9ed56366d065a20f1b43eb3a",
+  "platform": "linux/arm64",
+  "import_style": "full",
+  "tokenizer": "icu",
+  "replication": false,
+  "advanced_prefix": false,
+  "production_admitted": false,
+  "coverage_validated": false,
+  "fixture_bounds": [77.58, 12.96, 77.62, 13.0],
+  "canaries": [
+    {"query": "Meridian Test Cafe", "osm_type": "node", "osm_id": 101, "lon": 77.6, "lat": 12.98},
+    {"query": "Meridian Test Library", "osm_type": "node", "osm_id": 102, "lon": 77.61, "lat": 12.98}
+  ]
+}

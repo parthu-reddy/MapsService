@@ -1,0 +1,96 @@
+# OG02 — Implementation checklist
+
+**State:** in progress. W01 verified with 18 source-tool tests; real-source admission remains open.
+
+**New resource receipt:** separate directory CSV and boundary metadata PDF now
+received/preserved. Directory receipt is fulfilled; six inspector tests and the
+full-file inventory/independent reconciliation passed. W02 remains open for exact
+source/version/terms and applicable quality acceptance; remaining follow-up is
+parked by user. See [the findings](HumanResponsibility/directory-metadata-review-2026-10-19.md).
+
+- [x] Read the current folder, contracts, tracker and available completed-predecessor lessons.
+- [ ] Resolve prerequisite contract, source/permission/environment gates and independent fixtures.
+
+## Work packages
+
+- [x] **P01-W01 — Create source/resource/licence manifest schema and immutable storage convention**
+  - [x] Acceptance: Original and transformed objects cannot be confused; required fields validated.
+  - [x] Retain actual invocation, versions, observed results and evidence.
+- [ ] **P01-W02 — Acquire official postal directory/boundary resource and exact metadata/terms**
+  - [ ] Acceptance: Original bytes/hash obtained, or acquisition remains explicitly blocked; no fabricated pass.
+  - [ ] Retain actual invocation, versions, observed results and evidence.
+- [ ] **P01-W03 — Acquire approved coverage/political and administrative data**
+  - [ ] Acceptance: Product/version/terms and country coverage documented.
+  - [ ] Retain actual invocation, versions, observed results and evidence.
+- [ ] **P01-W04 — Admit OSM/auxiliary/DEM samples and define optional metadata import/source intake**
+  - [ ] Acceptance: Each source has a clear development/production role; free-form editor records need no construction-specific source.
+  - [ ] Retain actual invocation, versions, observed results and evidence.
+- [ ] **P01-W05 — Produce feasibility dossier: counts, sample geography, costs and source blockers**
+  - [ ] Acceptance: Each production dataset passes all four admission gates or is a named launch blocker.
+  - [ ] Retain actual invocation, versions, observed results and evidence.
+
+## Primary scenario execution
+
+- [ ] `P01-T001` — Complete source manifest preserves original identity; execute all variants.
+- [ ] `P01-T002` — Missing required provenance blocks admission; execute all variants.
+- [ ] `P01-T003` — Official access obstacle is recorded honestly; execute all variants.
+- [ ] `P01-T004` — Mirror does not inherit official authority; execute all variants.
+- [ ] `P01-T005` — Publicly downloadable source without derivative rights fails permission gate; execute all variants.
+- [ ] `P01-T006` — Terms change requires a new reviewed source version; execute all variants.
+- [ ] `P01-T007` — Same latest URL with new bytes creates a new object; execute all variants.
+- [ ] `P01-T008` — Interrupted download cannot become a complete source; execute all variants.
+- [ ] `P01-T009` — Concurrent duplicate acquisitions preserve one verified identity; execute all variants.
+- [ ] `P01-T010` — Tokens and access URLs stay out of committed manifests; execute all variants.
+- [ ] `P01-T011` — Directory offices are not equated with PIN polygons; execute all variants.
+- [ ] `P01-T012` — Mixed CRS and reversed coordinates remain feasibility findings; execute all variants.
+- [ ] `P01-T013` — Coverage product and political display roles are independent; execute all variants.
+- [ ] `P01-T014` — OSM extract requires complete dependencies; execute all variants.
+- [ ] `P01-T015` — DEM feasibility distinguishes colour theme from terrain; execute all variants.
+- [ ] `P01-T016` — Optional metadata source never restricts editor fields to construction; execute all variants.
+- [ ] `P01-T017` — Feasibility dossier reconciles source age and representative geography; execute all variants.
+- [ ] `P01-T018` — Source admission requires four independent gates; execute all variants.
+
+## Participating scenarios
+
+Coordinate the linked procedures in validation.md with their primary owners. Do not create a second test implementation or count one run twice.
+
+## Closeout
+
+- [ ] Review participating regressions, recovery and all applicable external gates.
+- [ ] Preserve failures and record pass/fail/blocked truthfully.
+- [ ] Update implementation progress and source milestone acceptance references.
+- [ ] After actual whole-unit completion, record observed mistakes and improvements.
+
+Actual evidence and limitations: [implementation.md](implementation.md). The 18 tool tests are not a claim that all source-dependent scenario acceptance or production data gates passed.
+
+## Latest partial evidence, without closing work packages
+
+- Postal candidates: 11 uploaded files preserved, all copy hashes verified;
+  two GeoJSON inventories, selected actual PostGIS checks and uploaded archive
+  interoperability complete. Exact official provenance/terms/dates, directory
+  and full quality remain open; P01-W02 is not accepted.
+- Political/coverage acquisition: deferred by direct user instruction on
+  2026-10-19. No current human submission requested; P01-W03 and its production
+  gate are not accepted or silently cancelled.
+- Actual OSM: new tiny reference-complete returned set and bounded native engine
+  experiments recorded. DEM/auxiliary/full-source rights/quality remain open;
+  P01-W04 is not accepted. The dossier is updated as partial P01-W05 evidence.
+- Five Go source-inspector tests passed; these are engineering tests, not
+  first-party service tests or all P01 scenario variants.
+
+See [detailed review and evidence](HumanResponsibility/source-review-2026-10-19.md).
+
+## Additional actual OSM receipt
+
+Seven raw OSM extracts supplied; dated publisher checksums, copy SHA-256 and all
+headers verified. Boundary tags confirmed in a bounded smallest-region scan.
+P01-W04 remains partial; no national build/admission or complete scenario closure.
+See [latest review](HumanResponsibility/osm-extract-review-2026-10-19.md).
+
+## Latest human instruction
+
+- [x] Inspect available local file/download metadata; preserve screenshot and hashes.
+- [x] Record the human's deferral of remaining official source-information/terms/date follow-up.
+- [ ] Admit the exact official source/version/rights/full quality; still open, not waived.
+
+Six Downloads counterparts match supplied bytes and retain WhereFroms. Directory purpose is explained; no new acquisition is requested now. See [the review](HumanResponsibility/download-properties-review-2026-10-19.md).

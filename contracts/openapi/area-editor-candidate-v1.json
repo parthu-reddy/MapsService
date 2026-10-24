@@ -1,0 +1,1947 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Unmounted area editor candidate",
+    "version": "1.0.0",
+    "description": "Read-only import, canonical validation and explicit repair preview. No private writes or product mount."
+  },
+  "paths": {
+    "/api/v1/area-editor/import": {
+      "post": {
+        "operationId": "candidateAreaEditorImport",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "format",
+                  "crs",
+                  "document"
+                ],
+                "properties": {
+                  "format": {
+                    "const": "maps-area-v1"
+                  },
+                  "crs": {
+                    "const": "EPSG:4326"
+                  },
+                  "document": {
+                    "title": "Unmounted custom area draft v1",
+                    "description": "An unvalidated private draft. Go additionally enforces UTF-8 byte budgets, unique JSON keys, safe numbers and metadata depth. This schema does not establish valid geometry or coverage. Authority and identifiers come from trusted application context.",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "name",
+                      "attributes",
+                      "geometry"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "category": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "address": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "formatted": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "house_number": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "street": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "locality": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "district": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "state": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "postal_code": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "country_iso": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "pattern": "^[A-Z]{2}$"
+                          }
+                        }
+                      },
+                      "attributes": {
+                        "type": "object",
+                        "maxProperties": 64,
+                        "description": "Template-free inert JSON. Missing, null, empty, false and zero differ. Removal uses a future explicit patch operation. Byte limit includes the implicit custom_area, generated UUID and revision-1 subject envelope."
+                      },
+                      "geometry": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "type",
+                          "coordinates"
+                        ],
+                        "properties": {
+                          "type": {
+                            "enum": [
+                              "Polygon",
+                              "MultiPolygon"
+                            ]
+                          },
+                          "coordinates": {
+                            "type": "array"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Read-only candidate result; no persisted revision or source admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "document",
+                    "metadata_json"
+                  ],
+                  "properties": {
+                    "document": {
+                      "title": "Unmounted custom area draft v1",
+                      "description": "An unvalidated private draft. Go additionally enforces UTF-8 byte budgets, unique JSON keys, safe numbers and metadata depth. This schema does not establish valid geometry or coverage. Authority and identifiers come from trusted application context.",
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "name",
+                        "attributes",
+                        "geometry"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "category": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "address": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "formatted": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "house_number": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "street": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "locality": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "district": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "state": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "postal_code": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "country_iso": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "pattern": "^[A-Z]{2}$"
+                            }
+                          }
+                        },
+                        "attributes": {
+                          "type": "object",
+                          "maxProperties": 64,
+                          "description": "Template-free inert JSON. Missing, null, empty, false and zero differ. Removal uses a future explicit patch operation. Byte limit includes the implicit custom_area, generated UUID and revision-1 subject envelope."
+                        },
+                        "geometry": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "type",
+                            "coordinates"
+                          ],
+                          "properties": {
+                            "type": {
+                              "enum": [
+                                "Polygon",
+                                "MultiPolygon"
+                              ]
+                            },
+                            "coordinates": {
+                              "type": "array"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "geometry": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "type",
+                        "coordinates"
+                      ],
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "Polygon",
+                            "MultiPolygon"
+                          ]
+                        },
+                        "coordinates": {
+                          "type": "array"
+                        }
+                      }
+                    },
+                    "summary": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "shape_sha256",
+                        "coverage_snapshot",
+                        "source_release",
+                        "coverage_release",
+                        "policy",
+                        "area_m2",
+                        "perimeter_m",
+                        "parts",
+                        "holes",
+                        "vertices"
+                      ],
+                      "properties": {
+                        "shape_sha256": {
+                          "type": "string",
+                          "pattern": "^sha256:[a-f0-9]{64}$"
+                        },
+                        "coverage_snapshot": {
+                          "type": "string",
+                          "pattern": "^sha256:[a-f0-9]{64}$"
+                        },
+                        "source_release": {
+                          "type": "string"
+                        },
+                        "coverage_release": {
+                          "type": "string"
+                        },
+                        "policy": {
+                          "type": "string"
+                        },
+                        "area_m2": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "perimeter_m": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "parts": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "holes": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "vertices": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    },
+                    "input_sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "metadata_json": {
+                      "type": "string",
+                      "description": "Canonical raw JSON members excluding name/geometry. Preserves accepted decimal metadata through browser edits/export."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Read-only candidate result; no persisted revision or source admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": 400,
+                      "maximum": 599
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Read-only candidate result; no persisted revision or source admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": 400,
+                      "maximum": 599
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Read-only candidate result; no persisted revision or source admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": 400,
+                      "maximum": 599
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Read-only candidate result; no persisted revision or source admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": 400,
+                      "maximum": 599
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Read-only candidate result; no persisted revision or source admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": 400,
+                      "maximum": 599
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Read-only candidate result; no persisted revision or source admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": 400,
+                      "maximum": 599
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Read-only candidate result; no persisted revision or source admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": 400,
+                      "maximum": 599
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Read-only candidate result; no persisted revision or source admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": 400,
+                      "maximum": 599
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/area-editor/validate": {
+      "post": {
+        "operationId": "candidateAreaEditorValidate",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "Unmounted custom area draft v1",
+                "description": "An unvalidated private draft. Go additionally enforces UTF-8 byte budgets, unique JSON keys, safe numbers and metadata depth. This schema does not establish valid geometry or coverage. Authority and identifiers come from trusted application context.",
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "attributes",
+                  "geometry"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "category": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "address": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "formatted": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "house_number": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "street": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "locality": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "district": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "state": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "postal_code": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "country_iso": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "pattern": "^[A-Z]{2}$"
+                      }
+                    }
+                  },
+                  "attributes": {
+                    "type": "object",
+                    "maxProperties": 64,
+                    "description": "Template-free inert JSON. Missing, null, empty, false and zero differ. Removal uses a future explicit patch operation. Byte limit includes the implicit custom_area, generated UUID and revision-1 subject envelope."
+                  },
+                  "geometry": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "type",
+                      "coordinates"
+                    ],
+                    "properties": {
+                      "type": {
+                        "enum": [
+                          "Polygon",
+                          "MultiPolygon"
+                        ]
+                      },
+                      "coordinates": {
+                        "type": "array"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Read-only candidate result; no persisted revision or source admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "document",
+                    "geometry",
+                    "summary",
+                    "metadata_json"
+                  ],
+                  "properties": {
+                    "document": {
+                      "title": "Unmounted custom area draft v1",
+                      "description": "An unvalidated private draft. Go additionally enforces UTF-8 byte budgets, unique JSON keys, safe numbers and metadata depth. This schema does not establish valid geometry or coverage. Authority and identifiers come from trusted application context.",
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "name",
+                        "attributes",
+                        "geometry"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "category": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "address": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "formatted": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "house_number": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "street": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "locality": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "district": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "state": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "postal_code": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "country_iso": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "pattern": "^[A-Z]{2}$"
+                            }
+                          }
+                        },
+                        "attributes": {
+                          "type": "object",
+                          "maxProperties": 64,
+                          "description": "Template-free inert JSON. Missing, null, empty, false and zero differ. Removal uses a future explicit patch operation. Byte limit includes the implicit custom_area, generated UUID and revision-1 subject envelope."
+                        },
+                        "geometry": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "type",
+                            "coordinates"
+                          ],
+                          "properties": {
+                            "type": {
+                              "enum": [
+                                "Polygon",
+                                "MultiPolygon"
+                              ]
+                            },
+                            "coordinates": {
+                              "type": "array"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "geometry": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "type",
+                        "coordinates"
+                      ],
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "Polygon",
+                            "MultiPolygon"
+                          ]
+                        },
+                        "coordinates": {
+                          "type": "array"
+                        }
+                      }
+                    },
+                    "summary": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "shape_sha256",
+                        "coverage_snapshot",
+                        "source_release",
+                        "coverage_release",
+                        "policy",
+                        "area_m2",
+                        "perimeter_m",
+                        "parts",
+                        "holes",
+                        "vertices"
+                      ],
+                      "properties": {
+                        "shape_sha256": {
+                          "type": "string",
+                          "pattern": "^sha256:[a-f0-9]{64}$"
+                        },
+                        "coverage_snapshot": {
+                          "type": "string",
+                          "pattern": "^sha256:[a-f0-9]{64}$"
+                        },
+                        "source_release": {
+                          "type": "string"
+                        },
+                        "coverage_release": {
+                          "type": "string"
+                        },
+                        "policy": {
+                          "type": "string"
+                        },
+                        "area_m2": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "perimeter_m": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "parts": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "holes": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "vertices": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    },
+                    "input_sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "metadata_json": {
+                      "type": "string",
+                      "description": "Canonical raw JSON members excluding name/geometry. Preserves accepted decimal metadata through browser edits/export."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Read-only candidate result; no persisted revision or source admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": 400,
+                      "maximum": 599
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Read-only candidate result; no persisted revision or source admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": 400,
+                      "maximum": 599
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Read-only candidate result; no persisted revision or source admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": 400,
+                      "maximum": 599
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Read-only candidate result; no persisted revision or source admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": 400,
+                      "maximum": 599
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Read-only candidate result; no persisted revision or source admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": 400,
+                      "maximum": 599
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Read-only candidate result; no persisted revision or source admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": 400,
+                      "maximum": 599
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Read-only candidate result; no persisted revision or source admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": 400,
+                      "maximum": 599
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Read-only candidate result; no persisted revision or source admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": 400,
+                      "maximum": 599
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/area-editor/repair": {
+      "post": {
+        "operationId": "candidateAreaEditorRepair",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "Unmounted custom area draft v1",
+                "description": "An unvalidated private draft. Go additionally enforces UTF-8 byte budgets, unique JSON keys, safe numbers and metadata depth. This schema does not establish valid geometry or coverage. Authority and identifiers come from trusted application context.",
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "attributes",
+                  "geometry"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "category": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "address": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "formatted": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "house_number": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "street": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "locality": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "district": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "state": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "postal_code": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "country_iso": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "pattern": "^[A-Z]{2}$"
+                      }
+                    }
+                  },
+                  "attributes": {
+                    "type": "object",
+                    "maxProperties": 64,
+                    "description": "Template-free inert JSON. Missing, null, empty, false and zero differ. Removal uses a future explicit patch operation. Byte limit includes the implicit custom_area, generated UUID and revision-1 subject envelope."
+                  },
+                  "geometry": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "type",
+                      "coordinates"
+                    ],
+                    "properties": {
+                      "type": {
+                        "enum": [
+                          "Polygon",
+                          "MultiPolygon"
+                        ]
+                      },
+                      "coordinates": {
+                        "type": "array"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Read-only candidate result; no persisted revision or source admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "document",
+                    "geometry",
+                    "summary",
+                    "input_sha256",
+                    "reason",
+                    "metadata_json"
+                  ],
+                  "properties": {
+                    "document": {
+                      "title": "Unmounted custom area draft v1",
+                      "description": "An unvalidated private draft. Go additionally enforces UTF-8 byte budgets, unique JSON keys, safe numbers and metadata depth. This schema does not establish valid geometry or coverage. Authority and identifiers come from trusted application context.",
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "name",
+                        "attributes",
+                        "geometry"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "category": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "address": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "formatted": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "house_number": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "street": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "locality": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "district": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "state": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "postal_code": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "country_iso": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "pattern": "^[A-Z]{2}$"
+                            }
+                          }
+                        },
+                        "attributes": {
+                          "type": "object",
+                          "maxProperties": 64,
+                          "description": "Template-free inert JSON. Missing, null, empty, false and zero differ. Removal uses a future explicit patch operation. Byte limit includes the implicit custom_area, generated UUID and revision-1 subject envelope."
+                        },
+                        "geometry": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "type",
+                            "coordinates"
+                          ],
+                          "properties": {
+                            "type": {
+                              "enum": [
+                                "Polygon",
+                                "MultiPolygon"
+                              ]
+                            },
+                            "coordinates": {
+                              "type": "array"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "geometry": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "type",
+                        "coordinates"
+                      ],
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "Polygon",
+                            "MultiPolygon"
+                          ]
+                        },
+                        "coordinates": {
+                          "type": "array"
+                        }
+                      }
+                    },
+                    "summary": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "shape_sha256",
+                        "coverage_snapshot",
+                        "source_release",
+                        "coverage_release",
+                        "policy",
+                        "area_m2",
+                        "perimeter_m",
+                        "parts",
+                        "holes",
+                        "vertices"
+                      ],
+                      "properties": {
+                        "shape_sha256": {
+                          "type": "string",
+                          "pattern": "^sha256:[a-f0-9]{64}$"
+                        },
+                        "coverage_snapshot": {
+                          "type": "string",
+                          "pattern": "^sha256:[a-f0-9]{64}$"
+                        },
+                        "source_release": {
+                          "type": "string"
+                        },
+                        "coverage_release": {
+                          "type": "string"
+                        },
+                        "policy": {
+                          "type": "string"
+                        },
+                        "area_m2": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "perimeter_m": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "parts": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "holes": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "vertices": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    },
+                    "input_sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "metadata_json": {
+                      "type": "string",
+                      "description": "Canonical raw JSON members excluding name/geometry. Preserves accepted decimal metadata through browser edits/export."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Read-only candidate result; no persisted revision or source admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": 400,
+                      "maximum": 599
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Read-only candidate result; no persisted revision or source admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": 400,
+                      "maximum": 599
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Read-only candidate result; no persisted revision or source admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": 400,
+                      "maximum": 599
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Read-only candidate result; no persisted revision or source admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": 400,
+                      "maximum": 599
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Read-only candidate result; no persisted revision or source admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": 400,
+                      "maximum": 599
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Read-only candidate result; no persisted revision or source admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": 400,
+                      "maximum": 599
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Read-only candidate result; no persisted revision or source admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": 400,
+                      "maximum": 599
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Read-only candidate result; no persisted revision or source admission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": 400,
+                      "maximum": 599
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

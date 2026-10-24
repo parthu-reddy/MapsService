@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "contract_revision": "1.0.0",
+  "subject_kinds": [
+    "road_section",
+    "saved_route",
+    "custom_area"
+  ],
+  "required_envelope": [
+    "subject_kind",
+    "subject_id",
+    "subject_revision",
+    "attributes"
+  ],
+  "arbitrary_fields": true,
+  "contractor_fields_required": false,
+  "templates": "optional_versioned",
+  "attributes_treated_as": "inert_json_data",
+  "required_subject_binding": true,
+  "null_semantics": "explicit_null_is_preserved_remove_is_separate",
+  "mutation_format": "JSON_Patch_add_replace_remove",
+  "effective_and_recorded_time": "separate_UTC_fields",
+  "publication_default": "private_draft",
+  "scope_rules": {
+    "road_section": "directed_carriageway_point_or_fractional_interval_graph_release_bound",
+    "saved_route": "immutable_selected_path_revision_not_just_endpoints",
+    "custom_area": "canonical_area_revision"
+  },
+  "routing_controls": {
+    "separate_from_attributes": true,
+    "supported_kinds": [
+      "vehicle_constraints",
+      "polygon_exclusion",
+      "road_preference"
+    ],
+    "required": [
+      "typed_supported_kind",
+      "current_authorisation",
+      "approval",
+      "graph_profile_compatibility",
+      "effective_time"
+    ],
+    "unsupported_required_control": "explicit_error_not_silent_ignore",
+    "compile_stage": "before_pathfinding",
+    "hard_legality_overrides_preferences": true
+  },
+  "url_values": "stored_as_data_no_automatic_server_fetch",
+  "attachments": "not_activated",
+  "numeric_policy": "Reject nonfinite/out-of-double-range values and integers outside ±9007199254740991 before lossy conversion. Use strings for identifiers beyond this range."
+}

@@ -1,0 +1,63 @@
+# Shared representation authorization
+
+`make delivery-test` runs the Go delivery handler over HTTPS with real isolated
+BFF sessions and least-privilege PostGIS. Owning domain integrations supply
+`delivery.Domain` projections. The current native fixture supplies tiny SQL
+documents, revision rows and canonical polygons; it is not a P08 editor, national
+dataset, rendered user journey or active release. Default binaries keep these
+domain routes unmounted. `edge.HandlerWithResources` explicitly composes a
+trusted adapter in the same process as the BFF; no unsigned cross-service user
+headers or network identity delegation are accepted.
+
+Supported shared routes: `GET /api/v1/resources`, `GET /api/v1/search/resources`,
+`GET /api/v1/resources/{uuid}`, suffixes `/export`, `/history`,
+`/tiles/{z}/{x}/{y}.mvt`, `POST .../{uuid}/export-jobs` (empty body),
+`GET /api/v1/resource-jobs/{uuid}` and its `/download` suffix.
+The only machine route is `POST /api/v1/machine/resource-jobs/{uuid}/execute`.
+The owning integration must document its domain schema/OpenAPI before exposure.
+
+Every projection is buffered under shared current actor/resource locks and
+committed before emitting protected bytes. This is the response authorization
+point. Revocation committed before that point denies; authorized snapshots may
+finish after a later revoke. All new reads recheck current authority. There is
+no shared response cache or conditional 304 bypass; all responses, including
+errors and tiles, use `private, no-store`. Public documents/exports/tiles require
+an explicit safe projection. Historical content requires owner or read grant
+even when the current resource is public. Domain adapters are trusted bounded
+transactional code and cannot emit responses or external effects.
+
+Lists select visible rows before limit, then recheck grants under resource
+locks. A grant change that wins a candidate lock fails the page without content;
+a fresh request uses the new visibility rather than silently dropping later rows. Search sees only authorized summaries. There is no unfiltered count.
+AES-GCM cursors expire after five minutes, bind exact actor, query, path and
+limit, and disclose no row IDs. Process restart invalidates cursors. Limits are
+1–50, query bytes 0–128, summaries at most 16 KiB and responses at most 1 MiB;
+search scans at most 100 authorized batches and fails explicitly if exhausted.
+UUID paths and z/x/y (z=0–22) are validated; unknown/repeated query parameters,
+encoded path aliases, client role/owner fields and arbitrary catalogue/functions
+have no authority. Public identifiers/origins/keys never become private grants.
+
+Job enqueue requires a current BFF session, its CSRF proof and exact origin.
+The queue stores server-captured actor/expiry, never browser role claims. The
+worker rechecks that actor and current export grants at execution under the
+resource lock. Poll/download additionally require the queue creator's current
+session and export grant. Downloads recheck resource epoch; an old artifact
+cannot survive a grant or content/publication epoch change. No public file link
+or static artifact directory is created. Retries at the same epoch reuse the
+committed result. General audit/outbox/idempotent mutation semantics belong to
+W04; logout/recovery fencing and client clearing remain W05/P13 obligations.
+
+Operators provision 32 random bytes encoded as 64 hex characters, store only
+their SHA-256, and specify expiry, current client status and `jobs:execute`.
+There is no credential provisioning HTTP route. Rotation creates another token
+for the same client; client quota (1–600/minute) is shared across both tokens.
+Credential and client rows stay locked through execution. Expired/revoked keys
+fail on the next check. Machine credentials cannot read user resources, list,
+history, job status or downloads, or mix with cookie authentication. Spatial
+service credentials cannot provision tokens or change scopes, expiry, revocation
+or client limits. Martin, ingestion, routing and PUBLIC have no table access.
+
+Actual feature adapters, private overlays, global product OpenAPI, browser
+clearing, production identity and restored-security reconciliation remain with
+their owners. Source and publication gates remain open; this shared boundary
+does not activate protected content, engine catalogues or any data release.

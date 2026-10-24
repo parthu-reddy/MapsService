@@ -1,0 +1,12 @@
+{
+  "scope": "P05 isolated identity engineering; final production IdP/operator configuration not admitted",
+  "keycloak_version": "26.8.1",
+  "keycloak_arm64": "quay.io/keycloak/keycloak@sha256:5cc3f249dea86003ccd0377077a3cc70cbf24686bd2a86260ef85ab1aebc9eda",
+  "go_oidc": "v3.21.0",
+  "oauth2": "v0.36.0",
+  "session_absolute_seconds": 900,
+  "session_idle_seconds": 300,
+  "login_seconds": 300,
+  "maximum_sessions": 1024,
+  "maximum_pending_logins": 256
+}

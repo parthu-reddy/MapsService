@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "status": "experiment_candidates_not_final_stack_lock",
+  "resolved_at_utc": "2026-10-19T05:41:58.569721+00:00",
+  "images": {
+    "postgis": {
+      "tag_reference": "postgis/postgis:18-3.6",
+      "index_digest": "sha256:ea49d706470cfe1215c4f1e074fcab66d5af52f80adaf90d5a9beace71cd5ce8",
+      "platforms": {
+        "linux/amd64": "docker.io/postgis/postgis:18-3.6@sha256:c544c933c3e4b10812048f1bbd19e21597be98bb8b5f9d359f97aba3f2747c71"
+      },
+      "resolution_evidence": "evidence/P02/image-resolution/20261019T054152.007053Z/postgis.txt"
+    },
+    "martin": {
+      "tag_reference": "ghcr.io/maplibre/martin:1.16.1",
+      "index_digest": "sha256:59902019bf9038926ff0c71174237d6852e64c457830a6349abe7090be8818ca",
+      "platforms": {
+        "linux/amd64": "ghcr.io/maplibre/martin:1.16.1@sha256:3b32a18f61c5aeca40b35f665b0f7dc6a0e9459598de23396365ea7e65ccff76",
+        "linux/arm64": "ghcr.io/maplibre/martin:1.16.1@sha256:62e47a0de2b7aab7de2cbd7784afb460e857f1f677192e1fd20b12622332c33d"
+      },
+      "resolution_evidence": "evidence/P02/image-resolution/20261019T054152.007053Z/martin.txt"
+    },
+    "valhalla": {
+      "tag_reference": "ghcr.io/valhalla/valhalla:3.9.1",
+      "index_digest": "sha256:4fd114eb1d26b8fc2f43bcb3df234c1b63a0bf13c277405e5943d5361dc575de",
+      "platforms": {
+        "linux/amd64": "ghcr.io/valhalla/valhalla:3.9.1@sha256:18cb42988e03c70dc4bc4ca095a259ec4db5e5df928be65956fc1c64c280b47a",
+        "linux/arm64": "ghcr.io/valhalla/valhalla:3.9.1@sha256:abd5743085e7ba902cbce443e788ac76830252ae63f8cff2f6f7c63c31b912e4"
+      },
+      "resolution_evidence": "evidence/P02/image-resolution/20261019T054152.007053Z/valhalla.txt"
+    },
+    "planetiler": {
+      "tag_reference": "ghcr.io/onthegomap/planetiler:0.10.2",
+      "index_digest": "sha256:cf32202dbc001a9ab4bc11534b642b13de3798179817da8558e567a3d13dd403",
+      "platforms": {
+        "linux/amd64": "ghcr.io/onthegomap/planetiler:0.10.2@sha256:b5929b624c335c5a558f73f503890aacba3253f8926b1d6fa8c89108ea797f44",
+        "linux/arm64": "ghcr.io/onthegomap/planetiler:0.10.2@sha256:ca32bd564cba1f1a35aee35b786f56375cd48b56016017ee14c9731283d8ddb3"
+      },
+      "resolution_evidence": "evidence/P02/image-resolution/20261019T054152.007053Z/planetiler.txt"
+    }
+  },
+  "go": {
+    "version": "go1.27.2",
+    "metadata_evidence": "evidence/P02/discovery/20261019T054133.405295Z/go.json",
+    "archives": {
+      "darwin/arm64": {
+        "filename": "go1.27.2.darwin-arm64.tar.gz",
+        "sha256": "76812b213b1b2302c978d28fa52fa92d541704b9e7d9d5db8002c50e4018c4c5",
+        "size": 68195916
+      },
+      "linux/amd64": {
+        "filename": "go1.27.2.linux-amd64.tar.gz",
+        "sha256": "ecbadb99091a3f46e31f5f934b068b1864eafa7995211b39eaddf76996045fe5",
+        "size": 70590635
+      },
+      "linux/arm64": {
+        "filename": "go1.27.2.linux-arm64.tar.gz",
+        "sha256": "94f3e30b8e374bc285e7dadc11e0865726b9bc6e85b841ccceaabc0214c6b7c8",
+        "size": 67076180
+      }
+    }
+  },
+  "npm": {
+    "maplibre-gl": {
+      "version": "6.15.0",
+      "integrity": "sha512-kxFetbvUHDOVaAP1CYb226Mdk2QhzIPddqM0xJTFD35wu78Mpd6NM7+H68ALjc6Oa0kAOX5EAdMKyvD2u3qfcg==",
+      "metadata_evidence": "evidence/P02/discovery/20261019T054133.405295Z/maplibre-gl.json"
+    },
+    "terra-draw": {
+      "version": "1.38.0",
+      "integrity": "sha512-h7bD5/mIN/t1qNKmPLqwZvsHnwtZpvFWo49PGA3n7CzM28lyc/xcMl85xWNOMBgF0Tq20UT06+KlBJ7g7B24rg==",
+      "metadata_evidence": "evidence/P02/discovery/20261019T054133.405295Z/terra-draw.json"
+    },
+    "terra-draw-maplibre-gl-adapter": {
+      "version": "1.5.0",
+      "integrity": "sha512-wUv7WDIKln+cWkJOJZ68cOLwFhcBXlSN3GF56Dx8GLnmTTnQEZbIyzWRHjsxhn+TOXvxBOlCDl5JmCghIW3L4g==",
+      "metadata_evidence": "evidence/P02/discovery/20261019T054133.405295Z/terra-draw-maplibre-gl-adapter.json"
+    },
+    "typescript": {
+      "version": "7.0.2",
+      "integrity": "sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA==",
+      "metadata_evidence": "evidence/P02/discovery/20261019T054133.405295Z/typescript.json"
+    }
+  },
+  "architecture_policy": {
+    "local_host": "darwin/arm64",
+    "local_engine": "linux/arm64",
+    "production_candidate": "linux/amd64",
+    "postgis_local": "linux/amd64 under Docker emulation; native arm64 unsupported in chosen upstream image",
+    "production_validation": "Native amd64 host not provisioned; local emulation does not establish production performance."
+  },
+  "final_lock_gate": "P02-W07 follows successful W02 W03 W04 W05 W06 W08. Dependency publication or --version alone is insufficient."
+}

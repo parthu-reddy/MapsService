@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "country_iso": "IN",
+  "offices": [
+    {
+      "source_office_id": "office-a",
+      "postal_code": "123456",
+      "name": "Synthetic North",
+      "status": "active",
+      "coordinates": [
+        1,
+        1
+      ]
+    },
+    {
+      "source_office_id": "office-b",
+      "postal_code": "123456",
+      "name": "Synthetic Island",
+      "status": "active",
+      "coordinates": [
+        6.5,
+        6.5
+      ]
+    },
+    {
+      "source_office_id": "office-retired",
+      "postal_code": "234567",
+      "name": "Synthetic Retired",
+      "status": "retired",
+      "coordinates": null
+    },
+    {
+      "source_office_id": "office-directory-only",
+      "postal_code": "345678",
+      "name": "Synthetic Special",
+      "status": "special"
+    }
+  ]
+}

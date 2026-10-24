@@ -1,0 +1,706 @@
+{
+  "schema_version": 1,
+  "languages": [
+    "en"
+  ],
+  "data_status": "synthetic",
+  "source_sha256": "2098f51969d374baaa1591454a216688f7886b2b815b475a3af4f2e30dcef85d",
+  "targets": {
+    "exact_accuracy": 1.0,
+    "mrr_at_5": 0.85,
+    "recall_at_5": 0.95,
+    "typo_recall_at_5": 0.8,
+    "negative_accuracy": 1.0
+  },
+  "required_strata": [
+    {
+      "geography": "southern-fixture",
+      "language": "en"
+    },
+    {
+      "geography": "northern-fixture",
+      "language": "en"
+    }
+  ],
+  "cases": [
+    {
+      "id": "south-pin",
+      "geography": "southern-fixture",
+      "language": "en",
+      "split": "acceptance",
+      "kind": "pin",
+      "query": "012345",
+      "expected": {
+        "postal_code": "012345",
+        "state": "AVAILABLE"
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "south-coord",
+      "geography": "southern-fixture",
+      "language": "en",
+      "split": "acceptance",
+      "kind": "coordinate",
+      "query": "lonlat:77.6,12.98",
+      "expected": {
+        "location": {
+          "lon": 77.6,
+          "lat": 12.98
+        }
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "south-name",
+      "geography": "southern-fixture",
+      "language": "en",
+      "split": "acceptance",
+      "kind": "name",
+      "query": "Meridian Test Library",
+      "expected": {
+        "relevant_ids": [
+          "osm:node:102"
+        ]
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "south-casefold",
+      "geography": "southern-fixture",
+      "language": "en",
+      "split": "development",
+      "kind": "name",
+      "query": "Meridian Test Cafe",
+      "expected": {
+        "relevant_ids": [
+          "osm:node:101",
+          "osm:node:104"
+        ]
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "south-delete",
+      "geography": "southern-fixture",
+      "language": "en",
+      "split": "acceptance",
+      "kind": "typo",
+      "query": "Meridian Test Libary",
+      "expected": {
+        "relevant_ids": [
+          "osm:node:102"
+        ]
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      },
+      "canonical_query": "Meridian Test Library"
+    },
+    {
+      "id": "south-insert",
+      "geography": "southern-fixture",
+      "language": "en",
+      "split": "acceptance",
+      "kind": "typo",
+      "query": "Meridian Test Librarxy",
+      "expected": {
+        "relevant_ids": [
+          "osm:node:102"
+        ]
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      },
+      "canonical_query": "Meridian Test Library"
+    },
+    {
+      "id": "south-substitute",
+      "geography": "southern-fixture",
+      "language": "en",
+      "split": "development",
+      "kind": "typo",
+      "query": "Meridian Test Librarz",
+      "expected": {
+        "relevant_ids": [
+          "osm:node:102"
+        ]
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      },
+      "canonical_query": "Meridian Test Library"
+    },
+    {
+      "id": "south-address",
+      "geography": "southern-fixture",
+      "language": "en",
+      "split": "acceptance",
+      "kind": "address",
+      "query": "address:7 Meridian Test Road",
+      "expected": {
+        "relevant_ids": [
+          "osm:node:101"
+        ]
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "south-ambiguous",
+      "geography": "southern-fixture",
+      "language": "en",
+      "split": "acceptance",
+      "kind": "name",
+      "query": "Shared Test Cafe",
+      "expected": {
+        "relevant_ids": [
+          "osm:node:601",
+          "osm:node:602"
+        ]
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "south-state",
+      "geography": "southern-fixture",
+      "language": "en",
+      "split": "acceptance",
+      "kind": "name",
+      "query": "Shared Test Cafe, Southern Fixture State",
+      "expected": {
+        "relevant_ids": [
+          "osm:node:601"
+        ]
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "south-unknown",
+      "geography": "southern-fixture",
+      "language": "en",
+      "split": "acceptance",
+      "kind": "negative",
+      "query": "Unlisted Invented south Place",
+      "expected": {
+        "status": 200
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "south-wrong-house",
+      "geography": "southern-fixture",
+      "language": "en",
+      "split": "acceptance",
+      "kind": "negative",
+      "query": "address:8 Meridian Test Road",
+      "expected": {
+        "status": 200,
+        "forbidden_ids": [
+          "osm:node:101"
+        ]
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "south-short-prefix",
+      "geography": "southern-fixture",
+      "language": "en",
+      "split": "acceptance",
+      "kind": "negative",
+      "query": "Libr",
+      "expected": {
+        "status": 200
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "south-unknown-pin",
+      "geography": "southern-fixture",
+      "language": "en",
+      "split": "acceptance",
+      "kind": "negative",
+      "query": "999999",
+      "expected": {
+        "status": 404,
+        "error": "UNKNOWN_POSTAL_CODE"
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "south-ambiguous-pair",
+      "geography": "southern-fixture",
+      "language": "en",
+      "split": "acceptance",
+      "kind": "negative",
+      "query": "77.6,12.98",
+      "expected": {
+        "status": 400,
+        "error": "AMBIGUOUS_COORDINATES"
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "south-dev-pin",
+      "geography": "southern-fixture",
+      "language": "en",
+      "split": "development",
+      "kind": "pin",
+      "query": "pin:012346",
+      "expected": {
+        "postal_code": "012346",
+        "state": "GEOMETRY_UNAVAILABLE"
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "south-dev-coord",
+      "geography": "southern-fixture",
+      "language": "en",
+      "split": "development",
+      "kind": "coordinate",
+      "query": "latlon:12.98,77.6",
+      "expected": {
+        "location": {
+          "lon": 77.6,
+          "lat": 12.98
+        }
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "south-dev-address",
+      "geography": "southern-fixture",
+      "language": "en",
+      "split": "development",
+      "kind": "address",
+      "query": "7 Meridian Test Road",
+      "expected": {
+        "relevant_ids": [
+          "osm:node:101"
+        ]
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "south-dev-unknown",
+      "geography": "southern-fixture",
+      "language": "en",
+      "split": "development",
+      "kind": "negative",
+      "query": "Unlisted Development south Place",
+      "expected": {
+        "status": 200
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "north-pin",
+      "geography": "northern-fixture",
+      "language": "en",
+      "split": "acceptance",
+      "kind": "pin",
+      "query": "012345",
+      "expected": {
+        "postal_code": "012345",
+        "state": "AVAILABLE"
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "north-coord",
+      "geography": "northern-fixture",
+      "language": "en",
+      "split": "acceptance",
+      "kind": "coordinate",
+      "query": "lonlat:77.6,28.6",
+      "expected": {
+        "location": {
+          "lon": 77.6,
+          "lat": 28.6
+        }
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "north-name",
+      "geography": "northern-fixture",
+      "language": "en",
+      "split": "acceptance",
+      "kind": "name",
+      "query": "Northern Test Library",
+      "expected": {
+        "relevant_ids": [
+          "osm:node:511"
+        ]
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "north-casefold",
+      "geography": "northern-fixture",
+      "language": "en",
+      "split": "development",
+      "kind": "name",
+      "query": "Northern Test Cafe",
+      "expected": {
+        "relevant_ids": [
+          "osm:node:510"
+        ]
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "north-delete",
+      "geography": "northern-fixture",
+      "language": "en",
+      "split": "acceptance",
+      "kind": "typo",
+      "query": "Northern Test Libary",
+      "expected": {
+        "relevant_ids": [
+          "osm:node:511"
+        ]
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      },
+      "canonical_query": "Northern Test Library"
+    },
+    {
+      "id": "north-insert",
+      "geography": "northern-fixture",
+      "language": "en",
+      "split": "acceptance",
+      "kind": "typo",
+      "query": "Northern Test Librarxy",
+      "expected": {
+        "relevant_ids": [
+          "osm:node:511"
+        ]
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      },
+      "canonical_query": "Northern Test Library"
+    },
+    {
+      "id": "north-substitute",
+      "geography": "northern-fixture",
+      "language": "en",
+      "split": "development",
+      "kind": "typo",
+      "query": "Northern Test Librarz",
+      "expected": {
+        "relevant_ids": [
+          "osm:node:511"
+        ]
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      },
+      "canonical_query": "Northern Test Library"
+    },
+    {
+      "id": "north-address",
+      "geography": "northern-fixture",
+      "language": "en",
+      "split": "acceptance",
+      "kind": "address",
+      "query": "address:11 Northern Test Road",
+      "expected": {
+        "relevant_ids": [
+          "osm:node:511"
+        ]
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "north-ambiguous",
+      "geography": "northern-fixture",
+      "language": "en",
+      "split": "acceptance",
+      "kind": "name",
+      "query": "Shared Test Cafe",
+      "expected": {
+        "relevant_ids": [
+          "osm:node:601",
+          "osm:node:602"
+        ]
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "north-state",
+      "geography": "northern-fixture",
+      "language": "en",
+      "split": "acceptance",
+      "kind": "name",
+      "query": "Shared Test Cafe, Northern Fixture State",
+      "expected": {
+        "relevant_ids": [
+          "osm:node:602"
+        ]
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "north-unknown",
+      "geography": "northern-fixture",
+      "language": "en",
+      "split": "acceptance",
+      "kind": "negative",
+      "query": "Unlisted Invented north Place",
+      "expected": {
+        "status": 200
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "north-wrong-house",
+      "geography": "northern-fixture",
+      "language": "en",
+      "split": "acceptance",
+      "kind": "negative",
+      "query": "address:12 Northern Test Road",
+      "expected": {
+        "status": 200,
+        "forbidden_ids": [
+          "osm:node:511"
+        ]
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "north-short-prefix",
+      "geography": "northern-fixture",
+      "language": "en",
+      "split": "acceptance",
+      "kind": "negative",
+      "query": "Libr",
+      "expected": {
+        "status": 200
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "north-unknown-pin",
+      "geography": "northern-fixture",
+      "language": "en",
+      "split": "acceptance",
+      "kind": "negative",
+      "query": "999999",
+      "expected": {
+        "status": 404,
+        "error": "UNKNOWN_POSTAL_CODE"
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "north-ambiguous-pair",
+      "geography": "northern-fixture",
+      "language": "en",
+      "split": "acceptance",
+      "kind": "negative",
+      "query": "77.6,12.98",
+      "expected": {
+        "status": 400,
+        "error": "AMBIGUOUS_COORDINATES"
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "north-dev-pin",
+      "geography": "northern-fixture",
+      "language": "en",
+      "split": "development",
+      "kind": "pin",
+      "query": "pin:012346",
+      "expected": {
+        "postal_code": "012346",
+        "state": "GEOMETRY_UNAVAILABLE"
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "north-dev-coord",
+      "geography": "northern-fixture",
+      "language": "en",
+      "split": "development",
+      "kind": "coordinate",
+      "query": "latlon:28.6,77.6",
+      "expected": {
+        "location": {
+          "lon": 77.6,
+          "lat": 28.6
+        }
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "north-dev-address",
+      "geography": "northern-fixture",
+      "language": "en",
+      "split": "development",
+      "kind": "address",
+      "query": "11 Northern Test Road",
+      "expected": {
+        "relevant_ids": [
+          "osm:node:511"
+        ]
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    },
+    {
+      "id": "north-dev-unknown",
+      "geography": "northern-fixture",
+      "language": "en",
+      "split": "development",
+      "kind": "negative",
+      "query": "Unlisted Development north Place",
+      "expected": {
+        "status": 200
+      },
+      "review": {
+        "status": "self_authored_fixture",
+        "author": "Codex",
+        "reviewer": null
+      }
+    }
+  ]
+}

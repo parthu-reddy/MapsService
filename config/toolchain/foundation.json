@@ -1,0 +1,10 @@
+{
+  "scope": "Initial reproducible engineering foundation; final P02 engine/editor decisions remain open",
+  "go": "go1.27.2",
+  "node": "v24.16.0",
+  "npm": "11.13.0",
+  "go_toolchain_policy": "GOTOOLCHAIN=local, GOTELEMETRY=off; project SDK with verified archive checksum",
+  "javascript_policy": "Exact direct dependency versions; npm ci uses package-lock.json integrity; no floating runtime CDN assets",
+  "engines": "config/technology/P02-candidates.json",
+  "scope_limits": "OIDC/cache/search/proxy remain unselected until their owning work; no source admission or production capacity claim"
+}

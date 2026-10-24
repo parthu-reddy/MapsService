@@ -1,0 +1,261 @@
+{
+  "schema_version": 1,
+  "contract_revision": "1.0.0",
+  "status": "adopted_engineering_defaults_unrated",
+  "tiers": [
+    {
+      "id": "local_fixture",
+      "dynamic_rps": null,
+      "logical_tile_rps": null,
+      "concurrent_sessions": 5,
+      "capacity_claim": false,
+      "data": "tiny synthetic/legitimately acquired local samples",
+      "environment": "developer machine; doctor records actual tool availability; no India throughput claim"
+    },
+    {
+      "id": "small_pilot",
+      "dynamic_rps": 20,
+      "logical_tile_rps": 200,
+      "concurrent_sessions": 25,
+      "capacity_claim": false,
+      "data": "admitted representative India release and frozen corpus",
+      "environment": "India same-region staging; candidate 8 vCPU/32 GiB RAM/500 GiB SSD; unprovisioned sizing hypothesis requiring P02/P14 measurement and operator budget"
+    },
+    {
+      "id": "medium_candidate",
+      "dynamic_rps": 150,
+      "logical_tile_rps": 2000,
+      "concurrent_sessions": 200,
+      "capacity_claim": false,
+      "data": "admitted representative India release and frozen corpus",
+      "environment": "measured/funded topology; unavailable until operator budget and measured capacity permit"
+    },
+    {
+      "id": "scale_trigger",
+      "dynamic_rps": 1000,
+      "logical_tile_rps": 20000,
+      "concurrent_sessions": null,
+      "capacity_claim": false,
+      "data": "separate scaled acceptance corpus",
+      "environment": "redesign trigger; not initial launch rating"
+    }
+  ],
+  "dynamic_mix_percent": {
+    "postal": 30,
+    "routes": 25,
+    "search_geocode_poi": 20,
+    "area_metadata_reads": 15,
+    "authenticated_writes": 5,
+    "bounded_spatial_advanced": 5
+  },
+  "source_smoke_rps": {
+    "tiles": 425,
+    "postal": 50,
+    "routes": 20,
+    "writes": 5
+  },
+  "latency_targets": [
+    {
+      "id": "immutable_tile_hit",
+      "p95_ms": 25,
+      "p99_ms": 75,
+      "measurement_boundary": "local/edge serving boundary; warmed immutable tile",
+      "workload_tier": "small_pilot",
+      "cache_state": "warm; cold distributions reported separately and targets pending P02",
+      "payload": "declared tile corpus; report bytes and cache ratios",
+      "machine_profile": "tier_environment_and_exact_observed_run_inventory",
+      "client_location": "same-region ingress; separate India/overseas browser probes",
+      "source_stretch_ms": 10,
+      "adopted_as": "engineering_target_not_measured_guarantee"
+    },
+    {
+      "id": "dynamic_public_mvt",
+      "p95_ms": 100,
+      "p99_ms": 250,
+      "measurement_boundary": "same-region staging ingress including dependencies",
+      "workload_tier": "small_pilot",
+      "cache_state": "warm; cold distributions reported separately and targets pending P02",
+      "payload": "declared bbox/zoom/feature-density corpus",
+      "machine_profile": "tier_environment_and_exact_observed_run_inventory",
+      "client_location": "same-region ingress; separate India/overseas browser probes",
+      "source_stretch_ms": 50,
+      "adopted_as": "engineering_target_not_measured_guarantee"
+    },
+    {
+      "id": "postal_neighbours",
+      "p95_ms": 120,
+      "p99_ms": 250,
+      "measurement_boundary": "same-region staging ingress including DB/cache",
+      "workload_tier": "small_pilot",
+      "cache_state": "warm; cold distributions reported separately and targets pending P02",
+      "payload": "summary without inline full geometries; ≤100 KiB target",
+      "machine_profile": "tier_environment_and_exact_observed_run_inventory",
+      "client_location": "same-region ingress; separate India/overseas browser probes",
+      "source_stretch_ms": 5,
+      "adopted_as": "engineering_target_not_measured_guarantee"
+    },
+    {
+      "id": "area_metadata",
+      "p95_ms": 200,
+      "p99_ms": 500,
+      "measurement_boundary": "same-region staging ingress including auth/DB/outbox commit",
+      "workload_tier": "small_pilot",
+      "cache_state": "warm; cold distributions reported separately and targets pending P02",
+      "payload": "bounded admitted read/write distribution",
+      "machine_profile": "tier_environment_and_exact_observed_run_inventory",
+      "client_location": "same-region ingress; separate India/overseas browser probes",
+      "source_stretch_ms": null,
+      "adopted_as": "engineering_target_not_measured_guarantee"
+    },
+    {
+      "id": "short_route",
+      "p95_ms": 300,
+      "p99_ms": 800,
+      "measurement_boundary": "same-region staging ingress including routing engine",
+      "workload_tier": "small_pilot",
+      "cache_state": "warm; cold distributions reported separately and targets pending P02",
+      "payload": "<50 km, one route, frozen modes/options",
+      "machine_profile": "tier_environment_and_exact_observed_run_inventory",
+      "client_location": "same-region ingress; separate India/overseas browser probes",
+      "source_stretch_ms": 100,
+      "adopted_as": "engineering_target_not_measured_guarantee"
+    },
+    {
+      "id": "long_route",
+      "p95_ms": 800,
+      "p99_ms": 2000,
+      "measurement_boundary": "same-region staging ingress including routing engine",
+      "workload_tier": "small_pilot",
+      "cache_state": "warm; cold distributions reported separately and targets pending P02",
+      "payload": "long India routes, one result; stratified corpus",
+      "machine_profile": "tier_environment_and_exact_observed_run_inventory",
+      "client_location": "same-region ingress; separate India/overseas browser probes",
+      "source_stretch_ms": null,
+      "adopted_as": "engineering_target_not_measured_guarantee"
+    },
+    {
+      "id": "matrix_10x10",
+      "p95_ms": 1000,
+      "p99_ms": null,
+      "measurement_boundary": "same-region staging ingress including routing engine",
+      "workload_tier": "small_pilot",
+      "cache_state": "warm; cold distributions reported separately and targets pending P02",
+      "payload": "10 sources × 10 targets, separate quota",
+      "machine_profile": "tier_environment_and_exact_observed_run_inventory",
+      "client_location": "same-region ingress; separate India/overseas browser probes",
+      "source_stretch_ms": null,
+      "adopted_as": "engineering_target_not_measured_guarantee"
+    },
+    {
+      "id": "matrix_25x25",
+      "p95_ms": 3000,
+      "p99_ms": null,
+      "measurement_boundary": "same-region staging ingress including routing engine",
+      "workload_tier": "small_pilot",
+      "cache_state": "warm; cold distributions reported separately and targets pending P02",
+      "payload": "25 × 25, exposure depends on P02 proof",
+      "machine_profile": "tier_environment_and_exact_observed_run_inventory",
+      "client_location": "same-region ingress; separate India/overseas browser probes",
+      "source_stretch_ms": null,
+      "adopted_as": "engineering_target_not_measured_guarantee"
+    },
+    {
+      "id": "forward_geocode",
+      "p95_ms": 400,
+      "p99_ms": null,
+      "measurement_boundary": "same-region staging ingress including owned search",
+      "workload_tier": "small_pilot",
+      "cache_state": "warm; cold distributions reported separately and targets pending P02",
+      "payload": "frozen ≥1000 query corpus with per-language/geography quality results",
+      "machine_profile": "tier_environment_and_exact_observed_run_inventory",
+      "client_location": "same-region ingress; separate India/overseas browser probes",
+      "source_stretch_ms": null,
+      "adopted_as": "engineering_target_not_measured_guarantee"
+    },
+    {
+      "id": "reverse_geocode",
+      "p95_ms": 250,
+      "p99_ms": null,
+      "measurement_boundary": "same-region staging ingress including owned search",
+      "workload_tier": "small_pilot",
+      "cache_state": "warm; cold distributions reported separately and targets pending P02",
+      "payload": "frozen coordinate corpus and explicit coverage",
+      "machine_profile": "tier_environment_and_exact_observed_run_inventory",
+      "client_location": "same-region ingress; separate India/overseas browser probes",
+      "source_stretch_ms": null,
+      "adopted_as": "engineering_target_not_measured_guarantee"
+    },
+    {
+      "id": "viewport_usable",
+      "p95_ms": 5000,
+      "p99_ms": null,
+      "measurement_boundary": "browser navigation to first usable map; p75 target 3000 ms",
+      "workload_tier": "small_pilot",
+      "cache_state": "warm; cold distributions reported separately and targets pending P02",
+      "payload": "10 Mbps down/2 Mbps up/80 ms RTT/4× CPU slowdown; declared viewport/style/device",
+      "machine_profile": "tier_environment_and_exact_observed_run_inventory",
+      "client_location": "same-region ingress; separate India/overseas browser probes",
+      "source_stretch_ms": null,
+      "adopted_as": "engineering_target_not_measured_guarantee"
+    },
+    {
+      "id": "neighbour_highlight",
+      "p95_ms": 100,
+      "p99_ms": null,
+      "measurement_boundary": "browser update after the complete response is received",
+      "workload_tier": "small_pilot",
+      "cache_state": "warm; cold distributions reported separately and targets pending P02",
+      "payload": "bounded selected polygon/neighbour display; network measured separately",
+      "machine_profile": "tier_environment_and_exact_observed_run_inventory",
+      "client_location": "same-region ingress; separate India/overseas browser probes",
+      "source_stretch_ms": 100,
+      "adopted_as": "engineering_target_not_measured_guarantee"
+    }
+  ],
+  "additional_targets": {
+    "two_alternatives_p95_ms": 1200,
+    "route_enrichment_incremental_p95_ms": 100,
+    "viewport_p75_ms": 3000,
+    "mobile_p95_frame_ms": 33,
+    "desktop_frame_ms_aspiration": 16.7,
+    "dynamic_5xx_timeout_fraction_max_exclusive": 0.005,
+    "source_smoke_5xx_max": 0,
+    "app_availability_monthly_objective": 0.9995,
+    "dynamic_availability_monthly_objective": 0.999,
+    "rpo_minutes": 15,
+    "rto_hours": 4
+  },
+  "benchmark_protocol": [
+    "declared_warmup",
+    "30_min_rated_open_arrival",
+    "separate_cold_cache",
+    "hotspot_skew",
+    "step_stress",
+    "recovery",
+    "8_hour_soak",
+    "final_post_tuning_rerun_for_changed_inputs"
+  ],
+  "device_profile": {
+    "browser": "exact version recorded per run; supported-version lock pending P02",
+    "emulation": {
+      "download_mbps": 10,
+      "upload_mbps": 2,
+      "rtt_ms": 80,
+      "cpu_slowdown": 4
+    },
+    "real_devices": [
+      "desktop",
+      "mid-tier Android; physical test device not yet supplied"
+    ],
+    "physical_devices_required_for_acceptance": true
+  },
+  "cold_cache_gate": "characterise P02; freeze numerical bounds before P14 acceptance; never discard cold failures",
+  "source_dates": {
+    "polling": "daily metadata checks when permitted",
+    "candidate_build": "weekly initial engineering default; not source freshness guarantee",
+    "missing_date": "unknown_visible_not_fabricated",
+    "publication": "source age and acquired/built/active UTC dates shown separately"
+  },
+  "capacity_status": "not_rated",
+  "budget_status": "operator_input_required_before_provisioning"
+}

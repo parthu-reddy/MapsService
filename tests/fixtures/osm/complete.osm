@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<osm version="0.6" generator="self-authored-tiny-fixture">
+ <node id="1" lat="12" lon="77"><tag k="name" v="Cafe one"/><tag k="name:kn" v="ಕಾಫಿ"/><tag k="amenity" v="cafe"/><tag k="addr:street" v="Fixture Road"/></node>
+ <node id="2" lat="12" lon="77.001"/>
+ <node id="3" lat="12.000009" lon="77"/>
+ <node id="4" lat="12.000009" lon="77.001"/>
+ <node id="5" lat="12.001" lon="77.001"/>
+ <node id="6" lat="12.001" lon="77"/>
+ <node id="9007199254740993" lat="12.002" lon="77"><tag k="shop" v="books"/></node>
+ <way id="1"><nd ref="1"/><nd ref="2"/><tag k="highway" v="primary"/><tag k="bridge" v="yes"/><tag k="layer" v="1"/><tag k="oneway" v="yes"/><tag k="name" v="Flyover"/></way>
+ <way id="2"><nd ref="3"/><nd ref="4"/><tag k="highway" v="service"/><tag k="layer" v="0"/><tag k="access" v="private"/></way>
+ <way id="3"><nd ref="2"/><nd ref="5"/><tag k="highway" v="residential"/></way>
+ <way id="4"><nd ref="3"/><nd ref="4"/><nd ref="5"/><nd ref="6"/><nd ref="3"/><tag k="building" v="yes"/><tag k="amenity" v="library"/></way>
+ <relation id="1"><member type="way" ref="1" role="from"/><member type="node" ref="2" role="via"/><member type="way" ref="3" role="to"/><tag k="type" v="restriction"/><tag k="restriction" v="no_right_turn"/></relation>
+ <relation id="2"><member type="relation" ref="1" role="evidence"/><tag k="type" v="collection"/><tag k="name" v="Nested relation evidence"/></relation>
+</osm>

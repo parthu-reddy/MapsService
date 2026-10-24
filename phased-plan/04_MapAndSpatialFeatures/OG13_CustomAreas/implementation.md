@@ -1,0 +1,588 @@
+# OG13 — custom area implementation
+
+## P08-W06 — area maps acceptance (21 October 2026)
+
+The maps-only acceptance slice is verified. The owning plan/checklist/validation,
+W05 saved-editor proof and observations, automation policy and OG01's actual
+lessons were read. No other prerequisite owner has a completed whole-unit lessons
+file. The [pre-edit baseline](../../../evidence/P08/acceptance-baseline/20261021T082302.092810Z/receipt.json)
+retains original source/proof/checkpoint bytes. Full OG13 acceptance remains open.
+
+The area modal now explicitly wraps Tab/Shift+Tab at its focus boundary. A real
+Firefox failure left Tab on the final MapLibre attribution summary. The first
+fix also intercepted a native scrollable-aside tab stop; the final handler keeps
+internal native stops and wraps only the boundary or outside focus. Keyboard
+E2E reaches import, invalid coordinate refusal/correction, validation, save,
+canonical export and Escape/returned opener focus using actual keys. WebKit uses
+its documented Option+Tab navigation under the pinned default macOS preference;
+no browser preference or test focus/state injection is used. See the
+[command/scope guide](../../../docs/development/AREA-ACCEPTANCE.md) and its Apple
+primary-source reference.
+
+A declared finite 551-position workload contains two polygon parts and one hole.
+Coordinate alternatives, 44-pixel action heights, style/reopen, canonical
+save/load/export, exact component preservation and horizontal containment pass.
+Elapsed time and Chromium heap metrics are observations only. An injected 401
+keeps the exact draft and retry key/body in tab memory, clears saved content and
+keeps it out of browser storage/public URLs. This is transport-denial behavior,
+not actual session expiry, reauthentication, account switching or grant revocation.
+
+The real HTTP abuse inventory has 40 attack variants across validate/repair and
+known-length/chunked bodies, plus two accepted compressed import boundaries at
+9,999,999 and 10,000,000 expanded bytes. With no native validator, byte/parser/
+geometry refusals must precede SQL/GEOS availability. Duplicate keys, invalid UTF-8,
+trailing JSON, raw/expanded overflow, malformed/unsupported compression and excess
+vertices/parts/holes are covered. Current native geometry checks independently
+verify accepted budgets, native deadlines, cancellation, capacity and recovery.
+
+All 650 current browser cells pass without skips/unexpected/flaky results:
+120 saved, 100 editor, 120 map, 80 postal, 70 foundation, 80 search and 80 directions.
+Nine current native geometry cases pass. The unchanged twelve-case revision and
+actual restart inventory and database/permission/control evidence are reused by
+exact input/artifact hash within their native scope. Current CI passes 117
+active cmd/internal top-level Go race methods and 4 retained-baseline methods;
+the latter are not active application methods. Eight lifecycle and five packaging
+cases pass. Packaging and foundation harnesses previously hashed only top-level
+web source files; both now hash nested sources and their inventories reran before
+admission. Earlier full browser/native results are reused only where exact-current
+inputs and artifacts match. The retained-build audit verifies 114 files.
+
+Initial failures and selective diagnostics remain in the baseline, saved-runs and
+area-acceptance-runs directories. The first ordinary HTTP test expected the wrong
+duplicate-key code; corrected to the existing DUPLICATE_KEY contract. A keyboard
+test needed rendered import-coordinate readiness before typing. The original
+sandboxed Chromium launch aborted; permitted host launches subsequently passed.
+The user's macOS popup report was correlated to PID 8831 at 13:55:35 IST, aborting
+during RegisterApplication before map load. The precise OS failure mechanism is
+unconfirmed. Only diagnostic fields/hashes were retained; no OS setting changed.
+The [macOS launch guide](../../../docs/testing/MACOS-BROWSER-LAUNCH.md) records
+permitted host execution for the owned fixtures, with the browser sandbox kept
+on, so later continuations need not repeat the known failing launch context.
+The initial ordinary-test source snapshot is explicitly labelled a reconstruction,
+not contemporaneous source-hash proof. Original failed outputs remain intact.
+A directions regression also lost its second response in a requestfinished-only
+audit even though the UI displayed the reordered locations. Response-header
+capture preserves the original body/identity/privacy assertions; focused root/
+subpath proof and a complete fresh matrix follow the retained first failure.
+The exact Chromium network-event mechanism remains unconfirmed.
+
+Reusable command: `python3 scripts/areaacceptance/verify.py`, with `--reuse` or
+`--resume` for exact-byte selective continuation. The
+[verification](../../../evidence/P08/area-acceptance-runs/20261021T093234.839716Z/report.json),
+[build audit](../../../evidence/P08/editor-runtime-audit/20261021T094933.415552Z/report.json),
+[seal receipt](../../../evidence/P08/area-acceptance-seal/20261021T095027.976245Z/receipt.json) and
+[canonical proof](../../../evidence/P08/P08-W06/manifest.json) retain actual commands, browser/dependency pins, source,
+binary and artifact hashes and versioned predecessor proofs. Viewport visual
+review is separate from the existing historical Android full-page capture gap.
+
+Product mutation routes remain unmounted; fixed-principal fixture operations do
+not establish authenticated private overlays or publication. Original scenarios,
+actual source/India, sessions/grants, physical devices, assistive technology and
+production gates remain open. The [deferred responsibility record](HumanResponsibility/human-responsibility.md)
+carries forward the existing device gap with exact future steps and missing
+receipt/evidence checks; no immediate upload or source follow-up is requested.
+Original sources, active release/resources and scenario statuses are preserved.
+No whole-unit lessons file is due. Next safe maps work is P10-W01 / OG19 metadata
+and optional-template contracts under its P03-W04 implementation override;
+identity remains deferred and source/language follow-up stays parked.
+
+## P08-W05 — saved-area maps integration (21 October 2026)
+
+The saved-area maps slice is verified. The maps-first override uses
+verified P08-W03/P08-W04/P06-W04 maps slices; full P06-W05 and identity integration
+remain deferred. The owning plan/checklist/validation, P08 milestone and actual
+W03/W04/OG09/OG03 observations and OG01 lessons were read. No prerequisite owner
+has a completed whole-unit lessons file beyond OG01. The
+[baseline](../../../evidence/P08/saved-maps-baseline/20261021T064257.719397Z/receipt.json)
+retains original source, execution and prerequisite proof bytes.
+
+The studio now connects a bounded save/read client port to the existing W04
+repository through an integration-only owned fixture. Product edge routes remain
+unmounted: sixteen actual GET/POST/PUT/DELETE observations return 404. Fixed A/B
+domain principals test the native repository, not login/session authority. No
+anonymous private-write route, publication or protected-overlay claim is added.
+[Client contract and commands](../../../docs/development/AREA-SAVED-MAPS.md).
+
+The saved-area controls support canonical save/reload/export, stale comparison
+and explicit reload, selected stable-ID overlay refresh, style/map reconstruction,
+archive/restore and exact-key replay after lost or cancelled acknowledgements.
+Canonical document SHA-256 and operation key/committed revision are checked.
+Raw decimal metadata remains lossless. Later draft edits fence load/save responses;
+lifecycle actions preserve unsaved edits. A denied post-commit read clears saved
+detail/overlay/comparison but retains the pending request identity. One selected
+record, comparison and pending request live in bounded tab memory; this is not
+a persistent browser outbox or identity recovery implementation.
+
+First attempts, retries and deliberate cancellations remain under
+`evidence/P08/saved-runs/`, `saved-verification/` and `editor-browser-runs/`.
+The first browser launch was sandbox-blocked. An invalidity test incorrectly
+expected coverage rejection after moving one vertex also invalidated topology;
+its corrected independent expectation retains the same application behavior.
+A model check first used a TypeScript parameter property unsupported by Node's
+strip-only loader, and the source now uses explicit fields. A status label also
+collided with an existing substring selector; distinct labels fixed the harness.
+These original failures are retained, not counted as passing inventories.
+
+Visual review found an actual missing overlay after map recreation: the selected
+source now reconstructs on style/load/idle, with loaded source identity/revision
+status. Subsequent review caught an old ready-state screenshot during map Retry;
+a controlled release-response barrier now requires the fresh loading cycle and
+ready renderer before capture. The old images remain excluded from passing
+visual claims. Review also prevented lifecycle acknowledgements from replacing
+unsaved edits and preserved retry identity when a committed save's follow-up
+read is denied. The corresponding browser cases exercise both corrections.
+
+The first CI compile discovered a retained baseline `.go` file in package
+traversal. Its exact bytes were renamed to `.go.snapshot`, with a recorded mapping
+and original receipt. A later process-supervisor setup hit host EPERM; the failed
+run is retained separately and unchanged checks pass on selective continuation.
+The final verification passes 620 current rendered cells: 90 saved, 100 editor,
+120 map, 80 postal, 70 foundation, 80 search and 80 directions, with zero skips,
+unexpected results or flakes. Ten area model/resource/streaming methods pass.
+Current CI passes 116 active cmd/internal Go race methods plus four methods in an
+existing retained P11 baseline package; all 120 pass, but retained-source methods
+are not active application methods. Native editor checks, W04's exact-current
+revision/restart/W01/W02 inventory, eight lifecycle and five packaging cases pass.
+The unchanged fourteen-migration database, ten permission and ten control cases
+are reused only after exact input/artifact checks. The build audit verifies 105
+retained files. Earlier 80-cell saved runs remain historical before the final
+unfinished-drawing acknowledgement fence; the final current saved inventory is 90.
+
+Reusable commands are `python3 scripts/areasaved/probe.py`, its
+`--base /maps-service/` variant and `python3 scripts/areasaved/verify.py` with
+exact-current `--resume`/`--reuse` reports. The
+[final verification](../../../evidence/P08/saved-verification/20261021T073144.759798Z/report.json),
+[build audit](../../../evidence/P08/saved-runtime-audit/20261021T080828.750374Z/report.json),
+[visual/history record](../../../evidence/P08/saved-visual-review/20261021T080915.932747Z/report.json),
+[canonical proof](../../../evidence/P08/P08-W05/manifest.json) and
+[acceptance receipt](../../../evidence/P08/saved-acceptance/20261021T081146.908971Z/receipt.json)
+retain exact commands, pins, sources/builds/artifacts and sixteen versioned
+predecessor proofs. The late review also fences acknowledgements that arrive
+while a new ring is unfinished; saved actions stay disabled until drawing ends.
+
+Two recorder-only failures occurred after application verification: the postal
+wrapper uses `rendered_report`, and relative CLI arguments needed normalization
+against the absolute workspace. The original recorder, raw reproduced first
+failure, second diagnostic and exact unified correction remain under
+`evidence/P08/saved-recording-failures/20261021T081031.584054Z/`. Recording uses
+`--recording-before .../record.py.snapshot` to verify its exact old snapshotted
+bytes. Only this sealing tool changed after runtime inventories; it was not
+executed by those inventories. No application/test/build or other harness input
+was changed and no assertion was relaxed. The full original reports remain
+immutable. Earlier CI count labels are historical; the current count explicitly
+separates the four retained-source methods.
+
+Full original scenarios, identity/grant-epoch/private overlays, publication,
+actual source/India, physical devices and production acceptance remain open.
+Original sources/scenario outcomes and active release/resource records are
+preserved. No new human resource, source/language follow-up or whole-unit lessons
+file is due. P08-W06 is the next safe maps-only work; it has not started.
+
+## P08-W04 — canonical saved revisions (21 October 2026)
+
+The W04 maps/domain slice is verified. The owning plan/checklist/validation,
+W02 dependency and actual W01–W03 observations were read. The actual completed
+OG01 lessons were read; OG04/OG05/OG06/OG13 remain unfinished and have no
+whole-unit lessons file. Source/language follow-up remains parked and identity
+integration remains deferred under the maps-first dependency policy.
+
+`internal/areas.Repository` saves canonical validated documents and exact EWKB,
+source-bound summaries and metrics, immutable authors/operations/lifecycles and
+SHA-256. Every new save invokes W02 validation under current authority locks;
+previous validation results cannot authorize a different save. Complete typed
+replacement explicitly removes omitted optional/attribute members while retaining
+null/empty/false/zero and arbitrary decimal metadata. Private defaults persist.
+Resource-bound strong tags distinguish missing (428), stale (412) and changed
+retry input (409). Durable actor/operation-scoped receipts reauthorize and replay
+without revalidation or another revision/audit/outbox effect.
+
+Archive is reversible deletion with appended history. Restore preserves its
+retained canonical shape/context and does not claim validation against a newer
+release. Original W01 drafts remain unvalidated after archive/restore. Lists and
+point queries filter active validated matches and current grants before LIMIT,
+hold shared authority locks and recheck after candidate locking. Covers includes
+outer/hole boundaries, excludes hole interiors and returns permitted ambiguous
+matches and islands through bounded pages, without hidden totals. History and
+export use current permissions; canonical export/import preserves exact saved
+geometry and high-precision metadata. No product HTTP route is mounted.
+
+Migration 0014 adds canonical document/shape binding and a spatial index, coherent
+head/lifecycle constraints, and only the required head column UPDATE privilege.
+Old revisions/migrations are unchanged. Revision mutation/deletion and foreign
+routing/Martin private reads remain denied; publication stays guarded. Calls have
+five-second parent bounds and separately capped authority/validator pools. Native
+cancellation, lock timeout, invalid geometry and unavailable validation leave
+prior heads, revisions, audit, outbox and receipts unchanged.
+
+`python3 scripts/arearevisions/probe.py` passes twelve saved-revision inventories,
+a restart case after actual database stop/start, six W01 and nine W02 regressions.
+Barrier-controlled save/revoke orderings deny a save when revocation commits first;
+when save commits first, subsequent revoked reads/replays deny. Concurrent edits
+commit once. `python3 scripts/arearevisions/regressions.py` passes database (fourteen
+migrations), current CI (120 ordinary Go race methods), ten permission, ten retry
+control, native editor, eight lifecycle and five packaging inventories. Browser
+sources are unchanged; no new rendered pass is claimed. The first integration
+build failed on an unused native-test import; it is retained in
+`evidence/P08/revision-runs/20261021T062633.468668Z/`. After removal, native runs
+passed; later runs added explicit revocation ordering and original-draft lifecycle
+coverage and bounded the authority pool. The final run is
+`evidence/P08/revision-runs/20261021T062941.618835Z/report.json`.
+
+The first proof-recording attempt stopped on a predecessor artifact pointing to
+a changed live source file. Its exact historical bytes were already retained;
+the corrected recorder relocates that artifact reference to the hash-verified
+baseline snapshot and records the mapping while preserving the original proof.
+The failed record/validation output remains under `evidence/P08/revision-record-failures/`.
+
+[Canonical proof](../../../evidence/P08/P08-W04/manifest.json) retains exact commands,
+source snapshots, binary/image/input/artifact hashes and versioned predecessor
+proofs. [Domain contract](../../../docs/development/AREA-REVISIONS.md) documents
+replacement, retry, lifecycle, pagination and resource semantics. Original
+scenario statuses, the two original documents, active releases/resources and
+human gates are preserved. This supports only scoped maps/domain assertions;
+full saved-editor/identity/private-overlay, actual-source/India, physical-device,
+original scenario and production gates remain open. Next is P08-W05 saved-editor
+maps integration. No new human resource or whole-unit lessons file is due.
+
+The maps editor slice is verified: native polygon/hole/part drawing, exact targeted
+vertex edits with stable identities, bounded undo/redo, explicit import and repair
+preview/acceptance, full-precision canonical download/file reimport, WGS84 server
+metrics, stale-response/cancellation protection and style/in-tab reopen recovery.
+[Canonical proof](../../../evidence/P08/P08-W03/manifest.json),
+[acceptance receipt](../../../evidence/P08/editor-acceptance/20261021T060925.571025Z/receipt.json)
+and [contract/commands](../../../docs/development/AREA-EDITOR.md) retain scope and hashes.
+
+All 530 current rendered cells pass with zero skips, unexpected results or flakes:
+100 editor, 120 map, 80 postal, 70 foundation, 80 search and 80 directions. The
+[final editor matrices](../../../evidence/P08/editor-matrices/20261021T052152.878012Z/report.json)
+exercise all five projects at root and subpath. Eight document/resource model
+methods, three actual child-process supervisor methods and ten ordinary area
+race methods pass. Three native editor and six W01 inventories pass at each base;
+current W02 regression passes all nine geometry inventories and six W01 cases.
+Current CI passes 119 ordinary Go race methods; eight lifecycle and five packaging
+cases pass. The six unchanged native database cases are explicitly reused only
+after exact input/artifact verification. Fifteen native search inventories, all
+90 routing legality cases and three directions inventories pass in the
+[shared composition](../../../evidence/P08/editor-regressions/20261021T053232.192680Z/report.json).
+[Retained-build audit](../../../evidence/P08/editor-runtime-audit/20261021T060914.316657Z/report.json)
+verifies 136 build files. Reviewed current desktop/iOS/Android images are pinned.
+
+The user-requested [resource review](../../../evidence/P08/editor-resource-review/20261021T053348.523084Z/report.json)
+found and fixed unbounded repair records, count-only document history, requests
+left until their deadline on unmount, response checking after full download,
+uncleared download ownership and incomplete fixture process supervision. Undo/
+redo and repair histories each have 100-entry / 8 MiB serialized bounds; older
+entries expire. Streaming readers enforce bytes before accumulation and release
+locks on every exit. Closing/unmounting aborts requests, clears timers/URLs,
+stops Terra Draw, removes MapLibre even if editor shutdown fails, removes the
+keyboard listener and fences queued callbacks. Refused/cancelled request bodies,
+gzip readers, admission slots, transactions and pool leases have scoped cleanup.
+
+Both native stress runs pass 180 HTTP requests and 60 cancelled repair calls each:
+zero acquired connections/idle transactions, four goroutines throughout, and
+post-GC heap growth of 13,464 / 7,680 bytes. Across 80 real browser open/style/close
+cycles, workers return to their original counts, one public-map context/canvas
+remains, and editor keydown listeners/blob URLs return to zero. Four Chromium
+GC-retained heap deltas range from 957,428 to 991,812 bytes; DOM counters remain
+stable. All eight owned host servers and all labelled editor Docker objects
+close. A [deliberate real SIGTERM](../../../evidence/P08/editor-cancellation/20261021T040543.203251Z/report.json)
+also removes all owned fixture objects/processes while preserving existing ones.
+These finite synthetic checks do not establish indefinite leak absence,
+physical-device/GPU/RSS behavior or production capacity.
+
+Original source documents, scenario statuses, active release/resource records and
+prior proof bytes are preserved. Seventy-nine predecessor manifests are versioned
+with exact previous sources and the current shared composition. First failures,
+selective retries, the interrupted wrapper and pre-resource-review 80-cell runs
+remain historical. The geometry boundary failure passed on isolated retry without
+changing application budgets. The repeated hygiene timeout was corrected by
+necessary byte-prefix prefilters with unchanged candidate/rule coverage; its
+identical-corpus scan and current CI/lifecycle/packaging pass. The source, local
+cross-environment, observer/oracle, browser-control and precision failures below
+remain retained; none is promoted into a passing run.
+
+The HTTP adapter remains unmounted and does not save, publish or authorise private
+records. Original P08 work-package/scenario acceptance stays open: durable
+canonical save/history and point queries are W04; current permissions/private
+overlays are W05; full complexity/session/device acceptance remains W06. Actual
+source/India and production gates remain open. Next safe maps work is P08-W04
+after its owning prerequisites are read. Identity remains deferred, source/language
+follow-up stays parked, and no new human action or whole-unit lessons file is due.
+
+---
+
+## Earlier resource-review checkpoint after system restart — 21 October 2026
+
+The user explicitly requested memory/resource review. Inspection found unbounded
+full repair-history records, request work left until its deadline on component
+unmount, and response-size checking after full accumulation. These are corrected
+with separate 100-entry / 8 MiB serialized history budgets, owned request/timer/
+blob cleanup, generation-fenced map callbacks and bounded streaming UTF-8 reads.
+The server closes even refused request bodies once; cancelled blocked readers
+release both admission slots. Unit/race tests and the [focused four-cell Chromium
+run](../../../evidence/P08/editor-runs/20261021T035839.738829Z/report.json)
+pass. Its native stress check made 180 HTTP requests and 60 cancelled repairs:
+zero acquired leases/idle transactions, four goroutines throughout and retained
+heap 631,208 → 635,960 bytes. Eight browser cycles retained one public map/context
+and one shared worker, zero document keydown listeners/blob URLs, 796 DOM nodes
+and 269 listeners. Chromium retained heap was 10,058,184 → 11,012,968 bytes.
+These finite fixture observations do not establish indefinite leak absence or
+physical-device/GPU-process/production capacity. Input-size refinements and
+harness signal/process cleanup followed that focused run; final 100-cell matrices
+and shared regressions remain pending. The restart interrupted only the previous
+wrapper: its current CI and eight lifecycle child cases had completed; packaging
+and later browser cases had not. Original partial/failure evidence is retained.
+
+# P08-W03 — earlier implementation checkpoint (superseded above)
+
+The application studio reuses the pinned editor pair and the existing part/ring
+composition model. Completed drafts, targeted hole/part and coordinate edits,
+bounded whole-document undo/redo, explicit import preview, canonical export and
+explicit server repair derivatives are implemented. Server-canonical raw metadata
+now preserves accepted arbitrary decimal values through name/geometry edits and
+export, without replacing them with rounded JavaScript numbers. A separate map uses the
+checked public release. Native dialog focus, style replacement and in-tab studio
+reopen preserve the draft. [Contract and commands](../../../docs/development/AREA-EDITOR.md).
+
+`areas.EditorHandler` remains unmounted in the production edge. Its two request
+slots and independent compressed/expanded byte caps protect read-only import,
+validation and repair. Repair refuses nonpolygonal pieces, validates the entire
+derivative against W02 coverage and exposes the original input hash/reason.
+Accepting explicitly creates a recoverable draft history entry; no saved revision
+or durable consent audit is claimed. Saving, current permissions and private
+overlays remain W04/W05 work, with identity integration deferred.
+
+Earlier [CI](../../../evidence/P03/ci-runs/20261021T024016.241825Z/report.json)
+passes 118 ordinary Go race methods, including nine ordinary area methods.
+That run precedes the raw-metadata refinement; a current CI rerun is required.
+Native editor tests and focused browser journeys pass; complete final root/
+subpath matrices, current affected regressions and visual/evidence closeout
+remain in progress. No original P08 scenario or whole-unit acceptance is closed.
+
+First failures remain under `evidence/P08/editor-runs/` and
+`evidence/P08/editor-browser-runs/`: unpublished internal-network ingress, inherited
+cross-compilation environment, host browser process restriction, ambiguous
+populated control labels, an unread POST cancellation observer, native winding
+and monotonic-revision oracle assumptions, and an iPhone point underneath the
+visible attribution control. Code review also caught lossy decimal metadata
+conversion; the raw server hand-back and explicit decimal export oracle now
+protect that contract. The corrected POST observer drains its body before
+delaying, as the earlier OG03 routing observations already required. No application
+cancellation or geometry assertion is relaxed. The standalone sandbox CI scan
+also exceeded 120 seconds; its raw partial outputs remain, followed by a passing
+unchanged host CI run. Reviewable candidates measured 135,523 files / 2,367,177,116
+bytes before that retry. This is local tooling evidence, not capacity proof.
+
+P08-W01/W02 maps proofs and P02-W03's actual ring/document/browser observations,
+P06-W04's map observations and the automation contract were read. No prerequisite
+owner has completed whole-unit lessons. Original sources, existing source uploads,
+active resources/releases and other work remain preserved. No new human action,
+source/language follow-up or whole-unit lessons file is due.
+
+---
+
+# P08-W02 — read-only area geometry/coverage/metrics maps slice
+
+The unmounted P08-W02 maps/domain slice is verified. It adds authoritative
+validation as a read-only server building block; existing W01 drafts are still
+unvalidated and unpublished. Full P08-W02/OG13 and original scenario acceptance
+remain open. The other active chat owns P11-W05 search UI; its checkpoint,
+source and dependencies are preserved.
+
+## W02 scope and prerequisites
+
+The owning plan/checklist/validation, P08 milestone, shared geometry/limit
+contracts, actual W01 implementation/proof and OG06 W02 import observations were
+read. P08-W01's verified maps slice and locally verified P04-W02 satisfy the
+maps-engineering prerequisites. Neither prerequisite owner has completed
+whole-unit lessons. OG01's observed limit-fixture lessons were reused. The
+[baseline](../../../evidence/P08/geometry-baseline/20261021T004034.427352Z/receipt.json)
+records source hashes and resource inventory before changes. No human source
+follow-up, migration, write-adapter change or whole-unit lessons file is due.
+
+`NewCandidateValidator` freezes a bounded, source/release-bound synthetic
+product-coverage union from the existing read model. `Validate` applies strict
+early position/part/total-hole budgets, explicit 2D EPSG:4326 coordinates and
+closure, OGC topology diagnostics, whole-geometry covers and WGS84 spheroidal
+area/perimeter. Only ring orientation is normalized. Holes, parts, geometry
+type and exact binary64 positions survive EWKB/GeoJSON round trips. Shape hashes
+identify the exact oriented bytes; ring starts and component order remain
+significant. There is no clipping, snapping, silent repair, source admission or
+active-pointer lookup. [Detailed contract](../../../docs/development/AREA-GEOMETRY.md).
+
+Transactions use the existing spatial role, repeatable read and read-only SQL;
+two slots, a two-second SQL-stage deadline, 750 ms statement and 250 ms lock
+timeouts bound dependency work. Native tests exercise actual timeout/lock wait,
+cancelled real pool waits, busy refusal, killed-backend explicit unavailability
+and separate-request recovery. All validation paths preserve prior area,
+revision, permission-event and outbox counts.
+
+## W02 commands and results
+
+- `python3 scripts/areageometry/probe.py`: seven ordinary area race methods,
+  six W01 native regressions and nine geometry inventories. The
+  [final native run](../../../evidence/P08/geometry-runs/20261021T004820.342949Z/report.json)
+  covers 18 self-authored geometry cases, all three inclusive complexity
+  boundaries, frozen-source context/budget denials and read-only recovery.
+- `python3 scripts/areageometry/regressions.py`: current area code over preserved
+  accepted predecessor source, with private dependency copies. The
+  [passing composition](../../../evidence/P08/geometry-regressions/20261021T004958.749117Z/report.json)
+  passes full CI (112 ordinary Go race methods), contracts, eight lifecycle and
+  five packaging cases. Foreign UI/search stays at its recorded frozen baseline;
+  this is not a current whole-workspace or browser claim.
+- `python3 scripts/areageometry/record.py --native evidence/P08/geometry-runs/20261021T004820.342949Z/report.json --regressions evidence/P08/geometry-regressions/20261021T004958.749117Z/report.json`
+  validates substantive source/artifact hashes and records the
+  [canonical proof](../../../evidence/P08/P08-W02/manifest.json) and
+  [acceptance receipt](../../../evidence/P08/geometry-acceptance/20261021T005448.488257Z/receipt.json).
+
+The independent GeographicLib 2.1 fixture generator/oracles cover latitudes 12°
+and 28°, polygon holes and multipart/island geometry. All accepted native limit
+fixtures remain usable at L−1/L; L+1 refuses before SQL even with a closed pool.
+The worker peak is 40,452,096 bytes under its 268,435,456-byte cap. Geodesic
+algorithm tolerances and measured fixture resources are not source accuracy,
+actual India coverage or production capacity evidence.
+
+## W02 retained failures and acceptance limits
+
+The [first native attempt](../../../evidence/P08/geometry-runs/20261021T004557.665378Z/report.json)
+passed eight inventories except its killed-connection recovery assertion, which
+incorrectly required the first call to hide an actual dependency outage. The
+test now permits an explicit 503 and requires a distinct subsequent request to
+recover; product retry logic was not added. The later nine-case inventory adds
+native SQL timeout and coverage-admission budget checks. The original failed
+outputs and [all first-run input bytes](../../../evidence/P08/geometry-history/first-failed-inputs/receipt.json)
+are retained and hash-verified, including reconstructed exact pre-fix files.
+An initial reconstruction had an extra blank line and was refused before the
+matching receipt was recorded.
+
+The first proof-recording attempt refused changed Finder `.DS_Store` metadata.
+Its [failure receipt](../../../evidence/P08/geometry-recording-failures/first-metadata-refusal/receipt.json)
+is retained. The recorder explicitly discloses and excludes only that directory
+metadata; every substantive input, test result and artifact remains hash-checked.
+No application assertion or passing test was changed or repeated for that issue.
+
+This inventory supports only server-domain portions of T008–T017/T042, not the
+full original scenarios. W03 owns draw/edit/undo/import/export/explicit repair;
+W04 must bind canonical validation to current authority, coverage, concurrency
+and idempotency during saves and add lifecycle/history/point queries. W05/W06
+own overlays and full journeys/devices. Original source, identity/product and
+production gates remain open. P08-W03/W04 are subsequent area slices; this chat
+does not start another work package or advance the main search checkpoint.
+
+# P08-W01 — custom-area draft/schema maps slice
+
+The unmounted P08-W01 draft/schema maps slice is verified, with canonical
+evidence recorded. Full P08-W01/OG13 and original
+scenario acceptance remain open. The other active chat owns P11-W04 search work;
+its checkpoint, source and dependencies are preserved.
+
+## Scope and prerequisites
+
+The owning plan/checklist/validation, P08 milestone, adopted metadata/limit
+contracts, maps-first override and actual OG04 W04 / OG05 W05 observations were
+inspected. Neither prerequisite owner has a completed whole-unit lessons file.
+P03-W04 is locally verified. Maps-first explicitly permits P08-W01 schema work
+before identity integration. No new human input is needed for owned fixtures;
+source follow-up remains parked. No whole-unit lessons file is due.
+
+`internal/areas` provides strict bounded draft decoding and `CreateDraft`, using
+the existing authority/grant/receipt/audit/outbox transaction. Typed address
+strings preserve postal codes as text; arbitrary attributes preserve missing,
+null, empty, false and zero. Unicode is retained without normalization. Duplicate
+keys, unsafe integers/float overflow/underflow and invalid Unicode reject before
+mutation. U+0000 rejects explicitly because PostgreSQL cannot preserve it.
+Numeric zero canonicalizes to 0; nonzero numeric spelling remains significant
+for retry identity. HTML, URLs, formula-like text and prototype-like keys are
+stored only as JSON. No rendering/export behavior is claimed.
+
+The metadata byte budget includes its implicit custom-area/UUID/revision-1
+subject binding. Tests exercise L−1/L/L+1 for request/metadata bytes, field count,
+depth, UTF-8 string bytes and array items. Additional parser depth and numeric
+token budgets bound parsing. The adapter accepts uncompressed JSON only; future
+HTTP compression must separately enforce both streaming limits.
+
+Migration 0013 adds private area records and append-only revision snapshots,
+reuses the single existing owner/grant ledger, enforces matching resource kind
+and author identity, and defers the current-snapshot foreign key until commit.
+Missing snapshots roll back authority, audit and outbox together. Spatial SQL
+gets SELECT/INSERT only; foreign/private serving roles receive no new access.
+Insertion requires private authority, and unvalidated area publication rejects.
+The existing migration files 0001–0012 and active releases are unchanged. Only
+two existing database test catalogues advance the expected version/injected
+future version; prior bytes are reconstructed and hash-verified before proof
+refresh. Foreign source/evidence drift belongs to the other chat.
+
+Geometry remains explicitly **unvalidated**. There is no canonical PostGIS area,
+coverage/geodesic claim, public feature, product HTTP route or editor UI. P08-W02
+owns authoritative geometry/coverage/metrics. W04 owns updates, history and
+explicit attribute patch/removal; W03/W05/W06 own later rendered and product
+integration. Fixed principals are domain fixtures, not login journeys.
+
+## Reusable commands and evidence
+
+- `python3 scripts/implementation/probe_areas.py`: four ordinary race test
+  methods and six native PostGIS inventories; exact image/binary/input hashes,
+  stdout/stderr and ownership-checked cleanup are retained per invocation.
+- `python3 scripts/implementation/freeze_area_regressions.py`: isolated source
+  and dependency copy; sequential database, area, full CI, lifecycle and
+  packaging inventories. Source bytes and original reports remain available.
+- Existing permission/control probes recheck the changed shared SQL boundary.
+- [Contract and limitations](../../../docs/development/AREA-DRAFTS.md).
+- [Baseline](../../../evidence/P08/schema-baseline/20261020T234951.301810Z/receipt.json).
+- [Current source copy and regressions](../../../evidence/P08/frozen-regressions/20261020T235639.682716Z/report.json).
+
+The [canonical proof](../../../evidence/P08/P08-W01/manifest.json) and
+[acceptance receipt](../../../evidence/P08/schema-acceptance/20261021T002207.873747Z/receipt.json)
+record exact commands/hashes: four ordinary area race methods, six native area
+inventories, six database inventories, ten permission and ten control inventories,
+frozen full CI with 109 ordinary Go race methods, eight lifecycle and five
+packaging cases. The [selective continuation](../../../evidence/P08/regression-continuation/20261021T002011.071947Z/report.json)
+reuses passing evidence explicitly and retains both failed lifecycle attempts.
+The catalogue-only refresh preserves 73 previous canonical manifests and exact
+old test bytes. Five proofs with concurrent foreign changes were left to their
+owner; this is no current whole-workspace or search/browser pass.
+
+## Retained failures and corrections
+
+The first native inventory passed all six functional cases, but the runner's
+cleanup lookup still queried the predecessor `p03` label. Its nonzero overall
+result and raw outputs remain in
+`evidence/P08/schema-runs/20261020T235349.200464Z/`. No resource was removed after
+that failed ownership check. A separate
+[cleanup receipt](../../../evidence/P08/cleanup-recovery/20261020T235349.200464Z/receipt.json)
+records correct `p08` label verification before removing only that run's client,
+database, network and volume. The corrected runner marks any cleanup error as a
+failed outcome and subsequent runs clean up successfully.
+
+A metadata/Unicode patch initially failed on formatted source context and made
+no changes. Its editing-tool failure is retained under
+`evidence/P08/development-unit/`; the corrected patch applied. Review then
+included the metadata subject envelope in the byte budget, rejected U+0000
+before database work, canonicalized zero to avoid JSONB exponent overflow and
+added an insertion guard against attaching a draft to public authority. These
+changes are included in the current native and frozen regression inputs.
+
+The first frozen lifecycle attempt passed all eight functional cases, then
+failed its unrelated-container preservation assertion during parallel cleanup.
+The next attempt reached six cases but its cancellation fixture could not start:
+Docker returned `No such image` for that run's disposable operator image. Neither
+attempt is counted as a passing lifecycle inventory. Both original reports/raw
+outputs remain retained. After the other chat's fixtures finished, lifecycle and
+packaging were retried separately; existing passing database/area/CI and authority
+results were reused without another invocation.
+
+The first fresh permission setup ran no native cases: its provider was still
+importing fixtures when the existing 75-second startup allowance expired. Only
+the private-copy permission/control probes received a 150-second allowance.
+[Exact reviewed diff](../../../evidence/P08/startup-review/receipt.json) verifies
+the original root scripts and all native assertions, product settings and
+resource caps stayed unchanged. The setup failure remains separate; the later
+ten-case permission and ten-case retry-control inventories pass.
+
+## Acceptance limits and next work
+
+The native checks support P08-T001–T007 and T020–T022 contract portions. They do
+not execute every original scenario: no network response-loss journey, rendered
+inert-data/export check, editing/removal, original coverage fixture, physical
+device or complete authenticated/product acceptance is asserted. Scenario
+statuses remain unchanged. Continue P08-W02 independently; preserve the main search checkpoint and deferred identity stage.

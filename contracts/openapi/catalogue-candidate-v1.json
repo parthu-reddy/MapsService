@@ -1,0 +1,387 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Unmounted catalogue read and preview candidate",
+    "version": "1.0.0",
+    "description": "P12-W04 engineering boundary only. Mutations are trusted Go commands; publisher sessions, serving assets and real source admission remain deferred."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "paths": {
+    "/catalogue": {
+      "get": {
+        "summary": "Anonymous active safe descriptor; absent bundle remains null.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Bounded safe JSON; private no-store"
+          },
+          "400": {
+            "description": "Malformed, duplicate or unsupported request control"
+          },
+          "401": {
+            "description": "Verified identity required"
+          },
+          "403": {
+            "description": "Current role denied"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "429": {
+            "description": "Quota exceeded"
+          },
+          "503": {
+            "description": "Catalogue unavailable"
+          }
+        }
+      }
+    },
+    "/catalogue/candidates": {
+      "get": {
+        "summary": "Current approved actor inventory; own candidates for editors, catalogue-wide for MFA publishers. Page limit 1\u201320.",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bounded safe JSON; private no-store"
+          },
+          "400": {
+            "description": "Malformed, duplicate or unsupported request control"
+          },
+          "401": {
+            "description": "Verified identity required"
+          },
+          "403": {
+            "description": "Current role denied"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "429": {
+            "description": "Quota exceeded"
+          },
+          "503": {
+            "description": "Catalogue unavailable"
+          }
+        }
+      }
+    },
+    "/catalogue/candidates/{id}": {
+      "get": {
+        "summary": "Current approved owner or MFA publisher private safe preview. No asset URL is returned.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bounded safe JSON; private no-store"
+          },
+          "400": {
+            "description": "Malformed, duplicate or unsupported request control"
+          },
+          "401": {
+            "description": "Verified identity required"
+          },
+          "403": {
+            "description": "Current role denied"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "429": {
+            "description": "Quota exceeded"
+          },
+          "503": {
+            "description": "Catalogue unavailable"
+          }
+        }
+      }
+    },
+    "/catalogue/candidates/{id}/jobs": {
+      "get": {
+        "summary": "Current authorised candidate job statuses only. No delegation or worker details.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bounded safe JSON; private no-store"
+          },
+          "400": {
+            "description": "Malformed, duplicate or unsupported request control"
+          },
+          "401": {
+            "description": "Verified identity required"
+          },
+          "403": {
+            "description": "Current role denied"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "429": {
+            "description": "Quota exceeded"
+          },
+          "503": {
+            "description": "Catalogue unavailable"
+          }
+        }
+      }
+    },
+    "/catalogue/reviews": {
+      "get": {
+        "summary": "Current MFA publisher unresolved review queue; limit 1\u201320, composite job_id_review_id cursor.",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bounded safe JSON; private no-store"
+          },
+          "400": {
+            "description": "Malformed, duplicate or unsupported request control"
+          },
+          "401": {
+            "description": "Verified identity required"
+          },
+          "403": {
+            "description": "Current role denied"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "429": {
+            "description": "Quota exceeded"
+          },
+          "503": {
+            "description": "Catalogue unavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "bundle": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:mapsservice:layer-bundle:v1",
+        "title": "Immutable unmounted catalogue bundle; no admission or serving authority",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "const": 1
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                },
+                "release": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                },
+                "data_date": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "licence": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "attribution": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "visibility": {
+                  "enum": [
+                    "public",
+                    "private"
+                  ]
+                },
+                "synthetic": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "release",
+                "data_date",
+                "licence",
+                "attribution",
+                "visibility",
+                "synthetic"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 16
+          },
+          "layers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                },
+                "source": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                },
+                "source_layer": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                },
+                "kind": {
+                  "enum": [
+                    "vector",
+                    "raster"
+                  ]
+                },
+                "min_zoom": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 22
+                },
+                "max_zoom": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 22
+                },
+                "bounds": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "schema_sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "required": [
+                "id",
+                "source",
+                "source_layer",
+                "kind",
+                "min_zoom",
+                "max_zoom",
+                "bounds",
+                "schema_sha256"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 32
+          },
+          "style": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                },
+                "minItems": 1,
+                "maxItems": 16,
+                "uniqueItems": true
+              },
+              "glyphs_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "sprite_json_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "sprite_png_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "sha256",
+              "sources",
+              "glyphs_sha256",
+              "sprite_json_sha256",
+              "sprite_png_sha256"
+            ]
+          }
+        },
+        "required": [
+          "version",
+          "sources",
+          "layers",
+          "style"
+        ]
+      }
+    }
+  }
+}

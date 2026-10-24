@@ -1,0 +1,194 @@
+{
+  "checked_at_utc": "2026-10-20T13:43:16.683089+00:00",
+  "scope": "Planning-tool positive controls and deliberate invalid fixtures in disposable local copies only. No application, infrastructure or production tests.",
+  "passed": true,
+  "fixture_count": 22,
+  "fixtures": [
+    {
+      "fixture": "original_positive_control",
+      "expected": "accept unchanged planning copy",
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "fixture": "supplemental_positive_control",
+      "expected": "accept unchanged planning copy",
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "fixture": "missing_primary_work_owner",
+      "plan": "original",
+      "expected_rejection_check": "every_work_package_owned_exactly_once",
+      "passed": true,
+      "failed_checks": [
+        "every_work_package_owned_exactly_once",
+        "per_phase_plan_matches_overview",
+        "per_phase_checklists_match_recorded_progress",
+        "per_phase_validation_matches_recorded_progress",
+        "scenario_coverage_report_source_hashes_current"
+      ]
+    },
+    {
+      "fixture": "duplicate_primary_case_owner",
+      "plan": "original",
+      "expected_rejection_check": "all_scenarios_have_one_primary_implementation_owner",
+      "passed": true,
+      "failed_checks": [
+        "all_scenarios_have_one_primary_implementation_owner",
+        "scenario_coverage_report_source_hashes_current"
+      ]
+    },
+    {
+      "fixture": "altered_original_case_assertion",
+      "plan": "original",
+      "expected_rejection_check": "all_543_original_scenario_bodies_preserved",
+      "passed": true,
+      "failed_checks": [
+        "all_543_original_scenario_bodies_preserved",
+        "scenario_owner_hashes_current",
+        "scenario_ids_present_in_own_validation_or_crosscutting_index",
+        "scenario_coverage_report_source_hashes_current"
+      ]
+    },
+    {
+      "fixture": "final_proof_precedes_tuning",
+      "plan": "original",
+      "expected_rejection_check": "final_capacity_proof_follows_tuning",
+      "passed": true,
+      "failed_checks": [
+        "final_capacity_proof_follows_tuning",
+        "scenario_coverage_report_source_hashes_current"
+      ]
+    },
+    {
+      "fixture": "scope_unimplemented_but_marked_done",
+      "plan": "original",
+      "expected_rejection_check": "phase_completion_times_and_states_consistent",
+      "passed": true,
+      "failed_checks": [
+        "mistakes_files_follow_actual_completion_lifecycle",
+        "phase_completion_times_and_states_consistent",
+        "scenario_coverage_report_source_hashes_current"
+      ]
+    },
+    {
+      "fixture": "unconditional_shared_boundary_gate",
+      "plan": "supplemental",
+      "expected_rejection_check": "shared_boundary_dependency_explicitly_conditional",
+      "passed": true,
+      "failed_checks": [
+        "shared_boundary_dependency_explicitly_conditional"
+      ]
+    },
+    {
+      "fixture": "stage_dependency_cycle",
+      "plan": "supplemental",
+      "expected_rejection_check": "supplemental_stage_dependencies_acyclic_including_conditional_edge",
+      "passed": true,
+      "failed_checks": [
+        "forty_five_stage_nodes_and_valid_edges",
+        "supplemental_stage_dependencies_acyclic_including_conditional_edge"
+      ]
+    },
+    {
+      "fixture": "optional_feature_blocks_required_production",
+      "plan": "supplemental",
+      "expected_rejection_check": "six_production_additions_remain_separate_from_options",
+      "passed": true,
+      "failed_checks": [
+        "forty_five_stage_nodes_and_valid_edges",
+        "six_production_additions_remain_separate_from_options"
+      ]
+    },
+    {
+      "fixture": "late_acceptance_as_start_predecessor",
+      "plan": "supplemental",
+      "expected_rejection_check": "seventy_typed_baseline_references_not_whole_phase_prerequisites",
+      "passed": true,
+      "failed_checks": [
+        "seventy_typed_baseline_references_not_whole_phase_prerequisites"
+      ]
+    },
+    {
+      "fixture": "altered_supplemental_original_case",
+      "plan": "supplemental",
+      "expected_rejection_check": "all_180_original_supplement_scenario_bodies_preserved",
+      "passed": true,
+      "failed_checks": [
+        "all_180_original_supplement_scenario_bodies_preserved",
+        "phase_work_case_checklist_flow_and_twenty_part_parity"
+      ]
+    },
+    {
+      "fixture": "lost_supplemental_work_contract",
+      "plan": "supplemental",
+      "expected_rejection_check": "all_75_supplemental_work_packages_preserved",
+      "passed": true,
+      "failed_checks": [
+        "all_75_supplemental_work_packages_preserved",
+        "phase_work_case_checklist_flow_and_twenty_part_parity"
+      ]
+    },
+    {
+      "fixture": "premature_stage_acceptance",
+      "plan": "supplemental",
+      "expected_rejection_check": "stage_states_remain_planned",
+      "passed": true,
+      "failed_checks": [
+        "stage_states_remain_planned"
+      ]
+    },
+    {
+      "fixture": "human_checklist_required",
+      "passed": true,
+      "failed_checks": [
+        "human_responsibility_folders_have_checklists",
+        "human_responsibility_execution_paths_current",
+        "local_markdown_links_resolve"
+      ]
+    },
+    {
+      "fixture": "human_checklist_requires_provided_missing_marks",
+      "passed": true,
+      "failed_checks": [
+        "human_responsibility_folders_have_checklists"
+      ]
+    },
+    {
+      "fixture": "stale_human_execution_path_rejected",
+      "passed": true,
+      "failed_checks": [
+        "human_responsibility_execution_paths_current",
+        "scenario_coverage_report_source_hashes_current"
+      ]
+    },
+    {
+      "fixture": "legacy_human_file_at_unit_root_rejected",
+      "passed": true,
+      "failed_checks": [
+        "all_105_feature_work_planning_files_exist"
+      ]
+    },
+    {
+      "fixture": "human_uploaded_markdown_is_not_parsed_as_plan",
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "fixture": "human_uploads_ignored_receipt_checklist_reviewable",
+      "passed": true
+    },
+    {
+      "fixture": "original_builder_preserves_checked_progress",
+      "expected": "refuse regeneration without altering files",
+      "passed": true
+    },
+    {
+      "fixture": "supplemental_builder_preserves_checked_progress",
+      "expected": "refuse regeneration without altering files",
+      "passed": true
+    }
+  ],
+  "application_tests_executed": 0
+}

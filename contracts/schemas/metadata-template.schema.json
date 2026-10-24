@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "title": "Optional metadata template v1",
+  "$id": "https://maps.local/schemas/metadata-template.v1.json",
+  "description": "Immutable optional field definitions. Keys are stable Unicode text with no normalization. Definitions never execute code or fetch URLs. Go enforces UTF-8 bytes, numeric safety and unknown fields. Fields are optional and additional fields allowed unless explicitly constrained.",
+  "required": [
+    "schema_version",
+    "name",
+    "fields"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16384
+    },
+    "additional_fields": {
+      "type": "boolean"
+    },
+    "fields": {
+      "type": "object",
+      "maxProperties": 64,
+      "additionalProperties": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "text",
+              "long_text",
+              "number",
+              "boolean",
+              "date",
+              "datetime",
+              "enum",
+              "url",
+              "reference",
+              "json"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 16384
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "nullable": {
+            "type": "boolean"
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16384
+          },
+          "values": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "maxLength": 16384
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "enum"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "values"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "values"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "number"
+                }
+              }
+            },
+            "then": {},
+            "else": {
+              "not": {
+                "required": [
+                  "unit"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

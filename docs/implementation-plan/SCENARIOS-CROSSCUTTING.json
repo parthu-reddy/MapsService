@@ -1,0 +1,1100 @@
+{
+  "schema_version": 1,
+  "scope": "planned_validation_scenarios",
+  "cases": [
+    {
+      "id": "XC-T001",
+      "phase_id": "P15",
+      "title": "Revoked private overlay with warm shared URL",
+      "category": "security",
+      "requirement_ids": [
+        "R14",
+        "R15",
+        "R33"
+      ],
+      "requested_feature_ids": [
+        "U29",
+        "U30",
+        "U31"
+      ],
+      "work_package_ids": [
+        "P05-W05",
+        "P06-W05",
+        "P15-W01"
+      ],
+      "preconditions": [
+        "Warm editor A private overlay on two serving replicas, then revoke access and retain stale browser/cache context.",
+        "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+      ],
+      "steps": [
+        "Request the same tile/API/export URL as A and editor B after revocation.",
+        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+      ],
+      "expected": [
+        "Every new server response checks current grants; no shared cache or replica returns private geometry/attributes.",
+        "Public basemap remains usable and the client clears private sources within the adopted refresh bound."
+      ],
+      "evidence": [
+        "evidence/P15/scenarios/XC-T001/manifest.json",
+        "evidence/P15/scenarios/XC-T001/cross-service-trace.json"
+      ],
+      "status": "planned",
+      "applicability": "core"
+    },
+    {
+      "id": "XC-T002",
+      "phase_id": "P15",
+      "title": "Metadata withdrawal across route search and export",
+      "category": "concurrency",
+      "requirement_ids": [
+        "R19",
+        "R20",
+        "R32"
+      ],
+      "requested_feature_ids": [
+        "U28",
+        "U38"
+      ],
+      "work_package_ids": [
+        "P10-W06",
+        "P13-W06",
+        "P15-W03"
+      ],
+      "preconditions": [
+        "Publish a metadata record, prime route enrichment/search/export projections and delay outbox delivery.",
+        "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+      ],
+      "steps": [
+        "Withdraw the record while reads occur across replicas, then replay delayed prior publication events.",
+        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+      ],
+      "expected": [
+        "New authorised projections obey the withdrawal/current revision; stale events cannot resurrect published data.",
+        "Historical audit remains retained under policy without leaking through current public responses."
+      ],
+      "evidence": [
+        "evidence/P15/scenarios/XC-T002/manifest.json",
+        "evidence/P15/scenarios/XC-T002/cross-service-trace.json"
+      ],
+      "status": "planned",
+      "applicability": "core"
+    },
+    {
+      "id": "XC-T003",
+      "phase_id": "P15",
+      "title": "Lost mutation response followed by revoked replay",
+      "category": "concurrency",
+      "requirement_ids": [
+        "R14",
+        "R17",
+        "R25"
+      ],
+      "requested_feature_ids": [
+        "U26",
+        "U36",
+        "U47"
+      ],
+      "work_package_ids": [
+        "P05-W05",
+        "P08-W04",
+        "P10-W04",
+        "P15-W03"
+      ],
+      "preconditions": [
+        "Commit one actor-scoped idempotent write, drop the response and revoke the actor before replay.",
+        "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+      ],
+      "steps": [
+        "Retry identical key/body and then a changed body after refreshing authentication state.",
+        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+      ],
+      "expected": [
+        "No second resource/revision/domain outbox effect occurs; current authentication/ACL is still enforced before returning stored response data.",
+        "Changed-body reuse is an idempotency conflict when the actor is authorised to perform the operation; unauthorised callers receive denial without prior response leakage."
+      ],
+      "evidence": [
+        "evidence/P15/scenarios/XC-T003/manifest.json",
+        "evidence/P15/scenarios/XC-T003/cross-service-trace.json"
+      ],
+      "status": "planned",
+      "applicability": "core"
+    },
+    {
+      "id": "XC-T004",
+      "phase_id": "P15",
+      "title": "Duplicate and reordered outbox delivery",
+      "category": "recovery",
+      "requirement_ids": [
+        "R15",
+        "R19",
+        "R32"
+      ],
+      "requested_feature_ids": [
+        "U31",
+        "U38"
+      ],
+      "work_package_ids": [
+        "P08-W05",
+        "P10-W06",
+        "P13-W06",
+        "P15-W03"
+      ],
+      "preconditions": [
+        "Record create/update/withdraw revisions and arrange duplicate events in reverse delivery order.",
+        "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+      ],
+      "steps": [
+        "Crash a worker after effect but before acknowledgement and retry all pending events.",
+        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+      ],
+      "expected": [
+        "Revision-aware effects are idempotent and converge to committed current state; no duplicate user mutation or older public record wins.",
+        "Outbox backlog/retry/dead-letter state is visible and recoverable."
+      ],
+      "evidence": [
+        "evidence/P15/scenarios/XC-T004/manifest.json",
+        "evidence/P15/scenarios/XC-T004/cross-service-trace.json"
+      ],
+      "status": "planned",
+      "applicability": "core"
+    },
+    {
+      "id": "XC-T005",
+      "phase_id": "P15",
+      "title": "Graph switch between calculation and edge binding",
+      "category": "concurrency",
+      "requirement_ids": [
+        "R16",
+        "R18",
+        "R32"
+      ],
+      "requested_feature_ids": [
+        "U33",
+        "U37"
+      ],
+      "work_package_ids": [
+        "P09-W06",
+        "P10-W02",
+        "P13-W03",
+        "P15-W03"
+      ],
+      "preconditions": [
+        "Run route calculation on graph G1 and activate G2 before the corresponding edge extraction.",
+        "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+      ],
+      "steps": [
+        "Finish the request and concurrently begin a new route against the active release.",
+        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+      ],
+      "expected": [
+        "Each route/binding chain stays on one compatible graph or fails explicitly; it never combines G1 geometry with G2 bare edge IDs.",
+        "Response versions identify the pinned graph and current new requests use the admitted G2 pool."
+      ],
+      "evidence": [
+        "evidence/P15/scenarios/XC-T005/manifest.json",
+        "evidence/P15/scenarios/XC-T005/cross-service-trace.json"
+      ],
+      "status": "planned",
+      "applicability": "core"
+    },
+    {
+      "id": "XC-T006",
+      "phase_id": "P15",
+      "title": "Reused edge number points to a different road",
+      "category": "data_quality",
+      "requirement_ids": [
+        "R18",
+        "R19",
+        "R32"
+      ],
+      "requested_feature_ids": [
+        "U37",
+        "U38"
+      ],
+      "work_package_ids": [
+        "P10-W06",
+        "P13-W04",
+        "P15-W04"
+      ],
+      "preconditions": [
+        "Use G1 and G2 fixtures where a numeric edge identifier refers to different physical roads.",
+        "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+      ],
+      "steps": [
+        "Activate G2 after attempting road-record rebinding.",
+        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+      ],
+      "expected": [
+        "Stable subject/anchors and graph version determine association; the old number alone cannot transfer metadata.",
+        "Ambiguous/deleted road associations become review-required and public enrichment remains honest."
+      ],
+      "evidence": [
+        "evidence/P15/scenarios/XC-T006/manifest.json",
+        "evidence/P15/scenarios/XC-T006/cross-service-trace.json"
+      ],
+      "status": "planned",
+      "applicability": "core"
+    },
+    {
+      "id": "XC-T007",
+      "phase_id": "P15",
+      "title": "Failed import under live request load",
+      "category": "recovery",
+      "requirement_ids": [
+        "R03",
+        "R07",
+        "R24",
+        "R32"
+      ],
+      "requested_feature_ids": [
+        "U14",
+        "U20",
+        "U45"
+      ],
+      "work_package_ids": [
+        "P04-W06",
+        "P07-W03",
+        "P13-W02",
+        "P15-W03"
+      ],
+      "preconditions": [
+        "Serve admitted release A while candidate B has malformed geometry and a scratch-disk failure.",
+        "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+      ],
+      "steps": [
+        "Run postal/map reads while retrying the candidate import and then cancel it.",
+        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+      ],
+      "expected": [
+        "A remains active with stable canonical answers; B cannot partly replace geometry/adjacency or user state.",
+        "Retry/cancellation is bounded, isolated and recorded; no stale-success freshness signal is emitted."
+      ],
+      "evidence": [
+        "evidence/P15/scenarios/XC-T007/manifest.json",
+        "evidence/P15/scenarios/XC-T007/cross-service-trace.json"
+      ],
+      "status": "planned",
+      "applicability": "core"
+    },
+    {
+      "id": "XC-T008",
+      "phase_id": "P15",
+      "title": "Competing publishers switch one active manifest",
+      "category": "concurrency",
+      "requirement_ids": [
+        "R23",
+        "R32",
+        "R36"
+      ],
+      "requested_feature_ids": [
+        "U48"
+      ],
+      "work_package_ids": [
+        "P12-W04",
+        "P13-W01",
+        "P15-W03"
+      ],
+      "preconditions": [
+        "Two authorised publishers prepare different compatible candidates using the same expected active revision.",
+        "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+      ],
+      "steps": [
+        "Commit both activation requests concurrently while readers resolve release URLs.",
+        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+      ],
+      "expected": [
+        "Exactly one compare-and-swap/serialised transition wins; the loser receives a typed conflict and no mixed manifest.",
+        "Readers/in-flight clients see a complete compatible old or new context."
+      ],
+      "evidence": [
+        "evidence/P15/scenarios/XC-T008/manifest.json",
+        "evidence/P15/scenarios/XC-T008/cross-service-trace.json"
+      ],
+      "status": "planned",
+      "applicability": "core"
+    },
+    {
+      "id": "XC-T009",
+      "phase_id": "P15",
+      "title": "Source rollback during acknowledged user write",
+      "category": "recovery",
+      "requirement_ids": [
+        "R17",
+        "R20",
+        "R24",
+        "R32"
+      ],
+      "requested_feature_ids": [
+        "U26",
+        "U36",
+        "U48"
+      ],
+      "work_package_ids": [
+        "P10-W04",
+        "P13-W05",
+        "P15-W02"
+      ],
+      "preconditions": [
+        "Retain user revisions while changing source/graph release and use overlapping compatible application schema versions.",
+        "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+      ],
+      "steps": [
+        "Acknowledge a user metadata/area write, then roll source and application serving context back.",
+        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+      ],
+      "expected": [
+        "The acknowledged user revision/grants/history are retained; source rollback does not restore an older application database snapshot.",
+        "Unsupported old-schema access is blocked by the declared compatibility gate."
+      ],
+      "evidence": [
+        "evidence/P15/scenarios/XC-T009/manifest.json",
+        "evidence/P15/scenarios/XC-T009/cross-service-trace.json"
+      ],
+      "status": "planned",
+      "applicability": "core"
+    },
+    {
+      "id": "XC-T010",
+      "phase_id": "P15",
+      "title": "Identity key rotation with independent public reads",
+      "category": "recovery",
+      "requirement_ids": [
+        "R01",
+        "R14",
+        "R24"
+      ],
+      "requested_feature_ids": [
+        "U01",
+        "U29",
+        "U30"
+      ],
+      "work_package_ids": [
+        "P05-W01",
+        "P06-W06",
+        "P15-W03"
+      ],
+      "preconditions": [
+        "Rotate identity signing keys while public map data is healthy and one identity dependency is temporarily unavailable.",
+        "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+      ],
+      "steps": [
+        "Exercise public tiles and protected mutations with valid, expired and unknown-key sessions.",
+        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+      ],
+      "expected": [
+        "No protected operation bypasses identity checks; expiry/unknown key follows declared deny/unavailable contract.",
+        "Independent public reads continue where their own dependencies are healthy."
+      ],
+      "evidence": [
+        "evidence/P15/scenarios/XC-T010/manifest.json",
+        "evidence/P15/scenarios/XC-T010/cross-service-trace.json"
+      ],
+      "status": "planned",
+      "applicability": "core"
+    },
+    {
+      "id": "XC-T011",
+      "phase_id": "P15",
+      "title": "Compressed request crosses uncompressed limit",
+      "category": "security",
+      "requirement_ids": [
+        "R13",
+        "R14",
+        "R22"
+      ],
+      "requested_feature_ids": [
+        "U25",
+        "U28",
+        "U44"
+      ],
+      "work_package_ids": [
+        "P05-W04",
+        "P08-W06",
+        "P15-W01"
+      ],
+      "preconditions": [
+        "Prepare a small compressed body that expands beyond the configured uncompressed request budget.",
+        "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+      ],
+      "steps": [
+        "Submit it through ingress and directly through the permitted service path in an isolated test environment.",
+        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+      ],
+      "expected": [
+        "The enforced limit returns 413 PAYLOAD_TOO_LARGE before unbounded parsing/geometry work on every exposed path.",
+        "No partial mutation, outbox effect or worker memory growth persists."
+      ],
+      "evidence": [
+        "evidence/P15/scenarios/XC-T011/manifest.json",
+        "evidence/P15/scenarios/XC-T011/cross-service-trace.json"
+      ],
+      "status": "planned",
+      "applicability": "core"
+    },
+    {
+      "id": "XC-T012",
+      "phase_id": "P15",
+      "title": "Cache stampede while database capacity is reduced",
+      "category": "performance",
+      "requirement_ids": [
+        "R09",
+        "R22",
+        "R24"
+      ],
+      "requested_feature_ids": [
+        "U20",
+        "U44",
+        "U45"
+      ],
+      "work_package_ids": [
+        "P07-W03",
+        "P14-W03",
+        "P15-W03"
+      ],
+      "preconditions": [
+        "Evict hot keys, slow the database and send the adopted open-arrival burst across diverse postal requests.",
+        "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+      ],
+      "steps": [
+        "Observe single-flight/bounded repopulation, queueing, rejection and recovery.",
+        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+      ],
+      "expected": [
+        "No unbounded DB connection amplification; admitted successful answers remain correct.",
+        "429/503/timeouts/dropped arrivals are reported rather than omitted or replaced with empty results."
+      ],
+      "evidence": [
+        "evidence/P15/scenarios/XC-T012/manifest.json",
+        "evidence/P15/scenarios/XC-T012/cross-service-trace.json"
+      ],
+      "status": "planned",
+      "applicability": "core"
+    },
+    {
+      "id": "XC-T013",
+      "phase_id": "P15",
+      "title": "Reverse proxy host and forwarded header poisoning",
+      "category": "security",
+      "requirement_ids": [
+        "R14",
+        "R23",
+        "R33"
+      ],
+      "requested_feature_ids": [
+        "U01",
+        "U29"
+      ],
+      "work_package_ids": [
+        "P03-W03",
+        "P06-W02",
+        "P15-W01"
+      ],
+      "preconditions": [
+        "Use the deployed proxy/base-path fixture and requests with attacker-controlled Host/forwarded headers.",
+        "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+      ],
+      "steps": [
+        "Fetch style/TileJSON/auth redirects and make a protected cookie mutation.",
+        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+      ],
+      "expected": [
+        "Only trusted proxy configuration determines external URLs/origins; no attacker host/token redirect or CSRF bypass.",
+        "Asset URLs and CORS continue to match the documented public/private integration contract."
+      ],
+      "evidence": [
+        "evidence/P15/scenarios/XC-T013/manifest.json",
+        "evidence/P15/scenarios/XC-T013/cross-service-trace.json"
+      ],
+      "status": "planned",
+      "applicability": "core"
+    },
+    {
+      "id": "XC-T014",
+      "phase_id": "P15",
+      "title": "Old browser assets survive a new release",
+      "category": "compatibility",
+      "requirement_ids": [
+        "R04",
+        "R30",
+        "R32",
+        "R33"
+      ],
+      "requested_feature_ids": [
+        "U07",
+        "U10",
+        "U48"
+      ],
+      "work_package_ids": [
+        "P06-W06",
+        "P13-W03",
+        "P15-W03"
+      ],
+      "preconditions": [
+        "Keep an old browser session/style open while a new tile schema/glyph/sprite release is activated.",
+        "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+      ],
+      "steps": [
+        "Pan, zoom, change style and request previously uncached assets from both old and new sessions.",
+        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+      ],
+      "expected": [
+        "Each style resolves compatible retained assets/schema and uses its pinned URLs; no silent cross-release source-layer mismatch.",
+        "Retention/rollback policy accounts for the supported client lifetime."
+      ],
+      "evidence": [
+        "evidence/P15/scenarios/XC-T014/manifest.json",
+        "evidence/P15/scenarios/XC-T014/cross-service-trace.json"
+      ],
+      "status": "planned",
+      "applicability": "core"
+    },
+    {
+      "id": "XC-T015",
+      "phase_id": "P15",
+      "title": "Geocoder country hint versus official product coverage",
+      "category": "data_quality",
+      "requirement_ids": [
+        "R02",
+        "R28",
+        "R35"
+      ],
+      "requested_feature_ids": [
+        "U02"
+      ],
+      "work_package_ids": [
+        "P11-W03",
+        "P11-W04",
+        "P15-W04"
+      ],
+      "preconditions": [
+        "Use search/reverse fixtures whose OSM country assignment and product-admitted polygon disagree.",
+        "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+      ],
+      "steps": [
+        "Search by name/country hint and select results as route endpoints.",
+        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+      ],
+      "expected": [
+        "Official product coverage policy is enforced after engine filtering; hints or a bounding box cannot admit unsupported geography.",
+        "Source/confidence/missing-address information remains explicit."
+      ],
+      "evidence": [
+        "evidence/P15/scenarios/XC-T015/manifest.json",
+        "evidence/P15/scenarios/XC-T015/cross-service-trace.json"
+      ],
+      "status": "planned",
+      "applicability": "core"
+    },
+    {
+      "id": "XC-T016",
+      "phase_id": "P15",
+      "title": "Inside matrix endpoints with outside connecting path",
+      "category": "boundary",
+      "requirement_ids": [
+        "R02",
+        "R21"
+      ],
+      "requested_feature_ids": [
+        "U40",
+        "U41"
+      ],
+      "work_package_ids": [
+        "P12-W03",
+        "P12-W06",
+        "P15-W04"
+      ],
+      "preconditions": [
+        "Use endpoints inside coverage whose only connecting graph path leaves it.",
+        "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+      ],
+      "steps": [
+        "Request matrix and reachability analysis under the advertised covered-only policy.",
+        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+      ],
+      "expected": [
+        "The implementation proves path/graph admission or keeps the affected capability/cell unavailable; endpoint checks and clipped pictures cannot certify the invariant.",
+        "Unreachable/unknown cells are not fabricated zero costs."
+      ],
+      "evidence": [
+        "evidence/P15/scenarios/XC-T016/manifest.json",
+        "evidence/P15/scenarios/XC-T016/cross-service-trace.json"
+      ],
+      "status": "planned",
+      "applicability": "core"
+    },
+    {
+      "id": "XC-T017",
+      "phase_id": "P15",
+      "title": "Elevation void mistaken for zero or bridge road grade",
+      "category": "data_quality",
+      "requirement_ids": [
+        "R05",
+        "R21"
+      ],
+      "requested_feature_ids": [
+        "U13",
+        "U51"
+      ],
+      "work_package_ids": [
+        "P12-W02",
+        "P12-W03",
+        "P15-W04"
+      ],
+      "preconditions": [
+        "Use flat/ramp/void DEM fixtures with declared datum and a route over a bridge crossing terrain at another level.",
+        "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+      ],
+      "steps": [
+        "Request a sampled profile and terrain display with mixed valid/void coverage.",
+        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+      ],
+      "expected": [
+        "Sample order/units/source/no-data are explicit; void is not zero metres and terrain does not prove bridge deck elevation.",
+        "No precise slope/safety claim is inferred beyond source resolution and semantics."
+      ],
+      "evidence": [
+        "evidence/P15/scenarios/XC-T017/manifest.json",
+        "evidence/P15/scenarios/XC-T017/cross-service-trace.json"
+      ],
+      "status": "planned",
+      "applicability": "core"
+    },
+    {
+      "id": "XC-T018",
+      "phase_id": "P15",
+      "title": "Required control dependency fails before pathfinding",
+      "category": "recovery",
+      "requirement_ids": [
+        "R16",
+        "R37"
+      ],
+      "requested_feature_ids": [
+        "U32",
+        "U39"
+      ],
+      "work_package_ids": [
+        "P10-W07",
+        "P13-W04",
+        "P15-W03"
+      ],
+      "preconditions": [
+        "Require an active approved control revision but make its required lookup/compilation dependency unavailable.",
+        "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+      ],
+      "steps": [
+        "Calculate routes and compare with a request that has no such dependency requirement.",
+        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+      ],
+      "expected": [
+        "The controlled request returns typed unavailable/unsupported state rather than silently calculating an uncontrolled path.",
+        "Any independent request result identifies its own valid graph/control context."
+      ],
+      "evidence": [
+        "evidence/P15/scenarios/XC-T018/manifest.json",
+        "evidence/P15/scenarios/XC-T018/cross-service-trace.json"
+      ],
+      "status": "planned",
+      "applicability": "core"
+    },
+    {
+      "id": "XC-T019",
+      "phase_id": "P15",
+      "title": "Clock shift and timezone at control validity boundary",
+      "category": "boundary",
+      "requirement_ids": [
+        "R16",
+        "R37"
+      ],
+      "requested_feature_ids": [
+        "U34",
+        "U39"
+      ],
+      "work_package_ids": [
+        "P02-W08",
+        "P10-W07",
+        "P15-W03"
+      ],
+      "preconditions": [
+        "Freeze acceptance clock, departure offset and controls with adjacent half-open validity windows.",
+        "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+      ],
+      "steps": [
+        "Accept one request before a boundary, shift wall clock/withdraw control and accept another request at the boundary.",
+        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+      ],
+      "expected": [
+        "Each request uses declared time interpretation and pinned graph/control revision; no random expiry caused by a later clock read.",
+        "New requests use current admission/validity while in-flight output remains labelled with its accepted context."
+      ],
+      "evidence": [
+        "evidence/P15/scenarios/XC-T019/manifest.json",
+        "evidence/P15/scenarios/XC-T019/cross-service-trace.json"
+      ],
+      "status": "planned",
+      "applicability": "core"
+    },
+    {
+      "id": "XC-T020",
+      "phase_id": "P15",
+      "title": "Restore user state with identity and graph compatibility",
+      "category": "recovery",
+      "requirement_ids": [
+        "R14",
+        "R18",
+        "R24",
+        "R32"
+      ],
+      "requested_feature_ids": [
+        "U30",
+        "U37",
+        "U48"
+      ],
+      "work_package_ids": [
+        "P13-W06",
+        "P15-W02",
+        "P15-W03"
+      ],
+      "preconditions": [
+        "Restore actual backup/PITR, required identity keys and admitted artefact manifests into isolated recovery infrastructure with a fresh closed recovery epoch; include a restore point before a revoke/withdrawal in the RPO loss window.",
+        "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+      ],
+      "steps": [
+        "Attempt protected reads/writes and mutable publication/control serving before security reconciliation; then reconcile current authority and independently durable revocations, or exercise unknown-history reapproval while the fence remains closed.",
+        "Run public/editor/revoked access and saved-road-metadata journeys after restore.",
+        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+      ],
+      "expected": [
+        "No restored stale grant/withdrawal opens protected access or mutable publication/control serving. Reconcile current security history and rebuild derived projections before reopening; unknown history requires credential invalidation and affected-resource administrator reapproval while unresolved resources stay fenced. Public immutable basemap serving remains independent.",
+        "Measured acknowledged-write loss and recovery time meet the adopted RPO/RTO or the gate fails explicitly."
+      ],
+      "evidence": [
+        "evidence/P15/scenarios/XC-T020/manifest.json",
+        "evidence/P15/scenarios/XC-T020/cross-service-trace.json"
+      ],
+      "status": "planned",
+      "applicability": "core"
+    },
+    {
+      "id": "XC-T021",
+      "phase_id": "P15",
+      "title": "Queued job outlives the editor grant",
+      "category": "security",
+      "requirement_ids": [
+        "R14",
+        "R20",
+        "R36"
+      ],
+      "requested_feature_ids": [
+        "U28",
+        "U29",
+        "U30"
+      ],
+      "work_package_ids": [
+        "P05-W05",
+        "P10-W06",
+        "P12-W04",
+        "P15-W01"
+      ],
+      "preconditions": [
+        "Queue a metadata/export/publication job while allowed, then revoke its authorising grant before execution/result retrieval.",
+        "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+      ],
+      "steps": [
+        "Run worker and request the job result through ID/list/download paths.",
+        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+      ],
+      "expected": [
+        "Execution/result access follows the declared current permission policy; no stale queued permission publishes or leaks data.",
+        "Audit identifies actor/job/revision without logging sensitive metadata."
+      ],
+      "evidence": [
+        "evidence/P15/scenarios/XC-T021/manifest.json",
+        "evidence/P15/scenarios/XC-T021/cross-service-trace.json"
+      ],
+      "status": "planned",
+      "applicability": "core"
+    },
+    {
+      "id": "XC-T022",
+      "phase_id": "P15",
+      "title": "Malicious custom data across every representation",
+      "category": "security",
+      "requirement_ids": [
+        "R14",
+        "R20",
+        "R28",
+        "R33"
+      ],
+      "requested_feature_ids": [
+        "U28",
+        "U30",
+        "U50"
+      ],
+      "work_package_ids": [
+        "P10-W03",
+        "P10-W05",
+        "P11-W02",
+        "P15-W01"
+      ],
+      "preconditions": [
+        "Save Unicode/prototype-like keys, script/HTML-looking strings and unsafe URL schemes as allowed plain text or rejected typed URLs.",
+        "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+      ],
+      "steps": [
+        "View map popup, route panel, search, export and independent client projections.",
+        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+      ],
+      "expected": [
+        "Custom content remains inert/escaped and server projections respect ACL; no arbitrary fetch, HTML execution, query injection or engine option forwarding.",
+        "Values are preserved or rejected by declared type rules without covert construction-specific coercion."
+      ],
+      "evidence": [
+        "evidence/P15/scenarios/XC-T022/manifest.json",
+        "evidence/P15/scenarios/XC-T022/cross-service-trace.json"
+      ],
+      "status": "planned",
+      "applicability": "core"
+    },
+    {
+      "id": "XC-T023",
+      "phase_id": "P15",
+      "title": "Final gate catches omitted core validation",
+      "category": "negative",
+      "requirement_ids": [
+        "R23",
+        "R25"
+      ],
+      "requested_feature_ids": [
+        "U45",
+        "U46",
+        "U47"
+      ],
+      "work_package_ids": [
+        "P03-W05",
+        "P03-W06",
+        "P08-W06",
+        "P15-W07"
+      ],
+      "preconditions": [
+        "Use an isolated review copy of the task graph, never the accepted tracker.",
+        "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+      ],
+      "steps": [
+        "Remove one CI/area/version-lock prerequisite or mark missing evidence as complete and run final closure review.",
+        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+      ],
+      "expected": [
+        "The exact orphan/missing evidence is reported and go-live preparation cannot pass.",
+        "Future country/imagery activation is not accidentally promoted to a core prerequisite."
+      ],
+      "evidence": [
+        "evidence/P15/scenarios/XC-T023/manifest.json",
+        "evidence/P15/scenarios/XC-T023/cross-service-trace.json"
+      ],
+      "status": "planned",
+      "applicability": "core"
+    },
+    {
+      "id": "XC-T024",
+      "phase_id": "P15",
+      "title": "Lessons cannot be fabricated during planning",
+      "category": "negative",
+      "requirement_ids": [
+        "R25"
+      ],
+      "requested_feature_ids": [
+        "U47"
+      ],
+      "work_package_ids": [
+        "P00-W05",
+        "P03-W01",
+        "P15-W07"
+      ],
+      "preconditions": [
+        "Use isolated validation copies of a planned phase and an actually completed phase evidence record.",
+        "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+      ],
+      "steps": [
+        "Test a premature lessons file, then a properly completed phase missing its required actual lessons handoff.",
+        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+      ],
+      "expected": [
+        "Planning validation flags premature creation and missing completed-phase closeout respectively.",
+        "No fixture is created as a real project mistakes file; later phase instructions read only actual completed predecessor lessons."
+      ],
+      "evidence": [
+        "evidence/P15/scenarios/XC-T024/manifest.json",
+        "evidence/P15/scenarios/XC-T024/cross-service-trace.json"
+      ],
+      "status": "planned",
+      "applicability": "core"
+    },
+    {
+      "id": "XC-T025",
+      "phase_id": "P15",
+      "title": "Cancelled large work recovers worker capacity",
+      "category": "recovery",
+      "requirement_ids": [
+        "R13",
+        "R21",
+        "R22",
+        "R24"
+      ],
+      "requested_feature_ids": [
+        "U25",
+        "U35",
+        "U40",
+        "U44",
+        "U52"
+      ],
+      "work_package_ids": [
+        "P07-W06",
+        "P08-W06",
+        "P12-W03",
+        "P14-W03",
+        "P15-W03"
+      ],
+      "preconditions": [
+        "Admit bounded expensive geometry/trace/matrix work and measure configured in-flight/cancellation limits.",
+        "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+      ],
+      "steps": [
+        "Cancel clients or hit deadlines while ordinary tile/summary traffic continues.",
+        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+      ],
+      "expected": [
+        "Downstream tasks end within documented bounds and queues/resources recover; no cancelled partial result is published as complete.",
+        "Unrelated workloads retain rated service behaviour or explicit measured shedding."
+      ],
+      "evidence": [
+        "evidence/P15/scenarios/XC-T025/manifest.json",
+        "evidence/P15/scenarios/XC-T025/cross-service-trace.json"
+      ],
+      "status": "planned",
+      "applicability": "core"
+    },
+    {
+      "id": "XC-T026",
+      "phase_id": "P15",
+      "title": "Locale change during search editing and style reload",
+      "category": "compatibility",
+      "requirement_ids": [
+        "R12",
+        "R20",
+        "R28",
+        "R30"
+      ],
+      "requested_feature_ids": [
+        "U10",
+        "U27",
+        "U28",
+        "U50"
+      ],
+      "work_package_ids": [
+        "P08-W03",
+        "P10-W03",
+        "P11-W05",
+        "P12-W05",
+        "P15-W04"
+      ],
+      "preconditions": [
+        "Keep an unsaved Unicode metadata/area draft and active multilingual search with fallback glyphs.",
+        "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+      ],
+      "steps": [
+        "Change locale/style/orientation while an older query response arrives.",
+        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+      ],
+      "expected": [
+        "Draft values and stable field keys are preserved; stale responses do not replace current selection and accepted glyphs remain legible.",
+        "Language labels never rename stored arbitrary keys or leak private search data."
+      ],
+      "evidence": [
+        "evidence/P15/scenarios/XC-T026/manifest.json",
+        "evidence/P15/scenarios/XC-T026/cross-service-trace.json"
+      ],
+      "status": "planned",
+      "applicability": "core"
+    },
+    {
+      "id": "XC-T027",
+      "phase_id": "P15",
+      "title": "Three-metre diagnostic cannot rewrite exact graph",
+      "category": "data_quality",
+      "requirement_ids": [
+        "R08",
+        "R09",
+        "R13"
+      ],
+      "requested_feature_ids": [
+        "U16",
+        "U18",
+        "U19",
+        "U52"
+      ],
+      "work_package_ids": [
+        "P07-W02",
+        "P07-W06",
+        "P14-W04",
+        "P15-W04"
+      ],
+      "preconditions": [
+        "Use exact edge, sub-three-metre gap and slight interior-overlap fixtures with known canonical answer hashes.",
+        "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+      ],
+      "steps": [
+        "Run proximity diagnostics and an optimisation/rebuild, then compare canonical cached/uncached neighbours.",
+        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+      ],
+      "expected": [
+        "Gaps/overlaps remain distinct from exact shared edges and true lengths; diagnostics cannot contaminate canonical cache.",
+        "A faster but semantically altered algorithm fails acceptance regardless of latency."
+      ],
+      "evidence": [
+        "evidence/P15/scenarios/XC-T027/manifest.json",
+        "evidence/P15/scenarios/XC-T027/cross-service-trace.json"
+      ],
+      "status": "planned",
+      "applicability": "core"
+    },
+    {
+      "id": "XC-T028",
+      "phase_id": "P15",
+      "title": "Unadmitted extension stays unavailable in core client",
+      "category": "negative",
+      "requirement_ids": [
+        "R05",
+        "R27",
+        "R31"
+      ],
+      "requested_feature_ids": [
+        "U12",
+        "U13",
+        "U43"
+      ],
+      "work_package_ids": [
+        "P06-W04",
+        "P12-W02",
+        "P15-W04"
+      ],
+      "preconditions": [
+        "Serve accepted core map with no admitted satellite/traffic/transit feed and an arbitrary unvalidated mounted file.",
+        "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+      ],
+      "steps": [
+        "Open styles/capabilities/route modes and try direct extension URLs.",
+        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+      ],
+      "expected": [
+        "Capability states remain explicitly unavailable and no unadmitted source auto-publishes or fabricates live results.",
+        "Core public and editor workflows remain independently usable."
+      ],
+      "evidence": [
+        "evidence/P15/scenarios/XC-T028/manifest.json",
+        "evidence/P15/scenarios/XC-T028/cross-service-trace.json"
+      ],
+      "status": "planned",
+      "applicability": "core"
+    }
+  ]
+}

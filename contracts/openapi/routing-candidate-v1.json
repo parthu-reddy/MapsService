@@ -1,0 +1,654 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Inactive synthetic routing candidate API",
+    "version": "1.0.0",
+    "description": "Engineering composition only. Default product routes remain unavailable pending coverage, profile and admitted-release gates."
+  },
+  "paths": {
+    "/api/v1/routes/calculate": {
+      "post": {
+        "operationId": "candidateCalculateRoute",
+        "responses": {
+          "200": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateRoute"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          }
+        },
+        "x-reject-unknown-query-parameters": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CandidateRouteRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/routes/capabilities": {
+      "get": {
+        "operationId": "candidateRoutingCapabilities",
+        "responses": {
+          "200": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateRoutingCapabilities"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate response; product admission remains unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          }
+        },
+        "x-reject-unknown-query-parameters": true
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "APIError": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "MALFORMED_REQUEST",
+                  "PAYLOAD_TOO_LARGE",
+                  "UNSAFE_NUMBER",
+                  "UNSUPPORTED_MEDIA_TYPE",
+                  "METHOD_NOT_ALLOWED",
+                  "NOT_FOUND",
+                  "NOT_READY",
+                  "DATA_RELEASE_UNAVAILABLE",
+                  "GRAPH_UNAVAILABLE",
+                  "INTERNAL_ERROR",
+                  "UNSUPPORTED_COUNTRY",
+                  "UNKNOWN_POSTAL_CODE",
+                  "GEOMETRY_UNAVAILABLE",
+                  "INCOMPLETE_DATASET",
+                  "RELEASE_MISMATCH",
+                  "POSTAL_UNAVAILABLE",
+                  "COVERAGE_UNAVAILABLE",
+                  "ADJACENCY_UNAVAILABLE",
+                  "TOO_COMPLEX",
+                  "CAPABILITY_UNAVAILABLE",
+                  "IDENTICAL_LOCATIONS",
+                  "NO_ROUTE",
+                  "ROUTING_BUSY",
+                  "QUOTA_EXCEEDED",
+                  "RATE_LIMITED"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              },
+              "request_id": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{32}$"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "request_id"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "Coordinate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "lon": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          }
+        },
+        "required": [
+          "lon",
+          "lat"
+        ]
+      },
+      "CandidateRouteRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "locations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Coordinate"
+            },
+            "minItems": 2,
+            "maxItems": 16
+          },
+          "profile": {
+            "type": "string",
+            "enum": [
+              "car",
+              "truck",
+              "bicycle",
+              "pedestrian",
+              "motorcycle",
+              "transit"
+            ]
+          },
+          "graph_release": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {},
+            "required": []
+          }
+        },
+        "required": [
+          "locations",
+          "profile"
+        ]
+      },
+      "RouteManeuver": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "instruction": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "begin_shape_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "end_shape_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "distance_m": {
+            "type": "number",
+            "minimum": 0
+          },
+          "duration_s": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "instruction",
+          "begin_shape_index",
+          "end_shape_index",
+          "distance_m",
+          "duration_s"
+        ]
+      },
+      "RouteLeg": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "coordinates": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180
+                },
+                {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 2,
+            "maxItems": 1000
+          },
+          "distance_m": {
+            "type": "number",
+            "minimum": 0
+          },
+          "duration_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "maneuvers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RouteManeuver"
+            },
+            "minItems": 1,
+            "maxItems": 1000
+          }
+        },
+        "required": [
+          "index",
+          "coordinates",
+          "distance_m",
+          "duration_s",
+          "maneuvers"
+        ]
+      },
+      "CandidateRoute": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "graph_release": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "profile_release": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "profile": {
+            "const": "car"
+          },
+          "eta_model": {
+            "const": "static_model"
+          },
+          "computed_at_utc": {
+            "type": "string",
+            "minLength": 20
+          },
+          "production_admitted": {
+            "const": false
+          },
+          "coverage_validated": {
+            "const": false
+          },
+          "requested_locations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Coordinate"
+            },
+            "minItems": 2,
+            "maxItems": 16
+          },
+          "distance_m": {
+            "type": "number",
+            "minimum": 0
+          },
+          "duration_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "legs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RouteLeg"
+            },
+            "minItems": 1,
+            "maxItems": 15
+          }
+        },
+        "required": [
+          "id",
+          "graph_release",
+          "profile_release",
+          "profile",
+          "eta_model",
+          "computed_at_utc",
+          "production_admitted",
+          "coverage_validated",
+          "requested_locations",
+          "distance_m",
+          "duration_s",
+          "legs"
+        ]
+      },
+      "CandidateRoutingCapabilities": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "const": "inactive_synthetic_candidate"
+          },
+          "graph_release": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "profile_release": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "production_admitted": {
+            "const": false
+          },
+          "coverage_validated": {
+            "const": false
+          },
+          "eta_model": {
+            "const": "static_model"
+          },
+          "modes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "profile": {
+                  "type": "string"
+                },
+                "available": {
+                  "type": "boolean"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "profile",
+                "available",
+                "reason"
+              ]
+            },
+            "minItems": 6,
+            "maxItems": 6
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 0,
+            "maxItems": 0
+          },
+          "max_locations": {
+            "const": 16
+          },
+          "max_vertices": {
+            "const": 1000
+          },
+          "snap_radius_m": {
+            "const": 50
+          },
+          "deadline_ms": {
+            "const": 4000
+          },
+          "max_concurrent_requests": {
+            "const": 1
+          },
+          "exact_edges": {
+            "const": false
+          },
+          "matching": {
+            "const": false
+          },
+          "live_traffic": {
+            "const": false
+          }
+        },
+        "required": [
+          "scope",
+          "graph_release",
+          "profile_release",
+          "production_admitted",
+          "coverage_validated",
+          "eta_model",
+          "modes",
+          "options",
+          "max_locations",
+          "max_vertices",
+          "snap_radius_m",
+          "deadline_ms",
+          "max_concurrent_requests",
+          "exact_edges",
+          "matching",
+          "live_traffic"
+        ]
+      }
+    }
+  }
+}

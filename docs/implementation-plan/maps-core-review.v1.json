@@ -1,0 +1,483 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-10-23",
+  "maps_stage_complete": false,
+  "unlock_identity": false,
+  "method": "Authored dispositions grounded in owning records and focused source inspection. Automation checks exact coverage, dependencies, source paths and canonical input/artifact hashes; integrity success is not implementation completion or fresh acceptance.",
+  "work_packages": [
+    {
+      "id": "P06-W01",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Archive engineering retained; actual admitted source/schema completeness and capacity remain open.",
+      "source_paths": [
+        "pipelines/basemap/MapsProfile.java"
+      ]
+    },
+    {
+      "id": "P06-W02",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Public hosting engineering retained; admitted archive deployment and operator TLS/source acceptance remain open.",
+      "source_paths": [
+        "internal/publicmaps/hosting.go"
+      ]
+    },
+    {
+      "id": "P06-W03",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Bundled assets retained; wider source glyph/style coverage and physical typography remain open.",
+      "source_paths": [
+        "internal/mapassets/assets.go"
+      ]
+    },
+    {
+      "id": "P06-W04",
+      "disposition": "implementation_open",
+      "remaining_maps_work": "Canonical public details and stable source/admin/PIN references remain open beyond rendered tile properties; private ACL integration is deferred.",
+      "source_paths": [
+        "apps/web/src/map/Workspace.tsx",
+        "internal/discovery/handler.go"
+      ]
+    },
+    {
+      "id": "P06-W06",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Independent public client retained; source/release/device acceptance open; protected integration follows deferred P06-W05.",
+      "source_paths": [
+        "examples/public-map-client/main.ts"
+      ]
+    },
+    {
+      "id": "P07-W01",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Postal read-model/API engineering retained; actual postal admission and source-bound deployment remain open.",
+      "source_paths": [
+        "internal/postal/store.go"
+      ]
+    },
+    {
+      "id": "P07-W02",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Exact relationship builder retained; admitted topology/geographic review remains P07-W05.",
+      "source_paths": [
+        "internal/postalgraph/build.go"
+      ]
+    },
+    {
+      "id": "P07-W03",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Cache/page/fallback engineering retained; admitted release deployment and full source acceptance remain open.",
+      "source_paths": [
+        "internal/postal/cache.go"
+      ]
+    },
+    {
+      "id": "P07-W04",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Explorer retained; original P06-W04/source/device/full scenario acceptance remains open.",
+      "source_paths": [
+        "apps/web/src/map/PostalExplorer.tsx"
+      ]
+    },
+    {
+      "id": "P07-W05",
+      "disposition": "source_gated",
+      "remaining_maps_work": "Actual India pair review unexecuted; P04-W06/G-POSTAL-SOURCE unsatisfied; no fixture substitution.",
+      "source_paths": [
+        "phased-plan/04_MapAndSpatialFeatures/OG11_PostalBoundaryExplorer/checklist.md"
+      ]
+    },
+    {
+      "id": "P07-W06",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Exact bounded relation domain retained; authenticated/private HTTP adapters and user journeys deferred.",
+      "source_paths": [
+        "internal/relations/analyze.go",
+        "internal/relations/request.go"
+      ]
+    },
+    {
+      "id": "P08-W01",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Draft/schema engineering retained; actual identity/grant adapter and full original subject variants open.",
+      "source_paths": [
+        "internal/areas/store.go",
+        "internal/areas/document.go"
+      ]
+    },
+    {
+      "id": "P08-W02",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Geometry/coverage/geodesic engineering retained; actual admitted coverage/geographic acceptance open.",
+      "source_paths": [
+        "internal/areas/geometry.go"
+      ]
+    },
+    {
+      "id": "P08-W03",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Drawing/import/export/repair retained; later canonical saves exist; authenticated/source/device acceptance open.",
+      "source_paths": [
+        "apps/web/src/areas/AreaStudio.tsx"
+      ]
+    },
+    {
+      "id": "P08-W04",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Revision/history/archive/point-query engineering retained; product identity/permission adapters deferred.",
+      "source_paths": [
+        "internal/areas/revisions.go"
+      ]
+    },
+    {
+      "id": "P08-W05",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Canonical rendered save/reload/retry retained in fixtures; actual product/session/overlays deferred.",
+      "source_paths": [
+        "apps/web/src/areas/useSavedAreas.tsx"
+      ]
+    },
+    {
+      "id": "P08-W06",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Abuse/keyboard/complexity engineering retained; real expiry, assistive technology and physical devices open.",
+      "source_paths": [
+        "internal/areas/abuse_test.go",
+        "tests/e2e/savedareas/acceptance.spec.ts"
+      ]
+    },
+    {
+      "id": "P09-W01",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Native candidate build/readiness retained; admitted sources and complete serving/release integration open.",
+      "source_paths": [
+        "internal/routinggraph/bundle.go",
+        "internal/routinggraph/pool.go"
+      ]
+    },
+    {
+      "id": "P09-W02",
+      "disposition": "implementation_open",
+      "remaining_maps_work": "Candidate handler exists; default routing still GRAPH_UNAVAILABLE. Admitted compatible release/pool wiring remains unfinished.",
+      "source_paths": [
+        "internal/routing/candidate.go",
+        "internal/routing/handler.go",
+        "cmd/maps-routing/main.go"
+      ]
+    },
+    {
+      "id": "P09-W03",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Whole-path synthetic coverage retained; actual admitted coverage unavailable; mounting depends on release wiring.",
+      "source_paths": [
+        "internal/routing/covered.go",
+        "internal/routing/coverage.go"
+      ]
+    },
+    {
+      "id": "P09-W04",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Four-profile legality retained; actual India corpus, exact fractional binding and full source restrictions open.",
+      "source_paths": [
+        "internal/routinggraph/profile_candidate.go"
+      ]
+    },
+    {
+      "id": "P09-W05",
+      "disposition": "implementation_open",
+      "remaining_maps_work": "Native directions/alternatives exist; selected live path has no save action; native fraction bridge missing; unverifiable short reverse paths refused.",
+      "source_paths": [
+        "apps/web/src/map/RoutePanel.tsx",
+        "internal/routinggraph/directions.go"
+      ]
+    },
+    {
+      "id": "P09-W06",
+      "disposition": "source_gated",
+      "remaining_maps_work": "Actual India legality/performance corpus unexecuted; P04-W06/coverage/rights admission unsatisfied.",
+      "source_paths": [
+        "phased-plan/04_MapAndSpatialFeatures/OG14_RoutingAndDirections/checklist.md"
+      ]
+    },
+    {
+      "id": "P10-W01",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Metadata/templates retained; later W03/W05/W06 implement lifecycle/enrichment/transfer; do not repeat old resolved domain gaps.",
+      "source_paths": [
+        "internal/metadata/store.go",
+        "internal/metadata/document.go"
+      ]
+    },
+    {
+      "id": "P10-W02",
+      "disposition": "implementation_open",
+      "remaining_maps_work": "Native catalogue import, curved-edge geometry/fraction mapping and rendered explicit selection missing; trusted catalogue uses straight two-point primitives.",
+      "source_paths": [
+        "internal/roads/catalog.go",
+        "internal/routinggraph/profile_candidate.go"
+      ]
+    },
+    {
+      "id": "P10-W03",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Forms/history/effective time/publication retained; road/saved-route template policy adapters and publisher/session journeys open.",
+      "source_paths": [
+        "internal/metadata/lifecycle.go",
+        "internal/metadata/page.go"
+      ]
+    },
+    {
+      "id": "P10-W04",
+      "disposition": "implementation_open",
+      "remaining_maps_work": "Live native context must reach durable create/recalculate/annotation and rendered save/reload; panel only loads references. Review numeric UTC offset validation against CP-016.",
+      "source_paths": [
+        "internal/savedroutes/path.go",
+        "internal/savedroutes/store.go",
+        "apps/web/src/map/SavedRoutePanel.tsx"
+      ]
+    },
+    {
+      "id": "P10-W05",
+      "disposition": "implementation_open",
+      "remaining_maps_work": "Native accepted-route catalogue/fraction context must drive road enrichment/occurrences; generic inspector and store projection verified separately.",
+      "source_paths": [
+        "internal/roads/enrichment.go",
+        "internal/savedroutes/enrichment.go",
+        "apps/web/src/metadata/Inspector.tsx"
+      ]
+    },
+    {
+      "id": "P10-W06",
+      "disposition": "implementation_open",
+      "remaining_maps_work": "Correction/transfer domain exists; native catalogue bridge and live route/cache withdrawal/rebinding worker integration unfinished.",
+      "source_paths": [
+        "internal/roads/corrections.go",
+        "internal/metadata/transfer.go"
+      ]
+    },
+    {
+      "id": "P10-W07",
+      "disposition": "implementation_open",
+      "remaining_maps_work": "Owned compiled-policy bridge affects native engine; accepted-route/service/cache adapters and general legality/catalogue import unfinished; approval/session UI deferred.",
+      "source_paths": [
+        "internal/routingcontrols/compiler.go",
+        "internal/routingcontrols/engine_native_integration_test.go"
+      ]
+    },
+    {
+      "id": "P11-W01",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Bounded English index/native lifecycle retained; actual-source admission/serving integration open; further source/corpus work parked.",
+      "source_paths": [
+        "internal/searchindex/index.go",
+        "internal/searchindex/native.go"
+      ]
+    },
+    {
+      "id": "P11-W02",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Discovery/details/nearby retained; admitted product mounting open; private discovery deferred.",
+      "source_paths": [
+        "internal/discovery/handler.go",
+        "internal/discovery/store.go"
+      ]
+    },
+    {
+      "id": "P11-W03",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Coverage/source/confidence policy retained; actual geographic/source claims unaccepted; further languages parked.",
+      "source_paths": [
+        "internal/discovery/presentation.go"
+      ]
+    },
+    {
+      "id": "P11-W04",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "English synthetic relevance only; independent actual-source judged corpus and non-English work parked.",
+      "source_paths": [
+        "internal/discovery/english.go"
+      ]
+    },
+    {
+      "id": "P11-W05",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "English search/endpoint UI retained; admitted product/private discovery and unresolved Android full-page visual acceptance open.",
+      "source_paths": [
+        "apps/web/src/map/SearchPanel.tsx"
+      ]
+    },
+    {
+      "id": "P12-W01",
+      "disposition": "implementation_open",
+      "remaining_maps_work": "View/reload links and saved-path reading exist; live-engine durable saving/recalculation and road selection need maps integration.",
+      "source_paths": [
+        "apps/web/src/map/view-state.ts",
+        "apps/web/src/map/SavedRoutePanel.tsx"
+      ]
+    },
+    {
+      "id": "P12-W02",
+      "disposition": "source_gated",
+      "remaining_maps_work": "Unavailable terrain/imagery state only; asset implementation unstarted under P04-W06/G-DEM-SOURCE; no DEM/imagery activation inferred.",
+      "source_paths": [
+        "apps/web/src/map/Workspace.tsx",
+        "phased-plan/04_MapAndSpatialFeatures/OG16_TerrainAndHillshade/checklist.md"
+      ]
+    },
+    {
+      "id": "P12-W03",
+      "disposition": "implementation_open",
+      "remaining_maps_work": "Native analyses exist; release-backed serving and distributed CPU/capacity open. DEM unavailable; 3-second pilot matrix target unmet at 16.4 seconds.",
+      "source_paths": [
+        "internal/routing/analysis.go",
+        "internal/routinganalysis/elevation.go"
+      ]
+    },
+    {
+      "id": "P12-W04",
+      "disposition": "implementation_open",
+      "remaining_maps_work": "Catalogue/preview/job domain exists; real asset-serving/build workers and road-review-verifier unfinished; publisher/session UI deferred.",
+      "source_paths": [
+        "internal/catalogue/http.go",
+        "internal/catalogue/jobs.go"
+      ]
+    },
+    {
+      "id": "P12-W05",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "English keyboard/location/resize/graphics retained; devices/assistive technology and affected future journeys open.",
+      "source_paths": [
+        "apps/web/src/map/location.ts",
+        "apps/web/src/areas/AreaStudio.tsx"
+      ]
+    },
+    {
+      "id": "P13-W01",
+      "disposition": "implementation_open",
+      "remaining_maps_work": "Checksummed synthetic publication domain exists; native component decoders and source/admission registry adapters unfinished.",
+      "source_paths": [
+        "internal/releases/manifest.go",
+        "internal/releases/store.go"
+      ]
+    },
+    {
+      "id": "P13-W02",
+      "disposition": "source_gated",
+      "remaining_maps_work": "Admitted-source build/QA/freshness/reporting unstarted; exact P04-W06 prerequisite unsatisfied; no new override.",
+      "source_paths": [
+        "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/checklist.md"
+      ]
+    },
+    {
+      "id": "P13-W03",
+      "disposition": "implementation_open",
+      "remaining_maps_work": "Coordinator/native graph chains exist; real tile/search/artifact adapters, main public client wiring and durable reconstruction/retention unfinished.",
+      "source_paths": [
+        "internal/releasepool/pool.go",
+        "internal/releasepool/native_integration_test.go",
+        "examples/release-pinned-client/client.ts"
+      ]
+    },
+    {
+      "id": "P13-W04",
+      "disposition": "implementation_open",
+      "remaining_maps_work": "Durable explicit queues exist; native catalogue/verifier, retirement/replay and distributed workers/retention unfinished.",
+      "source_paths": [
+        "internal/graphupgrade/store.go"
+      ]
+    },
+    {
+      "id": "P13-W05",
+      "disposition": "implementation_open",
+      "remaining_maps_work": "SQL rehearsal and actual-domain rollback tests exist; actual product startup/contract gates and old/new API/browser matrix unfinished; large/distributed acceptance open.",
+      "source_paths": [
+        "internal/platform/database/rolling_native_integration_test.go",
+        "internal/releases/user_rollback_native_integration_test.go"
+      ]
+    },
+    {
+      "id": "P13-W06",
+      "disposition": "dependency_gated",
+      "remaining_maps_work": "Full drill unexecuted; P13-W02 lacks source prerequisite and native release/upgrade gaps remain in W03-W05.",
+      "source_paths": [
+        "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/checklist.md"
+      ]
+    }
+  ],
+  "next_work": {
+    "work_package_id": "P10-W02",
+    "unit_id": "OG20",
+    "prerequisites": [
+      "P10-W01",
+      "P02-W05",
+      "P09-W04"
+    ],
+    "status": "selected_not_started",
+    "scope": "P10-W02 / OG20: implement a bounded trusted native graph catalogue and curved-edge/fraction bridge on tiny owned graphs before rendered selection, live saved paths, native enrichment and control-route adapters.",
+    "acceptance": [
+      "Pin trusted graph/source/engine/profile and lossless directed edge identities; reject browser-authored catalogues.",
+      "Preserve curved shape and explicit physical direction/carriageway/level/node evidence; never infer durable roads from OSM way/name/proximity.",
+      "Independently verify partial-edge fractions in both orientations, repeated traversals and refusal of ambiguous/unverifiable associations.",
+      "Exercise actual pinned engine plus affected road/saved-route/control/correction regressions; retain first failures.",
+      "Keep private routes unmounted and identity deferred; no source/India/device/production claim."
+    ]
+  },
+  "limitations": [
+    "Document/current-source/evidence integrity review only; no native/browser/performance/original scenario acceptance rerun.",
+    "Bounded slices never close full work packages. Downstream proof resolves older domain gaps without rewriting historical evidence.",
+    "Five packages remain unexecuted under original source/dependency gates. Source/language/corpus follow-up remains parked; no new upload, national build or paid provisioning.",
+    "Original scenarios, source Markdown, uploads, active state, application code and canonical proofs remain preserved.",
+    "Identity remains deferred; maps_stage_complete and unlock_identity remain false."
+  ],
+  "source_observations": [
+    {
+      "path": "internal/roads/catalog.go",
+      "contains": "Geometry    [2]Point",
+      "finding": "Catalogue stores straight two-point primitives."
+    },
+    {
+      "path": "internal/roads/catalog.go",
+      "contains": "func pointAt(e Edge, fraction int)",
+      "finding": "Current fraction interpolation belongs to straight primitives."
+    },
+    {
+      "path": "internal/routinggraph/profile_candidate.go",
+      "contains": "no rounded fractions or durable road",
+      "finding": "Native edge inspection explicitly disclaims fractional/durable binding."
+    },
+    {
+      "path": "apps/web/src/map/RoutePanel.tsx",
+      "contains": "Saving routes will be available with the saved-route feature.",
+      "finding": "Rendered native route selection does not offer saving."
+    },
+    {
+      "path": "apps/web/src/map/SavedRoutePanel.tsx",
+      "contains": "Load saved route",
+      "finding": "Saved-route panel reads existing references."
+    },
+    {
+      "path": "cmd/maps-routing/main.go",
+      "contains": "routing.Handler()",
+      "finding": "Default routing mounts unavailable handler."
+    },
+    {
+      "path": "internal/routing/handler.go",
+      "contains": "\"GRAPH_UNAVAILABLE\"",
+      "finding": "Default route service explicitly refuses unavailable graphs."
+    },
+    {
+      "path": "internal/savedroutes/path.go",
+      "contains": "at.Location() != time.UTC",
+      "finding": "CP-016 numeric-offset follow-up remains to verify."
+    },
+    {
+      "path": "internal/releasepool/pool.go",
+      "contains": "The trusted host supplies already verified adapters.",
+      "finding": "Coordinator requires trusted host artifact adapters."
+    },
+    {
+      "path": "internal/releases/user_rollback_native_integration_test.go",
+      "contains": "selected route are synthetic;",
+      "finding": "Rollback proof retains synthetic fixture scope."
+    }
+  ]
+}
