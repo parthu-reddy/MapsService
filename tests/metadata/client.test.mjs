@@ -10,4 +10,16 @@ test('raw edits preserve decimal and Unicode lexemes with inert prototype keys',
 });
 test('snapshot hash and page validation reject identity ambiguity',async()=>{
  const raw=document({id,revision:1},'{"n":null,"zero":0,"false":false}',null,'','','[]');const document_sha256=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw))),x=>x.toString(16).padStart(2,'0')).join('');const value={id,revision:1,etag:`"metadata:${id}:1"`,lifecycle:'draft',document_json:raw,document_sha256};assert.equal((await snapshot(value)).document_json,raw);await assert.rejects(snapshot({...value,document_json:raw.replace('false','true')}),/identity mismatch/);assert.throws(()=>page({items:[{id,revision:1},{id,revision:1}]}));assert.throws(()=>page({items:[],next_after:'?role=admin'}));
+ const pageItems=n=>Array.from({length:n},(_,i)=>({id:`12345678-1234-4123-8123-${String(i+1).padStart(12,'0')}`,revision:1}));
+ assert.equal(page({items:pageItems(0)}).items.length,0);
+ assert.equal(page({items:pageItems(19)}).items.length,19);
+ assert.equal(page({items:pageItems(20)}).items.length,20);
+ assert.throws(()=>page({items:pageItems(21)}),/Invalid metadata page/);
+ assert.equal(page({items:[{id,revision:1}]}).items[0].revision,1);
+ assert.equal(page({items:[{id,revision:7}]}).items[0].revision,7);
+ assert.throws(()=>page({items:[{id,revision:0}]}),/Invalid metadata page/);
+ assert.throws(()=>page({items:[{id,revision:-1}]}),/Invalid metadata page/);
+ assert.throws(()=>page({items:[{id,revision:1.5}]}),/Invalid metadata page/);
+ assert.throws(()=>page({items:[{id,revision:9007199254740992}]}),/Invalid metadata page/);
+ assert.throws(()=>page({items:[{id,revision:'1'}]}),/Invalid metadata page/);
 });

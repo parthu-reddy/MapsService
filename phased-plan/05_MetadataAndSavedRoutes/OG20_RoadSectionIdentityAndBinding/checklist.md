@@ -1,5 +1,11 @@
 # OG20 — Implementation checklist
 
+## Small-agent batch 2 — 25 October 2026
+
+- [x] Review/reuse coverage and apply J01/J02 as one distinct client response-contract test; exact 0/19/20/21 pages, duplicate/cursor identity and independent 256/257-byte UTF-8 labels pass.
+- [x] Existing combined road/recorder entry point passes six tests once, with no skips/failures, on pinned Node v24.16.0 in 0.260 seconds. Original tests remain intact; 231 application runtime sources are unchanged.
+- [x] Preserve prior canonical bytes with explicit test-only continuations; no fresh native/browser, original scenario or full-package acceptance. [Evidence](../../../evidence/P10/small-agent-batch2-integration/20261025T000452.709197Z/node-models.json).
+
 **State:** in progress. Unmounted domain, bounded native bridge, rendered selection and bounded one-way/loop breadth supporting slices are verified. Current breadth has 25 native inventories/restart and 175 Go race methods; the 980 browser checks retain historical scope. Original/full-package gates remain open.
 
 - [x] Read the owner, shared contracts/tracker, P10-W01/P02-W05/P09-W04 actual records and completed OG01 boundary/oracle lessons. Open prerequisite units have no whole-unit lessons.

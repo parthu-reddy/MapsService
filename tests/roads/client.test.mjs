@@ -1,7 +1,23 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {registerHooks} from 'node:module';
+import './response-capture.test.mjs';
 registerHooks({resolve(s,c,next){return next(c.parentURL?.includes('/roads/')&&s==='../areas/response'?s+'.ts':s,c);}});
-const {fraction,clipped,selection,catalog,snapshot}=await import('../../apps/web/src/roads/client.ts');
+const {fraction,clipped,selection,catalog,snapshot,roadPage}=await import('../../apps/web/src/roads/client.ts');
 const id='12345678-1234-4123-8123-123456789abc',e={edge_id:'18446744073709551615',segment_id:'a',road_id:id,forward:true,carriageway:'north',level:0,node_ids:['a','b'],geometry:[[0,0],[1,1]],shape:[[0,0],[0,1],[1,1]]},c={road_id:id,graph_release:'graph',profile_release:'profile',catalog_sha256:'a'.repeat(64),edges:[e]};
 test('exact decimal percentages reject malformed and out of range tokens',()=>{for(const [input,want]of [['0',0],['0.0001',1],['12.3403',123403],['99.9999',999999],['100',1000000]])assert.equal(fraction(input),want);for(const value of ['-1','1e1','NaN','0.00001','100.0001','01',' 2'])assert.throws(()=>fraction(value));});
 test('curved clipping retains its corner and reversed path order without enlarging point scope',()=>{catalog(c);const p=clipped(e,250000,750000);assert.equal(p.length,3);assert.deepEqual(p[1],[0,1]);assert.ok(p[0][1]>.49&&p[0][1]<.51);assert.ok(p[2][0]>.49&&p[2][0]<.51);assert.deepEqual(clipped(e,750000,250000),p.toReversed());assert.equal(clipped(e,500000,500000).length,1);const v=selection(c,[{edge_id:e.edge_id,from_ppm:123403,to_ppm:873543}],'interval','selected');assert.equal(v.spans[0].edge_id,'18446744073709551615');assert.throws(()=>selection(c,[{edge_id:e.edge_id,from_ppm:750000,to_ppm:250000}],'interval','selected'));assert.throws(()=>catalog({...c,edges:[{...e,edge_id:18446744073709551615}]}));});
 test('road snapshots require exact hashes and safe saved identities',async()=>{const v={document_json:'{}',document_sha256:'a'.repeat(64)};await assert.rejects(snapshot(v),/identity mismatch/);assert.throws(()=>catalog({...c,edges:[e,e]}));});
+test('road list pages validate item bounds, duplicate identity, cursors and UTF-8 label byte limits',()=>{
+ const pageItems=n=>Array.from({length:n},(_,i)=>({id:`12345678-1234-4123-8123-${String(i+1).padStart(12,'0')}`,label:'Road'}));
+ assert.equal(roadPage({items:pageItems(0)}).items.length,0);
+ assert.equal(roadPage({items:pageItems(19)}).items.length,19);
+ assert.equal(roadPage({items:pageItems(20)}).items.length,20);
+ assert.throws(()=>roadPage({items:pageItems(21)}),/Road list is invalid/);
+ assert.throws(()=>roadPage({items:[{id,label:'Road'},{id,label:'Road'}]}),/Road list is invalid/);
+ assert.equal(roadPage({items:pageItems(1),next_after:id}).next_after,id);
+ assert.throws(()=>roadPage({items:pageItems(1),next_after:'not-a-uuid'}),/Road list is invalid/);
+ const enc=new TextEncoder(),validLabel='é'.repeat(128),invalidLabel=validLabel+'a';
+ assert.equal(enc.encode(validLabel).length,256);
+ assert.equal(enc.encode(invalidLabel).length,257);
+ assert.equal(roadPage({items:[{id,label:validLabel}]}).items[0].label,validLabel);
+ assert.throws(()=>roadPage({items:[{id,label:invalidLabel}]}),/Road list is invalid/);
+});

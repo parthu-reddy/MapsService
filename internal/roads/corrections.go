@@ -4,6 +4,9 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
+	"math"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -11,6 +14,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/metadata"
+	"mapsservice.local/maps/internal/platform/httpapi"
+	"time"
 )
 
 func reviewReason(reason string) bool {
@@ -26,35 +31,119 @@ func reviewedMapping(old, proposed Selection) bool {
 			return false
 		}
 	}
-	// Endpoint proximity cannot approve a carriageway or grade transfer. Within
-	// the bounded straight-edge catalog, require every target endpoint to remain
-	// on the old selected trace and conversely, including split/merge interiors.
-	covered := func(point Point, edge Edge, bindings []boundSpan) bool {
-		for _, b := range bindings {
-			if edge.Carriageway != b.Edge.Carriageway || edge.Level != b.Edge.Level || edge.Forward != b.Edge.Forward {
-				continue
-			}
-			a, z := pointAt(b.Edge, b.From), pointAt(b.Edge, b.To)
-			dx, dy := z[0]-a[0], z[1]-a[1]
-			f := 0.0
-			if n := dx*dx + dy*dy; n > 0 {
-				f = ((point[0]-a[0])*dx + (point[1]-a[1])*dy) / n
-			}
-			f = max(0, min(1, f))
-			if distance(point, Point{a[0] + f*dx, a[1] + f*dy}) <= AnchorToleranceMetres {
-				return true
-			}
-		}
-		return false
-	}
-	for _, pair := range [][2][]boundSpan{{old.doc.Bindings, proposed.doc.Bindings}, {proposed.doc.Bindings, old.doc.Bindings}} {
-		for _, b := range pair[0] {
-			if !covered(pointAt(b.Edge, b.From), b.Edge, pair[1]) || !covered(pointAt(b.Edge, b.To), b.Edge, pair[1]) {
+	// Compare every clipped polyline segment in both directions. Endpoint chords
+	// omit bends and can approve a shortcut or an interior realignment.
+	source, target := reviewTrace(old), reviewTrace(proposed)
+	for _, pair := range [][2][]reviewSegment{{source, target}, {target, source}} {
+		for _, segment := range pair[0] {
+			if !reviewSegmentCovered(segment, pair[1]) {
 				return false
 			}
 		}
 	}
+
 	return true
+}
+
+// reviewTrace clips at arc-length fractions using the same metric/interpolation
+// as pointAt, retaining only vertices strictly inside the selected interval.
+type reviewSegment struct {
+	a, b Point
+	edge Edge
+}
+
+func reviewTrace(s Selection) []reviewSegment {
+	var out []reviewSegment
+	for _, b := range s.doc.Bindings {
+		shape := b.Edge.Shape
+		if len(shape) == 0 {
+			shape = b.Edge.Geometry[:]
+		}
+		total := 0.0
+		for i := 1; i < len(shape); i++ {
+			total += distance(shape[i-1], shape[i])
+		}
+		lo, hi := float64(min(b.From, b.To))/FractionScale*total, float64(max(b.From, b.To))/FractionScale*total
+		points := []Point{pointAt(b.Edge, min(b.From, b.To))}
+		at := 0.0
+		for i := 1; i < len(shape)-1; i++ {
+			at += distance(shape[i-1], shape[i])
+			if at > lo && at < hi {
+				points = append(points, shape[i])
+			}
+		}
+		points = append(points, pointAt(b.Edge, max(b.From, b.To)))
+		if b.From > b.To {
+			slices.Reverse(points)
+		}
+		for i := 1; i < len(points); i++ {
+			out = append(out, reviewSegment{points[i-1], points[i], b.Edge})
+		}
+	}
+	return out
+}
+
+// A spherical distance is bounded above by the corresponding unscaled
+// latitude/longitude Euclidean length. Its two-metre tubes are conservative at
+// high latitudes: uncertain near misses require review, never wider admission.
+// Each source segment must be continuously covered, not merely its vertices.
+func reviewSegmentCovered(source reviewSegment, targets []reviewSegment) bool {
+	const radius = AnchorToleranceMetres * 180 / (math.Pi * 6371008.8)
+	dx, dy := source.b[0]-source.a[0], source.b[1]-source.a[1]
+	n := dx*dx + dy*dy
+	intervals := [][2]float64{}
+	for _, target := range targets {
+		if source.edge.Carriageway != target.edge.Carriageway || source.edge.Level != target.edge.Level || source.edge.Forward != target.edge.Forward {
+			continue
+		}
+		if n == 0 {
+			tx, ty := target.b[0]-target.a[0], target.b[1]-target.a[1]
+			f := 0.0
+			if m := tx*tx + ty*ty; m > 0 {
+				f = max(0, min(1, ((source.a[0]-target.a[0])*tx+(source.a[1]-target.a[1])*ty)/m))
+			}
+			if math.Hypot(source.a[0]-target.a[0]-f*tx, source.a[1]-target.a[1]-f*ty) <= radius {
+				return true
+			}
+			continue
+		}
+		// Oppositely traversed geometry cannot silently reverse a reviewed scope.
+		if dx*(target.b[0]-target.a[0])+dy*(target.b[1]-target.a[1]) <= 0 {
+			continue
+		}
+		project := func(p Point) (float64, float64) {
+			f := ((p[0]-source.a[0])*dx + (p[1]-source.a[1])*dy) / n
+			return f, math.Hypot(p[0]-source.a[0]-f*dx, p[1]-source.a[1]-f*dy)
+		}
+		from, d1 := project(target.a)
+		to, d2 := project(target.b)
+		off := max(d1, d2)
+		if off > radius {
+			continue
+		}
+		padding := math.Sqrt(max(0, radius*radius-off*off) / n)
+		intervals = append(intervals, [2]float64{min(from, to) - padding, max(from, to) + padding})
+	}
+	slices.SortFunc(intervals, func(a, b [2]float64) int {
+		if a[0] < b[0] {
+			return -1
+		}
+		if a[0] > b[0] {
+			return 1
+		}
+		return 0
+	})
+	reached := 0.0
+	for _, interval := range intervals {
+		if interval[0] > reached {
+			break
+		}
+		reached = max(reached, interval[1])
+		if reached >= 1 {
+			return true
+		}
+	}
+	return false
 }
 
 // loadSelection restores the historical catalog, never interpreting old edge
@@ -84,7 +173,8 @@ func loadSelection(ctx context.Context, tx pgx.Tx, section string, revision int6
 // Quarantine appends the old scope as review-required, suppressing enrichment
 // on both graphs. Accepted mappings keep identity but never migrate records or
 // publication implicitly. Large realignments require a new explicit selection.
-func (s Store) ReviewRebinding(ctx context.Context, p access.Identity, section, key string, expected int64, decision, reason string, candidate *Request) (access.Receipt, error) {
+func (s Store) ReviewRebinding(ctx context.Context, p access.Identity, section, key string, expected int64, decision, reason string, candidate *Request) (out access.Receipt, err error) {
+	defer roadMetadataOperation(ctx, httpapi.RoadMetadataReview, time.Now(), &err)
 	if !uuid.MatchString(section) || !reviewReason(reason) || (decision != "accept" && decision != "quarantine") || decision == "accept" && candidate == nil {
 		return access.Receipt{}, ErrInput
 	}
@@ -157,7 +247,8 @@ func (s Store) ReviewRebinding(ctx context.Context, p access.Identity, section, 
 
 // CorrectMetadataBinding keeps record identity/content and creates a private
 // draft on the explicitly reviewed current section. Publication is separate.
-func (s Store) CorrectMetadataBinding(ctx context.Context, p access.Identity, id, key string, expected, target int64, reason string) (access.Receipt, error) {
+func (s Store) CorrectMetadataBinding(ctx context.Context, p access.Identity, id, key string, expected, target int64, reason string) (out access.Receipt, err error) {
+	defer roadMetadataOperation(ctx, httpapi.RoadMetadataCorrection, time.Now(), &err)
 	if !uuid.MatchString(id) || target < 1 || !reviewReason(reason) {
 		return access.Receipt{}, ErrInput
 	}
@@ -166,40 +257,50 @@ func (s Store) CorrectMetadataBinding(ctx context.Context, p access.Identity, id
 		return access.Receipt{}, e
 	}
 	body, _ := json.Marshal([]any{target, reason})
-	return s.authority.Mutate(ctx, p, access.Mutation{Key: k, Action: "edit", ID: id, Expected: expected, Body: body}, func(ctx context.Context, tx pgx.Tx, r access.Resource) error {
-		var sid string
-		var previous int64
+	var sid string
+	var previous int64
+	var corrected metadata.Document
+	guard := func(ctx context.Context, tx pgx.Tx, r access.Resource) error {
+		if expected <= 0 {
+			return access.ErrPreconditionRequired
+		}
+		if expected > r.Revision {
+			return access.ErrStale
+		}
+		started := time.Now()
 		var raw []byte
-		if e := tx.QueryRow(ctx, `SELECT v.section_id::text,v.section_revision,v.canonical_document FROM routing.metadata_records o JOIN routing.metadata_revisions v ON (v.record_id,v.revision)=(o.id,o.current_revision) WHERE o.id=$1`, id).Scan(&sid, &previous, &raw); e != nil {
-			return access.ErrNotFound
+		var hash string
+		// The original immutable revision is also the source on receipt replay.
+		// Loading the current head would reinterpret a successful correction as a
+		// no-op (or validate a later editor's unrelated content/template).
+		if e := tx.QueryRow(ctx, `SELECT section_id::text,section_revision,canonical_document,document_sha256 FROM routing.metadata_revisions WHERE record_id=$1 AND revision=$2`, id, expected).Scan(&sid, &previous, &raw, &hash); e != nil {
+			if errors.Is(e, pgx.ErrNoRows) {
+				return access.ErrNotFound
+			}
+			return roadMetadataFailure(ctx, httpapi.RoadMetadataRead, started, e)
 		}
-		if e := sectionPermission(ctx, tx, p, sid, "edit"); e != nil {
-			return e
+		if digest(raw) != hash {
+			return roadMetadataFailure(ctx, httpapi.RoadMetadataIntegrity, started, access.ErrUnavailable)
 		}
-		var current int64
-		if e := tx.QueryRow(ctx, `SELECT current_revision FROM routing.road_sections WHERE id=$1`, sid).Scan(&current); e != nil {
-			return access.ErrNotFound
-		}
-		if target != current || target == previous {
+		if target == previous {
 			return ErrReview
 		}
-		sel, e := loadSelection(ctx, tx, sid, target)
-		if e != nil {
+		if e := s.currentMetadataSection(ctx, tx, p, sid, target, "edit"); e != nil {
+			if errors.Is(e, access.ErrStale) || errors.Is(e, ErrGraph) {
+				return ErrReview
+			}
 			return e
-		}
-		if sel.State() != "matched" || s.catalog == nil || sel.doc.CatalogSHA256 != s.catalog.hash {
-			return ErrReview
 		}
 		var reviewed bool
 		if e := tx.QueryRow(ctx, `SELECT EXISTS(SELECT FROM routing.road_rebinding_reviews WHERE section_id=$1 AND revision=$2 AND decision='accept')`, sid, target).Scan(&reviewed); e != nil {
-			return access.ErrUnavailable
+			return roadMetadataFailure(ctx, httpapi.RoadMetadataReview, started, e)
 		}
 		if !reviewed {
 			return ErrReview
 		}
 		var fields map[string]json.RawMessage
 		if json.Unmarshal(raw, &fields) != nil {
-			return access.ErrUnavailable
+			return roadMetadataFailure(ctx, httpapi.RoadMetadataIntegrity, started, access.ErrUnavailable)
 		}
 		fields["subject_revision"], _ = json.Marshal(strconv.FormatInt(target, 10))
 		raw, e = json.Marshal(fields)
@@ -210,15 +311,23 @@ func (s Store) CorrectMetadataBinding(ctx context.Context, p access.Identity, id
 		if e != nil {
 			return e
 		}
-		if _, e = tx.Exec(ctx, `UPDATE routing.resource_authorities SET visibility='private',publication='draft' WHERE id=$1`, id); e != nil {
-			return access.ErrUnavailable
+		if e = validateRoadTemplate(ctx, tx, p, d); e != nil {
+			return e
 		}
-		if e = insertMetadata(ctx, tx, p, r, sid, target, d.JSON(), "draft"); e != nil {
+		corrected = d
+		return nil
+	}
+	return s.authority.Mutate(ctx, p, access.Mutation{Key: k, Action: "edit", ID: id, Expected: expected, Body: body, Guard: guard}, func(ctx context.Context, tx pgx.Tx, r access.Resource) error {
+		started := time.Now()
+		if _, e = tx.Exec(ctx, `UPDATE routing.resource_authorities SET visibility='private',publication='draft' WHERE id=$1`, id); e != nil {
+			return roadMetadataFailure(ctx, httpapi.RoadMetadataCorrection, started, e)
+		}
+		if e = insertMetadata(ctx, tx, p, r, sid, target, corrected.JSON(), "draft"); e != nil {
 			return e
 		}
 		_, e = tx.Exec(ctx, `INSERT INTO routing.metadata_binding_corrections(record_id,revision,previous_section_revision,reason) VALUES($1,$2,$3,$4)`, id, r.Revision, previous, reason)
 		if e != nil {
-			return access.ErrUnavailable
+			return roadMetadataFailure(ctx, httpapi.RoadMetadataCorrection, started, e)
 		}
 		return nil
 	})

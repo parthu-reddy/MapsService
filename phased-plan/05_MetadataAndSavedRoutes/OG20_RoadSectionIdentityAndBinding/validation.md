@@ -1,5 +1,16 @@
 # OG20 — Detailed validation
 
+## Small-agent batch 2 client boundaries — 25 October 2026
+
+Reviewed J01/J02 are applied. The existing road/recorder Node entry point passes
+all six tests with zero failures/skips in 0.260 seconds on pinned v24.16.0.
+The new distinct road-list test checks exact 0/19/20/21 counts, duplicate IDs,
+valid/invalid cursors and independently encoded 256/257-byte labels. All original
+assertions remain; application runtime sources are unchanged. [Raw result and
+input hashes](../../../evidence/P10/small-agent-batch2-integration/20261025T000452.709197Z/node-models.json).
+This is model-test evidence. Prior native/browser procedures retain historical
+sources/scope and no complete original scenario or package is newly accepted.
+
 **Execution status:** unmounted W02 domain, native curve/fraction bridge, rendered selection and bounded native one-way/loop breadth supporting slices are verified. Current breadth has 25 native inventories with actual storage/restart, 175 shared Go race methods, vet/integration compilation and independent shape/legacy-byte checks. Prior 980 browser executions and broad regressions retain historical scope. [Proof](../../../evidence/P10/P10-W02/manifest.json) and [actual record](implementation.md) retain hashes, failed attempts and scoped continuations. General graph enumeration, single-closed-edge browser support, downstream composition, complete original/source/India/identity/device/operator and production acceptance remain open.
 
 ## Native breadth supporting validation — 23 October 2026

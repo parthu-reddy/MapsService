@@ -6,6 +6,15 @@ Actual commands, results, candidate gaps and remaining work are recorded in
 [implementation.md](implementation.md). The source requirements and acceptance
 procedures below remain unchanged; a supporting experiment is not full acceptance.
 
+## Current local architecture correction — 24 October 2026
+
+The local fixture default now selects the preserved immutable native ARM64 PostGIS
+image. Existing selected database/authority/restart, SQL/Martin, four Chromium
+editor checks and lifecycle/current CI/packaging pass; canonical/final recording
+is tracked in [implementation](implementation.md). This does not change the
+original production architecture candidates, migrate existing volumes, promote
+original scenario statuses or close W07/whole-P02/device/source/India acceptance.
+
 ## Outcome and ownership
 
 This folder owns only the work packages in the table below. It is the canonical location for their implementation checklist, primary test procedures and eventual observed lessons. Other owners participate through the named contracts and scenario links; they do not create duplicate implementations.

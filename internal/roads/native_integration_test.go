@@ -456,6 +456,7 @@ func TestNativeRoadsRecovery(t *testing.T) {
 	runCorrectionRecovery(t, ctx, pool, a)
 	runNativeBridgeRecovery(t, ctx, pool, a)
 	runSelectionRecovery(t, ctx, pool, a)
+	runRoadTemplateRecovery(t, ctx, pool, a)
 	current, e := s.ReadSection(ctx, a, seed.Section, 0)
 	if e != nil || current.Revision != 3 || current.Selection.State() != "review_required" {
 		t.Fatal("head lost", e)

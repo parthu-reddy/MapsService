@@ -1,5 +1,185 @@
 # OG22 — Metadata enrichment implementation
 
+## Continuous curved binding review preflight — 25 October 2026
+
+State: bounded repository native/restart, scoped regressions, canonical recording and final integrity verified.
+The concurrent small-agent batch in chat `01a16ebb-1f94-7243-8773-36037096d3e9`
+completed before any repository runtime, canonical or shared tracker mutation.
+All eight destination hashes matched the prepared baseline. Its test files and
+OG19/OG20 records remain untouched. The initial planning baseline is
+`evidence/P10/road-selection-baseline/20261025T000704.394991Z`; the post-concurrency
+recording baseline is `evidence/P10/road-selection-baseline/20261025T001509.940208Z`.
+
+Read owner plan/checklist/validation, exact P10-W05 and transitive W02/W03/W04
+maps prerequisites and observed records, OG01 completed boundary/oracle lessons,
+common pitfalls, automation and telemetry guidance. Applicable CP-001/002/005/
+006/007/009/018/023/025; no open predecessor has completion-only lessons. Full original
+acceptance and deferred identity/source/language/corpus gates remain unchanged.
+
+Coverage/reuse: `corrections_test.go` already covers straight identity, scope,
+direction, road, carriageway/grade, anchor and noisy refusal. `curve_test.go`
+covers arc fractions, clones and closed topology; neither checks reviewed curve
+interiors. A distinct pure trace-compatibility test isolates that geometric
+contract from reason validation. Independently authored bends, chords, split
+trace/gaps, crossings, partial/reverse/closed/point and two-metre cases retain all
+existing assertions/helpers. Extend the existing native bridge's fixture and
+restart with one isolated correction group using its exact native geometry and
+explicit synthetic graph aliases; no second database fixture or engine build.
+The original straight split/merge/authority/retirement/transfer tests stay intact.
+
+The retained scratch reproduction accepts a same-endpoint bend shortcut with
+old code. Scratch road race tests pass after the fix (1.832 seconds reported Go
+package time); the first integration compile used the wrong getter name and an
+unused import. The corrected extension reuses `roadEditor.GetRevision` and
+compiles; both outputs remain separate. Scratch proof does not claim repository
+or native acceptance. Exact sources, patch and commands are retained under
+`evidence/P10/curved-correction-development/20261025T000743.911582Z`.
+
+Implementation clips every selected native polyline at its arc-length fractions,
+then requires continuous segment coverage in both directions with matching grade,
+carriageway and traversal direction. The angular Euclidean corridor is a
+conservative upper bound on spherical distance within two metres: uncertain
+near misses at high latitudes may require review, never wider admission. Existing
+anchor limits remain. Review dependency/cancellation failures use the existing
+finite `road_metadata_review` diagnostic and privacy/correlation sink.
+
+Planned gates: current road native/race/actual process-database restart, transfer
+schema and safe telemetry, exact-current domain reuse, four existing workflow
+checks, lifecycle-owned CI and packaging. Estimate 5–10 minutes from prior
+24-second native and 262-second scoped composition plus build/setup; no UI change
+justifies a full browser matrix expansion. Reuse unchanged prerequisite inputs,
+artifacts, binaries and children only at exact hashes. Historical proofs retain
+their original source/scope; graph aliases do not establish an actual engine
+upgrade, general native correction catalogue, source/India or production result.
+
+## Template-aware transfer/correction preflight — 25 October 2026
+
+State: bounded implementation/runtime and canonical recording verified; final
+integrity status is linked from execution state. Read OG22 and OG19 owning
+plan/checklist/validation, current W02/W03/W04/W05 records and canonical proofs,
+OG01 completed boundary/oracle lessons, shared automation and telemetry rules.
+Open prerequisites have no completion-only lessons. Applicable prevention rules:
+CP-001/002/005/006/007/009/015/018/022/023/024. Baseline and exact prerequisite
+audit: `evidence/P10/road-selection-baseline/20261024T201928.063209Z/`.
+
+Current import explicitly refuses every template reference. Binding correction
+copies template pins without checking current template authority/retirement;
+related-resource validation also occurs only in effects, after receipt replay.
+No current production exposure is claimed: these domain tools remain unmounted.
+
+| Assertion/gap | Existing coverage and decision |
+| --- | --- |
+| Exact transfer and private draft | Extend `runCorrections` with one isolated template-specific subtest; existing untemplated split/merge/quarantine, malformed transfer and source-key assertions stay unchanged. Reuse `roadTemplate`, canonical transfer and snapshot helpers. A separate subtest isolates template ownership/grants from the existing exact template inventory. |
+| Immutable template revision/units/values through correction and restart | Reuse existing immutable definition registry and shared validator. Extend correction recovery with a dedicated template-bearing seed; do not serialize a caller-owned definition or import approval/history. |
+| Current subject/template authority before replay | Use trusted mutation guards for both import and correction. Extend native revoked grant, retired/missing/mismatched template and no-effect assertions, including exact-command replay. |
+| Retirement serialization, rollback and cancellation | Reuse the real PostgreSQL commit/blocker helpers and effect-count oracle; cover import/correction independently because they previously bypassed template admission. |
+| Actionable private diagnostics | Extend the existing telemetry fault/privacy test for finite transfer/correction stages. No raw content, SQL, resource IDs or exception strings enter logs. |
+
+Planned verification: existing road native inventory/restart with exact retained
+native catalogue prerequisite; focused Go race/integration compilation; transfer
+schema, safe telemetry and existing scoped saved-selection regressions. Reuse
+unchanged database/permission/control/area/metadata/saved-route prerequisites only
+when the complete input/artifact/binary closure remains exact. Current four
+workflow checks and lifecycle-owned CI/packaging remain required. Estimate 8–15
+minutes for runtime gates from prior 92-second roads and 5–10-minute scoped
+regressions, excluding diagnosis/recording. No browser code or user flow changes;
+no new rendered transfer journey/full matrix is claimed. Oldest-page recovery,
+public release mounting, authenticated/source/India/device/operator/production
+and whole-unit acceptance remain separate open work. Identity/source/corpus/
+language and the supplemental plan remain deferred/inactive as recorded.
+
+### Implementation and observed attempts
+
+`ImportMetadata` now resolves only the existing routing-owned exact template
+revision and invokes shared typed validation in its current-authority guard.
+`CorrectMetadataBinding` uses the original immutable record revision, verifies
+its digest and accepted current subject, validates its template pin and appends
+the corrected private draft in the same authority transaction. Related guards
+run before receipt lookup as well as new effects; serialized command identities
+are unchanged. Current subject/catalogue/template locks remain held through commit.
+No migration, browser source, default product mount or original scenario changes.
+Finite `road_metadata` export/import/correction/read/review/integrity diagnostics
+share existing correlation, safe cause classification and privacy limits.
+
+Actual commands:
+
+```sh
+python3 scripts/roadselection/baseline.py
+GOMAXPROCS=2 python3 scripts/implementation/probe_roads.py --native-bridge evidence/P10/native-road-runs/20261023T020329.367850Z/results
+GOMAXPROCS=2 python3 scripts/roadtemplates/verify.py --transfer --resume evidence/P10/road-selection-baseline/20261024T201928.063209Z/reuse.json
+GOMAXPROCS=2 python3 scripts/roadtemplates/verify.py --transfer --resume evidence/P10/road-template-transfer-verification/20261024T202749.091975Z/report.json
+```
+
+The [first road run](../../../evidence/P10/road-runs/20261024T202603.465502Z/report.json)
+passes all **26** required native inventories and actual database/process restart
+in **23.942389 seconds**. Its new isolated template group takes **0.43 seconds**,
+including both actual PostgreSQL blocker orders for import and correction versus
+retirement. Exact history/units/decimals, source-key conflict, missing/type-denied
+templates, current related-grant fresh/replay refusal, event-fault rollback,+canceled lock acquisition and pool recovery pass. Existing untemplated cases
+stay unchanged. The correction-specific fixture is synthetic straight-edge
+engineering; the shared inventory's native curved bridge does not turn it into
+actual-source/India or general native-catalogue correction acceptance.
+
+The 15-group shared-area metadata native inventory passes in **19.757124
+seconds**, transfer schema passes **18** cases, and five safe telemetry/privacy
+inventories pass in **12.781681 seconds**. Existing telemetry fault canaries
+cover all six new finite stages. Current controls, areas and saved-route native
+regressions pass; unchanged database/permission and the new road/area-metadata
+superset are reused after complete input/artifact/binary checks.
+
+The [first aggregate](../../../evidence/P10/road-template-transfer-verification/20261024T202749.091975Z/report.json)
+is retained failed: its root Chromium launch aborts with SIGABRT before any
+journey runs, and process cleanup reports EPERM. The second selected test is
+skipped, not passed. This is not application-journey failure proof, and the
+underlying launch cause is unconfirmed. The retry uses the same code, browser
+flags/assertions and deadlines in a separately permitted execution context.
+Exact-current passing children are reused. All **389** first-attempt files,+including browser traces/logs and input snapshots, are hash-retained by the
+baseline's `retained-attempts.json`. CP-009/CP-022 record the applicable recurrences.
+Canonical/final recording waits for completed current regression gates.
+
+### Current verified runtime and recording
+
+The separately permitted unchanged [verification](../../../evidence/P10/road-template-transfer-verification/20261024T203252.770191Z/report.json)
+passes. Its [scoped regressions](../../../evidence/P10/saved-selection-regressions/20261024T203253.114951Z/report.json)
+finish in **261.599337 seconds**, including all four selected existing Chromium
+workflow checks at root/subpath (zero skipped/flaky/unexpected cases), current
+lifecycle-owned Go race/vet/integration/build/API CI, eight lifecycle and five
+packaging cases. Unchanged database/permission and already-current road, area,
+control, saved-route and metadata editor children are reused with full closures.
+The 15-group metadata editor inventory covers the nine primitive groups and area
+transfer once; no duplicate metadata fixture is launched. The small schema gate
+is fresh in each wrapper attempt and all first-attempt outcomes remain separate.
+
+`python3 scripts/roadtemplates/record.py --transfer --baseline
+evidence/P10/road-selection-baseline/20261024T201928.063209Z --verification
+evidence/P10/road-template-transfer-verification/20261024T203252.770191Z/report.json`
+passes in the [canonical receipt](../../../evidence/P10/road-template-transfer-acceptance/20261024T203824.178934Z/receipt.json).
+It versions **101** predecessor proofs, exact source diffs and prior artifact
+bytes while retaining original statuses, sources, resources/releases and uploads.
+The `--transfer` mode reuses the existing routing-template verifier/recorder/
+finalizer with OG22/P10-W06 ownership; no duplicate orchestration suite is added.
+Final integrity/plan/contracts/preservation status is linked by
+`road_template_transfer_final_evidence` in execution state. Whole-unit completion
+and original scenario statuses remain open; no completion-only lessons file is due.
+
+The [first final audit](../../../evidence/P10/road-template-transfer-final-checks/20261024T204532.893485Z/report.json)
+passes all 150 canonical proof checks and the syntax/plan/contracts/execution/
+repository/doctor commands, but retains a failed `Final input drift` result:
+three accidental inline plus signs in the new documentation were corrected
+during its run. Exact prior document bytes and before/after hashes remain in
+the baseline's `final-document-formatting/` receipt. No application/test/canonical
+manifest changed. The final-only command is rerun against the corrected notes:
+
+```sh
+python3 scripts/roadtemplates/finalize.py --transfer --baseline evidence/P10/road-selection-baseline/20261024T201928.063209Z
+```
+
+Next inspect oldest-page restart recovery, native correction/catalogue breadth
+and public release wiring against exact current prerequisites. No new human
+resource, paid provisioning, all-India build, identity/session or supplemental
+activation is needed for this verified bounded slice. Existing actual-source,
+authenticated/product/device/operator/production acceptance remains open.
+
 
 ## Explicit map-section inspection preflight — 23 October 2026
 
@@ -646,3 +826,118 @@ accepted root/subpath native start and validate UTC before the long audit, while
 retaining the existing direct-route clock in non-section mode. No timestamp is
 inferred from directory names. Actual complete recording and independent final
 manifest audits remain required; the earlier runtime proof stays unchanged.
+
+
+### Continuous curved review — first repository native result
+
+`GOMAXPROCS=2 python3 scripts/roadtemplates/verify.py --transfer --curved-trace
+--resume evidence/P10/road-selection-baseline/20261025T001509.940208Z/reuse.json`
+starts the existing scoped composition. Its first [road child](../../../evidence/P10/road-runs/20261025T001612.953059Z/report.json)
+passes all 27 inventories, the full road unit/race contract and actual database/
+process restart. The wrapper measures the road stage at 45.317 seconds including
+build/setup/cleanup. `NativeCurvedBindingCorrectionAndRecovery` takes 0.03 seconds
+inside that inventory. Review dependency-injection and cancellation events retain
+safe `road_metadata_review` classification and elapsed time in native stderr.
+Native geometry uses explicit synthetic source/target aliases; no second native
+engine build or operator graph upgrade is claimed. Existing template-retirement,
+straight split/merge, receipt, SQL isolation and privacy assertions stay intact.
+The 18-case shared transfer schema passes in 0.250 seconds; safe telemetry and
+remaining scoped regressions are pending at this record point.
+
+
+### Retained lifecycle observation and unchanged selective retry
+
+The first [composition](../../../evidence/P10/road-curved-correction-verification/20261025T001612.552565Z/report.json)
+retains a lifecycle failure after 128.535 seconds of scoped regression work.
+Nine prerequisite/workflow reports reused exact current closures; safe telemetry
+passes in 17.716 seconds. The [lifecycle attempt](../../../evidence/P03/lifecycle-commands/20261025T001716.817799Z/report.json)
+passes six inventories, then the five-second fixture-waiter observation never sees
+`maps-db` waiting on the advisory lock. Its canceled child spends about 3.45 seconds
+on ownership/job checks before launching the database job. Poll commands also
+take up to 2.5 seconds. The intended DB wait was not observed before the fixture
+window ended; no road application assertion failed. The underlying timing cause
+remains unconfirmed. Cancellation output and owner-checked cleanup are retained.
+
+Retry the unchanged scoped wrapper with that failed report as resume input.
+Only lifecycle/CI/packaging require runtime work; exact-current passing children
+are reused. Existing fixture/advisory-lock, cancellation, resource and timing
+budgets are unchanged. CP-009 applies to this distinction between an unavailable
+intended fixture observation and product acceptance. All first-attempt and nested
+command artifacts are hash-retained in the recording baseline.
+
+
+### Verified current gates and exact reuse
+
+The separately retained unchanged [retry](../../../evidence/P10/road-curved-correction-verification/20261025T002029.387793Z/report.json)
+passes. It reuses the complete current road/restart, telemetry and 15-group
+shared-area metadata reports. The [scoped regression composition](../../../evidence/P10/saved-selection-regressions/20261025T002029.789064Z/report.json)
+finishes in 261.635 seconds. Nine current domain/workflow children, including the
+four existing Chromium workflow checks across root/subpath, are reused after
+full source/artifact/binary/child checks; they are not fresh browser executions.
+The current lifecycle passes all eight inventories, including the original
+controlled-wait/cancellation deadlines, and owns one fresh CI run. CI passes
+180 top-level Go race methods, integration compilation, vet/modules, seven
+foundation Python methods, 54 HTTP schema observations and typed client build/
+contracts. All five packaging inventories pass. No application/test source or
+lifecycle timing/resource contract changed for that retry. First failures and
+the exact old-code reproduction remain separate and hash-retained.
+
+The mandatory full original product/authenticated/source/India/operator/device/
+production and whole-unit gates remain open; this slice adds no rendered review
+journey or actual engine graph-upgrade acceptance. Next inspect oldest-page
+restart recovery, wider native catalogue correction and public release wiring
+against their exact owners/prerequisites. No human resource, paid provisioning,
+active release or early lessons file is introduced. Disk capacity remains well
+above the unchanged 5 GB fixture admission floor, so no cache/Docker cleanup is
+needed for this completed slice.
+
+
+The first canonical recorder refuses a noncurrent telemetry child before any
+canonical write: a late prose clarification changed `TELEMETRY.md`, which is part
+of that child's exact input closure. The redundant clarification was restored to
+its tested bytes; the correction guide and this owner record already describe
+the graph-review sink. All telemetry inputs match again, with no runtime rerun or
+hash exemption. The refusal/failure record is retained separately. CP-006 applies:
+inspect the complete closure before late documentation edits, not just Go/TS.
+
+
+### Canonical recording after limit reset
+
+The session limit interrupted the recorder after 42 staged predecessor
+continuations, before any canonical writes. On resume, every canonical manifest
+still matched the post-concurrency baseline, and the full tested source/artifact/
+binary/child closure remained exact. The interrupted directory and its explicit
+`interrupted.json` are preserved in the baseline's retained-attempt hash inventory.
+No application or native/browser suite reran after the limit reset.
+
+The current [canonical receipt](../../../evidence/P10/road-curved-correction-acceptance/20261025T003207.564551Z/receipt.json)
+passes with 98 predecessor continuations. Each keeps prior exact proof/source
+bytes, historical scenario scope and limitations; the current P10-W06 proof adds
+only the bounded continuous curved correction scope. Shared tracker/execution
+records mirror its input closure and retain original work/scenario status and
+maps-first deferral. Earlier small-agent batch results and OG19/OG20 records are
+preserved. Recording resumes with the same commands, assertions and source bytes.
+
+```sh
+python3 scripts/roadtemplates/record.py --transfer --curved-trace --baseline evidence/P10/road-selection-baseline/20261025T001509.940208Z --verification evidence/P10/road-curved-correction-verification/20261025T002029.387793Z/report.json
+python3 scripts/roadtemplates/finalize.py --transfer --curved-trace --baseline evidence/P10/road-selection-baseline/20261025T001509.940208Z
+```
+
+Final integrity passes. No new human resource or early
+unit lessons is due. About 35 GiB is free at this idle recording boundary; no
+cleanup was required. The general original/product/authenticated/source/India/
+operator/device/production and whole-unit gates remain open.
+
+
+### Final integrity verified
+
+The [first final integrity receipt](../../../evidence/P10/road-curved-correction-final-checks/20261025T003835.299999Z/report.json)
+passes all 150 canonical proofs, 75 plan checks, original 16 contract cases,
+execution input-closure consistency, repository guard and doctor. Original
+sources/uploads/supplemental scope, work/scenario/dependency states, maps-first
+priority and active resources/releases are preserved. No early OG19/OG22 lessons
+file exists. After that actual pass, the final checklist and this state text were
+updated, retaining the earlier exact documentation/state bytes under `evidence/P10/road-curved-correction-document-closeout/20261025T004156.408456Z`.
+The final integrity command runs once more against the completed closeout text;
+no native/browser or application regression is repeated. Its current receipt is
+linked by `road_curved_correction_final_evidence` in execution state/checkpoint.

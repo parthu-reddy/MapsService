@@ -1,6 +1,79 @@
 # OG07 — Detailed validation
 
+## Supporting public graph adapter — 25 October 2026
+
+The bounded graph adapter binds four canonical graph/profile/coverage/gate
+descriptor payloads to the existing inactive candidate handler and exposes only
+public capabilities and directions. Construction and every operation recheck the
+live graph, coverage snapshot and profile certificate; a changed descriptor,
+capability, raw/query/private path or closed adapter is refused. The fresh owned
+native profile fixture passes 90 existing corpus cases and the distinct adapter
+subtest against real Valhalla and disposable PostGIS. The two retained setup/test
+fixture failures precede this result and do not count as native product failures.
+See [the implementation record](implementation.md#p13-w03-bounded-public-graph-adapter-preflight--25-october-2026)
+and [native evidence](../../../evidence/P09/profile-runs/20261025T023642.011845Z/report.json).
+This is graph-component proof only: it does not compose real tiles/search under
+one pool pin, render a browser journey, mount the default product, admit sources
+or establish India/operator/device/production/original-scenario acceptance.
+
+## P13-W03 combined live native composition — 25 October 2026
+
+One synthetic, unmounted complete manifest now warms the actual graph, tile and
+search adapters under a single release-pool pin. The fresh [native proof](../../../evidence/P13/release-composition-runs/20261025T030051.185520Z/report.json) hash-checks its retained P09 graph/profile-corpus/coverage, P13 tiny Martin/PMTiles/assets and P13 sealed Nominatim index/source fixtures; it restores mutable PostGIS state only inside the owned disposable search container. Context, TileJSON, search, capabilities and directions share one release identifier, public requests omit hostile credentials, and admission revocation returns no-store unavailability for every service. Its focused race/compile/vet/Linux-ARM64 checks also pass.
+
+The preceding missing-fixture-guard, supervisor-versus-engine topology and
+calculate-handler failures remain as distinct retained evidence; all owned
+Docker resources were label-checked and removed. This bounded native proof does
+not render the opt-in workspace or mount the product; its non-adapter manifest
+records are synthetic, and source admission/cross-source compatibility,
+India/default activation/postal-private/identity/distributed/device/operator/
+production/original-scenario acceptance remain open.
+
+## P13-W03 opt-in main public workspace — 25 October 2026
+
+The real public React workspace, search and directions panels now share one
+immutable release client. Native tile bootstrap binds exact asset-index and
+TileJSON URLs; existing integrity and display budgets remain. Publication
+switches, renderer style/Retry, controlled service outage/recovery and explicit
+expiry/reload pass eight Chromium/Firefox root/subpath journeys. Raw server
+ingress sees zero credentials on all 676 public requests. Four existing
+standalone Chromium journeys, current legacy style/retry, 22 public models, three
+native tile inventories and current CI/lifecycle/packaging gates pass. See
+[the implementation record](implementation.md#p13-w03-main-public-workspace-composition--25-october-2026)
+and execution `release_workspace` / `release_workspace_final_evidence`. Browser
+assets are synthetic and search/directions replay prior native responses; this
+is separate from combined live native graph/tile/search rendering. Default
+activation, postal/private composition, identity, distributed recovery and full
+original/source/India/operator/device/production/whole-unit acceptance stay open.
+
+## P13-W03 live release-context readiness — 25 October 2026
+
+New contexts re-probe the exact graph/tile/search set within one chain deadline,
+then recheck admission/review generation and active publication. Backend outages,
+revocation/re-admission, publication changes and cancellation cannot issue partial
+or fallback pins. Probes remain counted during drain; safe correlated diagnostics
+distinguish outages from observed changes. Ten fault cases, separate deadline/drain
+barriers, actual G1/G2 chains with controlled transport outage/recovery, four
+existing Chromium root/subpath checks, 183 Go race methods, eight lifecycle and
+five packaging gates pass. See the owning implementation record and execution
+`release_readiness` / `release_readiness_final_evidence` for canonical/final status.
+Point-in-time readiness does not complete main-product composition/mounting or
+full original/source/India/distributed/operator/device/production acceptance.
+
+
 **Execution status:** P13-W01 unmounted domain and P13-W03 coordinator/client and P13-W04 queue/P13-W05 test-only upgrade engineering verified in the supporting scope recorded in [implementation.md](implementation.md). The 28 full original procedures and their statuses below remain open, including native artifact adapters, independent-client rendering, actual service sampling, source/operator and authenticated product acceptance.
+
+## Supporting public tile transport — 25 October 2026
+
+The existing pool HTTP and native tile-chain assertions verify public encoding,
+range/If-Range, HEAD/304, credential-free CORS/preflight and admission revocation
+through the composed boundary at root/subpath. All three native adapter
+inventories/17 affected ordinary race methods, four selected existing Chromium
+client journeys, safe correlated logs and current CI/lifecycle/packaging pass.
+The first failed browser launch and unchanged host retries remain separate.
+`release_transport` / `release_transport_final_evidence` in execution state name
+the scoped canonical continuation and final integrity result. This closes no
+complete original scenario, product/source/India/device/operator/production gate.
 
 ## Shared fixture and evidence requirements
 
@@ -12,7 +85,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 |---|---|---|
 | P13-W01 | Mixed incompatible postal/adjacency/graph/style combinations cannot activate | Supporting 16-inventory synthetic domain proof verified; full original acceptance open |
 | P13-W02 | Failed/new malformed source never replaces known-good data | Not run |
-| P13-W03 | In-flight requests and old browser sessions remain on compatible assets | Supporting coordinator/native and 20 rendered standalone checks verified; full original/native cross-service/production acceptance open |
+| P13-W03 | In-flight requests and old browser sessions remain on compatible assets | Supporting coordinator/native and 20 rendered standalone checks plus a live graph-adapter component proof verified; full original/native cross-service/production acceptance open |
 | P13-W04 | Changed geometry does not silently move metadata; record availability explicit | Supporting sixteen-inventory queue/domain/schema/restart proof verified; full original/native/product acceptance open |
 | P13-W05 | Old/new application overlap safe; user data retained through data rollback | Supporting six test-only schema/consumer inventories and actual-domain rollback/restart verified; actual product-version/startup and full original acceptance open |
 | P13-W06 | Actual timings/artifact IDs captured; old assets retained for tested recovery window | Not run |

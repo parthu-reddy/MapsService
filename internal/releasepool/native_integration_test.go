@@ -7,8 +7,11 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"net/http/httputil"
+	"net/url"
 	"os"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -25,13 +28,32 @@ func TestNativePoolGraphChains(t *testing.T) {
 	defer cancel()
 	m, r, ss := setup(t)
 	var pools []*routinggraph.Pool
+	var outages []*atomic.Bool
 	for i, name := range []string{"g1", "g2"} {
 		root, err := os.OpenRoot("/fixtures/" + name)
 		if err != nil {
 			t.Fatal(err)
 		}
 		defer root.Close()
-		p, err := routinggraph.New(ctx, root, "http://"+os.Getenv("MAPS_GRAPH_PREFIX")+"-"+name+":8002")
+		// Reuse each actual engine behind a disposable transport fault boundary.
+		// Normal probes/routes still execute Valhalla; only the outage is injected.
+		target, err := url.Parse("http://" + os.Getenv("MAPS_GRAPH_PREFIX") + "-" + name + ":8002")
+		if err != nil {
+			t.Fatal(err)
+		}
+		outage := &atomic.Bool{}
+		outages = append(outages, outage)
+		proxy := httputil.NewSingleHostReverseProxy(target)
+		proxy.ErrorHandler = func(w http.ResponseWriter, _ *http.Request, _ error) { w.WriteHeader(503) }
+		transport := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			if outage.Load() {
+				w.WriteHeader(503)
+				return
+			}
+			proxy.ServeHTTP(w, req)
+		}))
+		defer transport.Close()
+		p, err := routinggraph.New(ctx, root, transport.URL)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -94,5 +116,23 @@ func TestNativePoolGraphChains(t *testing.T) {
 	expected, _ := pools[0].Pin("")
 	if w.Code != 200 || !strings.Contains(w.Body.String(), expected.GraphRelease) {
 		t.Fatal(w.Code, w.Body.String())
+	}
+	// Fresh contexts reflect current native readiness after Warm. A transport
+	// outage on active G2 refuses new contexts without replacing old G1 pins.
+	ready := get(t, h, "/v1/context")
+	if ready.Code != 200 || !strings.Contains(ready.Body.String(), ss[1].SHA256) {
+		t.Fatal("native ready context", ready.Code, ready.Body.String())
+	}
+	outages[1].Store(true)
+	unready := get(t, h, "/v1/context")
+	if unready.Code != 503 || unready.Header().Get("Cache-Control") != "no-store" || strings.Contains(unready.Body.String(), ss[1].SHA256) {
+		t.Fatal("native outage issued a context", unready.Code, unready.Body.String())
+	}
+	if old := get(t, h, "/v1/sets/"+ss[0].SHA256+"/graph/route"); old.Code != 200 || !strings.Contains(old.Body.String(), expected.GraphRelease) {
+		t.Fatal("active outage replaced or disabled retained G1 pin", old.Code, old.Body.String())
+	}
+	outages[1].Store(false)
+	if recovered := get(t, h, "/v1/context"); recovered.Code != 200 || !strings.Contains(recovered.Body.String(), ss[1].SHA256) {
+		t.Fatal("native recovery changed release", recovered.Code, recovered.Body.String())
 	}
 }

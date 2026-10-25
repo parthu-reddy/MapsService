@@ -275,29 +275,10 @@ func (s Store) apply(ctx context.Context, p Identity, action, id string, expecte
 			return err
 		}
 	}
-	r := Resource{}
-	lock := " FOR UPDATE"
 	read := action == "read" || action == "export" || action == "history"
-	if read {
-		lock = " FOR SHARE"
-	}
-	err = tx.QueryRow(ctx, s.sql(`SELECT id::text,kind,owner_issuer,owner_subject,visibility,publication,revision,epoch FROM spatial.resource_authorities WHERE id=$1`+lock), id).Scan(&r.ID, &r.Kind, &r.OwnerIssuer, &r.OwnerSubject, &r.Visibility, &r.Publication, &r.Revision, &r.Epoch)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return ErrNotFound
-	}
+	r, err := s.authorize(ctx, tx, a, action, id)
 	if err != nil {
-		return ErrUnavailable
-	}
-	grants := []string{}
-	if a.active {
-		err = tx.QueryRow(ctx, s.sql(`SELECT permissions FROM spatial.resource_grants WHERE resource_id=$1 AND issuer=$2 AND subject=$3`), id, a.issuer, a.subject).Scan(&grants)
-		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
-			return ErrUnavailable
-		}
-		err = nil // An absent explicit grant is normal for an owner/public read.
-	}
-	if !allowed(a, action, r, grants) {
-		return denied(a, true)
+		return err
 	}
 	if m != nil {
 		if m.guard != nil {
@@ -356,4 +337,33 @@ func (s Store) apply(ctx context.Context, p Identity, action, id string, expecte
 		}
 	}
 	return commit(ctx, tx, a)
+}
+
+// authorize locks and rechecks current resource permission in the caller's
+// authority transaction. Read/page composition shares exactly the same policy.
+func (s Store) authorize(ctx context.Context, tx pgx.Tx, a actor, action, id string) (Resource, error) {
+	r := Resource{}
+	lock := " FOR UPDATE"
+	if action == "read" || action == "export" || action == "history" {
+		lock = " FOR SHARE"
+	}
+	err := tx.QueryRow(ctx, s.sql(`SELECT id::text,kind,owner_issuer,owner_subject,visibility,publication,revision,epoch FROM spatial.resource_authorities WHERE id=$1`+lock), id).Scan(&r.ID, &r.Kind, &r.OwnerIssuer, &r.OwnerSubject, &r.Visibility, &r.Publication, &r.Revision, &r.Epoch)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return Resource{}, ErrNotFound
+	}
+	if err != nil {
+		return Resource{}, ErrUnavailable
+	}
+	grants := []string{}
+	if a.active {
+		err = tx.QueryRow(ctx, s.sql(`SELECT permissions FROM spatial.resource_grants WHERE resource_id=$1 AND issuer=$2 AND subject=$3`), id, a.issuer, a.subject).Scan(&grants)
+		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+			return Resource{}, ErrUnavailable
+		}
+		err = nil // An absent explicit grant is normal for an owner/public read.
+	}
+	if !allowed(a, action, r, grants) {
+		return Resource{}, denied(a, true)
+	}
+	return r, nil
 }

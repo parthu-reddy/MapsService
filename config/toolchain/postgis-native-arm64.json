@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "scope": "Exact admitted local ARM64 fixture image; no production approval or active-volume migration",
+  "image": "mapsservice/postgis:18.6-3.6.4-arm64@sha256:0795fed364c3e293ece17ed8d4ff05884407f43a14a29068fd5afb98b7f0abdf",
+  "image_id": "sha256:0795fed364c3e293ece17ed8d4ff05884407f43a14a29068fd5afb98b7f0abdf",
+  "platform": "linux/arm64",
+  "archive": ".tools/P02/postgis-native/20261024T025122.730487Z/postgis-arm64.tar",
+  "archive_sha256": "4d7b323e7824248c0e7567d55621ea85b1c0d1a750ccedca54b709e90589971b",
+  "base_image": "docker.io/postgres:18.6-trixie@sha256:a8be76d23699a6c366437e9f80ead007975f24c35e01c9ee0533c6930ab57ac1",
+  "postgis_package_version": "3.6.4+dfsg-2.pgdg13+1",
+  "build_evidence": "evidence/P02/postgis-arm64-comparison/20261024T021016.339451Z/report.json",
+  "archive_evidence": "evidence/P02/postgis-native-rollout/20261024T025122.730487Z/image.json"
+}

@@ -1,5 +1,48 @@
 # OG07 — UpdatesAndCompatibleRollback
 
+## P13-W03 opt-in main public workspace — 25 October 2026
+
+The real public React workspace, search and directions panels now share one
+immutable release client. Native tile bootstrap binds exact asset-index and
+TileJSON URLs; existing integrity and display budgets remain. Publication
+switches, renderer style/Retry, controlled service outage/recovery and explicit
+expiry/reload pass eight Chromium/Firefox root/subpath journeys. Raw server
+ingress sees zero credentials on all 676 public requests. Four existing
+standalone Chromium journeys, current legacy style/retry, 22 public models, three
+native tile inventories and current CI/lifecycle/packaging gates pass. See
+[the implementation record](implementation.md#p13-w03-main-public-workspace-composition--25-october-2026)
+and execution `release_workspace` / `release_workspace_final_evidence`. Browser
+assets are synthetic and search/directions replay prior native responses; this
+is separate from combined live native graph/tile/search rendering. Default
+activation, postal/private composition, identity, distributed recovery and full
+original/source/India/operator/device/production/whole-unit acceptance stay open.
+
+## P13-W03 live release-context readiness — 25 October 2026
+
+New contexts re-probe the exact graph/tile/search set within one chain deadline,
+then recheck admission/review generation and active publication. Backend outages,
+revocation/re-admission, publication changes and cancellation cannot issue partial
+or fallback pins. Probes remain counted during drain; safe correlated diagnostics
+distinguish outages from observed changes. Ten fault cases, separate deadline/drain
+barriers, actual G1/G2 chains with controlled transport outage/recovery, four
+existing Chromium root/subpath checks, 183 Go race methods, eight lifecycle and
+five packaging gates pass. See the owning implementation record and execution
+`release_readiness` / `release_readiness_final_evidence` for canonical/final status.
+Point-in-time readiness does not complete main-product composition/mounting or
+full original/source/India/distributed/operator/device/production acceptance.
+
+
+## Public tile transport continuation — 25 October 2026
+
+P13-W03 now preserves the native tile/archive/asset transport through the release
+coordinator: gzip/identity validators, HEAD/304, credential-free public preflight
+and one archive range against the complete release ETag. Native root/subpath,
+selected standalone client, safe logging and current CI/lifecycle/packaging gates
+pass. See the owning implementation record and execution `release_transport`
+links for scoped canonical/final evidence. Product mounting, source admission and
+all original acceptance procedures below retain their separate open status.
+
+
 **Type:** work_type. **Scope:** core. **Status:** in progress; P13-W01 domain, P13-W03 coordinator/client and P13-W04 queue/P13-W05 upgrade validation engineering verified; full original/product acceptance remains open. **Milestones:** P13.
 
 [Current engineering implementation and limits](implementation.md). P13-W02 and P13-W06 remain gated; W05 validation engineering is verified with actual product/version acceptance open.

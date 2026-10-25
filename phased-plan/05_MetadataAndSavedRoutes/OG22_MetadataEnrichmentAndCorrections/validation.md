@@ -1,5 +1,39 @@
 # OG22 — Detailed validation
 
+## Continuous selected-polyline review — 25 October 2026
+
+Supporting bounded verification passes: independent pure curve/closed/partial/
+reverse/point/densified/split/interior-gap/crossed/tolerance assertions and all 27
+owning road native inventories/restart. Actual native geometry in explicit
+synthetic graph aliases refuses a same-endpoint shortcut without section/review/
+audit/receipt/outbox effects, accepts unchanged shape only by explicit review,
+keeps corrected content private until publication and preserves exact source/
+target/history meaning through actual database/process restart. Current safe
+telemetry, eight lifecycle, 180 Go race methods and five packaging gates pass;
+unchanged domain/workflow prerequisites are reused at full current hashes.
+The first lifecycle fixture-observation failure and unchanged passing retry stay
+separate. Canonical recording passes with 98 versioned predecessor proofs; final
+integrity status is linked from execution state. This adds no new original
+scenario outcome, rendered/authenticated review, newly built engine upgrade,
+source/India/device/operator/production or whole-unit acceptance.
+
+## Template-aware transfer/correction continuation — 25 October 2026
+
+The existing correction native fixture now includes one isolated template
+contract group. Import/correction preserve exact historic pins/units/values,
+private drafts and earlier immutable history while validating current subject,
+road and template authority before both new effects and receipt replay. Missing
+or inaccessible template revisions, type mismatch and retirement refuse writes.
+Four actual PostgreSQL lock orders cover import/correction against retirement;
+event-fault rollback, canceled lock acquisition, recovery and real database/
+process restart pass. The original untemplated split/merge/quarantine/context
+assertions remain unchanged. All 26 road inventories, the 15-group shared-area
+native superset, 18 JSON Schema cases and safe telemetry/privacy pass. Current
+scoped regressions and canonical recording pass; final integrity status is linked
+from execution state. This is bounded
+domain proof, without a rendered transfer journey or a product/India/source/
+device/operator/production or original-scenario acceptance claim.
+
 **Execution status:** supporting maps/native enrichment and required native
 regressions pass. W05 retains its browser scope. W06 has current native/regression proof and 70 fresh foundation cells; 670 unchanged browser cells retain historical scope. Canonical scoped recording passes. Original scenario statuses/procedures below remain unchanged.
 

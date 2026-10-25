@@ -1,3 +1,4 @@
+import type {ReleaseClient} from './release';
 import {coordinate} from './model';
 export type Stop={lon:number;lat:number};
 export type Mode='car'|'truck'|'bicycle'|'pedestrian';
@@ -47,8 +48,8 @@ function checkedDirections(s:DirectionSet,q:RouteRequest){
  }return s;
 }
 const messages:Record<string,string>={PATH_VERIFICATION_UNAVAILABLE:'The engine could not verify this directed path. Move a stop or try a longer route.',LOCATIONS_TOO_CLOSE:'Adjacent stops must be more than 5 metres apart for verified directions.',NO_ROUTE:'No connected route was found. Try different stops.',OUT_OF_COVERAGE:'A stop, snapped point or route leaves supported coverage.',IDENTICAL_LOCATIONS:'Adjacent stops must differ.',ROUTE_ACCESS_REJECTED:'The route cannot satisfy road access rules.',RELEASE_MISMATCH:'Routing data changed. Check availability and calculate again.',ROUTING_BUSY:'Routing is busy. Try again shortly.',GRAPH_UNAVAILABLE:'The routing engine is unavailable. Try again.',COVERAGE_UNAVAILABLE:'Route coverage checks are unavailable. Try again.',PROFILE_UNAVAILABLE:'This travel mode is unavailable.',CAPABILITY_UNAVAILABLE:'This routing option is unavailable.',MALFORMED_REQUEST:'Check the stops and vehicle dimensions.'};
-export async function directionRequest<T>(path:string,signal:AbortSignal,body?:RouteRequest):Promise<T>{
- const response=await fetch(import.meta.env.BASE_URL+'api/v1/routes/'+path,{method:body?'POST':'GET',signal,credentials:'omit',cache:'no-store',headers:{Accept:'application/json',...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
+export async function directionRequest<T>(path:string,signal:AbortSignal,body?:RouteRequest,release?:ReleaseClient):Promise<T>{
+ const response=release?await release.fetch('graph',path,signal,body):await fetch(import.meta.env.BASE_URL+'api/v1/routes/'+path,{method:body?'POST':'GET',signal,credentials:'omit',cache:'no-store',headers:{Accept:'application/json',...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
  const reader=response.body?.getReader();if(!reader)throw invalid();const parts:Uint8Array[]=[];let size=0;
  try{for(;;){const {value,done}=await reader.read();if(done)break;if((size+=value.length)>1048576)throw Error('The route exceeds the display budget. Use fewer stops.');parts.push(value);}}catch(e){await reader.cancel();throw e;}finally{reader.releaseLock();}
  const raw=new Uint8Array(size);let offset=0;for(const part of parts){raw.set(part,offset);offset+=part.length;}

@@ -8,9 +8,9 @@ async function bounded(response: Response): Promise<ArrayBuffer> {
   } finally {await reader.cancel();reader.releaseLock();}
   const bytes=new Uint8Array(length);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}return bytes.buffer;
 }
-export async function verifyAssets(releaseURL: string, signal: AbortSignal): Promise<AssetRelease> {
+export async function verifyAssets(releaseURL: string, signal: AbortSignal, read?: (url:string, signal:AbortSignal)=>Promise<Response>): Promise<AssetRelease> {
   const deadline=AbortSignal.any([signal,AbortSignal.timeout(20000)]);
-  const index = await fetch(releaseURL,{signal:deadline,credentials:'omit',cache:'reload',redirect:'error'});
+  const index = await (read?read(releaseURL,deadline):fetch(releaseURL,{signal:deadline,credentials:'omit',cache:'reload',redirect:'error'}));
   if (!index.ok) throw Error('Map asset index unavailable. Restore local resources and retry.');
   const release = JSON.parse(new TextDecoder().decode(await bounded(index))) as AssetRelease;
   const base = new URL(release.asset_url);
@@ -18,7 +18,7 @@ export async function verifyAssets(releaseURL: string, signal: AbortSignal): Pro
   // Serial reads bound transient memory and stop at the first diagnosed failure.
   for (const [name, expected] of Object.entries(release.files)) {
     if (!/^[A-Za-z0-9_@.\/-]+$/.test(name) || name.split('/').some(p => p==='..'||p==='')) throw Error('Invalid map asset path.');
-    const response = await fetch(base.href+'/'+name,{signal:deadline,credentials:'omit',cache:'reload',redirect:'error'});
+    const response = await (read?read(base.href+'/'+name,deadline):fetch(base.href+'/'+name,{signal:deadline,credentials:'omit',cache:'reload',redirect:'error'}));
     if (!response.ok) throw Error('Map asset unavailable: '+name+'. Restore local resources and retry.');
     const body = await bounded(response);
     const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256',body))].map(b=>b.toString(16).padStart(2,'0')).join('');

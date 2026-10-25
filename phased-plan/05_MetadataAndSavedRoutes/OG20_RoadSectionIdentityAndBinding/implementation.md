@@ -1,5 +1,43 @@
 # OG20 — Actual road identity and binding implementation
 
+## Small-agent batch 2 client assertions — 25 October 2026
+
+Coverage/reuse preflight: reviewed the current owner plan/checklist/validation,
+P10-W01/P02-W05/P09-W04 prerequisite observations, OG01 boundary/oracle lessons,
+shared automation/pitfalls and the actual road client/browser assertions.
+Applicable IDs: CP-001/002/005/006/007/014/018. J01/J02 from the
+[receiving-agent report](../../../docs/development/agent-handoffs/2026-10-24-small-jobs-batch-2/RESULTS.md)
+add a distinct pure `roadPage` response-contract test: exact 0/19/20/21 counts,
+duplicate identity, valid/invalid cursors and independently measured 256/257-byte
+UTF-8 labels. Existing fraction/geometry/snapshot tests do not assert these
+response cases; the separate test provides clear failure diagnosis. Reuse the
+existing fixtures/imports and combine label checks into that same new test.
+
+Selected command: `node --test tests/roads/client.test.mjs`, once on pinned Node
+v24.16.0; the entry point already includes OG19 recorder tests. Expected runtime
+under ten seconds, an estimate. Contract/plan/execution and proof-integrity checks
+follow. No application, native or browser source changes; retain historical
+native/browser results with exact sources and scope rather than rerunning their
+matrices. Test-only proof continuations must preserve prior bytes and every
+unaffected input/artifact. Original/full-package and production gates stay open.
+Baseline: `evidence/P10/small-agent-batch2-integration/20261025T000452.709197Z`.
+
+Both reviewed patches applied without source drift. The single Node invocation
+passes six tests, zero failures/skips, in 0.260 seconds. J01/J02 share one new
+client contract; J03/J04 extend the existing recorder methods. All 231 inventoried
+runtime sources are unchanged. The 150-manifest inventory preserves every prior
+proof byte; three affected proofs receive explicit test-only continuations.
+The continuation audit takes 141.815 seconds of source/artifact hashing, with no
+native/browser execution. [Node report](../../../evidence/P10/small-agent-batch2-integration/20261025T000452.709197Z/node-models.json)
+and [continuation receipt](../../../evidence/P10/small-agent-batch2-integration/20261025T000452.709197Z/continuations/receipt.json).
+Final consistency checks are recorded separately in that run's integration report.
+
+Final consistency passes: 75 plan checks, execution integrity, contract consistency,
+whitespace and exact source/proof preservation. No work/scenario status, active
+release/resource or main next action changed. The [complete receipt](../../../evidence/P10/small-agent-batch2-integration/20261025T000452.709197Z/report.json)
+retains actual commands, elapsed time, source hashes and preparation failures.
+
+
 ## Native catalogue breadth preflight — 23 October 2026
 
 The current owner/checklist/validation, exact P10-W01/P02-W05/P09-W04

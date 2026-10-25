@@ -1,36 +1,474 @@
 # Implementation progress
 
-## Current checkpoint — P10-W03 road authoring and diagnostics (24 October 2026, acceptance pending)
+## Current checkpoint — combined live release-pool composition verified (25 October 2026)
 
-Opt-in routing-owned road metadata authoring now shares the generic editor and
-transport: exact raw create/replacement, immutable history/reasons and separate
-publication/withdrawal. Related road/section/catalogue checks also run before
-committed receipt replay. Private product routes remain unmounted.
+One unmounted synthetic release manifest now warms actual retained Valhalla/
+profile-corpus/PostGIS directions, Martin/PMTiles/assets and restored
+Nominatim/PostGIS search under one release-pool pin. The focused native proof
+serves pool context, TileJSON, search, capabilities and directions with one
+release identity, strips hostile credentials and refuses all three services after
+admission revocation. Its race/compile/vet/Linux-ARM64 gates and ownership-cleanup
+checks pass in the bounded owned Docker fixture.
 
-Before the subsequent logging change, 80 road and 90 area browser executions
-passed, with 25 road native inventories/restart at each prefix. Those reports
-retain their exact earlier source and are historical after shared diagnostics
-changed; they are not current final acceptance. The user required actionable
-logs to distinguish observed failures from assumptions. Area dependency failures
-now emit safe correlated stage/SQLSTATE/duration JSON, and fixture setup writes
-live run/stage/readiness records. The current five-case native telemetry/privacy
-harness and three readiness/stage unit tests pass.
+[Current evidence](evidence/P13/release-composition-runs/20261025T030051.185520Z/report.json)
+retains the earlier missing-fixture-guard, supervisor/engine topology and
+calculate-handler failures separately from the passing 28.782-second run. It
+does not establish source admission, cross-source compatibility, India coverage,
+product activation or browser/workspace rendering. The opt-in workspace remains
+verified separately with synthetic/replayed services; its live three-adapter
+rendering is the next integration seam. Postal/private composition, identity,
+distributed recovery, original/source/operator/device/production and whole-unit
+acceptance remain open. Further source/corpus/language work stays deferred.
 
-Required shared gates remain open. Three permission startups and one control
-startup exceeded the unchanged 75-second Keycloak discovery budget before native
-permission assertions ran. Native metadata setup hit the unchanged 750 ms PostGIS
-statement timeout during geometry measurement, now directly identified by the
-application JSON log (SQLSTATE 57014). Host load/free-space observations do not
-establish the reason for slow startup/query execution. Independent current gates
-continue; no canonical proof or full scenario is promoted from these failures.
+## Supporting verification — bounded public graph adapter (25 October 2026)
+
+The opt-in release backend now has a graph adapter that freezes canonical
+graph/profile/coverage/profile-gate roots, verifies the existing candidate
+capabilities before construction and again before every public graph operation,
+and exposes only capabilities and directions. Its direct native proof uses the
+existing owned Valhalla/PostGIS/profile-corpus fixture rather than a second
+routing implementation: 90 corpus cases plus the graph-adapter subtest pass in
+31 seconds. The first incompatible-platform setup failure and second
+missing-JSON-content-type test-fixture failure remain retained separately.
+
+This verifies only the graph component. Combined live graph/tile/search pool and
+browser composition, default activation, source/India/product identity,
+distributed recovery and whole-unit acceptance remain open. Evidence:
+[native graph adapter](evidence/P09/profile-runs/20261025T023642.011845Z/report.json).
+
+
+## Current checkpoint — bounded live release-context readiness verified (25 October 2026)
+
+New release contexts now re-probe graph/tile/search under one chain deadline and
+recheck current admission/review generation/publication before issuing a pin.
+Post-warm outages, stale authority/publication and canceled contexts return
+no-store unavailability; executing probes remain counted during drain. Safe
+correlated logs distinguish backend/registry outages, publication changes and
+cancellation without raw errors or private content.
+
+[Native verification](evidence/P13/pool-native/20261025T011813.632160Z/report.json)
+passes 14 pool/release race methods and actual G1/G2 chains through controlled
+transport outage/recovery. Four unchanged Chromium root/subpath client checks,
+current 183-method Go race CI, eight lifecycle and five packaging gates pass.
+The old-source regression, first sandbox launch failure and superseded initial
+passes remain separately retained. Canonical/final status is linked by
+`release_readiness` / `release_readiness_final_evidence` in execution state;
+see the [OG07 record](phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/implementation.md).
+
+Next: main public-client map/search/route composition using one compatible release
+pin and the verified point-in-time readiness contract. This slice adds no product
+mount. Oldest-page recovery/native catalogue breadth remain separate maps work.
+Identity/session, further source/corpus/language, full original/source/India/
+distributed/operator/device/production and whole-unit acceptance remain open.
+
+## Current checkpoint — bounded public release tile transport verified (25 October 2026)
+
+The release coordinator now preserves native identity/gzip negotiation,
+representation-specific release ETags, HEAD/304 metadata, credential-free public
+CORS/preflight and one PMTiles Range/If-Range against the complete release body.
+Current admission, cancellation, response budgets, old-client pins and private
+header isolation remain enforced. Safe correlated stage/cause logging passes.
+
+[Native verification](evidence/P13/tile-adapter-runs/20261025T004609.421120Z/report.json)
+passes all three adapter inventories, 17 affected race methods and the existing
+29-tile exact native comparisons for each pin at root/subpath in 14.557 seconds.
+Four existing Chromium release-client checks pass at root/subpath; current CI
+passes 180 ordinary Go race methods, eight lifecycle and five packaging cases.
+The first Chromium launch abort/76 artifact-build files and the unchanged
+permitted-host retries remain separately retained, with no asserted root cause.
+
+[Canonical recording](evidence/P13/transport-acceptance/20261025T005114.990659Z/receipt.json)
+passes with 96 preserved predecessor continuations. Final status is linked by
+`release_transport` / `release_transport_final_evidence` in execution state.
+The prior curved-correction chat completed before repository integration; its
+source/evidence and all original scenario states remain preserved. See the
+[OG07 record](phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/implementation.md).
+
+Next: main public-client map/search/route composition using one compatible release
+pin and truthful release readiness, after exact prerequisite review. Oldest-page
+recovery and general native catalogue upgrades remain separate maps work. Default
+product activation, identity/session, further source/corpus/language, actual India
+data, distributed retention/recovery, operator/device/full-original/production
+and whole-unit acceptance remain open/deferred.
+
+## Current checkpoint — continuous curved road-binding review verified (25 October 2026)
+
+Binding review now checks the complete selected polyline, clipped at exact
+arc-length fractions, and refuses shortcuts, changed interiors and gaps even
+when endpoints agree. Point/partial/reverse/closed scopes and equivalent trace
+subdivision retain coverage under the existing direction/grade/carriageway rules.
+All 27 road native inventories and actual database/process restart, safe telemetry,
+180 Go race methods, eight lifecycle and five packaging gates pass. Unchanged
+domain and four prior workflow checks are reused only at exact current hashes.
+The first lifecycle observation failure and unchanged retry remain separate.
+
+[Verification](evidence/P10/road-curved-correction-verification/20261025T002029.387793Z/report.json)
+and [canonical recording](evidence/P10/road-curved-correction-acceptance/20261025T003207.564551Z/receipt.json) pass with 98
+versioned predecessor continuations. The active small-agent batch completed before repository runtime or shared
+canonical/tracker edits; preparation and early tests used an isolated scratch copy.
+Its completed tests and OG19/OG20 records are preserved. Canonical/final status
+is linked by `road_curved_correction` / `road_curved_correction_final_evidence`
+in execution state. See the [OG22 record](phased-plan/05_MetadataAndSavedRoutes/OG22_MetadataEnrichmentAndCorrections/implementation.md).
+
+Native geometry uses explicit synthetic source/target graph aliases; this does
+not establish a newly built native engine upgrade. Next inspect oldest-page
+restart recovery, wider native correction/catalogue breadth and public release
+wiring. Product/authenticated/source/India/device/operator/production and whole-unit
+acceptance remain open; identity/session and source/corpus/language stay deferred.
+
+## Supporting verification — small-agent batch 2 (25 October 2026)
+
+Reviewed and applied J01–J04: road-list page/cursor/UTF-8 boundaries, exact 2 MiB
+response capture and complete inventory counters. The shared road/recorder Node
+suite passes all six tests once, zero failures/skips, in 0.260 seconds. All 231
+application runtime sources are unchanged. Three test-only canonical
+continuations preserve prior executed sources/results across the 150-manifest
+inventory. [Node evidence](evidence/P10/small-agent-batch2-integration/20261025T000452.709197Z/node-models.json).
+All 75 plan checks, execution/contracts, whitespace and final preservation pass;
+the [complete receipt](evidence/P10/small-agent-batch2-integration/20261025T000452.709197Z/report.json)
+retains commands, hashes, timing and separate preparation failures.
+No native/browser or full original/product/production acceptance is added; main
+continuation and next safe work remain in the checkpoint below.
+
+## Current checkpoint — template-aware road metadata transfer/correction verified (25 October 2026)
+
+Road import and explicit binding correction now preserve exact immutable template
+versions, units, values and history while checking current section/road/template
+authority before new effects and receipt replay. Correction uses the command's
+original source revision; imported/corrected content remains a private draft.
+All 26 road native inventories and actual database/process restart, four real
+retirement/write blocker orders, 15 shared-area metadata native groups, 18 schema
+cases, safe telemetry, four existing workflow browser checks, current CI, eight
+lifecycle and five packaging gates pass. Exact-current database/permission and
+passing domain children are reused; the area editor superset covers metadata
+primitives once. [Verification](evidence/P10/road-template-transfer-verification/20261024T203252.770191Z/report.json).
+
+[Canonical recording](evidence/P10/road-template-transfer-acceptance/20261024T203824.178934Z/receipt.json)
+passes with 101 versioned predecessor continuations. The first Chromium launch
+abort and 389 associated artifacts remain retained; its root cause is unconfirmed.
+Canonical/final integrity status is linked by `road_template_transfer` /
+`road_template_transfer_final_evidence` in execution state. See the
+[OG22 record](phased-plan/05_MetadataAndSavedRoutes/OG22_MetadataEnrichmentAndCorrections/implementation.md).
+Next inspect oldest-page restart recovery, native correction/catalogue breadth
+and public release wiring against exact prerequisites. Product mounting,
+identity/session, source/corpus/language and full original/source/India/device/
+operator/production and whole-unit acceptance remain open/deferred as recorded.
+
+## Current checkpoint — routing-template HTTP/rendered verification passes (24 October 2026)
+
+Routing-owned template create/list/read/revise/retire shares the existing generic
+HTTP/schema builder and exact typed forms. Eighteen selected road/area/workflow
+browser checks, the 280-response capture audit, current authority/pins, typed
+errors, retries/retirement and actual native/database-process restart pass.
+Scoped domains, telemetry/privacy, 179 Go race methods, eight lifecycle and five
+packaging cases pass. [Current wrapper](evidence/P10/road-template-http-verification/20261024T162011.910673Z/report.json)
+reuses all eight command slots at exact hashes without child runtime execution.
+
+Explicit cleanup recovers about 18 GB while preserving all 1,505 audited paths/
+hashes, originals/uploads, canonical proof bytes and active resources. Retain
+historic disk/fixture failures and the extra four workflow runs from the corrected
+resume precedence. Canonical/final status is linked by `road_template_http` /
+`road_template_http_final_evidence` in execution state. Next inspect template-bearing
+transfer/correction ownership and oldest-page restart gaps before selecting the
+next independent maps slice. Product mounting, identity/session, source/corpus/
+language and full original/source/India/device/operator/production remain open.
+
+
+## Capacity recovered — 24 October 2026
+
+Explicitly authorized duplicate-build cleanup reclaims about **18 GB** of actual
+free space; about **21.5 GB** is free at independent verification. All 1,505 audited
+paths/hashes, original uploads/data/canonical manifest bytes and active resources
+remain intact. [Preservation receipt](evidence/maintenance/build-reclaim-development/20261024T160310.040899Z/preservation-verification.json).
+The prior disk refusal below is historical. Resume the exact-current template
+verification for pending lifecycle-owned CI/packaging, then canonical/final
+closeout; reuse all passing browser/native children.
+
+
+## Current checkpoint — P10-W03 routing-template HTTP/rendered integration (24 October 2026, capacity gate open)
+
+Routing-owned templates now use the existing generic HTTP transport/schema builder.
+Exact typed decimal values, immutable definition pins/units, type/retirement
+refusals, lost committed-template reply retry and native current-grant failures
+pass. All **18 selected browser checks** pass: 12 Chromium/Firefox road journeys
+at root/subpath, two Chromium shared-area template checks and four existing
+workflow checks. Each road composition passes 26 inventories including its
+rendered fixture, plus actual database/process restart. The independent road
+capture audit verifies 280/280 exact responses. Safe telemetry/privacy passes;
+seven native prerequisites (including the freshly accepted roads) are reused at
+exact hashes. Static syntax/contracts/contract tests/plan/coverage checks pass.
+
+[Verification](evidence/P10/road-template-http-verification/20261024T152417.301919Z/report.json)
+remains **failed at the environment gate**, not accepted: lifecycle refuses
+4,100,792,320 free bytes against the unchanged 5,000,000,000-byte requirement before
+CI. Subsequent idle cache cleanup leaves about 4.83 GB. Lifecycle-owned CI,
+packaging, canonical recording and final integrity remain pending. First fixture
+failures, interrupted reuse correction, separate passing children and cleanup
+receipts are retained in the [owner record](phased-plan/05_MetadataAndSavedRoutes/OG19_GenericMetadataAndTemplates/implementation.md).
+
+Next: finish the current read-only storage/reference review; reclaim only verified
+eligible storage or receive capacity, then run
+`python3 scripts/roadtemplates/verify.py --http --resume evidence/P10/road-template-http-verification/20261024T152417.301919Z/report.json`.
+Do not repeat passing children at unchanged closures. Product routes remain
+unmounted; template-bearing transfers, full original/authenticated/source/India/
+device/operator/production and whole-unit acceptance stay open. No next unit or
+identity/session integration is started.
+
+## Current checkpoint — P10-W03 routing-template foundation (24 October 2026)
+
+Routing now owns immutable private templates and exact template revision pins on
+road metadata. Current grants and retirement are checked before new content and
+receipt replay; old record/history/publication/enrichment meanings remain exact.
+Four real PostgreSQL create/replace retirement/write orderings, rollback,
+cancellation, SQL-role isolation and actual database/process restart pass.
+
+[Verification](evidence/P10/road-template-verification/20261024T144921.799071Z/report.json)
+passes 25 owning native inventories, six focused template groups, the 26-migration
+database and scoped domain regressions, four existing workflow browser executions,
+safe telemetry, 179 Go race methods, eight lifecycle and five packaging cases.
+First setup/launch/disk failures and separate retries remain retained. Two
+allowlisted cache cleanups remove no Docker resources. [Owner record](phased-plan/05_MetadataAndSavedRoutes/OG19_GenericMetadataAndTemplates/implementation.md)
+retains exact commands/hashes, runtime/reuse and scope. Canonical/final integrity
+status is linked by `road_template_foundation` /
+`road_template_foundation_final_evidence` in execution state.
+
+Next: routing-template HTTP and rendered schema-builder integration. Template
+controls stay disabled until that slice is verified; template-bearing transfer,
+full original/product/authenticated/source/India/device/operator/production and
+whole OG19 acceptance remain open. Identity/session and source/corpus/language
+stay deferred.
+
+
+## Current checkpoint — P10-W03 reviewed assertion integration (24 October 2026)
+
+Applied the small-agent client page-size/revision assertions and exact JSON error
+code check for unavailable road templates. Seven existing Node model/recorder
+methods and all 24 owning native inventories, integration compilation and actual
+database/process restart pass. Native composition takes 92.505 seconds; all 229
+application runtime files remain unchanged. A current metadata-guide addendum
+clarifies bounded versus historical/full-original scope.
+
+The [integration receipt](evidence/P10/small-agent-integration/20261024T133934.581771Z/report.json)
+retains exact patches/source versions, the first stale-input integrity result,
+explicit proof continuations and final consistency checks. Earlier browser/domain
+results retain their executed source and scope; no browser journey is rerun or
+newly accepted by this test-only integration. Next remains routing-template
+ownership/admission. Full original/product/authenticated/source/India/device/
+operator/production and whole OG19 acceptance remain open.
+
+## Current checkpoint — P10-W03 road response capture verified (24 October 2026)
+
+The corrected recorder retains **580/580** responses across 12 selected Chromium/
+Firefox road executions at root/subpath, with exact raw text/byte-count/SHA-256,
+zero missing/extra/failed captures and independent no-store/page-error gates.
+[Capture audit](evidence/P10/road-selection-baseline/20261024T125406.001501Z/response-capture-audit.json).
+Five road model/recorder contracts pass. Owning native/restart gates pass per
+prefix; all 229 runtime files and existing test deadlines remain unchanged.
+Current wrappers reuse this work's verified children after the nested-resume
+correction; unchanged prerequisites are individually hash checked. Earlier
+canceled/missing-body evidence remains historical. Timeout investigation stays
+deferred unless it recurs. Canonical/final integrity status is linked from
+`road_rendered_pagination` / `road_rendered_pagination_final_evidence`. See the
+[owning record](phased-plan/05_MetadataAndSavedRoutes/OG19_GenericMetadataAndTemplates/implementation.md).
+Next: routing-template ownership/admission; other full/product/source/device/
+operator/production gates remain open.
+
+## Previous checkpoint — P10-W03 Chromium pagination rerun passes (24 October 2026)
+
+The user-requested unchanged Chromium rerun passes all six selected root/subpath
+browser executions, 25 owning native inventories and actual restart per prefix.
+[Rerun](evidence/P10/road-rendered-pagination-verification/20261024T122730.889432Z/report.json)
+takes 210.831 seconds; unchanged telemetry and scoped regressions are reused only
+at exact current hashes. All six browser audits have no page errors; two protocol response-body captures
+remain unavailable and are retained explicitly.
+All 229 runtime files, test bytes, assertions and deadlines remain unchanged.
+
+Combined current selected Chromium/Firefox scope is 12 road browser executions
+plus four existing workflow executions. Both selected engine/path gates now pass;
+previous failures and the cause-unconfirmed diagnosis remain preserved. A pass
+under lower observed host load does not prove the earlier cause. Other browser/
+device/full original/product/authenticated/source/India/operator/production gates
+and oldest-page restart recovery remain open. Canonical/final status is linked by
+`road_rendered_pagination` / `road_rendered_pagination_final_evidence`. See the
+[OG19 record](phased-plan/05_MetadataAndSavedRoutes/OG19_GenericMetadataAndTemplates/implementation.md).
+Next: routing-template ownership/admission.
+
+## Current checkpoint — P10-W03 rendered pagination (24 October 2026, Firefox verified)
+
+Road metadata next/older-page controls pass with 21 UI-created records and 21
+immutable revisions: exact independent 20/1 page ordering/cursors, refresh reset,
+tail loading and oldest historic values, with the unsaved draft/current head
+retained. All 229 application runtime sources are unchanged.
+
+[Verification](evidence/P10/road-rendered-pagination-verification/20261024T114320.894512Z/report.json)
+passes six selected Firefox road executions at root/subpath, four fresh existing
+workflow checks, 25 owning native inventories and actual restart per prefix,
+fresh safe telemetry and exact-current scoped domain/CI/lifecycle/packaging reuse.
+The Firefox composition takes 408.231 seconds. Seven failed compositions and a
+separate focused Firefox pass remain retained. Existing journey/map/action bounds
+are unchanged; only the new 41-write fixture has a measured 180-second budget.
+
+Chromium acceptance remains open: its retained attempts stop in existing
+readiness/capture/authoring deadlines before pagination runs. Host observations
+show heavy concurrent load; the underlying delay cause remains unknown. Next:
+diagnose Chromium’s map/render/idle delay with controlled performance and safe
+stage/event-loop timing, then rerun its unchanged scope and continue routing-
+template ownership/admission. [Retained trace analysis](evidence/P10/road-chromium-diagnosis/20261024T121837.694529Z/report.json)
+shows all 46 observed requests return HTTP 200 (maximum ~115 ms) while readiness
+misses 25 seconds; root cause is still unconfirmed. Full original/product/authenticated/source/India/
+device/operator/production gates remain open. Oldest-page restart recovery is not
+claimed. Canonical/final status is linked by `road_rendered_pagination` /
+`road_rendered_pagination_final_evidence`. See the
+[OG19 record](phased-plan/05_MetadataAndSavedRoutes/OG19_GenericMetadataAndTemplates/implementation.md).
+
+## Current checkpoint — P10-W03 bounded native pagination (24 October 2026)
+
+Road metadata list/history pagination passes exact 19/20/21 page boundaries,
+independent ordering and cursors, hidden-row filtering before the limit, empty
+tails and current access/catalogue/section checks between requests. Three prepared
+malformed cursor assertions are applied and pass. The new isolated subtest takes
+0.57 seconds; all 229 application runtime sources are unchanged.
+
+[Verification](evidence/P10/road-pagination-verification/20261024T103741.438599Z/report.json)
+passes all 24 owning native inventories and existing restart recovery, fresh CI
+(179 Go race methods), eight lifecycle and five packaging cases. Unchanged
+prerequisites and four existing workflow browser executions are reused with exact
+hashes. Total composition takes 342.771 seconds with no failed acceptance attempt.
+Canonical/final status is linked by `road_pagination` /
+`road_pagination_final_evidence` in execution state. See the
+[OG19 record](phased-plan/05_MetadataAndSavedRoutes/OG19_GenericMetadataAndTemplates/implementation.md).
+
+Next: rendered road next/older-page verification and routing-template ownership/
+admission. Full original/product/authenticated/source/India/device/operator/
+production acceptance remains open. Existing restart seeds do not establish
+recovery of every new pagination record. No new rendered journey is claimed.
+
+## Current checkpoint — P10-W03 selected stale-editor comparison (24 October 2026)
+
+Eight selected Chromium/Firefox browser executions pass at root/subpath. Two road metadata editors
+preserve exact local values and the old ETag after a stale save and explicit
+comparison; another stale save is refused. Explicit reload/reapply commits exactly
+one next revision and retains immutable winner history. The 229 application runtime
+sources are unchanged.
+
+[Chromium verification](evidence/P10/road-stale-editor-verification/20261024T074334.199075Z/report.json)
+and [Firefox verification](evidence/P10/road-stale-editor-verification/20261024T074408.785031Z/report.json)
+passes 25 road native inventories and actual database/process restart per prefix,
+fresh safe telemetry and exact-current scoped regression reuse. Earlier CI (179 Go
+race methods), lifecycle, packaging and workflow reports retain their original
+scope. Six failed/interrupted attempts remain preserved. Canonical/final integrity
+status is linked by `road_stale_editor` / `road_stale_editor_final_evidence` in
+execution state. The successful fixture compositions take about 165 seconds for Firefox and
+197 seconds for Chromium.
+
+The requested unchanged Chromium rerun passes. Earlier startup/reload/capture
+failures remain retained with unknown causes. Unexecuted browser projects and
+physical-device acceptance stay open. Next: bounded list/history pagination and
+routing-template ownership/admission. Product/authenticated/source/India/operator/
+production and full original OG19 gates stay open. See the
+[OG19 record](phased-plan/05_MetadataAndSavedRoutes/OG19_GenericMetadataAndTemplates/implementation.md).
+
+## Current checkpoint — P10-W03 mutation/revoke serialization (24 October 2026)
+
+Thirty native transaction-order cases pass for road metadata create, replacement,
+publish and withdraw against current section revision and section/road/record grants.
+The tests observe exact PostgreSQL blockers, verify zero-effect rejection or one
+exact committed snapshot/event/receipt/outbox, and refuse retries/fresh commands
+after authority changes. No runtime defect was found; all 229 application runtime
+sources are unchanged.
+
+[Verification](evidence/P10/road-authority-verification/20261024T063523.947597Z/report.json)
+passes the 24 road native inventories and actual restart, current CI (179 Go race
+methods), eight lifecycle and five packaging cases. Unchanged prerequisites and
+four existing root/subpath workflow browser executions are reused at exact current
+hashes. New barriers take 0.58 seconds; scoped regressions take 274.097 seconds.
+No new browser matrix, whole-unit or full scenario acceptance is claimed. Canonical
+and final integrity status are linked from `road_authority` /
+`road_authority_final_evidence` in execution state.
+
+Next: bounded list/history pagination, explicit stale-editor comparison and routing
+template ownership/admission. Product mounting, authenticated/source/India/device/
+operator/production gates stay open. See the [OG19 record](phased-plan/05_MetadataAndSavedRoutes/OG19_GenericMetadataAndTemplates/implementation.md).
+
+## Current checkpoint — P10-W03 single-transaction road listing (24 October 2026)
+
+Road metadata lists now authorize their section and visible records in one
+transaction and connection. Current actor/section/road/head/catalogue and record
+locks remain held through projection/commit. Native tests pass with one and two
+connections, eight simultaneous lists per pool, canceled acquisition/recovery,
+exact visible records, revoked road access and current catalogue/section filtering.
+The exact prior source fails both small-pool cases; first failures are retained.
+
+[Current verification](evidence/P10/road-list-verification/20261024T045121.357764Z/report.json)
+passes four selected road metadata browser executions across root/subpath, 25 road
+native inventories and actual restart per prefix, five telemetry/privacy cases,
+[scoped regressions](evidence/P10/saved-selection-regressions/20261024T045516.167030Z/report.json),
+four existing privacy workflow browser executions, 179 current Go race methods,
+eight lifecycle and five packaging cases. Each road prefix restores four metadata
+records with eleven historical revisions/events. Scoped regressions take 588.927
+seconds; prior full browser matrices retain their original historical scope.
+[Canonical recording](evidence/P10/road-list-acceptance/20261024T050644.681119Z/receipt.json) passes with 101 predecessor continuations. The final integrity report is linked from execution state.
+
+Next: current-section mutation/revoke barriers, bounded list/history pagination,
+explicit stale-editor comparison and routing-template ownership/admission. Product
+routes remain unmounted; full original/authenticated/source/India/device/operator/
+production gates stay open. See the [OG19 record](phased-plan/05_MetadataAndSavedRoutes/OG19_GenericMetadataAndTemplates/implementation.md).
+
+## Native local PostGIS correction — 24 October 2026 (runtime verified)
+
+New ordinary local fixtures use the immutable ARM64 image. Compose and direct
+permission/control/delivery/recovery runners select ARM64. The native image is
+restorable from a hash-checked local archive; no existing data volume was changed.
+The retained AMD64 image keeps its badge, and explicit AMD64 technology probes
+remain separate. This fixes the default architecture mismatch without claiming
+the earlier timeouts' cause.
+
+[Current native verification](evidence/P02/postgis-native-verification/20261024T025926.694823Z/report.json)
+passes image/archive, SQL/Martin, database/authority/domain/restart, four existing
+Chromium editor journeys, eight lifecycle/current CI and five packaging gates.
+[Canonical recording](evidence/P02/postgis-native-acceptance/20261024T033535.437922Z/receipt.json)
+passes with 95 exact predecessor source continuations. The final integrity audit
+is linked by `native_postgis_final_evidence` in execution state. See the
+[native guide](docs/development/NATIVE-POSTGIS.md) and [OG03 record](phased-plan/01_PlanningAndFeasibility/OG03_TechnologyProofAndVersionLock/implementation.md).
+The road-authoring result below completed before this infrastructure correction;
+its 174 browser executions retain their original AMD64 configuration.
+
+## Current checkpoint — P10-W03 road authoring and diagnostics (24 October 2026, bounded runtime verified)
+
+Current post-logging proof passes **80 road and 90 area browser executions**, five
+pinned configurations at both hosting prefixes, plus **four existing workflow
+checks**. Each road prefix passes 25 native inventories and actual database/process
+restart, recovering 45 browser-created sections and 12 metadata records (ten
+browser-authored, two inspection seeds), with 39 exact historical documents/events.
+Exact raw values, immutable history/reasons, independent publisher actions,
+strong preconditions and related-authority checks before receipt replay are covered.
+The opt-in routing adapter shares the existing generic editor/transport; product
+private routes remain unmounted. Routing templates are explicitly unavailable.
+
+[Verification composition](evidence/P10/road-authoring-verification/20261024T022423.340246Z/report.json) retains current reports,
+commands, elapsed times and exact-current reuse; [scoped regressions](evidence/P10/saved-selection-regressions/20261024T023647.440837Z/report.json)
+passes database (25 migrations), permission/control, metadata, road, area,
+saved-route/restart, lifecycle-owned CI, packaging and both workflow hosting paths.
+Current CI passes 179 Go race methods, compile/vet/types/web build and 54 HTTP
+observations. Eight lifecycle and five packaging cases pass. Safe correlated
+stage/SQLSTATE/duration diagnostics pass the five-case telemetry/privacy harness
+and three fixture readiness/stage tests. Failure logs, first attempts and separate
+retries are retained; no original timeout or assertion was relaxed.
+
+The AMD64 warning is an actual architecture mismatch on ARM64 Docker. Identical
+controlled ARM64/AMD64 metadata/restart/SQL diagnostic checks pass, without proving
+the earlier timeout's cause. At this earlier road-authoring checkpoint, default image pins were unchanged.
+The subsequent local native rollout is recorded in OG03 and current progress. No unrelated job or resource was stopped.
+
+Next: single-transaction road listing with small-pool/concurrent-list verification,
+current-section mutation/revoke barriers, bounded list/history pagination, explicit
+stale-editor comparison and routing-template ownership/admission. Full original
+scenarios, authenticated product integration, source/India, physical devices and
+operator/production acceptance remain open. No whole-unit lessons file is due.
 
 See the [OG19 implementation record](phased-plan/05_MetadataAndSavedRoutes/OG19_GenericMetadataAndTemplates/implementation.md)
-and [development evidence](evidence/P10/road-authoring-development/20261024T001942.700413Z/).
-Next: finish current native prerequisite diagnosis and required gates, then refresh
-both affected road/area browser matrices and canonical/final integrity evidence.
-Reuse only exact-current children. Keep source/India, physical devices, product
-identity and production acceptance open.
-
+for coverage/reuse decisions, all retained failures and current evidence. Canonical recording passes with 100 exact predecessor continuations. The final
+integrity report is linked by `road_authoring_final_evidence` in execution state.
 
 ## Previous checkpoint — P10-W05 map-section inspection (23–24 October 2026)
 

@@ -1,19 +1,50 @@
 import {test as base,expect,type Page} from '@playwright/test';
 import fs from 'node:fs/promises';
 import {PNG} from 'pngjs';
+import {createHash} from 'node:crypto';
+import {installRoadCapture,captureCompleteness} from './response-capture';
 const url=process.env.MAPS_ASSET_CLIENT!;
 const captures=new WeakMap<Page,any[]>();
-const test=base.extend<{audit:void}>({audit:[async({page,browser},use,info)=>{
- const errors:string[]=[],network:any[]=[],rows:any[]=[],reads:Promise<void>[]=[];
- page.on('pageerror',e=>errors.push(String(e)));page.on('console',e=>network.push({type:e.type(),text:e.text()}));page.on('requestfailed',r=>network.push({url:r.url(),failure:r.failure()}));page.on('response',r=>{if(r.url().includes('/api/v1/roads/')||r.url().includes('/api/v1/inspection/')||r.url().includes('/api/v1/road-metadata/')){
- const body=r.json();void body.catch(()=>{});const row:any={url:r.url(),status:r.status(),headers:{}};rows.push(row);
- reads.push((async()=>{row.headers=await r.allHeaders();try{row.body=await body;}catch(e){row.captureError=String(e);network.push({url:r.url(),captureError:String(e)});}})());
- }});
- await use();await Promise.allSettled(reads);await fs.writeFile(info.outputPath('map-captures.json'),JSON.stringify(captures.get(page)??[],null,2));await fs.mkdir(info.outputDir,{recursive:true});await fs.writeFile(info.outputPath('road-http.json'),JSON.stringify({browser:browser.version(),errors,network,rows},null,2));if(!page.isClosed())await page.screenshot({path:info.outputPath('final.png'),fullPage:false,animations:'disabled',scale:'css'});expect(errors).toEqual([]);for(const r of rows)expect(r.headers['cache-control']).toContain('no-store');
+async function drainCaptures(page:Page){if(!page.isClosed())await page.evaluate(async()=>{await Promise.allSettled([...(window as typeof window&{__mapsRoadCaptures?:Set<Promise<unknown>>}).__mapsRoadCaptures??[]]);});}
+const test=base.extend<{audit:void}>({audit:[async({page,context,browser},use,info)=>{
+ const errors:string[]=[],network:any[]=[],rows:any[]=[],protocol:any[]=[],reads:Promise<void>[]=[];
+ const auditStarted=performance.now(),auditFailures:string[]=[];
+ const diagnostic=(stage:string,request_id:string,cause:string,elapsed_ms:number)=>{auditFailures.push(cause);network.push({operation:'road_response_capture',stage,run_id:info.testId,request_id,cause,elapsed_ms});};
+ const observed=new Set<Page>(),frames=new WeakMap<object,number>();let frameCount=0;
+ const frameID=(frame:object)=>{if(!frames.has(frame))frames.set(frame,++frameCount);return frames.get(frame)!;};
+ const key=(frame:object,method:string,url:string,status:number)=>JSON.stringify([frameID(frame),method,url,status]);
+ await context.exposeBinding('__mapsRoadCapture',({frame},entry:any)=>{
+  const row:any={...entry,key:key(frame,entry.method,entry.url,entry.status),request_id:'capture-'+(rows.length+1),run_id:info.testId,operation:'road_response_capture',stage:'browser_stream',raw_body_sha256:typeof entry.raw_body==='string'?createHash('sha256').update(entry.raw_body).digest('hex'):undefined};
+  // Parsed compatibility copy is auxiliary. raw_body preserves every numeric token.
+  if(typeof entry.raw_body==='string'){try{row.body=JSON.parse(entry.raw_body);}catch{}}
+  rows.push(row);
+  if(entry.failure)diagnostic(row.stage,row.request_id,entry.failure,entry.elapsed_ms);
+ });
+ await context.addInitScript(installRoadCapture);
+ function observe(page:Page){if(observed.has(page))return;observed.add(page);
+  page.on('pageerror',e=>errors.push(String(e)));page.on('console',e=>network.push({type:e.type(),text:e.text()}));page.on('requestfailed',r=>network.push({url:r.url(),failure:r.failure()}));
+  page.on('response',r=>{if(['/api/v1/roads/','/api/v1/inspection/','/api/v1/road-metadata/'].some(p=>r.url().includes(p))){
+   const started=performance.now(),row:any={key:key(r.frame(),r.request().method(),r.url(),r.status()),request_id:'protocol-'+(protocol.length+1),url:r.url(),method:r.request().method(),status:r.status(),headers:{}};protocol.push(row);
+   reads.push((async()=>{try{row.headers=await r.allHeaders();}catch{row.failure='protocol_headers_unavailable';diagnostic('protocol_headers',row.request_id,row.failure,performance.now()-started);}})());
+  }});
+ }
+ observe(page);context.on('page',observe);
+ await use();
+ for(const p of context.pages()){const started=performance.now();try{await drainCaptures(p);}catch{diagnostic('drain','audit','capture_drain_failed',performance.now()-started);}}
+ await Promise.allSettled(reads);
+ const capture=captureCompleteness(protocol,rows);
+ if(!capture.complete)diagnostic('inventory','audit','capture_inventory_incomplete',performance.now()-auditStarted);
+ await fs.mkdir(info.outputDir,{recursive:true});
+ await fs.writeFile(info.outputPath('map-captures.json'),JSON.stringify(captures.get(page)??[],null,2));
+ await fs.writeFile(info.outputPath('road-http.json'),JSON.stringify({browser:browser.version(),capture_method:'bounded current browser fetch response clone; handoff before original response returned',capture,audit_failures:auditFailures,errors,network,rows,protocol_responses:protocol},null,2));
+ if(!page.isClosed())await page.screenshot({path:info.outputPath('final.png'),fullPage:false,animations:'disabled',scale:'css'});
+ expect(errors).toEqual([]);expect(auditFailures).toEqual([]);expect(capture,'Every observed response must retain its exact current body').toMatchObject({complete:true,missing:0,unexpected:0,failures:0});
+ for(const r of protocol){expect(r.failure).toBeUndefined();expect(r.headers['cache-control']).toContain('no-store');}
  },{auto:true}]});
 const status=(p:Page)=>p.getByRole('status',{name:'Road selection status',exact:true});
 const button=(p:Page,name:string)=>p.getByRole('button',{name,exact:true});
-async function open(p:Page){await p.goto(url);await expect(p.getByRole('status',{name:'Map status',exact:true})).toContainText('map ready',{timeout:25000});await button(p,'Open road selector').click();await button(p,'Refresh roads').click();await expect(status(p)).toContainText('Choose a road.');const select=p.getByLabel('Road catalogue',{exact:true});const v=await select.locator('option').nth(1).getAttribute('value');await select.selectOption(v!);await button(p,'Load road').click();await expect(status(p)).toContainText('Road loaded.');}
+async function ready(p:Page){await expect(p.getByRole('status',{name:'Map status',exact:true})).toContainText('map ready',{timeout:25000});}
+async function open(p:Page){await p.goto(url);await ready(p);await button(p,'Open road selector').click();await button(p,'Refresh roads').click();await expect(status(p)).toContainText('Choose a road.');const select=p.getByLabel('Road catalogue',{exact:true});const v=await select.locator('option').nth(1).getAttribute('value');await select.selectOption(v!);await button(p,'Load road').click();await expect(status(p)).toContainText('Road loaded.');}
 async function add(p:Page,from='12.3403',to='87.3543'){await p.getByLabel('Road start percent',{exact:true}).fill(from);await p.getByLabel('Road end percent',{exact:true}).fill(to);await button(p,'Add directed interval').click();}
 async function preview(p:Page){await button(p,'Preview road selection').click();await expect(status(p)).toContainText('Selection preview ready.');return JSON.parse(await p.getByLabel('Road binding JSON',{exact:true}).textContent()??'{}');}
 async function save(p:Page){await button(p,'Save road section').click();await expect(status(p)).toContainText('Saved private road section.');const id=await p.getByLabel('Saved section reference',{exact:true}).inputValue();await inspect(p);return id;}
@@ -55,9 +86,115 @@ test('saved road section metadata authoring publication correction and immutable
  await editor.getByRole('button',{name:'Withdraw metadata',exact:true}).click();await expect(revision).toContainText('revision 5 · withdrawn');await inspect(page);
  await editor.getByRole('button',{name:'Metadata history',exact:true}).click();await expect(editor.getByLabel('Metadata history',{exact:true})).toContainText('Reviewed complete section note ಕನ್ನಡ');
  await editor.getByRole('button',{name:'Inspect metadata revision 1',exact:true}).click();await expect(editor.getByLabel('Historical metadata snapshot',{exact:true})).toContainText('"zero":0');
- await page.reload();await button(page,'Open road selector').click();await page.getByLabel('Saved section reference',{exact:true}).fill(reference);await button(page,'Load saved section').click();await expect(status(page)).toContainText('Saved section loaded.');
+ await page.reload();await ready(page);await button(page,'Open road selector').click();await page.getByLabel('Saved section reference',{exact:true}).fill(reference);await button(page,'Load saved section').click();await expect(status(page)).toContainText('Saved section loaded.');
  await editor.getByRole('button',{name:'Refresh metadata records',exact:true}).click();await expect(editor.getByRole('status',{name:'Metadata status',exact:true})).toContainText('Choose a metadata record');await editor.getByLabel('Metadata record',{exact:true}).selectOption(record);await editor.getByRole('button',{name:'Load metadata record',exact:true}).click();await expect(attrs).toHaveValue('{"corrected":false,"decimal":0.12345678901234567890123456789}');await expect(revision).toContainText('revision 5 · withdrawn');
  await editor.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('road-metadata-editor.png'),animations:'disabled',fullPage:false});
+
+ // Reuse this owned section and record for the routing endpoint's two-editor contract.
+ const other=await page.context().newPage();
+ try{
+  await other.goto(url);await ready(other);
+  await button(other,'Open road selector').click();await other.getByLabel('Saved section reference',{exact:true}).fill(reference);await button(other,'Load saved section').click();await expect(status(other)).toContainText('Saved section loaded.');
+  const stale=other.getByRole('region',{name:'Metadata editor',exact:true}),draft=stale.getByLabel('Metadata attributes JSON',{exact:true}),head=stale.getByLabel('Metadata revision',{exact:true}),message=stale.getByRole('status',{name:'Metadata status',exact:true});
+  await stale.getByRole('button',{name:'Refresh metadata records',exact:true}).click();await expect(message).toContainText('Choose a metadata record');await stale.getByLabel('Metadata record',{exact:true}).selectOption(record);await stale.getByRole('button',{name:'Load metadata record',exact:true}).click();await expect(head).toContainText('revision 5 · withdrawn');
+  const winner='{"decimal":0.12345678901234567890123456789,"note":"concurrent winner"}',loser='{"decimal":0.98765432109876543210987654321,"note":"retained local draft","null":null}';
+  await attrs.fill(winner);await editor.getByLabel('Metadata change reason',{exact:true}).fill('Concurrent road winner');await editor.getByRole('button',{name:'Save metadata',exact:true}).click();await expect(revision).toContainText('revision 6 · draft');
+  async function localDraft(){await draft.fill(loser);await stale.getByLabel('Metadata sources JSON',{exact:true}).fill('["Local unverified road source"]');await stale.getByLabel('Effective from UTC',{exact:true}).fill('2026-01-01T00:00:00Z');await stale.getByLabel('Effective to UTC',{exact:true}).fill('2035-01-01T00:00:00Z');await stale.getByLabel('Metadata change reason',{exact:true}).fill('Explicitly reapplied local road draft');}
+  await localDraft();
+  const attempts:{etag:string|undefined;status:number}[]=[];
+  other.on('response',response=>{if(response.request().method()==='PUT'&&response.url()===new URL('api/v1/road-metadata/records/'+record,url).href)attempts.push({etag:response.request().headers()['if-match'],status:response.status()});});
+  await stale.getByRole('button',{name:'Save metadata',exact:true}).click();await expect(message).toContainText('STALE_REVISION');await expect(draft).toHaveValue(loser);await expect(head).toContainText('revision 5 · withdrawn');
+  await stale.getByRole('button',{name:'Compare metadata revision',exact:true}).click();const comparison=stale.getByLabel('Metadata comparison',{exact:true});await expect(comparison).toContainText('Revision 6: ');await expect(comparison).toContainText(winner);await expect(comparison).toContainText('"subject_id":"'+reference+'"');await expect(comparison).toContainText('"subject_revision":"1"');
+  await expect(draft).toHaveValue(loser);await expect(stale.getByLabel('Metadata sources JSON',{exact:true})).toHaveValue('["Local unverified road source"]');await expect(stale.getByLabel('Effective from UTC',{exact:true})).toHaveValue('2026-01-01T00:00:00Z');await expect(stale.getByLabel('Effective to UTC',{exact:true})).toHaveValue('2035-01-01T00:00:00Z');await expect(stale.getByLabel('Metadata change reason',{exact:true})).toHaveValue('Explicitly reapplied local road draft');await expect(head).toContainText('revision 5 · withdrawn');
+  await stale.scrollIntoViewIfNeeded();await other.screenshot({path:info.outputPath('road-stale-comparison.png'),animations:'disabled',fullPage:false});
+  // Comparing must not silently rebase the original precondition or permit overwrite.
+  await stale.getByRole('button',{name:'Save metadata',exact:true}).click();await expect(message).toContainText('STALE_REVISION');await expect(draft).toHaveValue(loser);
+  await stale.getByRole('button',{name:'Load metadata record',exact:true}).click();await expect(message).toContainText('Loaded metadata revision 6.');await expect(draft).toHaveValue(winner);await expect(head).toContainText('revision 6 · draft');await expect(stale.getByLabel('Metadata comparison',{exact:true})).toHaveCount(0);
+  await localDraft();await stale.getByRole('button',{name:'Save metadata',exact:true}).click();await expect(message).toContainText('Saved metadata revision 7.');await expect(head).toContainText(record+' · revision 7 · draft');await expect(stale.getByLabel('Metadata subject',{exact:true})).toContainText(reference+' · revision 1');await expect(draft).toHaveValue(loser);
+  expect(attempts).toEqual([{etag:`"metadata:${record}:5"`,status:412},{etag:`"metadata:${record}:5"`,status:412},{etag:`"metadata:${record}:6"`,status:200}]);await fs.writeFile(info.outputPath('road-stale-write-preconditions.json'),JSON.stringify(attempts,null,2));
+  await stale.getByRole('button',{name:'Metadata history',exact:true}).click();await expect(stale.getByLabel('Metadata history',{exact:true}).getByRole('listitem')).toHaveCount(7);await stale.getByRole('button',{name:'Inspect metadata revision 6',exact:true}).click();await expect(stale.getByLabel('Historical metadata snapshot',{exact:true})).toContainText('0.12345678901234567890123456789');await expect(stale.getByLabel('Historical metadata snapshot',{exact:true})).toContainText('concurrent winner');await expect(draft).toHaveValue(loser);
+ }finally{await drainCaptures(other);await other.close();}
+
+
+});
+
+test('road template builder pins exact typed values history retirement and denied reads',async({page},info)=>{
+ await open(page);await add(page);await preview(page);const reference=await save(page);
+ const editor=page.getByRole('region',{name:'Metadata editor',exact:true}),message=editor.getByRole('status',{name:'Metadata status',exact:true});
+ const attrs=editor.getByLabel('Metadata attributes JSON',{exact:true}),revision=editor.getByLabel('Metadata revision',{exact:true});
+ await editor.getByRole('button',{name:'New metadata record',exact:true}).click();await editor.getByText('Optional metadata template',{exact:true}).click();
+ await editor.getByLabel('Template field key',{exact:true}).fill('distance');await editor.getByLabel('Template field label',{exact:true}).fill('Measured distance');await editor.getByLabel('Template field type',{exact:true}).selectOption('number');await editor.getByLabel('Template numeric unit',{exact:true}).fill('m');await editor.getByLabel('Template field required',{exact:true}).check();await editor.getByRole('button',{name:'Add or replace template field',exact:true}).click();
+ const attempts:{key:string|undefined;body:string|null}[]=[];let first=true;
+ await page.route('**/api/v1/road-metadata/templates',async route=>{if(route.request().method()!=='POST'){await route.continue();return;}attempts.push({key:route.request().headers()['idempotency-key'],body:route.request().postData()});if(first){first=false;const response=await route.fetch();expect(response.status()).toBe(200);await route.abort('failed');}else await route.continue();});
+ await editor.getByRole('button',{name:'Save as new template',exact:true}).click();await expect(message).toContainText('Metadata outcome unknown');await editor.getByRole('button',{name:'Retry same metadata operation',exact:true}).click();await expect(message).toHaveText('Saved template revision 1.');expect(attempts).toHaveLength(2);expect(attempts[0]).toEqual(attempts[1]);await page.unroute('**/api/v1/road-metadata/templates');
+ const template=await editor.getByLabel('Metadata template',{exact:true}).inputValue();expect(template).toMatch(/^[0-9a-f-]{36}$/);
+ await editor.getByLabel('Metadata field distance',{exact:true}).fill('0.123456789012345678901');await editor.getByRole('button',{name:'Save metadata',exact:true}).click();await expect(revision).toContainText('revision 1 · draft');await expect(attrs).toHaveValue('{"distance":0.123456789012345678901}');const record=(await revision.textContent())!.split(' · ')[0];
+ await editor.getByLabel('Metadata change reason',{exact:true}).fill('Explicit unit change');await attrs.fill('{"distance":"wrong type"}');await editor.getByRole('button',{name:'Save metadata',exact:true}).click();await expect(message).toContainText('TEMPLATE_MISMATCH');await expect(attrs).toHaveValue('{"distance":"wrong type"}');await expect(revision).toContainText('revision 1 · draft');
+ await editor.getByLabel('Metadata template JSON',{exact:true}).fill('{"schema_version":1,"name":"Centimetre inspection","additional_fields":true,"fields":{"distance":{"type":"number","label":"Centimetres","unit":"cm","required":true}}}');await editor.getByRole('button',{name:'Save template revision',exact:true}).click();await expect(message).toHaveText('Saved template revision 2.');await expect(editor.getByRole('group',{name:'Centimetre inspection · pinned revision 2',exact:true})).toBeVisible();await editor.getByLabel('Metadata field distance',{exact:true}).fill('5');await editor.getByRole('button',{name:'Save metadata',exact:true}).click();await expect(revision).toContainText('revision 2 · draft');
+ await editor.getByRole('button',{name:'Metadata history',exact:true}).click();await editor.getByRole('button',{name:'Inspect metadata revision 1',exact:true}).click();const historical=editor.getByLabel('Historical metadata snapshot',{exact:true});await expect(historical).toContainText('0.123456789012345678901');await expect(historical).toContainText('"unit":"m"');await expect(historical).toContainText('"subject_id":"'+reference+'"');await expect(historical).toContainText('"id":"'+template+'","revision":1');await expect(attrs).toHaveValue('{"distance":5}');
+ await editor.getByRole('button',{name:'Retire metadata template',exact:true}).click();await expect(message).toHaveText('Template retired. Historical definitions retained.');await editor.getByRole('button',{name:'Save metadata',exact:true}).click();await expect(message).toContainText('TEMPLATE_RETIRED');await expect(revision).toContainText('revision 2 · draft');
+ await editor.getByRole('button',{name:'Load metadata record',exact:true}).click();await expect(message).toHaveText('Loaded metadata revision 2.');await expect(editor.getByRole('group',{name:'Centimetre inspection · pinned revision 2',exact:true})).toBeVisible();await expect(attrs).toHaveValue('{"distance":5}');
+ await editor.getByRole('button',{name:'Refresh metadata templates',exact:true}).click();await expect(message).toHaveText('Choose an optional template.');await editor.getByLabel('Metadata template',{exact:true}).selectOption(template);
+ // Transport denial is distinct from the native current-grant revocation checks.
+ await page.route('**/api/v1/road-metadata/templates/'+template+'/*',r=>r.fulfill({status:404,headers:{'Cache-Control':'private, no-store'},json:{code:'NOT_FOUND'}}));await editor.getByRole('button',{name:'Load metadata template',exact:true}).click();await expect(message).toContainText('NOT_FOUND');await expect(attrs).toHaveValue('{"distance":5}');await expect(revision).toHaveCount(0);await expect(editor.getByLabel('Metadata template',{exact:true}).locator('option')).toHaveCount(1);await page.unroute('**/api/v1/road-metadata/templates/'+template+'/*');
+ await fs.writeFile(info.outputPath('road-template-retry.json'),JSON.stringify({reference,record,template,attempts},null,2));await editor.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('road-template.png'),animations:'disabled',fullPage:false});
+});
+
+test('road metadata pagination preserves exact next records older history and unsaved drafts',async({page},info)=>{
+ // 41 real UI writes plus page assertions: the measured 21-write prefix uses 60 seconds.
+ test.setTimeout(180000);
+ await open(page);await add(page);await preview(page);const reference=await save(page);
+ const editor=page.getByRole('region',{name:'Metadata editor',exact:true}),attrs=editor.getByLabel('Metadata attributes JSON',{exact:true}),revision=editor.getByLabel('Metadata revision',{exact:true});
+ const initial='{"decimal":0.12345678901234567890123456789,"empty":"","false":false,"null":null,"zero":0}';
+ await editor.getByRole('button',{name:'New metadata record',exact:true}).click();await attrs.fill(initial);await editor.getByRole('button',{name:'Save metadata',exact:true}).click();await expect(revision).toContainText('revision 1 · draft');
+ const record=(await revision.textContent())!.split(' · ')[0];
+ const message=editor.getByRole('status',{name:'Metadata status',exact:true});
+ const choose=editor.getByLabel('Metadata record',{exact:true});
+ const next=editor.getByRole('button',{name:'Next metadata page',exact:true});
+ const older=editor.getByRole('button',{name:'Older metadata history',exact:true});
+ const rows=editor.getByLabel('Metadata history',{exact:true});
+ const requests:string[]=[];
+ page.on('request',r=>{const u=new URL(r.url());if(r.method()==='GET'&&(u.pathname.endsWith('/road-metadata/sections/'+reference)||u.pathname.endsWith('/road-metadata/records/'+record+'/history')))requests.push(u.pathname+u.search);});
+ const values=new Map<string,{raw:string;revision:number}>([[record,{raw:initial,revision:1}]]);
+ const optionIDs=()=>choose.locator('option').evaluateAll(ns=>ns.map(n=>n.getAttribute('value')!).filter(Boolean));
+ const historyRevisions=()=>rows.getByRole('button').evaluateAll(ns=>ns.filter(n=>n.textContent!.startsWith('Inspect metadata revision ')).map(n=>Number(n.textContent!.split(' ').at(-1))));
+ const local='{"decimal":0.98765432109876543210987654321,"note":"unsaved pagination draft"}';
+ const kept=async()=>{await expect(attrs).toHaveValue(local);await expect(editor.getByLabel('Metadata change reason',{exact:true})).toHaveValue('Uncommitted pagination reason');};
+ let ordered:string[]=[];
+ await test.step('record pages enumerate 21 UI-created IDs exactly and reset without changing the draft',async()=>{
+  for(let i=1;i<=20;i++){
+   await editor.getByRole('button',{name:'New metadata record',exact:true}).click();
+   const raw='{"decimal":0.12345678901234567890123456789,"page_record":'+i+'}';
+   await attrs.fill(raw);await editor.getByRole('button',{name:'Save metadata',exact:true}).click();await expect(message).toContainText('Saved metadata revision 1.');
+   const id=(await revision.textContent())!.split(' · ')[0];expect(values.has(id)).toBe(false);values.set(id,{raw,revision:1});
+  }
+  ordered=[...values.keys()].sort();expect(ordered).toHaveLength(21);
+  await editor.getByRole('button',{name:'New metadata record',exact:true}).click();await attrs.fill(local);await editor.getByLabel('Metadata change reason',{exact:true}).fill('Uncommitted pagination reason');
+  await editor.getByRole('button',{name:'Refresh metadata records',exact:true}).click();await expect(message).toContainText('Choose a metadata record');
+  expect(await optionIDs()).toEqual(ordered.slice(0,20));await expect(next).toBeVisible();await kept();
+  await next.click();await expect(message).toContainText('Choose a metadata record');expect(await optionIDs()).toEqual(ordered.slice(20));await expect(next).toHaveCount(0);await kept();
+  const tail=ordered[20],expected=values.get(tail)!;await choose.selectOption(tail);await editor.getByRole('button',{name:'Load metadata record',exact:true}).click();await expect(message).toHaveText('Loaded metadata revision '+expected.revision+'.');await expect(attrs).toHaveValue(expected.raw);await expect(revision).toContainText(tail+' · revision '+expected.revision+' ·');
+  // Clear the selected head so the dropdown's retained-head option cannot conceal a page error.
+  await editor.getByRole('button',{name:'New metadata record',exact:true}).click();await editor.getByRole('button',{name:'Refresh metadata records',exact:true}).click();await expect(message).toContainText('Choose a metadata record');expect(await optionIDs()).toEqual(ordered.slice(0,20));await expect(next).toBeVisible();
+  if(!ordered.slice(0,20).includes(record)){await next.click();await expect(message).toContainText('Choose a metadata record');}
+  await choose.selectOption(record);await editor.getByRole('button',{name:'Load metadata record',exact:true}).click();await expect(message).toHaveText('Loaded metadata revision 1.');await expect(attrs).toHaveValue(values.get(record)!.raw);
+ });
+ await test.step('older history reaches the immutable first revision while preserving the current draft and head',async()=>{
+  for(let n=2;n<=21;n++){
+   await attrs.fill('{"decimal":0.12345678901234567890123456789,"page_revision":'+n+'}');await editor.getByLabel('Metadata change reason',{exact:true}).fill('Pagination revision '+n);await editor.getByRole('button',{name:'Save metadata',exact:true}).click();await expect(message).toContainText('Saved metadata revision '+n+'.');
+  }
+  await attrs.fill(local);await editor.getByLabel('Metadata change reason',{exact:true}).fill('Uncommitted pagination reason');
+  await editor.getByRole('button',{name:'Metadata history',exact:true}).click();await expect(message).toHaveText('Immutable metadata history.');
+  const first=Array.from({length:20},(_,i)=>21-i);expect(await historyRevisions()).toEqual(first);for(let n=2;n<=21;n++)await expect(rows.getByRole('listitem').filter({hasText:'Revision '+n+' ·'})).toContainText('Pagination revision '+n);await expect(older).toBeVisible();await kept();
+  await editor.getByRole('button',{name:'Inspect metadata revision 6',exact:true}).click();await expect(editor.getByLabel('Historical metadata snapshot',{exact:true})).toContainText('{"decimal":0.12345678901234567890123456789,"page_revision":6}');await kept();
+  await older.click();await expect(message).toHaveText('Immutable metadata history.');expect(await historyRevisions()).toEqual([1]);await expect(older).toHaveCount(0);await kept();
+  await editor.getByRole('button',{name:'Inspect metadata revision 1',exact:true}).click();const historical=editor.getByLabel('Historical metadata snapshot',{exact:true});await expect(historical).toContainText('"decimal":0.12345678901234567890123456789');await expect(historical).toContainText('"empty":""');await expect(historical).toContainText('"false":false');await expect(historical).toContainText('"null":null');await expect(historical).toContainText('"zero":0');await expect(historical).toContainText('"subject_id":"'+reference+'"');await expect(historical).toContainText('"subject_revision":"1"');await kept();await expect(revision).toContainText(record+' · revision 21 · draft');
+  await editor.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('road-pagination-oldest-history.png'),animations:'disabled',fullPage:false});
+  await editor.getByRole('button',{name:'Metadata history',exact:true}).click();await expect(message).toHaveText('Immutable metadata history.');expect(await historyRevisions()).toEqual(first);await expect(older).toBeVisible();await kept();await expect(revision).toContainText(record+' · revision 21 · draft');
+ });
+ const sectionPath=new URL('api/v1/road-metadata/sections/'+reference,url).pathname,historyPath=new URL('api/v1/road-metadata/records/'+record+'/history',url).pathname;
+ expect(requests).toContain(sectionPath+'?after='+ordered[19]);expect(requests).toContain(historyPath+'?before=2');expect(requests.filter(p=>p===sectionPath)).toHaveLength(2);expect(requests.filter(p=>p===historyPath)).toHaveLength(2);
+ await fs.writeFile(info.outputPath('road-pagination-observations.json'),JSON.stringify({section:reference,record,ordered_ids:ordered,first_page:ordered.slice(0,20),last_page:ordered.slice(20),history_first:Array.from({length:20},(_,i)=>21-i),history_last:[1],requests},null,2));
 });
 test('reverse intervals point scope both directions and whole road stay explicit',async({page})=>{
  await open(page);const select=page.getByLabel('Directed road edge',{exact:true});await select.selectOption({index:1});await expect(page.getByLabel('Road start percent',{exact:true})).toHaveValue('100');await add(page,'87.3543','12.3403');let v=await preview(page);expect(v.selection.spans[0].from_ppm).toBe(873543);expect(v.selection.spans[0].to_ppm).toBe(123403);expect(v.bindings[0].edge.forward).toBe(false);await save(page);

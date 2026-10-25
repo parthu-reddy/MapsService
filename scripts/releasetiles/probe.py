@@ -18,6 +18,10 @@ import time
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT/'scripts/dev'))
+sys.path.insert(0, str(ROOT/'scripts/implementation'))
+from owned_process import run as owned_run, install_cancellation
+from fixture_diagnostics import stage_event
 PACK = ROOT / 'scripts/publicmaps/pack.py'
 BUILD = ROOT / 'scripts/mapassets/build.py'
 PACKAGES = ['releasetiles', 'releasepool', 'publicmaps', 'mapassets', 'releases']
@@ -46,7 +50,12 @@ def module(name, path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--reuse-regressions', type=Path, help='Passed prior native runner report; exact unchanged regression dependencies/artifacts required')
+    parser.add_argument('--transport-baseline', type=Path, help='Pre-edit immutable baseline for the explicitly reviewed release-pool transport continuation')
     args = parser.parse_args()
+    if args.transport_baseline and args.reuse_regressions:
+        parser.error('Transport changes require fresh affected race regressions')
+    baseline = args.transport_baseline.resolve() if args.transport_baseline else None
+    baseline_doc = json.loads((baseline/'report.json').read_text()) if baseline else {}
     stamp = dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
     out = ROOT / 'evidence/P13/tile-adapter-runs' / stamp
     runtime = ROOT / '.tools/P13/tile-adapter' / stamp
@@ -56,8 +65,8 @@ def main():
     env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off', GOFLAGS='-mod=readonly',
                GOPATH=str(ROOT / '.tools/go-path'), GOCACHE=str(ROOT / '.tools/go-cache'))
     started = time.monotonic()
-    report = dict(status='failed', started_at_utc=now(), commands=[], errors=[], production_ready=False,
-                  scope='New unmounted release-tile adapter, actual pinned Martin and retained tiny authored map/assets. Graph/search/registry adapters in composition are synthetic. No browser, full original scenario, source/India/device/operator/production acceptance.',
+    report = dict(status='failed', run_id=stamp, started_at_utc=now(), commands=[], errors=[], logging_failures=[], production_ready=False,
+                  scope='Unmounted release-tile adapter and bounded public transport, actual pinned Martin and retained tiny authored map/assets. Graph/search/registry adapters in composition are synthetic. No browser, full original scenario, source/India/device/operator/production acceptance.',
                   selection=dict(native='all new adapter integration assertions at root/subpath',
                                  regression=PACKAGES[1:], browser_executions=0, automatic_retries=0),
                   inputs_sha256={}, prerequisites=[], cases_passed=[])
@@ -70,14 +79,17 @@ def main():
 
     def call(key, argv, timeout=90, check=True, extra=None):
         at = now()
+        clock = time.monotonic()
+        if stage_event(out, stamp, key, 'started', operation='release_tile_fixture'): report['logging_failures'].append(key+':started')
         argv = [str(x) for x in argv]
         with (out/(key+'.stdout')).open('wb') as stdout, (out/(key+'.stderr')).open('wb') as stderr:
             try:
-                p = subprocess.run(argv, cwd=ROOT, env={**env, **(extra or {})}, stdout=stdout, stderr=stderr, timeout=timeout)
+                p = owned_run(argv, cwd=ROOT, env={**env, **(extra or {})}, stdout=stdout, stderr=stderr, timeout=timeout, grace=15)
                 code = p.returncode
             except subprocess.TimeoutExpired:
                 code = 124
         report['commands'].append(dict(name=key, argv=argv, exit_code=code, started_at_utc=at, finished_at_utc=now()))
+        if stage_event(out, stamp, key, 'completed', operation='release_tile_fixture', exit_code=code, elapsed_seconds=time.monotonic()-clock, error_kind='none' if code==0 else 'deadline_exceeded' if code==124 else 'command_failed'): report['logging_failures'].append(key+':completed')
         if code and check:
             raise RuntimeError(key+' failed; retained command logs')
         return (out/(key+'.stdout')).read_text(), code
@@ -90,7 +102,11 @@ def main():
             raise ValueError('Input changed during observation '+n)
         report['inputs_sha256'][n] = h
 
+    install_cancellation()
     try:
+        if baseline:
+            baseline.relative_to(ROOT/'evidence')
+            observe(baseline/'report.json')
         # Resolve actual local runtime imports. Integration-test-only imports of
         # other packages are not runtime dependencies of this new adapter.
         raw, _ = call('runtime-closure', [go, 'list', '-deps', '-json', './internal/releasetiles'])
@@ -106,7 +122,7 @@ def main():
             for p in (ROOT/'internal'/package).glob('*_test.go'):
                 if package == 'releasetiles' or not p.read_text().startswith('//go:build integration'):
                     observe(p)
-        for p in [Path(__file__), PACK, BUILD, go, ROOT/'go.mod', ROOT/'go.sum',
+        for p in [Path(__file__), PACK, BUILD, ROOT/'scripts/dev/owned_process.py', ROOT/'scripts/implementation/fixture_diagnostics.py', go, ROOT/'go.mod', ROOT/'go.sum',
                   ROOT/'config/technology/P02-candidates.json', ROOT/'pipelines/basemap/schema.v1.json',
                   ROOT/'AGENTS.md', ROOT/'docs/testing/AUTOMATION.md']:
             observe(p)
@@ -119,8 +135,9 @@ def main():
             observe(p)
 
         # Retain exact prerequisite manifests. Existing broad fingerprints may
-        # drift in concurrent route/web work: report it, and require every actual
-        # overlapping runtime input to match before reusing these owning scopes.
+        # drift in concurrent route/web work. Require matching actual dependencies
+        # or an explicit pre-edit transport continuation; never call changed
+        # sources unchanged reuse. Fresh affected gates execute below.
         for prerequisite in PREREQUISITES:
             p = ROOT/'evidence'/prerequisite/'manifest.json'
             before = sha(p)
@@ -129,7 +146,17 @@ def main():
                 raise ValueError('Unpassed prerequisite '+prerequisite)
             relevant = {n: h for n, h in doc['inputs_sha256'].items() if n in report['inputs_sha256']}
             drift = [n for n, h in relevant.items() if report['inputs_sha256'][n] != h]
-            if not relevant or drift:
+            changes = {}
+            if baseline:
+                if baseline_doc['proofs_sha256'].get(str(p.relative_to(ROOT))) != before:
+                    raise ValueError('Baseline manifest mismatch')
+                allowed = {'internal/releasepool/http.go', 'internal/releasepool/pool_test.go', 'internal/releasepool/browser_fixture_test.go', 'internal/releasetiles/adapter.go', 'internal/releasetiles/native_integration_test.go', 'scripts/releasetiles/probe.py'}
+                for n in drift:
+                    previous = baseline/'inputs'/(n+'.snapshot' if n.endswith('.go') else n)
+                    if n not in allowed or baseline_doc['inputs_sha256'].get(n) != relevant[n] or sha(previous) != relevant[n]:
+                        raise ValueError('Unreviewed prerequisite change '+n)
+                    changes[n] = dict(before=relevant[n], after=report['inputs_sha256'][n], previous=str(previous.relative_to(ROOT)))
+            if not relevant or drift and not baseline:
                 raise ValueError('Actual prerequisite dependency drift '+prerequisite+': '+str(drift))
             dest = out/'prerequisites'/prerequisite/'manifest.json'
             dest.parent.mkdir(parents=True)
@@ -137,8 +164,9 @@ def main():
             if sha(dest) != before or sha(p) != before:
                 raise ValueError('Prerequisite changed while copying '+prerequisite)
             report['prerequisites'].append(dict(id=doc['id'], original_manifest_sha256=before,
-                snapshot=str(dest.relative_to(ROOT)), relevant_unchanged_inputs=relevant,
-                reuse='Previously recorded owning scope only; fresh adapter and affected race regressions run below. Full canonical integrity/reuse is not inferred.'))
+                snapshot=str(dest.relative_to(ROOT)), relevant_unchanged_inputs={n:h for n,h in relevant.items() if n not in changes},
+                reviewed_changed_inputs=changes,
+                reuse='Historical owning scope retained with exact pre-edit snapshots for any declared transport changes; changed runtime/transport contracts and all affected ordinary race methods execute fresh below. Unchanged actual dependencies remain hash-checked. Full historical execution or canonical integrity is not inferred.'))
 
         ref = ROOT/'evidence/P06/archive-runs/20261020T044240.680458Z/build-a/report.json'
         prior = json.loads(ref.read_text())
@@ -261,6 +289,9 @@ def main():
                 report['status'] = 'failed'
                 report['errors'].append('Cleanup '+str(exc))
         changed = [n for n, h in report['inputs_sha256'].items() if not (ROOT/n).is_file() or sha(ROOT/n) != h]
+        if report['logging_failures']:
+            report['status'] = 'failed'
+            report['errors'].append('Diagnostic sink failed; owned cleanup retained')
         if changed:
             report['status'] = 'failed'
             report['errors'].append('Changed actual inputs: '+str(changed))

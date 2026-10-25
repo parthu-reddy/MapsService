@@ -1,3 +1,5 @@
+import {publicJSON} from './release';
+import type {ReleaseClient} from './release';
 import type {DirectionSet} from './directions';
 import {useEffect,useRef,useState} from 'react';
 import {Map as MapGL,NavigationControl,ScaleControl,AttributionControl,Marker,type MapGeoJSONFeature,type RequestParameters} from 'maplibre-gl';
@@ -18,7 +20,7 @@ import {locationFix} from './location';
 
 type Selection={ref:string;layer:string;properties:Record<string,unknown>;release:string};
 function initial(){try{return {...parseView(location.search||recalledView()),error:''};}catch{return {view:DEFAULT_VIEW,filters:DEFAULT_FILTERS,error:'This view link is invalid. The default public view is shown.'};}}
-export function Workspace({releaseURL}:{releaseURL:string}){
+export function Workspace({releaseURL,release}:{releaseURL:string;release?:ReleaseClient}){
  const [routeCalculation,setRouteCalculation]=useState<{set:DirectionSet;alternative:number}|null>(null);
  const [savedSelection,setSavedSelection]=useState<{id:string;sequence:number}|null>(null);
  const [searchPicking,setSearchPicking]=useState(false),[endpointChoice,setEndpointChoice]=useState<EndpointChoice|null>(null);
@@ -60,18 +62,25 @@ export function Workspace({releaseURL}:{releaseURL:string}){
   restoredTile.current=false;setReady(false);setStatus('Checking public map resources…');setShare('');setSelection(null);setVisible([]);
   void(async()=>{
    try{
-    const configured=new URL(releaseURL,location.href);
+    let mapURL=releaseURL,expectedTileJSON:string|undefined;
+    if(release){
+     const entry=await publicJSON(await release.request('tiles','map.json',abort.signal),4096);
+     if(entry.version!==1||typeof entry.assets!=='string'||typeof entry.tilejson!=='string')throw Error('Invalid public map resources.');
+     mapURL=release.resource(entry.assets);expectedTileJSON=release.resource(entry.tilejson);
+    }
+    const configured=new URL(mapURL,location.href);
     if(configured.username||configured.password||configured.search||configured.hash||!(configured.protocol==='https:'||configured.protocol==='http:'&&['localhost','127.0.0.1'].includes(configured.hostname)))throw Error('Configure a trusted public map release URL.');
-    const release=await verifyAssets(configured.href,abort.signal);if(!epoch.current.current(token))return;
-    const tiles=new URL(release.tilejson),assets=new URL(release.asset_url);
+    const assetRelease=await verifyAssets(configured.href,abort.signal,release?async(raw,signal)=>release.request('tiles',release.resource(raw).slice(release.pin!.services.tiles.length),signal):undefined);if(!epoch.current.current(token))return;
+    const tiles=new URL(assetRelease.tilejson),assets=new URL(assetRelease.asset_url);
     if(tiles.origin!==assets.origin||tiles.search||tiles.hash||tiles.username||!/^\/.*public\/[a-f0-9]{64}\/basemap.json$/.test(tiles.pathname))throw Error('Invalid public tile release.');
+    if(release){release.resource(tiles.href);release.resource(assets.href);if(tiles.href!==expectedTileJSON)throw Error('Invalid public map resources.');}
     const tilePrefix=tiles.href.slice(0,tiles.href.lastIndexOf('/')+1),assetPrefix=assets.href+'/';
     tileRelease.current=tiles.pathname.split('/').at(-2)!;
     const v=viewRef.current;
     try{m=new MapGL({container:container.current!,trackResize:true,style:assetPrefix+'styles/'+theme+'.json',center:[v.lon,v.lat],zoom:v.zoom,bearing:v.bearing,pitch:v.pitch,minZoom:0,maxZoom:22,maxPitch:60,attributionControl:false,localIdeographFontFamily:false,
      // MapLibre 6.15's declaration omits Fetch's valid "omit" value. Keep it
      // at runtime so same-origin public maps also send no account cookies.
-     transformRequest:raw=>{const url=new URL(raw,location.href);if(url.username||url.password||url.search||url.hash||![tilePrefix,assetPrefix].some(prefix=>url.href.startsWith(prefix)))throw Error('Unapproved public map resource.');return {url:url.href,credentials:'omit'} as unknown as RequestParameters;}});}catch{throw Error('Map graphics are unavailable. Search, directions and coordinate forms remain available. Retry map after graphics support returns.');}
+     transformRequest:raw=>{const url=new URL(release?release.resource(raw):raw,location.href);if(url.username||url.password||url.search||url.hash||![tilePrefix,assetPrefix].some(prefix=>url.href.startsWith(prefix)))throw Error('Unapproved public map resource.');return {url:url.href,credentials:'omit'} as unknown as RequestParameters;}});}catch{throw Error('Map graphics are unavailable. Search, directions and coordinate forms remain available. Retry map after graphics support returns.');}
     map.current=m;setPostalMap(m);m.addControl(new NavigationControl({visualizePitch:true}));m.addControl(new ScaleControl({unit:'metric'}));m.addControl(new AttributionControl({compact:false}));
     m.getCanvas().setAttribute('aria-label','Interactive public map');m.getCanvas().setAttribute('aria-describedby','map-keyboard-help');
     const current=m;
@@ -106,7 +115,7 @@ export function Workspace({releaseURL}:{releaseURL:string}){
    }catch(error){if(epoch.current.current(token)&&!abort.signal.aborted){setReady(false);setStatus(error instanceof Error?error.message:'Map unavailable. Retry map.');}}
   })();
   return ()=>{epoch.current.next();locationEpoch.current.next();clearTimeout(locationTimer.current);abort.abort();marker.current?.remove();marker.current=null;m?.remove();map.current=null;setPostalMap(null);setLocating(false);};
- },[releaseURL,theme,retry]);
+ },[releaseURL,release,theme,retry]);
  function goToCoordinate(){try{const p=coordinate(...coords);map.current?.jumpTo({center:p});setCoordMessage(Math.abs(p[1])>85.051129?'Coordinate retained; the map view stops at the Mercator latitude limit.':'Coordinate shown without rounding your input.');}catch(error){setCoordMessage(error instanceof Error?error.message:'Invalid coordinate.');}}
  function locate(){forgetView();marker.current?.remove();marker.current=null;
   if(!window.isSecureContext){setLocationState('Location requires a secure connection. You can still browse and pick coordinates.');return;}
@@ -135,7 +144,7 @@ export function Workspace({releaseURL}:{releaseURL:string}){
    <fieldset><legend>Go to coordinates</legend><form onSubmit={e=>{e.preventDefault();goToCoordinate();}}><div className="coordinate-fields"><label>Longitude<input aria-label="Longitude" inputMode="decimal" value={coords[0]} onChange={e=>setCoords([e.target.value,coords[1]])}/></label><label>Latitude<input aria-label="Latitude" inputMode="decimal" value={coords[1]} onChange={e=>setCoords([coords[0],e.target.value])}/></label></div><button disabled={!ready}>Show coordinate</button></form><button aria-pressed={picking} disabled={!ready} onClick={()=>{setSearchPicking(false);setRoutePick(null);setPicking(!picking);}}>Pick on map</button><p role="status" aria-label="Coordinate status">{coordMessage}</p></fieldset>
    <button disabled={!ready||locating} onClick={locate}>Locate me</button><button disabled={!locating&&!sensitiveLocation.current&&!marker.current} onClick={()=>clearLocation()}>Clear location</button><p role="status" aria-label="Location status">{locationState}</p>
    <button disabled={!ready||sensitiveLocation.current||locating} onClick={()=>setShare(viewLink(location.origin+location.pathname,view,filters,publicSelection))}>Create public view link</button>{share&&<label>Public view link<input aria-label="Public view link" readOnly value={share} onFocus={e=>e.target.select()}/></label>}
-   <RoadPanel map={postalMap}/><AreaStudio releaseURL={releaseURL} workspaceMap={postalMap}/><SearchPanel restore={start.selection?.search} onSelection={setSearchRef} onPIN={code=>setRequestedPIN({code,sequence:(requestedPIN?.sequence??0)+1})} map={postalMap} picking={searchPicking} onPick={active=>{setPicking(false);setRoutePick(null);setSearchPicking(active);}} onEndpoint={setEndpointChoice}/><RoutePanel onSelection={setRouteCalculation} onSaved={id=>setSavedSelection(old=>({id,sequence:(old?.sequence??0)+1}))} map={postalMap} endpointChoice={endpointChoice} pickIndex={routePick} onPick={i=>{setSearchPicking(false);setPicking(false);setRoutePick(i);}}/><SavedRoutePanel calculation={routeCalculation} map={postalMap} requested={savedSelection}/><PostalExplorer restore={start.selection?.pin} requestedPIN={requestedPIN} onSelection={setPinRef} map={postalMap} coordinatePicking={picking||searchPicking||routePick!==null} onStartPointPick={()=>{setSearchPicking(false);setPicking(false);setRoutePick(null);}}/><details className="capability"><summary>Map availability</summary><p>Native detail ends at z14; z15–22 enlarges existing detail.</p><p>Terrain, hillshade, satellite and hybrid are unavailable without admitted elevation or imagery data.</p><p>Submit search to choose source-backed places. Advanced autocomplete is unavailable.</p></details>
+   {!release&&<><RoadPanel map={postalMap}/><AreaStudio releaseURL={releaseURL} workspaceMap={postalMap}/></>}<SearchPanel release={release} restore={start.selection?.search} onSelection={setSearchRef} onPIN={release?undefined:code=>setRequestedPIN({code,sequence:(requestedPIN?.sequence??0)+1})} map={postalMap} picking={searchPicking} onPick={active=>{setPicking(false);setRoutePick(null);setSearchPicking(active);}} onEndpoint={setEndpointChoice}/><RoutePanel release={release} onSelection={setRouteCalculation} onSaved={id=>setSavedSelection(old=>({id,sequence:(old?.sequence??0)+1}))} map={postalMap} endpointChoice={endpointChoice} pickIndex={routePick} onPick={i=>{setSearchPicking(false);setPicking(false);setRoutePick(i);}}/>{!release&&<><SavedRoutePanel calculation={routeCalculation} map={postalMap} requested={savedSelection}/><PostalExplorer restore={start.selection?.pin} requestedPIN={requestedPIN} onSelection={setPinRef} map={postalMap} coordinatePicking={picking||searchPicking||routePick!==null} onStartPointPick={()=>{setSearchPicking(false);setPicking(false);setRoutePick(null);}}/></>}<details className="capability"><summary>Map availability</summary><p>Native detail ends at z14; z15–22 enlarges existing detail.</p><p>Terrain, hillshade, satellite and hybrid are unavailable without admitted elevation or imagery data.</p><p>Submit search to choose source-backed places. Advanced autocomplete is unavailable.</p></details>
   </aside>
   <section id="map-viewport" tabIndex={-1} className="map-stage" aria-label="Public map"><div ref={container} className="map-canvas"/><div className="map-notice"><span role="status" aria-label="Map status">{status}</span><button onClick={()=>setRetry(n=>n+1)}>Retry map</button></div>{start.error&&<p className="view-error" role="alert">{start.error}</p>}<output className="view-readout" aria-label="Map view">{view.lon.toFixed(6)}, {view.lat.toFixed(6)} · z{view.zoom.toFixed(2)} · bearing {view.bearing.toFixed(1)}°</output></section>
   <section id="feature-details" tabIndex={-1} className="feature-inspector" aria-label="Feature inspector"><div className="eyebrow">FEATURE DETAILS</div><h2>{selection?String(selection.properties.name??'Unknown name'):'Discover this place'}</h2><p>{selectionState}</p><button disabled={!ready} onClick={browseFeatures}>Browse visible features</button><ul aria-label="Visible public features">{visible.map(f=><li key={f.ref}><button onClick={()=>{setSelection(f);setTileRef({id:f.ref,release:f.release});setSelectionState('Display attributes from the pinned public tile release.');}} aria-label={'Inspect '+f.ref}>{String(f.properties.name??'Unknown name')}<small>{f.ref}</small></button></li>)}</ul>{selection&&<dl><dt>Reference</dt><dd>{selection.ref}</dd><dt>Source</dt><dd>OpenStreetMap-shaped synthetic fixture</dd><dt>Type</dt><dd>{String(selection.properties.osm_type)}</dd><dt>Layer</dt><dd>{selection.layer}</dd><dt>Release</dt><dd>{selection.release}</dd><dt>Address</dt><dd>{String(selection.properties.address??'Unknown')}</dd><dt>Class</dt><dd>{String(selection.properties.class??'Unknown')}</dd></dl>}<p className="inspector-note">Details describe the selected display feature. Missing attributes stay unknown. Features outside loaded tiles may be unavailable; tile selection does not establish a deletion.</p></section>

@@ -2,6 +2,28 @@
 
 **Type:** feature. **Scope:** core. **Status:** in progress; P10-W05 and P10-W06 maps engineering verified; full original acceptance remains open. **Milestones:** P10.
 
+## Continuous selected-polyline review — 25 October 2026
+
+A bounded correction continuation replaces endpoint-chord compatibility with
+continuous coverage of the selected clipped polyline. Independent curved/closed/
+partial/reverse/point/split/gap tests and one existing native fixture extension
+own verification; current native/restart/scoped gates and canonical recording pass.
+Final integrity status is linked from execution state.
+Concurrent test-only work completed before repository runtime changes. This
+activates no product identity, engine upgrade or operator/source/India acceptance.
+
+## Template-aware transfer/correction continuation — 25 October 2026
+
+Routing-owned template pins now pass through import and explicit binding
+correction with current section/road/template admission before receipt replay.
+The original immutable source revision and exact template definition retain
+history/units/values; new content is a private draft. The 26-group owning native
+inventory/restart, 15-group shared-area regression, transfer schema and telemetry
+privacy pass. Scoped domain/workflow/CI/lifecycle/packaging and canonical
+recording pass; final integrity status is linked from execution state. See [implementation](implementation.md) for the
+coverage/reuse decision and retained evidence. No product mount or whole-unit,
+full original/authenticated/source/India/device/operator/production gate closes.
+
 ## Outcome and ownership
 
 This folder owns only the work packages in the table below. It is the canonical location for their implementation checklist, primary test procedures and eventual observed lessons. Other owners participate through the named contracts and scenario links; they do not create duplicate implementations.

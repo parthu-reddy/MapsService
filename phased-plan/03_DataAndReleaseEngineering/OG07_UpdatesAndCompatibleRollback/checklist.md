@@ -1,5 +1,44 @@
 # OG07 — Implementation checklist
 
+## P13-W03 bounded public graph adapter — 25 October 2026
+
+- [x] Reuse the owned live Valhalla/PostGIS/profile-corpus fixture; record distinct graph descriptor, candidate-capability and public-route adapter assertions rather than duplicate routing implementation.
+- [x] Bind canonical graph/profile/coverage/profile-gate descriptor payloads, reject live capability drift and allow only `/capabilities` and `/directions`; every operation repeats its live readiness check and close fences the adapter.
+- [x] Preserve the incompatible-PostGIS-platform setup failure and missing-direct-test-content-type failure, correct their observed runner/test causes, then pass the fresh owned native fixture (90 profile-corpus cases plus the adapter subtest).
+- [x] Compose the verified graph backend with actual retained tile and search adapters under one immutable release-pool pin; exercise context, TileJSON, search, capabilities and directions, then reject all three services after admission revocation. Preserve the setup/topology/handler first failures and final owned native evidence.
+- [ ] Render that live three-adapter set through the opt-in workspace; default activation, postal/private composition, source/India/product and whole-unit gates remain open.
+
+## P13-W03 opt-in main public workspace — 25 October 2026
+
+- [x] Review exact prerequisite closures/current test bodies and record coverage/runtime decisions, applicable pitfalls and preserved pre-edit sources/proofs/uploads/resources.
+- [x] Share one immutable public release transport across the main map/search/directions panels; retain exact asset hashes/MIME, domain errors, cancellation, credential omission and safe failure diagnostics.
+- [x] Add stable native pinned map bootstrap and explicit full-workspace reload; style/Retry map keeps the original pin.
+- [x] Eight selected Chromium/Firefox root/subpath workspace journeys pass, with independent 676-request credential checks; four existing standalone Chromium journeys and the existing selected style/retry journey pass.
+- [x] Current 22 public models, three native tile inventories/root/subpath, 183 Go race methods, eight lifecycle and five packaging gates pass. Retain first failures and retries.
+- [x] Preserve original scenario/dependency states and predecessor source evidence; canonical/final status is linked by `release_workspace` / `release_workspace_final_evidence`.
+- [ ] Combined live native graph/tile/search rendering, default activation, postal/private composition, identity, distributed recovery and original/source/India/operator/device/production/whole-unit acceptance.
+
+
+## P13-W03 live release-context readiness — 25 October 2026
+
+- [x] Review exact prerequisites/current coverage and preserve pre-edit manifests, sources, scenarios, uploads and active resources; record CP-001/002/005/006/007/009/013/017/018/023/026 and new observed CP-027.
+- [x] Reproduce missing live probes on old source, then probe the exact whole set under one chain deadline and recheck current admission/review generation/publication before context projection.
+- [x] Verify ten fault-table cases, separate deadline/drain barriers, correlated safe cause logs and actual G1/G2 probes/routes through controlled transport outage/recovery.
+- [x] Four existing Chromium root/subpath client journeys, current 183-method Go race CI, eight lifecycle and five packaging gates pass; retain sandbox launch failure and superseded pre-refinement passes separately.
+- [x] Record the scoped continuation with preserved predecessor proofs and unchanged original scenario/dependency states; current canonical/final status is linked by `release_readiness` / `release_readiness_final_evidence` in execution state.
+- [ ] Main public-client map/search/route composition and product mounting; full original/source/India/distributed/operator/device/production and whole-unit acceptance.
+
+
+## P13-W03 public tile transport — 25 October 2026
+
+- [x] Inspect existing direct/native/pool assertions and exact prerequisite scopes; prepare in isolation until the curved-correction chat's canonical closeout finishes, then integrate only matching destination hashes.
+- [x] Preserve native gzip/identity, representation-specific release ETags, HEAD/304, public credential-free CORS/preflight and bounded single PMTiles Range/If-Range through the coordinator. Keep current admission, cancellation, 2 MiB response and private-header guards.
+- [x] Extend the existing pool HTTP and native tile-chain tests, retaining all 29 exact native tile comparisons per pin at root/subpath, all three native adapter inventories, 17 affected race methods and safe correlated privacy diagnostics.
+- [x] Four existing Chromium release-pool client journeys at root/subpath and current 180-method Go race CI, eight lifecycle and five packaging gates pass. Preserve the first launch failure/76 artifact-build files separately from unchanged permitted-host retries.
+- [x] Preserve historical proof versions and record the bounded continuation; canonical/final status is linked from execution state by `release_transport` / `release_transport_final_evidence`.
+- [ ] Main product map/search/route composition and release readiness, source/India/distributed/device/operator/full original/production and whole-unit acceptance remain open.
+
+
 **State:** P13-W01 unmounted domain and P13-W03 coordinator/client and P13-W04 graph-upgrade queue/P13-W05 upgrade validation engineering verified; full original/source/operator/product acceptance remains open.
 
 - [x] Read the current folder, contracts, tracker and available completed-predecessor lessons.
@@ -28,6 +67,7 @@
 - [x] Current affected regressions, 70 foundation checks, CI, lifecycle and packaging.
 - [x] Additive bounded native public-tile adapter with exact descriptor/payload/URL binding and root/subpath switch proof; see [independent record](implementation.md#p13-w03-public-tile-adapter--23-october-2026).
 - [x] Additive bounded public search adapter: exact sealed-index/read-model descriptor binding, actual native root/subpath switches and independent database/process byte recovery; see [independent record](implementation.md#p13-w03-public-search-adapter--23-october-2026).
+- [x] Additive bounded public graph adapter: canonical graph/profile/coverage/gate roots and live candidate rechecks, with actual Valhalla/PostGIS/profile-corpus directions; see [independent record](implementation.md#p13-w03-bounded-public-graph-adapter-preflight--25-october-2026).
 - [ ] Remaining native artifact/namespace/transport composition, main-product client/identity mounting and distributed retention/reconstruction.
 - [ ] Full original scenarios, real source/India/operator/physical-device and production acceptance.
 

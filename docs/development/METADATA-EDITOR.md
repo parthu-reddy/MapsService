@@ -9,6 +9,50 @@ fixture mounts it inside an owned test binary with a fixed publisher principal;
 this demonstrates rendered maps workflows, not login, sessions or production ACL
 integration. The road adapter is opt-in; saved-path annotations retain their separate owner.
 
+## Current road verification scope — 24 October 2026
+
+The current [OG19 implementation record](../../phased-plan/05_MetadataAndSavedRoutes/OG19_GenericMetadataAndTemplates/implementation.md)
+and [progress checkpoint](../../PROGRESS.md) own the latest results. Bounded
+native pagination and mutation/revoke serialization, selected two-editor stale
+comparison, and selected Chromium/Firefox root/subpath rendered pagination and
+response capture have verified checkpoints. The dated continuation paragraphs
+below retain their original scope and pending gates. Full original scenarios,
+other browser/device variants, product identity, source/India, operator and
+production acceptance remain open. Routing-owned template HTTP/rendered integration
+is the current continuation; its recorded status belongs to OG19.
+
+For the bounded native pagination gate, use
+`python3 scripts/roadlisting/verify.py --pagination --resume <prior-reports.json>`.
+The rendered mode is documented separately below. Reuse still requires exact
+current source, artifact, child-report and binary hashes; after test-source
+changes, prior browser reports retain the bytes and scope they actually tested.
+
+## Routing-owned templates — 24 October 2026
+
+The opt-in road metadata adapter now exposes its own routing-owned template
+create/list/read/revise/retire backend through the existing generic transport.
+The road editor reuses the optional schema builder and exact-token typed forms;
+template and record revisions keep explicit immutable pins. Retirement refuses
+new content, including receipt replay, while saved records/history keep their
+original units and field meanings. Strong If-Match, current actor/grants and
+bounded JSON validation stay in Go. Invalid routing identifiers/keys map to the
+existing safe 400 code; dependency logs retain finite correlated stages without
+private values. Product routes remain unmounted.
+
+Run `python3 scripts/roadtemplates/verify.py --http --resume REPORT` for the
+selected Chromium/Firefox root/subpath road-template, authoring and recovery
+journeys, Chromium area-template smoke at both prefixes, owning native/restart
+and scoped regressions. Resume verifies complete source/artifact/binary/child
+closures plus exact browser/project/path/grep/count selection. The new isolated
+road-template journey uses actual rendered schema and typed controls, drops one
+actual committed template reply and retries its exact command, then verifies
+precision, type refusal, explicit pin evolution, historical units and retirement.
+Injected denied template reads are transport coverage; actual current-grant
+revocation belongs to native HTTP/domain evidence. The earlier prepared
+unavailable-template UI patch is superseded and must not be applied. Full original,
+product/authenticated/source/India/device/operator/production and template-bearing
+transfer/correction acceptance remain open.
+
 ## Reusable checks
 
 - `python3 scripts/implementation/probe_metadata_editor.py`: owned PostGIS native
@@ -102,6 +146,36 @@ target, so a retry cannot silently become a new record. No private data is added
 to shared URLs or web storage. Lifecycle operations act on the saved revision;
 unsaved local content remains a draft.
 
+## Routing template domain foundation — 24 October 2026
+
+Migration 0026 adds routing-owned private template heads and immutable definition
+revisions, plus exact template revision foreign keys on road metadata revisions.
+`roads.Store` implements the shared `metadata.TemplateEditor` capability for
+trusted in-process composition. Create/revise/read/list use current routing actor
+and resource authority, with append-only retirement and strong edit preconditions.
+No spatial template lookup or cross-domain privilege is granted.
+
+Road content admission validates the exact submitted definition and values under
+current template permission/head locks before both new writes and receipt replay.
+Explicit older definitions remain usable while the template is active. Retirement
+blocks new content and replay without changing already admitted documents.
+Record/history/publication/enrichment snapshots carry their original definition,
+including exact units and raw numeric values, even after retirement or later grant
+revocation. Publishing a record includes its admitted schema; it does not publish
+the private template resource or expose template author/grant history.
+
+The current road HTTP adapter still receives a nil template backend and the UI
+still explains unavailability. The next slice must compose and verify its actual
+HTTP/schema-builder controls. Template-bearing imports remain refused by the
+existing transfer adapter; portable template transfer and its correction/graph
+breadth are separate acceptance work. Domain/native proof establishes no new
+rendered template, authenticated product, source/India, device or production result.
+Run `python3 scripts/roadtemplates/verify.py` for the bounded domain/restart,
+diagnostic and scoped regression gates; `--resume <report.json>` recursively
+checks exact current inputs, artifacts and children before reuse. Follow the
+[macOS browser launch guide](../testing/MACOS-BROWSER-LAUNCH.md) for this parent,
+which runs the existing owned workflow smoke browsers.
+
 ## Road-section authoring continuation — 24 October 2026
 
 `roads.MetadataHandler` uses the same bounded record transport through
@@ -132,8 +206,8 @@ empty default for older revisions; previous documents and migrations are unchang
 Replacement, publish and withdrawal require a nonempty reason at this adapter.
 Reasons participate in the exact mutation identity. Routing templates are
 explicitly unavailable: the UI hides schema controls and the adapter refuses
-`templates`; metadata cannot borrow spatial-owned templates. Full routing-template
-ownership/admission remains open.
+`templates`; metadata cannot borrow spatial-owned templates. Routing-owned storage/admission has the separate bounded foundation above; its
+HTTP/schema-builder integration remains open.
 
 Reusable affected gate: `python3 scripts/roadselection/matrix.py --native-bridge
 <verified-native-results>`. It runs eight selector journeys per pinned project at
@@ -155,9 +229,10 @@ area matrices after a later native/setup failure. Each parent and browser child
 must still have exact current input and artifact hashes. First failures stay
 separate; this option does not silently retry or relabel their outcomes.
 
-The 24 October diagnostics continuation is pending current acceptance. Its
+At the initial 24 October checkpoint, diagnostics acceptance was pending. Its
 permission/control and metadata/area prerequisite failures remain retained;
-pre-logging matrices do not prove current shared Go sources. Inspect live
+pre-logging matrices do not prove subsequent shared Go sources. The current
+owning implementation record/checkpoint controls acceptance status. Inspect live
 `progress.jsonl`, provider logs and native JSON dependency records before retry.
 No timeout or source hash may be changed to count these failures as passes.
 
@@ -169,3 +244,94 @@ review, preserves original proofs/source snapshots and promotes only the bounded
 maps slice. Then run `scripts/roadauthoring/finalize.py --baseline <baseline>`.
 Until then, the pending checkpoint remains authoritative and no whole-unit
 lessons or full scenario acceptance is due.
+
+Road metadata listing continuation (24 October 2026): `PageWhereFor` keeps current
+actor, section, road, head/catalogue and visible-record authority on one database
+connection through projection and commit. The existing visible-before-limit query,
+20-item bound and cursor semantics remain unchanged. Run
+`python3 scripts/roadlisting/verify.py --resume <passing-report-with-reports>` for
+selected root/subpath Chromium editor journeys plus owning small-pool/concurrent/
+cancel-recovery native tests and serial scoped regressions. Resume reuses only
+recursively exact-current inputs/artifacts/binaries. Full original pagination,
+authority barriers, stale comparison and routing templates remain open.
+
+Road mutation authority continuation (24 October 2026): the existing native editor
+inventory covers create, complete replacement, publish and withdraw against current
+section revision and section/road/record grants in both transaction orders (30
+isolated cases). Test-only commit barriers and exact PostgreSQL blocker PIDs prove
+serialization; authority-first denial has no domain/audit/receipt/outbox effects,
+and a write-first commit preserves one exact snapshot and refuses later receipt
+replay/fresh commands after authority changes. Existing product locks/behavior and
+timeouts are unchanged. Record grants do not apply before a new record exists.
+
+Use the same reusable tooling with `--authority`: `python3
+scripts/roadlisting/verify.py --authority --resume <report-with-reports>`, followed
+by `python3 scripts/roadlisting/record.py --authority --baseline <baseline>
+--verification <verification>` and `python3 scripts/roadlisting/finalize.py
+--authority --baseline <baseline>`. Native/restart proof and all
+recursive current report/artifact/binary checks are retained. No browser is
+launched when its exact-current report can be reused. Listing mode keeps its
+existing root/subpath selection. The owning checkpoint controls final acceptance;
+bounded pagination, explicit stale comparison, routing templates, product identity
+and full original/source/device/production gates remain open.
+
+
+For the selected two-editor road stale-comparison continuation, use
+`python3 scripts/roadlisting/verify.py --stale-editor --project firefox-desktop
+--resume <prior-reports.json>`. It extends the existing road authoring journey at
+both prefixes, observing two real stale 412 writes with the original ETag and a
+successful write only after explicit reload. Exact local values/history remain
+asserted. `record.py` and `finalize.py` in the same folder accept `--stale-editor`;
+recording requires unchanged complete runtime sources and observed preconditions.
+The selected pinned engine is recorded explicitly; resume checks engine, hosting
+base, journey grep and complete count as well as hashes. Pass `--peer-verification`
+to the stale-editor recorder to include a second current engine composition with
+the same acceptance gates. Current selected Chromium and Firefox root/subpath
+checks pass; earlier Chromium failures remain retained with unknown causes.
+Unexecuted projects/full-matrix/device acceptance remain open. Use the documented
+macOS host-launch path.
+
+For rendered road list/history pagination, use
+`python3 scripts/roadlisting/verify.py --rendered-pagination --project firefox-desktop
+--resume <prior-reports.json>`; select `chromium-desktop` separately. This runs the
+existing authoring/stale and lost-reply journeys plus the isolated pagination
+journey at root and subpath. The latter makes 21 records/21 revisions with real
+UI controls, checks exact independent ordering/cursors and page resets, loads the
+tail record and oldest immutable history, and retains an unsaved draft/current
+head. Its 41 UI writes have a measured bounded 180-second test budget; existing
+journeys keep 60 seconds. The whole road inventory now contains nine tests.
+
+After required selected compositions pass, record with
+`python3 scripts/roadlisting/record.py --rendered-pagination --baseline <baseline>
+--verification <current-report> --peer-verification <other-current-report>` and
+finalize with `python3 scripts/roadlisting/finalize.py --rendered-pagination
+--baseline <baseline>`. Resume checks engine, prefix, selected journey regex,
+complete count, restart and recursively exact current input/artifact hashes.
+Recording also requires actual pagination observations and unchanged application
+runtime sources. Selected desktop proof does not close other browser/device,
+product/identity/source/India or full original/production gates. Recovery captures
+current heads, counts and the first bounded history page; oldest-page reads are
+explicitly verified by the rendered journey before restart.
+
+
+The road recorder now observes a clone of each actual browser fetch response,
+returns the same original response after handing off the observation, and stores
+`raw_body`, UTF-8 byte count and SHA-256 in `road-http.json`. It buffers at most
+2 MiB per synthetic response; this observer bound changes no application limit.
+The auxiliary parsed body may round numbers; raw text is the precision evidence.
+No request is refetched or replayed. Context-level initialization covers reloads
+and additional editors; pending observations are drained before teardown/close.
+Independent protocol response headers keep the no-store gate. Frame/method/URL/
+status multisets preserve duplicate counts, and missing/extra/failed copies fail
+the audit. Stream/UTF-8/size, header, drain and inventory failures use correlated
+operation/stage/run/request/elapsed diagnostics with fixed safe causes. The
+existing road Node model entry point includes distinct recorder stream/identity/
+fault contracts. Canonical rendered-pagination recording independently verifies
+all three audit files per engine/prefix, raw hashes/byte counts and completeness.
+Historical missing bodies remain missing in their immutable original evidence.
+
+The road verifier expands a resumed regression aggregate into individual domain
+candidates. Each still requires recursively current inputs/artifacts/binaries;
+engine/prefix/journey matching remains mandatory for browser slots. A stale road
+child therefore does not force unchanged domain checks to repeat. Corrupt nested
+inventory produces a safe correlated diagnostic and individual-check fallback.

@@ -42,9 +42,11 @@ func (r *response) Write(p []byte) (int, error) {
 // bounds memory and permits a final live admission check before any bytes escape.
 // It deliberately does not support streams, redirects or private resources.
 func (l *Lease) Serve(w http.ResponseWriter, r *http.Request, service string) {
+	started := beginTransport(w)
 	l.operations.RLock()
 	defer l.operations.RUnlock()
 	if l.closed.Load() || l.ctx.Err() != nil {
+		transportFailure(w, "context", started, "context_unavailable")
 		fail(w, ErrUnavailable)
 		return
 	}
@@ -53,14 +55,15 @@ func (l *Lease) Serve(w http.ResponseWriter, r *http.Request, service string) {
 		http.NotFound(w, r)
 		return
 	}
-	if r.Method != "GET" && r.Method != "HEAD" && !(r.Method == "POST" && (service == "graph" || service == "search")) {
+	if r.Method != "GET" && r.Method != "HEAD" && !(r.Method == "OPTIONS" && service == "tiles") && !(r.Method == "POST" && (service == "graph" || service == "search")) {
 		w.WriteHeader(405)
 		return
 	}
 	req := r.Clone(l.ctx)
 	req.Header = r.Header.Clone()
 	for k := range req.Header {
-		if !strings.EqualFold(k, "Accept") && !strings.EqualFold(k, "Content-Type") {
+		publicTileHeader := service == "tiles" && (strings.EqualFold(k, "Accept-Encoding") || r.Method == "OPTIONS" && (strings.EqualFold(k, "Access-Control-Request-Method") || strings.EqualFold(k, "Access-Control-Request-Headers")))
+		if !strings.EqualFold(k, "Accept") && !strings.EqualFold(k, "Content-Type") && !publicTileHeader {
 			req.Header.Del(k)
 		}
 	}
@@ -71,6 +74,20 @@ func (l *Lease) Serve(w http.ResponseWriter, r *http.Request, service string) {
 	b.Handler.ServeHTTP(out, req)
 	s, err := l.manager.registry.Lookup(l.ctx, l.entry.snapshot.SHA256)
 	if err != nil || !same(l.entry.snapshot, s) || l.ctx.Err() != nil || l.closed.Load() || out.overflow || (out.status >= 300 && out.status < 400) {
+		cause := "admission_unavailable"
+		if out.overflow {
+			cause = "response_too_large"
+		} else if l.ctx.Err() != nil || l.closed.Load() {
+			cause = "context_unavailable"
+		} else if out.status >= 300 && out.status < 400 {
+			cause = "backend_redirect"
+		}
+		transportFailure(w, "projection", started, cause)
+		fail(w, ErrUnavailable)
+		return
+	}
+	if service == "tiles" && out.header.Get("Content-Encoding") != "" && out.header.Get("Content-Encoding") != "gzip" {
+		transportFailure(w, "representation", started, "unsupported_encoding")
 		fail(w, ErrUnavailable)
 		return
 	}
@@ -80,7 +97,31 @@ func (l *Lease) Serve(w http.ResponseWriter, r *http.Request, service string) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Content-Type", out.header.Get("Content-Type"))
 	w.Header().Set("X-Content-Type-Options", "nosniff")
-	if service == "tiles" && r.Method != "POST" && (out.status == 0 || out.status == 200) {
+	if service == "tiles" {
+		// Only public transport metadata is projected. Backend credentials,
+		// redirects, cookies and arbitrary headers remain outside this boundary.
+		if value := out.header.Get("Content-Encoding"); value != "" {
+			w.Header().Set("Content-Encoding", value)
+		}
+		for _, value := range strings.Split(out.header.Get("Vary"), ",") {
+			if strings.EqualFold(strings.TrimSpace(value), "Accept-Encoding") {
+				w.Header().Set("Vary", "Accept-Encoding")
+			}
+		}
+		if out.header.Get("Access-Control-Allow-Origin") == "*" {
+			w.Header().Set("Access-Control-Allow-Origin", "*")
+			w.Header().Set("Access-Control-Expose-Headers", "ETag, Content-Range, Accept-Ranges, Content-Encoding, X-Maps-Release, X-Maps-Contract")
+			if r.Method == "OPTIONS" && out.status == 204 {
+				if out.header.Get("Access-Control-Allow-Methods") == "GET, HEAD, OPTIONS" {
+					w.Header().Set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS")
+				}
+				if value := out.header.Get("Access-Control-Allow-Headers"); value == "If-None-Match" || value == "Range, If-None-Match, If-Range" {
+					w.Header().Set("Access-Control-Allow-Headers", value)
+				}
+			}
+		}
+	}
+	if service == "tiles" && (r.Method == "GET" || r.Method == "HEAD") && (out.status == 0 || out.status == 200) {
 		etagBytes := sha256.Sum256(append([]byte(hash+"\n"), out.body.Bytes()...))
 		etag := `"` + hex.EncodeToString(etagBytes[:]) + `"`
 		w.Header().Set("ETag", etag)
@@ -89,16 +130,76 @@ func (l *Lease) Serve(w http.ResponseWriter, r *http.Request, service string) {
 			w.WriteHeader(304)
 			return
 		}
+		if out.header.Get("Accept-Ranges") == "bytes" && out.header.Get("Content-Encoding") == "" {
+			// Get the complete bounded representation before applying conditions
+			// or ranges, so every range shares the release/body ETag. Backend
+			// validators can never be mistaken for the pool's release validator.
+			w.Header().Set("Accept-Ranges", "bytes")
+			if !validRange(r.Header.Values("Range"), out.body.Len()) {
+				transportFailure(w, "range", started, "input_rejected")
+				w.Header().Set("Content-Range", "bytes */"+strconv.Itoa(out.body.Len()))
+				w.Header().Set("Cache-Control", "no-store")
+				w.WriteHeader(416)
+				return
+			}
+			ranged := r.Clone(l.ctx)
+			ranged.Header = make(http.Header)
+			for _, name := range []string{"Range", "If-Range"} {
+				for _, value := range r.Header.Values(name) {
+					ranged.Header.Add(name, value)
+				}
+			}
+			http.ServeContent(w, ranged, "", time.Time{}, bytes.NewReader(out.body.Bytes()))
+			return
+		}
 	}
 	status := out.status
 	if status == 0 {
 		status = 200
+	}
+	if status >= 400 {
+		transportFailure(w, "backend", started, "backend_rejected")
 	}
 	w.Header().Set("Content-Length", strconv.Itoa(out.body.Len()))
 	w.WriteHeader(status)
 	if r.Method != "HEAD" {
 		_, _ = w.Write(out.body.Bytes())
 	}
+}
+
+// Keep the native archive's single-range policy. Multipart, malformed,
+// overflowing and unsatisfiable requests are refused without extra allocation.
+func validRange(values []string, size int) bool {
+	if len(values) == 0 || len(values) == 1 && values[0] == "" {
+		return true
+	}
+	if len(values) != 1 || !strings.HasPrefix(values[0], "bytes=") {
+		return false
+	}
+	parts := strings.Split(strings.TrimPrefix(values[0], "bytes="), "-")
+	if len(parts) != 2 || parts[0] == "" && parts[1] == "" {
+		return false
+	}
+	for _, part := range parts {
+		for _, c := range part {
+			if c < '0' || c > '9' {
+				return false
+			}
+		}
+	}
+	if parts[0] == "" {
+		n, err := strconv.ParseInt(parts[1], 10, 64)
+		return err == nil && n > 0
+	}
+	start, err := strconv.ParseInt(parts[0], 10, 64)
+	if err != nil || start >= int64(size) {
+		return false
+	}
+	if parts[1] == "" {
+		return true
+	}
+	end, err := strconv.ParseInt(parts[1], 10, 64)
+	return err == nil && end >= start
 }
 
 func matchETag(raw, etag string) bool {
@@ -135,6 +236,7 @@ func (m *Manager) Handler(base string) (http.Handler, error) {
 		return nil, ErrContext
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		started := beginTransport(w)
 		if r.URL.RawPath != "" || !strings.HasPrefix(r.URL.Path, base) {
 			http.NotFound(w, r)
 			return
@@ -143,10 +245,51 @@ func (m *Manager) Handler(base string) (http.Handler, error) {
 		if path == "v1/context" && r.Method == "GET" {
 			l, err := m.Acquire(r.Context(), "")
 			if err != nil {
+				transportFailure(w, "admission", started, "admission_unavailable")
 				fail(w, err)
 				return
 			}
 			defer l.Close()
+			// Warm proves initial readiness only. A new browser context must
+			// check the exact whole set again within this chain's one deadline.
+			// Keep the lease counted until every synchronous probe has returned;
+			// cancellation never detaches a callback from the retirement guard.
+			for _, service := range []string{"graph", "tiles", "search"} {
+				if err := l.entry.backends[service].Probe(l.ctx); err != nil || l.ctx.Err() != nil {
+					cause := "backend_unavailable"
+					if l.ctx.Err() != nil {
+						cause = "context_unavailable"
+					}
+					transportFailure(w, "readiness_"+service, started, cause)
+					fail(w, ErrUnavailable)
+					return
+				}
+			}
+			// Native I/O may overlap a revocation, re-admission or publication.
+			// Never issue the stale context or silently substitute another set.
+			check, err := m.registry.Lookup(l.ctx, l.entry.snapshot.SHA256)
+			if err != nil || !same(l.entry.snapshot, check) || l.ctx.Err() != nil {
+				cause := "admission_unavailable"
+				if l.ctx.Err() != nil {
+					cause = "context_unavailable"
+				}
+				transportFailure(w, "readiness_admission", started, cause)
+				fail(w, ErrUnavailable)
+				return
+			}
+			active, err := m.registry.Current(l.ctx)
+			if err != nil || !valid(active) || active.SHA256 != l.entry.snapshot.SHA256 || l.ctx.Err() != nil {
+				cause := "publication_changed"
+				if err != nil {
+					cause = "publication_unavailable"
+				}
+				if l.ctx.Err() != nil {
+					cause = "context_unavailable"
+				}
+				transportFailure(w, "readiness_publication", started, cause)
+				fail(w, ErrUnavailable)
+				return
+			}
 			h := l.entry.snapshot.SHA256
 			urls := map[string]string{}
 			for service := range serviceKinds {
@@ -175,6 +318,7 @@ func (m *Manager) Handler(base string) (http.Handler, error) {
 		}
 		l, err := m.Acquire(r.Context(), parts[2])
 		if err != nil {
+			transportFailure(w, "admission", started, "admission_unavailable")
 			fail(w, err)
 			return
 		}

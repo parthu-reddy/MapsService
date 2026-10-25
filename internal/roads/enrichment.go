@@ -8,6 +8,7 @@ import (
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/inspection"
 	"mapsservice.local/maps/internal/metadata"
+	"mapsservice.local/maps/internal/platform/httpapi"
 	"strconv"
 	"time"
 )
@@ -126,9 +127,10 @@ func (s Store) enrich(ctx context.Context, p access.Identity, spans []Span, at t
 		for _, r := range rs {
 			ids = append(ids, r.ID)
 		}
-		rows, e := tx.Query(ctx, `SELECT v.record_id::text,v.revision,v.canonical_document,v.document_sha256,b.canonical_document,b.document_sha256 FROM routing.metadata_records o JOIN routing.metadata_revisions v ON (v.record_id,v.revision)=(o.id,o.current_revision) JOIN routing.road_sections s ON s.id=v.section_id AND s.current_revision=v.section_revision JOIN routing.road_section_revisions b ON (b.section_id,b.revision)=(v.section_id,v.section_revision) WHERE o.id=ANY($1::uuid[]) AND b.binding_state='matched' ORDER BY o.id FOR SHARE OF s`, ids)
+		started := time.Now()
+		rows, e := tx.Query(ctx, `SELECT v.record_id::text,v.revision,v.canonical_document,v.document_sha256,b.canonical_document,b.document_sha256,t.canonical_document,t.document_sha256 FROM routing.metadata_records o JOIN routing.metadata_revisions v ON (v.record_id,v.revision)=(o.id,o.current_revision) JOIN routing.road_sections s ON s.id=v.section_id AND s.current_revision=v.section_revision JOIN routing.road_section_revisions b ON (b.section_id,b.revision)=(v.section_id,v.section_revision) LEFT JOIN routing.metadata_template_revisions t ON (t.template_id,t.revision)=(v.template_id,v.template_revision) WHERE o.id=ANY($1::uuid[]) AND b.binding_state='matched' ORDER BY o.id FOR SHARE OF s`, ids)
 		if e != nil {
-			return access.ErrUnavailable
+			return templateFailure(ctx, httpapi.RoutingTemplateRead, started, e)
 		}
 		defer rows.Close()
 		scanned := ""
@@ -136,8 +138,13 @@ func (s Store) enrich(ctx context.Context, p access.Identity, spans []Span, at t
 			var id, dh, bh string
 			var rev int64
 			var raw, binding []byte
-			if rows.Scan(&id, &rev, &raw, &dh, &binding, &bh) != nil || digest(raw) != dh || digest(binding) != bh {
-				return access.ErrUnavailable
+			var tmpl []byte
+			var templateHash *string
+			if e := rows.Scan(&id, &rev, &raw, &dh, &binding, &bh, &tmpl, &templateHash); e != nil {
+				return templateFailure(ctx, httpapi.RoutingTemplateRead, started, e)
+			}
+			if digest(raw) != dh || digest(binding) != bh {
+				return templateFailure(ctx, httpapi.RoutingTemplateIntegrity, started, access.ErrUnavailable)
 			}
 			d, e := metadata.DecodeRecord(bytes.NewReader(raw))
 			if e != nil {
@@ -165,7 +172,15 @@ func (s Store) enrich(ctx context.Context, p access.Identity, spans []Span, at t
 					unique[string(key)] = true
 				}
 			}
-			if !out.Append(metadata.Projection{ID: id, Revision: rev, DocumentJSON: string(raw), Matches: matches}) {
+			projection := metadata.Projection{ID: id, Revision: rev, DocumentJSON: string(raw), Matches: matches}
+			if templateHash != nil {
+				t, e := decodeRoadTemplate(ctx, tmpl, *templateHash)
+				if e != nil {
+					return e
+				}
+				projection.TemplateJSON = string(t.JSON())
+			}
+			if !out.Append(projection) {
 				if scanned == "" {
 					return metadata.ErrEnrichmentComplex
 				}
@@ -176,7 +191,7 @@ func (s Store) enrich(ctx context.Context, p access.Identity, spans []Span, at t
 			scanned = id
 		}
 		if rows.Err() != nil {
-			return access.ErrUnavailable
+			return templateFailure(ctx, httpapi.RoutingTemplateRead, started, rows.Err())
 		}
 		if len(rs) == metadata.EnrichmentLimit+1 {
 			if scanned == "" {

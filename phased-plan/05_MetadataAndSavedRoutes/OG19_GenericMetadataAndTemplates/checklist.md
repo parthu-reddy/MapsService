@@ -1,6 +1,44 @@
 # OG19 — Implementation checklist
 
-**State:** P10-W01 and P10-W03 maps slices verified. Full original work-package/scenario gates remain open; product metadata routes stay unmounted.
+## Small-agent batch 2 — 25 October 2026
+
+- [x] Review/apply J03/J04 within the existing recorder success/fault tests: exact inclusive 2 MiB capture and missing-body/extra-duplicate/empty-body counters pass; preserve all original assertions and overflow/fault row indices.
+- [x] Reuse the road Node entry point once for all four jobs: six tests pass, zero failures/skips, 0.260 seconds. Recorder/application/browser sources are unchanged; no extra fixture, browser or native run.
+- [x] Preserve original proofs with three test-only continuations across the 150-manifest inventory; broader original/product/production acceptance remains open. [Evidence](../../../evidence/P10/small-agent-batch2-integration/20261025T000452.709197Z/node-models.json).
+
+## Transfer/correction ownership handoff — 25 October 2026
+
+- [x] OG22/P10-W06 verifies template-bearing import/correction, exact historic pins and current admission before replay, with native/restart and current scoped regressions. See its owning implementation record; no duplicate execution or whole-unit completion is claimed here. Oldest-page restart and broader original/product acceptance remain open.
+
+## Routing-template HTTP/rendered continuation — 24 October 2026
+
+- [x] Connect only routing-owned template capability through the shared transport, preserving safe road error mapping and unmounted product routes.
+- [x] Reuse schema/typed controls; verify native HTTP/current grants, strong preconditions, exact pins and retirement without weakening existing assertions.
+- [x] Twelve selected Chromium/Firefox road journeys and two Chromium shared-area template checks at root/subpath pass; road native/restart passes per composition. Four existing workflow checks and telemetry/privacy pass.
+- [x] Independent audit passes 280 response byte/SHA-256/inventory/no-store checks. Retain first failures, interrupted reuse correction, exact-current prerequisites and cleanup receipts.
+- [x] Capacity recovered; current lifecycle-owned CI (179 Go race methods), eight lifecycle and five packaging cases pass. Preserve the historic disk refusal and extra workflow runs caused by corrected resume precedence.
+- [x] Canonical recording passes with 98 versioned predecessor proofs; first pre-write recorder failure is retained. Final integrity status is linked from execution state.
+- [ ] Broader original/product/authenticated/source/India/device/operator/production and whole-unit acceptance.
+
+
+## Routing-template foundation — 24 October 2026
+
+- [x] Reuse shared typed-value/template contracts; add routing-owned immutable private definitions and exact metadata revision pins with migration 0026. Preserve old documents/SQL and domain-role isolation.
+- [x] Verify current template/section/road authority before content receipt replay, active historic pins, complete replacement, retirement and exact record/history/publication/enrichment meaning.
+- [x] Six focused native groups, four real PostgreSQL retirement/write lock orders, immutable SQL/rollback/cancellation and actual database/process restart pass within the existing 25-inventory road fixture.
+- [x] Current 26-migration database/domain, four existing root/subpath workflow executions, diagnostic privacy, 179 Go race methods, eight lifecycle and five packaging gates pass. Reuse exact-current children; retain setup/launch/disk failures and selective retries at unchanged bounds.
+- [x] Retain exact sources/artifacts/binaries, prior proofs and two narrow Go/npm cache cleanup receipts; zero Docker resources removed. Canonical/final integrity status is linked from execution state.
+- [x] Routing template HTTP/shared schema builder and selected rendered typed-form/retirement/authority journeys pass; default product/full original/authenticated/source/India/device/operator/production gates remain open.
+
+
+## Road recorder continuation — 24 October 2026
+
+- [x] Selected Chromium/Firefox root/subpath response capture: 580/580 current raw bodies across 12 existing road executions, exact byte counts/SHA-256, duplicate-preserving protocol inventory and independent no-store/page-error checks; zero missing/extra/failed copies or recorder diagnostics. Same original responses returned; no extra fetches or application changes.
+- [x] Recorder stream/precision/identity and size/read/UTF-8/sink faults pass in the reused road Node entry point. Reloads, two-editor close, late reads and lost replies retain their original assertions.
+- [x] Resume expands nested domain candidates and independently validates complete closures, with engine/path/journey/count guards unchanged. Current wrappers reuse verified children; deliberately stale aggregate reuses all current prerequisite candidates.
+- [x] Prior canceled attempt and historical missing bodies retained. Earlier timeout investigation explicitly deferred unless it recurs. Canonical/final integrity status is linked from execution state; full work-package/scenario and product/production gates remain open.
+
+**State:** Prior P10-W01 and area-owned P10-W03 maps slices retain historical verification. Current road-authoring/diagnostics runtime and canonical recording pass; the final integrity report is linked from execution state. Full original work-package/scenario gates remain open; product metadata routes stay unmounted.
 
 - [x] Read owner/contracts/tracker, actual OG04/OG05 prerequisite observations and completed OG01 boundary lessons; OG04/OG05 have no whole-unit lessons yet.
 - [x] Apply P03-W04 maps-first override and isolated fixtures/current authority. Product identity, source/India, physical-device and production gates remain open.
@@ -14,12 +52,32 @@
   - [ ] Acceptance: Untemplated arbitrary JSON and typed template fields both work; no contractor-only mandatory fields.
   - [ ] Retain actual invocation, versions, observed results and evidence.
 - [ ] **P10-W03 — Implement editor forms, optional schema builder, history, effective dates and publication**
+  - [x] Integrated the [reviewed S01/S02 client assertions and S03 template-error-code assertion](../../../docs/development/agent-handoffs/2026-10-24-small-jobs/RESULTS.md#primary-agent-verification-decisions--leave-unchanged): seven Node methods and all 24 native inventories/actual restart pass. S04 has a current scoped guide addendum. All 229 runtime files remain unchanged; the integration receipt records prior-proof continuations and final integrity separately from historical browser/domain acceptance.
+  - [ ] Next applicable road-authoring browser run: recheck the current contract and apply the [prepared template-unavailability UI assertions](plan.md#pending-browser-check--unavailable-road-templates-24-october-2026); require a visible notice and absent Use metadata template control in the existing editor, preserving the full journey. Statically reviewed; unapplied and runtime-untested.
+  - [x] Bounded native/HTTP road record/history pagination: exact 19/20/21 boundaries/cursors, complete independent ordered enumeration, hidden rows before LIMIT, current grant/catalogue/section guards on later pages, immutable reasons and raw precision. Existing no-store and original assertions preserved; first attempt passes in 0.57 seconds.
+  - [x] All 24 owning native inventories/existing restart seeds, current CI (179 Go race methods/54 HTTP observations), eight lifecycle and five packaging cases pass. Exact-current prerequisites and four workflow browser executions reused; runtime sources unchanged. Verification takes 342.771 seconds; canonical/final status linked from execution state.
+  - [x] Selected Firefox root/subpath rendered road pagination: actual UI-created 21 records/21 revisions, exact independent 20/1 pages/cursors/order, reset/tail loading and oldest immutable raw history; local draft/current head retained. Six road plus four fresh workflow executions, owning native/restart and exact-current scoped regressions pass; runtime sources unchanged.
+  - [x] User-requested unchanged Chromium rerun passes six root/subpath authoring/stale, pagination and lost-reply browser executions plus 25 owning native inventories/restart per prefix. Existing assertions/limits and all application/test bytes unchanged. Combined selected Chromium/Firefox scope is 12 road plus four exact-current workflow executions; original failures/cause-unconfirmed diagnosis retained. Other project/device/full original gates and oldest-page restart recovery remain open. Canonical/final integrity status is linked from execution state.
+  - [x] Selected Chromium/Firefox root/subpath two-editor stale comparison: eight browser executions, original ETag retained through compare/second 412, explicit reload/reapply commits once, exact values/subject and immutable winner history. 25 native inventories and actual restart per prefix; no runtime source change.
+  - [x] Safe telemetry passes fresh; current database/domain/workflow/CI/lifecycle/packaging proofs reused by recursive exact hashes. Six failed/interrupted attempts retained separately; canonical/final status linked from execution state.
+  - [x] User-requested unchanged Chromium rerun passes at both prefixes, native/restart included. Prior Chromium failures retain historical status and unknown causes. Resume now checks engine/path/journey selection as well as exact hashes.
+  - [ ] Unexecuted projects and full stale-editor browser/device matrix remain open.
+  - [x] Applied the retained invalid-UUID cursor assertion: `after=not-a-uuid` returns HTTP 400, alongside preserved `after=%zz` and no-store assertions. [Current native proof](../../../evidence/P10/road-runs/20261024T103741.767336Z/report.json).
+  - [x] Applied the retained history cursor assertions: `before=not-a-number` and `before=-1` return HTTP 400; history/reason, no-store and original five-revision count checks remain and pass in the same native run.
+  - [x] Native current-section mutation/revoke barriers: 30 isolated cases cover both real PostgreSQL lock orders for create/replace/publish/withdraw versus section revision and section/road/record grants. Verify zero-effect denial, one exact snapshot/event/receipt/outbox and refusal of exact retry/fresh commands after change. All 229 application runtime sources remain unchanged.
+  - [x] Current 24 road native inventories and actual restart, 179 Go race methods, eight lifecycle and five packaging cases pass; exact-current prerequisites and four existing workflow browser executions reused. No new browser execution or acceptance failure. Canonical/final integrity status is linked from execution state.
+  - [x] Single-transaction road list: parent and child authority use one connection; one/two-connection concurrent-list/cancel-recovery regression and current record/road/catalogue/section checks pass. Exact prior source fails the resource cases.
+  - [x] Selected root/subpath road metadata journeys and actual restart pass (four browser executions), plus four existing workflow executions, five telemetry/privacy cases, current scoped native/CI/lifecycle/packaging gates. Full matrices retain historical scope; failures, hashes and 588.927-second regression time are retained.
+  - [x] Listing continuation canonical recording passes with 101 exact predecessor continuations and eight browser executions. The final integrity report is linked from execution state; its status controls that gate.
+
   - [x] Road-authoring continuation: opt-in routing-owned adapter shares generic editor/transport; exact raw create/replacement, reasons/history, current section/road/catalogue guards and separate publisher/withdrawal actions are implemented. Routing templates explicitly unavailable; product handlers unmounted.
-  - [x] Pre-logging road matrix: 80 executions, five pinned configurations, both prefixes; 25 native inventories/restart per prefix recover 45 authored sections, 12 metadata records and 39 exact historical documents/events. Existing area matrices pass 45 executions per prefix; three emulated/desktop viewport images reviewed. These source-bound reports require fresh current verification after shared diagnostics changed.
+  - [x] Pre-logging road matrix: 80 executions, five pinned configurations, both prefixes; 25 native inventories/restart per prefix recover 45 authored sections, 12 retained metadata records (ten browser-authored, two inspection seeds) and 39 exact historical documents/events. Existing area matrices pass 45 executions per prefix; three emulated/desktop viewport images reviewed. These source-bound reports require fresh current verification after shared diagnostics changed.
   - [x] Related-authority guard runs before committed receipt replay; native revoke/retry negative case and frozen pre-change durable command bytes are covered. Preserve original failed fixtures, captures and separate retries.
-  - [ ] Complete current shared permission/control/domain/CI/lifecycle/packaging/workflow gates and canonical/final integrity recording. Provider setup timeouts are failures, with native cases unrun; historical 170 browser executions do not replace those gates.
+  - [x] Current shared permission/control/domain/CI/lifecycle/packaging/workflow gates pass. Fresh post-logging road/area matrices total 170 browser executions, plus four workflow checks. Earlier setup failures retain their unrun-case statuses.
+  - [x] Canonical continuation recording passes: 174 browser checks and 100 exact predecessor continuations. Final integrity report is linked from execution state.
   - [x] User-requested safe failure logs: current five-case telemetry/privacy harness and three readiness/stage tests pass. Application logs identify actual SQLSTATE/stage; live fixture logs identify run/stage/attempts/duration.
-  - [ ] Refresh affected browser/native proof after shared diagnostics changes; canonical and final closeout remain pending.
+  - [x] Independent current CI: 179 Go race methods, integration compile/vet/web/types and 54 HTTP observations; eight lifecycle, five packaging and 15 saved-route native/restart cases pass.
+  - [x] Separate current permission/control, metadata/area and workflow runs pass at unchanged bounds after retained failures. Exact current road/area native/browser matrices pass; logs identify prior failure stages without claiming an unproved causal diagnosis.
   - [x] Maps engineering: arbitrary exact JSON and explicit removal, optional typed fields/schema builder, immutable history/template pins, UTC intervals, separate publisher approval, private draft corrections and withdrawal. [Canonical proof](../../../evidence/P10/P10-W03/manifest.json).
   - [x] Fourteen native inventories/restart, 70 metadata and 650 affected browser cells pass. Current CI: 131 active plus four retained-baseline race methods. Seventeen-migration database and required road/area/permission/control/lifecycle/packaging checks pass.
   - [x] Stale/lost/cancelled/late/denied-response cases preserve drafts, retry identity and original mutation targets. Bounds, forgery, exact numbers and publication projections are checked; three viewport screenshots reviewed.

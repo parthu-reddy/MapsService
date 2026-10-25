@@ -6,6 +6,17 @@ DDL, seeds data, or marks a domain release ready. The current migration creates
 only explicitly named `engineering_fixtures` tables. Product tables, source
 admission, identity/grants and API persistence follow their owning work packages.
 
+## Routing-template forward migration — 24 October 2026
+
+The current catalogue contains 26 migrations. Migration 0026 adds routing-owned
+private template heads/immutable definitions and exact definition foreign keys on
+road metadata revisions. It changes no existing canonical document or earlier SQL
+file. Routing alone receives SELECT/INSERT and narrow head-update privileges;
+spatial, Martin and PUBLIC receive no new access. Template heads cannot become
+public or alias a metadata record, and referenced definitions cannot be deleted.
+The application adapter still controls typed admission and current grants; this
+migration enables no product HTTP template mount or production data admission.
+
 ## Reusable integration check
 
 ```sh
@@ -18,8 +29,10 @@ independent login identities. It retains commands, stdout/stderr, source/binary/
 image hashes and every failed attempt in `evidence/P03/database-runs/`. Inputs
 are checked for changes during the run. Only this run's owned resources are
 removed, after label verification. Existing database volumes and previews are
-preserved. The test uses Go on arm64 and PostgreSQL 18/PostGIS 3.6 on emulated
-amd64; it does not establish national capacity or native amd64 application proof.
+preserved. The current local default uses native ARM64 Go and PostgreSQL 18 /
+PostGIS 3.6. Earlier reports explicitly retain their emulated AMD64 database
+configuration. See [native image restoration and verification](NATIVE-POSTGIS.md);
+this establishes neither national capacity nor native AMD64 application proof.
 
 The six integration cases cover operator bootstrap, two overlapping real CLI
 migrations under a controlled lock barrier, repeat invocation, deterministic

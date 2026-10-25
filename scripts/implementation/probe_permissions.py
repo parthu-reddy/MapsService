@@ -45,9 +45,9 @@ def main():
         endpoint,_=call('local-docker',['docker','context','inspect','--format','{{.Endpoints.docker.Host}}'])
         if not endpoint.strip().startswith('unix://') or os.environ.get('DOCKER_HOST') or os.environ.get('DOCKER_CONTEXT'):raise ValueError('local Unix Docker required')
         before,_=call('resources-before',['docker','ps','--all','--quiet','--no-trunc'])
-        pins=json.loads((ROOT/'config/identity/toolchain.json').read_text());provider=pins['keycloak_arm64'];db=json.loads((ROOT/'config/toolchain/stack-images.json').read_text())['postgis']
-        report['image_pins']=dict(provider=provider,database=db)
-        for key,image,platform in [('provider',provider,'linux/arm64'),('database',db,'linux/amd64')]:
+        pins=json.loads((ROOT/'config/identity/toolchain.json').read_text());provider=pins['keycloak_arm64'];database_pins=json.loads((ROOT/'config/toolchain/stack-images.json').read_text());db=database_pins['postgis'];db_platform=database_pins['postgis_platform']
+        report['image_pins']=dict(provider=provider,database=db);report['database_platform']=db_platform
+        for key,image,platform in [('provider',provider,'linux/arm64'),('database',db,db_platform)]:
             call(key+'-image',['docker','image','inspect','--format','{{.Id}}',image]);started.append(key)
             args=['docker','run','--detach','--name',names[key],'--label','mapsservice.p05.permissions='+rid,'--platform',platform,'--pull','never','--memory','768m','--memory-swap','768m','--cpus','2','--pids-limit','256','--security-opt','no-new-privileges:true']
             if key=='provider':args+=['--cap-drop','ALL','--env-file',str(runtime/'keycloak.env'),'--publish',f'127.0.0.1:{ip}:8080','--mount','type=bind,src='+str(runtime/'import')+',dst=/opt/keycloak/data/import,readonly',image,'start-dev','--import-realm','--hostname',f'http://127.0.0.1:{ip}','--http-access-log-enabled=false']

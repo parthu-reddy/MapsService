@@ -2,6 +2,26 @@
 
 **State:** in progress. P10-W05 and P10-W06 maps engineering, applicable native/browser regressions and canonical scoped recording pass. Full original scenarios remain open.
 
+## Continuous curved binding review — 25 October 2026
+
+- [x] Inspect current running chat; prepare/test in scratch and wait for its completion before changing repository runtime or canonical/shared state.
+- [x] Read owner/prerequisites/observed records, common pitfalls and coverage/reuse preflight; retain before bytes, first regression failure and scratch compile correction.
+- [x] Replace endpoint-chord comparison with continuous clipped-polyline segment coverage and existing direction/grade/carriageway guards; retain point/partial/reverse/closed and explicit split/merge contracts.
+- [x] Complete current road native/restart, transfer schema, safe logging and scoped workflow/domain/CI/lifecycle/packaging gates with exact-current reuse.
+- [x] Record bounded canonical proof with 98 preserved predecessor versions.
+- [x] Complete final preservation/integrity checks: 150 canonical proofs, original sources/uploads/scenarios/resources/releases and required structural/contract/repository checks pass; current receipt is linked from execution state.
+- [ ] Broader native catalogue upgrades, oldest-page recovery, product/authenticated/source/India/device/operator/production and whole-unit acceptance remain open.
+
+## Template-aware transfer/correction — 25 October 2026
+
+- [x] Read owners/dependencies, actual prerequisite observations, common pitfalls and mandatory coverage/reuse preflight; retain an immutable pre-edit baseline and hash-audited prerequisites.
+- [x] Import exact routing-owned template pins through shared validation; preserve private drafts, values/units and immutable histories without importing definitions/ownership/approval.
+- [x] Check current section/road/template authority and current matched binding before new effects and receipt replay; use the correction command's original immutable source revision.
+- [x] Extend the existing native correction fixture with isolated template ownership, revocation/type/missing-pin/refusal, four real retirement/write blocker orderings, rollback/cancellation/recovery and actual restart.
+- [x] All 26 owning road inventories/restart, 15-group shared-area metadata native superset, 18 transfer-schema cases and safe diagnostic/privacy gate pass.
+- [x] Complete current scoped workflow/domain/lifecycle-owned CI/packaging regressions and canonical recording with 101 versioned predecessor continuations. Preserve all 389 first browser-launch failure artifacts separately; final integrity status is linked from execution state.
+- [ ] Native correction/catalogue breadth, oldest-page restart recovery, product/authenticated/source/India/device/operator/production and whole-unit acceptance remain open.
+
 - [x] Read owner, contracts/tracker, P10-W02/W03/W04 actual engineering records and OG01 boundary lessons; open predecessors have no whole-unit lessons.
 - [x] Reuse verified maps prerequisites with owned tiny fixtures; retain full private/source/device/production gates.
 

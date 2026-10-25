@@ -1,5 +1,49 @@
 # OG03 — Detailed validation
 
+## Native local PostGIS default — 24 October 2026 (runtime verified)
+
+The user's two follow-up screenshots showed the diagnostic ARM64 image was unused
+while ordinary fixtures still launched the original AMD64 pin. The diagnostic had
+not changed a default. The current local default now uses the exact preserved
+native ARM64 digest `0795fed364c3e293ece17ed8d4ff05884407f43a14a29068fd5afb98b7f0abdf`.
+Compose and direct permission/control/delivery/recovery launches select ARM64.
+No existing database volume was converted or recreated; unrelated jobs/resources
+and the original AMD64 technology/production compatibility candidates are retained.
+The old image keeps its badge in Docker's image inventory even when unused.
+
+Read COMMON-PITFALLS CP-006/007/009/018/023, this owner's plan/checklist/validation,
+P00-W05 and OG01's completed observations. The [coverage/reuse/runtime preflight](../../../evidence/P02/postgis-native-rollout/20261024T025122.730487Z/preflight.md)
+selects existing infrastructure/domain and rendered journeys without duplicating
+application value tests. No new application test was needed: no Go/TypeScript
+behavior changed. Exact native image/archive identity is a separate infrastructure
+check. Both old architectures' diagnostic results remain historical and do not
+prove the earlier timeout cause. A minor read-only null evidence-pointer lookup
+was corrected before writes; its note is retained with the rollout evidence.
+
+[The current serial verification](../../../evidence/P02/postgis-native-verification/20261024T025926.694823Z/report.json)
+passes immutable image/archive restoration; actual SQL/Martin tile interoperability;
+six database cases / 25 migrations; ten permission, ten control, thirteen delivery
+and five recovery cases; metadata and saved-route restart; native road and area
+fixtures; **four selected existing Chromium editor journeys**; eight lifecycle
+cases with its required current CI; and five packaging cases. Original limits,
+assertions and fixture ownership remain. The earlier 174 browser results retain
+their AMD64 configuration and are not fresh ARM64 executions. Native/Chromium
+smoke proof does not repeat the full browser/path/device matrix.
+
+`python3 scripts/dev/native_postgis.py --restore` verifies the complete archive
+SHA-256 before loading it and checks the resulting immutable ARM64 image.
+[The native guide](../../../docs/development/NATIVE-POSTGIS.md) records archive
+restoration, explicit AMD64 compatibility probes and remaining production limits.
+The archive reproduces the tested image bits; a package rebuild is not claimed
+byte-identical. No published Docker Hub image is assumed for this local artifact.
+
+[Canonical recording](../../../evidence/P02/postgis-native-acceptance/20261024T033535.437922Z/receipt.json)
+passes with 95 exact predecessor source continuations. The final integrity report
+is linked by `native_postgis_final_evidence` in execution state; check its status.
+This supporting correction admits only the local fixture default. W07, whole-P02,
+original device/source/India/operator/production acceptance remain open. Main maps
+work stays P10-W03/OG19; no whole-unit lessons or new human resource is due.
+
 **Execution status:** P02-W01 compatibility, W04 routing, W05 metadata, W06 topology/geodesy and W08 typed native controls locally verified; full phase and remaining scenario acceptance remain open. See [implementation.md](implementation.md) and the actual evidence index at `evidence/P02/PROGRESS.json`. The scenario procedures below remain the required acceptance contract, with actual accepted scenario evidence recorded in execution/STATE.json; supporting startup/typecheck/browser probes alone do not establish other scenarios.
 
 ## Actual editor browser run

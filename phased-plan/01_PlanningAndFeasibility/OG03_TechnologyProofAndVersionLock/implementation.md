@@ -1,5 +1,102 @@
 # OG03 — Actual technology implementation progress
 
+## Native local PostGIS default — 24 October 2026 (runtime verified)
+
+The user's two follow-up screenshots showed the diagnostic ARM64 image was unused
+while ordinary fixtures still launched the original AMD64 pin. The diagnostic had
+not changed a default. The current local default now uses the exact preserved
+native ARM64 digest `0795fed364c3e293ece17ed8d4ff05884407f43a14a29068fd5afb98b7f0abdf`.
+Compose and direct permission/control/delivery/recovery launches select ARM64.
+No existing database volume was converted or recreated; unrelated jobs/resources
+and the original AMD64 technology/production compatibility candidates are retained.
+The old image keeps its badge in Docker's image inventory even when unused.
+
+Read COMMON-PITFALLS CP-006/007/009/018/023, this owner's plan/checklist/validation,
+P00-W05 and OG01's completed observations. The [coverage/reuse/runtime preflight](../../../evidence/P02/postgis-native-rollout/20261024T025122.730487Z/preflight.md)
+selects existing infrastructure/domain and rendered journeys without duplicating
+application value tests. No new application test was needed: no Go/TypeScript
+behavior changed. Exact native image/archive identity is a separate infrastructure
+check. Both old architectures' diagnostic results remain historical and do not
+prove the earlier timeout cause. A minor read-only null evidence-pointer lookup
+was corrected before writes; its note is retained with the rollout evidence.
+
+[The current serial verification](../../../evidence/P02/postgis-native-verification/20261024T025926.694823Z/report.json)
+passes immutable image/archive restoration; actual SQL/Martin tile interoperability;
+six database cases / 25 migrations; ten permission, ten control, thirteen delivery
+and five recovery cases; metadata and saved-route restart; native road and area
+fixtures; **four selected existing Chromium editor journeys**; eight lifecycle
+cases with its required current CI; and five packaging cases. Original limits,
+assertions and fixture ownership remain. The earlier 174 browser results retain
+their AMD64 configuration and are not fresh ARM64 executions. Native/Chromium
+smoke proof does not repeat the full browser/path/device matrix.
+
+`python3 scripts/dev/native_postgis.py --restore` verifies the complete archive
+SHA-256 before loading it and checks the resulting immutable ARM64 image.
+[The native guide](../../../docs/development/NATIVE-POSTGIS.md) records archive
+restoration, explicit AMD64 compatibility probes and remaining production limits.
+The archive reproduces the tested image bits; a package rebuild is not claimed
+byte-identical. No published Docker Hub image is assumed for this local artifact.
+
+The first native recorder stopped before canonical writes when a newly copied
+P12-W05 manifest changed during its hash read. Two subsequent complete reads of
+the original, baseline and new copy all match, with stable size/mtime/ctime.
+A provenance xattr is observed on the copy, but the initial stat transition was
+not retained, so its cause is unconfirmed. Applying CP-006, the recorder now
+references the already retained exact baseline instead of making duplicate copies;
+all hash/concurrency guards remain. The failed attempt, exact old recorder and
+[guard diagnosis](../../../evidence/P02/postgis-native-rollout/20261024T025122.730487Z/recording-guard-note.txt)
+remain retained. No application test is rerun for this recording-only change.
+
+[Canonical recording](../../../evidence/P02/postgis-native-acceptance/20261024T033535.437922Z/receipt.json)
+passes with 95 exact predecessor source continuations and 393,771 unique file
+hashes. The failed attempt is retained. The final integrity report is linked by
+`native_postgis_final_evidence` in execution state; its status must be checked.
+This supporting correction admits only the local fixture default. W07, whole-P02,
+original device/source/India/operator/production acceptance remain open. Main maps
+work stays P10-W03/OG19; no whole-unit lessons or new human resource is due.
+
+## Historical supporting PostGIS architecture diagnosis — 24 October 2026
+
+The user reported Docker's AMD64 warning while current OG19 validation had
+retained statement timeouts. The pinned upstream PostGIS image is AMD64 on the
+local ARM64 Docker engine; this limitation was recorded in P02 and is still
+explicit in the architecture matrix. The pinned Keycloak image is ARM64, so
+the database warning does not explain its independent startup failures.
+The user also confirmed a separate agent is working: preserve that job and do
+not attribute failures to local load without evidence.
+
+Read this owner's plan/checklist/validation, current P02 fixture runner and exact
+SQL oracle before the [isolated comparison preflight](../../../evidence/P10/road-authoring-development/20261024T001942.700413Z/architecture-preflight.md).
+Applicable CP-001/002/005/006/008/009/018/023. Reused successful compiler outputs
+from a failed metadata parent only after checking every source and both binary
+hashes; its failed native result was not reused as a pass. No new domain test or
+duplicate oracle was added. The existing full metadata/restart binary and frozen
+P02 SQL fixtures ran on both images with the original 768 MiB/one-CPU database,
+256 MiB/one-CPU client and application/native readiness deadlines.
+
+`python3 scripts/technology/probe_postgis_arm64.py --binary-report
+evidence/P10/contract-runs/20261024T013536.934802Z/report.json` built an isolated
+native candidate from official PostgreSQL 18.6 ARM64 digest
+`a8be76d23699a6c366437e9f80ead007975f24c35e01c9ee0533c6930ab57ac1`,
+the exact existing PostGIS package `3.6.4+dfsg-2.pgdg13+1`, and unchanged init/update
+scripts extracted from the pinned upstream image. Package installation and the
+complete package inventory are retained. The candidate image is
+`sha256:0795fed364c3e293ece17ed8d4ff05884407f43a14a29068fd5afb98b7f0abdf`.
+It is diagnostic, not an admitted/default/production image.
+
+[Both images pass](../../../evidence/P02/postgis-arm64-comparison/20261024T021016.339451Z/report.json)
+all 15 current metadata inventories, actual database/process restart recovery,
+and the original exact-topology/JSON/MVT-source SQL oracles. The serialized
+metadata commands measured 1.037 seconds native and 1.954 seconds emulated, but
+one ordered pair is not a general speed ratio or proof that emulation caused the
+earlier timeout. Neither image reproduced it in this comparison. Label-checked
+containers, networks and fixture volumes were removed; base/candidate images and
+evidence are retained. Existing default pins, data, releases and canonical proof
+bytes remain unchanged. OG19 remains the active implementation unit.
+
+This adds supporting architecture evidence only. Original P02-W01/W07 and full
+compatibility/performance/production gates are not promoted or closed.
+
 **State:** in progress. P02-W01 compatibility and P02-W06 exact topology/geodesy/measurement are locally verified; no final stack lock
 or product release is accepted. These are concrete supporting experiments for
 the technology decision, with source and browser gates kept separate.

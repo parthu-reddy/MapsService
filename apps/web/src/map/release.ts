@@ -1,0 +1,93 @@
+/** Public release pinning only. A renderer must be recreated on explicit reload.
+ * This module never authenticates, grants private access or falls back to a new set. */
+export type Service = 'graph' | 'tiles' | 'search';
+export type ReleasePin = Readonly<{contract: 1; release: string; expires_at_utc: string;
+  synthetic: boolean; services: Readonly<Record<Service, string>>}>;
+export class ReleaseError extends Error {
+  readonly code: string;
+  constructor(code: string) { super(code); this.code = code; }
+}
+export class ReleaseClient {
+  #pin: ReleasePin | undefined;
+  readonly #base: URL;
+  onFailure?: (code:string)=>void;
+  #failure(code:string, stage:string, response?:Response, started=performance.now()): never {
+    this.onFailure?.(code);
+    console.info(JSON.stringify({operation:'public_release',stage,cause:code,elapsed_ms:Math.max(0,Math.round(performance.now()-started)),request_id:response?.headers.get('X-Request-ID')?.match(/^[a-zA-Z0-9-]{1,80}$/)?.[0]??null}));
+    throw new ReleaseError(code);
+  }
+  constructor(base: string) {
+    this.#base = new URL(base);
+    if (!['http:', 'https:'].includes(this.#base.protocol) || this.#base.username || this.#base.password ||
+        this.#base.search || this.#base.hash || !this.#base.pathname.endsWith('/')) throw new ReleaseError('INVALID_RELEASE_BASE');
+  }
+  get pin(): ReleasePin | undefined { return this.#pin; }
+  async #send(url:string|URL, init:RequestInit, stage:string):Promise<Response>{
+    const started=performance.now(),caller=init.signal;
+    try{return await fetch(url,{...init,signal:AbortSignal.any([...(caller?[caller]:[]),AbortSignal.timeout(20000)])});}
+    catch{
+      if(caller?.aborted){console.info(JSON.stringify({operation:'public_release',stage,cause:'request_cancelled',elapsed_ms:Math.round(performance.now()-started),request_id:null}));throw new DOMException('Request cancelled','AbortError');}
+      return this.#failure('RELEASE_UNAVAILABLE',stage,undefined,started);
+    }
+  }
+  async connect(signal?: AbortSignal): Promise<ReleasePin> {
+    if (this.#pin) return this.#pin;
+    const started=performance.now();
+    const response = await this.#send(new URL('v1/context', this.#base), {credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy:'no-referrer', signal},'context_transport');
+    if (!response.ok) this.#failure('RELEASE_UNAVAILABLE','context_response',response,started);
+    const p = await publicJSON(response,65536);
+    signal?.throwIfAborted();
+    if (!p || p.contract !== 1 || typeof p.release !== 'string' || typeof p.expires_at_utc !== 'string' || !/^[a-f0-9]{64}$/.test(p.release) || typeof p.synthetic !== 'boolean' ||
+        !Number.isFinite(Date.parse(p.expires_at_utc)) || Date.parse(p.expires_at_utc) <= Date.now()) throw new ReleaseError('INVALID_RELEASE_CONTEXT');
+    const services = {} as Record<Service, string>;
+    for (const service of ['graph', 'tiles', 'search'] as const) {
+      const expected = new URL(`v1/sets/${p.release}/${service}/`, this.#base);
+      if (typeof p.services?.[service] !== 'string' || new URL(p.services[service], this.#base).href !== expected.href) throw new ReleaseError('RELEASE_CONTEXT_MISMATCH');
+      services[service] = expected.href;
+    }
+    // Concurrent connects may finish out of order across a switch. First pin wins
+    // for this client; no later response can replace a renderer's chosen set.
+    this.#pin ??= Object.freeze({contract: 1, release: p.release, expires_at_utc: p.expires_at_utc,
+      synthetic: p.synthetic, services: Object.freeze(services)});
+    return this.#pin;
+  }
+  url(service: Service, path: string): string {
+    const pin = this.#pin;
+    if (!pin || Date.now() >= Date.parse(pin.expires_at_utc)) this.#failure('RELEASE_RELOAD_REQUIRED','pin');
+    if (!path || path.startsWith('/') || /[\\#]/.test(path) || /%/.test(path.split('?')[0]) || path.split('?')[0].split('/').some(p => p === '..' || p === '.')) throw new ReleaseError('INVALID_RELEASE_PATH');
+    const url = new URL(path, pin.services[service]);
+    if (!url.href.startsWith(pin.services[service])) throw new ReleaseError('RELEASE_CONTEXT_MISMATCH');
+    return url.href;
+  }
+  async fetch(service: Service, path: string, signal?: AbortSignal, body?: unknown): Promise<Response> {
+    const pin = this.#pin;
+    const started=performance.now();
+    const response = await this.#send(this.url(service, path), {credentials: 'omit', redirect: 'error', cache: 'no-store', referrerPolicy: 'no-referrer', signal, method: body === undefined ? 'GET' : 'POST', headers: {Accept: 'application/json', ...(body === undefined ? {} : {'Content-Type': 'application/json'})}, ...(body === undefined ? {} : {body: JSON.stringify(body)})},'service_transport');
+    if (response.status === 409 || response.status === 426) this.#failure('RELEASE_RELOAD_REQUIRED','response',response,started);
+    if (response.status >= 500 || response.status === 429) this.#failure('RELEASE_UNAVAILABLE','response',response,started);
+    if (response.headers.get('X-Maps-Release') !== pin?.release || response.headers.get('X-Maps-Contract') !== '1') this.#failure('RELEASE_CONTEXT_MISMATCH','response',response,started);
+    return response;
+  }
+  async request(service: Service, path: string, signal?: AbortSignal): Promise<Response> {
+    const response = await this.fetch(service, path, signal);
+    if (!response.ok) throw new ReleaseError('RELEASE_UNAVAILABLE');
+    return response;
+  }
+  resource(raw: string): string {
+    const url = new URL(raw, this.url('tiles', 'map.json'));
+    if (url.username || url.password || url.search || url.hash || !url.href.startsWith(this.#pin!.services.tiles)) throw new ReleaseError('RELEASE_CONTEXT_MISMATCH');
+    // Renderer placeholders are retained; decoding must not create path traversal.
+    if (url.pathname.split('/').some(p => ['.', '..'].includes(decodeURIComponent(p)))) throw new ReleaseError('INVALID_RELEASE_PATH');
+    return url.href;
+  }
+}
+
+
+export async function publicJSON(response:Response, limit=65536):Promise<any>{
+ const reader=response.body?.getReader();if(!reader)throw new ReleaseError('INVALID_RELEASE_CONTEXT');
+ const chunks:Uint8Array[]=[];let size=0;
+ try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>limit)throw new ReleaseError('INVALID_RELEASE_CONTEXT');chunks.push(value);}}
+ finally{await reader.cancel();reader.releaseLock();}
+ const bytes=new Uint8Array(size);let offset=0;for(const b of chunks){bytes.set(b,offset);offset+=b.length;}
+ try{return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}catch{throw new ReleaseError('INVALID_RELEASE_CONTEXT');}
+}

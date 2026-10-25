@@ -1,13 +1,12 @@
 {
   "schema_version": 1,
-  "current_task_id": "P10-W03",
+  "current_task_id": "P13-W03",
   "failed_checks": [
     "P02-W03/T007 actual physical touch remains unexecuted; W07 waits on W03.",
     "Source admission/provenance/rights, directory metadata/quality, DEM and full-source quality remain open; directory bytes received; political acquisition deferred.",
     "Full P03-T008 ready data/identity recovery and future P03-T010 authentication redirects await their owning integrations; no scenario pass claimed.",
     "OG04 whole-unit acceptance remains open for T008 ready identity/data and T010 authentication redirects. T019 isolated constrained-resource variants are locally verified; host/whole-VM exhaustion is unclaimed.",
-    "P11-W05 Android-emulated full-page screenshot repeats sections with unconfirmed cause. Functional browser assertions pass; clean full-page/physical-device visual acceptance remains open.",
-    "P10-W03 current acceptance pending: Keycloak provider discovery exceeds 75 seconds; metadata/area native validation hits existing PostGIS statement limits. Native provider cases unrun; current affected matrices/proof closeout pending after logging changes. See evidence/P10/road-authoring-development/20261024T001942.700413Z/pending.json"
+    "P11-W05 Android-emulated full-page screenshot repeats sections with unconfirmed cause. Functional browser assertions pass; clean full-page/physical-device visual acceptance remains open."
   ],
   "external_blockers": [
     "G-POSTAL-SOURCE",
@@ -15,7 +14,7 @@
     "G-DATA-RIGHTS"
   ],
   "active_release": null,
-  "next_safe_action": "Finish P10-W03 / OG19 current acceptance. Diagnose retained Keycloak provider-startup and PostGIS statement-timeout failures using structured stage/SQLSTATE logs; causal host contributions remain unconfirmed. Do not raise timeouts or retry unchanged failing setup blindly. Reuse only exact-current completed telemetry/native/CI children; finish permission/control/metadata and remaining required gates, then refresh root/subpath road and area matrices after shared logging changes. Finally run strict road-authoring recording/final checks. Earlier 170 browser passes retain pre-logging historical scope. Keep product mounts/identity and source/India/device/production gates deferred; do not start the next breadth slice.",
+  "next_safe_action": "Continue P13-W03 by rendering the now-verified live graph/tile/search release-pool set through the opt-in public workspace, retaining exact admitted descriptors and one pin. Native three-adapter composition and synthetic/replayed workspace coverage are separate verified slices. Postal/private composition, default product activation, identity/session, distributed retention/recovery, full original/source/India/operator/device/production and whole-unit acceptance remain open; further source/corpus/language stays deferred.",
   "active_resources": [
     {
       "kind": "local_engineering_preview",
@@ -81,7 +80,8 @@
     "phased-plan/01_PlanningAndFeasibility/OG03_TechnologyProofAndVersionLock/HumanResponsibility",
     "phased-plan/02_PlatformAndSecurity/OG04_EngineeringFoundation/HumanResponsibility",
     "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/HumanResponsibility",
-    "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/HumanResponsibility"
+    "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/HumanResponsibility",
+    "phased-plan/05_MetadataAndSavedRoutes/OG19_GenericMetadataAndTemplates/HumanResponsibility"
   ],
   "source_feasibility_evidence": "evidence/P01/feasibility-dossier.json",
   "source_review_completed_in_this_interval": "2026-10-19 user upload receipt and bounded actual-data review",
@@ -126,7 +126,7 @@
   },
   "foundation_readiness_recovery_evidence": "evidence/P03/readiness-recovery/20261019T163956.993791Z/report.json",
   "foundation_infrastructure_acceptance": "evidence/P03/P03-W03/manifest.json",
-  "updated_at_utc": "2026-10-24T01:43:43.184943+00:00",
+  "updated_at_utc": "2026-10-25T02:10:19.261695+00:00",
   "foundation_database_evidence": "evidence/P03/database-runs/20261020T050443.572077Z/report.json",
   "foundation_lifecycle_evidence": "evidence/P03/lifecycle-commands/20261020T040400.249481Z/report.json",
   "foundation_final_integrity_evidence": "evidence/P03/foundation-final/20261019T170334.931937Z/report.json",
@@ -518,5 +518,253 @@
   "live_enrichment_final_evidence": "evidence/P10/live-enrichment-final-checks/20261023T193242.006339Z/report.json",
   "live_enrichment_document_repair": "evidence/P10/live-enrichment-document-repair/20261023T154055.050306Z/receipt.json",
   "map_section_matrix_evidence": "evidence/P10/road-selection-matrix/20261023T171435.835341Z/report.json",
-  "road_authoring_pending_evidence": "evidence/P10/road-authoring-development/20261024T001942.700413Z/pending.json"
+  "road_authoring_pending_evidence": "evidence/P10/road-authoring-development/20261024T001942.700413Z/pending.json",
+  "road_authoring_evidence": {
+    "manifest": "evidence/P10/P10-W03/manifest.json",
+    "matrix": "evidence/P10/road-selection-matrix/20261024T021433.921064Z/report.json",
+    "regressions": "evidence/P10/saved-selection-regressions/20261024T023647.440837Z/report.json",
+    "area_root": "evidence/P10/editor-browser-runs/20261024T022424.192775Z/report.json",
+    "area_subpath": "evidence/P10/editor-browser-runs/20261024T023025.162496Z/report.json",
+    "visual": "evidence/P10/road-authoring-visual-review/20261024T022448.900478Z/report.json"
+  },
+  "road_authoring_final_evidence": "evidence/P10/road-authoring-final-checks/20261024T025027.352952Z/report.json",
+  "native_postgis": {
+    "status": "verified",
+    "image": "mapsservice/postgis:18.6-3.6.4-arm64@sha256:0795fed364c3e293ece17ed8d4ff05884407f43a14a29068fd5afb98b7f0abdf",
+    "platform": "linux/arm64",
+    "manifest": "evidence/P02/P02-W01/manifest.json",
+    "verification": "evidence/P02/postgis-native-verification/20261024T025926.694823Z/report.json",
+    "scope": "Native ARM64 PostGIS is the immutable default for future local ARM64 development and owned fixtures. The tested image is preserved/restored by a SHA-256 locked local archive; Compose and direct authority runners select ARM64. Existing database/domain/authority/recovery, SQL/Martin, four selected Chromium editor journeys and lifecycle/packaging gates pass. Historical AMD64 matrices retain their original scope; source continuation does not rerun those historical journeys or establish the earlier timeout cause. Existing volumes/resources and original source/scenario statuses are preserved. Original AMD64 technology/production candidates remain separate; no whole-P02, physical-device/source/India/operator/production acceptance."
+  },
+  "native_postgis_final_evidence": "evidence/P02/postgis-native-final-checks/20261024T034544.694790Z/report.json",
+  "road_listing": {
+    "status": "verified",
+    "scope": "Verified bounded single-transaction road metadata listing: current actor/section/road/head/catalogue and visible record authority share one connection through projection/commit. Native one/two-connection pools, eight simultaneous lists per pool, canceled acquisition/recovery, current record/road grants, catalogue refusal and current section filtering pass. Existing selected Chromium road authoring/recovery journeys pass at both hosting paths, with native restart and current scoped native/telemetry/CI/lifecycle/packaging regressions. Prior full browser matrices retain historical scope. Product routes stay unmounted; routing templates, further authority barriers/pagination/stale comparison, full original/authenticated/source/India/device/operator/production acceptance remain open.",
+    "verification": "evidence/P10/road-list-verification/20261024T045121.357764Z/report.json",
+    "manifest": "evidence/P10/P10-W03/manifest.json",
+    "receipt": "evidence/P10/road-list-acceptance/20261024T050644.681119Z/receipt.json"
+  },
+  "road_listing_cleanup": {
+    "audit": "evidence/maintenance/cleanup-runs/20261024T060041.540318Z/report.json",
+    "failed_format_attempt": "evidence/maintenance/cleanup-runs/20261024T060149.424145Z/report.json",
+    "apply": "evidence/maintenance/cleanup-runs/20261024T060534.124717Z/report.json",
+    "scope": "Two allowlisted disposable caches; no Docker removals; pinned tools/binaries/evidence/uploads/volumes preserved."
+  },
+  "road_listing_documentation_evidence": "evidence/P10/road-list-cleanup-closeout/20261024T060534.124717Z/receipt.json",
+  "road_listing_final_evidence": "evidence/P10/road-list-final-checks/20261024T060951.593474Z/report.json",
+  "road_authority_cleanup": {
+    "audit": "evidence/maintenance/cleanup-runs/20261024T064012.298281Z/report.json",
+    "apply": "evidence/maintenance/cleanup-runs/20261024T064045.459998Z/report.json",
+    "approved_paths": "evidence/P10/road-authority-cleanup/20261024T064012.298281Z/approved-paths.json",
+    "removed_paths": [
+      ".tools/go-cache",
+      ".tools/npm-cache"
+    ],
+    "removed_docker_resources": 0
+  },
+  "road_authority": {
+    "status": "verified",
+    "scope": "Verified native routing editor serialization for create, complete replacement, publish and withdraw against current section revision and section/road/record grants. Thirty isolated cases observe actual PostgreSQL blockers in both authority-first and write-first orders, verify zero-effect denial or exactly one immutable snapshot/event/receipt/outbox, and refuse exact receipt replay and fresh commands after authority changes. Runtime/UI sources are unchanged. Owning native/restart and scoped CI/lifecycle/packaging gates pass; unchanged prerequisites/rendered evidence are reused only at exact current hashes. Product routes, bounded pagination, explicit stale comparison, routing templates and full original/authenticated/source/India/device/operator/production acceptance remain open.",
+    "verification": "evidence/P10/road-authority-verification/20261024T063523.947597Z/report.json",
+    "manifest": "evidence/P10/P10-W03/manifest.json",
+    "receipt": "evidence/P10/road-authority-acceptance/20261024T064205.586133Z/receipt.json"
+  },
+  "road_authority_final_evidence": "evidence/P10/road-authority-final-checks/20261024T064757.699727Z/report.json",
+  "road_stale_editor": {
+    "status": "verified",
+    "scope": "Verified selected pinned desktop road-section two-editor stale comparison at root/subpath: rejected stale saves retain exact decimal/null values, sources, effective interval and reason; comparison shows the current revision without advancing the original write precondition; a second stale save is still refused; explicit reload/reapply commits one revision with exact target and immutable winner history. The existing authoring/publication/recovery journeys and owning native/restart gates pass. All application runtime sources are unchanged. Unchanged scoped prerequisite/workflow evidence is reused at exact current hashes. Full browser matrix/original/product/authenticated/source/India/device/operator/production acceptance, pagination and routing templates remain open. Browser selections: chromium-desktop, firefox-desktop at both hosting paths; unexecuted projects and full matrix acceptance remain open.",
+    "verification": "evidence/P10/road-stale-editor-verification/20261024T074334.199075Z/report.json",
+    "manifest": "evidence/P10/P10-W03/manifest.json",
+    "receipt": "evidence/P10/road-stale-editor-acceptance/20261024T074503.133764Z/receipt.json",
+    "selected_projects": [
+      "chromium-desktop",
+      "firefox-desktop"
+    ],
+    "verifications": [
+      "evidence/P10/road-stale-editor-verification/20261024T074334.199075Z/report.json",
+      "evidence/P10/road-stale-editor-verification/20261024T074408.785031Z/report.json"
+    ]
+  },
+  "road_stale_editor_cleanup": {
+    "audit": "evidence/maintenance/cleanup-runs/20261024T073655.420753Z/report.json",
+    "apply": "evidence/maintenance/cleanup-runs/20261024T100720.895277Z/report.json",
+    "approved_paths": "evidence/P10/road-stale-editor-development/20261024T074334.124653Z/cleanup-approved-paths.json",
+    "removed_paths": [
+      ".tools/go-cache",
+      ".tools/npm-cache"
+    ],
+    "removed_docker_resources": 0
+  },
+  "road_stale_editor_final_evidence": "evidence/P10/road-stale-editor-final-checks/20261024T100752.091896Z/report.json",
+  "road_pagination": {
+    "status": "verified",
+    "scope": "Verified bounded native road metadata record/history pagination: exact 19/20/21 boundaries, independently sorted immutable receipt IDs, complete multi-page enumeration and empty tails, 21 hidden records before 21 permitted records, current record/section/road grants between pages, current catalogue and section revision guards, exact immutable history reasons/precision and malformed UUID/integer/negative cursors. All application runtime sources are unchanged. Owning native/restart and current scoped CI/lifecycle/packaging gates pass; unchanged prerequisites and prior rendered journeys are reused only at exact current hashes. Rendered pagination, routing-template ownership/admission and full original/product/authenticated/source/India/device/operator/production acceptance remain open.",
+    "verification": "evidence/P10/road-pagination-verification/20261024T103741.438599Z/report.json",
+    "manifest": "evidence/P10/P10-W03/manifest.json",
+    "receipt": "evidence/P10/road-pagination-acceptance/20261024T104427.159540Z/receipt.json"
+  },
+  "road_pagination_final_evidence": "evidence/P10/road-pagination-final-checks/20261024T105132.454282Z/report.json",
+  "road_rendered_pagination": {
+    "status": "verified",
+    "scope": "Verified selected pinned desktop road metadata pagination at root/subpath: an isolated rendered pagination journey creates 21 records and 21 immutable revisions through rendered controls. Next records and older history show exact independent ordering and cursors without skipped/duplicate IDs; refresh resets each page; tail loads and oldest/winner raw values remain exact while history reads preserve the local draft/current head. Existing stale/editor/recovery journeys and owning native/database-process restart gates pass. Application runtime sources are unchanged. Scoped prerequisites/regressions are reused only at exact current hashes. Full browser matrix/original/product/authenticated/source/India/device/operator/production acceptance and routing-template ownership/admission remain open. Browser selections: chromium-desktop, firefox-desktop at both hosting paths; unexecuted projects and full matrix acceptance remain open. Current response-clone audits retain exact raw UTF-8 JSON with SHA-256 and byte counts, independently match every protocol response inventory and pass no-store/page-error gates with zero missing/extra/failed copies.",
+    "verification": "evidence/P10/road-rendered-pagination-verification/20261024T131951.626942Z/report.json",
+    "manifest": "evidence/P10/P10-W03/manifest.json",
+    "receipt": "evidence/P10/road-rendered-pagination-acceptance/20261024T132246.795881Z/receipt.json",
+    "selected_projects": [
+      "chromium-desktop",
+      "firefox-desktop"
+    ],
+    "verifications": [
+      "evidence/P10/road-rendered-pagination-verification/20261024T131951.626942Z/report.json",
+      "evidence/P10/road-rendered-pagination-verification/20261024T131855.149212Z/report.json"
+    ],
+    "response_capture": {
+      "status": "verified",
+      "method": "bounded_current_fetch_response_clone",
+      "raw_text_and_sha256": true,
+      "complete_inventory_required": true,
+      "audits": 12,
+      "responses": 580,
+      "missing": 0,
+      "unexpected": 0,
+      "failures": 0
+    }
+  },
+  "road_rendered_pagination_diagnosis": {
+    "evidence": "evidence/P10/road-chromium-diagnosis/20261024T121837.694529Z/report.json",
+    "sha256": "a448cde94349ba20f8e4eec53230972e61c75f1f5752308c6c387a88dae0d889",
+    "status": "cause_unconfirmed",
+    "acceptance": false,
+    "observed_stage": "Chromium map rendering/readiness after asset verification; current MapLibre idle path",
+    "required_next_diagnostic": "Controlled browser performance trace and safe asset-verified/map-created/style-loaded/idle/event-loop timing; retain current deadlines and compare conditions.",
+    "later_unchanged_rerun": {
+      "status": "passed_selected_chromium_root_subpath",
+      "evidence": "evidence/P10/road-rendered-pagination-verification/20261024T122730.889432Z/report.json",
+      "elapsed_road_commands_seconds": 210.83114233400556,
+      "earlier_failure_cause_proven": false,
+      "protocol_body_capture_audit": "evidence/P10/road-selection-baseline/20261024T122626.765737Z/chromium-rerun-capture-audit.json",
+      "protocol_body_capture_audit_sha256": "73670f2dc03f3a79a411b270a8389b98bf97a42b090087263a5aabf510b3dc64",
+      "unavailable_protocol_bodies": 2
+    },
+    "followup_status": "deferred_by_explicit_user_instruction",
+    "resume_condition": "Earlier timeout recurs; no earlier cause established.",
+    "later_capture_fix": {
+      "status": "verified",
+      "receipt": "evidence/P10/road-rendered-pagination-acceptance/20261024T132246.795881Z/receipt.json",
+      "receipt_sha256": "513fd22841ff7733a0aa042fb185b856ec6b0de26f12aadf8f2c5ed7583552f2",
+      "audit": "evidence/P10/road-selection-baseline/20261024T125406.001501Z/response-capture-audit.json",
+      "audit_sha256": "efd9acff25b5abdefbc0034f1d3a63cf0b6b6a3ceaf764cbffde0795a37d9ed1",
+      "responses": 580,
+      "missing": 0,
+      "historical_missing_bodies_restored": false
+    }
+  },
+  "road_rendered_pagination_final_evidence": "evidence/P10/road-rendered-pagination-final-checks/20261024T132933.184925Z/report.json",
+  "small_agent_assertion_integration": {
+    "status": "verified_in_scope",
+    "receipt": "evidence/P10/small-agent-integration/20261024T133934.581771Z/report.json",
+    "native": "evidence/P10/road-runs/20261024T134005.975644Z/report.json",
+    "models": "evidence/P10/small-agent-integration/20261024T133934.581771Z/node-final.json",
+    "scope": "Additive test-only assertion continuation: S01/S02 extend the existing metadata client method for 0/19/20/21 page sizes and positive/invalid revision values; S03 decodes the existing road-template refusal response and checks TEMPLATES_UNAVAILABLE while preserving the same 422/no-store request. Fresh seven Node model/recorder methods and all 24 owning native road inventories/actual restart pass. All 229 application runtime files are unchanged. Historical browser/domain test commands and results retain their exact prior sources, artifacts, scenario scope and limitations; this records source compatibility and does not claim those scenarios were newly executed. Current guide text clarifies bounded versus full-original scope. No work/scenario/dependency status, active resource/release or product/authenticated/source/India/device/operator/production gate is promoted."
+  },
+  "road_template_foundation": {
+    "status": "verified",
+    "scope": "Verified bounded routing-owned template foundation: immutable private definitions and retirement, exact typed road-record admission, current template/section/road authority before receipt replay, active historic pins, exact record/history/publication/enrichment definitions, four real PostgreSQL create/replace retirement/write lock-order cases, rollback/cancellation/SQL-role isolation and database/process restart. Shared type validation is reused. HTTP template backend and rendered template controls remain disabled pending their integration. Scoped native/domain/workflow/telemetry/CI/lifecycle/packaging gates pass. Historical browser proofs retain executed source/scope; this continuation is not a new historical pass. Full original/product/authenticated/source/India/device/operator/production and whole-unit acceptance remain open.",
+    "verification": "evidence/P10/road-template-verification/20261024T144921.799071Z/report.json",
+    "manifest": "evidence/P10/P10-W03/manifest.json",
+    "receipt": "evidence/P10/road-template-acceptance/20261024T145247.240805Z/receipt.json",
+    "http_template_capability_enabled": false
+  },
+  "road_template_foundation_final_evidence": "evidence/P10/road-template-final-checks/20261024T145958.402221Z/report.json",
+  "road_template_http": {
+    "status": "verified",
+    "scope": "Verified opt-in routing-template HTTP and shared rendered schema-builder integration: routing-owned create/revise/list/read/retire with strong preconditions and safe domain error mapping; exact decimal typed forms, immutable historical units/pins, lost-acknowledgement exact retry, type/retirement refusals and native current template grants. Selected Chromium/Firefox root/subpath road journeys, Chromium shared-area template smoke, owning native/database-process restart and scoped native/workflow/telemetry/CI/lifecycle/packaging gates pass. Template-bearing transfers, full original/product/authenticated/source/India/device/operator/production and whole OG19 acceptance remain open.",
+    "verification": "evidence/P10/road-template-http-verification/20261024T162011.910673Z/report.json",
+    "manifest": "evidence/P10/P10-W03/manifest.json",
+    "receipt": "evidence/P10/road-template-http-acceptance/20261024T162454.141523Z/receipt.json",
+    "http_template_capability_enabled": true,
+    "capacity_recovery": "evidence/maintenance/build-reclaim-development/20261024T160310.040899Z/preservation-verification.json"
+  },
+  "road_template_http_final_evidence": "evidence/P10/road-template-http-final-checks/20261024T162926.181588Z/report.json",
+  "road_template_transfer": {
+    "status": "verified",
+    "scope": "Verified bounded template-aware road metadata transfer and explicit binding correction: exact immutable template/definition/value pins, current subject/road/template authority before new effects and receipt replay, historical source revision for correction replay, active historic definitions, retirement serialization, rollback/cancellation and actual database/process restart. Shared transfer schema and validation are reused. Owning native, safe telemetry and current scoped domain/workflow/CI/lifecycle/packaging gates pass. No new rendered transfer journey, default product mount, full original/authenticated/source/India/device/operator/production or whole-unit acceptance.",
+    "verification": "evidence/P10/road-template-transfer-verification/20261024T203252.770191Z/report.json",
+    "manifest": "evidence/P10/P10-W06/manifest.json",
+    "receipt": "evidence/P10/road-template-transfer-acceptance/20261024T203824.178934Z/receipt.json",
+    "template_transfer_enabled": true
+  },
+  "road_template_transfer_final_evidence": "evidence/P10/road-template-transfer-final-checks/20261024T204859.140765Z/report.json",
+  "small_agent_batch2_assertions": {
+    "status": "verified",
+    "jobs": [
+      "J01",
+      "J02",
+      "J03",
+      "J04"
+    ],
+    "node_report": "evidence/P10/small-agent-batch2-integration/20261025T000452.709197Z/node-models.json",
+    "integration_evidence": "evidence/P10/small-agent-batch2-integration/20261025T000452.709197Z",
+    "runtime_sources_unchanged": 231,
+    "fresh_browser_executions": 0,
+    "fresh_native_executions": 0,
+    "scope": "Additive J01-J04 test-only compatibility continuation: six road client/recorder model tests pass once on Node v24.16.0, including exact page/UTF-8 bounds, the inclusive 2 MiB observer limit and independent completeness counters. All 231 inventoried application runtime sources are unchanged. Original commands, their executed source snapshots, artifacts and scenario scope remain historical; no native/browser execution, full scenario, product, source/India/device/operator or production acceptance is newly claimed."
+  },
+  "road_curved_correction": {
+    "status": "verified",
+    "scope": "Verified bounded continuous selected-polyline binding review: same-endpoint native-curve shortcuts, changed closed interiors, crossed traversals and interior gaps refuse admission; exact clipped point/partial/reverse and equivalent subdivisions remain supported. A conservative two-metre angular corridor checks every segment continuously in both directions with carriageway/grade/canonical-direction guards. Native geometry uses explicit synthetic source/target graph aliases; unchanged shape review, exact private-draft correction, publication and immutable histories survive actual database/process restart. Existing template-transfer and scoped native/workflow/telemetry/CI/lifecycle/packaging gates pass. This is not a newly built engine graph upgrade, product/authenticated/source/India/device/operator/production, full original or whole-unit acceptance.",
+    "verification": "evidence/P10/road-curved-correction-verification/20261025T002029.387793Z/report.json",
+    "manifest": "evidence/P10/P10-W06/manifest.json",
+    "receipt": "evidence/P10/road-curved-correction-acceptance/20261025T003207.564551Z/receipt.json",
+    "template_transfer_enabled": true
+  },
+  "road_curved_correction_final_evidence": "evidence/P10/road-curved-correction-final-checks/20261025T004156.516065Z/report.json",
+  "release_transport": {
+    "status": "verified",
+    "scope": "Verified bounded release-pool public tile transport: gzip negotiation and representation-specific release ETags, HEAD and conditional metadata, credential-free public CORS/preflight, single PMTiles ranges and exact If-Range against the complete release representation. Admission, cancellation, bounded buffering, old-client pins and credential isolation remain enforced. Safe correlated operation/stage/duration/cause diagnostics pass privacy checks. Actual tiny Martin/archive/assets pass at root and subpath, selected standalone Chromium release-client journeys and affected race/CI/lifecycle/packaging gates pass. Default product mounting, national/source admission, cross-service product composition, distributed retention/recovery, original scenarios and production remain open.",
+    "manifest": "evidence/P13/P13-W03/manifest.json",
+    "receipt": "evidence/P13/transport-acceptance/20261025T005114.990659Z/receipt.json",
+    "native": "evidence/P13/tile-adapter-runs/20261025T004609.421120Z/report.json",
+    "browser_root": "evidence/P13/pool-browser/20261025T004719.115974Z/report.json",
+    "browser_subpath": "evidence/P13/pool-browser/20261025T004742.995599Z/report.json",
+    "regressions": "evidence/P13/pool-regressions/20261025T004801.052101Z/report.json"
+  },
+  "release_transport_final_evidence": "evidence/P13/transport-final-checks/20261025T005650.927482Z/report.json",
+  "release_readiness": {
+    "status": "verified",
+    "scope": "Verified bounded release-context readiness: each new context probes its exact graph/tile/search backends under one chain deadline and rechecks admission/review generation and current publication before projection. Post-warm outages, revoked/readmitted/superseded sets and canceled/deadline contexts return no-store unavailability without partial pins or fallback. Executing probes remain counted during drain and run outside the manager lock. Correlated safe stage/cause diagnostics, actual G1/G2 native chains with controlled transport outage/recovery, four existing Chromium standalone-client root/subpath checks and current CI/lifecycle/packaging pass. This is point-in-time engineering readiness; main-product composition/mounting, native tile/search breadth, distributed retention/recovery, full original/source/India/operator/device/production acceptance remain open.",
+    "manifest": "evidence/P13/P13-W03/manifest.json",
+    "receipt": "evidence/P13/readiness-acceptance/20261025T012105.519834Z/receipt.json",
+    "native": "evidence/P13/pool-native/20261025T011813.632160Z/report.json",
+    "browser_root": "evidence/P13/pool-browser/20261025T011822.229414Z/report.json",
+    "browser_subpath": "evidence/P13/pool-browser/20261025T011821.317391Z/report.json",
+    "regressions": "evidence/P13/pool-regressions/20261025T011819.844761Z/report.json"
+  },
+  "release_readiness_final_evidence": "evidence/P13/readiness-final-checks/20261025T012616.807884Z/report.json",
+  "release_graph_adapter": {
+    "status": "verified",
+    "scope": "Verified bounded public graph adapter: canonical graph/profile/coverage/profile-gate descriptor payloads bind the existing inactive candidate handler; construction and every public capability/directions operation recheck live graph, coverage and profile-certificate state. The exact owned Valhalla/PostGIS/profile-corpus fixture passes 90 existing legality cases plus the adapter subtest. This is not a whole release-pool tile/search composition, browser/product mount, source/India/operator/device/production or original-scenario acceptance.",
+    "native": "evidence/P09/profile-runs/20261025T023642.011845Z/report.json",
+    "first_setup_failure": "evidence/P09/profile-runs/20261025T023318.085408Z/report.json",
+    "first_test_fixture_failure": "evidence/P09/profile-runs/20261025T023516.951863Z/report.json"
+  },
+  "release_live_composition": {
+    "status": "verified",
+    "scope": "Verified bounded native release-pool composition: one immutable synthetic complete manifest warms retained Valhalla/profile-corpus/PostGIS directions, Martin/PMTiles/assets and restored Nominatim/PostGIS search. Context, TileJSON, search, capabilities and directions share one release identity; hostile credentials do not project, and admission revocation returns no-store unavailability for every service. This is not source admission/cross-source compatibility, browser/workspace rendering, default product activation, India/postal-private/identity/distributed/device/operator/production or original-scenario acceptance.",
+    "native": "evidence/P13/release-composition-runs/20261025T030051.185520Z/report.json",
+    "first_setup_failure": "evidence/P13/release-composition-runs/20261025T025247.728860Z/report.json",
+    "topology_diagnosis": "evidence/P13/release-composition-runs/20261025T025554.156239Z/report.json",
+    "first_handler_fixture_failure": "evidence/P13/release-composition-runs/20261025T025947.987593Z/report.json"
+  },
+  "release_workspace": {
+    "status": "verified",
+    "scope": "Verified bounded opt-in main public workspace composition: one immutable release client owns the map, search/detail and directions/capabilities across publication switches, style recreation and retries. Native tile bootstrap returns exact pinned asset and TileJSON URLs; the existing asset hash/MIME checks remain enforced. Public POST/query transport omits credentials, checks response pins, preserves domain errors and refuses expired or mismatched releases without automatic replacement. Explicit reload recreates the workspace and clears route/endpoint state. Eight Chromium/Firefox root/subpath journeys use the real Go coordinator with synthetic renderer assets and retained native search/route replay. Native tile/bootstrap transport, standalone Chromium root/subpath, current public models, legacy style/retry and CI/lifecycle/packaging gates pass. Default product activation, combined live native graph/tile/search rendering, postal/private composition, identity, distributed retention, full original/source/India/operator/device/production and whole-unit acceptance remain open.",
+    "manifest": "evidence/P13/P13-W03/manifest.json",
+    "receipt": "evidence/P13/workspace-acceptance/20261025T021015.189074Z/receipt.json",
+    "native": "evidence/P13/tile-adapter-runs/20261025T015019.522514Z/report.json",
+    "browser_root": "evidence/P13/pool-browser/20261025T015234.240369Z/report.json",
+    "browser_subpath": "evidence/P13/pool-browser/20261025T015431.505813Z/report.json",
+    "regressions": "evidence/P13/pool-regressions/20261025T015043.416972Z/report.json"
+  },
+  "release_workspace_final_evidence": "evidence/P13/workspace-final-checks/20261025T021446.289789Z/report.json"
 }

@@ -1,3 +1,4 @@
+import type {ReleaseClient} from './release';
 import {coordinate} from './model';
 export type SearchRelease={release_id:string;index_release:string;source_id:string;source_sha256:string;prepared_sha256:string;coverage_release_id:string;source_effective_at:string|null;production_admitted:false};
 export type SearchFeature={id:string;osm_type:string;osm_id:string;name:string|null;label:{text:string;language:string|null;basis:string};category:string|null;address:Record<string,string>;geometry:{type:string;coordinates:unknown}|null;geometry_status:string;supported_coverage:boolean};
@@ -36,8 +37,8 @@ export function coordinateEndpoint(raw:string,v:any):Endpoint{
 }
 export function searchText(s:string){if(!s.trim()||new TextEncoder().encode(s).length>128||/[\u0000-\u001f\u007f]/.test(s))throw Error('Enter up to 128 UTF-8 bytes of search text.');return s;}
 const messages:Record<string,string>={SEARCH_UNAVAILABLE:'Local search is unavailable. Try again; coordinate and PIN search may still work.',SEARCH_BUSY:'Search is busy. Try again.',PRIVATE_SEARCH_UNAVAILABLE:'Private content search is not connected yet.',OUT_OF_COVERAGE:'This location is outside supported coverage.',UNKNOWN_POSTAL_CODE:'This PIN is unknown in the selected directory.',AMBIGUOUS_COORDINATES:'Use lonlat:longitude,latitude or latlon:latitude,longitude.',FEATURE_NOT_FOUND:'This source feature is no longer available. Submit again.',STALE_SEARCH_CONTEXT:'The search release changed. Submit again.',SOURCE_CONTEXT_MISMATCH:'The search source changed. Submit again.',TOO_COMPLEX:'The query exceeds search limits. Use a smaller query or area.'};
-export async function discoveryRequest<T>(path:string,params:URLSearchParams,signal:AbortSignal):Promise<T>{
- const response=await fetch(import.meta.env.BASE_URL+'api/v1/'+path+(params.size?'?'+params:''),{signal,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',headers:{Accept:'application/json'}});
+export async function discoveryRequest<T>(path:string,params:URLSearchParams,signal:AbortSignal,release?:ReleaseClient):Promise<T>{
+ const response=release?await release.fetch('search',path+(params.size?'?'+params:''),signal):await fetch(import.meta.env.BASE_URL+'api/v1/'+path+(params.size?'?'+params:''),{signal,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',headers:{Accept:'application/json'}});
  // Bound the stream before decoding; Content-Length is optional/untrusted.
  const reader=response.body?.getReader();if(!reader)throw invalid();const chunks:Uint8Array[]=[];let bytes=0;
  try{for(;;){const {value,done}=await reader.read();if(done)break;bytes+=value.length;if(bytes>1048576)throw Error('Search response exceeds the display budget.');chunks.push(value);}}catch(e){await reader.cancel();throw e;}

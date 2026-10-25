@@ -17,10 +17,10 @@ def main():
  native=dict(env,CGO_ENABLED='0',GOOS='linux',GOARCH='arm64')
  image=json.loads((ROOT/'config/technology/P02-candidates.json').read_text())['images']['valhalla']['platforms']['linux/arm64'];dbimage=json.loads((ROOT/'config/toolchain/stack-images.json').read_text())['postgis']
  paths=[Path(__file__),ROOT/'scripts/routingprofiles/fixtures.py',ROOT/'scripts/routingprofiles/check-schema.mjs',ROOT/'contracts/openapi/routing-profile-candidate-v1.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'go.mod',ROOT/'go.sum',ROOT/'apps/web/package.json',ROOT/'apps/web/package-lock.json',ROOT/'tools/source_intake.py',ROOT/'tests/fixtures/osm/config.json',ROOT/'experiments/P02/routing/fixtures/network.osm']
- for folder in ['internal/routing','internal/routinggraph','internal/ingestion','internal/platform/database','internal/platform/server','internal/platform/httpapi','cmd/maps-graph']:
+ for folder in ['internal/routing','internal/routinggraph','internal/releasegraph','internal/releasepool','internal/releases','internal/ingestion','internal/platform/database','internal/platform/server','internal/platform/httpapi','cmd/maps-graph']:
   paths.extend(p for p in (ROOT/folder).rglob('*') if p.suffix in {'.go','.sql'})
  paths.extend((ROOT/'tests/fixtures/ingestion/postal').glob('*.json'))
- report=dict(status='in_progress',started_at_utc=dt.datetime.now(dt.timezone.utc).isoformat(),commands=[],errors=[],cases_passed=[],inputs_sha256={str(p.relative_to(ROOT)):sha(p) for p in paths},engine_image=image,database_image=dbimage,scope='Fresh owned inactive four-mode legality corpus, guarded native directed walks, actual P04/PostGIS product coverage and first-party HTTPS candidate API on self-authored OSM. No actual-source, mounted product, browser or production acceptance.',production_ready=False)
+ report=dict(status='in_progress',started_at_utc=dt.datetime.now(dt.timezone.utc).isoformat(),commands=[],errors=[],cases_passed=[],inputs_sha256={str(p.relative_to(ROOT)):sha(p) for p in paths},engine_image=image,database_image=dbimage,scope='Fresh owned inactive four-mode legality corpus, guarded native directed walks, actual P04/PostGIS product coverage and first-party HTTPS candidate API on self-authored OSM. It additionally exercises the unmounted P13 release-graph adapter against the same live graph/coverage/profile certificate. No actual-source, mounted product, browser or production acceptance.',production_ready=False)
  def call(name,argv,timeout=120,required=True,custom=None):
   start=dt.datetime.now(dt.timezone.utc).isoformat()
   try:
@@ -90,7 +90,7 @@ def main():
   call('network' ,['docker','network','create','--internal','--label',label,network]);owned.append(('network',network))
   # Dedicated labelled volume survives the owned stop/restart, then is removed.
   call('database-volume',['docker','volume','create','--label',label,prefix+'-data']);owned.append(('volume',prefix+'-data'))
-  dbargs=common(prefix+'-db',network,'768m','linux/amd64');dbargs.remove('--cap-drop');dbargs.remove('ALL')
+  dbargs=common(prefix+'-db',network,'768m','linux/arm64');dbargs.remove('--cap-drop');dbargs.remove('ALL')
   call('database',dbargs+['--detach','--mount','type=volume,src='+prefix+'-data,dst=/var/lib/postgresql','--tmpfs','/var/run/postgresql:rw,size=8m','--env','POSTGRES_DB=maps','--env','POSTGRES_USER=maps_bootstrap','--env','POSTGRES_PASSWORD_FILE=/run/secrets/database_password','--mount','type=bind,src='+str(private/'database_password')+',dst=/run/secrets/database_password,readonly',dbimage])
   call('serve',common(prefix+'-g4',network)+['--detach','--mount','type=bind,src='+str(graph)+',dst=/data,readonly','--mount','type=bind,src='+str(runtime/'maps-graph')+',dst=/maps-graph,readonly',image,'/maps-graph','serve','--root','/data','--listen','0.0.0.0:8792'])
   wait="import urllib.request,time,socket,sys;\nfor i in range(60):\n try:\n  urllib.request.urlopen('http://'+sys.argv[1]+':8792/readyz',timeout=3).close();s=socket.create_connection((sys.argv[2],5432),timeout=2);s.close();break\n except OSError:time.sleep(.3)\nelse:raise RuntimeError('owned dependencies not ready')"
@@ -99,8 +99,11 @@ def main():
   raw,_=call('native-https',args,timeout=115)
   proof=json.loads((results/'legality.json').read_text())
   if not proof['passed'] or len(proof['observations'])<40:raise ValueError('native legality incomplete')
+  native_log=(run/'native.live.stdout').read_text()
+  if '--- PASS: TestNativeProfileLegality/P13ReleaseGraphAdapterBindsLiveCandidate' not in native_log:raise ValueError('native release graph adapter incomplete')
   report['cases_passed']=[row['case'] for row in proof['observations'] if row['passed']]
   report['profile_gate']=proof['profile_gate'];report['corpus_cases']=len(proof['observations'])
+  report['release_graph_adapter']=dict(result='passed',test='TestNativeProfileLegality/P13ReleaseGraphAdapterBindsLiveCandidate',scope='Actual Valhalla/PostGIS/profile-corpus candidate handler through the bounded graph adapter. It is not tile/search/browser/product composition.')
   schema=runtime/'schema';schema.mkdir()
   for name in ['package.json','package-lock.json']:shutil.copyfile(ROOT/'apps/web'/name,schema/name)
   call('schema-locked-dependencies',['npm','--prefix',str(schema),'ci','--ignore-scripts','--no-audit','--no-fund','--cache',str(ROOT/'.tools/npm-cache')],timeout=120)
@@ -116,7 +119,7 @@ def main():
    if kind=='container':call('logs-'+name,['docker','logs','--tail','60',name],required=False);call('resources-'+name,['docker','stats','--no-stream','--format','{{json .}}',name],required=False)
    _,code=call('cleanup-'+name,['docker','rm','--force',name] if kind=='container' else ['docker',kind,'rm',name],required=False)
    if code:report['errors'].append('owned cleanup failed '+name)
-  for folder in ['internal/routing','internal/routinggraph']:
+  for folder in ['internal/routing','internal/routinggraph','internal/releasegraph','internal/releasepool','internal/releases']:
    current={str(p.relative_to(ROOT)) for p in (ROOT/folder).rglob('*.go')}
    if current!={n for n in report['inputs_sha256'] if n.startswith(folder+'/') and n.endswith('.go')}:report['errors'].append('compiled input inventory changed '+folder)
   if report['inputs_sha256']!={str(p.relative_to(ROOT)):sha(p) for p in paths}:report['errors'].append('inputs changed during run')

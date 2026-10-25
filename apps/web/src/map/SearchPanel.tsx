@@ -1,10 +1,11 @@
+import type {ReleaseClient} from './release';
 import {useEffect,useRef,useState} from 'react';
 import type {Map as MapGL,GeoJSONSource} from 'maplibre-gl';
 import {type PublicSelection,RequestEpoch} from './model';
 import {checkCode,type PostalCode} from './postal';
 import {checkSearchPage,coordinateEndpoint,discoveryRequest,featureEndpoint,manualPoint,sameFeature,searchText,type Endpoint,type EndpointChoice,type SearchFeature,type SearchPage} from './discovery';
 
-export function SearchPanel({map,picking,onPick,onEndpoint,onSelection,restore,onPIN}:{map:MapGL|null;picking:boolean;onPick:(active:boolean)=>void;onEndpoint:(choice:EndpointChoice)=>void;onSelection?:(value:PublicSelection['search'])=>void;restore?:PublicSelection['search'];onPIN?:(code:string)=>void}){
+export function SearchPanel({map,picking,onPick,onEndpoint,onSelection,restore,onPIN,release}:{release?:ReleaseClient;map:MapGL|null;picking:boolean;onPick:(active:boolean)=>void;onEndpoint:(choice:EndpointChoice)=>void;onSelection?:(value:PublicSelection['search'])=>void;restore?:PublicSelection['search'];onPIN?:(code:string)=>void}){
  const [query,setQuery]=useState(''),[message,setMessage]=useState('Submit a place, address, six-digit PIN or explicit coordinate.'),[busy,setBusy]=useState(false);
  const [page,setPage]=useState<SearchPage|null>(null),[selected,setSelected]=useState<SearchFeature|null>(null),[endpoint,setEndpoint]=useState<Endpoint|null>(null),[pin,setPin]=useState<PostalCode|null>(null);
  const [lon,setLon]=useState(''),[lat,setLat]=useState(''),[category,setCategory]=useState('amenity:cafe');
@@ -17,21 +18,21 @@ export function SearchPanel({map,picking,onPick,onEndpoint,onSelection,restore,o
  const active=(token:number)=>epoch.current.current(token);
  function accept(p:SearchPage){checkSearchPage(p);setPage(p);setMessage(p.features.length?'Choose a source result. Similar names may refer to different places.':'No source-backed matches in this candidate. This is not an exhaustive inventory.');}
  async function submit(){let q;try{q=searchText(query);}catch(e){clear((e as Error).message);return;}await run(async(signal,token)=>{
-  const v=await discoveryRequest<any>('search',new URLSearchParams({q,limit:'10',lang:'en'}),signal);if(!active(token))return;
+  const v=await discoveryRequest<any>('search',new URLSearchParams({q,limit:'10',lang:'en'}),signal,release);if(!active(token))return;
   if(v.kind==='pin'){const code=q.trim().replace(/^pin:/i,'').trim();const p=checkCode(v.postal,code);setPin(p);setMessage(p.geometry_available?'PIN found. Use the postal explorer to inspect its boundary; choose an explicit point for routing.':'PIN is known, but its boundary is unavailable.');}
   else if(v.kind==='coordinate'){const e=coordinateEndpoint(q,v);setEndpoint(e);map?.jumpTo({center:e.point});setMessage('Exact coordinate selected. Postal boundaries may be ambiguous.');}
   else accept(v);
  });}
- async function reverse(x=lon,y=lat){let p;try{p=manualPoint(x,y);}catch(e){clear((e as Error).message);return;}setLon(String(p[0]));setLat(String(p[1]));await run(async(signal,token)=>{const v=await discoveryRequest<SearchPage>('reverse',new URLSearchParams({lon:String(p[0]),lat:String(p[1]),lang:'en'}),signal);if(active(token))accept(v);});}
- async function pois(){let p;try{p=manualPoint(lon,lat);}catch(e){clear((e as Error).message);return;}await run(async(signal,token)=>{const v=await discoveryRequest<SearchPage>('pois',new URLSearchParams({category,lon:String(p[0]),lat:String(p[1]),radius_m:'1000',limit:'10',lang:'en'}),signal);if(active(token))accept(v);});}
+ async function reverse(x=lon,y=lat){let p;try{p=manualPoint(x,y);}catch(e){clear((e as Error).message);return;}setLon(String(p[0]));setLat(String(p[1]));await run(async(signal,token)=>{const v=await discoveryRequest<SearchPage>('reverse',new URLSearchParams({lon:String(p[0]),lat:String(p[1]),lang:'en'}),signal,release);if(active(token))accept(v);});}
+ async function pois(){let p;try{p=manualPoint(lon,lat);}catch(e){clear((e as Error).message);return;}await run(async(signal,token)=>{const v=await discoveryRequest<SearchPage>('pois',new URLSearchParams({category,lon:String(p[0]),lat:String(p[1]),radius_m:'1000',limit:'10',lang:'en'}),signal,release);if(active(token))accept(v);});}
  async function select(f:SearchFeature){if(!page)return;const r=page.release;await run(async(signal,token)=>{
-  const detail=checkSearchPage(await discoveryRequest<SearchPage>('features/'+f.id,new URLSearchParams({lang:'en'}),signal),r);
+  const detail=checkSearchPage(await discoveryRequest<SearchPage>('features/'+f.id,new URLSearchParams({lang:'en'}),signal,release),r);
   if(detail.features.length!==1||!sameFeature(f,detail.features[0]))throw Error('This result changed. Submit again before choosing it.');if(!active(token))return;
   onSelection?.({id:f.id,release:r.release_id,index:r.index_release});setPage(detail);setSelected(detail.features[0]);setEndpoint(featureEndpoint(detail.features[0],r));fit.current=true;setMessage('Source result selected. Confidence is unassessed; this is not a verified delivery address.');
  });}
  clickAction.current=(x,y)=>{void reverse(String(x),String(y));};
  useEffect(()=>{if(!restore)return;void run(async(signal,token)=>{
-  const detail=checkSearchPage(await discoveryRequest<SearchPage>('features/'+restore.id,new URLSearchParams({lang:'en'}),signal));
+  const detail=checkSearchPage(await discoveryRequest<SearchPage>('features/'+restore.id,new URLSearchParams({lang:'en'}),signal,release));
   if(detail.release.release_id!==restore.release||detail.release.index_release!==restore.index||detail.features.length!==1||detail.features[0].id!==restore.id)throw Error('The selected search release changed. Search again.');
   if(!active(token))return;setPage(detail);setSelected(detail.features[0]);setEndpoint(featureEndpoint(detail.features[0],detail.release));onSelection?.(restore);setMessage('Public selection restored from its current source response.');
  });},[]);

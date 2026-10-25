@@ -7,16 +7,18 @@ import (
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/metadata"
+	"mapsservice.local/maps/internal/platform/httpapi"
 	"strconv"
+	"time"
 )
 
 // PutMetadata creates or explicitly replaces a complete private descriptive
-// record. Edits withdraw publication. Templates need a routing-owned registry;
-// unresolved spatial template references remain refused.
+// record. Edits withdraw publication. Optional templates resolve only through
+// routing's current authority and immutable definition registry.
 func (s Store) PutMetadata(ctx context.Context, p access.Identity, id, key string, expected int64, d metadata.Document) (access.Receipt, error) {
 	return s.putMetadata(ctx, p, id, key, expected, d, "", false)
 }
-func (s Store) putMetadata(ctx context.Context, p access.Identity, id, key string, expected int64, d metadata.Document, reason string, editor bool) (access.Receipt, error) {
+func (s Store) putMetadata(ctx context.Context, p access.Identity, id, key string, expected int64, d metadata.Document, reason string, editor bool) (out access.Receipt, err error) {
 	d, e := metadata.DecodeRecord(bytes.NewReader(d.JSON()))
 	if e != nil {
 		return access.Receipt{}, e
@@ -26,12 +28,9 @@ func (s Store) putMetadata(ctx context.Context, p access.Identity, id, key strin
 	if sub.Kind != "road_section" || !uuid.MatchString(sub.ID) || e != nil || rev < 1 || strconv.FormatInt(rev, 10) != sub.Revision {
 		return access.Receipt{}, ErrInput
 	}
-	var v struct {
-		Template json.RawMessage `json:"template"`
-	}
-	_ = json.Unmarshal(d.JSON(), &v)
-	if len(v.Template) > 0 && string(v.Template) != "null" {
-		return access.Receipt{}, ErrInput
+	templateID, _ := roadTemplateRef(d)
+	if templateID != "" {
+		defer templateOperation(ctx, time.Now(), &err)
 	}
 	newID, k, e := command(p, "roads:metadata-put:v1", key)
 	if e != nil {
@@ -49,9 +48,16 @@ func (s Store) putMetadata(ctx context.Context, p access.Identity, id, key strin
 		body, _ = json.Marshal([]any{json.RawMessage(d.JSON()), reason})
 	}
 	var guard access.Effect
-	if editor {
+	if editor || templateID != "" {
 		guard = func(ctx context.Context, tx pgx.Tx, _ access.Resource) error {
-			return s.currentMetadataSection(ctx, tx, p, sub.ID, rev, "edit")
+			if editor {
+				if e := s.currentMetadataSection(ctx, tx, p, sub.ID, rev, "edit"); e != nil {
+					return e
+				}
+			} else if e := sectionPermission(ctx, tx, p, sub.ID, "edit"); e != nil {
+				return e
+			}
+			return validateRoadTemplate(ctx, tx, p, d)
 		}
 	}
 	return s.authority.Mutate(ctx, p, access.Mutation{Key: k, Action: action, ID: id, Kind: "metadata", Expected: expected, Body: body, Guard: guard}, func(ctx context.Context, tx pgx.Tx, r access.Resource) error {
@@ -108,16 +114,25 @@ func sectionPermission(ctx context.Context, tx pgx.Tx, p access.Identity, id, pe
 	return related(ctx, tx, p, road, permission)
 }
 func insertMetadata(ctx context.Context, tx pgx.Tx, p access.Identity, r access.Resource, section string, rev int64, raw []byte, state string, reasons ...string) error {
+	started := time.Now()
 	reason := ""
 	if len(reasons) > 0 {
 		reason = reasons[0]
 	}
 	i, a, _, _ := p.Authority()
-	if _, e := tx.Exec(ctx, `INSERT INTO routing.metadata_revisions(record_id,revision,section_id,section_revision,canonical_document,document_sha256,lifecycle,author_issuer,author_subject,reason) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`, r.ID, r.Revision, section, rev, raw, digest(raw), state, i, a, reason); e != nil {
-		return access.ErrUnavailable
+	d, e := metadata.DecodeRecord(bytes.NewReader(raw))
+	if e != nil {
+		return e
+	}
+	var templateID, templateRevision any
+	if id, rev := roadTemplateRef(d); id != "" {
+		templateID, templateRevision = id, rev
+	}
+	if _, e := tx.Exec(ctx, `INSERT INTO routing.metadata_revisions(record_id,revision,section_id,section_revision,canonical_document,document_sha256,lifecycle,author_issuer,author_subject,reason,template_id,template_revision) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`, r.ID, r.Revision, section, rev, raw, digest(raw), state, i, a, reason, templateID, templateRevision); e != nil {
+		return templateFailure(ctx, httpapi.RoutingTemplateInsert, started, e)
 	}
 	if _, e := tx.Exec(ctx, `UPDATE routing.metadata_records SET current_revision=$2 WHERE id=$1`, r.ID, r.Revision); e != nil {
-		return access.ErrUnavailable
+		return templateFailure(ctx, httpapi.RoutingTemplateHead, started, e)
 	}
 	return nil
 }

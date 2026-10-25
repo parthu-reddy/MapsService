@@ -52,9 +52,13 @@ retention, cancellation, credentials and conditional projection checks apply.
 The backend handler itself is an internal dispatch callback, not an admitted
 public endpoint.
 
-The pool currently projects bounded identity GET/HEAD responses. Its HTTP
-boundary does not support PMTiles byte ranges, gzip negotiation, independent
-CORS/preflight or streaming; those remain separate integration work. No new
+The pool projects bounded identity/gzip GET/HEAD and native public OPTIONS
+responses. It preserves safe wildcard CORS, encoding/Vary and representation-aware
+release validators. A complete identity PMTiles representation is buffered before
+single-range/If-Range projection; admission is rechecked before 304, 206 or
+preflight can escape. Cookie/authorization headers and credential response
+allowances remain excluded. Streaming and archives above 2 MiB remain unsupported.
+No new
 browser, main-product client, search adapter, distributed retention/reconstruction,
 physical-device, actual-source/India or full original scenario acceptance is
 established by this backend slice.
@@ -63,6 +67,8 @@ Run the scoped native inventory:
 
 ```sh
 python3 scripts/releasetiles/probe.py
+# For an explicitly reviewed transport continuation, retain its pre-edit baseline:
+python3 scripts/releasetiles/probe.py --transport-baseline <baseline-directory>
 ```
 
 It reuses the existing tiny archive packer and hash-locked asset builder, starts
@@ -82,3 +88,15 @@ Each passed run emits an independently auditable `manifest.json` with ID
 advance original work/scenario states. See the
 [owner record](../../phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/implementation.md#p13-w03-public-tile-adapter--23-october-2026)
 for current evidence and concurrent-proof limitations.
+
+The transport-baseline mode requires unchanged canonical predecessor manifests,
+exact retained pre-edit sources for every declared changed transport input, and
+fresh affected race/native checks. It cannot combine with regression reuse.
+The recorder versions historical proofs without treating them as new executions.
+
+The stable public `GET/HEAD {base}v1/sets/{release}/tiles/map.json` bootstrap
+projects `{version:1, assets:<asset-index-URL>, tilejson:<TileJSON-URL>}` from the
+already decoded immutable adapter. Neither request Host nor browser state chooses
+these URLs. It retains pool admission, validators, body budgets and no-fallback
+semantics; native switch/revocation checks exercise this entry in the existing
+root/subpath fixture. This bootstrap is distinct from activating the main product.

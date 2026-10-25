@@ -14,10 +14,14 @@ and cancellation cannot leave a partial head. SQL service privileges prohibit
 review mutation and cross-domain private reads.
 
 Accepted mappings preserve the durable road/section ID and scope/direction.
-Every source and target trace endpoint must remain within two metres of the
-other selected trace, with matching carriageway, grade and canonical direction.
-This policy applies to the existing bounded straight-edge catalog primitive;
-it is not an actual-engine curved-edge/fraction compatibility claim. Split and
+Every clipped source and target polyline segment must remain continuously
+covered by the other selected trace, with matching carriageway, grade and
+canonical/traversal direction. Native arc-length fractions clip the actual
+shape; endpoint chords cannot approve shortcuts, changed interiors or gaps.
+Coverage uses a conservative angular corridor bounded by two metres of spherical
+distance. Near misses can therefore require review at high latitudes even when
+their geodesic separation is below two metres. No wider admission is inferred.
+Split and
 merge mappings require an explicit reviewed selection. Deleted, ambiguous,
 reused-ID, changed-carriageway/grade and realigned associations remain quarantined.
 Quarantine retains the source graph/scope as review-required and records the
@@ -56,7 +60,12 @@ Domain transaction lock/statement deadlines and caller cancellation still apply.
   section and road because its context contains private binding geometry.
   `ImportMetadata` requires current edit permission on the existing subject and
   exact installed catalog/current matched binding. Imports cannot admit a graph,
-  create a subject or reinterpret old edge IDs.
+  create a subject or reinterpret old edge IDs. A template reference resolves only
+  through routing's immutable registry: the actor must currently have template
+  read access, the template must remain active, and the exact referenced revision
+  must validate the fields. Active historic revisions retain their original units
+  and meaning; the latest definition is never substituted. Transfers contain a
+  reference, never an imported definition, grant or approval.
 - Areas: `ExportAreaRecord` requires record and area export permissions. Its
   context is the selected canonical revision's geometry/coverage summary.
   `ImportAreaRecord` requires the exact current active validated area and any
@@ -76,11 +85,23 @@ can restore a revoked grant or retain exported data on the server after denial.
 Current authorization is held through export construction and commit. Duplicate
 receipt replay is an acknowledgement, never cached export content.
 
+Road import and binding correction check current section/road/template authority
+inside the mutation guard before both receipt lookup and new effects. The current
+matched section/catalogue remains locked through commit. Binding correction reads
+its original immutable record revision on replay and changes only the explicit
+subject revision. It validates the original template pin, creates a private draft
+and preserves earlier records/definitions. Revoked subject/template access and
+retirement refuse both fresh commands and identical-command retries without new
+effects. Existing permitted records/history/exports retain their immutable meaning
+after retirement; retirement does not rewrite or implicitly withdraw publication.
+
 ## Reusable checks and boundaries
 
 ```sh
 make metadata-corrections-test
 python3 scripts/implementation/regress_corrections.py
+python3 scripts/roadtemplates/verify.py --transfer --resume <prior-report.json>
+python3 scripts/roadtemplates/verify.py --transfer --curved-trace --resume <prior-report.json>
 ```
 
 The native composer accepts `--roads`, `--metadata`, and `--saved` report paths
@@ -91,7 +112,19 @@ separate from selective retries. Rendered sources are unchanged; existing browse
 proof retains its scope, with the changed Go closure receiving fresh foundation
 browser/CI checks.
 
-Actual engine/catalog bridging, authenticated product transfer/review UI and
+The template-transfer verifier reuses the existing road inventory/restart,
+15-group area metadata native superset, transfer schema, telemetry and scoped
+workflow/lifecycle/packaging runners. Exact-current database and permission
+prerequisites are reused; metadata primitives are covered once by the editor
+superset. Four actual PostgreSQL blocker orderings cover import/correction versus
+retirement. This is bounded domain evidence, with no rendered transfer journey.
+
+The curved-review continuation reuses the native bridge geometry in explicitly
+synthetic source/target graph aliases and the existing database/restart runner.
+It exercises shortcut refusal, unchanged-shape review, explicit private-draft
+correction and publication; it does not build or approve a new engine graph.
+
+General actual engine/catalog upgrade bridging, authenticated product transfer/review UI and
 HTTP disconnects, distributed caches, operator job/release orchestration, full
 original scenarios, actual sources/India, physical devices and production remain
 open. No new human upload, paid infrastructure or whole-unit lessons is due.

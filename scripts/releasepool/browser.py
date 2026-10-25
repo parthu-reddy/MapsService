@@ -8,11 +8,12 @@ from owned_process import run as owned_run,install_cancellation
 PROJECTS=['chromium-desktop','firefox-desktop','webkit-desktop','chromium-android-emulated','webkit-ios-emulated']
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
- ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--base',default='/',choices=['/','/maps-service/']);ap.add_argument('--project',choices=PROJECTS,action='append');ap.add_argument('--grep');a=ap.parse_args()
+ ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--base',default='/',choices=['/','/maps-service/']);ap.add_argument('--project',choices=PROJECTS,action='append');ap.add_argument('--grep');ap.add_argument('--workspace',action='store_true');a=ap.parse_args()
  rid=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');out=ROOT/'evidence/P13/pool-browser'/rid;out.mkdir(parents=True);runtime=ROOT/'.tools/P13/pool-browser'/rid;runtime.mkdir(parents=True);assets=runtime/'assets';assets.mkdir()
- report=dict(status='running',started_at_utc=dt.datetime.now(dt.timezone.utc).isoformat(),commands=[],errors=[],selection=dict(base=a.base,projects=a.project or PROJECTS,grep=a.grep,kind='selective' if a.project or a.grep else 'full_pool_inventory'),scope='Rendered standalone TypeScript release-pinned MapLibre synthetic GeoJSON/style fixture, real Go coordinator, old/new sessions, uncached area, route/search fixture results, conditionals, expiry/reload and raw credential observations. Publisher controls and expiry clock are isolated test faults, not product identity/publication. No native MVT/glyph/Nominatim integration, physical-device or full original/production acceptance.',production_ready=False)
+ report=dict(status='running',started_at_utc=dt.datetime.now(dt.timezone.utc).isoformat(),commands=[],errors=[],selection=dict(base=a.base,projects=a.project or PROJECTS,grep=a.grep,kind='selective' if a.project or a.grep else 'full_pool_inventory',workspace=a.workspace),scope='Rendered standalone TypeScript release-pinned MapLibre synthetic GeoJSON/style fixture, real Go coordinator, old/new sessions, uncached area, route/search fixture results, conditionals, expiry/reload and raw credential observations. Publisher controls and expiry clock are isolated test faults, not product identity/publication. No native MVT/glyph/Nominatim integration, physical-device or full original/production acceptance.',production_ready=False)
  env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'),PLAYWRIGHT_BROWSERS_PATH=str(ROOT/'.tools/playwright-browsers'),npm_config_cache=str(ROOT/'.tools/npm-cache'),MAPS_E2E_RUN_DIR=str(out))
- files=[Path(__file__),ROOT/'scripts/dev/owned_process.py',ROOT/'go.mod',ROOT/'go.sum',ROOT/'apps/web/package.json',ROOT/'apps/web/package-lock.json',ROOT/'tests/e2e/package.json',ROOT/'tests/e2e/package-lock.json',ROOT/'tests/e2e/playwright.config.ts',ROOT/'tests/e2e/releasepool.config.ts']+[p for folder in ['internal/releasepool','internal/releases','examples/release-pinned-client','tests/e2e/releasepool'] for p in (ROOT/folder).rglob('*') if p.is_file()]
+ files=[Path(__file__),ROOT/'scripts/dev/owned_process.py',ROOT/'apps/web/src/map/release.ts',ROOT/'go.mod',ROOT/'go.sum',ROOT/'apps/web/package.json',ROOT/'apps/web/package-lock.json',ROOT/'tests/e2e/package.json',ROOT/'tests/e2e/package-lock.json',ROOT/'tests/e2e/playwright.config.ts',ROOT/'tests/e2e/releasepool.config.ts']+[p for folder in ['internal/releasepool','internal/releases','examples/release-pinned-client','tests/e2e/releasepool'] for p in (ROOT/folder).rglob('*') if p.is_file()]
+ files += [ROOT/'tests/fixtures/workflows/replay.json',ROOT/'tests/fixtures/savedroutes/native-directions.json',ROOT/'apps/web/vite.config.ts',ROOT/'apps/web/tsconfig.json',ROOT/'apps/web/index.html',ROOT/'scripts/dev/maplibre-assets.mjs',ROOT/'tests/e2e/release-workspace.config.ts'] + [p for p in (ROOT/'apps/web/src').rglob('*') if p.is_file()]
  inputs={str(p.relative_to(ROOT)):sha(p) for p in files};report['inputs_sha256']=inputs
  for n in inputs:
   p=out/'inputs'/(n+'.snapshot');p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes((ROOT/n).read_bytes())
@@ -32,11 +33,20 @@ def main():
   for package in ['typescript','maplibre-gl']:
    installed=json.loads((pkg/'node_modules'/package/'package.json').read_text());declared=json.loads((pkg/'package.json').read_text());version={**declared.get('dependencies',{}),**declared.get('devDependencies',{})}[package]
    if installed['version']!=version:raise ValueError('Pinned package mismatch '+package)
-  tsconfig=dict(compilerOptions=dict(target='ES2022',module='ES2022',moduleResolution='bundler',strict=True,skipLibCheck=True,lib=['ES2022','DOM'],rootDir=str(ROOT/'examples/release-pinned-client'),outDir=str(assets),paths={'maplibre-gl':[str(pkg/'node_modules/maplibre-gl/dist/maplibre-gl.d.ts')]}),include=[str(ROOT/'examples/release-pinned-client/*.ts')])
-  (runtime/'tsconfig.json').write_text(json.dumps(tsconfig,indent=2)+'\n');call('client-typecheck-build',['node',pkg/'node_modules/typescript/bin/tsc','--project',runtime/'tsconfig.json'])
-  shutil.copyfile(ROOT/'examples/release-pinned-client/index.html',assets/'index.html')
+  if a.workspace:
+   env.update(VITE_PUBLIC_RELEASE_BASE=a.base,MAPS_PUBLIC_BASE=a.base,MAPS_POOL_WORKSPACE='1',MAPS_POOL_REPLAY=str(ROOT/'tests/fixtures/workflows/replay.json'),MAPS_POOL_DIRECTIONS=str(ROOT/'tests/fixtures/savedroutes/native-directions.json'))
+   report['scope']='Actual opt-in React workspace using one release client for map assets, rendered search/detail and route controls, style/retry and explicit reload. Real Go coordinator; synthetic GeoJSON/asset index and immutable native public search/directions replay. No new native service, product identity/default mounting, postal/private composition, source/India/device/production acceptance.'
+   call('client-typecheck',['npm','--prefix',pkg,'run','typecheck'])
+   call('client-build',['node',pkg/'node_modules/vite/bin/vite.js','build',pkg,'--config',pkg/'vite.config.ts','--outDir',assets])
+  else:
+   tsconfig=dict(compilerOptions=dict(target='ES2022',module='ES2022',moduleResolution='bundler',strict=True,skipLibCheck=True,lib=['ES2022','DOM'],rootDir=str(ROOT),outDir=str(assets),paths={'maplibre-gl':[str(pkg/'node_modules/maplibre-gl/dist/maplibre-gl.d.ts')]}),include=[str(ROOT/'examples/release-pinned-client/*.ts')])
+   (runtime/'tsconfig.json').write_text(json.dumps(tsconfig,indent=2)+'\n');call('client-typecheck-build',['node',pkg/'node_modules/typescript/bin/tsc','--project',runtime/'tsconfig.json'])
+   shutil.copyfile(ROOT/'examples/release-pinned-client/index.html',assets/'index.html')
+   for p in (assets/'examples/release-pinned-client').glob('*.js'):shutil.copyfile(p,assets/p.name)
+   # Preserve the shared module's relative import path from /client.js.
+   (assets/'client.js').write_text("export * from './apps/web/src/map/release.js';\n")
   call('build-fixture',[go,'test','-tags','integration','-c','-o',runtime/'pools.test','./internal/releasepool'])
-  report['build_sha256']={str(p.relative_to(runtime)):sha(p) for p in [runtime/'pools.test',*assets.glob('*')]}
+  report['build_sha256']={str(p.relative_to(runtime)):sha(p) for p in [runtime/'pools.test',*[p for p in assets.rglob('*') if p.is_file()]]}
   with socket.socket() as listener:listener.bind(('127.0.0.1',0));port=listener.getsockname()[1]
   origin='http://127.0.0.1:'+str(port)
   env.update(MAPS_POOL_BROWSER_FIXTURE='owned-disposable',MAPS_POOL_BASE=a.base,MAPS_POOL_BROWSER_LISTEN='127.0.0.1:'+str(port),MAPS_POOL_BROWSER_ASSETS=str(assets),MAPS_POOL_MAPLIBRE=str(pkg/'node_modules/maplibre-gl/dist'),MAPS_POOL_REQUEST_LOG=str(out/'ingress.jsonl'),MAPS_POOL_BROWSER_ORIGIN=origin)
@@ -51,7 +61,7 @@ def main():
   else:raise ValueError('Fixture readiness timeout')
   cli=e2e/'node_modules/@playwright/test/cli.js';report['browser_revisions']=json.loads((e2e/'node_modules/playwright-core/browsers.json').read_text())
   call('pinned-browser-install',['node',cli,'install',*sorted({p.split('-')[0] for p in a.project})] if a.project else ['node',cli,'install','chromium','firefox','webkit'],timeout=240)
-  argv=['node',cli,'test','--config',e2e/'releasepool.config.ts']
+  argv=['node',cli,'test','--config',e2e/('release-workspace.config.ts' if a.workspace else 'releasepool.config.ts')]
   for project in a.project or []:argv+=['--project',project]
   if a.grep:argv+=['--grep',a.grep]
   call('browser',argv,timeout=650)

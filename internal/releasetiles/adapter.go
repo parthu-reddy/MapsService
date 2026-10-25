@@ -179,6 +179,15 @@ func New(parent context.Context, c Config) (*Adapter, error) {
 		}
 		req.URL = &path
 		switch {
+		case r.URL.Path == "/map.json" && r.URL.RawPath == "" && r.URL.RawQuery == "":
+			if r.Method != http.MethodGet && r.Method != http.MethodHead {
+				w.WriteHeader(http.StatusMethodNotAllowed)
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			if r.Method == http.MethodGet {
+				_ = json.NewEncoder(w).Encode(map[string]any{"version": 1, "assets": a.assets + "release.json", "tilejson": a.tileJSON})
+			}
 		case strings.HasPrefix(r.URL.Path, "/public/"+public.Revision()+"/"):
 			public.ServeHTTP(w, req)
 		case strings.HasPrefix(r.URL.Path, "/assets/"+assets.Revision()+"/"):

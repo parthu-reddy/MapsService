@@ -16,7 +16,7 @@ func TestMigrationCatalogue(t *testing.T) {
 		}
 	}
 	migrations, err := load(files)
-	if err != nil || len(migrations) != 25 || migrations[0].version != 1 || len(migrations[0].checksum) != 64 {
+	if err != nil || len(migrations) != 26 || migrations[0].version != 1 || len(migrations[0].checksum) != 64 {
 		t.Fatal("embedded catalogue invalid")
 	}
 }

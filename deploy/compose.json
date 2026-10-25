@@ -133,7 +133,7 @@
     },
     "database": {
       "image": "${MAPS_POSTGIS_IMAGE:?pinned database required}",
-      "platform": "linux/amd64",
+      "platform": "linux/arm64",
       "mem_limit": "768m",
       "cpus": 1,
       "pids_limit": 256,

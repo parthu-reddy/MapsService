@@ -13,15 +13,33 @@ import (
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/metadata"
+	"mapsservice.local/maps/internal/platform/httpapi"
 )
 
 // MetadataHandler is an opt-in, routing-owned adapter. Production binaries do
 // not mount it. No spatial template registry or request-derived actor is used.
 func MetadataHandler(s Store, resolve func(*http.Request) access.Identity) http.Handler {
-	return metadata.EditorHandler(roadEditor{s}, nil, "/api/v1/road-metadata/", "sections", resolve)
+	return metadata.EditorHandler(roadEditor{s}, roadEditor{s}, "/api/v1/road-metadata/", "sections", resolve)
 }
 
 type roadEditor struct{ Store }
+
+func (s roadEditor) ListTemplates(c context.Context, p access.Identity, after string) (out metadata.Page, e error) {
+	defer func() { e = editorError(e) }()
+	return s.Store.ListTemplates(c, p, after)
+}
+func (s roadEditor) ReadTemplate(c context.Context, p access.Identity, id string, rev int64) (out metadata.Template, e error) {
+	defer func() { e = editorError(e) }()
+	return s.Store.ReadTemplate(c, p, id, rev)
+}
+func (s roadEditor) CreateTemplate(c context.Context, p access.Identity, key string, t metadata.Template) (out access.Receipt, e error) {
+	defer func() { e = editorError(e) }()
+	return s.Store.CreateTemplate(c, p, key, t)
+}
+func (s roadEditor) ReviseTemplate(c context.Context, p access.Identity, id, key string, rev int64, t metadata.Template, retired bool) (out access.Receipt, e error) {
+	defer func() { e = editorError(e) }()
+	return s.Store.ReviseTemplate(c, p, id, key, rev, t, retired)
+}
 
 func editorError(e error) error {
 	switch {
@@ -94,12 +112,18 @@ func (s roadEditor) Withdraw(c context.Context, p access.Identity, id, k string,
 	return s.publishMetadata(c, p, id, k, rev, false, reason, true)
 }
 func loadEditorRecord(ctx context.Context, tx pgx.Tx, id string, rev int64) (metadata.Snapshot, error) {
+	started := time.Now()
 	var out metadata.Snapshot
 	var raw []byte
+	var tmpl []byte
+	var templateHash *string
 	var hash string
-	e := tx.QueryRow(ctx, `SELECT v.canonical_document,v.document_sha256,v.revision,v.lifecycle,v.author_issuer,v.author_subject,to_char(v.recorded_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),v.reason FROM routing.metadata_records o JOIN routing.metadata_revisions v ON v.record_id=o.id AND v.revision=CASE WHEN $2::bigint=0 THEN o.current_revision ELSE $2 END WHERE o.id=$1`, id, rev).Scan(&raw, &hash, &out.Revision, &out.Lifecycle, &out.AuthorIssuer, &out.AuthorSubject, &out.RecordedAt, &out.Reason)
+	e := tx.QueryRow(ctx, `SELECT v.canonical_document,v.document_sha256,v.revision,v.lifecycle,v.author_issuer,v.author_subject,to_char(v.recorded_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),v.reason,t.canonical_document,t.document_sha256 FROM routing.metadata_records o JOIN routing.metadata_revisions v ON v.record_id=o.id AND v.revision=CASE WHEN $2::bigint=0 THEN o.current_revision ELSE $2 END LEFT JOIN routing.metadata_template_revisions t ON (t.template_id,t.revision)=(v.template_id,v.template_revision) WHERE o.id=$1`, id, rev).Scan(&raw, &hash, &out.Revision, &out.Lifecycle, &out.AuthorIssuer, &out.AuthorSubject, &out.RecordedAt, &out.Reason, &tmpl, &templateHash)
 	if e != nil {
-		return out, access.ErrNotFound
+		if errors.Is(e, pgx.ErrNoRows) {
+			return out, access.ErrNotFound
+		}
+		return out, templateFailure(ctx, httpapi.RoutingTemplateRead, started, e)
 	}
 	if digest(raw) != hash {
 		return metadata.Snapshot{}, access.ErrUnavailable
@@ -107,6 +131,13 @@ func loadEditorRecord(ctx context.Context, tx pgx.Tx, id string, rev int64) (met
 	out.Document, e = metadata.DecodeRecord(bytes.NewReader(raw))
 	if e != nil {
 		return metadata.Snapshot{}, access.ErrUnavailable
+	}
+	if templateHash != nil {
+		t, e := decodeRoadTemplate(ctx, tmpl, *templateHash)
+		if e != nil {
+			return metadata.Snapshot{}, e
+		}
+		out.Template = &t
 	}
 	return out, nil
 }
@@ -148,29 +179,24 @@ func (s roadEditor) ListRecords(c context.Context, p access.Identity, id, after 
 	if !uuid.MatchString(id) || after != "" && !uuid.MatchString(after) {
 		return out, ErrInput
 	}
-	e = s.authority.Apply(c, p, "read", id, 0, func(c context.Context, tx pgx.Tx, r access.Resource) error {
+	e = s.authority.PageWhereFor(c, p, id, after, 21, `r.kind='metadata' AND EXISTS(SELECT FROM routing.metadata_records o JOIN routing.metadata_revisions v ON (v.record_id,v.revision)=(o.id,o.current_revision) WHERE o.id=r.id AND v.section_id=$6 AND v.section_revision=$7)`, func(c context.Context, tx pgx.Tx, r access.Resource) error {
 		if r.Kind != "road_section" {
 			return access.ErrNotFound
 		}
-		if e := s.currentMetadataSection(c, tx, p, id, r.Revision, "read"); e != nil {
-			return e
-		}
-		// PageWhere enforces each record's current read permission in addition to the
-		// subject's permission. The locked section remains live during the projection.
-		return s.authority.PageWhere(c, p, after, 21, `r.kind='metadata' AND EXISTS(SELECT FROM routing.metadata_records o JOIN routing.metadata_revisions v ON (v.record_id,v.revision)=(o.id,o.current_revision) WHERE o.id=r.id AND v.section_id=$6 AND v.section_revision=$7)`, []any{id, r.Revision}, func(c context.Context, tx pgx.Tx, rs []access.Resource) error {
-			for _, r := range rs {
-				if len(out.Items) == 20 {
-					out.NextAfter = out.Items[19].ID
-					break
-				}
-				v, e := loadEditorRecord(c, tx, r.ID, 0)
-				if e != nil {
-					return e
-				}
-				out.Items = append(out.Items, metadata.Item{ID: r.ID, Revision: r.Revision, Lifecycle: v.Lifecycle})
+		return s.currentMetadataSection(c, tx, p, id, r.Revision, "read")
+	}, func(c context.Context, tx pgx.Tx, rs []access.Resource) error {
+		for _, r := range rs {
+			if len(out.Items) == 20 {
+				out.NextAfter = out.Items[19].ID
+				break
 			}
-			return nil
-		})
+			v, e := loadEditorRecord(c, tx, r.ID, 0)
+			if e != nil {
+				return e
+			}
+			out.Items = append(out.Items, metadata.Item{ID: r.ID, Revision: r.Revision, Lifecycle: v.Lifecycle})
+		}
+		return nil
 	})
 	if e != nil {
 		return metadata.Page{}, e

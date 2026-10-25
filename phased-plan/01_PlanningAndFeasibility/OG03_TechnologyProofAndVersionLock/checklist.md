@@ -7,6 +7,12 @@
 
 ## Verified supporting work
 
+- [x] Current local native ARM64 default: immutable archive restore and image identity, SQL/Martin, database/domain/authority/recovery, four selected Chromium editor journeys, eight lifecycle/current CI and five packaging cases pass at original bounds. Existing data/resources and original AMD64 compatibility/production candidates preserved.
+- [x] Canonical native source continuation: 95 exact predecessor continuations, all prior bytes and the failed attempt retained; [receipt](../../../evidence/P02/postgis-native-acceptance/20261024T033535.437922Z/receipt.json).
+- Final all-supported-proof integrity status is recorded in the report linked by `native_postgis_final_evidence` in execution state; check that report before treating this supporting correction as fully verified.
+
+- [x] Supporting 24 October architecture diagnosis: an isolated official-package native ARM64 candidate and the existing emulated AMD64 image both pass the same 15 current metadata inventories/restart and original SQL oracles. Exact package/base/binary/source evidence retained; default pins unchanged. This does not admit the new image or establish a general performance ratio/timeout cause.
+
 - [x] Verify the user-started Docker daemon; preserve previous unavailable-engine evidence.
 - [x] Install checksum-pinned local Go SDK and execute native/macOS, native/Linux arm64 and emulated/Linux amd64 compiler/runtime smoke cells.
 - [x] Resolve four core engine images to immutable index/platform digests, with unsupported native PostGIS arm64 explicit.

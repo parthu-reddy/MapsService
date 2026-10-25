@@ -86,6 +86,11 @@ func runSelectionHTTP(t *testing.T, ctx context.Context, admin *pgx.Conn, pool *
 		principal = nil
 		call("GET", "catalog", "", "", 401)
 	})
+	// Complete the exact native-owner inventory before the browser fixture adds
+	// independently authored templates under its existing fixed principal.
+	t.Run("RoutingTemplatesOwnershipAdmissionAndRecovery", func(t *testing.T) {
+		runRoadTemplates(t, ctx, admin, pool, NewStore(pool, c), a, b)
+	})
 	if os.Getenv("MAPS_ROAD_SELECTION_HOLD") != "owned" {
 		return
 	}

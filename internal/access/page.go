@@ -2,7 +2,10 @@ package access
 
 import (
 	"context"
+	"errors"
 	"github.com/jackc/pgx/v5"
+	"mapsservice.local/maps/internal/platform/httpapi"
+	"time"
 )
 
 // Page selects only visible IDs before LIMIT, then holds their shared authority
@@ -26,6 +29,60 @@ func (s Store) PageWhere(ctx context.Context, p Identity, after string, limit in
 		return err
 	}
 	defer rollback(tx)
+	if err = s.pageWhere(ctx, tx, a, after, limit, predicate, args, effect); err != nil {
+		return err
+	}
+	return commit(ctx, tx, a)
+}
+
+// PageWhereFor authorizes a parent read, runs its trusted guard, then pages its
+// children on the same connection and transaction. Parent/actor/child locks live
+// through projection and commit. The static predicate binds parent ID/revision
+// at $6/$7; it must not contain request-derived SQL. Buffer results until success.
+func (s Store) PageWhereFor(ctx context.Context, p Identity, id, after string, limit int, predicate string, guard Effect, effect func(context.Context, pgx.Tx, []Resource) error) (err error) {
+	if limit < 1 || limit > 50 {
+		return ErrDenied
+	}
+	started, stage := time.Now(), httpapi.AuthorityPageBegin
+	defer func() {
+		if errors.Is(err, ErrUnavailable) || ctx.Err() != nil {
+			cause := err
+			if ctx.Err() != nil {
+				cause = ctx.Err()
+			}
+			httpapi.DependencyFailure(ctx, stage, started, cause)
+		}
+	}()
+	tx, a, err := s.begin(ctx, p)
+	if err != nil {
+		return err
+	}
+	defer rollback(tx)
+	stage = httpapi.AuthorityPageSubject
+	r, err := s.authorize(ctx, tx, a, "read", id)
+	if err != nil {
+		return err
+	}
+	stage = httpapi.AuthorityPageGuard
+	if guard != nil {
+		if err = guard(ctx, tx, r); err != nil {
+			return err
+		}
+	}
+	stage = httpapi.AuthorityPageProjection
+	if err = s.pageWhere(ctx, tx, a, after, limit, predicate, []any{r.ID, r.Revision}, effect); err != nil {
+		return err
+	}
+	stage = httpapi.AuthorityPageCommit
+	return commit(ctx, tx, a)
+}
+
+func (s Store) pageWhere(ctx context.Context, tx pgx.Tx, a actor, after string, limit int, predicate string, args []any, effect func(context.Context, pgx.Tx, []Resource) error) error {
+	started := time.Now()
+	unavailable := func(stage httpapi.DiagnosticStage, err error) error {
+		httpapi.DependencyFailure(ctx, stage, started, err)
+		return ErrUnavailable
+	}
 	active := a.active && a.subject != ""
 	params := append([]any{after, active, a.issuer, a.subject, limit}, args...)
 	rows, err := tx.Query(ctx, s.sql(`SELECT r.id::text,r.kind,r.owner_issuer,r.owner_subject,r.visibility,r.publication,r.revision,r.epoch
@@ -35,21 +92,21 @@ func (s Store) PageWhere(ctx context.Context, p Identity, after string, limit in
 	 WHERE g.resource_id=r.id AND g.issuer=$3 AND g.subject=$4 AND 'read'=ANY(g.permissions)))))
 	 ORDER BY r.id LIMIT $5 FOR SHARE OF r`), params...)
 	if err != nil {
-		return ErrUnavailable
+		return unavailable(httpapi.AuthorityPageQuery, err)
 	}
 	items := []Resource{}
 	for rows.Next() {
 		var r Resource
 		if err = rows.Scan(&r.ID, &r.Kind, &r.OwnerIssuer, &r.OwnerSubject, &r.Visibility, &r.Publication, &r.Revision, &r.Epoch); err != nil {
 			rows.Close()
-			return ErrUnavailable
+			return unavailable(httpapi.AuthorityPageScan, err)
 		}
 		items = append(items, r)
 	}
 	err = rows.Err()
 	rows.Close()
 	if err != nil {
-		return ErrUnavailable
+		return unavailable(httpapi.AuthorityPageScan, err)
 	}
 	// A revoke may have won a row lock after the candidate scan's snapshot.
 	// Re-read each grant after acquiring locks; hidden candidates are omitted.
@@ -59,18 +116,18 @@ func (s Store) PageWhere(ctx context.Context, p Identity, after string, limit in
 		if active {
 			err = tx.QueryRow(ctx, s.sql(`SELECT permissions FROM spatial.resource_grants WHERE resource_id=$1 AND issuer=$2 AND subject=$3`), r.ID, a.issuer, a.subject).Scan(&grants)
 			if err != nil && err != pgx.ErrNoRows {
-				return ErrUnavailable
+				return unavailable(httpapi.AuthorityPageRecheck, err)
 			}
 		}
 		if !allowed(a, "read", r, grants) {
 			// Do not return a short/empty page and silently lose later visible
 			// records when a revoke wins a candidate lock. Retry a fresh page.
-			return ErrUnavailable
+			return unavailable(httpapi.AuthorityPageRecheck, ErrUnavailable)
 		}
 		visible = append(visible, r)
 	}
 	if err = effect(ctx, tx, visible); err != nil {
 		return err
 	}
-	return commit(ctx, tx, a)
+	return nil
 }

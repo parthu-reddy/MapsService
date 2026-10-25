@@ -105,7 +105,7 @@ def main():
   call('network' ,['docker','network','create','--internal','--label',label,network]);owned.append(('network',network))
   # Dedicated labelled volume survives the owned stop/restart, then is removed.
   call('database-volume',['docker','volume','create','--label',label,prefix+'-data']);owned.append(('volume',prefix+'-data'))
-  dbargs=common(prefix+'-db',network,'768m','linux/amd64');dbargs.remove('--cap-drop');dbargs.remove('ALL')
+  dbargs=common(prefix+'-db',network,'768m','linux/arm64');dbargs.remove('--cap-drop');dbargs.remove('ALL')
   call('database',dbargs+['--detach','--mount','type=volume,src='+prefix+'-data,dst=/var/lib/postgresql','--tmpfs','/var/run/postgresql:rw,size=8m','--env','POSTGRES_DB=maps','--env','POSTGRES_USER=maps_bootstrap','--env','POSTGRES_PASSWORD_FILE=/run/secrets/database_password','--mount','type=bind,src='+str(private/'database_password')+',dst=/run/secrets/database_password,readonly',dbimage])
   for worker in ['g4','matrix','isochrones','match','optimise']:
    call('serve-'+worker,common(prefix+'-'+worker,network,memory='256m')+['--detach','--mount','type=bind,src='+str(graph)+',dst=/data,readonly','--mount','type=bind,src='+str(runtime/'maps-graph')+',dst=/maps-graph,readonly',image,'/maps-graph','serve','--root','/data','--listen','0.0.0.0:8792'])

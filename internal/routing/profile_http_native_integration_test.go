@@ -4,6 +4,8 @@ package routing
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -19,6 +21,8 @@ import (
 	"mapsservice.local/maps/internal/platform/database"
 	"mapsservice.local/maps/internal/platform/httpapi"
 	"mapsservice.local/maps/internal/platform/server"
+	"mapsservice.local/maps/internal/releasegraph"
+	"mapsservice.local/maps/internal/releases"
 	"mapsservice.local/maps/internal/routinggraph"
 )
 
@@ -179,6 +183,9 @@ func profileHTTP(t *testing.T, ctx context.Context, pool *routinggraph.Pool, gat
 		b, _ := json.Marshal(q)
 		return string(b)
 	}
+	t.Run("P13ReleaseGraphAdapterBindsLiveCandidate", func(t *testing.T) {
+		nativeReleaseGraphAdapter(t, ctx, pool, coverage, gate, lease, body(corpus.Cases[0]))
+	})
 	t.Run("W04AllCorpusRequestsPassCoveredHTTPSAPI", func(t *testing.T) {
 		for _, c := range corpus.Cases {
 			status, code := 200, ""
@@ -305,4 +312,92 @@ func profileHTTP(t *testing.T, ctx context.Context, pool *routinggraph.Pool, gat
 		return
 	}
 	t.Logf("profile_https_observations=%d", len(rows))
+}
+
+func releaseGraphDigest(value string) string {
+	sum := sha256.Sum256([]byte(value))
+	return hex.EncodeToString(sum[:])
+}
+
+// nativeReleaseGraphAdapter uses the same owned Valhalla, complete profile
+// corpus and PostGIS coverage as the surrounding P09 profile proof. It adds no
+// second routing API or fixture: the release adapter simply projects the
+// existing candidate handler under its two public operation names.
+func nativeReleaseGraphAdapter(t *testing.T, ctx context.Context, pool *routinggraph.Pool, coverage *Coverage, gate *routinggraph.ProfileGate, lease routinggraph.Lease, directionBody string) {
+	t.Helper()
+	candidate := releasegraph.Context{GraphRelease: lease.GraphRelease, ProfileRelease: lease.ProfileRelease, CoverageSnapshot: coverage.id, ProfileGate: gate.Release()}
+	payloads, err := releasegraph.DescriptorPayloads(candidate)
+	if err != nil {
+		t.Fatal(err)
+	}
+	components := map[string]releases.Ref{}
+	for _, kind := range []string{"coverage_source", "postal_source", "map_source", "search_source", "coverage", "postal", "adjacency", "tile_schema", "tiles", "glyphs", "sprite_json", "sprite_png", "style", "profiles", "graph", "templates", "metadata", "bindings", "controls", "search", "poi"} {
+		components[kind] = releases.Ref{Release: "native_" + kind, SHA256: releaseGraphDigest(kind)}
+	}
+	manifest := releases.Manifest{Version: 1, Name: "native_release_graph", Components: components, SkewEvidenceSHA256: releaseGraphDigest("native-release-graph-skew")}
+	requires := map[string][]string{
+		"profiles": {},
+		"graph":    {"map_source", "profiles", "coverage"},
+		"bindings": {"graph", "profiles", "metadata"},
+		"controls": {"graph", "profiles", "bindings"},
+	}
+	descriptors := map[string][]byte{}
+	for _, kind := range []string{"profiles", "graph", "bindings", "controls"} {
+		artifact := releases.Artifact{Version: 1, Kind: kind, Release: manifest.Components[kind].Release, PayloadSHA256: releaseGraphDigest(string(payloads[kind])), Requires: map[string]releases.Ref{}}
+		for _, dependency := range requires[kind] {
+			artifact.Requires[dependency] = manifest.Components[dependency]
+		}
+		raw, err := json.Marshal(artifact)
+		if err != nil {
+			t.Fatal(err)
+		}
+		descriptors[kind] = raw
+		ref := manifest.Components[kind]
+		ref.SHA256 = releaseGraphDigest(string(raw))
+		manifest.Components[kind] = ref
+	}
+	adapter, err := releasegraph.New(ctx, releasegraph.Config{
+		Manifest:    manifest,
+		Descriptors: descriptors,
+		Context:     candidate,
+		Handler:     DirectionsCandidateHandler(pool, coverage, gate),
+		Probe: func(probe context.Context) error {
+			pinned, err := pool.Pin(candidate.GraphRelease)
+			if err != nil {
+				return err
+			}
+			_, err = pinned.Check(probe)
+			return err
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	backend := adapter.Backend()
+	capabilities := httptest.NewRecorder()
+	backend.Handler.ServeHTTP(capabilities, httptest.NewRequest(http.MethodGet, "/capabilities", nil))
+	if capabilities.Code != http.StatusOK || !strings.Contains(capabilities.Body.String(), candidate.CoverageSnapshot) || !strings.Contains(capabilities.Body.String(), candidate.ProfileGate) {
+		t.Fatalf("capabilities=%d %s", capabilities.Code, capabilities.Body.String())
+	}
+	directions := httptest.NewRecorder()
+	directionRequest := httptest.NewRequest(http.MethodPost, "/directions", strings.NewReader(directionBody))
+	directionRequest.Header.Set("Content-Type", "application/json")
+	backend.Handler.ServeHTTP(directions, directionRequest)
+	var result DirectionSet
+	if directions.Code != http.StatusOK || json.Unmarshal(directions.Body.Bytes(), &result) != nil || len(result.Routes) == 0 || result.CoverageSnapshot != candidate.CoverageSnapshot || result.ProfileGate != candidate.ProfileGate || result.Routes[0].GraphRelease != candidate.GraphRelease {
+		t.Fatalf("directions=%d %s", directions.Code, directions.Body.String())
+	}
+	for _, path := range []string{"/api/v1/routes/directions", "/directions?unexpected=1", "/private"} {
+		w := httptest.NewRecorder()
+		backend.Handler.ServeHTTP(w, httptest.NewRequest(http.MethodGet, path, nil))
+		if w.Code != http.StatusNotFound {
+			t.Fatalf("path=%s status=%d", path, w.Code)
+		}
+	}
+	backend.Close()
+	closed := httptest.NewRecorder()
+	backend.Handler.ServeHTTP(closed, httptest.NewRequest(http.MethodGet, "/capabilities", nil))
+	if closed.Code != http.StatusServiceUnavailable {
+		t.Fatal("closed adapter served", closed.Code)
+	}
 }

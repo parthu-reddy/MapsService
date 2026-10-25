@@ -14,7 +14,8 @@ NOTE=('Verified opt-in P10-W03 road-section metadata create/complete replacement
       'Current section revision, durable road access and exact configured native catalogue guard editor '
       'writes/reads; content edits return to private draft. Strong preconditions, exact-command lost-reply '
       'recovery, selection-change fencing and real database/process restart pass in tiny owned fixed-principal '
-      'fixtures. Routing templates remain explicitly unavailable. Product routes remain unmounted. '
+      'fixtures. Safe correlated dependency/stage diagnostics pass native telemetry privacy and fixture logging checks. '
+      'Routing templates remain explicitly unavailable. Product routes remain unmounted. '
       'Full original/authenticated/source/India/device/operator/production acceptance remains open.')
 CONTEXT=('Scoped road-authoring continuation with pre-edit source snapshots, current affected selector '
          'and area-editor browser matrices, road/native/restart, database/domain/CI/lifecycle/packaging proof. '

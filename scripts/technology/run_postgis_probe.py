@@ -2,6 +2,7 @@
 """Exercise pinned PostGIS and Martin in a bounded, isolated local experiment."""
 from pathlib import Path
 import datetime
+import argparse
 import base64
 import hashlib
 import json
@@ -29,6 +30,7 @@ def parse_probe_output(output):
 
 
 def main():
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--local-native',action='store_true',help='Use the immutable local ARM64 fixture PostGIS pin');args=parser.parse_args()
     run_id = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
     run = ROOT/'evidence/P02/postgis-martin'/run_id
     run.mkdir(parents=True)
@@ -38,6 +40,9 @@ def main():
     sql_path = ROOT/'experiments/P02/postgis-probe.sql'
     client_path = ROOT/'experiments/P02/http-probe-client.py'
     lock = json.loads(lock_path.read_text())
+    local_pins=ROOT/'config/toolchain/stack-images.json'
+    db_image=json.loads(local_pins.read_text())['postgis'] if args.local_native else lock['images']['postgis']['platforms']['linux/amd64']
+    db_platform='linux/arm64' if args.local_native else 'linux/amd64'
     label = 'mapsservice.p02.run='+run_id
     prefix = 'maps-p02-'+secrets.token_hex(5)
     network, db, martin = prefix+'-net', prefix+'-db', prefix+'-martin'
@@ -47,6 +52,10 @@ def main():
               'inputs_sha256':{str(p.relative_to(ROOT)):sha(p) for p in (lock_path,sql_path,client_path,Path(__file__))},
               'platforms':{'postgis':'linux/amd64 (emulated on local arm64)', 'martin':'linux/arm64 (native)'},
               'commands':commands, 'errors':errors, 'production_ready':False}
+    if args.local_native:
+        report['inputs_sha256'][str(local_pins.relative_to(ROOT))]=sha(local_pins)
+        report['platforms']['postgis']='linux/arm64 (native local fixture)'
+    report['database_image_pin']=db_image
 
     def command(name, argv, *, data=None, timeout=60, required=True):
         started = datetime.datetime.now(datetime.timezone.utc).isoformat()
@@ -81,9 +90,8 @@ def main():
         env_file = runtime/'database.env'
         env_file.write_text('POSTGRES_PASSWORD='+password+'\nPOSTGRES_DB=probe\n')
         env_file.chmod(0o600)
-        db_image = lock['images']['postgis']['platforms']['linux/amd64']
         command('start-db',['docker','run','--detach','--name',db,'--label',label,
-                           '--network',network,'--platform','linux/amd64','--memory','768m','--cpus','1',
+                           '--network',network,'--platform',db_platform,'--memory','768m','--cpus','1',
                            '--pids-limit','256','--tmpfs','/var/lib/postgresql:rw,size=536870912',
                            '--env-file',str(env_file),db_image],timeout=180)
         resources.append(('container',db))

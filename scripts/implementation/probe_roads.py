@@ -175,9 +175,9 @@ def main():
         if code:
             raise RuntimeError('Native integration failed; first attempt retained')
         expected=['CanonicalSelectionIdentityAndAtomicAudit','ConcurrentRetriesBodyActorAndOperationScopes','ScopeMatchingDirectionPointAndRepeatedPaths','CurrentAuthorityGrantsRevocationAndReplay','PreconditionsConcurrentEditsAndImmutableHistory','GraphSwitchAndReviewRequiredHistoricalSelection','ImmutableSQLDomainAndPublicationIsolation','RollbackCancellationOutboxAndRecovery','DurableSeedAndPoolRelease','EnrichmentPublicationConflictProvenanceAndBatchPagination','EnrichmentWithdrawalCorrectionAndCurrentPublisher','EnrichmentCancellationRecoveryAndSQLDomainIsolation','EnrichmentLongPathMeasuredBudgetAndExplicitContinuation','EnrichmentHTTPCurrentPublicationAfterPinnedPathBarrier','CorrectionReviewedGraph_split','CorrectionReviewedGraph_merge','CorrectionReviewedGraph_deleted','CorrectionReviewedGraph_realigned','CorrectionReviewedGraph_reused','CorrectionTransferIdempotencyAuthorityAndMalformed','CorrectionReviewConcurrencyRollbackCancellationAndSQLIsolation','CorrectionEnrichmentRechecksHeadBeforeProjection']
-        expected.append('SelectionHTTPAuthorityPinsExactScopeAndStrictWire')
+        expected.extend(['SelectionHTTPAuthorityPinsExactScopeAndStrictWire','RoutingTemplatesOwnershipAdmissionAndRecovery','CorrectionTemplateTransferAndAdmission'])
         if args.browser:expected.append('RenderedNativeRoadSelectionFixture')
-        if bridge: expected.append('NativeCurvedCatalogPersistenceAndExactPathMatch')
+        if bridge: expected.extend(['NativeCurvedCatalogPersistenceAndExactPathMatch','NativeCurvedBindingCorrectionAndRecovery'])
         if bridge and (bridge/'breadth.json').is_file(): expected.append('NativeBreadthCatalogPersistenceAndExactPathMatch')
         output=(run/'native-integration.stdout').read_text()
         if any('--- PASS: TestNativeRoads/'+name+' (' not in output for name in expected):

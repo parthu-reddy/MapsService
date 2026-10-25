@@ -108,6 +108,7 @@ func runNativeBridgePersistence(t *testing.T, ctx context.Context, admin *pgx.Co
 			runNativeBreadthPersistence(t, ctx, admin, pool, a)
 		})
 	}
+	t.Run("NativeCurvedBindingCorrectionAndRecovery", func(t *testing.T) { runNativeCurvedCorrections(t, ctx, admin, pool, a) })
 }
 
 type breadthStored struct {
@@ -175,6 +176,7 @@ func runNativeBridgeRecovery(t *testing.T, ctx context.Context, pool *pgxpool.Po
 	if os.Getenv("MAPS_NATIVE_ROAD_RESULTS") == "" {
 		return
 	}
+	runNativeCurvedCorrectionRecovery(t, ctx, pool, a)
 	var raw []byte
 	if e := pool.QueryRow(ctx, `SELECT private_value::text FROM routing.engineering_fixtures WHERE id='00000000-0000-4000-8000-000000000123'`).Scan(&raw); e != nil {
 		t.Fatal(e)

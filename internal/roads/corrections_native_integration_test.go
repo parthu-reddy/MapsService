@@ -399,9 +399,13 @@ func runCorrections(t *testing.T, ctx context.Context, admin *pgx.Conn, pool *pg
 			t.Fatal("leaked barrier lease")
 		}
 	})
+	t.Run("CorrectionTemplateTransferAndAdmission", func(t *testing.T) {
+		runTemplateTransfers(t, ctx, admin, pool)
+	})
 }
 
 func runCorrectionRecovery(t *testing.T, ctx context.Context, pool *pgxpool.Pool, a fixtureIdentity) {
+	runTemplateTransferRecovery(t, ctx, pool)
 	var raw []byte
 	if e := pool.QueryRow(ctx, `SELECT private_value::text FROM routing.engineering_fixtures WHERE id='00000000-0000-4000-8000-000000000122'`).Scan(&raw); e != nil {
 		t.Fatal(e)
