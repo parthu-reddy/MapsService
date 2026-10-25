@@ -423,6 +423,7 @@ type editorRecovery struct {
 	ID        string
 	Snapshot  metadata.Snapshot
 	History   metadata.History
+	Pages     []metadata.History
 	Revisions int
 	Events    int
 	Catalog   CatalogDocument
@@ -459,15 +460,46 @@ func captureRoadEditor(t *testing.T, c context.Context, admin *pgx.Conn, s Store
 			t.Fatal(e)
 		}
 		item := editorRecovery{ID: id, Snapshot: v, History: history, Catalog: s.catalog.doc, JSON: string(v.Document.JSON()), Versions: map[int64]string{}}
-		for _, entry := range history.Items {
-			snapshot, e := (roadEditor{s}).GetRevision(c, a, id, entry.Revision)
+		// Keep the original first-page oracle and additionally walk every cursor.
+		// The independently known head/count prevents a truncated capture from
+		// becoming its own successful restart expectation.
+		remaining := v.Revision
+		for page := history; ; {
+			want := min(int64(20), remaining)
+			if int64(len(page.Items)) != want || want < 1 {
+				t.Fatal("incomplete captured history page")
+			}
+			item.Pages = append(item.Pages, page)
+			for _, entry := range page.Items {
+				if entry.Revision != remaining {
+					t.Fatal("captured history order/gap", entry.Revision, remaining)
+				}
+				snapshot, e := (roadEditor{s}).GetRevision(c, a, id, entry.Revision)
+				if e != nil {
+					t.Fatal(e)
+				}
+				item.Versions[entry.Revision] = string(snapshot.Document.JSON())
+				remaining--
+			}
+			if remaining == 0 {
+				if page.NextBefore != 0 {
+					t.Fatal("captured terminal history cursor")
+				}
+				break
+			}
+			if page.NextBefore != remaining+1 {
+				t.Fatal("captured history continuation skipped or repeated a revision")
+			}
+			page, e = (roadEditor{s}).History(c, a, id, page.NextBefore, 20)
 			if e != nil {
 				t.Fatal(e)
 			}
-			item.Versions[entry.Revision] = string(snapshot.Document.JSON())
 		}
 		if e = admin.QueryRow(c, `SELECT (SELECT count(*) FROM routing.metadata_revisions WHERE record_id=$1),(SELECT count(*) FROM routing.permission_events WHERE resource_id=$1)`, id).Scan(&item.Revisions, &item.Events); e != nil {
 			t.Fatal(e)
+		}
+		if len(item.Versions) != item.Revisions || int64(item.Revisions) != v.Revision {
+			t.Fatal("captured history disagrees with independent SQL count")
 		}
 		values = append(values, item)
 	}
@@ -489,6 +521,7 @@ func recoverRoadEditor(t *testing.T, c context.Context, pool *pgxpool.Pool, a fi
 	if json.Unmarshal(raw, &values) != nil || len(values) < 3 {
 		t.Fatal("metadata recovery inventory")
 	}
+	pages, versions, multipage := 0, 0, 0
 	for _, item := range values {
 		s := NewStore(pool, mustCatalog(t, item.Catalog))
 		v, e := (roadEditor{s}).GetRevision(c, a, item.ID, 0)
@@ -507,11 +540,99 @@ func recoverRoadEditor(t *testing.T, c context.Context, pool *pgxpool.Pool, a fi
 		if e != nil || !bytes.Equal(actual, expected) {
 			t.Fatal("history changed after restart", e)
 		}
+		if len(item.Pages) == 0 || len(item.Versions) != item.Revisions || item.Versions[1] == "" {
+			t.Fatal("incomplete restart history oracle")
+		}
+		principal := access.Identity(a)
+		handler := MetadataHandler(s, func(*http.Request) access.Identity { return principal })
+		get := func(suffix string, want int) []byte {
+			t.Helper()
+			req := httptest.NewRequest("GET", "/api/v1/road-metadata/records/"+item.ID+suffix, nil).WithContext(c)
+			w := httptest.NewRecorder()
+			handler.ServeHTTP(w, req)
+			if w.Code != want || w.Header().Get("Cache-Control") != "private, no-store" || w.Header().Get("X-Content-Type-Options") != "nosniff" {
+				t.Fatal("restart history HTTP status/privacy", want, w.Code)
+			}
+			return w.Body.Bytes()
+		}
+		before := int64(0)
+		for _, page := range item.Pages {
+			var got metadata.History
+			if json.Unmarshal(get(fmt.Sprintf("/history?before=%d", before), 200), &got) != nil {
+				t.Fatal("invalid restart history response")
+			}
+			actual, _ := json.Marshal(got)
+			expected, _ := json.Marshal(page)
+			if !bytes.Equal(actual, expected) {
+				t.Fatal("history continuation changed after restart", before)
+			}
+			before = page.NextBefore
+			pages++
+		}
+		var tail metadata.History
+		if json.Unmarshal(get("/history?before=1", 200), &tail) != nil || len(tail.Items) != 0 || tail.NextBefore != 0 {
+			t.Fatal("restart terminal history page")
+		}
+		var oldest struct {
+			Document string `json:"document_json"`
+			Revision int64  `json:"revision"`
+		}
+		if json.Unmarshal(get("/1", 200), &oldest) != nil || oldest.Revision != 1 || oldest.Document != item.Versions[1] {
+			t.Fatal("oldest HTTP snapshot changed after restart")
+		}
+		if len(item.Pages) > 1 {
+			multipage++
+			// A fresh reader receives only this record's current read grants.
+			// Revoke each related grant independently after restart and require
+			// both the retained cursor and the oldest snapshot to deny access.
+			admin, err := pgx.Connect(c, fixtureDSN(t, "operator"))
+			if err != nil {
+				t.Fatal("restart authority fixture connection")
+			}
+			defer admin.Close(context.Background())
+			reader := fixtureIdentity{"history-restart-" + item.ID, time.Now().Add(time.Hour)}
+			issuer, subject, _, _ := reader.Authority()
+			exec := func(sql string, args ...any) {
+				t.Helper()
+				if _, err := admin.Exec(c, sql, args...); err != nil {
+					t.Fatal("restart authority fixture statement")
+				}
+			}
+			exec(`INSERT INTO routing.actor_authorities(issuer,subject,role,approved) VALUES($1,$2,'editor',true)`, issuer, subject)
+			var road string
+			section := v.Document.Subject().ID
+			if err := pool.QueryRow(c, `SELECT road_id::text FROM routing.road_sections WHERE id=$1`, section).Scan(&road); err != nil {
+				t.Fatal("restart authority road lookup")
+			}
+			resources := []string{item.ID, section, road}
+			grant := func(id string) {
+				exec(`INSERT INTO routing.resource_grants(resource_id,issuer,subject,permissions) VALUES($1,$2,$3,ARRAY['read'])`, id, issuer, subject)
+			}
+			for _, id := range resources {
+				grant(id)
+			}
+			principal = reader
+			cursor := fmt.Sprintf("/history?before=%d", item.Pages[0].NextBefore)
+			get(cursor, 200)
+			get("/1", 200)
+			for _, id := range resources {
+				exec(`DELETE FROM routing.resource_grants WHERE resource_id=$1 AND issuer=$2 AND subject=$3`, id, issuer, subject)
+				get(cursor, 404)
+				get("/1", 404)
+				grant(id)
+				get(cursor, 200)
+			}
+			exec(`DELETE FROM routing.resource_grants WHERE issuer=$1 AND subject=$2`, issuer, subject)
+			exec(`DELETE FROM routing.actor_authorities WHERE issuer=$1 AND subject=$2`, issuer, subject)
+			principal = a
+		}
 		var revisions, events int
 		if e = pool.QueryRow(c, `SELECT (SELECT count(*) FROM routing.metadata_revisions WHERE record_id=$1),(SELECT count(*) FROM routing.permission_events WHERE resource_id=$1)`, item.ID).Scan(&revisions, &events); e != nil || revisions != item.Revisions || events != item.Events {
 			t.Fatal("duplicate metadata effects", e)
 		}
+		versions += len(item.Versions)
 	}
+	t.Logf("complete metadata restart recovery: records=%d revisions=%d pages=%d multipage=%d", len(values), versions, pages, multipage)
 }
 
 // Shares the owning HTTP harness; a separate section keeps existing list counts

@@ -59,7 +59,7 @@ func (l *Lease) Serve(w http.ResponseWriter, r *http.Request, service string) {
 		w.WriteHeader(405)
 		return
 	}
-	req := r.Clone(l.ctx)
+	req := r.Clone(transportContext(l.ctx, w))
 	req.Header = r.Header.Clone()
 	for k := range req.Header {
 		publicTileHeader := service == "tiles" && (strings.EqualFold(k, "Accept-Encoding") || r.Method == "OPTIONS" && (strings.EqualFold(k, "Access-Control-Request-Method") || strings.EqualFold(k, "Access-Control-Request-Headers")))
@@ -237,6 +237,7 @@ func (m *Manager) Handler(base string) (http.Handler, error) {
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		started := beginTransport(w)
+		r = r.WithContext(transportContext(r.Context(), w))
 		if r.URL.RawPath != "" || !strings.HasPrefix(r.URL.Path, base) {
 			http.NotFound(w, r)
 			return

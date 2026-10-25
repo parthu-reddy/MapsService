@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "mode": "engineering",
+  "listen": "127.0.0.1:8793",
+  "public_url": "https://maps.example/maps-service/",
+  "web_directory": "/srv/web",
+  "database_file": "/run/secrets/maps-release-dsn",
+  "cursor_key_file": "/run/secrets/maps-release-cursor",
+  "descriptors_directory": "/srv/release/descriptors",
+  "graph_directory": "/srv/release/graph",
+  "graph_engine_url": "http://graph:8002",
+  "profile_corpus_file": "/srv/release/profile-corpus.json",
+  "coverage_release": "00000000-0000-4000-8000-000000000001",
+  "map_directory": "/srv/release/map",
+  "assets_directory": "/srv/release/assets",
+  "martin_url": "http://martin:3000",
+  "search_directory": "/srv/release/search",
+  "discovery_release": "00000000-0000-4000-8000-000000000001"
+}

@@ -1,5 +1,89 @@
 # Original implementation plan — feature and work folders
 
+**Current continuation — P04-W04/W05 regional PBF streaming:** disk-backed
+reference-complete PBF build inputs now retain exact source/manifest/policy and
+resume after actual process kill. Seven native groups, a 120,002-element regional
+fixture, actual Bengaluru subset, measured 256 MiB/one-CPU worker, real ENOSPC,
+nine original OSM native groups/20 commands and current CI/lifecycle/packaging
+pass. Original small store/source/scenario scope is unchanged. Canonical/final
+status: execution `osm_pbf_stream_preparation` /
+`osm_pbf_stream_preparation_final_evidence`; see PROGRESS.md and OG06. Next:
+large owned-feature projection/staging and native build jobs. National source
+admission/operator gate, coastline/cartography, engine builds/publication and
+India/device/production/full original/whole-unit acceptance remain open.
+
+
+**Current continuation — P04-W04 actual PBF format adapter:** Go preparation
+now accepts bounded actual PBF, retains original/derived-parent lineage and
+reuses the existing reference/projection/inactive store. Nine native inventories/
+20 commands, independent synthetic XML/PBF and actual Bengaluru subset, safe
+diagnostics and current 196-method CI/eight lifecycle/five packaging gates pass.
+Originals/scenario states/admission/budgets remain unchanged. National PBF
+streaming/import, measured large-build jobs and source/India/operator/production/
+whole-unit acceptance remain open. See PROGRESS.md, OG06 and execution
+`osm_pbf_preparation` / `osm_pbf_preparation_final_evidence` for current closure.
+
+**Current continuation — P13-W03 configured public startup:** the normal Go host
+reconstructs durable synthetic publication and serves the ordinary browser build
+through runtime discovery. Actual startup/refusal/restart, rendered discovery
+retry, four native Chromium/Firefox root/subpath journeys, 380 credential-free
+public requests and required affected/shared gates pass. Production mode refuses;
+source/India, postal/private/identity/distributed/operator/device/full original/
+whole-unit gates remain open. Canonical/final status: execution `release_startup`
+/ `release_startup_final_evidence`; see PROGRESS.md and OG07. Exact dependencies
+and all original scenario states remain unchanged.
+
+
+**Current continuation — P13-W04 native graph upgrade:** two actual tiny
+engine-built graphs feed verified native catalogues and exact graph/profile
+descriptors to the existing review queue. Explicit compatible curved split,
+realignment refusal/quarantine, private-draft correction and exact history after
+DB/process restart and physical G1 retirement pass. All 17 native groups and
+current 192-method CI/eight lifecycle/five packaging gates pass. First failures
+remain separate. Canonical/final status is linked by `native_graph_upgrade` /
+`native_graph_upgrade_final_evidence` in execution state. General enumeration,
+source admission/old-engine replay, product/identity/distributed/operator/device/
+production/full original/whole-unit gates remain open; see PROGRESS.md and OG07.
+
+
+
+**Current continuation — OG19 complete history restart recovery:** four existing
+Chromium/Firefox root/subpath pagination journeys and owning native checks pass.
+Each owned fixture recovers all 44 records/86 revisions/46 pages after actual
+database/process restart, including oldest pages with current record/section/road
+grants. Runtime/UI/deadlines are unchanged; first launch failure remains separate.
+Canonical/final/shared-gate status is linked by execution `road_history_recovery`
+/ `road_history_recovery_final_evidence`; see PROGRESS.md and OG19. Next inspect
+broader native catalogue/correction/product integration. Post-restart rendered
+UI, full original/source/India/operator/device/identity/production/whole-unit
+gates remain open; further source/corpus/language remains deferred.
+
+
+**Current continuation — P13-W03 / OG07 live native workspace:** four
+Chromium/Firefox root/subpath journeys render actual tiny Martin/assets,
+Nominatim/PostGIS search/detail and profile-certified Valhalla directions under
+one immutable pin. Scoped native/browser and required CI/lifecycle/packaging pass;
+98 reviewed source continuations preserve 150 original proofs and all original
+scenario states. Canonical/final status is linked by `release_workspace_live` /
+`release_workspace_live_final_evidence` in execution state. Application runtime
+and default activation are unchanged. Next inspect oldest history-page restart
+recovery and broader native catalogue/correction work. Source/India, postal/
+private/identity/distributed/operator/device/production/whole-unit gates remain
+open; source/corpus/language stays deferred.
+
+
+## Current continuation — graph proof source reconciliation (25 October 2026)
+
+The current graph-adapter correction and live native graph/tile/search composition
+retain their bounded verification. Historical source reconciliation now records
+534 stale references across 98 proofs, preserving 150 original manifests and
+exact prior bytes/commands/scope. Independent final integrity status is linked
+from execution `release_graph_integrity`; see PROGRESS.md and OG07's existing
+implementation record. No historical runtime/browser/scenario result is promoted.
+The next product seam is live three-adapter rendering through the opt-in workspace.
+The earlier planning-guard timeout, default activation, source/India/identity/
+distributed/operator/device/production and whole-unit gates remain open.
+
 ## Current checkpoint — opt-in release-pinned public workspace verified (25 October 2026)
 
 The main public map, search/detail and directions now share one immutable release

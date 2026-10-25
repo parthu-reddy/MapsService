@@ -1,6 +1,7 @@
 package releasepool
 
 import (
+	"context"
 	"crypto/rand"
 	"encoding/hex"
 	"log/slog"
@@ -10,6 +11,19 @@ import (
 )
 
 var transportLog = slog.New(slog.NewJSONHandler(os.Stderr, nil))
+
+type transportCorrelationKey struct{}
+
+// RequestCorrelation returns only the ID installed by the coordinator's trusted
+// response boundary. It never reads a caller's request headers.
+func RequestCorrelation(ctx context.Context) string {
+	id, _ := ctx.Value(transportCorrelationKey{}).(string)
+	return id
+}
+
+func transportContext(ctx context.Context, w http.ResponseWriter) context.Context {
+	return context.WithValue(ctx, transportCorrelationKey{}, w.Header().Get("X-Request-ID"))
+}
 
 // Reuse an enclosing server's response correlation, never a caller header.
 // Direct native/public hosts get a fresh correlation at this boundary.

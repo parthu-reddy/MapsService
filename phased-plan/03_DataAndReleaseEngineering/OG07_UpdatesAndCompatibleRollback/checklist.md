@@ -1,12 +1,71 @@
 # OG07 — Implementation checklist
 
+## P13-W03 configured public startup — 25 October 2026
+
+- [x] Review exact prerequisites, test bodies, source/fixture reuse and CP-001/002/004/005/006/007/009/013/014/015/017/018/020/023/026/027/028; retain exact baseline sources/proofs.
+- [x] Normal Go process reads the durable active publication and exact descriptors, warms existing native adapters, rechecks publication/readiness and exposes no partial startup or private/publisher routes.
+- [x] Explicit engineering-only configuration, bounded secret/config reads, process/resource cleanup and safe correlated startup/discovery diagnostics; production mode refuses.
+- [x] Ordinary browser build uses same-origin runtime discovery and rendered discovery recovery; unconfigured fallback stays intact.
+- [x] Four live root/subpath Chromium/Firefox journeys, actual normal-process refusal/restart and 380 credential-free public ingress observations pass; preserve first failures and superseded passes.
+- [x] Existing models/focused race/compile/vet, two synthetic helper journeys, 28 foundation checks and current CI/eight lifecycle/five packaging cases pass.
+- [x] Intentional wrong-path recorder control refuses before writes; all 150 canonical hashes and tracking files remain unchanged.
+- [ ] Real-source/production activation, postal/private/identity, canonical feature/source references, distributed/operator/device/full original/whole-unit acceptance remain separate.
+
+Canonical and final integrity status: execution `release_startup` /
+`release_startup_final_evidence`; see the owning implementation record.
+
+
+## P13-W04 native catalogue/review integration — 25 October 2026
+
+- [x] Read owning/prerequisite evidence and record existing coverage, scope/runtime/reuse and CP-001/002/005/006/007/009/018/022/023/025/028/029.
+- [x] Bind actual native source/target catalogues, graph/source/smoke-profile and mode-profile/catalogue payloads to exact admitted descriptors; recheck live engines and release pins before effects/replay.
+- [x] Lock current related authority and immutable source catalogue before retry; preserve existing idempotency-conflict/stale-revision response ordering.
+- [x] Two actual tiny graph builds: explicit compatible curved split acceptance, incompatible interior realignment refusal/quarantine, no partial decision and separate private-draft metadata correction.
+- [x] Recover exact original/current sections, native saved path, metadata revisions and three decisions after actual database/process restart and physical source-engine retirement; history/owner cancellation remain available.
+- [x] Preserve sixteen existing queue inventories; all 17 current native groups, focused race/compile/vet, current 192-method Go race CI, eight lifecycle and five packaging cases pass. First build/queue failures and retries remain distinct.
+- [ ] General graph enumeration, actual source admission, old-engine replay, product/authenticated reviews, distributed workers/outbox/catalogue verifier/retention, full original/source/India/operator/device/production/whole-unit acceptance remain separate.
+
+Canonical/final status: execution `native_graph_upgrade` /
+`native_graph_upgrade_final_evidence`; see the owning implementation record.
+
+
+## P13-W03 live native workspace — 25 October 2026
+
+- [x] Extend the existing native fixture and share browser audit/control helpers; retain original native and synthetic switch/expiry assertions.
+- [x] Preserve the first host-ingress timeout and diagnose its empty Docker binding independently of internal listener readiness; check exact loopback ingress and labelled cleanup.
+- [x] Four live Chromium/Firefox root/subpath journeys pass with actual MVT/glyph/sprite, search/detail and profile-certified directions; all 376 observed public live requests omit credentials.
+- [x] Existing synthetic helper regressions, affected race/compile/vet, current CI, eight lifecycle and five packaging cases pass.
+- [x] Wrong-path recording control refuses without changing any of the 150 canonical proofs; preserve prior sources, original scenario states, uploads and resources.
+- [x] Canonical recording publishes 98 reviewed continuations with all 150 originals retained; current runtime/source/report closures pass.
+- [x] Independent final plan/execution/contracts/doctor, all 150 canonical closures and original/runtime/upload/scenario/resource preservation pass; see `release_workspace_live_final_evidence`.
+- [ ] Default activation, postal/private/identity, source/India/distributed/operator/device/production and full original/whole-unit acceptance.
+
+
+## P13-W03 historical proof reconciliation — 25 October 2026
+
+- [x] Review the full supported-proof inventory, all 12 exact source deltas and existing verifier coverage; retain 150 original manifests, old sources, failures and source-recovery provenance.
+- [x] Recheck exact current graph/native/shared report closures; record 98 continuations covering 534 stale references without changing original outcomes, dependencies, commands or historical fixture architecture.
+- [x] Retain a 156.166-second no-write preparation, corrected syntax failure and wrong-hash refusal with all 150 canonical hashes unchanged before the passing 207.109-second recording.
+- [x] Independent all 150 proof closures, execution, 12 existing verifier contracts, plan/contracts/doctor and final preservation gates pass; final documentation/state checks retain their own receipt.
+- [ ] Live native workspace rendering; the prior planning-guard timeout and full original/source/India/distributed/operator/device/production/whole-unit acceptance remain open.
+
+## P13-W03 graph-adapter review correction — 25 October 2026
+
+- [x] Bind declared graph/pool smoke-profile to typed live proof; reject re-authored descriptors, later drift and invalid ready/canary state.
+- [x] Preserve owning method/JSON/media/domain errors during outage without extra adapter probes; withhold successful bytes until live integrity, cancel/close and budgets pass.
+- [x] Retain initial pass, intentional correlation failure and final attempt separately. Trusted coordinator IDs correlate readiness and pinned/direct operations without caller headers or raw native errors.
+- [x] Final 28 focused race methods, native three-adapter composition/90-case certificate, 191 ordinary Go race methods, eight lifecycle and five packaging cases pass at `evidence/P13/graph-review-fix-runs/20261025T035928.220583Z/report.json`.
+- [x] Historical canonical source integrity is reconciled by the separately recorded current continuation above.
+- [ ] Live workspace rendering and full original/source/India/distributed/operator/device/production/whole-unit gates remain open.
+
 ## P13-W03 bounded public graph adapter — 25 October 2026
 
 - [x] Reuse the owned live Valhalla/PostGIS/profile-corpus fixture; record distinct graph descriptor, candidate-capability and public-route adapter assertions rather than duplicate routing implementation.
 - [x] Bind canonical graph/profile/coverage/profile-gate descriptor payloads, reject live capability drift and allow only `/capabilities` and `/directions`; every operation repeats its live readiness check and close fences the adapter.
 - [x] Preserve the incompatible-PostGIS-platform setup failure and missing-direct-test-content-type failure, correct their observed runner/test causes, then pass the fresh owned native fixture (90 profile-corpus cases plus the adapter subtest).
 - [x] Compose the verified graph backend with actual retained tile and search adapters under one immutable release-pool pin; exercise context, TileJSON, search, capabilities and directions, then reject all three services after admission revocation. Preserve the setup/topology/handler first failures and final owned native evidence.
-- [ ] Render that live three-adapter set through the opt-in workspace; default activation, postal/private composition, source/India/product and whole-unit gates remain open.
+- [x] Render the live three-adapter set through the opt-in workspace; see the separately scoped current evidence above.
+- [ ] Default activation, postal/private composition, source/India/product and whole-unit gates remain open.
 
 ## P13-W03 opt-in main public workspace — 25 October 2026
 

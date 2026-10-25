@@ -66,3 +66,44 @@ Coordinate the linked procedures in validation.md with their primary owners. Do 
 - [ ] Preserve failures and record pass/fail/blocked truthfully.
 - [ ] Update implementation progress and source milestone acceptance references.
 - [ ] After actual whole-unit completion, record observed mistakes and improvements.
+
+
+## Actual PBF format continuation — 25 October 2026
+
+- [x] Mandatory existing-coverage/reuse and runtime preflight, dependencies,
+  common pitfalls and completed-prerequisite lessons inspected in implementation.md.
+- [x] Optional `osm-pbf` command path reuses bounded reference/projection/store
+  contracts; original PBF and decoded derivative hashes/roles remain separate.
+- [x] Native nine-inventory/20-command verification, independent XML/PBF oracle,
+  actual Bengaluru 21-element/20-reference subset, derived-parent lineage, safe
+  diagnostics and atomic invalid-input/geometry refusal pass.
+- [x] Current 196 ordinary Go race methods, eight lifecycle and five packaging
+  cases pass; first failures and intermediate passes retained.
+- [ ] Large/national PBF streaming, disk-backed state and resumable engine builds.
+- [ ] Actual-source admission, national/India coverage and applicable operator/
+  production/full original/whole-unit acceptance.
+
+Bounded format completion is separate from national ingestion. Canonical/final
+status is linked by execution `osm_pbf_preparation` and its final-evidence key.
+No upload or new human action is currently requested.
+
+
+## Regional streaming continuation — 25 October 2026
+
+P04-W04/W05 disk-backed PBF preparation adds sorted type/ID indices, complete
+forward/cyclic reference checks, exact source/manifest/budget pins, fsynced block
+checkpoints, exclusive process ownership and inactive native build inputs.
+`make osm-stream-test` owns process-kill/fresh/retry/actual-source/ENOSPC/resource
+verification; the original XML/PBF native suite retains projection/SQL coverage.
+See implementation.md and execution `osm_pbf_stream_preparation` for current
+verification. Original scenarios and whole-unit acceptance remain unchanged.
+
+- [x] Regional reference-checking stream and disk index implementation.
+- [x] Durable block resume, prefix integrity and exclusive worker ownership.
+- [x] Independently encoded 120,002-element / 80,004-reference regional fixture.
+- [x] Actual killed process and exact fresh/resumed artifact comparison.
+- [x] Actual Bengaluru derivative/parent and real tmpfs ENOSPC refusal.
+- [x] Measured one-CPU / 256 MiB capped native worker.
+- [ ] Large owned-feature projection/database staging and build-job integration.
+- [ ] Full regional/national engine builds, coastline/cartography and publication.
+- [ ] Source rights/quality/admission, national operator and production gates.

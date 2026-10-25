@@ -91,3 +91,23 @@ export async function publicJSON(response:Response, limit=65536):Promise<any>{
  const bytes=new Uint8Array(size);let offset=0;for(const b of chunks){bytes.set(b,offset);offset+=b.length;}
  try{return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}catch{throw new ReleaseError('INVALID_RELEASE_CONTEXT');}
 }
+
+/** Discover only this deployment's public host; never trust a redirect or URL
+ * from an arbitrary bootstrap response. Missing configuration keeps the existing
+ * unavailable-release screen. The same browser build works at either base. */
+export async function publicStartup(base:string,signal:AbortSignal):Promise<string|null>{
+ const expected=base+'api/v1/release/';
+ const started=performance.now();let stage='startup_discovery_transport';
+ const fail=(cause:string,response?:Response):null=>{console.info(JSON.stringify({operation:'public_release',stage,cause,elapsed_ms:Math.max(0,Math.round(performance.now()-started)),request_id:response?.headers.get('X-Request-ID')?.match(/^[a-zA-Z0-9-]{1,80}$/)?.[0]??null}));return null;};
+ try{
+  const response=await fetch(expected+'bootstrap',{signal:AbortSignal.any([signal,AbortSignal.timeout(5000)]),credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer'});
+  if(!response.ok)return response.status===404?null:fail('discovery_unavailable',response);
+  stage='startup_discovery_decode';
+  if(!response.headers.get('content-type')?.startsWith('application/json'))return fail('discovery_invalid',response);
+  const value:unknown=await publicJSON(response,1024);
+  signal.throwIfAborted();
+  if(typeof value!=='object'||value===null)return fail('discovery_invalid',response);
+  const v=value as Record<string,unknown>;
+  return v.version===1&&v.base===expected?expected:fail('discovery_invalid',response);
+ }catch{return fail(signal.aborted?'request_cancelled':stage==='startup_discovery_decode'?'discovery_invalid':'discovery_unavailable');}
+}

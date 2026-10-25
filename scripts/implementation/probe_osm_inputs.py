@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bounded Go OSM input preparation against native PostGIS; synthetic fixtures only."""
+"""Bounded Go OSM input preparation against native PostGIS and a retained real sample."""
 from pathlib import Path
 import datetime
 import hashlib
@@ -9,11 +9,13 @@ import os
 import secrets
 import subprocess
 import sys
+import time
 import zipfile
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools'))
-from source_intake import ingest
+from source_intake import ingest,put_stream
+from fixture_diagnostics import stage_event
 
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 
@@ -31,16 +33,19 @@ def main():
         if k.startswith(('MAPS_','COMPOSE_')):env.pop(k)
     go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go')
     report=dict(started_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),commands=[],errors=[],
-                scope='Synthetic bounded reference-complete OSM input preparation, unchanged grade-separated topology and owned indexed feature/POI subset. No actual India source, engine rebuild/compatibility, browser journey, source rights/admission or production capacity.',production_ready=False)
-    paths=[Path(__file__),ROOT/'tools/source_intake.py',ROOT/'contracts/schemas/source-manifest.schema.json',ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json']
-    for d in ['internal/ingestion','internal/platform/database','cmd/maps-osm-prepare']:
-        paths += [p for p in (ROOT/d).rglob('*') if p.suffix in {'.go','.sql'}]
+                scope='Bounded XML/PBF reference-complete input preparation, unchanged grade-separated topology and inactive indexed features. Synthetic fixtures plus a retained actual Bengaluru 21-element/20-reference subset; no national import/coverage, engine rebuild, browser journey, source rights/admission or production capacity.',production_ready=False)
+    paths=[Path(__file__),ROOT/'scripts/implementation/fixture_diagnostics.py',ROOT/'tools/source_intake.py',ROOT/'contracts/schemas/source-manifest.schema.json',ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json']
+    for d in ['internal/ingestion','internal/nativeosm','internal/platform/database','cmd/maps-osm-prepare']:
+        paths += [p for p in (ROOT/d).rglob('*') if p.suffix in {'.go','.sql','.proto'}]
     paths += [ROOT/'docs/development/OSM-INPUTS.md', *list((ROOT/'tests/fixtures/osm').glob('*'))]
+    paths += [ROOT/'scripts/implementation/pbf_fixtures.py',ROOT/'internal/nativeosm/pb/upstream.json',ROOT/'experiments/P02/requirements-tools-darwin-arm64.lock',ROOT/'.tools/P01/20261019T090525.437721Z/fixture.osm.pbf',ROOT/'evidence/P01/actual-osm-probes/20261019T090525.437721Z/conversion.json']
     report['inputs_sha256']={str(p.relative_to(ROOT)):sha(p) for p in paths}
     sources={p:sha(ROOT/p) for p in ['Self-Hosted Maps Server Prompt.md','maps-deep-research-report.md']}
     started=client_started=False
     def call(name,args,required=True,timeout=120,custom_env=None):
         start=datetime.datetime.now(datetime.timezone.utc).isoformat()
+        clock=time.monotonic()
+        if stage_event(run,stamp,name,'started',operation='osm_input_verification'):report['errors'].append('diagnostic sink unavailable')
         try:
             p=subprocess.run(args,cwd=ROOT,env=custom_env or env,text=True,capture_output=True,timeout=timeout)
             out,err,code=p.stdout,p.stderr,p.returncode
@@ -49,7 +54,9 @@ def main():
             err='Bounded command timed out';code=124
         for password in passwords.values():out=out.replace(password,'[REDACTED]');err=err.replace(password,'[REDACTED]')
         (run/(name+'.stdout')).write_text(out);(run/(name+'.stderr')).write_text(err)
-        report['commands'].append(dict(name=name,argv=args,started_at_utc=start,exit_code=code,finished_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat()))
+        elapsed=time.monotonic()-clock
+        report['commands'].append(dict(name=name,argv=args,started_at_utc=start,exit_code=code,elapsed_seconds=elapsed,finished_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat()))
+        if stage_event(run,stamp,name,'completed',operation='osm_input_verification',elapsed_seconds=elapsed,exit_code=code,error_kind='none' if not code else 'deadline_exceeded' if code==124 else 'command_failed'):report['errors'].append('diagnostic sink unavailable')
         if required and code:raise ValueError(name+' failed; retained output')
         return out,code
     base=['docker','compose','--project-name',project,'--file',str(run/'compose.json'),'--env-file',str(runtime/'compose.env')]
@@ -88,6 +95,23 @@ def main():
             metadata=dict(source_id='osm-'+name,synthetic=True,crs_declared='EPSG:4326')
             manifest,manifest_path=ingest(fixtures,metadata,io.BytesIO(body.encode()))
             (fixtures/('osm-'+name+'-manifest.json')).write_bytes(manifest_path.read_bytes())
+            if name in ['missing-node','invalid-area']:(fixtures/'osm'/(name+'.osm')).write_text(body)
+        call('independent-pbf-fixtures',[str(ROOT/'.tools/pyosmium/bin/python'),str(ROOT/'scripts/implementation/pbf_fixtures.py'),'--fixtures',str(fixtures)])
+        parent_path=ROOT/'.tools/P01/20261019T090525.437721Z/fixture.osm.pbf'
+        shutil.copyfile(parent_path,run/'actual-parent.osm.pbf')
+        parent=put_stream(fixtures,io.BytesIO(parent_path.read_bytes()),max_bytes=1048576)
+        for source in fixtures.glob('pbf-*.osm.pbf'):
+            name=source.name.removesuffix('.osm.pbf')
+            metadata=dict(source_id=name,synthetic=name!='pbf-actual',crs_declared='EPSG:4326')
+            manifest,manifest_path=ingest(fixtures,metadata,io.BytesIO(source.read_bytes()),**(dict(kind='derived',parent_sha256=parent['sha256']) if name=='pbf-actual' else {}))
+            (fixtures/('osm-'+name+'-manifest.json')).write_bytes(manifest_path.read_bytes())
+            if name=='pbf-bad-hash':
+                # Own a separate malformed acquired object, preserving the valid fixture.
+                bad=source.read_bytes()+b'\x00';badmanifest,badpath=ingest(fixtures,dict(source_id='pbf-bad-hash',synthetic=True,crs_declared='EPSG:4326'),io.BytesIO(bad))
+                badobject=fixtures/badmanifest['original_object_uri'];badobject.chmod(0o600);badobject.write_bytes(bad[:-1]+bytes([bad[-1]^1]));badobject.chmod(0o400)
+                (fixtures/'osm-pbf-bad-hash-manifest.json').write_bytes(badpath.read_bytes())
+        import shutil
+        shutil.copyfile(fixtures/'pbf-oracle.json',run/'pbf-oracle.json')
         # Distinct acquired object corrupted without changing its byte length.
         body=raw.replace('Cafe one','Cafe two')
         manifest,manifest_path=ingest(fixtures,dict(source_id='osm-bad-hash',synthetic=True,crs_declared='EPSG:4326'),io.BytesIO(body.encode()))
@@ -112,14 +136,14 @@ def main():
         for src,dst in [(runtime/'osm.test','/osm.test'),(runtime/'maps-osm-prepare','/maps-osm-prepare'),(private,'/secrets'),(fixtures,'/fixtures')]:args+=['--mount','type=bind,src='+str(src)+',dst='+dst+',readonly']
         args+=['--mount','type=bind,src='+str(run/'bundles')+',dst=/fixtures/bundles']
         call('native-integration',args+[image,'/osm.test','-test.v','-test.run','^TestNativeOSM$','-test.timeout','110s'],timeout=125)
-        cases=['P04T017CompleteAndNestedReferences','P04T017MissingWayNodes','P04T017MissingRelationMembers','P04T018PreservedGradeAccessTurnTopology','P04T019TypeIDsUnknownsAndRevisionIsolation','DeterministicInputsAndIndexedSubset','RejectedInputsAndAtomicInvalidGeometry','CandidateRoleAndSourcePreservation']
+        cases=['P04T017CompleteAndNestedReferences','P04T017MissingWayNodes','P04T017MissingRelationMembers','P04T018PreservedGradeAccessTurnTopology','P04T019TypeIDsUnknownsAndRevisionIsolation','DeterministicInputsAndIndexedSubset','RejectedInputsAndAtomicInvalidGeometry','PBFActualSourceAndAtomicRefusals','CandidateRoleAndSourcePreservation']
         output=(run/'native-integration.stdout').read_text()
         if any('--- PASS: TestNativeOSM/'+c+' (' not in output for c in cases):raise ValueError('incomplete native cases')
         report['cases_passed']=cases
         report['exported_bundle_bytes']=sum(p.stat().st_size for p in (run/'bundles').rglob('*') if p.is_file())
         report['bundle_count']=len(list((run/'bundles').glob('*/build-inputs.json')))
         report['command_invocations']=output.count('argv=')
-        if report['command_invocations']!=14:raise ValueError('incomplete command invocation evidence')
+        if report['command_invocations']!=20:raise ValueError('incomplete command invocation evidence')
         call('native-resources',['docker','inspect','--format','{{json .HostConfig}}',client])
         call('native-memory',['docker','inspect','--format','{{json .State}}',client])
         call('db-version',base+['exec','--no-TTY','database','psql','-U','maps_bootstrap','-d','maps','-At','-c','SELECT version(); SELECT public.PostGIS_Full_Version();'])

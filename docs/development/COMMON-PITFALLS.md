@@ -53,8 +53,25 @@ from prevention that still depends on following the instructions.
 | [CP-026](#cp-026-verify-public-transport-after-release-composition) | Public release transport | Check encoding, conditions, ranges and CORS through the composed boundary. |
 | [CP-027](#cp-027-recheck-live-readiness-before-issuing-a-context) | Release contexts | Re-probe warmed backends and recheck current authority/publication before issuing a pin. |
 | [CP-028](#cp-028-distinguish-supervisor-and-engine-endpoints) | Native service composition | Probe and connect to the endpoint that owns each exact protocol, not merely its supervisor health surface. |
+| [CP-029](#cp-029-keep-osm-fixture-entity-ids-sorted) | Native OSM fixtures | Preserve node/way entity ordering and sort IDs before native conversion/build. |
+| [CP-030](#cp-030-decode-pbf-nanodegrees-with-one-exact-integer-scale) | OSM PBF coordinates | Use checked integer arithmetic and divide by the exact integer scale before comparing independent geometry. |
 
 ## CP-001: Isolate the boundary being tested
+
+**OG07 startup-fixture recurrence, 25 October 2026:** the new durable publication
+fixture used a 15-character idempotency key, below the existing 16-character
+minimum. The [retained native run](../../evidence/P13/release-composition-runs/20261025T081104.719744Z/report.json)
+correctly refused preparation after passing its missing-publication startup
+check. Use independently owned keys satisfying the existing contract before
+testing startup/restart; no idempotency validation or admission rule is relaxed.
+
+
+**OG07 native-upgrade recurrence, 25 October 2026:** the new native worker had
+road read authority but lacked the edit authority required by explicit rebinding.
+The [first queue composition](../../evidence/P13/rebinding-native/20261025T063443.629465Z/report.json)
+correctly refused before the geometric assertion. Grant the owned worker both
+required capabilities; keep the original road-authority rule and the independent
+realignment-refusal assertion. The subsequent 17-group native inventory passes.
 
 **OG19 template-HTTP recurrence, 24 October 2026:** a new HTTP template under
 principal A polluted the existing domain inventory's exact one-template list.
@@ -273,6 +290,32 @@ Recursive Go checks exposed this occurrence. There is no dedicated automatic
 repository-wide rule enforcing snapshot suffixes; the naming rule requires care.
 
 ## CP-006: Separate current inputs from historical artifacts
+
+**OG19 complete-history recovery recurrence, 25 October 2026:** the existing
+rendered journey reached revision 1 through a second page, but its restart
+recorder captured only the first 20 entries. Restored counts and a matching
+first page did not establish recovery of the oldest document. Extend the same
+recorder across every cursor, checking strict order/continuation against the
+independent head and SQL revision count; compare every page and oldest exact
+raw document after actual database/process restart. Recheck current record,
+section and road access on the retained cursor and oldest snapshot. The
+[owning continuation](../../phased-plan/05_MetadataAndSavedRoutes/OG19_GenericMetadataAndTemplates/implementation.md#complete-history-page-restart-recovery--25-october-2026-in-progress)
+retains runtime evidence and the separate first browser-launch failure. This
+is a bounded recovery-coverage correction; it adds no post-restart rendered
+journey or product/source/India/production acceptance.
+
+**OG07 historical-closure recurrence, 25 October 2026:** the graph correction
+left historical canonical inputs stale. The broader supported-proof inventory
+also found maps-only closures and four platform/fixture script changes outside
+the execution validator's accepted-status inventory. Before recording, audit
+every supported proof and review each exact delta; retain original manifests,
+old sources and executed scope. Initial snapshot discovery failed before writes
+at `evidence/P13/graph-integrity-development/20261025T044220.301653Z/failure.json`.
+When only an archived baseline plus immutable diff exists, reconstruct into an
+owned snapshot and require its exact prior SHA-256; never infer historical bytes
+from similar current text. Git recovery likewise requires the declared digest.
+Source continuation does not re-execute a historical harness or change its
+observed architecture. Current reconciliation status belongs to OG07.
 
 **Template resume precedence correction, 24 October 2026:** after capacity recovery,
 unused historical candidates overrode newer completed regression children,
@@ -569,6 +612,23 @@ binds exact review-reference/document diffs to the complete audit; it does not
 promote any product acceptance.
 
 ## CP-008: Measure tooling within its real deadline
+
+**OG07 finalizer recurrence, 25 October 2026:** an additional reorganisation guard
+received an assumed 120-second outer deadline and did not return a completed
+inventory. The [retained timeout](../../evidence/P13/graph-review-fix-final/20261025T040445.866501Z/reorganisation.stderr)
+and original finalizer source distinguish this from passing runtime and plan
+checks. The guard copies the current evidence/docs trees before exercising its
+fixtures; no particular slow stage or host cause was established. Preserve the
+first timeout, resume independent checks, and preflight the full copy/validation
+workload before selecting any future deadline or optimization. Do not call a
+partial guard pass or silently extend its deadline during unrelated feature work.
+Its unfinished disposable copy also retained read-only module directories. Exact
+unique-run/checklist/time/parent ownership was checked before removal; the first
+permission failure and selective owned-copy-only retry are in the [cleanup
+receipt](../../evidence/P13/graph-review-fix-final/20261025T040445.866501Z/owned-guard-scratch-cleanup.json).
+Originals, project evidence and pinned tools were preserved. This is not authority
+to delete unowned temporary trees or bypass the standard cleanup audit, which
+failed closed on unavailable process inspection.
 
 **OG22 complete-corpus scanner trial, 24 October 2026:** after a 120-second CI
 scanner timeout, a four-by-512 dispatch trial preserved every policy and matched
@@ -1344,7 +1404,11 @@ performs its native readiness check before the owning routing handler validates
 method, JSON and media type. The retained [review counterexamples](../../evidence/P13/production-review/20261025T033625Z/review-counterexamples.log)
 show an outage replacing `405`/`400`/`415` with `503`. The existing successful
 native composition does not cover this fault. The [review](../../evidence/P13/production-review/20261025T033625Z/review.md)
-records this as open; no runtime correction or production sign-off is claimed.
+is retained as the pre-fix finding. The [current correction](../../evidence/P13/graph-review-fix-runs/20261025T035928.220583Z/report.json)
+now preserves exact owner errors without extra adapter probes and gates buffered
+success on typed native identity and final cancellation/close. Fresh native
+composition and 191-method CI/lifecycle/packaging pass; browser, canonical
+historical-integrity and production acceptance remain separate.
 
 **Observed in OG07, 23 October 2026:** a malformed-query adapter case returned
 native-unavailable 503 before its owning handler's expected 422. The adapter
@@ -1404,6 +1468,16 @@ retain their scope.
 
 ## CP-022: Recheck related authority before receipt replay
 
+**OG07 native-upgrade recurrence, 25 October 2026:** putting source-revision
+validation in the new pre-replay guard changed the existing mismatched-command
+response from idempotency conflict to stale revision. The [first native queue
+composition](../../evidence/P13/rebinding-native/20261025T063443.629465Z/report.json)
+retains that regression. Guards lock current related authority and original
+catalogue integrity; the existing duplicate-command check and effect-owned source
+revision check retain their ordering. Identical native enqueue/review receipts
+replay once, revoked related roads refuse replay, and original conflict/stale
+assertions pass in the current complete 17-group native inventory.
+
 **OG22 transfer/correction recurrence, 25 October 2026:** source review found
 that import and binding-correction subject checks still lived only in mutation
 effects; the new routing template capability also remained explicitly refused
@@ -1441,6 +1515,16 @@ record; this entry does not establish all-domain retry auditing or full product
 acceptance.
 
 ## CP-023: Log actionable safe failure context
+
+**OG07 nested-correlation recurrence, 25 October 2026:** the first graph correction
+pass emitted structured failures with IDs that did not match the coordinator
+response. The [intentional regression](../../evidence/P13/graph-review-fix-runs/20261025T035902.268347Z/report.json)
+retains that mismatch. Carry the trusted response ID through a private context
+for readiness and pinned/direct-lease operations; never read caller headers.
+The [current correction](../../evidence/P13/graph-review-fix-runs/20261025T035928.220583Z/report.json) verifies actual nested log/response equality,
+raw-native-error privacy and existing credential/transport assertions. Preserve
+the pre-refinement pass and first failure separately; structured fields alone
+do not prove useful correlation across nested boundaries.
 
 **Observed, OG19, 24 October 2026:** shared metadata setup returned only
 `VALIDATION_UNAVAILABLE`; the [retained database log](../../evidence/P10/contract-runs/20261024T012430.860715Z/database-logs.stdout)
@@ -1522,6 +1606,16 @@ retains scoped regression/canonical status and wider remaining gates.
 
 ## CP-026: Verify public transport after release composition
 
+**OG07 configured-startup recurrence, 25 October 2026:** nesting the new host at
+`/api/v1/public/` repeated the existing `/public/` delimiter in the final
+versioned TileJSON path. The owning asset parser correctly refused that ambiguous
+chain before startup. The [first native attempt](../../evidence/P13/release-composition-runs/20261025T080802.511970Z/report.json)
+preserves the `public asset snapshot` refusal. Inspect existing URL validators
+when choosing a new mount: use `/api/v1/release/` for startup and retain the
+independent versioned-asset path contract. Verify the complete native root/subpath
+chain and actual rendered resources; do not relax a parser to fit an avoidable
+namespace collision. Current results belong to OG07's implementation record.
+
 **Observed, OG07, 25 October 2026:** the native public tile/asset server supports
 gzip, single archive ranges and credential-free CORS/preflight, but the release
 coordinator stripped negotiation and public headers and rejected OPTIONS. The
@@ -1542,6 +1636,15 @@ belongs to the OG07 record; this does not activate a product or real data releas
 
 ## CP-027: Recheck live readiness before issuing a context
 
+**OG07 typed-proof/cancellation recurrence, 25 October 2026:** capabilities omitted
+the immutable pool smoke-profile. An error-only probe let consistently re-authored
+descriptors claim an unrelated profile; cancellation during capability handling
+could also report readiness. The retained [review](../../evidence/P13/production-review/20261025T033625Z/review.md)
+reproduces both. Compare typed native graph/profile/ready proof, keep per-mode
+route profiles separate, and recheck cancellation/close before success/projection.
+The [correction](../../evidence/P13/graph-review-fix-runs/20261025T035928.220583Z/report.json) passes independent descriptor/drift and barrier
+assertions plus fresh native composition; it adds no source admission.
+
 **Observed, OG07, 25 October 2026:** release context issuance checked the admitted
 warmed set but never called its graph/tile/search probes after Warm. The
 [old-source regression](../../evidence/P13/readiness-development/20261025T011414.226925Z/report.json)
@@ -1561,6 +1664,17 @@ current final/shared acceptance and its limits belong to the OG07 record.
 
 ## CP-028: Distinguish supervisor and engine endpoints
 
+**OG07 browser-ingress recurrence, 25 October 2026:** the first live workspace
+listener returned 200 inside its container, but Docker reported `8781/tcp: []`
+on the internal-only network and host readiness expired. The [first attempt](../../evidence/P13/release-composition-runs/20261025T050506.364777Z/report.json)
+and [safe topology observation](../../evidence/P13/live-workspace-development/20261025T050321.481854Z/first-topology-observation.json)
+remain separate from browser outcomes. Keep native engines on their owned internal
+network; attach only the workspace container to a separately labelled ingress
+network, publish its one port to loopback and inspect the exact binding before
+browser readiness. Root and subpath Chromium/Firefox live journeys then pass;
+the owning record retains current evidence. Internal HTTP liveness alone does
+not establish host/browser reachability, and this fixture creates no product mount.
+
 **Observed, OG07, 25 October 2026:** the first combined native release-pool
 fixture directed `routinggraph` to the maps-graph supervisor at port 8792. Its
 `readyz` check passed, but that intentionally limited surface exposes neither
@@ -1572,3 +1686,64 @@ readiness probe as a separate liveness contract, and direct the candidate pool
 to the internally supervised native engine endpoint when it needs native
 operations. Probe both endpoints with bounded, safe request shapes before a
 larger fixture. The corrected [composition proof](../../evidence/P13/release-composition-runs/20261025T030051.185520Z/report.json) separately checks port 8792 readiness and port 8002 Valhalla status before the real graph/tile/search chain. This is fixture topology verification, not an authorization to expose an internal engine or a production deployment claim.
+
+## CP-029: Keep OSM fixture entity IDs sorted
+
+**Observed, OG07, 25 October 2026:** appending a lower-ID branch node/way after
+higher IDs made the G2 native build fail with `Detected unsorted input data`.
+The [first build](../../evidence/P13/rebinding-native/20261025T063351.125761Z/report.json)
+stops before queue/product acceptance. Sort authored nodes and ways by numeric ID
+within their proper entity groups before OSM/PBF conversion. Keep intended node
+references/geometry unchanged. The corrected fixture builds both native versions;
+the [current 17-group native/restart proof](../../evidence/P13/rebinding-native/20261025T063650.064202Z/report.json)
+retains actual source, graph, binary and image hashes. This fixture constraint is
+not source/India admission or a production topology claim.
+
+
+## CP-030: Decode PBF nanodegrees with one exact integer scale
+
+**Observed, OG06, 25 October 2026:** native XML/PBF comparison found `12.001`
+changed to `12.001000000000001` when decoded integer nanodegrees were multiplied
+by the inexact binary floating-point literal `1e-9`. The [first native failure](../../evidence/P04/osm-input-runs/20261025T095731.944222Z/report.json) retains
+exact exported geometries and distinct projection hashes.
+
+**Prevention/fix:** check delta/offset/product overflow in integers, then divide
+valid WGS84 nanodegrees (exactly representable as float64) once by the exact
+integer `1_000_000_000`. Compare to separately authored XML and independently
+encoded libosmium data, including coordinate values that expose double rounding.
+Do not weaken to broad tolerances or round canonical geometry to conceal a
+conversion error. The [current native proof](../../evidence/P04/osm-input-runs/20261025T100425.907323Z/report.json) passes exact synthetic projections and actual
+Bengaluru coordinate order under unchanged limits. This is bounded ingestion
+verification, not national data/source or engine-build admission. OG06 owns final
+current/shared verification and source/large-input limitations.
+
+
+**OG06 PBF recording recurrence, 25 October 2026 (CP-006):** the no-write
+[recording preflight](../../evidence/P04/pbf-recording/20261025T104127.746653Z/report.json)
+found P11-W04 stored mutable ingestion source paths as both inputs and artifacts.
+Refreshing input hashes alone left the historical artifact check correctly failed.
+Preserve those old source artifact bytes/hash at their exact before snapshot and
+record the path relocation explicitly; never re-hash an old artifact as if its
+original command had executed new source. No canonical files changed in the
+refused attempt. The owning OG06 record links current verified continuations.
+
+
+**OG06 regional-stream fixture recurrence, 25 October 2026 (CP-001/002):**
+the source-corruption control first attempted to write a read-only acquired
+fixture, then wrote zero over an already-zero PBF length byte. These are retained
+fixture failures under `evidence/P04/pbf-stream-development/` and the first
+`pbf-stream-runs` report; they do not establish a hash-check failure. Explicitly
+make only the owned test fixture writable and flip a known byte to a different
+value. The corrected control observes HASH_MISMATCH before checkpoint mutation.
+The regional native run separately proves killed-process recovery, exact fresh/
+resumed artifacts and actual ENOSPC under unchanged source-admission gates.
+
+**OG06 regional recording recurrence, 25 October 2026 (CP-006):** the first
+baseline collected passed evidence attached to a blocked physical-device row,
+including its stale historical AUTOMATION.md hash. The recorder correctly
+refused the unreviewed delta before writes. Use the verifier's exact supported
+state predicate for baseline inventory. The corrected 150-proof baseline copies
+only original pre-work snapshots and independently checks each declared input
+hash; the blocked row and its evidence remain unchanged. Both inventories and
+the refused recording remain retained under `evidence/P04/pbf-stream-baseline/`
+and `evidence/P04/pbf-stream-recording/`.

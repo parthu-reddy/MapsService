@@ -70,6 +70,7 @@ type OSM struct {
 	References  int                `json:"references"`
 	Public      []OSMPublicFeature `json:"features"`
 	XML         []byte             `json:"-"`
+	PBF         []byte             `json:"-"`
 	Config      []byte             `json:"-"`
 	Manifest    []byte             `json:"-"`
 }
@@ -78,12 +79,18 @@ func osmKey(kind string, id int64) string { return "osm:" + kind + ":" + strconv
 
 // ValidateOSM hashes the acquired object before parsing a bounded complete OSM
 // snapshot. No URL resolution, clipping, coordinate snapping or repair occurs.
-// PBF, diffs and compressed XML must use separately admitted adapters.
+// PBF uses ValidateOSMPBF. Diffs and compressed XML remain disabled.
 func ValidateOSM(ctx context.Context, root *os.Root, manifest, config []byte) (*OSM, error) {
 	m, raw, err := acquired(ctx, root, manifest, &Observation{})
 	if err != nil {
 		return nil, err
 	}
+	return validateOSM(ctx, m, raw, manifest, config)
+}
+
+// Both source formats share the same reference, topology and projection rules.
+func validateOSM(ctx context.Context, m Manifest, raw, manifest, config []byte) (*OSM, error) {
+	var err error
 	if m.CRS != "EPSG:4326" {
 		return nil, issue(422, "CRS_UNRESOLVED", "osm.crs")
 	}
@@ -398,13 +405,36 @@ func WriteOSMBundle(root *os.Root, release string, input *OSM) (string, error) {
 		return rows
 	}()})
 	files["features.geojson"] = features
+	if input.PBF != nil {
+		files["source.osm.pbf"] = input.PBF
+	}
 	hashes := map[string]string{}
 	for n, raw := range files {
 		hashes[n] = Digest(raw)
 	}
 	manifest, _ := json.Marshal(map[string]any{"schema_version": 1, "release_id": release, "source": input.Source, "source_manifest_sha256": input.ManifestSHA, "config_sha256": input.ConfigSHA, "transform_version": OSMTransformVersion, "prepared_sha256": input.PreparedSHA, "elements": input.Elements, "references": input.References, "production_admitted": false, "input_roles": map[string]string{"graph": "source.osm", "basemap": "source.osm", "search": "features.geojson"}, "artifacts_sha256": hashes, "relation_geometry": "unavailable; original members retained in source.osm"})
+	if input.PBF != nil {
+		var value map[string]any
+		_ = json.Unmarshal(manifest, &value)
+		value["source_format"] = "osm-pbf"
+		value["conversion_version"] = PBFConversionVersion
+		value["decoded_sha256"] = Digest(input.XML)
+		var sourceFields map[string]json.RawMessage
+		_ = json.Unmarshal(input.Manifest, &sourceFields)
+		value["source"] = sourceFields // Preserve original/derived locators and pending gates exactly.
+		if parent := sourceFields["parent_sha256"]; len(parent) > 0 {
+			value["parent_sha256"] = parent
+		}
+		value["input_roles"] = map[string]string{"graph": "source.osm.pbf", "basemap": "source.osm.pbf", "search": "features.geojson"}
+		manifest, _ = json.Marshal(value)
+	}
 	files["build-inputs.json"] = manifest
-	for _, n := range []string{"source.osm", "config.json", "source-manifest.json", "features.geojson", "build-inputs.json"} {
+	names := []string{"source.osm", "config.json", "source-manifest.json", "features.geojson"}
+	if input.PBF != nil {
+		names = append(names, "source.osm.pbf")
+	}
+	names = append(names, "build-inputs.json") // Completion manifest is written last.
+	for _, n := range names {
 		f, err := root.OpenFile(name+"/"+n, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o400)
 		if err != nil {
 			return "", issue(503, "ARTIFACT_UNAVAILABLE", "bundle")

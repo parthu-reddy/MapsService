@@ -1,7 +1,63 @@
 # Bounded release pools and public client pins
 
-`internal/releasepool` is an unmounted Go coordinator for public graph, tile and
-search adapters. `examples/release-pinned-client` is a standalone TypeScript
+## Configured public startup
+
+`cmd/maps-release` is the normal configured serving entry point for the existing
+bounded engineering adapters. Build it with the pinned Go toolchain and provide
+`MAPS_RELEASE_CONFIG` pointing to an absolute, non-symlink JSON file shaped like
+`config/public-release.example.json`. `deploy/Dockerfile.release` packages this
+binary independently from the unchanged foundation image. The listener opens
+only after the durable active set and every native adapter are verified.
+
+The configuration selects existing read-only graph/map/assets/search bundles,
+the graph engine's actual protocol endpoint, native Martin, the profile corpus,
+and exact coverage/discovery release IDs. `descriptors_directory` contains one
+canonical `<component-kind>.json` for every manifest component. Each file must
+match the active registry manifest's SHA-256. The database connection string and
+raw 32-byte cursor key are read from separate regular files; do not put their
+contents in this configuration or documentation. The database principal must
+already have the existing serving/read and row-lock capabilities. Startup never
+bootstraps, migrates, imports, registers, reviews or switches publication.
+
+Build the ordinary `apps/web` client with `MAPS_PUBLIC_BASE` set to the hosting
+path (`/` or `/maps-service/`) and no public-release Vite override. Serve that
+build from `web_directory`. The browser discovers only its same-origin
+`<base>api/v1/release/bootstrap`, then connects to the existing public pool under
+`<base>api/v1/release/v1/`. Discovery is capped at 1 KiB/five seconds, rejects
+redirects and foreign/different bases, and omits credentials. An unconfigured
+foundation retains its existing unavailable-release/retry UI.
+
+One active set is reconstructed per process. Admission remains live in
+`releases.Store`; later revocation denies every service, and an unwarmed changed
+active pointer cannot select a fallback. A process restart rebuilds from the
+same durable publication. Graceful shutdown drains HTTP before closing native
+adapters and the four-connection database pool. `/healthz` reports liveness and
+`/readyz` rechecks the existing complete public-context readiness contract.
+The public host has no identity, publishing, resource-editing or fixture routes.
+
+Only explicit `"mode":"engineering"` is supported: current map/search/coverage
+decoders accept synthetic engineering bundles. Production mode refuses; this
+entry point does not admit real sources or change a production active release.
+Real-source adapters, distributed reconstruction/retention and production
+deployment remain separate work. The original opt-in examples below remain
+available at their historical scope.
+
+Reusable native/process/browser verification:
+
+```sh
+python3 scripts/releasecomposition/probe.py --startup
+python3 scripts/releasecomposition/probe.py --startup --base /maps-service/
+```
+
+These extend the existing owned native fixture and live browser journey, with
+no automatic retry. Missing active publication and descriptor mismatch must
+exit without a listener; a fresh process recovers the same publication. The
+ordinary browser build exercises real map/search/directions and current durable
+admission through Chromium and Firefox at each hosting path. Fixture controls
+exist only in the outer integration-test listener, not in `maps-release`.
+
+`internal/releasepool` coordinates public graph, tile and search adapters.
+The configured host above mounts it explicitly; the foundation remains unconfigured. `examples/release-pinned-client` is a standalone TypeScript
 consumer and rendered MapLibre engineering example. Both it and the opt-in main
 workspace share `apps/web/src/map/release.ts`. Default product services
 retain their existing routes and release state. Product identity remains deferred.
@@ -171,3 +227,43 @@ remain auditable. Raw server ingress independently checks credential absence.
 Test publisher/expiry/outage controls remain synthetic faults. Default activation,
 combined live native graph/tile/search, real source/India, distributed recovery,
 operator/device/full-original/production and whole-unit acceptance stay open.
+
+## Public graph adapter review correction
+
+`releasegraph.Config.Probe` returns `routinggraph.Proof` from the pinned pool.
+Construction and every successful projection compare graph, immutable pool
+smoke-profile, ready status and finite positive canary; routing retains separate
+per-mode calculated profile identity. The owning handler validates once. At most
+2 MiB is buffered before successful data passes the full live check; invalid
+requests retain the owning status/body/Allow header without extra native I/O.
+Readiness output is capped at 64 KiB. Final cancel/close, overflow and redirect
+checks withhold all bytes. Nested diagnostics reuse the coordinator response ID.
+
+```sh
+python3 scripts/releasegraph/verify.py --native --shared
+```
+
+Scoped race/compile/vet, the actual three-adapter native fixture and current
+CI/lifecycle/packaging retain immutable snapshots and failures. No browser proof
+is added. Live workspace rendering, historical canonical-integrity and original/
+source/India/device/operator/distributed/production acceptance remain open.
+
+Live opt-in workspace verification reuses that same owned native composition:
+
+```sh
+python3 scripts/releasecomposition/probe.py --workspace --project chromium-desktop --project firefox-desktop
+python3 scripts/releasecomposition/probe.py --workspace --base /maps-service/ --project chromium-desktop --project firefox-desktop
+```
+
+Each command retains fresh evidence under `evidence/P13/release-composition-runs/`,
+one 90-case profile certificate, the unchanged native composition assertions and
+two rendered journeys through actual Martin/assets, restored Nominatim/PostGIS
+and Valhalla. Browser requests stay on the owned loopback origin, omit credentials
+and share one immutable release pin. A separately labelled ingress network exposes
+only the workspace listener; native engines stay on the internal network. Failure
+traces/screenshots and all first attempts remain separate, automatic retries are
+off, and label-checked cleanup removes only that run's containers/networks.
+All source/descriptors are synthetic bounded fixtures; default product activation,
+source/India, postal/private/identity/distributed/operator/device/production and
+whole-unit acceptance remain open. This extends the existing fixture rather than
+adding another routing/search implementation.

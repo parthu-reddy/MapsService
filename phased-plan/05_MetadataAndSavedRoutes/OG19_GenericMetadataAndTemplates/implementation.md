@@ -1792,3 +1792,102 @@ continuation starts no next package.
 The [cleanup documentation closeout](../../../evidence/P10/road-list-cleanup-closeout/20261024T060534.124717Z/receipt.json)
 passes four documentation-only proof continuations, preserving exact old index and
 manifest bytes. Current runtime inputs and accepted browser evidence are unchanged.
+
+
+## Complete history-page restart recovery — 25 October 2026 (in progress)
+
+Source review resolves the latest checkpoint's “saved-path history-page” wording:
+saved paths already read exact revisions across restart; the outstanding bounded
+page belongs to routing-owned road metadata. Read OG19 plan/checklist/validation,
+actual P10-W01/P06-W04 engineering prerequisites and OG01 completed lessons. Open
+prerequisites have no whole-unit lessons. Relevant prevention rules: CP-001/002/006/
+007/008/009/014/018/022/023/024, with current editor, authority, recorder and retained
+pre-restart/restart evidence inspected.
+
+[Immutable baseline and mandatory coverage/runtime preflight](../../../evidence/P10/road-selection-baseline/20261025T053622.145763Z/preflight.json)
+maps every assertion to the existing capture/restart helper and unchanged real-UI
+pagination journey. Extend those helpers; add no second journey or fixture. Capture
+every page with independent head/SQL cardinality checks; after actual database and
+process restart compare exact HTTP pages, oldest raw values, terminal cursor and
+private headers. A separate isolated reader checks record/section/road revocation
+on a retained cursor and the oldest snapshot. Existing first-page/count checks
+remain. Application/runtime, UI, input hashing and deadlines are unchanged.
+
+Selected scope: one existing 21-record/21-revision journey in Chromium and Firefox
+at root/subpath (four executions), owning native/restart per prefix, lifecycle-owned
+current CI and packaging. Expected 5–8 minutes plus measured integrity recording;
+reuse unchanged prerequisites only at exact hashes. No new post-restart rendered
+journey, full matrix, original/product/authenticated/source/India/device/operator/
+production or whole-unit acceptance is implied.
+
+### First launch and source-review correction
+
+The first [sandbox attempt](../../../evidence/P10/road-runs/20261025T053951.792417Z/report.json)
+passes owning ordinary/native pre-browser checks but stops when Chromium closes
+during launch. Its browser report records zero completed, one skipped and one
+unexpected journey; no rendered writes are created, and the capture fixture
+correctly refuses an empty result. The cause below browser launch remains
+unconfirmed. Host execution is separately authorized for the same isolated
+fixtures; no browser flag, assertion or deadline is weakened.
+
+Before the host retry, source review removed an unexecuted new `Vary` assertion:
+the owning metadata handler guarantees `private, no-store` and `nosniff`, while
+`Vary: Cookie, Authorization` belongs to the separate saved-route handler.
+The new test now checks the actual editor contract. This was a test-development
+near miss, not an observed runtime regression or failed header assertion. The
+first attempt's exact source snapshot and diff remain retained.
+
+The [root host retry](../../../evidence/P10/road-runs/20261025T054147.429121Z/report.json)
+passes two selected Chromium/Firefox journeys, 28 owning native groups, actual
+restart and independent no-duplicate counts. Both UI-created 21-revision records
+retain two pages; all 44 records/86 revisions/46 pages recover exactly. The
+restart helper independently exercises current record/section/road read-grant
+revocation on each retained second-page cursor and oldest document. This is
+post-restart native HTTP verification, not a new post-restart rendered journey.
+
+### Current bounded runtime and reusable commands
+
+The [subpath proof](../../../evidence/P10/road-runs/20261025T054315.277167Z/report.json)
+also passes. Four unchanged UI pagination journeys run across Chromium/Firefox
+and both prefixes, with zero skips/flaky/unexpected results. Owning 28 native
+groups pass per prefix; each independent restarted fixture recovers 44 records,
+86 exact historical documents and 46 pages, including two 21-revision records.
+The root and subpath compositions take 70.659 and 73.759 seconds; browser-only
+inventories take 38.008 and 39.229 seconds. Original first-page and independent
+revision/event-count checks remain alongside complete page/oldest-document HTTP
+checks and isolated reader grant revocation/re-admission. Shared CI/lifecycle/
+packaging and canonical/final status are linked from execution
+`road_history_recovery` / `road_history_recovery_final_evidence`.
+
+Reusable selected runtime commands (owned disposable fixtures, no automatic retries):
+
+```sh
+python3 scripts/implementation/probe_roads.py --native-bridge evidence/P10/native-road-runs/20261023T020329.367850Z/results --browser --project chromium-desktop --project firefox-desktop --grep 'road metadata pagination'
+python3 scripts/implementation/probe_roads.py --native-bridge evidence/P10/native-road-runs/20261023T020329.367850Z/results --browser --project chromium-desktop --project firefox-desktop --grep 'road metadata pagination' --base /maps-service/
+python3 scripts/releasepool/regress.py --job lifecycle --job packaging
+```
+
+`scripts/roadhistory/record.py` validates selected reports, their complete source/
+artifact/binary closures, immutable baseline, retained first attempt and every
+supported historical proof before any canonical write. Its default is no-write;
+`--apply` publishes only reviewed test/documentation continuations while retaining
+original sources, commands and scenario statuses. `scripts/roadhistory/finalize.py`
+checks plan/contracts/execution, every canonical closure and preservation.
+
+No runtime/UI code changed. The broader native catalogue/correction and product
+integration work remains open, as do post-restart rendered UI, full original/
+authenticated/source/India/device/operator/production and whole-unit acceptance.
+This bounded continuation does not create completion-only lessons.
+
+### Shared gates and recording control
+
+[Current shared regression](../../../evidence/P13/pool-regressions/20261025T054507.811953Z/report.json)
+passes lifecycle-owned CI, all eight lifecycle cases and all five packaging cases
+without another browser run. This test-only change requires the current shared
+compile/race/vet/build gates; unchanged application prerequisites are not rerun.
+The recorder's intentional
+[wrong-path control](../../../evidence/P10/road-history-recording/20261025T054759.006617Z/report.json)
+refuses the swapped root/subpath reports in 0.341 seconds before canonical writes.
+[Independent preservation check](../../../evidence/P10/road-selection-baseline/20261025T053622.145763Z/recorder-refusal.json)
+confirms all 150 canonical hashes remain unchanged. Exact report hashes alone
+never substitute for requested browser/path/journey selection.

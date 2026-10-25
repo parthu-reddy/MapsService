@@ -42,6 +42,7 @@ type Store struct {
 	Releases                     Admission
 	Target                       *roads.Catalog
 	SourceProfile, TargetProfile ProfileBinding
+	native                       *nativeBinding
 }
 type Ref struct {
 	ID       string `json:"id"`
@@ -112,12 +113,17 @@ func (s Store) hold(ctx context.Context, p Plan, fn func(context.Context, []rele
 		if len(sets) != 2 || sets[0].Manifest == nil || sets[1].Manifest == nil {
 			return releases.ErrGate
 		}
+		if s.native != nil {
+			if err := s.native.matches(ctx, sets, s); err != nil {
+				return err
+			}
+		}
 		var cd roads.CatalogDocument
 		if json.Unmarshal(s.Target.JSON(), &cd) != nil {
 			return releases.ErrCompatibility
 		}
 		a, b := sets[0].Manifest.Components, sets[1].Manifest.Components
-		if a["graph"].Release == b["graph"].Release || b["graph"].Release != cd.Graph || s.SourceProfile.ArtifactSHA256 != a["profiles"].SHA256 || s.TargetProfile.ArtifactSHA256 != b["profiles"].SHA256 || s.SourceProfile.NativeID == "" || s.TargetProfile.NativeID != cd.Profile {
+		if s.graphID(sets, 0) == s.graphID(sets, 1) || s.graphID(sets, 1) != cd.Graph || s.SourceProfile.ArtifactSHA256 != a["profiles"].SHA256 || s.TargetProfile.ArtifactSHA256 != b["profiles"].SHA256 || s.SourceProfile.NativeID == "" || s.TargetProfile.NativeID != cd.Profile {
 			return releases.ErrCompatibility
 		}
 		return fn(ctx, sets)
@@ -172,7 +178,19 @@ func (s Store) Enqueue(ctx context.Context, p access.Identity, key string, plan 
 	var receipt access.Receipt
 	e = s.hold(ctx, plan, func(ctx context.Context, sets []releases.Snapshot) error {
 		var err error
-		receipt, err = access.NewRouting(s.DB).Mutate(ctx, p, access.Mutation{ID: id, Key: k, Action: "create", Kind: "graph_upgrade", Body: body}, func(ctx context.Context, tx pgx.Tx, r access.Resource) error {
+		guard := func(ctx context.Context, tx pgx.Tx, _ access.Resource) error {
+			for _, ref := range plan.Items {
+				var kind string
+				if err := access.NewRouting(borrowed{tx}).Apply(ctx, p, "history", ref.ID, 0, func(_ context.Context, _ pgx.Tx, r access.Resource) error { kind = r.Kind; return nil }); err != nil {
+					return err
+				}
+				if err := s.nativeSubject(ctx, tx, p, ref, kind); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+		receipt, err = access.NewRouting(s.DB).Mutate(ctx, p, access.Mutation{ID: id, Key: k, Action: "create", Kind: "graph_upgrade", Body: body, Guard: guard}, func(ctx context.Context, tx pgx.Tx, r access.Resource) error {
 			if _, e := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(130004)`); e != nil {
 				return e
 			}
@@ -192,7 +210,7 @@ func (s Store) Enqueue(ctx context.Context, p access.Identity, key string, plan 
 				if e != nil {
 					return e
 				}
-				if g != sets[0].Manifest.Components["graph"].Release || pr != s.SourceProfile.NativeID {
+				if g != s.graphID(sets, 0) || pr != s.SourceProfile.NativeID {
 					return releases.ErrCompatibility
 				}
 				if _, e = tx.Exec(ctx, `INSERT INTO routing.graph_upgrade_items(job_id,resource_id,kind,source_revision,source_sha256) VALUES($1,$2,$3,$4,$5)`, id, item.ID, item.Kind, item.SourceRevision, item.SourceSHA256); e != nil {
@@ -377,7 +395,18 @@ func (s Store) mutate(ctx context.Context, p access.Identity, id, key, op string
 	var receipt access.Receipt
 	e = s.hold(ctx, Plan{Source: view.Source, Target: view.Target}, func(ctx context.Context, _ []releases.Snapshot) error {
 		var err error
-		receipt, err = access.NewRouting(s.DB).Mutate(ctx, p, access.Mutation{ID: id, Key: k, Action: "edit", Expected: expected, Body: raw}, func(ctx context.Context, tx pgx.Tx, r access.Resource) error {
+		guard := func(ctx context.Context, tx pgx.Tx, _ access.Resource) error {
+			for _, item := range view.Items {
+				if err := access.NewRouting(borrowed{tx}).Apply(ctx, p, "history", item.ID, 0, nil); err != nil {
+					return err
+				}
+				if err := s.nativeSubject(ctx, tx, p, Ref{item.ID, item.SourceRevision}, item.Kind); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+		receipt, err = access.NewRouting(s.DB).Mutate(ctx, p, access.Mutation{ID: id, Key: k, Action: "edit", Expected: expected, Body: raw, Guard: guard}, func(ctx context.Context, tx pgx.Tx, r access.Resource) error {
 			j, expires, e := load(ctx, tx, id)
 			if e != nil {
 				return e

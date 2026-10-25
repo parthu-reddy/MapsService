@@ -1,0 +1,12 @@
+{
+  "module": "github.com/qedus/osmpbf",
+  "version": "v1.2.0",
+  "module_sum": "h1:yRm5ECkiUsN9sA+UN9yNnm64AVW2OYhOCb+gBa1FYCU=",
+  "source": "https://github.com/qedus/osmpbf/tree/v1.2.0/OSMPBF",
+  "files_sha256": {
+    "fileformat.proto": "eff8c3868b7fbf29a1ef9902933bd55a957c4e87ccfc490166fbe573ee173775",
+    "osmformat.proto": "3779ab87ce503a014acda4a45b7d0fb905cf79a7e7bbc3d7b7dbeb3f707bc924",
+    "fileformat.pb.go": "68c9b75ce35cd06281766976516cf1e16acd83edc6b3cae5b48fda27a088657c",
+    "osmformat.pb.go": "be0fb7584b9f4175bce130b32e3381694612b9e2352a5924cc829e7600cf893d"
+  }
+}

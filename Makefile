@@ -191,3 +191,7 @@ graph-upgrade-test:
 .PHONY: database-upgrade-test
 database-upgrade-test:
 	python3 scripts/dbupgrade/probe.py
+
+.PHONY: osm-stream-test
+osm-stream-test:
+	$(PYTHON) scripts/implementation/probe_pbf_stream.py

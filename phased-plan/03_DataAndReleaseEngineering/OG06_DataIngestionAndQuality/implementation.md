@@ -435,3 +435,200 @@ validation, preserving its previous versions. It does not regenerate any unit
 plan/checklist/validation or lessons. [Retained first final-check failure](../../../evidence/P04/jobs-final-checks/20261019T182903.403224Z/report.json).
 The latest final-check report is referenced by `execution/CHECKPOINT.json` under
 `ingestion_jobs_final_integrity_evidence`.
+
+
+## Actual PBF preparation adapter — 25 October 2026
+
+User-directed next India-loading step: implement actual PBF format ingestion,
+retaining bounded inactive development scope. Applicable CP-001/002/005/006/007/009/018/023/029
+were read with their linked owning source and the completed OG01 lessons.
+P04-W04 depends on locally verified P04-W01/P02-W04; OG02/OG03/OG04 whole-unit
+lessons do not exist because those units remain incomplete. Source/rights
+follow-up stays parked; no national import or production admission is authorized.
+
+Coverage/runtime preflight: inspected `osm_test.go`, `osm_native_integration_test.go`,
+`probe_osm_inputs.py`, the basemap converter and retained actual-source conversion.
+Existing XML tests own hash/CRS/config/path/count/reference/topology and bundle
+isolation; extend their shared runtime and native command fixture rather than
+duplicate staging. New PBF format tests are distinct wire-format contracts:
+raw/zlib framing, dense and ordinary nodes, string indices, delta overflow,
+parallel-array lengths, unsupported required features, compression and expanded
+limits. Exact synthetic semantic comparison reuses the existing XML oracle.
+Actual-source verification uses an independently extracted reference-complete
+subset of the retained Bengaluru PBF; retain its parent source/converter hashes.
+It does not read/import the national upload or assert national coverage.
+
+Chosen implementation preserves the existing 1 MiB acquired/2 MiB expanded,
+1,000 element/10,000 reference limits and inactive PostGIS schema. Vendor only
+exact upstream generated PBF messages under the existing protobuf runtime; no
+new module/decoder goroutine lifecycle or unbounded decompressor is introduced.
+PBF and decoded XML have separate hashes and original/derivative roles.
+
+Planned checks: focused Go race, command diagnostic privacy, native OSM inventory
+with PBF extension, vet/integration compilation and shared CI/contract/plan/doctor
+gates. Existing browser/runtime sources are unchanged, so no browser rerun is
+justified. Initial runtime estimate: 1–3 minutes for focused/native work plus
+3–6 minutes shared verification, based on existing OSM/CI receipts; not measured
+for the new parser yet. Preserve first attempts and separate retries.
+
+
+Initial verification: the first compile used the wrong pinned message API; no
+assertion executed. The first test run incorrectly assumed proto2 marshaling
+rejects invalid UTF-8; retain that failed oracle and test the adapter directly.
+The first native inventory then exposed `12.001000000000001` after multiplying
+integer nanodegrees by `1e-9`. One exact integer-scale division preserves the
+independent XML/PBF geometry/projection hash. Another native attempt exposed a
+derived manifest's null original locator; the PBF path now verifies its derived
+locator and immediate parent without relabelling stored source evidence. All
+first attempts and intermediate passes remain distinct under `evidence/P04/`.
+
+The final scoped native pass before adding shared stage diagnostics is
+`evidence/P04/osm-input-runs/20261025T100425.907323Z/report.json`: nine inventories
+and 20 command invocations pass, including exact actual-source derived identity,
+20 ordered road coordinates, Unicode/oneway tags, original PBF preservation,
+malformed/reference/hash refusal and atomic invalid-geometry rollback. Required
+shared CI/lifecycle/eight cases/packaging/five cases remain to execute. Estimated
+additional 3–6 minutes includes current ordinary Go race/vet/integration compile
+and browser-build smoke; it adds no browser journey execution. Parser changes
+are isolated to the ingestion package/command; no migrations, application
+services/browser, national source, admitted releases or original documents change.
+
+
+### Current verified runtime and closeout
+
+Current native proof: [20261025T103846.288192Z](../../../evidence/P04/osm-input-runs/20261025T103846.288192Z/report.json).
+All nine inventories/20 native command invocations pass; focused race is 4.842 s
+and native integration 0.735 s. Worker remains capped at 256 MiB/one CPU/64 PIDs;
+actual measured cgroup peaks and exact command timestamps live in the native
+stdout/report. The whole owned run takes about 14 seconds including database
+readiness and label-checked cleanup. All independent first failures and
+intermediate passes are retained separately.
+
+Current [shared regression](../../../evidence/P13/pool-regressions/20261025T103910.119558Z/report.json)
+passes all eight lifecycle cases and five packaging cases; its current CI passes
+196 ordinary Go race methods, vet, integration compilation, module verification,
+foundation contracts and ordinary web build. No browser journey executes.
+The exact source closure includes the original pinned generated OSM messages,
+its licence/module checksum and unchanged protobuf module lock.
+
+The first no-write recording audit correctly refused two P11-W04 source paths
+that older evidence had also listed as historical artifacts. Their previous
+source bytes/hash are preserved under the exact before snapshot rather than
+changing an old artifact hash. Reviewed source diffs and continuation receipts
+retain historical fixture/browser/native scope; this does not rerun old commands.
+The first refusal remains [retained](../../../evidence/P04/pbf-recording/20261025T104127.746653Z/report.json).
+Canonical and final integrity status is linked by execution
+`osm_pbf_preparation` / `osm_pbf_preparation_final_evidence`.
+
+The bounded **PBF format adapter** is complete in its declared engineering scope.
+This does **not** complete the earlier broad India-ingestion deliverable: the
+1.71 GB national input exceeds the unchanged 1 MiB/1,000-element adapter/store
+budgets. Next implement disk-backed/streaming large-PBF preparation and resumable
+engine-build inputs with measured regional resource policy; then source admission
+and the applicable operator gate before a national import/build. Coastline/full
+basemap, national tiles/search/graph, publication, source/India/operator/device/
+production/full original/whole-unit acceptance remain open. Source follow-up and
+identity/private integration stay deferred. No human upload is required, no
+original scenario changes and no completion-only unit lessons are created.
+
+
+## Regional streaming PBF build inputs — 25 October 2026 (in progress)
+
+P04-W04/W05 continuation follows the current checkpoint, exact W01/P02-W04
+dependencies and completed OG01 lessons. Read shared CP-001/002/005/006/007/009/018/023/029/030
+and owning source/evidence. Existing bounded XML/PBF methods own wire, projection,
+SQL atomicity and provenance; existing jobs own acquired-GeoJSON DB checkpoints.
+The new distinct contract is disk-backed reference-complete PBF build inputs with
+bounded blocks, disk indices, durable process restart and immutable final output.
+Reuse the block decoder and source-manifest schema; retain small adapter limits.
+No serving/store/browser/migration change is planned. Native engines consume the
+original PBF; no equivalent large owned-feature projection is claimed.
+
+Mandatory coverage/runtime preflight: inspected osm_test.go, pbf_test.go,
+osm_native_integration_test.go, command tests, probe_osm_inputs.py and job
+checkpoint records. Separate streaming tests are required for disk indices,
+forward/cyclic references, ordering, source/policy/checkpoint drift, partial writes,
+exclusive worker ownership, quotas, cancellation and actual process restart.
+Existing wire-format assertions remain in their current suite. Extend shared
+block decoding without changing bounded behavior. Validate an independently
+encoded regional synthetic workload exceeding 1 MiB/1,000 elements, plus retained
+actual Bengaluru bytes. No national source is read.
+
+Planned affected race/vet and old native OSM gates: about 1–2 minutes; measured
+regional worker/RSS and interruption tests: 1–3 minutes; current CI/lifecycle/
+packaging: 3–6 minutes. Browser inputs unchanged: exact scoped prior evidence
+is retained. First failures and selective retries remain distinct. Snapshot
+all historical input/proof bytes before editing; no original scenario promotion.
+
+Initial compile retained an unused variable from decoder extraction; no assertions
+ran. The corruption control then exposed two fixture errors: read-only upload and
+an unchanged zero byte. Corrected the owned fixture without changing assertions.
+The first native harness attempt retains that failing control; the separate
+passing run is `evidence/P04/pbf-stream-runs/20261025T111100.419821Z/report.json`.
+Seven native inventories pass in 17.654 s. The 3,326,383-byte regional input has
+120,002 elements/80,004 references; fresh/resumed runs take 4.250/3.784 s with
+32,739,328/32,366,592-byte cgroup peaks, capped at 256 MiB/one CPU. The 21-element
+actual Bengaluru derivative retains its verified parent and 20 references.
+
+The worker owns a new preparation seam, not the bounded PostGIS store. Native
+graph/basemap/search import roles point to exact original PBF; owned feature
+projection and engine compatibility explicitly remain unverified. Policy admits
+only regional engineering budgets (sample 64 MiB acquired; hard cap 128 MiB).
+No national import/build/admission ran. Snapshot-copy interruption before the
+first checkpoint is safely refused on resume and requires a fresh candidate;
+committed block and reference-verification interruptions resume. Verified scratch
+tails may be truncated; failed outputs/logs and completed bundles remain retained.
+
+The original XML/PBF nine-group/20-command native regression also passes at
+`evidence/P04/osm-input-runs/20261025T111133.459180Z/report.json`. Documentation
+updates change that suite's recorded input key, so its final run follows the
+finished command documentation. Current shared CI/lifecycle/packaging remains
+required; no browser or unrelated domain matrix is added.
+
+Final review avoids touching completed index timestamps on reconciliation: only
+a verified uncommitted tail is truncated. The existing retry test now asserts
+this directly. Current regional proof is
+`evidence/P04/pbf-stream-runs/20261025T111521.485034Z/report.json`: seven groups
+pass in 17.107 s; affected race is 6.621 s, fresh/resumed are 3.943/3.836 s,
+maximum observed worker peak is 33,910,784 bytes (about 32.34 MiB). The original
+nine-group/20-command XML/PBF native proof at
+`evidence/P04/osm-input-runs/20261025T111608.527187Z/report.json` passes with final
+code/docs. Earlier passes remain superseded, separately retained.
+
+Required shared regression selection is unchanged: ordinary Go race/vet/module/
+integration compilation and foundation build via lifecycle, all eight lifecycle
+cases, five packaging cases; expected 1–3 minutes from current receipts, with no
+rendered browser journey. This covers shared package discovery, Linux packaging
+and ordinary web build without rerunning unrelated native authorities or the
+unchanged browser matrix. Canonical/final integrity follows those gates.
+
+Current shared regression passes at
+`evidence/P13/pool-regressions/20261025T111651.160097Z/report.json`: all eight
+lifecycle cases and five packaging cases, with current ordinary Go race/vet,
+module checks, integration compilation and web build. Source upload checksum
+preservation (18 files) passes at
+`evidence/P04/pbf-stream-source-preservation/20261025T111639.966915Z/report.json`.
+This is a read-only checksum audit, not national parsing or source admission.
+
+Regional build-input preparation is complete in the declared engineering scope.
+Large owned-feature projection/staging and resumable native build jobs are next;
+no large store/engine/cartographic/publication acceptance is inferred. No original
+scenario is promoted; no whole-unit lessons are created. OG06's human checklist
+records later national admission/operator outputs as missing separately from
+already-received OG02 uploads. No immediate upload/action is requested.
+
+Canonical continuation first runs a no-write wrong-baseline refusal control, then
+verifies exact historical artifact closures and reviewed source deltas before
+publication. Final plan/execution/contracts/doctor and all-supported-proof checks
+follow; execution links the resulting immutable reports. Original commands and
+failed attempts retain their executed source bytes and acceptance scope.
+
+The first recording apply refused before writes because the initial inventory
+included passed evidence on blocked P02-T007; its historical AUTOMATION.md hash
+is intentionally outside current supported acceptance. Corrected the inventory
+to the verifier's 150 supported rows, deriving source/proof bytes solely from the
+original pre-work snapshots and checking every declared input hash. No current
+source was substituted for old bytes and no blocked/device evidence changed.
+The original inventory, refusal and corrected baseline remain distinct; CP-006
+records the recurrence. Current baseline is
+`evidence/P04/pbf-stream-baseline/20261025T112032.757287Z/baseline.json`.

@@ -9,6 +9,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
@@ -17,6 +18,7 @@ import (
 
 	"mapsservice.local/maps/internal/releasepool"
 	"mapsservice.local/maps/internal/releases"
+	"mapsservice.local/maps/internal/routinggraph"
 )
 
 var releaseID = regexp.MustCompile(`^sha256:[a-f0-9]{64}$`)
@@ -34,21 +36,21 @@ type Context struct {
 }
 
 // Config joins one verified routing handler to immutable release descriptors.
-// Probe must check the live graph, coverage read model, and profile gate. The
-// handler remains responsible for route input validation and response semantics.
+// Probe returns the live pool's typed graph/smoke-profile proof. The handler
+// checks coverage/profile-gate capabilities and owns route input validation.
 type Config struct {
 	Manifest    releases.Manifest
 	Descriptors map[string][]byte
 	Context     Context
 	Handler     http.Handler
-	Probe       func(context.Context) error
+	Probe       func(context.Context) (routinggraph.Proof, error)
 }
 
 type Adapter struct {
 	refs    map[string]releases.Ref
 	context Context
 	handler http.Handler
-	probe   func(context.Context) error
+	probe   func(context.Context) (routinggraph.Proof, error)
 	hash    string
 	closed  atomic.Bool
 }
@@ -119,35 +121,62 @@ type capabilities struct {
 }
 
 func (a *Adapter) check(ctx context.Context) error {
-	if a.closed.Load() || ctx.Err() != nil || a.probe(ctx) != nil || ctx.Err() != nil {
+	id := releasepool.RequestCorrelation(ctx)
+	if id == "" {
+		id = correlation()
+	}
+	return a.checkWithID(ctx, id)
+}
+
+func (a *Adapter) checkWithID(ctx context.Context, id string) error {
+	started := time.Now()
+	fail := func(stage, cause string) error {
+		graphFailure(ctx, id, stage, started, cause)
 		return releasepool.ErrUnavailable
+	}
+	if a.closed.Load() || ctx.Err() != nil {
+		return fail("context", "context_unavailable")
+	}
+	proof, err := a.probe(ctx)
+	if err != nil || a.closed.Load() || ctx.Err() != nil {
+		return fail("native_proof", "native_unavailable")
+	}
+	// This is the immutable pool smoke profile, not the per-mode profile
+	// identity returned by a calculated route.
+	if proof.GraphRelease != a.context.GraphRelease || proof.ProfileRelease != a.context.ProfileRelease ||
+		proof.Status != "candidate_ready" || proof.ProductionAdmitted ||
+		math.IsNaN(proof.CanaryMetres) || math.IsInf(proof.CanaryMetres, 0) || proof.CanaryMetres <= 0 {
+		return fail("native_identity", "native_context_mismatch")
 	}
 	request := httptest.NewRequest(http.MethodGet, "http://release.invalid/api/v1/routes/capabilities", nil).WithContext(ctx)
-	response := httptest.NewRecorder()
+	response := &buffer{header: make(http.Header), limit: 64 << 10}
 	a.handler.ServeHTTP(response, request)
-	if response.Code != http.StatusOK || response.Body.Len() > 64<<10 {
-		return releasepool.ErrUnavailable
+	if response.status != http.StatusOK || response.overflow {
+		return fail("capabilities", "capabilities_unavailable")
 	}
 	var got capabilities
-	if json.Unmarshal(response.Body.Bytes(), &got) != nil || got.Scope != "inactive_synthetic_validated_profiles" ||
+	if json.Unmarshal(response.body.Bytes(), &got) != nil || got.Scope != "inactive_synthetic_validated_profiles" ||
 		got.GraphRelease != a.context.GraphRelease ||
 		got.CoverageSnapshot != a.context.CoverageSnapshot || got.ProfileGate != a.context.ProfileGate ||
 		got.ProductionAdmitted || got.AccessPolicy != "source_guarded_private_denial_destination_endpoints_only" ||
 		got.ETAModel != "static_model" || got.LiveTraffic || got.DepartureTime || !got.FerryExclusion ||
 		len(got.TruckDimensions) != 4 || got.TruckDimensions[0] != "height_m" || got.TruckDimensions[1] != "width_m" ||
 		got.TruckDimensions[2] != "length_m" || got.TruckDimensions[3] != "weight_kg" || len(got.Modes) != 6 {
-		return releasepool.ErrUnavailable
+		return fail("capabilities", "capabilities_mismatch")
 	}
 	want := map[string]bool{"car": true, "truck": true, "bicycle": true, "pedestrian": true, "motorcycle": false, "transit": false}
 	for _, mode := range got.Modes {
 		available, ok := want[mode.Profile]
 		if !ok || available != mode.Available {
-			return releasepool.ErrUnavailable
+			return fail("capabilities", "capabilities_mismatch")
 		}
 		delete(want, mode.Profile)
 	}
 	if len(want) != 0 {
-		return releasepool.ErrUnavailable
+		return fail("capabilities", "capabilities_mismatch")
+	}
+	if a.closed.Load() || ctx.Err() != nil {
+		return fail("context", "context_unavailable")
 	}
 	return nil
 }
@@ -207,29 +236,88 @@ func (a *Adapter) Backend() releasepool.Backend {
 		refs[kind] = ref
 	}
 	return releasepool.Backend{Components: refs, Probe: a.check, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if a.closed.Load() || r.Context().Err() != nil {
-			w.Header().Set("Cache-Control", "no-store")
+		started := time.Now()
+		id := releasepool.RequestCorrelation(r.Context())
+		if id == "" {
+			id = w.Header().Get("X-Request-ID")
+		}
+		if id == "" {
+			id = correlation()
+		}
+		w.Header().Set("X-Request-ID", id)
+		w.Header().Set("Cache-Control", "no-store")
+		unavailable := func(stage, cause string) {
+			graphFailure(r.Context(), id, stage, started, cause)
 			w.WriteHeader(http.StatusServiceUnavailable)
+		}
+		if a.closed.Load() || r.Context().Err() != nil {
+			unavailable("projection", "context_unavailable")
 			return
 		}
 		if r.URL.RawPath != "" || r.URL.RawQuery != "" || (r.URL.Path != "/capabilities" && r.URL.Path != "/directions") {
 			http.NotFound(w, r)
 			return
 		}
-		// Recheck the actual graph, coverage snapshot and profile certificate on
-		// every public graph operation. A matching descriptor is not a readiness
-		// cache, and a failed recheck never falls back to another set.
-		if a.check(r.Context()) != nil {
-			w.Header().Set("Cache-Control", "no-store")
-			w.WriteHeader(http.StatusServiceUnavailable)
-			return
-		}
 		req := r.Clone(r.Context())
 		url := *r.URL
 		url.Path = "/api/v1/routes" + r.URL.Path
 		req.URL = &url
-		a.handler.ServeHTTP(w, req)
+		// Let the owner validate once. Retain every byte until successful data
+		// passes the full live proof; an outage must not mask grammar errors.
+		out := &buffer{header: make(http.Header), limit: releasepool.MaxResponseBytes}
+		a.handler.ServeHTTP(out, req)
+		if out.overflow || out.status >= 300 && out.status < 400 {
+			unavailable("projection", "response_rejected")
+			return
+		}
+		if out.status == 0 || out.status >= 200 && out.status < 300 {
+			if a.checkWithID(r.Context(), id) != nil {
+				w.WriteHeader(http.StatusServiceUnavailable)
+				return
+			}
+		}
+		if a.closed.Load() || r.Context().Err() != nil {
+			unavailable("projection", "context_unavailable")
+			return
+		}
+		for _, name := range []string{"Content-Type", "Allow"} {
+			if value := out.header.Get(name); value != "" {
+				w.Header().Set(name, value)
+			}
+		}
+		status := out.status
+		if status == 0 {
+			status = http.StatusOK
+		}
+		w.WriteHeader(status)
+		_, _ = w.Write(out.body.Bytes())
 	}), Close: func() { a.closed.Store(true) }}
 }
 
 func (a *Adapter) Release() string { return a.hash }
+
+// The owner and the outer coordinator have their own budgets; this buffer also
+// bounds direct adapter calls and refuses all bytes after an oversized write.
+type buffer struct {
+	header        http.Header
+	body          bytes.Buffer
+	status, limit int
+	overflow      bool
+}
+
+func (b *buffer) Header() http.Header { return b.header }
+func (b *buffer) WriteHeader(status int) {
+	if b.status == 0 && status >= 200 {
+		b.status = status
+	}
+}
+func (b *buffer) Write(raw []byte) (int, error) {
+	if b.overflow || len(raw) > b.limit-b.body.Len() {
+		b.overflow = true
+		return 0, releasepool.ErrUnavailable
+	}
+	if b.status == 0 {
+		b.status = http.StatusOK
+	}
+	return b.body.Write(raw)
+}

@@ -50,6 +50,7 @@ func TestContextReadinessChecksEveryBackendAndAdmission(t *testing.T) {
 			defer func() { transportLog = previous }()
 			var serving atomic.Bool
 			var calls []string
+			var correlations []string
 			b := adapters(ss[0], nil)
 			for _, service := range []string{"graph", "tiles", "search"} {
 				backend := b[service]
@@ -58,6 +59,7 @@ func TestContextReadinessChecksEveryBackendAndAdmission(t *testing.T) {
 						return ctx.Err()
 					}
 					calls = append(calls, service)
+					correlations = append(correlations, RequestCorrelation(ctx))
 					if fault == service {
 						return errors.New("private-readiness-canary")
 					}
@@ -94,6 +96,11 @@ func TestContextReadinessChecksEveryBackendAndAdmission(t *testing.T) {
 			req.Header.Set("X-Request-ID", "private-readiness-canary")
 			w := httptest.NewRecorder()
 			h.ServeHTTP(w, req)
+			for _, id := range correlations {
+				if len(id) != 32 || id != w.Header().Get("X-Request-ID") || id == "private-readiness-canary" {
+					t.Fatal("backend probe correlation lost", id)
+				}
+			}
 			wantCalls := "graph,tiles,search"
 			if fault == "graph" {
 				wantCalls = "graph"

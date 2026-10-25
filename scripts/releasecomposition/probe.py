@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """One bounded native graph/tile/search release-pool composition proof."""
 from pathlib import Path
+import argparse
 import datetime as dt
 import hashlib
 import json
@@ -8,8 +9,10 @@ import os
 import secrets
 import shutil
 import subprocess
+import socket
 import sys
 import time
+import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts/dev"))
@@ -42,6 +45,16 @@ def require_report(path):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--workspace', action='store_true')
+    parser.add_argument('--startup', action='store_true', help='exercise normal maps-release startup and runtime browser discovery')
+    parser.add_argument('--base', choices=['/', '/maps-service/'], default='/')
+    parser.add_argument('--project', action='append', choices=['chromium-desktop', 'firefox-desktop'])
+    args = parser.parse_args()
+    if args.startup:
+        args.workspace = True
+    if args.project and not args.workspace:
+        parser.error('--project requires --workspace')
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
     out = ROOT / "evidence/P13/release-composition-runs" / stamp
     runtime = ROOT / ".tools/P13/release-composition" / stamp
@@ -52,6 +65,14 @@ def main():
     env = dict(os.environ, GOTOOLCHAIN="local", GOTELEMETRY="off", GOFLAGS="-mod=readonly",
                GOPATH=str(ROOT / ".tools/go-path"), GOCACHE=str(ROOT / ".tools/go-cache"), GOMAXPROCS="2")
     native_env = dict(env, CGO_ENABLED="0", GOOS="linux", GOARCH="arm64")
+    projects = args.project or ['chromium-desktop', 'firefox-desktop']
+    env.update(PLAYWRIGHT_BROWSERS_PATH=str(ROOT / '.tools/playwright-browsers'),
+               npm_config_cache=str(ROOT / '.tools/npm-cache'), MAPS_E2E_RUN_DIR=str(out))
+    with socket.socket() as listener:
+        listener.bind(('127.0.0.1', 0))
+        browser_port = listener.getsockname()[1]
+    origin = 'http://127.0.0.1:' + str(browser_port)
+    assets = runtime / 'assets'
     profile = require_report(PROFILE_REPORT)
     tiles = require_report(TILE_REPORT)
     search = require_report(SEARCH_REPORT)
@@ -65,6 +86,8 @@ def main():
         "selection": {"native": "one whole release context plus actual tile/search/directions projection and all-service admission revocation", "ordinary_race": ["releasepool", "releasegraph"], "browser_executions": 0, "automatic_retries": 0},
     }
     owned = []
+    workspace_child = None
+    workspace_log = None
     started = time.monotonic()
 
     def call(name, argv, timeout=120, required=True, custom=None):
@@ -126,6 +149,49 @@ def main():
             for path in (ROOT / folder).rglob("*.go"):
                 observe(path)
 
+        if args.workspace:
+            report['scope'] = 'Opt-in React workspace rendering actual tiny Martin MVT/glyph/sprite/assets, live restored Nominatim/PostGIS search and Valhalla/profile-certified directions through one release-pool pin. Synthetic complete manifest/source fixture; no source admission, cross-source compatibility, default activation, postal/private/identity, India/distributed/operator/device/production or whole-unit acceptance.'
+            report['selection'].update(browser_executions=len(projects), projects=projects, base=args.base)
+            for folder in ['apps/web/src', 'tests/e2e/releasepool']:
+                for path in (ROOT / folder).rglob('*'):
+                    if path.is_file():
+                        observe(path)
+            for name in ['apps/web/package.json', 'apps/web/package-lock.json', 'apps/web/vite.config.ts', 'apps/web/tsconfig.json', 'apps/web/index.html', 'scripts/dev/maplibre-assets.mjs', 'tests/e2e/package.json', 'tests/e2e/package-lock.json', 'tests/e2e/playwright.config.ts', 'tests/e2e/release-workspace-live.config.ts']:
+                observe(ROOT / name)
+            for name, argv, expected in [('go-version', [go, 'version'], 'go1.27.2'), ('node-version', ['node', '--version'], 'v24.16.0'), ('npm-version', ['npm', '--version'], '11.13.0')]:
+                stdout, _ = call(name, argv)
+                if expected not in stdout:
+                    raise ValueError('pinned tool mismatch ' + name)
+            package = ROOT / 'apps/web'
+            e2e = ROOT / 'tests/e2e'
+            for folder in [package, e2e]:
+                if not (folder / 'node_modules').exists():
+                    call('install-' + folder.name, ['npm', '--prefix', folder, 'ci', '--ignore-scripts', '--no-audit', '--no-fund'])
+            for folder, names in [(package, ['typescript', 'maplibre-gl', 'vite', 'react', 'react-dom']), (e2e, ['@playwright/test', 'pngjs'])]:
+                declared = json.loads((folder / 'package.json').read_text())
+                for name in names:
+                    installed = folder / 'node_modules' / name / 'package.json'
+                    if json.loads(installed.read_text())['version'] != {**declared.get('dependencies', {}), **declared.get('devDependencies', {})}[name]:
+                        raise ValueError('pinned package mismatch ' + name)
+                    observe(installed)
+            env.update(MAPS_PUBLIC_BASE=args.base, MAPS_POOL_BASE=args.base, MAPS_POOL_BROWSER_ORIGIN=origin)
+            if args.startup:
+                env.pop('VITE_PUBLIC_RELEASE_BASE', None)
+                env.pop('VITE_PUBLIC_MAP_RELEASE', None)
+                env.update(MAPS_POOL_BASE=args.base+'api/v1/release/', MAPS_POOL_UI_BASE=args.base, MAPS_RELEASE_STARTUP='owned-disposable')
+                report['scope'] = 'Normal separately compiled maps-release process reconstructs a durable synthetic admitted publication, warms actual native graph/tile/search, refuses missing publication and descriptor mismatch, restarts without publication writes and serves the ordinary browser build using runtime discovery. Existing live root/subpath controls, pixels, revocation and credential assertions remain. No source admission, India/production, private/session, distributed retention or whole-unit acceptance.'
+                report['selection']['startup'] = True
+            else:
+                env.update(VITE_PUBLIC_RELEASE_BASE=args.base)
+            call('workspace-typecheck', ['npm', '--prefix', package, 'run', 'typecheck'])
+            call('workspace-build', ['node', package / 'node_modules/vite/bin/vite.js', 'build', package, '--config', package / 'vite.config.ts', '--outDir', assets])
+            report['workspace_build_sha256'] = {str(p.relative_to(assets)): sha(p) for p in assets.rglob('*') if p.is_file()}
+            cli = e2e / 'node_modules/@playwright/test/cli.js'
+            browsers = e2e / 'node_modules/playwright-core/browsers.json'
+            observe(browsers)
+            report['browser_revisions'] = json.loads(browsers.read_text())
+            call('pinned-browser-install', ['node', cli, 'install', *sorted({p.split('-')[0] for p in projects})], timeout=240)
+
         checked_files(profile_runtime, profile["candidate_files_sha256"], ["g4/manifest.json", "g4/profile.json", "g4/valhalla.json", "corpus.json", "coverage/directory-manifest.json", "coverage/boundaries-manifest.json", "coverage/coverage-manifest.json"])
         if sha(profile_runtime / "maps-graph") != profile["binary_sha256"]["maps-graph"]:
             raise ValueError("retained graph host binary drift")
@@ -140,12 +206,16 @@ def main():
                 raise ValueError("prerequisite report changed while copying")
             report["prerequisites"].append({"path": str(source.relative_to(ROOT)), "sha256": before, "snapshot": str(destination.relative_to(out)), "reuse": "Read-only verified fixture bytes only; the cross-adapter pool composition below is freshly executed."})
 
-        call("focused-race", [go, "test", "-race", "-count=1", "-timeout=75s", "./internal/releasepool", "./internal/releasegraph"], timeout=90)
+        call("focused-race", [go, "test", "-race", "-count=1", "-timeout=75s", "./internal/releasepool", "./internal/releasegraph", "./internal/releasestartup"], timeout=90)
         call("integration-compile", [go, "test", "-tags", "integration", "-run", "^$", "-count=1", "-timeout=90s", "./internal/releasepool"], timeout=105)
         call("vet", [go, "vet", "-tags", "integration", "./internal/releasepool"], timeout=105)
         binary = runtime / "composition.test"
         call("build-native-test", [go, "test", "-tags", "integration", "-c", "-o", binary, "./internal/releasepool"], timeout=105, custom=native_env)
         report["binary_sha256"] = sha(binary)
+        if args.startup:
+            product = runtime / 'maps-release'
+            call('build-product', [go, 'build', '-o', product, './cmd/maps-release'], timeout=105, custom=native_env)
+            report['product_binary_sha256'] = sha(product)
 
         endpoint, _ = call("local-docker", ["docker", "context", "inspect", "--format", "{{.Endpoints.docker.Host}}"])
         if not endpoint.strip().startswith("unix://") or os.environ.get("DOCKER_HOST") or os.environ.get("DOCKER_CONTEXT"):
@@ -173,8 +243,23 @@ def main():
         native_script = runtime / "native.sh"
         native_script.write_text(recipe.replace(original, "exec runuser -u nominatim -- python3 /native.py"))
         search_args = ["docker", "run", "--detach", "--name", search_name, "--label", label, "--network", network, "--platform", "linux/arm64", "--pull", "never", "--memory", "2g", "--memory-swap", "2g", "--cpus", "1", "--pids-limit", "256", "--shm-size", "128m", "--security-opt", "no-new-privileges", "--env", "MAPS_SEARCH_FIXTURE=owned-disposable", "--env", "MAPS_DISCOVERY_FIXTURE=owned-disposable", "--env", "MAPS_RELEASE_SEARCH_FIXTURE=owned-disposable", "--env", "MAPS_RELEASE_COMPOSITION_FIXTURE=owned-disposable", "--env", "MAPS_RELEASE_COMPOSITION_GRAPH=http://" + graph_name + ":8002", "--env", "MAPS_RELEASE_COMPOSITION_MARTIN=http://" + martin_name + ":3000", "--mount", "type=bind,src=" + str(search_runtime / "candidate") + ",dst=/candidate,readonly", "--mount", "type=bind,src=" + str(search_runtime / "acquired") + ",dst=/acquired,readonly", "--mount", "type=bind,src=" + str(profile_runtime / "g4") + ",dst=/graphs/g4,readonly", "--mount", "type=bind,src=" + str(profile_runtime / "corpus.json") + ",dst=/graphs/corpus.json,readonly", "--mount", "type=bind,src=" + str(profile_runtime / "coverage") + ",dst=/coverage,readonly", "--mount", "type=bind,src=" + str(tile_fixture / "snapshot") + ",dst=/tiles/snapshot,readonly", "--mount", "type=bind,src=" + str(tile_fixture / "assets") + ",dst=/tiles/assets,readonly", "--mount", "type=bind,src=" + str(binary) + ",dst=/composition.test,readonly", "--mount", "type=bind,src=" + str(native_script) + ",dst=/native.sh,readonly", "--mount", "type=bind,src=" + str(ROOT / "scripts/discovery/native.py") + ",dst=/native.py,readonly", "--entrypoint", "/bin/bash", search_image, "/native.sh", "restore"]
+        if args.workspace:
+            ingress = prefix + '-ingress'
+            call('workspace-ingress-network', ['docker', 'network', 'create', '--label', label, ingress])
+            owned.append(('network', ingress))
+            search_args[search_args.index('--network') + 1] = ingress
+            search_args[2:2] = ['--publish', '127.0.0.1:' + str(browser_port) + ':8781', '--env', 'MAPS_RELEASE_WORKSPACE=owned-disposable', '--env', 'MAPS_RELEASE_WORKSPACE_ORIGIN=' + origin, '--env', 'MAPS_POOL_BASE=' + args.base, '--env', 'MAPS_RELEASE_WORKSPACE_ASSETS=/workspace-assets', '--mount', 'type=bind,src=' + str(assets) + ',dst=/workspace-assets,readonly']
+            if args.startup:
+                offset = search_args.index('MAPS_POOL_BASE='+args.base)
+                search_args[offset] = 'MAPS_POOL_BASE='+args.base+'api/v1/release/'
+                search_args[2:2] = ['--env', 'MAPS_RELEASE_STARTUP=owned-disposable', '--env', 'MAPS_POOL_UI_BASE='+args.base, '--mount', 'type=bind,src='+str(product)+',dst=/maps-release,readonly']
         call("start-search", search_args, timeout=45)
         owned.append(("container", search_name))
+        if args.workspace:
+            call('workspace-internal-network', ['docker', 'network', 'connect', network, search_name])
+            bindings, _ = call('workspace-loopback-binding', ['docker', 'inspect', '--format', '{{json .NetworkSettings.Ports}}', search_name])
+            if json.loads(bindings).get('8781/tcp') != [{'HostIp': '127.0.0.1', 'HostPort': str(browser_port)}]:
+                raise ValueError('missing exact owned loopback workspace binding')
         search_wait = "import urllib.request,time\nfor _ in range(100):\n try:\n  urllib.request.urlopen('http://127.0.0.1:8080/status?format=json',timeout=2).read();break\n except OSError: time.sleep(.5)\nelse: raise RuntimeError('search unavailable')"
         call("wait-search", ["docker", "exec", search_name, "python3", "-c", search_wait], timeout=65)
         call("local-auth", ["docker", "exec", search_name, "python3", "-c", "from pathlib import Path;Path('/etc/postgresql/16/main/pg_hba.conf').write_text('local all all trust\\n')"])
@@ -182,7 +267,46 @@ def main():
         call("create-app-db", ["docker", "exec", "--user", "nominatim", search_name, "createdb", "maps"])
         call("probe-graph-supervisor-from-search", ["docker", "exec", "--user", "nominatim", search_name, "python3", "-c", "import os,urllib.request;u=os.environ['MAPS_RELEASE_COMPOSITION_GRAPH'].replace(':8002', ':8792')+'/readyz';r=urllib.request.urlopen(u,timeout=3);assert r.status==200"], timeout=10)
         call("probe-graph-engine-from-search", ["docker", "exec", "--user", "nominatim", search_name, "python3", "-c", "import os,json,urllib.request;u=os.environ['MAPS_RELEASE_COMPOSITION_GRAPH']+'/status';r=urllib.request.urlopen(urllib.request.Request(u,data=b'{\\\"verbose\\\":true}',headers={'Content-Type':'application/json'}),timeout=3);v=json.load(r);assert r.status==200 and v.get('version')=='3.9.1' and v.get('has_tiles') is True"], timeout=10)
-        call("native-composition", ["docker", "exec", "--user", "nominatim", search_name, "/composition.test", "-test.v", "-test.run", "^TestNativeReleaseComposition$", "-test.timeout", "90s"], timeout=105)
+        if args.workspace:
+            native_argv = ['docker', 'exec', '--user', 'nominatim', search_name, '/composition.test', '-test.v', '-test.run', '^TestNativeReleaseComposition$', '-test.timeout', '9m']
+            workspace_log = (out / 'native-composition.stdout').open('w')
+            workspace_child = subprocess.Popen(native_argv, cwd=ROOT, env=env, stdout=workspace_log, stderr=workspace_log, start_new_session=True)
+            report['commands'].append(dict(name='owned-live-workspace', argv=native_argv, owned_pid=workspace_child.pid))
+            readiness = time.monotonic()
+            stage_event(out, stamp, 'workspace_readiness', 'started', operation='release_composition_fixture')
+            while time.monotonic() - readiness < 90:
+                if workspace_child.poll() is not None:
+                    raise ValueError('native workspace exited before ready')
+                try:
+                    with urllib.request.urlopen(origin + args.base, timeout=1) as response:
+                        if response.status == 200:
+                            break
+                except OSError:
+                    time.sleep(.1)
+            else:
+                stage_event(out, stamp, 'workspace_readiness', 'completed', operation='release_composition_fixture', elapsed_seconds=time.monotonic()-readiness, error_kind='deadline_exceeded')
+                raise ValueError('native workspace readiness deadline')
+            stage_event(out, stamp, 'workspace_readiness', 'completed', operation='release_composition_fixture', elapsed_seconds=time.monotonic()-readiness, error_kind='none')
+            argv = ['node', cli, 'test', '--config', e2e / 'release-workspace-live.config.ts']
+            for project in projects:
+                argv += ['--project', project]
+            call('workspace-browser', argv, timeout=270)
+            stats = json.loads((out / 'playwright.json').read_text())['stats']
+            report['stats'] = stats
+            if stats['expected'] != len(projects) or any(stats.get(k) for k in ['unexpected', 'skipped', 'flaky']):
+                raise ValueError('incomplete live browser inventory')
+            urllib.request.urlopen(urllib.request.Request(origin + '/_fixture/stop', method='POST'), timeout=3).close()
+            workspace_child.wait(timeout=10)
+            workspace_log.close()
+            if workspace_child.returncode:
+                raise ValueError('native workspace inventory failed')
+            rows = [json.loads(line) for line in (out / 'native-composition.stdout').read_text().splitlines() if line.startswith('{"authorization_present":')]
+            public = [row for row in rows if row['public']]
+            if not public or any(row['cookie_present'] or row['authorization_present'] for row in public) or not any(row['script'] and row['cookie_present'] for row in rows):
+                raise ValueError('live server ingress credential inventory failed')
+            report['raw_ingress_credential_check'] = dict(public_requests=len(public), public_credentials=0, client_canary_seen=True)
+        else:
+            call("native-composition", ["docker", "exec", "--user", "nominatim", search_name, "/composition.test", "-test.v", "-test.run", "^TestNativeReleaseComposition$", "-test.timeout", "90s"], timeout=105)
         native_stdout = (out / "native-composition.stdout").read_text()
         if "--- PASS: TestNativeReleaseComposition (" not in native_stdout or "--- FAIL:" in native_stdout or "--- SKIP:" in native_stdout:
             raise ValueError("incomplete native composition inventory")
@@ -191,6 +315,12 @@ def main():
     except Exception as exc:
         report["errors"].append(type(exc).__name__ + ": " + str(exc))
     finally:
+        if workspace_child is not None and workspace_child.poll() is None:
+            try:
+                urllib.request.urlopen(urllib.request.Request(origin + '/_fixture/stop', method='POST'), timeout=3).close()
+                workspace_child.wait(timeout=10)
+            except (OSError, subprocess.TimeoutExpired):
+                pass  # Owned container removal below terminates the test process.
         for kind, name in reversed(owned):
             fmt = "{{index .Config.Labels \"mapsservice.release.composition.run\"}}" if kind == "container" else "{{index .Labels \"mapsservice.release.composition.run\"}}"
             owner, code = call("owner-" + name, ["docker", kind, "inspect", "--format", fmt, name], required=False)
@@ -203,6 +333,14 @@ def main():
             _, code = call("cleanup-" + name, ["docker", kind, "rm", *( ["--force"] if kind == "container" else []), name], required=False)
             if code:
                 report["errors"].append("owned cleanup failed " + name)
+        if workspace_child is not None:
+            try:
+                workspace_child.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                report['errors'].append('owned docker exec did not exit after container cleanup')
+            report['commands'].append(dict(name='native-workspace-exit', exit_code=workspace_child.poll()))
+        if workspace_log is not None:
+            workspace_log.close()
         for name, digest in report["inputs_sha256"].items():
             path = ROOT / name
             if not path.is_file() or sha(path) != digest:

@@ -1,5 +1,62 @@
 # OG07 — Detailed validation
 
+## Supporting configured public startup — 25 October 2026
+
+Reusable commands: `python3 scripts/releasecomposition/probe.py --startup`, its `--base /maps-service/` variant, and `python3 scripts/releasestartup/verify.py --shared`. These extend the existing native fixture/live journey rather than duplicate them. Actual separately compiled process startup, missing-publication/descriptor refusal, restart, runtime discovery outage/rendered retry, native pixels/controls and durable revocation pass four Chromium/Firefox cells with zero public credentials. Five model methods, two synthetic helper and 28 foundation cells plus required shared gates pass. Final canonical/integrity status is linked by execution `release_startup` / `release_startup_final_evidence`; original procedures and statuses below remain unchanged.
+
+
+## P13-W04 supporting native composition — 25 October 2026
+
+The existing sixteen-inventory queue suite now has one distinct real-engine seam:
+two actual tiny graph builds, verified native catalogue/profile descriptor pins,
+explicit curved split acceptance, interior realignment refusal/quarantine, exact
+source catalogue and related-road authority before replay, private-draft correction
+and complete history recovery after actual DB/process restart and physical G1
+retirement. Seventeen native groups and current shared CI/lifecycle/packaging pass.
+This adds no rendered/authenticated review or full P13-T016–T019 acceptance; all
+original scenario statuses/procedures below remain unchanged. Scope, commands,
+first failures, independent oracles and final evidence are in the implementation
+record and execution `native_graph_upgrade` / `native_graph_upgrade_final_evidence`.
+
+
+## Supporting live native workspace rendering — 25 October 2026
+
+Four live Chromium/Firefox root/subpath journeys pass through the existing native
+composition fixture. Root evidence is
+`evidence/P13/release-composition-runs/20261025T050742.591117Z/report.json`;
+subpath evidence is
+`evidence/P13/release-composition-runs/20261025T050926.547531Z/report.json`.
+Each preserves the native 90-case profile certificate and all prior composition
+assertions. Both unchanged synthetic Chromium switch/expiry journeys, current
+CI/lifecycle/packaging and affected race/compile/vet gates pass separately.
+The initial ingress timeout remains retained. Final canonical/integrity references
+are recorded separately as `release_workspace_live` and
+`release_workspace_live_final_evidence`; original procedures below remain unchanged.
+No default activation, source/India/product/device/distributed/production or
+whole-unit acceptance is added.
+
+
+## Supporting historical source reconciliation — 25 October 2026
+
+The [recording](../../../evidence/P13/graph-integrity-recording/20261025T045108.395556Z/report.json)
+passes 98 reviewed continuations/534 stale references with exact original
+manifests/sources and complete current graph/native/shared report closures.
+Historical runtime/browser commands and fixture architectures are not rerun or
+promoted. Independent all-proof/execution/plan/contracts/preservation status is
+at `evidence/P13/graph-integrity-final/20261025T045108.395556Z/report.json` and
+execution `release_graph_integrity`. Original procedures below remain unchanged;
+live workspace, earlier planning-guard timeout and whole-unit gates stay open.
+
+## Supporting P13-W03 graph-adapter correction — 25 October 2026
+
+The [current verification](../../../evidence/P13/graph-review-fix-runs/20261025T035928.220583Z/report.json) passes typed native identity,
+exact owner validation under outage, cancel/close during readiness/projection,
+response limits and correlated private diagnostics. Fresh live native composition
+and current CI/lifecycle/packaging pass. No browser/original scenario is promoted;
+historical canonical integrity and whole-unit/source/product acceptance remain
+open. Original procedures below are unchanged; implementation.md records reuse,
+commands, timing and first failures.
+
 ## Supporting public graph adapter — 25 October 2026
 
 The bounded graph adapter binds four canonical graph/profile/coverage/gate

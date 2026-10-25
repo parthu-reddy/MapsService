@@ -78,7 +78,7 @@ func compositionPath(t *testing.T, raw string) string {
 	return u.RequestURI()
 }
 
-func compositionManifest(t *testing.T, graph releasegraph.Context, index searchindex.Manifest, binding discovery.Binding) (releases.Manifest, map[string][]byte) {
+func compositionManifest(t *testing.T, graph releasegraph.Context, index searchindex.Manifest, binding discovery.Binding) (releases.Manifest, map[string][]byte, map[string][]byte) {
 	t.Helper()
 	components := map[string]releases.Ref{}
 	for _, kind := range []string{"coverage_source", "postal_source", "map_source", "search_source", "coverage", "postal", "adjacency", "tile_schema", "tiles", "glyphs", "sprite_json", "sprite_png", "style", "profiles", "graph", "templates", "metadata", "bindings", "controls", "search", "poi"} {
@@ -86,6 +86,7 @@ func compositionManifest(t *testing.T, graph releasegraph.Context, index searchi
 	}
 	m := releases.Manifest{Version: 1, Name: "native_stack", Components: components, SkewEvidenceSHA256: compositionDigest([]byte("self-authored fixture skew review"))}
 	descriptors := map[string][]byte{}
+	payloads := map[string][]byte{}
 	dependencies := map[string][]string{
 		"coverage_source": {}, "postal_source": {}, "map_source": {}, "search_source": {},
 		"coverage": {"coverage_source"}, "postal": {"postal_source", "coverage"},
@@ -113,6 +114,7 @@ func compositionManifest(t *testing.T, graph releasegraph.Context, index searchi
 			t.Fatal(err)
 		}
 		descriptors[kind] = raw
+		payloads[kind] = payload
 		ref := m.Components[kind]
 		ref.SHA256 = compositionDigest(raw)
 		m.Components[kind] = ref
@@ -168,7 +170,7 @@ func compositionManifest(t *testing.T, graph releasegraph.Context, index searchi
 	if err := releases.Compatible(m, decodeCompositionDescriptors(t, descriptors)); err != nil {
 		t.Fatalf("complete fixture manifest is incompatible: %v", err)
 	}
-	return m, descriptors
+	return m, descriptors, payloads
 }
 
 func decodeCompositionDescriptors(t *testing.T, raw map[string][]byte) map[string]releases.Artifact {
@@ -336,29 +338,34 @@ func TestNativeReleaseComposition(t *testing.T) {
 		t.Fatalf("candidate capabilities=%d %s", capabilityReply.Code, capabilityReply.Body.String())
 	}
 	graphContext := releasegraph.Context{GraphRelease: lease.GraphRelease, ProfileRelease: lease.ProfileRelease, CoverageSnapshot: candidateCapabilities.CoverageSnapshot, ProfileGate: gate.Release()}
-	manifest, descriptors := compositionManifest(t, graphContext, index, binding)
+	manifest, descriptors, payloads := compositionManifest(t, graphContext, index, binding)
 
 	graph, err := releasegraph.New(ctx, releasegraph.Config{
 		Manifest:    manifest,
 		Descriptors: map[string][]byte{"graph": descriptors["graph"], "profiles": descriptors["profiles"], "bindings": descriptors["bindings"], "controls": descriptors["controls"]},
 		Context:     graphContext,
 		Handler:     candidateHandler,
-		Probe: func(probe context.Context) error {
+		Probe: func(probe context.Context) (routinggraph.Proof, error) {
 			pinned, err := pool.Pin(lease.GraphRelease)
 			if err != nil {
-				return err
+				return routinggraph.Proof{}, err
 			}
-			_, err = pinned.Check(probe)
-			return err
+			return pinned.Check(probe)
 		},
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
+	publicURL := "https://maps.example/"
+	base := "/"
+	if os.Getenv("MAPS_RELEASE_WORKSPACE") == "owned-disposable" {
+		publicURL = os.Getenv("MAPS_RELEASE_WORKSPACE_ORIGIN") + os.Getenv("MAPS_POOL_BASE")
+		base = os.Getenv("MAPS_POOL_BASE")
+	}
 	tiles, err := releasetiles.New(ctx, releasetiles.Config{
 		Manifest:     manifest,
 		Descriptors:  map[string][]byte{"tiles": descriptors["tiles"], "tile_schema": descriptors["tile_schema"], "style": descriptors["style"], "glyphs": descriptors["glyphs"], "sprite_json": descriptors["sprite_json"], "sprite_png": descriptors["sprite_png"]},
-		MapDirectory: "/tiles/snapshot", AssetsDirectory: "/tiles/assets", MartinURL: os.Getenv("MAPS_RELEASE_COMPOSITION_MARTIN"), PublicURL: "https://maps.example/",
+		MapDirectory: "/tiles/snapshot", AssetsDirectory: "/tiles/assets", MartinURL: os.Getenv("MAPS_RELEASE_COMPOSITION_MARTIN"), PublicURL: publicURL,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -380,7 +387,13 @@ func TestNativeReleaseComposition(t *testing.T) {
 
 	r := &compositionRegistry{all: map[string]releases.Snapshot{}, denied: map[string]bool{}}
 	r.all[release] = releases.Snapshot{Revision: 1, SHA256: release, Manifest: &manifest, Synthetic: true}
-	manager, err := releasepool.New(r, time.Minute, 20*time.Second)
+	// Live renderer checks can outlast the old standalone one-minute fixture.
+	// The product retention policy is unchanged; this listener has its own cap.
+	window := time.Minute
+	if os.Getenv("MAPS_RELEASE_WORKSPACE") == "owned-disposable" {
+		window = 10 * time.Minute
+	}
+	manager, err := releasepool.New(r, window, 20*time.Second)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -388,7 +401,7 @@ func TestNativeReleaseComposition(t *testing.T) {
 		t.Fatal(err)
 	}
 	r.publish(release)
-	handler, err := manager.Handler("/")
+	handler, err := manager.Handler(base)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -408,7 +421,7 @@ func TestNativeReleaseComposition(t *testing.T) {
 		}
 		return w
 	}
-	contextReply := request(http.MethodGet, "/v1/context", "", http.StatusOK)
+	contextReply := request(http.MethodGet, base+"v1/context", "", http.StatusOK)
 	var contextDocument struct {
 		Release  string            `json:"release"`
 		Services map[string]string `json:"services"`
@@ -417,7 +430,7 @@ func TestNativeReleaseComposition(t *testing.T) {
 		t.Fatalf("context=%s err=%v", contextReply.Body.String(), err)
 	}
 	for _, service := range []string{"graph", "tiles", "search"} {
-		if contextDocument.Services[service] != "/v1/sets/"+release+"/"+service+"/" {
+		if contextDocument.Services[service] != base+"v1/sets/"+release+"/"+service+"/" {
 			t.Fatalf("context service %s=%q", service, contextDocument.Services[service])
 		}
 	}
@@ -459,6 +472,14 @@ func TestNativeReleaseComposition(t *testing.T) {
 	for service, path := range map[string]string{"graph": contextDocument.Services["graph"] + "capabilities", "tiles": compositionPath(t, tiles.TileJSONURL()), "search": contextDocument.Services["search"] + "search?q=place:Meridian+Test+Cafe"} {
 		if got := request(http.MethodGet, path, "", http.StatusServiceUnavailable); got.Header().Get("Cache-Control") != "no-store" {
 			t.Fatalf("%s revocation cache contract lost", service)
+		}
+	}
+	if os.Getenv("MAPS_RELEASE_WORKSPACE") == "owned-disposable" {
+		if os.Getenv("MAPS_RELEASE_STARTUP") == "owned-disposable" {
+			handler, setAdmission := compositionProduct(t, admin, db, manifest, descriptors, payloads)
+			serveCompositionWorkspace(t, handler, r, release, base, setAdmission)
+		} else {
+			serveCompositionWorkspace(t, handler, r, release, base, nil)
 		}
 	}
 }

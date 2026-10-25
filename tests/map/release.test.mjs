@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {ReleaseClient,publicJSON} from '../../apps/web/src/map/release.ts';
+import {ReleaseClient,publicJSON,publicStartup} from '../../apps/web/src/map/release.ts';
 const base='https://maps.example/maps-service/';
 function context(c='a'){const release=c.repeat(64);return {contract:1,release,synthetic:true,expires_at_utc:new Date(Date.now()+60000).toISOString(),services:Object.fromEntries(['graph','tiles','search'].map(s=>[s,base+`v1/sets/${release}/${s}/`]))};}
 const json=(body,status=200,release='a'.repeat(64))=>new Response(JSON.stringify(body),{status,headers:{'X-Maps-Release':release,'X-Maps-Contract':'1'}});
@@ -18,11 +18,22 @@ test('expiry, mismatch and unavailable fail without fetching a new context; doma
 });
 test('context and bootstrap decoding are bounded independently of declared length',async()=>{
  await assert.rejects(publicJSON(new Response('x'.repeat(65537))),/INVALID_RELEASE_CONTEXT/);await assert.rejects(publicJSON(new Response(new Uint8Array([255]))),/INVALID_RELEASE_CONTEXT/);assert.deepEqual(await publicJSON(json({ok:true})),{ok:true});
+ const original=globalThis.fetch;const rows=[];let response;
+ globalThis.fetch=async(url,init)=>{rows.push({url,init});return response;};
+ try{
+  for(const prefix of ['/','/maps-service/']){
+   const expected=prefix+'api/v1/release/';response=new Response(JSON.stringify({version:1,base:expected}),{headers:{'content-type':'application/json'}});
+   assert.equal(await publicStartup(prefix,new AbortController().signal),expected);assert.equal(rows.at(-1).url,expected+'bootstrap');assert.equal(rows.at(-1).init.credentials,'omit');assert.equal(rows.at(-1).init.redirect,'error');
+  }
+  for(const body of ['{}','null','{',' '.repeat(1025),JSON.stringify({version:1,base:'https://other.example/'}),JSON.stringify({version:2,base:'/api/v1/release/'})]){response=new Response(body,{headers:{'content-type':'application/json'}});assert.equal(await publicStartup('/',new AbortController().signal),null);}
+  response=new Response('{}',{status:404});assert.equal(await publicStartup('/',new AbortController().signal),null);
+ }finally{globalThis.fetch=original;}
 });
 
 test('cancelled context cannot leave a pin; transport logs contain safe categories only',async()=>{
  const original=globalThis.fetch,log=console.info,rows=[];console.info=s=>rows.push(JSON.parse(s));
  try{const abort=new AbortController();globalThis.fetch=async()=>{abort.abort();return json(context());};const c=new ReleaseClient(base);await assert.rejects(c.connect(abort.signal));assert.equal(c.pin,undefined);
  globalThis.fetch=async()=>{throw Error('private raw canary');};await assert.rejects(c.connect(),/RELEASE_UNAVAILABLE/);assert.equal(rows.at(-1).stage,'context_transport');assert.equal(rows.at(-1).operation,'public_release');assert.equal(typeof rows.at(-1).elapsed_ms,'number');assert.ok(!JSON.stringify(rows).includes('private raw canary'));
+ assert.equal(await publicStartup('/',new AbortController().signal),null);assert.equal(rows.at(-1).stage,'startup_discovery_transport');assert.equal(rows.at(-1).cause,'discovery_unavailable');assert.ok(!JSON.stringify(rows).includes('private raw canary'));
  }finally{globalThis.fetch=original;console.info=log;}
 });

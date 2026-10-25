@@ -1,5 +1,55 @@
 # OG07 — UpdatesAndCompatibleRollback
 
+## Configured public startup — 25 October 2026
+
+The normal Go public host reconstructs one durable synthetic admitted active set, verifies all local descriptors/native adapters and serves the ordinary browser build through bounded runtime discovery. Startup/refusal/restart, four live Chromium/Firefox root/subpath journeys, selected fallback/helper checks and current CI/lifecycle/packaging pass. Production mode refuses; existing source/India/private/identity/distributed/operator/device/full original/whole-unit gates and exact dependencies remain unchanged. See the implementation record and execution `release_startup` / `release_startup_final_evidence`.
+
+
+## P13-W04 native catalogue/review continuation — 25 October 2026
+
+Two actual tiny engine-built graphs now feed imported native catalogues and exact
+canonical graph/profile descriptors to the existing review queue. Current engine,
+release/admission/profile/catalogue pins and related authority gate effects and
+receipt replay. Compatible curved splits require explicit acceptance; realigned
+interiors refuse and remain quarantined. Exact native history recovers after real
+DB/process restart and physical G1 engine retirement. All 17 native groups and
+current shared CI/lifecycle/packaging pass; canonical/final status is linked in
+execution state. This is bounded engineering; general enumeration/source
+admission, old-engine replay, product/identity/distributed/operator/device/
+production and whole-unit acceptance remain open. Dependencies are unchanged.
+
+
+## P13-W03 live native workspace — 25 October 2026
+
+The opt-in workspace now renders the owned live Martin/assets, restored
+Nominatim/PostGIS and Valhalla/profile-certified set under one immutable pin.
+Four Chromium/Firefox root/subpath journeys pass, including independent street
+pixels, search/detail/route controls, style/Retry and three-service revocation.
+Existing synthetic switch/expiry journeys and required shared gates also pass.
+The implementation record retains coverage/reuse, timings, first ingress failure,
+exact evidence and limitations. Application runtime/default activation is unchanged;
+source/India, postal/private/identity/distributed/operator/device/production and
+full original/whole-unit acceptance remain open. Dependencies are unchanged.
+
+
+## P13-W03 historical evidence continuation — 25 October 2026
+
+Record reviewed exact source continuations before live workspace work. The
+98-proof/534-reference recording preserves all 150 supported original manifests,
+old source bytes, historical commands/architecture and original outcomes. Current
+graph/native/shared evidence is independently hash-checked. Final all-proof and
+execution/plan/contracts status is linked by `release_graph_integrity`; the
+owning implementation record preserves attempts, runtime/reuse and limitations.
+This evidence-only continuation changes no dependency or acceptance procedure.
+
+## P13-W03 graph-adapter correction — 25 October 2026
+
+The latest review's profile binding, validation order and cancellation gaps
+are corrected with typed native proof and bounded final projection. Current
+focused/native/shared checks pass at `evidence/P13/graph-review-fix-runs/20261025T035928.220583Z/report.json`. Historical canonical-integrity,
+live workspace rendering and original/source/product/production gates remain
+open. Dependencies and original acceptance procedures below are unchanged.
+
 ## P13-W03 opt-in main public workspace — 25 October 2026
 
 The real public React workspace, search and directions panels now share one

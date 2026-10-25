@@ -361,13 +361,12 @@ func nativeReleaseGraphAdapter(t *testing.T, ctx context.Context, pool *routingg
 		Descriptors: descriptors,
 		Context:     candidate,
 		Handler:     DirectionsCandidateHandler(pool, coverage, gate),
-		Probe: func(probe context.Context) error {
+		Probe: func(probe context.Context) (routinggraph.Proof, error) {
 			pinned, err := pool.Pin(candidate.GraphRelease)
 			if err != nil {
-				return err
+				return routinggraph.Proof{}, err
 			}
-			_, err = pinned.Check(probe)
-			return err
+			return pinned.Check(probe)
 		},
 	})
 	if err != nil {

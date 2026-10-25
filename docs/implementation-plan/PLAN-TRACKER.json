@@ -1376,7 +1376,23 @@
       "phase_plan_path": "phased-plan/03_DataAndReleaseEngineering/OG06_DataIngestionAndQuality/plan.md",
       "implementation_unit_id": "OG06",
       "implementation_completed_at_utc": "2026-10-19T18:11:20.229082+00:00",
-      "last_validated_at_utc": "2026-10-21T00:22:07.873679+00:00"
+      "last_validated_at_utc": "2026-10-25T11:23:22.201346+00:00",
+      "osm_pbf_preparation": {
+        "status": "verified",
+        "scope": "Verified bounded Go PBF preparation through the existing inactive OSM command/store: raw/zlib framing, dense/ordinary nodes, checked deltas/nanodegrees, exact references, original/derived manifest and parent lineage, original PBF plus decoded XML hashes, correlated safe diagnostics and atomic malformed/reference/hash/invalid-geometry refusal. Independently encoded synthetic XML/PBF semantics and a retained actual Bengaluru 21-element/20-reference subset pass. Existing 1 MiB/2 MiB/1000-element/10000-reference and inactive admission limits remain. National PBF streaming/import, large build jobs, source rights/quality/admission, engine build/coverage, browser, operator/device/production and whole-unit acceptance remain open.",
+        "native": "evidence/P04/osm-input-runs/20261025T103846.288192Z/report.json",
+        "shared": "evidence/P13/pool-regressions/20261025T103910.119558Z/report.json",
+        "recording": "evidence/P04/pbf-recording/20261025T104837.624717Z/report.json"
+      },
+      "osm_pbf_stream_preparation": {
+        "status": "verified",
+        "scope": "Verified regional Go disk-backed PBF native build-input preparation: sorted disk ID indices, forward/cyclic complete references, byte-exact original/derived source and parent, pinned policy/manifest, fsynced block checkpoints, real process-kill resume, exact fresh/retry artifacts, current-prefix corruption/ownership/quota/cancellation refusals and actual tmpfs ENOSPC. A 3,326,383-byte independently encoded synthetic workload has 120,002 elements/80,004 references; retained actual Bengaluru subset has 21 elements/20 references. Worker measured under 256 MiB/one CPU. Original small adapter/store limits remain. Large owned feature projection/staging, engine builds, national source use/admission, coastline/cartography, publication, India/device/operator/production/full original/whole-unit acceptance remain open.",
+        "native": "evidence/P04/pbf-stream-runs/20261025T111521.485034Z/report.json",
+        "osm": "evidence/P04/osm-input-runs/20261025T111608.527187Z/report.json",
+        "shared": "evidence/P13/pool-regressions/20261025T111651.160097Z/report.json",
+        "preservation": "evidence/P04/pbf-stream-source-preservation/20261025T111639.966915Z/report.json",
+        "recording": "evidence/P04/pbf-stream-recording/20261025T112103.119240Z/report.json"
+      }
     },
     {
       "id": "P04-W05",
@@ -2407,7 +2423,7 @@
         "evidence_path": "evidence/P10/P10-W03/manifest.json",
         "verified_at_utc": "2026-10-24T16:24:57.270144+00:00"
       },
-      "last_validated_at_utc": "2026-10-25T00:08:42.383409+00:00",
+      "last_validated_at_utc": "2026-10-25T05:52:00.751882+00:00",
       "road_authoring_continuation": {
         "status": "verified",
         "scope": "Verified opt-in P10-W03 road-section metadata create/complete replacement, exact raw values, immutable history/change reasons and separate publisher approval/withdrawal. The existing generic editor/transport is shared with spatial records while routing owns road persistence and authority. Current section revision, durable road access and exact configured native catalogue guard editor writes/reads; content edits return to private draft. Strong preconditions, exact-command lost-reply recovery, selection-change fencing and real database/process restart pass in tiny owned fixed-principal fixtures. Safe correlated dependency/stage diagnostics pass native telemetry privacy and fixture logging checks. Routing templates remain explicitly unavailable. Product routes remain unmounted. Full original/authenticated/source/India/device/operator/production acceptance remains open.",
@@ -2492,6 +2508,15 @@
         "receipt": "evidence/P10/road-template-http-acceptance/20261024T162454.141523Z/receipt.json",
         "http_template_capability_enabled": true,
         "capacity_recovery": "evidence/maintenance/build-reclaim-development/20261024T160310.040899Z/preservation-verification.json"
+      },
+      "road_history_recovery": {
+        "status": "verified",
+        "scope": "Verified complete road metadata history recovery after actual database/process restart: all bounded pages and every immutable revision, exact oldest raw values/reasons/times, terminal cursor and private no-store HTTP responses; current record/section/road grant revocation refuses both retained continuation and oldest snapshot. Four unchanged Chromium/Firefox root/subpath pagination journeys create the 21-record/21-revision fixtures through real UI before native HTTP restart verification. Owning native, current CI/lifecycle/packaging pass. Runtime/UI/deadlines are unchanged. Post-restart rendered UI, full original/product/authenticated/source/India/device/operator/production and whole-unit acceptance remain open.",
+        "receipt": "evidence/P10/road-history-recording/20261025T054825.106526Z/report.json",
+        "browser_root": "evidence/P10/road-runs/20261025T054147.429121Z/report.json",
+        "browser_subpath": "evidence/P10/road-runs/20261025T054315.277167Z/report.json",
+        "regressions": "evidence/P13/pool-regressions/20261025T054507.811953Z/report.json",
+        "browser_executions": 4
       }
     },
     {
@@ -3096,7 +3121,7 @@
       "external_gates": [],
       "evidence_target": "evidence/P13/P13-W03/manifest.json",
       "source_document": "04-DELIVERY-PHASES.md",
-      "execution_note": "Verified P13-W03 unmounted engineering coordinator and standalone public client: complete warmed graph/tile/search adapter sets, immutable bounded request chains, explicit old-client window and drain/retirement, current admitted-set/review-generation checks, bounded public response projection, release-aware conditionals and explicit reload/upgrade errors. Actual pinned G1/G2 native engines pass across a switch; 20 rendered five-project root/subpath checks use synthetic style/GeoJSON/search/route adapters. Durable registry/restart and current required regressions pass. Full native tile/search/source adapter integration, product mounting/identity, distributed retention/restart reconstruction, original scenarios, real source/India/operator/physical-device and production acceptance remain open. Verified bounded release-pool public tile transport: gzip negotiation and representation-specific release ETags, HEAD and conditional metadata, credential-free public CORS/preflight, single PMTiles ranges and exact If-Range against the complete release representation. Admission, cancellation, bounded buffering, old-client pins and credential isolation remain enforced. Safe correlated operation/stage/duration/cause diagnostics pass privacy checks. Actual tiny Martin/archive/assets pass at root and subpath, selected standalone Chromium release-client journeys and affected race/CI/lifecycle/packaging gates pass. Default product mounting, national/source admission, cross-service product composition, distributed retention/recovery, original scenarios and production remain open. Verified bounded release-context readiness: each new context probes its exact graph/tile/search backends under one chain deadline and rechecks admission/review generation and current publication before projection. Post-warm outages, revoked/readmitted/superseded sets and canceled/deadline contexts return no-store unavailability without partial pins or fallback. Executing probes remain counted during drain and run outside the manager lock. Correlated safe stage/cause diagnostics, actual G1/G2 native chains with controlled transport outage/recovery, four existing Chromium standalone-client root/subpath checks and current CI/lifecycle/packaging pass. This is point-in-time engineering readiness; main-product composition/mounting, native tile/search breadth, distributed retention/recovery, full original/source/India/operator/device/production acceptance remain open. Verified bounded opt-in main public workspace composition: one immutable release client owns the map, search/detail and directions/capabilities across publication switches, style recreation and retries. Native tile bootstrap returns exact pinned asset and TileJSON URLs; the existing asset hash/MIME checks remain enforced. Public POST/query transport omits credentials, checks response pins, preserves domain errors and refuses expired or mismatched releases without automatic replacement. Explicit reload recreates the workspace and clears route/endpoint state. Eight Chromium/Firefox root/subpath journeys use the real Go coordinator with synthetic renderer assets and retained native search/route replay. Native tile/bootstrap transport, standalone Chromium root/subpath, current public models, legacy style/retry and CI/lifecycle/packaging gates pass. Default product activation, combined live native graph/tile/search rendering, postal/private composition, identity, distributed retention, full original/source/India/operator/device/production and whole-unit acceptance remain open.",
+      "execution_note": "Verified P13-W03 unmounted engineering coordinator and standalone public client: complete warmed graph/tile/search adapter sets, immutable bounded request chains, explicit old-client window and drain/retirement, current admitted-set/review-generation checks, bounded public response projection, release-aware conditionals and explicit reload/upgrade errors. Actual pinned G1/G2 native engines pass across a switch; 20 rendered five-project root/subpath checks use synthetic style/GeoJSON/search/route adapters. Durable registry/restart and current required regressions pass. Full native tile/search/source adapter integration, product mounting/identity, distributed retention/restart reconstruction, original scenarios, real source/India/operator/physical-device and production acceptance remain open. Verified bounded release-pool public tile transport: gzip negotiation and representation-specific release ETags, HEAD and conditional metadata, credential-free public CORS/preflight, single PMTiles ranges and exact If-Range against the complete release representation. Admission, cancellation, bounded buffering, old-client pins and credential isolation remain enforced. Safe correlated operation/stage/duration/cause diagnostics pass privacy checks. Actual tiny Martin/archive/assets pass at root and subpath, selected standalone Chromium release-client journeys and affected race/CI/lifecycle/packaging gates pass. Default product mounting, national/source admission, cross-service product composition, distributed retention/recovery, original scenarios and production remain open. Verified bounded release-context readiness: each new context probes its exact graph/tile/search backends under one chain deadline and rechecks admission/review generation and current publication before projection. Post-warm outages, revoked/readmitted/superseded sets and canceled/deadline contexts return no-store unavailability without partial pins or fallback. Executing probes remain counted during drain and run outside the manager lock. Correlated safe stage/cause diagnostics, actual G1/G2 native chains with controlled transport outage/recovery, four existing Chromium standalone-client root/subpath checks and current CI/lifecycle/packaging pass. This is point-in-time engineering readiness; main-product composition/mounting, native tile/search breadth, distributed retention/recovery, full original/source/India/operator/device/production acceptance remain open. Verified bounded opt-in main public workspace composition: one immutable release client owns the map, search/detail and directions/capabilities across publication switches, style recreation and retries. Native tile bootstrap returns exact pinned asset and TileJSON URLs; the existing asset hash/MIME checks remain enforced. Public POST/query transport omits credentials, checks response pins, preserves domain errors and refuses expired or mismatched releases without automatic replacement. Explicit reload recreates the workspace and clears route/endpoint state. Eight Chromium/Firefox root/subpath journeys use the real Go coordinator with synthetic renderer assets and retained native search/route replay. Native tile/bootstrap transport, standalone Chromium root/subpath, current public models, legacy style/retry and CI/lifecycle/packaging gates pass. Default product activation, combined live native graph/tile/search rendering, postal/private composition, identity, distributed retention, full original/source/India/operator/device/production and whole-unit acceptance remain open. Verified bounded graph-adapter review correction: typed live graph/pool smoke-profile proof, preserved owner validation during outage, bounded data withheld until live integrity and final cancel/close, trusted correlated safe diagnostics across readiness and service operations. 28 focused race methods, fresh native three-adapter composition/90-case certificate, 191 ordinary Go race methods, eight lifecycle and five packaging cases pass. No browser, original/source/India/operator/device/distributed/production or whole-unit acceptance is added. Historical canonical-integrity findings remain separately open.",
       "requirement_ids": [
         "R03",
         "R18",
@@ -3115,7 +3140,7 @@
         "evidence_path": "evidence/P13/P13-W03/manifest.json",
         "verified_at_utc": "2026-10-25T02:10:19.261695+00:00"
       },
-      "last_validated_at_utc": "2026-10-25T02:10:19.261695+00:00",
+      "last_validated_at_utc": "2026-10-25T08:35:10.605752+00:00",
       "release_transport": {
         "status": "verified",
         "scope": "Verified bounded release-pool public tile transport: gzip negotiation and representation-specific release ETags, HEAD and conditional metadata, credential-free public CORS/preflight, single PMTiles ranges and exact If-Range against the complete release representation. Admission, cancellation, bounded buffering, old-client pins and credential isolation remain enforced. Safe correlated operation/stage/duration/cause diagnostics pass privacy checks. Actual tiny Martin/archive/assets pass at root and subpath, selected standalone Chromium release-client journeys and affected race/CI/lifecycle/packaging gates pass. Default product mounting, national/source admission, cross-service product composition, distributed retention/recovery, original scenarios and production remain open.",
@@ -3145,6 +3170,56 @@
         "browser_root": "evidence/P13/pool-browser/20261025T015234.240369Z/report.json",
         "browser_subpath": "evidence/P13/pool-browser/20261025T015431.505813Z/report.json",
         "regressions": "evidence/P13/pool-regressions/20261025T015043.416972Z/report.json"
+      },
+      "release_graph_review_fix": {
+        "status": "verified",
+        "scope": "Verified bounded graph-adapter review correction: typed live graph/pool smoke-profile proof, preserved owner validation during outage, bounded data withheld until live integrity and final cancel/close, trusted correlated safe diagnostics across readiness and service operations. 28 focused race methods, fresh native three-adapter composition/90-case certificate, 191 ordinary Go race methods, eight lifecycle and five packaging cases pass. No browser, original/source/India/operator/device/distributed/production or whole-unit acceptance is added. Historical canonical-integrity findings remain separately open.",
+        "verification": "evidence/P13/graph-review-fix-runs/20261025T035928.220583Z/report.json",
+        "native": "evidence/P13/release-composition-runs/20261025T035938.633460Z/report.json",
+        "regressions": "evidence/P13/pool-regressions/20261025T040008.525774Z/report.json",
+        "first_pass": "evidence/P13/graph-review-fix-runs/20261025T035526.410369Z/report.json",
+        "correlation_first_failure": "evidence/P13/graph-review-fix-runs/20261025T035902.268347Z/report.json",
+        "original_review": "evidence/P13/production-review/20261025T033625Z/review.md",
+        "final_evidence": "evidence/P13/graph-review-fix-final/20261025T040445.866501Z/report.json",
+        "global_execution_validation": {
+          "status": "failed",
+          "source_hash_mismatches": 372,
+          "report": "execution/VALIDATION.json"
+        },
+        "unverified_planning_guard": "120-second outer timeout; see final evidence"
+      },
+      "release_graph_integrity": {
+        "status": "verified",
+        "scope": "Historical proof closures reconciled against exact prior snapshots and reviewed diffs, with current graph correction/native/shared evidence. This is evidence integrity only; live workspace rendering, default activation and original/source/India/device/operator/distributed/production/whole-unit acceptance remain open.",
+        "receipt": "evidence/P13/graph-integrity-recording/20261025T045108.395556Z/report.json",
+        "verification": "evidence/P13/graph-review-fix-runs/20261025T035928.220583Z/report.json",
+        "reconciled_input_references": 534,
+        "canonical_proofs": 98,
+        "browser_executions": 0,
+        "final_evidence": "evidence/P13/graph-integrity-final/20261025T045108.395556Z/report.json",
+        "final_validation": "passed",
+        "post_record_evidence": "evidence/P13/graph-integrity-final/20261025T045108.395556Z/post-record.json",
+        "independent_canonical_proofs": 150,
+        "execution_validation_errors": 0
+      },
+      "release_workspace_live": {
+        "status": "verified",
+        "scope": "Verified opt-in workspace rendering live tiny Martin MVT/glyph/sprite/assets, restored Nominatim/PostGIS search/detail and profile-certified Valhalla directions under one immutable release pin. Four Chromium/Firefox root/subpath journeys cover pixels, actual controls, style/retry, whole-set revocation and recovery; server ingress independently verifies credential omission. All data/descriptors remain bounded synthetic engineering fixtures. Default activation, source admission/cross-source compatibility, postal/private/identity, India/distributed/operator/device/production and full original/whole-unit acceptance remain open.",
+        "receipt": "evidence/P13/live-workspace-recording/20261025T051815.012923Z/report.json",
+        "browser_root": "evidence/P13/release-composition-runs/20261025T050742.591117Z/report.json",
+        "browser_subpath": "evidence/P13/release-composition-runs/20261025T050926.547531Z/report.json",
+        "regressions": "evidence/P13/pool-regressions/20261025T051022.074973Z/report.json",
+        "synthetic_helper_regression": "evidence/P13/pool-browser/20261025T051023.189049Z/report.json",
+        "browser_executions": 4
+      },
+      "release_startup": {
+        "status": "verified",
+        "scope": "Verified configured public startup: a separately compiled maps-release process reads the durable synthetic admitted active set, verifies local descriptors and actual native graph/profile/coverage, Martin/assets and Nominatim/search, then serves the ordinary browser build through runtime discovery. Missing publication and descriptor mismatch refuse without a listener; real process restart preserves publication. Four Chromium/Firefox root/subpath journeys retain actual map/search/directions controls, pixels, current revocation and credential checks. Selected foundation and synthetic helper regressions and current CI/lifecycle/packaging pass. Production mode/source admission, postal/private/identity, India/distributed/operator/device/full original/whole-unit acceptance remain open.",
+        "receipt": "evidence/P13/startup-recording/20261025T083123.781718Z/report.json",
+        "browser_root": "evidence/P13/release-composition-runs/20261025T082042.318749Z/report.json",
+        "browser_subpath": "evidence/P13/release-composition-runs/20261025T082215.004583Z/report.json",
+        "verification": "evidence/P13/startup-verification/20261025T082324.174195Z/report.json",
+        "browser_executions": 4
       }
     },
     {
@@ -3180,7 +3255,15 @@
         "evidence_path": "evidence/P13/P13-W04/manifest.json",
         "verified_at_utc": "2026-10-22T16:31:53.847172+00:00"
       },
-      "last_validated_at_utc": "2026-10-22T16:31:53.847172+00:00"
+      "last_validated_at_utc": "2026-10-25T06:47:44.020583+00:00",
+      "native_graph_upgrade": {
+        "status": "verified",
+        "scope": "Verified bounded native graph-upgrade integration: two actual tiny engine-built graphs feed immutable native catalogue/profile descriptor bindings to the existing durable queue. Compatible split review, realigned-interior refusal/quarantine, exact source catalogue and related-authority checks before effects/replay, private-draft metadata correction, immutable native saved-path/section/metadata history and actual database/process restart after physical source-engine retirement pass. Existing sixteen queue inventories and current CI/lifecycle/packaging pass. Other component/coverage/source admission remains synthetic. General graph enumeration, old-engine replay, product/authenticated review, distributed workers/catalogue verifier/retention, full original/source/India/operator/device/production and whole-unit acceptance remain open.",
+        "receipt": "evidence/P13/native-upgrade-recording/20261025T064355.902653Z/report.json",
+        "native": "evidence/P13/rebinding-native/20261025T063650.064202Z/report.json",
+        "regressions": "evidence/P13/rebinding-regressions/20261025T063738.799538Z/report.json",
+        "browser_executions": 0
+      }
     },
     {
       "id": "P13-W05",

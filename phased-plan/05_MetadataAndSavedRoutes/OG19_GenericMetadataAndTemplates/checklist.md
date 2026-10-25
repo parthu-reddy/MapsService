@@ -1,5 +1,14 @@
 # OG19 — Implementation checklist
 
+## Complete history-page restart recovery — 25 October 2026
+
+- [x] Resolve checkpoint wording from actual owners; inspect/reuse existing pagination/restart helpers and exact P10-W01/P06-W04 prerequisites, record mandatory assertion/runtime preflight and relevant CP IDs.
+- [x] Preserve first-page/count oracles; capture every bounded history page with strict cursor/head/SQL cardinality checks and exact immutable values.
+- [x] Four unchanged Chromium/Firefox root/subpath pagination journeys and 28 native groups per prefix pass; actual database/process restart recovers all 44 records/86 revisions/46 pages in each fixture.
+- [x] Current record/section/road grants independently gate retained second-page cursors and oldest raw HTTP documents after restart, with private no-store/nosniff headers and no duplicate metadata effects.
+- [x] Retain failed sandbox launch and distinct host retry; preserve test sources, all original scenario statuses and prior proofs. Canonical/final and shared regression status is tracked in execution `road_history_recovery` / `road_history_recovery_final_evidence`.
+- [ ] Post-restart rendered UI, broader native catalogue/correction/product integration and full original/authenticated/source/India/device/operator/production/whole-unit acceptance.
+
 ## Small-agent batch 2 — 25 October 2026
 
 - [x] Review/apply J03/J04 within the existing recorder success/fault tests: exact inclusive 2 MiB capture and missing-body/extra-duplicate/empty-body counters pass; preserve all original assertions and overflow/fault row indices.

@@ -1,0 +1,11 @@
+{
+  "version": "osm-pbf-disk-v1",
+  "source_bytes": 67108864,
+  "expanded_bytes": 268435456,
+  "disk_bytes": 402653184,
+  "blob_bytes": 4194304,
+  "block_elements": 100000,
+  "elements": 2000000,
+  "references": 8000000,
+  "timeout_seconds": 120
+}

@@ -4,7 +4,7 @@
 supplies routing-owned database access, a release admission holder and a target
 road catalogue. It also supplies explicit source/target native profile mappings
 pinned to their exact release profile artifact descriptors. These mappings and
-the straight-edge catalogues are trusted adapter inputs; hashes do not establish
+the legacy domain catalogues are trusted adapter inputs; hashes do not establish
 native compatibility, source rights or admission. No browser can supply them.
 
 `Enqueue` captures two distinct admitted whole-set hashes/review revisions and
@@ -53,6 +53,51 @@ combined operation. Keys are actor/operation scoped; retries return durable
 acknowledgements with current authority, never cached private payloads. Decisions
 are append-only under SQL service privileges. Release/artifact authority stays
 in the spatial release service; routing receives no private spatial access.
+
+## Native catalogue integration
+
+`NewNative` connects two `roadnative.Import` bridges and their exact immutable
+engine leases to the existing queue. `NativePayloads` produces canonical graph
+and profile payloads from actual graph/source/smoke-profile and mode-profile/
+catalogue identities. The trusted build path registers descriptors for those
+bytes; the constructor decodes them and checks exact canonical bytes and payload
+hashes. Artifact labels remain separate from actual native graph identities.
+The existing registry holds current review/admission and artifact eligibility
+locks through the routing commit. Both engines are checked before every guarded
+mutation and successful receipt replay. A changed descriptor, catalogue, profile,
+bundle, engine or canceled context refuses projection without fallback.
+
+Original road catalogue integrity and current section/related-road authority are
+checked in the routing transaction before replay and new effects. Expected source
+revision and duplicate-command conflicts retain their existing owning semantics.
+After a successful review, a retry checks the immutable original section revision
+rather than reinterpreting its new target revision. History and owner cancellation
+need no live engine. The host owns immutable bundle/engine lifetimes; these APIs
+neither start workers nor publish or switch releases.
+
+```sh
+python3 scripts/graphupgrade/verify_native.py --native --shared
+# Native suite only, with its existing sixteen inventories plus the new seam:
+python3 scripts/graphupgrade/probe.py --native-graphs
+```
+
+The native fixture builds two distinct small graphs through the existing
+`maps-graph` preparation/seal and pinned Valhalla tools. G2 adds an intersection
+that splits an unchanged curved trace and changes another road's interior while
+keeping its endpoints. Reviewed compatible split acceptance and incompatible
+realignment quarantine use real imported catalogues. Explicit metadata correction
+creates a private draft. Exact original/current sections, native saved-path bytes,
+metadata revisions and queue decisions recover after actual database/process
+restart and physical G1 engine retirement; cancellation remains available.
+Coverage and the other release components remain synthetic engineering inputs;
+this fixture does not certify a source-admitted directions response.
+
+Native binding failures emit finite operation/stage, generated request correlation,
+elapsed time and safe cause without raw errors, geometry, catalogue/subject IDs or
+credentials. The owning runner retains run-correlated stages and separate first
+failures/retries. General graph enumeration, broader topology/source admission,
+old-engine replay, rendered/authenticated reviews, distributed workers/outbox,
+catalogue verifier, retention and production acceptance remain separate.
 
 Reusable commands:
 

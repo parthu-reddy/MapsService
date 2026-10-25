@@ -1,5 +1,11 @@
 # OG06 — DataIngestionAndQuality
 
+**25 October continuation:** the bounded actual-PBF format adapter reuses the
+existing inactive preparation/store contract and retains original/derived
+lineage. Nine native inventories/20 commands and current CI/lifecycle/packaging
+pass. Source/national ingestion and original/whole-unit gates remain open; see
+implementation.md and execution `osm_pbf_preparation` for canonical/final status.
+
 **Type:** work_type. **Scope:** core. **Status:** in progress; P04-W01–W05 locally verified on tiny synthetic inputs. **Milestones:** P04.
 
 ## Outcome and ownership
@@ -134,3 +140,24 @@ Record exact code/tool/data/config/workload/release identifiers, actor/context, 
 Follow the applicable milestone recovery and rollback guidance before deployment. Preserve immutable revisions, grants, compatible active releases and failed evidence. Record external limitations instead of inventing successful recovery.
 
 Only after this implementation unit is actually implemented and its required validation is complete, create `mistakes_and_improvements.md` in this folder. Record observed mistakes/near misses, causes, impact, fixes, verification, prevention and evidence. If none occurred, state that honestly after completion. Do not pre-create speculative lessons. Milestone context pages do not get separate lessons files.
+
+
+## Regional streaming continuation — 25 October 2026
+
+P04-W04/W05 disk-backed PBF preparation adds sorted type/ID indices, complete
+forward/cyclic reference checks, exact source/manifest/budget pins, fsynced block
+checkpoints, exclusive process ownership and inactive native build inputs.
+`make osm-stream-test` owns process-kill/fresh/retry/actual-source/ENOSPC/resource
+verification; the original XML/PBF native suite retains projection/SQL coverage.
+See implementation.md and execution `osm_pbf_stream_preparation` for current
+verification. Original scenarios and whole-unit acceptance remain unchanged.
+
+- [x] Regional reference-checking stream and disk index implementation.
+- [x] Durable block resume, prefix integrity and exclusive worker ownership.
+- [x] Independently encoded 120,002-element / 80,004-reference regional fixture.
+- [x] Actual killed process and exact fresh/resumed artifact comparison.
+- [x] Actual Bengaluru derivative/parent and real tmpfs ENOSPC refusal.
+- [x] Measured one-CPU / 256 MiB capped native worker.
+- [ ] Large owned-feature projection/database staging and build-job integration.
+- [ ] Full regional/national engine builds, coastline/cartography and publication.
+- [ ] Source rights/quality/admission, national operator and production gates.

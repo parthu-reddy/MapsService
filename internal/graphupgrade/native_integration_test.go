@@ -125,11 +125,14 @@ func TestNativeUpgrade(t *testing.T) {
 		k    string
 		deps string
 	}{{"coverage_source", ""}, {"postal_source", ""}, {"map_source", ""}, {"search_source", ""}, {"coverage", "coverage_source"}, {"postal", "postal_source coverage"}, {"adjacency", "postal coverage"}, {"tile_schema", ""}, {"tiles", "map_source tile_schema coverage"}, {"glyphs", ""}, {"sprite_png", ""}, {"sprite_json", "sprite_png"}, {"style", "tiles tile_schema glyphs sprite_json sprite_png"}, {"profiles", ""}, {"graph", "map_source profiles coverage"}, {"templates", ""}, {"metadata", "templates"}, {"bindings", "graph profiles metadata"}, {"controls", "graph profiles bindings"}, {"search", "search_source coverage"}, {"poi", "search_source coverage"}}
-	register := func(name string) (releases.Manifest, releases.Fence) {
+	registerWith := func(name string, native map[string][]byte) (releases.Manifest, releases.Fence) {
 		t.Helper()
 		m := releases.Manifest{Version: 1, Name: name, Components: map[string]releases.Ref{}, SkewEvidenceSHA256: strings.Repeat("e", 64)}
 		for _, v := range topology {
 			payload := []byte("synthetic upgrade payload " + name + v.k)
+			if value, ok := native[v.k]; ok {
+				payload = value
+			}
 			art := releases.Artifact{Version: 1, Kind: v.k, Release: name, PayloadSHA256: hash(payload), Requires: map[string]releases.Ref{}}
 			for _, dep := range strings.Fields(v.deps) {
 				art.Requires[dep] = m.Components[dep]
@@ -152,6 +155,7 @@ func TestNativeUpgrade(t *testing.T) {
 		}
 		return m, releases.Fence{SHA256: r.SHA256, Revision: r.CandidateRevision}
 	}
+	register := func(name string) (releases.Manifest, releases.Fence) { return registerWith(name, nil) }
 	m1, f1 := register("g1")
 	m2, f2 := register("g2")
 	opts := routinggraph.ProfileOptions{Profile: "car"}
@@ -566,6 +570,9 @@ func TestNativeUpgrade(t *testing.T) {
 			t.Fatal(e)
 		}
 	})
+	if os.Getenv("MAPS_UPGRADE_NATIVE_GRAPHS") == "owned-disposable" {
+		t.Run("EngineBuiltCataloguesAndReviewedUpgrade", func(t *testing.T) { runEngineUpgrade(t, ctx, admin, routing, spatial, a, pub, key, registerWith) })
+	}
 	t.Run("DurableSeedForRestart", func(t *testing.T) {
 		v, e := store.Read(ctx, a, durable.ResourceID)
 		if e != nil || v.State != "complete" || len(v.Items) != 1 || v.Items[0].State != "matched" {
@@ -635,5 +642,8 @@ func TestNativeUpgradeRecovery(t *testing.T) {
 	var n int
 	if admin.QueryRow(ctx, `SELECT count(*) FROM routing.graph_upgrade_decisions WHERE job_id=$1`, id).Scan(&n) != nil || n != 1 {
 		t.Fatal("durable decision")
+	}
+	if os.Getenv("MAPS_UPGRADE_NATIVE_GRAPHS") == "owned-disposable" {
+		recoverEngineUpgrade(t, ctx, admin, p)
 	}
 }

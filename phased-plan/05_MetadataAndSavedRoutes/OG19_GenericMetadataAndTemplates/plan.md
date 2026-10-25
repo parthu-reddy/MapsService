@@ -1,5 +1,20 @@
 # OG19 — GenericMetadataAndTemplates
 
+## Complete bounded history recovery — 25 October 2026
+
+Four existing Chromium/Firefox root/subpath pagination journeys pass. Each owned
+fixture recovers all 44 road metadata records, 86 immutable revisions and 46 pages
+after actual database/process restart, including both oldest pages. Native HTTP
+checks retain exact values/reasons/times, terminal cursors and private headers;
+record/section/road grant revocation independently refuses the retained cursor
+and oldest document. Runtime/UI/deadlines remain unchanged. See the
+[owning record](implementation.md#complete-history-page-restart-recovery--25-october-2026-in-progress)
+and execution `road_history_recovery` / `road_history_recovery_final_evidence` for
+current canonical/final/shared-gate status. This adds no post-restart rendered UI,
+full original/product/authenticated/source/India/device/operator/production or
+whole-unit acceptance. Earlier checkpoint text retains its historical scope.
+
+
 ## Current HTTP/rendered verification — 24 October 2026
 
 Routing-owned template HTTP/shared schema builder passes 18 selected browser

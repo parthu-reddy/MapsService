@@ -16,6 +16,22 @@ Database/engine spans and a remote collector remain later integration work.
 
 ## Dependency failure diagnostics
 
+The configured public host emits `public_startup` operation records with a
+generated run correlation, finite configuration/database/publication/descriptor/
+graph/tile/search/warm/activation/web/listener stages, elapsed seconds and safe
+configuration/dependency/context/listener failure categories. Raw configuration,
+DSNs, keys, URLs, SQL, descriptors and native error strings are excluded. The
+existing public pool still owns correlated runtime admission/readiness/transport
+failures. A refused startup exposes no serving listener or partial release.
+
+Native graph-upgrade binding failures record `graph_upgrade_native`, finite
+source/target binding, release-pin and native-proof stages, a generated request ID,
+elapsed time and safe mismatch/unavailable/cancellation classifications. Exact
+raw native/registry errors, graph/catalogue/subject identities and geometry remain
+absent. The queue runner records run-correlated build/native/restart/retirement
+stages with separate attempt directories. The native binding fault test checks
+private canaries and the structured diagnostic contract.
+
 The public release pool records safe `release_transport` failures for admission,
 context/projection, unsupported representation, range input and backend refusal.
 Context readiness adds finite graph/tile/search probe, final admission and active
@@ -115,3 +131,31 @@ stage, allowlisted cause, measured `elapsed_ms` and bounded `request_id` (null w
 unavailable). It never logs request URLs/queries, POST bodies, search text, route
 geometry, cookies or raw network exception strings. Explicit caller cancellation
 is classified separately and does not automatically replace the release.
+Runtime discovery also records finite `startup_discovery_transport` and
+`startup_discovery_decode` stages with safe unavailable/invalid/canceled causes;
+an absent 404 bootstrap on an unconfigured foundation is expected and stays quiet.
+
+The opt-in graph adapter emits `release_graph` failures with finite `context`,
+`native_proof`, `native_identity`, `capabilities` or `projection` stages, safe
+cause, elapsed seconds and correlation. The coordinator carries its trusted
+response ID in a private context through readiness callbacks and service calls;
+nested graph logs use that same ID. Constructor/direct probes generate an ID
+when no request exists. Caller IDs, native errors, profile/resource identities,
+URLs and geometry are never logged. Owning validation responses do not trigger
+an extra native probe.
+
+
+Actual-PBF preparation emits code-owned `osm_pbf_prepare` operation records for
+acquisition/validation/database/bundle/staging/completion with a generated run ID,
+elapsed seconds, allowlisted cause and finite issue code. The response shares
+its run ID. No path, DSN, native error, source tag, geometry or arbitrary exception
+text enters these diagnostic records. The OSM native runner reuses correlated
+fixture-stage diagnostics, preserving each attempt and command duration.
+
+Regional PBF workers emit `osm_pbf_stream` operation records for arguments,
+acquisition, preparation, snapshot, decode, checkpoint, references and completion.
+Generated run correlation, elapsed seconds, durable block count and finite
+invalid-input/budget/conflict/cancellation/disk-full/dependency categories are safe.
+No path, source identity, tags, geometry, DSN or arbitrary exception text is logged.
+The native runner preserves the killed process, resumed run, fresh comparison and
+actual ENOSPC attempt separately, including resource peaks and ownership checks.

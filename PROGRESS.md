@@ -1,5 +1,221 @@
 # Implementation progress
 
+## Current checkpoint — regional streaming PBF preparation verified (25 October 2026)
+
+The separate Go `maps-osm-stream` worker now snapshots reference-complete PBF
+to disk, builds sorted disk ID indices and checks forward/cyclic references with
+bounded memory. Exact source/manifest/budget pins, fsynced block checkpoints,
+exclusive process ownership and safe failure logs support killed-process resume.
+Completed retries preserve exact artifacts; only verified scratch tails truncate.
+
+Seven native groups pass in **17.107 s** on an independently encoded
+**3,326,383-byte / 120,002-element / 80,004-reference** regional fixture. Fresh/
+resumed runs take **3.943/3.836 s**; maximum measured worker peak is
+**33,910,784 bytes** under a **256 MiB / one CPU** cap. The actual Bengaluru
+derivative/parent and actual tmpfs ENOSPC refusal pass. Nine existing OSM native
+groups / 20 commands and current CI / eight lifecycle / five packaging gates
+pass. First compile/corruption-control failures and superseded passes are retained.
+See [OG06's record](phased-plan/03_DataAndReleaseEngineering/OG06_DataIngestionAndQuality/implementation.md#regional-streaming-pbf-build-inputs--25-october-2026-in-progress).
+Canonical/final status is linked by execution `osm_pbf_stream_preparation` /
+`osm_pbf_stream_preparation_final_evidence`.
+
+This completes regional reference-complete native **build-input preparation**.
+The original small PostGIS adapter/store limits remain unchanged. Next integrate
+disk-backed owned-feature projection/staging and resumable native engine build
+jobs under measured regional budgets. Source admission and the national operator
+gate precede national source use/build; no national import/build ran. Coastline/
+full basemap, national tiles/search/graphs, publication, India/device/operator/
+production/full original/whole-unit acceptance remain open. Source follow-up and
+identity/private work stay deferred; no immediate human upload is needed.
+
+
+## Current checkpoint — bounded actual PBF preparation verified (25 October 2026)
+
+The Go OSM preparation command now decodes actual PBF snapshots through the
+existing inactive validation/projection/store contracts. Original PBF, decoded
+XML and source/parent manifests retain separate hashes and roles. Checked
+raw/zlib framing, dense/ordinary nodes, exact integer-scale coordinates,
+reference/Unicode/topology preservation, cancellation, safe correlated logs and
+atomic refusals pass. Original XML/default behavior and migrations are unchanged.
+
+All **nine** native inventories / **20** command invocations pass, including an
+independently extracted actual Bengaluru road and its **20** ordered nodes.
+Focused race takes **4.842 s** and native integration **0.735 s**. Current
+**196** ordinary Go race methods, **eight** lifecycle and **five** packaging cases
+pass. First compile/test/coordinate/manifest/recording failures and superseded
+passes remain separate. See [OG06's record](phased-plan/03_DataAndReleaseEngineering/OG06_DataIngestionAndQuality/implementation.md#actual-pbf-preparation-adapter--25-october-2026).
+Canonical/final status is linked by execution `osm_pbf_preparation` /
+`osm_pbf_preparation_final_evidence`.
+
+This completes the bounded PBF **format adapter**, not national ingestion. Its
+unchanged **1 MiB / 1,000-element** limits cannot accept the **1.71 GB** India
+file. Next: implement disk-backed/streaming large-PBF preparation and resumable
+build inputs under measured regional budgets. Full cartography/coastline,
+national tile/search/graph builds, actual-source admission, publication,
+India/operator/device/production/full original/whole-unit gates remain open.
+No national import/build or source admission ran. Parked source follow-up and
+identity/private work remain deferred; no new upload is required.
+
+
+
+## Current checkpoint — configured public maps startup verified (25 October 2026)
+
+The normal `maps-release` Go process now reconstructs the durable admitted active
+set, verifies exact descriptors and existing native graph/tile/search adapters,
+and serves the ordinary browser build through runtime discovery. Missing
+publication or mismatched descriptors refuse before a listener opens. Actual
+process restart preserves publication; runtime admission revocation gates every
+service. A temporary discovery outage recovers through rendered Check again.
+Configuration is explicitly synthetic engineering only; production mode refuses.
+
+Four live Chromium/Firefox root/subpath journeys pass in **71.557 s** and
+**68.896 s**, with **380** public requests carrying zero credentials. Five public
+model methods, focused race/compile/vet, two existing synthetic workspace journeys,
+**28** unconfigured foundation checks and current local CI/**eight** lifecycle/
+**five** packaging cases pass. First compile/namespace/key/Chromium launch failures
+and superseded passes remain separate. See [OG07's record](phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/implementation.md#p13-w03-configured-public-startup-preflight--25-october-2026).
+Canonical/final status is linked by execution `release_startup` /
+`release_startup_final_evidence`; original sources/scenarios/uploads/resources
+and historical proofs retain their scope.
+
+Next inspect public postal composition and canonical feature/source references
+against exact prerequisites. Real source/production activation, build/catalogue/
+verifier workers, typed-control serving, old-engine replay, distributed recovery,
+India/operator/device/full original/whole-unit acceptance remain open. Identity/
+session/private integration and further source/corpus/language stay deferred.
+No original scenario is promoted and no new human upload is required.
+
+
+## Current checkpoint — native graph-upgrade integration verified (25 October 2026)
+
+Two actual tiny engine-built graphs now drive the existing durable review queue
+through verified native catalogues and exact graph/profile descriptors. Compatible
+curved splits require explicit acceptance; changed interiors refuse and quarantine
+without moving metadata. Current engines, release/admission/profile/catalogue pins
+and related-road authority gate effects and retries. Explicit metadata correction
+creates a private draft. Exact section/native saved-path/metadata history and three
+queue decisions recover after actual database/process restart and physical G1
+engine retirement; history and owner cancellation remain available.
+
+All **17** owning native inventories pass in **48.706 seconds**, plus focused
+race/compile/vet, current **192** Go race methods, **eight** lifecycle and **five**
+packaging cases. First unsorted-source build and separate response-ordering/worker
+grant failures remain retained. [Verification](evidence/P13/native-upgrade-verification/20261025T063641.546048Z/report.json).
+Canonical/final status is linked by execution `native_graph_upgrade` /
+`native_graph_upgrade_final_evidence`; see [OG07's record](phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/implementation.md).
+
+This completes the bounded native integration, not general graph enumeration,
+source admission or old-engine replay. Next inspect normal product startup/public
+release activation against exact prerequisites. Product/authenticated review,
+catalogue workers/verifier, distributed retention/recovery, source/India/operator/
+device/production/full original/whole-unit gates remain open; identity/session and
+further source/corpus/language remain deferred. No original scenario is promoted.
+
+## Current checkpoint — complete road metadata history restart recovery (25 October 2026)
+
+The existing recorder now captures every bounded history page with independent
+head and SQL-count checks. Four unchanged Chromium/Firefox root/subpath UI
+pagination journeys pass; each separate fixture then recovers **44 records,
+86 immutable revisions and 46 pages** after actual database/process restart,
+including both oldest pages. Exact raw values, reasons, timestamps, terminal
+cursors and private HTTP headers are retained. Current record/section/road read
+grants independently gate saved cursors and oldest snapshots.
+
+The root and subpath runtime compositions take **70.659 s** and **73.759 s**;
+28 owning native groups pass per prefix. The first sandbox Chromium launch
+failure and distinct host retry remain separate. Application/runtime, UI and
+deadlines are unchanged. See [OG19's record](phased-plan/05_MetadataAndSavedRoutes/OG19_GenericMetadataAndTemplates/implementation.md#complete-history-page-restart-recovery--25-october-2026-in-progress)
+and execution `road_history_recovery` / `road_history_recovery_final_evidence`
+for current shared CI/lifecycle/packaging, canonical and final integrity status.
+
+Source review corrects the preceding checkpoint's “saved-path history-page”
+wording: this paging gap belonged to road metadata; saved paths already retain
+exact revision recovery. Next inspect broader native catalogue/correction and
+product integration against exact prerequisites. Post-restart rendered UI,
+default activation, postal/private/identity, source/India/distributed/operator/
+device/production/full original/whole-unit gates remain open; further source/
+corpus/language stays deferred. No original scenario status is promoted.
+
+
+## Current checkpoint — bounded live native workspace rendering verified (25 October 2026)
+
+The opt-in React workspace now renders actual tiny Martin MVT/assets/glyphs/
+sprites, restored Nominatim/PostGIS search/detail and profile-certified Valhalla
+directions through one immutable release pin. **Four** Chromium/Firefox checks
+pass at root and subpath, including actual controls, street pixels, style/Retry,
+three-service revocation and recovery. All **376** observed public live requests
+omit credentials. The root and subpath runs take **53.649 s** and **46.912 s**;
+the first host-ingress timeout remains separately retained and corrected.
+
+Both existing synthetic switch/expiry journeys, focused race/compile/vet,
+**191** ordinary Go race methods, **eight** lifecycle and **five** packaging cases
+pass. All **236** application runtime files remain unchanged. The
+[recording](evidence/P13/live-workspace-recording/20261025T051815.012923Z/report.json)
+passes **98** test/documentation source continuations while preserving all
+**150** original canonical proofs, executed sources and scenario statuses.
+The wrong-path refusal, no-write rehearsal and stopped timestamp-bookkeeping
+attempt remain distinct. Independent final plan/execution/contracts/preservation
+[verification](evidence/P13/live-workspace-final-checks/20261025T052239.124617Z/report.json) passes all 150 canonical closures and plan/execution/contracts/doctor/preservation.
+The final documentation update has its own [receipt](evidence/P13/live-workspace-final-checks/20261025T052239.124617Z/post-record.json).
+See the [owning record](phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/implementation.md#p13-w03-live-native-workspace-preflight--25-october-2026).
+
+Next: inspect oldest saved-path history-page restart recovery and broader native
+catalogue/correction integration against exact prerequisites. Default activation,
+postal/private/identity, source admission/cross-source/India, distributed/operator/
+device/production and full original/whole-unit acceptance remain open. Further
+source/corpus/language remains deferred; the earlier reorganisation-guard timeout
+is separately unverified. Fixture rendering adds no national or source acceptance.
+
+
+## Current checkpoint — historical graph proof reconciliation verified (25 October 2026)
+
+The reviewed source continuation reconciles **534** stale references across
+**12** files and **98** canonical proofs, preserving all **150** original
+supported manifests and exact historical source bytes. It includes the wider
+maps-only inventory beyond the preceding execution validator's 372 findings.
+Current graph/native/shared report closures are hash-checked; historical
+commands, browser/native outcomes and fixture architectures retain their scope.
+
+[Recording](evidence/P13/graph-integrity-recording/20261025T045108.395556Z/report.json)
+passes in **207.109 seconds** after a separate 156.166-second no-write dry run.
+The wrong-hash control refuses before writes and preserves all canonical hashes;
+initial snapshot discovery and recorder syntax failures remain retained.
+Independent validation passes all **150** canonical proof closures, **12**
+existing verifier contracts, execution, plan/contracts/doctor and preservation.
+[Final verification](evidence/P13/graph-integrity-final/20261025T045108.395556Z/report.json)
+retains actual commands and timings; final documentation/state checks are in
+[the post-record receipt](evidence/P13/graph-integrity-final/20261025T045108.395556Z/post-record.json).
+
+Next product work: render the live graph/tile/search set through the opt-in
+workspace. The earlier reorganisation-guard timeout remains separately
+unverified. Default activation, postal/private/identity, source/India/distributed/
+operator/device/production and whole-unit gates remain open; further source/
+corpus/language remains deferred. No runtime or original-scenario acceptance is
+added by this evidence-only continuation.
+
+## Current checkpoint — graph-adapter review corrections verified (25 October 2026)
+
+Corrected the latest review's two P2 issues and P3 cancellation issue before
+live browser integration: declared graph/profile identities now match typed live
+proof, routing validation errors survive an outage, and canceled/closed or
+over-budget responses cannot project buffered data. Safe graph failures share
+the coordinator's trusted request ID without caller headers or raw native errors.
+
+[Verification](evidence/P13/graph-review-fix-runs/20261025T035928.220583Z/report.json) passes 28 focused race methods, fresh actual graph/tile/search
+composition with its 90-case profile certificate in 29.714 seconds, current
+191-method Go race CI, eight lifecycle and five packaging cases. Initial pass,
+intentional correlation failure and final 185.638-second run remain separate.
+No browser acceptance is added. Global execution validation reports **372**
+historical source-hash mismatches, including newly changed pool/telemetry inputs;
+it remains failed, separate from this scoped proof. An additional planning guard
+also timed out at its 120-second outer bound and remains unverified.
+
+Next: reconcile historical canonical proof/source closures while preserving their
+executed scope, then render the live three-adapter set through the opt-in workspace. Default
+activation, postal/private composition, identity, source/cross-source/India,
+distributed recovery, operator/device/production and whole-unit acceptance
+remain open. Further source/corpus/language stays deferred.
+
 ## Current checkpoint — combined live release-pool composition verified (25 October 2026)
 
 One unmounted synthetic release manifest now warms actual retained Valhalla/

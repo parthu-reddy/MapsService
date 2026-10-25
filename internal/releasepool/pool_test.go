@@ -302,7 +302,9 @@ func TestHTTPConditionalCredentialsVersionsAndBoundedResponses(t *testing.T) {
 	s := ss[0]
 	b := adapters(s, nil)
 	v := b["tiles"]
+	var backendCorrelation string
 	v.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		backendCorrelation = RequestCorrelation(r.Context())
 		if r.Header.Get("Cookie") != "" || r.Header.Get("Authorization") != "" || r.Header.Get("Forwarded") != "" {
 			t.Error("credentials forwarded")
 		}
@@ -348,17 +350,18 @@ func TestHTTPConditionalCredentialsVersionsAndBoundedResponses(t *testing.T) {
 	h, _ := m.Handler("/")
 	path := "/v1/sets/" + s.SHA256 + "/tiles/tile"
 	w := get(t, h, path)
-	if w.Code != 200 || w.Body.String() != "blue-tile" || w.Header().Get("Set-Cookie") != "" {
+	if w.Code != 200 || w.Body.String() != "blue-tile" || w.Header().Get("Set-Cookie") != "" || len(backendCorrelation) != 32 || backendCorrelation != w.Header().Get("X-Request-ID") {
 		t.Fatal(w)
 	}
 	req := httptest.NewRequest("GET", path, nil)
 	req.Header.Set("Cookie", "fixture=1")
 	req.Header.Set("Authorization", "Bearer fixture")
 	req.Header.Set("Forwarded", "for=fixture")
+	req.Header.Set("X-Request-ID", "untrusted-fixture")
 	req.Header.Set("If-None-Match", w.Header().Get("ETag"))
 	cached := httptest.NewRecorder()
 	h.ServeHTTP(cached, req)
-	if cached.Code != 304 || cached.Body.Len() != 0 {
+	if cached.Code != 304 || cached.Body.Len() != 0 || backendCorrelation != cached.Header().Get("X-Request-ID") || backendCorrelation == "untrusted-fixture" {
 		t.Fatal(cached)
 	}
 	if get(t, h, "/v0/context").Code != 426 || get(t, h, "/v1/sets/"+s.SHA256+"/private/row").Code != 404 || get(t, h, "/v1/sets/"+s.SHA256+"/tiles/large").Code != 503 {

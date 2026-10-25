@@ -1,6 +1,300 @@
 # OG07 implementation record
 
+## P13-W04 native graph-upgrade integration preflight — 25 October 2026
+
+User-authorised scope: connect two actual tiny engine-built graphs and the
+existing immutable native catalogue bridge to the existing durable review queue;
+verify compatible split acceptance, realignment refusal/quarantine, explicit
+private-draft metadata correction, immutable original history and actual restart.
+Read owner plan/checklist/validation, exact P13-W01/P10-W06/P10-W07 and transitive
+P10-W02 maps prerequisites, OG01 observed lessons, automation and telemetry.
+Applicable pitfalls: CP-001/002/005/006/007/009/018/022/023/025/028/029.
+Baseline: `evidence/P10/road-selection-baseline/20261025T062506.533068Z`.
+The five selected prerequisite manifests pass exact declared integrity in
+`evidence/P03/prerequisite-audits/20261025T062506.533220Z/report.json`.
+Existing uncommitted work is preserved; no other chat or subagent is started.
+
+Coverage/reuse review: `TestNativeUpgrade` already owns sixteen queue, split/merge,
+ACL, stale revision, quota, SQL isolation, concurrency, rollback and restart
+inventories, but its catalogues and observed paths are synthetic. Extend that
+suite with one distinct native-engine composition inventory and extend its same
+restart process; keep quota/isolation fixtures separate with a dedicated native
+principal. Reuse `roadnative.Import`, `roads.ReviewRebinding` and the existing
+release admission holder rather than copying domain logic. A separate pure
+native-binding test isolates descriptor payload/pin, cancellation, identity and
+safe diagnostic failures without another database or browser setup. Existing
+road curved-review and source-bridge tests retain their own independent oracles.
+Native catalogues must bind exact source/target graph and profile descriptors;
+engine checks run before mutation/replay. Current related authority must stay
+locked through both replay and effects. History reads and cancellation stay
+possible after engine retirement.
+
+Selected gates: focused graphupgrade/roadnative/roads race checks, integration
+compile/vet, one resource-capped two-graph build plus the complete existing queue
+inventory and actual DB/process restart, safe log/privacy assertions, current
+lifecycle-owned CI and packaging, contracts/plan/execution and all-proof integrity.
+Expected runtime 10–20 minutes including source/proof hashing, an estimate based
+on prior 31-second native composition and 128-second shared gates plus two builds.
+No UI source changes: no repeated browser matrix or new rendered journey claim.
+Unchanged prerequisites may be reused only at exact full input/artifact closure;
+changed historical proofs receive explicit versioned source continuations without
+relabeling historical executions. Original/full-unit, actual-source/India,
+identity, distributed/operator/device/production acceptance remain separate.
+
+### Native runtime result and retained attempts
+
+The two-engine composition passes all **17** owning queue inventories and actual
+database/process restart after physical G1 engine retirement in **48.706 seconds**
+(wrapper elapsed). Evidence:
+`evidence/P13/rebinding-native/20261025T063650.064202Z/report.json`.
+`NewNative` binds immutable native catalogue capabilities and exact decoded
+canonical graph/profile descriptor payloads. Arbitrary component labels stay
+separate from actual engine graph IDs. Each mutation/replay holds registry
+admission and eligibility while rechecking both native engines; source catalogue
+and related-road authority stay locked in the routing transaction. Existing
+command bytes, duplicate-conflict/stale semantics, domain review rules, limits,
+private-draft correction and current source/target histories are preserved.
+
+The native fixture independently expects a one-edge curved G1 selection to become
+a two-edge equivalent G2 selection after an actual new intersection. A second
+road keeps its endpoints but moves its interior: acceptance refuses with no
+partial decision, then explicit quarantine retains original G1 scope. Native
+saved path bytes, all section versions, metadata revision hashes and the three
+queue decisions recover after real restart and source-engine retirement. The
+owner can inspect and cancel pending work after retirement. Coverage/other
+component admission remains synthetic; no accepted-source or old-engine replay
+claim is added.
+
+First attempts remain separate: `20261025T063351.125761Z` stops in G2 build on
+unsorted OSM IDs; sorting entity IDs fixes that fixture. The next native run,
+`20261025T063443.629465Z`, exposes a guard response-ordering regression and a worker
+fixture missing required road edit authority. Preserve the original assertion:
+current authority/integrity belongs before replay, command conflict detection and
+expected-revision effects retain their existing order. Correct the worker grants,
+not the domain rule. All unchanged sixteen original native inventories pass in
+the final 17-group run. Focused current race/compile/vet and required shared gates
+are composed in `evidence/P13/native-upgrade-verification/20261025T063641.546048Z/report.json`;
+canonical/final status is linked by execution `native_graph_upgrade` /
+`native_graph_upgrade_final_evidence`. No UI source/browser journey was changed.
+
+Reusable commands, native ownership and remaining scope are in
+[GRAPH-UPGRADE-REVIEWS.md](../../../docs/development/GRAPH-UPGRADE-REVIEWS.md).
+This completes the authorised bounded native integration. General graph catalogue
+enumeration, broader source/topology, replay of retired engines, actual product/
+authenticated review, distributed workers/outbox/catalogue verifier/retention,
+full original/source/India/operator/device/production and whole-unit acceptance
+remain open. No immediate new human resource or completed-unit lessons are due.
+
+## P13-W03 historical proof reconciliation preflight — 25 October 2026
+
+The next checkpoint requires reconciling historical source closures before live
+workspace integration. Read the owner plan/checklist/validation, exact maps
+dependencies P13-W01/P09-W01/P06-W06, OG01 completed lessons, AUTOMATION.md,
+TELEMETRY.md and relevant current source/evidence. Applicable pitfalls:
+CP-005/006/007/008/009/018/023. This is evidence engineering, with no new runtime,
+browser, original-scenario or whole-unit acceptance and no new human input.
+
+The immutable baseline is
+`evidence/P13/graph-integrity-development/20261025T044220.301653Z/baseline.json`.
+It preserves 150 supported canonical proofs, all original/upload/supplement
+hashes, scenario/work statuses and active state. The wider supported-proof scan
+finds **534** stale input references across **12** files; the preceding execution
+validator's **372** findings cover its narrower accepted-status inventory. The
+extra references include maps-only proofs and four orchestration scripts. Exact
+old source bytes and diffs are retained before recording. Initial evidence-only
+snapshot discovery stopped before canonical writes because the old pitfalls
+index existed as a baseline plus a later immutable diff. Applying that diff to
+an owned copy reproduced its exact original SHA-256. TELEMETRY.md and
+RELEASE-POOLS.md are recovered from exact matching Git blobs. No digest is guessed.
+
+Coverage/reuse review: `test_maps_core_review.py` already checks independent
+current inputs/historical artifacts, drift, missing files, path containment and
+legacy scenario mirrors; `test_prerequisite_audit.py` covers stale artifacts,
+source drift, selection/path boundaries, concurrent mutation and immutable
+CLI receipts. Reuse these 12 tests and the existing canonical verifier rather
+than adding tests that mirror a one-time recording sequence. The existing
+graph correction's 28 race methods, native three-adapter proof and 191-method
+CI/eight lifecycle/five packaging gates are candidates only until their complete
+current source/artifact/child closures are rechecked. No runtime gate is rerun
+for evidence/document-only work. Four script diffs change the PostGIS platform
+to ARM64; the profile script also records the new adapter subtest/closure. Their
+historical executed architecture and scope stay historical: source review and
+current native composition do not claim those old commands were re-executed.
+
+Selected checks: 12 existing verifier contracts, full canonical audit including
+maps-only proofs, exact selected-prerequisite audit, execution validation,
+contracts-check/test, coverage rebuild then plan validation, doctor, Python
+syntax and whitespace. Expected 1–3 minutes based on the previous 26-second
+execution audit; the larger canonical artifact inventory is measured separately.
+The unrelated reorganisation guard's earlier timeout remains explicitly open;
+this slice changes neither its implementation nor its deadline. Preserve all
+first failures, original scenario outcomes/dependencies and active resources.
+
+### Recorded continuation and retained attempts
+
+[Recording](../../../evidence/P13/graph-integrity-recording/20261025T045108.395556Z/report.json)
+passes in **207.109 seconds**, with 98 continuations/534 input references across
+the 150-proof supported inventory. The original manifest and every exact prior
+source remain artifacts; source-only script review explicitly preserves the
+old executed architecture and scope. New graph/pool dependency files are added
+where the changed native profile/CI imports require them; no input hashing is
+removed. The complete current six-report graph/native/shared closure and native
+composition binary match their existing evidence. No runtime command is rerun.
+
+The first [no-write preparation](../../../evidence/P13/graph-integrity-recording/20261025T044652.682622Z/report.json)
+passes in 156.166 seconds. Subsequent recorder review retains JSON formatting,
+reuses the existing ObservedFiles final stability checks and guards execution/
+tracker concurrency before atomic per-file writes. A diagnostic placement edit
+then caused an IndentationError before execution; the exact source/error is
+`evidence/P13/graph-integrity-development/20261025T044220.301653Z/recorder-syntax-first.json`.
+Corrected syntax is checked before invocation. The [wrong-hash control](../../../evidence/P13/graph-integrity-recording/20261025T045035.143207Z/report.json)
+deliberately requests apply but refuses in preflight in 4.040 seconds, with all
+150 original canonical hashes unchanged. These attempts remain distinct from
+the passing recording, not product failures or additional product test passes.
+
+Reusable recorder: `python3 scripts/releasegraph/record.py --baseline <immutable-baseline> --review <exact-reviewed-deltas> --verification <current-graph-report> [--apply]`.
+Without apply it prepares/audits only. The current final audit is retained at
+`evidence/P13/graph-integrity-final/20261025T045108.395556Z/report.json`.
+The complete no-write pass measured 156 seconds and the strengthened recording
+207 seconds; budget the independent all-proof audit separately rather than
+assuming the narrower 26-second execution validation covers all proofs. No
+unchanged runtime gate is repeated, and no whole-unit lessons file is due.
+
+### Independent verification and current boundary
+
+The independent finalizer passes all **150** canonical declared closures, **12**
+existing verifier contracts, execution validation with **zero** errors, contracts,
+plan, doctor, syntax and whitespace. Its elapsed time is **236.181 seconds**.
+All original/upload/supplement bytes, 150 original manifest backups, scenario
+records except required input mirrors, work/dependency/status scope, runtime
+bytes and active release/resources are preserved. Historical failed execution
+validation remains an immutable artifact. The complete proof audit includes
+P13-W01/P09-W01/P06-W06 once; no redundant selected prerequisite audit is run.
+Final documentation/state pointers and all supported proof mirrors are checked
+separately in `evidence/P13/graph-integrity-final/20261025T045108.395556Z/post-record.json`.
+
+The earlier reorganisation guard remains timed out/unverified. No runtime,
+browser or original-scenario result is added by this evidence-only unit. Next
+is live graph/tile/search rendering through the opt-in workspace. Default
+activation, postal/private/identity, source/India/distributed/operator/device/
+production and whole-unit acceptance remain open. No new human input or
+completed-unit lessons file is due.
+
+## P13-W03 graph-adapter review correction preflight — 25 October 2026
+
+Status: scoped correction verified; original/whole-unit acceptance open.
+The current owner review at
+`evidence/P13/production-review/20261025T033625Z/review.md` takes precedence over
+the earlier browser-seam checkpoint: correct its two P2 findings and P3
+cancellation finding before live browser integration. Read owner plan/checklist/
+validation, exact P13-W01/P09-W01/P06-W06 records, OG01 observed lessons,
+AUTOMATION.md, TELEMETRY.md and current source. Applicable rules:
+CP-001/002/005/006/007/009/017/018/020/023/027/028. No new human input is needed.
+
+The fresh prerequisite audit `evidence/P03/prerequisite-audits/20261025T035154.582992Z/report.json`
+passes P06-W06 but flags the already changed profile HTTP test in P13-W01 and
+P09-W01 historical closures. Those original proofs remain historical, not reused
+as current passes. The prior native composition retains its original bytes;
+the affected composition will execute fresh after correction. Pre-edit snapshots,
+canonical hashes, originals/uploads, scenarios and resources are retained at
+`evidence/P13/graph-review-fix-development/20261025T035319.958809Z`.
+
+| Assertion | Existing coverage reviewed | Decision |
+| --- | --- | --- |
+| Declared graph/profile matches typed live native proof, including re-authored descriptors and later drift | Adapter constructor mismatch table, review overlay, native lease.Check | Extend constructor/dispatch tests; change the supplied probe to return routinggraph.Proof. Keep pool smoke-profile separate from each calculated route profile. |
+| Owning method/JSON/media/domain errors survive outage without extra adapter probe | Real DirectionsCandidateHandler and its unavailable/strict-admission test; CP-020 search adapter buffering | Extend adapter tests with the real validator and exact 405/400/415/422/body/Allow comparisons. Buffer once; gate successful data before projection. |
+| Cancel/close during capability or operation cannot succeed or leak buffered data | Review overlay and existing closed-adapter test; pool drain barriers | Extend the adapter fixture with deterministic cancellation/close barriers, overflow and final-projection checks. Separate tests diagnose those distinct boundaries. |
+| New failure stages carry safe cause, duration and request correlation | Pool diagnostics and telemetry privacy bodies | Add finite graph diagnostics and verify actual failed paths with privacy canaries; retain generic responses. |
+
+Planned regression: focused Go race for releasegraph/releasepool/routing and
+integration compile/vet, then the existing owned three-adapter native composition
+(90 corpus cases, one tile/search/directions pin and revocation). Current CI,
+lifecycle and packaging are required shared gates. Prior measurements suggest
+30–90 seconds native and 2–5 minutes shared gates. Frontend sources and browser
+journeys do not change; no fresh browser matrix is selected for this server-only
+correction and no browser acceptance is added. Preserve the review counterexamples
+and all failed attempts. Original/source/India/operator/device/distributed/
+production and whole-unit gates remain open. Live browser integration follows
+this correction as a separate slice.
+
+
+### Verified correction and retained attempts
+
+The [final verification](../../../evidence/P13/graph-review-fix-runs/20261025T035928.220583Z/report.json) passes after **185.638 seconds**:
+28 selected releasegraph/releasepool/routing race methods, integration compile
+and vet, fresh native three-adapter composition in **29.714 seconds**, all
+**191** current ordinary Go race methods, **eight** lifecycle and **five**
+packaging cases. Native composition retains the 90-case profile certificate,
+actual Valhalla/PostGIS directions, Martin/PMTiles/assets and restored
+Nominatim/PostGIS search under one pin, plus all-service revocation. Evidence:
+[native](../../../evidence/P13/release-composition-runs/20261025T035938.633460Z/report.json), [shared gates](../../../evidence/P13/pool-regressions/20261025T040008.525774Z/report.json),
+[CI](../../../evidence/P03/ci-runs/20261025T040102.100683Z/report.json). No browser was run or newly accepted.
+
+`Config.Probe` now returns `routinggraph.Proof`; constructor and every successful
+public projection compare its exact graph, pool smoke-profile, ready status and
+finite positive canary. Per-mode calculated profile identity remains routing-owned.
+A consistently re-authored unrelated profile descriptor is rejected; later proof
+drift cannot leak buffered data. The owning handler validates once before the
+adapter's extra native check, preserving exact method/JSON/media/domain errors
+and Allow during an outage without extra adapter probing. Bounded 64 KiB
+readiness and 2 MiB operation buffers retain output until final cancel/close and
+identity checks pass; redirects and oversized output are refused.
+
+The [first verification](../../../evidence/P13/graph-review-fix-runs/20261025T035526.410369Z/report.json)
+passed before correlation refinement and remains superseded supporting proof.
+A composed diagnostic assertion then reproduced different graph-log and
+coordinator-response IDs in the [intentional failing regression](../../../evidence/P13/graph-review-fix-runs/20261025T035902.268347Z/report.json).
+The coordinator now carries its trusted response ID in a private context value
+through readiness callbacks and direct/pinned service calls. The final run
+verifies nested log/response equality, native-error privacy, safe stage/cause/
+duration and existing transport/credential/drain assertions. The original review
+counterexamples remain unchanged. Documentation preparation also retained a
+Python interpolation SyntaxError before any writes at
+`evidence/P13/graph-review-fix-development/20261025T035319.958809Z/documentation-preparation-failure.json`; corrected before recording.
+
+Reusable command: `python3 scripts/releasegraph/verify.py --native --shared`.
+Each attempt retains exact source/build/toolchain hashes, fixture diagnostics and
+command outputs. Source/original/upload/scenario/resource preservation and
+required plan/contracts/doctor/execution checks are recorded at
+`evidence/P13/graph-review-fix-final/20261025T040445.866501Z/report.json`. Historical canonical-integrity findings
+remain separately reported; scoped passes do not repair or relabel old proof.
+Global execution validation reports 372 historical source-hash mismatches: 69
+each for pool HTTP, pool tests, profile HTTP tests, pool diagnostics and readiness
+tests, 26 for TELEMETRY.md and one for COMMON-PITFALLS.md. The pool/telemetry
+changes add stale references to the earlier profile/index drift; these are not
+all pre-existing. Scoped runtime/shared passes do not close that failed global
+gate. Reconcile exact historical source continuations before further acceptance.
+The additional reorganisation guard exceeded the finalizer's 120-second outer
+deadline while its script copies evidence/docs into a disposable tree. No
+completed guard report or cause beyond the observed deadline is claimed. Its
+first failure and original finalizer snapshot are retained; remaining checks
+resume separately without rerunning passing runtime gates. CP-008 records this
+repeated wrapper/deadline mistake; a future tooling change must measure the full
+copy/validation workload and preserve every guard instead of assuming 120 s.
+Canonical predecessor bytes are preserved. No completed-unit lessons file is due.
+About 31 GiB was free at preflight. The timed-out guard left this turn's
+11 GB disposable copy. Its unique checklist/run marker, trusted temp parent and
+creation 0.071 s after the preceding execution output established ownership.
+The first removal hit copied read-only module directories; a selective retry
+changed permissions only inside that exact owned copy, then removed it. The
+receipt `evidence/P13/graph-review-fix-final/20261025T040445.866501Z/owned-guard-scratch-cleanup.json`
+retains both attempts and observes 11,059,200,000 additional free bytes, about
+30 GiB available afterward. Source and original/upload/canonical preservation
+are rechecked. The authorized standard cleanup audit at
+`evidence/maintenance/cleanup-runs/20261025T040928.258213Z/report.json` failed
+closed because sandbox process inspection was unavailable; no cache or Docker
+resource was deleted and no standard cleanup apply was attempted.
+
+The review's two P2 findings and P3 cancellation finding are corrected within
+this bounded adapter slice. Next: reconcile historical proof/source integrity
+without changing executed scopes, then live three-adapter rendering through the
+opt-in workspace. Default product activation, postal/private composition, identity,
+source admission/cross-source/India coverage, distributed recovery, operator/
+device/production and full original/whole-unit acceptance remain open.
+
 ## P13-W03 production-readiness review — 25 October 2026
+
+Historical pre-correction record; see the verified correction above.
 
 The [scoped review](../../../evidence/P13/production-review/20261025T033625Z/review.md)
 found two P2 adapter issues: its declared pool profile identity is never compared
@@ -1256,3 +1550,238 @@ passes, preserves both active containers and performs no deletion. It observes
 34,434,981,888 free bytes (about 34 GB); applying cache cleanup is unnecessary.
 The [sandbox receipt](../../../evidence/maintenance/cleanup-runs/20261025T020852.156053Z/report.json)
 remains separate. No global Docker pruning or evidence/runtime cleanup occurs.
+
+## P13-W03 live native workspace preflight — 25 October 2026
+
+Continue the recorded next action with the existing owned three-adapter fixture.
+Exact dependencies remain P13-W01, P09-W01 and P06-W06; their bounded manifests
+support this opt-in synthetic engineering slice only. No completed prerequisite
+OG07/OG14/OG27 lessons files exist; their current implementation/evidence and
+CP-001/002/005/006/007/008/009/010/012/013/014/018/023/026/027/028 were reviewed.
+The native composition's immutable graph/corpus/coverage, tile and search bytes
+are reused only after their retained hashes match; current live calls are fresh.
+
+Coverage/reuse review: `composition_native_integration_test.go` already proves
+one complete manifest, 90-case native profile certificate, actual tile/search/
+directions projection and revocation. Extend it with an optional bounded owned
+browser listener; retain every native assertion. `workspace.spec.ts` already
+proves synthetic blue/green publication, expiry/reload and renderer recreation.
+Extract its unchanged forwarding audit and control helpers for reuse. Add one
+separate live journey because real MVT/glyph/sprite/asset requests and Nominatim/
+Valhalla through the rendered workspace are a distinct missing integration seam.
+Independent pixels, search identity, route response pins and server-ingress
+credential observations remain required. No state injection is a user journey.
+
+Selection: one live journey in Chromium and Firefox at root and subpath (four
+executions), pinned tools/browsers, one worker, no automatic retries, original
+per-action/map deadlines. Existing native composition ~30 seconds; estimate each
+owned native/browser run at 1–3 minutes, unmeasured until executed. Retain first
+failures and isolated retries. Run affected race/compile/vet and required current
+CI/lifecycle/packaging; reuse unchanged runtime evidence only with exact closures.
+No application runtime edit is intended. Default activation, source/India,
+postal/private/identity/distributed/operator/device/production and whole-unit
+acceptance remain open. Preserve original sources, canonical proofs and uploads.
+
+### Live rendering results and retained attempts
+
+The first native workspace run,
+`evidence/P13/release-composition-runs/20261025T050506.364777Z/report.json`,
+failed its host-readiness deadline in 137.569 seconds. The listener returned 200
+inside the owned container while Docker reported no published binding on its
+internal-only network. The safe topology receipt in
+`evidence/P13/live-workspace-development/20261025T050321.481854Z/first-topology-observation.json`
+keeps that observation distinct from a product/browser failure. The correction
+adds a separately labelled ingress network only to the workspace container,
+publishes one exact loopback port and checks Docker's actual binding before
+readiness. Engines remain on the owned internal network. CP-028 records this
+recurrence; every attempt's label-verified cleanup and native logs are retained.
+
+The existing `scripts/releasecomposition/probe.py` now supports `--workspace`,
+`--base /maps-service/` and repeated `--project`. It reuses hash-checked retained
+fixture bytes and extends the existing native inventory with an optional capped
+listener, preserving all original projection/revocation assertions. The workspace
+uses actual Martin MVT/assets/glyphs/sprites, restored Nominatim/PostGIS search
+and live Valhalla directions with a fresh 90-case profile certificate per run.
+No application runtime, default mount, SQL migration or original source changed.
+
+| Fresh command/selection | Evidence | Outcome |
+| --- | --- | --- |
+| `python3 scripts/releasecomposition/probe.py --workspace --project chromium-desktop --project firefox-desktop` | `evidence/P13/release-composition-runs/20261025T050742.591117Z/report.json` | Two live journeys, native certificate/composition, race/compile/vet and cleanup pass in 53.649 s; browser 24.409 s. |
+| Same command plus `--base /maps-service/` | `evidence/P13/release-composition-runs/20261025T050926.547531Z/report.json` | Two live journeys and owning native gates pass in 46.912 s; browser 18.852 s. |
+| `python3 scripts/releasepool/browser.py --workspace --project chromium-desktop` | `evidence/P13/pool-browser/20261025T051023.189049Z/report.json` | Both unchanged synthetic switch/expiry journeys pass; browser 36.521 s. This verifies extracted helpers without relabelling old full-matrix acceptance. |
+| `python3 scripts/releasepool/regress.py --job lifecycle --job packaging` | `evidence/P13/pool-regressions/20261025T051022.074973Z/report.json` | Eight lifecycle cases, current Go race CI and five packaging cases pass. |
+
+The new live journey is separate because it owns the missing native browser seam.
+It shares the existing forwarding recorder, map/pixel and route-control helpers;
+the existing switch/expiry test bodies and native assertions remain intact.
+Recorder rows now also retain exact binary base64, byte count and SHA-256. Each
+live journey checks street-road pixels, actual search/detail source identity,
+rendered route controls and independent requested coordinates, same release
+headers/URLs, successful MVT/glyph/sprite requests, style/Retry summary retention,
+three-service revocation and restored routing readiness. It uses actual responses
+without substituting replay or application state. Four live browser executions
+have no skips/flakies/page errors. Independently observed ingress covers **376**
+public live requests with zero cookies/authorization and a normal-script canary;
+the synthetic regression separately observes 169 credential-free public requests.
+
+Visual inspection of the Chromium final screenshot confirms the purple native
+route after Dark/Retry. The route graph and map/search fixtures cover distinct
+tiny synthetic places: fitting the graph route moves outside the map fixture's
+populated tiles. Initial street rendering is separately pixel-asserted before
+routing. No cross-source compatibility, cartographic completeness or broader
+visual/device acceptance is inferred from this screenshot or the fixture manifest.
+
+`record_workspace.py` verifies exact current report/artifact/build closures,
+selection/counts, unchanged runtime/original/upload/supplement bytes and preserved
+pre-edit canonical sources before any writes. Its wrong-root/subpath negative
+control refuses with all 150 canonical hashes unchanged; the receipt is
+`evidence/P13/live-workspace-development/20261025T050321.481854Z/negative-control.json`.
+Historical test-source continuations preserve old manifests/source bytes and
+original commands/outcomes. They are evidence maintenance, not rerun acceptance.
+Current canonical/final references will be recorded as `release_workspace_live`
+and `release_workspace_live_final_evidence` in execution state. The shared
+finalizer gets a separate live-workspace key; prior synthetic final evidence stays
+preserved. No completed-unit lessons file is created while whole-unit gates stay open.
+
+Next independent maps work remains oldest saved-path history-page restart recovery
+and broader native catalogue/correction integration, after exact prerequisite
+review. Default activation, postal/private/identity, actual source admission/India,
+distributed retention/recovery, operator/device/production and full original/
+whole-unit acceptance remain open; further source/corpus/language is deferred.
+
+Recording preparation initially passed without writes in 207.696 seconds at
+`evidence/P13/live-workspace-recording/20261025T051257.691627Z/report.json`.
+A later pre-write publication attempt was deliberately interrupted to correct
+canonical completion-timestamp bookkeeping before mutation. All 150 original
+canonical hashes were independently unchanged; its retained receipt is
+`evidence/P13/live-workspace-recording/20261025T051631.614061Z/interruption.json`.
+The exact executed recorder source is retained as an inert snapshot. The corrected
+recorder also retains cancellation outcomes and bounded canonical-audit progress.
+This applies CP-006's distinction between historical execution and a current
+source/evidence continuation; it invalidates no product/native/browser result.
+
+The corrected [canonical recording](../../../evidence/P13/live-workspace-recording/20261025T051815.012923Z/report.json)
+passes in **201.892 seconds**, publishing 98 reviewed continuations. Original
+150 manifests/source bytes, all 236 application runtime files, original scenario
+statuses, uploads/supplement and active resources remain preserved. Current final
+validation is linked by `release_workspace_live_final_evidence` in execution state.
+
+Final verification passes all **150** canonical proof closures, execution, plan,
+contracts, repository, doctor, whitespace and all preservation checks at
+`evidence/P13/live-workspace-final-checks/20261025T052239.124617Z/report.json`.
+The completion-only checklist/record update has a separate `post-record.json`
+receipt with current document/state checks; runtime and browser results are
+reused without rerun. The earlier reorganisation-guard timeout remains outside
+this slice and unverified.
+
+## P13-W03 configured public startup preflight — 25 October 2026
+
+The user selected normal product startup/public-release activation. Exact maps
+prerequisites are P13-W01, P09-W01 and P06-W06; their retained scoped proofs,
+current constructors and OG07/OG14/OG27 owning records were reviewed. Those units
+remain open and have no completion-only lessons. Original dependencies, scenario
+states and production/source gates are unchanged. Applicable prevention:
+CP-001/002/004/005/006/007/009/013/014/015/017/018/020/023/026/027/028.
+
+Coverage/reuse decision: `TestNativeReleaseComposition` already verifies the
+three real adapters, 90-case profile certificate, exact pinned responses and
+revocation. Extend its owned fixture with durable `releases.Store` publication
+and a separately compiled normal `maps-release` process; keep every predecessor
+assertion. Extend the existing live workspace journey to use runtime discovery
+and the same actual controls/pixels/credential audit, Chromium and Firefox at
+root and subpath. This covers distinct URL/bootstrap behavior without duplicating
+the user journey. A separate startup configuration/failure test is justified by
+strict local config parsing, all-or-nothing startup and log privacy, contracts
+absent from pool and adapter tests. Existing synthetic switch/expiry journeys
+remain selected as shared-helper regression. Foundation checks cover the
+unconfigured application's preserved fallback after adding runtime discovery.
+
+Implementation: a bounded configured Go host reads the durable admitted active
+pointer and exact local descriptors, warms the existing graph/tile/search
+adapters, then exposes only public serving and runtime discovery. Startup never
+registers, reviews, publishes or migrates data. Current decoders remain synthetic
+engineering only; production mode must refuse until actual-source adapters and
+admission exist. Configure one release per process initially, retain manager
+pin/revocation rules and close owned resources on failed startup/shutdown.
+
+Expected verification: focused race/compile/vet and strict startup faults first;
+existing live native fixture/browser journey at both bases (~1 minute each from
+53.649/46.912 s predecessors, plus real process startup), unchanged synthetic
+helper Chromium checks, selected foundation fallback then current CI/lifecycle/
+packaging (~2–3 minutes), final plan/contracts/execution/integrity. No broad
+all-feature/browser matrix is justified. Reuse sealed graph/map/search fixture
+bytes only after existing full hashes; freshly execute startup/publication/browser
+behavior. Preserve first failures, exact before sources and all canonical proofs.
+
+### Configured startup results and retained attempts
+
+`cmd/maps-release` now reads a strict local configuration and the existing durable
+`releases.Store` active publication, checks all 21 local descriptor hashes and
+compatibility edges, constructs the existing native graph/profile/coverage,
+Martin/assets and Nominatim/search adapters, warms the whole set and repeats
+live publication/readiness checks before opening its listener. Startup never
+imports, migrates, admits or publishes. Its supported mode is explicitly bounded
+synthetic engineering; production mode refuses. Secret contents stay in separate
+regular files. An optional standalone image recipe and a credential-free example
+configuration document the normal command; the foundation image is unchanged.
+
+The ordinary React build now discovers the configured same-origin release at
+runtime. No `VITE_PUBLIC_RELEASE_BASE` override is needed. Missing configuration
+preserves the foundation UI. Source review caught a recovery gap: Check again
+originally rechecked only capabilities. It now retries discovery as well; the
+existing live journey includes an explicit synthetic HTTP discovery outage and
+recovery through that rendered control, then real native map/search/directions,
+style/Retry, current database admission revocation and recovery. It retains one
+immutable context and every earlier control, pixel and response assertion.
+Only the configured public release namespace is subject to public credential
+omission; fallback account/capabilities retain their separate existing contract.
+Raw ingress additionally counts bootstrap and retains its normal script-cookie
+canary. Startup/discovery failures emit safe correlated stage/cause/duration logs.
+
+Current final runtime proof:
+
+- Root: `evidence/P13/release-composition-runs/20261025T082042.318749Z/report.json`,
+  **71.557 s**, two Chromium/Firefox journeys and all native predecessor assertions.
+- Subpath: `evidence/P13/release-composition-runs/20261025T082215.004583Z/report.json`,
+  **68.896 s**, the same two journeys at `/maps-service/`.
+- Both normal compiled processes refuse missing durable publication and a changed
+  local descriptor without a listener, restart against the same durable active
+  hash/revision, and refuse private/identity/static-directory projections. Each
+  startup freshly validates its pinned profile certificate. The two paths observe
+  **380** public requests with **zero** credentials; browser retries stay off.
+- `python3 scripts/releasestartup/verify.py --shared`:
+  `evidence/P13/startup-verification/20261025T082324.174195Z/report.json`,
+  **245.212 s**. Five existing public-model methods (extended bootstrap/failure
+  assertions), focused race/compile/vet, two existing synthetic Chromium workspace
+  journeys, **28** unconfigured Chromium/Firefox root/subpath foundation cells,
+  current complete local CI, **eight** lifecycle and **five** packaging cases pass.
+  No additional all-feature or physical-device matrix is inferred.
+- The final root Chromium `live-workspace.png` was visually inspected: readable
+  controls and status, actual tiny native street/selected-route pixels and honest
+  synthetic attribution. This is not real-area or device acceptance.
+
+First attempts remain immutable and distinct: `20261025T080710.685821Z` caught a
+local config-decoder variable-scope compile error; `20261025T080802.511970Z`
+refused the repeated `/public/` URL delimiter (CP-026); `20261025T081104.719744Z`
+refused the fixture's undersized idempotency key (CP-001).
+`20261025T081251.140090Z` passed native normal-process/refusal/restart checks but
+Chromium aborted before page creation with SIGABRT/EPERM observations. Its browser
+root cause remains unconfirmed; the unchanged permitted-host retry is separate.
+Initial successful root/subpath proofs and an intermediate recovery proof remain
+retained, superseded by the final recovery/diagnostic-complete pair above.
+
+The recorder's intentional wrong-path call refuses before any publication:
+`evidence/P13/startup-recording/20261025T082902.045785Z/report.json`.
+`evidence/P13/startup-control-verification/20261025T082902.045785Z/report.json`
+retains its executed source and independently verifies all **150** canonical
+proof hashes and all three tracking files unchanged. Canonical continuation and
+final plan/contracts/execution/preservation status are linked by execution
+`release_startup` / `release_startup_final_evidence`. Exact prior manifests and
+sources retain their historical commands, architecture and acceptance scope.
+
+No original scenario or whole work package is promoted. Real-source/production
+activation, public postal composition, canonical source/admin/PIN references,
+build/catalogue/review-verifier workers, typed-control serving, old-engine replay,
+distributed recovery/retention and original/India/operator/device/whole-unit gates
+remain open. Login/session/private integration and further source/corpus/language
+stay deferred. No new human upload or completion-only lessons file is due.

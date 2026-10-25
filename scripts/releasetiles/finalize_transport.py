@@ -20,10 +20,11 @@ def main():
     ap.add_argument('--baseline', type=Path, required=True)
     ap.add_argument('--readiness', action='store_true')
     ap.add_argument('--workspace',action='store_true')
+    ap.add_argument('--workspace-live',action='store_true')
     a = ap.parse_args(); base = a.baseline.resolve()
     baseline = json.loads((base/'report.json').read_text())
-    key = 'release_workspace' if a.workspace else 'release_readiness' if a.readiness else 'release_transport'
-    out = ROOT/('evidence/P13/workspace-final-checks' if a.workspace else 'evidence/P13/readiness-final-checks' if a.readiness else 'evidence/P13/transport-final-checks')/dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
+    key = 'release_workspace_live' if a.workspace_live else 'release_workspace' if a.workspace else 'release_readiness' if a.readiness else 'release_transport'
+    out = ROOT/('evidence/P13/live-workspace-final-checks' if a.workspace_live else 'evidence/P13/workspace-final-checks' if a.workspace else 'evidence/P13/readiness-final-checks' if a.readiness else 'evidence/P13/transport-final-checks')/dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
     out.mkdir(parents=True)
     files = Files(ROOT); errors=[]; commands=[]; proofs={}; preserved={}
     def write(path, value): path.write_text(json.dumps(value,indent=2)+'\n')
@@ -71,7 +72,7 @@ def main():
         if not all(preserved.values()): errors.append('Preservation failed: '+str([n for n,v in preserved.items() if not v]))
     except Exception as exc: errors.append(type(exc).__name__+': '+str(exc))
     if any(files.sha(n) != h for n,h in inputs.items()): errors.append('Final input drift')
-    scope = ('Final bounded opt-in public workspace composition proof' if a.workspace else 'Final bounded public context-readiness proof' if a.readiness else 'Final bounded public tile release transport proof')+' and plan/execution/contracts/preservation integrity. Historical source continuations are not new executions. Product/source/India/operator/device/production acceptance remains open.'
+    scope = ('Final bounded live native opt-in workspace proof' if a.workspace_live else 'Final bounded opt-in public workspace composition proof' if a.workspace else 'Final bounded public context-readiness proof' if a.readiness else 'Final bounded public tile release transport proof')+' and plan/execution/contracts/preservation integrity. Historical source continuations are not new executions. Product/source/India/operator/device/production acceptance remains open.'
     report=dict(status='failed' if errors else 'passed',errors=errors,commands=commands,preserved=preserved,canonical_proofs=len(proofs),proofs=proofs,inputs_sha256=inputs,scope=scope,artifacts_sha256={p.name:files.sha(str(p.relative_to(ROOT))) for p in out.iterdir() if p.is_file() and p.name!='report.json'})
     write(out/'report.json',report)
     print(json.dumps(dict(status=report['status'],evidence=str((out/'report.json').relative_to(ROOT)),canonical_proofs=len(proofs),errors=errors)))

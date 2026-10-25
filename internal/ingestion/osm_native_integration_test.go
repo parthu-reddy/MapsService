@@ -3,6 +3,7 @@
 package ingestion
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -70,7 +71,16 @@ func TestNativeOSM(t *testing.T) {
 		sequence++
 		release := fmt.Sprintf("00000000-0000-4000-8000-%012d", sequence)
 		args := []string{"--root", "/fixtures", "--manifest", "osm-" + name + "-manifest.json", "--config", "osm/config.json", "--release", release, "--dsn-file", "/secrets/ingest_dsn", "--local-insecure", "--output-root", "/fixtures/bundles"}
-		output, err := exec.CommandContext(ctx, "/maps-osm-prepare", args...).CombinedOutput()
+		if strings.HasPrefix(name, "pbf-") {
+			args = append(args, "--format", "osm-pbf")
+		}
+		command := exec.CommandContext(ctx, "/maps-osm-prepare", args...)
+		var diagnostic bytes.Buffer
+		command.Stderr = &diagnostic
+		output, err := command.Output()
+		if diagnostic.Len() > 0 {
+			t.Logf("command_diagnostics=%s", diagnostic.String())
+		}
 		var r reply
 		if json.Unmarshal(output, &r) != nil {
 			t.Fatalf("unsafe output %s", output)
@@ -202,6 +212,61 @@ func TestNativeOSM(t *testing.T) {
 	})
 	t.Run("RejectedInputsAndAtomicInvalidGeometry", func(t *testing.T) {
 		for _, test := range []struct{ name, code string }{{"duplicate", "DUPLICATE_SOURCE_ID"}, {"nan", "INVALID_COORDINATE"}, {"invalid-area", "INVALID_GEOMETRY"}, {"dtd", "OSM_DIRECTIVE_DISABLED"}, {"truncated", "MALFORMED_OSM"}, {"too-many", "TOO_COMPLEX"}, {"bad-hash", "HASH_MISMATCH"}} {
+			invoke(t, test.name, test.code)
+		}
+	})
+	t.Run("PBFActualSourceAndAtomicRefusals", func(t *testing.T) {
+		synthetic, _ := invoke(t, "pbf-complete", "")
+		if scalar(t, `SELECT (a.prepared_sha256=b.prepared_sha256 AND a.element_count=b.element_count AND a.reference_count=b.reference_count)::text FROM ingest.osm_batches a,ingest.osm_batches b WHERE a.release_id=$1 AND b.release_id=$2`, synthetic, completeRelease) != "true" {
+			t.Fatal("independent XML/PBF semantic oracle mismatch")
+		}
+		actual, r := invoke(t, "pbf-actual", "")
+		var oracle struct {
+			Elements, References int
+			WayID                int64 `json:"way_id"`
+			Coordinates          [][]float64
+			Tags                 map[string]string
+		}
+		raw, err := os.ReadFile("/fixtures/pbf-oracle.json")
+		if err != nil || json.Unmarshal(raw, &oracle) != nil || oracle.WayID != 36851759 || oracle.Elements != 21 || oracle.References != 20 {
+			t.Fatal("actual-source oracle unavailable")
+		}
+		if scalar(t, `SELECT (NOT synthetic AND NOT production_admitted AND element_count=$2 AND reference_count=$3 AND source_manifest->>'authority_gate'='pending' AND source_manifest->>'permission_gate'='pending' AND source_manifest->>'record_kind'='derived' AND source_manifest->>'original_object_uri' IS NULL AND source_manifest->>'parent_sha256'='7a2c45015b547236a8a1ef0ca82e9018e4792cc278b0c12c1b5c3cc424ac94bf')::text FROM ingest.osm_batches WHERE release_id=$1`, actual, oracle.Elements, oracle.References) != "true" {
+			t.Fatal("real-source identity or admission changed")
+		}
+		var geometry struct{ Coordinates [][]float64 }
+		var data []byte
+		if err := admin.QueryRow(ctx, `SELECT public.ST_AsGeoJSON(canonical)::bytea FROM ingest.osm_features WHERE release_id=$1 AND feature_id='osm:way:36851759'`, actual).Scan(&data); err != nil || json.Unmarshal(data, &geometry) != nil {
+			t.Fatal("actual geometry unavailable", err)
+		}
+		want, _ := json.Marshal(oracle.Coordinates)
+		got, _ := json.Marshal(geometry.Coordinates)
+		if string(got) != string(want) {
+			t.Fatalf("actual coordinate order changed: %s %s", got, want)
+		}
+		if scalar(t, `SELECT (name='Vittal Mallya Road' AND tags->>'oneway'='yes' AND tags->>'name:kn'=$2)::text FROM ingest.osm_features WHERE release_id=$1 AND feature_id='osm:way:36851759'`, actual, oracle.Tags["name:kn"]) != "true" {
+			t.Fatal("actual road tags changed")
+		}
+		original, _ := os.ReadFile("/fixtures/pbf-actual.osm.pbf")
+		exported, _ := os.ReadFile("/fixtures/bundles/" + r.Bundle + "/source.osm.pbf")
+		if !bytes.Equal(original, exported) {
+			t.Fatal("actual original PBF changed")
+		}
+		var bundle struct {
+			Format     string            `json:"source_format"`
+			DecodedSHA string            `json:"decoded_sha256"`
+			Artifacts  map[string]string `json:"artifacts_sha256"`
+			Roles      map[string]string `json:"input_roles"`
+		}
+		braw, _ := os.ReadFile("/fixtures/bundles/" + r.Bundle + "/build-inputs.json")
+		if json.Unmarshal(braw, &bundle) != nil || bundle.Format != "osm-pbf" || bundle.Roles["graph"] != "source.osm.pbf" || bundle.Roles["basemap"] != "source.osm.pbf" {
+			t.Fatal("PBF lineage roles changed")
+		}
+		decoded, _ := os.ReadFile("/fixtures/bundles/" + r.Bundle + "/source.osm")
+		if bundle.Artifacts["source.osm.pbf"] != Digest(original) || bundle.DecodedSHA != Digest(decoded) {
+			t.Fatal("original/derivative lineage changed")
+		}
+		for _, test := range []struct{ name, code string }{{"pbf-missing-node", "OSM_MISSING_REFERENCE"}, {"pbf-corrupt", "MALFORMED_OSM_PBF"}, {"pbf-invalid-area", "INVALID_GEOMETRY"}, {"pbf-bad-hash", "HASH_MISMATCH"}} {
 			invoke(t, test.name, test.code)
 		}
 	})

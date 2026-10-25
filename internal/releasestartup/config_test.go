@@ -1,0 +1,76 @@
+package releasestartup
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"log/slog"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func configuration() Config {
+	return Config{Version: 1, Mode: "engineering", Listen: "127.0.0.1:8780", PublicURL: "https://maps.example/maps-service/", WebDirectory: "/web", DatabaseFile: "/secrets/dsn", CursorKeyFile: "/secrets/key", DescriptorsDirectory: "/descriptors", GraphDirectory: "/graph", GraphEngineURL: "http://engine:8002", ProfileCorpusFile: "/corpus.json", CoverageRelease: "00000000-0000-4000-8000-000000000001", MapDirectory: "/map", AssetsDirectory: "/assets", MartinURL: "http://martin:3000", SearchDirectory: "/search", DiscoveryRelease: "00000000-0000-4000-8000-000000000001"}
+}
+
+func TestStartupConfigurationAndPrivateFailure(t *testing.T) {
+	c := configuration()
+	raw, _ := json.Marshal(c)
+	if _, err := decode(raw); err != nil {
+		t.Fatal(err)
+	}
+	for name, raw := range map[string][]byte{"duplicate": append([]byte(`{"mode":"production",`), raw[1:]...), "unknown": append([]byte(`{"unexpected":true,`), raw[1:]...), "trailing": append(append([]byte{}, raw...), []byte("{}")...), "oversized": bytes.Repeat([]byte(" "), 32769), "null": []byte("null")} {
+		t.Run(name, func(t *testing.T) {
+			if _, err := decode(raw); err == nil {
+				t.Fatal("ambiguous configuration accepted")
+			}
+		})
+	}
+	for _, mutate := range []func(*Config){func(c *Config) { c.Mode = "production" }, func(c *Config) { c.Listen = ":8780" }, func(c *Config) { c.PublicURL = "http://public.example/" }, func(c *Config) { c.PublicURL = "https://maps.example/%2e/" }, func(c *Config) { c.DatabaseFile = "relative" }} {
+		v := c
+		mutate(&v)
+		if v.validate() == nil {
+			t.Fatal("unsafe config accepted")
+		}
+	}
+	dir := t.TempDir()
+	path := filepath.Join(dir, "config.json")
+	if err := os.WriteFile(path, raw, 0600); err != nil {
+		t.Fatal(err)
+	}
+	// Resolve the platform's temporary directory alias before testing link denial.
+	path, _ = filepath.EvalSymlinks(path)
+	if _, err := Load(path); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(filepath.Dir(path), "link")
+	if err := os.Symlink(path, link); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(link); err == nil {
+		t.Fatal("symlink config accepted")
+	}
+	if _, err := ReadFile(path, int64(len(raw)-1)); err == nil {
+		t.Fatal("oversize file accepted")
+	}
+	var sink bytes.Buffer
+	previous := log
+	log = slog.New(slog.NewJSONHandler(&sink, nil))
+	defer func() { log = previous }()
+	c.DatabaseFile = "/private-dsn-CANARY-do-not-log"
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	h, err := Start(ctx, c)
+	if err == nil || h != nil {
+		t.Fatal("failed start exposed handler")
+	}
+	if strings.Contains(sink.String(), "CANARY") || strings.Contains(sink.String(), "maps.example") {
+		t.Fatal("private configuration logged")
+	}
+	var entry map[string]any
+	if json.Unmarshal(sink.Bytes(), &entry) != nil || entry["operation"] != "public_startup" || entry["stage"] != "database_configuration" || entry["run_id"] == "" || entry["duration_seconds"] == nil || entry["error_kind"] != "context_unavailable" {
+		t.Fatalf("incomplete safe log: %s", sink.String())
+	}
+}
