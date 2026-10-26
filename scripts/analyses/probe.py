@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bounded real PostGIS/Valhalla proof of inactive routing coverage."""
 from pathlib import Path
-import datetime as dt,hashlib,io,json,os,secrets,shutil,subprocess,sys,time
+import datetime as dt,hashlib,io,json,os,secrets,shutil,subprocess,sys,time,base64
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools'))
 from source_intake import ingest
@@ -17,7 +17,7 @@ def main():
  go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
  native=dict(env,CGO_ENABLED='0',GOOS='linux',GOARCH='arm64')
  image=json.loads((ROOT/'config/technology/P02-candidates.json').read_text())['images']['valhalla']['platforms']['linux/arm64'];dbimage=json.loads((ROOT/'config/toolchain/stack-images.json').read_text())['postgis']
- paths=[Path(__file__),ROOT/'scripts/routingprofiles/fixtures.py',ROOT/'scripts/routingprofiles/probe.py',ROOT/'scripts/analyses/check-schema.mjs',ROOT/'contracts/openapi/routing-analysis-candidate-v1.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'go.mod',ROOT/'go.sum',ROOT/'apps/web/package.json',ROOT/'apps/web/package-lock.json',ROOT/'tools/source_intake.py',ROOT/'tests/fixtures/osm/config.json',ROOT/'experiments/P02/routing/fixtures/network.osm']
+ paths=[Path(__file__),ROOT/'scripts/routingprofiles/fixtures.py',ROOT/'scripts/routingprofiles/probe.py',ROOT/'scripts/analyses/check-schema.mjs',ROOT/'contracts/openapi/routing-analysis-candidate-v1.json',ROOT/'contracts/openapi/routing-directions-candidate-v1.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'go.mod',ROOT/'go.sum',ROOT/'apps/web/package.json',ROOT/'apps/web/package-lock.json',ROOT/'tools/source_intake.py',ROOT/'tests/fixtures/osm/config.json',ROOT/'experiments/P02/routing/fixtures/network.osm']
  for folder in ['internal/routing','internal/routinggraph','internal/routinganalysis','internal/ingestion','internal/platform/database','internal/platform/server','internal/platform/httpapi','cmd/maps-graph']:
   paths.extend(p for p in (ROOT/folder).rglob('*') if p.suffix in {'.go','.sql'})
  paths.extend((ROOT/'tests/fixtures/ingestion/postal').glob('*.json'))
@@ -50,6 +50,14 @@ def main():
  def common(name,net='none',memory='512m',platform='linux/arm64'):
   owned.append(('container',name));return ['docker','run','--name',name,'--label',label,'--platform',platform,'--pull','never','--network',net,'--memory',memory,'--memory-swap',memory,'--cpus','1','--pids-limit','256','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--tmpfs','/tmp:rw,size=32m']
  try:
+  closure,_=call('go-input-closure',[go,'list','-tags','integration','-deps','-test','-json','./internal/routing'])
+  decoder=json.JSONDecoder()
+  while closure.strip():
+   item,end=decoder.raw_decode(closure.lstrip());closure=closure.lstrip()[end:];directory=Path(item.get('Dir','/'))
+   if directory.is_relative_to(ROOT) and item.get('Module',{}).get('Main'):
+    for name in item.get('GoFiles',[])+item.get('TestGoFiles',[])+item.get('EmbedFiles',[]):
+     path=directory/name
+     if path.is_file() and path not in paths:paths.append(path);report['inputs_sha256'][str(path.relative_to(ROOT))]=sha(path)
   call('doctor',['make','doctor'],timeout=30)
   memory,_=call('docker-memory',['docker','info','--format','{{.MemTotal}}'])
   if int(memory)<3_000_000_000:raise ValueError('analysis fixture requires measured 3 GB Docker memory')
@@ -107,12 +115,30 @@ def main():
   call('database-volume',['docker','volume','create','--label',label,prefix+'-data']);owned.append(('volume',prefix+'-data'))
   dbargs=common(prefix+'-db',network,'768m','linux/arm64');dbargs.remove('--cap-drop');dbargs.remove('ALL')
   call('database',dbargs+['--detach','--mount','type=volume,src='+prefix+'-data,dst=/var/lib/postgresql','--tmpfs','/var/run/postgresql:rw,size=8m','--env','POSTGRES_DB=maps','--env','POSTGRES_USER=maps_bootstrap','--env','POSTGRES_PASSWORD_FILE=/run/secrets/database_password','--mount','type=bind,src='+str(private/'database_password')+',dst=/run/secrets/database_password,readonly',dbimage])
+  graph_volume=prefix+'-graph-data'
+  call('graph-volume',['docker','volume','create','--label',label,graph_volume]);owned.append(('volume',graph_volume))
+  copy_graph="import pathlib,shutil,hashlib,json;src=pathlib.Path('/input');dst=pathlib.Path('/data');expected={str(p.relative_to(src)):hashlib.sha256(p.read_bytes()).hexdigest() for p in src.rglob('*') if p.is_file()};shutil.copytree(src,dst,dirs_exist_ok=True);actual={str(p.relative_to(dst)):hashlib.sha256(p.read_bytes()).hexdigest() for p in dst.rglob('*') if p.is_file()};assert actual==expected;print(json.dumps(expected,sort_keys=True))"
+  copied,_=call('exact-graph-volume-copy',common(prefix+'-copy',memory='128m')+['--mount','type=bind,src='+str(graph)+',dst=/input,readonly','--mount','type=volume,src='+graph_volume+',dst=/data',image,'python3','-c',copy_graph])
+  report['graph_storage']={'kind':'shared_readonly_linux_volume','files_sha256':json.loads(copied),'source':'exact sealed authored graph; full per-native-response Verify unchanged'}
   for worker in ['g4','matrix','isochrones','match','optimise']:
-   call('serve-'+worker,common(prefix+'-'+worker,network,memory='256m')+['--detach','--mount','type=bind,src='+str(graph)+',dst=/data,readonly','--mount','type=bind,src='+str(runtime/'maps-graph')+',dst=/maps-graph,readonly',image,'/maps-graph','serve','--root','/data','--listen','0.0.0.0:8792'])
+   call('serve-'+worker,common(prefix+'-'+worker,network,memory='256m')+['--detach','--mount','type=volume,src='+graph_volume+',dst=/data,readonly','--mount','type=bind,src='+str(runtime/'maps-graph')+',dst=/maps-graph,readonly',image,'/maps-graph','serve','--root','/data','--listen','0.0.0.0:8792'])
   wait="import urllib.request,time,socket,sys;\nfor i in range(60):\n try:\n  urllib.request.urlopen('http://'+sys.argv[1]+':8792/readyz',timeout=3).close();s=socket.create_connection((sys.argv[2],5432),timeout=2);s.close();break\n except OSError:time.sleep(.3)\nelse:raise RuntimeError('owned dependencies not ready')"
   call('wait',['docker','run','--rm','--network',network,'--memory','128m',image,'python3','-c',wait,prefix+'-g4',prefix+'-db'])
-  args=common(prefix+'-test',network,'256m')+['--env','MAPS_ANALYSIS_FIXTURE=owned-disposable','--env','MAPS_ROUTE_PREFIX='+prefix,'--mount','type=bind,src='+str(runtime)+',dst=/fixtures,readonly','--mount','type=bind,src='+str(private)+',dst=/secrets,readonly','--mount','type=bind,src='+str(results)+',dst=/results','--mount','type=bind,src='+str(runtime/'routing.test')+',dst=/routing.test,readonly',image,'/routing.test','-test.v','-test.run','^TestNativeBoundedAnalyses$','-test.timeout','300s']
+  args=common(prefix+'-test',network,'256m')+['--mount','type=volume,src='+graph_volume+',dst=/native-graph,readonly','--env','MAPS_ANALYSIS_FIXTURE=owned-disposable','--env','MAPS_ROUTE_PREFIX='+prefix,'--mount','type=bind,src='+str(runtime)+',dst=/fixtures,readonly','--mount','type=bind,src='+str(private)+',dst=/secrets,readonly','--mount','type=bind,src='+str(results)+',dst=/results','--mount','type=bind,src='+str(runtime/'routing.test')+',dst=/routing.test,readonly',image,'/routing.test','-test.v','-test.run','^TestNativeBoundedAnalyses$','-test.timeout','300s']
   raw,_=call('native-https',args,timeout=315)
+  # Materialise every exact raw request/response only after native timing. A
+  # bounded eight-row Go journal retains all bytes without thousands of host
+  # bind-mount file creations inside the measured matrix request.
+  seen=set()
+  for line in (results/'engine-capture.jsonl').read_text().splitlines():
+   row=json.loads(line);n=row['sequence']
+   if n in seen or row['worker'] not in ['g4','matrix','isochrones','match','optimise'] or row['path'] not in ['status','route','locate','trace_attributes','expansion','isochrone']:raise ValueError('invalid native capture identity')
+   seen.add(n);stem=str(n).zfill(5)+'-'+row['worker']+'-'+row['path']
+   suffix='protobuf' if row['media']=='application/x-protobuf' else 'json'
+   for kind in ['request','response']:
+    data=base64.b64decode(row[kind] or '',validate=True)
+    if len(data)>2<<20:raise ValueError('native capture byte limit')
+    (results/'engine'/(stem+'.'+kind+'.'+(suffix if kind=='request' else 'json'))).write_bytes(data)
   proof=json.loads((results/'analysis.json').read_text())
   if not proof['passed'] or len(proof['observations'])<12:raise ValueError('native legality incomplete')
   report['cases_passed']=[row['case'] for row in proof['observations'] if row['passed']]

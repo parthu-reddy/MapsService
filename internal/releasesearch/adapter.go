@@ -15,7 +15,9 @@ import (
 	"time"
 
 	"mapsservice.local/maps/internal/discovery"
+	"mapsservice.local/maps/internal/postal"
 	"mapsservice.local/maps/internal/releasepool"
+	"mapsservice.local/maps/internal/releasepostal"
 	"mapsservice.local/maps/internal/releases"
 	"mapsservice.local/maps/internal/searchindex"
 )
@@ -26,10 +28,12 @@ import (
 // Each native process uses its own fixed loopback and Unix-socket namespace.
 // The host retains those resources for the pool's lease/retention lifetime.
 type Config struct {
-	Manifest    releases.Manifest
-	Descriptors map[string][]byte
-	Store       *discovery.Store
-	Native      discovery.Native
+	Manifest          releases.Manifest
+	Descriptors       map[string][]byte
+	Store             *discovery.Store
+	Native            discovery.Native
+	Postal            *postal.Store
+	PostalDescriptors map[string][]byte
 }
 
 type Adapter struct {
@@ -41,6 +45,7 @@ type Adapter struct {
 	hash    string
 	handler http.Handler
 	closed  atomic.Bool
+	postal  *releasepostal.Adapter
 }
 
 func digest(raw []byte) string { h := sha256.Sum256(raw); return hex.EncodeToString(h[:]) }
@@ -87,10 +92,22 @@ func New(parent context.Context, c Config) (*Adapter, error) {
 		}
 		a.refs[kind] = ref
 	}
+	if c.Postal != nil {
+		a.postal, err = releasepostal.New(ctx, releasepostal.Config{Manifest: c.Manifest, Descriptors: c.PostalDescriptors, Store: c.Postal})
+		if err != nil {
+			return nil, err
+		}
+	} else if len(c.PostalDescriptors) != 0 {
+		return nil, releasepool.ErrContext
+	}
 	if err := a.probe(ctx); err != nil {
 		return nil, err
 	}
-	public := discovery.Handler(discovery.Service{Store: c.Store, Native: c.Native})
+	service := discovery.Service{Store: c.Store, Native: c.Native}
+	if c.Postal != nil {
+		service.Postal = c.Postal
+	}
+	public := discovery.Handler(service)
 	a.handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		if r.Method != "GET" && r.Method != "HEAD" {
@@ -166,6 +183,9 @@ func (a *Adapter) model(ctx context.Context) error {
 	raw, _ := json.Marshal(binding)
 	if err != nil || !bytes.Equal(raw, a.binding) || a.closed.Load() || ctx.Err() != nil {
 		return releasepool.ErrUnavailable
+	}
+	if a.postal != nil {
+		return a.postal.Backend().Probe(ctx)
 	}
 	return nil
 }

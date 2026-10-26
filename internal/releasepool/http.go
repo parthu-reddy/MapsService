@@ -255,7 +255,7 @@ func (m *Manager) Handler(base string) (http.Handler, error) {
 			// check the exact whole set again within this chain's one deadline.
 			// Keep the lease counted until every synchronous probe has returned;
 			// cancellation never detaches a callback from the retirement guard.
-			for _, service := range []string{"graph", "tiles", "search"} {
+			for _, service := range services(l.entry.backends) {
 				if err := l.entry.backends[service].Probe(l.ctx); err != nil || l.ctx.Err() != nil {
 					cause := "backend_unavailable"
 					if l.ctx.Err() != nil {
@@ -293,7 +293,7 @@ func (m *Manager) Handler(base string) (http.Handler, error) {
 			}
 			h := l.entry.snapshot.SHA256
 			urls := map[string]string{}
-			for service := range serviceKinds {
+			for service := range l.entry.backends {
 				urls[service] = base + "v1/sets/" + h + "/" + service + "/"
 			}
 			w.Header().Set("Cache-Control", "no-store")
@@ -313,7 +313,7 @@ func (m *Manager) Handler(base string) (http.Handler, error) {
 			http.NotFound(w, r)
 			return
 		}
-		if _, ok := serviceKinds[parts[3]]; !ok {
+		if kinds(parts[3]) == nil {
 			http.NotFound(w, r)
 			return
 		}

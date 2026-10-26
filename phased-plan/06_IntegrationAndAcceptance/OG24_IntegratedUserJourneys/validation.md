@@ -176,3 +176,15 @@ isolated PostGIS fixed principals. Manual desktop/Android-emulated/iOS-emulated
 saved-path screenshots were reviewed against unchanged layout/component hashes;
 physical devices remain open. Default saved-route routes are unmounted. No
 original scenario is promoted from this scoped supporting evidence.
+
+
+## Reviewed 64-job continuation — 26 October 2026 (bounded verification)
+
+Applicable work: J51/J52: incomplete public-reference groups and explicit postal corner values extend the existing bounded-link test. Public query/private payload exclusion and saved-path assertions remain intact.
+
+Current 43-method Node inventory and eight synthetic-workspace cells plus shared
+CI/lifecycle/packaging pass; exact commands, input/artifact hashes and retained
+first failure are in `evidence/planning/small-agent-64-integration/20261026T025439.802214Z`.
+Complete original scenarios below/above remain at their prior outcomes. Final
+source/canonical integrity is recorded separately; this adds no native/actual
+source/India/device/operator/production or whole-unit acceptance.

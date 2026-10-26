@@ -77,6 +77,11 @@ India source/rights/coverage, reviewed national route corpus, durable fractional
 road binding, saved-route reload, full original scenarios, production capacity,
 deployment or release admission.
 
+Later bounded [native road-binding work](../../phased-plan/05_MetadataAndSavedRoutes/OG20_RoadSectionIdentityAndBinding/implementation.md)
+and [saved-route persistence/reload work](../../phased-plan/05_MetadataAndSavedRoutes/OG21_SavedRoutesAndAnnotations/implementation.md)
+have their own commands, evidence and limits. They do not extend the historical
+directions proof above or establish authenticated product integration.
+
 For the complete affected regression inventory, run
 `python3 scripts/directions/validate.py`. It runs model, native/root/subpath route,
 root/subpath map and postal explorer, foundation, CI/lifecycle/packaging checks

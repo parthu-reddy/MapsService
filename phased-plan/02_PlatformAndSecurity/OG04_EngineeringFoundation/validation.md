@@ -693,3 +693,15 @@ T018 accepts current local request/server and child-handler spans and finite
 internal metrics. It does not claim distributed edge-to-domain-to-DB/engine
 propagation, remote collector operation, future identity privacy or production
 acceptance. T008/T010 and constrained-resource T019 variants remain open.
+
+
+## Reviewed 64-job continuation — 26 October 2026 (bounded verification)
+
+Applicable work: J57: add links to later bounded engineering guides while retaining historical scaffold statements. Complete shared CI/lifecycle/packaging is current; no foundation full-original acceptance is promoted.
+
+Current 43-method Node inventory and eight synthetic-workspace cells plus shared
+CI/lifecycle/packaging pass; exact commands, input/artifact hashes and retained
+first failure are in `evidence/planning/small-agent-64-integration/20261026T025439.802214Z`.
+Complete original scenarios below/above remain at their prior outcomes. Final
+source/canonical integrity is recorded separately; this adds no native/actual
+source/India/device/operator/production or whole-unit acceptance.

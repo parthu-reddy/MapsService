@@ -58,10 +58,18 @@ func (g *ProfileGate) Directions(parent context.Context, l Lease, points []Point
 		alternates = 2
 	}
 	body, _ := json.Marshal(map[string]any{"locations": locations, "costing": costing, "units": "kilometers", "language": "en-US", "shape_format": "polyline6", "costing_options": map[string]any{costing: controls}, "alternates": alternates})
+	media := "application/json"
+	if opt.policy != nil {
+		body, e = controlledRequest(l.GraphRelease, points, opt, alternates)
+		if e != nil {
+			return nil, e
+		}
+		media = "application/x-protobuf"
+	}
 	var raw []byte
 	select {
 	case l.pool.gate <- struct{}{}:
-		raw, e = l.profileCall(ctx, "/route", body)
+		raw, e = l.profileCallMedia(ctx, "/route", body, media)
 		<-l.pool.gate
 	default:
 		return nil, ErrBusy

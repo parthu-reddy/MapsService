@@ -16,6 +16,11 @@ Request logs, local handler traces, internal aggregate metrics and reusable
 privacy canaries are described in [TELEMETRY.md](TELEMETRY.md). Run
 `make telemetry-test` for bounded native acceptance with retained failures.
 
+Later bounded maps engineering guides cover specific subsystems:
+[RELEASE-POOLS.md](RELEASE-POOLS.md) describes immutable release composition and
+client pinning; [NATIVE-ENGINE-JOBS.md](NATIVE-ENGINE-JOBS.md) covers bounded engine
+builds; [OSM-STAGING.md](OSM-STAGING.md) covers inactive regional source staging.
+
 ## Setup
 
 ```sh

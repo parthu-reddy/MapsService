@@ -490,3 +490,29 @@ physical-device, capacity and production acceptance remain open. Source follow-u
 stays parked; no new human input or active release was requested/created.
 
 [Final proof/plan/contracts/source/state checks](../../../evidence/P09/directions-final-checks/20261020T193729.215665Z/report.json) record their actual outcome. Previously passed application inventories were not repeated.
+
+
+## Reviewed 64-job continuation — 26 October 2026 (bounded verification)
+
+J37–J48/J59: literal independent SI endpoint expectations, lexical truck controls, unavailable/duplicate modes, finite summaries, edge/maneuver guards, exact 1,000 vertices, bicycle dismount, opaque selection tokens and distinct alternative-count limits.
+
+Read owning plan/checklist/validation, exact tracker prerequisites and actual OG01
+lessons; CP-001/002/005/006/007/009/018/023/026/027 apply. Coverage/preflight,
+full submitted diffs, base hashes and primary corrections are retained at
+`evidence/planning/small-agent-64-integration/20261026T025439.802214Z`. Most additions extend existing tests; only the distinct release
+constructor contract adds a method. No unique prior assertion is weakened.
+
+Current combined Node run passes 43 methods in 0.433 s; eight existing
+Chromium/Firefox synthetic-workspace journeys pass across root/subpath
+(26.283/21.317 s); current shared CI, eight lifecycle and five packaging cases
+pass (84.535 s wrapper). First postal Node resolution failure is preserved at
+`checks/models-first`; corrected current run is `checks/models-final`. These
+are bounded model/rendered/shared results. Earlier native/browser commands and
+source snapshots retain their historical scope; no new actual-source/native
+engine/India/device/operator/production/original scenario result is claimed.
+
+All 64 preparation jobs are reviewed: 60 patch jobs integrated with corrections,
+J49/J64 implementation findings resolved, J63 correspondence verified and J62
+already covered. Final canonical closure/metadata outcome is in the same run
+folder and execution `small_agent_64_integration`. Unit/full-original acceptance
+remains open; no whole-unit lessons file is due.

@@ -91,6 +91,13 @@ func (c *Coverage) covers(ctx context.Context, kind string, coordinates any) err
 	if err != nil || len(raw) > 128<<10 {
 		return ErrCoverageUnavailable
 	}
+	return c.coversJSON(ctx, raw)
+}
+
+func (c *Coverage) coversJSON(ctx context.Context, raw []byte) error {
+	if c == nil || len(raw) == 0 || len(raw) > 128<<10 {
+		return ErrCoverageUnavailable
+	}
 	tx, err := coverageTx(ctx, c.db)
 	if err != nil {
 		return err
@@ -133,8 +140,14 @@ func (c *Coverage) path(ctx context.Context, route routinggraph.Route) error {
 	if len(lines) == 0 {
 		return ErrCoverageUnavailable
 	}
-	if err := c.covers(ctx, "MultiPoint", snaps); err != nil {
-		return err
+	// One predicate/transaction retains both exact endpoint and entire-segment
+	// assertions. It avoids two database round trips for every matrix path.
+	raw, err := json.Marshal(map[string]any{"type": "GeometryCollection", "geometries": []any{
+		map[string]any{"type": "MultiPoint", "coordinates": snaps},
+		map[string]any{"type": "MultiLineString", "coordinates": lines},
+	}})
+	if err != nil {
+		return ErrCoverageUnavailable
 	}
-	return c.covers(ctx, "MultiLineString", lines)
+	return c.coversJSON(ctx, raw)
 }

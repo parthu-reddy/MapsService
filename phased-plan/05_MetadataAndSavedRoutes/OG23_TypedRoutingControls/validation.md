@@ -370,3 +370,20 @@ Seventy fresh foundation browser cells pass at
 The first sandboxed browser launch aborted before any test; its report remains
 separate. No new privileged routing-control UI or physical-device journey is
 claimed. Required domain regressions and canonical recording pass. Final integrity is linked through the checkpoint field `typed_control_final_evidence`; [implementation.md](implementation.md) records the exact composition and remaining original scope.
+
+
+## Combined worker/control/analysis batch — 26 October 2026
+
+- [x] Review existing coverage and exact prerequisite scope; retain first failures.
+- [x] Distributed job claim, cancellation/generation and deterministic plan/receipt fences.
+- [x] Actual tiny native build, completed retry and database/process restart replay.
+- [x] Actual native graph queues feed the catalogue review bridge; explicit review stays separate.
+- [x] Native approved exclusion/preference/vehicle controls precede directions and matrix pathfinding; current withdrawal and accepted in-flight policy remain distinct.
+- [x] Distinct 25-by-25 matrix measures 1.69 seconds on a shared read-only Linux graph volume, with every original native/path/hash check retained. Host-bind timeout/failures remain historical.
+- [x] Shared root/subpath Chromium/Firefox, current CI, eight lifecycle and five packaging cases pass.
+- [x] Reconcile 150 canonical proofs with exact earlier manifest/source bytes retained. The final integrity receipt linked in execution state controls the final metadata gate.
+- [ ] Full distributed release retention/reconstruction, complete mixed-version migration matrix, general legal/catalogue import and authenticated administration.
+- [ ] Approved controls in matching/isochrone computation: currently explicitly unavailable when essential rules cannot be enforced.
+- [ ] Full source quality/admission, approved country coverage, DEM/coastline, national resources/builds and original/whole-unit/production acceptance.
+
+Native aggregate: `evidence/P13/combined-integration-runs/20261026T042849.422181Z/report.json`. This is engineering evidence; original scenario/package statuses are unchanged.

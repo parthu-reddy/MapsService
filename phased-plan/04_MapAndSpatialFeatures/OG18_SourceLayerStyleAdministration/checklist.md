@@ -38,3 +38,33 @@ Coordinate the linked procedures in validation.md with their primary owners. Do 
 - [ ] Preserve failures and record pass/fail/blocked truthfully.
 - [ ] Update implementation progress and source milestone acceptance references.
 - [ ] After actual whole-unit completion, record observed mistakes and improvements.
+
+
+## Selected-source/catalogue continuation — 26 October 2026
+
+- [x] Mandatory existing-coverage/runtime/reuse preflight and relevant pitfalls read.
+- [x] Explicit actual source mapping, unchanged parent/derivative identities and native inactive staging.
+- [x] Actual catalogue consumer of complete graph reviews; current fences before effects/replay and held locks.
+- [x] Eleven postal/eighteen graph native inventories, exact catalogue restart recovery and shared regressions pass.
+- [x] Eighteen original uploads preserved; failed runs and unchanged original acceptance retained.
+- [ ] Source admission, approved coverage, national/India/cartographic and production gates.
+- [ ] Authenticated publisher UI, external workers and full original/whole-unit acceptance.
+
+See implementation.md and execution `postal_source_catalogue_review` for exact scope and final evidence.
+
+
+## Combined worker/control/analysis batch — 26 October 2026
+
+- [x] Review existing coverage and exact prerequisite scope; retain first failures.
+- [x] Distributed job claim, cancellation/generation and deterministic plan/receipt fences.
+- [x] Actual tiny native build, completed retry and database/process restart replay.
+- [x] Actual native graph queues feed the catalogue review bridge; explicit review stays separate.
+- [x] Native approved exclusion/preference/vehicle controls precede directions and matrix pathfinding; current withdrawal and accepted in-flight policy remain distinct.
+- [x] Distinct 25-by-25 matrix measures 1.69 seconds on a shared read-only Linux graph volume, with every original native/path/hash check retained. Host-bind timeout/failures remain historical.
+- [x] Shared root/subpath Chromium/Firefox, current CI, eight lifecycle and five packaging cases pass.
+- [x] Reconcile 150 canonical proofs with exact earlier manifest/source bytes retained. The final integrity receipt linked in execution state controls the final metadata gate.
+- [ ] Full distributed release retention/reconstruction, complete mixed-version migration matrix, general legal/catalogue import and authenticated administration.
+- [ ] Approved controls in matching/isochrone computation: currently explicitly unavailable when essential rules cannot be enforced.
+- [ ] Full source quality/admission, approved country coverage, DEM/coastline, national resources/builds and original/whole-unit/production acceptance.
+
+Native aggregate: `evidence/P13/combined-integration-runs/20261026T042849.422181Z/report.json`. This is engineering evidence; original scenario/package statuses are unchanged.

@@ -11,7 +11,7 @@ only after the durable active set and every native adapter are verified.
 
 The configuration selects existing read-only graph/map/assets/search bundles,
 the graph engine's actual protocol endpoint, native Martin, the profile corpus,
-and exact coverage/discovery release IDs. `descriptors_directory` contains one
+and exact coverage, postal and discovery release IDs. `descriptors_directory` contains one
 canonical `<component-kind>.json` for every manifest component. Each file must
 match the active registry manifest's SHA-256. The database connection string and
 raw 32-byte cursor key are read from separate regular files; do not put their
@@ -52,11 +52,11 @@ python3 scripts/releasecomposition/probe.py --startup --base /maps-service/
 These extend the existing owned native fixture and live browser journey, with
 no automatic retry. Missing active publication and descriptor mismatch must
 exit without a listener; a fresh process recovers the same publication. The
-ordinary browser build exercises real map/search/directions and current durable
+ordinary browser build exercises real map/search/directions, postal exploration and source-feature detail and current durable
 admission through Chromium and Firefox at each hosting path. Fixture controls
 exist only in the outer integration-test listener, not in `maps-release`.
 
-`internal/releasepool` coordinates public graph, tile and search adapters.
+`internal/releasepool` coordinates public graph, tile and search adapters, plus a separately verified optional public postal adapter.
 The configured host above mounts it explicitly; the foundation remains unconfigured. `examples/release-pinned-client` is a standalone TypeScript
 consumer and rendered MapLibre engineering example. Both it and the opt-in main
 workspace share `apps/web/src/map/release.ts`. Default product services
@@ -72,7 +72,7 @@ processes require host reference counting. The host owns failed-warm cleanup.
 
 `Acquire` observes the durable complete active CAS pointer. An unwarmed active
 set returns unavailable; requests never fall back to another set. One lease pins
-all three services for a request chain. Snapshots copy mutable maps. Admission
+all configured services for a request chain. Snapshots copy mutable maps. Admission
 and candidate review generation are rechecked before buffered response projection;
 rejection then readmission cannot revive an old warmed generation. Only public
 adapters are allowed. Release pins confer no private authority, and no private
@@ -88,7 +88,7 @@ active set or one with live chains; a previously active set also waits for the
 session window, including its exact cutoff. Candidate retirement is explicit.
 No GC, deletion or user-state rollback is performed.
 
-New browser contexts re-probe graph, tiles and search in that order under the
+New browser contexts re-probe graph, tiles, search and configured postal in that order under the
 single acquired chain deadline. A post-warm backend outage returns no-store 503;
 there is no partial context or automatic fallback to a different set. After the
 probes, current admission/review generation and the complete active publication
@@ -111,7 +111,7 @@ as `/maps-service/`. The following routes exist only when that host mounts them:
 
 - `GET {base}v1/context`: no-store current release hash, contract 1, conservative
   session expiry and exact same-origin service base URLs.
-- `{base}v1/sets/{64-lowercase-hex-release}/{graph|tiles|search}/{public-path}`:
+- `{base}v1/sets/{64-lowercase-hex-release}/{graph|tiles|search|postal}/{public-path}`:
   GET/HEAD; graph/search adapters may also accept POST. Adapter paths are public
   and bounded; no private service alias is provided.
 
@@ -267,3 +267,14 @@ All source/descriptors are synthetic bounded fixtures; default product activatio
 source/India, postal/private/identity/distributed/operator/device/production and
 whole-unit acceptance remain open. This extends the existing fixture rather than
 adding another routing/search implementation.
+
+
+## Postal and canonical features in the configured workspace
+
+`postal_release` is now an explicit required startup configuration field. The normal host supplies `internal/releasepostal` and advertises the same-pin `postal/` service. Retained standalone three-service clients remain valid and never fall back to an unpinned postal endpoint. Constructor payloads for coverage/postal/adjacency bind the complete bounded postal read model, binary-exact geometries and exact graph/boundary context. Each readiness/request/projection rechecks that model; current release admission gates all four services. Bounded readiness refuses over 1,000 rows per table or 1 MiB total read-model data. Country-size sealing remains offline future work.
+
+PIN/explicit-coordinate search reuses the same verified postal store and binding. The rendered explorer supports boundary/neighbour geometry, corners, current release metadata and style/retry restoration. The source inspector reuses the existing checked search-feature endpoint; a selected tile display reference can resolve its available source detail, and missing source detail is not invented. Lookup is explicit, canceled/fenced when selection changes, bounded and credential-free. Private area/road/saved-path operations remain unmounted in this host.
+
+Public UI proof uses separately authored synthetic postal geometry and the existing actual native engines. The original exact postal graph builder computes the fixture relations; no rounded shared-edge value is used as a canonical oracle. Actual Bengaluru pipeline evidence remains separately inactive and does not become source admission or a public release.
+
+Postal cursor signatures use a purpose-derived HMAC key from the configured private root key. The same release's opaque neighbour continuation survives an actual process restart; discovery and postal signing purposes remain distinct. The existing startup fixture captures page one before restart and requests the remaining corner page afterward. No private key bytes are logged or placed in configuration JSON.

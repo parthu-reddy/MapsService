@@ -67,3 +67,33 @@ successful native captures pass fresh schema checks. The native/CI/browser runs
 retain their original scopes and are not counted as new live executions. Exact
 before files, diagnostics and the previous manifest are preserved in
 `evidence/P12/analysis-contract-review/20261022T025400Z/format-validation.json`.
+
+
+## Combined integration preflight — 26 October 2026
+
+The user requested shared integration and testing across four work streams.
+See `docs/development/COMBINED-INTEGRATION-2026-10-26.md` for existing-test
+assertion mapping, exact dependency/source gates, relevant pitfalls and measured
+regression selection. Implementation and acceptance remain in progress.
+
+
+### Current combined-batch implementation boundaries
+
+Catalogue dispatch now uses a dedicated PostgreSQL session claim, deterministic
+plan/evidence-bound receipts, current original delegation and generation guards,
+synchronous cancellation/drain, the existing native engine runner and graph
+review queue. Selected native build/retry and actual queue tests pass; exact
+current final checks are pending. Public analysis startup and prior/current
+compiled-process overlap passed native checks before the sandbox Chromium EPERM
+launch failure at 20261026T034702.031785Z. Preserve that failure; the affected
+browser retry requires the existing authorised outside-sandbox fixture context.
+
+The matrix coverage predicate now checks the exact snap endpoints and entire
+original paths together in one GeometryCollection query, retaining source/native
+proof and hashing. The distinct 25-by-25 measurement was 7.17 seconds in the
+034618 native run; the 3-second target is still open. A newly added typed-control
+adapter consumes the existing opaque compiler token and pinned native protobuf
+bindings. First positional-literal compile and duplicate-protobuf-registration
+failures are retained separately (041018/041451); CP-013 documents the reuse fix.
+No full original scenario, source/India/national/operator/production/whole-unit
+acceptance is advanced by these supporting checks.

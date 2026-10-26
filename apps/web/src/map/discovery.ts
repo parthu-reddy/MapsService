@@ -15,7 +15,7 @@ export function checkSearchPage(p:SearchPage,prior?:SearchRelease):SearchPage{tr
  if(prior&&JSON.stringify(r)!==JSON.stringify(prior))throw invalid();
  const seen=new Set<string>();let vertices=0;
  for(const f of p.features){
-  if(!f||!['node','way','relation'].includes(f.osm_type)||!/^[1-9][0-9]{0,19}$/.test(f.osm_id)||f.id!=='osm:'+f.osm_type+':'+f.osm_id||seen.has(f.id)||!f.label||typeof f.label.text!=='string'||!f.label.text||f.label.text.length>4096||typeof f.supported_coverage!=='boolean'||!f.address||Object.entries(f.address).some(([k,v])=>k.length>256||typeof v!=='string'||v.length>16384))throw invalid();seen.add(f.id);
+  if(!f||!['node','way','relation'].includes(f.osm_type)||!/^[1-9][0-9]{0,18}$/.test(f.osm_id)||f.id!=='osm:'+f.osm_type+':'+f.osm_id||seen.has(f.id)||!f.label||typeof f.label.text!=='string'||!f.label.text||f.label.text.length>4096||typeof f.supported_coverage!=='boolean'||!f.address||Object.entries(f.address).some(([k,v])=>k.length>256||typeof v!=='string'||v.length>16384))throw invalid();seen.add(f.id);
   if(f.geometry!==null){if(!f.supported_coverage||f.geometry_status!=='available'||!['Point','LineString','Polygon','MultiPolygon'].includes(f.geometry.type))throw invalid();
    const walk=(a:unknown):void=>{if(!Array.isArray(a)||!a.length)throw invalid();if(typeof a[0]==='number'){if(a.length!==2||a.some(v=>typeof v!=='number'||!Number.isFinite(v))||Math.abs(a[0])>180||Math.abs(a[1])>90||++vertices>20000)throw invalid();}else a.forEach(walk);};walk(f.geometry.coordinates);
    if(f.geometry.type==='Point'&&(!Array.isArray(f.geometry.coordinates)||typeof f.geometry.coordinates[0]!=='number'))throw invalid();

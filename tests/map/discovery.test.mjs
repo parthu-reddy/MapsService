@@ -9,13 +9,50 @@ const page=()=>({release:structuredClone(release),features:[structuredClone(feat
 test('chosen source identity and exact point survive without deriving polygon centroids',()=>{
  const p=checkSearchPage(page());assert.deepEqual(featureEndpoint(p.features[0],p.release).point,[77.602,12.97]);assert.equal(featureEndpoint(feature,release).id,'osm:node:9007199254740993');assert.equal(featureEndpoint({...feature,geometry:{type:'Polygon',coordinates:[]}},release),null);
  const other=structuredClone(feature);other.geometry.coordinates[0]=77.603;assert.equal(sameFeature(feature,other),false);assert.equal(sameFeature(feature,structuredClone(feature)),true);
+ const labelOther=structuredClone(feature);labelOther.label.text='Changed label';assert.equal(sameFeature(feature,labelOther),false);
+ const addrOther=structuredClone(feature);addrOther.address.street='Other street';assert.equal(sameFeature(feature,addrOther),false);
+ const unavailFeat={...structuredClone(feature),id:'osm:relation:9007199254740993',osm_type:'relation',geometry:null,supported_coverage:false,geometry_status:'unsupported_relation'};
+ const unavailPage=checkSearchPage({...page(),features:[unavailFeat]});assert.equal(featureEndpoint(unavailPage.features[0],unavailPage.release),null);
 });
 test('response validation rejects source skew duplicates malformed geometry and invented certainty',()=>{
- for(const mutate of [p=>p.release.index_release='x',p=>p.release.production_admitted=true,p=>p.release.source_sha256='x',p=>p.interpretation.address_verified=true,p=>p.interpretation.ambiguity='resolved',p=>p.features.push(p.features[0]),p=>p.features[0].osm_id='12',p=>p.features[0].geometry.coordinates=[NaN,12],p=>p.features[0].geometry.coordinates=[[77,12]],p=>p.features[0].supported_coverage=false,p=>p.features[0].geometry=null,p=>p.features[0].label=null,p=>p.features[0].address=null,p=>p.features=Array(51).fill(feature)]){const p=page();mutate(p);assert.throws(()=>checkSearchPage(p),/inconsistent/);}
+ const distinctFeats=n=>Array.from({length:n},(_,i)=>({...structuredClone(feature),id:`osm:node:${1000+i}`,osm_id:String(1000+i)}));
+ assert.equal(checkSearchPage({...page(),features:distinctFeats(0)}).features.length,0);
+ assert.equal(checkSearchPage({...page(),features:distinctFeats(49)}).features.length,49);
+ assert.equal(checkSearchPage({...page(),features:distinctFeats(50)}).features.length,50);
+ assert.throws(()=>checkSearchPage({...page(),features:distinctFeats(51)}),/inconsistent/);
+ for(const mutate of [
+  p=>p.release.index_release='x',p=>p.release.production_admitted=true,p=>p.release.source_sha256='x',
+  p=>p.release.prepared_sha256='x',p=>p.release.coverage_release_id='bad-uuid',p=>p.release.source_id='',p=>p.release.source_effective_at=123,
+  p=>p.interpretation.address_verified=true,p=>p.interpretation.ambiguity='resolved',p=>p.interpretation.confidence='high',p=>p.interpretation.coverage_rule='wrong',
+  p=>p.exhaustive=true,p=>p.features.push(p.features[0]),p=>p.features[0].osm_id='12',
+  ...['0','01','1'+'0'.repeat(19),'1'+'0'.repeat(20)].map(id=>p=>Object.assign(p.features[0],{osm_id:id,id:'osm:node:'+id})),
+  p=>p.features[0].geometry.coordinates=[NaN,12],p=>p.features[0].geometry.coordinates=[[77,12]],
+  p=>p.features[0].geometry.coordinates=[77,12,0],p=>p.features[0].geometry.coordinates=[181,12],p=>p.features[0].geometry.coordinates=[77,91],
+  p=>p.features[0].supported_coverage=false,p=>p.features[0].geometry=null,p=>p.features[0].label=null,p=>p.features[0].label.text='',p=>p.features[0].label.text='x'.repeat(4097),
+  p=>p.features[0].address=null,p=>p.features[0].address={['a'.repeat(257)]:'v'},p=>p.features[0].address={k:'v'.repeat(16385)},p=>p.features[0].address={k:123},
+  p=>p.next_cursor='c'.repeat(4097),p=>p.next_cursor=123
+ ]){const p=page();mutate(p);assert.throws(()=>checkSearchPage(p),/inconsistent/);}
+ const pointEndW=structuredClone(feature);pointEndW.geometry.coordinates=[-180,-90];assert.equal(checkSearchPage({...page(),features:[pointEndW]}).features.length,1);
+ const pointEndE=structuredClone(feature);pointEndE.geometry.coordinates=[180,90];assert.equal(checkSearchPage({...page(),features:[pointEndE]}).features.length,1);
+ const node1={...structuredClone(feature),id:'osm:node:1',osm_type:'node',osm_id:'1'},way1={...structuredClone(feature),id:'osm:way:1',osm_type:'way',osm_id:'1'};
+ assert.equal(checkSearchPage({...page(),features:[node1,way1]}).features.length,2);
+ const line10k_a={...structuredClone(feature),id:'osm:way:1001',osm_type:'way',osm_id:'1001',geometry:{type:'LineString',coordinates:Array.from({length:10000},(_,i)=>[+(77+(i*.00001)).toFixed(5),12.97])}};
+ const line10k_b={...structuredClone(feature),id:'osm:way:1002',osm_type:'way',osm_id:'1002',geometry:{type:'LineString',coordinates:Array.from({length:10000},(_,i)=>[+(77+(i*.00001)).toFixed(5),12.98])}};
+ assert.equal(line10k_a.geometry.coordinates.length,10000);assert.equal(line10k_b.geometry.coordinates.length,10000);assert.equal(line10k_a.geometry.coordinates.length+line10k_b.geometry.coordinates.length,20000);
+ assert.equal(checkSearchPage({...page(),features:[line10k_a,line10k_b]}).features.length,2);
+ const line10k_b_overflow={...structuredClone(line10k_b),geometry:{type:'LineString',coordinates:[...line10k_b.geometry.coordinates,[77.5,12.5]]}};
+ assert.equal(line10k_a.geometry.coordinates.length+line10k_b_overflow.geometry.coordinates.length,20001);assert.throws(()=>checkSearchPage({...page(),features:[line10k_a,line10k_b_overflow]}),/inconsistent/);
+ const boundLabel={...structuredClone(feature),label:{...feature.label,text:'x'.repeat(4096)}};assert.equal(checkSearchPage({...page(),features:[boundLabel]}).features[0].label.text,'x'.repeat(4096));
+ const boundKey={...structuredClone(feature),address:{['k'.repeat(256)]:'v'}},boundValue={...structuredClone(feature),address:{k:'v'.repeat(16384)}};
+ assert.deepEqual(checkSearchPage({...page(),features:[boundKey]}).features[0].address,{['k'.repeat(256)]:'v'});assert.deepEqual(checkSearchPage({...page(),features:[boundValue]}).features[0].address,{k:'v'.repeat(16384)});
+ const maxID='9223372036854775807',maxFeature={...structuredClone(feature),id:'osm:node:'+maxID,osm_id:maxID};assert.equal(checkSearchPage({...page(),features:[maxFeature]}).features[0].osm_id,maxID);
+ assert.equal(checkSearchPage({...page(),next_cursor:'c'.repeat(4096)}).next_cursor,'c'.repeat(4096));
  assert.throws(()=>checkSearchPage(page(),{...release,index_release:'sha256:'+'d'.repeat(64)}),/changed/);
 });
 test('query budget is UTF-8 bytes and inert strings stay data',()=>{
  assert.equal(searchText('é'.repeat(64)).length,64);assert.throws(()=>searchText('é'.repeat(65)));assert.throws(()=>searchText(''));assert.throws(()=>searchText('a\n'));assert.equal(searchText('<script>literal</script>'),'<script>literal</script>');
+ assert.equal(new TextEncoder().encode('x'.repeat(128)).length,128);assert.equal(searchText('x'.repeat(128)),'x'.repeat(128));
+ assert.equal(new TextEncoder().encode('x'.repeat(129)).length,129);assert.throws(()=>searchText('x'.repeat(129)));assert.throws(()=>searchText('a\x7f'));
 });
 test('coordinate dispatch binds the exact explicit query and postal coverage identity',()=>{
  const v={kind:'coordinate',location:{lon:77.6,lat:12.98},postal:{matches:[],supported_coverage:true,release:{country_iso:'IN',release_id:release.release_id,coverage_release_id:release.coverage_release_id}}};

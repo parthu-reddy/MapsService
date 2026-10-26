@@ -1,11 +1,24 @@
 #!/usr/bin/env python3
 """Prove Git/archive/native build exclusion with owned synthetic raw inputs."""
 from pathlib import Path
-import datetime,hashlib,json,os,secrets,shutil,subprocess,sys,tarfile
+import datetime,hashlib,json,os,secrets,shutil,subprocess,sys,tarfile,time
 
 ROOT=Path(__file__).resolve().parents[2]
-def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+sys.path.insert(0,str(ROOT/'scripts/dev'))
+from owned_process import run as owned_run, install_cancellation
+def sha(path):
+    digest=hashlib.sha256()
+    with path.open('rb') as source:
+        for block in iter(lambda:source.read(1024*1024),b''):digest.update(block)
+    return digest.hexdigest()
+def discard_successful_export(path,digest):
+    if path.is_symlink() or not path.is_file() or path.stat().st_nlink!=1 or sha(path)!=digest:
+        raise ValueError('Refused changed hygiene export cleanup')
+    size=path.stat().st_size
+    path.unlink()
+    return size
 def main():
+    install_cancellation()
     rid=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
     run=ROOT/'evidence/P03/repository-hygiene'/rid;run.mkdir(parents=True)
     runtime=ROOT/'.tools/P03/repository-hygiene'/rid;runtime.mkdir(parents=True)
@@ -16,12 +29,13 @@ def main():
     preserved={p:sha(ROOT/p) for p in paths}
     inputs={str(p.relative_to(ROOT)):sha(p) for p in [Path(__file__),ROOT/'scripts/dev/repository_guard.py',ROOT/'scripts/dev/prepare_stack.py',ROOT/'.gitignore',ROOT/'deploy/Dockerfile.app',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'go.mod',ROOT/'go.sum',*list((ROOT/'cmd').rglob('*.go')),*list((ROOT/'internal').rglob('*.go')),*[p for p in (ROOT/'apps/web/src').rglob('*') if p.is_file()],*[ROOT/'apps/web'/p for p in ['package.json','package-lock.json','vite.config.ts','tsconfig.json','index.html']]]}
     inputs['scripts/dev/lifecycle.py']=sha(ROOT/'scripts/dev/lifecycle.py')
+    inputs['scripts/dev/owned_process.py']=sha(ROOT/'scripts/dev/owned_process.py')
     report=dict(run_id=rid,started_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),commands=commands,errors=errors,cases_passed=cases,
                 scope='Current local Git candidates, isolated actual Git index/archive and actual generated application build context/image. Synthetic data only; no credential audit, source admission, national build or production acceptance.',production_ready=False)
     env=dict(os.environ,BUILDX_CONFIG=str(ROOT/'.tools/buildx'),npm_config_cache=str(ROOT/'.tools/npm-cache'))
     def call(name,argv,cwd=ROOT,required=True,timeout=90):
         with (run/(name+'.stdout')).open('w') as out,(run/(name+'.stderr')).open('w') as err:
-            p=subprocess.run([str(x) for x in argv],cwd=cwd,env=env,stdout=out,stderr=err,timeout=timeout)
+            p=owned_run([str(x) for x in argv],cwd=cwd,env=env,stdout=out,stderr=err,timeout=timeout,grace=2)
         commands.append(dict(name=name,argv=[str(x) for x in argv],cwd=str(cwd),exit_code=p.returncode))
         if required and p.returncode:raise ValueError(name+' failed; preserved stdout/stderr')
         return (run/(name+'.stdout')).read_text(),p.returncode
@@ -30,7 +44,10 @@ def main():
         if not endpoint.strip().startswith('unix://') or env.get('DOCKER_HOST') or env.get('DOCKER_CONTEXT'):raise ValueError('Local default Docker context required')
         client=json.loads((ROOT/'config/technology/P02-candidates.json').read_text())['images']['valhalla']['platforms']['linux/arm64']
         report['sentinel_client_pin']=client
-        call('create-independent-sentinel',['docker','volume','create','--label',label+'='+rid,volume]);created_volume=True
+        # Register attempted ownership before invoking Docker: cancellation can
+        # arrive after the daemon creates a resource but before the CLI returns.
+        created_volume=True
+        call('create-independent-sentinel',['docker','volume','create','--label',label+'='+rid,volume])
         def sentinel(name,code):return call(name,['docker','run','--rm','--network','none','--read-only','--memory','64m','--cpus','.5','--cap-drop','ALL','--mount','type=volume,src='+volume+',dst=/sentinel',client,'python3','-c',code])[0]
         sentinel('write-independent-sentinel',"from pathlib import Path;Path('/sentinel/value').write_text('"+marker+"')")
         # Names are unique; uploads and existing data are never replaced.
@@ -85,7 +102,8 @@ def main():
             if marker.encode() in path.read_bytes():raise ValueError('Synthetic input leaked to Docker build upload')
         prep=json.loads((buildroot/'preparation.json').read_text());report['preparation']=prep
         image=prep['application_image'];call('image-inspect',['docker','image','inspect',image])
-        call('create-owned-inspection-container',['docker','create','--name',container,'--label',label+'='+rid,image]);created_container=True
+        created_container=True
+        call('create-owned-inspection-container',['docker','create','--name',container,'--label',label+'='+rid,image])
         exported=runtime/'image.tar';call('actual-image-export',['docker','export','--output',exported,container])
         image_files=[]
         with tarfile.open(exported) as content:
@@ -124,6 +142,19 @@ def main():
         if errors:report['status']='failed'
         for name,digest in inputs.items():
             if sha(ROOT/name)!=digest:errors.append('Changed input: '+name);report['status']='failed'
+        # Keep failed exports. Successful inspection retains the exact checksum,
+        # entries and logs, then removes its reproducible temporary archive.
+        if report.get('status')=='passed' and not errors:
+            cleanup_at=time.monotonic()
+            try:
+                size=discard_successful_export(exported,report['image_export_sha256'])
+                report['scratch_cleanup']=dict(operation='hygiene_export_cleanup',stage='completed',run_id=rid,
+                                              cause='successful_verified_export',deleted_bytes=size,
+                                              elapsed_seconds=time.monotonic()-cleanup_at,
+                                              path=str(exported.relative_to(ROOT)))
+            except (OSError,ValueError):
+                errors.append('Verified export cleanup failed; scratch retained where available')
+                report['status']='failed'
         report.update(finished_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),inputs_sha256=inputs,
                       artifacts_sha256={p.name:sha(p) for p in run.iterdir() if p.is_file()})
         (run/'report.json').write_text(json.dumps(report,indent=2)+'\n')

@@ -1,5 +1,95 @@
 # Original implementation plan — feature and work folders
 
+**Current reviewed continuation — 64 small jobs:** primary review integrated
+60 bounded patch jobs with corrections, resolved source-ID/context-log findings,
+verified configuration correspondence and retained already-covered location
+policy. Current 43 model methods, eight Chromium/Firefox workspace cells at
+root/subpath and shared CI/lifecycle/packaging pass. See PROGRESS.md and execution
+`small_agent_64_integration` for scoped evidence and final canonical status.
+No original/source/India/device/operator/production or whole-unit gate advances.
+
+
+**Current continuation — selected source adapter and actual catalogue review:**
+nine source boundaries/14 parts and 81 matching office records stage inactive,
+with exact derived lineage and no held-source polygon parse. The catalogue
+consumes complete actual graph-review proofs with current authority/admission
+fences and exact restart recovery. Eleven postal/eighteen graph native inventories,
+222 race methods, eight lifecycle and five packaging cases pass; first failures
+and all 18 uploads remain preserved. See OG06/OG07/OG18, PROGRESS.md and execution
+`postal_source_catalogue_review` for scope/final evidence. Source/national/India/
+authenticated publisher/operator/device/production and whole-unit gates remain.
+
+
+**Current continuation — combined search jobs and larger builds:** durable
+Nominatim jobs and larger synthetic routing/tile/search workloads pass all 60
+native inventories. Current 216-method Go race CI, eight lifecycle and five
+packaging cases pass; first failures and exact-current reuse remain explicit.
+The larger selections cover 269,400 routing elements, 257 tiles and 12,100 search
+places. See OG06, PROGRESS.md and execution `native_search_scale_batch` / its
+final-evidence key. Next inspect public postal/canonical feature composition;
+actual regional/national/source/cartographic/publication/India/operator/device/
+production/full original/whole-unit gates remain open. No upload is required.
+
+**Current continuation — four-item native tile batch:** the existing Go job
+runner adds fixed pinned Planetiler build/recovery/retry/decoded-output proof.
+Eleven tile inventories, nine original Valhalla inventories and fresh 215-method
+CI/eight lifecycle/five packaging gates pass. The user-requested cleanup preserves
+1,103 exact generated-file copies while reclaiming their redundant storage, clears
+the npm cache/eight old images and retains sources/evidence/previews. About 27 GiB
+is free. See OG06, PROGRESS.md and execution `native_tile_jobs` / its final-evidence
+key. Next: bounded search-index jobs; larger/national/source/operator/cartography/
+publication/India/device/production/full original/whole-unit gates remain open.
+
+**Current continuation — four-item regional engine batch:** the existing native
+job harness shares one independently encoded connected grid and verified compiled
+workers across measured build, actual native-kill recovery/integrity, native
+deadline/quota refusal with strict retries, and independent east/north/diagonal
+routes. Eleven native inventories pass in 53.452 s on 150,080 synthetic elements;
+peak worker memory is 267,878,400 bytes under 768 MiB/one CPU. Shared 214-method CI,
+eight lifecycle/five packaging cases are reused after exact-current checks. See
+OG06, PROGRESS.md and execution `native_engine_regional_batch` /
+`native_engine_regional_batch_final_evidence`. Next: tile/search job adapters in
+batches of four ready items. Actual regional/national capacity, source/India,
+operator/cartography/publication/device/production/full original/whole-unit gates
+remain; no scenario status changes. The disk monitor is not a reservation.
+
+
+**Current continuation — P04-W04/W05 bounded native engine jobs:** a separate
+Go worker now builds inactive Valhalla attempts from verified regional inputs.
+Actual native-child/cgroup kill, retained failed attempt, fresh-attempt rebuild,
+completed-build/retry reuse, exact graph bytes, an independent 1,735 m route and
+actual tiny-filesystem exhaustion pass. Nine native groups, 214 Go race methods,
+eight lifecycle and five packaging gates pass. Peak is 55,750,656 bytes under
+768 MiB/one CPU on the tiny synthetic network. Next: measured regional-size
+builds, then native tile/search adapters. See OG06, PROGRESS.md and execution
+`native_engine_jobs` / `native_engine_jobs_final_evidence`. All original statuses,
+source/national/operator/cartography/publication/India/device/production/full
+original/whole-unit gates remain; internal native stages are not resumed.
+
+**Current continuation — P04-W04/W05 regional inactive PostGIS staging:** separate
+Go/SQL candidates now retain atomic chunk checkpoints, actual killed-process
+resume, fresh/retry identity and exact payload/geometry after DB restart. Seven
+native/restart inventories, 120,002 regional features and actual Bengaluru checks
+pass under 256 MiB/one CPU (121,151,488-byte peak). Six database inventories at
+27 migrations, nine small OSM groups/20 commands, 207 race/eight lifecycle/five
+packaging gates pass. See PROGRESS.md, OG06 and execution `osm_regional_staging`
+for canonical/final status and retained first failures. Next: resumable native
+engine jobs. Original small limits/scenario statuses and national/source/operator/
+cartography/publication/India/device/production/whole-unit gates remain.
+
+**Current continuation — P04-W04/W05 regional owned-feature projection:** the
+Go worker now uses a disk coordinate index and checkpointed feature pass with
+shared exact feature policy, read-only prepared inputs and combined budgets.
+Seven preparation/seven projection inventories, 120,002 independent geometries,
+actual feature-pass process kill/resume, Bengaluru subset and real ENOSPC pass.
+Maximum worker peak is 88,104,960 bytes under 256 MiB/one CPU. Current small/shared/
+canonical/final gates are linked by execution `osm_owned_projection` /
+`osm_owned_projection_final_evidence`; see PROGRESS.md and OG06. Next: inactive
+large DB staging and resumable engine jobs. National/source/operator admission,
+cartography/publication/India/device/production/full original/whole-unit gates
+remain open. No scenario status or original small store limit changes.
+
+
 **Current continuation — P04-W04/W05 regional PBF streaming:** disk-backed
 reference-complete PBF build inputs now retain exact source/manifest/policy and
 resume after actual process kill. Seven native groups, a 120,002-element regional
@@ -1029,3 +1119,6 @@ and real database/process restart. Current database/release/CI/lifecycle/packagi
 pass; 920 browser checks retain historical P12-W05 scope. Actual product-version,
 startup/distributed/source/operator/device/full original/production gates remain
 open. Continue the maps-core completion review against every remaining tracker implementation and exact prerequisite evidence. P13-W05 bounded upgrade tests are verified; actual product-version/startup/distributed upgrade gates remain open. P13-W02 and P13-W06 remain source-admission/dependency-gated. Identify independent unfinished maps implementation before any next package; do not unlock identity/session until the required recorded maps completion review. Further language/source/corpus follow-up stays deferred. Preserve original scenarios, sources, uploads and active resources/releases.
+
+
+**Current continuation — 26 October 2026:** configured public postal/canonical-feature composition now passes normal-process root/subpath Chromium/Firefox and selected required regressions. A separately inactive actual Bengaluru tile/routing/search pilot and all-tile/source/dump-restore QA pass. Source research resumes with exact-version/quality/admission and official download 403 blockers retained. See PROGRESS.md, OG07/OG06/OG02 and execution public_postal_composition / public_postal_composition_final_evidence. Original scope/dependencies/scenarios stay unchanged; national/coastline/India/private/identity/operator/device/production/whole-unit gates stay open.

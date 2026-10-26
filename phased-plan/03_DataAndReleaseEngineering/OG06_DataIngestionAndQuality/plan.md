@@ -161,3 +161,99 @@ verification. Original scenarios and whole-unit acceptance remain unchanged.
 - [ ] Large owned-feature projection/database staging and build-job integration.
 - [ ] Full regional/national engine builds, coastline/cartography and publication.
 - [ ] Source rights/quality/admission, national operator and production gates.
+
+## Regional owned feature projection — 25 October 2026
+
+- [x] Shared existing config/feature mapper; original small adapter/store limits.
+- [x] Disk coordinate index and bounded second-pass NDJSON projection.
+- [x] Exact prepared/config/policy and committed-prefix verification before resume.
+- [x] Actual killed feature pass after 8,000 committed features; exact fresh/resume.
+- [x] Completed retries preserve bytes/timestamps; combined disk quota and ENOSPC.
+- [x] 120,002 independently checked geometries/IDs and actual Bengaluru coordinates.
+- [x] Measured 88,104,960-byte maximum worker peak under 256 MiB/one CPU.
+- [x] Existing nine-group/20-command small native XML/PBF SQL regression.
+- [x] Current 204-method Go race CI, eight lifecycle and five packaging cases.
+- [ ] Large database staging, engine jobs/builds and full source/India acceptance.
+
+`make osm-stream-test` extends the existing native fixture with seven projection
+inventories plus its seven original preparation inventories. Four distinct
+projection race methods reuse existing fixture helpers and the extracted mapper;
+the existing command privacy test adds projection refusal. Original scenarios,
+production admission and whole-unit acceptance retain their existing statuses.
+See implementation.md and execution `osm_owned_projection` /
+`osm_owned_projection_final_evidence` for current scoped/shared/canonical status.
+
+## Regional inactive PostGIS staging — 25 October 2026
+
+- [x] Separate Go worker and additive migration 0027; original small limits.
+- [x] Full read-only source/projection/config/policy hash verification.
+- [x] Atomic SQL chunks and durable row/offset/prefix checkpoints.
+- [x] Actual process-kill resume, fresh equivalence and completed retry.
+- [x] 120,002 exact features, independent SQL geometry/Unicode/grade oracles.
+- [x] Actual Bengaluru geometry and exact database-restart payload/geometry.
+- [x] Quotas/invalid geometry/lock timeout/cancellation/incomplete isolation.
+- [x] Ingest-only privilege refusals and correlated safe failure diagnostics.
+- [x] Measured 121,151,488-byte peak under 256 MiB/one CPU.
+- [x] Six database, nine small OSM, 207 race/eight lifecycle/five packaging gates.
+- [ ] Resumable native engine jobs, measured regional engine builds.
+- [ ] National/source/operator admission and original/whole-unit acceptance.
+
+`make osm-staging-test` reuses immutable prepared/projection fixtures after exact
+hash verification; `make osm-input-test` preserves the original small SQL suite.
+Current scoped evidence and retained first failures are in implementation.md and
+execution `osm_regional_staging`. No original scenario status is promoted. Storage
+is an engineering accounting bound, not a filesystem reservation; no new actual
+PostGIS disk-exhaustion or browser/production acceptance is claimed.
+
+## Bounded native engine job continuation — 25 October 2026
+
+`make engine-jobs-test` verifies the separate Go native Valhalla job consumer of
+regional PBF preparation. Nine tiny native inventories include real native-child/
+cgroup kill, retained attempt and rebuild, completed output reuse, exact fresh/
+resumed graphs, independent 1,735 m route, corruption/identity/no-clobber refusal
+and actual filesystem exhaustion. Current shared CI/lifecycle/packaging passes.
+See implementation.md and execution `native_engine_jobs` for exact evidence,
+coverage/reuse, first failures and canonical/final status. Regional-size builds,
+native tile/search adapters, source/national/operator/cartography/publication/
+India/device/production/full original/whole-unit acceptance remain open. Recovery
+is at native job boundaries; partial internal Valhalla stages are rebuilt.
+
+
+## Regional engine batch continuation — 25 October 2026
+
+The user requested four related items before shared tests. Group synthetic regional
+build measurement, native-kill recovery/integrity, native deadline/quota refusal
+and strict retries, and independent regional routing in the existing job harness.
+Share exact-current compiled inputs and one immutable preparation, preserving
+mutable fault isolation and every earlier assertion. Run shared gates once after
+the batch and permit exact-current prerequisite reuse under AUTOMATION.md. Current
+bounded verification is recorded in implementation.md; native tile/search jobs
+and source/national/operator/publication/whole-unit gates remain separate.
+
+### Native tile job continuation — 25 October 2026
+
+Continue P04-W04/W05 by reusing the existing durable engine-job runner with a
+separate pinned Planetiler policy and the unchanged OG08 basemap profile. Group
+fixed build, actual process recovery, immutable retry/failure controls and full
+independent decoded-output verification into one batch. Source/cartographic/
+publication admission and larger/national capacity remain separate. Nominatim's
+separate database build-job lifecycle follows this bounded tile continuation.
+See implementation.md for mandatory coverage/runtime preflight and actual proof.
+
+## User-combined search jobs and larger-build batch — 25 October 2026
+
+The user combined the next durable-search job slice and bounded larger-workload
+measurements into one four-item engineering batch. Reuse the existing native-job
+runner and Nominatim lifecycle with separate private PostgreSQL scratch; then
+measure explicitly declared larger routing, tile and search fixtures. Share only
+verified immutable compiler/input prerequisites, isolate mutable jobs/databases,
+and run one required shared CI/lifecycle/packaging selection after final code.
+Use `make search-scale-jobs-test`; its resume mode requires exact current report,
+source and artifact hashes. Regional/national/source/cartographic/publication,
+India/operator/device/production/full original and whole-unit gates retain their
+existing dependencies and status. This does not unlock identity or the supplement.
+
+
+## Actual Bengaluru development pilot — 26 October 2026
+
+The retained actual 12 MB / 1,676,914-element region passes native tile/routing/search builds, independent source route/POI checks, complete 60-tile decoding and fresh native search-dump restore under measured bounded resources. First failed wrapper and separately verified completed-stage reuse stay distinct. See implementation.md and evidence/P04/actual-region-runs/20261025T184845.955377Z/report.json / evidence/P04/actual-region-verification/20261025T185650.189613Z/report.json. Original durable-worker synthetic-only gates, source manifests, uploads and whole-unit/original scenario states remain intact. No national/coastline/cartographic/India/source/production acceptance follows.

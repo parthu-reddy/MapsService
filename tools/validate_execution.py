@@ -3,12 +3,18 @@
 from pathlib import Path
 import argparse
 import json
+import sys
 from phase0_contracts import evidence_errors, safe_artifact
 
 ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'scripts/testing'))
+from audit_prerequisites import ObservedFiles
 ACCEPTED={'implementation_complete','locally_verified','staging_accepted','production_validated'}
 
 def validate(root):
+    root=root.resolve()
+    files=ObservedFiles(root)
+    digest_file=lambda path:files.sha(str(path.relative_to(root)))
     tracker=json.loads((root/'docs/implementation-plan/PLAN-TRACKER.json').read_text())
     state=json.loads((root/'execution/STATE.json').read_text())
     work={w['id']:w for w in tracker['work_packages']}
@@ -32,8 +38,9 @@ def validate(root):
             errors.append(wid+': canonical evidence target differs');continue
         try:
             path=safe_artifact(root,recorded['evidence_path'])
+            files.sha(recorded['evidence_path'])
             manifest=json.loads(path.read_text())
-            errors.extend(wid+': '+e for e in evidence_errors(root,manifest,manifest['inputs_sha256']))
+            errors.extend(wid+': '+e for e in evidence_errors(root,manifest,manifest['inputs_sha256'],digest_file=digest_file))
             if manifest['id']!=wid:errors.append(wid+': evidence identity mismatch')
             if recorded.get('input_sha256')!=manifest['inputs_sha256'] or recorded['evidence_path'] not in recorded.get('evidence',[]):
                 errors.append(wid+': task-state proof context differs from manifest')
@@ -41,8 +48,9 @@ def validate(root):
     for cid,row in state['scenarios'].items():
         if row['status']!='passed':continue
         try:
+            files.sha(row['evidence_path'])
             manifest=json.loads(safe_artifact(root,row['evidence_path']).read_text())
-            errors.extend(cid+': '+e for e in evidence_errors(root,manifest,manifest['inputs_sha256']))
+            errors.extend(cid+': '+e for e in evidence_errors(root,manifest,manifest['inputs_sha256'],digest_file=digest_file))
             if manifest['id']!=cid:errors.append(cid+': evidence identity mismatch')
         except (OSError,ValueError,KeyError,TypeError) as exc:errors.append(cid+': invalid/missing evidence '+type(exc).__name__)
     for unit in tracker['implementation_units']:
@@ -54,7 +62,9 @@ def validate(root):
     for item in state['human_responsibilities']:
         if item['status']=='open' and not safe_artifact(root,item['path']).is_file():
             errors.append(item['unit_id']+': missing human-responsibility.md')
+    errors.extend(files.stable_errors())
     return {'passed':not errors,'errors':errors,'scope':'Actual recorded main-plan evidence integrity and dependency/state consistency. It does not establish source rights or production approval.',
+            'hashing':{'requests':files.hash_requests,'unique_file_versions_hashed':len(files.cache)},
             'verified_work_packages':sum(w['status'] in ACCEPTED for w in work.values()),
             'passed_contract_scenarios':sum(s['status']=='passed' and s['scope']=='engineering_contract' for s in state['scenarios'].values()),
             'application_service_tests_executed':state['application_service_tests_executed'],

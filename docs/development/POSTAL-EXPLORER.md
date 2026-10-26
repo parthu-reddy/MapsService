@@ -21,6 +21,12 @@ checked before highlighting; a failed continuation clears neighbour results.
 Coordinate picking takes priority over postal polygon selection; starting postal point picking leaves coordinate mode. Style recreation and map retry restore canonical source data. Public requests
 omit account cookies and use the configured client base path.
 
+For configured four-service workspace integration, see
+[the postal/canonical-feature contract](RELEASE-POOLS.md#postal-and-canonical-features-in-the-configured-workspace).
+Its bounded same-pin and process-restart cursor proof is separate from this
+standalone explorer's authored-graph fixture. Physical devices, actual-source
+admission and full production acceptance remain open.
+
 Reusable validation:
 
 ```sh

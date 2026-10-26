@@ -104,3 +104,136 @@ Final plan validation caught missing execution references for the existing OG18
 human-responsibility checklist and resources directory. The targeted metadata repair
 adds those two fields, retains the failed final report and reruns plan/execution
 validation. All unchanged passing application and final checks are explicitly reused.
+
+
+## Selected source adapter and catalogue review preflight — 26 October 2026
+
+Read OG06/OG07/OG18 plans, checklists and validation, exact tracker dependencies,
+current prerequisite implementation/evidence and OG01 completed lessons. CP-001,
+CP-002, CP-006, CP-007, CP-018, CP-022, CP-023 and CP-024 apply. No new whole-unit
+lessons file is due. Preserve the source-selection registry, originals and all
+150 current proofs; baseline is evidence/P12/review-source-baseline/20261026T015635.768026Z/baseline.json.
+
+Coverage review: postal directory contracts already own PIN/name/status/coordinate
+limits; native postal import owns offices versus codes versus polygon parts,
+provenance, topology rollback and isolation. New source-mapping cases own the
+distinct acquired CSV layout, source rows, exact geometry tokens, unknown status,
+selected-source sample and hash-before-parser CLI boundary. Reuse the retained
+selected Kaggle 0-sample and exact inspector closure; never parse held GeoJSON,
+alternate formats or OpenCity. The directory is a separate role and needs one
+bounded scan. Existing graph-upgrade inventories own split/quarantine/retained
+history and native engines; the catalogue inventory owns generic opaque verifier
+refusal. Extend graph-upgrade integration with the real catalogue bridge, current
+permissions/admissions before effects and replay, forged hashes, wrong bundle/
+target and transaction-held locks. Keep native engine assertions and original
+scenario states unchanged. Separate new source unit tests are justified by this
+new format and CLI boundary, not duplicate postal-domain behavior.
+
+Selection: pinned Go race/vet for ingestion, graphupgrade, catalogue and new CLI;
+existing postal and graph-upgrade native harnesses with owning additions; one
+shared CI/lifecycle/packaging selection and final plan/contracts/execution/source
+preservation gates. Expected incremental runtime: source mapping <20 s, each
+native fixture 1–3 min, shared gates 2–5 min based on retained runs. No browser
+code changes; existing rendered journeys remain historical, not re-executed.
+Authenticated administration, P13-W02/W06 admitted-source dependencies, national
+builds and production remain open. This is maps engineering only.
+
+
+## Selected-source adapter and actual catalogue review — 26 October 2026
+
+**State:** verified bounded engineering continuation; original work-package and
+whole-unit acceptance remain unchanged. `make postal-source-test` and
+`make catalogue-upgrade-test` are reusable. Source selection is unchanged.
+
+The explicit Go source adapter reuses the prior selected Kaggle sample with its
+exact parser/config/artifact closure. No held/alternate polygon dataset is parsed.
+One separate CSV scan of 165,627 records selects 81 offices for nine source
+boundaries (14 polygon parts). Independent source-row/geometry/property oracles,
+exact numeric tokens, repeated same-PIN identities, unknown statuses, malformed
+layout/UTF-8/coordinate/JSON refusal, row-byte boundaries and cancellation pass.
+The opt-in importer checks immediate parent hashes with a separate 32 MiB
+streaming cap and stores unchanged P01-derived manifests; original-only default,
+1 MiB derivatives and geometry quotas remain. All 11 native postal inventories
+pass with exact actual geometry/properties/provenance and unchanged serving
+sentinels. Coverage is a synthetic engineering fixture, not approved geography.
+
+The actual graph-upgrade/catalogue bridge pins an immutable candidate bundle to
+an explicit target admission and hashes actual complete queue pins/decisions.
+Current subject authority and source/target admissions guard both effects and
+receipt replay. Forged proof/decision/bundle/target, incomplete queue, revoked
+related access and rejected target replay refuse. Nested routing reads use one
+connection, with subject locks held through catalogue commit. It resolves review
+state only; it never publishes, admits a source or makes a road decision. All
+18 existing/extended native graph inventories pass, including actual engine
+fixtures, exact catalogue candidate/job/review/event/outbox bytes after actual
+database/process restart and existing source-engine retirement/history proof.
+
+Evidence:
+- Postal: `evidence/P04/postal-source-runs/20261026T021923.422764Z/report.json`
+  (31.306 s, including the 11-case native child).
+- Graph/review: `evidence/P13/rebinding-native/20261026T021802.584560Z/report.json`;
+  exact before/after catalogue snapshot SHA-256
+  `94070c9218a83d5bf467c0d898fe82964c5003a6edacebf02f34a7a2cf2c0842`.
+- Shared: `evidence/P13/pool-regressions/20261026T022111.418253Z/report.json`;
+  222 current Go race methods, eight lifecycle and five packaging cases pass.
+- Preservation: `evidence/P04/osm-staging-source-preservation/20261026T022145.031999Z/report.json`;
+  all 18 original uploads/acquired files match prior hashes.
+
+The first focused expectations used omission/generic malformed errors instead of
+existing null/DUPLICATE_KEY contracts; corrected expectations preserve exact
+value/code assertions. The first source reuse reader expected a passed prefix
+instead of the inventory's exact non-admitted outcome. The first actual geometry
+assertion used one-based instead of existing zero-based ordinals. A parsed-options
+namespace was shadowed by an existing Docker argv list after all native checks
+passed. A new release fixture collided with immutable existing `g2` artifact IDs.
+All failures and original source bytes remain retained. CP-001/002/006 and new
+CP-032 record fixes. Concurrent Docker harnesses caused a preservation-inventory
+failure when the other owned fixture completed cleanup; final native harnesses
+run sequentially with the unchanged preservation assertion.
+
+Safe structured failure logs retain operation, finite stage, run correlation,
+elapsed time and cause; source rows/reasons/geometry/locators/SQL/credentials and
+arbitrary exception text are absent. The new importer stderr is captured
+separately from its unchanged stdout JSON response. CP-023/024/022 apply.
+
+The stale-source recording control refuses before publication and preserves all
+150 canonical manifests. Historical runtime commands remain historical; current
+scoped evidence is separate. Final reconciliation/validation is recorded by
+execution `postal_source_catalogue_review` and its final-evidence key.
+
+Authenticated publisher/session UI, external worker dispatch/build automation,
+source rights/version/quality admission, approved geographic coverage, full
+coastline/cartography, national resources/builds/India checks, device/operator/
+production/full original and whole-unit acceptance remain open. P13-W02/W06
+retain original dependencies; identity/private work stays deferred. No new human
+action, upload or whole-unit lessons file is requested.
+
+
+## Combined integration preflight — 26 October 2026
+
+The user requested shared integration and testing across four work streams.
+See `docs/development/COMBINED-INTEGRATION-2026-10-26.md` for existing-test
+assertion mapping, exact dependency/source gates, relevant pitfalls and measured
+regression selection. Implementation and acceptance remain in progress.
+
+
+### Current combined-batch implementation boundaries
+
+Catalogue dispatch now uses a dedicated PostgreSQL session claim, deterministic
+plan/evidence-bound receipts, current original delegation and generation guards,
+synchronous cancellation/drain, the existing native engine runner and graph
+review queue. Selected native build/retry and actual queue tests pass; exact
+current final checks are pending. Public analysis startup and prior/current
+compiled-process overlap passed native checks before the sandbox Chromium EPERM
+launch failure at 20261026T034702.031785Z. Preserve that failure; the affected
+browser retry requires the existing authorised outside-sandbox fixture context.
+
+The matrix coverage predicate now checks the exact snap endpoints and entire
+original paths together in one GeometryCollection query, retaining source/native
+proof and hashing. The distinct 25-by-25 measurement was 7.17 seconds in the
+034618 native run; the 3-second target is still open. A newly added typed-control
+adapter consumes the existing opaque compiler token and pinned native protobuf
+bindings. First positional-literal compile and duplicate-protobuf-registration
+failures are retained separately (041018/041451); CP-013 documents the reuse fix.
+No full original scenario, source/India/national/operator/production/whole-unit
+acceptance is advanced by these supporting checks.

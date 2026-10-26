@@ -33,6 +33,8 @@ type Context struct {
 	ProfileRelease   string
 	CoverageSnapshot string
 	ProfileGate      string
+	ControlCatalogue string
+	ControlCompiler  string
 }
 
 // Config joins one verified routing handler to immutable release descriptors.
@@ -43,16 +45,18 @@ type Config struct {
 	Descriptors map[string][]byte
 	Context     Context
 	Handler     http.Handler
+	Analysis    http.Handler
 	Probe       func(context.Context) (routinggraph.Proof, error)
 }
 
 type Adapter struct {
-	refs    map[string]releases.Ref
-	context Context
-	handler http.Handler
-	probe   func(context.Context) (routinggraph.Proof, error)
-	hash    string
-	closed  atomic.Bool
+	refs     map[string]releases.Ref
+	context  Context
+	handler  http.Handler
+	analysis http.Handler
+	probe    func(context.Context) (routinggraph.Proof, error)
+	hash     string
+	closed   atomic.Bool
 }
 
 func digest(raw []byte) string {
@@ -93,16 +97,23 @@ func DescriptorPayloads(c Context) (map[string][]byte, error) {
 			Version     int      `json:"version"`
 			ProfileGate string   `json:"profile_gate"`
 			Profiles    []string `json:"profiles"`
-		}{1, c.ProfileGate, []string{"car", "truck", "bicycle", "pedestrian"}}),
+			Catalogue   string   `json:"catalog_sha256,omitempty"`
+			Compiler    string   `json:"compiler_sha256,omitempty"`
+		}{1, c.ProfileGate, []string{"car", "truck", "bicycle", "pedestrian"}, c.ControlCatalogue, c.ControlCompiler}),
 	}, nil
 }
 
 func valid(c Context) bool {
-	return releaseID.MatchString(c.GraphRelease) && releaseID.MatchString(c.ProfileRelease) &&
+	controls := c.ControlCatalogue == "" && c.ControlCompiler == "" || len(c.ControlCatalogue) == 64 && len(c.ControlCompiler) == 64 && releaseID.MatchString("sha256:"+c.ControlCatalogue) && releaseID.MatchString("sha256:"+c.ControlCompiler)
+	return controls && releaseID.MatchString(c.GraphRelease) && releaseID.MatchString(c.ProfileRelease) &&
 		releaseID.MatchString(c.CoverageSnapshot) && releaseID.MatchString(c.ProfileGate)
 }
 
 type capabilities struct {
+	TypedControls *struct {
+		Catalogue string `json:"catalog_sha256"`
+		Compiler  string `json:"compiler_sha256"`
+	} `json:"typed_controls"`
 	Scope              string   `json:"scope"`
 	GraphRelease       string   `json:"graph_release"`
 	CoverageSnapshot   string   `json:"coverage_snapshot"`
@@ -175,6 +186,13 @@ func (a *Adapter) checkWithID(ctx context.Context, id string) error {
 	if len(want) != 0 {
 		return fail("capabilities", "capabilities_mismatch")
 	}
+	if a.context.ControlCatalogue == "" {
+		if got.TypedControls != nil {
+			return fail("capabilities", "controls_context_mismatch")
+		}
+	} else if got.TypedControls == nil || got.TypedControls.Catalogue != a.context.ControlCatalogue || got.TypedControls.Compiler != a.context.ControlCompiler {
+		return fail("capabilities", "controls_context_mismatch")
+	}
 	if a.closed.Load() || ctx.Err() != nil {
 		return fail("context", "context_unavailable")
 	}
@@ -221,9 +239,12 @@ func New(parent context.Context, c Config) (*Adapter, error) {
 		}
 		refs[kind] = ref
 	}
-	a := &Adapter{refs: refs, context: c.Context, handler: c.Handler, probe: c.Probe, hash: digest(raw)}
+	a := &Adapter{refs: refs, context: c.Context, handler: c.Handler, analysis: c.Analysis, probe: c.Probe, hash: digest(raw)}
 	if err := a.check(ctx); err != nil {
 		return nil, err
+	}
+	if a.analysis != nil && a.checkAnalysis(ctx) != nil {
+		return nil, releasepool.ErrUnavailable
 	}
 	return a, nil
 }
@@ -254,7 +275,17 @@ func (a *Adapter) Backend() releasepool.Backend {
 			unavailable("projection", "context_unavailable")
 			return
 		}
-		if r.URL.RawPath != "" || r.URL.RawQuery != "" || (r.URL.Path != "/capabilities" && r.URL.Path != "/directions") {
+		handler := a.handler
+		analysis := false
+		switch r.URL.Path {
+		case "/capabilities", "/directions":
+		case "/analyses/capabilities", "/matrix", "/isochrones", "/match", "/optimise", "/elevation":
+			analysis = true
+			handler = a.analysis
+		default:
+			handler = nil
+		}
+		if r.URL.RawPath != "" || r.URL.RawQuery != "" || handler == nil {
 			http.NotFound(w, r)
 			return
 		}
@@ -265,12 +296,16 @@ func (a *Adapter) Backend() releasepool.Backend {
 		// Let the owner validate once. Retain every byte until successful data
 		// passes the full live proof; an outage must not mask grammar errors.
 		out := &buffer{header: make(http.Header), limit: releasepool.MaxResponseBytes}
-		a.handler.ServeHTTP(out, req)
+		handler.ServeHTTP(out, req)
 		if out.overflow || out.status >= 300 && out.status < 400 {
 			unavailable("projection", "response_rejected")
 			return
 		}
 		if out.status == 0 || out.status >= 200 && out.status < 300 {
+			if analysis && a.checkAnalysis(r.Context()) != nil {
+				unavailable("analysis_capabilities", "analysis_context_unavailable")
+				return
+			}
 			if a.checkWithID(r.Context(), id) != nil {
 				w.WriteHeader(http.StatusServiceUnavailable)
 				return

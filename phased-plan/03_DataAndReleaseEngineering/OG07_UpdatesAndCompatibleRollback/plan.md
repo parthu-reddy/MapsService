@@ -224,3 +224,8 @@ Record exact code/tool/data/config/workload/release identifiers, actor/context, 
 Follow the applicable milestone recovery and rollback guidance before deployment. Preserve immutable revisions, grants, compatible active releases and failed evidence. Record external limitations instead of inventing successful recovery.
 
 Only after this implementation unit is actually implemented and its required validation is complete, create `mistakes_and_improvements.md` in this folder. Record observed mistakes/near misses, causes, impact, fixes, verification, prevention and evidence. If none occurred, state that honestly after completion. Do not pre-create speculative lessons. Milestone context pages do not get separate lessons files.
+
+
+## Public postal/canonical-feature composition — 26 October 2026
+
+The normal configured public process now binds the bounded postal read model and exact graph context to the same immutable release as native tiles/search/directions. PIN/coordinate dispatch and rendered postal/source detail, style/retry and current revocation pass four Chromium/Firefox root/subpath journeys, plus native drift/descriptor/quota and startup/restart controls. Existing synthetic/foundation and current CI/lifecycle/packaging regressions pass. See implementation.md and execution public_postal_composition / public_postal_composition_final_evidence. This is bounded synthetic product composition; actual real-region tooling remains separate. Source/private/identity/publishing/review, national/coastline/India/operator/device/production and full original/whole-unit gates stay open.

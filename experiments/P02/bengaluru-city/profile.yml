@@ -1,0 +1,380 @@
+schema_name: Bengaluru and surroundings local preview
+schema_description: Existing dated community OSM extract. Local cartography preview; no source admission.
+attribution: © OpenStreetMap contributors · ODbL
+version: 2
+sources:
+  osm:
+    type: osm
+    local_path: /input/city.osm.pbf
+layers:
+  - id: land
+    features:
+      - source: osm
+        geometry: polygon
+        min_zoom: 8
+        include_when: { landuse: __any__ }
+        attributes:
+          - { key: class, tag_value: landuse }
+          - { key: name, tag_value: name }
+      - source: osm
+        geometry: polygon
+        min_zoom: 8
+        include_when: { leisure: [park, garden, recreation_ground, pitch, golf_course] }
+        attributes:
+          - { key: class, tag_value: leisure }
+          - { key: name, tag_value: name }
+      - source: osm
+        geometry: polygon
+        min_zoom: 8
+        include_when: { natural: [wood, grassland, scrub] }
+        attributes:
+          - { key: class, tag_value: natural }
+  - id: water
+    features:
+      - source: osm
+        geometry: polygon
+        min_zoom: 8
+        include_when: { natural: water }
+        attributes:
+          - { key: name, tag_value: name }
+  - id: waterways
+    features:
+      - source: osm
+        geometry: line
+        min_zoom: 10
+        include_when: { waterway: __any__ }
+        attributes:
+          - { key: name, tag_value: name }
+  - id: roads
+    features:
+      - source: osm
+        geometry: line
+        min_zoom: 8
+        include_when: { highway: __any__ }
+        attributes:
+          - { key: class, tag_value: highway }
+          - { key: name, tag_value: name }
+          - { key: name_en, tag_value: 'name:en' }
+          - { key: ref, tag_value: ref }
+          - { key: bridge, tag_value: bridge }
+          - { key: tunnel, tag_value: tunnel }
+  - id: buildings
+    features:
+      - source: osm
+        geometry: polygon
+        min_zoom: 13
+        min_size_at_max_zoom: 0
+        include_when: { building: __any__ }
+        exclude_when: { building: 'no' }
+        attributes:
+          - { key: name, tag_value: name }
+          - { key: name_en, tag_value: 'name:en' }
+          - { key: class, tag_value: building }
+          - { key: 'addr:full', tag_value: 'addr:full' }
+          - { key: 'addr:housename', tag_value: 'addr:housename' }
+          - { key: 'addr:housenumber', tag_value: 'addr:housenumber' }
+          - { key: 'addr:street', tag_value: 'addr:street' }
+          - { key: 'addr:place', tag_value: 'addr:place' }
+          - { key: 'addr:suburb', tag_value: 'addr:suburb' }
+          - { key: 'addr:neighbourhood', tag_value: 'addr:neighbourhood' }
+          - { key: 'addr:neighborhood', tag_value: 'addr:neighborhood' }
+          - { key: 'addr:locality', tag_value: 'addr:locality' }
+          - { key: 'addr:hamlet', tag_value: 'addr:hamlet' }
+          - { key: 'addr:village', tag_value: 'addr:village' }
+          - { key: 'addr:town', tag_value: 'addr:town' }
+          - { key: 'addr:city', tag_value: 'addr:city' }
+          - { key: 'addr:district', tag_value: 'addr:district' }
+          - { key: 'addr:subdistrict', tag_value: 'addr:subdistrict' }
+          - { key: 'addr:state', tag_value: 'addr:state' }
+          - { key: 'addr:province', tag_value: 'addr:province' }
+          - { key: 'addr:postcode', tag_value: 'addr:postcode' }
+          - { key: 'addr:country', tag_value: 'addr:country' }
+          - { key: 'addr:unit', tag_value: 'addr:unit' }
+          - { key: 'addr:floor', tag_value: 'addr:floor' }
+          - { key: 'addr:level', tag_value: 'addr:level' }
+          - { key: 'addr:door', tag_value: 'addr:door' }
+          - { key: 'addr:block', tag_value: 'addr:block' }
+          - { key: 'addr:wing', tag_value: 'addr:wing' }
+          - { key: 'addr:flats', tag_value: 'addr:flats' }
+          - { key: 'addr:flat', tag_value: 'addr:flat' }
+          - { key: 'addr:building', tag_value: 'addr:building' }
+          - { key: 'addr:landmark', tag_value: 'addr:landmark' }
+          - { key: 'addr:quarter', tag_value: 'addr:quarter' }
+          - { key: 'addr:street_1', tag_value: 'addr:street_1' }
+          - { key: 'addr:city_1', tag_value: 'addr:city_1' }
+          - { key: 'addr:parentstreet', tag_value: 'addr:parentstreet' }
+          - { key: 'addr:plot', tag_value: 'addr:plot' }
+          - { key: 'addr:number', tag_value: 'addr:number' }
+          - { key: 'addr:survey_number', tag_value: 'addr:survey_number' }
+          - { key: 'addr:digiPin', tag_value: 'addr:digiPin' }
+  - id: places
+    features:
+      - source: osm
+        geometry: point
+        min_zoom: 8
+        include_when: { place: __any__ }
+        attributes:
+          - { key: name, tag_value: name }
+          - { key: name_en, tag_value: 'name:en' }
+          - { key: class, tag_value: place }
+          - { key: 'addr:full', tag_value: 'addr:full' }
+          - { key: 'addr:housename', tag_value: 'addr:housename' }
+          - { key: 'addr:housenumber', tag_value: 'addr:housenumber' }
+          - { key: 'addr:street', tag_value: 'addr:street' }
+          - { key: 'addr:place', tag_value: 'addr:place' }
+          - { key: 'addr:suburb', tag_value: 'addr:suburb' }
+          - { key: 'addr:neighbourhood', tag_value: 'addr:neighbourhood' }
+          - { key: 'addr:neighborhood', tag_value: 'addr:neighborhood' }
+          - { key: 'addr:locality', tag_value: 'addr:locality' }
+          - { key: 'addr:hamlet', tag_value: 'addr:hamlet' }
+          - { key: 'addr:village', tag_value: 'addr:village' }
+          - { key: 'addr:town', tag_value: 'addr:town' }
+          - { key: 'addr:city', tag_value: 'addr:city' }
+          - { key: 'addr:district', tag_value: 'addr:district' }
+          - { key: 'addr:subdistrict', tag_value: 'addr:subdistrict' }
+          - { key: 'addr:state', tag_value: 'addr:state' }
+          - { key: 'addr:province', tag_value: 'addr:province' }
+          - { key: 'addr:postcode', tag_value: 'addr:postcode' }
+          - { key: 'addr:country', tag_value: 'addr:country' }
+          - { key: 'addr:unit', tag_value: 'addr:unit' }
+          - { key: 'addr:floor', tag_value: 'addr:floor' }
+          - { key: 'addr:level', tag_value: 'addr:level' }
+          - { key: 'addr:door', tag_value: 'addr:door' }
+          - { key: 'addr:block', tag_value: 'addr:block' }
+          - { key: 'addr:wing', tag_value: 'addr:wing' }
+          - { key: 'addr:flats', tag_value: 'addr:flats' }
+          - { key: 'addr:flat', tag_value: 'addr:flat' }
+          - { key: 'addr:building', tag_value: 'addr:building' }
+          - { key: 'addr:landmark', tag_value: 'addr:landmark' }
+          - { key: 'addr:quarter', tag_value: 'addr:quarter' }
+          - { key: 'addr:street_1', tag_value: 'addr:street_1' }
+          - { key: 'addr:city_1', tag_value: 'addr:city_1' }
+          - { key: 'addr:parentstreet', tag_value: 'addr:parentstreet' }
+          - { key: 'addr:plot', tag_value: 'addr:plot' }
+          - { key: 'addr:number', tag_value: 'addr:number' }
+          - { key: 'addr:survey_number', tag_value: 'addr:survey_number' }
+          - { key: 'addr:digiPin', tag_value: 'addr:digiPin' }
+  - id: pois
+    features:
+      - source: osm
+        geometry: point
+        min_zoom: 13
+        include_when: { amenity: __any__ }
+        attributes:
+          - { key: name, tag_value: name }
+          - { key: class, tag_value: amenity }
+          - { key: 'addr:full', tag_value: 'addr:full' }
+          - { key: 'addr:housename', tag_value: 'addr:housename' }
+          - { key: 'addr:housenumber', tag_value: 'addr:housenumber' }
+          - { key: 'addr:street', tag_value: 'addr:street' }
+          - { key: 'addr:place', tag_value: 'addr:place' }
+          - { key: 'addr:suburb', tag_value: 'addr:suburb' }
+          - { key: 'addr:neighbourhood', tag_value: 'addr:neighbourhood' }
+          - { key: 'addr:neighborhood', tag_value: 'addr:neighborhood' }
+          - { key: 'addr:locality', tag_value: 'addr:locality' }
+          - { key: 'addr:hamlet', tag_value: 'addr:hamlet' }
+          - { key: 'addr:village', tag_value: 'addr:village' }
+          - { key: 'addr:town', tag_value: 'addr:town' }
+          - { key: 'addr:city', tag_value: 'addr:city' }
+          - { key: 'addr:district', tag_value: 'addr:district' }
+          - { key: 'addr:subdistrict', tag_value: 'addr:subdistrict' }
+          - { key: 'addr:state', tag_value: 'addr:state' }
+          - { key: 'addr:province', tag_value: 'addr:province' }
+          - { key: 'addr:postcode', tag_value: 'addr:postcode' }
+          - { key: 'addr:country', tag_value: 'addr:country' }
+          - { key: 'addr:unit', tag_value: 'addr:unit' }
+          - { key: 'addr:floor', tag_value: 'addr:floor' }
+          - { key: 'addr:level', tag_value: 'addr:level' }
+          - { key: 'addr:door', tag_value: 'addr:door' }
+          - { key: 'addr:block', tag_value: 'addr:block' }
+          - { key: 'addr:wing', tag_value: 'addr:wing' }
+          - { key: 'addr:flats', tag_value: 'addr:flats' }
+          - { key: 'addr:flat', tag_value: 'addr:flat' }
+          - { key: 'addr:building', tag_value: 'addr:building' }
+          - { key: 'addr:landmark', tag_value: 'addr:landmark' }
+          - { key: 'addr:quarter', tag_value: 'addr:quarter' }
+          - { key: 'addr:street_1', tag_value: 'addr:street_1' }
+          - { key: 'addr:city_1', tag_value: 'addr:city_1' }
+          - { key: 'addr:parentstreet', tag_value: 'addr:parentstreet' }
+          - { key: 'addr:plot', tag_value: 'addr:plot' }
+          - { key: 'addr:number', tag_value: 'addr:number' }
+          - { key: 'addr:survey_number', tag_value: 'addr:survey_number' }
+          - { key: 'addr:digiPin', tag_value: 'addr:digiPin' }
+      - source: osm
+        geometry: point
+        min_zoom: 13
+        include_when: { shop: __any__ }
+        attributes:
+          - { key: name, tag_value: name }
+          - { key: class, tag_value: shop }
+          - { key: 'addr:full', tag_value: 'addr:full' }
+          - { key: 'addr:housename', tag_value: 'addr:housename' }
+          - { key: 'addr:housenumber', tag_value: 'addr:housenumber' }
+          - { key: 'addr:street', tag_value: 'addr:street' }
+          - { key: 'addr:place', tag_value: 'addr:place' }
+          - { key: 'addr:suburb', tag_value: 'addr:suburb' }
+          - { key: 'addr:neighbourhood', tag_value: 'addr:neighbourhood' }
+          - { key: 'addr:neighborhood', tag_value: 'addr:neighborhood' }
+          - { key: 'addr:locality', tag_value: 'addr:locality' }
+          - { key: 'addr:hamlet', tag_value: 'addr:hamlet' }
+          - { key: 'addr:village', tag_value: 'addr:village' }
+          - { key: 'addr:town', tag_value: 'addr:town' }
+          - { key: 'addr:city', tag_value: 'addr:city' }
+          - { key: 'addr:district', tag_value: 'addr:district' }
+          - { key: 'addr:subdistrict', tag_value: 'addr:subdistrict' }
+          - { key: 'addr:state', tag_value: 'addr:state' }
+          - { key: 'addr:province', tag_value: 'addr:province' }
+          - { key: 'addr:postcode', tag_value: 'addr:postcode' }
+          - { key: 'addr:country', tag_value: 'addr:country' }
+          - { key: 'addr:unit', tag_value: 'addr:unit' }
+          - { key: 'addr:floor', tag_value: 'addr:floor' }
+          - { key: 'addr:level', tag_value: 'addr:level' }
+          - { key: 'addr:door', tag_value: 'addr:door' }
+          - { key: 'addr:block', tag_value: 'addr:block' }
+          - { key: 'addr:wing', tag_value: 'addr:wing' }
+          - { key: 'addr:flats', tag_value: 'addr:flats' }
+          - { key: 'addr:flat', tag_value: 'addr:flat' }
+          - { key: 'addr:building', tag_value: 'addr:building' }
+          - { key: 'addr:landmark', tag_value: 'addr:landmark' }
+          - { key: 'addr:quarter', tag_value: 'addr:quarter' }
+          - { key: 'addr:street_1', tag_value: 'addr:street_1' }
+          - { key: 'addr:city_1', tag_value: 'addr:city_1' }
+          - { key: 'addr:parentstreet', tag_value: 'addr:parentstreet' }
+          - { key: 'addr:plot', tag_value: 'addr:plot' }
+          - { key: 'addr:number', tag_value: 'addr:number' }
+          - { key: 'addr:survey_number', tag_value: 'addr:survey_number' }
+          - { key: 'addr:digiPin', tag_value: 'addr:digiPin' }
+      - source: osm
+        geometry: point
+        min_zoom: 13
+        include_when: { tourism: __any__ }
+        attributes:
+          - { key: name, tag_value: name }
+          - { key: class, tag_value: tourism }
+          - { key: 'addr:full', tag_value: 'addr:full' }
+          - { key: 'addr:housename', tag_value: 'addr:housename' }
+          - { key: 'addr:housenumber', tag_value: 'addr:housenumber' }
+          - { key: 'addr:street', tag_value: 'addr:street' }
+          - { key: 'addr:place', tag_value: 'addr:place' }
+          - { key: 'addr:suburb', tag_value: 'addr:suburb' }
+          - { key: 'addr:neighbourhood', tag_value: 'addr:neighbourhood' }
+          - { key: 'addr:neighborhood', tag_value: 'addr:neighborhood' }
+          - { key: 'addr:locality', tag_value: 'addr:locality' }
+          - { key: 'addr:hamlet', tag_value: 'addr:hamlet' }
+          - { key: 'addr:village', tag_value: 'addr:village' }
+          - { key: 'addr:town', tag_value: 'addr:town' }
+          - { key: 'addr:city', tag_value: 'addr:city' }
+          - { key: 'addr:district', tag_value: 'addr:district' }
+          - { key: 'addr:subdistrict', tag_value: 'addr:subdistrict' }
+          - { key: 'addr:state', tag_value: 'addr:state' }
+          - { key: 'addr:province', tag_value: 'addr:province' }
+          - { key: 'addr:postcode', tag_value: 'addr:postcode' }
+          - { key: 'addr:country', tag_value: 'addr:country' }
+          - { key: 'addr:unit', tag_value: 'addr:unit' }
+          - { key: 'addr:floor', tag_value: 'addr:floor' }
+          - { key: 'addr:level', tag_value: 'addr:level' }
+          - { key: 'addr:door', tag_value: 'addr:door' }
+          - { key: 'addr:block', tag_value: 'addr:block' }
+          - { key: 'addr:wing', tag_value: 'addr:wing' }
+          - { key: 'addr:flats', tag_value: 'addr:flats' }
+          - { key: 'addr:flat', tag_value: 'addr:flat' }
+          - { key: 'addr:building', tag_value: 'addr:building' }
+          - { key: 'addr:landmark', tag_value: 'addr:landmark' }
+          - { key: 'addr:quarter', tag_value: 'addr:quarter' }
+          - { key: 'addr:street_1', tag_value: 'addr:street_1' }
+          - { key: 'addr:city_1', tag_value: 'addr:city_1' }
+          - { key: 'addr:parentstreet', tag_value: 'addr:parentstreet' }
+          - { key: 'addr:plot', tag_value: 'addr:plot' }
+          - { key: 'addr:number', tag_value: 'addr:number' }
+          - { key: 'addr:survey_number', tag_value: 'addr:survey_number' }
+          - { key: 'addr:digiPin', tag_value: 'addr:digiPin' }
+  - id: addresses
+    features:
+      - source: osm
+        geometry: point
+        min_zoom: 14
+        include_when: { 'addr:full': __any__, 'addr:housename': __any__, 'addr:housenumber': __any__, 'addr:street': __any__, 'addr:place': __any__, 'addr:suburb': __any__, 'addr:neighbourhood': __any__, 'addr:neighborhood': __any__, 'addr:locality': __any__, 'addr:hamlet': __any__, 'addr:village': __any__, 'addr:town': __any__, 'addr:city': __any__, 'addr:district': __any__, 'addr:subdistrict': __any__, 'addr:state': __any__, 'addr:province': __any__, 'addr:postcode': __any__, 'addr:country': __any__, 'addr:unit': __any__, 'addr:floor': __any__, 'addr:level': __any__, 'addr:door': __any__, 'addr:block': __any__, 'addr:wing': __any__, 'addr:flats': __any__, 'addr:flat': __any__, 'addr:building': __any__, 'addr:landmark': __any__, 'addr:quarter': __any__, 'addr:street_1': __any__, 'addr:city_1': __any__, 'addr:parentstreet': __any__, 'addr:plot': __any__, 'addr:number': __any__, 'addr:survey_number': __any__, 'addr:digiPin': __any__ }
+        attributes:
+          - { key: name, tag_value: name }
+          - { key: name_en, tag_value: 'name:en' }
+          - { key: 'addr:full', tag_value: 'addr:full' }
+          - { key: 'addr:housename', tag_value: 'addr:housename' }
+          - { key: 'addr:housenumber', tag_value: 'addr:housenumber' }
+          - { key: 'addr:street', tag_value: 'addr:street' }
+          - { key: 'addr:place', tag_value: 'addr:place' }
+          - { key: 'addr:suburb', tag_value: 'addr:suburb' }
+          - { key: 'addr:neighbourhood', tag_value: 'addr:neighbourhood' }
+          - { key: 'addr:neighborhood', tag_value: 'addr:neighborhood' }
+          - { key: 'addr:locality', tag_value: 'addr:locality' }
+          - { key: 'addr:hamlet', tag_value: 'addr:hamlet' }
+          - { key: 'addr:village', tag_value: 'addr:village' }
+          - { key: 'addr:town', tag_value: 'addr:town' }
+          - { key: 'addr:city', tag_value: 'addr:city' }
+          - { key: 'addr:district', tag_value: 'addr:district' }
+          - { key: 'addr:subdistrict', tag_value: 'addr:subdistrict' }
+          - { key: 'addr:state', tag_value: 'addr:state' }
+          - { key: 'addr:province', tag_value: 'addr:province' }
+          - { key: 'addr:postcode', tag_value: 'addr:postcode' }
+          - { key: 'addr:country', tag_value: 'addr:country' }
+          - { key: 'addr:unit', tag_value: 'addr:unit' }
+          - { key: 'addr:floor', tag_value: 'addr:floor' }
+          - { key: 'addr:level', tag_value: 'addr:level' }
+          - { key: 'addr:door', tag_value: 'addr:door' }
+          - { key: 'addr:block', tag_value: 'addr:block' }
+          - { key: 'addr:wing', tag_value: 'addr:wing' }
+          - { key: 'addr:flats', tag_value: 'addr:flats' }
+          - { key: 'addr:flat', tag_value: 'addr:flat' }
+          - { key: 'addr:building', tag_value: 'addr:building' }
+          - { key: 'addr:landmark', tag_value: 'addr:landmark' }
+          - { key: 'addr:quarter', tag_value: 'addr:quarter' }
+          - { key: 'addr:street_1', tag_value: 'addr:street_1' }
+          - { key: 'addr:city_1', tag_value: 'addr:city_1' }
+          - { key: 'addr:parentstreet', tag_value: 'addr:parentstreet' }
+          - { key: 'addr:plot', tag_value: 'addr:plot' }
+          - { key: 'addr:number', tag_value: 'addr:number' }
+          - { key: 'addr:survey_number', tag_value: 'addr:survey_number' }
+          - { key: 'addr:digiPin', tag_value: 'addr:digiPin' }
+      - source: osm
+        geometry: polygon
+        min_zoom: 14
+        include_when: { 'addr:full': __any__, 'addr:housename': __any__, 'addr:housenumber': __any__, 'addr:street': __any__, 'addr:place': __any__, 'addr:suburb': __any__, 'addr:neighbourhood': __any__, 'addr:neighborhood': __any__, 'addr:locality': __any__, 'addr:hamlet': __any__, 'addr:village': __any__, 'addr:town': __any__, 'addr:city': __any__, 'addr:district': __any__, 'addr:subdistrict': __any__, 'addr:state': __any__, 'addr:province': __any__, 'addr:postcode': __any__, 'addr:country': __any__, 'addr:unit': __any__, 'addr:floor': __any__, 'addr:level': __any__, 'addr:door': __any__, 'addr:block': __any__, 'addr:wing': __any__, 'addr:flats': __any__, 'addr:flat': __any__, 'addr:building': __any__, 'addr:landmark': __any__, 'addr:quarter': __any__, 'addr:street_1': __any__, 'addr:city_1': __any__, 'addr:parentstreet': __any__, 'addr:plot': __any__, 'addr:number': __any__, 'addr:survey_number': __any__, 'addr:digiPin': __any__ }
+        attributes:
+          - { key: name, tag_value: name }
+          - { key: name_en, tag_value: 'name:en' }
+          - { key: 'addr:full', tag_value: 'addr:full' }
+          - { key: 'addr:housename', tag_value: 'addr:housename' }
+          - { key: 'addr:housenumber', tag_value: 'addr:housenumber' }
+          - { key: 'addr:street', tag_value: 'addr:street' }
+          - { key: 'addr:place', tag_value: 'addr:place' }
+          - { key: 'addr:suburb', tag_value: 'addr:suburb' }
+          - { key: 'addr:neighbourhood', tag_value: 'addr:neighbourhood' }
+          - { key: 'addr:neighborhood', tag_value: 'addr:neighborhood' }
+          - { key: 'addr:locality', tag_value: 'addr:locality' }
+          - { key: 'addr:hamlet', tag_value: 'addr:hamlet' }
+          - { key: 'addr:village', tag_value: 'addr:village' }
+          - { key: 'addr:town', tag_value: 'addr:town' }
+          - { key: 'addr:city', tag_value: 'addr:city' }
+          - { key: 'addr:district', tag_value: 'addr:district' }
+          - { key: 'addr:subdistrict', tag_value: 'addr:subdistrict' }
+          - { key: 'addr:state', tag_value: 'addr:state' }
+          - { key: 'addr:province', tag_value: 'addr:province' }
+          - { key: 'addr:postcode', tag_value: 'addr:postcode' }
+          - { key: 'addr:country', tag_value: 'addr:country' }
+          - { key: 'addr:unit', tag_value: 'addr:unit' }
+          - { key: 'addr:floor', tag_value: 'addr:floor' }
+          - { key: 'addr:level', tag_value: 'addr:level' }
+          - { key: 'addr:door', tag_value: 'addr:door' }
+          - { key: 'addr:block', tag_value: 'addr:block' }
+          - { key: 'addr:wing', tag_value: 'addr:wing' }
+          - { key: 'addr:flats', tag_value: 'addr:flats' }
+          - { key: 'addr:flat', tag_value: 'addr:flat' }
+          - { key: 'addr:building', tag_value: 'addr:building' }
+          - { key: 'addr:landmark', tag_value: 'addr:landmark' }
+          - { key: 'addr:quarter', tag_value: 'addr:quarter' }
+          - { key: 'addr:street_1', tag_value: 'addr:street_1' }
+          - { key: 'addr:city_1', tag_value: 'addr:city_1' }
+          - { key: 'addr:parentstreet', tag_value: 'addr:parentstreet' }
+          - { key: 'addr:plot', tag_value: 'addr:plot' }
+          - { key: 'addr:number', tag_value: 'addr:number' }
+          - { key: 'addr:survey_number', tag_value: 'addr:survey_number' }
+          - { key: 'addr:digiPin', tag_value: 'addr:digiPin' }

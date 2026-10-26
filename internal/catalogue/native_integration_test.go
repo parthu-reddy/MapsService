@@ -600,6 +600,12 @@ func TestNativeCatalogue(t *testing.T) {
 			}
 		}
 	})
+	t.Run("DistributedWorkerClaimCancelRecoveryAndRecipePins", func(t *testing.T) {
+		nativeWorkerDispatch(t, ctx, s, pool, a, p, next, create)
+	})
+	if os.Getenv("MAPS_CATALOGUE_ENGINE_FIXTURE") == "owned-disposable" {
+		t.Run("ActualNativeEngineDispatchAndCompletedRetry", func(t *testing.T) { nativeEngineDispatch(t, ctx, s, pool, a, next, create) })
+	}
 	t.Run("JobQuotaAndCandidateSafePreservation", func(t *testing.T) {
 		var existing int
 		if e = admin.QueryRow(ctx, `SELECT count(*) FROM platform.catalogue_jobs WHERE state<>'complete'`).Scan(&existing); e != nil {
@@ -652,6 +658,9 @@ func TestNativeCatalogueRecovery(t *testing.T) {
 	}
 	a := principal{"author", time.Now().Add(time.Hour), true}
 	p := principal{"publisher", a.expires, true}
+	if os.Getenv("MAPS_CATALOGUE_ENGINE_FIXTURE") == "owned-disposable" {
+		nativeEngineWorkerRecovery(t, ctx, s, pool, a)
+	}
 
 	// Locate through the bounded authorised inventory rather than resurrecting a
 	// process-local object. Native IDs and bytes remain database-owned.

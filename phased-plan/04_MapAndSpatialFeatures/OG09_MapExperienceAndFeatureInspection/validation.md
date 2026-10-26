@@ -280,3 +280,20 @@ P06-T020 receives canonical public presentation-model support; no filtered serve
 cache identity is claimed because immutable public tile URLs accept no filter query.
 Original scenario statuses and procedure bodies are preserved. Full work-package
 and OG09 closeout remain open, so no unit lessons file is created.
+
+
+## Normal public release composition — 26 October 2026
+
+The existing explorer/source-detail client now participates in the normally configured immutable release workspace. OG07 owns the single integration runner and records coverage/reuse, native model guards and four root/subpath Chromium/Firefox journeys, including PIN handoff, edge/corner display, style/retry restoration and revocation. See OG07 implementation.md and execution public_postal_composition. Original full scenario statuses, source/India/private/device/production and whole-unit acceptance remain unchanged.
+
+
+## Reviewed 64-job continuation — 26 October 2026 (bounded verification)
+
+Applicable work: J49/J50/J53/J56: public source IDs now follow the unchanged discovery schema and Go 19-digit decimal contract; frozen input filters, generated invalid views and decoded duplicate query keys are covered. Routing edge IDs retain their separate contract.
+
+Current 43-method Node inventory and eight synthetic-workspace cells plus shared
+CI/lifecycle/packaging pass; exact commands, input/artifact hashes and retained
+first failure are in `evidence/planning/small-agent-64-integration/20261026T025439.802214Z`.
+Complete original scenarios below/above remain at their prior outcomes. Final
+source/canonical integrity is recorded separately; this adds no native/actual
+source/India/device/operator/production or whole-unit acceptance.

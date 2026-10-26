@@ -188,17 +188,17 @@ func TestTelemetryPanicCancellationAndResponseSemantics(t *testing.T) {
 			telemetry.Wrap(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				httpapi.DependencyFailure(r.Context(), httpapi.GeometryMeasurement, time.Now(), fixture.err)
 				httpapi.DependencyFailure(r.Context(), httpapi.DiagnosticStage(255), time.Now().Add(time.Second), fixture.err)
-				for _, stage := range []httpapi.DiagnosticStage{httpapi.AuthorityPageBegin, httpapi.AuthorityPageSubject, httpapi.AuthorityPageGuard, httpapi.AuthorityPageQuery, httpapi.AuthorityPageScan, httpapi.AuthorityPageRecheck, httpapi.AuthorityPageProjection, httpapi.AuthorityPageCommit, httpapi.RoutingTemplateOperation, httpapi.RoutingTemplateAuthority, httpapi.RoutingTemplateRead, httpapi.RoutingTemplateInsert, httpapi.RoutingTemplateHead, httpapi.RoutingTemplateIntegrity, httpapi.RoadMetadataExport, httpapi.RoadMetadataImport, httpapi.RoadMetadataCorrection, httpapi.RoadMetadataRead, httpapi.RoadMetadataReview, httpapi.RoadMetadataIntegrity} {
+				for _, stage := range []httpapi.DiagnosticStage{httpapi.AuthorityPageBegin, httpapi.AuthorityPageSubject, httpapi.AuthorityPageGuard, httpapi.AuthorityPageQuery, httpapi.AuthorityPageScan, httpapi.AuthorityPageRecheck, httpapi.AuthorityPageProjection, httpapi.AuthorityPageCommit, httpapi.RoutingTemplateOperation, httpapi.RoutingTemplateAuthority, httpapi.RoutingTemplateRead, httpapi.RoutingTemplateInsert, httpapi.RoutingTemplateHead, httpapi.RoutingTemplateIntegrity, httpapi.RoadMetadataExport, httpapi.RoadMetadataImport, httpapi.RoadMetadataCorrection, httpapi.RoadMetadataRead, httpapi.RoadMetadataReview, httpapi.RoadMetadataIntegrity, httpapi.RoutingControlCompile} {
 					httpapi.DependencyFailure(r.Context(), stage, time.Now(), fixture.err)
 				}
 				httpapi.Fail(w, r, 503, "GEOMETRY_UNAVAILABLE", "The request could not be completed.")
 			})).ServeHTTP(w, httptest.NewRequest("GET", "/"+telemetryCanaries[4], nil))
 			noPrivateTelemetry(t, output.String()+telemetry.MetricsText())
 			lines := strings.Split(strings.TrimSpace(output.String()), "\n")
-			if len(lines) != 24 {
+			if len(lines) != 25 {
 				t.Fatal("Missing diagnostic/completion records")
 			}
-			for i, line := range lines[:22] {
+			for i, line := range lines[:23] {
 				var record map[string]any
 				if json.Unmarshal([]byte(line), &record) != nil {
 					t.Fatal("Unstructured diagnostic")
@@ -216,9 +216,13 @@ func TestTelemetryPanicCancellationAndResponseSemantics(t *testing.T) {
 					operation = "routing_template"
 					stage = []string{"routing_template_operation", "routing_template_authority", "routing_template_read", "routing_template_insert", "routing_template_head", "routing_template_integrity"}[i-10]
 				}
-				if i >= 16 {
+				if i >= 16 && i < 22 {
 					operation = "road_metadata"
 					stage = []string{"road_metadata_export", "road_metadata_import", "road_metadata_correction", "road_metadata_read", "road_metadata_review", "road_metadata_integrity"}[i-16]
+				}
+				if i == 22 {
+					operation = "routing_control"
+					stage = "routing_control_compile"
 				}
 				if len(record) != 13 || record["level"] != "ERROR" || record["event"] != "dependency_failure" || record["service"] != "spatial" || record["operation"] != operation || record["stage"] != stage || record["error_kind"] != fixture.kind || record["sqlstate"] != fixture.state || record["context_state"] != "active" || record["request_id"] != w.Header().Get("X-Request-ID") || record["trace_id"] != w.Header().Get("X-Request-ID") || record["duration_seconds"].(float64) < 0 {
 					t.Fatalf("Diagnostic contract mismatch: %v", record)

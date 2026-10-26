@@ -277,7 +277,13 @@ def safe_artifact(root: Path, name: str) -> Path:
     return path
 
 
-def evidence_errors(root: Path, manifest: dict, current_inputs: dict[str, str]) -> list[str]:
+def evidence_errors(root: Path, manifest: dict, current_inputs: dict[str, str], *, digest_file=None) -> list[str]:
+    # Multi-proof callers may share a stat-keyed, stability-checked observer.
+    # All path, schema and digest comparisons below remain mandatory.
+    if digest_file is None:
+        def digest_file(path):
+            with path.open('rb') as stream:
+                return hashlib.file_digest(stream, 'sha256').hexdigest()
     errors = []
     required = {'schema_version','id','status','scope','command','started_at_utc','finished_at_utc','inputs_sha256','artifacts','limitations'}
     if set(manifest) != required or type(manifest.get('schema_version')) is not int or manifest['schema_version'] != 1:
@@ -305,16 +311,16 @@ def evidence_errors(root: Path, manifest: dict, current_inputs: dict[str, str]) 
             if not isinstance(artifact, dict) or set(artifact) != {'path','sha256'}:
                 raise ContractError('INVALID_EVIDENCE','invalid artifact fields')
             path = safe_artifact(root, artifact['path'])
-            if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != artifact['sha256']:
+            if not path.is_file() or digest_file(path) != artifact['sha256']:
                 errors.append('missing or changed artifact: '+artifact['path'])
-        except (ContractError, OSError, TypeError):
+        except (ContractError, OSError, TypeError, ValueError):
             errors.append('invalid evidence artifact')
     for name, digest in current_inputs.items() if isinstance(current_inputs, dict) else []:
         try:
             path = safe_artifact(root, name)
-            if not re.fullmatch('[a-f0-9]{64}', digest) or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            if not re.fullmatch('[a-f0-9]{64}', digest) or not path.is_file() or digest_file(path) != digest:
                 errors.append('changed actual input: '+name)
-        except (ContractError, OSError, TypeError):
+        except (ContractError, OSError, TypeError, ValueError):
             errors.append('invalid input digest/path')
     return errors
 

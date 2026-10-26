@@ -807,3 +807,15 @@ an original scenario or whole OG14. Physical devices and full accessibility rema
 separate. The original tall mobile DPR capture artifact is retained; clean
 viewport/CSS-scale capture and a single unchanged app/header/workspace DOM support
 visual review. See implementation.md for exact first failures and limits.
+
+
+## Reviewed 64-job continuation — 26 October 2026 (bounded verification)
+
+Applicable work: J37–J48/J59: literal independent SI endpoint expectations, lexical truck controls, unavailable/duplicate modes, finite summaries, edge/maneuver guards, exact 1,000 vertices, bicycle dismount, opaque selection tokens and distinct alternative-count limits.
+
+Current 43-method Node inventory and eight synthetic-workspace cells plus shared
+CI/lifecycle/packaging pass; exact commands, input/artifact hashes and retained
+first failure are in `evidence/planning/small-agent-64-integration/20261026T025439.802214Z`.
+Complete original scenarios below/above remain at their prior outcomes. Final
+source/canonical integrity is recorded separately; this adds no native/actual
+source/India/device/operator/production or whole-unit acceptance.

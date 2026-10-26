@@ -2,6 +2,7 @@ package releasestartup
 
 import (
 	"context"
+	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
@@ -18,8 +19,10 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/discovery"
+	"mapsservice.local/maps/internal/postal"
 	"mapsservice.local/maps/internal/releasegraph"
 	"mapsservice.local/maps/internal/releasepool"
+	"mapsservice.local/maps/internal/releasepostal"
 	"mapsservice.local/maps/internal/releases"
 	"mapsservice.local/maps/internal/releasesearch"
 	"mapsservice.local/maps/internal/releasetiles"
@@ -164,6 +167,44 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 		return nil, err
 	}
 	candidate := routing.DirectionsCandidateHandler(pool, coverage, gate)
+	var controlCompiler *routing.ControlCompiler
+	graphContext := releasegraph.Context{GraphRelease: lease.GraphRelease, ProfileRelease: lease.ProfileRelease, ProfileGate: gate.Release()}
+	if c.Controls != nil {
+		stage = "routing_controls"
+		configured, e := openControls(ctx, *c.Controls, graphRoot, lease.GraphRelease)
+		if e != nil {
+			return nil, e
+		}
+		cleanups = append(cleanups, configured.close)
+		candidate = routing.DirectionsWithControls(pool, coverage, gate, configured.compiler)
+		controlCompiler = &configured.compiler
+		graphContext.ControlCatalogue = configured.compiler.Binding.CatalogSHA256
+		graphContext.ControlCompiler = configured.compiler.Binding.CompilerSHA256
+	}
+	var analyses http.Handler
+	if c.Analysis != nil {
+		stage = "analysis_workers"
+		workers := routing.AnalysisWorkers{Ordinary: pool}
+		for _, worker := range []struct {
+			url  string
+			pool **routinggraph.Pool
+		}{{c.Analysis.MatrixURL, &workers.Matrix}, {c.Analysis.IsochroneURL, &workers.Isochrone}, {c.Analysis.MatchURL, &workers.Match}, {c.Analysis.OptimiseURL, &workers.Optimise}} {
+			p, e := routinggraph.New(ctx, graphRoot, worker.url)
+			if e != nil {
+				return nil, e
+			}
+			cleanups = append(cleanups, p.Close)
+			*worker.pool = p
+		}
+		// DEM admission is a separate source gate. An absent DEM remains explicit.
+		analyses, err = routing.AnalysisCandidateHandler(workers, coverage, gate, nil)
+		if controlCompiler != nil {
+			analyses, err = routing.AnalysisWithControls(workers, coverage, gate, nil, *controlCompiler)
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
 	// The owning handler derives the exact coverage snapshot; this is an internal
 	// constructor probe, never a caller-supplied route or alternate implementation.
 	reply := httptest.NewRecorder()
@@ -174,7 +215,8 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 	if reply.Code != http.StatusOK || json.Unmarshal(reply.Body.Bytes(), &capabilities) != nil {
 		return nil, releasepool.ErrUnavailable
 	}
-	graph, err := releasegraph.New(ctx, releasegraph.Config{Manifest: manifest, Descriptors: selectDescriptors("graph", "profiles", "bindings", "controls"), Context: releasegraph.Context{GraphRelease: lease.GraphRelease, ProfileRelease: lease.ProfileRelease, CoverageSnapshot: capabilities.CoverageSnapshot, ProfileGate: gate.Release()}, Handler: candidate, Probe: lease.Check})
+	graphContext.CoverageSnapshot = capabilities.CoverageSnapshot
+	graph, err := releasegraph.New(ctx, releasegraph.Config{Manifest: manifest, Descriptors: selectDescriptors("graph", "profiles", "bindings", "controls"), Context: graphContext, Handler: candidate, Analysis: analyses, Probe: lease.Check})
 	if err != nil {
 		return nil, err
 	}
@@ -187,6 +229,32 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 		return nil, err
 	}
 	cleanups = append(cleanups, tiles.Backend().Close)
+	stage = "postal"
+	postalStore, err := postal.New(db, c.PostalRelease, true)
+	if err != nil {
+		return nil, err
+	}
+	// Reuse the configured private root key across restarts, with a distinct
+	// postal purpose so discovery cursors cannot cross protocol boundaries.
+	postalKey, err := ReadFile(c.CursorKeyFile, 32)
+	if err != nil || len(postalKey) != 32 {
+		clear(postalKey)
+		return nil, ErrConfiguration
+	}
+	derive := hmac.New(sha256.New, postalKey)
+	_, _ = derive.Write([]byte("maps-public-postal-cursor-v1"))
+	clear(postalKey)
+	signingKey := derive.Sum(nil)
+	postalStore, err = postalStore.WithCache(nil, signingKey)
+	clear(signingKey)
+	if err != nil {
+		return nil, err
+	}
+	postalAdapter, err := releasepostal.New(ctx, releasepostal.Config{Manifest: manifest, Descriptors: selectDescriptors("coverage", "postal", "adjacency"), Store: postalStore})
+	if err != nil {
+		return nil, err
+	}
+	cleanups = append(cleanups, postalAdapter.Backend().Close)
 	stage = "search"
 	searchRoot, err := open(c.SearchDirectory)
 	if err != nil {
@@ -205,7 +273,7 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 	if err != nil {
 		return nil, err
 	}
-	search, err := releasesearch.New(ctx, releasesearch.Config{Manifest: manifest, Descriptors: selectDescriptors("search", "poi"), Store: store, Native: discovery.Native{Root: searchRoot, Expected: index.Release}})
+	search, err := releasesearch.New(ctx, releasesearch.Config{Manifest: manifest, Descriptors: selectDescriptors("search", "poi"), Store: store, Native: discovery.Native{Root: searchRoot, Expected: index.Release}, Postal: postalStore, PostalDescriptors: selectDescriptors("coverage", "postal", "adjacency")})
 	if err != nil {
 		return nil, err
 	}
@@ -215,7 +283,7 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 	if err != nil {
 		return nil, err
 	}
-	if err = manager.Warm(ctx, snapshot.SHA256, map[string]releasepool.Backend{"graph": graph.Backend(), "tiles": tiles.Backend(), "search": search.Backend()}); err != nil {
+	if err = manager.Warm(ctx, snapshot.SHA256, map[string]releasepool.Backend{"graph": graph.Backend(), "tiles": tiles.Backend(), "search": search.Backend(), "postal": postalAdapter.Backend()}); err != nil {
 		return nil, err
 	}
 	public, err := manager.Handler(base)

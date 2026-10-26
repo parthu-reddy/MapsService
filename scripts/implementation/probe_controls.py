@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 """Real BFF sessions and owned PostGIS authority/domain transaction integration."""
 from pathlib import Path
-import datetime, hashlib, json, os, secrets, socket, subprocess, time, urllib.request
+import datetime, hashlib, json, os, secrets, socket, subprocess, sys, time, urllib.request
 from identity_fixture import create
 from fixture_diagnostics import stage_event, wait_for_discovery, ProviderStartupError
 
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/dev'))
+from owned_process import run as owned_run, install_cancellation
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def port():
     with socket.socket() as s:s.bind(('127.0.0.1',0));return s.getsockname()[1]
 def main():
+    install_cancellation()
     rid=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
     run=ROOT/'evidence/P05/controls-runs'/rid;run.mkdir(parents=True)
     runtime=ROOT/'.tools/P05/controls'/rid
@@ -31,7 +34,7 @@ def main():
         if failed:report.setdefault('logging_failures',[]).append(dict(stage=stage,event=event,sinks=failed))
     def call(tag,args,timeout=120,required=True):
         begin=datetime.datetime.now(datetime.timezone.utc).isoformat();at=time.monotonic();emit(tag,'started')
-        try:p=subprocess.run([str(a) for a in args],cwd=ROOT,env=env,capture_output=True,text=True,timeout=timeout);out,err,code=p.stdout,p.stderr,p.returncode
+        try:p=owned_run([str(a) for a in args],cwd=ROOT,env=env,timeout=timeout,grace=2);out,err,code=p.stdout,p.stderr,p.returncode
         except subprocess.TimeoutExpired as e:out=e.stdout or '';out=out.decode() if isinstance(out,bytes) else out;err='Bounded command deadline exceeded';code=124
         for secret in [material['password'],material['otp_secret'],material['admin_password'],*passwords.values()]:out=out.replace(secret,'[REDACTED]');err=err.replace(secret,'[REDACTED]')
         (run/(tag+'.stdout')).write_text(out);(run/(tag+'.stderr')).write_text(err)

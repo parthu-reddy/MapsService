@@ -27,7 +27,7 @@ export function parseView(search:string):{view:View;filters:Filters;selection?:P
   for(const key of ['roads','pois'] as const)if(q.has(key)){if(!['0','1'].includes(q.get(key)!))throw Error('Invalid visibility filter.');f[key]=q.get(key)==='1';}
   if(q.has('highways'))f.highways=q.get('highways')!.split(',').filter(Boolean);
   const selection:PublicSelection={};
-  const id=/^osm:(node|way|relation):[1-9][0-9]{0,19}$/,uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+  const id=/^osm:(node|way|relation):[1-9][0-9]{0,18}$/,uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
   const group=(keys:string[])=>{const count=keys.filter(k=>q.has(k)).length;if(count&&count!==keys.length)throw Error('Incomplete public selection.');return !!count;};
   if(q.has('corners')&&(!q.has('pin')||!['0','1'].includes(q.get('corners')!)))throw Error('Invalid postal corner filter.');
   if(group(['pin','postal_release'])){if(!/^[0-9]{6}$/.test(q.get('pin')!)||!uuid.test(q.get('postal_release')!))throw Error('Invalid postal selection.');selection.pin={code:q.get('pin')!,release:q.get('postal_release')!,...(q.get('corners')==='1'?{corners:true}:{})};}

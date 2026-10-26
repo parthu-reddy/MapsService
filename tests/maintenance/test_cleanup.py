@@ -5,6 +5,11 @@ import tempfile
 import unittest
 from unittest.mock import patch
 import subprocess
+import datetime as dt
+import hashlib
+import json
+import os
+import time
 
 spec=importlib.util.spec_from_file_location('cleanup',Path(__file__).resolve().parents[2]/'scripts/maintenance/cleanup.py')
 cleanup=importlib.util.module_from_spec(spec)
@@ -27,6 +32,14 @@ class CleanupSafety(unittest.TestCase):
             self.assertFalse(cleanup.allowed(root,'.tools/go-cache',{'.tools/go-cache/aa/proof'}))
             (root/'.tools/npm-cache').symlink_to(root/'.tools/go-cache',target_is_directory=True)
             self.assertFalse(cleanup.allowed(root,'.tools/npm-cache',set()))
+            keep=root/'.tools/go-cache/aa/proof';keep.parent.mkdir();keep.write_bytes(b'proof')
+            spare=keep.parent/'spare';spare.write_bytes(b'disposable')
+            other=root/'.tools/go-cache/bb';other.mkdir();(other/'cache').write_bytes(b'cache')
+            refs={str(keep.relative_to(root))}
+            self.assertEqual(set(cleanup.cache_candidates(root,'.tools/go-cache',refs)),{spare,other})
+            self.assertEqual(cleanup.cache_candidates(root,'.tools/go-cache',{'.tools/go-cache'}),[])
+            with self.assertRaises(ValueError):cleanup.cache_candidates(root,'.tools/npm-cache',set())
+            self.assertEqual(keep.read_bytes(),b'proof')
 
     def test_schema_install_requires_both_retained_package_files(self):
         with tempfile.TemporaryDirectory(dir='/private/tmp') as folder:
@@ -44,6 +57,37 @@ class CleanupSafety(unittest.TestCase):
         self.assertFalse(cleanup.disposable({'com.docker.compose.project':'deployment'},'deployment_shared_pgdata',set()))
         self.assertFalse(cleanup.disposable({'mapsservice.environment':'production'},'maps-production',set()))
 
+    def test_orphan_cleanup_requires_exact_old_private_fixture_and_no_active_protection(self):
+        with tempfile.TemporaryDirectory(dir='/private/tmp') as folder:
+            root=Path(folder);rid='20261024T130642.479953Z'
+            runtime=root/'.tools/P05/controls'/rid;runtime.mkdir(parents=True);(runtime/'fixture.json').write_text('{}')
+            now=dt.datetime(2026,10,26,tzinfo=dt.timezone.utc)
+            obj=dict(Name='/maps-controls-provider-584ed7eb66',Created='2026-10-24T13:06:42Z',Config=dict(Labels={'mapsservice.p05.controls':rid}),State=dict(Status='running'))
+            self.assertTrue(cleanup.orphaned_controls(obj,root,set(),now,24))
+            self.assertFalse(cleanup.orphaned_controls(obj,root,{obj['Name'][1:]},now,24))
+            self.assertFalse(cleanup.orphaned_controls({**obj,'Created':'2026-10-25T23:00:00Z'},root,set(),now,24))
+            self.assertFalse(cleanup.orphaned_controls({**obj,'Name':'/another-project'},root,set(),now,24))
+            self.assertFalse(cleanup.orphaned_controls({**obj,'Config':{'Labels':{}}},root,set(),now,24))
+            receipt=root/'evidence/P05/controls-runs'/rid/'report.json';receipt.parent.mkdir(parents=True);receipt.write_text('{"status":"running"}')
+            self.assertFalse(cleanup.orphaned_controls(obj,root,set(),now,24))
+            receipt.write_text('{"status":"failed"}')
+            self.assertTrue(cleanup.orphaned_controls(obj,root,set(),now,24))
+
+    def test_successful_export_cleanup_preserves_failed_changed_referenced_and_linked_files(self):
+        with tempfile.TemporaryDirectory(dir='/private/tmp') as folder:
+            root=Path(folder);rid='20261024T130642.479953Z'
+            p=root/'.tools/P03/repository-hygiene'/rid/'image.tar';p.parent.mkdir(parents=True);p.write_bytes(b'export')
+            os.utime(p,(time.time()-7200,)*2)
+            receipt=root/'evidence/P03/repository-hygiene'/rid/'report.json';receipt.parent.mkdir(parents=True)
+            d=dict(status='passed',errors=[],finished_at_utc='2026-10-24T14:00:00Z',image_export_sha256=hashlib.sha256(b'export').hexdigest())
+            receipt.write_text(json.dumps(d))
+            self.assertEqual(cleanup.completed_exports(root,set()),[(p,d['image_export_sha256'])])
+            self.assertEqual(cleanup.completed_exports(root,{str(p.relative_to(root))}),[])
+            receipt.write_text(json.dumps({**d,'status':'failed'}));self.assertEqual(cleanup.completed_exports(root,set()),[])
+            receipt.write_text(json.dumps(d));p.write_bytes(b'changed');os.utime(p,(time.time()-7200,)*2)
+            self.assertEqual(cleanup.completed_exports(root,set()),[])
+            p.unlink();p.symlink_to(receipt);self.assertEqual(cleanup.completed_exports(root,set()),[])
+
     def test_relative_runner_is_detected_from_working_directory(self):
         root=Path('/owned/MapsService')
         listing='999999 /usr/bin/Python Python scripts/roadnative/probe.py\n'
@@ -51,6 +95,26 @@ class CleanupSafety(unittest.TestCase):
             self.assertEqual(cleanup.busy_processes(root),[999999])
         with patch.object(cleanup.subprocess,'check_output',return_value=listing), patch.object(cleanup.subprocess,'run',return_value=subprocess.CompletedProcess([],0,'p999999\nn/another/project\n','')):
             self.assertEqual(cleanup.busy_processes(root),[])
+
+    def test_exact_preview_and_pinned_tool_runtime_exemptions(self):
+        import hashlib
+        with tempfile.TemporaryDirectory(dir='/private/tmp') as folder:
+            root=Path(folder);(root/'.tools/P02/actual-map-preview').mkdir(parents=True)
+            preview=['/usr/bin/python3','-u','-m','http.server','8181','--bind','127.0.0.1','--directory','.tools/P02/actual-map-preview']
+            self.assertTrue(cleanup.non_build_process(root,preview))
+            for replacement in ['.tools/npm-cache','evidence','.tools/P02/actual-map-preview/../foreign']:
+                self.assertFalse(cleanup.non_build_process(root,preview[:-1]+[replacement]))
+            self.assertFalse(cleanup.non_build_process(root,preview+['--cgi']))
+            public=preview.copy();public[public.index('127.0.0.1')]='0.0.0.0'
+            self.assertFalse(cleanup.non_build_process(root,public))
+            runtime=root/'.tmp-owned';runtime.mkdir();script=runtime/'trusted-worker.js';script.write_bytes(b'independent provider fixture')
+            argv=['/Applications/Codex.app/Contents/Resources/cua_node/bin/node','--experimental-vm-modules',str(script)]
+            with patch.object(cleanup.tempfile,'gettempdir',return_value=str(root)),patch.dict(cleanup.TOOL_RUNTIME_SHA256,{'trusted-worker.js':hashlib.sha256(script.read_bytes()).hexdigest()}):
+                self.assertTrue(cleanup.non_build_process(root,argv))
+                self.assertFalse(cleanup.non_build_process(root,['node',*argv[1:]]))
+                script.write_bytes(b'changed runtime')
+                self.assertFalse(cleanup.non_build_process(root,argv))
+            self.assertFalse(cleanup.non_build_process(root,['node','scripts/build.mjs']))
 
     def test_docker_inspection_does_not_capture_environment_or_driver_secrets(self):
         calls=[]
@@ -62,6 +126,10 @@ class CleanupSafety(unittest.TestCase):
         self.assertIn('--format',calls[0])
         self.assertNotIn('.Config.Env',' '.join(calls[0]))
         self.assertNotIn('.Options',' '.join(calls[0]))
+        with patch.object(cleanup.subprocess,'run',return_value=subprocess.CompletedProcess([],0,'p123\nn/owned/image.tar\n','')):
+            self.assertEqual(cleanup.open_files([Path('/owned/image.tar')]),{'/owned/image.tar'})
+        with patch.object(cleanup.subprocess,'run',return_value=subprocess.CompletedProcess([],2,'','inspection unavailable')):
+            with self.assertRaises(RuntimeError):cleanup.open_files([Path('/owned/image.tar')])
 
 
 if __name__=='__main__':unittest.main()

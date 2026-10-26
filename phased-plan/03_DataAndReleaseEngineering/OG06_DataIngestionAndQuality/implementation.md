@@ -632,3 +632,1168 @@ source was substituted for old bytes and no blocked/device evidence changed.
 The original inventory, refusal and corrected baseline remain distinct; CP-006
 records the recurrence. Current baseline is
 `evidence/P04/pbf-stream-baseline/20261025T112032.757287Z/baseline.json`.
+
+## Regional disk-backed owned feature projection — 25 October 2026 (in progress)
+
+Continue P04-W04/W05 after the verified regional build-input preparation. Read
+OG06 plan/checklist/validation, exact W01/P02-W04 dependencies, OG01 completed
+lessons and CP-001/002/005/006/007/009/018/023/029/030 with linked native source.
+The new bounded slice is disk-backed public-feature projection, retaining the
+existing node/way/relation identity, category/name/address and geometry policy.
+Database staging and engine jobs remain subsequent work; regional/national source
+admission, production and whole-unit acceptance remain open.
+
+Mandatory coverage/runtime preflight: read existing osm.go, osm_test.go,
+pbf_test.go, pbf_stream_test.go and owning XML/PBF/native worker fixture bodies.
+Extract the existing config/feature mapper once and reuse it in both adapters;
+existing small native assertions retain SQL/geometry/provenance coverage. Add a
+separate projection suite for its distinct read-only prepared-input boundary,
+disk-coordinate lookup, fsynced projection checkpoints, interrupted second-pass
+resume, configuration/input/prefix corruption, exclusive ownership, no-clobber
+completed retry and combined disk quota. Independent expected geometry/IDs plus
+small-adapter parity guard semantic drift. Extend the existing regional native
+harness for actual process-kill projection resume, independently encoded
+120,002-element workload, actual Bengaluru coordinates and measured memory.
+No browser or serving input changes; no new browser execution is required.
+
+Expected focused race/vet/native preparation+projection: 1–3 minutes; unchanged
+small native XML/PBF regression: under one minute; required ordinary Go CI,
+eight lifecycle and five packaging gates: 1–3 minutes. Exact-current prerequisite
+artifacts can be reused only with full hashes. Baseline snapshots preserve 2,456
+source inputs and all 150 supported canonical manifests at
+`evidence/P04/pbf-projection-baseline/20261025T113043.983386Z`. Retain first failures
+and selective reruns separately. Original source documents and scenario statuses
+remain unchanged; no whole-unit lessons are created.
+
+Initial compile failures retained an omitted `strconv` import and unused test
+import; no affected acceptance was claimed. The first semantic parity test
+incorrectly compared different declared feature orders. Fixed its comparison by
+stable ID and retained independent literal geometry, tags and order assertions;
+CP-002 records the recurrence. Source review also moved checkpoint offset/node
+validation ahead of scratch-tail truncation and refuses output paths within the
+immutable input bundle. A late-input-change test refuses completion.
+
+Current [native proof](../../../evidence/P04/pbf-stream-runs/20261025T113836.462602Z/report.json)
+passes all seven original preparation and seven projection inventories in
+35.448 s. The strengthened actual SIGKILL follows **8,000 committed features**;
+resumed/fresh projection takes **3.459/4.575 s**. All **120,002** independent
+expected identities/point/line/relation geometries, Unicode and grade tags pass.
+The actual Bengaluru way retains all 20 original ordered coordinates. Prepared
+artifacts remain byte-exact through read-only mounts. Maximum measured worker
+peak is **88,735,744 bytes** (~84.62 MiB), below unchanged 256 MiB/one-CPU caps.
+The earlier native pass is separately retained, superseded by stronger kill/input
+boundary checks. New output explicitly remains unadmitted and not database staged.
+
+This completes the regional **disk-backed owned-feature projection** slice.
+Large PostGIS staging and resumable native engine jobs remain the next work.
+No national import, source admission, whole India/cartography/publication,
+physical-device/operator/production/full original/whole-unit acceptance is added.
+The existing small native SQL regression and required current CI/eight lifecycle/
+five packaging gates remain required before canonical recording. No browser
+input changed; prior browser evidence retains its original scope.
+
+Final review adds explicit input/resume/completion-integrity/publish stages and
+checks cancellation immediately before writing completion. The existing late-input
+boundary test asserts the integrity stage and canceled publication refusal; exact
+small-adapter parity also compares feature counts. This source change requires
+fresh owning/small/shared gates, rather than reusing an earlier source key.
+
+The final native report is
+`evidence/P04/pbf-stream-runs/20261025T114315.812848Z/report.json`: all 14 native
+inventories pass in 45.574 s; maximum measured worker peak is 88,104,960 bytes
+(~84.02 MiB). Earlier passes remain distinct with their executed sources and
+measurements. Resumed/fresh projections retain exact artifacts. The implementation
+scope and next database/engine/source gates above are unchanged.
+
+The early ad hoc compile/test commands retained outputs but lacked pre-run input
+manifests; that limitation is explicit in the development receipt, with no native
+acceptance attached. The existing native runner supplies full exact command/input/
+artifact hashes. All 40 inputs for each of three native passes are now retained
+as inert snapshots, recovered only after matching their original recorded SHA-256;
+the source-version receipt has no missing bytes. CP-006 records the source-capture
+recurrence and prevention. Original baseline sources/proofs remain unchanged.
+
+The first shared run before final diagnostic refinements passed; the later
+current-code run at `evidence/P13/pool-regressions/20261025T114633.851968Z/report.json`
+failed in unchanged `TestAreaAbuseBeforeNativeWorkOverHTTP/validate/vertices/length=false`:
+the client exceeded its existing five-second header deadline. Projection tests
+passed. The original CI output and lifecycle failure remain separate. `uptime`
+observed 232.95/168.26/86.88 host load averages; concurrent host pressure is an
+observation/possible contributor, not a proven cause. No timeout/assertion/source
+change is warranted by this evidence. Apply the existing CP-009 bounded Go
+concurrency rule: unchanged focused area HTTP race test, then the same required
+current CI/eight lifecycle/five packaging selection with `GOMAXPROCS=2`. This is a
+failure-triggered retry, not a broader matrix; allow roughly 2–5 minutes given
+observed host pressure, retain all first outputs, and keep focused/full outcomes
+separate. CP-009 is updated with the recurrence and actual current results.
+
+The unchanged focused area HTTP race test passes in 18.661 s under
+`GOMAXPROCS=2`. Its fresh full shared retry at
+`evidence/P13/pool-regressions/20261025T115208.879956Z/report.json` reaches the
+unchanged 120-second whole Go race-command timeout: 180 top-level methods,
+including area HTTP and all ingestion methods, had passed; no assertion failure
+was reported before interruption. This remains a failed full gate, not partial
+acceptance. Vet/integration compile took 30.550/39.910 s. Safe process-name/CPU
+inspection observes nine high-CPU Java processes and the Codex renderer; none is
+stopped or modified and the timeout cause remains unproved. Host load remained
+173.49/192.10/136.80. The next same-scope full retry uses bounded
+`GOMAXPROCS=4` to balance the two-worker package-throughput limit against the
+existing HTTP deadlines. No application, assertion, source, per-command deadline
+or acceptance inventory changes. Keep both full failures and this final retry
+separate. The independent native/small runs remain exact-current and are reused.
+
+The two native harnesses do not expose a verified shared unit-prerequisite slot;
+their separately retained affected race commands therefore remain executions,
+not claimed reuse. Existing helper/fixture/mapper reuse and current native inputs
+are retained without narrowing hashes or removing unique native assertions.
+
+Final current shared regression passes at
+`evidence/P13/pool-regressions/20261025T120135.357109Z/report.json` with
+`GOMAXPROCS=4`: **204 top-level Go race methods**, vet, integration compilation,
+module/foundation/HTTP contracts and ordinary web build; **eight lifecycle** and
+**five packaging** cases pass. The race command takes **47.876 s** within its
+unchanged 120-second limit. Lifecycle/packaging take **247.259/12.381 s** under
+observed host pressure. The focused two-worker pass and both full first failures
+remain separate; no cause is promoted from correlation. Current small native
+proof `evidence/P04/osm-input-runs/20261025T114440.533573Z/report.json` passes all
+nine inventories/20 commands. Original uploads are rehashed by the independently
+timed source-preservation receipt at
+`evidence/P04/pbf-projection-source-preservation/20261025T114726.760189Z/report.json`.
+An earlier collection receipt copied its predecessor's elapsed field; an adjacent
+correction explicitly supersedes that timing, with unchanged hash results.
+
+All runtime checks for this bounded projection slice are complete. Canonical
+recording must first refuse a wrong-baseline control without writes, then audit
+current closure/diffs and preserve original proof/source bytes before publishing.
+Execution `osm_owned_projection` / `osm_owned_projection_final_evidence` links
+canonical and independent final status. Large inactive DB staging and resumable
+native build jobs remain next; source/national and whole-unit gates stay open.
+
+Idle cleanup: the authorized default `--docker` audit at
+`evidence/maintenance/cleanup-runs/20261025T120607.267086Z/report.json` correctly
+refuses filesystem cleanup because one retained canonical artifact lives inside
+`.tools/go-cache`. Nothing was deleted. Preserve that cache and all evidence;
+with about 18 GiB free, no filesystem removal is required. A second dry run uses
+an explicit empty filesystem proposal to finish only the old labelled Docker
+inventory. It does not relax reference, age, ownership or active-resource guards.
+
+The restricted Docker-only audit passes at
+`evidence/maintenance/cleanup-runs/20261025T120917.846246Z/report.json`; no directory
+or Docker resource is deleted. The approved proposal and source-audit hash remain
+under `evidence/P04/pbf-projection-cleanup/`. Protected cache/evidence, active
+releases and all source uploads remain retained.
+
+The first no-write recording control refused earlier than its intended bad-proof
+check because the new checksum collector emitted an absolute script path as an
+input-hash key. The preflight correctly changed no canonical files; the failed
+control/receipt remain. Corrected only the collector to project-relative input
+keys and produced a new independently timed preservation receipt at
+`evidence/P04/pbf-projection-source-preservation/20261025T121231.556838Z/report.json`.
+Old receipts retain their original bytes and source snapshots. A failed control
+is retained as diagnosis; acceptance requires a passed no-write refusal control
+whose recorder SHA-256 matches the exact current recorder. CP-006 records this
+input-path recurrence. No runtime test is rerun for the collector-only correction.
+
+The corrected exact-current wrong-baseline control passes at
+`evidence/P04/pbf-projection-recording-control/20261025T121332.099503Z/control.json`:
+it observes the intended canonical-drift refusal in 1.336 s and verifies all
+150 canonical manifests plus state/checkpoint/tracker remain byte-exact. The
+collector-shape failure remains separate. Canonical publication follows this
+completed preflight; its immutable result is linked by execution state.
+
+## Regional inactive PostGIS staging — 25 October 2026 (in progress)
+
+Next bounded P04-W04/W05 slice after regional projection: a separate Go worker
+streams the verified projection into release-scoped inactive PostGIS rows, with
+atomic database checkpoints and explicit completion. Original small adapter and
+source/admission/serving contracts remain. Engine jobs are subsequent work.
+Read owning plan/checklist/validation, exact W01/P02-W04 prerequisites, OG01
+completed lessons and common pitfalls CP-001/002/005/006/007/009/015/018/023/030.
+OG02/OG03/OG04 have no completed unit lessons; their current scoped evidence and
+source, rather than absent lessons, remain prerequisite context.
+
+Coverage/runtime preflight: inspected existing StageOSM/native OSM tests, regional
+projection tests and worker harness, acquired-GeoJSON jobs/checkpoint tests and
+migration/native database tests. Extend the ingestion input boundary with a
+read-only verified projection reader. Separate regional staging tests are needed
+for atomic SQL chunk+checkpoint, cross-process ownership, incomplete rows, DB
+quota, commit acknowledgement reconciliation and process/database restart. Reuse
+the exact completed 120,002-feature and actual Bengaluru projection bundles from
+`evidence/P04/pbf-stream-runs/20261025T114315.812848Z/report.json` after validating
+all required input/artifact hashes; do not rerun their unchanged PBF builds.
+Independent SQL geometry/identity/Unicode/grade oracles check staged meaning.
+Add a forward migration with explicit ingest-only grants; retain original small
+store limits. Update independent installed-migration expectations from 26 to 27.
+Expected focused race/vet/native staging: 1–3 minutes; database/small-native/shared
+CI/eight lifecycle/five packaging: 3–8 minutes, subject to observed host load.
+No browser source or journey changes; historical browser scope stays unchanged.
+Baseline snapshots preserve 2,463 inputs and 150 supported proof manifests at
+`evidence/P04/osm-stage-baseline/20261025T130115.575318Z`. Retain first failures
+and scoped retries separately. No whole-unit closeout or production claim.
+
+The first focused race run is retained at
+`evidence/P04/osm-stage-development/20261025T130527.846046Z/report.json` with its
+pre-run source snapshots: the tiny projection reader expected two tagged features
+rather than its actual one. Corrected the test oracle, retaining existing producer
+assertions and independent native expectations; CP-002 records the recurrence.
+The initial native pass at
+`evidence/P04/osm-staging-runs/20261025T130802.133628Z/report.json` verifies five
+SQL inventories and actual database restart in 102.661 s, including killed-process
+resume and exact raw feature hashes for fresh/resumed 120,002-row candidates.
+It is superseded by the final strengthened source key: explicit duplicate-policy
+refusal, cancelable prefix hashing, combined input disk accounting, bounded
+connection close, invalid-geometry atomic refusal, lock timeout, completion
+cancellation, measured cgroup peak and exact post-restart payload/geometry hashes.
+These additions cover distinct failure/recovery contracts missing from the first
+native pass. Expected final native run remains approximately two minutes, then
+the predeclared database/small-native/shared gates. No national or browser run.
+
+Current verification:
+
+- `make osm-staging-test`: final report
+  `evidence/P04/osm-staging-runs/20261025T131105.929076Z/report.json`, seven
+  native/restart inventories in **88.715 s**, client peak **121,151,488 bytes**
+  (~115.54 MiB) under **256 MiB/one CPU**. Actual SIGKILL follows durable SQL
+  checkpoints; fresh/resumed candidates each contain **120,002** exact feature
+  payloads. Independent SQL point/way/Unicode/grade and actual Bengaluru geometry
+  assertions pass. Exact payload and canonical geometry hashes, all completed
+  rows and job checkpoints survive a real database process restart. Correlated
+  safe diagnostics and ingest-only grant refusals pass. Quota/invalid-geometry/
+  lock-timeout/canceled chunks roll back; completion cancellation stays incomplete.
+- Current database / shared regression:
+  `evidence/P13/pool-regressions/20261025T131241.260364Z/report.json`: all **six**
+  native database inventories at **27** migrations, **207** top-level Go race
+  methods, vet/integration compile/module/HTTP/foundation/web checks, **eight**
+  lifecycle and **five** packaging cases pass. Go race takes **60.401 s** within
+  the unchanged 120-second bound; concurrency remains `GOMAXPROCS=4`.
+- `make osm-input-test`: current serialized retry
+  `evidence/P04/osm-input-runs/20261025T131813.436867Z/report.json` passes all
+  **nine** inventories / **20** command invocations with original small limits.
+  The first attempt at `20261025T131242.469450Z` passed every native assertion
+  but failed its pre-existing-container preservation gate. It overlapped other
+  owned fixture teardown. Two pre-existing IDs disappeared; their exact ownership
+  is unconfirmed (Docker's later bounded event history yielded no matching IDs).
+  The initial event-format query also refused `.ID`; the corrected read used
+  `.Actor.ID`. The retained observation stays explicit about that uncertainty.
+  Sequential execution preserves the original gate; it does not prove a cleanup
+  cause. Do not overlap lifecycle/database fixture teardown with suites whose
+  preservation baseline includes every pre-existing Docker container.
+- Source/upload preservation:
+  `evidence/P04/osm-staging-source-preservation/20261025T131442.603982Z/report.json`
+  independently rehashes all **18** retained upload/acquired-source files against
+  their prior expected hashes. No source validation/admission is inferred.
+
+No new failure boundary activates serving/publication. Storage is an explicit
+logical engineering charge (actual row size plus 2,048 bytes per-row index/page
+reserve), not a hard filesystem reservation or national capacity proof. The
+worker's database disk-full classifier is covered at the safe diagnostic layer;
+this slice does not claim a new actual PostGIS filesystem-exhaustion drill. Prior
+preparation/projection tmpfs ENOSPC proof retains its original distinct scope.
+No browser input changed and no new rendered journey was run. Engine job/build,
+source/national/operator admission, coastline/full cartography, publication,
+India/device/production/full original/whole-unit gates remain open. No immediate
+human upload is required. Canonical recording and final integrity follow below.
+
+The first no-write canonical preflight at
+`evidence/P04/osm-staging-recording/20261025T132025.577952Z/report.json` refused
+seven prior proofs whose declared common-index hash differed from the session
+baseline: the separately completed city-preview CP-010 note had been added after
+those proofs. No canonical files changed. Reconstruct the exact prior common
+index from its immutable old snapshot and recorded diff, requiring SHA-256
+`4742566696890a76c4ca0efbdc8fd4b7a4bce85e64812bf762c8c406d4b4c1a2`; the
+retained reconstruction receipt and prior-to-session diff are under
+`evidence/P04/osm-stage-development/historical-common/`. Preserve the city-preview
+note and all current observations. The recorder accepts only that explicitly
+reviewed alternate historical document hash and retains source snapshots per
+proof. Its subsequent attempts capture executing recorder bytes before preflight.
+The first attempt's recorder copy is labelled post-failure, not pre-run evidence.
+No historical command or original scenario is promoted.
+
+At the runtime idle boundary, the requested cleanup audit first refused sandbox
+process visibility (`20261025T132045.900614Z`), then safely refused the protected
+Go cache (`20261025T132122.557089Z`). Both receipts under
+`evidence/maintenance/cleanup-runs/` retain zero deletions. An exact empty-filesystem
+proposal restricts the subsequent audit to old MapsService Docker fixtures while
+preserving caches, pinned tools, evidence, originals and active resources.
+
+The no-write preflight at
+`evidence/P04/osm-staging-recording/20261025T132423.991054Z/report.json` passes
+**101** reviewed continuations. The wrong-original-hash `--apply` control refuses
+before writes and preserves all **150** canonical manifests plus tracking files;
+its receipt is retained under `evidence/P04/osm-stage-development/integrity-control/`.
+The completed-retry inventory verifies already-committed checkpoint reconciliation;
+a forced network loss exactly at the COMMIT acknowledgement boundary was not
+executed and is not claimed. The final scope wording preserves that distinction.
+Cleanup's exact Docker-only audit passes at
+`evidence/maintenance/cleanup-runs/20261025T132338.388894Z/report.json`: no eligible
+resources, no deletions. All historical failed audits and the empty filesystem
+proposal remain retained. No application code changed after the passing runtime
+and shared reports. The final recording and independent all-proof integrity audit
+are authoritative through execution `osm_regional_staging` /
+`osm_regional_staging_final_evidence`.
+
+### Final validation repair (same regional staging slice)
+
+The first final audit at
+`evidence/P04/osm-staging-final-checks/20261025T133550.427183Z/report.json` retained
+two separate failures: the pre-existing OG03 city-preview note violated the strict
+unit-root document layout, and the execution validator exceeded its unchanged
+240-second wrapper bound before reporting a result. Neither is a runtime pass.
+
+Preserve the city note byte-for-byte at
+`experiments/P02/bengaluru-city/verification-notes.md`, with its original completion
+receipt unchanged. The exact source alias, SHA-256 and old owner-record snapshot
+are retained by
+`evidence/P04/osm-stage-development/plan-layout/20261025T134039.390330Z/relocation.json`;
+OG03's existing implementation record indexes the new location. The unchanged
+75-check plan validator passes. No layout assertion is relaxed.
+
+Code inspection identifies the execution-validator scaling issue: its existing
+`evidence_errors` re-read whole shared files for every proof, now including the
+18 explicitly rehashed acquired resources. Reuse the existing stat-keyed streaming
+`ObservedFiles` observer across those calls. Preserve all existing schema, status,
+UTC, scope/command, path, digest, dependency, authority and state checks, add final
+stability verification, and keep the same 240-second deadline. Extend existing
+P00-T012 rather than adding a parallel suite: default/cached malformed/escaped/
+stale cases agree, shared files hash once per unchanged version, and changed files
+refuse. Existing prerequisite tests retain independent late-change/isolation cases.
+Focused contract/prerequisite suites pass at
+`evidence/P04/osm-stage-development/validation-tooling/20261025T134705.829493Z/report.json`.
+The final harness now retains timeout output and continues independent checks.
+No Go/browser/runtime input changed; reuse the exact current native/shared reports.
+
+The post-runtime integrity baseline at
+`evidence/P04/osm-stage-integrity-baseline/20261025T134516.698472Z` preserves all
+150 current manifests and 2,541 current inputs before this tooling change. The
+next recording is a tooling/document continuation only. Estimated recording plus
+same-bound final execution/all-proof validation is 5–10 minutes based on the
+measured ~210-second cached canonical walk; no input hashes are omitted and no
+runtime/assertion deadlines increase. Original sources, scenarios, active releases
+and production gates remain unchanged. Final current status remains linked by
+execution `osm_regional_staging_final_evidence`.
+
+The first tooling-continuation preflight at
+`evidence/P04/osm-staging-recording/20261025T134939.005119Z/report.json` refused
+another exact prior common-index hash. The independent OG03 address-preview
+continuation had added its CP-009 note between the first staging recording and
+this integrity baseline. Reconstruct the first staging source from its immutable
+baseline and recorded diff, requiring SHA-256
+`9a47bd9e328731da118b45d4af0b86408f056ffbef94b83f726f302140d155ef`, and preserve
+that address-preview note along with this unit's entries. The reconstruction and
+exact first-record-to-baseline diff remain in the existing historical-common
+folder. The recorder admits only the two explicitly reviewed historical common
+versions, not arbitrary old input hashes. No canonical write occurred in the
+refused attempt; no additional application execution is warranted by a document
+continuation.
+
+### Nested historical artifact correction
+
+The cached execution validator completes in **60.685 s** within the unchanged
+240-second bound, checking **242,380** hash requests across **31,827** unique file
+versions. Its second final audit
+`evidence/P04/osm-staging-final-checks/20261025T135812.181800Z/report.json` checks
+all **150** supported proofs and correctly finds 16 old P00 child-manifest artifact
+hashes in five parent proofs. The tooling continuation updated the child manifests
+but left parent historical artifact locators aimed at those mutable paths. This
+is a recording bug, not a failed runtime/contract test; no acceptance is claimed
+for the failed final audit.
+
+Preserve each original child-manifest byte/hash at an exact before snapshot and
+change only the historical artifact locator. Never re-hash that old artifact as
+if the original parent command had executed the new child. The bounded reusable
+`repair_osm_staging_recording.py` snapshots current parents/sources, requires exact
+old child hashes from retained baselines, preserves statuses/commands/scopes and
+normalizes all canonical artifact references before group publication. Its
+preflight checks every updated closure and final stability before writes. The
+existing source-snapshot rule also applies to canonical JSON artifacts. The
+current baseline is
+`evidence/P04/osm-staging-nested-baseline/20261025T140351.100390Z`; first failures,
+old parents, old children and runtime proofs remain unchanged in retained history.
+The final execution/all-proof checks must pass before final acceptance. No Go or
+browser input changed and no runtime matrix is repeated for this metadata repair.
+
+## Bounded native engine jobs — 25 October 2026 (in progress)
+
+Priority: P04-W04/W05's next prerequisite is a durable native build consumer of
+verified regional PBF inputs. P04-W04 depends on P04-W01/P02-W04; P04-W05 on
+P04-W01. Existing local engineering proofs satisfy this bounded continuation,
+not P04-W06's source-admission gates. Reviewed the OG06 plan/checklist/validation,
+shared automation/telemetry, actual prerequisite OG02/OG03/OG04 records (these
+unfinished units have no completion lessons), and current source/evidence.
+Applicable pitfalls: CP-001/002, CP-005/006, CP-008/009/018/023/028/029/030.
+The retained pre-edit baseline is
+`evidence/P04/engine-job-baseline/20261025T142317.374404Z` (150 canonical proofs,
+changed owning/shared documents, tracking and the two original sources).
+
+Coverage/reuse preflight before tests: existing `internal/jobs` tests/native
+GeoJSON jobs own workspace locks, history/attempt quotas, parser reuse, SQL commit
+reconciliation and scratch cleanup. They do not execute native builds or pin
+engine binaries. Existing PBF preparation/projection tests own block/reference/
+coordinate integrity, actual ENOSPC and killed projection resume. Reuse the
+prepared-input verifier through a read-only native consumer; do not duplicate
+PBF decoding or feature projection. Existing `scripts/routinggraph/probe.py` /
+`graphupgrade/native_fixture.py` own real tiny Valhalla build/route/image proof,
+but not durable build attempt recovery. Reuse their self-authored network and
+pinned image, single concurrency, config policy and independent 1732–1738 m route
+oracle. A separate engine-job test file is justified by the new process/attempt/
+output-seal contract and fault isolation; extend the prepared stream test's
+read-only fixture coverage through the new consumer API.
+
+Planned inventory: focused new job policy/ownership/quota/checkpoint/process/
+cancellation/privacy tests and existing ingestion race tests (~10–20 s); native
+ARM64 tiny graph preparation, actual container kill during native execution and
+after a durable build, resume/retry/no-clobber/corruption refusals, fresh native
+route and output comparison, actual tmpfs exhaustion, observed memory/CPU/disk
+(~1–3 minutes, measured before any regional size increase). New outer cap:
+768 MiB/one CPU, network disabled during builds, owned attempts only. Reuse exact
+current regional preparation/staging and existing DB/browser proofs: no SQL,
+serving or browser behavior changes. Required shared CI/lifecycle/packaging gates
+run once after focused verification; no browser matrix or national build is
+justified. Full original scenarios, source/national/operator/publication/India/
+device/production/whole-unit acceptance remain open. Engine pipeline recovery
+is at durable job boundaries; interrupted native builds retain partial attempts
+and restart in a new directory, not from a partly mutated Valhalla graph.
+
+First focused run retained at
+`evidence/P04/engine-job-development/20261025T142911.185519Z/report.json`: a fixture
+charged 14 bytes for the 15-byte `different-graph` literal. Correct only that
+oracle (CP-002); source-consumer/CLI tests already passed. The first native run
+`evidence/P04/engine-job-runs/20261025T143122.135961Z/report.json` passes actual
+native child/cgroup kill, retained partial attempt, attempt-2 rebuild, completed
+retry, identity/no-clobber/corruption refusals, exact fresh/resumed graph bytes
+and returns the independent 1,735 m route. Its graceful service teardown exceeds
+five seconds, making the inventory failed. The revised fixture bounds terminate
+then kill/wait and preserves that first result (CP-009). Source review also adds
+inherited workspace-lock coverage, so a native child retains exclusion when its
+Go parent dies; no production test hook or request deadline is added. The disk
+monitor tolerates concurrent native deletion only while unsealed; accepted-tree
+verification remains strict. Traversed directory entries have a finite bound.
+
+The next focused inventory (`20261025T143239.135472Z`) caught a race in the
+new lock-inheritance test: filesystem readiness proves the child ran, but does
+not establish a Go happens-before edge for concurrently closing `os.File` while
+`Cmd.Start` reads its descriptor. The worker already closes its guard after
+native wait. Emit operational `native_execution` only after successful start;
+the test synchronizes through that callback before simulating parent closure.
+The resulting focused race/vet/build commands pass in
+`evidence/P04/engine-job-runs/20261025T143459.382505Z/report.json`; its runtime
+fixture later refuses an embedded route-script indentation mistake before route
+execution. Preserve that separate failed overall result. Syntax-check the embedded
+script as well as the Python driver before the next native attempt.
+
+`20261025T143646.361634Z` reuses only those exact-current passed compiled-source
+race/vet/build commands, validating their input closure, binary/log hashes; the
+original overall failure remains failed. Its native route and bounded teardown
+pass. The intended disk-full control does not exhaust a 64 KiB tmpfs: the tiny
+output succeeds with 36,864 bytes free. Preserve that measured fixture failure
+rather than claiming ENOSPC. Use an 8 KiB tmpfs for an actual configuration-write
+exhaustion drill. Current preparation and serving/original acceptance stay open.
+
+Shared regression preflight: after the final native pass, run only existing
+`releasepool/regress.py --job lifecycle --job packaging` with `GOMAXPROCS=4`.
+This includes the required current full Go race/compile/vet/web/HTTP/foundation CI,
+eight lifecycle and five packaging cases; expected 3–5 minutes from prior ~60 s
+Go race/~80 s repository scan plus lifecycle/build overhead. New process code and
+command discovery justify those shared gates. There is no SQL/schema/browser
+change, so retain exact-current database, regional staging and browser proofs
+without another native database or rendered matrix. Do not overlap cleanup with
+preservation baselines (CP-009/018). No runtime/assertion deadline increases.
+
+### Current verified runtime and recording preflight
+
+- `evidence/P04/engine-job-runs/20261025T143812.790899Z/report.json`: all **nine**
+  native groups pass in **18.098 s**. The exact-current focused race/vet/binaries
+  are reused from the separately failed `143459.382505Z` driver only after source,
+  log and executable hashes agree; that earlier overall result stays failed.
+  The current run re-executes all mutable native fixtures. Observed native child
+  then cgroup KILL leaves no completed manifest; attempt 1 remains byte-exact,
+  attempt 2 rebuilds, durable build completion and retry preserve accepted data,
+  mtime and history. Fresh/resumed `.gph` bytes match exactly. Actual route returns
+  **1,735 m** within the independently owned 1,732–1,738 m interval. Identity,
+  changed-policy, corrupt-output and no-clobber refusals pass.
+- Maximum observed worker peak is **55,750,656 bytes** under **768 MiB/one CPU**.
+  The killed attempt has no completed peak metric and is not included in that
+  maximum. This tiny network is not regional/national engine-capacity proof.
+  The actual 8 KiB tmpfs records 8,192 used / zero free. A configuration write
+  and its failure checkpoint cannot fit; the command safely returns
+  `ENGINE_CHECKPOINT_FAILED`, leaves its earlier running event/partial attempt
+  and creates no completed output. No native-child ENOSPC cause is inferred
+  from a generic exit. Original acquired/prepared sources stay read-only.
+- `evidence/P13/pool-regressions/20261025T143852.488498Z/report.json`: required
+  shared gates pass in **145.384 s**. Current full CI has **214** top-level Go
+  race methods (**43.069 s**), integration compilation, vet, module, HTTP,
+  foundation and browser-build checks. **Eight** lifecycle and **five** packaging
+  cases pass. No native database or rendered browser matrix repeats; their
+  existing scope remains. No Go input changed after these runtime/shared passes.
+- `evidence/P04/osm-staging-source-preservation/20261025T144006.424487Z/report.json`
+  independently rehashes all **18** original uploads/acquired sources against
+  prior expected hashes. No source-admission or resource-copy claim is added.
+- The wrong-original-hash `--apply` control under
+  `evidence/P04/engine-job-recording-controls/20261025T144241.314864Z/` refuses
+  before writes; independent before/after digests preserve all **150** canonical
+  proofs and the three tracking files. This is a no-write negative control.
+- Idle Docker-only cleanup audit first refuses sandbox `ps` visibility at
+  `evidence/maintenance/cleanup-runs/20261025T144241.840160Z/report.json`.
+  The same exact empty-filesystem proposal with process visibility passes at
+  `20261025T144255.772626Z`: zero eligible deletions, no changes. Both receipts
+  remain; sources, tools, caches, evidence and other projects are preserved.
+
+Canonical recording reviews only the exact owning/shared document and Makefile
+deltas from the retained baseline, snapshots old source artifacts, and detaches
+historical parent artifacts from mutable child-manifest paths before publication.
+P04-W04/W05 append current native/shared proof in bounded scope; all original
+work/scenario statuses and dependencies remain. Final plan/contracts/execution/
+repository/doctor and all-supported-proof closure verification follow recording;
+current status is linked by execution `native_engine_jobs_final_evidence`.
+No early whole-unit lessons file is created. Next is measured regional native
+build capacity and other native tile/search adapters. Original/source/national/
+operator/cartography/publication/India/device/production/whole-unit gates remain.
+
+
+## Four-item regional engine batch — 25 October 2026 (in progress)
+
+The user requested batching four related items before shared verification. This
+P04-W04/W05 continuation follows the current checkpoint and unchanged exact
+W01/P02-W04 dependencies. Read OG06's plan/checklist/validation, the prerequisite
+OG02/OG03/OG04 implementation records (unfinished units have no completion
+lessons), shared automation/telemetry and common pitfalls. Applicable prevention:
+CP-001/002/005/006/008/009/018/023/028/029/030. No source upload or production
+admission is needed for self-authored synthetic engineering. Baseline:
+`evidence/P04/engine-regional-baseline/20261025T151955.431693Z`.
+
+The batch has four distinct deliverables: (1) an independently encoded connected
+224-by-224 regional grid and measured native build; (2) actual native-child/cgroup
+kill and immutable failed-attempt retention, new-attempt recovery and fresh graph
+equality at that size; (3) actual native deadline/disk-accounting refusal and
+strict immutable-policy retry with no completed output; (4) independently bounded
+east, north and diagonal routes across the built graph. These extend the current
+engine-job harness rather than introduce a second native fixture. The larger
+grid is synthetic workload/capacity evidence, not actual regional/India coverage.
+
+Coverage/runtime preflight: inspected existing enginejobs policy/event/lock/tree/
+quota/process-cancellation tests, command correlation/privacy tests, and the nine
+native job inventories. They already own tiny process recovery, completed retry,
+corruption/identity/no-clobber refusal and actual tmpfs exhaustion. Reuse those
+assertions at regional size; add only native deadline/quota failure inventories
+(distinct native failure and attempt-preservation contracts) and three routes
+from independent grid geometry. Preserve all earlier assertions/failed evidence.
+No Go/application/SQL/browser inputs change. Reuse passed focused race/vet/build
+commands from `engine-job-runs/20261025T143812.790899Z/report.json` only after exact
+compiled-source, lockfile, binary and log checks. Regional generator
+executes afresh with pinned osmium 4.3.2. One preparation feeds all four items,
+with independent mutable job roots for faults and fresh/recovered builds.
+
+Planned combined run: `probe_engine_jobs.py --workload regional --reuse-focused
+evidence/P04/engine-job-runs/20261025T143812.790899Z/report.json`. Existing tiny
+measurement is 18.098 s; larger build runtime is unmeasured, estimated 1–5 minutes
+for the combined native batch. Each worker retains its existing 120-second bound,
+768 MiB/one CPU/no network; regional disk accounting is 256 MiB/max 1,024 files
+within existing policy limits. No filesystem reservation is claimed. Run one
+combined shared CI/lifecycle/packaging selection after the batch; reuse only
+exact-current unchanged children. No redundant native DB or rendered matrix is
+justified by these fixture-only changes. Integrity/plan/contracts/doctor and all
+supported canonical proof closures still run after recording. All original work/
+scenario statuses, source/operator/publication/India/device/production and entire
+OG06 acceptance remain open. No early whole-unit lessons file is due.
+
+
+### Combined batch outcome and exact reuse
+
+`evidence/P04/engine-regional-runs/20261025T152300.790767Z/report.json` first failed
+before native execution with `KeyError: exit_code`: the supplied prerequisite
+report itself reused earlier passing commands. The reader now follows at most
+16 unique report references and verifies each declared report hash, compiled input
+closure, command logs and binary. Negative wrong-compiled-input/origin-report-hash
+controls refuse before native execution. Original failed reports remain failed;
+no historical result is relabelled. This recurrence is recorded under CP-006.
+
+Current native batch:
+`evidence/P04/engine-regional-runs/20261025T152332.235405Z/report.json`, all **11**
+inventories / **four** batch items pass in **53.452 s**. The 4,599,325-byte PBF
+contains 50,176 nodes / 99,904 connected road segments / 150,080 elements /
+199,808 references, independently counted by pinned osmium 4.3.2. Preparation
+runs once in 15.087 s; fresh/recovered native workers take 10.999/11.558 s.
+Actual native-child/cgroup kill, byte-exact retained attempt, attempt-2 rebuild,
+completed retry, corruption/policy/engine/no-clobber refusals and exact graph-byte
+comparison retain their earlier assertions at the larger size. The output tile
+contains 15,230,960 bytes. Maximum completed worker peak is **267,878,400 bytes**
+under **768 MiB/one CPU**; the killed attempt has no completed peak and is excluded.
+Memory/cpu/disk observations stay in the native receipt, without capacity extrapolation.
+
+Both new faults reach `native_execution`: the one-second native deadline returns
+TIMEOUT and the 8 MiB logical disk guard returns JOB_DISK_QUOTA. Failed attempt
+history remains inactive, with no build.json; relaxed-policy resume refuses
+without changing any bytes/mtimes/history. The quota attempt retains 39,969,528
+bytes, **31,580,920 bytes above** the logical 8 MiB threshold because monitoring
+polls while native files grow. This is measured overshoot, not a hard filesystem
+quota or filesystem reservation. The separate actual 8 KiB tmpfs exhaustion
+inventory also passes. The normal regional build keeps its original 120-second
+deadline; no application timeout/limit/assertion is weakened.
+
+Three native routes span the grid: **24,306 / 24,753 / 49,059 m** for east/north/
+diagonal. Independent spherical geometry yields the separately authored intervals
+24,109–24,401 / 24,647–24,946 / 48,736–49,346 m; the allowance covers earth-model
+and metre-rounding differences while rejecting missing corridors/gross detours.
+This is synthetic route integration, not actual source/profile legality or UI.
+
+One combined shared pass at
+`evidence/P13/pool-regressions/20261025T152521.988699Z/report.json` reuses the exact
+current 214-method Go race CI, eight lifecycle and five packaging cases. A separate
+inspection confirms all 421 lifecycle / 419 CI / 391 packaging input hashes still
+match, and the recorder also checks their artifacts/child closures. No Go/SQL/web
+source changed in this batch. This is explicitly reused proof, not fresh CI or
+rendered testing. The fourfold runtime saving is unmeasured; the actual native
+batch and reuse timing are recorded instead. All 18 original uploads/acquired
+files rehash against the previous receipt at
+`evidence/P04/osm-staging-source-preservation/20261025T152533.508329Z/report.json`.
+
+The existing recorder/finalizer add a separate regional-batch key, validate the
+complete four-item selection and preserve tiny evidence, exact historical source
+bytes, parent proof artifacts and every original work/scenario status. The final
+proof remains linked by execution `native_engine_regional_batch_final_evidence`.
+Next inspect native tile/search adapters and group four ready items. Actual
+regional/national capacity, source/admission/operator/cartography/publication,
+India/device/production/full original/whole-unit gates remain open. Identity/
+private and source follow-up remain deferred. No new human upload is required.
+
+
+Recording wrong-original-hash control with `--apply` refuses before writes:
+`evidence/P04/engine-regional-recording-controls/20261025T152827.989883Z/control.json`
+independently preserves all 150 canonical proof hashes and three tracking files.
+The idle cleanup audit at `20261025T152759.089538Z` refuses the protected Go cache
+without deletion. A separately recorded empty-filesystem Docker-only proposal
+keeps that cache and every retained evidence/source path. No global prune runs.
+
+Docker-only idle audit passes at
+`evidence/maintenance/cleanup-runs/20261025T152846.943161Z/report.json`: no eligible
+Docker deletions and zero filesystem changes. The earlier protected-cache refusal
+remains separate. Canonical recording and final integrity checks now follow;
+these verify evidence/document closure and do not repeat native or browser work.
+
+## Four-item native tile job batch — 25 October 2026 (in progress)
+
+Current dependencies P04-W01/P02-W04 and regional input/job proofs were inspected,
+with OG06 plan/checklist/validation, OG08's existing profile/archive plan and
+record, OG15's separate search-index lifecycle, shared automation/telemetry,
+OG01's completed lessons and unfinished OG02/OG03/OG04 records. Applicable
+pitfalls: CP-001/002/003/005/006/008/009/013/018/023/028/029/030. No whole-unit
+lessons are due. Baseline: `evidence/P04/tile-job-baseline/20261025T154711.699712Z`.
+No original source, upload, active release or supplemental scope changes.
+
+The four related items are (1) fixed, hash-pinned Planetiler builds from verified
+regional PBF preparation; (2) actual native-child/cgroup kill, retained failed
+attempt and fresh-attempt recovery; (3) immutable completed retry, profile/policy/
+binary/corrupt-output and quota/deadline refusal; (4) full decoded archive identity
+and semantic equality against independently authored existing basemap oracles.
+Search was inspected: its PostgreSQL import/freeze/dump/restore lifecycle is
+separate and remains the next bounded batch. These are four engineering items,
+not four newly accepted original work packages.
+
+Mandatory coverage/runtime preflight: read all existing enginejobs policy/event/
+lock/tree/quota/process cancellation tests, command diagnostic test, nine native
+Valhalla inventories and existing basemap build/probe/decoder/oracle. Extend the
+existing policy and durable-event tests for the typed Planetiler branch; add one
+small recipe/resource/source/output contract test because these fixed Java inputs
+are distinct from Valhalla's generated configuration. Reuse native fixture helper
+and the existing basemap source, seven-layer/zoom/Unicode/ID/hole/seam oracle and
+decoder. The separate tile selection in the existing driver is justified by a different engine image/process,
+SQLite/MVT artifacts and independent corruption/policy failures. Preserve every
+Valhalla assertion; rerun its existing tiny native inventory because shared Go
+job code changes. Regional Valhalla proof remains historical in its original scope.
+
+Planned selection: focused Go race/vet and linux/arm64 binaries once; native tile
+kill/resume/fresh/retry and isolated failures under one CPU/1.5 GiB, fixed 768 MiB
+heap/no network, 128 MiB logical candidate accounting and 120-second worker bound;
+existing tiny Valhalla inventory; one shared lifecycle/current CI/packaging pass.
+Expected native/shared time is 3–6 minutes; tile build runtime is unmeasured.
+No browser or database migration changed, so no rendered/DB matrix repeats.
+Full plan/contracts/execution/repository/doctor and all supported proof closures
+remain required after reviewed recording. Tile completion means sealed inactive
+native bytes; full cartography/source/production admission remains separate.
+
+First native attempt `evidence/P04/tile-job-runs/20261025T155211.607239Z/report.json`
+passes focused race/vet/build, observes a real Java child and kills its cgroup.
+Recovery correctly refuses JOB_DISK_QUOTA: the native mmap sorter reserves a
+259,500,714-byte sparse chunk under the unchanged 128 MiB logical budget. The
+retained file stat has zero allocated blocks; this is logical accounting, not
+physical ENOSPC or OOM (cgroup OOM counters are zero). Pinned Planetiler 0.10.2
+ExternalMergeSort/PlanetilerConfig source confirms `mmap_temp` selects this path.
+The fixed tile recipe now uses `--mmap-temp=false`, retaining disk-backed sorting,
+all quotas, heap/CPU/deadline and independent output assertions. No old attempt
+or policy is overwritten/adopted. Current focused/native proof must rerun for
+this recipe change. While reviewing the shared harness, a moved embedded Python
+route snippet's indentation was corrected before the required Valhalla run.
+
+### Current native verification and exact prerequisite reuse
+
+- `evidence/P04/tile-job-runs/20261025T155448.987345Z/report.json`: all **11**
+  inventories / **four** items pass in **79.445 s**. Focused Go race takes
+  **15.610 s**; vet and both linux/arm64 workers pass. Observed Java/cgroup kill
+  preserves attempt 1, recovery builds attempt 2 in **10.997 s**, and completion/
+  completed retry preserve all accepted bytes, mtimes and history. A separate
+  fresh build takes **10.848 s**. Both archives are **36,864 bytes / 29 tiles**,
+  with identical raw SHA-256
+  `025668308d4aedc22de08838c10a276f92fa3d510b276b3517d7e54a591b4ae2` and every
+  decoded semantic SHA-256
+  `09dbf4922a828f50d46f925481e12fe365d296ac77b5a40fe1071d97a181de1c`.
+  The entire existing seven-layer/Unicode/large-ID/grade/zoom/point/hole/seam
+  oracle passes on both outputs. No tile/profile assertion is weakened.
+- Maximum completed worker peak is **179,859,456 bytes** under **1.5 GiB/one CPU**
+  and the fixed **768 MiB heap**. The killed attempt has no completed peak and
+  is excluded. Native one-second TIMEOUT and 1 MiB accounting JOB_DISK_QUOTA
+  cases preserve inactive failed events; a relaxed-policy retry refuses without
+  changing bytes/mtimes/history. Actual **8 KiB tmpfs** has 8,192 used/zero free;
+  no completion is published. Binary, profile, schema, classpath, policy and
+  corrupt-output refusal pass. Poisoned inherited Java options cannot alter
+  successful builds. Original source/prepared files remain byte-exact.
+- `evidence/P04/tile-job-development/20261025T155521.296154Z/report.json` proves
+  the shared basemap oracle is the exact extracted prior assertion body and
+  reproduces its prior geometry observations on hash-verified historical tile
+  bytes. This is assertion-refactoring verification, not a fresh historical run.
+  The original density L−1/L/L+1 and invalid-polygon cases remain in their owner;
+  the unchanged profile/decoder and those historical acceptance limits retain
+  their scope. The fresh tile run above independently exercises the new path.
+- `evidence/P04/engine-job-runs/20261025T155641.611832Z/report.json`: all **nine**
+  original tiny Valhalla native inventories pass in **158.918 s**, including
+  fresh/recovered exact graphs and independently expected **1,735 m** routing.
+  It reuses only focused race/vet/binaries from the current tile report after
+  verifying the full compiled-source/lockfile/binary/log/report closure; all
+  mutable Valhalla fixtures execute anew. Native build times are observations,
+  with no cause inferred from comparison to earlier shorter runs.
+- `evidence/P04/osm-staging-source-preservation/20261025T155748.339710Z/report.json`
+  rehashes all **18** original uploads/acquired files against prior expected
+  hashes. No source admission or resource replacement follows.
+- The false-original-hash `--apply` control at
+  `evidence/P04/tile-job-recording-controls/20261025T155834.436823Z/control.json`
+  refuses before writes and independently preserves all **150** canonical proof
+  hashes and all three tracking files. The refusal is intentional; no failed
+  source/native/runtime attempt is relabelled as a pass.
+
+One fresh shared CI/lifecycle/packaging pass follows; its actual results are
+recorded below. Canonical continuation must review exact old/shared source
+snapshots and preserve nested historical artifacts. Original work/scenario
+statuses and dependencies, source/India/national/operator/cartography/publication/
+device/production/full original/whole-unit gates remain unchanged. Search-index
+jobs and measured larger tile jobs remain open. Identity/private integration and
+source follow-up stay deferred, with no new upload or early unit lessons.
+
+### Retained shared failure and unchanged retry selection
+
+First shared selection
+`evidence/P13/pool-regressions/20261025T155932.284328Z/report.json` fails lifecycle
+at its documented validate/current-CI step; seven earlier lifecycle cases pass
+and packaging is not attempted. Its CI
+`evidence/P03/ci-runs/20261025T160217.891290Z/report.json` has **213** passing
+ordinary top-level Go race methods and two failing methods. Three unchanged
+area vertex-payload subcases exceed their existing five-second HTTP header
+limit; the routing pool's healthy mode 0 returns GRAPH_UNAVAILABLE under its
+existing 100 ms deadline. All other CI commands pass. Neither source nor native
+tile/Valhalla evidence changes. This failed whole gate remains failed.
+
+The launch omitted the existing owner-record `GOMAXPROCS=4` setting (documented
+in the earlier native-job preflight); this is an observed execution omission,
+not proof of the timing failures' cause. Inspect both complete test bodies and
+logs; retry exactly those two methods with that existing setting, then run the
+same required full CI/eight lifecycle/five packaging inventory with
+`GOMAXPROCS=4`. No test, source, HTTP/context/CI deadline or acceptance assertion
+changes. This failure-triggered selection adds no browser/database matrix.
+Allow roughly 3–6 minutes from the slower current native/lifecycle observations;
+actual timing remains recorded separately. Original first-failure reports/logs
+are retained explicitly by the recorder without passing them through its
+accepted-current evidence path.
+
+The unchanged two-method focused race retry at
+`evidence/P04/tile-job-development/20261025T160640.191629Z/report.json` takes
+25.947 s: routing passes; the area validate/vertices/chunked subcase again exceeds
+five seconds. Retain this focused failure separately. `uptime` observes load
+166.56/216.34/140.82; it is context, not proof of causation. The preceding owner
+record also used two workers for the isolated area method. That unchanged
+`GOMAXPROCS=2` retry passes in **29.222 s** at
+`evidence/P04/tile-job-development/20261025T160831.220409Z/report.json`.
+The required fresh full shared selection now uses the recorded `GOMAXPROCS=4`;
+no focused pass substitutes for it. All application/test/CI deadlines remain.
+
+### User-requested disk cleanup during this batch
+
+The user explicitly requested deleting unwanted data as in the earlier cleanup.
+Pause new builds while auditing/applying cleanup. The second shared attempt
+`evidence/P13/pool-regressions/20261025T160935.475706Z/report.json` had already
+failed its documented validate step at the unchanged outer CI deadline; its
+partial CI directory remains exact and is separately wrapped at
+`evidence/P04/tile-job-development/20261025T164300.120698Z/report.json` without
+inventing a completed CI report. No timeout, assertion or source changed to make
+that partial run pass.
+
+Read CLEANUP.md, existing cache/image/APFS tools and all native maintenance test
+bodies. New current audit reuses the exact mutator allowlist and avoids previously
+reclaimed immutable targets. Additional paths are strictly old generated fixture
+binaries in timestamped P03–P13 owners and dev test image/operator contexts;
+original data, evidence, toolchains and P02 previews are excluded. Extend the
+existing path-refusal test and add the distinct process-classification contract;
+all **15** maintenance safety methods pass in **0.093 s**. Atomic hash/ACL/xattr/
+mtime/owner checks, separate inodes, write isolation, rollback, one-hour age,
+active jobs, open files and mounts remain unchanged. Exact pre-work/current
+sources and tests are retained under
+`evidence/maintenance/build-reclaim-development/20261025T162315.297005Z/`.
+
+The first zero-change reclaim receipt refuses two inert P02 HTTP previews and
+bundled Node tool runtimes as builds. Inspect exact identities, keep processes
+running, and share a narrowly pinned classifier between tools. Unknown/changed
+runtimes and real builds remain refused. A later pilot overlaps its read-only
+audit and correctly refuses; both failures remain. Serialize audit and apply.
+The current full audit is
+`evidence/maintenance/storage-review/20261025T162934.380443Z/report.json`.
+
+The serialized 20-file pilot at `20261025T163102.101331Z` and 1,083-file full pass
+at `20261025T163205.982661Z` under `evidence/maintenance/build-reclaim-runs/` pass:
+**1,103** independent files retain their exact bytes and metadata while redundant
+storage is unlinked. Combined duplicate logical bytes are **15,619,797,397**;
+observed free-space increase across those two windows is **14,944,649,216 bytes**.
+Logical bytes, APFS sharing and concurrent free-space changes remain distinct.
+The source audit and pilot are hash-referenced by the remaining candidate list.
+The read-only source audit snapshots remain in their original report directory.
+
+Reviewed `cleanup-runs/20261025T163536.459587Z` removes only the unreferenced npm
+cache (**39,899,136 allocated bytes**); no Docker container/network/volume is
+eligible. Current `image-cleanup-runs/20261025T163843.477149Z` removes **eight**
+unused old MapsService app/operator images without force, retaining current/
+newest/protected images, all containers/volumes and pinned dependencies. No global
+prune runs. Reports retain every command, decision and before/after observation.
+
+Independent post-cleanup verification
+`evidence/maintenance/preservation-verification/20261025T164110.189001Z/report.json`
+rehashes all **1,103** reclaimed files, confirms separate inodes/link count 1,
+unchanged **150** canonical manifests/original documents and retained active
+preview paths. The separate source receipt
+`evidence/P04/osm-staging-source-preservation/20261025T164110.190038Z/report.json`
+rehashes all **18** uploads/acquired files. Observed free space is now about
+**27 GiB**. Go cache/toolchains, source uploads, releases, evidence and other
+projects remain preserved.
+
+After cleanup, the unchanged full shared selection reruns with GOMAXPROCS=4.
+Host load observation is 4.35/11.78/52.69 versus the earlier 166.56/216.34/140.82;
+this comparison is not controlled causal proof. The cleanup changed resources,
+not assertions, application code, deadlines or acceptance inventory. Existing
+current tile/Valhalla native proofs are reused after exact input checks.
+
+### Final current shared pass
+
+`evidence/P13/pool-regressions/20261025T164150.541611Z/report.json` passes the
+same required selection after cleanup, with GOMAXPROCS=4 and unchanged deadlines:
+**215** ordinary top-level Go race methods, full compile/vet/modules/HTTP/
+foundation/browser-build CI, **eight** lifecycle cases and **five** packaging
+cases. No native/database/rendered matrix repeats. All earlier partial/full/
+focused failures remain separate. Current tile and Valhalla native input hashes
+still match exactly; their executed scopes do not expand through this reuse.
+
+Canonical recording adds a separate `native_tile_jobs` continuation and a
+supporting maintenance-receipt entry. It reviews only exact old/changed source
+snapshots, keeps historical source/child artifact bytes and original commands,
+work/scenario statuses, dependencies and active resources, and checks all
+supported proof closures before any write. The required final metadata gates
+remain linked by `native_tile_jobs_final_evidence` in execution state. Next is
+the bounded Nominatim search-index job lifecycle; larger tile builds and original
+source/national/operator/cartography/publication/India/device/production/full
+original/whole-unit acceptance remain open. No new human upload is requested.
+
+Recording preflight `evidence/P04/tile-job-recording/20261025T164909.342789Z/report.json`
+was deliberately interrupted before writes when review found that generic current
+report ingestion would turn 1,238 old audited fixture binaries into permanent
+application prerequisites. User asked about `.tools`/old evidence size during
+that review. Canonical/tracking bytes stay unchanged. Maintenance receipts now
+remain immutable historical artifacts, with current cleanup source/test pins
+checked separately; inactive audited binaries are observations, not new product
+input requirements. Existing required application inputs/artifacts and every
+native/shared gate remain unchanged. This correction prevents new accidental
+retention and does not delete or waive any prior proof requirement.
+
+## Combined search jobs and larger builds — 25 October 2026 (in progress)
+
+The user explicitly combined search-job batch A and measured-build batch B.
+Four items: durable bounded Nominatim jobs; larger synthetic routing builds;
+larger synthetic tile builds; larger synthetic search builds. OG06 owns the
+job/input continuation; OG08/OG14/OG15 keep their existing component/source and
+acceptance ownership. Exact P04-W01/P02-W04/P11-W01 dependencies, OG06/OG08/OG15
+plans/checklists/validation, OG01 actual lessons, automation/telemetry and current
+regional/tile/search evidence were inspected. Applicable pitfalls:
+CP-001/002/005/006/008/009/013/018/023/028/029/030. Baseline:
+`evidence/P04/search-scale-baseline/20261025T172940.763141Z`.
+
+Coverage/reuse preflight: existing enginejobs tests own policy/event/lock/tree/
+quota/cancellation; extend them for the typed search branch and separately owned
+PostgreSQL scratch accounting. Existing search-index native inventory already
+covers tiny import/freeze/canary/dump/restore/read-only/stale/corruption/ENOSPC;
+reuse its recipe conventions and independent expectations. Distinct new checks
+are durable regional-PBF job pins, actual native kill and fresh-attempt rebuild,
+completed retry, aggregate database/output budget, and larger native workloads.
+Do not claim native internal import stages resume. Preserve original assertions.
+Existing regional routing and full decoded tile oracles are extended by an
+explicit larger selection; existing tiny selections still run because shared
+Go runner changes. Compiled workers/focused race/vet run once per exact closure;
+mutable databases/jobs stay isolated. One full shared CI/lifecycle/packaging
+selection follows final code; no browser journey changes or repeated matrix.
+
+Initial budgets: search 2 GiB/one CPU, 1 GiB combined logical job+separate DB
+accounting, 300 seconds per worker; routing 768 MiB/one CPU; tiles 1.5 GiB/one
+CPU and unchanged 768 MiB heap. Tiny search first; then owned synthetic larger
+fixtures under existing 64 MiB/2,000,000-element input caps. Existing regional
+routing is 150,080 elements; next selected grid is 300-by-300. Tile source remains
+within the existing profile/density/archive contracts. Expected native/shared
+validation 8–15 minutes, with larger search import runtime unmeasured. Host has
+37 GiB free and Docker 8.32 GB/10 CPUs; serialize heavy builds. Full final
+plan/contracts/execution/repository/doctor and canonical integrity remain due.
+No national import, source admission, publication or new upload is authorised
+by this engineering batch; parked source/identity/private work remains parked.
+
+### First combined-batch failures and corrections
+
+- Tile run `20261025T173542.942153Z` completed native assertions but refused final
+  source integrity because a larger-fixture correction was made during the run.
+  Preserve this failure; freeze source closures before launching and reuse only
+  independently verified unchanged compiled prerequisites.
+- Tile runs `20261025T173751.999833Z` / `20261025T173936.075133Z` exposed live
+  host-mutation visibility problems: a changed resource was accepted once, and
+  the atomic replacement was absent to a subsequent container. The retained
+  `search-scale-development/resource-visibility` observation sees the changed
+  hash and correct ENGINE_IDENTITY_MISMATCH afterward. Initial visibility cause
+  is not fully established. Prebuild separate immutable bad-resource roots before
+  launch; preserve all three original resource-refusal assertions and unit
+  in-place mutation coverage. Current tiny tile run `20261025T174140.416609Z`
+  passes before the later search-only policy refinement; it retains that scope.
+- Search attempts `20261025T174239.545427Z` / `20261025T174545.959536Z` stop in
+  PostgreSQL setup. The second retained initdb log explicitly reports wrong data
+  directory ownership on the macOS bind mount. Use separate labelled Linux Docker
+  volumes; archive native attempts/logs before checked owned-volume removal.
+  Native logs are retained even when process observation fails before kill.
+- Search `20261025T174806.689521Z` observes actual PostgreSQL/Nominatim import and
+  kills the cgroup. Recovery correctly refuses JOB_FILE_QUOTA while Nominatim
+  creates its partition tables. Add a distinct bounded native `runtime_files`
+  allowance, selected at 16,384 (maximum 32,768); original output/routing/tile
+  file caps, one-GiB joint storage and worker deadlines remain unchanged. Extend
+  existing policy/budget assertions; later complete runs must verify this scope.
+
+The first larger tile run `20261025T175506.062357Z` builds successfully but its
+new metadata oracle incorrectly expects unrounded bounds. Actual archive bounds
+use five decimal places. The independent existing decoder is then applied to
+those retained bytes in `search-scale-development/large-tile-budget`: the
+36-copy source also correctly exceeds the unchanged density limit at z6
+(**180 > 128**). This is not an admitted candidate. Correct the new metadata
+expectation to its actual serialization precision and select 16 copies so the
+larger source keeps the non-target density contract valid. Every tile still runs
+the original 128-feature/schema/identity/geometry checks and each copy runs the
+original independent basemap oracle. Original density L−1/L/L+1 assertions and
+profile/source geometry are unchanged. This is a fixture correction, not a cap
+increase or acceptance of the 36-copy archive. Re-execute affected helper-pinned
+tiny search/tile runs; routing proofs whose complete input closure stays exact
+are eligible for verified reuse. The new selected source has 672 elements,
+16 times the original 42-element fixture; it is not regional cartography.
+
+### Current complete native composition
+
+`python3 scripts/implementation/probe_search_scale.py --resume evidence/P04/search-scale-runs/20261025T175109.994542Z/report.json --tile-tiny evidence/P04/tile-job-runs/20261025T175657.579393Z/report.json`
+passes at `evidence/P04/search-scale-runs/20261025T175745.401442Z/report.json`.
+All **60** selected native inventories pass. Its 320.359-second resumed interval
+reuses exact-current tiny tile and tiny/larger routing reports; it re-executes
+helper-pinned tiny search, corrected larger tile and larger search. Original
+commands and source/binary/report/artifact hashes remain in each child report.
+
+Larger routing: 90,000 nodes / 179,400 ways / 358,800 references / 8,279,350 PBF
+bytes; recovered/fresh commands take 15.234/16.273 s. Independent east/north/
+diagonal routes are 32,590 / 33,189 / 65,779 m inside their source-derived bounds.
+Peak is 344,375,296 bytes under 768 MiB/one CPU; all 11 inventories take 76.305 s.
+
+Larger tile: 672 elements, 16 translated independent source copies, 257 tiles and
+163,840 archive bytes. Recovered/fresh commands take 5.526/5.376 s; every decoded
+semantic matches and each copy retains the existing independent seven-layer/
+identity/Unicode/zoom/point/hole/seam oracle. Peak is 182,788,096 bytes under
+1.5 GiB/one CPU; all 11 inventories take 24.172 s. Original 128-feature cap and
+8-MiB archive cap remain unchanged; this is not full regional cartography.
+
+Larger search: 12,100 POIs plus a town, 12,101 elements / 52,151 PBF bytes.
+Recovered/fresh commands take 60.829/58.372 s and seal 18,661,388 / 18,661,453-byte
+actual dumps. Two exact forward/reverse source canaries, read-only roles, marker
+identity and a 6.515-second new-cluster restore pass. Raw dump equality is neither
+required nor claimed. Peak is 459,137,024 bytes under 2 GiB/one CPU; all nine
+inventories take 172.999 s. The tiny search inventory also passes all nine groups
+in 121.861 s with a 401,301,504-byte peak. Native attempt archives and checked
+volume cleanup receipts remain with each separate run.
+
+All 18 original uploads/acquired files match prior hashes in
+`evidence/P04/osm-staging-source-preservation/20261025T180108.829751Z/report.json`.
+One final shared selection is now running with GOMAXPROCS=4:
+`python3 scripts/releasepool/regress.py --job lifecycle --job packaging`.
+Prior measured runtime is about three minutes. Native/browser matrices do not
+repeat; required final metadata/canonical gates follow. Actual regional/national
+capacity and source/cartographic/publication/India/operator/device/production/
+full original/whole-unit gates remain open. No new human upload is needed.
+
+### Shared gate and final recording
+
+The first shared selection `evidence/P13/pool-regressions/20261025T180343.274551Z/report.json`
+passes seven lifecycle cases, then current CI
+`evidence/P03/ci-runs/20261025T180440.427398Z/report.json` fails the existing
+TestRouteNativeFaultsPinningCancellationAndRecovery healthy-request case with
+GRAPH_UNAVAILABLE under its 100-ms context. Application/test source and deadlines
+are unchanged; root cause remains unconfirmed. The unchanged focused race passes
+at `search-scale-development/routing-focused-20261025T180752.901330Z/report.json`.
+The required full same-selection GOMAXPROCS=4 rerun passes at
+`evidence/P13/pool-regressions/20261025T180756.302171Z/report.json`: **216** ordinary
+Go race methods plus compile/vet/modules/HTTP/client-build CI, **eight** lifecycle
+and **five** packaging cases. No assertion/deadline change or native/browser
+matrix repeat occurs. First failures remain separately retained.
+
+Canonical recording now validates every current native/shared/preservation report,
+reviews exact before/after application/tool/document deltas, retains old source
+and child-manifest bytes, and preserves original work/scenario/dependency and
+active resource/release states. Execution `native_search_scale_batch` records this
+engineering continuation; `native_search_scale_batch_final_evidence` holds all
+required final plan/contracts/execution/repository/doctor and 150 supported
+canonical proof outcomes. Those actual results remain separately inspectable.
+No original scenario or whole unit is promoted and no early lessons file is due.
+
+
+## Actual Bengaluru development pipeline — 26 October 2026 (in progress)
+
+Direct user authority reopens source research and requests a measured actual region. Reuse the existing 12,035,420-byte reference-complete Bengaluru pilot (SHA-256 301c12cfd54b2865143d9d1e2a1f60520706b654148d9ba21ae2cbe4ea8d6ac1; 1,361,366 nodes, 315,225 ways, 323 relations). Parent/city lineage and the original failed build wrapper stay retained. This is an inactive native development experiment; no changes to production source or synthetic-only durable-worker gates. CP-001/002/006/009/018/023/028/030 apply.
+
+Coverage/runtime preflight: reuse pinned extractor and existing Planetiler development profile plus existing native Nominatim lifecycle recipe. Derive source canaries and independent spherical road bounds from the actual PBF before any build. Fresh tiles/routing/search run serially under digest-pinned network-disabled images, one CPU, 2 GiB each, 600 seconds each, 6 GiB logical monitored scratch and 8 GiB free-space floor. Storage accounting is not a reservation. Retain separate stage logs, first failures, actual memory/disk/timing and exact hashes; clean only exact labelled owned containers/volumes. Previous actual tile pilot took 17.114 seconds native; routing/search runtime is unknown and measured here. No national build, publication, coastline, regional completeness, India coverage, profile/legal or production acceptance is inferred.
+
+
+### Actual pilot verified
+
+The 1,676,914-element actual Bengaluru pilot now produces native tiles/routing/search under the stated separate development budgets. Fresh tiles: 60 tiles / 8,986,624 bytes, 30.096 s, observed peak 1,420,800,000 bytes. Native routing: 14.906 s, observed peak 185,696,256 bytes; actual three source roads produce 269/671/417 m against independently derived source-polyline bounds. Native search: 121.854 s to readiness, observed readiness peak 1,304,096,768 bytes, approximately 735 MB logical measured database bytes; three independent actual source IDs/coordinates and forward lookups pass. Its sealed dump is 29,282,589 bytes, SHA-256 2c2862ed7ada6bd6f102d64979446e303a98ee19dfcc0c7460fb6536f1278b7c. Search's memory sample precedes final canary/dump completion; Docker enforces the two-GiB lifetime cap, but that sampled value is not a full-lifetime peak claim.
+
+The first wrapper fails on a missing search pin in the P02 image inventory after both builds complete. It stays failed. The next invocation verifies complete source/script/native-state/output hashes, reuses only those completed tile/routing stages and executes search fresh: evidence/P04/actual-region-runs/20261025T184845.955377Z/report.json. The correct pin owner is config/searchindex/candidate-v1.json; no image/source/worker gate changes.
+
+Independent verification decodes all 60 tiles / 533,323 feature occurrences, checks retained source POI names/quantized locations, and restores the native dump into a fresh isolated PostgreSQL cluster with exact same source ID/coordinate/forward canaries. Restore takes 13.484 s, observed peak 532,418,560 bytes; evidence/P04/actual-region-verification/20261025T185650.189613Z/report.json. Occurrences include cross-zoom/edge duplication; no unique/full coverage claim. Both native and verification clean only exact labelled owned resources, retaining input/output hashes, native logs and first failures. Durable job workers retain their synthetic-only source restrictions; this pilot is inactive separate native tooling.
+
+Existing current public-composition/shared regressions pass under OG07, and original uploads remain hash-preserved. This completes the requested measured actual-region experiment. Real-source production admission, full/regional/national capacity and completeness, coastline/cartography, India/political/DEM/quality, public serving, operator/device/production and entire original unit acceptance remain open. Canonical/final links are execution public_postal_composition / public_postal_composition_final_evidence; no early lessons file.
+
+
+## Selected source adapter and catalogue review preflight — 26 October 2026
+
+Read OG06/OG07/OG18 plans, checklists and validation, exact tracker dependencies,
+current prerequisite implementation/evidence and OG01 completed lessons. CP-001,
+CP-002, CP-006, CP-007, CP-018, CP-022, CP-023 and CP-024 apply. No new whole-unit
+lessons file is due. Preserve the source-selection registry, originals and all
+150 current proofs; baseline is evidence/P12/review-source-baseline/20261026T015635.768026Z/baseline.json.
+
+Coverage review: postal directory contracts already own PIN/name/status/coordinate
+limits; native postal import owns offices versus codes versus polygon parts,
+provenance, topology rollback and isolation. New source-mapping cases own the
+distinct acquired CSV layout, source rows, exact geometry tokens, unknown status,
+selected-source sample and hash-before-parser CLI boundary. Reuse the retained
+selected Kaggle 0-sample and exact inspector closure; never parse held GeoJSON,
+alternate formats or OpenCity. The directory is a separate role and needs one
+bounded scan. Existing graph-upgrade inventories own split/quarantine/retained
+history and native engines; the catalogue inventory owns generic opaque verifier
+refusal. Extend graph-upgrade integration with the real catalogue bridge, current
+permissions/admissions before effects and replay, forged hashes, wrong bundle/
+target and transaction-held locks. Keep native engine assertions and original
+scenario states unchanged. Separate new source unit tests are justified by this
+new format and CLI boundary, not duplicate postal-domain behavior.
+
+Selection: pinned Go race/vet for ingestion, graphupgrade, catalogue and new CLI;
+existing postal and graph-upgrade native harnesses with owning additions; one
+shared CI/lifecycle/packaging selection and final plan/contracts/execution/source
+preservation gates. Expected incremental runtime: source mapping <20 s, each
+native fixture 1–3 min, shared gates 2–5 min based on retained runs. No browser
+code changes; existing rendered journeys remain historical, not re-executed.
+Authenticated administration, P13-W02/W06 admitted-source dependencies, national
+builds and production remain open. This is maps engineering only.
+
+
+## Selected-source adapter and actual catalogue review — 26 October 2026
+
+**State:** verified bounded engineering continuation; original work-package and
+whole-unit acceptance remain unchanged. `make postal-source-test` and
+`make catalogue-upgrade-test` are reusable. Source selection is unchanged.
+
+The explicit Go source adapter reuses the prior selected Kaggle sample with its
+exact parser/config/artifact closure. No held/alternate polygon dataset is parsed.
+One separate CSV scan of 165,627 records selects 81 offices for nine source
+boundaries (14 polygon parts). Independent source-row/geometry/property oracles,
+exact numeric tokens, repeated same-PIN identities, unknown statuses, malformed
+layout/UTF-8/coordinate/JSON refusal, row-byte boundaries and cancellation pass.
+The opt-in importer checks immediate parent hashes with a separate 32 MiB
+streaming cap and stores unchanged P01-derived manifests; original-only default,
+1 MiB derivatives and geometry quotas remain. All 11 native postal inventories
+pass with exact actual geometry/properties/provenance and unchanged serving
+sentinels. Coverage is a synthetic engineering fixture, not approved geography.
+
+The actual graph-upgrade/catalogue bridge pins an immutable candidate bundle to
+an explicit target admission and hashes actual complete queue pins/decisions.
+Current subject authority and source/target admissions guard both effects and
+receipt replay. Forged proof/decision/bundle/target, incomplete queue, revoked
+related access and rejected target replay refuse. Nested routing reads use one
+connection, with subject locks held through catalogue commit. It resolves review
+state only; it never publishes, admits a source or makes a road decision. All
+18 existing/extended native graph inventories pass, including actual engine
+fixtures, exact catalogue candidate/job/review/event/outbox bytes after actual
+database/process restart and existing source-engine retirement/history proof.
+
+Evidence:
+- Postal: `evidence/P04/postal-source-runs/20261026T021923.422764Z/report.json`
+  (31.306 s, including the 11-case native child).
+- Graph/review: `evidence/P13/rebinding-native/20261026T021802.584560Z/report.json`;
+  exact before/after catalogue snapshot SHA-256
+  `94070c9218a83d5bf467c0d898fe82964c5003a6edacebf02f34a7a2cf2c0842`.
+- Shared: `evidence/P13/pool-regressions/20261026T022111.418253Z/report.json`;
+  222 current Go race methods, eight lifecycle and five packaging cases pass.
+- Preservation: `evidence/P04/osm-staging-source-preservation/20261026T022145.031999Z/report.json`;
+  all 18 original uploads/acquired files match prior hashes.
+
+The first focused expectations used omission/generic malformed errors instead of
+existing null/DUPLICATE_KEY contracts; corrected expectations preserve exact
+value/code assertions. The first source reuse reader expected a passed prefix
+instead of the inventory's exact non-admitted outcome. The first actual geometry
+assertion used one-based instead of existing zero-based ordinals. A parsed-options
+namespace was shadowed by an existing Docker argv list after all native checks
+passed. A new release fixture collided with immutable existing `g2` artifact IDs.
+All failures and original source bytes remain retained. CP-001/002/006 and new
+CP-032 record fixes. Concurrent Docker harnesses caused a preservation-inventory
+failure when the other owned fixture completed cleanup; final native harnesses
+run sequentially with the unchanged preservation assertion.
+
+Safe structured failure logs retain operation, finite stage, run correlation,
+elapsed time and cause; source rows/reasons/geometry/locators/SQL/credentials and
+arbitrary exception text are absent. The new importer stderr is captured
+separately from its unchanged stdout JSON response. CP-023/024/022 apply.
+
+The stale-source recording control refuses before publication and preserves all
+150 canonical manifests. Historical runtime commands remain historical; current
+scoped evidence is separate. Final reconciliation/validation is recorded by
+execution `postal_source_catalogue_review` and its final-evidence key.
+
+Authenticated publisher/session UI, external worker dispatch/build automation,
+source rights/version/quality admission, approved geographic coverage, full
+coastline/cartography, national resources/builds/India checks, device/operator/
+production/full original and whole-unit acceptance remain open. P13-W02/W06
+retain original dependencies; identity/private work stays deferred. No new human
+action, upload or whole-unit lessons file is requested.
+
+
+## Reviewed 64-job continuation — 26 October 2026 (bounded verification)
+
+J60: index exact existing Valhalla/Planetiler/Nominatim and larger synthetic commands with inactive scope. No native data import/build, corpus, capacity or source acceptance is rerun or inferred.
+
+Read owning plan/checklist/validation, exact tracker prerequisites and actual OG01
+lessons; CP-001/002/005/006/007/009/018/023/026/027 apply. Coverage/preflight,
+full submitted diffs, base hashes and primary corrections are retained at
+`evidence/planning/small-agent-64-integration/20261026T025439.802214Z`. Most additions extend existing tests; only the distinct release
+constructor contract adds a method. No unique prior assertion is weakened.
+
+Current combined Node run passes 43 methods in 0.433 s; eight existing
+Chromium/Firefox synthetic-workspace journeys pass across root/subpath
+(26.283/21.317 s); current shared CI, eight lifecycle and five packaging cases
+pass (84.535 s wrapper). First postal Node resolution failure is preserved at
+`checks/models-first`; corrected current run is `checks/models-final`. These
+are bounded model/rendered/shared results. Earlier native/browser commands and
+source snapshots retain their historical scope; no new actual-source/native
+engine/India/device/operator/production/original scenario result is claimed.
+
+All 64 preparation jobs are reviewed: 60 patch jobs integrated with corrections,
+J49/J64 implementation findings resolved, J63 correspondence verified and J62
+already covered. Final canonical closure/metadata outcome is in the same run
+folder and execution `small_agent_64_integration`. Unit/full-original acceptance
+remains open; no whole-unit lessons file is due.

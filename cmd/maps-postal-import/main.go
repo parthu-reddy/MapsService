@@ -3,10 +3,13 @@ package main
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"flag"
 	"io"
+	"log/slog"
 	"os"
 	"os/signal"
 	"syscall"
@@ -16,15 +19,23 @@ import (
 	"mapsservice.local/maps/internal/ingestion"
 )
 
-func run(args []string, out io.Writer) int {
+func run(args []string, out io.Writer) int { return runWithLogs(args, out, os.Stderr) }
+func runWithLogs(args []string, out, logs io.Writer) int {
+	logger := slog.New(slog.NewJSONHandler(logs, nil))
+	started := time.Now()
+	var entropy [16]byte
+	_, _ = rand.Read(entropy[:])
+	runID := hex.EncodeToString(entropy[:])
+	stage := "arguments"
 	flags := flag.NewFlagSet("maps-postal-import", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 	var rootPath, release, dsn string
-	var insecure bool
+	var insecure, derivatives bool
 	paths := map[string]*string{}
 	flags.StringVar(&rootPath, "root", "", "read-only acquisition root")
 	flags.StringVar(&release, "release", "", "inactive candidate UUID")
 	flags.StringVar(&dsn, "dsn-file", "", "private staging DSN file")
+	flags.BoolVar(&derivatives, "source-derivatives", false, "explicit adapter derivatives with checked parent objects")
 	flags.BoolVar(&insecure, "local-insecure", false, "isolated local fixture only")
 	for _, role := range []string{"directory", "boundaries", "coverage"} {
 		paths[role] = flags.String(role+"-manifest", "", "P01 manifest relative to root")
@@ -36,6 +47,7 @@ func run(args []string, out io.Writer) int {
 		}
 		issue := &ingestion.Issue{Status: 503, Code: "STAGING_UNAVAILABLE", Field: "worker"}
 		_ = errors.As(err, &issue)
+		logger.ErrorContext(context.Background(), "postal_import_failed", "operation", "postal_import", "stage", stage, "run_id", runID, "elapsed_seconds", time.Since(started).Seconds(), "error_kind", issue.Code)
 		_ = json.NewEncoder(out).Encode(map[string]any{"status": "rejected", "issue": issue})
 		return 1
 	}
@@ -43,6 +55,7 @@ func run(args []string, out io.Writer) int {
 	if flags.Parse(args) != nil || flags.NArg() != 0 || rootPath == "" || dsn == "" || !ingestion.ReleaseID.MatchString(release) {
 		return fail(&ingestion.Issue{Status: 400, Code: "INVALID_ARGUMENT", Field: "command"})
 	}
+	stage = "source_root"
 	root, err := os.OpenRoot(rootPath)
 	if err != nil {
 		return fail(&ingestion.Issue{Status: 400, Code: "ROOT_UNAVAILABLE", Field: "root"})
@@ -70,14 +83,22 @@ func run(args []string, out io.Writer) int {
 	defer stop()
 	ctx, cancel := context.WithTimeout(parent, 20*time.Second)
 	defer cancel()
-	candidate, err := ingestion.ValidatePostal(ctx, root, manifests)
+	stage = "source_validation"
+	var candidate *ingestion.Postal
+	if derivatives {
+		candidate, err = ingestion.ValidatePostalDerivatives(ctx, root, manifests)
+	} else {
+		candidate, err = ingestion.ValidatePostal(ctx, root, manifests)
+	}
 	if err != nil {
 		return fail(err)
 	}
+	stage = "database_config"
 	config, err := readConfig(dsn, insecure)
 	if err != nil {
 		return fail(err)
 	}
+	stage = "database_connect"
 	conn, err := pgx.ConnectConfig(ctx, config)
 	if err != nil {
 		return fail(err)
@@ -87,6 +108,7 @@ func run(args []string, out io.Writer) int {
 		defer cancel()
 		_ = conn.Close(c)
 	}()
+	stage = "inactive_staging"
 	counts, err := ingestion.StagePostal(ctx, conn, release, candidate)
 	return reply(counts, err)
 }

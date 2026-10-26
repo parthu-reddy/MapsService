@@ -873,3 +873,49 @@ execute the full original T014/API/browser matrix, historical product binaries,
 large backfill/operator/distributed/production variants. Every original planned
 scenario status and assertion above remains unchanged. No full original scenario
 or whole OG07 acceptance is claimed; see implementation.md for commands and limits.
+
+
+## Public postal/canonical-feature composition — 26 October 2026
+
+The normal configured public process now binds the bounded postal read model and exact graph context to the same immutable release as native tiles/search/directions. PIN/coordinate dispatch and rendered postal/source detail, style/retry and current revocation pass four Chromium/Firefox root/subpath journeys, plus native drift/descriptor/quota and startup/restart controls. Existing synthetic/foundation and current CI/lifecycle/packaging regressions pass. See implementation.md and execution public_postal_composition / public_postal_composition_final_evidence. This is bounded synthetic product composition; actual real-region tooling remains separate. Source/private/identity/publishing/review, national/coastline/India/operator/device/production and full original/whole-unit gates stay open.
+
+
+## Supporting selected-source/catalogue verification — 26 October 2026
+
+Eleven native postal cases, eighteen graph/review cases, exact catalogue
+candidate/job/review/event/outbox recovery after actual database/process restart,
+222 Go race methods, eight lifecycle and five packaging cases pass. Source
+mapping uses the selected nine-boundary sample plus 81 actual office rows;
+coverage is synthetic and all outputs remain inactive. No new rendered or
+authenticated journey, national source admission, whole-unit or production
+acceptance is added. Original scenario procedures/statuses remain unchanged.
+See implementation.md for preflight, exact commands/hashes and retained failures.
+
+
+## Reviewed 64-job continuation — 26 October 2026 (bounded verification)
+
+Applicable work: J01–J12/J63/J64: constructor and complete public transport/header/decode boundaries; safe context decode/identity diagnostics; example/config field map. All 18 public configuration fields correspond, with private files reviewed by reference only.
+
+Current 43-method Node inventory and eight synthetic-workspace cells plus shared
+CI/lifecycle/packaging pass; exact commands, input/artifact hashes and retained
+first failure are in `evidence/planning/small-agent-64-integration/20261026T025439.802214Z`.
+Complete original scenarios below/above remain at their prior outcomes. Final
+source/canonical integrity is recorded separately; this adds no native/actual
+source/India/device/operator/production or whole-unit acceptance.
+
+
+## Combined worker/control/analysis batch — 26 October 2026
+
+- [x] Review existing coverage and exact prerequisite scope; retain first failures.
+- [x] Distributed job claim, cancellation/generation and deterministic plan/receipt fences.
+- [x] Actual tiny native build, completed retry and database/process restart replay.
+- [x] Actual native graph queues feed the catalogue review bridge; explicit review stays separate.
+- [x] Native approved exclusion/preference/vehicle controls precede directions and matrix pathfinding; current withdrawal and accepted in-flight policy remain distinct.
+- [x] Distinct 25-by-25 matrix measures 1.69 seconds on a shared read-only Linux graph volume, with every original native/path/hash check retained. Host-bind timeout/failures remain historical.
+- [x] Shared root/subpath Chromium/Firefox, current CI, eight lifecycle and five packaging cases pass.
+- [x] Reconcile 150 canonical proofs with exact earlier manifest/source bytes retained. The final integrity receipt linked in execution state controls the final metadata gate.
+- [ ] Full distributed release retention/reconstruction, complete mixed-version migration matrix, general legal/catalogue import and authenticated administration.
+- [ ] Approved controls in matching/isochrone computation: currently explicitly unavailable when essential rules cannot be enforced.
+- [ ] Full source quality/admission, approved country coverage, DEM/coastline, national resources/builds and original/whole-unit/production acceptance.
+
+Native aggregate: `evidence/P13/combined-integration-runs/20261026T042849.422181Z/report.json`. This is engineering evidence; original scenario/package statuses are unchanged.

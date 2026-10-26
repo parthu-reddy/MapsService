@@ -327,3 +327,34 @@ with private/authentication restrictions preserved.
 The first final dependency check correctly rejected a full `locally_verified` W04 status while P06-W04 full acceptance is deferred. [Classification correction](../../../evidence/P07/explorer-classification/20261020T113058.276436Z/context.json) records W04 as `in_progress` with `maps_implementation.status=verified`, preserving the full dependency graph and gates. Application code and the 270 passing browser cells are unchanged.
 
 [Final proof/plan/source/contracts/repository checks](../../../evidence/P07/explorer-final-checks/20261020T113658.909314Z/report.json) record the actual final outcome. Passed application inventories were not repeated.
+
+
+## Normal public release composition — 26 October 2026
+
+The existing explorer/source-detail client now participates in the normally configured immutable release workspace. OG07 owns the single integration runner and records coverage/reuse, native model guards and four root/subpath Chromium/Firefox journeys, including PIN handoff, edge/corner display, style/retry restoration and revocation. See OG07 implementation.md and execution public_postal_composition. Original full scenario statuses, source/India/private/device/production and whole-unit acceptance remain unchanged.
+
+
+## Reviewed 64-job continuation — 26 October 2026 (bounded verification)
+
+J13–J24/J61: honest postal states, exact coordinate/page/cursor/aggregate limits, multipart bounds, complete-empty/corner results and continuation drift. Corrected Node module resolution and ordered unrounded vertex fixtures retain all original postal assertions.
+
+Read owning plan/checklist/validation, exact tracker prerequisites and actual OG01
+lessons; CP-001/002/005/006/007/009/018/023/026/027 apply. Coverage/preflight,
+full submitted diffs, base hashes and primary corrections are retained at
+`evidence/planning/small-agent-64-integration/20261026T025439.802214Z`. Most additions extend existing tests; only the distinct release
+constructor contract adds a method. No unique prior assertion is weakened.
+
+Current combined Node run passes 43 methods in 0.433 s; eight existing
+Chromium/Firefox synthetic-workspace journeys pass across root/subpath
+(26.283/21.317 s); current shared CI, eight lifecycle and five packaging cases
+pass (84.535 s wrapper). First postal Node resolution failure is preserved at
+`checks/models-first`; corrected current run is `checks/models-final`. These
+are bounded model/rendered/shared results. Earlier native/browser commands and
+source snapshots retain their historical scope; no new actual-source/native
+engine/India/device/operator/production/original scenario result is claimed.
+
+All 64 preparation jobs are reviewed: 60 patch jobs integrated with corrections,
+J49/J64 implementation findings resolved, J63 correspondence verified and J62
+already covered. Final canonical closure/metadata outcome is in the same run
+folder and execution `small_agent_64_integration`. Unit/full-original acceptance
+remains open; no whole-unit lessons file is due.

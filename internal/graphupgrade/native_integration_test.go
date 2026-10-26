@@ -17,6 +17,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/catalogue"
 	"mapsservice.local/maps/internal/metadata"
 	"mapsservice.local/maps/internal/platform/database"
 	"mapsservice.local/maps/internal/releases"
@@ -264,6 +265,146 @@ func TestNativeUpgrade(t *testing.T) {
 		}
 		durable = must(store.Step(ctx, a, j.ResourceID, key(), j.Revision, 1, "complete"))
 	})
+	t.Run("CatalogueConsumesActualReviewedQueue", func(t *testing.T) {
+		subject := section()
+		targetManifest, catalogueTarget := register("catalogue-target")
+		targetProfile, _ := opts.Release("catalogue-target")
+		store := Store{DB: routing, Releases: rs, Target: cat("catalogue-target", targetProfile, []roads.Edge{e1, e2}), SourceProfile: ProfileBinding{m1.Components["profiles"].SHA256, pr1}, TargetProfile: ProfileBinding{targetManifest.Components["profiles"].SHA256, targetProfile}}
+		j := must(store.Enqueue(ctx, a, key(), Plan{Source: f1, Target: catalogueTarget, Items: []Ref{{subject.ResourceID, 1}}}))
+		j = must(store.Step(ctx, a, j.ResourceID, key(), j.Revision, 1, "start"))
+		if e := store.WithReviewed(ctx, a, j.ResourceID, func(context.Context, ReviewedProof) error { t.Fatal("pending queue exposed"); return nil }); !errors.Is(e, ErrState) {
+			t.Fatal("pending queue accepted", e)
+		}
+		j = must(store.Review(ctx, a, j.ResourceID, key(), j.Revision, 1, Ref{subject.ResourceID, 1}, Decision{"accept", "Catalogue consumes explicit split decision", &target}))
+		j = must(store.Step(ctx, a, j.ResourceID, key(), j.Revision, 1, "complete"))
+		var proof ReviewedProof
+		if e := store.WithReviewed(ctx, a, j.ResourceID, func(_ context.Context, v ReviewedProof) error { proof = v; return nil }); e != nil {
+			t.Fatal(e)
+		}
+		// These descriptors are separately owned synthetic catalogue metadata;
+		// the trusted bridge pins their exact immutable hash to target f2.
+		h := strings.Repeat("a", 64)
+		bundle := catalogue.Bundle{Version: 1,
+			Sources: []catalogue.Source{{ID: "base", Release: "review-target", DataDate: "2026-10-26", Licence: "Fixture Licence", Attribution: "Synthetic fixture", Visibility: "public", Synthetic: true}},
+			Layers:  []catalogue.Layer{{ID: "roads", Source: "base", SourceLayer: "transportation", Kind: "vector", MinZoom: 0, MaxZoom: 14, Bounds: catalogue.Bounds{77, 12, 78, 13}, SchemaSHA256: h}},
+			Style:   catalogue.Style{SHA256: h, Sources: []string{"base"}, GlyphsSHA256: h, SpriteJSONSHA256: h, SpritePNGSHA256: h}}
+		cs := catalogue.Store{DB: spatial}
+		candidate, e := cs.Create(ctx, a, key(), bundle)
+		if e != nil {
+			t.Fatal(e)
+		}
+		cv, e := cs.Preview(ctx, a, candidate.CandidateID)
+		if e != nil {
+			t.Fatal(e)
+		}
+		cj, e := cs.Enqueue(ctx, a, key(), candidate.CandidateID, "rebinding", 1)
+		if e != nil {
+			t.Fatal(e)
+		}
+		ref := catalogue.ReviewRef{ID: proof.ID, ProofSHA256: proof.ProofSHA256}
+		wp := RebindingPlan{Upgrade: store, Actor: a, Plan: Plan{Source: f1, Target: catalogueTarget, Items: []Ref{{subject.ResourceID, 1}}}, BundleSHA256: cv.SHA256, QueueID: j.ResourceID}
+		planHash, e := wp.SHA256()
+		if e != nil {
+			t.Fatal(e)
+		}
+		locks, e := pgxpool.NewWithConfig(ctx, spatial.Config())
+		if e != nil {
+			t.Fatal(e)
+		}
+		defer locks.Close()
+		worker := catalogue.Worker{Store: cs, Locks: locks, Execute: wp.Execute}
+		work := catalogue.Work{CandidateID: candidate.CandidateID, JobID: cj.JobID, Generation: 1, BundleSHA256: cv.SHA256, PlanSHA256: planHash}
+		if _, e = worker.Dispatch(ctx, a, work); e != nil {
+			t.Fatal(e)
+		}
+		if _, e = worker.Dispatch(ctx, a, work); e != nil {
+			t.Fatal("actual queue worker redelivery", e)
+		}
+		bridge := CatalogueReview{Upgrade: store, Catalogue: cs, CandidateID: candidate.CandidateID, BundleSHA256: cv.SHA256, Target: catalogueTarget}
+		if _, e = bridge.Resolve(ctx, pub, key(), cj.JobID, ref, proof.DecisionSHA256); e == nil {
+			t.Fatal("publisher inherited private road authority")
+		}
+		for _, v := range []struct {
+			id  string
+			rev int64
+		}{{road, 1}, {subject.ResourceID, 2}, {j.ResourceID, j.Revision}} {
+			if e = access.NewRouting(routing).Grant(ctx, a, v.id, v.rev, "urn:upgrade-fixture", "publisher", []string{"read"}); e != nil {
+				t.Fatal(e)
+			}
+		}
+		for _, change := range []func(*CatalogueReview, *catalogue.ReviewRef, *string){
+			func(b *CatalogueReview, _ *catalogue.ReviewRef, _ *string) { b.Target = f1 },
+			func(b *CatalogueReview, _ *catalogue.ReviewRef, _ *string) { b.BundleSHA256 = strings.Repeat("f", 64) },
+			func(_ *CatalogueReview, r *catalogue.ReviewRef, _ *string) { r.ProofSHA256 = strings.Repeat("f", 64) },
+			func(_ *CatalogueReview, _ *catalogue.ReviewRef, d *string) { *d = strings.Repeat("f", 64) },
+		} {
+			bad, r, d := bridge, ref, proof.DecisionSHA256
+			change(&bad, &r, &d)
+			if _, e = bad.Resolve(ctx, pub, key(), cj.JobID, r, d); e == nil {
+				t.Fatal("mismatched graph/catalogue proof accepted")
+			}
+		}
+		// One routing connection suffices: nested history/subject reads borrow it.
+		oneConfig, _ := pgxpool.ParseConfig(dsn(t, "routing"))
+		oneConfig.MaxConns = 1
+		one, e := pgxpool.NewWithConfig(ctx, oneConfig)
+		if e != nil {
+			t.Fatal(e)
+		}
+		defer one.Close()
+		bridge.Upgrade.DB = one
+		if e = bridge.Upgrade.WithReviewed(ctx, pub, ref.ID, func(_ context.Context, _ ReviewedProof) error {
+			barrier, connectErr := pgx.Connect(ctx, dsn(t, "operator"))
+			if connectErr != nil {
+				t.Fatal(connectErr)
+			}
+			defer barrier.Close(context.Background())
+			bounded, stop := context.WithTimeout(ctx, 150*time.Millisecond)
+			defer stop()
+			if _, err := barrier.Exec(bounded, `UPDATE routing.resource_authorities SET revision=revision+1 WHERE id=$1`, subject.ResourceID); err == nil {
+				t.Fatal("subject lock released before consumer commit")
+			}
+			return nil
+		}); e != nil {
+			t.Fatal(e)
+		}
+		resolveKey := key()
+		resolved, e := bridge.Resolve(ctx, pub, resolveKey, cj.JobID, ref, proof.DecisionSHA256)
+		if e != nil {
+			t.Fatal(e)
+		}
+		before := scalar(`SELECT count(*)::text FROM platform.catalogue_events`)
+		if got, e := bridge.Resolve(ctx, pub, resolveKey, cj.JobID, ref, proof.DecisionSHA256); e != nil || got != resolved || scalar(`SELECT count(*)::text FROM platform.catalogue_events`) != before {
+			t.Fatal("resolution retry duplicated effects", e)
+		}
+		if e = access.NewRouting(routing).Revoke(ctx, a, subject.ResourceID, 2, "urn:upgrade-fixture", "publisher"); e != nil {
+			t.Fatal(e)
+		}
+		if _, e = bridge.Resolve(ctx, pub, resolveKey, cj.JobID, ref, proof.DecisionSHA256); e == nil {
+			t.Fatal("revoked related subject replayed receipt")
+		}
+		if e = access.NewRouting(routing).Grant(ctx, a, subject.ResourceID, 2, "urn:upgrade-fixture", "publisher", []string{"read"}); e != nil {
+			t.Fatal(e)
+		}
+		if _, e = rs.Review(ctx, pub, key(), catalogueTarget.SHA256, catalogueTarget.Revision, false, strings.Repeat("e", 64)); e != nil {
+			t.Fatal(e)
+		}
+		if _, e = bridge.Resolve(ctx, pub, resolveKey, cj.JobID, ref, proof.DecisionSHA256); e == nil {
+			t.Fatal("rejected target replayed receipt")
+		}
+		if scalar(`SELECT count(*)::text FROM platform.catalogue_events`) != before {
+			t.Fatal("refused retry wrote an event")
+		}
+		// Resolution clears only the catalogue queue. Admission remains explicit.
+		cv, e = cs.Preview(ctx, pub, candidate.CandidateID)
+		if e != nil || cv.UnresolvedReviews != 0 || cv.State != "candidate" {
+			t.Fatal("implicit admission or unresolved queue", e)
+		}
+		if active, e := cs.Public(ctx); e != nil || active.Bundle != nil {
+			t.Fatal("review published a bundle", e)
+		}
+	})
+
 	t.Run("ReviewedMergeDirectionAndScope", func(t *testing.T) {
 		m3, f3 := register("g3")
 		pr3, _ := opts.Release("g3")
@@ -582,6 +723,13 @@ func TestNativeUpgrade(t *testing.T) {
 		if e = os.WriteFile(os.Getenv("MAPS_UPGRADE_EVIDENCE"), raw, 0600); e != nil {
 			t.Fatal(e)
 		}
+		var catalogueSnapshot string
+		if err := admin.QueryRow(ctx, catalogueRecoveryQuery).Scan(&catalogueSnapshot); err != nil {
+			t.Fatal(err)
+		}
+		exec(`CREATE TABLE routing.catalogue_bridge_recovery_seed(snapshot jsonb NOT NULL,sha256 text NOT NULL)`)
+		exec(`INSERT INTO routing.catalogue_bridge_recovery_seed VALUES($1::jsonb,$2)`, catalogueSnapshot, hash([]byte(catalogueSnapshot)))
+		t.Logf("catalogue_bridge_before_restart_sha256=%s", hash([]byte(catalogueSnapshot)))
 		exec(`CREATE TABLE routing.upgrade_recovery_seed(id uuid PRIMARY KEY)`)
 		exec(`INSERT INTO routing.upgrade_recovery_seed VALUES($1)`, durable.ResourceID)
 		// The 32-job ceiling includes completed/cancelled records; no unbounded ledger.
@@ -616,6 +764,9 @@ func savedPath(t *testing.T, g string) savedroutes.Path {
 	}
 	return p
 }
+
+const catalogueRecoveryQuery = `SELECT jsonb_build_object('candidates',(SELECT jsonb_agg(to_jsonb(c) ORDER BY c.id) FROM platform.layer_catalogue c),'jobs',(SELECT jsonb_agg(to_jsonb(j) ORDER BY j.id) FROM platform.catalogue_jobs j),'reviews',(SELECT jsonb_agg(to_jsonb(r) ORDER BY r.job_id,r.review_id) FROM platform.catalogue_reviews r),'events',(SELECT jsonb_agg(to_jsonb(e) ORDER BY e.id) FROM platform.catalogue_events e),'outbox',(SELECT jsonb_agg(to_jsonb(o) ORDER BY o.event_id) FROM platform.catalogue_outbox o))::text`
+
 func TestNativeUpgradeRecovery(t *testing.T) {
 	owned(t)
 	ctx, c := context.WithTimeout(context.Background(), 20*time.Second)
@@ -643,6 +794,14 @@ func TestNativeUpgradeRecovery(t *testing.T) {
 	if admin.QueryRow(ctx, `SELECT count(*) FROM routing.graph_upgrade_decisions WHERE job_id=$1`, id).Scan(&n) != nil || n != 1 {
 		t.Fatal("durable decision")
 	}
+	var expected, current, expectedHash string
+	if e = admin.QueryRow(ctx, `SELECT snapshot::text,sha256 FROM routing.catalogue_bridge_recovery_seed`).Scan(&expected, &expectedHash); e != nil {
+		t.Fatal(e)
+	}
+	if e = admin.QueryRow(ctx, catalogueRecoveryQuery).Scan(&current); e != nil || current != expected || hash([]byte(current)) != expectedHash {
+		t.Fatal("catalogue review/receipt/outbox restart mismatch", e)
+	}
+	t.Logf("catalogue_bridge_after_restart_sha256=%s", expectedHash)
 	if os.Getenv("MAPS_UPGRADE_NATIVE_GRAPHS") == "owned-disposable" {
 		recoverEngineUpgrade(t, ctx, admin, p)
 	}

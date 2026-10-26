@@ -94,3 +94,12 @@ political/coverage acquisition; remaining P01-W04/P01-W05 admission and downstre
 real-data publication. Receipt does not close these acceptance gates.
 
 Latest OSM receipt and findings: [osm-extract-review-2026-10-19.md](osm-extract-review-2026-10-19.md).
+
+
+## Current source publication blocker — 26 October 2026
+
+Your current request reopens agent research. The agent has completed live catalogue/licence research; the official directory download returns 403 and the catalogues do not bind the supplied versions to an official checksum/effective date. See source-admission-research-2026-10-26.md. This is a source-evidence blocker, not a new browser/engineering permission request.
+
+When available, provide publisher-issued source metadata or an official original/checksum for the boundary files (GeoJSON SHA-256 fda259ea5e9a44ad992080f9edb9b21d81e4dc64d27a1812436943d956661947 or 5405c3d79e0f0dee854ffaa05007b45caa3da10775873e5551701714480b8f5e) and office directory (CSV SHA-256 701ee84ba125a914e7ffc979c0308b3a041b8adffa85ec9d5f4e0579ecf062e5). Required output: publisher/resource/version URL or document, exact checksum or a new official original, dataset-effective date, CRS/datum, and applicable full terms. Save non-secret resources under resources/; retain filenames. Do not provide API keys, sessions or credentials. If only a newer version is obtainable, label it as new rather than asserting equality.
+
+The MapsDataApprover must record the eventual source/version/attribution/redistribution-and-derivatives review artifact once those inputs are available. This blocks production source admission, national publication and actual India acceptance; independent engineering and inactive regional experiments continue. Full technical/source QA remains agent work, not a request to rubber-stamp quality. Approved geographic coverage/coastline and national measured-resource/operator gates also remain separate.

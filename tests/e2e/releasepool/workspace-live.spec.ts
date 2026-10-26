@@ -26,6 +26,9 @@ test('live MVT search and native directions share the workspace pin through recr
  await page.getByRole('button',{name:'Search places',exact:true}).click();
  await page.getByRole('button',{name:'Select osm:node:101',exact:true}).click();
  await expect(page.getByLabel('Selected search detail')).toContainText('Meridian Test Cafe');
+ await page.getByRole('button',{name:'Load source detail',exact:true}).click();
+ await expect(page.getByLabel('Canonical feature detail')).toContainText('Meridian Test Cafe');
+ await expect(page.getByRole('status',{name:'Source feature status',exact:true})).toHaveText('Source detail loaded from this map version.');
  await page.getByRole('button',{name:'Use as start',exact:true}).click();
  await expect(page.getByLabel('Stop 1 source',{exact:true})).toContainText('osm:node:101');
  await route(page,[[1,['77.65','12.95']],[2,['77.655','12.95']]]);
@@ -36,6 +39,23 @@ test('live MVT search and native directions share the workspace pin through recr
  await expect(state(page)).toHaveText('Dark map ready.',{timeout:25000});
  await expect(page.getByLabel('Selected route summary')).toHaveText(summary!);
 
+ // Exercise existing postal controls through the normally configured pin.
+ await page.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill('pin:123456');
+ await page.getByRole('button',{name:'Search places',exact:true}).click();
+ await page.getByRole('button',{name:'Explore PIN boundary',exact:true}).click();
+ await expect(page.getByLabel('Indian PIN',{exact:true})).toHaveValue('123456');
+ await page.getByRole('button',{name:'Search PIN',exact:true}).click();
+ await expect(page.getByLabel('Postal page count')).toHaveText('Showing 1 of 1 edge neighbours.');
+ await expect(page.getByLabel('Postal neighbours')).toContainText('234567');
+ await page.getByLabel('Include corner contacts',{exact:true}).check();
+ await expect(page.getByLabel('Postal page count')).toHaveText('Showing 2 of 2 edge and corner contacts.');
+ await expect(page.getByLabel('Postal neighbours')).toContainText('Corner contact · 0.00 m');
+ await page.getByRole('button',{name:'Streets',exact:true}).click();
+ await expect(state(page)).toHaveText('Streets map ready.',{timeout:25000});
+ await expect(page.getByLabel('Postal page count')).toHaveText('Showing 2 of 2 edge and corner contacts.');
+ await page.getByRole('button',{name:'Retry map',exact:true}).click();
+ await expect(state(page)).toHaveText('Streets map ready.',{timeout:25000});
+ await expect(page.getByLabel('Postal page count')).toHaveText('Showing 2 of 2 edge and corner contacts.');
  const contexts=audit.filter(r=>r.url.endsWith('/v1/context'));
  expect(contexts).toHaveLength(1);
  const pin=JSON.parse(contexts[0].body).release;
@@ -54,6 +74,9 @@ test('live MVT search and native directions share the workspace pin through recr
  if(process.env.MAPS_RELEASE_STARTUP==='owned-disposable'){
   const readiness=await request.get(origin+'/readyz');expect(readiness.status()).toBe(503);expect(readiness.headers()['cache-control']).toBe('no-store');
  }
+ await page.getByRole('button',{name:'Search PIN',exact:true}).click();
+ await expect(page.getByRole('status',{name:'Postal status',exact:true})).toContainText('RELEASE_UNAVAILABLE');
+ await expect(page.getByLabel('Postal page count')).toHaveCount(0);
  await page.getByRole('button',{name:'Search places',exact:true}).click();
  await expect(page.getByRole('status',{name:'Search status',exact:true})).toContainText('RELEASE_UNAVAILABLE');
  await page.getByRole('button',{name:'Check routing availability',exact:true}).click();

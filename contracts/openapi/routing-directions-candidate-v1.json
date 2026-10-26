@@ -611,6 +611,24 @@
           "live_traffic": {
             "type": "boolean",
             "const": false
+          },
+          "typed_controls": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "catalog_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "compiler_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "catalog_sha256",
+              "compiler_sha256"
+            ]
           }
         }
       },
@@ -842,8 +860,62 @@
             "type": "string",
             "pattern": "^[a-f0-9]{64}$",
             "description": "Optional opaque reference to a staged exact server calculation; confers no private authority."
+          },
+          "control_policy": {
+            "$ref": "#/components/schemas/ControlContext"
           }
         }
+      },
+      "ControlContext": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "fingerprint": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "epoch": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "accepted_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "payload_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "revisions": {
+            "type": "array",
+            "maxItems": 128,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "id",
+                "revision"
+              ]
+            }
+          }
+        },
+        "required": [
+          "fingerprint",
+          "epoch",
+          "accepted_at",
+          "payload_sha256",
+          "revisions"
+        ]
       }
     }
   }

@@ -1,0 +1,7 @@
+{
+  "version": "regional-osm-postgis-v1",
+  "rows": 2000000,
+  "input_bytes": 402653184,
+  "storage_bytes": 1073741824,
+  "timeout_seconds": 120
+}

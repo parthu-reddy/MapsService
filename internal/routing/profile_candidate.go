@@ -101,18 +101,19 @@ type ProfileCandidateRoute struct {
 	Snapped               [][2][2]float64 `json:"snapped_leg_endpoints"`
 }
 type ProfileCandidateCapabilities struct {
-	Scope              string   `json:"scope"`
-	GraphRelease       string   `json:"graph_release"`
-	CoverageSnapshot   string   `json:"coverage_snapshot"`
-	ProfileGate        string   `json:"profile_gate"`
-	ProductionAdmitted bool     `json:"production_admitted"`
-	Modes              []Mode   `json:"modes"`
-	TruckDimensions    []string `json:"truck_dimensions"`
-	FerryExclusion     bool     `json:"ferry_exclusion"`
-	AccessPolicy       string   `json:"access_policy"`
-	ETAModel           string   `json:"eta_model"`
-	DepartureTime      bool     `json:"departure_time"`
-	LiveTraffic        bool     `json:"live_traffic"`
+	TypedControls      *ControlBinding `json:"typed_controls,omitempty"`
+	Scope              string          `json:"scope"`
+	GraphRelease       string          `json:"graph_release"`
+	CoverageSnapshot   string          `json:"coverage_snapshot"`
+	ProfileGate        string          `json:"profile_gate"`
+	ProductionAdmitted bool            `json:"production_admitted"`
+	Modes              []Mode          `json:"modes"`
+	TruckDimensions    []string        `json:"truck_dimensions"`
+	FerryExclusion     bool            `json:"ferry_exclusion"`
+	AccessPolicy       string          `json:"access_policy"`
+	ETAModel           string          `json:"eta_model"`
+	DepartureTime      bool            `json:"departure_time"`
+	LiveTraffic        bool            `json:"live_traffic"`
 }
 
 // ProfileCandidateHandler composes only locally validated, coverage-bound

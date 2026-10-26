@@ -1,6 +1,6 @@
 # Common pitfalls
 
-Last updated: 25 October 2026. This rolling index shares observed mistakes across
+Last updated: 26 October 2026. This rolling index shares observed mistakes across
 implementation units and sessions. It is not a unit-completion or acceptance claim.
 
 ## Read and maintain this index
@@ -55,8 +55,47 @@ from prevention that still depends on following the instructions.
 | [CP-028](#cp-028-distinguish-supervisor-and-engine-endpoints) | Native service composition | Probe and connect to the endpoint that owns each exact protocol, not merely its supervisor health surface. |
 | [CP-029](#cp-029-keep-osm-fixture-entity-ids-sorted) | Native OSM fixtures | Preserve node/way entity ordering and sort IDs before native conversion/build. |
 | [CP-030](#cp-030-decode-pbf-nanodegrees-with-one-exact-integer-scale) | OSM PBF coordinates | Use checked integer arithmetic and divide by the exact integer scale before comparing independent geometry. |
+| [CP-031](#cp-031-treat-resource-filenames-as-literal-paths) | Resource receipts | Resolve recorded upload paths literally; brackets in filenames are glob syntax. |
+| [CP-032](#cp-032-keep-parsed-options-separate-from-command-arguments) | Fixture wrappers | Keep parsed CLI options separate from subprocess argument lists. |
+| [CP-033](#cp-033-release-completed-test-resources-and-scratch) | Host performance and test cleanup | Handle cancellation, retire owned orphans and remove verified successful scratch without discarding proof. |
 
 ## CP-001: Isolate the boundary being tested
+
+**Small-agent preparation review, 26 October 2026:** all twelve submitted patches
+passed patch dry runs, but an unconnected client could not reach its intended
+503 response, decimal-ID mutations also mismatched the typed ID, and one computed
+object key was invalid JavaScript. Primary review corrected those fixtures before
+execution and retained exact submitted bytes at `evidence/planning/small-agent-64-integration/20261026T025439.802214Z/submitted-RESULTS.md.snapshot`.
+Keep non-target preconditions valid, freeze independent expected literals and run
+the owning model suite; patch applicability is not runtime verification.
+
+**Selected-source/catalogue fixture recurrence, 26 October 2026:** the first
+actual-source assertion used one-based SQL ordinals although the existing
+importer stores zero-based ordinals; staging itself succeeded. Retain
+`evidence/P04/postal-import-runs/20261026T020744.283043Z/report.json`. The new
+independent catalogue target initially reused immutable `g2` artifact IDs and
+correctly hit the registry primary key; retain
+`evidence/P13/rebinding-native/20261026T021415.414157Z/report.json`. Inspect
+current schema/ordinal/identity contracts; use the existing zero-based source
+ordinals and a separately named complete release/catalogue fixture. Do not
+relax registry uniqueness or geometry/identity assertions.
+
+**OG06 larger-tile recurrence, 25 October 2026:** the retained 36-copy native
+archive from `evidence/P04/tile-job-runs/20261025T175506.062357Z/report.json`
+fails a newly authored overprecise metadata expectation. Independent application
+of the existing decoder also rejects z6 density (180 > 128), retained under
+`evidence/P04/search-scale-development/large-tile-budget/report.json`. Preserve
+both observations. Match native five-decimal metadata serialization, use 16
+copies within the unchanged density policy, and retain every per-tile/schema/
+geometry/identity oracle. A larger fixture must satisfy all non-target budgets;
+do not increase caps or admit the rejected archive to make measurement pass.
+
+**OG06 native search recurrence, 25 October 2026:** recovery run
+`evidence/P04/search-job-runs/20261025T174806.689521Z/report.json` correctly
+refused the initial 4,096-file assumption while native partition tables were
+being created. Keep output limits unchanged and give the separately owned
+database its own bounded, measured runtime-files policy. Retain aggregate disk
+accounting, the failed attempt and new strict policy-boundary checks.
 
 **OG07 startup-fixture recurrence, 25 October 2026:** the new durable publication
 fixture used a 15-character idempotency key, below the existing 16-character
@@ -175,6 +214,14 @@ injected response.
 
 ## CP-002: Use independent test expectations
 
+**Selected postal adapter recurrence, 26 October 2026:** new expectations
+incorrectly required omitted rather than explicit-null unknown coordinates and
+a generic malformed code for duplicate keys. The existing contracts use null
+and `DUPLICATE_KEY`. Retain
+`evidence/P12/review-source-development/20261026T020153.665370Z/report.json`.
+Read the owning representation/codes first and retain independent exact numeric
+token, unknown-value and duplicate-key assertions.
+
 **OG19 template-HTTP recurrence, 24 October 2026:** the new wire assertion compared
 input key order against the existing canonical JSON ordering. The
 [first native attempt](../../evidence/P10/road-runs/20261024T151218.909073Z/report.json)
@@ -250,6 +297,15 @@ Write the independent expected canonical fixture in contract order; retain exact
 raw decimal checks without parsing/re-encoding their values. This was a test
 oracle mismatch, not a changed runtime contract.
 
+**OG06 projection-order recurrence, 25 October 2026 (CP-002):** the first
+small/disk projection parity test compared entire lists despite their declared
+lexical versus entity/numeric order. Its [retained failure](../../evidence/P04/pbf-projection-development/initial/tests-2.stdout)
+had matching feature meanings. Compare payloads by exact stable ID, then assert
+each format's ordering independently. The existing independent point/way/relation
+oracles remain; the [current native projection proof](../../evidence/P04/pbf-stream-runs/20261025T114315.812848Z/report.json)
+checks all 120,002 authored features and actual Bengaluru coordinates. No format,
+feature assertion or small adapter order was weakened.
+
 ## CP-003: Check JSON array length explicitly
 
 **Observed, 22 October 2026:** pre-acceptance review found that decoding catalogue
@@ -290,6 +346,39 @@ Recursive Go checks exposed this occurrence. There is no dedicated automatic
 repository-wide rule enforcing snapshot suffixes; the naming rule requires care.
 
 ## CP-006: Separate current inputs from historical artifacts
+
+**Selected postal reuse recurrence, 26 October 2026:** the initial adapter
+wrapper expected a `passed` prefix, but the verified source inventory explicitly
+reports `inventory_completed_not_admitted`. Retain
+`evidence/P04/postal-source-runs/20261026T020706.422544Z/report.json`. Match
+the exact owning schema and all four successful commands, then verify the full
+source/parser/config/artifact closure; do not reinterpret inventory as admission.
+
+**Concurrent fixture observation, 26 October 2026:** a complete native postal
+pass was followed by `pre-existing resource disappeared` because a simultaneously
+running owned graph fixture completed its own cleanup. Retain
+`evidence/P04/postal-import-runs/20261026T021629.258079Z/report.json`. These
+container-inventory preservation checks do not compose concurrently: serialize
+the owning Docker harnesses and retain the first environment failure. Keep the
+pre-existing resource assertion unchanged.
+
+**OG06 combined-batch recurrence, 25 October 2026:**
+`evidence/P04/tile-job-runs/20261025T173542.942153Z/report.json` completed native
+assertions but refused final input integrity after a fixture edit during the run.
+Freeze the full source closure before execution; preserve the failed run. Reuse
+only exact compiled source/module/binary/log closures, and execute changed native
+fixtures anew. Never rewrite the earlier result to hide source drift.
+
+
+**OG06 four-item regional batch recurrence, 25 October 2026:** the focused reuse
+reader expected direct command `exit_code`, but its supplied completed wrapper
+contained verified references to earlier commands. The retained first attempt
+`evidence/P04/engine-regional-runs/20261025T152300.790767Z/report.json` stopped
+before native work. Follow a bounded, cycle-checked reference chain; verify each
+original report hash, exact compiled inputs, logs and binaries before reuse.
+Negative compiled-source and origin-hash controls refuse before native execution;
+the combined regional batch then passes. Do not promote the earlier failed
+wrapper or rerun unchanged compiler gates simply because a report is indirect.
 
 **OG19 complete-history recovery recurrence, 25 October 2026:** the existing
 rendered journey reached revision 1 through a second page, but its restart
@@ -556,7 +645,26 @@ actual argument contract. The guide now shows the required proposal shape and
 source-audit provenance. The corrected proposal is retained with the template
 baseline; all normal idle/reference/mount/allowlist checks remain mandatory.
 
+**OG06 development source-capture recurrence, 25 October 2026 (CP-006):**
+early ad hoc compile/test invocations kept outputs but omitted pre-run source
+manifests. Retain that [diagnostic limitation](../../evidence/P04/pbf-projection-development/development-receipt.json);
+never invent input hashes or count those attempts as acceptance. Use the existing
+owning native runner for complete input/command/artifact manifests. All three
+later native source closures are preserved in inert snapshots, accepting recovered
+bytes only when they match each report's original SHA-256; the [receipt](../../evidence/P04/pbf-projection-development/source-versions/receipt.json)
+checks 40 inputs per report. Preserve source snapshots before subsequent edits.
+
+**OG06 checksum-collector recurrence, 25 October 2026 (CP-006):** the first
+projection recording [preflight](../../evidence/P04/pbf-projection-recording/20261025T121046.786849Z/report.json)
+correctly refused an absolute collector-source input key before canonical writes.
+Use project-relative input-hash keys; absolute CLI arguments remain command
+history. Emit a new corrected receipt and retain old bytes/source snapshots.
+The owner record distinguishes the failed collector control from a passed
+exact-current recorder refusal control; no runtime outcome is promoted.
+
 ## CP-007: Refresh tracking and coverage in order
+
+**Public-composition documentation recurrence, 26 October 2026:** all 150 canonical closures and execution/contracts/doctor passed, but the plan guard refused an extra source-research Markdown file in OG02's reserved unit root. Retain `evidence/P13/public-composition-final/20261026T005056.681405Z/report.json`. Move the note into the existing HumanResponsibility folder, update literal references and preserve the exact old document/manifest bytes before metadata-only repair. The guard is unchanged; runtime/browser/pilot results are reused at their unchanged scope.
 
 **OG19 assertion-integration recurrence, 24 October 2026:** explicit test-source
 continuations updated execution input hashes without changing scenario statuses.
@@ -746,6 +854,36 @@ with independent parity tests and fresh lifecycle/packaging verification. This
 is current local engineering evidence, not a permanent runtime guarantee.
 
 ## CP-009: Distinguish environment failures from product results
+
+**CP-009 public-postal browser recurrence, 26 October 2026:** the first expanded native startup run reaches the normal process but Chromium launch aborts with EPERM before journey execution. Preserve `evidence/P13/release-composition-runs/20261025T184310.681772Z/report.json`; the authorized isolated browser run outside the macOS sandbox passes separately. Do not change browser/assertion/time budgets to conceal launch restrictions.
+
+**OG06 combined shared-gate recurrence, 25 October 2026:** first current CI
+`evidence/P03/ci-runs/20261025T180440.427398Z/report.json` fails an unchanged
+routing healthy-request assertion with GRAPH_UNAVAILABLE under its 100-ms test
+deadline. The unchanged focused race passes; the complete unchanged GOMAXPROCS=4
+shared retry passes at `evidence/P13/pool-regressions/20261025T180756.302171Z/report.json`.
+The cause remains unconfirmed. Preserve the first failure and separate selective
+proof from the required complete pass; do not increase deadlines or change an
+assertion to remove the failure.
+
+**OG06 PostgreSQL filesystem recurrence, 25 October 2026:** retained search
+run `evidence/P04/search-job-runs/20261025T174545.959536Z/report.json` reports
+actual initdb wrong-ownership refusal on a macOS bind mount. Use a separately
+owned Linux database volume, keep job output/input mounts separate, and archive
+failed attempts/logs before label-checked cleanup. Native stage and actual logs
+establish this cause; container exit alone did not. Earlier tile host-mutation
+visibility failures stay separate and cause-unconfirmed; prebuild immutable
+bad-resource fixtures instead of changing live mounted files.
+
+**OG03 address-preview recurrence, 25 October 2026:** the command sandbox refused
+process inspection while replacing this chat's static listener. The
+[address continuation](../../experiments/P02/bengaluru-city/address-verification.md)
+retains that setup observation separately from native/browser results. Use the
+normal host-permission path, verify the exact owned server command before
+stopping it, and retain the previous assets/archive for rollback. Both desktop
+engines subsequently pass the actual address and city-control journey; this is
+no production or user-browser-inspection acceptance.
+
 
 **OG07 public-transport recurrence, 25 October 2026:** the [first Chromium
 attempt](../../evidence/P13/pool-browser/20261025T004648.270938Z/report.json)
@@ -1010,7 +1148,25 @@ its screenshot still shows resource checking, with no page errors. Reuse the
 existing bounded map-ready precondition before post-reload controls. Do not
 increase timeouts or infer the underlying delay's cause from that screenshot.
 
+**OG06 shared-CI recurrence, 25 October 2026 (CP-009):** the
+[current-code first shared run](../../evidence/P13/pool-regressions/20261025T114633.851968Z/report.json)
+failed the unchanged area abuse HTTP client deadline before headers. Owning
+projection checks passed; observed host load was 232.95/168.26/86.88, without
+proof of causation. Retain the failure and use the documented bounded Go
+concurrency for an unchanged focused check and separate fresh full shared gate.
+Do not increase application/test deadlines or infer a geometry failure from this
+timeout. The focused check passes; the two-worker full command then times out after 180 passing methods without a failed assertion. Balance bounded package throughput (four workers in the next same-scope retry) without changing any deadline. Current retry status belongs to the OG06 implementation record.
+
 ## CP-010: Keep accessible targets and DOM identities unambiguous
+
+**OG03 city-preview recurrence, 25 October 2026:** HTML output has an implicit
+status role. A broad status locator matched both camera output and the loading
+message; the [first rendered run](../../evidence/P02/bengaluru-city-preview/20261025T121315.848576Z/browser-runs/20261025T123651.842994Z/report.json)
+retains the strict refusal. Target the unique loading-message element and keep
+the independently labelled camera output assertion. Both desktop engines pass
+the [corrected city journey](../../evidence/P02/bengaluru-city-preview/20261025T121315.848576Z/browser-runs/20261025T124120.388024Z/report.json).
+This verifies the separate local preview only.
+
 
 **OG22 separate-inspector recurrence, 23 October 2026:** the existing private
 workflow selected the sole inspection button inside Saved routes. Adding separate
@@ -1136,6 +1292,18 @@ Earlier failures remain retained. This establishes the stated fixture/client
 correction, not a repository-wide audit, physical-device or full product acceptance.
 
 ## CP-013: Inspect pinned dependency lifecycle before duplicating it
+
+**Typed-control adapter recurrence, 26 October 2026:** a new copy of already
+registered generated Valhalla protobuf bindings caused a namespace-registration
+panic. Preserve `evidence/P13/combined-integration-runs/20261026T041451.545059Z`
+and its exact inert source snapshots. Reuse `internal/nativevalhalla/enginepb`;
+search the application dependency closure before copying an experiment binding.
+The earlier two positional ProfileOptions literals also failed compilation after
+an opaque policy field was added; preserve the 041018 first failure and use named
+fields for extensible option structs. Current verification is recorded separately
+in the owning combined integration result.
+
+**Public postal restart observation, 26 October 2026:** source review found the new configured adapter using `postal.New`'s random default cursor key while its existing `WithCache` contract requires a stable private key across restarts. Derive a postal-purpose HMAC key from the existing configured private root, reuse `WithCache(nil,key)`, clear temporary key material and extend the existing startup fixture to fetch page one before actual process restart and its opaque continuation afterward. Preserve earlier passes at their original scope; current verification belongs to OG07.
 
 **OG20 topology recurrence, 23 October 2026:** the first native breadth run
 assumed car `/locate` retained one-way opposites and a source loop remained one
@@ -1325,6 +1493,15 @@ passes. This verifies local coordinator behavior; it does not prove distributed
 process termination or allow callbacks to ignore their context indefinitely.
 
 ## CP-018: Review existing coverage and runtime before expanding tests
+
+**Postal model continuation, 26 October 2026:** the combined small-job model
+run exposed an extensionless `./release` value import newly reached by the
+postal model suite. Existing native/browser results did not cover Node's module
+resolution. Retain `evidence/planning/small-agent-64-integration/20261026T025439.802214Z/checks/models-first/report.json`.
+Reuse the existing narrowly scoped Node resolver-hook pattern from discovery/
+directions tests; do not change product bundler imports or omit postal assertions.
+Run the corrected current combined model inventory separately from the first
+failed attempt.
 
 **OG19 rendered-pagination measurement, 24 October 2026:** adding 21 records/
 21 revisions to the existing two-editor journey exceeded its available budget;
@@ -1664,6 +1841,8 @@ current final/shared acceptance and its limits belong to the OG07 record.
 
 ## CP-028: Distinguish supervisor and engine endpoints
 
+**CP-028 actual-region pin-owner recurrence, 26 October 2026:** the first actual pilot completed native tiles/routing but its host harness looked for a Nominatim image in P02's graph/tile image inventory. That owner has no such entry; the first run retains `KeyError` at `evidence/P04/actual-region-runs/20261025T184642.157225Z/report.json`. Read the existing `config/searchindex/candidate-v1.json` pin. The next report verifies completed source/output/native-state hashes before reusing only the passing build stages; search executes fresh. No source gate or worker policy changes.
+
 **OG07 browser-ingress recurrence, 25 October 2026:** the first live workspace
 listener returned 200 inside its container, but Docker reported `8781/tcp: []`
 on the internal-only network and host readiness expired. The [first attempt](../../evidence/P13/release-composition-runs/20261025T050506.364777Z/report.json)
@@ -1747,3 +1926,159 @@ only original pre-work snapshots and independently checks each declared input
 hash; the blocked row and its evidence remain unchanged. Both inventories and
 the refused recording remain retained under `evidence/P04/pbf-stream-baseline/`
 and `evidence/P04/pbf-stream-recording/`.
+
+**OG06 regional staging fixture recurrence, 25 October 2026 (CP-002):** the first
+read-only projection-reader test assumed two tagged features in the existing tiny
+fixture, which actually projects one. The retained
+[focused failure](../../evidence/P04/osm-stage-development/20261025T130527.846046Z/report.json)
+keeps exact source snapshots and output. Inspect authored fixture tags and the
+owning projection semantics before writing count expectations; retain the separate
+independent regional geometry/ID oracles and original producer tests. The owning
+OG06 staging record links current native verification and remaining engine gates.
+
+**OG06 fixture-overlap recurrence, 25 October 2026 (CP-009/018):** all nine small
+native OSM inventories passed, but their complete pre-existing-container guard
+failed during overlapping owned fixture runs. The
+[first attempt](../../evidence/P04/osm-input-runs/20261025T131242.469450Z/report.json)
+retains two disappeared IDs; exact ownership/cause remains unconfirmed. Serialize
+suites whose preservation baseline includes every pre-existing container against
+fixture teardown. The unchanged
+[serialized retry](../../evidence/P04/osm-input-runs/20261025T131813.436867Z/report.json)
+passes all nine inventories/20 commands and preservation. Do not drop missing IDs
+from the assertion or promote a likely teardown cause to an observed diagnosis.
+
+**OG06 cross-unit document continuation, 25 October 2026 (CP-006):** canonical
+preflight refused seven prior common-index hashes predating the independently
+completed city-preview note. Recover exact old bytes from an immutable snapshot
+plus its recorded diff, require the declared SHA-256, then review the document
+continuation explicitly. Preserve both owning units' notes and all historical
+proofs. [OG06's record](../../phased-plan/03_DataAndReleaseEngineering/OG06_DataIngestionAndQuality/implementation.md#regional-inactive-postgis-staging--25-october-2026-in-progress)
+retains the refused preflight, exact reconstruction and current verification.
+
+**OG06 shared-file validation recurrence, 25 October 2026 (CP-008/018):** after
+explicit source preservation entered the proof closure, the original execution
+validator repeatedly loaded/rehashed shared large resources and hit its existing
+240-second bound. Reuse the existing stat-keyed streaming observer across proofs,
+retain each path/schema/digest check and final stability verification, and measure
+the same command/deadline. Existing P00-T012/prerequisite cases cover cached/default
+refusal parity, single hashing of unchanged shared files and late-change refusal.
+[OG06's record](../../phased-plan/03_DataAndReleaseEngineering/OG06_DataIngestionAndQuality/implementation.md#final-validation-repair-same-regional-staging-slice)
+retains the first timeout, tooling contracts and exact current final verification.
+
+**OG06 nested-canonical-artifact recurrence, 25 October 2026 (CP-006):** a tooling
+continuation changed child scenario manifests while five P00 parent proofs still
+used their mutable paths as historical artifacts. The independent final audit
+correctly refused 16 changed child hashes. Snapshot exact old child bytes and
+relocate historical artifact references before publishing any canonical group;
+keep current child proofs and original statuses/commands distinct. The reusable
+`repair_osm_staging_recording.py` requires the declared old hashes, checks all
+updated closures before writes and retains previous parents/children and first
+failures. [Owning correction](../../phased-plan/03_DataAndReleaseEngineering/OG06_DataIngestionAndQuality/implementation.md#nested-historical-artifact-correction).
+
+**OG06 native-job quota recurrence, 25 October 2026 (CP-002):** the new tree quota
+fixture counted the independently authored `different-graph` payload as 14 bytes;
+it is 15. The retained focused failure at
+`evidence/P04/engine-job-development/20261025T142911.185519Z/report.json` precedes
+the corrected exact-boundary assertion. Preserve the unchanged disk guard and
+assert the literal's independent byte count before selecting a quota.
+
+**OG06 native-job teardown recurrence, 25 October 2026 (CP-009):** the first native
+inventory returned the independently expected 1,735 m route, then its fixture's
+five-second graceful native-service shutdown expired. The retained first attempt
+at `evidence/P04/engine-job-runs/20261025T143122.135961Z/report.json` distinguishes
+actual successful route output from failed teardown. Bound fixture termination,
+then kill and wait for its owned process. Retain the first failure; do not mark
+the whole inventory passed or lengthen application request deadlines.
+
+**OG06 native-child fixture lifecycle, 25 October 2026 (CP-013):** externally
+observing a child's readiness file did not synchronize Go's `Cmd.Start` descriptor
+read with the test's simulated parent `os.File.Close`; race detection refused the
+fixture at `evidence/P04/engine-job-runs/20261025T143239.135472Z/report.json`.
+Use the operational post-start callback as the happens-before barrier before
+closing the parent's guard. The production owner retains its guard until native
+wait returns; preserve both child-lock inheritance and descendant cancellation
+assertions. The subsequent focused race inventory passes; earlier failure stays.
+
+**OG06 Planetiler sparse-sort recurrence, 25 October 2026 (CP-013/018):** the
+[first tile-job run](../../evidence/P04/tile-job-runs/20261025T155211.607239Z/report.json)
+observes/kills actual Java, then correctly rejects recovery when the native mmap
+sorter reserves a 259,500,714-byte sparse chunk under 128 MiB logical accounting.
+Zero allocated blocks and zero OOM counters distinguish this from ENOSPC/OOM.
+Inspect the pinned engine's storage implementation before selecting its recipe;
+use fixed `--mmap-temp=false` for this bounded disk-backed sort, retaining all
+budgets and failed files. Current native proof belongs to OG06; completion still
+means sealed engineering output, not cartographic/source/publication admission.
+
+**OG06 shared-concurrency recurrence, 25 October 2026 (CP-009/018):** the
+[tile batch's first shared gate](../../evidence/P13/pool-regressions/20261025T155932.284328Z/report.json)
+omitted the owner's recorded `GOMAXPROCS=4`. Unchanged area vertex-payload HTTP
+subcases hit five-second header limits and routing pool healthy mode 0 returns
+unavailable within its 100 ms context. The omission is observed; causation is
+unproved. Read and carry forward the actual prior command environment as well
+as its arguments. Preserve first CI/lifecycle failures, retry the two unchanged
+methods, then the same full gate with the documented setting. Do not lengthen
+application/test deadlines or treat 213 partial passes as full acceptance.
+
+**OG06 cleanup process-classification recurrence, 25 October 2026 (CP-009/013/018):**
+user-requested disk reclamation first refuses inert P02 preview servers and
+bundled Node tool workers as active builds. Preserve both failed zero-change
+receipts; inspect exact executable/module/document-root identities, then share a
+narrow process classifier between cache/image and APFS cleanup. Only exact
+loopback preview roots and hash-pinned bundled temporary tool entrypoints are
+exempt; real project jobs, changed/unknown runtimes and open files remain guarded.
+A second pilot launch overlapped its read-only audit and correctly refused;
+serialize audit and mutation. The serialized pilot/full runs and all 15 native
+maintenance safety methods pass. Exact records are under
+`evidence/maintenance/build-reclaim-development/20261025T162315.297005Z/` and
+`evidence/maintenance/build-reclaim-runs/20261025T163102.101331Z/` /
+`20261025T163205.982661Z/`. No preview, evidence, source, toolchain or unrelated
+resource is removed, and no broader scratch deletion follows.
+
+
+## CP-031: Treat resource filenames as literal paths
+
+**Observed, OG02, 26 October 2026:** a supplemental preservation selection used `rglob(filename)` for the uploaded PDF name containing `[Dataset Metadata]`. Glob bracket syntax omitted the literal upload, although its immutable original copy was checked. The receipt's exact `upload_path` includes that file; a literal-path recheck verifies it and expands the supplemental receipt from four to five paths. The independent owned-name control in `evidence/P13/public-composition-development/20261025T183550.941477Z/literal-filename-control.json` observes zero glob matches and a present literal path.
+
+**Prevention:** use publisher/intake receipt paths directly for known resource names; do not interpret them as search patterns. Check the complete expected path inventory as well as individual hashes. Source bytes and receipt/admission distinctions remain unchanged; source acceptance is not inferred from preservation.
+
+
+## CP-032: Keep parsed options separate from command arguments
+
+**Observed, 26 October 2026:** adding `--source-candidate` to the postal wrapper
+stored parsed options in `args`, then an existing Docker argv list shadowed that
+name. All native assertions passed, but the wrapper failed its final inventory
+with `AttributeError: list has no attribute source_candidate`. Retain
+`evidence/P04/postal-import-runs/20261026T021230.069334Z/report.json`. Rename
+the parsed namespace to `options`; keep native argv separate. Verify the complete
+wrapper, including inventory, preservation and cleanup, before accepting a run.
+The unchanged native assertions remain mandatory in the final separate rerun.
+
+## CP-033: Release completed test resources and scratch
+
+**Observed, OG04, 26 October 2026:** the Mac had ~13 GiB free and ~19 GiB swap
+on 16 GiB RAM. Two private controls fixtures survived 41 hours after interruption
+without a final receipt; 86 successful hygiene exports occupied ~4.6 GiB. The
+cleanup audit also refused the entire Go cache because it held two canonical
+proof inputs, leaving unrelated disposable entries pinned. Active Food Delivery
+Java jobs were separately observed and explicitly left running by the user;
+these observations do not establish a MapsService application request-path leak.
+
+**Fix and prevention:** use the existing owned process-group supervisor and
+TERM/INT handler so cancellation reaches fixture teardown. Delete a successful
+verified hygiene export at completion, retaining its checksum/inspection/logs;
+keep failed/interrupted/changed outputs. At an idle boundary inspect exact old
+owned fixture labels/runtime/protection before graceful stop/removal. Preserve
+individual proof-referenced cache files and parents while removing unrelated
+cache entries. Successful old exports require passed receipts, exact current
+hashes, no canonical/mount/open references and no symlinks. Never global-prune
+Docker, erase evidence or interrupt other projects to relieve pressure.
+
+**Verification:** existing maintenance/foundation suites include the new
+selection/refusal cases and actual TERM/finally child teardown. The five-case
+native hygiene run `evidence/P03/repository-hygiene/20261026T062713.514412Z/report.json`
+passes and its successful export is absent. The final-source native run at
+`evidence/P03/repository-hygiene/20261026T063917.898089Z/report.json` also passes
+after closing the daemon-create/CLI-return cancellation interval. First audit failure, baseline host
+metrics, exact commands, cleanup receipts and preservation checks belong to
+`evidence/maintenance/performance-review/20261026T061650.488330Z/` and OG04's
+implementation record. No original scenario/unit/production gate is promoted.

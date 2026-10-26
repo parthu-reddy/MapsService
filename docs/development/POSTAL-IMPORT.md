@@ -80,3 +80,13 @@ mutate/read serving fixtures. A repeated release conflicts and leaves prior
 rows intact; checkpointed job retries/idempotency belong to W05. Full quality,
 repair-review and drift workflows belong to W03; production release admission
 belongs to W06. Synthetic tests do not prove India coverage, rights or capacity.
+
+
+## Explicit selected-source derivatives — 26 October 2026
+
+The separate [selected-source adapter](POSTAL-SOURCE.md) now prepares bounded
+CSV/sample derivatives. `--source-derivatives` checks immediate parent objects
+and retains exact P01-derived manifests; the default importer remains
+original-only. This does not admit sources or establish geographic coverage.
+Failure diagnostics now use safe structured stderr records; stdout retains the
+existing typed JSON response. The native recorder captures the streams separately.

@@ -22,8 +22,11 @@ import (
 	"mapsservice.local/maps/internal/discovery"
 	"mapsservice.local/maps/internal/ingestion"
 	"mapsservice.local/maps/internal/platform/database"
+	"mapsservice.local/maps/internal/postal"
+	"mapsservice.local/maps/internal/postalgraph"
 	"mapsservice.local/maps/internal/releasegraph"
 	"mapsservice.local/maps/internal/releasepool"
+	"mapsservice.local/maps/internal/releasepostal"
 	"mapsservice.local/maps/internal/releases"
 	"mapsservice.local/maps/internal/releasesearch"
 	"mapsservice.local/maps/internal/releasetiles"
@@ -78,7 +81,7 @@ func compositionPath(t *testing.T, raw string) string {
 	return u.RequestURI()
 }
 
-func compositionManifest(t *testing.T, graph releasegraph.Context, index searchindex.Manifest, binding discovery.Binding) (releases.Manifest, map[string][]byte, map[string][]byte) {
+func compositionManifest(t *testing.T, graph releasegraph.Context, index searchindex.Manifest, binding discovery.Binding, postalBinding postal.Binding) (releases.Manifest, map[string][]byte, map[string][]byte) {
 	t.Helper()
 	components := map[string]releases.Ref{}
 	for _, kind := range []string{"coverage_source", "postal_source", "map_source", "search_source", "coverage", "postal", "adjacency", "tile_schema", "tiles", "glyphs", "sprite_json", "sprite_png", "style", "profiles", "graph", "templates", "metadata", "bindings", "controls", "search", "poi"} {
@@ -124,7 +127,11 @@ func compositionManifest(t *testing.T, graph releasegraph.Context, index searchi
 	// admission and national compatibility work is outside this native serving
 	// composition; the three adapter roots below remain independently real.
 	for _, kind := range []string{"coverage_source", "postal_source", "map_source", "search_source", "coverage", "postal", "adjacency", "templates", "metadata"} {
-		set(kind, []byte("synthetic fixture descriptor:"+kind), strings.HasSuffix(kind, "_source"))
+		payload := []byte("synthetic fixture descriptor:" + kind)
+		if kind == "coverage" || kind == "postal" || kind == "adjacency" {
+			payload, _ = json.Marshal(postalBinding)
+		}
+		set(kind, payload, strings.HasSuffix(kind, "_source"))
 	}
 
 	mapManifest, err := os.ReadFile("/tiles/snapshot/manifest.json")
@@ -257,16 +264,37 @@ func TestNativeReleaseComposition(t *testing.T) {
 		}
 		coverageManifests[role] = raw
 	}
-	postal, err := ingestion.ValidatePostal(ctx, coverageRoot, coverageManifests)
+	postalInput, err := ingestion.ValidatePostal(ctx, coverageRoot, coverageManifests)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := ingestion.StagePostal(ctx, admin, compositionReleaseID, postal); err != nil {
+	if _, err := ingestion.StagePostal(ctx, admin, compositionReleaseID, postalInput); err != nil {
 		t.Fatal(err)
 	}
 	must(`INSERT INTO spatial.postal_releases VALUES($1,'IN','synthetic',$1,$1,$1,true,true)`, compositionReleaseID)
 	must(`INSERT INTO spatial.postal_sources SELECT release_id,role,source_id,source_sha256,NULL,NULL FROM ingest.postal_sources WHERE release_id=$1`, compositionReleaseID)
 	must(`INSERT INTO spatial.postal_coverage SELECT release_id,region_id,purpose,canonical FROM ingest.postal_coverage WHERE release_id=$1`, compositionReleaseID)
+	// Separately authored postal read-model fixture near the native map. The
+	// original ingest sources remain untouched; metadata identifies this recipe.
+	recipe := []byte(`{"main":[77.59,12.965,77.61,12.985],"edge":[77.61,12.965,77.63,12.985],"corner":[77.61,12.985,77.63,13.005]}`)
+	must(`UPDATE spatial.postal_sources SET source_id='owned-composition-postal-'||role,source_sha256=$2 WHERE release_id=$1 AND role!='coverage'`, compositionReleaseID, compositionDigest(recipe))
+	for _, box := range []struct {
+		code       string
+		w, s, e, n float64
+	}{{"123456", 77.59, 12.965, 77.61, 12.985}, {"234567", 77.61, 12.965, 77.63, 12.985}, {"456789", 77.61, 12.985, 77.63, 13.005}} {
+		must(`INSERT INTO spatial.postal_codes VALUES($1,$2,'active',true,true)`, compositionReleaseID, box.code)
+		must(`INSERT INTO spatial.postal_boundaries VALUES($1,$2,ARRAY['owned-composition-'||$2],public.ST_Multi(public.ST_MakeEnvelope($3,$4,$5,$6,4326)))`, compositionReleaseID, box.code, box.w, box.s, box.e, box.n)
+	}
+	must(`INSERT INTO spatial.postal_codes VALUES($1,'345678','special',true,false)`, compositionReleaseID)
+	graphReport, err := postalgraph.Build(ctx, admin, compositionReleaseID)
+	if err != nil || graphReport.Status != "built" || len(graphReport.Relationships) != 3 {
+		t.Fatal("owned postal graph", err, graphReport.Status)
+	}
+	for _, pair := range graphReport.Relationships {
+		if pair.Low == "123456" && pair.High == "234567" && (pair.Relation != "EDGE_NEIGHBOUR" || pair.SharedBorderM < 2200 || pair.SharedBorderM > 2250) {
+			t.Fatal("independent 0.02 degree meridian oracle")
+		}
+	}
 	if err := discovery.BuildCandidate(ctx, admin, compositionReleaseID, compositionReleaseID, input, searchRoot); err != nil {
 		t.Fatal(err)
 	}
@@ -338,7 +366,15 @@ func TestNativeReleaseComposition(t *testing.T) {
 		t.Fatalf("candidate capabilities=%d %s", capabilityReply.Code, capabilityReply.Body.String())
 	}
 	graphContext := releasegraph.Context{GraphRelease: lease.GraphRelease, ProfileRelease: lease.ProfileRelease, CoverageSnapshot: candidateCapabilities.CoverageSnapshot, ProfileGate: gate.Release()}
-	manifest, descriptors, payloads := compositionManifest(t, graphContext, index, binding)
+	postalStore, err := postal.New(db, compositionReleaseID, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	postalBinding, err := postalStore.Binding(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	manifest, descriptors, payloads := compositionManifest(t, graphContext, index, binding, postalBinding)
 
 	graph, err := releasegraph.New(ctx, releasegraph.Config{
 		Manifest:    manifest,
@@ -371,10 +407,32 @@ func TestNativeReleaseComposition(t *testing.T) {
 		t.Fatal(err)
 	}
 	search, err := releasesearch.New(ctx, releasesearch.Config{
-		Manifest: manifest, Descriptors: map[string][]byte{"search": descriptors["search"], "poi": descriptors["poi"]}, Store: store, Native: discovery.Native{Root: searchRoot, Expected: index.Release},
+		Manifest: manifest, Descriptors: map[string][]byte{"search": descriptors["search"], "poi": descriptors["poi"]}, Store: store, Native: discovery.Native{Root: searchRoot, Expected: index.Release}, Postal: postalStore, PostalDescriptors: map[string][]byte{"coverage": descriptors["coverage"], "postal": descriptors["postal"], "adjacency": descriptors["adjacency"]},
 	})
 	if err != nil {
 		t.Fatal(err)
+	}
+	postalAdapter, err := releasepostal.New(ctx, releasepostal.Config{Manifest: manifest, Descriptors: map[string][]byte{"coverage": descriptors["coverage"], "postal": descriptors["postal"], "adjacency": descriptors["adjacency"]}, Store: postalStore})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Retained three-service configurations keep PIN dispatch explicitly
+	// unavailable; a typed nil pointer must not become a nonnil Postal interface.
+	withoutPostal, err := releasesearch.New(ctx, releasesearch.Config{Manifest: manifest, Descriptors: map[string][]byte{"search": descriptors["search"], "poi": descriptors["poi"]}, Store: store, Native: discovery.Native{Root: searchRoot, Expected: index.Release}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	absent := httptest.NewRecorder()
+	withoutPostal.Backend().Handler.ServeHTTP(absent, httptest.NewRequest("GET", "/search?q=pin:123456", nil))
+	if absent.Code != 503 {
+		t.Fatal("unconfigured postal dispatch", absent.Code)
+	}
+	withoutPostal.Backend().Close()
+	// The postal constructor rejects descriptors which cannot prove this exact
+	// model; no arbitrary callback can declare an unrelated model ready.
+	badPostal := map[string][]byte{"coverage": descriptors["coverage"], "postal": []byte(`{}`), "adjacency": descriptors["adjacency"]}
+	if _, err := releasepostal.New(ctx, releasepostal.Config{Manifest: manifest, Descriptors: badPostal, Store: postalStore}); err == nil {
+		t.Fatal("unbound postal descriptor accepted")
 	}
 	rawManifest, err := json.Marshal(manifest)
 	if err != nil {
@@ -397,7 +455,7 @@ func TestNativeReleaseComposition(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := manager.Warm(ctx, release, map[string]releasepool.Backend{"graph": graph.Backend(), "tiles": tiles.Backend(), "search": search.Backend()}); err != nil {
+	if err := manager.Warm(ctx, release, map[string]releasepool.Backend{"graph": graph.Backend(), "tiles": tiles.Backend(), "search": search.Backend(), "postal": postalAdapter.Backend()}); err != nil {
 		t.Fatal(err)
 	}
 	r.publish(release)
@@ -426,15 +484,44 @@ func TestNativeReleaseComposition(t *testing.T) {
 		Release  string            `json:"release"`
 		Services map[string]string `json:"services"`
 	}
-	if err := json.Unmarshal(contextReply.Body.Bytes(), &contextDocument); err != nil || contextDocument.Release != release || len(contextDocument.Services) != 3 {
+	if err := json.Unmarshal(contextReply.Body.Bytes(), &contextDocument); err != nil || contextDocument.Release != release || len(contextDocument.Services) != 4 {
 		t.Fatalf("context=%s err=%v", contextReply.Body.String(), err)
 	}
-	for _, service := range []string{"graph", "tiles", "search"} {
+	for _, service := range []string{"graph", "tiles", "search", "postal"} {
 		if contextDocument.Services[service] != base+"v1/sets/"+release+"/"+service+"/" {
 			t.Fatalf("context service %s=%q", service, contextDocument.Services[service])
 		}
 	}
 
+	postalReply := request(http.MethodGet, contextDocument.Services["postal"]+"123456", "", 200)
+	if !bytes.Contains(postalReply.Body.Bytes(), []byte(compositionReleaseID)) {
+		t.Fatal("postal pin missing")
+	}
+	request(http.MethodGet, contextDocument.Services["postal"]+"123456/geometry", "", 200)
+	request(http.MethodGet, contextDocument.Services["search"]+"search?q=pin:123456", "", 200)
+	request(http.MethodGet, contextDocument.Services["search"]+"search?q=lonlat:77.6,12.97", "", 200)
+	request(http.MethodGet, contextDocument.Services["postal"]+"123456/neighbors?include_geometry=true&format=geojson&limit=16", "", 200)
+	request(http.MethodGet, contextDocument.Services["postal"]+"123456?release_id=00000000-0000-4000-8000-000000000001", "", 409)
+	request(http.MethodPost, contextDocument.Services["postal"]+"123456", "", 405)
+	must(`UPDATE spatial.postal_codes SET status='unknown' WHERE release_id=$1 AND postal_code='123456'`, compositionReleaseID)
+	request(http.MethodGet, contextDocument.Services["postal"]+"123456", "", 503)
+	request(http.MethodGet, base+"v1/context", "", 503)
+	must(`UPDATE spatial.postal_codes SET status='active' WHERE release_id=$1 AND postal_code='123456'`, compositionReleaseID)
+	request(http.MethodGet, contextDocument.Services["postal"]+"123456", "", 200)
+	var originalGeometry string
+	if err := admin.QueryRow(ctx, `SELECT encode(public.ST_AsEWKB(canonical),'hex') FROM spatial.postal_boundaries WHERE release_id=$1 AND postal_code='123456'`, compositionReleaseID).Scan(&originalGeometry); err != nil {
+		t.Fatal(err)
+	}
+	must(`UPDATE spatial.postal_boundaries SET canonical=public.ST_Translate(canonical,1e-12,0) WHERE release_id=$1 AND postal_code='123456'`, compositionReleaseID)
+	request(http.MethodGet, contextDocument.Services["postal"]+"123456/geometry", "", 503)
+	must(`UPDATE spatial.postal_boundaries SET canonical=public.ST_GeomFromEWKB(decode($2,'hex')) WHERE release_id=$1 AND postal_code='123456'`, compositionReleaseID, originalGeometry)
+	must(`INSERT INTO spatial.postal_codes SELECT $1,(800000+g)::text,'active',false,false FROM generate_series(1,1000) g`, compositionReleaseID)
+	if _, err := postalStore.Binding(ctx); err == nil {
+		t.Fatal("oversized readiness model accepted")
+	}
+	must(`DELETE FROM spatial.postal_codes WHERE release_id=$1 AND postal_code>='800001'`, compositionReleaseID)
+	request(http.MethodGet, contextDocument.Services["postal"]+"123456/geometry", "", 200)
+	request(http.MethodGet, contextDocument.Services["postal"]+"resources", "", 404)
 	tileReply := request(http.MethodGet, compositionPath(t, tiles.TileJSONURL()), "", http.StatusOK)
 	if tileReply.Header().Get("X-Maps-Release") != release || !bytes.Contains(tileReply.Body.Bytes(), []byte("tiles")) {
 		t.Fatalf("tile release/body mismatch headers=%v body=%s", tileReply.Header(), tileReply.Body.String())

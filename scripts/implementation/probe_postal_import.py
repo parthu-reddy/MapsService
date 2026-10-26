@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Bounded Go postal domain imports against isolated native PostGIS."""
 from pathlib import Path
+import argparse
 import datetime
 import hashlib
 import io
@@ -18,6 +19,7 @@ from source_intake import ingest
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 
 def main():
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument("--source-candidate",type=Path);options=parser.parse_args()
     stamp=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
     run=ROOT/'evidence/P04/postal-import-runs'/stamp
     runtime=ROOT/'.tools/P04/postal-import'/stamp
@@ -36,6 +38,7 @@ def main():
     for d in ['internal/ingestion','internal/platform/database','cmd/maps-postal-import']:
         paths += [p for p in (ROOT/d).rglob('*') if p.suffix in {'.go','.sql'}]
     paths += [ROOT/'docs/development/POSTAL-IMPORT.md', *list((ROOT/'tests/fixtures/ingestion/postal').glob('*.json'))]
+    if options.source_candidate:paths.append(options.source_candidate.resolve())
     report['inputs_sha256']={str(p.relative_to(ROOT)):sha(p) for p in paths}
     sources={p:sha(ROOT/p) for p in ['Self-Hosted Maps Server Prompt.md','maps-deep-research-report.md']}
     started=client_started=False
@@ -78,6 +81,22 @@ def main():
             metadata=dict(source_id='p01-postal-'+role,synthetic=True,crs_declared='EPSG:4326')
             manifest,manifest_path=ingest(fixtures,metadata,io.BytesIO((fixtures/'postal'/(role+'.json')).read_bytes()))
             (fixtures/('postal-'+role+'-manifest.json')).write_bytes(manifest_path.read_bytes())
+        if options.source_candidate:
+            candidate=json.loads(options.source_candidate.read_text())
+            if candidate['status']!='prepared' or candidate['production_admitted'] is not False:raise ValueError('source candidate precondition')
+            shutil.copyfile(options.source_candidate,fixtures/'source-candidate.json')
+            for role in ['directory','boundaries']:
+                body=candidate['derived_json'][role].encode()
+                # These are explicitly engineering derivatives of the pinned
+                # parent/sample, with their lineage retained in the parent run.
+                parent=candidate['parents'][role]
+                parent_path=(ROOT/parent['path']).resolve()
+                if not parent_path.is_relative_to(ROOT) or sha(parent_path)!=parent['sha256']:raise ValueError('source parent drift')
+                with parent_path.open('rb') as original:
+                    ingest(fixtures,dict(source_id='selected-parent-'+role,synthetic=False,crs_declared='EPSG:4326',expected_sha256=parent['sha256']),original,max_bytes=32<<20)
+                manifest,mp=ingest(fixtures,dict(source_id='selected-source-'+role,synthetic=False,crs_declared='EPSG:4326'),io.BytesIO(body),kind='derived',parent_sha256=parent['sha256'])
+                (fixtures/('source-'+role+'-manifest.json')).write_bytes(mp.read_bytes())
+            report['scope']+=' Selected actual-source sample/CSV derivatives are also staged inactive with synthetic engineering coverage only; no approved geographic coverage or source admission.'
         report['fixture_sha256']={str(p.relative_to(fixtures)):sha(p) for p in fixtures.rglob('*') if p.is_file()}
         compose=json.loads((ROOT/'deploy/compose.json').read_text())
         compose['services']={'database':compose['services']['database']};compose['services']['database']['labels']={'mapsservice.p04.run':stamp}
@@ -97,6 +116,7 @@ def main():
         for src,dst in [(runtime/'postal.test','/postal.test'),(runtime/'maps-postal-import','/maps-postal-import'),(private,'/secrets'),(fixtures,'/fixtures')]:args+=['--mount','type=bind,src='+str(src)+',dst='+dst+',readonly']
         call('native-integration',args+[image,'/postal.test','-test.v','-test.run','^TestNativePostalImport$','-test.timeout','110s'],timeout=125)
         cases=['P04T008DistinctEntitiesAndProvenance','P04T009DuplicateIDsAndLegitimateSameCode','P04T012HoleIslandAndSourcePrecision','P04T015WholeShapeCoverage','P04T016CoveragePointSemanticsAndPurpose','DomainCRSAndMalformedRecords','InvalidNativeGeometryRollsBackEntireBatch','CandidatePermissionsAndRepeatPreservation','P01PostalManifestCompatibility','CoverageUnionAcrossSeparateRegions']
+        if options.source_candidate:cases.append('SelectedActualSourceCandidate')
         output=(run/'native-integration.stdout').read_text()
         if any('--- PASS: TestNativePostalImport/'+c+' (' not in output for c in cases):raise ValueError('incomplete native cases')
         report['cases_passed']=cases

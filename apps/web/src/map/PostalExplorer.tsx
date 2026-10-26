@@ -1,9 +1,10 @@
+import type {ReleaseClient} from './release';
 import {useEffect,useRef,useState} from 'react';
 import type {Map as MapGL,GeoJSONSource} from 'maplibre-gl';
 import {type PublicSelection,RequestEpoch} from './model';
 import {borderLength,bounds,checkCode,checkGeometry,checkPage,PAGE_SIZE,postalMessages,postalRequest,validPIN,type PostalCode,type PostalFeature,type PostalPage} from './postal';
 
-export function PostalExplorer({map,coordinatePicking,onStartPointPick,onSelection,restore,requestedPIN}:{map:MapGL|null;coordinatePicking:boolean;onStartPointPick:()=>void;onSelection?:(value:PublicSelection['pin'])=>void;restore?:PublicSelection['pin'];requestedPIN?:{code:string;sequence:number}|null}){
+export function PostalExplorer({map,coordinatePicking,onStartPointPick,onSelection,restore,requestedPIN,release}:{release?:ReleaseClient;map:MapGL|null;coordinatePicking:boolean;onStartPointPick:()=>void;onSelection?:(value:PublicSelection['pin'])=>void;restore?:PublicSelection['pin'];requestedPIN?:{code:string;sequence:number}|null}){
  const [input,setInput]=useState(''),[corners,setCorners]=useState(!!restore?.corners),[picking,setPicking]=useState(false),[busy,setBusy]=useState(false);
  const [message,setMessage]=useState('Search a six-digit PIN to explore its boundary and exact neighbours.'),[target,setTarget]=useState<PostalCode|null>(null),[geometry,setGeometry]=useState<PostalFeature|null>(null),[page,setPage]=useState<PostalPage|null>(null),[features,setFeatures]=useState<PostalFeature[]>([]),[matches,setMatches]=useState<string[]>([]);
  const epoch=useRef(new RequestEpoch()),controller=useRef<AbortController|null>(null),current=useRef({geometry,features}),actions=useRef({select:(_code:string)=>{},point:(_lon:number,_lat:number)=>{}}),fit=useRef(false);
@@ -16,24 +17,24 @@ export function PostalExplorer({map,coordinatePicking,onStartPointPick,onSelecti
   const {signal,token}=begin();reset();setInput(code);setPicking(false);setMessage('Loading postal boundary and neighbours…');
   if(!validPIN(code)){setMessage('Enter exactly six ASCII digits for an Indian PIN.');setBusy(false);return;}
   try{
-   const t=checkCode(await postalRequest<PostalCode>(code,new URLSearchParams(),signal),code);if(!active(token))return;if(expectedRelease&&t.release.release_id!==expectedRelease)throw Error('The selected postal release changed. Search the PIN again.');setTarget(t);onSelection?.({code,release:t.release.release_id,corners:include});
+   const t=checkCode(await postalRequest<PostalCode>(code,new URLSearchParams(),signal,release),code);if(!active(token))return;if(expectedRelease&&t.release.release_id!==expectedRelease)throw Error('The selected postal release changed. Search the PIN again.');setTarget(t);onSelection?.({code,release:t.release.release_id,corners:include});
    if(!t.geometry_available){setMessage(postalMessages.GEOMETRY_UNAVAILABLE);return;}
-   const g=checkGeometry(await postalRequest<PostalFeature>(code+'/geometry',new URLSearchParams({release_id:t.release.release_id}),signal),code,t.release.boundary_release_id);if(!active(token))return;setGeometry(g);fit.current=!expectedRelease;
+   const g=checkGeometry(await postalRequest<PostalFeature>(code+'/geometry',new URLSearchParams({release_id:t.release.release_id}),signal,release),code,t.release.boundary_release_id);if(!active(token))return;setGeometry(g);fit.current=!expectedRelease;
    if(!t.dataset_complete||t.state==='INCOMPLETE_DATASET'){setMessage(postalMessages.INCOMPLETE_DATASET);return;}
-   const p=checkPage(await postalRequest<PostalPage>(code+'/neighbors',pageParams(t,include),signal),t);if(!active(token))return;
+   const p=checkPage(await postalRequest<PostalPage>(code+'/neighbors',pageParams(t,include),signal,release),t);if(!active(token))return;
    if(!include&&p.features.some(f=>f.properties.relation==='POINT_CONTACT'))throw Error('Unexpected corner contacts. Retry the search.');
    setPage(p);setFeatures(p.features);setMessage(p.state==='COMPLETE_EMPTY'?postalMessages.COMPLETE_EMPTY:'Postal boundary and exact neighbours loaded.');
   }catch(error){if(active(token)){onSelection?.(undefined);setTarget(null);setGeometry(null);setPage(null);setFeatures([]);setMessage(error instanceof Error?error.message:'Postal data is unavailable. Retry the search.');}}
   finally{if(active(token))setBusy(false);}
  }
  async function more(){if(!target||!page?.next_cursor)return;const t=target,old=page,loaded=features,{signal,token}=begin();
-  try{const next=checkPage(await postalRequest<PostalPage>(t.postal_code+'/neighbors',pageParams(t,corners,old.next_cursor!),signal),t,old);if(!active(token))return;
+  try{const next=checkPage(await postalRequest<PostalPage>(t.postal_code+'/neighbors',pageParams(t,corners,old.next_cursor!),signal,release),t,old);if(!active(token))return;
    const all=[...loaded,...next.features];if(new Set(all.map(f=>f.id)).size!==all.length||all.length>next.total_count||(!next.next_cursor&&all.length!==next.total_count)||next.next_cursor===old.next_cursor)throw Error('Postal pages are inconsistent. Retry the search.');
    setPage(next);setFeatures(all);setMessage('More exact neighbours loaded.');
   }catch(error){if(active(token)){setPage(null);setFeatures([]);setMessage(error instanceof Error?error.message:'Postal neighbours are unavailable.');}}finally{if(active(token))setBusy(false);}
  }
  async function point(lon:number,lat:number){const {signal,token}=begin();reset();setPicking(false);setMessage('Looking up postal coverage at this point…');
-  try{const p=await postalRequest<{state:string;matches:{postal_code:string}[];ambiguous:boolean}>('at-point',new URLSearchParams({lon:String(lon),lat:String(lat)}),signal);if(!active(token))return;
+  try{const p=await postalRequest<{state:string;matches:{postal_code:string}[];ambiguous:boolean}>('at-point',new URLSearchParams({lon:String(lon),lat:String(lat)}),signal,release);if(!active(token))return;
    if(!Array.isArray(p.matches)||p.matches.length>128||p.matches.some(m=>!validPIN(m.postal_code)))throw Error('Invalid postal point result.');
    if(p.matches.length===1&&!p.ambiguous&&p.state==='MATCH'){void select(p.matches[0].postal_code);return;}
    setMatches(p.matches.map(m=>m.postal_code));setMessage(p.ambiguous?'This point touches multiple postal boundaries. Choose a PIN below.':(p.state==='COMPLETE_EMPTY'?'No postal boundary matches this point in the complete release.':postalMessages[p.state])??'No postal boundary matches this point in the complete release.');

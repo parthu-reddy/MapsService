@@ -1,3 +1,4 @@
+import {publicJSON,type ReleaseClient} from './release';
 import type {Feature,MultiPolygon,Polygon} from 'geojson';
 import type {components} from '../api-schema';
 export type PostalCode=components['schemas']['PostalCode'];
@@ -31,10 +32,10 @@ export function bounds(features:PostalFeature[]):[[number,number],[number,number
  const walk=(v:unknown):void=>{const a=v as unknown[];if(typeof a[0]==='number'){const [x,y]=a as number[];west=Math.min(west,x);east=Math.max(east,x);south=Math.min(south,y);north=Math.max(north,y);}else a.forEach(walk);};features.forEach(f=>walk(f.geometry.coordinates));return [[west,south],[east,north]];
 }
 export const postalMessages:Record<string,string>={UNKNOWN_POSTAL_CODE:'This PIN is unknown in the selected directory.',GEOMETRY_UNAVAILABLE:'This PIN is known, but its boundary is unavailable. Neighbours cannot be determined.',INCOMPLETE_DATASET:'Postal coverage is incomplete. A missing result cannot mean there are no neighbours.',COMPLETE_EMPTY:'No exact neighbours in this complete postal release.',OUT_OF_COVERAGE:'This point is outside supported postal coverage.',DATA_RELEASE_UNAVAILABLE:'Postal data is not available yet.',POSTAL_UNAVAILABLE:'Postal data is temporarily unavailable. Retry the search.',ADJACENCY_UNAVAILABLE:'The neighbour graph is unavailable. Retry the search.',RELEASE_MISMATCH:'The postal release changed. Retry the search.',TOO_COMPLEX:'This boundary page is too complex to display. Try an individual PIN.'};
-export async function postalRequest<T>(path:string,params:URLSearchParams,signal:AbortSignal):Promise<T>{
- const response=await fetch(import.meta.env.BASE_URL+'api/v1/countries/IN/postal-codes/'+path+(params.size?'?'+params:''),{signal,credentials:'omit',headers:{Accept:'application/geo+json, application/json'}});
- const raw=await response.text();if(raw.length>1048576)throw Error('Postal response exceeds the display budget.');
- const value=JSON.parse(raw);
+export async function postalRequest<T>(path:string,params:URLSearchParams,signal:AbortSignal,release?:ReleaseClient):Promise<T>{
+ const suffix=path+(params.size?'?'+params:'');
+ const response=release?await release.fetch('postal',suffix,signal):await fetch(import.meta.env.BASE_URL+'api/v1/countries/IN/postal-codes/'+suffix,{signal,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{Accept:'application/geo+json, application/json'}});
+ const value=await publicJSON(response,1048576);
  if(!response.ok)throw Error(postalMessages[value?.error?.code]??'Postal data is unavailable. Retry the search.');
  return value as T;
 }

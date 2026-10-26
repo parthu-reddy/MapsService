@@ -12,7 +12,7 @@ import (
 )
 
 func configuration() Config {
-	return Config{Version: 1, Mode: "engineering", Listen: "127.0.0.1:8780", PublicURL: "https://maps.example/maps-service/", WebDirectory: "/web", DatabaseFile: "/secrets/dsn", CursorKeyFile: "/secrets/key", DescriptorsDirectory: "/descriptors", GraphDirectory: "/graph", GraphEngineURL: "http://engine:8002", ProfileCorpusFile: "/corpus.json", CoverageRelease: "00000000-0000-4000-8000-000000000001", MapDirectory: "/map", AssetsDirectory: "/assets", MartinURL: "http://martin:3000", SearchDirectory: "/search", DiscoveryRelease: "00000000-0000-4000-8000-000000000001"}
+	return Config{Version: 1, Mode: "engineering", Listen: "127.0.0.1:8780", PublicURL: "https://maps.example/maps-service/", WebDirectory: "/web", DatabaseFile: "/secrets/dsn", CursorKeyFile: "/secrets/key", DescriptorsDirectory: "/descriptors", GraphDirectory: "/graph", GraphEngineURL: "http://engine:8002", ProfileCorpusFile: "/corpus.json", CoverageRelease: "00000000-0000-4000-8000-000000000001", PostalRelease: "00000000-0000-4000-8000-000000000001", MapDirectory: "/map", AssetsDirectory: "/assets", MartinURL: "http://martin:3000", SearchDirectory: "/search", DiscoveryRelease: "00000000-0000-4000-8000-000000000001"}
 }
 
 func TestStartupConfigurationAndPrivateFailure(t *testing.T) {
@@ -21,6 +21,21 @@ func TestStartupConfigurationAndPrivateFailure(t *testing.T) {
 	if _, err := decode(raw); err != nil {
 		t.Fatal(err)
 	}
+	analysis := &AnalysisConfig{MatrixURL: "http://matrix:8002", IsochroneURL: "http://isochrone:8002", MatchURL: "http://match:8002", OptimiseURL: "http://optimise:8002"}
+	c.Analysis = analysis
+	enabled, _ := json.Marshal(c)
+	if _, err := decode(enabled); err != nil {
+		t.Fatal("complete isolated analysis configuration refused", err)
+	}
+	for _, endpoint := range []string{"", "http://engine:8002/", "http://MATRIX:8002", "http://matrix:8002?", "http://user:secret@worker:8002", "https://worker:8002", "http://worker:8002/private"} {
+		copy := *analysis
+		copy.MatchURL = endpoint
+		c.Analysis = &copy
+		if c.validate() == nil {
+			t.Fatal("invalid/shared analysis endpoint accepted")
+		}
+	}
+	c.Analysis = nil
 	for name, raw := range map[string][]byte{"duplicate": append([]byte(`{"mode":"production",`), raw[1:]...), "unknown": append([]byte(`{"unexpected":true,`), raw[1:]...), "trailing": append(append([]byte{}, raw...), []byte("{}")...), "oversized": bytes.Repeat([]byte(" "), 32769), "null": []byte("null")} {
 		t.Run(name, func(t *testing.T) {
 			if _, err := decode(raw); err == nil {
@@ -28,7 +43,7 @@ func TestStartupConfigurationAndPrivateFailure(t *testing.T) {
 			}
 		})
 	}
-	for _, mutate := range []func(*Config){func(c *Config) { c.Mode = "production" }, func(c *Config) { c.Listen = ":8780" }, func(c *Config) { c.PublicURL = "http://public.example/" }, func(c *Config) { c.PublicURL = "https://maps.example/%2e/" }, func(c *Config) { c.DatabaseFile = "relative" }} {
+	for _, mutate := range []func(*Config){func(c *Config) { c.PostalRelease = "" }, func(c *Config) { c.Mode = "production" }, func(c *Config) { c.Listen = ":8780" }, func(c *Config) { c.PublicURL = "http://public.example/" }, func(c *Config) { c.PublicURL = "https://maps.example/%2e/" }, func(c *Config) { c.DatabaseFile = "relative" }} {
 		v := c
 		mutate(&v)
 		if v.validate() == nil {

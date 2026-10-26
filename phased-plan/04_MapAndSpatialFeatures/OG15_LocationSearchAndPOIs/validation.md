@@ -818,3 +818,15 @@ packaging checks in a frozen source composition. Current discovery/database
 inputs match that composition; shared dependency canaries stay unchanged.
 Foreign in-progress routing code is retained at its recorded snapshot and
 does not receive a current whole-workspace acceptance claim.
+
+
+## Reviewed 64-job continuation — 26 October 2026 (bounded verification)
+
+Applicable work: J25–J36/J58: distinct-ID page bounds, exact UTF-8 byte boundary, aggregate geometry count, honest unavailable relation geometry, provenance/uncertainty/label/address/cursor checks and detail drift. Corrected self-matching lexical ID fixtures follow the existing 19-digit API.
+
+Current 43-method Node inventory and eight synthetic-workspace cells plus shared
+CI/lifecycle/packaging pass; exact commands, input/artifact hashes and retained
+first failure are in `evidence/planning/small-agent-64-integration/20261026T025439.802214Z`.
+Complete original scenarios below/above remain at their prior outcomes. Final
+source/canonical integrity is recorded separately; this adds no native/actual
+source/India/device/operator/production or whole-unit acceptance.

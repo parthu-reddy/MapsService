@@ -1,5 +1,294 @@
 # Implementation progress
 
+## Host slowdown and post-test cleanup — verified bounded fixes (26 October 2026)
+
+The host audit observed 97% disk usage (~13 GiB free), ~19 GiB swap on 16 GiB
+RAM, active Food Delivery Java jobs and two 41-hour orphaned MapsService controls
+fixtures. The user explicitly left Food Delivery running. No MapsService
+application request-path CPU leak is established by these observations.
+
+Controls/hygiene runners now use owned process-group cancellation and fixture
+teardown; attempted hygiene resource ownership is registered before Docker can
+create it. Successful verified hygiene exports are deleted automatically, with
+their hashes/inspection/logs retained. The idle cleaner preserves individual
+proof-referenced cache files while clearing unrelated cache entries and can
+remove exact old successful unused exports and verified private test orphans.
+
+The main cleanup removes 86 successful exports, ten schema dependency installs,
+unreferenced cache entries, two orphaned containers/their anonymous test volume
+and three unused old project images. Disposable filesystem allocation totals
+~8.8 GiB; actual host free-space changes also include continuing external work
+and swap. Samples reach 30–31 GiB free and ~11–12 GiB swap; values continue to
+vary while Food Delivery runs. Three intentional map preview containers remain.
+
+Seventeen maintenance and ten foundation methods pass, including actual TERM/
+finally child teardown. The five-case native hygiene inventory passes on final
+source, with GOMAXPROCS=2 and its export absent. Contract checks, original source/
+upload/protected-cache preservation and 151 unchanged recorded manifest files
+pass. Failed exports and earlier failures remain. Final receipt and exact commands:
+`evidence/maintenance/performance-review/20261026T061650.488330Z/report.json`.
+OG04 whole-unit, application/native-source/India/device/operator/production
+acceptance and the maps-first stage remain unchanged.
+
+## Current combined session — native/shared checks and canonical reconciliation verified (26 October 2026)
+
+The shared batch connects catalogue dispatch to the bounded native builder and
+actual graph-review queue, with distributed session claims, current original
+actor/generation fences, deterministic plan/evidence receipts, cancellation and
+actual database/process restart replay. The public configured host exposes
+release-pinned analyses and supports prior/current compiled process overlap.
+Approved typed exclusion/preference/vehicle policies now reach native directions
+and matrices through the existing opaque compiler and pinned protobuf bindings.
+Current withdrawal and pinned in-flight policy tests pass. Matching/isochrones
+explicitly refuse essential rules they cannot enforce.
+
+The distinct 25-by-25 matrix measures **1.69 seconds** with the same exact hashes,
+source access and whole-path checks on a shared read-only Linux graph volume.
+This is the declared tiny fixture/storage configuration, not national capacity.
+Host-bind measurements and the unchanged-deadline timeout remain separate.
+Native/focused/catalogue/rebinding aggregate:
+`evidence/P13/combined-integration-runs/20261026T042849.422181Z/report.json`.
+Root/subpath Chromium/Firefox, prior/current binaries, shared CI, eight lifecycle and five packaging cases pass. All 150 canonical proofs reconcile with exact historical bytes retained. The final integrity receipt is linked from execution state and controls the metadata gate.
+
+The human's earlier Kaggle origin input was already provided. A new public
+version-1 ZIP member independently matches the exact original upload SHA-256;
+see OG02's kaggle-version-byte-confirmation-2026-10-26.md. No repeat upload or
+origin explanation is needed. Upstream terms/effective-date and full technical/
+geographic quality review remain separate. No source is admitted.
+
+Distributed release retention/reconstruction, complete product upgrade/migration
+acceptance, approved coverage/DEM/coastline, national budgets/builds and full
+original/unit/India/device/operator/production gates remain open. Identity and
+private product work stay deferred. No whole-unit completion is claimed.
+
+
+## Current checkpoint — reviewed 64 small jobs (26 October 2026)
+
+All 64 preparation jobs are reviewed: 60 patch jobs integrated with corrections,
+two implementation findings resolved, one configuration review verified and one
+already covered. Browser source IDs now match the existing 19-digit discovery
+contract; release context decoding/identity failures emit safe correlated logs.
+The original proposals, corrected fixtures and first postal Node import failure
+are preserved. No unique original assertion or acceptance gate was relaxed.
+
+Current combined models pass **43/43**; existing Chromium/Firefox workspace
+journeys pass **8/8** across root/subpath. Shared CI, eight lifecycle and five
+packaging cases pass. Exact commands and current/historical scope are retained
+in `evidence/planning/small-agent-64-integration/20261026T025439.802214Z`; execution `small_agent_64_integration`
+records final canonical reconciliation. Earlier native results are not rerun or
+promoted. Original sources, uploads, releases, resources, dependencies and full
+scenario states remain preserved. Source/India/device/operator/production and
+whole-unit gates remain open; identity/private work stays deferred.
+
+
+## Current checkpoint — selected postal adapter and actual catalogue review (26 October 2026)
+
+The Go postal adapter now reuses the verified selected boundary sample and scans
+the separate office CSV once: nine boundaries/14 parts and 81 matching offices
+stage inactive with exact source geometry/properties, unknown status and explicit
+derived-parent hashes. No held polygon dataset is parsed. Coverage remains a
+synthetic engineering fixture.
+
+The catalogue now has an actual graph-review bridge with candidate/target/proof/
+decision pins, current authority/admission checks before effects and replay, held
+subject locks and exact catalogue state after database/process restart. Resolution
+does not admit or publish a bundle. Eleven postal/eighteen graph native inventories,
+222 Go race methods, eight lifecycle and five packaging cases pass. All 18 uploads
+remain intact; first fixture/oracle/wrapper failures are retained.
+
+Reusable commands: `make postal-source-test`, `make catalogue-upgrade-test`.
+Canonical/final status: execution `postal_source_catalogue_review` and its
+final-evidence key; exact implementation/coverage belongs to OG06/OG07/OG18.
+Source/version/rights/quality and approved coverage, coastline/cartography, national
+build/India/operator/device/production/full original/whole-unit gates remain open.
+Authenticated publisher UI and private identity remain deferred; P13-W02/W06 keep
+their original admitted-source dependencies. No new upload or human action is due.
+
+
+## Current checkpoint — public postal/source detail and actual region (26 October 2026)
+
+The normal configured public map now includes postal exploration and canonical source-feature detail under the same immutable graph/tile/search/postal pin. PIN/coordinate dispatch, binary-exact bounded read-model/graph binding, live drift/admission/quota/descriptor guards and explicit unavailable states preserve read-only isolation. Opaque postal pagination survives actual process restart through a purpose-derived persistent private signing key. Four Chromium/Firefox root/subpath native journeys, 753 credential-free public requests, current selected synthetic/foundation checks, race CI, eight lifecycle and five packaging cases pass. First browser-launch failure remains separate.
+
+A separate actual Bengaluru pilot (12,035,420 bytes; 1,676,914 elements) passes native tiles/routing/search, three source route and POI canaries, complete 60-tile decoding and fresh search-dump restore. Native tile/routing measurements are 30.096/14.906 seconds; search reaches readiness in 121.854 seconds. First wrapper failure and exact completed-build reuse remain distinct. Outputs stay inactive; durable worker source policies are unchanged.
+
+Source research is reopened and completed with unresolved exact-version postal provenance/terms/quality. Current primary-source snapshots and the official directory download's HTTP 403 are retained; no restriction is bypassed and no production source is admitted. Exact remaining publisher/version evidence is documented in OG02 HumanResponsibility. All prior uploads/original documents/releases/resources and original scenario states remain preserved.
+
+Canonical/final status: execution public_postal_composition / public_postal_composition_final_evidence; see OG07, OG06 and OG02 records. Next continue dependency-ready publishing/upgrade-review and real-source adapter engineering. National/coastline/cartography/India/source/operator/device/production/full original/whole-unit gates remain open; identity/private work stays deferred.
+
+
+## Current checkpoint — combined search jobs and larger builds (25 October 2026)
+
+Durable native Nominatim jobs now reuse the existing bounded Go job runner with
+separate PostgreSQL scratch, exact source/recipe/binary pins, actual import kill
+and fresh-attempt recovery, immutable retries and native dump/canary/restore QA.
+One combined batch also measures larger synthetic routing, tile and search jobs.
+
+All **60** native inventories pass. Larger routing uses **269,400 elements** and
+independent three-route oracles; larger tiles use **672 elements / 257 tiles /
+163,840 archive bytes** with all 16 independent geometry oracles; larger search
+uses **12,100 places**, exact native canaries and new-cluster restore. Peaks are
+**344,375,296 / 182,788,096 / 459,137,024 bytes** under their declared one-CPU
+budgets. Search dumps retain separate actual hashes; no raw dump equality claim.
+The rejected 36-copy dense archive, initial source/ownership/quota failures and
+first shared routing-test failure remain separately retained.
+
+Current **216-method** Go race CI, **eight** lifecycle and **five** packaging cases
+pass. All **18** retained uploads/acquired files match prior hashes. Native tests
+share exact verified compiled prerequisites and reuse only current immutable
+reports; mutable attempts/databases remain isolated. Reusable command:
+`make search-scale-jobs-test`. See OG06 and execution `native_search_scale_batch`
+/ `native_search_scale_batch_final_evidence` for canonical/final outcomes.
+
+Next inspect dependency-ready public postal/canonical-feature product composition.
+Actual regional/national capacity, source/cartographic/publication/India/operator/
+device/production/full original/whole-unit gates remain open. Identity/private
+work and source follow-up stay deferred; no new upload is required.
+
+## Current checkpoint — four-item native tile job batch (25 October 2026)
+
+The existing Go engine-job runner now also builds inactive Planetiler candidates
+from verified regional PBF inputs with fixed Java/profile/schema/classpath pins.
+The batch verifies bounded build, actual process recovery, immutable retry/failure
+controls and every decoded tile against the existing independent basemap oracle.
+
+All **11** tile inventories pass in **79.445 s**. Fresh/recovered archives each
+contain **29 tiles / 36,864 bytes** with identical decoded semantics; peak worker
+memory is **179,859,456 bytes** under **1.5 GiB/one CPU**. All **nine** original
+Valhalla inventories, current **215-method** Go race CI, **eight** lifecycle and
+**five** packaging cases pass. Earlier native quota and shared/focused deadline
+failures remain separately retained; no assertion or timeout was weakened.
+
+The user's disk cleanup reclaims duplicate storage for **1,103** generated files,
+deletes the unreferenced npm cache and **eight** old unused build images. About
+**27 GiB** is free. Independent checks preserve exact reclaimed file hashes,
+all **150** prior canonical manifests, original documents, active preview paths
+and **18** uploads/acquired files. Existing tools/resources and other projects
+remain preserved; no global prune runs. See OG06 and execution `native_tile_jobs`
+/ `native_tile_jobs_final_evidence` for canonical/final status and cleanup receipts.
+Reusable command: `make tile-jobs-test`.
+
+Next: bounded Nominatim search-index jobs using its separate PostgreSQL lifecycle.
+Larger tile/search builds, source/national/operator/cartography/publication/India/
+device/production/full original/whole-unit gates remain open. Native output seals
+are not source/cartographic admission. Identity/private work and source follow-up
+stay deferred; no new upload is required.
+
+
+## Current checkpoint — four-item regional engine batch (25 October 2026)
+
+The existing native-job harness now verifies four related items together: a
+connected regional synthetic build, actual native kill/recovery and immutable
+graph integrity, native deadline/quota refusal with strict retry pins, and three
+independent routes across the completed graph. One prepared input and the same
+verified compiled workers serve the entire batch; mutable jobs remain isolated.
+
+All **11** native inventories pass in **53.452 s** on **150,080 elements / 99,904
+road segments / 199,808 references / 4,599,325 PBF bytes**. Recovered/fresh builds
+take **11.558/10.999 s** and preserve exact graph bytes. East/north/diagonal routes
+return **24,306 / 24,753 / 49,059 m** within independent geometry bounds. Peak
+worker memory is **267,878,400 bytes** under **768 MiB/one CPU**. Native deadline
+and disk-accounting refusals retain inactive failed attempts; the disk guard has
+measured polling overshoot and is not a filesystem reservation.
+
+The combined shared pass reuses exact-current **214-method** Go race CI, **eight**
+lifecycle and **five** packaging cases after source/artifact verification. This is
+reuse, not a new execution of those tests. All **18** uploads/acquired files match
+prior hashes. The first reuse-reader failure and negative reuse controls remain
+separate. See OG06 and execution `native_engine_regional_batch` /
+`native_engine_regional_batch_final_evidence` for canonical/final status.
+Reusable command: `make engine-regional-jobs-test`.
+
+Next inspect native tile/search job adapters and group four dependency-ready
+items before shared validation. One synthetic grid does not establish actual
+regional/national capacity, source/India coverage, publication, operator/device/
+production/full original/whole-unit acceptance. No national build or browser
+journey ran; identity/private work and source follow-up remain deferred. No new
+upload is required.
+
+
+## Current checkpoint — bounded native engine jobs (25 October 2026)
+
+The new Go `maps-engine-build` worker consumes verified regional PBF inputs and
+runs hash-pinned Valhalla tools into separate inactive attempt directories.
+Durable checksummed events and exact native-output seals support recovery:
+interrupted native builds retain their partial attempt and rebuild in a new one;
+completed builds and retries reuse verified bytes. Workspace locks remain held
+by executing native children. Deadlines, cancellation, input/policy/engine pins,
+file/disk/attempt limits and safe correlated diagnostics preserve isolation.
+
+Nine native inventories pass in **18.098 s**, including an observed native child
+and actual container/cgroup kill, attempt-2 recovery, exact fresh/resumed graph
+bytes, completed retry, corruption/identity/no-clobber refusals, an independent
+**1,735 m** route and actual **8 KiB** tmpfs exhaustion. Maximum observed worker
+peak is **55,750,656 bytes** under **768 MiB/one CPU** on the tiny synthetic network.
+Current **214** Go race methods (43.069 s), **eight** lifecycle and **five** packaging
+cases pass. All first fixture/race/teardown/control failures remain separate;
+compiled focused prerequisites are reused only after exact source/binary/log
+verification. All **18** retained uploads/acquired files match prior hashes.
+See OG06 and execution `native_engine_jobs` / `native_engine_jobs_final_evidence`
+for canonical/final status. Reusable command: `make engine-jobs-test`.
+
+Next: measure regional-size Valhalla builds, then inspect native tile/search job
+adapters. Current measurements cover the tiny native job only; recovery does not
+resume Valhalla's internal stages. National/source/operator admission, coastline/
+cartography/publication, India/device/production/full original/whole-unit gates
+remain open. No national build or browser journey ran. Identity/private work and
+source follow-up stay deferred; no new upload is required.
+
+
+## Current checkpoint — regional inactive PostGIS staging (25 October 2026)
+
+The Go staging worker streams verified regional projection files into separate
+inactive PostGIS candidates. Bounded SQL chunks commit features and row/offset/
+prefix checkpoints atomically. Killed workers resume; completed retries preserve
+rows, and incomplete candidates remain hidden from completed technical reads.
+Quotas, invalid geometry, timeout/cancellation, safe logs and ingest-only grants
+retain source and serving isolation. Original small store limits remain.
+
+Seven native/restart inventories pass in **88.715 s**, with **120,002** exact
+features per fresh/resumed candidate, independent geometry/Unicode/grade checks,
+actual Bengaluru coordinates and exact payload/geometry after database restart.
+Client peak is **121,151,488 bytes** under **256 MiB/one CPU**. Six database
+inventories at 27 migrations, nine small native groups/20 commands, **207** Go
+race methods, **eight** lifecycle and **five** packaging cases pass. The first
+fixture-count failure and overlapping-container preservation refusal remain
+separate; the serialized small-input retry passes. See OG06's implementation
+record and execution `osm_regional_staging` for canonical/final status.
+
+Next: resumable native engine build jobs under measured regional budgets.
+National/source/operator admission, coastline/full basemap, publication, India/
+device/production/full original/whole-unit gates remain open. Storage accounting
+is not a filesystem reservation. No national import/build or new browser journey
+ran; identity/private work and source follow-up stay deferred. No upload required.
+
+
+## Current checkpoint — regional owned-feature projection (25 October 2026)
+
+The Go regional worker now projects owned public features through a disk coordinate
+index and a checkpointed second PBF pass. It reuses the small adapter's exact
+feature/config policy, verifies prepared inputs before mutation and completion,
+and retains immutable IDs, Unicode, ordered geometry and unsupported relations.
+Combined disk budgets, process ownership, cancellation, no-clobber retry and safe
+correlated failures preserve inactive outputs.
+
+Seven existing preparation and seven new native projection inventories pass in
+**45.574 s**, including **120,002** independent feature/geometry checks, an actual
+process kill after **8,000** committed features, exact fresh/resumed output,
+retained Bengaluru coordinates and actual ENOSPC. Maximum worker peak is
+**88,104,960 bytes** under **256 MiB/one CPU**. See [OG06's record](phased-plan/03_DataAndReleaseEngineering/OG06_DataIngestionAndQuality/implementation.md#regional-disk-backed-owned-feature-projection--25-october-2026-in-progress)
+and execution `osm_owned_projection` / `osm_owned_projection_final_evidence`
+for current canonical/final status. Nine existing small native groups/20 commands,
+current **204-method** Go race CI, **eight** lifecycle and **five** packaging cases
+pass. First HTTP-deadline/whole-race-command timeout attempts and the unchanged
+focused/fresh bounded-concurrency passes remain separately retained.
+
+Next: large inactive PostGIS staging and resumable native engine build jobs under
+measured regional budgets. Source/national/operator admission, coastline/full
+basemap, India/publication/device/production/full original/whole-unit gates remain
+open. No national import/build ran; identity/private work and source follow-up
+stay deferred. No new human upload is required.
+
+
 ## Current checkpoint — regional streaming PBF preparation verified (25 October 2026)
 
 The separate Go `maps-osm-stream` worker now snapshots reference-complete PBF

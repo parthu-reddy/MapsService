@@ -32,9 +32,11 @@ func run(ctx context.Context, args []string, out, diagnostics io.Writer) int {
 	}
 	flags := flag.NewFlagSet("maps-osm-stream", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
-	var rootPath, manifestPath, budgetPath, outputPath, release string
+	var rootPath, manifestPath, budgetPath, outputPath, release, preparedPath, configPath string
 	var resume bool
 	var blocks int64
+	flags.StringVar(&preparedPath, "prepared", "", "completed regional bundle for separate feature projection")
+	flags.StringVar(&configPath, "config", "", "projection config under acquisition root")
 	flags.StringVar(&rootPath, "root", "", "acquisition root")
 	flags.StringVar(&manifestPath, "manifest", "", "source manifest under root")
 	flags.StringVar(&budgetPath, "budget", "", "regional budget under root")
@@ -42,7 +44,7 @@ func run(ctx context.Context, args []string, out, diagnostics io.Writer) int {
 	flags.StringVar(&release, "release", "", "inactive candidate UUID")
 	flags.BoolVar(&resume, "resume", false, "resume exact checkpoint")
 	flags.Int64Var(&blocks, "blocks-per-run", 0, "pause after this many durable blocks; zero completes")
-	if flags.Parse(args) != nil || flags.NArg() != 0 || rootPath == "" || manifestPath == "" || budgetPath == "" || outputPath == "" || !ingestion.ReleaseID.MatchString(release) || blocks < 0 {
+	if flags.Parse(args) != nil || flags.NArg() != 0 || rootPath == "" || (preparedPath == "" && (manifestPath == "" || budgetPath == "")) || (preparedPath != "" && (configPath == "" || manifestPath != "" || budgetPath != "")) || outputPath == "" || !ingestion.ReleaseID.MatchString(release) || blocks < 0 {
 		return fail(&ingestion.Issue{Status: 400, Code: "INVALID_ARGUMENT", Field: "command"})
 	}
 	stage = "acquisition"
@@ -62,6 +64,29 @@ func run(ctx context.Context, args []string, out, diagnostics io.Writer) int {
 			return nil, os.ErrInvalid
 		}
 		return io.ReadAll(io.LimitReader(f, ingestion.ManifestLimit+1))
+	}
+	if preparedPath != "" {
+		stage = "projection_input"
+		config, e := read(configPath)
+		if e != nil {
+			return fail(e)
+		}
+		prepared, e := os.OpenRoot(preparedPath)
+		if e != nil {
+			return fail(e)
+		}
+		defer prepared.Close()
+		dest, e := os.OpenRoot(outputPath)
+		if e != nil {
+			return fail(e)
+		}
+		defer dest.Close()
+		result, e := ingestion.ProjectPBFStream(ctx, prepared, dest, config, release, resume, blocks, func(s string, n int64) { stage = "projection_" + s; log(stage, "none", "", n) })
+		if e != nil {
+			return fail(e)
+		}
+		_ = json.NewEncoder(out).Encode(map[string]any{"run_id": runID, "result": result})
+		return 0
 	}
 	manifest, err := read(manifestPath)
 	if err != nil {

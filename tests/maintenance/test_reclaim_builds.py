@@ -29,6 +29,12 @@ class BuildReclaimSafety(unittest.TestCase):
    with self.assertRaisesRegex(reclaim.Refusal,'hash_disagreement'):reclaim.reclaim_one(root,a,b,'0'*64)
    self.assertEqual(b.stat().st_ino,inode);self.assertEqual(b.read_bytes(),raw)
    self.assertFalse(reclaim.allowed(root,root/'.tools/mapexperience/../../evidence/maps-public'))
+   for n in ['.tools/dev/test-123456789a/image/maps-edge','.tools/dev/test-123456789a/operator-image/maps-db','.tools/P10/editor-browser/20261020T000000.000000Z/maps-db']:
+    p=root/n;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(raw);p.chmod(0o755)
+    self.assertTrue(reclaim.allowed(root,p),n)
+   for n in ['.tools/dev/current/image/maps-edge','.tools/P10/editor-browser/current/maps-db','.tools/P02/actual-map-preview/maps-edge','data/originals/maps-db','evidence/maps-db']:
+    p=root/n;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(raw)
+    self.assertFalse(reclaim.allowed(root,p),n)
    b.unlink();b.symlink_to(a);self.assertFalse(reclaim.allowed(root,b))
    self.assertEqual(a.read_bytes(),raw)
  def test_corrupt_clone_and_source_race_refuse_before_atomic_swap(self):

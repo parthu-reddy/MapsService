@@ -90,6 +90,13 @@ session, including both plans without combining their trackers or scope.
 
 ## Cleanup after work or phases
 
+On 2026-10-26 the user required investigation/fixes for host slowdown and removal
+of unwanted completed-test data. Test runners must clean their owned fixtures on
+normal cancellation as well as completion, and remove verified successful
+disposable exports while retaining failed outputs and evidence. Apply the tested
+idle cleanup policy after auditing when disk usage warrants it; do not leave
+known orphaned test services or successful disposable archives accumulating.
+
 The user authorized disposable-cache and old MapsService Docker fixture cleanup
 on 2026-10-23. At a completed work/phase's idle boundary, run the on-demand audit
 `python3 scripts/maintenance/cleanup.py --docker` when disk usage warrants it;

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_task_id": "P04-W04",
+  "current_task_id": "P13-W03",
   "failed_checks": [
     "P02-W03/T007 actual physical touch remains unexecuted; W07 waits on W03.",
     "Source admission/provenance/rights, directory metadata/quality, DEM and full-source quality remain open; directory bytes received; political acquisition deferred.",
@@ -14,7 +14,7 @@
     "G-DATA-RIGHTS"
   ],
   "active_release": null,
-  "next_safe_action": "Continue regional India-loading engineering: integrate disk-backed owned feature projection/staging and resumable native engine build jobs using the measured regional policy. Regional reference-complete PBF preparation is verified; no national source use/build is permitted before source admission and the measured operator gate. Coastline/full basemap, national tiles/search/graphs, publication, device/production/full original/whole-unit acceptance remain open. Parked source follow-up and identity/private work stay deferred; no immediate upload required.",
+  "next_safe_action": "Continue dependency-ready maps publication/upgrade-review and real-source adapter engineering; exact postal provenance/terms, source quality/coastline/approved coverage and national resource/operator gates remain open. Public postal/source-feature composition and actual bounded Bengaluru pipeline are verified. Identity/private work stays deferred.",
   "active_resources": [
     {
       "kind": "local_engineering_preview",
@@ -116,17 +116,16 @@
     "new_user_permission_required": false
   },
   "postal_source_followup": {
-    "status": "deferred_by_user",
-    "current_human_action_requested": false,
+    "status": "research_reopened_exact_version_blocked",
+    "current_human_action_requested": true,
     "decision": "evidence/P01/operator-decisions/2026-10-19-postal-source-followup-deferred.json",
     "download_metadata_evidence": "evidence/P01/download-metadata/20261019T143615.330431Z/report.json",
-    "directory": "Supplied CSV received, immutable-copy verified, fully inventoried and independently reconciled; 165627 records/19586 PINs. Exact directory version/terms/datum/quality remain pending.",
-    "new_directory_metadata_receipt": "evidence/P01/directory-metadata-review/20261019T144236.302132Z/receipt.json",
-    "new_directory_metadata_review": "phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/directory-metadata-review-2026-10-19.md"
+    "directory": "Existing CSV receipt remains fulfilled. Official locator found; direct download returned 403; exact-version binding is missing.",
+    "current_research": "evidence/P01/public-metadata-review/20261025T184940.011481Z/report.json"
   },
   "foundation_readiness_recovery_evidence": "evidence/P03/readiness-recovery/20261019T163956.993791Z/report.json",
   "foundation_infrastructure_acceptance": "evidence/P03/P03-W03/manifest.json",
-  "updated_at_utc": "2026-10-25T11:23:22.201346+00:00",
+  "updated_at_utc": "2026-10-26T00:44:29.121136+00:00",
   "foundation_database_evidence": "evidence/P03/database-runs/20261020T050443.572077Z/report.json",
   "foundation_lifecycle_evidence": "evidence/P03/lifecycle-commands/20261020T040400.249481Z/report.json",
   "foundation_final_integrity_evidence": "evidence/P03/foundation-final/20261019T170334.931937Z/report.json",
@@ -472,7 +471,20 @@
     "apply_command": "python3 scripts/maintenance/cleanup.py --apply --docker",
     "receipt": "evidence/maintenance/cleanup-runs/20261023T014716.513580Z/report.json",
     "latest_audit": "evidence/maintenance/cleanup-runs/20261023T083445.496261Z/report.json",
-    "policy": "On-demand idle-boundary verified allowlist; latest audit removed zero directories/resources. Preserve data/uploads/evidence/pinned tools/active resources/other projects; no global prune."
+    "policy": "On-demand idle-boundary verified allowlist; latest audit removed zero directories/resources. Preserve data/uploads/evidence/pinned tools/active resources/other projects; no global prune.",
+    "native_tile_batch": {
+      "status": "verified",
+      "scope": "Historical user-requested cleanup receipts: exact generated-file contents/metadata and source/evidence/preview preservation verified at execution. Audited inactive binaries are not permanent application prerequisites.",
+      "reports": [
+        "evidence/maintenance/build-reclaim-development/20261025T162315.297005Z/report.json",
+        "evidence/maintenance/storage-review/20261025T162934.380443Z/report.json",
+        "evidence/maintenance/build-reclaim-runs/20261025T163102.101331Z/report.json",
+        "evidence/maintenance/build-reclaim-runs/20261025T163205.982661Z/report.json",
+        "evidence/maintenance/cleanup-runs/20261025T163536.459587Z/report.json",
+        "evidence/maintenance/image-cleanup-runs/20261025T163843.477149Z/report.json",
+        "evidence/maintenance/preservation-verification/20261025T164110.189001Z/report.json"
+      ]
+    }
   },
   "native_road_bridge_final_evidence": "evidence/P10/native-road-final-checks/20261023T083646.810908Z/report.json",
   "road_selection_progress": {
@@ -871,5 +883,139 @@
     "preservation": "evidence/P04/pbf-stream-source-preservation/20261025T111639.966915Z/report.json",
     "recording": "evidence/P04/pbf-stream-recording/20261025T112103.119240Z/report.json"
   },
-  "osm_pbf_stream_preparation_final_evidence": "evidence/P04/pbf-stream-final-checks/20261025T112339.084563Z/report.json"
+  "osm_pbf_stream_preparation_final_evidence": "evidence/P04/pbf-stream-final-checks/20261025T112339.084563Z/report.json",
+  "osm_owned_projection": {
+    "status": "verified",
+    "scope": "Verified regional disk-backed owned public-feature projection through the existing exact config/feature mapper: read-only hash-verified prepared PBF/source/policy/index closure, fixed-width disk coordinates, bounded feature pass, fsynced phase/block/prefix checkpoints, actual feature-pass process kill after committed rows, exact fresh/resumed/completed retry, safe diagnostics, combined disk quota and real projection ENOSPC. All 120,002 independently authored feature IDs/geometries/Unicode/grade tags and actual Bengaluru ordered coordinates pass under 256 MiB/one CPU. Original small adapter/store limits remain. Large database staging, resumable engine build jobs, national/source admission, cartography/publication, India/device/operator/production/full original/whole-unit acceptance remain open.",
+    "native": "evidence/P04/pbf-stream-runs/20261025T114315.812848Z/report.json",
+    "osm": "evidence/P04/osm-input-runs/20261025T114440.533573Z/report.json",
+    "shared": "evidence/P13/pool-regressions/20261025T120135.357109Z/report.json",
+    "preservation": "evidence/P04/pbf-projection-source-preservation/20261025T121231.556838Z/report.json",
+    "recording": "evidence/P04/pbf-projection-recording/20261025T121457.693871Z/report.json"
+  },
+  "osm_owned_projection_final_evidence": "evidence/P04/pbf-projection-final-checks/20261025T122024.014830Z/report.json",
+  "osm_regional_staging": {
+    "status": "verified",
+    "scope": "Regional inactive PostGIS staging verified: exact prepared/projection pins, bounded SQL chunks and atomic row/offset/prefix checkpoints, process-kill resume, fresh equivalence, completed retry reconciliation using the database checkpoint, incomplete-row isolation, input/storage quotas, invalid-geometry rollback, lock timeout and cancellation including completion, actual Bengaluru coordinates, exact database-restart payload/geometry and least-privilege checks under 256 MiB/one CPU. This is engineering candidate staging; original small-store limits remain. Native engine jobs/builds, source/national/operator admission, cartography/publication, India/device/production/full original/whole-unit gates remain open.",
+    "native": "evidence/P04/osm-staging-runs/20261025T131105.929076Z/report.json",
+    "osm": "evidence/P04/osm-input-runs/20261025T131813.436867Z/report.json",
+    "shared": "evidence/P13/pool-regressions/20261025T131241.260364Z/report.json",
+    "preservation": "evidence/P04/osm-staging-source-preservation/20261025T131442.603982Z/report.json",
+    "recording": "evidence/P04/osm-staging-recording/20261025T135239.216421Z/report.json"
+  },
+  "osm_regional_staging_final_evidence": "evidence/P04/osm-staging-final-checks/20261025T141028.514315Z/report.json",
+  "technology_city_preview_note_relocation": {
+    "status": "verified",
+    "receipt": "evidence/P04/osm-stage-development/plan-layout/20261025T134039.390330Z/relocation.json",
+    "sha256": "b0b15644a9b1ae66592afc1cd7702e133b1af17c62991a7187a39f03cf4104ab",
+    "source_alias": {
+      "phased-plan/01_PlanningAndFeasibility/OG03_TechnologyProofAndVersionLock/bengaluru-local-preview.md": {
+        "retained_path": "experiments/P02/bengaluru-city/verification-notes.md",
+        "sha256": "6b86be036a370a623b6bbcee9be17946a94693894c3bdc63cb99e0f7e6bd425f"
+      }
+    }
+  },
+  "osm_regional_staging_integrity_repair": {
+    "status": "verified",
+    "receipt": "evidence/P04/osm-staging-nested-recording/20261025T140627.404995Z/report.json",
+    "scope": "Metadata-only correction of nested canonical artifact locators and current owning documentation. Exact historical child-manifest bytes/hashes remain in immutable snapshots; current child proof scope/status and all original runtime commands/outcomes remain unchanged. Regional staging/native/shared results are reused with their exact unchanged inputs; this correction adds no runtime, source, India or production acceptance."
+  },
+  "native_engine_jobs": {
+    "status": "verified",
+    "scope": "Bounded inactive Valhalla jobs from verified regional PBF inputs: exact input/policy/executable pins, durable numbered events and native-output seals, actual native-child/cgroup kill, retained failed attempt and fresh-attempt rebuild, completed-build/retry reuse, policy/engine/corruption/no-clobber refusal, independently bounded 1735 m native route, actual 8 KiB tmpfs exhaustion and measured tiny-fixture resources. Recovery is at job boundaries, not Valhalla internal stages. Regional-size/native search/tile jobs, national/source/operator admission, cartography/publication, India/device/production/full original/whole-unit gates remain open.",
+    "native": "evidence/P04/engine-job-runs/20261025T143812.790899Z/report.json",
+    "shared": "evidence/P13/pool-regressions/20261025T143852.488498Z/report.json",
+    "preservation": "evidence/P04/osm-staging-source-preservation/20261025T144006.424487Z/report.json",
+    "recording": "evidence/P04/engine-job-recording/20261025T144958.330816Z/report.json"
+  },
+  "native_engine_jobs_final_evidence": "evidence/P04/engine-job-final-checks/20261025T145451.178039Z/report.json",
+  "native_engine_regional_batch": {
+    "status": "verified",
+    "scope": "Four-item regional synthetic engine batch: independently encoded connected 224-by-224 grid, measured bounded native build, actual native-child/cgroup kill with retained attempt and fresh-attempt rebuild, exact fresh/resumed graph bytes and completed retry, native deadline/disk-quota refusal with strict immutable-policy retries, and independently bounded east/north/diagonal native routes. Partial internal Valhalla stages are rebuilt. This measures one synthetic workload, not actual regional/national capacity or source/India coverage. Native tile/search jobs, source/national/operator admission, cartography/publication, India/device/production/full original/whole-unit gates remain open.",
+    "native": "evidence/P04/engine-regional-runs/20261025T152332.235405Z/report.json",
+    "shared": "evidence/P13/pool-regressions/20261025T152521.988699Z/report.json",
+    "preservation": "evidence/P04/osm-staging-source-preservation/20261025T152533.508329Z/report.json",
+    "recording": "evidence/P04/engine-regional-recording/20261025T152936.008664Z/report.json"
+  },
+  "native_engine_regional_batch_final_evidence": "evidence/P04/engine-regional-final-checks/20261025T153421.824411Z/report.json",
+  "native_tile_jobs": {
+    "status": "verified",
+    "scope": "Four-item inactive native Planetiler batch: hash-pinned fixed Java/profile/schema/classpath recipe from verified regional PBF input; actual Java/cgroup kill with immutable failed-attempt retention and fresh-attempt rebuild; sealed-output and completed retry, identity/corruption/deadline/quota refusals; every decoded tile and semantic fresh/recovered equality through existing independent basemap identity/Unicode/zoom/hole/seam oracles. Tiny synthetic only. Native output sealing does not establish source/cartographic/publication admission. Search jobs, measured larger tile builds, source/national/operator/India/device/production/full original/whole-unit gates remain open.",
+    "native": "evidence/P04/tile-job-runs/20261025T155448.987345Z/report.json",
+    "shared": "evidence/P13/pool-regressions/20261025T164150.541611Z/report.json",
+    "preservation": "evidence/P04/osm-staging-source-preservation/20261025T164110.190038Z/report.json",
+    "recording": "evidence/P04/tile-job-recording/20261025T165754.588045Z/report.json"
+  },
+  "native_tile_jobs_final_evidence": "evidence/P04/tile-job-final-checks/20261025T171018.751627Z/report.json",
+  "native_search_scale_batch": {
+    "status": "verified",
+    "scope": "Combined user-requested search jobs and larger builds: durable pinned inactive Nominatim jobs with separately owned and jointly accounted PostgreSQL scratch, actual import/cgroup kill and fresh-attempt rebuild, immutable retries/failures, native source canaries and fresh-cluster sealed-dump restore; larger synthetic routing, tile and search builds under measured budgets. Tiny shared-runner regressions and one current shared CI/lifecycle/packaging selection are retained. Measurements establish only the declared synthetic workloads; actual regional/national capacity, source/cartographic/publication/India/operator/device/production/full original/whole-unit acceptance remain open.",
+    "native": "evidence/P04/search-scale-runs/20261025T175745.401442Z/report.json",
+    "shared": "evidence/P13/pool-regressions/20261025T180756.302171Z/report.json",
+    "preservation": "evidence/P04/osm-staging-source-preservation/20261025T180108.829751Z/report.json",
+    "recording": "evidence/P04/search-scale-recording/20261025T181455.178065Z/report.json"
+  },
+  "native_search_scale_batch_final_evidence": "evidence/P04/search-scale-final-checks/20261025T181959.897422Z/report.json",
+  "public_postal_composition": {
+    "status": "verified",
+    "scope": "Verified bounded configured public postal/canonical-feature integration: explicit postal release and exact bounded binary-geometry read-model/graph descriptors; same immutable graph/tile/search/postal context, live model drift/row quota/descriptor guards, PIN and coordinate search dispatch, normal rendered PIN-to-boundary/corners/style/retry/source-detail, opaque postal pagination after actual process restart and current revocation at root/subpath Chromium/Firefox. Separate actual 12 MB Bengaluru native tile/routing/search pilot, all-tile/source checkpoints and fresh search-dump restore pass. Source research is complete with unresolved exact-version postal provenance/terms/quality and HTTP 403 download blockers. No source admission, national/full cartography/coastline/India coverage, private/identity/publishing/review product, distributed/operator/device/production/full original/whole-unit acceptance.",
+    "root": "evidence/P13/release-composition-runs/20261026T003301.987479Z/report.json",
+    "subpath": "evidence/P13/release-composition-runs/20261026T003532.848409Z/report.json",
+    "shared": "evidence/P13/startup-verification/20261026T003754.574869Z/report.json",
+    "actual_region": "evidence/P04/actual-region-runs/20261025T184845.955377Z/report.json",
+    "actual_region_verification": "evidence/P04/actual-region-verification/20261025T185650.189613Z/report.json",
+    "research": "evidence/P01/public-metadata-review/20261025T184940.011481Z/report.json",
+    "preservation": "evidence/P04/osm-staging-source-preservation/20261025T185932.772465Z/report.json",
+    "recording": "evidence/P13/public-composition-recording/20261026T004422.164170Z/report.json"
+  },
+  "public_postal_composition_final_evidence": "evidence/P13/public-composition-doc-repair/20261026T005919.513611Z/report.json",
+  "public_postal_composition_doc_repair": {
+    "status": "verified",
+    "receipt": "evidence/P13/public-composition-doc-repair/20261026T005919.513611Z/report.json",
+    "scope": "Documentation-only source-review relocation into the existing HumanResponsibility folder. Preserve original source/manifest bytes and all native/browser outcomes; no new runtime, source admission, national/India or production acceptance. Hash every unique file in the complete proof closure and recheck observed versions after audit."
+  },
+  "postal_source_catalogue_review": {
+    "status": "verified",
+    "scope": "Verified bounded selected postal CSV/sample adapter and actual catalogue/graph-upgrade review bridge. Nine retained source boundaries/14 parts and 81 matching offices stage inactive with exact derived-parent manifests, geometry/properties, unknown status and unchanged serving data. No held polygon source is parsed. Completed graph queues feed exact candidate/target/proof/decision pins; current subject access and release admission guard effects and receipt replay, locks span catalogue commit and exact catalogue state survives database/process restart. Current focused/native and shared CI/lifecycle/packaging pass. Source admission, complete directory QA, approved coverage, national/coastline/cartography/India acceptance, authenticated publisher UI, worker dispatch, operator/device/production/full original/whole-unit gates remain open.",
+    "postal": "evidence/P04/postal-source-runs/20261026T021923.422764Z/report.json",
+    "upgrade": "evidence/P13/rebinding-native/20261026T021802.584560Z/report.json",
+    "shared": "evidence/P13/pool-regressions/20261026T022111.418253Z/report.json",
+    "preservation": "evidence/P04/osm-staging-source-preservation/20261026T022145.031999Z/report.json",
+    "receipt": "evidence/P12/postal-catalogue-recording/20261026T023240.513565Z/report.json"
+  },
+  "postal_source_catalogue_review_final_evidence": "evidence/P12/postal-catalogue-final/20261026T023537.668231Z/report.json",
+  "small_agent_64_integration": {
+    "status": "verified_in_scope",
+    "scope": "Reviewed 64 small jobs: 60 patch-preparation jobs integrated with primary-review corrections, J49/J64 resolved through the existing 19-digit discovery contract and safe context decode/identity diagnostics, J63 example/config correspondence verified and J62 already covered. Current model, synthetic rendered workspace root/subpath and shared CI/lifecycle/packaging checks are separate from historical native/browser results. No original scenario, full work package, source/India/device/operator/production or whole-unit acceptance.",
+    "receipt": "evidence/planning/small-agent-64-integration/20261026T025439.802214Z/recording/20261026T031308.384444Z/report.json",
+    "models": "evidence/planning/small-agent-64-integration/20261026T025439.802214Z/checks/models-final/report.json",
+    "root": "evidence/planning/small-agent-64-integration/20261026T025439.802214Z/checks/browser-root/report.json",
+    "subpath": "evidence/planning/small-agent-64-integration/20261026T025439.802214Z/checks/browser-subpath/report.json",
+    "shared": "evidence/planning/small-agent-64-integration/20261026T025439.802214Z/checks/shared/report.json"
+  },
+  "small_agent_64_integration_final_evidence": "evidence/planning/small-agent-64-integration/20261026T025439.802214Z/final/20261026T031644.086765Z/report.json",
+  "combined_worker_control_analysis": {
+    "status": "verified_in_scope",
+    "native": "evidence/P13/combined-integration-runs/20261026T042849.422181Z/report.json",
+    "scope": "Bounded engineering only; full source/India/national/distributed release/device/operator/production/original/whole-unit acceptance remains open.",
+    "matrix_distinct_seconds": 1.69,
+    "matrix_graph_storage": "shared_readonly_linux_volume",
+    "kaggle_distributor_version_bytes": "evidence/P01/kaggle-version-byte-review/20261026T034715.715091Z/report.json",
+    "reports": [
+      "evidence/P12/analysis-runs/20261026T042857.654782Z/report.json",
+      "evidence/P12/catalogue-native/20261026T042931.450127Z/report.json",
+      "evidence/P13/rebinding-native/20261026T042953.680773Z/report.json",
+      "evidence/P13/release-composition-runs/20261026T043100.159766Z/report.json",
+      "evidence/P13/release-composition-runs/20261026T043217.167793Z/report.json",
+      "evidence/P03/lifecycle-commands/20261026T043357.368126Z/report.json",
+      "evidence/P03/repository-hygiene/20261026T043733.475314Z/report.json"
+    ],
+    "final_evidence": "evidence/P13/combined-session-final/20261026T044022.160963Z/report.json"
+  },
+  "host_performance_cleanup": {
+    "status": "verified_in_scope",
+    "evidence_path": "evidence/maintenance/performance-review/20261026T061650.488330Z/report.json",
+    "food_delivery": "left_running_by_explicit_user_instruction",
+    "remaining_host_load": "Other project Java work and swap remain active; machine-wide resolution unclaimed."
+  }
 }

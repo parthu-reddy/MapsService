@@ -12,6 +12,8 @@ import (
 	"net/http"
 	"strconv"
 	"time"
+
+	"mapsservice.local/maps/internal/routingcontrols"
 )
 
 // Vehicle uses named SI units. No native defaults or clamp can silently choose
@@ -26,6 +28,7 @@ type ProfileOptions struct {
 	Profile        string   `json:"profile"`
 	Vehicle        *Vehicle `json:"vehicle,omitempty"`
 	ExcludeFerries bool     `json:"exclude_ferries"`
+	policy         *routingcontrols.Accepted
 }
 
 func (o ProfileOptions) native() (string, string, string, map[string]any, error) {
@@ -82,6 +85,18 @@ func (o ProfileOptions) Release(graph string) (string, error) {
 		return "", e
 	}
 	raw, _ := json.Marshal([]any{"profile-candidate-v1", EngineImage, graph, costing, mode, kind, controls})
+	if o.policy != nil {
+		p := o.policy.Policy()
+		if p.Graph != graph || p.Profile != o.Profile || o.policy.CacheKey() == "" {
+			return "", ErrStale
+		}
+		// The accepted catalogue/profile identity is distinct from this request's
+		// vehicle/options identity. Both are included in the controlled release.
+		if p.ProfileRelease == "" {
+			return "", ErrStale
+		}
+		raw, _ = json.Marshal([]any{"controlled-profile-v1", raw, o.policy.CacheKey()})
+	}
 	sum := sha256.Sum256(raw)
 	return "sha256:" + hex.EncodeToString(sum[:]), nil
 }
@@ -133,7 +148,15 @@ func (l Lease) routeProfileCandidate(parent context.Context, points []Point, opt
 		locations[i] = map[string]any{"lon": pt.Lon, "lat": pt.Lat, "type": "break", "radius": 50, "search_cutoff": 50, "minimum_reachability": 0}
 	}
 	body, _ := json.Marshal(map[string]any{"locations": locations, "costing": costing, "units": "kilometers", "language": "en-US", "shape_format": "polyline6", "costing_options": map[string]any{costing: controls}})
-	raw, e := l.profileCall(ctx, "/route", body)
+	media := "application/json"
+	if options.policy != nil {
+		body, e = controlledRequest(l.GraphRelease, points, options, 0)
+		if e != nil {
+			return ProfileRoute{}, e
+		}
+		media = "application/x-protobuf"
+	}
+	raw, e := l.profileCallMedia(ctx, "/route", body, media)
 	if e != nil {
 		return ProfileRoute{}, e
 	}
@@ -156,8 +179,11 @@ func (l Lease) routeProfileCandidate(parent context.Context, points []Point, opt
 	return out, nil
 }
 func (l Lease) profileCall(ctx context.Context, path string, body []byte) ([]byte, error) {
+	return l.profileCallMedia(ctx, path, body, "application/json")
+}
+func (l Lease) profileCallMedia(ctx context.Context, path string, body []byte, media string) ([]byte, error) {
 	req, _ := http.NewRequestWithContext(ctx, "POST", l.pool.base+path, bytes.NewReader(body))
-	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Content-Type", media)
 	response, e := l.pool.client.Do(req)
 	if e != nil {
 		return nil, ErrUnavailable

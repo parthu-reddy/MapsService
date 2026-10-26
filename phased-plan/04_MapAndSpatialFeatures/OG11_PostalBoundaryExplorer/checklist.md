@@ -68,3 +68,15 @@ Coordinate the linked procedures in validation.md with their primary owners. Do 
 - [ ] Preserve failures and record pass/fail/blocked truthfully.
 - [ ] Update implementation progress and source milestone acceptance references.
 - [ ] After actual whole-unit completion, record observed mistakes and improvements.
+
+
+## Normal public release composition — 26 October 2026
+
+The existing explorer/source-detail client now participates in the normally configured immutable release workspace. OG07 owns the single integration runner and records coverage/reuse, native model guards and four root/subpath Chromium/Firefox journeys, including PIN handoff, edge/corner display, style/retry restoration and revocation. See OG07 implementation.md and execution public_postal_composition. Original full scenario statuses, source/India/private/device/production and whole-unit acceptance remain unchanged.
+
+
+## Reviewed 64-job continuation — 26 October 2026 (bounded verification)
+
+- [x] Review the applicable small-job assertions/contracts and primary corrections; preserve submitted patches and first failure.
+- [x] Pass current combined models, affected root/subpath Chromium/Firefox workspace and one shared CI/lifecycle/packaging selection.
+- [ ] Whole-unit/full-original/source/India/device/operator/production acceptance remains separate.

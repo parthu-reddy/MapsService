@@ -769,6 +769,9 @@
               "semantics"
             ],
             "additionalProperties": false
+          },
+          "control_policy": {
+            "$ref": "#/components/schemas/ControlContext"
           }
         },
         "required": [
@@ -825,6 +828,9 @@
           },
           "data": {
             "type": "object"
+          },
+          "control_policy": {
+            "$ref": "#/components/schemas/ControlContext"
           }
         },
         "required": [
@@ -936,6 +942,9 @@
                 "const": "approximate_match_ambiguity_possible"
               }
             }
+          },
+          "control_policy": {
+            "$ref": "#/components/schemas/ControlContext"
           }
         },
         "required": [
@@ -992,6 +1001,9 @@
           },
           "data": {
             "type": "object"
+          },
+          "control_policy": {
+            "$ref": "#/components/schemas/ControlContext"
           }
         },
         "required": [
@@ -1048,6 +1060,9 @@
           },
           "data": {
             "type": "object"
+          },
+          "control_policy": {
+            "$ref": "#/components/schemas/ControlContext"
           }
         },
         "required": [
@@ -1058,6 +1073,57 @@
           "data"
         ],
         "additionalProperties": false
+      },
+      "ControlContext": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "fingerprint": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "epoch": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "accepted_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "payload_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "revisions": {
+            "type": "array",
+            "maxItems": 128,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "id",
+                "revision"
+              ]
+            }
+          }
+        },
+        "required": [
+          "fingerprint",
+          "epoch",
+          "accepted_at",
+          "payload_sha256",
+          "revisions"
+        ]
       }
     }
   }

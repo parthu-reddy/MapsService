@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Reclaim duplicate generated binary storage with verified APFS copy-on-write clones."""
 from pathlib import Path
-import argparse,ctypes,datetime as dt,errno,fcntl,hashlib,json,os,re,shutil,stat,subprocess,sys,time,uuid
+import argparse,ctypes,datetime as dt,errno,fcntl,hashlib,json,os,re,shlex,shutil,stat,subprocess,sys,time,uuid
 
 ROOT=Path(__file__).resolve().parents[2]
-ALLOW=re.compile(r'^\.tools/(?:mapexperience|directions-browser)/\d{8}T\d{6}\.\d{6}Z/maps-(?:assets|public|edge)$|^\.tools/P03/repository-hygiene/\d{8}T\d{6}\.\d{6}Z/native/image/maps-(?:edge|spatial|routing|probe)$')
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import cleanup
+ALLOW=re.compile(r'^\.tools/(?:mapexperience|directions-browser)/\d{8}T\d{6}\.\d{6}Z/maps-(?:assets|public|edge)$|^\.tools/P03/repository-hygiene/\d{8}T\d{6}\.\d{6}Z/native/image/maps-(?:db|edge|spatial|routing|probe)$|^\.tools/dev/test-[0-9a-f]{10}/(?:image|operator-image)/maps-(?:db|edge|spatial|routing|probe)$|^\.tools/P(?:03|04|05|06|07|08|09|10|11|12|13)/[a-z][a-z0-9-]*/\d{8}T\d{6}\.\d{6}Z/maps-(?:db|edge|spatial|routing|probe)$')
 class Refusal(Exception):pass
 
 def sha(path):
@@ -112,9 +114,8 @@ def busy(root):
  for line in subprocess.check_output(['ps','-ww','-axo','pid=,args='],text=True).splitlines():
   pid,_,args=line.strip().partition(' ')
   if int(pid) in own:continue
-  argv=args.split();exe=argv[0].rsplit('/',1)[-1].lower()
-  provider_paths={f'/Applications/{app}.app/Contents/Resources/cua_node/lib/node_modules/@oai/cua-repl/bin/cua-repl.mjs' for app in ['ChatGPT','Codex']}
-  if exe=='node' and len(argv)>1 and argv[1] in provider_paths:continue # Tool provider, not a project build.
+  argv=shlex.split(args);exe=argv[0].rsplit('/',1)[-1].lower()
+  if cleanup.non_build_process(root,argv):continue
   if not (exe.startswith('python') or exe in ['go','node','npm']):continue
   if exe=='go' and re.search(r'\b(?:build|test|run|install)\b',args):found.append(int(pid));continue
   if str(root) in args:found.append(int(pid));continue

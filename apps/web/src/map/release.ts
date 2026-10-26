@@ -1,8 +1,9 @@
 /** Public release pinning only. A renderer must be recreated on explicit reload.
  * This module never authenticates, grants private access or falls back to a new set. */
-export type Service = 'graph' | 'tiles' | 'search';
+export type Service = 'graph' | 'tiles' | 'search' | 'postal';
+type Services = Record<Exclude<Service,'postal'>,string> & Partial<Record<'postal',string>>;
 export type ReleasePin = Readonly<{contract: 1; release: string; expires_at_utc: string;
-  synthetic: boolean; services: Readonly<Record<Service, string>>}>;
+  synthetic: boolean; services: Readonly<Services>}>;
 export class ReleaseError extends Error {
   readonly code: string;
   constructor(code: string) { super(code); this.code = code; }
@@ -11,9 +12,12 @@ export class ReleaseClient {
   #pin: ReleasePin | undefined;
   readonly #base: URL;
   onFailure?: (code:string)=>void;
+  #diagnostic(code:string, stage:string, response:Response|undefined, started:number):void {
+    console.info(JSON.stringify({operation:'public_release',stage,cause:code,elapsed_ms:Math.max(0,Math.round(performance.now()-started)),request_id:response?.headers.get('X-Request-ID')?.match(/^[a-zA-Z0-9-]{1,80}$/)?.[0]??null}));
+  }
   #failure(code:string, stage:string, response?:Response, started=performance.now()): never {
     this.onFailure?.(code);
-    console.info(JSON.stringify({operation:'public_release',stage,cause:code,elapsed_ms:Math.max(0,Math.round(performance.now()-started)),request_id:response?.headers.get('X-Request-ID')?.match(/^[a-zA-Z0-9-]{1,80}$/)?.[0]??null}));
+    this.#diagnostic(code,stage,response,started);
     throw new ReleaseError(code);
   }
   constructor(base: string) {
@@ -35,28 +39,45 @@ export class ReleaseClient {
     const started=performance.now();
     const response = await this.#send(new URL('v1/context', this.#base), {credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy:'no-referrer', signal},'context_transport');
     if (!response.ok) this.#failure('RELEASE_UNAVAILABLE','context_response',response,started);
-    const p = await publicJSON(response,65536);
-    signal?.throwIfAborted();
-    if (!p || p.contract !== 1 || typeof p.release !== 'string' || typeof p.expires_at_utc !== 'string' || !/^[a-f0-9]{64}$/.test(p.release) || typeof p.synthetic !== 'boolean' ||
-        !Number.isFinite(Date.parse(p.expires_at_utc)) || Date.parse(p.expires_at_utc) <= Date.now()) throw new ReleaseError('INVALID_RELEASE_CONTEXT');
-    const services = {} as Record<Service, string>;
-    for (const service of ['graph', 'tiles', 'search'] as const) {
-      const expected = new URL(`v1/sets/${p.release}/${service}/`, this.#base);
-      if (typeof p.services?.[service] !== 'string' || new URL(p.services[service], this.#base).href !== expected.href) throw new ReleaseError('RELEASE_CONTEXT_MISMATCH');
-      services[service] = expected.href;
+    let p;
+    try { p = await publicJSON(response,65536); }
+    catch(error) {
+      this.#diagnostic('INVALID_RELEASE_CONTEXT','context_decode',response,started);
+      throw error;
     }
-    // Concurrent connects may finish out of order across a switch. First pin wins
-    // for this client; no later response can replace a renderer's chosen set.
-    this.#pin ??= Object.freeze({contract: 1, release: p.release, expires_at_utc: p.expires_at_utc,
-      synthetic: p.synthetic, services: Object.freeze(services)});
-    return this.#pin;
+    signal?.throwIfAborted();
+    try {
+      if (!p || p.contract !== 1 || typeof p.release !== 'string' || typeof p.expires_at_utc !== 'string' || !/^[a-f0-9]{64}$/.test(p.release) || typeof p.synthetic !== 'boolean' ||
+          !Number.isFinite(Date.parse(p.expires_at_utc)) || Date.parse(p.expires_at_utc) <= Date.now()) throw new ReleaseError('INVALID_RELEASE_CONTEXT');
+      const services = {} as Services;
+      for (const service of ['graph', 'tiles', 'search'] as const) {
+        const expected = new URL(`v1/sets/${p.release}/${service}/`, this.#base);
+        if (typeof p.services?.[service] !== 'string' || new URL(p.services[service], this.#base).href !== expected.href) throw new ReleaseError('RELEASE_CONTEXT_MISMATCH');
+        services[service] = expected.href;
+      }
+      if(p.services?.postal!==undefined){
+        const expected=new URL(`v1/sets/${p.release}/postal/`,this.#base);
+        if(typeof p.services.postal!=='string'||new URL(p.services.postal,this.#base).href!==expected.href)throw new ReleaseError('RELEASE_CONTEXT_MISMATCH');
+        services.postal=expected.href;
+      }
+      // Concurrent connects may finish out of order across a switch. First pin wins
+      // for this client; no later response can replace a renderer's chosen set.
+      this.#pin ??= Object.freeze({contract: 1, release: p.release, expires_at_utc: p.expires_at_utc,
+        synthetic: p.synthetic, services: Object.freeze(services)});
+      return this.#pin;
+    } catch(error) {
+      this.#diagnostic(error instanceof ReleaseError ? error.code : 'INVALID_RELEASE_CONTEXT','context_identity',response,started);
+      throw error;
+    }
   }
   url(service: Service, path: string): string {
     const pin = this.#pin;
     if (!pin || Date.now() >= Date.parse(pin.expires_at_utc)) this.#failure('RELEASE_RELOAD_REQUIRED','pin');
     if (!path || path.startsWith('/') || /[\\#]/.test(path) || /%/.test(path.split('?')[0]) || path.split('?')[0].split('/').some(p => p === '..' || p === '.')) throw new ReleaseError('INVALID_RELEASE_PATH');
-    const url = new URL(path, pin.services[service]);
-    if (!url.href.startsWith(pin.services[service])) throw new ReleaseError('RELEASE_CONTEXT_MISMATCH');
+    const base=pin.services[service];
+    if(!base)throw new ReleaseError('RELEASE_CAPABILITY_UNAVAILABLE');
+    const url = new URL(path, base);
+    if (!url.href.startsWith(base)) throw new ReleaseError('RELEASE_CONTEXT_MISMATCH');
     return url.href;
   }
   async fetch(service: Service, path: string, signal?: AbortSignal, body?: unknown): Promise<Response> {

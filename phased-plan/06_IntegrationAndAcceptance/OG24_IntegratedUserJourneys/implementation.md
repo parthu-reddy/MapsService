@@ -154,3 +154,29 @@ source restoration are retained. No original total/per-state deadline changed.
 The aggregate's recursive browser-child/current-binary checks accept these exact
 children; no old full workflow matrix is claimed fresh. OG22 records canonical
 continuation and final gates; OG24 original/full product acceptance stays open.
+
+
+## Reviewed 64-job continuation — 26 October 2026 (bounded verification)
+
+J51/J52: incomplete public-reference groups and explicit postal corner values extend the existing bounded-link test. Public query/private payload exclusion and saved-path assertions remain intact.
+
+Read owning plan/checklist/validation, exact tracker prerequisites and actual OG01
+lessons; CP-001/002/005/006/007/009/018/023/026/027 apply. Coverage/preflight,
+full submitted diffs, base hashes and primary corrections are retained at
+`evidence/planning/small-agent-64-integration/20261026T025439.802214Z`. Most additions extend existing tests; only the distinct release
+constructor contract adds a method. No unique prior assertion is weakened.
+
+Current combined Node run passes 43 methods in 0.433 s; eight existing
+Chromium/Firefox synthetic-workspace journeys pass across root/subpath
+(26.283/21.317 s); current shared CI, eight lifecycle and five packaging cases
+pass (84.535 s wrapper). First postal Node resolution failure is preserved at
+`checks/models-first`; corrected current run is `checks/models-final`. These
+are bounded model/rendered/shared results. Earlier native/browser commands and
+source snapshots retain their historical scope; no new actual-source/native
+engine/India/device/operator/production/original scenario result is claimed.
+
+All 64 preparation jobs are reviewed: 60 patch jobs integrated with corrections,
+J49/J64 implementation findings resolved, J63 correspondence verified and J62
+already covered. Final canonical closure/metadata outcome is in the same run
+folder and execution `small_agent_64_integration`. Unit/full-original acceptance
+remains open; no whole-unit lessons file is due.

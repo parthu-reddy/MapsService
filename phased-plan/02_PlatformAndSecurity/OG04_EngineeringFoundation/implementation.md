@@ -758,3 +758,100 @@ lifecycle test allowance derives the existing inner deadline plus cleanup.
 All five packaging inventories pass: `evidence/P03/repository-hygiene/20261023T190812.781666Z/report.json`.
 Prior wrapper/Go-fault/scanner failures remain retained by OG22's continuation;
 no original OG04 full-acceptance scenario is closed by this participation.
+
+
+## Reviewed 64-job continuation — 26 October 2026 (bounded verification)
+
+J57: add links to later bounded engineering guides while retaining historical scaffold statements. Complete shared CI/lifecycle/packaging is current; no foundation full-original acceptance is promoted.
+
+Read owning plan/checklist/validation, exact tracker prerequisites and actual OG01
+lessons; CP-001/002/005/006/007/009/018/023/026/027 apply. Coverage/preflight,
+full submitted diffs, base hashes and primary corrections are retained at
+`evidence/planning/small-agent-64-integration/20261026T025439.802214Z`. Most additions extend existing tests; only the distinct release
+constructor contract adds a method. No unique prior assertion is weakened.
+
+Current combined Node run passes 43 methods in 0.433 s; eight existing
+Chromium/Firefox synthetic-workspace journeys pass across root/subpath
+(26.283/21.317 s); current shared CI, eight lifecycle and five packaging cases
+pass (84.535 s wrapper). First postal Node resolution failure is preserved at
+`checks/models-first`; corrected current run is `checks/models-final`. These
+are bounded model/rendered/shared results. Earlier native/browser commands and
+source snapshots retain their historical scope; no new actual-source/native
+engine/India/device/operator/production/original scenario result is claimed.
+
+All 64 preparation jobs are reviewed: 60 patch jobs integrated with corrections,
+J49/J64 implementation findings resolved, J63 correspondence verified and J62
+already covered. Final canonical closure/metadata outcome is in the same run
+folder and execution `small_agent_64_integration`. Unit/full-original acceptance
+remains open; no whole-unit lessons file is due.
+
+
+## Host performance and post-test retention — 26 October 2026 (verified bounded fixes)
+
+Direct user authority: investigate persistent system slowdown and high disk use,
+fix observed performance/lifecycle issues and remove unwanted completed-test data.
+Food Delivery work is explicitly left running. Read current shared pitfalls, OG04
+plan/checklist/validation, OG01 actual lessons, cleanup/telemetry and automation
+preflight. CP-001/002/006/008/009/013/017/018/023 apply.
+
+Preflight and original snapshots: `evidence/maintenance/performance-review/20261026T061650.488330Z/preflight.json`. Existing maintenance safety cases own allowlists, references, symlinks, labels, mounts/process fences and APFS preservation. Extend those cases for partial cache retention and successful export disposal; add distinct orphan-fixture selection and real TERM/finally tests to the existing suites. Existing timeout/child-group test remains intact. Select maintenance/foundation units, one existing native hygiene inventory and the actual old orphan cleanup; no browser or full Go race rerun is justified by tooling-only changes. Expected unit 10–30 s, hygiene 60–180 s, orphan 10–30 s; measured audits/hash validation separate.
+
+Observed: 97% disk usage (~13 GiB free), 19 GiB swap on 16 GiB RAM,
+active Food Delivery Java jobs, an 8 GiB-configured Docker VM, two unprotected
+41-hour controls fixtures with no final report, ~4.6 GiB successful unused image
+exports, and a failed cache audit because two canonical proof inputs live inside
+the Go cache. Do not infer an application request-path CPU leak from these host
+observations. Retain first audit failure and all old evidence.
+
+### Verified corrections and cleanup
+
+The controls and hygiene harnesses now use the existing owned command-group
+supervisor and TERM/INT handler, preserving normal cancellation through teardown.
+Hygiene marks resource creation as attempted before invoking Docker, closing the
+daemon-create/CLI-return cancellation interval. Successful exports are removed
+only after full inspection, exact digest verification and successful cleanup;
+failed/interrupted/changed exports remain. Both hashing paths stream file bytes.
+
+The cleaner's whole-cache refusal was replaced by granular disposable-entry
+selection, retaining both proof files and their ancestors. Schema lock/package
+files remain. Exact old successful hygiene exports require passed receipts,
+current matching hashes, no canonical/mount/open references, safe paths and age.
+Exact old private controls orphans require matching labels/runtime, no active
+runner/resource protection and a missing or terminal receipt; stop gracefully,
+then remove without force and release the owned anonymous fixture volume.
+
+Existing-suite extensions pass: 17 maintenance methods, 10 foundation methods
+(including real signal/child/finally observation). First native hygiene passes
+in 20.848 s. Source review then closes the attempted-creation registration
+interval; final five-case native hygiene passes in 54.304 s with inherited
+GOMAXPROCS=2 after cache reclamation, with its successful export absent. Earlier
+native proof remains separately retained. No Go/browser application code changes
+or repeated full application race/browser matrix are claimed. Contract checks,
+Python compilation and diff checks pass.
+
+The main audited application at
+`evidence/maintenance/cleanup-runs/20261026T063020.480482Z/report.json` removes
+86 exact successful exports, ten schema installations and unreferenced cache
+entries: 9,450,582,016 allocated filesystem bytes (~8.8 GiB), plus two orphaned
+containers and their anonymous test volume. It takes 144.187 s, including
+reference/open-file/ownership rechecks and deletion. The distinct image receipt
+`evidence/maintenance/image-cleanup-runs/20261026T063326.519303Z/report.json`
+removes three unused old project images, preserving current/pinned images.
+
+The first audit failure is
+`evidence/maintenance/cleanup-runs/20261026T061648.678239Z/report.json`;
+no deletion occurred there. Tests and correction do not overwrite that receipt.
+151 recorded manifest files retain exact bytes; 26 protected input checks include
+all 18 acquired/uploads, original documents, lockfiles and both cache proof files.
+Three failed/incomplete hygiene exports remain, and all three intentional preview
+containers remain running. Food Delivery continues as the user directed.
+
+Host samples move from ~13 GiB free/~19 GiB swap to ~29–31 GiB free/~11–12 GiB
+swap, with continuing external workload variation. These changes are observations;
+do not attribute the entire swap/free-space difference to MapsService cleanup or
+claim the whole machine's slowdown is resolved. Final idle cleanup removes only
+disposable cache entries created by final verification. Exact final receipts,
+input/artifact hashes and measurement commands belong to
+`evidence/maintenance/performance-review/20261026T061650.488330Z/report.json`.
+No original package/scenario/unit/India/device/operator/production status advances;
+no completion-only lessons file is due. CP-033 records this reusable observation.

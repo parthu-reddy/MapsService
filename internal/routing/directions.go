@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"mapsservice.local/maps/internal/platform/httpapi"
+	"mapsservice.local/maps/internal/routingcontrols"
 	"mapsservice.local/maps/internal/routinggraph"
 	"net/http"
 	"time"
@@ -20,6 +21,30 @@ type DirectionSet struct {
 	ProfileGate           string                   `json:"profile_gate"`
 	AlternativesSupported bool                     `json:"alternatives_supported"`
 	SaveSelection         string                   `json:"save_selection,omitempty"`
+	ControlPolicy         *ControlContext          `json:"control_policy,omitempty"`
+}
+
+type ControlContext struct {
+	Fingerprint   string                     `json:"fingerprint"`
+	Epoch         int64                      `json:"epoch"`
+	Departure     string                     `json:"accepted_at"`
+	PayloadSHA256 string                     `json:"payload_sha256"`
+	Revisions     []routingcontrols.Revision `json:"revisions"`
+}
+
+type ControlBinding struct {
+	CatalogSHA256  string `json:"catalog_sha256"`
+	CompilerSHA256 string `json:"compiler_sha256"`
+}
+type ControlCompiler struct {
+	Binding ControlBinding
+	Compile func(context.Context, string, string) (routingcontrols.Accepted, error)
+}
+
+// DirectionsWithControls compiles currently approved typed rules before native
+// pathfinding. It exposes no proposal/approval endpoint or raw policy input.
+func DirectionsWithControls(pool *routinggraph.Pool, coverage *Coverage, profiles *routinggraph.ProfileGate, compile ControlCompiler) http.Handler {
+	return directionsConfigured(pool, coverage, profiles, nil, &compile)
 }
 
 // DirectionsCandidateHandler is operator-configured, inactive candidate serving.
@@ -31,6 +56,9 @@ func DirectionsCandidateHandler(pool *routinggraph.Pool, coverage *Coverage, pro
 // DirectionsWithSelection stages the exact accepted response in an optional
 // trusted in-process store. Public calculations do not acquire private authority.
 func DirectionsWithSelection(pool *routinggraph.Pool, coverage *Coverage, profiles *routinggraph.ProfileGate, publish func(DirectionSet, routinggraph.ProfileOptions) string) http.Handler {
+	return directionsConfigured(pool, coverage, profiles, publish, nil)
+}
+func directionsConfigured(pool *routinggraph.Pool, coverage *Coverage, profiles *routinggraph.ProfileGate, publish func(DirectionSet, routinggraph.ProfileOptions) string, compile *ControlCompiler) http.Handler {
 	mux := http.NewServeMux()
 	gate := make(chan struct{}, 1)
 	enter := func(w http.ResponseWriter, r *http.Request) bool {
@@ -73,6 +101,9 @@ func DirectionsWithSelection(pool *routinggraph.Pool, coverage *Coverage, profil
 		}
 		defer func() { <-gate }()
 		view := ProfileCandidateCapabilities{Scope: "inactive_synthetic_validated_profiles", ETAModel: "static_model", AccessPolicy: "source_guarded_private_denial_destination_endpoints_only", Modes: []Mode{}, TruckDimensions: []string{}}
+		if compile != nil {
+			view.TypedControls = &compile.Binding
+		}
 		active := ready(r.Context())
 		if active {
 			view.GraphRelease = profiles.Graph()
@@ -166,6 +197,25 @@ func DirectionsWithSelection(pool *routinggraph.Pool, coverage *Coverage, profil
 			e = coverage.inputs(ctx, points)
 		}
 		var routes []routinggraph.Direction
+		var accepted *routingcontrols.Accepted
+		if e == nil && compile != nil {
+			compileStarted := time.Now()
+			var policy routingcontrols.Accepted
+			var err error
+			if compile.Compile == nil {
+				err = routingcontrols.ErrUnsupported
+			} else {
+				policy, err = compile.Compile(ctx, q.Profile, time.Now().UTC().Truncate(time.Microsecond).Format(time.RFC3339Nano))
+			}
+			if err == nil {
+				options, err = options.WithControls(policy)
+				accepted = &policy
+			}
+			e = err
+			if err != nil {
+				httpapi.DependencyFailure(ctx, httpapi.RoutingControlCompile, compileStarted, err)
+			}
+		}
 		if e == nil {
 			routes, e = profiles.Directions(ctx, lease, points, options)
 		}
@@ -179,6 +229,12 @@ func DirectionsWithSelection(pool *routinggraph.Pool, coverage *Coverage, profil
 
 		if e != nil {
 			switch {
+			case errors.Is(e, routingcontrols.ErrUnsupported):
+				httpapi.Fail(w, r, 422, "CONTROL_POLICY_UNSUPPORTED", "An approved required control is unsupported by this engine context.")
+			case errors.Is(e, routingcontrols.ErrConflict):
+				httpapi.Fail(w, r, 422, "CONTROL_POLICY_CONFLICT", "Approved controls conflict with each other or hard restrictions.")
+			case errors.Is(e, routingcontrols.ErrGraph):
+				httpapi.Fail(w, r, 409, "CONTROL_POLICY_STALE", "The approved control catalogue does not match this graph context.")
 			case errors.Is(e, routinggraph.ErrDirectionPath):
 				httpapi.Fail(w, r, 422, "PATH_VERIFICATION_UNAVAILABLE", "The native engine could not verify the exact directed path. Move a stop or try a longer route.")
 			case errors.Is(e, routinggraph.ErrLocationsTooClose):
@@ -201,6 +257,10 @@ func DirectionsWithSelection(pool *routinggraph.Pool, coverage *Coverage, profil
 			return
 		}
 		out := DirectionSet{Routes: routes, CoverageSnapshot: coverage.id, CoverageSourceRelease: coverage.release, ProfileGate: profiles.Release(), AlternativesSupported: len(points) == 2}
+		if accepted != nil {
+			p := accepted.Policy()
+			out.ControlPolicy = &ControlContext{Fingerprint: accepted.CacheKey(), Epoch: p.Epoch, Departure: p.Departure, PayloadSHA256: p.PayloadHash, Revisions: p.Revisions}
+		}
 		for i := range out.Routes {
 			out.Routes[i].CoverageValidated = true
 		}

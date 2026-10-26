@@ -1,5 +1,18 @@
 # OG04 — Implementation checklist
 
+## Host performance and completed-test cleanup — 26 October 2026
+
+- [x] Record CPU/memory/swap/disk and owned container observations; distinguish Food Delivery work and leave it running as directed.
+- [x] Reuse existing process supervisor/cancellation handling in controls and hygiene; register attempted resource ownership before creation returns.
+- [x] Automatically remove successful verified hygiene exports; retain failed/interrupted/changed scratch, inspection evidence and exact hashes.
+- [x] Preserve individual canonical cache inputs while removing unrelated cache entries; verify exact old private test-orphan selection and graceful cleanup.
+- [x] Pass 17 maintenance/10 foundation methods, actual TERM/finally child termination, final five-case native hygiene and contract checks.
+- [x] Remove verified disposable old exports/dependencies/caches, two orphan fixtures and three unused old project images; preserve original sources, 18 acquired/uploads, three preview containers and 151 recorded manifest bytes.
+- [ ] Broader application profiling/capacity, unrelated project load and full original/whole-unit/production acceptance remain separate.
+
+Exact scope, commands, first failures and final observations:
+`evidence/maintenance/performance-review/20261026T061650.488330Z/report.json`.
+
 **State:** in progress. W01–W06 are locally verified in scoped engineering acceptance; remaining whole-unit scenarios stay open. Whole-unit acceptance remains open. Actual local test evidence is linked below.
 
 - [x] Supporting P03-W05 prerequisite-audit CLI: coverage/reuse/runtime preflight,
@@ -135,3 +148,10 @@ Main maps work remains P07-W02. No whole-unit closeout or lessons file is due.
 
 [Differential evidence](../../../evidence/P03/guard-fastscan/20261021T033443.941416Z/report.json)
 and [current record](implementation.md).
+
+
+## Reviewed 64-job continuation — 26 October 2026 (bounded verification)
+
+- [x] Review the applicable small-job assertions/contracts and primary corrections; preserve submitted patches and first failure.
+- [x] Pass current combined models, affected root/subpath Chromium/Firefox workspace and one shared CI/lifecycle/packaging selection.
+- [ ] Whole-unit/full-original/source/India/device/operator/production acceptance remains separate.

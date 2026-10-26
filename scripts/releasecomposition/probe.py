@@ -48,9 +48,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--workspace', action='store_true')
     parser.add_argument('--startup', action='store_true', help='exercise normal maps-release startup and runtime browser discovery')
+    parser.add_argument('--analyses', action='store_true', help='include separately supervised release-pinned analysis workers and prior/current product overlap')
     parser.add_argument('--base', choices=['/', '/maps-service/'], default='/')
     parser.add_argument('--project', action='append', choices=['chromium-desktop', 'firefox-desktop'])
     args = parser.parse_args()
+    if args.analyses and not args.startup:
+        parser.error('--analyses requires --startup')
     if args.startup:
         args.workspace = True
     if args.project and not args.workspace:
@@ -216,6 +219,18 @@ def main():
             product = runtime / 'maps-release'
             call('build-product', [go, 'build', '-o', product, './cmd/maps-release'], timeout=105, custom=native_env)
             report['product_binary_sha256'] = sha(product)
+            if args.analyses:
+                prior_report = ROOT / 'evidence/P13/release-composition-runs/20261026T003301.987479Z/report.json'
+                prior_doc = require_report(prior_report)
+                builds = [x for x in prior_doc['commands'] if x['name'] == 'build-product' and x['exit_code'] == 0]
+                if len(builds) != 1:
+                    raise ValueError('prior product build identity unavailable')
+                prior_product = Path(builds[0]['argv'][3])
+                if sha(prior_product) != prior_doc['product_binary_sha256'] or sha(prior_product) == sha(product):
+                    raise ValueError('prior/current binary identity invalid')
+                observe(prior_report)
+                observe(prior_product)
+                report['prior_product_binary_sha256'] = sha(prior_product)
 
         endpoint, _ = call("local-docker", ["docker", "context", "inspect", "--format", "{{.Endpoints.docker.Host}}"])
         if not endpoint.strip().startswith("unix://") or os.environ.get("DOCKER_HOST") or os.environ.get("DOCKER_CONTEXT"):
@@ -230,6 +245,18 @@ def main():
         graph_args = ["docker", "run", "--detach", "--name", graph_name, "--label", label, "--network", network, "--platform", "linux/arm64", "--pull", "never", "--read-only", "--memory", "512m", "--memory-swap", "512m", "--cpus", "1", "--pids-limit", "128", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true", "--tmpfs", "/tmp:rw,size=32m", "--mount", "type=bind,src=" + str(profile_runtime / "g4") + ",dst=/data,readonly", "--mount", "type=bind,src=" + str(profile_runtime / "maps-graph") + ",dst=/maps-graph,readonly", graph_image, "/maps-graph", "serve", "--root", "/data", "--listen", "0.0.0.0:8792"]
         call("start-graph", graph_args)
         owned.append(("container", graph_name))
+        if args.analyses:
+            memory, _ = call('analysis-docker-memory', ['docker', 'info', '--format', '{{.MemTotal}}'])
+            if int(memory) < 6_000_000_000:
+                raise ValueError('combined fixture requires measured 6 GB Docker memory')
+            for worker in ['matrix', 'isochrones', 'match', 'optimise']:
+                name = prefix + '-' + worker
+                argv = list(graph_args)
+                argv[argv.index('--name') + 1] = name
+                call('start-' + worker, argv)
+                owned.append(('container', name))
+                ready = "import sys,time,urllib.request\nfor _ in range(80):\n try: urllib.request.urlopen('http://'+sys.argv[1]+':8792/readyz',timeout=2).read();break\n except OSError: time.sleep(.25)\nelse: raise RuntimeError('analysis worker unavailable')"
+                call('wait-' + worker, ['docker', 'run', '--rm', '--network', network, '--platform', 'linux/arm64', '--memory', '128m', graph_image, 'python3', '-c', ready, name], timeout=30)
         martin_args = ["docker", "run", "--detach", "--name", martin_name, "--label", label, "--network", network, "--platform", "linux/arm64", "--pull", "never", "--read-only", "--memory", "256m", "--memory-swap", "256m", "--cpus", "1", "--pids-limit", "96", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true", "--mount", "type=bind,src=" + str(tile_fixture / "snapshot") + ",dst=/snapshot,readonly", martin_image, "--workers", "2", "--cache-size", "16", "/snapshot/basemap.mbtiles"]
         call("start-martin", martin_args)
         owned.append(("container", martin_name))
@@ -253,6 +280,8 @@ def main():
                 offset = search_args.index('MAPS_POOL_BASE='+args.base)
                 search_args[offset] = 'MAPS_POOL_BASE='+args.base+'api/v1/release/'
                 search_args[2:2] = ['--env', 'MAPS_RELEASE_STARTUP=owned-disposable', '--env', 'MAPS_POOL_UI_BASE='+args.base, '--mount', 'type=bind,src='+str(product)+',dst=/maps-release,readonly']
+                if args.analyses:
+                    search_args[2:2] = ['--env', 'MAPS_RELEASE_ANALYSIS_PREFIX='+prefix, '--mount', 'type=bind,src='+str(prior_product)+',dst=/maps-release-prior,readonly']
         call("start-search", search_args, timeout=45)
         owned.append(("container", search_name))
         if args.workspace:

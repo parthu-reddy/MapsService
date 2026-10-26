@@ -103,3 +103,26 @@ Only read endpoints exist in the optional `Handler`: `/api/v1/catalogue`,
 request actor/role fields cannot authorise anything. Lists accept only `after`
 and `limit`, reject duplicates/unknown controls, and every response uses no-store.
 No mutation/session endpoint or rendered publisher UI is mounted or claimed.
+
+
+## Current graph-upgrade review bridge — 26 October 2026
+
+`make catalogue-upgrade-test` extends the existing graph-upgrade/native fixture
+with the actual catalogue consumer. The trusted host constructs
+`graphupgrade.CatalogueReview` for an exact candidate bundle and target release
+review. `WithReviewed` hashes ordered source pins and actual terminal decisions;
+pending queues, changed subjects, forged proof/decision/bundle/target pins,
+revoked access and rejected target admission refuse. Current checks run before
+both effects and receipt replay. One routing connection serves all nested
+subject/history reads. Admission and routing locks stay held through catalogue
+commit; releasing read locks cannot turn a committed effect into a failed result.
+The release read and catalogue write require separate available connections
+(or separate pools); a shared one-slot spatial pool is insufficient.
+
+The bridge resolves catalogue review state only. It does not make a road decision,
+correct metadata, publish a bundle or admit a source. All previous native graph
+assertions remain; exact catalogue candidate/job/review/event/outbox state is
+compared after actual database/process restart. Native source-engine retirement
+and earlier immutable history assertions remain separate. Product sessions,
+authenticated publisher UI, external dispatch/build orchestration, source
+admission and production acceptance remain open.

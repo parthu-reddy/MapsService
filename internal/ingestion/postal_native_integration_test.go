@@ -3,6 +3,7 @@
 package ingestion
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -107,7 +108,13 @@ func TestNativePostalImport(t *testing.T) {
 		release := fmt.Sprintf("00000000-0000-4000-8000-%012d", next)
 		next++
 		args = append(args, "--release", release)
-		output, e := exec.CommandContext(ctx, "/maps-postal-import", args...).CombinedOutput()
+		command := exec.CommandContext(ctx, "/maps-postal-import", args...)
+		var diagnostic bytes.Buffer
+		command.Stderr = &diagnostic
+		output, e := command.Output()
+		if diagnostic.Len() > 0 {
+			t.Logf("command_diagnostics=%s", diagnostic.String())
+		}
 		var r result
 		if json.Unmarshal(output, &r) != nil {
 			t.Fatalf("invalid command JSON: %s", output)
@@ -300,7 +307,13 @@ func TestNativePostalImport(t *testing.T) {
 		for _, role := range []string{"directory", "boundaries", "coverage"} {
 			args = append(args, "--"+role+"-manifest", "postal-"+role+"-manifest.json")
 		}
-		output, e := exec.CommandContext(ctx, "/maps-postal-import", args...).CombinedOutput()
+		command := exec.CommandContext(ctx, "/maps-postal-import", args...)
+		var diagnostic bytes.Buffer
+		command.Stderr = &diagnostic
+		output, e := command.Output()
+		if diagnostic.Len() > 0 {
+			t.Logf("command_diagnostics=%s", diagnostic.String())
+		}
 		var reply result
 		_ = json.Unmarshal(output, &reply)
 		if e != nil || reply.Status != "staged" || reply.Admitted {
@@ -341,6 +354,60 @@ func TestNativePostalImport(t *testing.T) {
 		}
 		t.Logf("six actual permission denials; serving_sha256=%s; zero admitted candidates", Digest([]byte(final)))
 	})
+	if candidateRaw, readErr := os.ReadFile("/fixtures/source-candidate.json"); readErr == nil {
+		t.Run("SelectedActualSourceCandidate", func(t *testing.T) {
+			var prepared struct {
+				Candidate PostalSource `json:"candidate"`
+			}
+			if json.Unmarshal(candidateRaw, &prepared) != nil {
+				t.Fatal("source candidate invalid")
+			}
+			p := prepared.Candidate
+			args := []string{"--root", "/fixtures", "--release", "00000000-0000-4000-8000-888888888889", "--dsn-file", "/secrets/ingest_dsn", "--local-insecure", "--source-derivatives", "--directory-manifest", "source-directory-manifest.json", "--boundaries-manifest", "source-boundaries-manifest.json", "--coverage-manifest", "postal-coverage-manifest.json"}
+			command := exec.CommandContext(ctx, "/maps-postal-import", args...)
+			var diagnostic bytes.Buffer
+			command.Stderr = &diagnostic
+			output, e := command.Output()
+			if diagnostic.Len() > 0 {
+				t.Logf("command_diagnostics=%s", diagnostic.String())
+			}
+			var reply result
+			if json.Unmarshal(output, &reply) != nil || e != nil || reply.Status != "staged" || reply.Admitted || reply.Counts.Offices != len(p.Rows) || reply.Counts.BoundaryFeatures != len(p.Features) {
+				t.Fatalf("actual derivative refused: %s", output)
+			}
+			var collection struct {
+				Features []struct {
+					Geometry   json.RawMessage
+					Properties json.RawMessage
+				}
+			}
+			if json.Unmarshal(p.Boundaries, &collection) != nil {
+				t.Fatal("boundary output invalid")
+			}
+			for n, f := range collection.Features {
+				var exact bool
+				if err := admin.QueryRow(ctx, `SELECT source_geometry=$3::jsonb AND properties=$4::jsonb AND public.ST_Equals(canonical,public.ST_Multi(public.ST_SetSRID(public.ST_GeomFromGeoJSON($3),4326))) FROM ingest.postal_boundaries WHERE release_id='00000000-0000-4000-8000-888888888889' AND ordinal=$1 AND source_feature_id=$2`, n, p.Features[n].ID, string(f.Geometry), string(f.Properties)).Scan(&exact); err != nil || !exact {
+					t.Fatal("actual geometry/properties changed", err)
+				}
+			}
+			var derivatives int
+			if err := admin.QueryRow(ctx, `SELECT count(*) FROM ingest.postal_sources WHERE release_id='00000000-0000-4000-8000-888888888889' AND role IN ('directory','boundaries') AND manifest->>'record_kind'='derived' AND manifest->>'parent_sha256' IS NOT NULL AND manifest->'original_object_uri'='null'::jsonb AND NOT (manifest->>'production_admitted')::boolean`).Scan(&derivatives); err != nil || derivatives != 2 {
+				t.Fatal("derived source mislabeled", err)
+			}
+			var invented int
+			if err := admin.QueryRow(ctx, `SELECT count(*) FROM ingest.postal_offices WHERE release_id='00000000-0000-4000-8000-888888888889' AND status<>'unknown'`).Scan(&invented); err != nil || invented != 0 {
+				t.Fatal("office status inferred", err)
+			}
+			var final string
+			if err := admin.QueryRow(ctx, baselineQuery).Scan(&final); err != nil || final != baseline {
+				t.Fatal("serving changed", err)
+			}
+			t.Logf("actual source offices=%d boundaries=%d parts=%d; synthetic coverage only; production_admitted=false", reply.Counts.Offices, reply.Counts.BoundaryFeatures, reply.Counts.Parts)
+		})
+	} else if !os.IsNotExist(readErr) {
+		t.Fatal("source fixture unavailable")
+	}
+
 	peakRaw, e := os.ReadFile("/sys/fs/cgroup/memory.peak")
 	if e != nil {
 		t.Fatal(e)

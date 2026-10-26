@@ -22,11 +22,13 @@ type Job struct {
 	Progress    int    `json:"progress"`
 }
 type Step struct {
-	Action       string      `json:"action"`
-	Generation   int         `json:"generation"`
-	Progress     int         `json:"progress"`
-	ResultSHA256 string      `json:"result_sha256,omitempty"`
-	Reviews      []ReviewRef `json:"reviews,omitempty"`
+	Action          string      `json:"action"`
+	Generation      int         `json:"generation"`
+	Progress        int         `json:"progress"`
+	ResultSHA256    string      `json:"result_sha256,omitempty"`
+	Reviews         []ReviewRef `json:"reviews,omitempty"`
+	ExecutionSHA256 string      `json:"execution_sha256,omitempty"`
+	EvidenceSHA256  string      `json:"evidence_sha256,omitempty"`
 }
 
 func (s Store) Enqueue(ctx context.Context, p access.Identity, key, candidate, kind string, expected int64) (Receipt, error) {
@@ -69,6 +71,9 @@ func (s Store) Enqueue(ctx context.Context, p access.Identity, key, candidate, k
 // Generation fences completions from workers cancelled/restarted in the meantime.
 func (s Store) StepJob(ctx context.Context, p access.Identity, key, candidate, jid string, step Step) (Receipt, error) {
 	if !uuidPattern.MatchString(jid) || step.Generation < 1 || step.Generation > MaxAttempts || len(step.Reviews) > MaxReviews {
+		return Receipt{}, ErrInput
+	}
+	if step.ExecutionSHA256 != "" && !hashPattern.MatchString(step.ExecutionSHA256) || step.EvidenceSHA256 != "" && (!hashPattern.MatchString(step.EvidenceSHA256) || step.Action != "complete" || step.ExecutionSHA256 == "") {
 		return Receipt{}, ErrInput
 	}
 	switch step.Action {

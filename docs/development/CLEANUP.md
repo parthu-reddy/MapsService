@@ -1,20 +1,27 @@
 # Reusable MapsService cleanup
 
 The user authorized disposable cache cleanup and old MapsService Docker fixture
-cleanup on 23 October 2026. Run this after a work item or phase when disk space
-needs attention, once builds and fixture runners have finished. This is an
-on-demand command, with no background schedule.
+cleanup on 23 October 2026, and explicitly requested fixes for persistent host
+slowdown and post-test disk growth on 26 October. Completed tests must release
+their owned runtime resources and verified disposable scratch. Run the idle
+audit/apply after a work item when disk space needs attention, once fixture
+runners have finished. This is on demand, with no background schedule.
 
 ```sh
 python3 scripts/maintenance/cleanup.py --docker
 python3 scripts/maintenance/cleanup.py --apply --docker
+python3 scripts/maintenance/cleanup.py --docker --completed-scratch
+python3 scripts/maintenance/cleanup.py --apply --docker --completed-scratch
 ```
 
-The default is a proposal. Apply removes only the three project-local Go/npm/pip
-caches and schema-test `node_modules` installations with retained package files
-and lockfiles. It refuses symlinks, paths referenced by canonical proofs, active
-builds and mounted paths. Cache misses rebuild or download dependencies; pinned
-toolchains, module installations and browser binaries remain.
+The default is a proposal. Apply removes disposable entries in the three
+project-local Go/npm/pip caches and schema-test `node_modules` installations with
+retained package files and lockfiles. Exact proof-referenced cache files and their
+parents remain, without protecting unrelated entries in the whole cache. It
+refuses unsafe roots, active builds and mounted paths. Cache misses rebuild or
+download dependencies; pinned toolchains, module installations and browser
+binaries remain. Avoid indiscriminate cache clearing after each small check;
+successful owned scratch is removed at its creating runner's completion.
 
 Docker removal requires a `maps-` name, an explicit MapsService disposable run
 label, at least 24 hours of age, absence from recorded active resources and no
@@ -22,6 +29,23 @@ current use. It removes stopped disposable containers and unused disposable
 networks/volumes without force. It preserves pinned images, shared build caches,
 unknown volumes, other projects, original data, uploads and all retained evidence.
 No global prune is used. Missing process/Docker access fails closed.
+
+The exact `maps-controls-{provider,database}-<10 hex>` fixtures also qualify after
+24 hours when their matching private runtime exists, no project runner is active,
+and they are absent from recorded active resources. A running/malformed final
+receipt, changed label or missing ownership refuses removal. These interrupted
+test orphans are stopped gracefully, then removed without force along with their
+owned anonymous volume. Intentional previews and unknown volumes remain.
+
+`--completed-scratch` additionally removes only hour-old `image.tar` exports in
+timestamped `.tools/P03/repository-hygiene/` runs whose final receipt passed,
+whose exact recorded export hash still matches, and whose path is not referenced,
+mounted, linked or open. Failed/interrupted/changed exports stay retained. Logs,
+inspection results, checksums, original inputs and build artifacts stay intact.
+The hygiene runner now removes its successful verified export immediately and
+records the cleanup in its receipt. It and the controls runner use the existing
+owned process-group supervisor and TERM/INT handling so normal cancellation runs
+fixture teardown. SIGKILL/host failure still requires the later idle orphan audit.
 
 An approved exact list can further restrict filesystem cleanup. This argument
 expects a proposal containing the exact absolute workspace `root` and
@@ -90,3 +114,30 @@ canonical manifest bytes and active resources. Logical duplicate bytes and
 physical free-space observations remain separate. Standard `du` can still count
 shared APFS extents more than once; use filesystem free space for actual recovery.
 No broader scratch-directory or evidence deletion is authorized by this command.
+
+## Additional generated fixture binaries — 25 October 2026
+
+`python3 scripts/maintenance/audit_builds.py` creates an immutable current duplicate
+inventory using the same strict allowlist as `reclaim_builds.py`. It excludes
+already reclaimed immutable targets except one representative per digest.
+The reclaim tool additionally accepts old generated `maps-db`, `maps-edge`,
+`maps-spatial`, `maps-routing` and `maps-probe` files in exact
+`.tools/dev/test-<10 hex>/{image,operator-image}/` contexts and timestamped
+`.tools/P03`–`.tools/P13/<owner>/<timestamp>/` fixture roots. It also includes
+`maps-db` in existing hygiene image contexts. Names outside these exact shapes,
+P02 previews, evidence, uploads, original data and toolchains stay excluded.
+
+The existing one-hour age, ownership, full hashes, metadata, separate-inode,
+open-file, mount, active-resource, atomic replacement and rollback gates remain.
+An independent 20-file pilot precedes full application. All 15 native maintenance
+safety methods pass, including new exact path/refusal coverage. Logical duplicate
+bytes and actual free-space observations are recorded separately.
+
+Process classification now distinguishes two exact loopback P02 `http.server`
+preview roots from build jobs, and recognizes bundled Codex/ChatGPT Node kernel/
+trusted-worker entrypoints only at their observed temporary location with exact
+SHA-256 pins. Unknown/changed runtimes, arbitrary project Node/Python jobs and Go
+builds remain busy. Preview processes and data are not stopped or removed. These
+exempted P02 trees are outside every deletion/reclamation allowlist; actual open
+file and mount checks still apply. A runtime update requires a reviewed pin
+change rather than a broad exemption.

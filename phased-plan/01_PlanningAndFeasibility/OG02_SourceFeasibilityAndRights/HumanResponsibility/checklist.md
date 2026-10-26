@@ -119,3 +119,19 @@ acquisition is requested. Existing scope is retained for later discussion.
 
 The originals remain in `resources/`. Copies are receipt preservation, with all
 production gates pending. No application DB import or national map build ran.
+
+
+## Source follow-up reopened — 26 October 2026
+
+- [x] HR02-15 — Direct user request reopens agent source research. Current AIKosh/OGD catalogue and complete GODL/OSM/Geofabrik terms snapshots are recorded; exact dated Geofabrik checksum is observed again. See source-admission-research-2026-10-26.md.
+- [x] HR02-16 — Official directory download locator investigated. Direct download returned HTTP 403; no access restriction bypass, public API key use or source substitution.
+- [ ] HR02-03/04/06 — Exact uploaded-version checksum/effective-date/CRS and resource-specific terms applicability remain unresolved. General licence snapshots and catalogue claims do not check these items.
+- [ ] HR02-17 — Required publisher/version confirmation described below is missing. Existing uploaded resources remain provided; they do not need re-uploading.
+
+Receipt and research are separate from admission. No actual production source is admitted.
+
+
+## Exact Kaggle distributor-version bytes — 26 October 2026
+
+- [x] HR02-20 — Earlier human origin input is provided; Kaggle version 1 remote ZIP member now independently matches the original upload SHA-256 exactly. No geometry reparse or re-upload. See kaggle-version-byte-confirmation-2026-10-26.md and its retained acquisition report.
+- [ ] Upstream terms applicability, source-effective date, complete quality and source admission remain separate agent/reviewer work; they do not reopen the supplied download-origin question.

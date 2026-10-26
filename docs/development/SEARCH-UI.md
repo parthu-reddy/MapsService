@@ -32,7 +32,13 @@ late success/failure cannot restore them. Responses have a streaming 1 MiB cap,
 checked typed identities and a 20,000-vertex display budget. Public discovery
 fetches omit cookies, use no-store and send no referrer. Query and selected stop
 state are tab memory only, absent from URL/history and persistent storage;
-reload clears them. Public map view links continue to share only the viewport.
+reload clears them. Public view links can contain bounded release-qualified
+PIN, source-feature and tile references; see [MAP-WORKFLOWS.md](MAP-WORKFLOWS.md).
+Search queries and route-stop inputs remain excluded from links and persistent
+storage. No credentials or private payloads enter public links.
+Canonical OSM source IDs remain decimal strings of at most 19 digits, matching
+the discovery candidate API and Go query boundary. Native routing edge IDs have
+their own independent contract.
 
 Source strings render as React text. Confidence stays unassessed, ambiguity
 unresolved and addresses unverified. Empty, unavailable, known PIN without

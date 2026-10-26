@@ -50,7 +50,7 @@ def main():
             parent=out/('data/originals/sha256/'+PARENT_SHA[:2]+'/'+PARENT_SHA+'/original');parent.parent.mkdir(parents=True,exist_ok=True);parent.write_bytes(PARENT.read_bytes())
         (out/(name+'-manifest.json')).write_text(json.dumps(manifest,indent=2)+'\n')
     if (out/'regional.osm.pbf').stat().st_size<=1048576:raise ValueError('workload does not exceed previous byte limit')
-    oracle=dict(status='passed',converter='osmium==4.3.2',regional_elements=nodes+ways+2,regional_references=ways*2+4,actual_elements=len(actual)+1,actual_references=len(road['nodes']),parent_sha256=PARENT_SHA,regional_bytes=(out/'regional.osm.pbf').stat().st_size)
+    oracle=dict(status='passed',converter='osmium==4.3.2',regional_elements=nodes+ways+2,regional_references=ways*2+4,actual_elements=len(actual)+1,actual_references=len(road['nodes']),parent_sha256=PARENT_SHA,actual_coordinates=[list(actual[n]['location']) for n in road['nodes']],regional_bytes=(out/'regional.osm.pbf').stat().st_size)
     (out/'oracle.json').write_text(json.dumps(oracle,indent=2)+'\n');print(json.dumps(oracle))
 
 if __name__=='__main__':main()

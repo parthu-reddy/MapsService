@@ -79,3 +79,20 @@ reviewed one-line diff and repair receipt are retained at
 The first final check remains a failed attempt; corrected final validation rebuilds
 only the derived scenario-coverage index after the tracker change. No Go/SQL/
 browser or original scenario outcome changed in this repair.
+
+
+## Combined native/product adapter preflight — 26 October 2026
+
+User requested typed controls in the shared integration batch. Read the common
+pitfalls index and OG23 plan/checklist/validation, current typed compiler/store,
+P02 pinned native protobuf/control bridge, OG22 prerequisite records and OG01
+completed lessons. CP-001/002/006/018/019/020/022/023/025/027 apply. Reuse exact
+pinned generated bindings and existing compiler acceptance; never accept raw
+policy JSON or promote descriptive metadata to engine controls. Extend the
+current native policy/profile journeys and current source/coverage guards; no
+duplicate approvals store or broad browser matrix is needed for an API adapter.
+Record exact native input/output and policy fingerprints, withdrawal/new-request
+behavior, malformed/unsupported rules, path/source/coverage validation and
+bounded cancellation. One combined CI/lifecycle/packaging run follows final
+source changes. Authenticated approval UI and source/India/operator acceptance
+remain separate. Work is in progress; no new original scenario pass is claimed.

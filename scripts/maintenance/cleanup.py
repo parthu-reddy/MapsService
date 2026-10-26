@@ -9,16 +9,64 @@ import json
 import os
 import re
 import shutil
+import shlex
 import subprocess
 import sys
+import tempfile
+import stat
+import time
 
 ROOT = Path(__file__).resolve().parents[2]
 CACHES = {'.tools/go-cache', '.tools/npm-cache', '.tools/pip-cache'}
 SCHEMA = re.compile(r'^\.tools/P(?:09|10|11|12|13)/[A-Za-z0-9_-]+/\d{8}T\d{6}\.\d{6}Z/schema/node_modules$')
+TOOL_RUNTIME_SHA256 = {
+    'trusted-worker.js': '79e4b531950976c1924a43be245cdc38066a611876b3a27f2d5ff097fb76a2d8',
+    'kernel.js': 'd8cc1d07dab419b63afab8c694c43c2e73b4f0393bc50f3ec0bb85d049397e3a',
+}
+
+
+def non_build_process(root, argv):
+    """Recognize exact read-only previews/tool providers, never generic Node/Python."""
+    if not argv:
+        return False
+    exe = argv[0]
+    bundled = {f'/Applications/{app}.app/Contents/Resources/cua_node/bin/node' for app in ['ChatGPT', 'Codex']}
+    providers = {f'/Applications/{app}.app/Contents/Resources/cua_node/lib/node_modules/@oai/cua-repl/bin/cua-repl.mjs' for app in ['ChatGPT', 'Codex']}
+    if Path(exe).name == 'node' and len(argv) > 1 and argv[1] in providers:
+        return True
+    if exe in bundled and len(argv) > 2 and argv[1] == '--experimental-vm-modules':
+        p = Path(argv[2])
+        try:
+            if (p.name in TOOL_RUNTIME_SHA256 and p.parent.name.startswith('.tmp')
+                    and p.parent.parent.resolve() == Path(tempfile.gettempdir()).resolve()
+                    and not p.is_symlink() and p.is_file() and p.stat().st_uid == os.getuid()
+                    and p.stat().st_size <= 131072 and sha(p) == TOOL_RUNTIME_SHA256[p.name]):
+                return True
+        except OSError:
+            return False
+    if Path(exe).name.lower().startswith('python'):
+        args = argv[1:]
+        if args[:1] == ['-u']:
+            args = args[1:]
+        if (len(args) == 7 and args[:2] == ['-m', 'http.server'] and args[2].isdigit()
+                and 1 <= int(args[2]) <= 65535 and args[3:6] == ['--bind', '127.0.0.1', '--directory']):
+            p = Path(args[6])
+            try:
+                n = str((p if p.is_absolute() else root / p).resolve().relative_to(root.resolve()))
+                # These P02 preview trees are excluded from every cleanup allowlist.
+                return (n == '.tools/P02/actual-map-preview' or bool(re.fullmatch(
+                    r'\.tools/P02/bengaluru-address/\d{8}T\d{6}\.\d{6}Z/viewer', n))) and (root / n).is_dir()
+            except (OSError, ValueError):
+                return False
+    return False
 
 
 def sha(p):
-    return hashlib.sha256(p.read_bytes()).hexdigest()
+    digest = hashlib.sha256()
+    with p.open('rb') as source:
+        for block in iter(lambda: source.read(1024 * 1024), b''):
+            digest.update(block)
+    return digest.hexdigest()
 
 
 def allowed(root, rel, refs):
@@ -50,17 +98,104 @@ def references(root):
     return refs
 
 
+def cache_candidates(root, rel, refs):
+    """Keep proof files and their parents without pinning an entire cache forever."""
+    if rel not in CACHES or not allowed(root, rel, set()):
+        raise ValueError('Unsafe cache root')
+    if rel in refs:
+        return []
+    result = []
+    def visit(path):
+        name = str(path.relative_to(root))
+        if path.is_symlink() or name in refs:
+            return
+        children = any(n.startswith(name + '/') for n in refs)
+        if not children:
+            result.append(path)
+        elif path.is_dir():
+            for child in sorted(path.iterdir()):
+                visit(child)
+    for child in sorted((root / rel).iterdir()):
+        visit(child)
+    return result
+
+
+def allocated_bytes(path):
+    info = path.lstat()
+    if stat.S_ISDIR(info.st_mode):
+        return info.st_blocks * 512 + sum(allocated_bytes(p) for p in path.iterdir())
+    return info.st_blocks * 512
+
+
+def open_files(paths):
+    opened = set()
+    for start in range(0, len(paths), 100):
+        result = subprocess.run(['lsof','-nP','-Fn','--',*[str(p) for p in paths[start:start+100]]],
+                                text=True,capture_output=True,timeout=45)
+        if result.returncode not in [0,1] or result.stderr:
+            raise RuntimeError('Open-file visibility incomplete')
+        opened.update(line[1:] for line in result.stdout.splitlines() if line.startswith('n'))
+    return opened
+
+
+def completed_exports(root, refs):
+    """Only successful, exact-hash hygiene exports are disposable scratch."""
+    result = []
+    for path in sorted((root / '.tools/P03/repository-hygiene').glob('*/image.tar')):
+        rel = str(path.relative_to(root))
+        if (not re.fullmatch(r'\.tools/P03/repository-hygiene/\d{8}T\d{6}\.\d{6}Z/image\.tar', rel)
+                or any(p.is_symlink() for p in [path, *path.parents] if p != root.parent)
+                or not path.is_file() or path.stat().st_nlink != 1
+                or path.stat().st_uid != os.getuid() or time.time() - path.stat().st_mtime < 3600
+                or any(rel == n or rel.startswith(n + '/') for n in refs)):
+            continue
+        receipt = root / 'evidence/P03/repository-hygiene' / path.parent.name / 'report.json'
+        if not receipt.is_file() or receipt.is_symlink():
+            continue
+        report = json.loads(receipt.read_text())
+        digest = report.get('image_export_sha256')
+        if (report.get('status') == 'passed' and not report.get('errors')
+                and report.get('finished_at_utc') and digest and sha(path) == digest):
+            result.append((path, digest))
+    return result
+
+
+def orphaned_controls(obj, root, protected, now, min_age_hours):
+    """An old interrupted private test is not an intentionally retained preview."""
+    name = obj.get('Name', '').lstrip('/')
+    labels = obj.get('Config', {}).get('Labels') or {}
+    rid = labels.get('mapsservice.p05.controls', '')
+    if (name in protected or not re.fullmatch(r'maps-controls-(?:provider|database)-[0-9a-f]{10}', name)
+            or not re.fullmatch(r'\d{8}T\d{6}\.\d{6}Z', rid)):
+        return False
+    runtime = root / '.tools/P05/controls' / rid
+    if (not (runtime / 'fixture.json').is_file()
+            or any(p.is_symlink() for p in [runtime, *runtime.parents] if p != root.parent)):
+        return False
+    try:
+        age = (now - dt.datetime.fromisoformat(obj['Created'].replace('Z', '+00:00'))).total_seconds() / 3600
+    except (KeyError, TypeError, ValueError):
+        return False
+    receipt = root / 'evidence/P05/controls-runs' / rid / 'report.json'
+    if receipt.exists() and json.loads(receipt.read_text()).get('status') not in ['passed', 'failed']:
+        return False
+    return age >= min_age_hours
+
+
 def busy_processes(root):
     # If inspection is unavailable, fail closed rather than guessing idle.
-    raw = subprocess.check_output(['ps', '-axo', 'pid=,comm=,args='], text=True)
+    raw = subprocess.check_output(['ps', '-ww', '-axo', 'pid=,args='], text=True)
     own = {os.getpid(), os.getppid()}
     busy = []
     for line in raw.splitlines():
-        fields = line.strip().split(None, 2)
-        if len(fields) < 3 or int(fields[0]) in own:
+        fields = line.strip().split(None, 1)
+        if len(fields) < 2 or int(fields[0]) in own:
             continue
-        pid, comm, args = fields
-        relevant = bool(re.search(r'(?:^|/)(?:go|node|npm|python[\d.]*)\b', comm, re.I))
+        pid, args = fields
+        argv = shlex.split(args)
+        if non_build_process(root, argv):
+            continue
+        relevant = bool(argv) and bool(re.search(r'(?:^|/)(?:go|node|npm|python[\d.]*)\b', argv[0], re.I))
         cwd = ''
         if relevant and str(root) not in args:
             probe = subprocess.run(['lsof','-a','-p',pid,'-d','cwd','-Fn'],text=True,capture_output=True,timeout=10)
@@ -96,10 +231,12 @@ def inspect_resource(kind, identity, call):
 
 
 def main():
+    started = time.monotonic()
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--apply', action='store_true')
     ap.add_argument('--approved-report', type=Path, help='Restrict filesystem cleanup to a reviewed exact path list')
     ap.add_argument('--docker', action='store_true', help='Include unreferenced old MapsService disposable Docker resources')
+    ap.add_argument('--completed-scratch', action='store_true', help='Include exact-hash exports from successful old hygiene tests')
     ap.add_argument('--min-age-hours', type=float, default=24)
     a = ap.parse_args()
     if a.min_age_hours < 24:
@@ -147,6 +284,25 @@ def main():
             if not p.exists():
                 report['skipped'].append(dict(path=rel,reason='already absent'))
                 continue
+            if rel in CACHES and allowed(ROOT, rel, set()):
+                fresh_refs = references(ROOT)
+                paths = cache_candidates(ROOT, rel, fresh_refs)
+                item = dict(path=rel,allocated_bytes=sum(allocated_bytes(q) for q in paths),action='proposed',
+                            retained_references=sorted(n for n in fresh_refs if n == rel or n.startswith(rel + '/')),
+                            disposable_entries=len(paths))
+                # Apply the same mount fence as whole-directory cleanup.
+                if any(Path(m['Source']) == p or Path(m['Source']) in p.parents or p in Path(m['Source']).parents for m in mounts if m.get('Source')):
+                    report['skipped'].append(dict(path=rel,reason='Docker mount in existing container'))
+                    continue
+                report['filesystem'].append(item)
+                if a.apply:
+                    for q in paths:
+                        if q.is_symlink() or any(parent.is_symlink() for parent in q.parents if parent != ROOT.parent):
+                            raise ValueError('Cache path changed')
+                        if q.is_dir(): shutil.rmtree(q)
+                        else: q.unlink()
+                    item['action'] = 'deleted_unreferenced_entries'
+                continue
             if not allowed(ROOT,rel,refs):
                 raise ValueError('Protected or non-allowlisted path: ' + rel)
             if any(Path(m['Source']) == p or Path(m['Source']) in p.parents or p in Path(m['Source']).parents for m in mounts if m.get('Source')):
@@ -160,6 +316,25 @@ def main():
                     raise ValueError('Path protection changed')
                 shutil.rmtree(p)
                 item['action'] = 'deleted'
+        if a.completed_scratch:
+            # Current process/mount/reference fences precede every destructive phase.
+            if busy_processes(ROOT):
+                raise RuntimeError('Workspace became busy before scratch cleanup')
+            exports=completed_exports(ROOT,references(ROOT))
+            opened=open_files([path for path,_ in exports])
+            for path,digest in exports:
+                if str(path) in opened:
+                    report['skipped'].append(dict(path=str(path.relative_to(ROOT)),reason='open successful export'))
+                    continue
+                if any(Path(m['Source']) == path or Path(m['Source']) in path.parents for m in mounts if m.get('Source')):
+                    continue
+                item=dict(path=str(path.relative_to(ROOT)),allocated_bytes=allocated_bytes(path),sha256=digest,action='proposed_successful_export')
+                report['filesystem'].append(item)
+                if a.apply:
+                    if sha(path) != digest or path.is_symlink():
+                        raise ValueError('Scratch export changed before removal')
+                    path.unlink()
+                    item['action']='deleted_successful_export'
         if a.docker:
             cp = json.loads((ROOT/'execution/CHECKPOINT.json').read_text())
             protected = set()
@@ -179,7 +354,8 @@ def main():
                     obj = inspect_resource(kind,identity,call)
                     name = obj.get('Name',identity).lstrip('/')
                     labels = obj.get('Config',{}).get('Labels',{}) if kind == 'container' else obj.get('Labels',{})
-                    if not disposable(labels or {},name,protected):
+                    orphan = kind == 'container' and orphaned_controls(obj,ROOT,protected,now,a.min_age_hours)
+                    if not orphan and not disposable(labels or {},name,protected):
                         continue
                     created = obj.get('Created') or obj.get('CreatedAt')
                     try:
@@ -190,7 +366,7 @@ def main():
                         continue
                     if kind == 'container':
                         # Historical stopped fixture data also needs explicit disposable labels.
-                        if obj['State']['Status'] not in ['exited','dead','created']:
+                        if not orphan and obj['State']['Status'] not in ['exited','dead','created']:
                             continue
                         unused = True
                     elif kind == 'network':
@@ -202,7 +378,17 @@ def main():
                         report['docker'].append(item)
                         if a.apply:
                             # No force flag: Docker refuses newly referenced resources.
-                            call(['docker',kind,'rm',identity])
+                            if orphan:
+                                if busy_processes(ROOT):
+                                    raise RuntimeError('Workspace became busy before orphan cleanup')
+                                fresh=inspect_resource(kind,identity,call)
+                                if not orphaned_controls(fresh,ROOT,protected,dt.datetime.now(dt.timezone.utc),a.min_age_hours):
+                                    raise ValueError('Orphan ownership changed')
+                                if fresh['State']['Status'] == 'running':
+                                    call(['docker','stop','--time','10',identity])
+                                call(['docker','container','rm','--volumes',identity])
+                            else:
+                                call(['docker',kind,'rm',identity])
                             item['action']='deleted'
             report['docker_disk_usage'] = call(['docker','system','df'])
         report['status'] = 'passed'
@@ -210,11 +396,13 @@ def main():
         report['errors'].append(type(e).__name__ + ': ' + str(e))
         report['status'] = 'failed'
     finally:
-        report.update(free_bytes_before=before,free_bytes_after=shutil.disk_usage(ROOT).free,inputs_sha256={'scripts/maintenance/cleanup.py':sha(Path(__file__))})
+        report.update(operation='post_test_cleanup',stage=report.get('status','failed'),run_id=stamp,
+                      elapsed_seconds=time.monotonic()-started,
+                      free_bytes_before=before,free_bytes_after=shutil.disk_usage(ROOT).free,inputs_sha256={'scripts/maintenance/cleanup.py':sha(Path(__file__))})
         (out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
         if lock:
             lock.close()
-    print(json.dumps(dict(status=report['status'],evidence=str((out/'report.json').relative_to(ROOT)),deleted_directories=sum(x['action']=='deleted' for x in report['filesystem']),deleted_docker_resources=sum(x['action']=='deleted' for x in report['docker']),errors=report['errors']),indent=2))
+    print(json.dumps(dict(status=report['status'],evidence=str((out/'report.json').relative_to(ROOT)),deleted_directories=sum(x['action'].startswith('deleted') for x in report['filesystem']),deleted_docker_resources=sum(x['action']=='deleted' for x in report['docker']),errors=report['errors']),indent=2))
     return bool(report['errors'])
 
 

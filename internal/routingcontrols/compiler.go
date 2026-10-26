@@ -26,6 +26,13 @@ type Compiler struct {
 	fingerprint string
 }
 
+func (c *Compiler) Fingerprint() string {
+	if c == nil {
+		return ""
+	}
+	return c.fingerprint
+}
+
 func NewCompiler(c *roads.Catalog, s Support, legal map[string]Legality) (*Compiler, error) {
 	if c == nil {
 		return nil, ErrGraph

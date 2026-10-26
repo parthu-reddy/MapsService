@@ -9,6 +9,7 @@ import secrets
 import subprocess
 import shutil
 import sys
+import argparse
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'scripts/dev'))
 from owned_process import run as owned_run, install_cancellation
 
@@ -20,6 +21,9 @@ def sha(path):
 
 
 def main():
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--engine-plan',action='store_true',help='dispatch the existing tiny prepared native input through the catalogue worker')
+    args=ap.parse_args()
     rid = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
     run = ROOT/'evidence/P12/catalogue-native'/rid
     runtime = ROOT/'.tools/P12/catalogue'/rid
@@ -44,12 +48,34 @@ def main():
     originals = {p:sha(ROOT/p) for p in ['Self-Hosted Maps Server Prompt.md','maps-deep-research-report.md']}
     inputs=[Path(__file__),ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'cmd/maps-db/main.go',ROOT/'cmd/maps-db/main_test.go']
     inputs += [p for folder in ['internal/platform/database','internal/catalogue','internal/access'] for p in (ROOT/folder).rglob('*') if p.is_file() and p.name!='.DS_Store']
+    inputs += [p for folder in ['internal/enginejobs','internal/ingestion','internal/nativeosm','internal/searchindex'] for p in (ROOT/folder).rglob('*') if p.is_file() and p.suffix in {'.go','.proto'}]
     inputs += [ROOT/'scripts/dev/owned_process.py',ROOT/'scripts/catalogue/check-schema.mjs',ROOT/'contracts/schemas/layer-bundle.schema.json',ROOT/'contracts/openapi/catalogue-candidate-v1.json',ROOT/'apps/web/package.json',ROOT/'apps/web/package-lock.json']
+    engine_args=[]
+    if args.engine_plan:
+        prior=ROOT/'evidence/P04/engine-job-runs/20261025T175325.843449Z/report.json'
+        old=json.loads(prior.read_text())
+        if old['status']!='passed':raise ValueError('unpassed native input prerequisite')
+        old_root=ROOT/'.tools/P04/engine-jobs/20261025T175325.843449Z'
+        release='00000000-0000-4000-8000-000000000461'
+        prepared=old_root/'prepared'/release
+        seal=old_root/'fresh'/release/'build.json'
+        for name in ['fresh.stdout','fixture/policy.json']:
+            if sha(prior.parent/name)!=old['artifacts_sha256'][name]:raise ValueError('retained native recipe drift')
+        if sha(seal)!=json.loads((prior.parent/'fresh.stdout').read_text())['result']['build_manifest_sha256']:
+            raise ValueError('retained build seal drift')
+        pin=json.loads(seal.read_text())
+        plan=run/'native'/'engine';plan.mkdir(parents=True)
+        policy=json.loads((prior.parent/'fixture/policy.json').read_text())
+        (plan/'plan.json').write_text(json.dumps(dict(policy=policy,release=release,prepared_sha256=pin['prepared_manifest_sha256'],source_sha256=pin['source_sha256']))+'\n')
+        output=runtime/'engine-output';output.mkdir()
+        inputs += [prior,seal,prior.parent/'fresh.stdout',prior.parent/'fixture/policy.json',*[p for p in prepared.rglob('*') if p.is_file()],plan/'plan.json']
+        engine_args=['--env','MAPS_CATALOGUE_ENGINE_FIXTURE=owned-disposable','--tmpfs','/tmp:rw,size=32m','--hostname','maps-engine-worker','--add-host','maps-engine-worker:127.0.0.1','--mount','type=bind,src='+str(prepared)+',dst=/engine-prepared,readonly','--mount','type=bind,src='+str(plan)+',dst=/engine-proof,readonly','--mount','type=bind,src='+str(output)+',dst=/engine-output']
+        report['native_engine_input_reuse']=dict(report=str(prior.relative_to(ROOT)),prepared_sha256=pin['prepared_manifest_sha256'],source_sha256=pin['source_sha256'],source_scope='Exact immutable tiny input only; new build and worker dispatch execute freshly')
     inputs_before={str(p.relative_to(ROOT)):sha(p) for p in inputs}
     for n in inputs_before:
         target=run/'inputs'/(n+'.snapshot' if n.endswith('.go') else n)
         target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes((ROOT/n).read_bytes())
-    (run/'native').mkdir()
+    (run/'native').mkdir(exist_ok=True)
     install_cancellation()
 
     def call(name, argv, *, required=True, timeout=90):
@@ -102,7 +128,7 @@ def main():
         client_image=json.loads((ROOT/'config/technology/P02-candidates.json').read_text())['images']['valhalla']['platforms']['linux/arm64']
         report['client_image_pin']=client_image
         client_started=True
-        _,code=call('native-integration',['docker','run','--name',client,'--label',label,'--network',project+'_data','--platform','linux/arm64','--memory','256m','--cpus','1','--pids-limit','96','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--env','MAPS_DATABASE_FIXTURE=owned-disposable','--env','MAPS_CATALOGUE_HTTP_EVIDENCE=/proof/http.jsonl','--mount','type=bind,src='+str(run/'native')+',dst=/proof','--mount','type=bind,src='+str(runtime/'catalogue.test')+',dst=/catalogue.test,readonly','--mount','type=bind,src='+str(runtime/'maps-db')+',dst=/maps-db,readonly','--mount','type=bind,src='+str(private)+',dst=/secrets,readonly',client_image,'/bin/sh','-c','/catalogue.test -test.v -test.run ^TestNativeCatalogue$ -test.timeout 145s'],required=False,timeout=160)
+        _,code=call('native-integration',['docker','run','--name',client,'--label',label,'--network',project+'_data','--platform','linux/arm64','--memory','256m','--cpus','1','--pids-limit','96','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true',*engine_args,'--env','MAPS_DATABASE_FIXTURE=owned-disposable','--env','MAPS_CATALOGUE_HTTP_EVIDENCE=/proof/http.jsonl','--mount','type=bind,src='+str(run/'native')+',dst=/proof','--mount','type=bind,src='+str(runtime/'catalogue.test')+',dst=/catalogue.test,readonly','--mount','type=bind,src='+str(runtime/'maps-db')+',dst=/maps-db,readonly','--mount','type=bind,src='+str(private)+',dst=/secrets,readonly',client_image,'/bin/sh','-c','/catalogue.test -test.v -test.run ^TestNativeCatalogue$ -test.timeout 145s'],required=False,timeout=160)
         call('client-bounds-and-exit',['docker','inspect','--format','{{json .State}} memory={{.HostConfig.Memory}} cpus={{.HostConfig.NanoCpus}} pids={{.HostConfig.PidsLimit}}',client],required=False)
         if code:
             raise RuntimeError('Native integration failed; first attempt retained')
@@ -110,7 +136,14 @@ def main():
         output=(run/'native-integration.stdout').read_text()
         if any('--- PASS: TestNativeCatalogue/'+name+' (' not in output for name in expected):
             raise ValueError('Missing required catalogue native inventory')
+        expected.append('DistributedWorkerClaimCancelRecoveryAndRecipePins')
+        if '--- PASS: TestNativeCatalogue/DistributedWorkerClaimCancelRecoveryAndRecipePins (' not in output:
+            raise ValueError('Missing distributed worker native inventory')
         report['integration_cases_passed']=expected
+        if args.engine_plan:
+            if '--- PASS: TestNativeCatalogue/ActualNativeEngineDispatchAndCompletedRetry (' not in output:
+                raise ValueError('Missing actual native catalogue engine inventory')
+            report['integration_cases_passed'].append('ActualNativeEngineDispatchAndCompletedRetry')
         schema=runtime/'schema';schema.mkdir()
         for n in ['package.json','package-lock.json']:shutil.copyfile(ROOT/'apps/web'/n,schema/n)
         call('schema-dependencies',['npm','--prefix',str(schema),'ci','--ignore-scripts','--no-audit','--no-fund','--cache',str(ROOT/'.tools/npm-cache')],timeout=120)
@@ -121,7 +154,7 @@ def main():
         call('database-restart',base+['up','--detach','--wait','--wait-timeout','70'],timeout=100)
         recovery_started=True
         # Label and identical caps/mounts; separate process after actual restart.
-        argv=['docker','run','--name',recovery,'--label',label,'--network',project+'_data','--platform','linux/arm64','--memory','256m','--cpus','1','--pids-limit','96','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--env','MAPS_DATABASE_FIXTURE=owned-disposable','--mount','type=bind,src='+str(runtime/'catalogue.test')+',dst=/catalogue.test,readonly','--mount','type=bind,src='+str(private)+',dst=/secrets,readonly',client_image,'/catalogue.test','-test.v','-test.run','^TestNativeCatalogueRecovery$','-test.timeout','25s']
+        argv=['docker','run','--name',recovery,'--label',label,'--network',project+'_data','--platform','linux/arm64','--memory','256m','--cpus','1','--pids-limit','96','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true',*engine_args,'--env','MAPS_DATABASE_FIXTURE=owned-disposable','--mount','type=bind,src='+str(runtime/'catalogue.test')+',dst=/catalogue.test,readonly','--mount','type=bind,src='+str(private)+',dst=/secrets,readonly',client_image,'/catalogue.test','-test.v','-test.run','^TestNativeCatalogueRecovery$','-test.timeout','25s']
         _,recovery_code=call('native-restart-recovery',argv,required=False,timeout=35)
         owner,_=call('recovery-owner',['docker','inspect','--format','{{index .Config.Labels "mapsservice.p12.catalogue.run"}}',recovery],required=False)
         if owner.strip()==rid:

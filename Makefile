@@ -195,3 +195,41 @@ database-upgrade-test:
 .PHONY: osm-stream-test
 osm-stream-test:
 	$(PYTHON) scripts/implementation/probe_pbf_stream.py
+
+.PHONY: osm-staging-test
+osm-staging-test:
+	python3 scripts/implementation/probe_osm_staging.py
+
+.PHONY: engine-jobs-test
+engine-jobs-test:
+	python3 scripts/implementation/probe_engine_jobs.py
+
+.PHONY: engine-regional-jobs-test
+engine-regional-jobs-test:
+	python3 scripts/implementation/probe_engine_jobs.py --workload regional
+
+.PHONY: tile-jobs-test
+tile-jobs-test:
+	python3 scripts/implementation/probe_engine_jobs.py --workload tiles
+
+.PHONY: search-scale-jobs-test
+search-scale-jobs-test:
+	python3 scripts/implementation/probe_search_scale.py
+
+.PHONY: public-postal-integration-test actual-region-test actual-region-verify
+public-postal-integration-test:
+	$(PYTHON) scripts/releasecomposition/probe.py --startup
+	$(PYTHON) scripts/releasecomposition/probe.py --startup --base /maps-service/
+
+actual-region-test:
+	$(PYTHON) scripts/implementation/probe_real_region.py
+
+actual-region-verify:
+	$(PYTHON) scripts/implementation/verify_real_region.py --report "$(REGION_REPORT)"
+
+.PHONY: postal-source-test catalogue-upgrade-test
+postal-source-test:
+	$(PYTHON) scripts/implementation/probe_postal_source.py
+
+catalogue-upgrade-test:
+	$(PYTHON) scripts/graphupgrade/probe.py --native-graphs

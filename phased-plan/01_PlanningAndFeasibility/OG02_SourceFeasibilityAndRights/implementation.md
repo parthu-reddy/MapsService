@@ -160,3 +160,10 @@ is requested and no work package/full scenario/source admission was accepted.
 [receipt and independent reconciliation](../../../evidence/P01/directory-metadata-review/20261019T144236.302132Z/receipt.json),
 [full inventory](../../../evidence/P01/directory-metadata-review/20261019T144236.302132Z/directory-inventory.json).
 The original source documents and research supplemental plan remain unchanged.
+
+
+## Source-admission research reopened — 26 October 2026
+
+The user explicitly requested source research alongside the public integration and actual regional pilot. Reused the existing supplied-version/metadata/quality review; captured current bounded primary-source licence/catalogue pages and the dated Geofabrik checksum. The directory's discovered official CSV download returns 403; no bypass or source substitution occurred. AIKosh confirms the catalogue/OGD locator/licence claim but supplies no binding checksum/effective-date for the exact uploaded versions. Public embedded demo API keys are redacted with original-response hashes retained. Research is complete with unresolved admission gates, not source approval. See HumanResponsibility/source-admission-research-2026-10-26.md and evidence/P01/public-metadata-review/20261025T184940.011481Z/report.json. CP-006/009/018/023 apply; all source manifests and uploads remain preserved.
+
+Source preservation review found a literal PDF filename with brackets omitted by a glob-based supplemental selection. The original intake receipt's exact upload_path supplies the correct literal path; both provided directory/PDF uploads, immutable copies and the properties image now verify as five paths. The independent filename control and final supplemental receipt are retained in the session development evidence. This is CP-031; it changes no resource bytes or admission gate.

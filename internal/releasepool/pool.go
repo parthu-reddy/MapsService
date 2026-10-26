@@ -50,6 +50,22 @@ var serviceKinds = map[string][]string{
 	"search": {"search", "poi"},
 }
 
+// Postal is an optional public capability for retained three-service clients.
+// Configured application startup always supplies it; unknown adapters refuse.
+func kinds(service string) []string {
+	if service == "postal" {
+		return []string{"coverage", "postal", "adjacency"}
+	}
+	return serviceKinds[service]
+}
+func services(backends map[string]Backend) []string {
+	out := []string{"graph", "tiles", "search"}
+	if _, ok := backends["postal"]; ok {
+		out = append(out, "postal")
+	}
+	return out
+}
+
 type entry struct {
 	snapshot releases.Snapshot
 	backends map[string]Backend
@@ -109,13 +125,16 @@ func (m *Manager) Warm(parent context.Context, hash string, backends map[string]
 	if err != nil {
 		return err
 	}
-	if !valid(s) || s.SHA256 != hash || len(backends) != 3 {
+	if !valid(s) || s.SHA256 != hash || (len(backends) != 3 && len(backends) != 4) {
 		return ErrContext
 	}
-	frozen := make(map[string]Backend, 3)
-	for _, service := range []string{"graph", "tiles", "search"} {
+	frozen := make(map[string]Backend, len(backends))
+	if len(services(backends)) != len(backends) {
+		return ErrContext
+	}
+	for _, service := range services(backends) {
 		b, ok := backends[service]
-		kinds := serviceKinds[service]
+		kinds := kinds(service)
 		if !ok || b.Probe == nil || b.Handler == nil || len(b.Components) != len(kinds) {
 			return ErrContext
 		}
@@ -276,7 +295,7 @@ func (m *Manager) Retire(parent context.Context, hash string) error {
 	}
 	delete(m.sets, hash)
 	m.mu.Unlock()
-	for _, service := range []string{"graph", "tiles", "search"} {
+	for _, service := range services(e.backends) {
 		if f := e.backends[service].Close; f != nil {
 			f()
 		}

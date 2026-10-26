@@ -85,3 +85,10 @@ Coordinate the linked procedures in validation.md with their primary owners. Do 
 - [ ] Preserve failures and record pass/fail/blocked truthfully.
 - [ ] Update implementation progress and source milestone acceptance references.
 - [ ] After actual whole-unit completion, record observed mistakes and improvements.
+
+
+## Reviewed 64-job continuation — 26 October 2026 (bounded verification)
+
+- [x] Review the applicable small-job assertions/contracts and primary corrections; preserve submitted patches and first failure.
+- [x] Pass current combined models, affected root/subpath Chromium/Firefox workspace and one shared CI/lifecycle/packaging selection.
+- [ ] Whole-unit/full-original/source/India/device/operator/production acceptance remains separate.

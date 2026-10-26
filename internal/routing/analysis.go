@@ -11,6 +11,7 @@ import (
 
 	"mapsservice.local/maps/internal/platform/httpapi"
 	"mapsservice.local/maps/internal/routinganalysis"
+	"mapsservice.local/maps/internal/routingcontrols"
 	"mapsservice.local/maps/internal/routinggraph"
 )
 
@@ -24,11 +25,18 @@ type analysisService struct {
 	dem      *routinganalysis.Grid
 	gates    map[string]chan struct{}
 	quotas   map[string]*httpapi.Controls
+	compile  *ControlCompiler
 }
 
 var analysisDeadlines = map[string]time.Duration{"matrix": 20 * time.Second, "optimise": 20 * time.Second, "isochrones": 10 * time.Second, "match": 8 * time.Second, "elevation": 2 * time.Second}
 
 func AnalysisCandidateHandler(workers AnalysisWorkers, coverage *Coverage, profiles *routinggraph.ProfileGate, dem *routinganalysis.Grid) (http.Handler, error) {
+	return analysisConfigured(workers, coverage, profiles, dem, nil)
+}
+func AnalysisWithControls(workers AnalysisWorkers, coverage *Coverage, profiles *routinggraph.ProfileGate, dem *routinganalysis.Grid, compile ControlCompiler) (http.Handler, error) {
+	return analysisConfigured(workers, coverage, profiles, dem, &compile)
+}
+func analysisConfigured(workers AnalysisWorkers, coverage *Coverage, profiles *routinggraph.ProfileGate, dem *routinganalysis.Grid, compile *ControlCompiler) (http.Handler, error) {
 	all := []*routinggraph.Pool{workers.Ordinary, workers.Matrix, workers.Isochrone, workers.Match, workers.Optimise}
 	if coverage == nil || profiles == nil {
 		return nil, ErrCoverageUnavailable
@@ -48,6 +56,7 @@ func AnalysisCandidateHandler(workers AnalysisWorkers, coverage *Coverage, profi
 		}
 	}
 	s := &analysisService{workers: map[string]*routinggraph.Pool{"matrix": workers.Matrix, "isochrones": workers.Isochrone, "match": workers.Match, "optimise": workers.Optimise}, coverage: coverage, profiles: profiles, dem: dem, gates: map[string]chan struct{}{}}
+	s.compile = compile
 	s.quotas = map[string]*httpapi.Controls{}
 	for name := range analysisDeadlines {
 		s.gates[name] = make(chan struct{}, 1)
@@ -107,9 +116,28 @@ func (s *analysisService) capabilities(w http.ResponseWriter, r *http.Request) {
 				reason = "ANALYSIS_BUSY"
 			}
 		}
+		if available && name != "elevation" && s.compile != nil {
+			if s.compile.Compile == nil {
+				available = false
+				reason = "CONTROL_POLICY_UNAVAILABLE"
+			} else {
+				p, e := s.compile.Compile(ctx, "car", time.Now().UTC().Truncate(time.Microsecond).Format(time.RFC3339Nano))
+				if e != nil {
+					available = false
+					reason = "CONTROL_POLICY_UNAVAILABLE"
+				} else if (name == "match" || name == "isochrones") && len(p.Policy().Revisions) > 0 {
+					available = false
+					reason = "CONTROL_POLICY_UNSUPPORTED"
+				}
+			}
+		}
 		features[name] = map[string]any{"available": available, "reason": reason, "deadline_ms": deadline.Milliseconds(), "max_concurrent_requests": 1, "max_queued_requests": 0}
 	}
-	httpapi.JSON(w, 200, map[string]any{"scope": "inactive_owned_synthetic_analyses", "production_admitted": false, "graph_release": s.profiles.Graph(), "profile_gate": s.profiles.Release(), "coverage_snapshot": s.coverage.id, "features": features, "matrix_max_sources": 25, "matrix_max_targets": 25, "trace_max_points": 5000, "stop_max_occurrences": 10, "isochrone_max_contours": 4, "isochrone_max_time_s": 3600, "isochrone_max_distance_m": 20000, "isochrone_max_expanded_edges": 128, "max_output_vertices": 25000, "max_response_bytes": 2 << 20, "elevation_max_samples": 5000, "elevation_max_vertices": 1000, "elevation_max_length_m": 100000, "elevation_min_spacing_m": 10, "eta_model": "static_model", "live_traffic": false, "transit": false, "fleet_optimisation": false})
+	payload := map[string]any{"scope": "inactive_owned_synthetic_analyses", "production_admitted": false, "graph_release": s.profiles.Graph(), "profile_gate": s.profiles.Release(), "coverage_snapshot": s.coverage.id, "features": features, "matrix_max_sources": 25, "matrix_max_targets": 25, "trace_max_points": 5000, "stop_max_occurrences": 10, "isochrone_max_contours": 4, "isochrone_max_time_s": 3600, "isochrone_max_distance_m": 20000, "isochrone_max_expanded_edges": 128, "max_output_vertices": 25000, "max_response_bytes": 2 << 20, "elevation_max_samples": 5000, "elevation_max_vertices": 1000, "elevation_max_length_m": 100000, "elevation_min_spacing_m": 10, "eta_model": "static_model", "live_traffic": false, "transit": false, "fleet_optimisation": false}
+	if s.compile != nil {
+		payload["typed_controls"] = s.compile.Binding
+	}
+	httpapi.JSON(w, 200, payload)
 }
 func analysisFail(w http.ResponseWriter, r *http.Request, e error) {
 	status, code := 503, "ANALYSIS_UNAVAILABLE"
@@ -138,6 +166,8 @@ func analysisFail(w http.ResponseWriter, r *http.Request, e error) {
 		code = "ANALYSIS_PATH_PROOF_UNAVAILABLE"
 	case errors.Is(e, routinganalysis.ErrDEM):
 		code = "DEM_UNAVAILABLE"
+	case errors.Is(e, routingcontrols.ErrUnsupported):
+		status, code = 422, "CONTROL_POLICY_UNSUPPORTED"
 	case errors.Is(e, context.DeadlineExceeded):
 		status, code = 504, "ANALYSIS_TIMEOUT"
 	case errors.Is(e, context.Canceled):
@@ -147,16 +177,17 @@ func analysisFail(w http.ResponseWriter, r *http.Request, e error) {
 }
 
 type analysisEnvelope struct {
-	ID       string `json:"id"`
-	Graph    string `json:"graph_release"`
-	Profile  string `json:"profile_release,omitempty"`
-	Gate     string `json:"profile_gate,omitempty"`
-	Coverage string `json:"coverage_snapshot,omitempty"`
-	Source   string `json:"coverage_source_release_id,omitempty"`
-	Proof    string `json:"coverage_proof,omitempty"`
-	Scope    string `json:"scope"`
-	Computed string `json:"computed_at"`
-	Data     any    `json:"data"`
+	ID            string          `json:"id"`
+	Graph         string          `json:"graph_release"`
+	Profile       string          `json:"profile_release,omitempty"`
+	Gate          string          `json:"profile_gate,omitempty"`
+	Coverage      string          `json:"coverage_snapshot,omitempty"`
+	Source        string          `json:"coverage_source_release_id,omitempty"`
+	Proof         string          `json:"coverage_proof,omitempty"`
+	Scope         string          `json:"scope"`
+	Computed      string          `json:"computed_at"`
+	Data          any             `json:"data"`
+	ControlPolicy *ControlContext `json:"control_policy,omitempty"`
 }
 
 func (s *analysisService) handle(w http.ResponseWriter, r *http.Request, name string) {
@@ -204,8 +235,26 @@ func (s *analysisService) handle(w http.ResponseWriter, r *http.Request, name st
 		if e == nil && (l.GraphRelease != s.coverage.graph || q.CoverageSnapshot != "" && q.CoverageSnapshot != s.coverage.id || q.ProfileGate != "" && q.ProfileGate != s.profiles.Release()) {
 			e = routinggraph.ErrStale
 		}
+		options := q.options()
+		if e == nil && s.compile != nil {
+			var policy routingcontrols.Accepted
+			if s.compile.Compile == nil {
+				e = routingcontrols.ErrUnsupported
+			} else {
+				policy, e = s.compile.Compile(ctx, q.Profile, time.Now().UTC().Truncate(time.Microsecond).Format(time.RFC3339Nano))
+			}
+			if e == nil {
+				p := policy.Policy()
+				out.ControlPolicy = &ControlContext{Fingerprint: policy.CacheKey(), Epoch: p.Epoch, Departure: p.Departure, PayloadSHA256: p.PayloadHash, Revisions: p.Revisions}
+				if (name == "match" || name == "isochrones") && len(p.Revisions) > 0 {
+					e = routingcontrols.ErrUnsupported
+				} else if name == "matrix" || name == "optimise" {
+					options, e = options.WithControls(policy)
+				}
+			}
+		}
 		var profile string
-		profile, eProfile := q.options().Release(l.GraphRelease)
+		profile, eProfile := options.Release(l.GraphRelease)
 		if e == nil {
 			e = eProfile
 		}
@@ -227,7 +276,7 @@ func (s *analysisService) handle(w http.ResponseWriter, r *http.Request, name st
 				return
 			}
 			route := func(ctx context.Context, points []routinggraph.Point) (routinggraph.Route, error) {
-				v, err := batch.Route(points, q.options())
+				v, err := batch.Route(points, options)
 				if err == nil {
 					err = s.coverage.path(ctx, v.Route)
 				}
@@ -295,7 +344,7 @@ func (s *analysisService) handle(w http.ResponseWriter, r *http.Request, name st
 	raw, _ := json.Marshal([]any{"routing-analysis-v1", name, q, out})
 	sum := sha256.Sum256(raw)
 	out.ID = "sha256:" + hex.EncodeToString(sum[:])
-	out.Computed = time.Now().UTC().Format(time.RFC3339Nano)
+	out.Computed = time.Now().UTC().Truncate(time.Microsecond).Format(time.RFC3339Nano)
 	raw, e = json.Marshal(out)
 	if e != nil || len(raw) > 2<<20 {
 		analysisFail(w, r, routinggraph.ErrAnalysisProof)

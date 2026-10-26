@@ -37,6 +37,17 @@ supplemental feature.
 
 ## Mandatory coverage and runtime preflight
 
+Completed-test resource ownership: every runner must stop/remove its owned
+fixtures on success, failure and normal cancellation. Use the existing
+`scripts/dev/owned_process.py` supervisor and cancellation handler for bounded
+commands; a subprocess timeout alone does not ensure fixture teardown. Preserve
+first-failure logs/traces and failed/interrupted build outputs. Successful
+verified disposable exports should be removed by their creating runner, retaining
+their hashes and inspection results. At an idle work-item boundary follow
+`docs/development/CLEANUP.md` for the tested cleanup audit/apply when disk usage
+warrants it. Keep previews, source uploads, evidence and pinned tools; never
+stop unrelated project work to make a test pass.
+
 The user required this on 2026-10-23 for every future session, phase and work
 item. All owners follow this shared rule through the root `AGENTS.md` and their
 existing plan references. It applies to either plan without merging their scope
@@ -92,6 +103,15 @@ servers, serves the hash-checked recorded archives through its own capped native
 and writes a new immutable run directory under `evidence/P02/e2e/`. See the E2E
 README for exact selection/browser commands and acceptance limits. A failed
 setup is retained as failed setup; it is not a zero-test green result.
+
+### Native engine job suites
+
+| Command | Makefile target / recipe | Scope and ownership |
+| --- | --- | --- |
+| `make engine-jobs-test` | `python3 scripts/implementation/probe_engine_jobs.py` | Bounded native engine build and validation jobs (OG06); tiny synthetic baseline. |
+| `make engine-regional-jobs-test` | `python3 scripts/implementation/probe_engine_jobs.py --workload regional` | Connected synthetic Valhalla build, recovery, strict failure controls and independent routes (OG06); inactive outputs. |
+| `make tile-jobs-test` | `python3 scripts/implementation/probe_engine_jobs.py --workload tiles` | Pinned Planetiler build/recovery and complete decoded-tile checks (OG06); tiny inactive fixtures. |
+| `make search-scale-jobs-test` | `python3 scripts/implementation/probe_search_scale.py` | Native Nominatim job recovery plus larger synthetic routing, tile and search measurements (OG06); inactive outputs, no capacity acceptance. |
 
 Current smaller engineering suites remain useful:
 

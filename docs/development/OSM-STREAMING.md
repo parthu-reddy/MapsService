@@ -70,3 +70,56 @@ and 80,004 references, including IDs beyond JavaScript's exact integer range and
 forward/cyclic relations. Measured worker peaks are retained per attempt; they
 do not extrapolate national capacity. `make osm-input-test` retains the existing
 XML/PBF projection/store regression. No rendered user journey changes.
+
+## Disk-backed owned public features
+
+A completed preparation bundle can feed a separate inactive projection:
+
+```sh
+maps-osm-stream --root /acquisition --config public-feature-config.json \
+  --prepared /owned/inactive-inputs/INACTIVE_UUID \
+  --output-root /owned/inactive-projections --release INACTIVE_UUID
+```
+
+Use the existing `tests/fixtures/osm/config.json` format with reviewed category
+and area keys. The output root must exist outside the prepared bundle. Source
+manifest, PBF, policy and every prepared index/reference hash are verified before
+output mutation and again before completion; input files are read-only. The
+projection shares the original adapter's exact feature mapper and config parser.
+Tagged nodes, ways and relations retain type-qualified string IDs, nullable
+unknown name/category, Unicode names, addresses and tags. Node/way geometry uses
+exact source coordinates and ordered references. Area policy is unchanged;
+unsupported relation geometry stays explicit null. No topology snapping, repair
+or relation assembly runs. Full geometry/QA admission remains separate.
+
+The first pass writes fixed-width `(ID, longitude, latitude)` records; the second
+uses binary search to resolve each way and streams one tagged feature per line
+to `features.ndjson`. Its deterministic order is entity type then numeric ID;
+the small adapter's JSON array keeps its existing lexical order. Memory is bounded
+by one regional PBF block and one element's references/tags, independently of the
+whole extract. Each pass has the existing expanded-byte bound; a single invocation
+has the policy timeout. Accounted disk combines the retained preparation files,
+coordinate index, projected features and the existing conservative control reserve.
+The same regional hard caps apply; national inputs remain refused.
+
+Block checkpoints pin phase, source offset, counts and all committed prefix hashes.
+Use `--resume` with the exact same input/config/release. `--blocks-per-run N`
+pauses after N durable blocks across either pass. Kernel ownership survives no
+process and excludes a concurrent worker. Resume verifies identity and prefixes
+before truncating only uncommitted tails; completed retries preserve output bytes
+and timestamps. Partial output stays inactive and no completed manifest appears
+on refusal. A config-copy interruption before the initial checkpoint requires a
+fresh candidate, retaining the failed folder.
+
+`projection.json` pins prepared/source/config/policy hashes and both output file
+hashes/sizes. It explicitly records `production_admitted=false` and
+`database_staged=false`. This is a regional owned-feature projection artifact;
+large PostGIS staging, resumable native engine builds, national capacity/source
+admission, coastline/cartography, publication and production remain open.
+
+`make osm-stream-test` now extends its existing independent native fixture with
+projection process kill after committed feature rows, exact fresh/resumed/retry
+artifacts, all 120,002 expected geometries/IDs, actual Bengaluru coordinates,
+read-only prepared inputs and real projection tmpfs ENOSPC under the same
+256 MiB/one-CPU worker cap. Existing small XML/PBF native SQL tests remain owned
+by `make osm-input-test`; no browser journey changes.

@@ -50,7 +50,10 @@ func compositionProduct(t *testing.T, admin *pgx.Conn, db *pgxpool.Pool, m relea
 	write(dsnFile, []byte("host=/var/run/postgresql user=www-data dbname=maps sslmode=disable"))
 	write(keyFile, bytes.Repeat([]byte{47}, 32))
 	uiBase := os.Getenv("MAPS_POOL_UI_BASE")
-	c := releasestartup.Config{Version: 1, Mode: "engineering", Listen: "127.0.0.1:8780", PublicURL: os.Getenv("MAPS_RELEASE_WORKSPACE_ORIGIN") + uiBase, WebDirectory: "/workspace-assets", DatabaseFile: dsnFile, CursorKeyFile: keyFile, DescriptorsDirectory: descriptorDir, GraphDirectory: "/graphs/g4", GraphEngineURL: os.Getenv("MAPS_RELEASE_COMPOSITION_GRAPH"), ProfileCorpusFile: "/graphs/corpus.json", CoverageRelease: compositionReleaseID, MapDirectory: "/tiles/snapshot", AssetsDirectory: "/tiles/assets", MartinURL: os.Getenv("MAPS_RELEASE_COMPOSITION_MARTIN"), SearchDirectory: "/candidate", DiscoveryRelease: compositionReleaseID}
+	c := releasestartup.Config{Version: 1, Mode: "engineering", Listen: "127.0.0.1:8780", PublicURL: os.Getenv("MAPS_RELEASE_WORKSPACE_ORIGIN") + uiBase, WebDirectory: "/workspace-assets", DatabaseFile: dsnFile, CursorKeyFile: keyFile, DescriptorsDirectory: descriptorDir, GraphDirectory: "/graphs/g4", GraphEngineURL: os.Getenv("MAPS_RELEASE_COMPOSITION_GRAPH"), ProfileCorpusFile: "/graphs/corpus.json", CoverageRelease: compositionReleaseID, PostalRelease: compositionReleaseID, MapDirectory: "/tiles/snapshot", AssetsDirectory: "/tiles/assets", MartinURL: os.Getenv("MAPS_RELEASE_COMPOSITION_MARTIN"), SearchDirectory: "/candidate", DiscoveryRelease: compositionReleaseID}
+	if prefix := os.Getenv("MAPS_RELEASE_ANALYSIS_PREFIX"); prefix != "" {
+		c.Analysis = &releasestartup.AnalysisConfig{MatrixURL: "http://" + prefix + "-matrix:8002", IsochroneURL: "http://" + prefix + "-isochrones:8002", MatchURL: "http://" + prefix + "-match:8002", OptimiseURL: "http://" + prefix + "-optimise:8002"}
+	}
 	configFile := filepath.Join(dir, "config.json")
 	raw, _ := json.Marshal(c)
 	write(configFile, raw)
@@ -181,8 +184,138 @@ func compositionProduct(t *testing.T, admin *pgx.Conn, db *pgxpool.Pool, m relea
 	if response.StatusCode != 200 || !bytes.Contains(body, []byte(published.SHA256)) {
 		t.Fatal("durable context not served")
 	}
+	checkAnalysis := func() {
+		t.Helper()
+		if c.Analysis == nil {
+			return
+		}
+		base := "http://127.0.0.1:8780" + uiBase + "api/v1/release/v1/sets/" + published.SHA256 + "/graph/"
+		call := func(method, path string, raw []byte, status int) []byte {
+			t.Helper()
+			req, _ := http.NewRequest(method, base+path, bytes.NewReader(raw))
+			req.Header.Set("Content-Type", "application/json")
+			reply, e := client.Do(req)
+			if e != nil {
+				t.Fatal(e)
+			}
+			data, e := io.ReadAll(io.LimitReader(reply.Body, 2<<20))
+			reply.Body.Close()
+			if e != nil || reply.StatusCode != status || reply.Header.Get("X-Maps-Release") != published.SHA256 || reply.Header.Get("Cache-Control") != "no-store" {
+				t.Fatalf("analysis projection %s: %d %s %v", path, reply.StatusCode, data, e)
+			}
+			t.Logf("release analysis %s status=%d bytes=%d", path, status, len(data))
+			return data
+		}
+		caps := call("GET", "analyses/capabilities", nil, 200)
+		var capability struct {
+			Graph    string `json:"graph_release"`
+			Gate     string `json:"profile_gate"`
+			Coverage string `json:"coverage_snapshot"`
+		}
+		if json.Unmarshal(caps, &capability) != nil || capability.Graph == "" || capability.Gate == "" || capability.Coverage == "" {
+			t.Fatal("analysis context missing")
+		}
+		q := map[string]any{"profile": "car", "graph_release": capability.Graph, "profile_gate": capability.Gate, "coverage_snapshot": capability.Coverage, "sources": []map[string]float64{{"lon": 77.65, "lat": 12.95}}, "targets": []map[string]float64{{"lon": 77.655, "lat": 12.95}}}
+		raw, _ := json.Marshal(q)
+		data := call("POST", "matrix", raw, 200)
+		if !bytes.Contains(data, []byte(`"coverage_validated":true`)) || !bytes.Contains(data, []byte(`"source_index":0`)) || !bytes.Contains(data, []byte(`"status":"OK"`)) {
+			t.Fatal("matrix path proof absent", string(data))
+		}
+		q["graph_release"] = "sha256:" + compositionDigest([]byte("wrong analysis graph"))
+		raw, _ = json.Marshal(q)
+		call("POST", "matrix", raw, 409)
+		call("POST", "matrix", []byte(`{`), 400)
+		elevation, _ := json.Marshal(map[string]any{"geometry": [][2]float64{{77.65, 12.95}, {77.655, 12.95}}, "spacing_m": 10, "elevation_unit": "m", "interpolation": "none", "graph_release": capability.Graph})
+		call("POST", "elevation", elevation, 503)
+	}
+	checkAnalysis()
+	if c.Analysis != nil {
+		// Exercise an actual retained prior application concurrently with the new
+		// one against the same durable registry/schema. No test-only SQL consumer
+		// is presented as a product binary.
+		priorConfig := c
+		priorConfig.Analysis = nil
+		priorConfig.Listen = "127.0.0.1:8782"
+		priorPath := filepath.Join(dir, "prior-config.json")
+		raw, _ := json.Marshal(priorConfig)
+		write(priorPath, raw)
+		prior := exec.Command("/maps-release-prior")
+		prior.Env = append(os.Environ(), "MAPS_RELEASE_CONFIG="+priorPath)
+		prior.Stdout = os.Stdout
+		prior.Stderr = os.Stderr
+		if e := prior.Start(); e != nil {
+			t.Fatal(e)
+		}
+		defer func() {
+			_ = prior.Process.Signal(syscall.SIGTERM)
+			exited := make(chan error, 1)
+			go func() { exited <- prior.Wait() }()
+			select {
+			case e := <-exited:
+				if e != nil {
+					t.Error("prior product drain", e)
+				}
+			case <-time.After(30 * time.Second):
+				_ = prior.Process.Kill()
+				<-exited
+				t.Error("prior product drain exceeded")
+			}
+		}()
+		ready := false
+		for until := time.Now().Add(40 * time.Second); time.Now().Before(until); {
+			reply, e := client.Get("http://127.0.0.1:8782/readyz")
+			if e == nil {
+				reply.Body.Close()
+				if reply.StatusCode == 204 {
+					ready = true
+					break
+				}
+			}
+			time.Sleep(100 * time.Millisecond)
+		}
+		if !ready {
+			t.Fatal("prior product startup exceeded")
+		}
+		reply, e := client.Get("http://127.0.0.1:8782" + uiBase + "api/v1/release/v1/context")
+		if e != nil {
+			t.Fatal(e)
+		}
+		data, _ := io.ReadAll(reply.Body)
+		reply.Body.Close()
+		if reply.StatusCode != 200 || !bytes.Contains(data, []byte(published.SHA256)) {
+			t.Fatal("prior/current publication differed")
+		}
+		t.Log("actual prior/current product overlap on identical durable registry passed")
+	}
+	// Capture a real opaque page cursor before killing the original process.
+	postalPath := uiBase + "api/v1/release/v1/sets/" + published.SHA256 + "/postal/123456/neighbors"
+	pageQuery := "?include_geometry=true&format=geojson&include_corners=true&limit=1"
+	firstPage, err := client.Get("http://127.0.0.1:8780" + postalPath + pageQuery)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var postalPage struct {
+		Next     *string           `json:"next_cursor"`
+		Features []json.RawMessage `json:"features"`
+	}
+	rawPage, _ := io.ReadAll(firstPage.Body)
+	firstPage.Body.Close()
+	if firstPage.StatusCode != 200 || json.Unmarshal(rawPage, &postalPage) != nil || postalPage.Next == nil {
+		t.Fatal("pre-restart postal continuation missing")
+	}
+	cursor := *postalPage.Next
 	stop()
 	start()
+	checkAnalysis()
+	continued, err := client.Get("http://127.0.0.1:8780" + postalPath + pageQuery + "&cursor=" + url.QueryEscape(cursor))
+	if err != nil {
+		t.Fatal(err)
+	}
+	continuedBody, _ := io.ReadAll(continued.Body)
+	continued.Body.Close()
+	if continued.StatusCode != 200 || !bytes.Contains(continuedBody, []byte(`"postal_code":"456789"`)) {
+		t.Fatal("postal cursor did not survive actual process restart", continued.StatusCode)
+	}
 	// A real process restart reconstructs the same admitted active publication.
 	check, err := registry.Current(ctx)
 	if err != nil || check.SHA256 != published.SHA256 || check.Revision != published.ActiveRevision {

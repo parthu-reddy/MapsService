@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools'))
@@ -173,6 +174,22 @@ class Phase0Contracts(unittest.TestCase):
                       'started_at_utc':'2026-10-19T01:00:00Z','finished_at_utc':'2026-10-19T01:00:01Z',
                       'inputs_sha256':inputs,'artifacts':[{'path':'result.json','sha256':digest('result.json')}],'limitations':['No application proof.']}
             self.assertEqual(evidence_errors(root,manifest,inputs),[])
+            from validate_execution import ObservedFiles
+            observed=ObservedFiles(root)
+            cached=lambda path:observed.sha(str(path.relative_to(observed.root)))
+            with mock.patch.object(hashlib,'file_digest',wraps=hashlib.file_digest) as hashing:
+                for _ in range(2):
+                    self.assertEqual(evidence_errors(root,manifest,inputs,digest_file=cached),[])
+                self.assertEqual(hashing.call_count,2,'Shared bytes must be hashed once per unchanged file version')
+            for invalid in [
+                {**manifest,'artifacts':[]},
+                {**manifest,'inputs_sha256':{'input.json':'0'*64}},
+                {**manifest,'artifacts':[{'path':'../secret','sha256':'0'*64}]},
+                {**manifest,'finished_at_utc':'2026-10-19T00:00:00Z'},
+                {**manifest,'command':'unrecorded invocation'},
+                {**manifest,'schema_version':True},
+            ]:
+                self.assertEqual(evidence_errors(root,invalid,inputs),evidence_errors(root,invalid,inputs,digest_file=cached))
             self.assertTrue(evidence_errors(root,{**manifest,'artifacts':[]},inputs))
             self.assertTrue(evidence_errors(root,{**manifest,'inputs_sha256':{'input.json':'0'*64}},inputs))
             self.assertTrue(evidence_errors(root,{**manifest,'artifacts':[{'path':'../secret','sha256':'0'*64}]},inputs))
@@ -181,6 +198,8 @@ class Phase0Contracts(unittest.TestCase):
             self.assertTrue(evidence_errors(root,{**manifest,'schema_version':True},inputs))
             (root/'result.json').write_text('changed')
             self.assertTrue(evidence_errors(root,manifest,inputs))
+            self.assertTrue(evidence_errors(root,manifest,inputs,digest_file=cached))
+            self.assertTrue(observed.stable_errors(),'A changed shared file must fail final stability verification')
             (root/'input.json').write_text('changed')
             self.assertTrue(any('changed actual input' in e for e in evidence_errors(root,manifest,inputs)))
             from validate_execution import validate

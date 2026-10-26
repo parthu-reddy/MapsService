@@ -567,3 +567,12 @@ percentage, complete Phase 1 or production readiness. No whole-unit lessons
 file is created. Source admission and later application persistence/RBAC remain
 separate. [Available map data and pipeline](../../../docs/data/AVAILABLE-MAPS.md)
 clarifies the existing postal archive, raw OSM and the actual Bengaluru preview.
+
+## Bengaluru preview note layout — 25 October 2026
+
+The existing local-preview record is retained byte-for-byte at
+[verification notes](../../../experiments/P02/bengaluru-city/verification-notes.md).
+It moved out of this unit root to preserve the standard plan/checklist/validation/
+implementation layout. [Relocation receipt](../../../evidence/P04/osm-stage-development/plan-layout/20261025T134039.390330Z/relocation.json)
+retains the old source locator, original completion receipt and exact SHA-256.
+Historical runtime/source acceptance and original scenario states are unchanged.

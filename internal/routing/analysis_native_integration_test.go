@@ -3,10 +3,10 @@
 package routing
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"encoding/json"
-	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -32,7 +32,7 @@ func TestNativeBoundedAnalyses(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 280*time.Second)
 	defer cancel()
-	root, e := os.OpenRoot("/fixtures/g4")
+	root, e := os.OpenRoot("/native-graph")
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -43,6 +43,43 @@ func TestNativeBoundedAnalyses(t *testing.T) {
 	if e = os.MkdirAll("/results/engine", 0700); e != nil {
 		t.Fatal(e)
 	}
+	journal, e := os.OpenFile("/results/engine-capture.jsonl", os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	if e != nil {
+		t.Fatal(e)
+	}
+	type capture struct {
+		Sequence int32  `json:"sequence"`
+		Worker   string `json:"worker"`
+		Path     string `json:"path"`
+		Media    string `json:"media"`
+		Request  []byte `json:"request"`
+		Response []byte `json:"response"`
+	}
+	captures := make(chan capture, 8)
+	captureDone := make(chan error, 1)
+	go func() {
+		buffer := bufio.NewWriterSize(journal, 64<<10)
+		encoder := json.NewEncoder(buffer)
+		var failure error
+		for v := range captures {
+			if err := encoder.Encode(v); err != nil {
+				failure = err
+			}
+		}
+		if err := buffer.Flush(); err != nil {
+			failure = err
+		}
+		if err := journal.Close(); err != nil {
+			failure = err
+		}
+		captureDone <- failure
+	}()
+	defer func() {
+		close(captures)
+		if err := <-captureDone; err != nil {
+			t.Error("native capture journal failed")
+		}
+	}()
 	pools := map[string]*routinggraph.Pool{}
 	for _, worker := range []string{"g4", "matrix", "isochrones", "match", "optimise"} {
 		proxy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -57,7 +94,7 @@ func TestNativeBoundedAnalyses(t *testing.T) {
 			}
 			n := sequence.Add(1)
 			request, _ := http.NewRequestWithContext(r.Context(), r.Method, "http://"+os.Getenv("MAPS_ROUTE_PREFIX")+"-"+worker+":8002"+r.URL.Path, bytes.NewReader(body))
-			request.Header.Set("Content-Type", "application/json")
+			request.Header.Set("Content-Type", r.Header.Get("Content-Type"))
 			response, err := http.DefaultClient.Do(request)
 			if err != nil {
 				w.WriteHeader(503)
@@ -65,8 +102,7 @@ func TestNativeBoundedAnalyses(t *testing.T) {
 			}
 			defer response.Body.Close()
 			raw, _ := io.ReadAll(io.LimitReader(response.Body, 2<<20))
-			_ = os.WriteFile(fmt.Sprintf("/results/engine/%05d-%s-%s.request.json", n, worker, r.URL.Path[1:]), body, 0600)
-			_ = os.WriteFile(fmt.Sprintf("/results/engine/%05d-%s-%s.response.json", n, worker, r.URL.Path[1:]), raw, 0600)
+			captures <- capture{n, worker, r.URL.Path[1:], r.Header.Get("Content-Type"), body, raw}
 			w.WriteHeader(response.StatusCode)
 			_, _ = w.Write(raw)
 		}))
@@ -511,6 +547,9 @@ func TestNativeBoundedAnalyses(t *testing.T) {
 		if v["live_traffic"] != false || v["transit"] != false || v["production_admitted"] != false || v["features"].(map[string]any)["elevation"].(map[string]any)["available"] != false {
 			t.Fatal(string(raw))
 		}
+	})
+	run("TypedPoliciesPrecedePublicDirectionsAndMatrix", func(t *testing.T) {
+		nativeControlledServing(t, ctx, admin, db, pools["g4"], lease, gate, coverage, workers, request)
 	})
 	passed := true
 	for _, v := range observations {

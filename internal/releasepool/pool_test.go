@@ -606,3 +606,53 @@ func TestWarmSetCapAndCandidateDoesNotServe(t *testing.T) {
 		t.Fatal("cap changed active inventory")
 	}
 }
+
+// Optional-capability negotiation has a distinct failure surface from the
+// retained mandatory three-service contract. Reuse its exact registry helpers.
+func TestPostalCapabilityIsWholeSetBoundAndDrained(t *testing.T) {
+	m, r, ss := setup(t)
+	s := ss[0]
+	b := adapters(s, nil)
+	refs := map[string]releases.Ref{}
+	for _, k := range []string{"coverage", "postal", "adjacency"} {
+		refs[k] = s.Manifest.Components[k]
+	}
+	var closed atomic.Int32
+	postal := Backend{Components: refs, Probe: func(ctx context.Context) error { return ctx.Err() }, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte(`{"postal":true}`)) }), Close: func() { closed.Add(1) }}
+	b["unknown"] = postal
+	if m.Warm(context.Background(), s.SHA256, b) == nil {
+		t.Fatal("unknown optional adapter admitted")
+	}
+	delete(b, "unknown")
+	b["postal"] = postal
+	if err := m.Warm(context.Background(), s.SHA256, b); err != nil {
+		t.Fatal(err)
+	}
+	h, _ := m.Handler("/")
+	get := func(path string) int {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
+		return w.Code
+	}
+	if get("/v1/context") != 200 || get("/v1/sets/"+s.SHA256+"/postal/123456") != 200 {
+		t.Fatal("optional postal capability missing")
+	}
+	r.mu.Lock()
+	r.denied[s.SHA256] = true
+	r.mu.Unlock()
+	if get("/v1/sets/"+s.SHA256+"/postal/123456") != 503 {
+		t.Fatal("postal escaped current admission")
+	}
+	r.mu.Lock()
+	r.denied[s.SHA256] = false
+	r.mu.Unlock()
+	warm(t, m, ss[1])
+	r.publish(ss[1].SHA256)
+	if err := m.sync(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	m.clock = func() time.Time { return time.Now().Add(2 * time.Minute) }
+	if err := m.Retire(context.Background(), s.SHA256); err != nil || closed.Load() != 1 {
+		t.Fatal("postal retention close", err, closed.Load())
+	}
+}

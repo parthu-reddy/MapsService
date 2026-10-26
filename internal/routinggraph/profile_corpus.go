@@ -102,7 +102,7 @@ func (l Lease) ValidateProfileCorpus(ctx context.Context, raw []byte) (*ProfileG
 			return nil, nil, ErrInput
 		}
 		seen[c.ID] = true
-		if _, _, _, _, e := (ProfileOptions{c.Profile, c.Vehicle, c.ExcludeFerries}).native(); e != nil {
+		if _, _, _, _, e := (ProfileOptions{Profile: c.Profile, Vehicle: c.Vehicle, ExcludeFerries: c.ExcludeFerries}).native(); e != nil {
 			return nil, nil, ErrInput
 		}
 		if categories[c.Profile] == nil {
@@ -126,7 +126,7 @@ func (l Lease) ValidateProfileCorpus(ctx context.Context, raw []byte) (*ProfileG
 		if ctx.Err() != nil {
 			return nil, observations, ErrUnavailable
 		}
-		opt := ProfileOptions{c.Profile, c.Vehicle, c.ExcludeFerries}
+		opt := ProfileOptions{Profile: c.Profile, Vehicle: c.Vehicle, ExcludeFerries: c.ExcludeFerries}
 		v, edges, e := l.guardedProfileRoute(ctx, c.Locations, opt)
 		row := ProfileObservation{Case: c.ID, Profile: c.Profile, Category: c.Category}
 		if c.AccessRejection {

@@ -13,11 +13,47 @@ test('route request preserves visit order repeated stops and strict SI units',()
  for(const rows of [[['1','2']],[['1','2'],['1','2']],[['','2'],['1','2']],Array(17).fill(['1','2'])])assert.throws(()=>routeRequest(rows,'car',caps,false,[]));
  const vehicle=routeRequest([['1','2'],['2','2']],'truck',caps,true,['3','2.5','8','10000']).vehicle;assert.deepEqual(vehicle,{height_m:3,width_m:2.5,length_m:8,weight_kg:10000});
  for(const v of [['3.001','2.5','8','10000'],['3','2.5','8','10001'],['3','2.5','8',''],['11','2.5','8','10000']])assert.throws(()=>routeRequest([['1','2'],['2','2']],'truck',caps,false,v));
+ const truckBounds=[
+  [['0.1','2.5','8','10000'],{height_m:0.1,width_m:2.5,length_m:8,weight_kg:10000}],
+  [['10','2.5','8','10000'],{height_m:10,width_m:2.5,length_m:8,weight_kg:10000}],
+  [['3','0.1','8','10000'],{height_m:3,width_m:0.1,length_m:8,weight_kg:10000}],
+  [['3','5','8','10000'],{height_m:3,width_m:5,length_m:8,weight_kg:10000}],
+  [['3','2.5','0.1','10000'],{height_m:3,width_m:2.5,length_m:0.1,weight_kg:10000}],
+  [['3','2.5','30','10000'],{height_m:3,width_m:2.5,length_m:30,weight_kg:10000}],
+  [['3','2.5','8','100'],{height_m:3,width_m:2.5,length_m:8,weight_kg:100}],
+  [['3','2.5','8','100000'],{height_m:3,width_m:2.5,length_m:8,weight_kg:100000}]];
+ for(const [input,expected] of truckBounds)assert.deepEqual(routeRequest([['1','2'],['2','2']],'truck',caps,false,input).vehicle,expected);
+ for(const v of [['0.09','2.5','8','10000'],['10.01','2.5','8','10000'],['3','0.09','8','10000'],['3','5.01','8','10000'],['3','2.5','0.09','10000'],['3','2.5','30.01','10000'],['3','2.5','8','90'],['3','2.5','8','100010']])assert.throws(()=>routeRequest([['1','2'],['2','2']],'truck',caps,false,v));
+ for(const badH of ['3e0','+3',' 3','3,0'])assert.throws(()=>routeRequest([['1','2'],['2','2']],'truck',caps,false,[badH,'2.5','8','10000']));
+ const unavailCarCaps={...caps,modes:caps.modes.map(m=>m.profile==='car'?{...m,available:false}:m)};
+ assert.throws(()=>routeRequest([['1','2'],['2','2']],'car',unavailCarCaps,false,[]),/travel mode is unavailable/);
 });
 test('response identity geometry SI summaries and narrative are one checked unit',()=>{
  assert.equal(checkDirections(result(),q).routes[0].edge_walks[0][0].edge_id,'9007199254740993');
- for(const mutate of [s=>s.profile_gate=hash('8'),s=>s.routes[0].profile='truck',s=>s.routes[0].graph_release=hash('8'),s=>s.routes[0].requested_locations=[...q.locations].reverse(),s=>s.routes[0].legs[0].maneuvers[0].end_shape_index=99,s=>s.routes[0].legs[0].coordinates[0][0]=NaN,s=>s.routes[0].distance_m=9999,s=>s.routes[0].maneuver_modes[0][0].travel_mode='transit',s=>s.routes.push(structuredClone(s.routes[0])),s=>s.routes[0].coverage_validated=false,s=>s.routes[0]=null,s=>s.routes[0].legs[0]=null,s=>s.coverage_source_release_id='not-a-release',s=>s.routes[0].legs[0].coordinates=Array(1001).fill([77,12])]){const s=result();mutate(s);assert.throws(()=>checkDirections(s,q),/inconsistent/);}
+ for(const mutate of [
+  s=>s.profile_gate=hash('8'),s=>s.routes[0].profile='truck',s=>s.routes[0].graph_release=hash('8'),s=>s.routes[0].requested_locations=[...q.locations].reverse(),
+  s=>s.routes[0].legs[0].maneuvers[0].end_shape_index=99,s=>s.routes[0].legs[0].coordinates[0][0]=NaN,s=>s.routes[0].distance_m=9999,s=>s.routes[0].maneuver_modes[0][0].travel_mode='transit',
+  s=>s.routes.push(structuredClone(s.routes[0])),s=>s.routes[0].coverage_validated=false,s=>s.routes[0]=null,s=>s.routes[0].legs[0]=null,
+  s=>s.coverage_source_release_id='not-a-release',s=>s.routes[0].legs[0].coordinates=Array(1001).fill([77,12]),
+  s=>s.routes[0].duration_s=-1,s=>s.routes[0].duration_s=NaN,s=>s.routes[0].legs[0].distance_m=Infinity,s=>s.routes[0].legs[0].maneuvers[0].duration_s=-1,
+  s=>s.routes[0].edge_walks[0][0].edge_id='edge_abc',s=>s.routes[0].edge_walks[0][0].osm_way_id='1'+'0'.repeat(20),s=>s.routes[0].edge_walks[0][0].forward='true',s=>s.routes[0].edge_walks[0][0].end_shape_index=s.routes[0].edge_walks[0][0].begin_shape_index,
+  s=>s.routes[0].legs[0].maneuvers[0].begin_shape_index=1,s=>s.routes[0].legs[0].maneuvers[0].end_shape_index=0,
+  s=>s.save_selection='a'.repeat(63),s=>s.save_selection='sha256:'+'a'.repeat(64),s=>s.save_selection='g'.repeat(64)
+ ]){const s=result();mutate(s);assert.throws(()=>checkDirections(s,q),/inconsistent/);}
+ const coords1000=Array.from({length:1000},(_,i)=>[+(77+i*(.001/999)).toFixed(7),12]);
+ assert.equal(coords1000.length,1000);assert.deepEqual(coords1000[0],[77,12]);assert.deepEqual(coords1000[999],[77.001,12]);
+ const res1000=result();res1000.routes[0].legs[0].coordinates=coords1000;res1000.routes[0].legs[0].maneuvers[0].end_shape_index=999;res1000.routes[0].edge_walks[0][0].end_shape_index=999;
+ assert.equal(checkDirections(res1000,q).routes[0].legs[0].coordinates.length,1000);
+ const bq=routeRequest([['77','12'],['77.001','12']],'bicycle',caps,false,[]),bRes=result();
+ bRes.routes[0].profile='bicycle';bRes.routes[0].maneuver_modes=[[{travel_mode:'pedestrian',travel_type:'foot'}]];
+ assert.equal(checkDirections(bRes,bq).routes[0].profile,'bicycle');
+ const bResBad=structuredClone(bRes);bResBad.routes[0].maneuver_modes[0][0].travel_type='car';assert.throws(()=>checkDirections(bResBad,bq),/inconsistent/);
+ const sToken={...result(),save_selection:'a'.repeat(64)};assert.equal(checkDirections(sToken,q).save_selection,'a'.repeat(64));
+ const res3=result(),r1=structuredClone(res3.routes[0]),r2={...structuredClone(res3.routes[0]),id:hash('7')},r3={...structuredClone(res3.routes[0]),id:hash('9')};
+ res3.routes=[r1,r2,r3];assert.equal(checkDirections(res3,q).routes.length,3);
+ const r4={...structuredClone(res3.routes[0]),id:hash('b')};assert.throws(()=>checkDirections({...res3,routes:[r1,r2,r3,r4]},q),/inconsistent/);
 });
 test('only explicit validated static modes can be offered',()=>{
- assert.equal(checkRouteCapabilities(caps),caps);for(const change of [{live_traffic:true},{production_admitted:true},{profile_gate:''},{modes:[{profile:'motorcycle',available:true}]}])assert.throws(()=>checkRouteCapabilities({...caps,...change}));
+ assert.equal(checkRouteCapabilities(caps),caps);
+ for(const change of [{live_traffic:true},{production_admitted:true},{profile_gate:''},{modes:[{profile:'motorcycle',available:true}]},{departure_time:true},{eta_model:'live'},{coverage_snapshot:'bad-hash'},{modes:[...caps.modes,caps.modes[0]]},{modes:[{profile:'car',available:'true',reason:'test'}]}])assert.throws(()=>checkRouteCapabilities({...caps,...change}));
 });

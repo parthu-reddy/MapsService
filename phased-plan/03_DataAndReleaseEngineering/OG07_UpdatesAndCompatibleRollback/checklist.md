@@ -223,3 +223,51 @@ Coordinate the linked procedures in validation.md with their primary owners. Do 
 - [x] Review remaining maps implementation against current source and exact scoped proofs; retain original package/scenario acceptance.
 - [x] Select P10-W02 native catalogue/curve/fraction bridge with exact P10-W01/P02-W05/P09-W04 prerequisites; keep identity deferred.
 - [ ] Implement and verify that native bridge before treating rendered selection/native enrichment as complete.
+
+
+## Public postal/canonical-feature composition — 26 October 2026
+
+The normal configured public process now binds the bounded postal read model and exact graph context to the same immutable release as native tiles/search/directions. PIN/coordinate dispatch and rendered postal/source detail, style/retry and current revocation pass four Chromium/Firefox root/subpath journeys, plus native drift/descriptor/quota and startup/restart controls. Existing synthetic/foundation and current CI/lifecycle/packaging regressions pass. See implementation.md and execution public_postal_composition / public_postal_composition_final_evidence. This is bounded synthetic product composition; actual real-region tooling remains separate. Source/private/identity/publishing/review, national/coastline/India/operator/device/production and full original/whole-unit gates stay open.
+
+- [x] Reuse existing native/startup/browser/domain helpers and record coverage/runtime preflight, exact source snapshots, first failures and current scope.
+- [x] Explicit postal release; descriptor-bound binary-exact bounded model, same-pin read-only projection, current drift/admission, absence/close/drain controls.
+- [x] Normal rendered PIN handoff, boundary/neighbour/corner controls, source detail and style/retry/revocation at both paths and two engines.
+- [x] Current required shared regressions and original-upload preservation; historical canonical source continuations retain previous bytes/outcomes.
+- [ ] Full source, country-size/offline sealing, private/identity/publishing/review, distributed/operator/device/production and entire original unit acceptance.
+
+
+## Selected-source/catalogue continuation — 26 October 2026
+
+- [x] Mandatory existing-coverage/runtime/reuse preflight and relevant pitfalls read.
+- [x] Explicit actual source mapping, unchanged parent/derivative identities and native inactive staging.
+- [x] Actual catalogue consumer of complete graph reviews; current fences before effects/replay and held locks.
+- [x] Eleven postal/eighteen graph native inventories, exact catalogue restart recovery and shared regressions pass.
+- [x] Eighteen original uploads preserved; failed runs and unchanged original acceptance retained.
+- [ ] Source admission, approved coverage, national/India/cartographic and production gates.
+- [ ] Authenticated publisher UI, external workers and full original/whole-unit acceptance.
+
+See implementation.md and execution `postal_source_catalogue_review` for exact scope and final evidence.
+
+
+## Reviewed 64-job continuation — 26 October 2026 (bounded verification)
+
+- [x] Review the applicable small-job assertions/contracts and primary corrections; preserve submitted patches and first failure.
+- [x] Pass current combined models, affected root/subpath Chromium/Firefox workspace and one shared CI/lifecycle/packaging selection.
+- [ ] Whole-unit/full-original/source/India/device/operator/production acceptance remains separate.
+
+
+## Combined worker/control/analysis batch — 26 October 2026
+
+- [x] Review existing coverage and exact prerequisite scope; retain first failures.
+- [x] Distributed job claim, cancellation/generation and deterministic plan/receipt fences.
+- [x] Actual tiny native build, completed retry and database/process restart replay.
+- [x] Actual native graph queues feed the catalogue review bridge; explicit review stays separate.
+- [x] Native approved exclusion/preference/vehicle controls precede directions and matrix pathfinding; current withdrawal and accepted in-flight policy remain distinct.
+- [x] Distinct 25-by-25 matrix measures 1.69 seconds on a shared read-only Linux graph volume, with every original native/path/hash check retained. Host-bind timeout/failures remain historical.
+- [x] Shared root/subpath Chromium/Firefox, current CI, eight lifecycle and five packaging cases pass.
+- [x] Reconcile 150 canonical proofs with exact earlier manifest/source bytes retained. The final integrity receipt linked in execution state controls the final metadata gate.
+- [ ] Full distributed release retention/reconstruction, complete mixed-version migration matrix, general legal/catalogue import and authenticated administration.
+- [ ] Approved controls in matching/isochrone computation: currently explicitly unavailable when essential rules cannot be enforced.
+- [ ] Full source quality/admission, approved country coverage, DEM/coastline, national resources/builds and original/whole-unit/production acceptance.
+
+Native aggregate: `evidence/P13/combined-integration-runs/20261026T042849.422181Z/report.json`. This is engineering evidence; original scenario/package statuses are unchanged.

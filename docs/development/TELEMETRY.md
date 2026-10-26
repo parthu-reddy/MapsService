@@ -159,3 +159,68 @@ invalid-input/budget/conflict/cancellation/disk-full/dependency categories are s
 No path, source identity, tags, geometry, DSN or arbitrary exception text is logged.
 The native runner preserves the killed process, resumed run, fresh comparison and
 actual ENOSPC attempt separately, including resource peaks and ownership checks.
+
+Regional public-feature projection uses the existing `osm_pbf_stream` generated
+run correlation and safe classification. Finite `projection_input`, coordinate/
+feature-pass/checkpoint and completion stages include elapsed time and block
+counts. Raw source paths, config values, geometry, tags and filesystem exceptions
+are excluded. The command diagnostic test includes projection-input refusal;
+native process/disk failures retain their first attempt logs separately.
+
+Regional PostGIS staging emits `osm_regional_staging` records for finite arguments,
+input/configuration, connection, ownership, initialization, checkpoint verification,
+chunk/checkpoint and completion verification stages. A generated run ID matches
+the command response; elapsed seconds, committed row counts and safe cancellation,
+lock/query-timeout, disk-full, constraint/conflict or dependency classifications
+exclude DSNs, source paths, raw driver text, SQL arguments, tags and geometry.
+Actual killed-process and retry diagnostics remain distinct in the native receipt.
+
+Bounded native engine jobs emit `native_engine_build` operation records with a
+fresh run correlation, finite input/policy/engine-identity/checkpoint/configuration/
+native-build/build-verification/completion stages, elapsed seconds, attempt number
+and allowlisted refusal/cancellation/timeout/disk/dependency codes. Native tools'
+stdout/stderr are suppressed except bounded generated configuration captured in
+memory; paths, source tags/geometry, private arguments and arbitrary native errors
+never enter worker logs. A generic native exit does not prove ENOSPC; the native
+fixture separately retains filesystem free-byte observations. Failed attempts and
+selective retries remain distinct. These logs activate no serving/publication.
+
+Planetiler tile jobs reuse the same `native_engine_build` correlation, stage,
+attempt, elapsed-time and safe error contracts. Engine-resource/source admission
+refusals occur before output creation. Hash-pinned native output remains sealed
+engineering state; full archive QA is recorded separately by the native harness.
+A logical sparse-file quota refusal, physical ENOSPC and OOM remain separate
+observations; no generic Java exit is classified from hidden native error text.
+
+Durable search jobs reuse the native worker's generated run ID, attempt, elapsed
+seconds and safe failure code. The pinned native recipe leaves only a finite
+stage marker; Go maps it to search_postgres, search_import, search_index,
+search_qa, search_snapshot or search_shutdown. Aggregate storage refusals count
+private PostgreSQL scratch as well as output. Native stderr remains excluded
+from application logs. Owned synthetic fixture runs retain native setup logs and
+failed database archives separately, including failures before import starts.
+
+
+### Public postal release adapter
+
+`public_postal_failure` uses operation `release_postal`, stage `model` or `projection`, trusted coordinator request correlation, elapsed seconds and safe `model_unavailable`/`context_unavailable` causes. It logs no postal code, geometry, native/SQL text, source strings or credentials. Startup and context readiness retain their owning stage/correlation logs. Actual regional tooling records run/stage/command exit/timing, separate readiness attempts and explicit resource measurements in inactive owned evidence.
+
+
+Selected postal preparation emits `postal_source_adapter` operation/stage/run ID,
+elapsed seconds and fixed error classifications, with stdout reserved for the
+derivative result. Postal import now emits equivalent `postal_import` diagnostics
+for source root/validation, database configuration/connection and inactive staging.
+The actual graph-to-catalogue bridge uses the existing graph diagnostic sink with
+finite candidate binding/current review/catalogue resolution stages and safe
+authority/admission/pin/stale/dependency causes. No original rows, geometry,
+reasons, locators, SQL, credentials or arbitrary exception text enters these logs.
+
+
+Public release context decoding now emits `context_decode` and identity checking
+emits `context_identity` under `operation=public_release`. Records retain bounded
+request correlation, elapsed milliseconds and finite code-owned causes. They
+contain no raw body, source URL, geometry or exception text. The original thrown
+error, callback policy, cancellation and first-pin semantics remain unchanged;
+invalid contexts never establish a pin. The existing release model privacy test
+covers malformed JSON, invalid UTF-8, overflow, contract/source skew and exact
+allowed diagnostic fields.
