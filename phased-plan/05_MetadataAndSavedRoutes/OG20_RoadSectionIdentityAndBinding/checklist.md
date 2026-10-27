@@ -1,5 +1,10 @@
 # OG20 — Implementation checklist
 
+**Current remaining work — reconciled 26 October 2026:** Larger/national/all-source-topology coverage, reviewed source/legality and operator road grouping/deployment, actual private identity/device integration and full original variants remain open. Bounded complete SDK enumeration and the single-closed-edge browser flow are verified.
+
+Checked entries describe only the work and proof scope explicitly stated. Original unchecked scenario rows still require their complete variants. The [entry-by-entry reconciliation](../../../evidence/planning/checklist-reconciliation/20261026T171641.420963Z/decisions.json) retains every prior unchecked entry and its decision; historical scope notes link to the original acceptance gates that remain open.
+
+
 ## Small-agent batch 2 — 25 October 2026
 
 - [x] Review/reuse coverage and apply J01/J02 as one distinct client response-contract test; exact 0/19/20/21 pages, duplicate/cursor identity and independent 256/257-byte UTF-8 labels pass.
@@ -14,6 +19,7 @@
 ## Work packages
 
 - [ ] **P10-W02 — Implement road/section selection, point/interval scopes and graph-release bindings**
+  Remaining for P10-W02: Larger/all-source-topology, operator identity grouping, source/device/full acceptance.
   - [ ] Acceptance: Direction/carriageway/partial-edge scope preserved; ambiguous matching requires review.
   - [x] Implement explicit durable grouping/sections, selected/both directions, exact integer point/interval scopes, carriageway/level/node isolation and graph/profile/catalog pins.
   - [x] Persist private immutable revisions with routing-owned current authority, preconditions, actor/operation retries, atomic audit/outbox, cancellation and rollback.
@@ -22,15 +28,16 @@
   - [x] Bounded actual native curved-catalogue/fraction bridge, literal legacy bytes, total/per-edge shape bounds, actual durable storage and restart verified; exact [proof](../../../evidence/P10/P10-W02/manifest.json).
   - [x] Rendered explicit road/section, point/partial/ordered/whole-road and selected/both-direction selection; exact IDs/pins, curved pixels/style recovery, private fixture saves/reload, lost-reply retry, cancellation/denial and actual storage/restart. All 60 five-configuration/root-subpath cases and 920 required shared browser checks pass.
   - [x] Bounded native forward-only/reverse-only catalogue groups, genuine reverse routing refusal and two-edge closed source loop; independent single closed-edge/full traversal/seam/repeated/malformed coverage. Unique native opposite topology remains mandatory.
-  - [ ] General graph enumeration, all source/topology forms, single-closed-edge browser support, full original variants and downstream integration remain open.
+  - [x] Verify complete bounded native SDK enumeration/import and single-closed-edge browser save/reload. [Recorded proof](../../../evidence/planning/ready-35-final/20261026T121807.927736Z/report.json).
+  - [ ] Remaining: Larger/national/all-source topology, operator road grouping and complete original/authenticated/device/source/deployment variants.
 
 ## Primary scenario execution
 
 - [ ] `P10-T008` — Whole-road grouping uses durable identity; execute all variants.
-- [ ] `P10-T009` — Section record clips to traversed partial interval; execute all variants.
-- [ ] `P10-T010` — Point annotation is not expanded into whole road; execute all variants.
+- [x] `P10-T009` — Section record clips to traversed partial interval; execute all variants.
+- [x] `P10-T010` — Point annotation is not expanded into whole road; execute all variants.
 - [ ] `P10-T013` — Path-segment note remains bound to path revision; execute all variants.
-- [ ] `P10-T014` — Reverse direction and divided carriageway scope; execute all variants.
+- [x] `P10-T014` — Reverse direction and divided carriageway scope; execute all variants.
 - [ ] `P10-T015` — Flyover and crossing roads do not share records; execute all variants.
 - [ ] `P10-T016` — Repeated edge traversal preserves all occurrences; execute all variants.
 - [ ] `P10-T018` — Graph edge identifiers avoid JavaScript precision loss; execute all variants.
@@ -41,9 +48,11 @@
 
 Coordinate the linked procedures in validation.md with their primary owners. Do not create a second test implementation or count one run twice.
 
+<a id="remaining-unit-acceptance"></a>
+
 ## Closeout
 
-- [ ] Review participating regressions, recovery and all applicable external gates.
+- [ ] Final whole-unit acceptance review: complete every original/participating regression and recovery variant and resolve all applicable external gates; verified engineering alone does not close this review.
 - [x] Preserve every native run and raw regression evidence; keep complete original/native breadth/authenticated-product/source/device assertions open.
 - [x] Update owner, live progress, maps-first scheduling and scoped execution state without closing original scenario/full-package gates.
 - [ ] After actual whole-unit completion, record observed mistakes and improvements.
@@ -76,4 +85,19 @@ Coordinate the linked procedures in validation.md with their primary owners. Do 
 - [x] Preserve first topology assumptions and registry-fixture failures; verify routing keeps one-way restrictions and genuine native `NO_ROUTE` denial.
 - [x] Pass native breadth, exact canonical storage/matching and actual database/process restart; one graph/profile catalogue holds all fixture roads.
 - [x] Pass all 175 shared Go race methods, vet/integration compilation and independent total-shape limits/literal legacy bytes. No browser matrix is rerun or newly counted.
-- [ ] Continue P10-W04 / OG21 live native selected-path creation and rendered save/reload under exact P10-W01/P09-W05 maps prerequisites; read that owner's preflight before starting.
+- [x] Continue through OG21 native selected-path creation/save/reload, replacement and annotation engineering with its recorded exact prerequisites; authenticated product acceptance remains open. [Recorded proof](../../../evidence/P10/P10-W04/manifest.json).
+
+
+## 26 October 35-ready-package engineering continuation
+
+- [x] Complete bounded offline SDK enumeration/import, explicit grouping and
+  conservative native/source preference-eligibility adapter; exact current
+  inventory native/model checks at
+  `evidence/P10/native-enumeration-checks/20261026T114226.685030Z/report.json`.
+- [x] Preserve original sample/curve/fraction contracts, unknown restriction
+  refusal, all existing authority/approval/native path guards and first failures.
+- [x] Pin SDK build, packages, complete original graph, output and tool bytes;
+  remove verified successful disposable downloads and exact owned fixtures.
+- [ ] National/large/all-source-topology, reviewed source/geographic legality,
+  operator deployment, private identity/device and full original/whole-unit
+  acceptance remain separate. No completion-only lessons file is due.

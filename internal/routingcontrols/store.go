@@ -19,8 +19,11 @@ type Store struct {
 }
 
 func NewStore(db access.Beginner, c *Compiler) Store { return Store{db, access.NewRouting(db), c} }
+
+var commandKeyPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{16,128}$`)
+
 func command(p access.Identity, op, key string) (string, string, error) {
-	if !regexp.MustCompile(`^[A-Za-z0-9_-]{16,128}$`).MatchString(key) {
+	if !commandKeyPattern.MatchString(key) {
 		return "", "", ErrInput
 	}
 	if p == nil {
@@ -248,7 +251,7 @@ func (s Store) decision(ctx context.Context, p access.Identity, id, key string, 
 		var approved any
 		if approve {
 			if ai == i && aa == a {
-				return ErrAuthority
+				return ErrSelfApproval
 			}
 			spans, e := s.selection(ctx, tx, r, nil, "")
 			if e != nil {

@@ -1,6 +1,6 @@
 # OG32 — EvidenceDossierAndRunbookReview
 
-**Type:** work_type. **Scope:** core. **Status:** planned; implementation not started. **Milestones:** P15.
+**Type:** work_type. **Scope:** core. **Status:** in progress; isolated planner guard verification only; full dossier/runbook acceptance remains open. **Milestones:** P15.
 
 ## Outcome and ownership
 

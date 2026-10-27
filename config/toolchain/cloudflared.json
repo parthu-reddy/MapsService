@@ -1,0 +1,8 @@
+{
+  "version": "2026.10.4",
+  "platform": "darwin-arm64",
+  "url": "https://github.com/cloudflare/cloudflared/releases/download/2026.10.4/cloudflared-darwin-arm64.tgz",
+  "archive_sha256": "68b6bc4080ac1330234db2a9002d07f98b000537a1bd531a687b660d4160fa7f",
+  "binary_sha256": "49e7963072b2ca83fb44c09f4d4a7cda52d390c0c9c6f55bac83454a5bc43910",
+  "scope": "Pinned official Quick Tunnel client for an explicitly requested temporary development preview. No production admission."
+}

@@ -6,12 +6,16 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
+	"google.golang.org/protobuf/proto"
 	"io"
+	enginepb "mapsservice.local/maps/internal/nativevalhalla/enginepb"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -38,7 +42,11 @@ func TestNativeBoundedAnalyses(t *testing.T) {
 	}
 	defer root.Close()
 	var sequence atomic.Int32
+	var nativeMu sync.Mutex
+	var nativeOptions []*enginepb.Options
 	var slow atomic.Bool
+	var slowMatch atomic.Bool
+	var nativePathCalls atomic.Int64
 	entered := make(chan struct{}, 1)
 	if e = os.MkdirAll("/results/engine", 0700); e != nil {
 		t.Fatal(e)
@@ -84,7 +92,7 @@ func TestNativeBoundedAnalyses(t *testing.T) {
 	for _, worker := range []string{"g4", "matrix", "isochrones", "match", "optimise"} {
 		proxy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			body, _ := io.ReadAll(io.LimitReader(r.Body, 2<<20))
-			if worker == "matrix" && slow.Load() {
+			if worker == "matrix" && slow.Load() || worker == "match" && slowMatch.Load() {
 				select {
 				case entered <- struct{}{}:
 				default:
@@ -92,7 +100,20 @@ func TestNativeBoundedAnalyses(t *testing.T) {
 				<-r.Context().Done()
 				return
 			}
+			if r.Method == "POST" {
+				nativePathCalls.Add(1)
+			}
 			n := sequence.Add(1)
+			if r.Header.Get("Content-Type") == "application/x-protobuf" {
+				var api enginepb.Api
+				if proto.Unmarshal(body, &api) != nil || api.Options == nil {
+					t.Error("invalid controlled native request")
+				} else {
+					nativeMu.Lock()
+					nativeOptions = append(nativeOptions, api.Options)
+					nativeMu.Unlock()
+				}
+			}
 			request, _ := http.NewRequestWithContext(r.Context(), r.Method, "http://"+os.Getenv("MAPS_ROUTE_PREFIX")+"-"+worker+":8002"+r.URL.Path, bytes.NewReader(body))
 			request.Header.Set("Content-Type", r.Header.Get("Content-Type"))
 			response, err := http.DefaultClient.Do(request)
@@ -203,7 +224,18 @@ func TestNativeBoundedAnalyses(t *testing.T) {
 		if len(requestJSON) == 0 {
 			requestJSON = []byte("null")
 		}
-		rows = append(rows, map[string]any{"method": method, "path": path, "request": json.RawMessage(requestJSON), "status": resp.StatusCode, "response": json.RawMessage(data), "duration_ms": float64(time.Since(at).Microseconds()) / 1000})
+		row := map[string]any{"method": method, "path": path, "request": json.RawMessage(requestJSON), "status": resp.StatusCode, "response": json.RawMessage(data), "duration_ms": float64(time.Since(at).Microseconds()) / 1000}
+		if !json.Valid(requestJSON) {
+			row["request"] = nil
+			row["request_raw_base64"] = base64.StdEncoding.EncodeToString(requestJSON)
+			row["request_was_valid_json"] = false
+		}
+		if !json.Valid(data) {
+			row["response"] = nil
+			row["response_raw_base64"] = base64.StdEncoding.EncodeToString(data)
+			row["response_was_valid_json"] = false
+		}
+		rows = append(rows, row)
 		if err != nil || resp.StatusCode != status {
 			t.Fatalf("%s status %d want %d body %s err %v", path, resp.StatusCode, status, data, err)
 		}
@@ -248,6 +280,23 @@ func TestNativeBoundedAnalyses(t *testing.T) {
 		for _, p := range v.Paths {
 			if !p.CoverageValidated || p.GraphRelease != lease.GraphRelease || p.Distance <= 0 {
 				t.Fatal(p)
+			}
+		}
+		rectangle := decodeMatrix(t, request(t, s, "/api/v1/routes/matrix", matrixBody([]routinggraph.Point{a, b, a}, []routinggraph.Point{b, a, other, b}), 200, ""))
+		if len(rectangle.Cells) != 3 {
+			t.Fatal("rectangular source count changed")
+		}
+		for i, row := range rectangle.Cells {
+			if len(row) != 4 {
+				t.Fatal("rectangular target count changed")
+			}
+			for j, cell := range row {
+				if cell.Source != i || cell.Target != j {
+					t.Fatal("matrix indices swapped")
+				}
+			}
+			if row[0].Duration == nil || row[3].Duration == nil || *row[0].Duration != *row[3].Duration || row[2].Duration != nil || row[2].Status != "UNREACHABLE" {
+				t.Fatal("rectangular repeat/unreachable state changed")
 			}
 		}
 	})
@@ -320,10 +369,42 @@ func TestNativeBoundedAnalyses(t *testing.T) {
 					Cutoffs  []float64         `json:"cutoffs"`
 					Contours []json.RawMessage `json:"contours"`
 					Edges    int               `json:"expanded_edges_checked"`
+					Metric   string            `json:"metric"`
 				} `json:"data"`
 			}
 			if json.Unmarshal(raw, &v) != nil || v.Data.Edges < 1 || len(v.Data.Contours) != 2 || v.Data.Cutoffs[0] != spec.values[0] || !strings.Contains(v.Proof, "expanded_edges") {
 				t.Fatal(string(raw))
+			}
+			for i, contour := range v.Data.Contours {
+				var feature struct {
+					Geometry   json.RawMessage `json:"geometry"`
+					Properties struct {
+						Contour float64 `json:"contour"`
+						Metric  string  `json:"metric"`
+					} `json:"properties"`
+				}
+				if json.Unmarshal(contour, &feature) != nil || v.Data.Metric != spec.metric || v.Data.Cutoffs[i] != spec.values[i] {
+					t.Fatal("contour request units/order changed")
+				}
+				scale, nativeMetric := 60.0, "time"
+				if spec.metric == "distance_m" {
+					scale = 1000
+					nativeMetric = "distance"
+				}
+				if feature.Properties.Contour != spec.values[i]/scale || feature.Properties.Metric != nativeMetric {
+					t.Fatal("native contour units/order changed")
+				}
+				var valid, originCovered, eastCovered, disconnectedCovered bool
+				if e := admin.QueryRow(ctx, `WITH g AS (SELECT public.ST_SetSRID(public.ST_GeomFromGeoJSON($1),4326) geom) SELECT public.ST_IsValid(geom),public.ST_Covers(geom,public.ST_SetSRID(public.ST_MakePoint(77.65,12.95),4326)),public.ST_Covers(geom,public.ST_SetSRID(public.ST_MakePoint(77.655,12.95),4326)),public.ST_Covers(geom,public.ST_SetSRID(public.ST_MakePoint(77.81,12.953),4326)) FROM g`, string(feature.Geometry)).Scan(&valid, &originCovered, &eastCovered, &disconnectedCovered); e != nil {
+					t.Fatal("independent contour query failed")
+				}
+				// Authored A->B is a forward-only ~543 m edge at at most 30 km/h:
+				// B is beyond 300 m and 60 s, but inside 800 m. The other node is
+				// disconnected. These are interior canaries, not exact boundaries.
+				wantEast := spec.metric == "distance_m" && spec.values[i] == 800
+				if !valid || !originCovered || eastCovered != wantEast || disconnectedCovered {
+					t.Fatal("independent known-node contour oracle", spec.metric, i, valid, originCovered, eastCovered, disconnectedCovered)
+				}
 			}
 		}
 	})
@@ -334,6 +415,13 @@ func TestNativeBoundedAnalyses(t *testing.T) {
 		for _, values := range [][]float64{{}, {0}, {-1}, {3601}, {60, 30}, {1, 2, 3, 4, 5}} {
 			request(t, s, "/api/v1/routes/isochrones", map[string]any{"profile": "car", "origin": a, "metric": "time_s", "cutoffs": values}, 422, "TOO_COMPLEX")
 		}
+		request(t, s, "/api/v1/routes/isochrones", map[string]any{"profile": "car", "origin": a, "metric": "time_s", "cutoffs": []float64{15, 30, 45, 60}}, 200, "")
+		request(t, s, "/api/v1/routes/isochrones", map[string]any{"profile": "transit", "origin": a, "metric": "time_s", "cutoffs": []float64{60}}, 422, "CAPABILITY_UNAVAILABLE")
+		request(t, s, "/api/v1/routes/isochrones", map[string]any{"profile": "car", "origin": a, "metric": "distance_m", "cutoffs": []float64{20001}}, 422, "TOO_COMPLEX")
+		for _, number := range []string{"NaN", "Infinity"} {
+			request(t, s, "/api/v1/routes/isochrones", `{"profile":"car","origin":{"lon":77.65,"lat":12.95},"metric":"time_s","cutoffs":[`+number+`]}`, 400, "MALFORMED_REQUEST")
+		}
+		request(t, s, "/api/v1/routes/isochrones", `{"profile":"car","origin":{"lon":77.65,"lat":12.95},"metric":"time_s","cutoffs":[1e309]}`, 422, "UNSAFE_NUMBER")
 	})
 	trace := []routinggraph.TracePoint{{Lon: 77.6501, Lat: 12.95001}, {Lon: 77.6525, Lat: 12.95001}, {Lon: 77.6549, Lat: 12.95001}}
 	run("NoisyTraceApproximateVersionedNoDurableBinding", func(t *testing.T) {
@@ -365,6 +453,59 @@ func TestNativeBoundedAnalyses(t *testing.T) {
 		request(t, s, "/api/v1/routes/match", map[string]any{"profile": "car", "trace": p}, 400, "MALFORMED_REQUEST")
 		broken := append(append([]routinggraph.TracePoint(nil), trace...), routinggraph.TracePoint{Lon: 77.814, Lat: 12.953})
 		request(t, s, "/api/v1/routes/match", map[string]any{"profile": "car", "trace": broken}, 422, "TRACE_MATCH_UNCERTAIN")
+		// Match has a different worker/gate than matrix: cancel its actual
+		// transport independently instead of inferring recovery from matrix.
+		slowMatch.Store(true)
+		cancelled, cancelMatch := context.WithCancel(ctx)
+		defer cancelMatch()
+		body, _ := json.Marshal(map[string]any{"profile": "car", "trace": trace})
+		req, _ := http.NewRequestWithContext(cancelled, "POST", s.URL+"/api/v1/routes/match", bytes.NewReader(body))
+		req.Header.Set("Content-Type", "application/json")
+		finished := make(chan bool, 1)
+		go func() {
+			response, err := s.Client().Do(req)
+			success := err == nil && response.StatusCode == 200
+			if response != nil {
+				response.Body.Close()
+			}
+			finished <- success
+		}()
+		select {
+		case <-entered:
+		case <-time.After(time.Second):
+			t.Fatal("match worker barrier missing")
+		}
+		request(t, s, "/api/v1/routes/match", map[string]any{"profile": "car", "trace": trace}, 429, "ANALYSIS_BUSY")
+		request(t, s, "/api/v1/routes/matrix", matrixBody([]routinggraph.Point{a}, []routinggraph.Point{b}), 200, "")
+		began := time.Now()
+		cancelMatch()
+		select {
+		case success := <-finished:
+			if success {
+				t.Fatal("cancelled match returned success")
+			}
+		case <-time.After(time.Second):
+			t.Fatal("match abort did not release transport")
+		}
+		slowMatch.Store(false)
+		deadline := time.Now().Add(2 * time.Second)
+		for {
+			req, _ := http.NewRequest("POST", s.URL+"/api/v1/routes/match", bytes.NewReader(body))
+			req.Header.Set("Content-Type", "application/json")
+			response, err := s.Client().Do(req)
+			if err != nil {
+				t.Fatal(err)
+			}
+			response.Body.Close()
+			if response.StatusCode == 200 {
+				break
+			}
+			if response.StatusCode != 429 || time.Now().After(deadline) {
+				t.Fatal("match capacity did not recover", response.StatusCode)
+			}
+			time.Sleep(10 * time.Millisecond)
+		}
+		t.Logf("trace_cancel_and_capacity_recovery_ms=%d bound_ms=3000", time.Since(began).Milliseconds())
 	})
 	run("TraceDuplicatesOutliersParallelAndTunnelRemainApproximate", func(t *testing.T) {
 		duplicated := []routinggraph.TracePoint{trace[0], trace[1], trace[1], trace[2]}
@@ -386,10 +527,12 @@ func TestNativeBoundedAnalyses(t *testing.T) {
 			raw := request(t, s, "/api/v1/routes/optimise", map[string]any{"profile": "car", "stops": []routinggraph.Point{a, b, a, d}, "endpoint_policy": policy}, 200, "")
 			var v struct {
 				Data struct {
-					Order    []int          `json:"order"`
-					Legs     []analysisCell `json:"legs"`
-					Distance float64        `json:"distance_m"`
-					Duration float64        `json:"duration_s"`
+					Order    []int                `json:"order"`
+					Legs     []analysisCell       `json:"legs"`
+					Distance float64              `json:"distance_m"`
+					Duration float64              `json:"duration_s"`
+					Stops    []routinggraph.Point `json:"stops"`
+					Policy   string               `json:"endpoint_policy"`
 				} `json:"data"`
 			}
 			if json.Unmarshal(raw, &v) != nil {
@@ -411,6 +554,18 @@ func TestNativeBoundedAnalyses(t *testing.T) {
 			if seen[0] != want || seen[1] != 1 || seen[2] != 1 || seen[3] != 1 || distance != v.Data.Distance || duration != v.Data.Duration {
 				t.Fatal(v)
 			}
+			end := 3
+			if policy == "fixed_start_roundtrip" {
+				end = 0
+			}
+			if v.Data.Policy != policy || v.Data.Order[0] != 0 || v.Data.Order[len(v.Data.Order)-1] != end || len(v.Data.Stops) != 4 {
+				t.Fatal("endpoint/stop policy changed")
+			}
+			for i, point := range []routinggraph.Point{a, b, a, d} {
+				if v.Data.Stops[i] != point {
+					t.Fatal("stop coordinate changed")
+				}
+			}
 		}
 	})
 	run("StopOrderTenLimitUnreachableAndUnsupportedFleet", func(t *testing.T) {
@@ -422,14 +577,28 @@ func TestNativeBoundedAnalyses(t *testing.T) {
 			}
 		}
 		body := map[string]any{"profile": "car", "stops": stops, "endpoint_policy": "fixed_start_fixed_end"}
-		request(t, s, "/api/v1/routes/optimise", body, 200, "")
+		raw := request(t, s, "/api/v1/routes/optimise", body, 200, "")
+		var maximum struct {
+			Data struct {
+				Order []int                `json:"order"`
+				Stops []routinggraph.Point `json:"stops"`
+			} `json:"data"`
+		}
+		if json.Unmarshal(raw, &maximum) != nil || len(maximum.Data.Order) != 10 || len(maximum.Data.Stops) != 10 {
+			t.Fatal("maximum stop occurrences lost")
+		}
 		body["stops"] = append(stops, a)
 		request(t, s, "/api/v1/routes/optimise", body, 422, "TOO_COMPLEX")
 		body["stops"] = []routinggraph.Point{a, other, b}
 		request(t, s, "/api/v1/routes/optimise", body, 422, "NO_COMPLETE_STOP_ORDER")
 		body["stops"] = []routinggraph.Point{a, b}
-		body["fleet"] = true
-		request(t, s, "/api/v1/routes/optimise", body, 400, "MALFORMED_REQUEST")
+		for _, key := range []string{"fleet", "time_windows", "capacity"} {
+			body[key] = true
+			request(t, s, "/api/v1/routes/optimise", body, 400, "MALFORMED_REQUEST")
+			delete(body, key)
+		}
+		body["endpoint_policy"] = "unfixed_endpoints"
+		request(t, s, "/api/v1/routes/optimise", body, 422, "TOO_COMPLEX")
 	})
 	run("ElevationAbsentDEMSyntheticUnitsVoidsAndStaleRelease", func(t *testing.T) {
 		body := map[string]any{"geometry": [][2]float64{{77.65, 12.95}, {77.655, 12.95}}, "spacing_m": 100, "elevation_unit": "m", "interpolation": "none", "graph_release": lease.GraphRelease}
@@ -549,7 +718,11 @@ func TestNativeBoundedAnalyses(t *testing.T) {
 		}
 	})
 	run("TypedPoliciesPrecedePublicDirectionsAndMatrix", func(t *testing.T) {
-		nativeControlledServing(t, ctx, admin, db, pools["g4"], lease, gate, coverage, workers, request)
+		nativeControlledServing(t, ctx, admin, db, pools["g4"], lease, gate, coverage, workers, request, func() []*enginepb.Options {
+			nativeMu.Lock()
+			defer nativeMu.Unlock()
+			return append([]*enginepb.Options(nil), nativeOptions...)
+		}, nativePathCalls.Load)
 	})
 	passed := true
 	for _, v := range observations {
@@ -561,11 +734,16 @@ func TestNativeBoundedAnalyses(t *testing.T) {
 	_ = os.WriteFile("/results/analysis.json", proof, 0600)
 	var buf bytes.Buffer
 	for _, row := range rows {
-		data, _ := json.Marshal(row)
+		data, err := json.Marshal(row)
+		if err != nil {
+			t.Fatal("HTTP observation serialization failed")
+		}
 		buf.Write(data)
 		buf.WriteByte('\n')
 	}
-	_ = os.WriteFile("/results/http.jsonl", buf.Bytes(), 0600)
+	if err := os.WriteFile("/results/http.jsonl", buf.Bytes(), 0600); err != nil {
+		t.Fatal("HTTP observations could not be retained")
+	}
 }
 
 func analysisNativeCoverage(t *testing.T, ctx context.Context, admin *pgx.Conn, db *pgxpool.Pool, folder, release, graph string) *Coverage {

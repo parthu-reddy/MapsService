@@ -84,6 +84,12 @@ func runCacheNative(t *testing.T, ctx context.Context, admin *pgx.Conn, pool *pg
 		if code != "" && data["error"].(map[string]any)["code"] != code {
 			t.Fatal(data)
 		}
+		if code == "RELEASE_MISMATCH" {
+			message := data["error"].(map[string]any)["message"].(string)
+			if !strings.Contains(message, "release") || !strings.Contains(message, "boundary") || !strings.Contains(message, "cursor") {
+				t.Fatal("release mismatch omitted safe context/remedy")
+			}
+		}
 		return data
 	}
 	// The graph is a test-only precomputed read fixture; topology construction is
@@ -249,8 +255,12 @@ func runCacheNative(t *testing.T, ctx context.Context, admin *pgx.Conn, pool *pg
 	t.Run("W03DatabaseFailureIsNotCachedEmptyAndRecovery", func(t *testing.T) {
 		// Even a warm cache requires fresh release metadata; a stopped DB is 503.
 		request(base+"567890/neighbors", 200, "")
+		// A new algorithm namespace has never had a cache entry. Exercise a
+		// genuine cold request during the outage, in addition to the warm case.
+		must(`UPDATE spatial.postal_graphs SET algorithm_version=algorithm_version||'-cold-outage' WHERE release_id=$1`, a)
 		control(t, "database-down")
 		request(base+"567890/neighbors", 503, "POSTAL_UNAVAILABLE")
+		request(base+"123456/neighbors", 503, "POSTAL_UNAVAILABLE")
 		control(t, "database-up")
 		restored, e := pgx.ConnectConfig(ctx, admin.Config())
 		if e != nil {
@@ -259,6 +269,10 @@ func runCacheNative(t *testing.T, ctx context.Context, admin *pgx.Conn, pool *pg
 		admin = restored
 		suite.Cleanup(func() { _ = restored.Close(context.Background()) })
 		request(base+"567890/neighbors", 200, "")
+		complete := request(base+"123456/neighbors", 200, "")
+		if complete["state"] != "COMPLETE" || len(complete["neighbors"].([]any)) != 1 || complete["neighbors"].([]any)[0].(map[string]any)["postal_code"] != "234567" {
+			t.Fatal("cold outage cached an empty or incomplete result")
+		}
 		canceled, cancel := context.WithCancel(ctx)
 		cancel()
 		if _, e := cached.NeighborPage(canceled, "123456", PageOptions{Limit: 1}); e == nil {

@@ -45,11 +45,16 @@ def main():
             ROOT/'tests/contract/test_phase0_contracts.py',
             ROOT/'tests/fixtures/contracts/geospatial-decisions.json',
             ROOT/'Self-Hosted Maps Server Prompt.md',ROOT/'maps-deep-research-report.md']
+    tracker=json.loads((ROOT/'docs/implementation-plan/PLAN-TRACKER.json').read_text())
+    inputs += [ROOT/'phased-plan/tools/validate_plan.py',ROOT/'docs/implementation-plan/PLAN-TRACKER.json',ROOT/'phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md',ROOT/'evidence/P00/P00-W01/manifest.json',ROOT/'phased-plan/01_PlanningAndFeasibility/OG01_RequirementsAndScope/mistakes_and_improvements.md',*[ROOT/'docs/implementation-plan'/name for name in tracker['scenario_catalogues']]]
     hashes={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs}
+    for p in inputs:
+        target=folder/'inputs'/(str(p.relative_to(ROOT))+'.snapshot');target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(p.read_bytes())
     cases={re.search(r'P00_T\d{3}',name).group(0).replace('_','-'):name for name in names}
     if unmapped_error:bad.update(cases)
     passed=result.wasSuccessful() and len(cases)==16 and result.testsRun==16
     observations={'scope':'P00 engineering-contract review and executable synthetic decision fixtures; no HTTP services, PostGIS, routing engines, official-data admission or production validation.',
+                  'planning_guard_observations':getattr(Phase0Contracts,'planning_guard_observations',{}),
                   'run_id':run_id,'started_at_utc':start.isoformat(),'finished_at_utc':finish.isoformat(),
                   'python':platform.python_version(),'platform':platform.platform(),
                   'passed':passed,'contract_test_methods_executed':result.testsRun,

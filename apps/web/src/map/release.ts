@@ -12,6 +12,8 @@ export class ReleaseClient {
   #pin: ReleasePin | undefined;
   readonly #base: URL;
   onFailure?: (code:string)=>void;
+  onRecovery?: ()=>void;
+  readonly #failedServices=new Set<Service>();
   #diagnostic(code:string, stage:string, response:Response|undefined, started:number):void {
     console.info(JSON.stringify({operation:'public_release',stage,cause:code,elapsed_ms:Math.max(0,Math.round(performance.now()-started)),request_id:response?.headers.get('X-Request-ID')?.match(/^[a-zA-Z0-9-]{1,80}$/)?.[0]??null}));
   }
@@ -83,11 +85,14 @@ export class ReleaseClient {
   async fetch(service: Service, path: string, signal?: AbortSignal, body?: unknown): Promise<Response> {
     const pin = this.#pin;
     const started=performance.now();
+    try {
     const response = await this.#send(this.url(service, path), {credentials: 'omit', redirect: 'error', cache: 'no-store', referrerPolicy: 'no-referrer', signal, method: body === undefined ? 'GET' : 'POST', headers: {Accept: 'application/json', ...(body === undefined ? {} : {'Content-Type': 'application/json'})}, ...(body === undefined ? {} : {body: JSON.stringify(body)})},'service_transport');
     if (response.status === 409 || response.status === 426) this.#failure('RELEASE_RELOAD_REQUIRED','response',response,started);
     if (response.status >= 500 || response.status === 429) this.#failure('RELEASE_UNAVAILABLE','response',response,started);
     if (response.headers.get('X-Maps-Release') !== pin?.release || response.headers.get('X-Maps-Contract') !== '1') this.#failure('RELEASE_CONTEXT_MISMATCH','response',response,started);
+    if(response.ok&&this.#failedServices.delete(service)&&this.#failedServices.size===0)this.onRecovery?.();
     return response;
+    }catch(error){if(!signal?.aborted)this.#failedServices.add(service);throw error;}
   }
   async request(service: Service, path: string, signal?: AbortSignal): Promise<Response> {
     const response = await this.fetch(service, path, signal);

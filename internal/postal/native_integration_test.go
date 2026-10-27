@@ -175,7 +175,7 @@ func TestNativePostalAPI(t *testing.T) {
 		}
 	})
 	t.Run("MalformedVersusUnknownAndDirectoryCompleteness", func(t *testing.T) {
-		for _, p := range []string{"12345", "1234567", "12345a"} {
+		for _, p := range []string{"12345", "1234567", "12345a", "%20123456", "123456%20", "123%20456"} {
 			request(t, base+p, 400, "MALFORMED_REQUEST")
 		}
 		request(t, base+"999999", 404, "UNKNOWN_POSTAL_CODE")

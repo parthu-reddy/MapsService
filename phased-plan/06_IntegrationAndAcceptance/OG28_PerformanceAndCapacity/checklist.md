@@ -1,9 +1,14 @@
 # OG28 — Implementation checklist
 
+**Current remaining work — reconciled 26 October 2026:** Rated-load/step-stress/recovery/eight-hour soak, agreed actual device/network benchmarks, final tuned release capacity and regional cost/operator budgets are not started; tiny synthetic timings do not establish them.
+
+Checked entries describe only the work and proof scope explicitly stated. Original unchecked scenario rows still require their complete variants. The [entry-by-entry reconciliation](../../../evidence/planning/checklist-reconciliation/20261026T171641.420963Z/decisions.json) retains every prior unchecked entry and its decision; historical scope notes link to the original acceptance gates that remain open.
+
+
 **State:** planned; no application result is claimed.
 
 - [ ] Read the current folder, contracts, tracker and available completed-predecessor lessons.
-- [ ] Resolve prerequisite contract, source/permission/environment gates and independent fixtures.
+- [ ] Before implementation, resolve the exact original contract/source/permission/environment prerequisites and owned fixtures. Rated-load/step-stress/recovery/eight-hour soak, agreed actual device/network benchmarks, final tuned release capacity and regional cost/operator budgets are not started; tiny synthetic timings do not establish them.
 
 ## Work packages
 
@@ -28,7 +33,7 @@
 
 ## Primary scenario execution
 
-- [ ] `P14-T001` — Benchmark contract retains original and adopted targets; execute all variants.
+- [x] `P14-T001` — Benchmark contract retains original and adopted targets; execute all variants.
 - [ ] `P14-T002` — Logical tiles HTTP requests and range reads counted separately; execute all variants.
 - [ ] `P14-T003` — Cold warm and hotspot workloads retain correctness; execute all variants.
 - [ ] `P14-T004` — Original five-hundred-rps mixed smoke; execute all variants.
@@ -42,7 +47,7 @@
 - [ ] `P14-T012` — Dense tiles and overzoom have measured payload behaviour; execute all variants.
 - [ ] `P14-T013` — Long route with heavy metadata avoids per-edge fan-out; execute all variants.
 - [ ] `P14-T014` — Browser usable viewport under agreed network CPU profile; execute all variants.
-- [ ] `P14-T015` — Real mobile frame memory and thermal profile; execute all variants.
+Physical-only `P14-T015` is outside active acceptance by the 27 October user instruction. It is retained in the immutable original catalogue, with separate final device instructions. No passing result is claimed.
 - [ ] `P14-T016` — Browser session does not leak layers listeners or GPU memory; execute all variants.
 - [ ] `P14-T017` — Cache failure and stampede do not overwhelm database; execute all variants.
 - [ ] `P14-T018` — Builders and ingestion cannot consume serving capacity invisibly; execute all variants.
@@ -57,9 +62,11 @@
 
 Coordinate the linked procedures in validation.md with their primary owners. Do not create a second test implementation or count one run twice.
 
+<a id="remaining-unit-acceptance"></a>
+
 ## Closeout
 
-- [ ] Review participating regressions, recovery and all applicable external gates.
+- [ ] Final whole-unit acceptance review: complete every original/participating regression and recovery variant and resolve all applicable external gates; verified engineering alone does not close this review.
 - [ ] Preserve failures and record pass/fail/blocked truthfully.
 - [ ] Update implementation progress and source milestone acceptance references.
 - [ ] After actual whole-unit completion, record observed mistakes and improvements.

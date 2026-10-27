@@ -44,7 +44,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p01-t001"></a>
 ### P01-T001 — Complete source manifest preserves original identity
 
-**Status:** planned / not run. **Category:** happy_path. **Stable milestone:** P01. **Work:** P01-W01. **Coverage:** R03, U02, U14.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P01/scenarios/P01-T001/manifest.json). **Category:** happy_path. **Stable milestone:** P01. **Work:** P01-W01. **Coverage:** R03, U02, U14.
 
 **Preconditions**
 
@@ -68,7 +68,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p01-t002"></a>
 ### P01-T002 — Missing required provenance blocks admission
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P01. **Work:** P01-W01. **Coverage:** R03, U02, U14.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P01/scenarios/P01-T002/manifest.json). **Category:** negative. **Stable milestone:** P01. **Work:** P01-W01. **Coverage:** R03, U02, U14.
 
 **Preconditions**
 
@@ -92,7 +92,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p01-t003"></a>
 ### P01-T003 — Official access obstacle is recorded honestly
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P01. **Work:** P01-W02. **Coverage:** R03, R07, U02, U14.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P01/scenarios/P01-T003/manifest.json). **Category:** recovery. **Stable milestone:** P01. **Work:** P01-W02. **Coverage:** R03, R07, U02, U14.
 
 **Preconditions**
 
@@ -116,7 +116,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p01-t004"></a>
 ### P01-T004 — Mirror does not inherit official authority
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P01. **Work:** P01-W02. **Coverage:** R03, R07, U14, U19.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P01/scenarios/P01-T004/manifest.json). **Category:** data_quality. **Stable milestone:** P01. **Work:** P01-W02. **Coverage:** R03, R07, U14, U19.
 
 **Preconditions**
 
@@ -140,7 +140,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p01-t005"></a>
 ### P01-T005 — Publicly downloadable source without derivative rights fails permission gate
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P01. **Work:** P01-W02, P01-W03. **Coverage:** R03, U02, U14.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P01/scenarios/P01-T005/manifest.json). **Category:** negative. **Stable milestone:** P01. **Work:** P01-W02, P01-W03. **Coverage:** R03, U02, U14.
 
 **Preconditions**
 
@@ -164,7 +164,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p01-t006"></a>
 ### P01-T006 — Terms change requires a new reviewed source version
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P01. **Work:** P01-W01, P01-W05. **Coverage:** R03, R32, U14, U48.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P01/scenarios/P01-T006/manifest.json). **Category:** data_quality. **Stable milestone:** P01. **Work:** P01-W01, P01-W05. **Coverage:** R03, R32, U14, U48.
 
 **Preconditions**
 
@@ -188,7 +188,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p01-t007"></a>
 ### P01-T007 — Same latest URL with new bytes creates a new object
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P01. **Work:** P01-W01. **Coverage:** R03, U14, U48.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P01/scenarios/P01-T007/manifest.json). **Category:** concurrency. **Stable milestone:** P01. **Work:** P01-W01. **Coverage:** R03, U14, U48.
 
 **Preconditions**
 
@@ -212,7 +212,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p01-t008"></a>
 ### P01-T008 — Interrupted download cannot become a complete source
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P01. **Work:** P01-W02. **Coverage:** R03, U14.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P01/scenarios/P01-T008/manifest.json). **Category:** recovery. **Stable milestone:** P01. **Work:** P01-W02. **Coverage:** R03, U14.
 
 **Preconditions**
 
@@ -236,7 +236,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p01-t009"></a>
 ### P01-T009 — Concurrent duplicate acquisitions preserve one verified identity
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P01. **Work:** P01-W01, P01-W02. **Coverage:** R03, U14.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P01/scenarios/P01-T009/manifest.json). **Category:** concurrency. **Stable milestone:** P01. **Work:** P01-W01, P01-W02. **Coverage:** R03, U14.
 
 **Preconditions**
 
@@ -260,7 +260,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p01-t010"></a>
 ### P01-T010 — Tokens and access URLs stay out of committed manifests
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P01. **Work:** P01-W01. **Coverage:** R03, R23, U46.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P01/scenarios/P01-T010/manifest.json). **Category:** security. **Stable milestone:** P01. **Work:** P01-W01. **Coverage:** R03, R23, U46.
 
 **Preconditions**
 
@@ -284,7 +284,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p01-t011"></a>
 ### P01-T011 — Directory offices are not equated with PIN polygons
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P01. **Work:** P01-W02, P01-W05. **Coverage:** R07, U14.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P01/scenarios/P01-T011/manifest.json). **Category:** data_quality. **Stable milestone:** P01. **Work:** P01-W02, P01-W05. **Coverage:** R07, U14.
 
 **Preconditions**
 
@@ -308,7 +308,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p01-t012"></a>
 ### P01-T012 — Mixed CRS and reversed coordinates remain feasibility findings
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P01. **Work:** P01-W02, P01-W03. **Coverage:** R02, R13, U04, U14.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P01/scenarios/P01-T012/manifest.json). **Category:** data_quality. **Stable milestone:** P01. **Work:** P01-W02, P01-W03. **Coverage:** R02, R13, U04, U14.
 
 **Preconditions**
 
@@ -356,7 +356,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p01-t014"></a>
 ### P01-T014 — OSM extract requires complete dependencies
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P01. **Work:** P01-W04. **Coverage:** R03, R18, U06, U32, U35.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P01/scenarios/P01-T014/manifest.json). **Category:** data_quality. **Stable milestone:** P01. **Work:** P01-W04. **Coverage:** R03, R18, U06, U32, U35.
 
 **Preconditions**
 
@@ -404,7 +404,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p01-t016"></a>
 ### P01-T016 — Optional metadata source never restricts editor fields to construction
 
-**Status:** planned / not run. **Category:** happy_path. **Stable milestone:** P01. **Work:** P01-W04. **Coverage:** R20, U28, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P01/scenarios/P01-T016/manifest.json). **Category:** happy_path. **Stable milestone:** P01. **Work:** P01-W04. **Coverage:** R20, U28, U50.
 
 **Preconditions**
 
@@ -452,7 +452,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p01-t018"></a>
 ### P01-T018 — Source admission requires four independent gates
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P01. **Work:** P01-W05. **Coverage:** R03, U02, U14.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P01/scenarios/P01-T018/manifest.json). **Category:** negative. **Stable milestone:** P01. **Work:** P01-W05. **Coverage:** R03, U02, U14.
 
 **Preconditions**
 
@@ -517,3 +517,10 @@ These checks provide partial actual-source evidence for P01-W02/P01-W05 and
 P01-T011/T012/T017/T018. They do not execute every planned variant, establish
 positional correctness/office identity/currentness, bind full licence terms or
 close source admission. Existing scenario/work statuses remain unchanged.
+
+26 October receipt correction reuses the supplied metadata/directory receipt,
+Kaggle version-1 byte confirmation, regional administrative inventory and bounded
+polygon assembly. Publisher information is provided; source admission is pending
+agent/reviewer validation. No new dataset parse/download or product acceptance.
+The current source/device board and phone-preview checks, original bytes and
+historical-proof preservation are recorded under evidence/P03/source-phone-board/.

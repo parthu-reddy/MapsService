@@ -358,3 +358,62 @@ J49/J64 implementation findings resolved, J63 correspondence verified and J62
 already covered. Final canonical closure/metadata outcome is in the same run
 folder and execution `small_agent_64_integration`. Unit/full-original acceptance
 remains open; no whole-unit lessons file is due.
+
+## Functional regional application continuation — 26 October 2026
+
+Participating feature work is verified only within the nine-item local Bengaluru
+batch. The normal Go server/ordinary workspace uses real regional source data,
+exact pins and honest missing/unavailable states. Full original/source/India/device/
+identity/operator/production and whole-unit gates remain open.
+
+See OG07 implementation.md, `docs/development/REGIONAL-FUNCTIONAL-BATCH.md` and
+`evidence/P13/regional-functional/20261026T081129.396771Z/report.json` for exact
+commands, existing coverage/reuse, 12 native source canaries, four rendered
+Chromium/Firefox root/subpath cells, restart/outage proof and retained failures.
+Applied CP-001/002/006/009/012/013/018/023/026/027/028/030/031/033.
+
+
+## Checklist reconciliation — 26 October 2026
+
+Direct user request: mark completed checklist steps and state actual remaining
+work. Reviewed this owner's plan, checklist, validation scope, prerequisite
+records and OG01's observed lessons, the shared CP-002/006/007/018/037 rules,
+current execution data, later owning receipts and the common 35-package review.
+The immutable baseline and every per-entry decision/proof hash are in
+`evidence/planning/checklist-reconciliation/20261026T171641.420963Z/`. This is document reconciliation,
+not newly executed application/engine/source/India/device acceptance.
+
+Unchecked owner entries change from 41 to 38. Existing
+checked history, original work/scenario IDs and full requirements are preserved.
+Completed bounded steps are checked with their actual retained proof; mixed rows
+separate done engineering from remaining full/product/deployment gates. Repeated
+historical scope limits stay as notes linked to the final unchecked unit review.
+Current remainder: P07-W05 actual India pair/coverage review needs admitted source releases; complete W04 acceptance still needs its original P06-W04 dependency, source/device and all scenario variants. Public same-pin postal exploration is verified within selected data coverage.
+
+Coverage/reuse preflight: reuse existing proof records, frozen before/after
+checklists and the unchanged dashboard binary/JS; validate all 909 decisions,
+original assertion/checked-history preservation, exact evidence statuses/hashes,
+current model/cache/source counts and the three existing checklist/narrow browser
+cells. No new test suite, native maps build/import or whole-product rerun is
+needed. Selected commands, exact input/output hashes, outcomes and retained
+failures are recorded by the reconciliation verification receipt. Original
+package/scenario/unit status and maps-first/identity/source/production gates
+remain unchanged; no completion-only lessons file is due.
+
+Verification of this reconciliation passes at `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/verification/20261026T173924.167749Z/report.json`:
+all 909 ledger decisions, original assertion/status/checked-history preservation,
+evidence hashes/outcomes, eight existing focused Go race methods and all three
+selected checklist/narrow browser cells, contracts-check, repository guard and
+whitespace check. Runtime 36.334 seconds (browser 10.847 seconds); no skip, flake
+or automatic retry. The exact earlier seven-cell dashboard implementation proof
+is reused without relabelling its historical data/bytes. Live source counts are
+827 unchecked / 895 checked across 35 owners, with 69 original packages open.
+The final documentation/live closure is recorded in `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/report.json`.
+Initial apply and scope-note-reference failures remain separate. No original
+application scenario, phase, source admission or production gate advances.
+
+## 27 October 2026 — reviewed acceptance execution
+
+29 of the 31 original postal procedures accepted on declared synthetic/API/browser fixtures; P07-T019 and P07-T030 remain open. See the canonical per-scenario manifests linked from validation and `evidence/acceptance/session/20261027T033159.374242Z/`.
+
+Coverage preflight reused existing methods/helpers and source/proof closures; source HTTP replacement/recovery, CRS non-mutation, safe redirects, postal zero-length corner labels, rejected-graph reads, exact invalid-input hashes, whitespace PINs and cold DB-outage recovery extended their owning cases. CP-001/002/006/007/009/018/023/033 apply. Source tests passed 18/18 after retained first failures; current postal native/API/cache and browser inventories passed. The local browser runner now works without a preview tunnel. No whole-unit completion or lessons file is claimed.

@@ -1,5 +1,7 @@
 # 05 — Verification, performance and operations
 
+**Identity/gateway reuse — 27 October 2026:** execute the [revised Java/Go acceptance](15-JAVA-IDENTITY-GATEWAY-REUSE.md) through existing ApiGateway/IdentityService. Reuse provider-owned tests and Maps domain suites; preserve combined principal, grants, MFA, revocation, spoofing/direct-access, browser-cookie and public-transport checks. OIDC callback/PKCE work is conditional on selecting OIDC, not mandatory for the default Java OTP/JWT adapter.
+
 All thresholds below are **proposed planning targets, not measured results or service guarantees**. P00/P02 must resolve hardware, client geography, source size and rated workload before committing them as launch criteria.
 
 ## Workload contract

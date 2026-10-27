@@ -1,6 +1,6 @@
 # Common pitfalls
 
-Last updated: 26 October 2026. This rolling index shares observed mistakes across
+Last updated: 27 October 2026. This rolling index shares observed mistakes across
 implementation units and sessions. It is not a unit-completion or acceptance claim.
 
 ## Read and maintain this index
@@ -58,8 +58,50 @@ from prevention that still depends on following the instructions.
 | [CP-031](#cp-031-treat-resource-filenames-as-literal-paths) | Resource receipts | Resolve recorded upload paths literally; brackets in filenames are glob syntax. |
 | [CP-032](#cp-032-keep-parsed-options-separate-from-command-arguments) | Fixture wrappers | Keep parsed CLI options separate from subprocess argument lists. |
 | [CP-033](#cp-033-release-completed-test-resources-and-scratch) | Host performance and test cleanup | Handle cancellation, retire owned orphans and remove verified successful scratch without discarding proof. |
+| [CP-034](#cp-034-clear-service-failure-state-only-after-verified-recovery) | Public service recovery UX | Clear a failure only after every failed service succeeds on the same pin. |
+| [CP-035](#cp-035-scope-standalone-typescript-as-a-module) | Standalone browser TypeScript | Mark standalone entry points as modules before using names also present in DOM globals. |
+| [CP-036](#cp-036-reconstruct-retention-from-durable-publication) | Release reconstruction | Use durable publication times/generations; restarting or warming must not renew eligibility. |
+
+| [CP-037](#cp-037-separate-prerequisite-readiness-from-remaining-work) | Progress boards | Project explicit scoped completion and remaining gates; prerequisite readiness alone is not a remaining-work count. |
+
+| [CP-038](#cp-038-separate-map-overlays-from-page-banners) | Responsive map layout | Give normal-flow banners their own layout; overlay offsets can push them beyond the phone viewport. |
+
+| [CP-039](#cp-039-check-location-against-map-coverage) | Regional location | Check the accepted fix against map bounds before announcing it is shown; assert marker geometry, not DOM existence alone. |
+
+| [CP-040](#cp-040-verify-controls-in-the-owning-native-computation) | Routing analyses | Verify native effects per operation and reject uncertified traversal; serialized options alone do not prove enforcement. |
 
 ## CP-001: Isolate the boundary being tested
+
+**OG23 profile-isolation recurrence, 27 October 2026:** the prior limit test left sixteen approved bicycle rules on another graph, so new independent engine isolation correctly failed graph compatibility. Run that independent case before saturation, retaining all limit/graph assertions and first failure `evidence/P10/typed-control-runs/20261027T074809.699762Z/report.json`. An uncontrolled truck already took the high-clearance bypass; freeze actual separate profile baselines and compare exact native requests before/after car-only approval. The final26-case proof is `20261027T075129.988020Z`; no clearance or profile rule is relaxed.
+
+
+**Road browser breadth recurrence, 26 October 2026:** the ordinary curved
+journey reused the latest native breadth catalogue, then selected its first road
+by random UUID order. It loaded the separate two-edge source loop while the
+independent metadata seed belonged to the named native curve, correctly returning
+zero matching records. Retain
+`evidence/P10/road-runs/20261026T104501.629045Z/report.json` and its browser bodies.
+Select the explicit `Owned native curve` fixture label; the isolated authored
+single-edge variant has exactly one road. Keep both exact metadata assertions,
+complete restart capture and the native breadth catalogue unchanged.
+The separate native capture query also misclassified pre-browser breadth
+selections as UI writes; retain the four passing browser cells and failed native
+capture at `evidence/P10/road-runs/20261026T104849.724707Z/report.json`. Freeze
+and retain every exact pre-browser section ID after prerequisite seeding, then
+inspect every new section independently. Do not drop the two-record metadata
+oracle, current grant checks or complete database/process restart capture.
+
+
+**Regional browser fixture recurrence, 26 October 2026:** adding a waypoint
+inserts before the destination; removing the last stop left the new blank
+intermediate row and correctly failed numeric validation. Retain
+`evidence/P13/regional-browser/20261026T075134.139092Z`. The corrected journey
+calculates three actual stops and removes the intermediate stop. A held cancelled
+request must abort its transport, rather than later forwarding orphaned work into
+the native single-worker gate; retain the observed busy failure at
+`evidence/P13/regional-functional/20261026T080025.009258Z`. The current four-cell
+pass at `20261026T081129.396771Z` preserves cancellation and capacity assertions.
+
 
 **Small-agent preparation review, 26 October 2026:** all twelve submitted patches
 passed patch dry runs, but an unconnected client could not reach its intended
@@ -214,6 +256,16 @@ injected response.
 
 ## CP-002: Use independent test expectations
 
+**OG19 optional-template recurrence, 27 October2026:** a new category browser assertion expected an omitted template although the existing editor emits contract-permitted null. Keep failed `evidence/P08/editor-browser-runs/20261027T083539.970760Z/report.json`; assert exact null plus complete attribute/API/UI equality. All10 five-profile cases pass in `20261027T083804.555286Z`. Do not conflate optional absence/null or relax accepted field typing.
+
+**OG23 temporal recurrence, 27 October 2026:** new dynamic nanosecond departures violated the existing PostgreSQL-aligned microsecond contract. Retain `evidence/P10/typed-control-runs/20261027T074937.550365Z/report.json`. Use one-microsecond before/at/after cases and truncate recorded fixture clocks to that precision; never relax instant validation to admit a test. Actual1.5-second expiry and future-departure native effects pass at `20261027T075129.988020Z`.
+
+**OG19 HTTP concurrency recurrence, 27 October 2026:** conflict non-effect checks initially compared request key order against canonical stored order. Retain `evidence/P10/editor-native-runs/20261027T074443.411841Z/report.json`. Freeze the actual stored canonical snapshot before the rejected command and compare exact bytes afterward, with a separate literal-value assertion. The invalid If-Match string is a stale412 under the existing parser, not an assumed400; retain `20261027T074514.539472Z` and inspect owning response contracts before writing expectations.
+
+**OG13 saved-hole recurrence, 27 October 2026:** independent geodesic area passed, but a new browser oracle compared an authored counterclockwise hole against the existing canonical clockwise-hole policy. Retain `evidence/P08/saved-runs/20261027T070143.985400Z/report.json`. Author the canonical expected reversal independently and keep complete exact geometry plus metric checks. The corrected 50-cell proof is `evidence/P08/saved-runs/20261027T070949.741095Z/report.json`; original input/oracle bytes are retained.
+
+**Public-map coordinate oracle recurrence, 27 October 2026:** a new centre-pick assertion required five-decimal precision even though touch hit-testing rounds screen pixels. The retained Android failure differs by 0.000008560593 degrees. Bound the pointer-only observation by one z14 CSS-pixel width, 360/(512*2^14); keep typed-coordinate string precision exact and latitude/longitude independently checked. Receipt: `evidence/acceptance/session/20261027T053759.450866Z/public-control-first-failure.json`.
+
 **Selected postal adapter recurrence, 26 October 2026:** new expectations
 incorrectly required omitted rather than explicit-null unknown coordinates and
 a generic malformed code for duplicate keys. The existing contracts use null
@@ -346,6 +398,47 @@ Recursive Go checks exposed this occurrence. There is no dedicated automatic
 repository-wide rule enforcing snapshot suffixes; the naming rule requires care.
 
 ## CP-006: Separate current inputs from historical artifacts
+
+**Canonical-parent input recurrence, 27 October 2026:** the prospective history audit checked an XC-T024 parent input before rewriting the parent manifest. The actual execution validator caught its stale P00-W01 pointer afterward. Preserve canonical input references to exact pre-rewrite snapshots, just as for canonical artifacts, before any parent write. The narrowly bounded correction changes one input path, retaining its exact hash, every other manifest field and execution status. First failure, original bytes and semantic comparison: `evidence/acceptance/session/20261027T053759.450866Z/final-attempt-1/` and `final-integrity-repair.json`. Full execution validation remains mandatory after preservation; a prospective pass alone is insufficient.
+
+**Current archive reuse, 27 October2026:** hardcoded20October archive build inputs became stale after owned-cleanup wrapper changes. Existing assets/search/metadata/browser guards correctly refused before execution. Accept a confined explicit current archive report, preserve full input/archive hashes and capture actual build closure; reuse current verified bytes rather than weakening drift checks or reparsing source. Metadata setup refusal: `evidence/P08/editor-browser-runs/20261027T083306.191782Z/report.json`.
+
+**Acceptance continuation recurrence, 27 October 2026:** new scenario rows and exact historical locators brought one-space STATE formatting 410 bytes above the unchanged 10 MB guard. Preserve every record and digest; compact colon whitespace semantically and make shared writers retain that representation. The independent equality/size receipt and original bytes are retained at `evidence/acceptance/session/20261027T053759.450866Z/state-format-receipt.json`. No test rerun or acceptance is implied by formatting.
+
+**Java reuse planning recurrence, OG05, 27 October 2026:** an otherwise passing
+plan rewrite changed ADR/index/identity documents referenced by old scoped proof.
+The full execution audit correctly refused the drift. Reuse exact pre-edit
+snapshots and retain old manifests before rebinding source/parent paths; never
+replace historical input hashes with current bytes or report old tests as rerun.
+The existing complete hash/stability audit remains mandatory. First failure and
+repair: `evidence/planning/java-identity-gateway-reuse/20261027T010833.659247Z/checks/` and `history/`.
+
+
+**OG17 metadata recurrence, 27 October 2026:** a two-space rewrite enlarged the
+large execution state beyond the unchanged 10 MB repository source guard. The
+first final audit is retained at
+`evidence/P12/analysis-controls-final/20261027T004348.991266Z/report.json`.
+Preserve the existing one-space representation and recheck the guard after
+historical-proof recording; parsed state/proof contents must remain unchanged.
+
+**Regional state-size recurrence, 26 October 2026:** exact historical snapshot
+locators grew execution/STATE.json just beyond the unchanged 10 MB source guard.
+Retain the failed shared/CI run at `evidence/P13/pool-regressions/20261026T084512.769061Z`.
+Whitespace-only formatting preserves semantic JSON equality and every record/hash
+at `evidence/P13/regional-state-format/20261026T090521.306265Z/report.json`; the
+separate shared retry passes. Keep future state writes compact enough for the
+existing guard; do not remove evidence closure or relax the guard.
+
+
+**Regional source continuation, 26 October 2026:** the independent historical
+audit refused root source references predating the preceding cleanup, including
+foundation lifecycle tests and OG04 owner records. Keep the refused audits under
+`evidence/P13/regional-history/`. Recover exact bytes from retained maintenance
+snapshots or an append/header-block reconstruction only when its historical
+SHA-256 matches exactly. Snapshot parent/child manifests before relocation.
+Historical commands, hashes, outcomes and scope stay historical; current regional
+runtime evidence is separate. No acceptance is promoted by a locator repair.
+
 
 **Selected postal reuse recurrence, 26 October 2026:** the initial adapter
 wrapper expected a `passed` prefix, but the verified source inventory explicitly
@@ -719,7 +812,25 @@ needs no repetition for this link-order correction. The
 binds exact review-reference/document diffs to the complete audit; it does not
 promote any product acceptance.
 
+**Execution JSON size recurrence, OG04, 26 October 2026:** reserializing
+the full large execution state expanded unchanged nested formatting beyond the
+10 MB source guard. Changing Unicode encoding alone was insufficient. Preserve
+unchanged top-level source bytes, patch only the intended small metadata values,
+check parsed-value equality and concurrent-write identity, and rerun the unchanged
+repository guard. Keep concurrent supporting records and all original work/scenario
+values. Receipt: `evidence/P03/dashboard-checklist-reconciliation/20261026T162502.008814Z/source-size-first-failure.json`; the corrected guard passes.
+
 ## CP-008: Measure tooling within its real deadline
+
+**Regional historical audit recurrence, 26 October 2026:** the first apply
+attempt repeatedly hashed shared large inputs and was interrupted before
+canonical writes. Reuse the existing ObservedFiles streaming/stat cache across
+preparation and the complete audit, preserving every digest and final stability
+check. The passing full closure at
+`evidence/P13/regional-history/20261026T083639.233817Z/report.json` covers 150
+proofs and 497,695 unique files in 270.237 seconds. Record this actual runtime;
+do not claim a smaller selected check or hide the interrupted audit.
+
 
 **OG07 finalizer recurrence, 25 October 2026:** an additional reorganisation guard
 received an assumed 120-second outer deadline and did not return a completed
@@ -854,6 +965,21 @@ with independent parity tests and fresh lifecycle/packaging verification. This
 is current local engineering evidence, not a permanent runtime guarantee.
 
 ## CP-009: Distinguish environment failures from product results
+
+**Coverage-audit recurrence, OG32, 27 October 2026:** assuming the browser's
+TypeScript module location caused an AST setup failure. Locate the actual pinned
+runtime (tools/api-types here), retain the failed setup and do not call a fallback
+regex range an exact test-body parse. The successful index uses Go, Python and
+TypeScript ASTs. Evidence: `evidence/planning/core-acceptance-audit/20261027T015237.210493Z/source-index-first-failure.json`.
+
+
+**Planning-tool recurrence, OG05, 27 October 2026:** a diagram dependency install
+omitted the explicit cache and npm refused the existing global cache with EPERM.
+Use an owned explicit cache from the first install; keep the initial setup failure
+and the isolated retry distinct. Do not change global permissions. Receipt:
+`evidence/planning/java-identity-gateway-reuse/20261027T010833.659247Z/tooling-attempts.json`; the OG05 implementation record owns the commands
+and final verification.
+
 
 **CP-009 public-postal browser recurrence, 26 October 2026:** the first expanded native startup run reaches the normal process but Chromium launch aborts with EPERM before journey execution. Preserve `evidence/P13/release-composition-runs/20261025T184310.681772Z/report.json`; the authorized isolated browser run outside the macOS sandbox passes separately. Do not change browser/assertion/time budgets to conceal launch restrictions.
 
@@ -1159,6 +1285,16 @@ timeout. The focused check passes; the two-worker full command then times out af
 
 ## CP-010: Keep accessible targets and DOM identities unambiguous
 
+**OG08 rendered-evidence recurrence, 27 October2026:** `innerText` on the closed diagnostic disclosure returned empty text, causing the new north/south oracle to fail before comparing geometry. Retain `evidence/P06/assets-runs/20261027T084715.503416Z/report.json`; open Rendered evidence through its actual control before reading. Allfiveprofiles then pass at `20261027T084843.958337Z`. Do not substitute DOM content with application-state injection or drop the screen/identity oracle.
+
+**OG13 import-disclosure recurrence, 27 October 2026:** transfer preview clicked Import area even though that native disclosure was already open, hiding the requested field. Retain `evidence/P08/saved-runs/20261027T070539.050780Z/report.json`. Inspect actual field visibility before toggling the disclosure; use normal rendered controls without force clicks/state injection. All 50 corrected saved-area cases pass at `20261027T070949.741095Z`.
+
+**Work-atlas recurrence, 26 October 2026:** an evidence link rendered “Plan ↗”,
+so the exact accessible name “Plan” correctly failed. Retain
+`evidence/P03/work-dashboard/20261026T094853.018642Z`. Give decorative links an
+explicit accessible name; preserve the exact locator. Chromium/Firefox and the
+narrow rendered inventory pass at `evidence/P03/work-dashboard/20261026T095627.896078Z/report.json`.
+
 **OG03 city-preview recurrence, 25 October 2026:** HTML output has an implicit
 status role. A broad status locator matched both camera output and the loading
 message; the [first rendered run](../../evidence/P02/bengaluru-city-preview/20261025T121315.848576Z/browser-runs/20261025T123651.842994Z/report.json)
@@ -1255,6 +1391,8 @@ correction, not a repository-wide audit, physical-device or full product accepta
 
 ## CP-012: Reconcile deferred map overlays after style readiness
 
+**Independent pointer observation,27October2026:** a new WebKit drag test read the preceding ready status before the renderer emitted movement; the failed assertion saw zero delta while its retained screenshot/readout shows the actual changed centre. Wait for the expected camera delta/bearing/reset, then final readiness. Preserve the exact movement bounds and failure `evidence/P06/independent-runs/20261027T094548.908551Z/report.json`; do not infer a failed gesture from the old idle state.
+
 **Observed, 22 October 2026:** the area draft survived import/resize in React,
 but its polygon could remain invisible. The renderer update returned early while
 `isStyleLoaded()` was temporarily false and never retried. Data-retention
@@ -1292,6 +1430,30 @@ Earlier failures remain retained. This establishes the stated fixture/client
 correction, not a repository-wide audit, physical-device or full product acceptance.
 
 ## CP-013: Inspect pinned dependency lifecycle before duplicating it
+
+
+**Road template cancellation recurrence, 26 October 2026:** the subpath browser
+journey passed, but its unchanged native cancellation assertion immediately
+observed an acquired slot and failed at
+`evidence/P10/road-runs/20261026T110911.636792Z/report.json`. The pinned pgxpool
+`Conn.Release` delegates cancelled/busy connections to puddle's asynchronous
+`Destroy`; its destructor waits for wire cleanup before decrementing the acquired
+count. Reuse the existing metadata suite's bounded one-second release oracle,
+retain zero-effect rollback and successful exact-key recovery, and still require
+zero acquired slots without resetting/closing the pool. Record initial/final
+counts and elapsed time. This is a dependency-lifecycle timing finding, not a
+reason to remove resource assertions. The complete retry passes at
+`evidence/P10/road-runs/20261026T111813.257164Z/report.json`.
+
+**Native SDK compiler recurrence, 26 October 2026:** the first offline exporter
+used C++17 while the exact image's installed headers require C++20 (`std::span`
+and ranges). Keep the compiler diagnostics at
+`evidence/P13/durable-retention-development/20261026T101627.901772Z/sdk-build.stderr`.
+Pin the actual compiler standard and package versions; retain the SDK/source/
+binary/package hashes. Do not substitute different headers or infer SDK support
+from a tool's version string. The C++20 build/export/native checks pass in the
+subsequent `evidence/P10/native-sdk-build/` and `native-enumeration-checks/` receipts.
+
 
 **Typed-control adapter recurrence, 26 October 2026:** a new copy of already
 registered generated Valhalla protobuf bindings caused a namespace-registration
@@ -1368,6 +1530,8 @@ pass. Inspect both browser compilation and the actual pinned Node loader when
 adding shared test code; type-check success alone does not prove loader support.
 
 ## CP-014: Observe current bodies independently of protocol retention
+
+**Held-response forwarder recurrence,27October2026:** adding route.fetch for a retained public200 used the browser-associated cookie jar; raw ingress caught exactlyfive canary-cookie requests despite credential-free original browser headers. Reuse the established isolated request forwarder and immediate body/header/hash capture for held responses too. Keep the actual ingress privacy gate; failed5/5-cell parent `evidence/P13/pool-browser/20261027T095839.000325Z/report.json` is not acceptance.
 
 **OG07 workspace recorder recurrence, 25 October 2026:** immediate DevTools body
 reads lost an empty 503 body. Forward-before-delivery capture retained it, but
@@ -1493,6 +1657,29 @@ passes. This verifies local coordinator behavior; it does not prove distributed
 process termination or allow callbacks to ignore their context indefinitely.
 
 ## CP-018: Review existing coverage and runtime before expanding tests
+
+**OG25 composition recurrence, 27 October 2026:** location-only compatibility selections passed while the flag omitted its documented workflow replay and live-store composition. The first keyboard/PIN path exposed search404 in `evidence/P12/compatibility-runs/20261027T075415.608128Z/report.json`. Make compatibility select the existing workflow fixture, retain explicit replay versus native scopes and two workflow-native checks;15 keyboard/graphics cases then pass at `20261027T075638.447683Z`. A narrow passing selection never proves all fixture routes are configured.
+
+**Public-link browser expansion recurrence, OG24/OG25, 27 October 2026:** combining five hostile URL reloads with the existing link round-trip exceeded its unchanged 35-second journey deadline. Retain both failing public-control runs in `evidence/acceptance/session/20261027T053759.450866Z/`. Split the five distinct style/script/zoom/byte-limit faults into isolated cases using the same fixture/helpers/deadlines; keep every original round-trip assertion. Run mutable browser/native suites serially; a subsequent serial Chromium pass alone does not prove the cause of earlier readiness failures.
+
+**Acceptance-coverage review, OG32, 27 October 2026:** source review corrected
+two already implemented stale/cancel cases that were initially grouped with the
+separate alternate-route gap. Map assertions and contexts individually. A nearby
+lexical source anchor or matching name is a navigation aid, not proof of semantic
+coverage, current execution or full acceptance. The audit explicitly preserves
+missing variants and has omission/false-promotion guards. Evidence:
+`evidence/planning/core-acceptance-audit/20261027T015237.210493Z/review-decisions.json` and `verification-first.json`.
+
+
+**Regional capability wire regression, 26 October 2026:** the new development
+capability check initially rejected the pre-existing synthetic `scope` field,
+which was present in actual responses but omitted from the old TypeScript/model
+fixture. The existing native startup journey correctly failed with disabled
+directions at `evidence/P13/release-composition-runs/20261026T082457.022776Z`.
+Preserve it. Accept both explicit supported scopes, extend the existing model
+with the actual legacy wire scope, and rerun affected original/regional browser
+checks. A typed fixture is not proof of the complete wire contract.
+
 
 **Postal model continuation, 26 October 2026:** the combined small-job model
 run exposed an extensionless `./release` value import newly reached by the
@@ -1692,6 +1879,15 @@ record; this entry does not establish all-domain retry auditing or full product
 acceptance.
 
 ## CP-023: Log actionable safe failure context
+
+**Regional startup recurrence, 26 October 2026:** a broad graph-stage failure hid
+a specific pedestrian alternate edge-walk failure. Refined mode/canary stages and
+safe classifications identified it; the retained primary route/trace agree at
+`evidence/P13/regional-development-diagnostics/20261026T074818.940419Z`. Preserve
+the refusal. An explicit development primary-route capability reuses unchanged
+path/source checks; it does not certify the failed alternate or full India legality.
+Regional request logs carry the actual response correlation and safe code class.
+
 
 **OG07 nested-correlation recurrence, 25 October 2026:** the first graph correction
 pass emitted structured failures with IDs that did not match the coordinator
@@ -2044,6 +2240,8 @@ resource is removed, and no broader scratch deletion follows.
 
 ## CP-032: Keep parsed options separate from command arguments
 
+**OG08 parsed-option recurrence, 27 October2026:** adding an explicit archive selector collided with the existing binary-build loop variable args. First failure `evidence/P06/hosting-runs/20261027T084540.083544Z/report.json` occurs before startup. Use a distinct options binding; retain all original validation/build arguments and first failure. Read local loop bindings before adding CLI state.
+
 **Observed, 26 October 2026:** adding `--source-candidate` to the postal wrapper
 stored parsed options in `args`, then an existing Docker argv list shadowed that
 name. All native assertions passed, but the wrapper failed its final inventory
@@ -2054,6 +2252,42 @@ wrapper, including inventory, preservation and cleanup, before accepting a run.
 The unchanged native assertions remain mandatory in the final separate rerun.
 
 ## CP-033: Release completed test resources and scratch
+
+**Independent-client recurrence,27October2026:** the older runner used raw subprocess waits without a TERM handler. It now reuses owned_process supervision and full Go input closure. Actual TERM at the Chromium barrier removes both owned Martin containers and every recorded host listener while preserving pre-existing containers: `evidence/P06/independent-cancellation/20261027T094433.643269Z/report.json`. The expected failed child remains retained; it is not feature acceptance. Fresh normal-path verification is separate.
+
+**Successful-build retirement, 27 October 2026:** the user requested deletion
+after reviewing the disk breakdown. Preserve current canonical references,
+failed/unfinished outputs and latest owner runtimes; require a unique completed
+successful receipt and exact recorded/current executable hash before unlinking
+an old generated file. Historical scalar hash fields initially caused a
+pre-deletion AttributeError; refuse unknown shapes rather than assuming a map.
+The added regression and all 34 maintenance methods pass. Active runners defer
+the operation and both maintenance locks serialize it with hourly upkeep.
+All 1,386 exact reviewed files are removed, with logical/physical observations
+separate. Receipts, source/original verification and pre-existing stopped
+board/phone state: `evidence/maintenance/build-retirement-review/20261027T070411.904813Z/`.
+The initial preservation oracle incorrectly required equality of the global
+container list while other acceptance work added fixtures. Require every
+pre-existing resource to remain and report independent additions separately;
+retain the initial failed check. A transient 503 readiness observation recovered
+on a fresh probe without intervention; retain it without inventing its cause.
+
+**OG17 recurrence, 27 October 2026:** the analysis runner now reuses the owned
+process-group supervisor, records resource creation attempts before creation,
+and handles TERM/INT through its existing owner-checked teardown. Actual native
+SIGTERM verification passes in
+`evidence/P12/analysis-cancellation/20261027T004033.382258Z/report.json`; the expected
+failed child and all pre-existing containers are retained. Source snapshots use
+inert suffixes; first failures and successful/failed proof bytes remain.
+
+**Regional lifecycle recurrence, 26 October 2026:** the actual restart drill at
+`evidence/P13/regional-functional/20261026T080535.884036Z` refused a recently
+released loopback port. An ownership-preserving SO_REUSEADDR probe permits
+TIME_WAIT while still rejecting an occupied listener; the current same-pin
+restart/outage proof passes at `20261026T081129.396771Z`. Serialize lifecycle
+commands, recheck exact process/label identity and restore intentionally stopped
+services in test-finally cleanup. Preserve first failures and persistent data.
+
 
 **Observed, OG04, 26 October 2026:** the Mac had ~13 GiB free and ~19 GiB swap
 on 16 GiB RAM. Two private controls fixtures survived 41 hours after interruption
@@ -2082,3 +2316,203 @@ after closing the daemon-create/CLI-return cancellation interval. First audit fa
 metrics, exact commands, cleanup receipts and preservation checks belong to
 `evidence/maintenance/performance-review/20261026T061650.488330Z/` and OG04's
 implementation record. No original scenario/unit/production gate is promoted.
+
+
+## CP-034: Clear service failure state only after verified recovery
+
+**Observed, OG07, 26 October 2026:** visual review of the passing regional journey
+showed a global service-failure banner alongside successful directions after a
+retry. The public client notified failures but had no recovery notification.
+Track the failed service set; clear the banner only when each failed service
+returns a successful response on the same immutable pin. Other-service success,
+cancellation and domain errors cannot clear it. Extend the existing release
+model and regional journey; do not inject application state. Current four-cell
+proof and screenshots: `evidence/P13/regional-functional/20261026T083450.283374Z/report.json`.
+
+
+## CP-035: Scope standalone TypeScript as a module
+
+**Observed, 26 October 2026:** the new dashboard entry point had no import/export,
+so TypeScript treated `escape`, `status` and `focus` as global declarations that
+collided with DOM globals. The first typecheck correctly refused compilation.
+**Fix/prevention:** declare the standalone entry point as an ES module (`export
+{}`) and keep pinned strict compilation. Browser runtime delivery remains a
+module script. The final compiler/build, five Go race and three rendered browser
+cells pass at `evidence/P03/work-dashboard/20261026T095627.896078Z/report.json`. This is supporting
+OG04 tooling, not product/unit completion.
+## CP-036: Reconstruct retention from durable publication
+
+**Observed, OG07, 26 October 2026:** the old pool only remembered whether a set
+had served and when a process observed its replacement. The new restart test
+against the exact old source fails with `old pin not reconstructed` at
+`evidence/P13/durable-retention-development/20261026T101627.901772Z/old-source-control.json`.
+Warming an old set in a fresh process cannot reconstruct its serving history.
+Starting a new local window on a delayed observation can also extend retirement.
+
+**Fix/prevention:** derive publication eligibility and remaining retention from
+the durable publish/revert journal, database clock and exact candidate review
+generation. Validate pointer/journal consistency and fail closed on corrupt or
+unavailable history. Select the complete active bundle by hash on restart; do not
+keep using the old bundle's primary paths after a live switch. Prewarm is distinct
+from publication. Keep native I/O outside the manager lock and active callbacks
+counted through drain. Preserve the unknown-pin reload contract and safe logs.
+
+**Verification:** current root/subpath startup/native/browser runs
+`evidence/P13/release-composition-runs/20261026T103225.170762Z/report.json` and
+`evidence/P13/release-composition-runs/20261026T103500.488571Z/report.json` pass
+prewarm/live switch, all four old-service pins, repeated real process restart,
+expiry, conflicting journal revisions, readmission fence and explicit revert.
+The two sets use identical native component bytes with different complete hashes;
+changed-graph path evidence remains with the existing G1/G2 fixture. Physical GC,
+source/production/operator and complete original acceptance remain open.
+
+
+**CP-036 retirement follow-up, 26 October 2026:** final source review found
+expiry lookup and resource retirement separated by a publication race window.
+`Store.WhileRetirable` now retains the existing publication singleton shared lock
+through the trusted bounded local drain/close callback; active or retained sets
+cannot reach it. Durable registries without an atomic retirement fence refuse
+retirement rather than using an unsafe expiry snapshot. The native fixture holds
+that callback, observes a real publisher SQL blocker, cancels the attempted
+publication and independently checks an unchanged pointer/revision. This is a
+source-review correction; no unobserved production failure is asserted. Current
+native/browser/shared evidence is named by the final ready-35 session receipt.
+
+## CP-037: Separate prerequisite readiness from remaining work
+
+**Observed, OG04, 26 October 2026:** after the independent engineering review,
+the board still displayed 35 Can progress items because it only checked ready
+prerequisites and ignored the completed review. Users reasonably read it as
+35 remaining engineering tasks. **Fix/prevention:** use explicit per-item
+reviewed-scope completion plus its passed receipt, show remaining acceptance
+requirements alongside it, and preserve original status/dependencies/scenarios.
+Fingerprint/cache all new review sources, reject invalid/stale completion
+records, and distinguish current results from accumulated historical notes.
+**Verification:** six focused race methods and three existing browser cells pass
+at `evidence/P03/work-dashboard/20261026T123952.405426Z/report.json`; live 35/0/35
+metrics, served assets and original-state preservation are retained in
+`evidence/P03/work-dashboard-review/20261026T123706.640352Z/`.
+
+**Remaining-work recurrence, OG04, 26 October 2026:** the replacement
+“Engineering remaining: 0” card excluded all scoped-review rows and the model
+never read owner checklists. The user correctly reported unfinished checklist
+work. The audit independently matches 69 open original package statuses to all
+69 unchecked package headings, plus 909 unchecked entries across 35 owners.
+Those entries include implementation, validation, repeated gates and older
+compound notes superseded in part by later evidence. **Prevention:** show
+original open totals independently of ready scheduling and scoped review; read
+each owner checklist once, retain sections/lines/wrapped obligations and source
+links, fingerprint checklist-only changes, and report unavailable source rather
+than zero. Never infer all reviewed-row remainder is human-only acceptance or
+clear a checkbox from a bounded proof. Release inactive large view DOM and
+reconstruct it from the same source snapshot; preserve inventories, state,
+rendered assertions, timeouts and all first failures. Baseline audit and exact
+source/package reconciliation: `evidence/P03/dashboard-checklist-reconciliation/20261026T162502.008814Z/`.
+Final verification: `evidence/P03/work-dashboard/20261026T165957.603089Z/report.json` passes eight race methods and all seven selected browser cells, strict build/contracts/repository checks; original status and checkbox preservation remain separate.
+
+**Checklist completion reconciliation, OG04, 26 October 2026:** dated
+unchecked next steps and repeated scope warnings remained after later bounded
+work passed. Review every old entry against its owning plan/validation/current
+record and the actual receipt; check completed steps only within that proof's
+scope, split mixed done/pending obligations, and retain full original scenarios.
+Keep the exact baseline and an entry-by-entry decision ledger. Repeated scope
+limits may become notes only when their original pending acceptance target
+remains explicit. A verifier caught OG09's note pointing to an already-checked
+public-only review; link its nine unchecked full scenarios instead. Preserve
+completed OG01 untouched (the first apply preflight refused a generic edit).
+No unit lessons or package/source/production completion follows from cleanup
+of checklist wording. Current 62 completed / 43 split / 20 scope notes leave
+827 unchecked; verification: `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/verification/20261026T173924.167749Z/report.json`.
+
+**CP-013 WebKit replay recurrence, 26 October 2026:** the actual HTTPS attribution
+bytes/header passed direct WebKit fetch, while the route.fulfill recorder dropped
+charset through its native MIME override. Retain the first five-profile run
+`evidence/P13/phone-preview-checks/20261026T144803.423158Z/report.json` (three pass,
+one fail, one not run). Use direct continued browser requests plus bounded response
+observation for this real HTTPS preview; keep strict product MIME/hash checks,
+credential/pin/origin assertions and original failure artifacts. Attach large
+network evidence by file path so JSON reporting does not inline duplicate payloads.
+
+**CP-006 preservation audit recurrence, 26 October 2026:** the first
+`evidence/P13/regional-history/20261026T144646.130626Z/report.json` refused because
+an owning implementation record changed during hashing. It applied no canonical
+rewrite. Freeze source/records during preservation, then run a fresh audit; keep
+historical source hashes and commands unchanged rather than relabeling old proof.
+
+## CP-038: Separate map overlays from page banners
+
+**Observed, OG25/OG04, 26 October 2026:** WebKit iPhone emulation measured a
+390-pixel viewport and 398-pixel document after rotation. The top release banner
+reused map-notice outside .workspace, inherited left:8px, and did not inherit the
+workspace width constraint. Bounded waiting confirmed the overflow persisted.
+**Fix/prevention:** use a separate release-notice class with automatic offsets,
+margin and wrapping. Keep map-overlay positioning, controls, text, strict width
+assertions and asset/identity contracts unchanged. **Verification:** all five
+current HTTPS desktop/Android/iPhone/tablet journeys pass at
+`evidence/P13/phone-preview-checks/20261026T152707.364258Z/report.json`.
+The actual measurement, failed attempts and shared-source scope are retained in
+`evidence/P03/source-phone-board/20261026T143650.513292Z/`. Physical Safari/GPS/
+VoiceOver remain separately unaccepted.
+
+
+## CP-039: Check location against map coverage
+
+**Observed, OG09, 26 October 2026:** a fresh browser fix outside the bounded
+Bengaluru preview created a marker thousands of pixels outside the map while
+maxBounds clamped the camera. The status incorrectly said Location shown.
+Existing tests asserted marker existence, which did not prove visibility.
+**Fix/prevention:** inspect configured map bounds before adding the marker or
+moving the view; give an explicit outside-coverage message and keep sharing
+paused. Assert an inside marker lies within map/viewport geometry and outside
+fixes produce no off-screen marker, without collecting the user’s location.
+Owned diagnostic positions, earlier failures and the scoped verification record
+are retained under `evidence/P13/runtime-restoration/20261026T162153.935039Z/`
+and in OG09 implementation.md. Physical sensor acceptance stays separate.
+
+
+**CP-039 verification, 26 October 2026:** five current local profiles pass via two selective receipts, plus one actual HTTPS iPhone-emulation location check. The ordinary Firefox regional journey retains complete byte/hash/pin/recovery checks. Exact receipts and retained earlier failures: `evidence/P13/runtime-restoration/20261026T162153.935039Z/closeout.json`.
+
+
+**CP-033 recurrence, 26 October 2026:** retained phone and dashboard supervisors initially blocked cleanup as generic Python jobs. Require exact serve-only arguments, fresh registry heartbeat, child PID/parent and fixed non-cache runtime command; never exempt arbitrary jobs. Current audit finds ~19.8 GiB of duplicate build/evidence bytes. Guarded APFS sharing preserves all bytes/paths and independently verifies 1,467 target hashes; metadata mismatches and transient process visibility remain refusals, not weakened guards. The coordinator records busy/incomplete inspection as deferred and retains original child receipts. An hourly user-authorized Codex heartbeat now checks the 25 GiB threshold; it is separate from a universal session-end hook. Exact observed recovery, current tests and preservation: `evidence/maintenance/low-space-review/20261026T172000Z/report.json`.
+
+
+## CP-040: Verify controls in the owning native computation
+
+**Observed, OG17, 27 October 2026:** a shared protobuf request correctly carried
+an approved polygon, but the pinned HMM matcher returned the excluded path.
+First failure: `evidence/P12/analysis-runs/20261026T200348.285814Z/report.json`.
+The corrected API and direct matching gate refuse active control policies before
+native work. Empty-policy matching retains its approximate/no-durable-binding
+semantics. Routing support cannot be inferred to apply to HMM matching.
+
+A later controlled truck isochrone expanded a low-clearance initial edge despite
+the approved height, retained in
+`evidence/P12/analysis-runs/20261027T003614.157115Z/report.json`.
+Keep the control in both native requests and recheck the source maxheight of
+every expanded edge before contour certification. Over-height traversal fails
+with an access error; unknown source height units fail proof. A compatible
+network still succeeds. Polygon exclusion and preference expansion-order
+assertions use independent authored geometry. The OG17 implementation record
+owns the final current proof. No engine-wide/source/India legality is inferred.
+
+**Prevention:** inspect the actual pinned operation, retain request/response
+bytes, assert native geometric/cost effects independently, compare expansion
+and contour policies, and preserve hard source/access/coverage postconditions.
+Do not enable capabilities merely because a protobuf field was accepted.
+
+**CP-013 owning-runner recurrence, 27 October2026:** a new in-flight native
+restart drill initially added marker handling to an unused helper; the actual
+fixture-readiness loop never processed it, so restart correctly timed out.
+Retain `evidence/P09/directions-runs/20261027T103034.007858Z/report.json`.
+Trace the invoked lifecycle path before extending a similarly named helper.
+The corrected actual loop records both owned engine controls and requires graph
+readiness before recovered routes. Current native proof
+`20261027T103158.551893Z` passes; no application failure cause is inferred.
+
+**CP-013 runtime-role recurrence, 27 October2026:** a newly named browser child
+inherited the fixture's Linux/CGO-disabled compile environment because host
+selection matched only the old exact stage name. The first child correctly
+refused Go race before browser execution. Retain
+`evidence/P08/editor-browser-runs/20261027T115419.732361Z/report.json`.
+The saved-area runner now selects host execution explicitly for either browser
+child, independently of log labels. No test bound or browser assertion is removed.

@@ -7,6 +7,8 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"strings"
 	"sync"
@@ -335,6 +337,19 @@ func TestNativeTypedControls(t *testing.T) {
 		if _, e = ss.Approve(ctx, p, second.ResourceID, "control-conflict-approve", 1); !errors.Is(e, ErrConflict) {
 			t.Fatal("overlap", e)
 		}
+		request := httptest.NewRequest("POST", "/api/v1/routing-controls/"+second.ResourceID+"/approve", strings.NewReader(`{}`))
+		request.Header.Set("Content-Type", "application/json")
+		request.Header.Set("Idempotency-Key", "control-conflict-http-approve")
+		request.Header.Set("If-Match", ControlETag(second.ResourceID, 1))
+		response := httptest.NewRecorder()
+		CandidateHandler(ss, func(*http.Request) access.Identity { return p }).ServeHTTP(response, request)
+		if response.Code != 409 || !strings.Contains(response.Body.String(), `"CONTROL_CONFLICT"`) {
+			t.Fatal("HTTP conflict", response.Code, response.Body.String())
+		}
+		var revision int64
+		if e := pool.QueryRow(ctx, `SELECT current_revision FROM routing.controls WHERE id=$1`, second.ResourceID).Scan(&revision); e != nil || revision != 1 {
+			t.Fatal("conflict changed draft", revision, e)
+		}
 		r.Profile = "truck"
 		r.Factor = .1
 		truck, e := ss.Propose(ctx, a, "control-illegal-propose", r)
@@ -349,6 +364,7 @@ func TestNativeTypedControls(t *testing.T) {
 			t.Fatal(e)
 		}
 	})
+	t.Run("ApplicationCompiledPoliciesForNativeEngine", func(t *testing.T) { nativeEnginePolicies(t, ctx, admin, pool, a, p) })
 	t.Run("RuleCountLimitCancellationAndSQLIsolation", func(t *testing.T) {
 		for i := 0; i < MaxRules; i++ {
 			r := base()
@@ -403,7 +419,6 @@ func TestNativeTypedControls(t *testing.T) {
 		}
 		_ = tx.Rollback(ctx)
 	})
-	t.Run("ApplicationCompiledPoliciesForNativeEngine", func(t *testing.T) { nativeEnginePolicies(t, ctx, admin, pool, a, p) })
 	t.Run("DurableRecoverySeedAndIndependentContexts", func(t *testing.T) {
 		current, e := s.Compile(ctx, "bicycle", base().From)
 		if e != nil {

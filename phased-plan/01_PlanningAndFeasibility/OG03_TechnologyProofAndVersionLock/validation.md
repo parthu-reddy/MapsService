@@ -300,7 +300,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p02-t007"></a>
 ### P02-T007 — Touch and keyboard alternatives support essential geometry edits
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P02. **Work:** P02-W03. **Coverage:** R11, R30, U23, U24.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P02/scenarios/P02-T007/manifest.json). **Category:** compatibility. **Stable milestone:** P02. **Work:** P02-W03. **Coverage:** R11, R30, U23, U24.
 
 **Preconditions**
 

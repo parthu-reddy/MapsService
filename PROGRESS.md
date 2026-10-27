@@ -1,5 +1,256 @@
 # Implementation progress
 
+**27 October2026 — next100 continuation in progress:** 29 additional reviewed procedure receipts; 268 scoped passes/239 unfinished of507 active core. Target100additional from239baseline. Current bounded routing, source-negative and canonical area workflow verification is continuing. Evidence: `evidence/acceptance/session/20261027T093122.960964Z`. Java/source/operator and whole-unit/production gates remain open.
+
+**27 October 2026 — user-requested storage retirement:** removed 1,386 old
+successful generated executables outside current canonical/active references
+(17.58 GiB logical; 6.12 GiB observed filesystem recovery). Failed outputs, all
+evidence, originals/uploads, latest owner runtimes, pinned tools and active
+services remain. Thirty-four maintenance safety methods pass. The map and five
+retained containers are available; board/phone were already stopped before this
+cleanup. Further existing upkeep defers for active acceptance runners. Exact
+review/apply/preservation: `evidence/maintenance/build-retirement-review/20261027T070411.904813Z/`.
+No acceptance result or production gate is changed by cleanup.
+
+**27 October 2026 — 100 additional scenario procedures verified:** 239 scoped core passes;268 of507 active core rows remain. Candidate spatial POST/native/cache, metadata lifecycle, public hosting/assets and saved-routing/profile checks pass. Affected Go race checks and the rebuilt regional HTTP/model/dependency-recovery plus five-profile loopback journeys pass. Exact historical/shared integrity is controlled by `evidence/acceptance/session/20261027T053759.450866Z/final-checks.json`; handoff and100new IDs are beside it. The Java integration stage has not started. Source/operator and whole-unit/production acceptance remain open; production_ready staysfalse.
+
+## Core acceptance coverage audit — 27 October 2026
+
+The authorized next-step audit covers all 429 unchecked core scenarios: 715
+expected-result paragraphs, 801 preconditions and 471 procedural steps. The
+[summary and owner details](docs/testing/acceptance-audit/2026-10-27/summary.md)
+link 299 existing test/check blocks in 91 Maps files, scoped evidence, precise
+gaps and next actions. Four existing Java test-source candidates are recorded
+without claiming a combined Java/Go pass.
+
+Primary next actions: 47 existing-evidence reviews, 105 coverage extensions,
+five implementation gaps, 135 Java/product integration waits, 45 source reviews,
+16 physical/assistive cases, 61 operator environment cases, one essential
+prerequisite, three deferred-language variant rows and 11 final acceptance gates.
+The first nine review candidates share two existing source-intake/postal proofs;
+their complete selected hash checks pass. No scenario, work package or production
+gate is newly passed; 36 future rows and conditional OIDC work remain separate.
+Audit-source and omission/false-promotion checks are reusable; no application
+regression, data parse or Java deployment is claimed.
+
+
+## Plan revised to reuse Java identity and gateway — 27 October 2026
+
+The main plan now reuses the supplied Java IdentityService and ApiGateway.
+Separate Maps provider/account/OTP/token/session authority and generic gateway
+construction are removed from active scope. Maps keeps domain orchestration,
+resource grants, publisher approval, protected adapters and combined security/
+recovery acceptance. OIDC-only callback work is conditional; the default is the
+existing Java OTP/JWT flow through a server-side adapter.
+
+P05-W01–W05 retain their IDs/dependencies and previous proof, and reopen for
+revised Java integration. Historical Go/Keycloak passes do not verify the new
+path. The maps-first runtime schedule stays in place. No application source or
+external Java service/runtime is changed by this planning amendment.
+
+[Revised plan and removed-work ledger](docs/implementation-plan/15-JAVA-IDENTITY-GATEWAY-REUSE.md).
+Planning structure, diagram syntax, contracts and four existing dashboard race methods pass. The independent audit preserves all original source/scenario/dependency/supplement bytes and all historical proof results. Five P05 packages are reopened for changed acceptance: current open scope is 66 core packages plus eight future packages; 838 checklist entries overlap and are not unique tasks.
+
+Exact baseline, source hashes, test-selection preflight and validation receipts:
+`evidence/planning/java-identity-gateway-reuse/20261027T010833.659247Z/`. Earlier totals below are dated history; the tracker and owner
+checklists contain current counts.
+
+
+## Controlled routing analyses — 27 October 2026
+
+The next dependency-ready OG17 batch implements approved isochrone controls in
+both native expansion and contour computation. Actual polygon exclusion,
+preference behavior, truck-height success/refusal and current withdrawal are
+verified. The pinned HMM matcher was observed ignoring exclusions; active
+controls remain explicitly unavailable, including direct calls. Unsafe
+height-restricted initial expansion now fails before contour certification.
+
+All 19 native analysis groups, the 90-case profile prerequisite and 141 TLS
+observations pass. Actual SIGTERM cleans every owned fixture and preserves
+pre-existing containers. Current shared and final verification: `evidence/P12/analysis-controls-final/20261027T004903.410789Z/report.json`.
+First failures, exact native captures and subsequent source snapshots remain.
+This is inactive API engineering; source/DEM/device/identity/operator/full
+original and production acceptance remain open.
+
+
+## Disk space recovered and hourly upkeep enabled — 26 October 2026
+
+Observed free space is now about 29.2 GiB, up from 9.2 GiB. Unreferenced
+caches are removed and duplicate generated/evidence copies share APFS storage.
+All 1,467 target hashes independently verify; original data, passing/failed
+evidence, canonical proof files and running map/board/tunnel remain intact.
+
+The active hourly Codex task runs safe cleanup below 25 GiB, defers for real
+build activity or incomplete inspection, and reports only meaningful changes.
+A healthy invocation performs no cleanup. Exact policy and evidence:
+[Cleanup guide](docs/development/CLEANUP.md), `evidence/maintenance/low-space-review/20261026T172000Z/report.json`.
+Original acceptance and production gates remain unchanged.
+
+
+## Completed checklist steps reconciled — 26 October 2026
+
+Reviewed all 909 unchecked entries against current owner plans/validation,
+prerequisite lessons, source/implementation records and retained proof. **62
+entries are marked completed**, **43 mixed entries split completed engineering
+from remaining requirements**, and **20 repeated historical scope warnings remain
+as linked notes**. Current total: **895 checked / 827 unchecked** across 35 owners.
+The remaining entries still include 464 original full-scenario rows and 69 open
+package headings; full original acceptance is unchanged. Each owner now states
+its actual current missing work and completed changed steps cite their proof.
+
+Eight focused Go race methods and three existing Chromium/Firefox/narrow
+checklist journeys pass, plus complete decision/proof/preservation, contracts,
+repository and whitespace checks. No app code, dataset, scenario procedure,
+source/identity/future/production activation or whole-unit acceptance changes.
+[Owner-by-owner summary](docs/development/CHECKLIST-RECONCILIATION.md).
+Verification: `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/verification/20261026T173924.167749Z/report.json`. Earlier failures are retained.
+
+
+## Runtime restored and location visibility corrected — 26 October 2026
+
+All five retained MapsService containers are running again. The local map and
+board pass readiness; the supervised temporary HTTPS map is now
+[Open HTTPS map](https://promised-ppm-hall-struck.trycloudflare.com/). The board and phone guide use the new address.
+
+Locate me now checks the bounded Bengaluru coverage before saying a location is
+shown, and brings an in-area marker into view. Five current local browser
+profiles, one actual HTTPS iPhone-emulation location check and the complete local
+Firefox map/search/routing journey pass. Earlier failures are retained. Source,
+physical-device, identity, operator, full-original and production gates remain
+open. Exact proof: `evidence/P13/runtime-restoration/20261026T162153.935039Z/closeout.json`.
+
+
+## Remaining work is visible on the board — 26 October 2026
+
+The earlier “Engineering remaining: 0” card counted ready packages outside the
+35-item review and never read owner checklists. It did not mean no unfinished
+implementation remained. The board now shows **69 original packages still open**
+(61 core, eight future) and **909 unchecked entries across 35 owner checklists**,
+with source text/sections/lines and per-owner navigation. Entries include
+implementation, validation, repeated gates and historical compound notes; they
+are not 909 unique missing features. Reviewed slices remain bounded and original
+package headings, statuses, scenarios and dependencies are unchanged.
+
+Eight focused race methods and seven Chromium/Firefox/narrow browser cells pass,
+plus strict build/contracts/repository checks; first failures remain retained.
+Inactive large view DOM is released and reconstructed from the same snapshot.
+Final verifier: `evidence/P03/work-dashboard/20261026T165957.603089Z/report.json`. OG04 and WORK-DASHBOARD.md own exact
+coverage/reuse, source hashes, first failures and live replacement receipts.
+Original source/device/operator/identity/production and whole-unit gates remain.
+
+
+## Source receipts, device responsibilities and HTTPS preview — 26 October 2026
+
+Postal data and publisher/distributor information are already provided: Department
+of Posts metadata PDF, data.gov.in directory resource identity, human Kaggle
+origin and independently matching version-1 bytes. The board shows source review
+pending for agent/reviewer applicability/quality checks, with no repeat upload.
+OSM administrative candidates are available; broader coverage/political review
+remains deferred. Source admission and original acceptance remain open.
+
+The temporary HTTPS map at
+https://tomorrow-gazette-cargo-assembly.trycloudflare.com/ passes all five current
+Chromium/Firefox/Android-emulated/WebKit-iPhone-emulated/tablet journeys; exact
+proof: `evidence/P13/phone-preview-checks/20261026T152707.364258Z/report.json`.
+The measured eight-pixel iPhone banner overflow is fixed with a separate banner
+layout; strict viewport, asset/hash/MIME/pin assertions stay intact. The address
+expires when the preview/tunnel stops and is also shown on the local board.
+
+The board separates agent validation, user/reviewer decisions, operator choices
+and deferred identity/corpus work. PHONE-TESTING.md explains Safari web use,
+temporary HTTPS tunneling and browser phone/tablet mode. A separate owned preview
+uses explicit HTTPS asset/API origins with loopback native dependencies; the local
+8810 map and 8820 board remain separate. Emulated browser checks do not close
+physical Safari/GPS/VoiceOver gates. Current verification is under
+`evidence/P03/source-phone-board/20261026T143650.513292Z/` and its linked receipts.
+
+
+## Board reflects the 35-package engineering review — 26 October 2026
+
+The live work atlas on http://127.0.0.1:8820/ now shows **35 engineering scopes
+complete**, **0 ready independent engineering items**, and **35 awaiting full
+acceptance gates**. Each reviewed item exposes its current result, remaining
+requirements and final verification. Original status, dependencies, scenario
+results and source/device/operator/identity/production gates remain unchanged.
+Six focused race methods and all three Chromium/Firefox/narrow browser cells pass;
+source-only review edits refresh the cache and invalid completion records refuse.
+Current proof: `evidence/P03/work-dashboard/20261026T123952.405426Z/report.json`.
+The updated listener/assets/counts and retained map readiness are checked in
+`evidence/P03/work-dashboard-review/20261026T123706.640352Z/`.
+
+
+## 35-ready-package engineering review — 26 October 2026
+
+The exact 35 “Can progress” packages have been assessed against current owning
+source/evidence. Five independent engineering advances are verified: durable
+publication/generation retention and named bundle reconstruction; complete bounded
+native SDK catalogue enumeration/import; conservative source/native compiler
+eligibility; single closed physical-edge browser save/reload; and actual current/
+prior public binaries with their exact browser builds at root/subpath.
+
+The final shared gate passes **237 top-level Go race methods**, eight lifecycle
+and five packaging cases. The selected current/prior matrix has eight rendered
+cells, closed-edge four and ordinary road/editor eight; complete native/store/
+restart assertions remain separate from browser proof. First compiler, fixture,
+cancellation, browser-launch and source-drift attempts are retained. Current
+coordination and final receipt: execution `ready_35_engineering`.
+
+[Every-package result and remaining gates](docs/development/READY-35-ENGINEERING-REVIEW.md)
+and the updated maps completion review retain source/DEM/geographic admission,
+reviewed corpus, physical/assistive devices, deferred private identity, national/
+operator resources, physical artifact GC and the full deployed version/backfill/
+rollback matrix. **No original package/scenario is newly marked complete** and
+identity/production remain gated. The cleanup audit refused the intentional
+dashboard job supervisor (PID 79753); no cache/data/runtime was removed by that
+attempt. Its script/cwd were inspected and the active dashboard was retained.
+The original two source documents, uploads, evidence and active releases remain.
+
+
+## Work dependency dashboard — verified supporting tooling (26 October 2026)
+
+The read-only local work atlas is available at http://127.0.0.1:8820/. It includes
+all 104 main-plan work packages, 545 original scenarios, 52 requested features,
+37 requirements and 35 owners, including inactive future extensions. Exact
+original dependencies, maps-only overrides, transitive external gates, recorded
+verified scope, remaining acceptance, owner records and proof links stay distinct.
+The source/production/identity gates and supplemental plan remain unchanged.
+
+Registered jobs show explicit session ownership and fresh supervisor heartbeats;
+Codex chat status is an explicitly dated app snapshot of up to 50 recent chats
+plus pinned chats. Unknown process/session association and unavailable process
+inventory are explicit. The UI cannot launch/cancel work or mutate the plan.
+
+Five focused Go race tests, pinned TypeScript, Chromium/Firefox desktop and a
+Chromium narrow viewport, contracts-check and repository guard pass. First
+compiler, restricted-browser/supervision and accessible-name failures remain
+separate. The first sandbox test listener is retired by exact executable/port
+ownership; the working map on 8810 and intentional dashboard on 8820 remain.
+Current receipt: `evidence/P03/work-dashboard/20261026T100248.367287Z/report.json`.
+Usage, coverage/reuse decision and limits: `docs/development/WORK-DASHBOARD.md`.
+No original acceptance is newly passed; next maps work remains the recorded
+completion review and dependency-ready engineering.
+
+## Functional Bengaluru application — nine-item batch verified (26 October 2026)
+
+The normal Go server and ordinary browser workspace now compose the existing real
+Bengaluru pilot into one functional local application at http://127.0.0.1:8810/.
+All nine items are verified in scope: regional startup/rendering/search/directions,
+search-to-route and waypoint/cancellation, canonical feature inspection, selected
+partial postal data, persistent lifecycle/recovery and combined browser checks.
+All 60 tiles retain original OSM references into 362,317 canonical records. Four
+travel modes pass three source canaries each. Chromium/Firefox at root/subpath,
+native outages/recovery, same-pin restart, models and focused race pass in
+`evidence/P13/regional-functional/20261026T090727.498251Z/report.json`.
+
+Directions expose one verified primary route; native alternatives remain explicit
+unavailable after a retained pedestrian alternate proof failure. Postal coverage
+is incomplete; source rights/admission, approved geography/coastline/DEM, national
+capacity, private/identity/device/operator/production and whole-unit gates remain
+open. The development rectangle is not citywide or India-wide coverage. No source
+or production release is admitted. Nine items per future batch; functional maps
+first. OG07 and `docs/development/REGIONAL-FUNCTIONAL-BATCH.md` own exact scope,
+commands, retained failures and shared/final receipt pointers.
+
 ## Host slowdown and post-test cleanup — verified bounded fixes (26 October 2026)
 
 The host audit observed 97% disk usage (~13 GiB free), ~19 GiB swap on 16 GiB

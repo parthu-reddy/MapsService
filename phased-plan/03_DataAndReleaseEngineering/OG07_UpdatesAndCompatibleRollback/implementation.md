@@ -2000,3 +2000,315 @@ bindings. First positional-literal compile and duplicate-protobuf-registration
 failures are retained separately (041018/041451); CP-013 documents the reuse fix.
 No full original scenario, source/India/national/operator/production/whole-unit
 acceptance is advanced by these supporting checks.
+
+## Functional regional application — nine-item batch, 26 October 2026
+
+The user requested completion of nine functional-map items here. Main owner OG07;
+OG06/OG09/OG11/OG14/OG15/OG24/OG25 participate through their existing contracts.
+Preflight, coverage/reuse and runtime selection: `docs/development/REGIONAL-FUNCTIONAL-BATCH.md`.
+Applied CP-001/002/006/007/009/010/012/013/018/023/026/027/028/030/031/033.
+
+The normal Go maps-release process and ordinary TypeScript workspace now support
+an explicit loopback-only `regional_development` configuration. Its immutable
+real-source bundle is separate from the synthetic adapters and durable production
+admission tables. Production mode still refuses. A read-only development registry
+reuses the existing release coordinator, transport, immutable pin and credential
+filtering; it cannot publish, edit resources or grant private authority.
+
+All nine functional items are verified in scope: regional startup; real street/dark
+tiles/local fonts/bounds; native search and original address fields; native directions;
+search-to-route, waypoint edits and cancellation; canonical source/POI inspection;
+selected postal integration; owned persistent start/stop/restart/recovery; and
+combined native/HTTP/browser verification. The source is the existing 12,035,420-byte
+reference-complete Bengaluru pilot, SHA-256
+`301c12cfd54b2865143d9d1e2a1f60520706b654148d9ba21ae2cbe4ea8d6ac1`,
+bounds 77.55–77.66 E / 12.92–13.04 N. This is a development rectangle, not the whole
+city or an authoritative coverage boundary. The original upload is unchanged.
+
+A source-engineering derivative adds type-qualified original OSM references to
+display tags while retaining original source bytes and canonical geometry separately.
+All 60 tiles decode independently, and every displayed identity resolves into the
+362,317-record canonical index. Three independent source name/coordinate canaries
+pass. The existing native graph and sealed Nominatim dump are reused after complete
+hash checks. The native source guard, exact edge-walk, geometry/mode/metric checks
+are reused. All four modes pass three actual source routes (12 mode canaries).
+One pedestrian native alternate fails strict edge-walk verification; its primary
+verifies. Development directions explicitly request one verified primary route,
+and the browser negotiates that capability. Existing synthetic alternative and
+profile-legality assertions remain unchanged. No reviewed India legality claim.
+
+The selected postal source is parsed once for a distinct regional geography,
+producing 54 candidate boundaries and 118 matching directory offices through the
+existing Go postal-source adapter. Actual office status remains unknown, source
+lineage/geometry is retained, and the UI shows `INCOMPLETE_DATASET`; complete
+neighbour lists are unavailable. No held alternate polygon input is parsed.
+Search results use original source geometry and address tags; unsupported geometry
+is explicit. Nearby POIs use a bounded source-node subset, never a completeness
+or verified-address claim. English quality and existing language deferrals remain.
+
+Current combined verification passes at
+`evidence/P13/regional-functional/20261026T081129.396771Z/report.json`: native/HTTP
+canaries, malformed/duplicate/unknown/coverage rejection, independent tile identity
+checks, actual graph/search service stop/start, actual application/native restart
+with unchanged explicit pin, Chromium/Firefox at root and subpath, existing map
+models and focused Go race cases. Browser controls drive the journeys; request
+holds/outages are labelled transport faults, not state injection. All first
+failures remain separate. Actual commands, runtime hashes, raw responses, screenshots,
+console/network journals and source snapshots are retained by the reusable runners.
+
+Observed corrections: the first graph-stage error was refined to mode/canary/path
+classification; the initial browser waypoint fixture removed the destination rather
+than the inserted stop; forwarding a held cancelled browser request produced an
+observed busy response, corrected by aborting that held transport; restart port
+probes now allow a released socket's TIME_WAIT without accepting an occupied
+listener. Launcher ownership checks use exact process paths and Docker labels,
+serialize lifecycle mutation and preserve persistent native resources on stop.
+Test-only subpath processes are drained and removed; active default services remain
+intentional. Their fixed command is `python3 scripts/regional/run.py start`
+(`stop`, `restart`, `status` are also available). URL: http://127.0.0.1:8810/.
+
+Whole-unit/original-scenario completion, source rights/admission, approved official
+coverage/coastline/DEM, national builds/capacity, complete cartographic/profile/search
+quality, identity/private/publisher journeys, devices/operator and production remain
+open. Identity remains deferred pending a refreshed maps completion review. No
+completion-only lessons file is created. Required shared regression/final integrity
+receipts are linked by execution `regional_functional_batch` when recorded.
+
+### Current browser and legacy continuation
+
+Native/HTTP/data evidence from `20261026T081129.396771Z` is reused for the unchanged
+Go/native/data closure. The original synthetic wire `scope` was missing from the
+old TypeScript model fixture; the existing startup journey correctly exposed the
+regression at `20261026T082457.022776Z`. Both explicit scopes are now accepted;
+current original native/browser startup passes at
+`evidence/P13/release-composition-runs/20261026T082903.386923Z/report.json`.
+Subsequent visual review found the stale recovery banner (CP-034). Per-service
+verified recovery now clears it; unrelated success/cancellation/domain errors
+do not. All four current regional browser cells, existing models and focused
+race pass at `evidence/P13/regional-functional/20261026T083450.283374Z/report.json`.
+
+The exact historical preservation audit passes for 150 proofs/497,695 unique
+files in 270.237 s at `evidence/P13/regional-history/20261026T083639.233817Z/report.json`.
+It preserves exact earlier source/artifact bytes rather than updating historical
+results to new code. The unbounded repeated-hash attempt was interrupted before
+canonical writes; all earlier refusals/interrupted data remain retained.
+
+### Final regional bounds and shared-gate correction
+
+The bootstrap bounds omission found during final source review is corrected and
+covered through the existing regional HTTP/bootstrap and rendered coordinate
+journey. Current full native/HTTP/restart/four-cell browser/model/race proof is
+`evidence/P13/regional-functional/20261026T090727.498251Z/report.json`.
+The original startup regression after recovery/UI changes passes at
+`evidence/P13/release-composition-runs/20261026T091111.081205Z/report.json`.
+
+The first shared gate failed on STATE.json crossing the unchanged 10 MB source
+guard after exact historical path preservation. Retain pool-regressions
+`20261026T084512.769061Z` and ci-runs `20261026T084600.294463Z`; all other CI
+commands passed in that failed aggregate. Whitespace-only compaction preserves
+semantic JSON equality and every record/hash/path; separate format receipt:
+`evidence/P13/regional-state-format/20261026T090521.306265Z/report.json`.
+The retry passes current CI/eight lifecycle/five packaging at
+`evidence/P13/pool-regressions/20261026T090521.394162Z/report.json`. Final exact
+post-bounds shared checks and cleanup/integrity are recorded separately by
+execution `regional_functional_batch.final_evidence`. No original acceptance
+or whole-unit state is promoted. CP-006/008/018/023/033/034 apply.
+
+### Idle cleanup
+
+The tested allowlist audits/applies unreferenced Go/npm cache entries at
+`evidence/maintenance/cleanup-runs/20261026T091352.105355Z/report.json` and
+`20261026T091448.225458Z/report.json`. About 1.2 GB disposable allocation is
+removed while both canonical cache proof files and active data/services remain.
+The exact successful regional archive removal guard refused an observed open
+read handle before deletion; the archive and failed receipt remain. All three
+prior previews plus the two intentional native functional-map services remain.
+No global prune, data/evidence deletion or other-project mutation occurs.
+# 26 October 2026 — dependency-ready engineering continuation
+
+Authority: the user requested all 35 dashboard “Can progress” packages, then
+clarified “Finish independent engineering; retain blocked gates.” The captured
+dashboard has 35 in-progress packages, 33 with recorded scoped proof. This does
+not authorize source admission, physical-device claims or early identity work.
+The older maps completion review predates native catalogue, saved paths,
+enrichment, controls/jobs, public composition and the regional application.
+
+P13-W03 preflight: reread common pitfalls CP-001/002/006/007/009/017/018/023/027/033,
+OG07 plan/checklist/validation, the OG01 observed prerequisite lessons and current
+pool/registry/startup source. Existing whole-set switch/drain/readiness cases own
+in-flight and candidate isolation. Extend configuration and native startup/lookup
+fixtures for durable publication history, exact old-set reconstruction, expiry
+without restart extension, admission-generation fences and refusal/cleanup.
+A small separate pool case is justified by restart reconstruction, which the
+in-memory switch test cannot prove. Reuse native graph/tile/search artifacts and
+existing browser journeys; do not rebuild sources or run unrelated feature suites.
+
+Selected checks: affected Go race/compile/vet and configuration cases; existing
+native startup composition with old/new sets and actual process restart; current
+Chromium/Firefox root/subpath public journeys; shared CI/lifecycle/packaging once
+after final changes; contract/plan/execution and exact historical proof integrity.
+Estimate 1–2 minutes focused, 3–6 minutes native/browser, 3–6 minutes shared,
+4–6 minutes complete historical hashing, excluding cold compilation. Serial native
+fixtures, bounded owned processes and retained first failures remain required.
+No package/scenario/whole-unit acceptance is promoted by a supporting pass.
+
+
+
+## Durable retention — verified bounded continuation
+
+Current root/subpath native/startup and Chromium/Firefox reports are
+`evidence/P13/release-composition-runs/20261026T103225.170762Z/report.json` and
+`evidence/P13/release-composition-runs/20261026T103500.488571Z/report.json`.
+Both pass every retained native HTTP/source/revocation assertion and two rendered
+journeys. Startup now warms explicit named complete bundles, permits a prewarmed
+candidate only after durable publication, chooses the new active bundle on
+restart despite an unusable primary fallback path, and restores all four old
+service pins. Repeated actual process restarts cannot renew the window. The
+fixture preserves/restores its exact journal timestamps for a bounded expiry
+fault; conflicting journal revisions refuse; rejection/readmission requires a
+fresh explicit publication. Independent old-source control fails the new restart
+contract as expected. Two compiler failures and the sandboxed Chromium
+SIGABRT/EPERM launch failure remain separate; no timeout/assertion was relaxed.
+
+The registry reuses the existing immutable publication receipts and singleton
+lock order, database time and exact candidate review revision; no SQL migration,
+publication mutation or new service credential is needed. Runtime failures emit
+safe `release_retention` acquire/retire stage, request/run correlation, duration
+and finite journal/context/publication classifications. Retire still waits for
+local in-flight callbacks, validates the durable duration and never deletes data.
+
+The two complete manifest identities share exact actual native component bytes;
+changed-graph path behavior retains the earlier independent G1/G2 evidence.
+Configured bundles remain operator-owned while listed. Artifact GC, national
+capacity, deployment routing/physical retention, source/India/private/device/
+operator/production and complete original/whole-unit acceptance remain open.
+The later road browser change is outside the unmounted public release entry;
+these reports retain exact executed source snapshots rather than being relabeled
+as fresh executions of later changed input closures. Final current shared checks
+and canonical integrity are recorded separately at session closeout.
+
+
+## 26 October — exact prior/current public application matrix preflight
+
+Extend the existing configured analysis/startup fixture rather than create another
+native stack. The prior proof only checked two compiled process contexts while
+both used the current web build. P13-W05's affected risk includes the actual prior
+web/application bytes. Reuse the exact retained root/subpath compiled product and
+web hash inventories from `20261026T003301.987479Z` and `20261026T003532.848409Z`.
+Keep them read-only and distinct from current builds. Verify graph/tiles/search/
+postal/geometry/neighbour contracts and explicit unavailable/private paths on both
+compiled processes, then run the existing live workspace journey against each
+actual browser bundle. An explicitly owned fixture-only application selector is
+not a product user action or an authentication substitute.
+
+Selection: current plus prior Chromium/Firefox at root/subpath (eight executions
+in total), exact source/build/ingress bodies and native admission/restart/analysis
+checks. Expected 2–3 minutes per path including owned setup. Preserve all original
+assertions and no automatic retries. This expands the earlier two-cell path
+because prior browser bytes test a different compatibility risk. Full private
+product versions, destructive backfills, deployment topology and operator/source/
+device/production acceptance remain separately gated.
+
+
+Final retention review found a remaining concurrency window between durable
+expiry lookup and local retirement. The final correction holds the existing
+publication singleton through local in-flight checks and adapter close. A real
+publisher blocked by that held retirement transaction is observed in
+`pg_blocking_pids`; cancellation leaves the pointer/revision unchanged. The
+current/native browser matrix is rerun after this correction, separately from
+the preceding passing window/reconstruction checks. Historical canonical proof
+preservation ran before this final correction; final validation checks its
+unchanged historical closure plus the new current runtime/shared receipts.
+
+The first final-fence attempt `evidence/P13/release-composition-runs/20261026T115856.446840Z/report.json`
+passes the observed SQL barrier and zero-effect cancellation, then reaches the
+old 90-second workspace setup cap during its repeated real process restarts.
+The log records the final retention sequence at 96 seconds; browser assertions
+were never reached. Retain this failed attempt. The startup fixture alone now
+has a measured 150-second readiness cap (previously 90); product request/drain,
+SQL, browser, and overall fixture timeouts are unchanged. Expected total remains
+2–3 minutes per path. Rerun both actual prior/current Chromium/Firefox paths,
+then current shared lifecycle/CI/packaging once. Unchanged road/SDK/control
+journeys reuse their exact historical closures; no extra broad rerun is needed.
+
+The final root/subpath runs pass at
+`evidence/P13/release-composition-runs/20261026T120350.346713Z/report.json`
+and `evidence/P13/release-composition-runs/20261026T120821.847431Z/report.json`.
+Measured total times are 247.007 and 218.983 seconds on this host; startup readiness
+was 103.508 and 85.321 seconds. The 150-second startup setup cap is bounded and
+all original browser/native assertions remain. Eight current/prior browser cells
+pass without skipped/flaky checks. Final shared CI/lifecycle/packaging and all
+150 canonical closures are recorded by the ready-35 final receipt.
+
+The final affected shared run
+`evidence/P13/pool-regressions/20261026T121323.638759Z/report.json` passes
+current CI, eight lifecycle and five packaging cases. No source changed during
+that interval. Successful owned disposable packaging exports are removed by the
+runner; failures/evidence and active releases remain retained. The idle cleanup
+audit separately refused the intentional dashboard supervisor (PID 79753), whose
+script/cwd were inspected; it deleted nothing and the dashboard remains running.
+Execution-state formatting retains identical JSON values and all records under
+the unchanged source-size guard; its equality/hash/size receipt is in the session
+final evidence directory. This is formatting, not a regenerated plan or lesson.
+
+The first final-audit receipt is retained at
+`evidence/planning/ready-35-final/20261026T115057.330729Z/report.json`.
+It correctly refused to label the earlier closed-edge root run exact-current:
+that run predates the cancellation connection-release oracle correction in
+`internal/roads/templates_native_integration_test.go`. Its exact executed source
+snapshot remains in that run's hashed inputs. Like the two ordinary road paths,
+this is explicitly retained historical scope. The final closed-edge subpath run
+executes the corrected full native/template inventory and the same unchanged
+road/browser implementation. All road assertions remain, and this distinction
+is recorded in the final receipt instead of repeating unrelated browser work.
+
+
+## Checklist reconciliation — 26 October 2026
+
+Direct user request: mark completed checklist steps and state actual remaining
+work. Reviewed this owner's plan, checklist, validation scope, prerequisite
+records and OG01's observed lessons, the shared CP-002/006/007/018/037 rules,
+current execution data, later owning receipts and the common 35-package review.
+The immutable baseline and every per-entry decision/proof hash are in
+`evidence/planning/checklist-reconciliation/20261026T171641.420963Z/`. This is document reconciliation,
+not newly executed application/engine/source/India/device acceptance.
+
+Unchecked owner entries change from 79 to 68. Existing
+checked history, original work/scenario IDs and full requirements are preserved.
+Completed bounded steps are checked with their actual retained proof; mixed rows
+separate done engineering from remaining full/product/deployment gates. Repeated
+historical scope limits stay as notes linked to the final unchecked unit review.
+Current remainder: Admitted-source builds/QA/change reports (W02), the full deployed application/schema/backfill/private-product rollback matrix (W05), physical artifact GC and deployment retention/storage policy, general old-engine replay, authenticated publishing/review and the complete W06 drill remain open.
+
+Coverage/reuse preflight: reuse existing proof records, frozen before/after
+checklists and the unchanged dashboard binary/JS; validate all 909 decisions,
+original assertion/checked-history preservation, exact evidence statuses/hashes,
+current model/cache/source counts and the three existing checklist/narrow browser
+cells. No new test suite, native maps build/import or whole-product rerun is
+needed. Selected commands, exact input/output hashes, outcomes and retained
+failures are recorded by the reconciliation verification receipt. Original
+package/scenario/unit status and maps-first/identity/source/production gates
+remain unchanged; no completion-only lessons file is due.
+
+Verification of this reconciliation passes at `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/verification/20261026T173924.167749Z/report.json`:
+all 909 ledger decisions, original assertion/status/checked-history preservation,
+evidence hashes/outcomes, eight existing focused Go race methods and all three
+selected checklist/narrow browser cells, contracts-check, repository guard and
+whitespace check. Runtime 36.334 seconds (browser 10.847 seconds); no skip, flake
+or automatic retry. The exact earlier seven-cell dashboard implementation proof
+is reused without relabelling its historical data/bytes. Live source counts are
+827 unchecked / 895 checked across 35 owners, with 69 original packages open.
+The final documentation/live closure is recorded in `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/report.json`.
+Initial apply and scope-note-reference failures remain separate. No original
+application scenario, phase, source admission or production gate advances.
+
+## 27 October 2026 — stopped-session integrity and current application closeout
+
+Full exact-byte preservation checked 210 canonical proofs and rebound 174 historical references without promoting any outcome. Current coverage/execution/contracts/doctor pass; the first plan guard failure was an obsolete physical-only P14-T015 owner-procedure requirement, now recognised only under the explicit exclusion with negative controls. Local current-build native/HTTP/models and five-profile root browser verification are selected next, reusing the existing sealed Bengaluru bundle and bounded services; no subpath/shared gate repetition without an affected path. Expected 3–8 minutes, serial after the metadata fixture. CP-001/006/007/009/018/023/033/037 apply; receipts and failures: `evidence/acceptance/session/20261027T053759.450866Z/`. Final current-session historical closure remains necessary after new edits.
+
+
+## Next100 public release-response ordering —27October2026
+
+Read current owner plan/checklist/validation, exact dependencies and OG01 lessons; CP-001/002/005/006/007/009/012/014/017/018/023/026/027/033 apply. Extend the existing expiry/reload test with an actual old successful search body retained before publication/expiry, then delivered after explicit page reload and current search/routing. Preserve original search/routing expired-context denials, exact two release pins, immutable responses and raw credential capture. The first run `evidence/P13/pool-browser/20261027T095650.005728Z/report.json` caught a test-only innerText/textContent comparison mismatch; source/index values were equal. Correct the observer representation, add actual Go compile closure with existing go_closure, and rerun the same five-profile case. Selection/reuse/runtime: `evidence/acceptance/session/20261027T093122.960964Z/batch-01-late-response-preflight.json`; retained diagnosis: `evidence/acceptance/session/20261027T093122.960964Z/release-response-first-failure.json`. No private/Java, source/operator or whole-unit/production claim.
+
+The next5/5 browser cells passed but the required raw-ingress guard refused exactlyfive public canary-cookie requests from the newly added route.fetch interception, retained at `evidence/P13/pool-browser/20261027T095839.000325Z/report.json`. The original browser requests were credential-free; Playwright route.fetch used its browser-associated cookie jar. Reuse the established isolated forwarder, retain immediate full body/hash capture and unchanged ingress privacy gate. The acceptance recorder correctly refused this failed parent proof, so P06-T030/count remains open. Actual safe diagnosis: `evidence/acceptance/session/20261027T093122.960964Z/release-response-privacy-first-failure.json`.

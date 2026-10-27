@@ -7,6 +7,7 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import cleanup
 ALLOW=re.compile(r'^\.tools/(?:mapexperience|directions-browser)/\d{8}T\d{6}\.\d{6}Z/maps-(?:assets|public|edge)$|^\.tools/P03/repository-hygiene/\d{8}T\d{6}\.\d{6}Z/native/image/maps-(?:db|edge|spatial|routing|probe)$|^\.tools/dev/test-[0-9a-f]{10}/(?:image|operator-image)/maps-(?:db|edge|spatial|routing|probe)$|^\.tools/P(?:03|04|05|06|07|08|09|10|11|12|13)/[a-z][a-z0-9-]*/\d{8}T\d{6}\.\d{6}Z/maps-(?:db|edge|spatial|routing|probe)$')
+RETAINED=re.compile(r'^evidence/(?:P\d{2}|planning|maintenance)/[A-Za-z0-9_-]+/\d{8}T\d{6}\.\d{6}Z/(?:[A-Za-z0-9_][A-Za-z0-9_.-]*/)*[A-Za-z0-9_][A-Za-z0-9_.-]*\.(?:json|snapshot|png|zip|webm|mbtiles|pbf|tar)$|^\.tools/P03/repository-hygiene/\d{8}T\d{6}\.\d{6}Z/image\.tar$')
 class Refusal(Exception):pass
 
 def sha(path):
@@ -20,7 +21,7 @@ def fingerprint(p):
 def allowed(root,path):
  try:
   rel=str(path.relative_to(root))
-  return bool(ALLOW.fullmatch(rel)) and all(not p.is_symlink() for p in [path,*path.parents] if p!=root.parent) and stat.S_ISREG(path.lstat().st_mode) and path.stat().st_nlink==1 and not (path.stat().st_flags & ~0x40) and path.stat().st_uid==os.getuid()
+  return bool(ALLOW.fullmatch(rel) or RETAINED.fullmatch(rel)) and all(not p.is_symlink() for p in [path,*path.parents] if p!=root.parent) and stat.S_ISREG(path.lstat().st_mode) and path.stat().st_nlink==1 and not (path.stat().st_flags & ~0x40) and path.stat().st_uid==os.getuid()
  except (ValueError,OSError):return False
 
 def libc():
@@ -115,7 +116,7 @@ def busy(root):
   pid,_,args=line.strip().partition(' ')
   if int(pid) in own:continue
   argv=shlex.split(args);exe=argv[0].rsplit('/',1)[-1].lower()
-  if cleanup.non_build_process(root,argv):continue
+  if cleanup.non_build_process(root,argv,int(pid)):continue
   if not (exe.startswith('python') or exe in ['go','node','npm']):continue
   if exe=='go' and re.search(r'\b(?:build|test|run|install)\b',args):found.append(int(pid));continue
   if str(root) in args:found.append(int(pid));continue

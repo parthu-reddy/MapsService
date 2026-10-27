@@ -1,5 +1,7 @@
 # OG12 — Detailed validation
 
+**27 October2026 scoped continuation:** Seven original bounded candidate TLS procedures now pass; T034 Java/private resource admission, product mounting, actor quotas and whole-unit acceptance remain open. The older unmounted-domain status below describes20October history; the product still remains unmounted.
+
 **Execution status:** six native maps/domain inventories pass on tiny owned fixtures; all full original authenticated/cross-owner scenarios remain planned. Fixed actors are domain inputs, not HTTP sessions.
 
 ## Shared fixture and evidence requirements
@@ -30,7 +32,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t032"></a>
 ### P07-T032 — Ad-hoc valid shared-edge analysis returns exact relation
 
-**Status:** planned / not run. **Category:** happy_path. **Stable milestone:** P07. **Work:** P07-W06. **Coverage:** R08, R13, R14, U52.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T032/manifest.json). **Category:** happy_path. **Stable milestone:** P07. **Work:** P07-W06. **Coverage:** R08, R13, R14, U52.
 
 **Preconditions**
 
@@ -54,7 +56,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t033"></a>
 ### P07-T033 — Ad-hoc corner overlap and gap keep exact distinctions
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P07. **Work:** P07-W06. **Coverage:** R08, R13, U17, U19, U52.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T033/manifest.json). **Category:** data_quality. **Stable milestone:** P07. **Work:** P07-W06. **Coverage:** R08, R13, U17, U19, U52.
 
 **Preconditions**
 
@@ -102,7 +104,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t035"></a>
 ### P07-T035 — Ad-hoc invalid topology and mixed CRS fail specifically
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P07. **Work:** P07-W06. **Coverage:** R08, R13, U04, U25, U52.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T035/manifest.json). **Category:** negative. **Stable milestone:** P07. **Work:** P07-W06. **Coverage:** R08, R13, U04, U25, U52.
 
 **Preconditions**
 
@@ -126,7 +128,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t036"></a>
 ### P07-T036 — Ad-hoc vertex candidate and computation bounds prevent joins
 
-**Status:** planned / not run. **Category:** performance. **Stable milestone:** P07. **Work:** P07-W06. **Coverage:** R08, R13, R22, U44, U52.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T036/manifest.json). **Category:** performance. **Stable milestone:** P07. **Work:** P07-W06. **Coverage:** R08, R13, R22, U44, U52.
 
 **Preconditions**
 
@@ -150,7 +152,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t037"></a>
 ### P07-T037 — Ad-hoc cancellation leaves no orphan computation
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P07. **Work:** P07-W06. **Coverage:** R08, R22, R24, U44, U52.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T037/manifest.json). **Category:** recovery. **Stable milestone:** P07. **Work:** P07-W06. **Coverage:** R08, R22, R24, U44, U52.
 
 **Preconditions**
 
@@ -174,7 +176,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t038"></a>
 ### P07-T038 — Ad-hoc output cannot contaminate official neighbour cache
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P07. **Work:** P07-W06. **Coverage:** R07, R08, R09, U20, U52.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T038/manifest.json). **Category:** security. **Stable milestone:** P07. **Work:** P07-W06. **Coverage:** R07, R08, R09, U20, U52.
 
 **Preconditions**
 
@@ -198,7 +200,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t039"></a>
 ### P07-T039 — Ad-hoc source selection is bounded release-pinned and paginated
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P07. **Work:** P07-W06. **Coverage:** R08, R13, R32, U52.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T039/manifest.json). **Category:** boundary. **Stable milestone:** P07. **Work:** P07-W06. **Coverage:** R08, R13, R32, U52.
 
 **Preconditions**
 

@@ -8,3 +8,11 @@
 
 Provided is separate from validated or admitted. Existing uploads and active
 resources/releases are preserved. No credentials belong in this folder.
+
+- [ ] `resources/application-version-matrix.json`: **missing**; no new upload
+  inspected or copied. Exact supported versions/builds/schema, independent
+  backfill/user-data oracles and operator budgets/review remain required for
+  deployed P13-W05 acceptance. The bounded current/prior pair is separate proof.
+
+- [x] Clarified operator responsibility versus agent preparation: operator chooses intended environment/budgets/retention/support policy; agent assembles build/source/schema hashes, representative fixtures and rollback evidence for review.
+- [ ] Reviewed deployed-version matrix and production publication authority remain open. A temporary public HTTPS device preview does not admit source or production.

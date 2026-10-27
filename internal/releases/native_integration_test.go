@@ -153,6 +153,34 @@ func TestNativeReleases(t *testing.T) {
 	m1, _ := register("release-a")
 	m2, _ := register("release-b")
 	var r1, r2 Receipt
+	assertCompatibility := func(t *testing.T) {
+		t.Helper()
+		before := counts()
+		serving := current()
+		observations := []map[string]any{}
+		for _, edge := range []struct{ kind, from string }{{"postal", "release-b"}, {"adjacency", "release-b"}, {"tile_schema", "release-b"}, {"glyphs", "release-b"}, {"sprite_png", "release-b"}, {"profiles", "release-b"}, {"graph", "release-b"}, {"bindings", "release-b"}, {"controls", "release-b"}, {"templates", "release-b"}} {
+			mixed, _, _ := fixture("release-a", 86400)
+			mixed.Name = "mixed"
+			mixed.Components[edge.kind] = m2.Components[edge.kind]
+			if _, e := s.Prepare(ctx, a, next(), mixed); !errors.Is(e, ErrCompatibility) {
+				t.Fatal(edge.kind, e)
+			}
+			observations = append(observations, map[string]any{"component": edge.kind, "candidate_release": mixed.Components[edge.kind].Release, "candidate_sha256": mixed.Components[edge.kind].SHA256, "paired_release": m1.Components[edge.kind].Release, "paired_sha256": m1.Components[edge.kind].SHA256, "active_sha256": serving.SHA256, "rejected": true})
+		}
+		if counts() != before {
+			t.Fatal("failed gate wrote state")
+		}
+		if current().SHA256 != serving.SHA256 || current().Revision != serving.Revision {
+			t.Fatal("compatibility refusal changed active pointer")
+		}
+		if serving.Manifest != nil {
+			raw, _ := json.MarshalIndent(observations, "", "  ")
+			if e := os.WriteFile("/proof/candidate-mismatches.json", raw, 0600); e != nil {
+				t.Fatal(e)
+			}
+		}
+
+	}
 	t.Run("CompletePreparedSetAndInspectableContext", func(t *testing.T) {
 		r1 = prepare(m1)
 		r2 = prepare(m2)
@@ -166,20 +194,7 @@ func TestNativeReleases(t *testing.T) {
 			t.Fatal("required components")
 		}
 	})
-	t.Run("ExactPostalStyleGraphBindingsAndControls", func(t *testing.T) {
-		before := counts()
-		for _, edge := range []struct{ kind, from string }{{"postal", "release-b"}, {"adjacency", "release-b"}, {"tile_schema", "release-b"}, {"glyphs", "release-b"}, {"sprite_png", "release-b"}, {"profiles", "release-b"}, {"graph", "release-b"}, {"bindings", "release-b"}, {"controls", "release-b"}, {"templates", "release-b"}} {
-			mixed, _, _ := fixture("release-a", 86400)
-			mixed.Name = "mixed"
-			mixed.Components[edge.kind] = m2.Components[edge.kind]
-			if _, e := s.Prepare(ctx, a, next(), mixed); !errors.Is(e, ErrCompatibility) {
-				t.Fatal(edge.kind, e)
-			}
-		}
-		if counts() != before {
-			t.Fatal("failed gate wrote state")
-		}
-	})
+	t.Run("ExactPostalStyleGraphBindingsAndControls", assertCompatibility)
 	t.Run("MissingUnadmittedAndCorruptArtifactsRefused", func(t *testing.T) {
 		bad, _, _ := fixture("release-a", 86400)
 		bad.Name = "missing"
@@ -282,6 +297,7 @@ func TestNativeReleases(t *testing.T) {
 	})
 	t.Run("ImmutableRequestSnapshotAcrossWholeSetSwitch", func(t *testing.T) {
 		old := current()
+		assertCompatibility(t)
 		target := r1
 		if old.SHA256 == r1.SHA256 {
 			target = r2

@@ -2,7 +2,7 @@
   "scope": "Mermaid syntax parsing only; no runtime, layout, accessibility or application correctness claim.",
   "parser": "mermaid",
   "parser_version": "11.12.2",
-  "checked_at_utc": "2026-10-19T14:50:25.608Z",
+  "checked_at_utc": "2026-10-27T01:15:34.306Z",
   "passed": true,
   "catalogue_diagrams": [
     {
@@ -97,7 +97,7 @@
     },
     {
       "id": "FD-SYSTEM",
-      "sha256": "586e198da871019e291c90e5bc58f43ca6d53728e3d5fee2cb8725c27e5c602f",
+      "sha256": "71d889e5fadc84215c0bbc02adf41b24ef661375ff2bd1af1c657b3bae8bcb9b",
       "syntax_valid": true
     },
     {
@@ -147,7 +147,7 @@
     },
     {
       "id": "FD-OG05",
-      "sha256": "57558189f9faaa8a54b7d6f248f7d9c35567f2e94cf79ac50a621b7dc3ffb5e6",
+      "sha256": "2e63f9f30faeb61aa88e200b9971d5429d73c275c5b03a9aa16ba185e6c7819e",
       "syntax_valid": true
     },
     {
@@ -305,7 +305,7 @@
     {
       "path": "docs/implementation-plan/02-ARCHITECTURE-AND-CONTRACTS.md",
       "block": 1,
-      "sha256": "c4bdf9fa56e99fdee51ef46b5d58cfccce8a9f379788405cebdcad1a097db3db",
+      "sha256": "accff6608107f08a886e2553a6d89441460a4ff3678a6935509628690443c00e",
       "syntax_valid": true
     },
     {
@@ -419,7 +419,7 @@
     {
       "path": "docs/implementation-plan/10-FLOW-DIAGRAMS.md",
       "block": 19,
-      "sha256": "586e198da871019e291c90e5bc58f43ca6d53728e3d5fee2cb8725c27e5c602f",
+      "sha256": "71d889e5fadc84215c0bbc02adf41b24ef661375ff2bd1af1c657b3bae8bcb9b",
       "syntax_valid": true
     },
     {
@@ -479,7 +479,7 @@
     {
       "path": "docs/implementation-plan/10-FLOW-DIAGRAMS.md",
       "block": 29,
-      "sha256": "57558189f9faaa8a54b7d6f248f7d9c35567f2e94cf79ac50a621b7dc3ffb5e6",
+      "sha256": "2e63f9f30faeb61aa88e200b9971d5429d73c275c5b03a9aa16ba185e6c7819e",
       "syntax_valid": true
     },
     {
@@ -731,7 +731,7 @@
     {
       "path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/plan.md",
       "block": 1,
-      "sha256": "57558189f9faaa8a54b7d6f248f7d9c35567f2e94cf79ac50a621b7dc3ffb5e6",
+      "sha256": "2e63f9f30faeb61aa88e200b9971d5429d73c275c5b03a9aa16ba185e6c7819e",
       "syntax_valid": true
     },
     {

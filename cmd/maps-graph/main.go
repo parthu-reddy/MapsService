@@ -4,6 +4,8 @@ package main
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -20,12 +22,17 @@ import (
 )
 
 func run(ctx context.Context, args []string, out io.Writer) int {
+	started := time.Now()
+	var correlation [16]byte
+	_, _ = rand.Read(correlation[:])
+	stage := "arguments"
 	fail := func(err error) int {
 		code := "INVALID_GRAPH_CANDIDATE"
 		if errors.Is(err, routinggraph.ErrUnavailable) {
 			code = "GRAPH_UNAVAILABLE"
 		}
 		_ = json.NewEncoder(out).Encode(map[string]string{"status": "rejected", "code": code})
+		_ = json.NewEncoder(os.Stderr).Encode(map[string]any{"operation": "graph_candidate", "stage": stage, "run_id": hex.EncodeToString(correlation[:]), "elapsed_ms": time.Since(started).Milliseconds(), "cause": code})
 		return 1
 	}
 	if len(args) == 0 {
@@ -93,7 +100,8 @@ func run(ctx context.Context, args []string, out io.Writer) int {
 		if rootPath != "/data" {
 			return fail(routinggraph.ErrInvalid)
 		}
-		if _, err = routinggraph.Verify(ctx, root); err != nil {
+		stage = "serve_verify"
+		if err = verifyServingGraph(ctx, root); err != nil {
 			return fail(err)
 		}
 		host, _, err := net.SplitHostPort(listen)
@@ -130,6 +138,15 @@ func run(ctx context.Context, args []string, out io.Writer) int {
 	default:
 		return fail(routinggraph.ErrInvalid)
 	}
+}
+
+// Serving requires a usable graph; malformed/missing graph bytes are an
+// unavailable candidate. The verify command retains its validation diagnosis.
+func verifyServingGraph(ctx context.Context, root *os.Root) error {
+	if _, err := routinggraph.Verify(ctx, root); err != nil {
+		return routinggraph.ErrUnavailable
+	}
+	return nil
 }
 
 func main() {

@@ -27,7 +27,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t001"></a>
 ### P12-T001 — Public self-hosted map survives blocked external vendor network
 
-**Status:** planned / not run. **Category:** happy_path. **Stable milestone:** P12. **Work:** P12-W01, P12-W06. **Coverage:** R01, R04, R05, R33, U01, U05, U06, U10.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T001/manifest.json). **Category:** happy_path. **Stable milestone:** P12. **Work:** P12-W01, P12-W06. **Coverage:** R01, R04, R05, R33, U01, U05, U06, U10.
 
 **Preconditions**
 
@@ -119,7 +119,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t005"></a>
 ### P12-T005 — Deep-link values are bounded and untrusted
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P12. **Work:** P12-W01, P12-W05. **Coverage:** R23, R34, U11.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T005/manifest.json). **Category:** negative. **Stable milestone:** P12. **Work:** P12-W01, P12-W05. **Coverage:** R23, R34, U11.
 
 **Preconditions**
 
@@ -188,3 +188,11 @@ first failure are in `evidence/planning/small-agent-64-integration/20261026T0254
 Complete original scenarios below/above remain at their prior outcomes. Final
 source/canonical integrity is recorded separately; this adds no native/actual
 source/India/device/operator/production or whole-unit acceptance.
+
+## Verified functional regional continuation — 26 October 2026
+
+Nine-item local application batch verified in scope; the existing original
+acceptance checkboxes and dependencies remain unchanged. Reuse/selection, exact
+commands, source/artifact hashes and first failures are in OG07 implementation.md
+and `evidence/P13/regional-functional/20261026T081129.396771Z/report.json`.
+Source/private/India/device/operator/production and whole-unit acceptance remain open.

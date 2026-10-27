@@ -3,6 +3,8 @@
 from pathlib import Path
 import argparse,datetime as dt,hashlib,http.client,json,os,secrets,shutil,signal,socket,ssl,subprocess,sys,time
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/dev'))
+from owned_process import run as owned_run, install_cancellation
 sys.path.insert(0,str(ROOT/'scripts/publicmaps'))
 from pack import pack
 sys.path.insert(0,str(ROOT/'scripts/mapassets'))
@@ -14,19 +16,23 @@ def port():
 def now():return dt.datetime.now(dt.timezone.utc).isoformat()
 PROJECTS=['chromium-desktop','firefox-desktop','webkit-desktop','chromium-android-emulated','webkit-ios-emulated']
 def main():
-    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--project',action='append',choices=PROJECTS);ap.add_argument('--base',choices=['/','/maps-service/'],default='/');ap.add_argument('--grep');a=ap.parse_args()
+    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--project',action='append',choices=PROJECTS);ap.add_argument('--base',choices=['/','/maps-service/'],default='/');ap.add_argument('--grep');ap.add_argument('--archive-report',type=Path);a=ap.parse_args()
     stamp=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run=ROOT/'evidence/P06/independent-runs'/stamp;run.mkdir(parents=True);runtime=ROOT/'.tools/independentmaps'/stamp;runtime.mkdir(parents=True)
     pkg=ROOT/'tests/e2e';go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go');children=[];owned_containers=[];name='maps-independent-'+secrets.token_hex(5);commands=[]
-    env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),GOFLAGS='-mod=readonly',PLAYWRIGHT_BROWSERS_PATH=str(ROOT/'.tools/playwright-browsers'),npm_config_cache=str(ROOT/'.tools/npm-cache'),MAPS_E2E_RUN_DIR=str(run),MAPS_PUBLIC_BASE=a.base)
+    env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS='2',GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),GOFLAGS='-mod=readonly -p=2',PLAYWRIGHT_BROWSERS_PATH=str(ROOT/'.tools/playwright-browsers'),npm_config_cache=str(ROOT/'.tools/npm-cache'),MAPS_E2E_RUN_DIR=str(run),MAPS_PUBLIC_BASE=a.base)
     inputs=[Path(__file__),ROOT/'scripts/mapassets/build.py',ROOT/'scripts/publicmaps/pack.py',ROOT/'scripts/dev/maplibre-assets.mjs',ROOT/'go.mod',ROOT/'go.sum',ROOT/'config/technology/P02-candidates.json',ROOT/'pipelines/basemap/schema.v1.json',pkg/'playwright.config.ts',pkg/'independent.config.ts',pkg/'independent-vite.config.ts',pkg/'serve-independent.mjs',pkg/'package.json',pkg/'package-lock.json',ROOT/'apps/web/package.json',ROOT/'apps/web/package-lock.json']
     inputs += [*[p for p in (ROOT/'examples/public-map-client').rglob('*') if p.is_file()],*list((pkg/'independent').glob('*.ts')),*list((ROOT/'experiments/P02/cartographic/fonts').glob('*'))]
     inputs += [*[p for folder in ['internal/mapassets','internal/publicmaps','cmd/maps-assets','cmd/maps-public'] for p in (ROOT/folder).glob('*.go')],*[ROOT/'apps/web/node_modules/maplibre-gl/dist'/n for n in ['maplibre-gl.mjs','maplibre-gl-worker.mjs','maplibre-gl-shared.mjs']]]
+    inputs += [ROOT/'scripts/dev/owned_process.py']
     report=dict(status='running',started_at_utc=now(),errors=[],commands=commands,cases_passed=[],http=[],inputs_sha256={str(p.relative_to(ROOT)):sha(p) for p in inputs},selection=dict(projects=a.project or PROJECTS,base=a.base,grep=a.grep,kind='selective' if a.project or a.grep else 'fresh_current_inventory'),scope='Independent MapLibre consumer with no app imports/API, public root/subpath and separate-origin HTTPS, standard and 128-boundary synthetic archives. Local fixture TLS certificate exception is not production TLS acceptance. No identity/private-overlay/full-scenario/physical-device/source/India/production claim.',production_ready=False)
     def call(key,argv,timeout=90,required=True):
-        at=now();p=subprocess.Popen([str(x) for x in argv],cwd=ROOT,env=env,stdout=(run/(key+'.stdout')).open('w'),stderr=(run/(key+'.stderr')).open('w'),start_new_session=True)
-        try:code=p.wait(timeout=timeout)
-        except subprocess.TimeoutExpired:os.killpg(p.pid,signal.SIGTERM);p.wait(timeout=5);code=124
-        commands.append(dict(name=key,argv=[str(x) for x in argv],exit_code=code,started_at_utc=at,finished_at_utc=now()))
+        at=now();started=time.monotonic();row=dict(name=key,argv=[str(x) for x in argv],run_id=stamp,operation='independent_fixture',stage=key,started_at_utc=at,exit_code=None);commands.append(row)
+        with (run/(key+'.stdout')).open('w') as out,(run/(key+'.stderr')).open('w') as err:
+            try:code=owned_run([str(x) for x in argv],cwd=ROOT,env=env,stdout=out,stderr=err,timeout=timeout).returncode
+            except subprocess.TimeoutExpired:code=124;row['error_kind']='deadline'
+            except BaseException:
+                row.update(error_kind='interrupted',finished_at_utc=now(),elapsed_seconds=round(time.monotonic()-started,3));raise
+        row.update(exit_code=code,finished_at_utc=now(),elapsed_seconds=round(time.monotonic()-started,3))
         if code and required:raise RuntimeError(key+' failed; retained logs')
         return (run/(key+'.stdout')).read_text(),code
     def start(key,argv,extra=None):
@@ -41,6 +47,13 @@ def main():
             if child is not None and child.poll() is not None:raise RuntimeError('owned process exited during readiness')
             time.sleep(.15)
         raise RuntimeError('bounded readiness failed '+url)
+    sys.path.insert(0,str(ROOT/'scripts/testing'))
+    from go_closure import project_inputs
+    inputs += project_inputs(ROOT,go,env,['./cmd/maps-assets','./cmd/maps-public'],report)
+    report['inputs_sha256'].update({str(p.relative_to(ROOT)):sha(p) for p in inputs})
+    for p in inputs:
+        snapshot=run/'sources'/(str(p.relative_to(ROOT))+'.snapshot');snapshot.parent.mkdir(parents=True,exist_ok=True);snapshot.write_bytes(p.read_bytes())
+    install_cancellation()
     try:
         import re
         imports=re.findall(r"(?:from\s+|import\s*)['\"]([^'\"]+)",(ROOT/'examples/public-map-client/main.ts').read_text())
@@ -58,7 +71,8 @@ def main():
         fonts=ROOT/'experiments/P02/cartographic/fonts';bundle=runtime/'bundle';build(bundle);build(runtime/'repeat')
         if {p.relative_to(bundle):sha(p) for p in bundle.rglob('*') if p.is_file()}!={p.relative_to(runtime/'repeat'):sha(p) for p in (runtime/'repeat').rglob('*') if p.is_file()}:raise ValueError('nonreproducible asset bundle')
         report['cases_passed'].append('ReproducibleHashLockedLocalAssetBundle')
-        reference=ROOT/'evidence/P06/archive-runs/20261020T044240.680458Z/build-a/report.json';source=json.loads(reference.read_text());archive=reference.parent/'archive/basemap.mbtiles'
+        reference=a.archive_report.resolve() if a.archive_report else ROOT/'evidence/P06/archive-runs/20261020T044240.680458Z/build-a/report.json';source=json.loads(reference.read_text());archive=reference.parent/'archive/basemap.mbtiles'
+        reference.relative_to(ROOT/'evidence/P06/archive-runs')
         if source['status']!='passed' or sha(archive)!=source['archive']['sha256'] or any(sha(ROOT/n)!=h for n,h in source['inputs_sha256'].items()):raise ValueError('stale W01 archive')
         snapshot=runtime/'snapshot';revision,_=pack(archive,ROOT/'pipelines/basemap/schema.v1.json',snapshot)
         report['inputs_sha256'].update({str(reference.relative_to(ROOT)):sha(reference),str(archive.relative_to(ROOT)):sha(archive)})

@@ -83,5 +83,5 @@ func TestNativeProfileLegality(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	profileHTTP(t, ctx, pool, gate, raw, lease)
+	profileHTTP(t, ctx, pool, gate, raw, lease, sequence.Load)
 }

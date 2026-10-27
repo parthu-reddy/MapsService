@@ -1,5 +1,7 @@
 # OG31 — Detailed validation
 
+**27 October2026 scoped continuation:** XC-T016 and XC-T027 isolated native coverage/diagnostic assertions pass. Source/legal/privacy/operator P15-W04 remains planned with its exact dependencies; no whole-package acceptance.
+
 **Execution status:** not run. All outcomes are expected future assertions.
 
 ## Shared fixture and evidence requirements
@@ -151,7 +153,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="xc-t016"></a>
 ### XC-T016 — Inside matrix endpoints with outside connecting path
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P15. **Work:** P12-W03, P12-W06, P15-W04. **Coverage:** R02, R21, U40, U41.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P15/scenarios/XC-T016/manifest.json). **Category:** boundary. **Stable milestone:** P15. **Work:** P12-W03, P12-W06, P15-W04. **Coverage:** R02, R21, U40, U41.
 
 **Preconditions**
 
@@ -226,7 +228,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="xc-t027"></a>
 ### XC-T027 — Three-metre diagnostic cannot rewrite exact graph
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P15. **Work:** P07-W02, P07-W06, P14-W04, P15-W04. **Coverage:** R08, R09, R13, U16, U18, U19, U52.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P15/scenarios/XC-T027/manifest.json). **Category:** data_quality. **Stable milestone:** P15. **Work:** P07-W02, P07-W06, P14-W04, P15-W04. **Coverage:** R08, R09, R13, U16, U18, U19, U52.
 
 **Preconditions**
 

@@ -1,9 +1,14 @@
 # OG24 — Implementation checklist
 
+**Current remaining work — reconciled 26 October 2026:** Protected area/metadata/saved-path integration with actual sessions and original complete workflows remains deferred to identity. Public PIN/search/source-detail/map-view links and bounded opt-in save/enrichment are verified.
+
+Checked entries describe only the work and proof scope explicitly stated. Original unchecked scenario rows still require their complete variants. The [entry-by-entry reconciliation](../../../evidence/planning/checklist-reconciliation/20261026T171641.420963Z/decisions.json) retains every prior unchecked entry and its decision; historical scope notes link to the original acceptance gates that remain open.
+
+
 **State:** bounded P12-W01 maps integration verified; full work-package and original scenario acceptance remain open.
 
 - [x] Read the current folder, contracts, tracker and available completed-predecessor lessons.
-- [ ] Resolve prerequisite contract, source/permission/environment gates and independent fixtures.
+- [ ] Resolve remaining full-acceptance prerequisites/gates: Protected area/metadata/saved-path integration with actual sessions and original complete workflows remains deferred to identity. Public PIN/search/source-detail/map-view links and bounded opt-in save/enrichment are verified.
 
 ## Verified maps integration slice (22 October 2026)
 
@@ -23,26 +28,29 @@ checkboxes below stay open. No whole-unit lessons file is due.
 ## Work packages
 
 - [ ] **P12-W01 — Complete search/POI/PIN/area/metadata/saved-route workflows and safe map-view links**
+  Remaining for P12-W01: Protected area/metadata/saved-path product integration follows identity.
   - [ ] Acceptance: Selection and view round-trip through reload/style swap; links carry no credentials/private payloads.
-  - [ ] Retain actual invocation, versions, observed results and evidence.
+  - [x] Retain actual commands, versions, hashes, failures and results for the recorded P12-W01 engineering scope; full package acceptance remains unchecked. [Recorded proof](../../../evidence/P12/P12-W01/manifest.json).
 
 ## Primary scenario execution
 
-- [ ] `P12-T001` — Public self-hosted map survives blocked external vendor network; execute all variants.
+- [x] `P12-T001` — Public self-hosted map survives blocked external vendor network; execute all variants.
 - [ ] `P12-T002` — Selection persists across style changes and reload; execute all variants.
 - [ ] `P12-T003` — Layer state and public filters survive complete workflows; execute all variants.
 - [ ] `P12-T004` — Safe map view links contain approved view state only; execute all variants.
-- [ ] `P12-T005` — Deep-link values are bounded and untrusted; execute all variants.
+- [x] `P12-T005` — Deep-link values are bounded and untrusted; execute all variants.
 
 ## Participating scenarios
 
 Coordinate the linked procedures in validation.md with their primary owners. Do not create a second test implementation or count one run twice.
 
+<a id="remaining-unit-acceptance"></a>
+
 ## Closeout
 
-- [ ] Review participating regressions, recovery and all applicable external gates.
-- [ ] Preserve failures and record pass/fail/blocked truthfully.
-- [ ] Update implementation progress and source milestone acceptance references.
+- [ ] Final whole-unit acceptance review: complete every original/participating regression and recovery variant and resolve all applicable external gates; verified engineering alone does not close this review.
+- [x] Preserve failed attempts and accurate pass/fail/blocked records for engineering verified to date; keep unexecuted full acceptance explicit. [Recorded proof](../../../evidence/P12/P12-W01/manifest.json).
+- [x] Update implementation/progress and acceptance references for the verified engineering to date; retain all original open package/scenario/unit gates. [Recorded proof](../../../evidence/P12/P12-W01/manifest.json).
 - [ ] After actual whole-unit completion, record observed mistakes and improvements.
 
 
@@ -50,4 +58,12 @@ Coordinate the linked procedures in validation.md with their primary owners. Do 
 
 - [x] Review the applicable small-job assertions/contracts and primary corrections; preserve submitted patches and first failure.
 - [x] Pass current combined models, affected root/subpath Chromium/Firefox workspace and one shared CI/lifecycle/packaging selection.
-- [ ] Whole-unit/full-original/source/India/device/operator/production acceptance remains separate.
+- Historical scope limit: Whole-unit/full-original/source/India/device/operator/production acceptance remains separate. Current remaining acceptance is tracked in the [final unit review](#remaining-unit-acceptance); this note is not another unfinished task.
+
+## Verified functional regional continuation — 26 October 2026
+
+Nine-item local application batch verified in scope; the existing original
+acceptance checkboxes and dependencies remain unchanged. Reuse/selection, exact
+commands, source/artifact hashes and first failures are in OG07 implementation.md
+and `evidence/P13/regional-functional/20261026T081129.396771Z/report.json`.
+Source/private/India/device/operator/production and whole-unit acceptance remain open.

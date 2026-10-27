@@ -65,3 +65,6 @@ and dependency failures to SPATIAL_UNAVAILABLE. Errors must be discarded by a
 future transport adapter rather than serialized as a successful partial page.
 There are no persistent jobs or publication operations. These local bounds and
 fixture resource caps are not national capacity measurements.
+
+
+27 October2026: `relations.CandidateHandler` now supplies the bounded POST transport with an injected trusted current-actor resolver. The product route remains unmounted. Candidate TLS tests cover exact native classification, strict JSON/bytes, signed pages, cancellation and official-cache separation; fixed principals are not Java sessions. Requests are identity encoded only. Client context propagates into the existing read-only SQL deadline; failed/partial pages never return200. Safe operation/stage/correlation/elapsed/classification diagnostics omit query bodies and geometry.

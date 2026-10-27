@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "updated_date": "2026-10-27",
+  "production_admitted": false,
+  "sources": [
+    {
+      "id": "P01-W02",
+      "summary": "Postal files and publisher/distributor information received. Remaining source applicability, quality and approval checks are agent/reviewer work.",
+      "received": [
+        "Selected 19,312-PIN GeoJSON, separate 165,627-office directory CSV, and retained alternate/display formats.",
+        "Department of Posts / Ministry of Communications metadata PDF and government licence label supplied.",
+        "User-confirmed Kaggle origin; exact distributor version-1 bytes independently match the upload SHA-256.",
+        "data.gov.in directory resource 5c2f62fe-5afa-4119-a499-fec9d604d5bd identified by saved download metadata."
+      ],
+      "remaining": [
+        "Confirm upstream terms applicability, source-effective date and coordinate reference/datum where unresolved.",
+        "Resolve directory coordinate/identity findings and complete source/geographic quality review before admission."
+      ],
+      "human_action": "No repeat upload or publisher-origin explanation requested. Review an agent-prepared source-use decision when the remaining evidence is ready.",
+      "agent_action": "Reuse the existing receipt/hash/inventory evidence; reconcile unresolved metadata and quality findings; prepare a precise reviewer decision.",
+      "deferred": false,
+      "evidence": [
+        "evidence/P01/kaggle-version-byte-review/20261026T034715.715091Z/report.json",
+        "evidence/P01/directory-metadata-review/20261019T144236.302132Z/receipt.json",
+        "phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/kaggle-version-byte-confirmation-2026-10-26.md"
+      ]
+    },
+    {
+      "id": "P01-W03",
+      "summary": "OSM administrative candidates are already available. Broader country/coverage and political depiction review remains deliberately deferred.",
+      "received": [
+        "India PBF plus six overlapping regional extracts received with dated Geofabrik checksum matches.",
+        "A regional tag inventory found 1,150 administrative boundary relations, including cross-extract/neighbouring entities.",
+        "One source boundary was assembled and validated; this is bounded geometry evidence."
+      ],
+      "remaining": [
+        "Nationwide relation assembly, member completeness, hierarchy/overlap and country-coverage review have not been accepted.",
+        "Approved country/political depiction and source-use decisions remain separate from raw OSM availability."
+      ],
+      "human_action": "No additional PBF or administrative dataset upload requested. The broader coverage/political review stays deferred until its scope is resumed.",
+      "agent_action": "Reuse existing PBFs and assembly evidence. When the deferred scope resumes, prepare bounded extraction/validation and the reviewer evidence without duplicating downloads.",
+      "deferred": true,
+      "evidence": [
+        "evidence/P01/osm-boundary-tag-inspection/20261019T094601.014554Z/report.json",
+        "evidence/P01/regional-boundary-assembly/20261019T103320.207102Z/report.json",
+        "phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/osm-extract-review-2026-10-19.md"
+      ]
+    }
+  ],
+  "phone_testing": {
+    "status": "verified_location_local_five_profiles_and_https_webkit",
+    "kind": "Safari web application",
+    "local_map_url": "http://127.0.0.1:8810/",
+    "https_url": "https://promised-ppm-hall-struck.trycloudflare.com/",
+    "guide": "docs/testing/PHYSICAL-DEVICE-FINAL-CHECKLIST.md",
+    "emulation": "Active mobile acceptance uses iPhone/Android browser profiles on this development machine. Fresh five-profile local regional and 35-case location checks passed on 27 October 2026.",
+    "physical": "Physical-device testing is a separate final checklist after implementation and Java integration; it does not block browser acceptance.",
+    "temporary": "Quick Tunnel is a temporary public development preview; Mac, preview and tunnel must remain running. The work board stays local.",
+    "verified_at": "2026-10-26T17:06:04.978905+00:00",
+    "verification_scope": "Five local desktop/emulated profile location journeys, one actual HTTPS WebKit iPhone-emulation location journey and the full local Firefox regional map/search/routing journey. Earlier failures retained. Source/India/private/operator/full-original/physical/production acceptance remains open.",
+    "application_sha256": "d4fbf79cc438919914f410167b03f20f59e3253c55ee0ab624d11ff3bd66a8f6",
+    "source_manifest_sha256": "8c639203382fc0763e0f8104cddc4eecc09a79521f3058598cefbeb52470256c",
+    "verification_evidence": "evidence/P13/phone-preview-checks/20261026T165923.457174Z/report.json",
+    "web_index_sha256": "38fb8521c2e83840f4638a705b041df4ce905653c9e10b559458130f84372947",
+    "previous_full_verification": {
+      "https_url": "https://tomorrow-gazette-cargo-assembly.trycloudflare.com/",
+      "verified_at": "2026-10-26T15:32:25.043549+00:00",
+      "verification_scope": "Five full regional HTTPS journeys passed: Chromium/Firefox desktop, Android emulation, WebKit iPhone emulation and WebKit tablet emulation. Physical Safari/GPS/VoiceOver not accepted.",
+      "verification_evidence": "evidence/P13/phone-preview-checks/20261026T152707.364258Z/report.json",
+      "web_index_sha256": "33b6b39f9c9b84e35357eb6e8a1c1bb2f07d60da7583b36263f74d3452e7dc9d"
+    },
+    "local_location_evidence": [
+      "evidence/P13/phone-preview-checks/20261026T170248.095446Z/report.json",
+      "evidence/P13/phone-preview-checks/20261026T170406.097653Z/report.json"
+    ],
+    "regional_functional_evidence": "evidence/P13/phone-preview-checks/20261026T170041.577057Z/report.json",
+    "runtime_restoration_evidence": "evidence/P13/runtime-restoration/20261026T162153.935039Z/closeout.json",
+    "testing_order": "Local browser/application first; later deployment adaptation; final Java integration; separate physical-device checks."
+  },
+  "gate_responsibilities": [
+    {
+      "name": "Source validation and approval",
+      "agent": "Reconcile supplied publisher records, run remaining technical/geographic checks and prepare a precise source-use review.",
+      "human": "Reviewer decides on prepared evidence; no repeated postal/PBF uploads or publisher explanations.",
+      "deferred": "Broader political/coverage review remains parked."
+    },
+    {
+      "name": "Devices and accessibility",
+      "agent": "Prepare the HTTPS URL, exact build, browser emulation evidence and short physical-device checklist.",
+      "human": "No physical-device report is required for active acceptance.",
+      "deferred": "Separate final physical-device checklist after Java integration."
+    },
+    {
+      "name": "Operator and version compatibility",
+      "agent": "Prepare build/source hashes, schema/version matrix, safe representative fixtures and rollback/migration results.",
+      "human": "Choose target geography/deployment, resource/traffic budget, retention window and supported versions; review the prepared matrix.",
+      "deferred": "Production publication is not implied by a temporary phone preview."
+    },
+    {
+      "name": "Identity and independent search judgments",
+      "agent": "Prepare the Java IdentityService/ApiGateway adapter, route and authority contracts under the revised P05 plan; retain independent search judgments in their existing scope.",
+      "human": "Code paths supplied; no repeat upload or immediate credential request. Deployment account-sharing, origins, session/MFA and resource decisions are recorded in OG05 HumanResponsibility.",
+      "deferred": "Runtime identity integration remains after the maps-stage review; independent English corpus follows its existing deferral."
+    }
+  ]
+}

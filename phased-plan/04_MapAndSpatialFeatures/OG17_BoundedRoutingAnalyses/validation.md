@@ -39,7 +39,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t009"></a>
 ### P12-T009 — Matrix cells retain source-target order and unreachable null
 
-**Status:** planned / not run. **Category:** happy_path. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R16, R21, U40.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T009/manifest.json). **Category:** happy_path. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R16, R21, U40.
 
 **Preconditions**
 
@@ -62,7 +62,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t010"></a>
 ### P12-T010 — Matrix bound at twenty-five by twenty-five and quota
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R21, R22, U40, U44.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T010/manifest.json). **Category:** boundary. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R21, R22, U40, U44.
 
 **Preconditions**
 
@@ -85,7 +85,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t011"></a>
 ### P12-T011 — Matrix coverage requires path proof
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R02, R21, U02, U40.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T011/manifest.json). **Category:** negative. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R02, R21, U02, U40.
 
 **Preconditions**
 
@@ -108,7 +108,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t012"></a>
 ### P12-T012 — Isochrone metrics geometry and contour ordering
 
-**Status:** planned / not run. **Category:** happy_path. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R13, R16, R21, U41.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T012/manifest.json). **Category:** happy_path. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R13, R16, R21, U41.
 
 **Preconditions**
 
@@ -131,7 +131,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t013"></a>
 ### P12-T013 — Isochrone coverage cannot be satisfied by visual clipping
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R02, R21, U02, U41.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T013/manifest.json). **Category:** negative. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R02, R21, U02, U41.
 
 **Preconditions**
 
@@ -154,7 +154,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t014"></a>
 ### P12-T014 — Isochrone resource and invalid-budget limits
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R21, R22, U41, U44.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T014/manifest.json). **Category:** boundary. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R21, R22, U41, U44.
 
 **Preconditions**
 
@@ -177,7 +177,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t015"></a>
 ### P12-T015 — Noisy trace matching remains continuous and versioned
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R18, R21, U35.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T015/manifest.json). **Category:** data_quality. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R18, R21, U35.
 
 **Preconditions**
 
@@ -200,7 +200,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t016"></a>
 ### P12-T016 — Trace point limit and cancellation
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R21, R22, U35, U44.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T016/manifest.json). **Category:** boundary. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R21, R22, U35, U44.
 
 **Preconditions**
 
@@ -223,7 +223,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t017"></a>
 ### P12-T017 — Simple stop ordering preserves stops and endpoint policy
 
-**Status:** planned / not run. **Category:** happy_path. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R16, R21, U34, U42.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T017/manifest.json). **Category:** happy_path. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R16, R21, U34, U42.
 
 **Preconditions**
 
@@ -246,7 +246,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t018"></a>
 ### P12-T018 — Stop ordering limits and unsupported fleet features
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R21, R22, U42.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T018/manifest.json). **Category:** negative. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R21, R22, U42.
 
 **Preconditions**
 
@@ -292,7 +292,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t031"></a>
 ### P12-T031 — Traffic and transit remain data-specific future gates
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P12. **Work:** P12-W03, P12-W06. **Coverage:** R16, R31, U32, U43.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T031/manifest.json). **Category:** negative. **Stable milestone:** P12. **Work:** P12-W03, P12-W06. **Coverage:** R16, R31, U32, U43.
 
 **Preconditions**
 
@@ -476,3 +476,16 @@ The full-scenario procedure statuses and source bodies above remain preserved.
 - [ ] Full source quality/admission, approved country coverage, DEM/coastline, national resources/builds and original/whole-unit/production acceptance.
 
 Native aggregate: `evidence/P13/combined-integration-runs/20261026T042849.422181Z/report.json`. This is engineering evidence; original scenario/package statuses are unchanged.
+
+
+## Current analysis-control engineering proof — 27 October 2026
+
+The existing 19-group native inventory passes with 90 prerequisite profile cases
+and 141 first-party TLS observations in `evidence/P12/analysis-runs/20261027T004203.058267Z/report.json`. Extended controlled-serving
+assertions cover identical expansion/contour protobuf policy, actual polygon and
+preference effects, compatible truck height and initial restricted-edge refusal,
+current withdrawal, empty-policy approximate matching, active-policy API/direct
+refusal and safe correlated diagnostics. The actual SIGTERM/teardown receipt is
+`evidence/P12/analysis-cancellation/20261027T004033.382258Z/report.json`. Current shared/final gate receipt: `evidence/P12/analysis-controls-final/20261027T004903.410789Z/report.json`. Original complete
+scenario procedures/statuses above remain unchanged; real source/DEM, production
+capacity, authenticated product, device and whole-unit acceptance remain open.

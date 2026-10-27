@@ -97,3 +97,116 @@ bindings. First positional-literal compile and duplicate-protobuf-registration
 failures are retained separately (041018/041451); CP-013 documents the reuse fix.
 No full original scenario, source/India/national/operator/production/whole-unit
 acceptance is advanced by these supporting checks.
+
+
+## Checklist reconciliation — 26 October 2026
+
+Direct user request: mark completed checklist steps and state actual remaining
+work. Reviewed this owner's plan, checklist, validation scope, prerequisite
+records and OG01's observed lessons, the shared CP-002/006/007/018/037 rules,
+current execution data, later owning receipts and the common 35-package review.
+The immutable baseline and every per-entry decision/proof hash are in
+`evidence/planning/checklist-reconciliation/20261026T171641.420963Z/`. This is document reconciliation,
+not newly executed application/engine/source/India/device acceptance.
+
+Unchecked owner entries change from 30 to 26. Existing
+checked history, original work/scenario IDs and full requirements are preserved.
+Completed bounded steps are checked with their actual retained proof; mixed rows
+separate done engineering from remaining full/product/deployment gates. Repeated
+historical scope limits stay as notes linked to the final unchecked unit review.
+Current remainder: Real DEM/source admission, essential unsupported controls in matching/isochrones, rated/deployed capacity and full authenticated product/original acceptance remain open. The three-second 25×25 target is verified only on the declared shared read-only tiny graph configuration.
+
+Coverage/reuse preflight: reuse existing proof records, frozen before/after
+checklists and the unchanged dashboard binary/JS; validate all 909 decisions,
+original assertion/checked-history preservation, exact evidence statuses/hashes,
+current model/cache/source counts and the three existing checklist/narrow browser
+cells. No new test suite, native maps build/import or whole-product rerun is
+needed. Selected commands, exact input/output hashes, outcomes and retained
+failures are recorded by the reconciliation verification receipt. Original
+package/scenario/unit status and maps-first/identity/source/production gates
+remain unchanged; no completion-only lessons file is due.
+
+Verification of this reconciliation passes at `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/verification/20261026T173924.167749Z/report.json`:
+all 909 ledger decisions, original assertion/status/checked-history preservation,
+evidence hashes/outcomes, eight existing focused Go race methods and all three
+selected checklist/narrow browser cells, contracts-check, repository guard and
+whitespace check. Runtime 36.334 seconds (browser 10.847 seconds); no skip, flake
+or automatic retry. The exact earlier seven-cell dashboard implementation proof
+is reused without relabelling its historical data/bytes. Live source counts are
+827 unchecked / 895 checked across 35 owners, with 69 original packages open.
+The final documentation/live closure is recorded in `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/report.json`.
+Initial apply and scope-note-reference failures remain separate. No original
+application scenario, phase, source admission or production gate advances.
+
+
+## Approved controls for matching and isochrones — 27 October 2026
+
+Dependency-ready P12-W03 continuation, retaining P09-W04 maps-slice prerequisites and every original gate. Shared pitfalls read: CP-001/002/005/006/009/017/018/020/023/028/033; actual OG01 lessons read. Existing native analysis/controls fixture, request/proof parsers and worker ownership reviewed. Nine-item work and mandatory coverage/runtime preflight: `evidence/P12/analysis-controls-development/20261026T200224.937398Z/preflight.json`. Extend the existing controlled-serving journey; no duplicate native fixture or new rendered UI. Current source/native proof will decide support, and unsupported rules must remain refused. Expected native/shared duration 5–11 minutes, serial to preserve resource isolation.
+
+
+### Native results, failures and exact scope
+
+The existing controlled-serving fixture now covers accepted-policy protobuf
+requests for both isochrone computations, with polygon exclusion geometry,
+preference expansion order, requested/approved truck height, compatible success,
+unsafe initial-edge refusal, current withdrawal and retained accepted-policy
+identity. It decodes actual captured native options and requires exact equality
+between expansion and contour inputs apart from action/dedupe flags. Ordinary
+controlled directions and matrices retain their original assertions. Matching
+remains approximate with empty policy and explicitly unavailable with active
+controls, including direct gate calls. No new analysis UI/product mount occurs.
+
+First failure `evidence/P12/analysis-runs/20261026T200348.285814Z/report.json`
+proved the pinned HMM matcher ignored an approved polygon. Restoring API refusal
+and adding the direct-gate guard corrected the unsupported-policy bypass; the
+next native run `evidence/P12/analysis-runs/20261026T200608.911915Z/report.json`
+passes its then-selected scope. The expanded truck proof first fails in
+`evidence/P12/analysis-runs/20261027T003614.157115Z/report.json`: native Dijkstra
+expands the initial low corridor despite approved height. Preserve the actual
+raw request/response and all six expanded source geometries. An independent
+source maxheight check now refuses that traversal before contour certification,
+using the existing conservative decimal-metre inventory parser. It does not
+clip, discard edges or invent a smaller successful contour. Compatible source
+geometry succeeds; unknown units/values cannot certify a proof. This is CP-040.
+
+Current native pass: `evidence/P12/analysis-runs/20261027T004203.058267Z/report.json`. It runs all 19 existing inventories, the
+90-case profile prerequisite and 141 TLS observations in 38.873 seconds total;
+the native test stage takes 5.755 seconds. The separate prior passing run
+`evidence/P12/analysis-runs/20261027T003802.811959Z/report.json` retains the same
+application behavior before runner-source snapshots were added. First-failure
+reports retain hashes, compiled binaries and captures; later runner passes also
+retain exact inert source snapshots. None is relabelled as a fresh full original
+scenario or actual-source acceptance.
+
+Coverage extension: `nativeControlledServing` and its existing
+`TestNativeBoundedAnalyses` owner reuse all fixtures, 90-case prerequisite and
+HTTP/native helpers. The telemetry privacy/fault test extends its existing
+finite-stage inventory. A distinct `scripts/analyses/cancellation_probe.py` is
+required for actual runner SIGTERM and resource teardown outside product/API
+contracts; it is not another feature journey. Actual cancellation passes in
+`evidence/P12/analysis-cancellation/20261027T004033.382258Z/report.json`: expected failed native child, no owned labelled containers/networks/
+volumes remain and all pre-existing containers survive. The runner records
+creation attempts before creation and uses the existing owned process-group
+supervisor. Failed evidence remains retained. An unmeasured SIGKILL/power failure
+remains an idle-cleanup responsibility.
+
+Shared lifecycle/CI and packaging selection: `evidence/P13/pool-regressions/20261027T004242.404433Z/report.json`. Expected two to six
+minutes; no changed web/DOM/browser inputs, so historical browser scopes retain
+their original bytes/limits and no fresh browser or physical-device result is
+claimed. Final current and historical integrity receipt: `evidence/P12/analysis-controls-final/20261027T004903.410789Z/report.json`.
+No original work-package/scenario is closed; no new human upload is required.
+
+Current shared gates pass: `evidence/P13/pool-regressions/20261027T004242.404433Z/report.json`. Lifecycle takes 155.547 seconds, packaging 7.481 seconds; all eight/five cases and current CI pass. Together with the 38.873-second native run this stays inside the preflight envelope. The final proof audit remains separate.
+
+First final audit `evidence/P12/analysis-controls-final/20261027T004348.991266Z/report.json` passed syntax/coverage/plan/contracts, then the repository size guard rejected STATE.json after a two-space JSON rewrite exceeded 10 MB. Restore its one-space representation with identical parsed contents and retain the failed receipt; no size policy is weakened. The next final attempt is separate.
+
+## 27 October 2026 — acceptance checkpoint, stopped by user
+
+P12-T009–T015/T017/T018 now have reviewed bounded-fixture receipts backed by 90 profile cases, 19 native inventories and 151 HTTPS observations. Actual source/DEM/product/UI/full isolation and production gates remain open. See `evidence/acceptance/session/20261027T033159.374242Z/HANDOFF.md`. Per-row statuses are recorded; final historical-proof/plan/execution integrity checks are pending. CP-001/002/006/009/018/023/033 apply. No unit closeout or completion-only lessons is claimed.
+
+## 27 October 2026 — trace-specific limits and cancellation
+
+Re-read common pitfalls and owning plan/checklist/validation, current prerequisite evidence and OG01 lessons. CP-001/002/006/017/018/023/028/033/040 apply. Existing0/1/5000/5001/timestamp trace assertions do not prove match cancellation: the existing held proxy applies only matrix. Extend the trace-limit case with a distinct match barrier, actual HTTP abort, explicit bounded release and recovered capacity, retaining separate-worker and every original uncertainty/coverage assertion. One existing19-inventory/90-profile native wrapper after search ends should take1–3minutes; same five capped workers/native deadlines and no new rendered match surface. Preflight: `evidence/acceptance/session/20261027T053759.450866Z/analysis-trace-preflight.json`. Exact binding, Java/source/India/rated/production and whole-unit acceptance remain separate.
+
+
+Verified combined native analysis/control run `evidence/P12/analysis-runs/20261027T081753.278051Z/report.json` passes all19 groups, actual worker stop/restart and90 profile prerequisite. Trace-specific transport cancellation/recovered native match, unsupported422 before native calls and real locked compiler503/independent route/recovery assertions pass. Original full package, Java, source/operator and production gates remain open.

@@ -22,3 +22,12 @@ Research completed with unresolved gates; no production source manifest was prom
 4. Acquire/review required coastline and approved country/coverage inputs before national cartographic/India acceptance. The local Bengaluru extent is a development bounding box.
 
 Machine-readable snapshots, HTTP outcomes, hashes and bounded fetch timings: [research report](../../../../evidence/P01/public-metadata-review/20261025T184940.011481Z/report.json). The direct official download refusal is retained beside that report in `official-directory-download.json`. Original uploads and source manifests remain unchanged.
+
+### Current obstacle recheck — 27 October 2026
+
+The same normal official static CSV request again returns403; public OpenCity
+CKAN metadata remains retrievable. Exact source/terms/version/checksum outputs
+requested above are still missing for admission. No additional human upload or
+credential is requested. Full catalogue/GODL text was not captured by the bounded
+1MiB snapshot; no complete terms applicability claim follows. Current receipt:
+`evidence/acceptance/session/20261027T093122.960964Z/source-negative-114034/report.json`.

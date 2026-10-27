@@ -1,5 +1,7 @@
 # 04 — Detailed delivery sequence
 
+**Scope amendment — 27 October 2026:** [Reuse existing Java identity and gateway](15-JAVA-IDENTITY-GATEWAY-REUSE.md). The P05 work table is revised in place; original IDs/dependencies remain. P05 historical acceptance does not establish Java integration.
+
 **Current schedule — 20 October 2026:** [Maps first; login and sessions last](13-MAPS-FIRST-EXECUTION.md).
 P05 and protected product integration are deferred until maps implementation
 finishes. The tables below retain stable deliverables and final acceptance;
@@ -93,11 +95,11 @@ Every phase produces an evidence index containing code commit, relevant dependen
 
 | Work ID | Deliverable and ordered work | Acceptance |
 |---|---|---|
-| P05-W01 | Configure OIDC/BFF sessions, privileged MFA and test identities | Login/logout/expiry/key rotation work; no tokens in URLs or browser persistent storage |
-| P05-W02 | Implement scopes, ownership/grants and separate publisher permissions | Viewer, editor A, editor B and publisher matrix passes |
-| P05-W03 | Add authorisation to API/tile/search/export/history/jobs and scoped machine-client access when needed | No alternate-path denial bypass; role query/browser identifier grants no private access; machine expiry/revocation tested |
-| P05-W04 | Add redacted audit/outbox events, CSRF/CORS and rate/payload controls | Mutations audit once; CSRF/token replay/oversize attempts fail appropriately |
-| P05-W05 | Verify revocation, inactive accounts, cache isolation and session failure UX | Removed grant takes effect on next server read; client clears private sources within defined refresh bound |
+| P05-W01 | Integrate existing Java IdentityService and ApiGateway with Maps browser sessions and trusted principals | Combined Java/Go login, logout, expiry, key rotation and privileged authentication work; no tokens in URLs or browser persistent storage |
+| P05-W02 | Map verified Java identities to existing Maps ownership, grants and separate publisher permissions | Java identity cannot self-grant Maps authority; viewer, editor A, editor B and publisher matrix passes with current resource grants |
+| P05-W03 | Integrate gateway identity with protected Maps API, tile, search, export, history, jobs and required machine access | Verified gateway identity and current Maps grants protect every representation; spoofed headers, direct access and expired or revoked machine credentials fail closed |
+| P05-W04 | Compose Java gateway controls with existing Maps audit, CSRF/CORS and operation limits | Java/Go trust and control owners are explicit; mutations audit once; CSRF, replay, origin and payload limits retain safe correlated failures |
+| P05-W05 | Verify combined Java identity/gateway and Maps revocation, account state, cache isolation and recovery | Java session or account revocation and current Maps grant revocation deny protected access; private UI clears within the defined bound while public maps remain available |
 
 **Exit gates:** AUTHZ mandatory-deny cases all pass before exposing mutations. **Recovery:** key/session invalidation and least-privilege config rollback; never disable authorisation to recover service. Public browsing can continue if login is unavailable, subject to public-read dependencies.
 

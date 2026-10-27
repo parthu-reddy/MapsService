@@ -1,5 +1,7 @@
 # Browser identity foundation (P05-W01)
 
+**Plan amendment — 27 October 2026:** the [Java reuse plan](../implementation-plan/15-JAVA-IDENTITY-GATEWAY-REUSE.md) replaces the production-provider direction with the existing Java IdentityService/ApiGateway. This page describes the retained Go OIDC/Keycloak engineering implementation and its historical fixtures, not a requirement to deploy a second provider. Preserve secure cookie/session/CSRF behavior when adapting the Java flow; revised integration is unverified.
+
 The Go edge uses `github.com/coreos/go-oidc/v3 v3.21.0` and
 `golang.org/x/oauth2 v0.36.0`. The isolated provider is native-arm64 Keycloak
 26.8.1 pinned by OCI manifest digest in `config/identity/toolchain.json`.

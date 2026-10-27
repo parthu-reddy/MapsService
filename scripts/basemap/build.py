@@ -19,6 +19,8 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/dev'))
+from owned_process import run as owned_run, install_cancellation
 FILES = {'source.osm', 'config.json', 'source-manifest.json', 'features.geojson'}
 
 def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -78,7 +80,7 @@ def build(bundle, output, platform='linux/arm64'):
     def call(stage, argv, timeout=30, required=True):
         started = now()
         try:
-            p = subprocess.run(argv,cwd=ROOT,capture_output=True,text=True,timeout=timeout)
+            p = owned_run(argv,cwd=ROOT,timeout=timeout)
             code, out, err = p.returncode, p.stdout, p.stderr
         except subprocess.TimeoutExpired as e:
             code, out, err = 124, e.stdout or '', 'Bounded command timed out'
@@ -171,6 +173,7 @@ def build(bundle, output, platform='linux/arm64'):
     return report
 
 def main():
+    install_cancellation()
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--bundle',type=Path,required=True); ap.add_argument('--output',type=Path,required=True)
     ap.add_argument('--platform',choices=['linux/arm64','linux/amd64'],default='linux/arm64')

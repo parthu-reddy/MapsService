@@ -37,6 +37,13 @@ test('streets and dark render licensed local scripts, sprites and seven-layer st
   await page.screenshot({path:info.outputPath('dark.png'),fullPage:true});
   for(const path of ['/glyphs/','NotoSansDevanagari-Regular.ttf','NotoSansKannada-Regular.ttf','/sprites/poi','/tiles/14/'])expect(audit.requests.some(r=>r.url.includes(path)&&r.status===200),path).toBe(true);
   expect(audit.requests.some(r=>r.url.includes('/glyphs/Noto%20Sans%20Regular')&&r.status===200)).toBe(true);
+  await page.getByRole('button',{name:'North and south fixture view',exact:true}).click();
+  await page.getByText('Rendered evidence',{exact:true}).click();
+  await expect.poll(async()=>{const v=JSON.parse(await page.locator('#observed').innerText());return v.rows['place-labels'].some((f:any)=>f.id==='osm:node:3');}).toBe(true);
+  const directional=JSON.parse(await page.locator('#observed').innerText()).rows['place-labels'];
+  const north=directional.find((f:any)=>f.id==='osm:node:3'),south=directional.find((f:any)=>f.id==='osm:node:1');expect(north.properties.name).toBe('Synthetic Corner');expect(south.properties.name).toBe('Synthetic City');
+  expect(Math.abs(north.geometry.coordinates[1]-12.9831477)).toBeLessThan(.00002);expect(Math.abs(south.geometry.coordinates[1]-12.974)).toBeLessThan(.00002);expect(north.screen.y).toBeLessThan(south.screen.y);expect(directional.filter((f:any)=>f.id==='osm:node:3')).toHaveLength(1);
+  await info.attach('north-south-rendered',{body:Buffer.from(JSON.stringify(directional,null,2)),contentType:'application/json'});
   expect(audit.errors).toEqual([]);
 });
 for(const resource of ['glyph','sprite','font'])test('missing '+resource+' is diagnosed and restored through Retry',async({page,context,audit})=>{

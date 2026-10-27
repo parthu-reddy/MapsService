@@ -1,14 +1,16 @@
 # OG05 — IdentityAndResourcePermissions
 
+**Scope amendment — 27 October 2026:** [Reuse the existing Java IdentityService and ApiGateway](../../../docs/implementation-plan/15-JAVA-IDENTITY-GATEWAY-REUSE.md). P05-W01–W05 now own integration and Maps permissions; duplicate provider/account/token/gateway construction is removed. Historical scoped passes remain retained; the revised Java path is unverified. The maps-first runtime schedule remains in force.
+
 **Scheduling decision — 20 October 2026:** remaining login/session/account work
 and product identity/permission integration are **deferred until core maps
 implementation finishes**. Follow [the maps-first schedule](../../../docs/implementation-plan/13-MAPS-FIRST-EXECUTION.md).
-Preserve W01–W05 locally verified results and evidence; full feature/scenario and
+Preserve historical W01–W05 locally verified results and evidence; full feature/scenario and
 whole-unit acceptance remain open. Do not resume this work merely because a maps
 task is blocked.
 
 
-**Type:** work_type. **Scope:** core. **Status:** implementation in progress; W01–W05 locally verified in shared engineering scope; feature adapters and whole-unit acceptance remain open. **Milestones:** P05.
+**Type:** work_type. **Scope:** core. **Status:** revised integration pending; old W01–W05 shared engineering is historical; Java integration, feature adapters and whole-unit acceptance remain open. **Milestones:** P05.
 
 ## Outcome and ownership
 
@@ -32,11 +34,11 @@ The complete earlier design, acceptance guidance and test context remain availab
 
 | Work ID | Deliverable and ordered work | Acceptance |
 |---|---|---|
-| P05-W01 | Configure OIDC/BFF sessions, privileged MFA and test identities | Login/logout/expiry/key rotation work; no tokens in URLs or browser persistent storage |
-| P05-W02 | Implement scopes, ownership/grants and separate publisher permissions | Viewer, editor A, editor B and publisher matrix passes |
-| P05-W03 | Add authorisation to API/tile/search/export/history/jobs and scoped machine-client access when needed | No alternate-path denial bypass; role query/browser identifier grants no private access; machine expiry/revocation tested |
-| P05-W04 | Add redacted audit/outbox events, CSRF/CORS and rate/payload controls | Mutations audit once; CSRF/token replay/oversize attempts fail appropriately |
-| P05-W05 | Verify revocation, inactive accounts, cache isolation and session failure UX | Removed grant takes effect on next server read; client clears private sources within defined refresh bound |
+| P05-W01 | Integrate existing Java IdentityService and ApiGateway with Maps browser sessions and trusted principals | Combined Java/Go login, logout, expiry, key rotation and privileged authentication work; no tokens in URLs or browser persistent storage |
+| P05-W02 | Map verified Java identities to existing Maps ownership, grants and separate publisher permissions | Java identity cannot self-grant Maps authority; viewer, editor A, editor B and publisher matrix passes with current resource grants |
+| P05-W03 | Integrate gateway identity with protected Maps API, tile, search, export, history, jobs and required machine access | Verified gateway identity and current Maps grants protect every representation; spoofed headers, direct access and expired or revoked machine credentials fail closed |
+| P05-W04 | Compose Java gateway controls with existing Maps audit, CSRF/CORS and operation limits | Java/Go trust and control owners are explicit; mutations audit once; CSRF, replay, origin and payload limits retain safe correlated failures |
+| P05-W05 | Verify combined Java identity/gateway and Maps revocation, account state, cache isolation and recovery | Java session or account revocation and current Maps grant revocation deny protected access; private UI clears within the defined bound while public maps remain available |
 
 ## Exact dependencies
 
@@ -75,15 +77,15 @@ Fixtures can support isolated engineering. They cannot establish real India data
 flowchart TD
     INPUT["Accepted prerequisite contracts and applicable fixtures"] --> READY{"Inputs, source rights and grants valid?"}
     READY -->|No| BLOCK["Record affected gate blocked; continue independent work"]
-    P05_W01["P05-W01: Configure OIDC/BFF sessions, privileged MFA and test identities"]
+    P05_W01["P05-W01: Integrate existing Java IdentityService and ApiGateway with Maps browser sessions and trusted principals"]
     READY -->|Yes| P05_W01
-    P05_W02["P05-W02: Implement scopes, ownership/grants and separate publisher permissions"]
+    P05_W02["P05-W02: Map verified Java identities to existing Maps ownership, grants and separate publisher permissions"]
     P05_W01 --> P05_W02
-    P05_W03["P05-W03: Add authorisation to API/tile/search/export/history/jobs and scoped machine-client access when needed"]
+    P05_W03["P05-W03: Integrate gateway identity with protected Maps API, tile, search, export, history, jobs and required machine access"]
     P05_W02 --> P05_W03
-    P05_W04["P05-W04: Add redacted audit/outbox events, CSRF/CORS and rate/payload controls"]
+    P05_W04["P05-W04: Compose Java gateway controls with existing Maps audit, CSRF/CORS and operation limits"]
     P05_W02 --> P05_W04
-    P05_W05["P05-W05: Verify revocation, inactive accounts, cache isolation and session failure UX"]
+    P05_W05["P05-W05: Verify combined Java identity/gateway and Maps revocation, account state, cache isolation and recovery"]
     P05_W03 --> P05_W05
     P05_W04 --> P05_W05
     P05_W05 --> CHECK["Run owned scenarios and participating regressions"]

@@ -50,7 +50,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t001"></a>
 ### P06-T001 — Each agreed basemap layer has decoded fixture content
 
-**Status:** planned / not run. **Category:** happy_path. **Stable milestone:** P06. **Work:** P06-W01. **Coverage:** R04, R06, U05, U06.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P06/scenarios/P06-T001/manifest.json). **Category:** happy_path. **Stable milestone:** P06. **Work:** P06-W01. **Coverage:** R04, R06, U05, U06.
 
 **Preconditions**
 
@@ -74,7 +74,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t002"></a>
 ### P06-T002 — Archive build repeat records reproducible input lineage
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P06. **Work:** P06-W01. **Coverage:** R03, R04, U05, U06.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P06/scenarios/P06-T002/manifest.json). **Category:** data_quality. **Stable milestone:** P06. **Work:** P06-W01. **Coverage:** R03, R04, U05, U06.
 
 **Preconditions**
 
@@ -122,7 +122,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t004"></a>
 ### P06-T004 — Valid empty tile is renderable rather than mistaken for corruption
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P06. **Work:** P06-W02. **Coverage:** R04, U05.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P06/scenarios/P06-T004/manifest.json). **Category:** boundary. **Stable milestone:** P06. **Work:** P06-W02. **Coverage:** R04, U05.
 
 **Preconditions**
 
@@ -146,7 +146,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t005"></a>
 ### P06-T005 — Dense tile preserves mandatory boundaries under declared limits
 
-**Status:** planned / not run. **Category:** performance. **Stable milestone:** P06. **Work:** P06-W01, P06-W06. **Coverage:** R04, R22, U06, U11, U44.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P06/scenarios/P06-T005/manifest.json). **Category:** performance. **Stable milestone:** P06. **Work:** P06-W01, P06-W06. **Coverage:** R04, R22, U06, U11, U44.
 
 **Preconditions**
 
@@ -170,7 +170,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t006"></a>
 ### P06-T006 — Dynamic SQL uses current committed data under prepared plans
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P06. **Work:** P06-W02. **Coverage:** R04, R15, U07, U31.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P06/scenarios/P06-T006/manifest.json). **Category:** data_quality. **Stable milestone:** P06. **Work:** P06-W02. **Coverage:** R04, R15, U07, U31.
 
 **Preconditions**
 
@@ -194,7 +194,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t007"></a>
 ### P06-T007 — XYZ and TMS addressing cannot invert the map
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P06. **Work:** P06-W02. **Coverage:** R04, R33, U05.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P06/scenarios/P06-T007/manifest.json). **Category:** compatibility. **Stable milestone:** P06. **Work:** P06-W02. **Coverage:** R04, R33, U05.
 
 **Preconditions**
 
@@ -218,7 +218,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t008"></a>
 ### P06-T008 — PMTiles byte ranges retain exact immutable offsets
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P06. **Work:** P06-W02. **Coverage:** R04, R33, U05.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P06/scenarios/P06-T008/manifest.json). **Category:** compatibility. **Stable milestone:** P06. **Work:** P06-W02. **Coverage:** R04, R33, U05.
 
 **Preconditions**
 
@@ -242,7 +242,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t009"></a>
 ### P06-T009 — Unsatisfiable and malformed ranges follow declared contract
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P06. **Work:** P06-W02. **Coverage:** R04, R33, U05.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P06/scenarios/P06-T009/manifest.json). **Category:** negative. **Stable milestone:** P06. **Work:** P06-W02. **Coverage:** R04, R33, U05.
 
 **Preconditions**
 
@@ -266,7 +266,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t010"></a>
 ### P06-T010 — MVT encoding negotiation does not double compress
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P06. **Work:** P06-W02. **Coverage:** R04, R33, U05.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P06/scenarios/P06-T010/manifest.json). **Category:** compatibility. **Stable milestone:** P06. **Work:** P06-W02. **Coverage:** R04, R33, U05.
 
 **Preconditions**
 
@@ -290,7 +290,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t011"></a>
 ### P06-T011 — Conditional asset request returns correct 304 identity
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P06. **Work:** P06-W02. **Coverage:** R04, R33, U05.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P06/scenarios/P06-T011/manifest.json). **Category:** compatibility. **Stable milestone:** P06. **Work:** P06-W02. **Coverage:** R04, R33, U05.
 
 **Preconditions**
 
@@ -314,7 +314,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t012"></a>
 ### P06-T012 — Independent second-origin client loads complete asset chain
 
-**Status:** planned / not run. **Category:** happy_path. **Stable milestone:** P06. **Work:** P06-W02, P06-W06. **Coverage:** R01, R04, R33, U01, U05.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P06/scenarios/P06-T012/manifest.json). **Category:** happy_path. **Stable milestone:** P06. **Work:** P06-W02, P06-W06. **Coverage:** R01, R04, R33, U01, U05.
 
 **Preconditions**
 
@@ -362,7 +362,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t014"></a>
 ### P06-T014 — Public Martin catalogue exposes no private sources or credentials
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P06. **Work:** P06-W02. **Coverage:** R01, R14, R33, U01, U30.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P06/scenarios/P06-T014/manifest.json). **Category:** security. **Stable milestone:** P06. **Work:** P06-W02. **Coverage:** R01, R14, R33, U01, U30.
 
 **Preconditions**
 
@@ -386,7 +386,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t015"></a>
 ### P06-T015 — Styles and required Indian scripts render from local assets
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P06. **Work:** P06-W03. **Coverage:** R01, R05, R30, U01, U06, U10.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P06/scenarios/P06-T015/manifest.json). **Category:** compatibility. **Stable milestone:** P06. **Work:** P06-W03. **Coverage:** R01, R05, R30, U01, U06, U10.
 
 **Preconditions**
 
@@ -410,7 +410,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t016"></a>
 ### P06-T016 — Missing glyph or sprite shows explicit recoverable failure
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P06. **Work:** P06-W03. **Coverage:** R01, R05, U01, U10.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P06/scenarios/P06-T016/manifest.json). **Category:** recovery. **Stable milestone:** P06. **Work:** P06-W03. **Coverage:** R01, R05, U01, U10.
 
 **Preconditions**
 

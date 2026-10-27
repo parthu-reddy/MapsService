@@ -31,7 +31,7 @@ def main():
     passwords = {name:secrets.token_hex(32) for name in ['operator','migrator','spatial','routing','martin']}
     env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off',
                GOPATH=str(ROOT/'.tools/go-path'), GOCACHE=str(ROOT/'.tools/go-cache'),
-               CGO_ENABLED='0', GOOS='linux', GOARCH='arm64', GOFLAGS='-mod=readonly')
+               CGO_ENABLED='0', GOOS='linux', GOARCH='arm64', GOMAXPROCS='2', GOFLAGS='-mod=readonly -p=2')
     go = str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go')
     commands, errors = [], []
     started = client_started = False
@@ -115,7 +115,7 @@ def main():
         if any('--- PASS: TestNativeAreaGeometry/'+name+' (' not in output for name in geometry_cases):
             raise ValueError('Missing required geometry case')
         report['integration_cases_passed']=geometry_cases
-        revision_cases=['CanonicalSaveSnapshotMetricsAndAtomicEffects','LostReceiptReplayBodyConflictOperationAndActorScopes','MissingStaleETagAndExplicitTypedReplacement','ConcurrentDifferentEditsOneCommit','ArchiveRestoreHistoryAndCurrentDiscovery','CoversBoundaryHoleInteriorIslandAndAmbiguousMatches','CurrentGrantsControlHistoryExportAndReplay','ValidationFailureCancelledWriteAndRollback','RevocationSerializesBeforeAndAfterSaveAndReplay','ImmutableSQLHeadsOriginalDraftsAndRoleIsolation','OriginalDraftLifecycleNeverBecomesValidated','DurableRecoverySeedAndPoolRelease']
+        revision_cases=['CanonicalSaveSnapshotMetricsAndAtomicEffects','LostReceiptReplayBodyConflictOperationAndActorScopes','MissingStaleETagAndExplicitTypedReplacement','ConcurrentDifferentEditsOneCommit','ArchiveRestoreHistoryAndCurrentDiscovery','CoversBoundaryHoleInteriorIslandAndAmbiguousMatches','CurrentGrantsControlHistoryExportAndReplay','ValidationFailureCancelledWriteAndRollback','SavedCoverageCorpusAtomicRejectionAndOrientation','RevocationSerializesBeforeAndAfterSaveAndReplay','ImmutableSQLHeadsOriginalDraftsAndRoleIsolation','OriginalDraftLifecycleNeverBecomesValidated','DurableRecoverySeedAndPoolRelease']
         if any('--- PASS: TestNativeAreaRevisions/'+name+' (' not in output for name in revision_cases):
             raise ValueError('Missing required saved revision case')
         report['revision_cases_passed']=revision_cases
@@ -159,6 +159,11 @@ def main():
         report['inputs_sha256']=inputs_before
         if inputs_before!={str(p.relative_to(ROOT)):sha(p) for p in inputs}:
             errors.append('Inputs changed during execution; proof invalid');report['outcome']='failed'
+        report['status']='passed' if not errors and report.get('outcome')=='passed_area_revisions' else 'failed'
+        if report['status']=='passed':
+            import shutil
+            shutil.rmtree(runtime)
+            report['successful_owned_runtime_removed']=True
         report['source_sha256']=originals
         report['artifacts_sha256']={p.name:sha(p) for p in run.iterdir() if p.is_file()}
         (run/'report.json').write_text(json.dumps(report,indent=2)+'\n')

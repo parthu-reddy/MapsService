@@ -15,6 +15,7 @@ import (
 	"mapsservice.local/maps/internal/metadata"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -248,5 +249,111 @@ func runEnrichment(t *testing.T, ctx context.Context, s Store, admin *pgx.Conn, 
 		if pool.Stat().AcquiredConns() != 0 {
 			t.Fatal("pool leak")
 		}
+	})
+	t.Run("EnrichmentExactPartialPointDirectionAndDisagreement", func(t *testing.T) {
+		publish := func(key string, req Request, attrs, source, from, to string) access.Receipt {
+			t.Helper()
+			selected, e := s.CreateSection(ctx, a, key+"-section", resolve(t, c, req))
+			if e != nil {
+				t.Fatal(e)
+			}
+			doc, e := metadata.DecodeRecord(strings.NewReader(fmt.Sprintf(`{"schema_version":1,"subject_kind":"road_section","subject_id":%q,"subject_revision":"1","attributes":%s,"sources":[%q],"valid_from":%q,"valid_to":%q}`, selected.ResourceID, attrs, source, from, to)))
+			if e != nil {
+				t.Fatal(e)
+			}
+			r, e := s.PutMetadata(ctx, a, "", key+"-record", 0, doc)
+			if e != nil {
+				t.Fatal(e)
+			}
+			r, e = s.PublishMetadata(ctx, a, r.ResourceID, key+"-publish", 1, true)
+			if e != nil {
+				t.Fatal(e)
+			}
+			return r
+		}
+		find := func(p Path, id string) *metadata.Projection {
+			t.Helper()
+			after := ""
+			for page := 0; page < 5; page++ {
+				out, e := s.Enrich(ctx, nil, p, at, after)
+				if e != nil {
+					t.Fatal(e)
+				}
+				for _, row := range out.Items {
+					if row.ID == id {
+						return &row
+					}
+				}
+				if !out.Truncated {
+					return nil
+				}
+				if out.NextAfter == "" || out.NextAfter == after {
+					t.Fatal("invalid continuation")
+				}
+				after = out.NextAfter
+			}
+			t.Fatal("bounded fixture pages exceeded")
+			return nil
+		}
+		from, to := "2026-10-21T00:00:00Z", "2026-10-22T00:00:00Z"
+		req := request(c, Span{bigEdge, 250000, 750000})
+		partial := publish("scope-partial-exact", req, `{"scope":"partial"}`, "partial-oracle", from, to)
+		for _, test := range []struct {
+			span     Span
+			want     bool
+			from, to int
+		}{
+			{Span{bigEdge, 500000, 1000000}, true, 500000, 750000},
+			{Span{bigEdge, 750000, 1000000}, false, 0, 0},
+			{Span{bigEdge, 0, 250000}, false, 0, 0},
+			{Span{"9007199254740994", 1000000, 0}, false, 0, 0},
+			{Span{"6", 1000000, 0}, false, 0, 0},
+		} {
+			row := find(path(c, test.span), partial.ResourceID)
+			if (row != nil) != test.want {
+				t.Fatal("partial identity leakage", test.span)
+			}
+			if row != nil && (len(row.Matches) != 1 || row.Matches[0].From != test.from || row.Matches[0].To != test.to) {
+				t.Fatal("partial intersection changed")
+			}
+		}
+		req.Direction = "both"
+		both := publish("scope-direction-both", req, `{"scope":"same carriageway only"}`, "direction-oracle", from, to)
+		reverse := find(path(c, Span{"9007199254740994", 1000000, 0}), both.ResourceID)
+		if reverse == nil || len(reverse.Matches) != 1 || reverse.Matches[0].From != 750000 || reverse.Matches[0].To != 250000 {
+			t.Fatal("reverse orientation changed")
+		}
+		if find(path(c, Span{"6", 1000000, 0}), both.ResourceID) != nil {
+			t.Fatal("parallel carriageway inherited note")
+		}
+		req = request(c, Span{bigEdge, 500000, 500000})
+		req.Scope = "point"
+		point := publish("scope-point-zero-radius", req, `{"scope":"point"}`, "point-oracle", from, to)
+		for _, test := range []struct {
+			span Span
+			want bool
+		}{
+			{Span{bigEdge, 499999, 500001}, true}, {Span{bigEdge, 500000, 1000000}, true},
+			{Span{bigEdge, 0, 500000}, false}, {Span{bigEdge, 499998, 499999}, false},
+			{Span{bigEdge, 0, 400000}, false}, {Span{"5", 0, 1000000}, false},
+		} {
+			row := find(path(c, test.span), point.ResourceID)
+			if (row != nil) != test.want {
+				t.Fatal("zero-radius point expanded", test.span)
+			}
+			if row != nil && (len(row.Matches) != 1 || row.Matches[0].From != 500000 || row.Matches[0].To != 500000) {
+				t.Fatal("point interval expanded")
+			}
+		}
+		req = request(c, Span{bigEdge, 250000, 750000})
+		first := publish("scope-disagree-source-a", req, `{"closed":true}`, "independent-source-alpha", "2026-10-20T00:00:00Z", "2026-10-23T00:00:00Z")
+		second := publish("scope-disagree-source-b", req, `{"closed":false}`, "independent-source-beta", from, to)
+		for _, test := range []struct{ id, value, source, from string }{{first.ResourceID, "true", "independent-source-alpha", "2026-10-20T00:00:00Z"}, {second.ResourceID, "false", "independent-source-beta", from}} {
+			row := find(path(c, Span{bigEdge, 500000, 1000000}), test.id)
+			if row == nil || !strings.Contains(row.DocumentJSON, `"closed":`+test.value) || !strings.Contains(row.DocumentJSON, test.source) || !strings.Contains(row.DocumentJSON, test.from) {
+				t.Fatal("disagreement/provenance overwritten")
+			}
+		}
+		t.Log("published exact partial/zero-radius/half-open/reverse/carriageway and independent conflicting provenance oracles passed")
 	})
 }

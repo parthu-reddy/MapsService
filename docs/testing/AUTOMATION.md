@@ -1,5 +1,7 @@
 # Repeatable validation and E2E automation
 
+**Java identity/gateway reuse — 27 October 2026:** existing Keycloak-specific tests remain historical protocol coverage. For the revised integration, inspect/reuse the Java service suites plus Maps domain/recovery/hosting tests and add combined-path assertions only where missing. OIDC-only callback checks are conditional; the [reuse plan](../implementation-plan/15-JAVA-IDENTITY-GATEWAY-REUSE.md) defines retained outcomes. No Java integration pass is inferred from either project independently.
+
 The user requested automation on 2026-10-19: do not repeat work that can be
 automated. This applies to agents resuming any phase in either plan. The plans
 and their execution trackers remain separate; this rule activates no optional

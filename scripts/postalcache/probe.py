@@ -6,17 +6,21 @@ import hashlib
 import io
 import json
 import os
+import signal
 import secrets
 import subprocess
 import sys
 
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/dev'))
+from owned_process import install_cancellation,run as owned_run
 sys.path.insert(0,str(ROOT/'tools'))
 from source_intake import ingest
 
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 
 def main():
+    install_cancellation()
     stamp=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
     run=ROOT/'evidence/P07/cache-runs'/stamp
     runtime=ROOT/'.tools/P07/cache'/stamp
@@ -31,7 +35,7 @@ def main():
     go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go')
     report=dict(started_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),commands=[],errors=[],
                 scope='Actual Go public postal API over HTTPS and real PostGIS with P04 intake/staging of tiny self-authored sources. Actual authenticated Valkey cache, signed cursor, bounded inline pages, cache/database stop/restart and serving-snapshot switch. No rendered journey, actual India admission, rights, active publication or production capacity.',production_ready=False)
-    paths=[Path(__file__),ROOT/'scripts/postalcache/update_contract.py',ROOT/'Makefile',ROOT/'deploy/Caddyfile.production.example',ROOT/'tools/source_intake.py',ROOT/'contracts/schemas/source-manifest.schema.json',ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json']
+    paths=[Path(__file__),ROOT/'scripts/dev/owned_process.py',ROOT/'scripts/postalcache/update_contract.py',ROOT/'Makefile',ROOT/'deploy/Caddyfile.production.example',ROOT/'tools/source_intake.py',ROOT/'contracts/schemas/source-manifest.schema.json',ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json']
     for d in ['internal/postal','internal/spatial','internal/ingestion','internal/platform/database','internal/platform/httpapi','internal/platform/server','internal/platform/readiness','cmd/maps-spatial']:
         paths += [p for p in (ROOT/d).rglob('*') if p.suffix in {'.go','.sql'}]
     paths += [ROOT/'docs/development/POSTAL-API.md', ROOT/'contracts/openapi/maps-v1.json',ROOT/'scripts/postal/check_contract.mjs',ROOT/'deploy/cache-health.sh',ROOT/'apps/web/package-lock.json', *list((ROOT/'tests/fixtures/postal').glob('*.json'))]
@@ -45,22 +49,28 @@ def main():
                 import time
                 stdout=run/(name+'.live.stdout');stderr=run/(name+'.live.stderr')
                 with stdout.open('w') as out_file,stderr.open('w') as err_file:
-                    process=subprocess.Popen(args,cwd=ROOT,env=custom_env or env,text=True,stdout=out_file,stderr=err_file)
+                    process=subprocess.Popen(args,cwd=ROOT,env=custom_env or env,text=True,stdout=out_file,stderr=err_file,start_new_session=True)
                     deadline=time.monotonic()+timeout;completed=set()
-                    while process.poll() is None and time.monotonic()<deadline:
-                        for action in ['cache-down','cache-up','database-down','database-up']:
-                            if action not in completed and (results/(action+'.request')).exists():
-                                service='cache' if action.startswith('cache') else 'database'
-                                argv=base+(['stop','--timeout','1',service] if action.endswith('down') else ['up','--detach','--wait','--wait-timeout','20',service])
-                                call('control-'+action,argv,timeout=25)
-                                (results/(action+'.done')).write_text('completed');completed.add(action)
-                        time.sleep(.05)
-                    if process.poll() is None:process.kill();process.wait();raise subprocess.TimeoutExpired(args,timeout)
-                    code=process.returncode
+                    try:
+                        while process.poll() is None and time.monotonic()<deadline:
+                            for action in ['cache-down','cache-up','database-down','database-up']:
+                                if action not in completed and (results/(action+'.request')).exists():
+                                    service='cache' if action.startswith('cache') else 'database'
+                                    argv=base+(['stop','--timeout','1',service] if action.endswith('down') else ['up','--detach','--wait','--wait-timeout','20',service])
+                                    call('control-'+action,argv,timeout=25)
+                                    (results/(action+'.done')).write_text('completed');completed.add(action)
+                            time.sleep(.05)
+                        if process.poll() is None:raise subprocess.TimeoutExpired(args,timeout)
+                        code=process.returncode
+                    finally:
+                        if process.poll() is None:
+                            os.killpg(process.pid,signal.SIGTERM)
+                            try:process.wait(timeout=5)
+                            except subprocess.TimeoutExpired:os.killpg(process.pid,signal.SIGKILL);process.wait(timeout=3)
                 out,err=stdout.read_text(),stderr.read_text()
                 report['dependency_controls']=sorted(completed)
             else:
-                p=subprocess.run(args,cwd=ROOT,env=custom_env or env,text=True,capture_output=True,timeout=timeout)
+                p=owned_run(args,cwd=ROOT,env=custom_env or env,timeout=timeout)
                 out,err,code=p.stdout,p.stderr,p.returncode
         except subprocess.TimeoutExpired as e:
             out=e.stdout or '';out=out.decode() if isinstance(out,bytes) else out
@@ -136,6 +146,10 @@ def main():
         if report['inputs_sha256']!={str(p.relative_to(ROOT)):sha(p) for p in paths}:report['errors'].append('inputs changed during run')
         report.update(finished_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),original_source_sha256=sources)
         if report['errors']:report['status']='failed'
+        if report['status']=='passed':
+            import shutil
+            shutil.rmtree(runtime)
+            report['successful_owned_runtime_removed']=True
         report['artifacts_sha256']={str(p.relative_to(run)):sha(p) for p in run.rglob('*') if p.is_file()}
         (run/'report.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps(dict(evidence=str(run.relative_to(ROOT)),status=report['status'],errors=report['errors']),indent=2))

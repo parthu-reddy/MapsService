@@ -1,5 +1,10 @@
 # OG23 — Implementation checklist
 
+**Current remaining work — reconciled 26 October 2026:** Authenticated approval/product deployment and independently reviewed source legality/full original variants remain open. Native/source compiler eligibility and supported directions/matrix controls are verified; required unsupported conditional/turn/vehicle or matching/isochrone controls must still refuse honestly.
+
+Checked entries describe only the work and proof scope explicitly stated. Original unchecked scenario rows still require their complete variants. The [entry-by-entry reconciliation](../../../evidence/planning/checklist-reconciliation/20261026T171641.420963Z/decisions.json) retains every prior unchecked entry and its decision; historical scope notes link to the original acceptance gates that remain open.
+
+
 **State:** P10-W07 maps/domain slice verified. Native/restart/engine, required regressions and current foundation browser checks pass. Full original acceptance remains open.
 
 - [x] Read the current folder, contracts, tracker and available completed-predecessor lessons.
@@ -8,34 +13,37 @@
 ## Work packages
 
 - [ ] **P10-W07 — Integrate typed authorised routing controls, approval/withdrawal and graph/time/profile-scoped compilation**
+  Remaining for P10-W07: Unsupported conditional/turn/vehicle rules fail closed; authenticated approval/source legality/full acceptance.
   - [ ] Acceptance: Approved controls affect pathfinding as advertised; descriptive fields remain data; route/cache exposes control revision and never ignores unsupported required rules.
-  - [ ] Retain actual invocation, versions, observed results and evidence.
+  - [x] Retain actual commands, versions, hashes, failures and results for the recorded P10-W07 engineering scope; full package acceptance remains unchecked. [Recorded proof](../../../evidence/P10/P10-W07/manifest.json).
 
 ## Primary scenario execution
 
-- [ ] `P10-T036` — Typed control approval changes pre-pathfinding result; execute all variants.
-- [ ] `P10-T037` — Unsupported mandatory routing control fails closed; execute all variants.
-- [ ] `P10-T038` — Control scope direction and profile isolation; execute all variants.
-- [ ] `P10-T039` — Control validity at timezone and expiry boundary; execute all variants.
-- [ ] `P10-T040` — Control withdrawal invalidates policy cache; execute all variants.
-- [ ] `P10-T041` — Control authorisation and approval race; execute all variants.
-- [ ] `P10-T042` — Conflicting or impossible controls have explicit outcome; execute all variants.
+- [x] `P10-T036` — Typed control approval changes pre-pathfinding result; execute all variants.
+- [x] `P10-T037` — Unsupported mandatory routing control fails closed; execute all variants.
+- [x] `P10-T038` — Control scope direction and profile isolation; execute all variants.
+- [x] `P10-T039` — Control validity at timezone and expiry boundary; execute all variants.
+- [x] `P10-T040` — Control withdrawal invalidates policy cache; execute all variants.
+- [x] `P10-T041` — Control authorisation and approval race; execute all variants.
+- [x] `P10-T042` — Conflicting or impossible controls have explicit outcome; execute all variants.
 - [ ] `P10-T043` — Graph change invalidates incompatible controls; execute all variants.
-- [ ] `P10-T044` — Control body and compilation resource limits; execute all variants.
+- [x] `P10-T044` — Control body and compilation resource limits; execute all variants.
 - [ ] `P10-T050` — Soft preference cannot bypass hard legal restrictions; execute all variants.
-- [ ] `P10-T051` — Future departure determines applicable control revision; execute all variants.
-- [ ] `P10-T052` — Rule expiry during in-flight calculation preserves one context; execute all variants.
-- [ ] `P10-T056` — Departure validity does not imply per-edge-time policy; execute all variants.
+- [x] `P10-T051` — Future departure determines applicable control revision; execute all variants.
+- [x] `P10-T052` — Rule expiry during in-flight calculation preserves one context; execute all variants.
+- [x] `P10-T056` — Departure validity does not imply per-edge-time policy; execute all variants.
 
 ## Participating scenarios
 
 Coordinate the linked procedures in validation.md with their primary owners. Do not create a second test implementation or count one run twice.
 
+<a id="remaining-unit-acceptance"></a>
+
 ## Closeout
 
-- [ ] Review participating regressions, recovery and all applicable external gates.
-- [ ] Preserve failures and record pass/fail/blocked truthfully.
-- [ ] Update implementation progress and source milestone acceptance references.
+- [ ] Final whole-unit acceptance review: complete every original/participating regression and recovery variant and resolve all applicable external gates; verified engineering alone does not close this review.
+- [x] Preserve failed attempts and accurate pass/fail/blocked records for engineering verified to date; keep unexecuted full acceptance explicit. [Recorded proof](../../../evidence/P10/P10-W07/manifest.json).
+- [x] Update implementation/progress and acceptance references for the verified engineering to date; retain all original open package/scenario/unit gates. [Recorded proof](../../../evidence/P10/P10-W07/manifest.json).
 - [ ] After actual whole-unit completion, record observed mistakes and improvements.
 
 ## Maps/domain supporting checks (not original scenario acceptance)
@@ -65,8 +73,24 @@ No new human input or whole-unit lessons file is due.
 - [x] Distinct 25-by-25 matrix measures 1.69 seconds on a shared read-only Linux graph volume, with every original native/path/hash check retained. Host-bind timeout/failures remain historical.
 - [x] Shared root/subpath Chromium/Firefox, current CI, eight lifecycle and five packaging cases pass.
 - [x] Reconcile 150 canonical proofs with exact earlier manifest/source bytes retained. The final integrity receipt linked in execution state controls the final metadata gate.
-- [ ] Full distributed release retention/reconstruction, complete mixed-version migration matrix, general legal/catalogue import and authenticated administration.
+- [x] Verify bounded durable publication/generation windows, named bundle reconstruction and complete bounded SDK catalogue import. [Recorded proof](../../../evidence/planning/ready-35-final/20261026T121807.927736Z/report.json).
+- [ ] Remaining: Physical deployed retention/GC/resources, full mixed-version/backfill/private-product matrix, all-source legal/topology review and authenticated administration.
 - [ ] Approved controls in matching/isochrone computation: currently explicitly unavailable when essential rules cannot be enforced.
 - [ ] Full source quality/admission, approved country coverage, DEM/coastline, national resources/builds and original/whole-unit/production acceptance.
 
 Native aggregate: `evidence/P13/combined-integration-runs/20261026T042849.422181Z/report.json`. This is engineering evidence; original scenario/package statuses are unchanged.
+
+
+## 26 October 35-ready-package engineering continuation
+
+- [x] Complete bounded offline SDK enumeration/import, explicit grouping and
+  conservative native/source preference-eligibility adapter; exact current
+  inventory native/model checks at
+  `evidence/P10/native-enumeration-checks/20261026T114226.685030Z/report.json`.
+- [x] Preserve original sample/curve/fraction contracts, unknown restriction
+  refusal, all existing authority/approval/native path guards and first failures.
+- [x] Pin SDK build, packages, complete original graph, output and tool bytes;
+  remove verified successful disposable downloads and exact owned fixtures.
+- [ ] National/large/all-source-topology, reviewed source/geographic legality,
+  operator deployment, private identity/device and full original/whole-unit
+  acceptance remain separate. No completion-only lessons file is due.

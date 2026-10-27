@@ -1,5 +1,8 @@
 # OG25 — ClientAccessibilityAndCompatibility
 
+**Active scope clarification — 27 October 2026:** physical Android/iPhone/GPU/native assistive observations below are historical pending work moved to the separate final checklist by amendment16. Active browser/mobile and keyboard/focus procedures use the stated pinned profiles; product/Java/source/operator gates remain. Current reviewed scenario receipts are in validation.md; this note does not close any work package.
+
+
 **Type:** work_type. **Scope:** core. **Status:** in progress; bounded English maps client engineering verified, full original/device/product acceptance open. **Milestones:** P12.
 
 ## Outcome and ownership

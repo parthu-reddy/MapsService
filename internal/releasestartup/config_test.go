@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"log/slog"
+	"mapsservice.local/maps/internal/regionalmap"
 	"os"
 	"path/filepath"
 	"strings"
@@ -36,6 +37,43 @@ func TestStartupConfigurationAndPrivateFailure(t *testing.T) {
 		}
 	}
 	c.Analysis = nil
+	previousBundle := c
+	c.Retained = map[string]Config{strings.Repeat("a", 64): previousBundle}
+	retained, _ := json.Marshal(c)
+	if _, err := decode(retained); err != nil {
+		t.Fatal("valid bounded retained bundle refused", err)
+	}
+	for _, mutate := range []func(*Config){
+		func(c *Config) { c.Retained["wrong"] = previousBundle },
+		func(c *Config) {
+			p := previousBundle
+			p.DatabaseFile = "/different/dsn"
+			c.Retained[strings.Repeat("a", 64)] = p
+		},
+		func(c *Config) {
+			p := previousBundle
+			p.PublicURL = "https://other.example/"
+			c.Retained[strings.Repeat("a", 64)] = p
+		},
+		func(c *Config) {
+			p := previousBundle
+			p.Retained = map[string]Config{}
+			c.Retained[strings.Repeat("a", 64)] = p
+		},
+		func(c *Config) {
+			for _, h := range []string{"b", "c", "d"} {
+				c.Retained[strings.Repeat(h, 64)] = previousBundle
+			}
+		},
+	} {
+		v := c
+		v.Retained = map[string]Config{strings.Repeat("a", 64): previousBundle}
+		mutate(&v)
+		if v.validate() == nil {
+			t.Fatal("unsafe/unbounded retained bundle accepted")
+		}
+	}
+	c.Retained = nil
 	for name, raw := range map[string][]byte{"duplicate": append([]byte(`{"mode":"production",`), raw[1:]...), "unknown": append([]byte(`{"unexpected":true,`), raw[1:]...), "trailing": append(append([]byte{}, raw...), []byte("{}")...), "oversized": bytes.Repeat([]byte(" "), 32769), "null": []byte("null")} {
 		t.Run(name, func(t *testing.T) {
 			if _, err := decode(raw); err == nil {
@@ -87,5 +125,25 @@ func TestStartupConfigurationAndPrivateFailure(t *testing.T) {
 	var entry map[string]any
 	if json.Unmarshal(sink.Bytes(), &entry) != nil || entry["operation"] != "public_startup" || entry["stage"] != "database_configuration" || entry["run_id"] == "" || entry["duration_seconds"] == nil || entry["error_kind"] != "context_unavailable" {
 		t.Fatalf("incomplete safe log: %s", sink.String())
+	}
+}
+
+func TestRegionalModeIsLocalAndDisjoint(t *testing.T) {
+	c := Config{Version: 1, Mode: "regional_development", Listen: "127.0.0.1:8810", PublicURL: "http://127.0.0.1:8810/", WebDirectory: "/web", Regional: &regionalmap.Config{Directory: "/regional", ManifestSHA256: strings.Repeat("a", 64), GraphURL: "http://127.0.0.1:8811", SearchURL: "http://127.0.0.1:8812"}}
+	raw, _ := json.Marshal(c)
+	if _, e := decode(raw); e != nil {
+		t.Fatal(e)
+	}
+	preview := c
+	preview.PublicURL = "https://owned-preview.trycloudflare.com/"
+	if preview.validate() != nil {
+		t.Fatal("explicit HTTPS preview refused")
+	}
+	for _, mutate := range []func(*Config){func(c *Config) { c.Mode = "production" }, func(c *Config) { c.Listen = "0.0.0.0:8810" }, func(c *Config) { c.PublicURL = "http://maps.example/" }, func(c *Config) { c.DatabaseFile = "/private/dsn" }, func(c *Config) { c.GraphEngineURL = "http://other:8002" }, func(c *Config) { c.Regional = nil }} {
+		copy := c
+		mutate(&copy)
+		if copy.validate() == nil {
+			t.Fatal("unsafe or mixed regional configuration accepted")
+		}
 	}
 }

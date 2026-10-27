@@ -35,12 +35,14 @@ adapters and the four-connection database pool. `/healthz` reports liveness and
 `/readyz` rechecks the existing complete public-context readiness contract.
 The public host has no identity, publishing, resource-editing or fixture routes.
 
-Only explicit `"mode":"engineering"` is supported: current map/search/coverage
-decoders accept synthetic engineering bundles. Production mode refuses; this
-entry point does not admit real sources or change a production active release.
-Real-source adapters, distributed reconstruction/retention and production
-deployment remain separate work. The original opt-in examples below remain
-available at their historical scope.
+The existing `"mode":"engineering"` configuration retains its bounded synthetic
+adapters. The separate loopback-only `"mode":"regional_development"` configuration
+now composes a sealed real-source Bengaluru development bundle through the same
+Go entry point and ordinary workspace. See [the functional regional guide](REGIONAL-FUNCTIONAL-BATCH.md)
+and `config/regional-release.example.json`. It uses a read-only local registry,
+not production source admission/publication tables. Production mode refuses.
+Distributed reconstruction/retention and production deployment remain separate
+work. The original opt-in examples below retain their historical scope.
 
 Reusable native/process/browser verification:
 
@@ -278,3 +280,65 @@ PIN/explicit-coordinate search reuses the same verified postal store and binding
 Public UI proof uses separately authored synthetic postal geometry and the existing actual native engines. The original exact postal graph builder computes the fixture relations; no rounded shared-edge value is used as a canonical oracle. Actual Bengaluru pipeline evidence remains separately inactive and does not become source admission or a public release.
 
 Postal cursor signatures use a purpose-derived HMAC key from the configured private root key. The same release's opaque neighbour continuation survives an actual process restart; discovery and postal signing purposes remain distinct. The existing startup fixture captures page one before restart and requests the remaining corner page afterward. No private key bytes are logged or placed in configuration JSON.
+## Durable serving windows and named bundles — 26 October 2026
+
+Configured engineering hosts now derive serving eligibility from the existing
+durable publish/revert journal under the publication singleton lock. The active
+pointer, unique ordered publication revisions, exact candidate review generation
+and database clock determine the remaining window. Warm alone cannot publish a
+candidate. Expiry, rejection/readmission and process restart cannot renew an old
+publication; a fresh explicit publication is required. Corrupt/unavailable journal
+reads fail closed with safe correlated `release_retention` diagnostics.
+
+`retained` is an optional map from complete release SHA-256 to a complete
+engineering startup configuration. Each child uses the same listener/public URL,
+web directory, database credential file and cursor-key file; nested maps refuse.
+At most three named entries plus an unnamed active fallback can warm. List the
+current and prepared/previous bundles by hash to support a live switch followed
+by restart without rewriting the configuration. Startup selects the active hash's
+named bundle before loading descriptors, and independently verifies every other
+configured bundle against its own durable manifest and actual native adapters.
+An admitted prepared bundle stays unservable until an explicit publication.
+
+The primary fields remain the active fallback for existing configurations.
+Retained bundles must stay present/healthy while configured; the host never
+substitutes current artifacts for missing old ones. Remove an expired bundle from
+configuration at the operator's controlled drain/restart boundary to release its
+resources. The pool's explicit Retire also checks the durable window and local
+in-flight drain before closing its own adapters. Neither operation deletes source
+artifacts, registry history or user data. Physical artifact GC, production storage
+reservation, deployment routing and full operator acceptance remain separate.
+
+The existing startup composition now verifies prewarm-before-publication refusal,
+a live switch, named active selection despite an unusable fallback path, four
+old-service pins after actual process restart, expiry across repeated restarts,
+corrupt journal rejection, readmission fencing and explicit revert. The two sets
+share real native component bytes and have different complete manifest hashes;
+the earlier independent G1/G2 test retains changed-graph path evidence.
+
+
+## Prior/current application compatibility
+
+`python3 scripts/releasecomposition/probe.py --startup --analyses` now mounts the
+retained prior compiled host and its exact prior browser bundle read-only, with a
+separately hash-verified prior bundle for `/maps-service/`. Current and prior
+processes check graph, tiles, search, postal geometry/neighbours and private-path
+refusal on one durable registry. The owned fixture switches the browser-facing
+proxy explicitly between the two processes; the identical existing live journey
+then checks rendering, search/detail/directions, postal style/retry, revocation
+and credential omission against each actual web build. The fixture retains the
+prior process until all browser cells finish. Public/native/runtime endpoints
+are unchanged; this selector is compiled only into the test fixture.
+
+This is bounded compatibility on the shared engineering schema/artifacts. It does
+not establish all deployed product versions, destructive backfills, private
+identity flows, operator deployment, physical devices or production admission.
+
+
+Retirement also holds the durable publication singleton through its local
+in-flight check and adapter close (`Store.WhileRetirable`). This prevents a
+concurrent publisher changing eligibility between expiry lookup and close. A
+real SQL barrier in the native fixture verifies that serialization and cancelled
+publication has no effect. A durable registry that cannot supply this fence
+refuses retirement. Callbacks are trusted bounded local resource cleanup; they
+must not publish or delete user/source data.

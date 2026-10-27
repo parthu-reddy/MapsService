@@ -8,7 +8,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"math"
+	"net/http"
 	"net/http/httptest"
 	"os"
 	"strings"
@@ -18,6 +20,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/platform/database"
+	"mapsservice.local/maps/internal/platform/httpapi"
+	"mapsservice.local/maps/internal/platform/server"
 	"mapsservice.local/maps/internal/postal"
 	"mapsservice.local/maps/internal/postalgraph"
 	"mapsservice.local/maps/internal/spatial"
@@ -110,6 +114,59 @@ func TestNativeRelations(t *testing.T) {
 			t.Error("retain results")
 		}
 	}()
+	// Trusted fixed principals exercise the candidate transport only. Product
+	// authentication and private adapters remain separate Java integration work.
+	var diagnostics bytes.Buffer
+	defer func() {
+		if err := os.WriteFile("/results/spatial-telemetry.jsonl", diagnostics.Bytes(), 0600); err != nil {
+			t.Error("retain safe telemetry")
+		}
+		if !bytes.Contains(diagnostics.Bytes(), []byte("spatial_relation_analysis")) || bytes.Contains(diagnostics.Bytes(), []byte("77.001")) || bytes.Contains(diagnostics.Bytes(), []byte("SELECT ")) {
+			t.Error("missing safe stage or sensitive spatial telemetry")
+		}
+	}()
+	httpRaw := func(parent context.Context, who Actor, raw []byte) (Page, error) {
+		h := CandidateHandler(analyzer, func(*http.Request) Actor { return who })
+		s := httptest.NewTLSServer(server.HandlerWithTelemetry("spatial", h, nil, httpapi.NewTelemetry("spatial", &diagnostics)))
+		defer s.Close()
+		req, _ := http.NewRequestWithContext(parent, "POST", s.URL+"/api/v1/spatial/relations", bytes.NewReader(raw))
+		req.Header.Set("Content-Type", "application/json")
+		response, err := s.Client().Do(req)
+		if err != nil {
+			if parent.Err() != nil {
+				return Page{}, parent.Err()
+			}
+			return Page{}, err
+		}
+		defer response.Body.Close()
+		body, err := io.ReadAll(response.Body)
+		if err != nil {
+			return Page{}, err
+		}
+		if response.Header.Get("Cache-Control") != "no-store" {
+			t.Error("analysis cache policy")
+		}
+		measurements = append(measurements, map[string]any{"http_status": response.StatusCode, "request_sha256": digest(raw), "request_bytes": len(raw), "response": json.RawMessage(body)})
+		if response.StatusCode != 200 {
+			var failure httpapi.ErrorEnvelope
+			if json.Unmarshal(body, &failure) != nil || failure.Error.RequestID == "" {
+				t.Error("uncorrelated spatial problem")
+			}
+			return Page{}, &Issue{response.StatusCode, failure.Error.Code}
+		}
+		var page Page
+		if json.Unmarshal(body, &page) != nil {
+			t.Fatal("invalid spatial page")
+		}
+		return page, nil
+	}
+	analyzeHTTP := func(parent context.Context, who Actor, q Request) (Page, error) {
+		raw, err := json.Marshal(q)
+		if err != nil {
+			return Page{}, err
+		}
+		return httpRaw(parent, who, raw)
+	}
 	fromWKT := func(wkt string) json.RawMessage {
 		return json.RawMessage(scalar(`SELECT public.ST_AsGeoJSON(public.ST_GeomFromText($1,4326),17,0)`, wkt))
 	}
@@ -125,6 +182,31 @@ func TestNativeRelations(t *testing.T) {
 	if e != nil || json.Unmarshal(raw, &oracle) != nil {
 		t.Fatal("frozen oracle")
 	}
+	t.Run("HTTPAdmissionGrammarAndByteLimits", func(t *testing.T) {
+		raw, _ := json.Marshal(request())
+		for _, n := range []int{ByteLimit - 1, ByteLimit, ByteLimit + 1} {
+			body := append(append([]byte{}, raw...), bytes.Repeat([]byte(" "), n-len(raw))...)
+			_, err := httpRaw(ctx, actor, body)
+			if n <= ByteLimit && err != nil {
+				t.Fatal(n, err)
+			}
+			if n > ByteLimit {
+				wantIssue(t, err, 413, "PAYLOAD_TOO_LARGE")
+			}
+		}
+		_, err := httpRaw(ctx, Actor{}, []byte(`{"actor":"admin"}`))
+		wantIssue(t, err, 401, "AUTHENTICATION_REQUIRED")
+		_, err = httpRaw(ctx, Actor{"unapproved", false}, raw)
+		wantIssue(t, err, 403, "FORBIDDEN")
+		for _, body := range [][]byte{append(raw, []byte(` {}`)...), []byte(`{"crs":"EPSG:4326","crs":"EPSG:3857"}`)} {
+			_, err = httpRaw(ctx, actor, body)
+			wantIssue(t, err, 400, "MALFORMED_REQUEST")
+		}
+		q := request()
+		q.CRS = "EPSG:3857"
+		_, err = analyzeHTTP(ctx, actor, q)
+		wantIssue(t, err, 400, "UNSUPPORTED_CRS")
+	})
 	t.Run("ExactCorpusBothDirectionsAndIndependentMetrics", func(t *testing.T) {
 		for _, c := range oracle.Cases {
 			t.Run(c.ID, func(t *testing.T) {
@@ -133,7 +215,7 @@ func TestNativeRelations(t *testing.T) {
 					q.Target.Geometry = fromWKT(pair[0])
 					q.Candidates[0].Geometry = fromWKT(pair[1])
 					q.Inline = true
-					page, e := analyzer.Analyze(ctx, actor, q)
+					page, e := analyzeHTTP(ctx, actor, q)
 					if c.Expected == "INVALID_GEOMETRY" {
 						if c.ID == "wrong_geometry_kind" {
 							wantIssue(t, e, 400, "MALFORMED_REQUEST")
@@ -189,7 +271,9 @@ func TestNativeRelations(t *testing.T) {
 		must(`INSERT INTO spatial.postal_codes VALUES($1,$2,'active',true,true)`, release, code)
 		must(`INSERT INTO spatial.postal_boundaries VALUES($1,$2,ARRAY[$2],public.ST_Multi(public.ST_GeomFromText($3,4326)))`, release, code, wkt)
 	}
-	if _, e = postalgraph.Build(ctx, admin, release); e != nil {
+	must(`INSERT INTO spatial.postal_codes VALUES($1,'000003','active',true,false)`, release)
+	graphBefore, e := postalgraph.Build(ctx, admin, release)
+	if e != nil {
 		t.Fatal(e)
 	}
 	selection := func() Request {
@@ -202,7 +286,7 @@ func TestNativeRelations(t *testing.T) {
 	t.Run("ReleasePinnedFiniteSelectionAndCursorIsolation", func(t *testing.T) {
 		q := selection()
 		original, _ := json.Marshal(q)
-		one, e := analyzer.Analyze(ctx, actor, q)
+		one, e := analyzeHTTP(ctx, actor, q)
 		if e != nil || one.Next == nil || one.Total != 2 || one.Returned != 1 || one.Results[0].ID != "000001" {
 			t.Fatal(one, e)
 		}
@@ -211,27 +295,35 @@ func TestNativeRelations(t *testing.T) {
 			t.Fatal("caller mutated")
 		}
 		q.Cursor = *one.Next
-		two, e := analyzer.Analyze(ctx, actor, q)
+		two, e := analyzeHTTP(ctx, actor, q)
 		if e != nil || two.Next != nil || two.Results[0].ID != "000002" || two.Context != one.Context {
 			t.Fatal(two, e)
 		}
-		_, e = analyzer.Analyze(ctx, Actor{"approved-fixture-B", true}, q)
+		_, e = analyzeHTTP(ctx, Actor{"approved-fixture-B", true}, q)
 		wantIssue(t, e, 409, "RELEASE_MISMATCH")
 		q.Target.Geometry = fromWKT(oracle.Cases[1].B)
-		_, e = analyzer.Analyze(ctx, actor, q)
+		_, e = analyzeHTTP(ctx, actor, q)
 		wantIssue(t, e, 409, "RELEASE_MISMATCH")
+		q = selection()
+		q.Selection.Codes = nil
+		_, e = analyzeHTTP(ctx, actor, q)
+		wantIssue(t, e, 422, "TOO_COMPLEX")
+		q = selection()
+		q.Selection.Codes = []string{"*"}
+		_, e = analyzeHTTP(ctx, actor, q)
+		wantIssue(t, e, 400, "MALFORMED_REQUEST")
 		q = selection()
 		q.Selection.Boundary = "00000000-0000-4000-8000-000000000702"
-		_, e = analyzer.Analyze(ctx, actor, q)
+		_, e = analyzeHTTP(ctx, actor, q)
 		wantIssue(t, e, 409, "RELEASE_MISMATCH")
 		q = selection()
-		q.Selection.Codes = []string{"999999"}
-		_, e = analyzer.Analyze(ctx, actor, q)
+		q.Selection.Codes = []string{"000003"}
+		_, e = analyzeHTTP(ctx, actor, q)
 		wantIssue(t, e, 404, "GEOMETRY_UNAVAILABLE")
 		q = selection()
 		q.Cursor = *one.Next
 		must(`UPDATE spatial.postal_sources SET source_sha256=repeat('b',64) WHERE release_id=$1 AND role='boundaries'`, release)
-		_, e = analyzer.Analyze(ctx, actor, q)
+		_, e = analyzeHTTP(ctx, actor, q)
 		wantIssue(t, e, 409, "RELEASE_MISMATCH")
 		must(`UPDATE spatial.postal_sources SET source_sha256=repeat('a',64) WHERE release_id=$1`, release)
 		noSynthetic, _ := New(pool, bytes.Repeat([]byte{2}, 32), false)
@@ -251,7 +343,7 @@ func TestNativeRelations(t *testing.T) {
 			geometry, _ := json.Marshal(map[string]any{"type": "Polygon", "coordinates": [][][2]float64{points}})
 			q := request()
 			q.Candidates[0].Geometry = geometry
-			page, e := analyzer.Analyze(ctx, actor, q)
+			page, e := analyzeHTTP(ctx, actor, q)
 			if total <= VertexLimit && e != nil {
 				t.Fatal(total, e)
 			}
@@ -269,7 +361,7 @@ func TestNativeRelations(t *testing.T) {
 			g, _ := json.Marshal(map[string]any{"type": "MultiPolygon", "coordinates": polys})
 			q := request()
 			q.Candidates[0].Geometry = g
-			_, e := analyzer.Analyze(ctx, actor, q)
+			_, e := analyzeHTTP(ctx, actor, q)
 			if n <= PartLimit && e != nil {
 				t.Fatal(n, e)
 			}
@@ -287,7 +379,7 @@ func TestNativeRelations(t *testing.T) {
 			g, _ := json.Marshal(map[string]any{"type": "Polygon", "coordinates": rings})
 			q := request()
 			q.Candidates[0].Geometry = g
-			_, e := analyzer.Analyze(ctx, actor, q)
+			_, e := analyzeHTTP(ctx, actor, q)
 			if n <= HoleLimit && e != nil {
 				t.Fatal(n, e)
 			}
@@ -301,7 +393,7 @@ func TestNativeRelations(t *testing.T) {
 			for i := 0; i < n; i++ {
 				q.Candidates = append(q.Candidates, Shape{fmt.Sprintf("candidate%d", i), json.RawMessage(polygon)})
 			}
-			page, e := analyzer.Analyze(ctx, actor, q)
+			page, e := analyzeHTTP(ctx, actor, q)
 			if n <= CandidateLimit && (e != nil || page.Total != n || page.Returned != 1) {
 				t.Fatal(n, e)
 			}
@@ -324,7 +416,7 @@ func TestNativeRelations(t *testing.T) {
 				child, stop = context.WithTimeout(ctx, 200*time.Millisecond)
 			}
 			done := make(chan error, 1)
-			go func() { _, e := analyzer.Analyze(child, actor, selection()); done <- e }()
+			go func() { _, e := analyzeHTTP(child, actor, selection()); done <- e }()
 			until := time.Now().Add(time.Second)
 			observed := false
 			for time.Now().Before(until) {
@@ -359,7 +451,7 @@ func TestNativeRelations(t *testing.T) {
 			if scalar(`SELECT count(*)::text FROM pg_stat_activity WHERE application_name='owned-relations-probe' AND state<>'idle'`) != "0" {
 				t.Fatal("orphan computation")
 			}
-			if _, e = analyzer.Analyze(ctx, actor, request()); e != nil {
+			if _, e = analyzeHTTP(ctx, actor, request()); e != nil {
 				t.Fatal("capacity not recovered", e)
 			}
 			measurements = append(measurements, map[string]any{"deadline": deadline, "cancel_to_end_ms": time.Since(at).Milliseconds(), "orphan_queries": 0})
@@ -379,8 +471,43 @@ func TestNativeRelations(t *testing.T) {
 		baseline := scalar(`SELECT json_agg(s)::text FROM (SELECT id,revision,public.ST_AsEWKB(geom) FROM spatial.engineering_fixtures ORDER BY id)s`)
 		q := request()
 		q.Candidates[0].ID = "000002"
-		if _, e = analyzer.Analyze(ctx, actor, q); e != nil {
+		if _, e = analyzeHTTP(ctx, actor, q); e != nil {
 			t.Fatal(e)
+		}
+		diagnosticCounts := map[string]int{}
+		for _, c := range oracle.Cases {
+			if c.Expected != "PROXIMITY_DIAGNOSTIC" && c.Expected != "OVERLAP_DEFECT" {
+				continue
+			}
+			q := request()
+			q.Target.Geometry = fromWKT(c.A)
+			q.Candidates[0].Geometry = fromWKT(c.B)
+			q.Candidates[0].ID = "000002"
+			page, err := analyzeHTTP(ctx, actor, q)
+			if err != nil {
+				t.Fatal(err)
+			}
+			diagnosticCounts[c.Expected]++
+			want := c.Expected
+			if want == "PROXIMITY_DIAGNOSTIC" {
+				want = "DISJOINT"
+			}
+			if page.Results[0].Relation != want {
+				t.Fatal("diagnostic upgraded canonical relation")
+			}
+		}
+		if diagnosticCounts["PROXIMITY_DIAGNOSTIC"] == 0 || diagnosticCounts["OVERLAP_DEFECT"] == 0 {
+			t.Fatal("incomplete diagnostic corpus")
+		}
+		rebuilt, err := postalgraph.Build(ctx, admin, release)
+		if err != nil || rebuilt.ResultSHA256 != graphBefore.ResultSHA256 || rebuilt.CanonicalSHA256 != graphBefore.CanonicalSHA256 {
+			t.Fatal("same-input rebuild changed exact graph", err)
+		}
+		uncached, _ := postal.New(pool, release, true)
+		fresh, err := uncached.NeighborPage(ctx, "000001", postal.PageOptions{Limit: 1})
+		freshJSON, _ := json.Marshal(fresh)
+		if err != nil || !bytes.Equal(beforeJSON, freshJSON) {
+			t.Fatal("uncached exact answer changed after diagnostics/rebuild", err)
 		}
 		after, e := store.NeighborPage(ctx, "000001", postal.PageOptions{Limit: 1})
 		afterJSON, _ := json.Marshal(after)
@@ -407,12 +534,12 @@ func TestNativeRelations(t *testing.T) {
 		measurements = append(measurements, map[string]any{"official_answer_sha256": digest(beforeJSON), "official_cache_writes_unchanged": true, "canonical_ewkb_preserved": true, "unrelated_fixture_preserved": true})
 	})
 	t.Run("TrustedActorAdmissionAndHTTPRouteStaysUnmounted", func(t *testing.T) {
-		_, e := analyzer.Analyze(ctx, Actor{}, request())
+		_, e := analyzeHTTP(ctx, Actor{}, request())
 		wantIssue(t, e, 401, "AUTHENTICATION_REQUIRED")
 		q := request()
 		q.Candidates = nil
 		q.Selection = &Selection{Source: "areas", Codes: []string{"A-private"}}
-		_, e = analyzer.Analyze(ctx, Actor{"B", true}, q)
+		_, e = analyzeHTTP(ctx, Actor{"B", true}, q)
 		wantIssue(t, e, 404, "SOURCE_UNAVAILABLE")
 		w := httptest.NewRecorder()
 		spatial.Handler().ServeHTTP(w, httptest.NewRequest("POST", "/api/v1/spatial/relations", strings.NewReader(`{"actor":"admin"}`)))

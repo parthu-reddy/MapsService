@@ -855,3 +855,504 @@ input/artifact hashes and measurement commands belong to
 `evidence/maintenance/performance-review/20261026T061650.488330Z/report.json`.
 No original package/scenario/unit/India/device/operator/production status advances;
 no completion-only lessons file is due. CP-033 records this reusable observation.
+
+
+## Work atlas supporting tooling — 26 October 2026
+
+Direct user request: dependency/status UI for every item, with active jobs by
+session. Applicable pitfalls: CP-002/006/007/009/010/018/023/033/035. Read the
+OG04 plan/checklist/validation, OG01 observed prerequisite lessons and automation
+preflight. Existing maps-core-review and pinned browser/owned-process helpers
+were reviewed; the new dashboard tests cover a distinct read-model/HTTP/rendered
+journey and session ownership contract. No native map suite duplication.
+
+The loopback Go/TypeScript dashboard includes every main-plan package, original
+scenario, feature and requirement, with owner/checklist/validation links. It
+preserves original dependencies and displays maps-only overrides separately.
+Recorded local proof never becomes full acceptance. Source gates propagate
+through the original graph. Readiness labels are planning guidance; inspect the
+owner before selecting remaining work. The older completion review is explicitly
+dated beside newer shared receipts. The research supplement stays separate.
+
+Job tracking is read-only: explicit chat/package registration, unique instance,
+per-second supervisor heartbeat, fifteen-second stale cutoff and final outcome.
+Optional host observations expose executable names/resource usage, no command
+arguments or environment. Missing ps/lsof permissions preserve registered-job
+visibility; unregistered ownership is unknown. Codex chat activity is the
+separate timestamped app snapshot (up to 50 recent plus pinned), not a live app
+connection. The wrapper retires its owned process group on normal cancellation;
+fixture cancellation receipts remain distinct from successful verification.
+
+Observed failures: standalone TypeScript initially collided with DOM globals;
+explicit module scope fixes the compiler error. The initial sandbox browser
+launch and process cleanup were denied; the separate authorised local run owns
+its fixtures and exact failed listener cleanup is retained. A decorative arrow
+changed an evidence link's exact accessible name; explicit labels fix that
+without weakening the browser assertion. First attempts remain at
+`evidence/P03/work-dashboard/20261026T094719.336702Z` and
+`evidence/P03/work-dashboard/20261026T094853.018642Z`.
+
+Final verification: evidence/P03/work-dashboard/20261026T100248.367287Z/report.json (20.001 s),
+five Go race tests, TypeScript/build, all three selected browser cells,
+contracts-check and repository guard. The explicit unavailable-process/stale-PID
+regression also passes at `evidence/P03/dashboard-heartbeat-tests/20261026T095511.322237Z/report.json`.
+Cleanup: `evidence/P03/work-dashboard-cleanup/20261026T095403.380929Z/report.json` retires only the
+first failed listener after exact executable/port confirmation and verifies
+8810/8820 remain healthy. No Docker fixture or large data build was created.
+No full native/physical-device/source/India/production or OG04 acceptance is
+claimed. UI usage and the preflight/reuse/runtime decision are in
+`docs/development/WORK-DASHBOARD.md`; reusable verification is
+`python3 scripts/implementation/verify_work_dashboard.py`.
+
+Final graph-fit review lowered the zoom minimum to permit fitting every column
+inside narrower panes; the existing rendered journey now independently checks
+scroll width against viewport width. All three browser cells and the complete
+small selected verification pass on final source at `evidence/P03/work-dashboard/20261026T100248.367287Z/report.json`. Final supporting
+metadata/service receipt: `evidence/P03/work-dashboard-final/20261026T100400.310431Z/report.json`.
+
+## 26 October — work board reviewed engineering and remaining gates
+
+User requested the board reflect the completed independent engineering review.
+Read OG04 plan/checklist/validation, OG01 observed lessons, automation and current
+source/tests; applicable CP-002/006/007/009/010/018/023/035. Existing dashboard
+projection tested prerequisite readiness but ignored ready_35_engineering and the
+reviewed per-package results. Its Can progress counter therefore stayed 35.
+Extend the existing read model and browser journey to consume explicit reviewed
+scope, show remaining acceptance beside current results, and expose the latest
+review receipt. Do not change package/scenario/dependency/source acceptance or
+claim the original package is complete. Missing/invalid review evidence must
+never silently become completed engineering. Preserve the previous review bytes.
+
+Coverage/reuse: extend existing readiness, inventory/freshness Go methods for
+explicit review, invalid/stale/duplicate IDs and source-cache refresh. Extend the
+same rendered graph/list/scenario/activity journey with independent expected
+review counts, filtering, current result and remaining gate/evidence assertions.
+Keep its existing original dependencies, scenarios, source restrictions, jobs,
+no-console-error, full inventory and narrow-layout checks. Existing three cells
+(Chromium/Firefox desktop, Chromium narrow), pinned strict TypeScript, focused
+Go race, contracts-check/repository guard; expected 1–2 minutes plus compilation.
+No native map-engine or application change warrants a wider regression. Own and
+retire test services; replace only the verified dashboard listener on 8820 after
+passing, preserving the map on 8810. Exact baseline/hashes and attempts are in
+`evidence/P03/work-dashboard-review/`.
+
+Verified `evidence/P03/work-dashboard/20261026T123952.405426Z/report.json`:
+six Go race methods (including seven invalid-review subcases), strict TypeScript/
+Go build, all three existing browser cells, contracts-check and repository guard
+pass in 22.514 seconds. Screenshot review confirms 35 reviewed engineering scopes,
+0 prerequisite-ready independent items, 35 awaiting gates and visible current
+result/remaining requirements. No browser failures/skips/flakes or retries.
+
+Only verified listener PID 79756 (exact executable/cwd/port) was drained. The
+updated dashboard is running on 8820 with explicit job/session ownership; the map
+on 8810 remains ready. Live API counts, served asset hashes, original state/
+checkpoint/tracker/source byte preservation and snapshots belong to
+`evidence/P03/work-dashboard-review/20261026T123706.640352Z/`.
+Original canonical proofs have no live inputs among the actually changed
+files; their historical closure is reused rather than rehashed across the entire
+repository. The prior ready-35 assessment remains in the previous session's
+hashed final-sources snapshot and this correction's baseline. Explicit new
+per-row scope fields do not mark any original acceptance complete.
+
+## 26 October — source receipts, responsibility projection and phone preview preflight
+
+User requests accurate documents/board for already-provided publisher information,
+HTTPS iPhone access via TryCloudflare, and mobile/tablet browser use. The prior
+board/notes conflated missing uploads with agent/reviewer validation; the latest
+Kaggle version-1 byte confirmation, Department of Posts PDF and directory resource
+identity already exist. Reuse those receipts and the existing regional admin-tag/
+polygon assembly proofs. No data re-download/parse, national build or source
+admission. Record provided inputs, remaining agent validation, reviewer/operator
+choices and deliberately deferred work separately. CP-002/006/007/009/010/018/023/
+026/027/028/033/037 apply. Preserve historical exact-byte inputs before editing
+canonical-linked human records; keep original statuses, commands and acceptance.
+
+Four related parts: source-document reconciliation, board source/owner projection,
+HTTPS-only configured public origin plus owned Quick Tunnel preview, and browser/
+physical-device instructions. Reuse the existing public map bundle and native
+engines; run a second loopback-only preview listener, preserving 8810 and the
+local-only board. Current Cloudflare docs confirm temporary public HTTPS URLs
+for development. Pin/download official cloudflared bytes with release SHA-256.
+Keep tunnel/application lifecycle owned and log classified stage/correlation/
+elapsed failures, without credentials or personal location history.
+
+Extend existing regional configuration/bootstrap and startup tests for explicit
+HTTPS origins, rejected malformed/plaintext origins and unchanged loopback native
+endpoints. Extend the existing regional journey for secure origin and no mixed/
+loopback asset/API requests; select Chromium/Firefox desktop and the existing
+Pixel/iPhone emulated profiles plus tablet emulation. These device cells exercise
+new user-requested responsive paths; emulation does not satisfy physical Safari/
+GPS/VoiceOver acceptance. Extend existing dashboard tests for receipt/deferred
+labels and owner actions. Expected 1–3 minutes focused/build/board plus 2–5 minutes
+for five sequential remote map browser cells; network setup separately bounded.
+No native engine rebuild or broad data regression is justified for origin/config
+and read-model changes. Preserve first failures and exact source/browser/tool/
+bundle evidence; use one final affected shared gate after final source changes.
+
+The first HTTPS five-profile run preserves three passes, one WebKit iPhone
+failure and one not-run tablet cell at
+`evidence/P13/phone-preview-checks/20261026T144803.423158Z/report.json`.
+The iPhone profile received matching attribution bytes but lost the MIME charset
+through Playwright route.fulfill. Pinned coreBundle WebKit implementation derives
+its replay MIME using contentType.split(';')[0]. A direct WebKit HTTPS fetch
+independently verifies matching SHA-256, exact text/plain; charset=utf-8 and a
+secure context. Keep production verification unchanged. The HTTPS-only fixture
+now continues real browser transport and observes bounded response bytes directly,
+retaining credential/pin/hash/no-external-origin assertions and all journey steps.
+Network attachments use retained files to avoid the initial JSON reporter's
+Invalid string length failure. Rerun all five profiles because the recorder path
+changed, without treating the earlier three results as fresh direct-transport proof.
+
+The first historical-preservation audit refused a concurrently edited OG02
+implementation record; no canonical rewrite was applied. Retain that failure and
+rerun after records/source are frozen. The first local restore/preview attempts
+predated Docker readiness; they remain separate from successful current startup.
+All five Docker containers from the user's screenshot were started after exact
+owner/loopback-port/read-only-mount inspection; the three Martin catalogs respond.
+
+The first direct HTTPS run
+`evidence/P13/phone-preview-checks/20261026T145808.184946Z/report.json`
+reaches the full Chromium journey, then correctly catches the test's controlled
+503 transport outage in its expanded response audit. The legacy forward recorder
+did not observe that explicitly injected response. Mark only that owned fault
+with x-maps-fixture-fault=transport-outage, assert exactly one 503 with exact '{}'
+body separately, and retain strict release/contract pin assertions for every
+actual service response. Failed screenshot/video/trace and full response bytes
+are retained. This changes test evidence classification, not product behavior.
+
+Direct capture was then corrected to start header/body reads concurrently and
+settle the audit before its assertions, preserving exact bytes rather than racing
+browser resource eviction. The bounded Chromium diagnostic at
+`evidence/P13/phone-preview-checks/20261026T150308.655209Z/report.json` records no
+capture errors, but observes broad Canara Bank search returning ten other real
+branches before the exact fixture branch. Independent current API checks show
+Canara Bank Jayanagar includes the unchanged osm:node:307414664 expected target.
+Use that distinguishing locality; keep exact expected ID/canonical geometry and
+1.29 km native route untouched. This is fixture query disambiguation, not a search
+ranking acceptance change. Run Chromium + WebKit iPhone first, then the remaining
+three profiles on identical source bytes rather than rerun already-passing cells.
+
+Chromium completes the full direct HTTPS journey at
+`evidence/P13/phone-preview-checks/20261026T150458.638924Z/report.json`.
+Its WebKit iPhone cell completes the route/search/map assertions, then flags the
+new no-overflow assertion immediately after portrait restoration. WebKit layout
+and map resize settle asynchronously. The final assertion now polls the same
+strict width condition for at most five seconds after rotation rather than
+sampling immediately, and retains measured viewport/document widths. No product
+CSS, width/overflow acceptance or physical-device gate is altered. A five-profile
+current-source rerun determines whether this is measurement timing or a persistent
+layout problem; a failure remains a failure until that evidence exists.
+
+The iPhone overflow persists after the bounded layout wait in
+`evidence/P13/phone-preview-checks/20261026T151826.790401Z/report.json`;
+Android passes in that same selective run. A direct diagnostic measures a
+390-pixel viewport and 398-pixel document: only the top map-version banner
+extends to x=398. It reuses map-notice outside .workspace, so its relative
+position inherits left:8px without the workspace's width constraint. Give this
+banner its own release-notice class with automatic offsets, margin and wrapping;
+retain all controls, source text, strict width condition and map overlay styles.
+Current strict web build passes. Build the phone preview into its own web folder
+and restart only its owned supervisor; native/local map/board and retained
+Martin previews stay running. The temporary hostname changes on restart.
+
+The current shared CI (239 race methods), eight lifecycle and five packaging
+cases passed before this small React-class/CSS correction. All Go inputs remain
+unchanged; retain that proof's executed web-source snapshots and supplement with
+the current strict web build and full HTTPS browser/device matrix. Another broad
+native lifecycle run adds no risk coverage for this two-file layout change.
+Final source preservation must run only after these source/record edits freeze;
+the second audit also correctly refused a fixture edit during hashing, applying
+no canonical rewrite. Both failed audits remain retained.
+
+Final HTTPS proof passes at
+`evidence/P13/phone-preview-checks/20261026T152707.364258Z/report.json`:
+five of five current Chromium/Firefox/Android-emulated/WebKit-iPhone-emulated/
+WebKit-tablet-emulated journeys, zero failures/skips/flakes, 210.301 seconds.
+Exact current request/response/MIME/hash/pin/credential evidence, source snapshots,
+rotation widths, screenshots and native public operations are retained. The
+corrected banner fits the iPhone viewport after rotation. Physical Safari/GPS/
+VoiceOver, national/source/private/deployed-production acceptance remain open.
+The final board suite is rerun after publishing this receipt/link; final current
+source/runtime evidence is in the source-phone-board receipt named in PROGRESS.
+
+The corrected compiled web assets are also installed in the retained local map
+with assets copied before atomic index replacement. Existing older assets remain
+for open browser sessions; the previous index is snapshotted. No native services,
+source bundle, original data or active production release is replaced. Current
+five container catalogs/services and both local pages remain reachable.
+
+Final source-stable board proof:
+`evidence/P03/work-dashboard/20261026T153308.869034Z/report.json` passes
+seven focused race methods (including invalid/stale/duplicate review/receipt
+subcases), strict build and all three Chromium/Firefox/narrow browser cells,
+contracts-check and repository guard in 33.871 seconds. The immediately preceding
+board attempt `20261026T153155.621293Z` passed its checks but correctly recorded
+source_drift while the completed guide/link were being saved; retain it separately.
+The current record is frozen after the verified URL and guide are saved.
+
+Current shared receipt:
+`evidence/P13/pool-regressions/20261026T150638.785858Z/report.json` has 239 Go
+race methods, eight lifecycle and five packaging cases. Its two pre-layout web
+inputs retain exact baseline snapshots; current strict web build and five HTTPS
+browser profiles verify the later React-class/CSS correction. No Go/shared native
+contract changed after that shared run. Physical/source/whole-unit/production
+acceptance remains unpromoted. Final evidence and live service checks are bound
+by `evidence/P03/source-phone-board/20261026T143650.513292Z/report.json`.
+
+Final frozen historical preservation passes at
+`evidence/P13/regional-history/20261026T153530.593183Z/report.json`:
+all 150 canonical closures audited, 123 affected proofs rebound to exact retained
+historical bytes, original commands/results/statuses unchanged, no errors and
+original source documents preserved. The first two refused audits remain separate.
+Execution JSON is formatting-compacted only as needed under the unchanged source
+size guard, with semantic equality, before/after hashes and all records retained.
+The final receipt runs contract/plan/repository/doctor and execution integrity,
+checks the source/data protection set and verifies board/map/HTTPS/retained preview
+liveness. No original scenario/package, source admission, identity unlock or
+production active release is newly accepted by these supporting changes.
+
+
+## Dashboard open checklist reconciliation — 26 October 2026
+
+User reported that Engineering remaining = 0 contradicted unfinished owner
+checklists. Audit confirms the model reads review rows but never owner checklist
+bytes. Its actionable category is a narrow scheduling result, not total unfinished
+implementation or acceptance. Baseline: 104 packages, 69 without locally_verified
+original status, 909 unchecked source entries across 35 owners (includes future,
+repeated gates and historical mixed notes; not 909 distinct unfinished features).
+Baseline source hashes, exact entries and live snapshot: `evidence/P03/dashboard-checklist-reconciliation/20261026T162502.008814Z/audit.json`. No checkbox or original status is cleared by the correction.
+
+Applicable pitfalls: CP-002/006/009/010/018/023/033/037. Read OG04 plan,
+checklist/validation, shared automation and OG01 actual prerequisite lessons.
+Coverage/reuse preflight: existing model inventory/readiness/review/cache and
+read-only HTTP tests already cover status preservation and receipt validation;
+extend those for pending counts, deduplicated checklist bytes and checklist-only
+cache edits. Add a separate small checklist parser/fault method only for the new
+Markdown/source-boundary contract (nested checks, code examples, missing/unsafe
+source). Extend existing Chromium/Firefox desktop and Chromium narrow journeys
+for open totals, the renamed ready-only filter, owner checklist navigation, exact
+open text and original proof/scenario preservation. Reuse pinned browser tooling,
+job fixture and owned-process cleanup. Run the existing dashboard verifier
+(focused Go race, TypeScript/build, three browser cells, contracts-check and
+repository guard); expected 1–2 minutes excluding cold build. Native map, India
+imports, full product regression and source reparsing are unaffected and unneeded.
+
+Observed first run: all eight Go race methods/build pass; sandbox browser launch
+fails before UI, retained at evidence/P03/work-dashboard/20261026T162911.417602Z/.
+Selective retry reuses exact passing race/build bytes. It reaches the new UI
+assertions but later times out at the existing graph navigation within the
+unchanged 45-second journey. Two external phone-preview documentation/source
+files change concurrently and correctly invalidate the final source closure;
+retain evidence/P03/work-dashboard/20261026T163103.053287Z/. Revised coverage
+decision: separate checklist navigation into its own isolated existing-suite
+desktop test for distinct source-checkbox diagnosis, preserving all assertions
+and deadlines. Selected browser inventory expands from three to five cells,
+estimated 1–3 minutes with shared source/build/job fixtures. No full product
+acceptance or native/source imports.
+
+Continuation after usage reset: live API/asset replacement is verified by exact
+listener PID/executable/cwd/port, with the map on 8810 still responding; receipt
+is in the dashboard-checklist-reconciliation directory. Read-only package-heading
+audit independently matches all 69 unchecked package headings to the original
+tracker's 69 open statuses. Standard Chromium element-stability waits still time
+out under measured extreme host load; the focused failure is retained at
+evidence/P03/work-dashboard/20261026T164744.956544Z/. No unrelated Java job is
+stopped and no stability wait/deadline is relaxed. Isolate dashboard Chromium
+from inherited map-only software WebGL flags, retaining the pinned sandboxed
+browser (no WebGL contract exists here). Extend the existing parser for wrapped
+checkbox obligation text and historical paragraph isolation; run the same scoped
+eight race methods/build/five selected browser cells/contracts/repository gates.
+
+The next seven-cell attempt retains three passing Chromium journeys and the
+Firefox source/status pass. Firefox then times out locating Search after feature
+navigation; remaining cells are not executed. Retain the full attempt under
+evidence/P03/work-dashboard/20261026T165553.205035Z/. Inspection also confirms
+inactive scenario/feature/graph collections remain mounted; releasing inactive
+DOM is a real bounded resource improvement. Rebuild from the unchanged snapshot
+on return and extend existing assertions for released hidden collections and
+returning inventories. No forced clicks, actionability/deadline changes or
+source/acceptance promotions. The final same seven-cell run follows this source
+change; full counts and failures are recorded by the verifier.
+
+Final source-stable verification: `evidence/P03/work-dashboard/20261026T165957.603089Z/report.json` passes in 91.667 seconds:
+eight focused Go race methods, seven browser cells in 81.341 seconds, strict
+TypeScript/build, contracts-check and repository guard. Zero skips/flakes/retries.
+Retain all earlier attempts: 20261026T162911.417602Z (sandbox launch),
+20261026T163103.053287Z (journey deadline plus concurrent source drift),
+20261026T163416.816721Z (Chromium actionability),
+20261026T164744.956544Z (focused actionability),
+20261026T165140.217797Z (two Chromium passes; Firefox legacy timeout), and
+20261026T165553.205035Z (three Chromium/source Firefox passes; later Firefox
+actionability failure). No earlier pass or failure is relabelled as final scope.
+
+Final records retain 69 open original packages (61 core, eight future),
+909 unchecked entries across 35 owners, 35 bounded review slices and the narrow
+ready scheduling category separately. Seven screenshots visually retain normal
+desktop/narrow layouts; source, exact text/lines, filters, original graph/proofs,
+scenarios/jobs and released/reconstructed collections are verified. Each of the
+69 unchecked work-package headings independently matches original tracker open
+status. Only three new supporting checkboxes are appended to this owner; all
+prior checkbox bytes and original acceptance remain intact. No source parsing,
+new dataset, identity unlock, unit closeout or production promotion occurs.
+
+Live replacement/asset, original-state and final source/cleanup receipts are
+under `evidence/P03/dashboard-checklist-reconciliation/20261026T162502.008814Z/`. The active map stays on 8810 and
+the intentionally retained read-only board on 8820; test-owned groups are retired
+by the existing runner on every attempt. No whole-unit lessons file is due.
+
+
+## Requested runtime restoration — 26 October 2026
+
+The five exact owner-labelled containers were stopped with exit 255 and no OOM flag. The existing map/board/tunnel children were still present; native outages caused map readiness 503. Existing verified mount/loopback/volume ownership was checked before starting those five containers only. The missing phone supervisor was replaced by a detached supervisor after exact old child command verification; its heartbeat is fresh and the new HTTPS origin is checked externally. No imports, new data or production release occurred. Operational receipt and linked location/browser results: `evidence/P13/runtime-restoration/20261026T162153.935039Z/closeout.json`.
+
+Final live API/assets verify 69/909 across 35 owners, 45 exact source
+fingerprints, the original package-heading set, wrapped obligations, a fresh
+explicit supervisor heartbeat and unchanged map availability. The first live
+probe expected the wrong display enum (`running` versus the documented
+`running_reported_by_supervisor`); preserve live-assertion-first-failure.json
+and the corrected fresh-instance/session check separately. No runtime change
+was needed for that oracle correction. Final desktop and narrow screenshots
+were visually inspected; all seven source-stable browser cells remain retained.
+
+Disk remains constrained, so the required audit was run: `evidence/maintenance/cleanup-runs/20261026T170342.052504Z/report.json`.
+It safely refuses active repository Python runners (3211 and 10099), including
+the intentionally retained board supervisor; executable/cwd identity was
+inspected, and no unrelated runner is stopped. The audit deletes no cache,
+Docker fixture, source, upload, evidence or active resource. Keep that failed
+audit distinct from the passing dashboard verifier and live receipt.
+
+Final source reconciliation also observes concurrent phone-status/guide changes
+and two appended checked support entries each in OG09/OG25 from the separate
+location work. Exact diffs were inspected; source/production policy and every
+original open package/checkbox remain unchanged. The live board correctly
+refreshes to 790 checked / 909 unchecked entries; the dashboard adds only its
+three checked supporting entries. Do not relabel the earlier seven browser cells
+as executions against later metadata. Retain exact verified bytes and document
+this metadata-only delta.
+
+The closing source guard found the full execution-state JSON rewrite above its
+10 MB cap. UTF-8 encoding alone was not the cause/fix. Preserve baseline source
+bytes for unchanged work/scenario values, merge only small current metadata and
+retain concurrent supporting records. Parsed values are identical and the
+unchanged source guard passes after correction. The live first-probe, concurrent
+source, JSON-formatting and corrected guard receipts are retained in the final
+dashboard-checklist-reconciliation directory. No acceptance gate is weakened.
+
+
+## Low-space cleanup and recurring automation — 26 October 2026
+
+User explicitly requests current MapsService storage reclamation and automation so repeated manual requests are unnecessary. Read OG04 plan/checklist/validation, OG01 actual lessons, CLEANUP.md and CP-006/009/013/018/033. The disk has 9.2 GiB free (98% used); initial du counts ~68 GiB generated tooling and ~60 GiB evidence, with APFS shared extents counted more than once. All five map containers remain active and protected. The existing cleanup audit at 20261026T171854.884781Z refused two intentional read-only supervisors (phone 3211 and board 10099), deleting nothing.
+
+Coverage/reuse preflight: existing maintenance tests own cache/reference/symlink, successful-export, Docker ownership, process visibility, APFS hash/metadata/rollback and independent-write guards. Extend the existing process classifier coverage only for exact registered fresh preview/board supervisors whose children are verified serving the fixed non-cache runtime. Unknown jobs, stale records and child identity changes must still refuse. Reuse the same classifier in cache/image and APFS tools. Run the existing maintenance suite (~10–30 seconds), actual audit/apply, bounded duplicate-build pilot/full and independent service/protection receipts. No application change or broad product/native/browser regression is needed for storage-only maintenance. Automation will invoke a threshold-based safe maintenance wrapper and remain quiet for unchanged/non-actionable checks; it must never globally prune Docker, delete evidence or stop unrelated work.
+
+
+## Checklist reconciliation — 26 October 2026
+
+Direct user request: mark completed checklist steps and state actual remaining
+work. Reviewed this owner's plan, checklist, validation scope, prerequisite
+records and OG01's observed lessons, the shared CP-002/006/007/018/037 rules,
+current execution data, later owning receipts and the common 35-package review.
+The immutable baseline and every per-entry decision/proof hash are in
+`evidence/planning/checklist-reconciliation/20261026T171641.420963Z/`. This is document reconciliation,
+not newly executed application/engine/source/India/device acceptance.
+
+Unchecked owner entries change from 13 to 8. Existing
+checked history, original work/scenario IDs and full requirements are preserved.
+Completed bounded steps are checked with their actual retained proof; mixed rows
+separate done engineering from remaining full/product/deployment gates. Repeated
+historical scope limits stay as notes linked to the final unchecked unit review.
+Current remainder: Ready-data/identity recovery in P03-T008 and future authentication redirect variants in P03-T010 remain open before whole-unit acceptance. Bounded lifecycle, telemetry, constrained-resource and dashboard engineering are verified; whole-host capacity is not established.
+
+Coverage/reuse preflight: reuse existing proof records, frozen before/after
+checklists and the unchanged dashboard binary/JS; validate all 909 decisions,
+original assertion/checked-history preservation, exact evidence statuses/hashes,
+current model/cache/source counts and the three existing checklist/narrow browser
+cells. No new test suite, native maps build/import or whole-product rerun is
+needed. Selected commands, exact input/output hashes, outcomes and retained
+failures are recorded by the reconciliation verification receipt. Original
+package/scenario/unit status and maps-first/identity/source/production gates
+remain unchanged; no completion-only lessons file is due.
+
+Verification of this reconciliation passes at `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/verification/20261026T173924.167749Z/report.json`:
+all 909 ledger decisions, original assertion/status/checked-history preservation,
+evidence hashes/outcomes, eight existing focused Go race methods and all three
+selected checklist/narrow browser cells, contracts-check, repository guard and
+whitespace check. Runtime 36.334 seconds (browser 10.847 seconds); no skip, flake
+or automatic retry. The exact earlier seven-cell dashboard implementation proof
+is reused without relabelling its historical data/bytes. Live source counts are
+827 unchecked / 895 checked across 35 owners, with 69 original packages open.
+The final documentation/live closure is recorded in `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/report.json`.
+Initial apply and scope-note-reference failures remain separate. No original
+application scenario, phase, source admission or production gate advances.
+
+
+## Verified low-space upkeep and automation — 26 October 2026
+
+The user explicitly requested current reclamation and recurring maintenance.
+Cache cleanup removes ~1.6 GiB of unreferenced Go/npm entries, keeping canonical
+cache inputs. APFS sharing independently verifies 1,467 reclaimed target hashes;
+all logical paths and failed/passing evidence bytes remain intact. Observed free
+space rises from about 9.2 GiB to 29.2 GiB; physical observations and the
+audit's logical duplicate totals are recorded separately. Both the generated
+binary and retained-artifact pilots pass. Initial busy-runner and subsequent
+process-visibility deferrals and metadata-difference refusals stay retained.
+
+The exact phone/board supervisors require fresh registry and child-parent/command
+identity before being exempted from build checks. Unknown or changed jobs remain
+guarded. The coordinator stops when a real runner appears or inspection becomes
+unavailable, retains already committed results and retries on a later safe run.
+Native maintenance safety tests cover failed audit admission, healthy/busy no-op,
+partial cleanup deferral, incomplete visibility, APFS metadata/rollback and future
+write isolation. No application or original scenario/whole-unit acceptance changes.
+
+The active hourly Codex heartbeat `mapsservice-safe-disk-cleanup` invokes
+`python3 scripts/maintenance/auto_cleanup.py --apply`. It starts cleanup below
+25 GiB, caps scheduled APFS sharing at 200 files, preserves sources/toolchains/
+active services/evidence/other projects and stays quiet for non-actionable checks.
+The healthy end-to-end invocation records not_needed and launches no cleanup.
+Local scheduled runs require the Mac and app to remain available, as confirmed
+by official scheduling documentation. Current receipts, source hashes, automation
+configuration, protected manifest/original checks and service checks:
+`evidence/maintenance/low-space-review/20261026T172000Z/report.json`.
+
+## Successful build retirement preflight — 27 October 2026
+
+The user requested deletion of currently unneeded data after a live assessment.
+Applicable CP-006/018/023/033: preserve canonical closure, source uploads,
+failed outputs, pinned tools and active resources; reuse maintenance fences.
+The existing cache/APFS tests do not establish safe irreversible unlink of an
+unreferenced successful runtime. The new focused tests cover that distinct
+boundary, including actual isolated unlink, successful exact-hash receipts,
+failed/unfinished/changed/referenced/recent/link refusals and latest-owner retention.
+The final scoped maintenance suite has 34 methods and runs under one second;
+no application/browser regression or scenario promotion is involved.
+
+The first audit retained an AttributeError before deletion because a historical
+binary hash field was scalar. Such fields now provide no deletion authority;
+the new shape-refusal case passes. The next audit selected 1,386 files/17.58 GiB
+but deferred with zero deletions when a real area/browser runner appeared.
+Sources, baseline, selection preflight, test logs and subsequent results belong
+to `evidence/maintenance/build-retirement-review/20261027T070411.904813Z/`.
+The first failed/deferred audit receipts remain under build-retirement.
+
+The subsequent exact audit and apply pass at
+`evidence/maintenance/build-retirement/20261027T070759.183994Z/report.json` and
+`evidence/maintenance/build-retirement/20261027T070907.311723Z/report.json`.
+All 1,386 reviewed files are removed (18,879,987,803 logical bytes); observed
+free space increases by 6,570,549,248 bytes during apply. APFS sharing explains
+why logical removal and observed physical recovery differ. No evidence, source,
+upload, toolchain or active-service path is removed. Another real test runner
+then defers additional existing-coordinator cleanup without mutation at
+`evidence/maintenance/automatic-cleanup/20261027T071006.055786Z/report.json`.
+The map returns 204 and all five retained containers run before cleanup; the
+board and phone supervisor were already stopped, independently of this work.
+Final preservation and current free-space observations are in the review folder.
+
+Preservation verification first compared the complete container list for equality
+while independent acceptance work added three fixtures. All five pre-existing
+containers remained; the corrected check requires retention of the baseline set
+and records additions separately. A later readiness observation returned 503,
+then 204 on a fresh probe without intervention; its cause is unestablished.
+Retain both first checks separately from the final result. All 25 content-addressed
+source originals hash correctly, deleted paths have no overlap with current
+canonical references, and protected baseline hashes/statuses are unchanged.

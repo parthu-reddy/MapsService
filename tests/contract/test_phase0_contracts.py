@@ -28,6 +28,25 @@ class Phase0Contracts(unittest.TestCase):
         self.assertTrue(any('U01–U52' in error for error in errors))
         self.assertTrue(any('U51' in error for error in errors))
         self.assertIn('U52',{r['id'] for r in self.bundle['requirements']['requested_features']})
+        self._assert_explicit_physical_exclusion_preserves_active_procedure_guard()
+
+    def _assert_explicit_physical_exclusion_preserves_active_procedure_guard(self):
+        import importlib.util
+        spec=importlib.util.spec_from_file_location('main_plan_validation',ROOT/'phased-plan/tools/validate_plan.py')
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        tracker=json.loads((ROOT/'docs/implementation-plan/PLAN-TRACKER.json').read_text())
+        cases={c['id']:c for name in tracker['scenario_catalogues'] for c in json.loads((ROOT/'docs/implementation-plan'/name).read_text())['cases']}
+        text=(ROOT/'phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md').read_text()
+        physical=cases['P14-T015'];active=cases['P14-T001']
+        self.assertTrue(module.primary_procedure_matches(physical,text,tracker))
+        self.assertTrue(module.primary_procedure_matches(active,text,tracker))
+        for marker in ['excluded from active plan and acceptance','no pass claimed','../../../docs/testing/PHYSICAL-DEVICE-FINAL-CHECKLIST.md']:
+            self.assertFalse(module.primary_procedure_matches(physical,text.replace(marker,''),tracker))
+        unapproved=copy.deepcopy(tracker);unapproved['acceptance_scope_overrides']['excluded_scenarios']['P14-T001']='unapproved skip'
+        self.assertFalse(module.primary_procedure_matches(active,text,unapproved))
+        self.assertFalse(module.primary_procedure_matches(active,text.replace(active['expected'][0],''),tracker))
+        absent=copy.deepcopy(tracker);absent.pop('acceptance_scope_overrides')
+        self.assertFalse(module.primary_procedure_matches(physical,text,absent))
 
     def test_P00_T002_permission_actor_operation_matrix(self):
         private={'owner_id':'a','visibility':'private','publication':'draft','grants':{}}
@@ -223,6 +242,32 @@ class Phase0Contracts(unittest.TestCase):
             with self.subTest(status=status,complete=complete,accepted=accepted):
                 self.assertEqual(lessons_allowed(status,complete,accepted),expected)
         self.assertIn('observed events',self.bundle['task-graph']['lessons_rule'])
+        import importlib.util
+        spec=importlib.util.spec_from_file_location('lesson_plan_validation',ROOT/'phased-plan/tools/validate_plan.py')
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        tracker=json.loads((ROOT/'docs/implementation-plan/PLAN-TRACKER.json').read_text())
+        completed=next(u for u in tracker['implementation_units'] if u['id']=='OG01')
+        planned=next(u for u in tracker['implementation_units'] if u['id']=='OG28')
+        proof_path=ROOT/'evidence/P00/P00-W01/manifest.json'
+        proof=json.loads(proof_path.read_text())
+        self.assertEqual(proof['status'],'passed');self.assertTrue(completed['implementation_completed_at_utc'])
+        actual_lesson=ROOT/completed['mistakes_file_path'];planned_lesson=ROOT/planned['mistakes_file_path']
+        before=actual_lesson.read_bytes();self.assertFalse(planned_lesson.exists())
+        with tempfile.TemporaryDirectory(prefix='maps-lessons-guard-') as folder:
+            copy_root=Path(folder)
+            for name,phase in [('completed',completed),('planned',planned)]:
+                (copy_root/(name+'.json')).write_text(json.dumps(phase))
+            (copy_root/'completed-proof.json').write_bytes(proof_path.read_bytes())
+            fake=copy_root/'premature-mistakes.md';fake.write_text('# Disposable test copy only\n')
+            missing=copy_root/'completed-mistakes.md'
+            observations={'premature':module.lesson_lifecycle_issue(json.loads((copy_root/'planned.json').read_text()),fake.exists()),'missing_after_completion':module.lesson_lifecycle_issue(json.loads((copy_root/'completed.json').read_text()),missing.exists())}
+            self.assertEqual(observations,{'premature':'premature','missing_after_completion':'missing_after_completion'})
+            fake.unlink();missing.write_bytes(before)
+            self.assertIsNone(module.lesson_lifecycle_issue(planned,fake.exists()))
+            self.assertIsNone(module.lesson_lifecycle_issue(completed,missing.exists()))
+        self.assertEqual(actual_lesson.read_bytes(),before);self.assertFalse(planned_lesson.exists())
+        self.__class__.planning_guard_observations={**observations,'repaired_controls':'passed','completed_owner':'OG01','planned_owner':'OG28','completed_proof':str(proof_path.relative_to(ROOT)),'completed_proof_sha256':hashlib.sha256(proof_path.read_bytes()).hexdigest(),'real_lesson_files_unchanged':True,'temporary_fixture_removed':not copy_root.exists()}
+
 
     def test_P00_T014_resume_preserves_failures_and_active_release(self):
         with tempfile.TemporaryDirectory() as folder:

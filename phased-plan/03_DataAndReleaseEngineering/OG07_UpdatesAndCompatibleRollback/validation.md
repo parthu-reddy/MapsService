@@ -919,3 +919,42 @@ source/India/device/operator/production or whole-unit acceptance.
 - [ ] Full source quality/admission, approved country coverage, DEM/coastline, national resources/builds and original/whole-unit/production acceptance.
 
 Native aggregate: `evidence/P13/combined-integration-runs/20261026T042849.422181Z/report.json`. This is engineering evidence; original scenario/package statuses are unchanged.
+
+## Verified functional regional continuation — 26 October 2026
+
+Nine-item local application batch verified in scope; the existing original
+acceptance checkboxes and dependencies remain unchanged. Reuse/selection, exact
+commands, source/artifact hashes and first failures are in OG07 implementation.md
+and `evidence/P13/regional-functional/20261026T081129.396771Z/report.json`.
+Source/private/India/device/operator/production and whole-unit acceptance remain open.
+
+Final post-bounds original native/startup/browser passes at
+`evidence/P13/release-composition-runs/20261026T091111.081205Z/report.json`;
+current shared CI/eight lifecycle/five packaging pass at
+`evidence/P13/pool-regressions/20261026T091204.668727Z/report.json`.
+The complete real-data journey remains `20261026T090727.498251Z`. Final canonical/
+cleanup/source-preservation status is linked in execution regional_functional_batch.
+
+
+## 26 October durable retention supporting proof
+
+- [x] Verify named active/prepared/retained bundles, durable publication/generation
+  windows, actual restart, strict expiry/readmission/revert and four old-service pins.
+- [x] Preserve first compiler/sandbox failures and the independent old-source
+  regression. Current root/subpath reports: `20261026T103225.170762Z` and
+  `20261026T103500.488571Z` under `evidence/P13/release-composition-runs/`.
+- [ ] Physical artifact GC, operator deployment/retention/resources, source/India,
+  authenticated private journeys and full original/whole-unit acceptance.
+
+Final retirement-fence verification (26 October):
+`evidence/P13/release-composition-runs/20261026T120350.346713Z/report.json`
+(root, 247.007 seconds) and
+`evidence/P13/release-composition-runs/20261026T120821.847431Z/report.json`
+(subpath, 218.983 seconds) pass. Each runs the actual retained prior and current
+application binaries/web bundles in Chromium and Firefox, with native
+four-service reconstruction, repeated expiry/restart, admission-generation
+fences, explicit revert, observed SQL publication blocking and zero-effect
+cancellation. All eight browser executions pass without skipped/flaky checks.
+The earlier 90-second setup failure remains retained separately. Complete
+deployed/private/backfill/physical-retention/operator/source/device/full-original
+and production acceptance remain open.

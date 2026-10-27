@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sync/atomic"
 	"syscall"
 	"testing"
 	"time"
@@ -33,7 +34,7 @@ func (p startupPrincipal) Authority() (string, string, bool, time.Time) {
 // durable synthetic release; the browser then uses the normal compiled process.
 func compositionProduct(t *testing.T, admin *pgx.Conn, db *pgxpool.Pool, m releases.Manifest, descriptors, payloads map[string][]byte) (http.Handler, func(bool)) {
 	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
 	dir := t.TempDir()
 	descriptorDir := filepath.Join(dir, "descriptors")
@@ -120,6 +121,9 @@ func compositionProduct(t *testing.T, admin *pgx.Conn, db *pgxpool.Pool, m relea
 	reviewed, err := registry.Review(ctx, startupPrincipal("publisher"), "startup-review-0001", prepared.SHA256, prepared.CandidateRevision, true, compositionDigest([]byte("owned startup publisher review")))
 	if err != nil {
 		t.Fatal("review", err)
+	}
+	if remaining, err := registry.Retention(ctx, prepared.SHA256, 10*time.Minute); err != nil || remaining != 0 {
+		t.Fatal("unpublished admitted candidate acquired a session window", remaining, err)
 	}
 	current, err := registry.Current(ctx)
 	if err != nil {
@@ -229,64 +233,7 @@ func compositionProduct(t *testing.T, admin *pgx.Conn, db *pgxpool.Pool, m relea
 		call("POST", "elevation", elevation, 503)
 	}
 	checkAnalysis()
-	if c.Analysis != nil {
-		// Exercise an actual retained prior application concurrently with the new
-		// one against the same durable registry/schema. No test-only SQL consumer
-		// is presented as a product binary.
-		priorConfig := c
-		priorConfig.Analysis = nil
-		priorConfig.Listen = "127.0.0.1:8782"
-		priorPath := filepath.Join(dir, "prior-config.json")
-		raw, _ := json.Marshal(priorConfig)
-		write(priorPath, raw)
-		prior := exec.Command("/maps-release-prior")
-		prior.Env = append(os.Environ(), "MAPS_RELEASE_CONFIG="+priorPath)
-		prior.Stdout = os.Stdout
-		prior.Stderr = os.Stderr
-		if e := prior.Start(); e != nil {
-			t.Fatal(e)
-		}
-		defer func() {
-			_ = prior.Process.Signal(syscall.SIGTERM)
-			exited := make(chan error, 1)
-			go func() { exited <- prior.Wait() }()
-			select {
-			case e := <-exited:
-				if e != nil {
-					t.Error("prior product drain", e)
-				}
-			case <-time.After(30 * time.Second):
-				_ = prior.Process.Kill()
-				<-exited
-				t.Error("prior product drain exceeded")
-			}
-		}()
-		ready := false
-		for until := time.Now().Add(40 * time.Second); time.Now().Before(until); {
-			reply, e := client.Get("http://127.0.0.1:8782/readyz")
-			if e == nil {
-				reply.Body.Close()
-				if reply.StatusCode == 204 {
-					ready = true
-					break
-				}
-			}
-			time.Sleep(100 * time.Millisecond)
-		}
-		if !ready {
-			t.Fatal("prior product startup exceeded")
-		}
-		reply, e := client.Get("http://127.0.0.1:8782" + uiBase + "api/v1/release/v1/context")
-		if e != nil {
-			t.Fatal(e)
-		}
-		data, _ := io.ReadAll(reply.Body)
-		reply.Body.Close()
-		if reply.StatusCode != 200 || !bytes.Contains(data, []byte(published.SHA256)) {
-			t.Fatal("prior/current publication differed")
-		}
-		t.Log("actual prior/current product overlap on identical durable registry passed")
-	}
+
 	// Capture a real opaque page cursor before killing the original process.
 	postalPath := uiBase + "api/v1/release/v1/sets/" + published.SHA256 + "/postal/123456/neighbors"
 	pageQuery := "?include_geometry=true&format=geojson&include_corners=true&limit=1"
@@ -321,6 +268,273 @@ func compositionProduct(t *testing.T, admin *pgx.Conn, db *pgxpool.Pool, m relea
 	if err != nil || check.SHA256 != published.SHA256 || check.Revision != published.ActiveRevision {
 		t.Fatal("startup changed durable publication")
 	}
+	// Extend the same native fixture with an actual durable switch and process
+	// reconstruction. The sets share exact native component bytes but have
+	// distinct complete manifest identities; none of the four old URLs may fall
+	// through to the new set. Native G1/G2 path differences remain covered by the
+	// existing independent TestNativePoolGraphChains.
+	previousConfig := c
+	nextManifest := m
+	nextManifest.Name += "_retention"
+	nextPrepared, err := registry.Prepare(ctx, startupPrincipal("author"), "retention-prepare-0001", nextManifest)
+	if err != nil {
+		t.Fatal("retained prepare", err)
+	}
+	nextReviewed, err := registry.Review(ctx, startupPrincipal("publisher"), "retention-review-0001", nextPrepared.SHA256, nextPrepared.CandidateRevision, true, compositionDigest([]byte("retention review")))
+	if err != nil {
+		t.Fatal("retained review", err)
+	}
+	c.Retained = map[string]releasestartup.Config{published.SHA256: previousConfig, nextReviewed.SHA256: previousConfig}
+	// Named complete bundles, rather than the fallback bundle's path, must
+	// determine which bytes back the durable active publication after a switch.
+	c.DescriptorsDirectory = "/primary-bundle-is-not-the-active-bundle"
+	raw, _ = json.Marshal(c)
+	write(configFile, raw)
+	stop()
+	start()
+	unpublished, err := client.Get("http://127.0.0.1:8780" + uiBase + "api/v1/release/v1/sets/" + nextReviewed.SHA256 + "/graph/capabilities")
+	if err != nil {
+		t.Fatal(err)
+	}
+	unpublished.Body.Close()
+	if unpublished.StatusCode != 409 {
+		t.Fatal("prewarmed candidate served before publication", unpublished.StatusCode)
+	}
+	nextPublished, err := registry.Switch(ctx, startupPrincipal("publisher"), "retention-publish-0001", nextReviewed.SHA256, published.ActiveRevision, false)
+	if err != nil {
+		t.Fatal("retained switch", err)
+	}
+	// The prewarmed candidate becomes current without restarting this host.
+	live, err := client.Get("http://127.0.0.1:8780" + uiBase + "api/v1/release/v1/sets/" + nextPublished.SHA256 + "/graph/capabilities")
+	if err != nil {
+		t.Fatal(err)
+	}
+	live.Body.Close()
+	if live.StatusCode != 200 || live.Header.Get("X-Maps-Release") != nextPublished.SHA256 {
+		t.Fatal("prewarmed live switch unavailable", live.StatusCode)
+	}
+	configure := func() { raw, _ := json.Marshal(c); write(configFile, raw) }
+	configure()
+	stop()
+	start()
+	checkSet := func(hash string, status int) {
+		t.Helper()
+		for _, path := range []string{"graph/capabilities", "tiles/map.json", "search/search?q=place:Meridian+Test+Cafe", "postal/123456"} {
+			reply, e := client.Get("http://127.0.0.1:8780" + uiBase + "api/v1/release/v1/sets/" + hash + "/" + path)
+			if e != nil {
+				t.Fatal(e)
+			}
+			data, e := io.ReadAll(io.LimitReader(reply.Body, 2<<20))
+			reply.Body.Close()
+			if e != nil || reply.StatusCode != status || status == 200 && reply.Header.Get("X-Maps-Release") != hash {
+				t.Fatalf("retained set %s status=%d want=%d body=%s", path, reply.StatusCode, status, data)
+			}
+		}
+	}
+	checkSet(published.SHA256, 200)
+	checkSet(nextPublished.SHA256, 200)
+	remaining, err := registry.Retention(ctx, published.SHA256, 10*time.Minute)
+	if err != nil || remaining <= 0 || remaining >= 10*time.Minute {
+		t.Fatal("durable remaining window", remaining, err)
+	}
+	// Corrupt only the owned journal receipt, preserving its exact original
+	// bytes; conflicting pointer revisions must fail rather than use local time.
+	var nextReceipt []byte
+	if err = admin.QueryRow(ctx, `SELECT receipt FROM platform.release_events WHERE id=$1`, nextPublished.EventID).Scan(&nextReceipt); err != nil {
+		t.Fatal(err)
+	}
+	badReceipt := nextPublished
+	badReceipt.ActiveRevision = published.ActiveRevision
+	badBytes, _ := json.Marshal(badReceipt)
+	execSQL(`UPDATE platform.release_events SET receipt=$2 WHERE id=$1`, nextPublished.EventID, badBytes)
+	_, journalError := registry.Retention(ctx, published.SHA256, 10*time.Minute)
+	execSQL(`UPDATE platform.release_events SET receipt=$2 WHERE id=$1`, nextPublished.EventID, nextReceipt)
+	if journalError == nil {
+		t.Fatal("conflicting publication journal accepted")
+	}
+	// Move only this owned test journal's timestamps, retaining and restoring
+	// their exact bytes. No real ten-minute sleep or production mutation occurs.
+	originalEventID := published.EventID
+	var oldAt, nextAt time.Time
+	if err = admin.QueryRow(ctx, `SELECT recorded_at FROM platform.release_events WHERE id=$1`, published.EventID).Scan(&oldAt); err != nil {
+		t.Fatal(err)
+	}
+	if err = admin.QueryRow(ctx, `SELECT recorded_at FROM platform.release_events WHERE id=$1`, nextPublished.EventID).Scan(&nextAt); err != nil {
+		t.Fatal(err)
+	}
+	stop()
+	execSQL(`UPDATE platform.release_events SET recorded_at=$2 WHERE id=$1`, published.EventID, oldAt.Add(-20*time.Minute))
+	execSQL(`UPDATE platform.release_events SET recorded_at=$2 WHERE id=$1`, nextPublished.EventID, nextAt.Add(-20*time.Minute))
+	restoreTimes := func() {
+		execSQL(`UPDATE platform.release_events SET recorded_at=$2 WHERE id=$1`, originalEventID, oldAt)
+		execSQL(`UPDATE platform.release_events SET recorded_at=$2 WHERE id=$1`, nextPublished.EventID, nextAt)
+	}
+	defer restoreTimes()
+	closedActive := false
+	if err := registry.WhileRetirable(ctx, nextPublished.SHA256, 10*time.Minute, func() error { closedActive = true; return nil }); err != releases.ErrGate || closedActive {
+		t.Fatal("active publication reached retirement callback", err)
+	}
+	// A real SQL blocker proves retirement holds the same publication singleton
+	// as Switch. Cancel the attempted publication before releasing the barrier,
+	// so this fault neither changes the pointer nor renews any retention window.
+	held, releaseRetirement := make(chan struct{}), make(chan struct{})
+	retirementDone := make(chan error, 1)
+	go func() {
+		retirementDone <- registry.WhileRetirable(ctx, published.SHA256, 10*time.Minute, func() error {
+			close(held)
+			select {
+			case <-releaseRetirement:
+				return nil
+			case <-time.After(5 * time.Second):
+				return context.DeadlineExceeded
+			}
+		})
+	}()
+	select {
+	case <-held:
+	case <-time.After(2 * time.Second):
+		t.Fatal("retirement barrier unavailable")
+	}
+	publishCtx, cancelPublish := context.WithCancel(ctx)
+	publishDone := make(chan error, 1)
+	go func() {
+		_, e := registry.Switch(publishCtx, startupPrincipal("publisher"), "retirement-race-publish-001", published.SHA256, nextPublished.ActiveRevision, true)
+		publishDone <- e
+	}()
+	blocked := false
+	for deadline := time.Now().Add(time.Second); time.Now().Before(deadline); {
+		var count int
+		if err := admin.QueryRow(ctx, `SELECT count(*) FROM pg_stat_activity WHERE datname=current_database() AND query='SELECT revision FROM platform.release_active WHERE singleton FOR UPDATE' AND cardinality(pg_blocking_pids(pid))>0`).Scan(&count); err != nil {
+			t.Fatal(err)
+		}
+		if count > 0 {
+			blocked = true
+			break
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	cancelPublish()
+	publicationError := <-publishDone
+	close(releaseRetirement)
+	if err := <-retirementDone; err != nil || !blocked || publicationError == nil {
+		t.Fatal("retirement/publication ordering", err, blocked, publicationError)
+	}
+	unchanged, err := registry.Current(ctx)
+	if err != nil || unchanged.SHA256 != nextPublished.SHA256 || unchanged.Revision != nextPublished.ActiveRevision {
+		t.Fatal("cancelled retirement race changed publication", err)
+	}
+	t.Log("durable retirement/publication SQL barrier and zero-effect cancellation passed")
+	start()
+	checkSet(published.SHA256, 409)
+	checkSet(nextPublished.SHA256, 200)
+	stop()
+	start()
+	checkSet(published.SHA256, 409)
+	restoreTimes()
+	// Re-admitting the exact old bytes does not restore their old publication
+	// generation. Only a fresh explicit publication may make them current again.
+	rejected, err := registry.Review(ctx, startupPrincipal("publisher"), "retention-reject-0001", published.SHA256, reviewed.CandidateRevision, false, compositionDigest([]byte("retention rejection")))
+	if err != nil {
+		t.Fatal("retained reject", err)
+	}
+	readmitted, err := registry.Review(ctx, startupPrincipal("publisher"), "retention-readmit-001", published.SHA256, rejected.CandidateRevision, true, compositionDigest([]byte("retention readmission")))
+	if err != nil {
+		t.Fatal("retained readmit", err)
+	}
+	remaining, err = registry.Retention(ctx, published.SHA256, 10*time.Minute)
+	if err != nil || remaining != 0 {
+		t.Fatal("readmission revived retained pin", remaining, err)
+	}
+	checkSet(published.SHA256, 409)
+	republished, err := registry.Switch(ctx, startupPrincipal("publisher"), "retention-revert-0001", readmitted.SHA256, nextPublished.ActiveRevision, true)
+	if err != nil {
+		t.Fatal("explicit retained revert", err)
+	}
+	// Restore the original complete set for the unchanged browser journeys.
+	c.Retained = map[string]releasestartup.Config{published.SHA256: previousConfig, nextPublished.SHA256: previousConfig}
+	configure()
+	stop()
+	start()
+	published = republished
+	checkSet(published.SHA256, 200)
+	checkSet(nextPublished.SHA256, 200)
+	t.Log("durable four-service old pin reconstruction, expiry across repeated process restart, readmission fence and explicit revert passed")
+	if c.Analysis != nil {
+		// Exercise an actual retained prior application concurrently with the new
+		// one against the same durable registry/schema. No test-only SQL consumer
+		// is presented as a product binary.
+		priorConfig := previousConfig
+		priorConfig.Analysis = nil
+		priorConfig.WebDirectory = "/prior-workspace-assets"
+		priorConfig.Listen = "127.0.0.1:8782"
+		priorPath := filepath.Join(dir, "prior-config.json")
+		raw, _ := json.Marshal(priorConfig)
+		write(priorPath, raw)
+		prior := exec.Command("/maps-release-prior")
+		prior.Env = append(os.Environ(), "MAPS_RELEASE_CONFIG="+priorPath)
+		prior.Stdout = os.Stdout
+		prior.Stderr = os.Stderr
+		if e := prior.Start(); e != nil {
+			t.Fatal(e)
+		}
+		t.Cleanup(func() {
+			_ = prior.Process.Signal(syscall.SIGTERM)
+			exited := make(chan error, 1)
+			go func() { exited <- prior.Wait() }()
+			select {
+			case e := <-exited:
+				if e != nil {
+					t.Error("prior product drain", e)
+				}
+			case <-time.After(30 * time.Second):
+				_ = prior.Process.Kill()
+				<-exited
+				t.Error("prior product drain exceeded")
+			}
+		})
+		ready := false
+		for until := time.Now().Add(40 * time.Second); time.Now().Before(until); {
+			reply, e := client.Get("http://127.0.0.1:8782/readyz")
+			if e == nil {
+				reply.Body.Close()
+				if reply.StatusCode == 204 {
+					ready = true
+					break
+				}
+			}
+			time.Sleep(100 * time.Millisecond)
+		}
+		if !ready {
+			t.Fatal("prior product startup exceeded")
+		}
+		reply, e := client.Get("http://127.0.0.1:8782" + uiBase + "api/v1/release/v1/context")
+		if e != nil {
+			t.Fatal(e)
+		}
+		data, _ := io.ReadAll(reply.Body)
+		reply.Body.Close()
+		if reply.StatusCode != 200 || !bytes.Contains(data, []byte(published.SHA256)) {
+			t.Fatal("prior/current publication differed")
+		}
+		for _, port := range []string{"8780", "8782"} {
+			for _, item := range []struct {
+				path   string
+				status int
+			}{{"graph/capabilities", 200}, {"tiles/map.json", 200}, {"search/search?q=place:Meridian+Test+Cafe", 200}, {"postal/123456", 200}, {"postal/123456/geometry", 200}, {"postal/123456/neighbors?include_corners=true&limit=1", 200}, {"graph/private", 404}} {
+				reply, e := client.Get("http://127.0.0.1:" + port + uiBase + "api/v1/release/v1/sets/" + published.SHA256 + "/" + item.path)
+				if e != nil {
+					t.Fatal(e)
+				}
+				body, e := io.ReadAll(io.LimitReader(reply.Body, 2<<20))
+				reply.Body.Close()
+				if e != nil || reply.StatusCode != item.status || reply.Header.Get("X-Maps-Release") != published.SHA256 || reply.Header.Get("X-Maps-Contract") != "1" {
+					t.Fatalf("prior/current API matrix port=%s path=%s status=%d bytes=%d", port, item.path, reply.StatusCode, len(body))
+				}
+			}
+		}
+		t.Log("actual prior/current graph/tiles/search/postal API matrix passed")
+		t.Log("actual prior/current product overlap on identical durable registry passed")
+	}
 	for _, path := range []string{uiBase + "api/v1/resources", uiBase + "api/v1/auth/session", uiBase + "../config.json", uiBase + "assets/", uiBase + "api/v1/release/v1/sets/" + published.SHA256 + "/graph/private"} {
 		reply, err := client.Get("http://127.0.0.1:8780" + path)
 		if err != nil {
@@ -332,7 +546,34 @@ func compositionProduct(t *testing.T, admin *pgx.Conn, db *pgxpool.Pool, m relea
 		}
 	}
 	target, _ := url.Parse("http://127.0.0.1:8780")
-	proxy := httputil.NewSingleHostReverseProxy(target)
+	currentProxy := httputil.NewSingleHostReverseProxy(target)
+	var proxy http.Handler = currentProxy
+	if c.Analysis != nil {
+		previousURL, _ := url.Parse("http://127.0.0.1:8782")
+		previousProxy := httputil.NewSingleHostReverseProxy(previousURL)
+		var prior atomic.Bool
+		router := http.NewServeMux()
+		router.HandleFunc("POST /_fixture/application", func(w http.ResponseWriter, r *http.Request) {
+			switch r.URL.Query().Get("version") {
+			case "prior":
+				prior.Store(true)
+			case "current":
+				prior.Store(false)
+			default:
+				w.WriteHeader(400)
+				return
+			}
+			w.WriteHeader(204)
+		})
+		router.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+			if prior.Load() {
+				previousProxy.ServeHTTP(w, r)
+			} else {
+				currentProxy.ServeHTTP(w, r)
+			}
+		})
+		proxy = router
+	}
 	t.Log("normal product process restart and refusal inventory passed")
 	return proxy, func(deny bool) {
 		call, done := context.WithTimeout(context.Background(), 3*time.Second)

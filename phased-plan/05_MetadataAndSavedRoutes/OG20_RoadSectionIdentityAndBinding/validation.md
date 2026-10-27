@@ -119,7 +119,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t009"></a>
 ### P10-T009 — Section record clips to traversed partial interval
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P10. **Work:** P10-W02, P10-W05. **Coverage:** R18, R19, R20, U37, U38, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T009/manifest.json). **Category:** boundary. **Stable milestone:** P10. **Work:** P10-W02, P10-W05. **Coverage:** R18, R19, R20, U37, U38, U50.
 
 **Preconditions**
 
@@ -142,7 +142,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t010"></a>
 ### P10-T010 — Point annotation is not expanded into whole road
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P10. **Work:** P10-W02, P10-W04, P10-W05. **Coverage:** R17, R20, U36, U38, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T010/manifest.json). **Category:** data_quality. **Stable milestone:** P10. **Work:** P10-W02, P10-W04, P10-W05. **Coverage:** R17, R20, U36, U38, U50.
 
 **Preconditions**
 
@@ -188,7 +188,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t014"></a>
 ### P10-T014 — Reverse direction and divided carriageway scope
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P10. **Work:** P10-W02, P10-W05. **Coverage:** R18, R19, R20, U37, U38, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T014/manifest.json). **Category:** data_quality. **Stable milestone:** P10. **Work:** P10-W02, P10-W05. **Coverage:** R18, R19, R20, U37, U38, U50.
 
 **Preconditions**
 
@@ -330,3 +330,18 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 ## Exit decision
 
 Every applicable primary assertion, participating contract and work-package gate needs current real evidence. Keep unrelated optional capabilities unactivated. Planning consistency and diagram syntax checks do not execute these scenarios or establish production readiness.
+
+
+## 26 October 35-ready-package engineering continuation
+
+- [x] Complete bounded offline SDK enumeration/import, explicit grouping and
+  conservative native/source preference-eligibility adapter; exact current
+  inventory native/model checks at
+  `evidence/P10/native-enumeration-checks/20261026T114226.685030Z/report.json`.
+- [x] Preserve original sample/curve/fraction contracts, unknown restriction
+  refusal, all existing authority/approval/native path guards and first failures.
+- [x] Pin SDK build, packages, complete original graph, output and tool bytes;
+  remove verified successful disposable downloads and exact owned fixtures.
+- [ ] National/large/all-source-topology, reviewed source/geographic legality,
+  operator deployment, private identity/device and full original/whole-unit
+  acceptance remain separate. No completion-only lessons file is due.

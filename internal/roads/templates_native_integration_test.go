@@ -490,6 +490,16 @@ func runRoadTemplates(t *testing.T, ctx context.Context, admin *pgx.Conn, pool *
 		if _, e = s.CreateTemplate(ctx, a, "road-template-cancelled-01", definition); e != nil {
 			t.Fatal("template recovery", e)
 		}
+		// The pinned pgxpool Release destroys a cancelled/busy connection via
+		// puddle's asynchronous destructor. Reuse metadata's bounded release
+		// oracle: recovery and zero effects above are immediate; every acquired
+		// slot must still reach zero within one second, without Reset/Close.
+		releasedAt := time.Now()
+		initialAcquired := pool.Stat().AcquiredConns()
+		for pool.Stat().AcquiredConns() != 0 && time.Since(releasedAt) < time.Second {
+			time.Sleep(10 * time.Millisecond)
+		}
+		t.Logf("template cancellation release: initial_acquired=%d final_acquired=%d elapsed_ms=%d", initialAcquired, pool.Stat().AcquiredConns(), time.Since(releasedAt).Milliseconds())
 		if pool.Stat().AcquiredConns() != 0 {
 			t.Fatal("template lease leak")
 		}

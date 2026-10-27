@@ -1,0 +1,8 @@
+# OG30 — Recovery and resilience implementation
+
+## 27 October 2026 — required control dependency isolation
+
+Read current owner plan/checklist/validation, exact controlling OG23/OG07 dependencies and OG01 lessons; full deployed recovery remains open. CP-001/006/017/018/020/023/028/033/040 apply. Extend the existing actual analysis/control fixture after separate publisher approval: hold the real routing control-epoch lock, request a required controlled route, assert typed unavailable and zero native pathfinding while an explicitly independent ordinary handler still works, then release and recover the approved path. Existing compile failure is currently mislabelled GRAPH_UNAVAILABLE despite a healthy graph; keep safe structured compile logs and expose CONTROL_POLICY_UNAVAILABLE for that boundary. No fallback bypass is added to required-control requests. Combined trace/unsupported native batch, expected1–3minutes, reuses all19 analysis/90 profile gates and unchanged caps. `evidence/acceptance/session/20261027T053759.450866Z/unsupported-control-preflight.json` records selection. No distributed/mixed-version, Java/source/India or whole-unit acceptance follows.
+
+
+Verified combined native analysis/control run `evidence/P12/analysis-runs/20261027T081753.278051Z/report.json` passes all19 groups, actual worker stop/restart and90 profile prerequisite. Trace-specific transport cancellation/recovered native match, unsupported422 before native calls and real locked compiler503/independent route/recovery assertions pass. Original full package, Java, source/operator and production gates remain open.

@@ -53,3 +53,16 @@ reviewed fixture evidence. This does not supply a general engine-catalog importe
 a mounted product route/cache adapter, authenticated approval UI, distributed
 cache/deployment/recovery admission, actual source/India/device acceptance or
 production readiness. Full original OG23 scenario outcomes remain pending.
+
+The unmounted `CandidateHandler` delegates POST proposals, PUT revisions and
+POST approve/withdraw commands to the same transactional store. Its trusted
+in-process principal resolver is supplied by the eventual host. It does not
+parse identity from headers or JSON. Updates require a strong
+`"control:<resource UUID>:<revision>"` If-Match and every command requires a
+16–128 character idempotency key. Decision bodies are empty JSON objects capped
+at 4 KiB; rule bodies retain the 64 KiB wire/expanded bound and exact decoder.
+Missing/stale preconditions return 428/412; approval conflicts return
+409 `CONTROL_CONFLICT`. Finite coefficients outside the supported range return
+422; non-JSON NaN/infinity return 400. No clamping is applied. Dependency failures
+emit a safe correlated `routing_control_mutation` diagnostic. Default binaries
+still leave this candidate unmounted pending Java integration.

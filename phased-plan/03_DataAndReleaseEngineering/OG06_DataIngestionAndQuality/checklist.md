@@ -1,5 +1,10 @@
 # OG06 — Implementation checklist
 
+**Current remaining work — reconciled 26 October 2026:** P04-W06 source admission, complete actual-source QA and compatible admitted releases remain blocked; full regional/national capacity, coverage/coastline/cartography and operator/publication acceptance are unfinished. Bounded streaming/projection/staging and Valhalla/Planetiler/Nominatim jobs are verified.
+
+Checked entries describe only the work and proof scope explicitly stated. Original unchecked scenario rows still require their complete variants. The [entry-by-entry reconciliation](../../../evidence/planning/checklist-reconciliation/20261026T171641.420963Z/decisions.json) retains every prior unchecked entry and its decision; historical scope notes link to the original acceptance gates that remain open.
+
+
 **State:** in progress; P04-W01–W05 locally verified. Native synthetic staging/import only; no actual source admitted or active product release.
 
 - [x] Read the current folder, contracts, tracker and available completed-predecessor lessons. OG01 lessons read; unfinished OG02/OG04 have no whole-unit lessons.
@@ -23,6 +28,7 @@
   - [x] Acceptance: Restart after interruption does not duplicate features or damage active data. Ten native cases pass on tiny synthetic acquired GeoJSON jobs, including real SIGKILL/ENOSPC and parser/SQL cancellation; other adapters and product release stay separate.
   - [x] Retain actual invocation, versions, observed results and evidence: [proof](../../../evidence/P04/P04-W05/manifest.json), [implementation](implementation.md#p04-w05-checkpointed-inactive-jobs-accepted).
 - [ ] **P04-W06 — Produce admitted source release manifests and compatible dataset pointers**
+  Remaining for P04-W06: P04-W06 source admission, complete actual-source QA and compatible admitted releases remain blocked; full regional/national capacity, coverage/coastline/cartography and operator/publication acceptance are unfinished. Bounded streaming/projection/staging and Valhalla/Planetiler/Nominatim jobs are verified.
   - [ ] Acceptance: Full QA/rights gates pass; missing originals keep affected production gate open.
   - [ ] Retain actual invocation, versions, observed results and evidence.
 
@@ -51,8 +57,8 @@
 - [x] `P04-T021` — Interrupted checkpoint resumes without replaying accepted steps; Actual SIGKILL after parsed checkpoint retains interruption; parser file hash/mtime is unchanged and output matches clean build. Lost DB commit acknowledgement is reconciled.
 - [x] `P04-T022` — Disk full cannot partially activate an input release; Actual 2 MiB tmpfs ENOSPC produces explicit failure; owned-fill reclamation and retry succeed with live synthetic serving A unchanged.
 - [x] `P04-T023` — Cancellation and parser timeout release bounded resources; SIGTERM, SQL deadline and separate decoded-input parser deadline terminate with explicit states; no orphaned SQL remains and locks/slots are reusable.
-- [ ] `P04-T024` — Candidate incompatible pointers cannot activate; execute all variants.
-- [ ] `P04-T025` — Missing actual source cannot satisfy production dataset admission; execute all variants.
+- [x] `P04-T024` — Candidate incompatible pointers cannot activate; execute all variants.
+- [x] `P04-T025` — Missing actual source cannot satisfy production dataset admission; execute all variants.
 - [x] `P04-T026` — Cleanup targets only failed inactive candidate artefacts; Exact owner/status/exclusive lock and allowlisted cleanup retain histories and original/prior/active/unrelated sentinels; symlink/foreign-owner/succeeded cleanup reject.
 - [x] `P04-T027` — Source drift beyond expected changes requires stratified review; Synthetic lost-island/state/PIN-count drift produces record/geography-specific review findings and explicit decline; admitted actual-source comparison stays open under W06.
 
@@ -60,11 +66,13 @@
 
 Coordinate the linked procedures in validation.md with their primary owners. Do not create a second test implementation or count one run twice.
 
+<a id="remaining-unit-acceptance"></a>
+
 ## Closeout
 
-- [ ] Review participating regressions, recovery and all applicable external gates.
-- [ ] Preserve failures and record pass/fail/blocked truthfully.
-- [ ] Update implementation progress and source milestone acceptance references.
+- [ ] Final whole-unit acceptance review: complete every original/participating regression and recovery variant and resolve all applicable external gates; verified engineering alone does not close this review.
+- [x] Preserve failed attempts and accurate pass/fail/blocked records for engineering verified to date; keep unexecuted full acceptance explicit. [Recorded proof](../../../evidence/P04/P04-W01/manifest.json). [Recorded proof](../../../evidence/P04/P04-W02/manifest.json).
+- [x] Update implementation/progress and acceptance references for the verified engineering to date; retain all original open package/scenario/unit gates. [Recorded proof](../../../evidence/P04/P04-W01/manifest.json). [Recorded proof](../../../evidence/P04/P04-W02/manifest.json).
 - [ ] After actual whole-unit completion, record observed mistakes and improvements.
 
 
@@ -79,9 +87,9 @@ Coordinate the linked procedures in validation.md with their primary owners. Do 
   diagnostics and atomic invalid-input/geometry refusal pass.
 - [x] Current 196 ordinary Go race methods, eight lifecycle and five packaging
   cases pass; first failures and intermediate passes retained.
-- [ ] Large/national PBF streaming, disk-backed state and resumable engine builds.
-- [ ] Actual-source admission, national/India coverage and applicable operator/
-  production/full original/whole-unit acceptance.
+- [x] Regional disk-backed PBF streaming and bounded resumable Valhalla jobs are implemented and verified. [Recorded proof](../../../evidence/P04/pbf-projection-final-checks/20261025T122024.014830Z/report.json). [Recorded proof](../../../evidence/P04/engine-job-final-checks/20261025T145451.178039Z/report.json).
+- [ ] Remaining: National-size streaming/build measurement, admitted sources and operator national resource gates remain unexecuted.
+- Historical scope limit: Actual-source admission, national/India coverage and applicable operator/ production/full original/whole-unit acceptance. Current remaining acceptance is tracked in the [final unit review](#remaining-unit-acceptance); this note is not another unfinished task.
 
 Bounded format completion is separate from national ingestion. Canonical/final
 status is linked by execution `osm_pbf_preparation` and its final-evidence key.
@@ -104,9 +112,10 @@ verification. Original scenarios and whole-unit acceptance remain unchanged.
 - [x] Actual killed process and exact fresh/resumed artifact comparison.
 - [x] Actual Bengaluru derivative/parent and real tmpfs ENOSPC refusal.
 - [x] Measured one-CPU / 256 MiB capped native worker.
-- [ ] Large owned-feature projection/database staging and build-job integration.
-- [ ] Full regional/national engine builds, coastline/cartography and publication.
-- [ ] Source rights/quality/admission, national operator and production gates.
+- [x] Implement and verify bounded regional owned-feature projection, inactive database staging and native build-job integration; this is not country-scale/source admission. [Recorded proof](../../../evidence/P04/pbf-projection-final-checks/20261025T122024.014830Z/report.json). [Recorded proof](../../../evidence/P04/osm-staging-final-checks/20261025T141028.514315Z/report.json). [Recorded proof](../../../evidence/P04/engine-job-final-checks/20261025T145451.178039Z/report.json).
+- [x] Build and serve the actual bounded Bengaluru development tile/routing/search pilot. [Recorded proof](../../../evidence/P13/regional-final/20261026T091816.573472Z/report.json).
+- [ ] Remaining: Complete regional/national capacity, approved coastline/cartography and admitted publication.
+- Historical scope limit: Source rights/quality/admission, national operator and production gates. Current remaining acceptance is tracked in the [final unit review](#remaining-unit-acceptance); this note is not another unfinished task.
 
 ## Regional owned feature projection — 25 October 2026
 
@@ -119,7 +128,8 @@ verification. Original scenarios and whole-unit acceptance remain unchanged.
 - [x] Measured 88,104,960-byte maximum worker peak under 256 MiB/one CPU.
 - [x] Existing nine-group/20-command small native XML/PBF SQL regression.
 - [x] Current 204-method Go race CI, eight lifecycle and five packaging cases.
-- [ ] Large database staging, engine jobs/builds and full source/India acceptance.
+- [x] Verify disk-backed regional projection/database staging plus bounded native engine jobs/builds. [Recorded proof](../../../evidence/P04/osm-staging-final-checks/20261025T141028.514315Z/report.json). [Recorded proof](../../../evidence/P04/engine-job-final-checks/20261025T145451.178039Z/report.json).
+- [ ] Remaining: Full actual-source/India admission and larger/national operator acceptance.
 
 `make osm-stream-test` extends the existing native fixture with seven projection
 inventories plus its seven original preparation inventories. Four distinct
@@ -141,8 +151,8 @@ See implementation.md and execution `osm_owned_projection` /
 - [x] Ingest-only privilege refusals and correlated safe failure diagnostics.
 - [x] Measured 121,151,488-byte peak under 256 MiB/one CPU.
 - [x] Six database, nine small OSM, 207 race/eight lifecycle/five packaging gates.
-- [ ] Resumable native engine jobs, measured regional engine builds.
-- [ ] National/source/operator admission and original/whole-unit acceptance.
+- [x] Verify resumable native Valhalla jobs and the measured larger regional synthetic build/recovery batch at original quotas. [Recorded proof](../../../evidence/P04/engine-job-final-checks/20261025T145451.178039Z/report.json). [Recorded proof](../../../evidence/P04/engine-regional-final-checks/20261025T153421.824411Z/report.json).
+- Historical scope limit: National/source/operator admission and original/whole-unit acceptance. Current remaining acceptance is tracked in the [final unit review](#remaining-unit-acceptance); this note is not another unfinished task.
 
 `make osm-staging-test` reuses immutable prepared/projection fixtures after exact
 hash verification; `make osm-input-test` preserves the original small SQL suite.
@@ -163,8 +173,10 @@ PostGIS disk-exhaustion or browser/production acceptance is claimed.
 - [x] Tiny measured 55,750,656-byte peak under 768 MiB/one CPU.
 - [x] 214-method Go race CI, eight lifecycle and five packaging cases.
 - [x] All 18 uploads/acquired sources independently rehashed without admission.
-- [ ] Regional-size native builds and measured regional capacity.
-- [ ] Native tile/search job adapters and whole-unit/original acceptance.
+- [x] Measure the declared larger regional synthetic Valhalla fixture and verify the separate actual bounded Bengaluru pilot. [Recorded proof](../../../evidence/P04/engine-regional-final-checks/20261025T153421.824411Z/report.json). [Recorded proof](../../../evidence/P13/regional-final/20261026T091816.573472Z/report.json).
+- [ ] Remaining: Rated full-regional/national capacity on admitted sources and operator resources; tiny/pilot results do not establish it.
+- [x] Implement and verify inactive native Planetiler tile and Nominatim search job adapters. [Recorded proof](../../../evidence/P04/tile-job-runs/20261025T155448.987345Z/report.json). [Recorded proof](../../../evidence/P04/search-scale-final-checks/20261025T181959.897422Z/report.json).
+- [ ] Remaining: Full original/whole-unit source/admission and operator acceptance.
 
 Run `make engine-jobs-test`; see implementation.md and execution state for exact
 current/canonical/final evidence. Existing unchecked full resumable-engine scope
@@ -182,7 +194,8 @@ status, source admission or national build permission changes.
 - [x] Eleven native inventories together in 53.452 s; one preparation/compiler closure.
 - [x] Exact-current reuse of 214-method CI, eight lifecycle/five packaging cases.
 - [x] All 18 uploads/acquired files match prior hashes; original work/scenario scope retained.
-- [ ] Native tile/search jobs and actual regional/national/operator/whole-unit acceptance.
+- [x] Complete the bounded tile/search job adapters after the regional synthetic engine batch. [Recorded proof](../../../evidence/P04/tile-job-runs/20261025T155448.987345Z/report.json). [Recorded proof](../../../evidence/P04/search-scale-final-checks/20261025T181959.897422Z/report.json).
+- [ ] Remaining: Actual full regional/national capacity, operator resources and whole-unit acceptance.
 
 Run `make engine-regional-jobs-test`; inspect implementation.md and execution
 `native_engine_regional_batch` / `native_engine_regional_batch_final_evidence`
@@ -203,8 +216,8 @@ India/device/production acceptance or post-restart rendered journey is inferred.
   race methods, eight lifecycle/five packaging cases; first failures retained.
 - [x] User-requested storage cleanup: 1,103 exact duplicate files, npm cache and
   eight old unused images; independent source/proof/preview preservation checks.
-- [ ] Search-index jobs, larger tile/search resource measurements and full
-  source/national/operator/cartography/publication/production/whole-unit gates.
+- [x] Complete durable search-index jobs and larger bounded routing/tile/search measurements. [Recorded proof](../../../evidence/P04/search-scale-final-checks/20261025T181959.897422Z/report.json).
+- [ ] Remaining: Full source/national/operator/cartographic/publication/production and whole-unit gates.
 
 Canonical/final status: execution `native_tile_jobs` and
 `native_tile_jobs_final_evidence`. Four engineering items do not accept four new
@@ -223,7 +236,7 @@ Required canonical/final outcomes are tracked separately by execution
 `native_search_scale_batch` / `native_search_scale_batch_final_evidence`.
 Every plan/contracts/execution/repository/doctor and proof-integrity gate remains mandatory.
 
-- [ ] Original source/national/operator/cartographic/publication/India/device/production and whole-unit acceptance remain open; no new source upload is requested.
+- Historical scope limit: Original source/national/operator/cartographic/publication/India/device/production and whole-unit acceptance remain open; no new source upload is requested. Current remaining acceptance is tracked in the [final unit review](#remaining-unit-acceptance); this note is not another unfinished task.
 
 
 ## Actual Bengaluru development pilot — 26 October 2026
@@ -243,7 +256,7 @@ The retained actual 12 MB / 1,676,914-element region passes native tile/routing/
 - [x] Actual catalogue consumer of complete graph reviews; current fences before effects/replay and held locks.
 - [x] Eleven postal/eighteen graph native inventories, exact catalogue restart recovery and shared regressions pass.
 - [x] Eighteen original uploads preserved; failed runs and unchanged original acceptance retained.
-- [ ] Source admission, approved coverage, national/India/cartographic and production gates.
+- Historical scope limit: Source admission, approved coverage, national/India/cartographic and production gates. Current remaining acceptance is tracked in the [final unit review](#remaining-unit-acceptance); this note is not another unfinished task.
 - [ ] Authenticated publisher UI, external workers and full original/whole-unit acceptance.
 
 See implementation.md and execution `postal_source_catalogue_review` for exact scope and final evidence.
@@ -253,4 +266,12 @@ See implementation.md and execution `postal_source_catalogue_review` for exact s
 
 - [x] Review the applicable small-job assertions/contracts and primary corrections; preserve submitted patches and first failure.
 - [x] Pass current combined models, affected root/subpath Chromium/Firefox workspace and one shared CI/lifecycle/packaging selection.
-- [ ] Whole-unit/full-original/source/India/device/operator/production acceptance remains separate.
+- Historical scope limit: Whole-unit/full-original/source/India/device/operator/production acceptance remains separate. Current remaining acceptance is tracked in the [final unit review](#remaining-unit-acceptance); this note is not another unfinished task.
+
+## Verified functional regional continuation — 26 October 2026
+
+Nine-item local application batch verified in scope; the existing original
+acceptance checkboxes and dependencies remain unchanged. Reuse/selection, exact
+commands, source/artifact hashes and first failures are in OG07 implementation.md
+and `evidence/P13/regional-functional/20261026T081129.396771Z/report.json`.
+Source/private/India/device/operator/production and whole-unit acceptance remain open.

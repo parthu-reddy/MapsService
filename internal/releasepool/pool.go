@@ -34,6 +34,14 @@ type Registry interface {
 	Lookup(context.Context, string) (releases.Snapshot, error)
 }
 
+// DurableRegistry reconstructs publication eligibility and the remaining session
+// window across hosts/restarts. A duration of zero means never published,
+// expired, rejected or readmitted without a fresh explicit publication.
+type DurableRegistry interface {
+	Registry
+	Retention(context.Context, string, time.Duration) (time.Duration, error)
+}
+
 // Backend contains only public operations. Components must identify the exact
 // decoded artifacts used by the process. Probe must honor its context and check
 // real readiness; a matching descriptor alone cannot attest native semantics.
@@ -244,6 +252,45 @@ func (m *Manager) Acquire(parent context.Context, hash string) (*Lease, error) {
 	if hash == "" {
 		hash = m.active
 	}
+	if m.sets[hash] == nil {
+		m.mu.Unlock()
+		cancel()
+		if explicit {
+			return nil, ErrReload
+		}
+		return nil, ErrUnavailable
+	}
+	// Publication history belongs to the durable registry. Native I/O remains
+	// outside the manager lock. Start the local countdown before the query so
+	// its latency cannot extend a database-owned expiry.
+	if durable, ok := m.registry.(DurableRegistry); ok && hash != "" {
+		m.mu.Unlock()
+		began := m.clock()
+		started := time.Now()
+		remaining, err := durable.Retention(ctx, hash, m.window)
+		if err != nil || ctx.Err() != nil {
+			cause := "journal_unavailable"
+			if ctx.Err() != nil {
+				cause = "context_unavailable"
+			}
+			retentionFailure(ctx, started, "acquire", cause)
+			cancel()
+			return nil, ErrUnavailable
+		}
+		m.mu.Lock()
+		if remaining <= 0 || remaining > m.window || !m.clock().Before(began.Add(remaining)) {
+			retentionFailure(ctx, started, "acquire", "publication_ineligible")
+			m.mu.Unlock()
+			cancel()
+			return nil, ErrReload
+		}
+		if e := m.sets[hash]; e != nil {
+			e.seen = true
+			if hash != m.active {
+				e.until = began.Add(remaining)
+			}
+		}
+	}
 	e := m.sets[hash]
 	if e == nil {
 		m.mu.Unlock()
@@ -283,13 +330,35 @@ func (m *Manager) Retire(parent context.Context, hash string) error {
 	if err := m.sync(ctx); err != nil {
 		return err
 	}
+	if _, ok := m.registry.(DurableRegistry); ok {
+		guard, ok := m.registry.(interface {
+			WhileRetirable(context.Context, string, time.Duration, func() error) error
+		})
+		if !ok {
+			return ErrUnavailable
+		}
+		started := time.Now()
+		err := guard.WhileRetirable(ctx, hash, m.window, func() error { return m.retireEntry(hash, true) })
+		if errors.Is(err, releases.ErrGate) {
+			return ErrBusy
+		}
+		if err != nil && err != ErrBusy && err != ErrContext {
+			retentionFailure(ctx, started, "retire", "journal_unavailable")
+			return ErrUnavailable
+		}
+		return err
+	}
+	return m.retireEntry(hash, false)
+}
+
+func (m *Manager) retireEntry(hash string, durableExpired bool) error {
 	m.mu.Lock()
 	e := m.sets[hash]
 	if e == nil {
 		m.mu.Unlock()
 		return ErrContext
 	}
-	if hash == m.active || e.inflight != 0 || (e.seen && m.clock().Before(e.until)) {
+	if hash == m.active || e.inflight != 0 || (!durableExpired && e.seen && m.clock().Before(e.until)) {
 		m.mu.Unlock()
 		return ErrBusy
 	}

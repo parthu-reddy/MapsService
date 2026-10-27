@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "review_date": "2026-10-23",
+  "review_date": "2026-10-26",
   "maps_stage_complete": false,
   "unlock_identity": false,
-  "method": "Authored dispositions grounded in owning records and focused source inspection. Automation checks exact coverage, dependencies, source paths and canonical input/artifact hashes; integrity success is not implementation completion or fresh acceptance.",
+  "method": "Current source/owner/evidence reconciliation after the 35-ready-package request. Historical runtime evidence retains its executed bytes and scope; supporting continuations do not complete original packages.",
   "work_packages": [
     {
       "id": "P06-W01",
@@ -31,8 +31,8 @@
     },
     {
       "id": "P06-W04",
-      "disposition": "implementation_open",
-      "remaining_maps_work": "Canonical public details and stable source/admin/PIN references remain open beyond rendered tile properties; private ACL integration is deferred.",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Configured same-pin public maps, canonical source details and the regional application are implemented. Private ACL/product identity, actual admitted geography and device/original acceptance remain open.",
       "source_paths": [
         "apps/web/src/map/Workspace.tsx",
         "internal/discovery/handler.go"
@@ -156,8 +156,8 @@
     },
     {
       "id": "P09-W02",
-      "disposition": "implementation_open",
-      "remaining_maps_work": "Candidate handler exists; default routing still GRAPH_UNAVAILABLE. Admitted compatible release/pool wiring remains unfinished.",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "The normal configured host mounts live native routing; regional development is functional. Production source/profile/coverage admission, private integration and full original acceptance remain open.",
       "source_paths": [
         "internal/routing/candidate.go",
         "internal/routing/handler.go",
@@ -183,8 +183,8 @@
     },
     {
       "id": "P09-W05",
-      "disposition": "implementation_open",
-      "remaining_maps_work": "Native directions/alternatives exist; selected live path has no save action; native fraction bridge missing; unverifiable short reverse paths refused.",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Live native path save/recalculation/annotations are verified in the owned opt-in fixture. The regional pedestrian alternate still produces different edge-walk geometry and is explicitly unavailable; private product/session integration and original/device/source acceptance remain open.",
       "source_paths": [
         "apps/web/src/map/RoutePanel.tsx",
         "internal/routinggraph/directions.go"
@@ -209,11 +209,13 @@
     },
     {
       "id": "P10-W02",
-      "disposition": "implementation_open",
-      "remaining_maps_work": "Native catalogue import, curved-edge geometry/fraction mapping and rendered explicit selection missing; trusted catalogue uses straight two-point primitives.",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Complete bounded SDK enumeration/import now covers every native directed edge with reciprocal topology, access/restriction masks and canonical shapes. Single closed physical-edge browser support is verified. Larger/national/all-source-topology, operator identity grouping/admission and full original acceptance remain gated.",
       "source_paths": [
-        "internal/roads/catalog.go",
-        "internal/routinggraph/profile_candidate.go"
+        "internal/roadnative/bridge.go",
+        "internal/routinggraph/road_inventory.go",
+        "tools/native-road-inventory/main.cc",
+        "apps/web/src/roads/client.ts"
       ]
     },
     {
@@ -227,8 +229,8 @@
     },
     {
       "id": "P10-W04",
-      "disposition": "implementation_open",
-      "remaining_maps_work": "Live native context must reach durable create/recalculate/annotation and rendered save/reload; panel only loads references. Review numeric UTC offset validation against CP-016.",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Native selected-path creation/replacement/recalculation and immutable annotations/save/reload/restart are implemented; numeric UTC offset validation is fixed. Independent note ACL/template/publication and cross-navigation mutation recovery belong to deferred private product integration.",
       "source_paths": [
         "internal/savedroutes/path.go",
         "internal/savedroutes/store.go",
@@ -237,8 +239,8 @@
     },
     {
       "id": "P10-W05",
-      "disposition": "implementation_open",
-      "remaining_maps_work": "Native accepted-route catalogue/fraction context must drive road enrichment/occurrences; generic inspector and store projection verified separately.",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Calculated/persisted native route and explicit map-section enrichment are implemented with exact current authority, occurrences and restart recovery. Multi-catalogue operator deployment, private product integration and full original acceptance remain open.",
       "source_paths": [
         "internal/roads/enrichment.go",
         "internal/savedroutes/enrichment.go",
@@ -247,8 +249,8 @@
     },
     {
       "id": "P10-W06",
-      "disposition": "implementation_open",
-      "remaining_maps_work": "Correction/transfer domain exists; native catalogue bridge and live route/cache withdrawal/rebinding worker integration unfinished.",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Template-aware transfer/correction, continuous curved binding review, native graph-upgrade queue integration and immutable histories are implemented. Authenticated product review/transfer journeys, general catalogue deployment and full original/source/operator acceptance remain open.",
       "source_paths": [
         "internal/roads/corrections.go",
         "internal/metadata/transfer.go"
@@ -256,11 +258,12 @@
     },
     {
       "id": "P10-W07",
-      "disposition": "implementation_open",
-      "remaining_maps_work": "Owned compiled-policy bridge affects native engine; accepted-route/service/cache adapters and general legality/catalogue import unfinished; approval/session UI deferred.",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Native/source preference-eligibility import now feeds the existing compiler. Native access and source no/private/destination restrictions remain hard; conditional/turn/complex/unknown vehicle restrictions explicitly lack supported evidence. Required unsupported controls fail closed. Authenticated approval/product deployment and reviewed source legality remain gated.",
       "source_paths": [
-        "internal/routingcontrols/compiler.go",
-        "internal/routingcontrols/engine_native_integration_test.go"
+        "internal/routinggraph/road_inventory.go",
+        "internal/roadnative/bridge.go",
+        "internal/routingcontrols/compiler.go"
       ]
     },
     {
@@ -307,8 +310,8 @@
     },
     {
       "id": "P12-W01",
-      "disposition": "implementation_open",
-      "remaining_maps_work": "View/reload links and saved-path reading exist; live-engine durable saving/recalculation and road selection need maps integration.",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Public PIN/search/source-detail/view-link workflows and opt-in native saved paths/road selection/enrichment are implemented. Protected area/metadata/saved-path product composition follows deferred identity; original/device/source gates remain open.",
       "source_paths": [
         "apps/web/src/map/view-state.ts",
         "apps/web/src/map/SavedRoutePanel.tsx"
@@ -325,17 +328,19 @@
     },
     {
       "id": "P12-W03",
-      "disposition": "implementation_open",
-      "remaining_maps_work": "Native analyses exist; release-backed serving and distributed CPU/capacity open. DEM unavailable; 3-second pilot matrix target unmet at 16.4 seconds.",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Release-backed analyses and compiled directions/matrix/isochrone policies are implemented in bounded fixtures. Active controls remain refused for HMM matching after observed native polygon bypass. Restricted initial-edge expansion is rejected before contour certification. DEM/source admission, rated/distributed capacity and original acceptance remain open.",
       "source_paths": [
         "internal/routing/analysis.go",
-        "internal/routinganalysis/elevation.go"
+        "internal/routinganalysis/elevation.go",
+        "internal/routinggraph/analysis_controls.go",
+        "internal/routing/controls_native_integration_test.go"
       ]
     },
     {
       "id": "P12-W04",
-      "disposition": "implementation_open",
-      "remaining_maps_work": "Catalogue/preview/job domain exists; real asset-serving/build workers and road-review-verifier unfinished; publisher/session UI deferred.",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Actual pinned native build dispatch, distributed worker generation fences, native review proofs and database/process restart are implemented in bounded fixtures. Authenticated administration, admitted-source publication, operator deployment and original acceptance remain open.",
       "source_paths": [
         "internal/catalogue/http.go",
         "internal/catalogue/jobs.go"
@@ -352,8 +357,8 @@
     },
     {
       "id": "P13-W01",
-      "disposition": "implementation_open",
-      "remaining_maps_work": "Checksummed synthetic publication domain exists; native component decoders and source/admission registry adapters unfinished.",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Native component descriptors, compatible public composition and durable synthetic publication are implemented. Actual source/quality/geographic admission and production publication remain gated.",
       "source_paths": [
         "internal/releases/manifest.go",
         "internal/releases/store.go"
@@ -369,18 +374,18 @@
     },
     {
       "id": "P13-W03",
-      "disposition": "implementation_open",
-      "remaining_maps_work": "Coordinator/native graph chains exist; real tile/search/artifact adapters, main public client wiring and durable reconstruction/retention unfinished.",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "This session implements durable publication/generation windows, named active/prepared/retained bundle reconstruction and old pins across actual restart without renewing expiry. Physical artifact GC, deployed storage/routing/retention policy, admitted sources and full original/operator acceptance remain open.",
       "source_paths": [
+        "internal/releases/retention.go",
         "internal/releasepool/pool.go",
-        "internal/releasepool/native_integration_test.go",
-        "examples/release-pinned-client/client.ts"
+        "internal/releasestartup/start.go"
       ]
     },
     {
       "id": "P13-W04",
-      "disposition": "implementation_open",
-      "remaining_maps_work": "Durable explicit queues exist; native catalogue/verifier, retirement/replay and distributed workers/retention unfinished.",
+      "disposition": "bounded_slice_verified",
+      "remaining_maps_work": "Actual tiny G1/G2 catalogues, curved review proofs, distributed claim/generation fences, DB/process restart and physical old-engine retirement are implemented. General catalogue enumeration/import depends on unfinished P10-W02; authenticated review and deployment/source/operator acceptance remain open.",
       "source_paths": [
         "internal/graphupgrade/store.go"
       ]
@@ -388,7 +393,7 @@
     {
       "id": "P13-W05",
       "disposition": "implementation_open",
-      "remaining_maps_work": "SQL rehearsal and actual-domain rollback tests exist; actual product startup/contract gates and old/new API/browser matrix unfinished; large/distributed acceptance open.",
+      "remaining_maps_work": "Current/prior public compiled applications and exact retained browser bundles now exercise graph/tiles/search/postal contracts at root/subpath. The complete deployed version/backfill/rollback/private-product matrix and operator resources remain unverified; this bounded public pair cannot close full W05 or unlock identity.",
       "source_paths": [
         "internal/platform/database/rolling_native_integration_test.go",
         "internal/releases/user_rollback_native_integration_test.go"
@@ -404,80 +409,72 @@
     }
   ],
   "next_work": {
-    "work_package_id": "P10-W02",
-    "unit_id": "OG20",
+    "work_package_id": "P13-W05",
+    "unit_id": "OG07",
     "prerequisites": [
-      "P10-W01",
-      "P02-W05",
-      "P09-W04"
+      "P13-W01",
+      "P03-W04"
     ],
-    "status": "selected_not_started",
-    "scope": "P10-W02 / OG20: implement a bounded trusted native graph catalogue and curved-edge/fraction bridge on tiny owned graphs before rendered selection, live saved paths, native enrichment and control-route adapters.",
+    "status": "bounded_public_pair_verified_full_matrix_gated",
+    "scope": "Retain the verified public prior/current pair and complete the applicable deployed version/backfill/rollback matrix when operator version/storage/resource evidence is available; preserve the maps completion review and deferred private/identity stage.",
     "acceptance": [
-      "Pin trusted graph/source/engine/profile and lossless directed edge identities; reject browser-authored catalogues.",
-      "Preserve curved shape and explicit physical direction/carriageway/level/node evidence; never infer durable roads from OSM way/name/proximity.",
-      "Independently verify partial-edge fractions in both orientations, repeated traversals and refusal of ambiguous/unverifiable associations.",
-      "Exercise actual pinned engine plus affected road/saved-route/control/correction regressions; retain first failures.",
-      "Keep private routes unmounted and identity deferred; no source/India/device/production claim."
+      "Reuse exact current public pair and immutable historical build inventories.",
+      "Name actual supported application/schema versions, independent user-data/backfill oracles, retention and rollback/storage budgets before deployment-scale work.",
+      "Keep source/device/operator/private-product and whole-package acceptance separate; no automatic production or identity unlock."
     ]
   },
   "limitations": [
-    "Document/current-source/evidence integrity review only; no native/browser/performance/original scenario acceptance rerun.",
-    "Bounded slices never close full work packages. Downstream proof resolves older domain gaps without rewriting historical evidence.",
-    "Five packages remain unexecuted under original source/dependency gates. Source/language/corpus follow-up remains parked; no new upload, national build or paid provisioning.",
-    "Original scenarios, source Markdown, uploads, active state, application code and canonical proofs remain preserved.",
-    "Identity remains deferred; maps_stage_complete and unlock_identity remain false."
+    "Review of every maps package plus the exact 35-ready inventory; this review is not a new full package/scenario/India acceptance run.",
+    "Two independent implementations advance in this session: durable retained release reconstruction and single closed physical-edge browser support. Complete bounded SDK enumeration and conservative source/native compiler import are now verified; all 35 original packages are not claimed complete.",
+    "Five maps packages retain original source/dependency gates. Actual-source rights/coverage/DEM, physical/assistive devices, authenticated product integration, operator resources/deployment and production remain open.",
+    "Old missing-slice notes are reconciled against later actual source/evidence without relabeling historical runtime as current acceptance.",
+    "Original sources/uploads, scenario statuses, exact dependencies and active production state are preserved. Identity remains deferred; maps_stage_complete and unlock_identity remain false."
   ],
   "source_observations": [
     {
-      "path": "internal/roads/catalog.go",
-      "contains": "Geometry    [2]Point",
-      "finding": "Catalogue stores straight two-point primitives."
+      "path": "internal/roadnative/bridge.go",
+      "contains": "func Import(",
+      "finding": "Explicit operator groups are joined to bounded native observations; durable identities are not inferred from proximity."
     },
     {
-      "path": "internal/roads/catalog.go",
-      "contains": "func pointAt(e Edge, fraction int)",
-      "finding": "Current fraction interpolation belongs to straight primitives."
-    },
-    {
-      "path": "internal/routinggraph/profile_candidate.go",
-      "contains": "no rounded fractions or durable road",
-      "finding": "Native edge inspection explicitly disclaims fractional/durable binding."
+      "path": "apps/web/src/roads/client.ts",
+      "contains": "v.node_ids[0]===v.node_ids[1]",
+      "finding": "The browser now distinguishes valid closed and open physical edges under the backend contract."
     },
     {
       "path": "apps/web/src/map/RoutePanel.tsx",
-      "contains": "Saving routes will be available with the saved-route feature.",
-      "finding": "Rendered native route selection does not offer saving."
-    },
-    {
-      "path": "apps/web/src/map/SavedRoutePanel.tsx",
-      "contains": "Load saved route",
-      "finding": "Saved-route panel reads existing references."
-    },
-    {
-      "path": "cmd/maps-routing/main.go",
-      "contains": "routing.Handler()",
-      "finding": "Default routing mounts unavailable handler."
-    },
-    {
-      "path": "internal/routing/handler.go",
-      "contains": "\"GRAPH_UNAVAILABLE\"",
-      "finding": "Default route service explicitly refuses unavailable graphs."
+      "contains": "<SaveSelection",
+      "finding": "Opt-in native path saving exists; the public release entry keeps private saves deferred."
     },
     {
       "path": "internal/savedroutes/path.go",
-      "contains": "at.Location() != time.UTC",
-      "finding": "CP-016 numeric-offset follow-up remains to verify."
+      "contains": "_, offset := at.Zone()",
+      "finding": "UTC validation uses the numeric offset, resolving the old CP-016 concern."
     },
     {
-      "path": "internal/releasepool/pool.go",
-      "contains": "The trusted host supplies already verified adapters.",
-      "finding": "Coordinator requires trusted host artifact adapters."
+      "path": "internal/releases/retention.go",
+      "contains": "SELECT release_sha256,receipt,recorded_at",
+      "finding": "Durable publication history, rather than process observation time, owns retention."
     },
     {
-      "path": "internal/releases/user_rollback_native_integration_test.go",
-      "contains": "selected route are synthetic;",
-      "finding": "Rollback proof retains synthetic fixture scope."
+      "path": "internal/releasestartup/start.go",
+      "contains": "activeConfig := c",
+      "finding": "Startup resolves a named active bundle and warms other explicitly configured bundles."
+    },
+    {
+      "path": "internal/routinggraph/regional.go",
+      "contains": "directionsConfigured(ctx, points, opt, false)",
+      "finding": "Regional alternatives remain explicitly unavailable after the observed geometry proof mismatch."
+    },
+    {
+      "path": "internal/catalogue/worker.go",
+      "contains": "package catalogue",
+      "finding": "A real bounded native worker adapter exists; earlier missing-worker notes are historical."
+    },
+    {
+      "path": "internal/routinggraph/road_inventory.go",
+      "contains": "func (l Lease) InspectRoadInventory",
+      "finding": "Complete bounded offline inventory import supplements the original sample inspector; source/admission/capacity and supported-restriction limits stay explicit."
     }
   ]
 }

@@ -100,6 +100,44 @@ func TestStopOrderIndependentPermutationOracle(t *testing.T) {
 		}
 	}
 }
+func TestStopOrderZeroCostDuplicateOccurrenceOracle(t *testing.T) {
+	// Occurrences 0 and 2 have the same location but remain separate stops.
+	values := [][]float64{{0, 3, 0, 5}, {2, 0, 2, 4}, {0, 3, 0, 5}, {6, 4, 6, 0}}
+	costs := make([][]*float64, len(values))
+	for i, row := range values {
+		for _, value := range row {
+			costs[i] = append(costs[i], ref(value))
+		}
+	}
+	for _, policy := range []string{"fixed_start_fixed_end", "fixed_start_roundtrip"} {
+		round := policy == "fixed_start_roundtrip"
+		order, err := Order(context.Background(), costs, policy)
+		if err != nil {
+			t.Fatal(err)
+		}
+		seen := map[int]int{}
+		total := 0.0
+		for i, stop := range order {
+			seen[stop]++
+			if i > 0 {
+				total += *costs[order[i-1]][stop]
+			}
+		}
+		if total != brute(costs, round) || order[0] != 0 || (!round && order[len(order)-1] != 3) || (round && order[len(order)-1] != 0) {
+			t.Fatal("duplicate-stop optimum/endpoints", policy, order, total)
+		}
+		for i := range values {
+			want := 1
+			if round && i == 0 {
+				want = 2
+			}
+			if seen[i] != want {
+				t.Fatal("duplicate occurrence lost", policy, order)
+			}
+		}
+	}
+}
+
 func TestStopOrderLimitsAndCancellation(t *testing.T) {
 	for _, n := range []int{0, 1, 10, 11} {
 		costs := make([][]*float64, n)

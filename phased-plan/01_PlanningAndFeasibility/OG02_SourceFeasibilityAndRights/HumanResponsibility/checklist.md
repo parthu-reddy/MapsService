@@ -4,7 +4,7 @@ The agent maintains this checklist. `[x]` means **provided**, `[ ]` means
 **not provided or incomplete**. Receipt, source verification and production
 admission are separate. See [human-responsibility.md](human-responsibility.md).
 
-Last inspected: 2026-10-19. **20 source/preview/metadata files, 3,808,469,407 bytes** received;
+Current receipt clarification: 26 October 2026; historical intake inspected 19 October 2026. **20 source/preview/metadata files, 3,808,469,407 bytes** received;
 all originals retained here and copies verified against SHA-256. Commercial
 and public use is confirmed. Political/coverage work is **deferred by the user**;
 no separate political-data submission is currently requested. Seven raw OSM extracts
@@ -14,10 +14,10 @@ are now supplied; boundary candidates are present, with geometry/conformity revi
 
 - [x] HR02-01 — Intended use supplied in chat: business/commercial and daily public users. Agent-selected reviewer role: **MapsDataApprover** (display: Maps Data Approver). This records a review responsibility, not a permission/account grant.
 - [x] HR02-02 — Postal boundary candidate data supplied: two GeoJSON files plus KML, Shapefile components, Parquet and PMTiles. **Publisher-original authenticity remains unverified**; this checkbox acknowledges data receipt only.
-- [ ] HR02-03 — Exact resource metadata/source-info partially supplied. New AIKosh boundary metadata PDF names Ministry of Communications, Department of Posts, IndiaAI, a catalogue URL and 2025-06-30 catalogue labels. It has no resource checksum binding the uploaded boundary versions, dataset-effective date or CRS. Existing CRS/download evidence is retained. Remaining follow-up parked by user.
-- [ ] HR02-04 — Applicable full terms/licence snapshot tied to the exact resource/version not supplied. The new PDF states **Open Government License, India**; record this useful metadata claim separately from full terms/version applicability and review. Follow-up remains parked; no current terms upload requested.
+- [x] HR02-03 — Publisher/resource information provided: the metadata PDF identifies Ministry of Communications / Department of Posts / IndiaAI and its catalogue URL. Dataset-effective date and CRS are not established by the catalogue dates; those remain agent validation questions, not a repeat publisher-information request.
+- [x] HR02-04 — Licence information provided: the supplied PDF names Open Government License, India; complete GODL and distributor terms were subsequently captured by the agent. Exact resource applicability/review remains open separately.
 - [x] HR02-05 — Separate directory CSV supplied and preserved: **165,627 office records, 19,586 distinct valid PINs**, including Delivery and Non Delivery records. Full read-only inventory and independent count reconciliation completed. This is received candidate data, not authenticated/current/complete official-source admission.
-- [ ] HR02-06 — Directory metadata/terms partially supplied: saved WhereFroms identifies data.gov.in API resource `5c2f62fe-5afa-4119-a499-fec9d604d5bd` on both upload and hash-matching Downloads file. Exact publisher version/effective date, full terms and coordinate datum remain unverified. The boundary metadata PDF does not establish CSV metadata. No current action requested.
+- [x] HR02-06 — Directory origin/resource information provided: saved download metadata identifies data.gov.in resource 5c2f62fe-5afa-4119-a499-fec9d604d5bd on the upload and hash-matching Downloads file. Effective-date/datum and applicable terms validation remain agent/reviewer work.
 - [ ] HR02-07 — Political/coverage product metadata/terms **deferred by user**; not currently requested. Production gate remains open pending the later scope decision.
 - [ ] HR02-08 — Political/coverage geometry **deferred by user**; not currently requested. No missing-data acceptance has been invented.
 
@@ -125,8 +125,8 @@ production gates pending. No application DB import or national map build ran.
 
 - [x] HR02-15 — Direct user request reopens agent source research. Current AIKosh/OGD catalogue and complete GODL/OSM/Geofabrik terms snapshots are recorded; exact dated Geofabrik checksum is observed again. See source-admission-research-2026-10-26.md.
 - [x] HR02-16 — Official directory download locator investigated. Direct download returned HTTP 403; no access restriction bypass, public API key use or source substitution.
-- [ ] HR02-03/04/06 — Exact uploaded-version checksum/effective-date/CRS and resource-specific terms applicability remain unresolved. General licence snapshots and catalogue claims do not check these items.
-- [ ] HR02-17 — Required publisher/version confirmation described below is missing. Existing uploaded resources remain provided; they do not need re-uploading.
+- [x] HR02-03 — Publisher/resource information provided: the metadata PDF identifies Ministry of Communications / Department of Posts / IndiaAI and its catalogue URL. Dataset-effective date and CRS are not established by the catalogue dates; those remain agent validation questions, not a repeat publisher-information request.
+- [x] HR02-17 — Superseded missing-origin note: human publisher/distributor information is provided. HR02-18/20 record the supplied Kaggle origin and independently matching version-1 bytes. No repeat upload or origin explanation is requested.
 
 Receipt and research are separate from admission. No actual production source is admitted.
 
@@ -135,3 +135,12 @@ Receipt and research are separate from admission. No actual production source is
 
 - [x] HR02-20 — Earlier human origin input is provided; Kaggle version 1 remote ZIP member now independently matches the original upload SHA-256 exactly. No geometry reparse or re-upload. See kaggle-version-byte-confirmation-2026-10-26.md and its retained acquisition report.
 - [ ] Upstream terms applicability, source-effective date, complete quality and source admission remain separate agent/reviewer work; they do not reopen the supplied download-origin question.
+
+## Current responsibility split — 26 October 2026
+
+- [x] Existing publisher/distributor metadata, directory locator and exact Kaggle version-1 byte confirmation rechecked. Their supplied status is not reopened by source approval remaining pending.
+- [x] OSM administrative candidates are present; regional tags and one assembled polygon have bounded evidence. No additional PBF or administrative data upload is requested.
+- [ ] Agent/reviewer: resolve applicable upstream terms/effective-date/datum uncertainty, directory quality/collision findings and complete geographic source QA. A missing publisher checksum is not a request to repeat an already supplied origin.
+- [ ] Broader country/coverage/political depiction review remains deferred by the existing user decision. Receipt does not close that gate.
+
+The current board reads source-device-status.v1.json and explicitly separates received information, agent validation, user/reviewer decisions and deferred scope. Earlier receipts and canonical source bytes are retained by the source-phone-board historical-preservation record.

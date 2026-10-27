@@ -24,7 +24,34 @@ func (o ProfileOptions) WithControls(a routingcontrols.Accepted) (ProfileOptions
 	return o, nil
 }
 
+// The pinned HMM matcher ignores polygon exclusions. Do not send an essential
+// policy to a computation that cannot enforce it, including direct gate calls.
+func (o ProfileOptions) AnalysisSupport(operation string) error {
+	if operation == "match" && o.policy != nil && len(o.policy.Policy().Revisions) > 0 {
+		return routingcontrols.ErrUnsupported
+	}
+	return nil
+}
+
 func controlledRequest(graph string, points []Point, opt ProfileOptions, alternates int) ([]byte, error) {
+	options, e := controlledOptions(graph, opt)
+	if e != nil {
+		return nil, e
+	}
+	options.HasAlternates = &enginepb.Options_Alternates{Alternates: uint32(alternates)}
+	for _, p := range points {
+		options.Locations = append(options.Locations, controlledLocation(p))
+	}
+	return marshalControlled(options, MetadataLimit)
+}
+
+func controlledLocation(p Point) *enginepb.Location {
+	return &enginepb.Location{Ll: &enginepb.LatLng{HasLat: &enginepb.LatLng_Lat{Lat: p.Lat}, HasLng: &enginepb.LatLng_Lng{Lng: p.Lon}}, HasMinimumReachability: &enginepb.Location_MinimumReachability{MinimumReachability: 0}, HasRadius: &enginepb.Location_Radius{Radius: 50}}
+}
+
+// Share only trusted costing/policy construction. Each operation still owns its
+// input, action, output and resource contracts.
+func controlledOptions(graph string, opt ProfileOptions) (*enginepb.Options, error) {
 	if opt.policy == nil {
 		return nil, ErrInput
 	}
@@ -66,12 +93,9 @@ func controlledRequest(graph string, points []Point, opt ProfileOptions, alterna
 	case "pedestrian":
 		kind = enginepb.Costing_pedestrian
 	}
-	options := &enginepb.Options{Action: enginepb.Options_route, Format: enginepb.Options_json, Units: enginepb.Options_kilometers, CostingType: kind, Costings: map[int32]*enginepb.Costing{int32(kind): {Type: kind, HasOptions: &enginepb.Costing_Options_{Options: cost}}}, HasLanguage: &enginepb.Options_Language{Language: "en-US"}, HasShapeFormat: &enginepb.Options_ShapeFormat{ShapeFormat: enginepb.ShapeFormat_polyline6}, HasAlternates: &enginepb.Options_Alternates{Alternates: uint32(alternates)}}
+	options := &enginepb.Options{Action: enginepb.Options_route, Format: enginepb.Options_json, Units: enginepb.Options_kilometers, CostingType: kind, Costings: map[int32]*enginepb.Costing{int32(kind): {Type: kind, HasOptions: &enginepb.Costing_Options_{Options: cost}}}, HasLanguage: &enginepb.Options_Language{Language: "en-US"}, HasShapeFormat: &enginepb.Options_ShapeFormat{ShapeFormat: enginepb.ShapeFormat_polyline6}}
 	latlng := func(lon, lat float64) *enginepb.LatLng {
 		return &enginepb.LatLng{HasLat: &enginepb.LatLng_Lat{Lat: lat}, HasLng: &enginepb.LatLng_Lng{Lng: lon}}
-	}
-	for _, p := range points {
-		options.Locations = append(options.Locations, &enginepb.Location{Ll: latlng(p.Lon, p.Lat), HasMinimumReachability: &enginepb.Location_MinimumReachability{MinimumReachability: 0}, HasRadius: &enginepb.Location_Radius{Radius: 50}})
 	}
 	for _, ring := range policy.Payload.Polygons {
 		r := new(enginepb.Ring)
@@ -87,8 +111,12 @@ func controlledRequest(graph string, points []Point, opt ProfileOptions, alterna
 		}
 		cost.CostFactorEdges = append(cost.CostFactorEdges, &enginepb.CostFactorEdge{Id: id, Factor: f.Factor, Start: float64(min(f.From, f.To)) / 1000000, End: float64(max(f.From, f.To)) / 1000000, IgnoreAccessRestrictions: false})
 	}
-	raw, e = (proto.MarshalOptions{Deterministic: true}).Marshal(&enginepb.Api{Options: options})
-	if e != nil || len(raw) > MetadataLimit {
+	return options, nil
+}
+
+func marshalControlled(options *enginepb.Options, limit int) ([]byte, error) {
+	raw, e := (proto.MarshalOptions{Deterministic: true}).Marshal(&enginepb.Api{Options: options})
+	if e != nil || len(raw) > limit {
 		return nil, ErrInput
 	}
 	return raw, nil

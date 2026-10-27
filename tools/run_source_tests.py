@@ -16,6 +16,7 @@ def main():
     start=dt.datetime.now(dt.timezone.utc);run_id=start.strftime('%Y%m%dT%H%M%S.%fZ')
     folder=ROOT/'evidence/P01/tool-tests'/run_id;folder.mkdir(parents=True,exist_ok=False)
     names=unittest.defaultTestLoader.getTestCaseNames(SourceIntakeTests)
+    SourceIntakeTests.evidence_root=folder/'scenarios'
     suite=unittest.defaultTestLoader.loadTestsFromTestCase(SourceIntakeTests)
     output=io.StringIO();result=unittest.TextTestRunner(stream=output,verbosity=2).run(suite)
     finish=dt.datetime.now(dt.timezone.utc)
@@ -30,7 +31,7 @@ def main():
                   'started_at_utc':start.isoformat(),'finished_at_utc':finish.isoformat(),
                   'production_source_admissions':0,'application_service_tests_executed':0}
     (folder/'observations.json').write_text(json.dumps(observations,indent=2)+'\n')
-    artifacts=[{'path':str(p.relative_to(ROOT)),'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in [folder/'unittest.log',folder/'observations.json']]
+    artifacts=[{'path':str(p.relative_to(ROOT)),'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in sorted(folder.rglob('*')) if p.is_file()]
     manifest={'schema_version':1,'id':'P01-W01','status':'passed' if result.wasSuccessful() else 'failed',
               'scope':observations['scope'],'command':[sys.executable,'tools/run_source_tests.py'],
               'started_at_utc':start.isoformat(),'finished_at_utc':finish.isoformat(),'inputs_sha256':hashes,'artifacts':artifacts,

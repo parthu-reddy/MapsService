@@ -552,3 +552,146 @@ production gates, general graph enumeration and downstream composition remain
 open. Next safe work is P10-W04 / OG21 live native selected-path creation and
 rendered save/reload under exact P10-W01/P09-W05 maps prerequisites. Identity/
 session and further source/language/corpus work remain deferred.
+## 26 October 2026 — single closed physical edge browser continuation
+
+Authority: finish independent engineering in the 35 ready packages, retaining
+blocked gates. Re-read OG20 plan/checklist/validation, exact P10-W01/P02-W05/
+P09-W04 prerequisites, OG01 observed lessons and CP-001/002/006/007/010/012/018/023.
+The Go catalog already validates a closed edge with equal nodes/endpoints and a
+nondegenerate explicit shape. The browser's `edge` guard still rejects every
+closed edge. This is independent implementation work, not a source/device gate.
+
+Coverage/reuse preflight: extend the existing curved clipping/model test for
+closed shape/seam/reverse/point and malformed closure; preserve uint64 and limits.
+Reuse the owning road HTTP/store/browser capture and database/process restart
+fixture. A separately selected authored closed-edge variant and journey are
+justified because the pinned tiny native graph splits its source loop into two
+edges and cannot prove single-edge browser support. Explicitly label this
+geometry self-authored; do not claim the native engine emitted it. Freeze the
+variant in the report/command and keep the original native variant unchanged.
+The rendered controls must save/reload actual domain bytes and retain complete
+HTTP bodies, visible pixels, metadata and restart checks.
+
+Selection: existing model/native road inventory and one bounded closed-edge
+Chromium/Firefox journey at root/subpath; extend the ordinary curved journey
+selection as a required affected smoke. Reuse the exact retained native bridge
+after its hashes, rather than rebuild it. Expected 1–3 minutes per native/browser
+selection, then one combined shared gate after all changes. No broad 980-cell
+matrix is justified by this validator-only change; those original acceptance
+scopes remain historical. Preserve failures; clean only owned fixtures.
+
+
+
+## 26 October — retained native exporter capability review
+
+Read-only inspection of the already pinned 3.9.1 runtime found headers and
+`valhalla_export_edges`, but no configured C++ compiler/pkg-config. On the exact
+hash-verified tiny G4 inventory, the exporter enumerates 138 directed edges and
+emits 69 shape/name rows; it supplies no directed edge IDs, native node topology,
+physical opposites or admission proof. The separate `valhalla_ways_to_edges` help
+limits that tool to auto-drivable ways. Neither may be called a general trusted
+catalogue export for all profiles. Commands, exact image/graph pin, output hashes
+and complete stdout/stderr are retained in
+`evidence/P13/durable-retention-development/20261026T101627.901772Z/native-enumerator-tiny.json`
+and adjacent `native-*-help` / `native-sdk-*` files. The tool container was removed
+by exact ownership label; graph bytes, services and inputs were unchanged.
+
+General native enumeration and legality import remain unfinished engineering,
+requiring an exact bounded native SDK/toolchain adapter and independent tiny graph
+oracles. This is not a request for a human to implement code or supply another
+source upload. Do not substitute shape/name proximity for native identities or
+mark this scope complete because another exporter exits zero. Existing source,
+operator, identity/device and full-package acceptance remain separately open.
+
+
+## 26 October — bounded native SDK enumeration preflight
+
+The prior exporter review does not finish general enumeration. Continue the
+independent task with a small offline SDK adapter on the pinned engine image,
+leaving application services Go/browser TypeScript. No regional/national export
+or source admission is authorized by this tool. Re-read current pitfalls,
+particularly CP-001/002/005/006/013/018/023/029/033. Reuse exact retained tiny graph
+bytes and current bridge/grouping code. Enumerate all native tiles/nodes/directed
+edges, retaining exact uint64 IDs, physical opposite/start/end topology, full
+canonical shape and access masks. Do not derive durable road IDs or legality from
+names or masks alone. Fail the complete output on quota/topology uncertainty.
+
+Existing native bridge samples prove selected edges but cannot establish complete
+enumeration. A separate bounded SDK inventory contract/native case is justified
+for complete counts, missing/opposite/duplicate/native-ID/shape/pin refusal and
+explicit grouping import. Reuse existing shape/fraction/path/storage tests and
+native fixtures. No repeat full browser matrix for offline enumeration. Expected
+3–8 minutes isolated compiler setup/build, under 1 minute tiny export, 1–2 minutes
+focused Go/native checks. Freeze base-image, exact package/version/hash/toolchain,
+source/binary/input/output hashes; retain first failures and remove owned builder
+containers. Successful tool artifacts remain as pinned prerequisites.
+
+
+## Verified inventory and closed-edge scope
+
+The SDK exporter enumerates 24 directed edges across nine independently named
+source ways and two tiles of the retained tiny graph. The Go importer verifies
+reciprocal start/end/opposite identity, native forward/reverse access, complete
+canonical shape and exact counts; unknown/duplicate/malformed/hash/cancelled/
+unsealed input fails. Explicit groups reuse the existing catalogue validator and
+both original native protobuf fraction oracles. Current native receipt:
+`evidence/P10/native-enumeration-checks/20261026T114226.685030Z/report.json` (final
+status is verified at session closeout). The previous sample API remains intact;
+its smaller sample cap does not limit the new complete bounded inventory.
+
+The closed-edge browser variant is explicitly self-authored. Chromium/Firefox
+root and subpath, exact full/reverse intervals, distinct 0/1 seam points, visible
+pixels/style restoration, real save/reload/metadata and complete DB/process
+restart pass in the retained attempts. Final closed-subpath receipt is
+`evidence/P10/road-runs/20261026T111813.257164Z/report.json`; root proof is
+`20261026T110546.748770Z`. The ordinary retained-native curved selection/editor
+journeys and all 29 native inventories/restart pass at root/subpath in
+`20261026T105229.857772Z` / `20261026T105355.412490Z`.
+
+First failures remain: UUID-order fixture selection, pre-browser breadth rows
+misclassified as browser output, asynchronous cancelled-connection destruction,
+and the C++17 SDK compiler. Corrected fixtures select the named native curve,
+retain the exact complete pre-browser ID inventory, inspect every new UI-created
+section and keep all original independent metadata/restart/authority assertions.
+No original package/scenario, authenticated product, national/all-topology/device/
+source/operator/production or whole-unit gate is promoted.
+
+
+## Checklist reconciliation — 26 October 2026
+
+Direct user request: mark completed checklist steps and state actual remaining
+work. Reviewed this owner's plan, checklist, validation scope, prerequisite
+records and OG01's observed lessons, the shared CP-002/006/007/018/037 rules,
+current execution data, later owning receipts and the common 35-package review.
+The immutable baseline and every per-entry decision/proof hash are in
+`evidence/planning/checklist-reconciliation/20261026T171641.420963Z/`. This is document reconciliation,
+not newly executed application/engine/source/India/device acceptance.
+
+Unchecked owner entries change from 17 to 16. Existing
+checked history, original work/scenario IDs and full requirements are preserved.
+Completed bounded steps are checked with their actual retained proof; mixed rows
+separate done engineering from remaining full/product/deployment gates. Repeated
+historical scope limits stay as notes linked to the final unchecked unit review.
+Current remainder: Larger/national/all-source-topology coverage, reviewed source/legality and operator road grouping/deployment, actual private identity/device integration and full original variants remain open. Bounded complete SDK enumeration and the single-closed-edge browser flow are verified.
+
+Coverage/reuse preflight: reuse existing proof records, frozen before/after
+checklists and the unchanged dashboard binary/JS; validate all 909 decisions,
+original assertion/checked-history preservation, exact evidence statuses/hashes,
+current model/cache/source counts and the three existing checklist/narrow browser
+cells. No new test suite, native maps build/import or whole-product rerun is
+needed. Selected commands, exact input/output hashes, outcomes and retained
+failures are recorded by the reconciliation verification receipt. Original
+package/scenario/unit status and maps-first/identity/source/production gates
+remain unchanged; no completion-only lessons file is due.
+
+Verification of this reconciliation passes at `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/verification/20261026T173924.167749Z/report.json`:
+all 909 ledger decisions, original assertion/status/checked-history preservation,
+evidence hashes/outcomes, eight existing focused Go race methods and all three
+selected checklist/narrow browser cells, contracts-check, repository guard and
+whitespace check. Runtime 36.334 seconds (browser 10.847 seconds); no skip, flake
+or automatic retry. The exact earlier seven-cell dashboard implementation proof
+is reused without relabelling its historical data/bytes. Live source counts are
+827 unchecked / 895 checked across 35 owners, with 69 original packages open.
+The final documentation/live closure is recorded in `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/report.json`.
+Initial apply and scope-note-reference failures remain separate. No original
+application scenario, phase, source admission or production gate advances.

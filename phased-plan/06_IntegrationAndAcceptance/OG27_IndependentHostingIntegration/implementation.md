@@ -127,3 +127,50 @@ maps slice; no whole-unit lessons file is due.
 [W06 public-client-slice final integrity checks](../../../evidence/P06/independent-final-checks/20261020T090220.989956Z/report.json) retain current proof, plan, originals, contract, syntax and repository results. Passing product inventories were not repeated.
 
 [W06 public-client-slice final integrity checks](../../../evidence/P06/independent-final-checks/20261020T090311.618974Z/report.json) retain current proof, plan, originals, contract, syntax and repository results. Passing product inventories were not repeated.
+
+
+## Checklist reconciliation — 26 October 2026
+
+Direct user request: mark completed checklist steps and state actual remaining
+work. Reviewed this owner's plan, checklist, validation scope, prerequisite
+records and OG01's observed lessons, the shared CP-002/006/007/018/037 rules,
+current execution data, later owning receipts and the common 35-package review.
+The immutable baseline and every per-entry decision/proof hash are in
+`evidence/planning/checklist-reconciliation/20261026T171641.420963Z/`. This is document reconciliation,
+not newly executed application/engine/source/India/device acceptance.
+
+Unchecked owner entries change from 9 to 6. Existing
+checked history, original work/scenario IDs and full requirements are preserved.
+Completed bounded steps are checked with their actual retained proof; mixed rows
+separate done engineering from remaining full/product/deployment gates. Repeated
+historical scope limits stay as notes linked to the final unchecked unit review.
+Current remainder: Protected overlays and actual authenticated second-origin product integration, admitted-source/operator hosting and physical-device/full original acceptance remain open. Independent public consumer/asset/graphics engineering is verified.
+
+Coverage/reuse preflight: reuse existing proof records, frozen before/after
+checklists and the unchanged dashboard binary/JS; validate all 909 decisions,
+original assertion/checked-history preservation, exact evidence statuses/hashes,
+current model/cache/source counts and the three existing checklist/narrow browser
+cells. No new test suite, native maps build/import or whole-product rerun is
+needed. Selected commands, exact input/output hashes, outcomes and retained
+failures are recorded by the reconciliation verification receipt. Original
+package/scenario/unit status and maps-first/identity/source/production gates
+remain unchanged; no completion-only lessons file is due.
+
+Verification of this reconciliation passes at `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/verification/20261026T173924.167749Z/report.json`:
+all 909 ledger decisions, original assertion/status/checked-history preservation,
+evidence hashes/outcomes, eight existing focused Go race methods and all three
+selected checklist/narrow browser cells, contracts-check, repository guard and
+whitespace check. Runtime 36.334 seconds (browser 10.847 seconds); no skip, flake
+or automatic retry. The exact earlier seven-cell dashboard implementation proof
+is reused without relabelling its historical data/bytes. Live source counts are
+827 unchecked / 895 checked across 35 owners, with 69 original packages open.
+The final documentation/live closure is recorded in `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/report.json`.
+Initial apply and scope-note-reference failures remain separate. No original
+application scenario, phase, source admission or production gate advances.
+
+
+## Next100 batch01 —27October2026
+
+Reviewed current owning plan/checklist/validation and OG01 lessons, CP-001/002/006/007/009/018/023/033. Reuse current standard/dense archives via an explicit hash-checked archive-report option, matching other existing runners. Current independent renderer, resource measurements and graphics-fault checks use the full five-profile inventory; no private/Java, hardware, source, deployment, whole-package or production claim. Selection and missing-variant review: `evidence/acceptance/session/20261027T093122.960964Z/batch-01-preflight.json`.
+
+Actual independent40/40 and product15/15 current refreshes pass. Source review then found the independent runner lacked TERM supervision and complete Go dependency closure; reuse shared owned_process and go_closure, preserve the first browser sandbox launch failure, add one real TERM probe and extend the existing pointer-control test. The actual cancellation report `evidence/P06/independent-cancellation/20261027T094433.643269Z/report.json` passes: owned Martin containers and host listeners are absent, pre-existing containers retained. A fresh full40 normal-path refresh is required because runner ownership changed; no narrowed hashing, deadline or assertion. Follow-up selection: `evidence/acceptance/session/20261027T093122.960964Z/batch-01-followup-preflight.json`.

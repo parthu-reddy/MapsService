@@ -193,7 +193,7 @@ func (l Lease) profileCallMedia(ctx context.Context, path string, body []byte, m
 	if e != nil || len(raw) > MetadataLimit {
 		return nil, ErrResponse
 	}
-	m, e := Verify(ctx, l.pool.root)
+	m, e := l.pool.verify(ctx)
 	if e != nil || m.Release != l.GraphRelease || ctx.Err() != nil {
 		return nil, ErrUnavailable
 	}

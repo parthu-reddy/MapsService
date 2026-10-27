@@ -65,3 +65,50 @@ graph artifacts/candidate serving pool, following the schedule's postal/routing/
 search priority before areas; identity and sessions remain deferred.
 
 [Final proof/plan/source/contracts/repository checks](../../../evidence/P07/relations-final-checks/20261020T115046.462358Z/report.json) record the actual final outcome. Passed application inventories were not repeated.
+
+
+## Checklist reconciliation — 26 October 2026
+
+Direct user request: mark completed checklist steps and state actual remaining
+work. Reviewed this owner's plan, checklist, validation scope, prerequisite
+records and OG01's observed lessons, the shared CP-002/006/007/018/037 rules,
+current execution data, later owning receipts and the common 35-package review.
+The immutable baseline and every per-entry decision/proof hash are in
+`evidence/planning/checklist-reconciliation/20261026T171641.420963Z/`. This is document reconciliation,
+not newly executed application/engine/source/India/device acceptance.
+
+Unchecked owner entries change from 13 to 13. Existing
+checked history, original work/scenario IDs and full requirements are preserved.
+Completed bounded steps are checked with their actual retained proof; mixed rows
+separate done engineering from remaining full/product/deployment gates. Repeated
+historical scope limits stay as notes linked to the final unchecked unit review.
+Current remainder: Authenticated/private HTTP adapters and all original user/ACL scenarios remain deferred to identity; bounded exact-relation domain engineering is verified.
+
+Coverage/reuse preflight: reuse existing proof records, frozen before/after
+checklists and the unchanged dashboard binary/JS; validate all 909 decisions,
+original assertion/checked-history preservation, exact evidence statuses/hashes,
+current model/cache/source counts and the three existing checklist/narrow browser
+cells. No new test suite, native maps build/import or whole-product rerun is
+needed. Selected commands, exact input/output hashes, outcomes and retained
+failures are recorded by the reconciliation verification receipt. Original
+package/scenario/unit status and maps-first/identity/source/production gates
+remain unchanged; no completion-only lessons file is due.
+
+Verification of this reconciliation passes at `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/verification/20261026T173924.167749Z/report.json`:
+all 909 ledger decisions, original assertion/status/checked-history preservation,
+evidence hashes/outcomes, eight existing focused Go race methods and all three
+selected checklist/narrow browser cells, contracts-check, repository guard and
+whitespace check. Runtime 36.334 seconds (browser 10.847 seconds); no skip, flake
+or automatic retry. The exact earlier seven-cell dashboard implementation proof
+is reused without relabelling its historical data/bytes. Live source counts are
+827 unchecked / 895 checked across 35 owners, with 69 original packages open.
+The final documentation/live closure is recorded in `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/report.json`.
+Initial apply and scope-note-reference failures remain separate. No original
+application scenario, phase, source admission or production gate advances.
+
+
+## 27 October 2026 — bounded POST candidate transport
+
+Read owner plan/checklist/full validation, exact P07-W01/W02/P05-W05 prerequisites and OG01 lessons. CP-001/002/005/006/017/018/023/028/033 apply. Preflight `evidence/acceptance/session/20261027T053759.450866Z/spatial-http-preflight.json` maps seven candidate procedures to the existing native inventories and the missing POST layer. Implement a reusable fail-closed candidate handler with caller-supplied trusted actor resolution; keep the product route unmounted and Java authentication/private adapters deferred. Extend existing actual PostGIS tests through real TLS instead of a new duplicate domain fixture. Bound request/response/context and retain every old independent oracle/privilege/cache/cancellation assertion. Expected1-2minutes, serial, current pinned images and unchanged resource caps.
+
+Passed candidate TLS/native reports `evidence/P07/relations-runs/20261027T082617.376894Z/report.json` and expanded explicit empty/wildcard POST follow-up `20261027T082735.144485Z/report.json`. Seven complete declared procedures reviewed at candidate fixed-principal scope; no Java session/private T034 or whole-unit acceptance. Both owned runtimes removed after success, source snapshots and all original oracles retained.

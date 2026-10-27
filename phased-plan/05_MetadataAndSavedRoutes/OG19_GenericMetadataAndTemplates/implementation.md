@@ -1891,3 +1891,81 @@ refuses the swapped root/subpath reports in 0.341 seconds before canonical write
 [Independent preservation check](../../../evidence/P10/road-selection-baseline/20261025T053622.145763Z/recorder-refusal.json)
 confirms all 150 canonical hashes remain unchanged. Exact report hashes alone
 never substitute for requested browser/path/journey selection.
+
+
+## Checklist reconciliation — 26 October 2026
+
+Direct user request: mark completed checklist steps and state actual remaining
+work. Reviewed this owner's plan, checklist, validation scope, prerequisite
+records and OG01's observed lessons, the shared CP-002/006/007/018/037 rules,
+current execution data, later owning receipts and the common 35-package review.
+The immutable baseline and every per-entry decision/proof hash are in
+`evidence/planning/checklist-reconciliation/20261026T171641.420963Z/`. This is document reconciliation,
+not newly executed application/engine/source/India/device acceptance.
+
+Unchecked owner entries change from 35 to 30. Existing
+checked history, original work/scenario IDs and full requirements are preserved.
+Completed bounded steps are checked with their actual retained proof; mixed rows
+separate done engineering from remaining full/product/deployment gates. Repeated
+historical scope limits stay as notes linked to the final unchecked unit review.
+Current remainder: Authenticated publisher/product integration and complete original subject/template/publication variants, the unexecuted device/stale-editor matrix and rendered UI after database/process restart remain open. Native complete-history restart, routing templates and bounded catalogue/correction are verified.
+
+Coverage/reuse preflight: reuse existing proof records, frozen before/after
+checklists and the unchanged dashboard binary/JS; validate all 909 decisions,
+original assertion/checked-history preservation, exact evidence statuses/hashes,
+current model/cache/source counts and the three existing checklist/narrow browser
+cells. No new test suite, native maps build/import or whole-product rerun is
+needed. Selected commands, exact input/output hashes, outcomes and retained
+failures are recorded by the reconciliation verification receipt. Original
+package/scenario/unit status and maps-first/identity/source/production gates
+remain unchanged; no completion-only lessons file is due.
+
+Verification of this reconciliation passes at `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/verification/20261026T173924.167749Z/report.json`:
+all 909 ledger decisions, original assertion/status/checked-history preservation,
+evidence hashes/outcomes, eight existing focused Go race methods and all three
+selected checklist/narrow browser cells, contracts-check, repository guard and
+whitespace check. Runtime 36.334 seconds (browser 10.847 seconds); no skip, flake
+or automatic retry. The exact earlier seven-cell dashboard implementation proof
+is reused without relabelling its historical data/bytes. Live source counts are
+827 unchecked / 895 checked across 35 owners, with 69 original packages open.
+The final documentation/live closure is recorded in `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/report.json`.
+Initial apply and scope-note-reference failures remain separate. No original
+application scenario, phase, source admission or production gate advances.
+
+## 27 October 2026 — current metadata acceptance boundary review
+
+Target P10-T002/T004/T005/T049/T054. Existing parser/unit and native lifecycle bodies were reviewed; extend the same native HTTP case for exact duplicate/numeric/interval/null codes, fields/depth bounds and independent atomic table/head non-effects. Retain all fifteen native inventories and actual restart, using one owned bounded fixture. Expected 1–3 minutes; full browser/Java/subject UI rows remain open. CP-001/002/006/009/018/023/033 apply. Baseline, commands, first failures and review decisions: `evidence/acceptance/session/20261027T053759.450866Z/metadata-preflight.json`. No entire unit closeout or lessons file is due.
+
+## 27 October 2026 — exact metadata transfer and inert-value procedure extension
+
+Read current owner plan/checklist/validation, exact prerequisite records and OG01 lessons; CP-001/002/006/009/014/018/023/033 apply. Extend existing native wire/store exact-value and transfer tests with one shared typed-value document, explicit replacement/removal history, publication versus separate private record, export/import bytes and a local backend URL canary. Extend existing arbitrary rendered journey with full missing/null/empty/precision/Unicode/URL scheme values and public inspection. Keep existing parser numeric faults and publisher lifecycle assertions; no new duplicate suite. Selected current native run then ten browser executions (two existing journeys in five profiles) should take 3–6 minutes, serial mutable fixtures and unchanged limits. `evidence/acceptance/session/20261027T053759.450866Z/metadata-transfer-preflight.json` records scope; no generic three-subject, Java, field ACL, source or production acceptance.
+
+The first extended native run `evidence/P10/editor-native-runs/20261027T073057.984261Z/report.json` failed in fixture setup: the old grant helper hardcodes revision1 after the new record had advanced to2. Use the actual returned current revision for the publisher grant, retaining the first refusal and all atomic/permission assertions. Add the existing public/private conflicting-record inspector journey to the browser selection because the two initial journeys do not inspect a separate private record in the public UI. Fifteen executions in five profiles are selected, expected combined 4–7 minutes; no duplicate test is added.
+
+## 27 October 2026 — metadata concurrency and precondition acceptance
+
+Re-read CP-001/002/006/018/022/023/033 and current owner/prerequisite records. Existing domain idempotency/template barriers and sequential stale-form browser checks are reused. Extend the current HTTP/store subtest for simultaneous identical creates and differing If-Match edits, independently joined audit/outbox/receipt counts, conflict bytes and missing/null/stale tag non-effects. Native template concurrency/historic retirement checks remain unchanged. Run current native once plus ten selected optional-template/two-editor five-profile cases, expected 2–4 minutes at existing limits. Exact preflight: `evidence/acceptance/session/20261027T053759.450866Z/metadata-concurrency-preflight.json`. Do not repeat the already-passing value/public/URL suite or claim Java/session/full-unit acceptance.
+
+Concurrency first attempts remain retained: `20261027T074403.269814Z` failed compilation (test variable redeclaration); `20261027T074443.411841Z` compared input key order with canonical stored bytes; `20261027T074514.539472Z` expected400 for the existing ParseETag null-header contract, which returns412. Fix only test setup/oracles: compare original stored bytes before/after a rejected body, retain the independent literal value check, and assert invalid tags cannot mutate under documented412. No product/parser/precondition or resource contracts change.
+
+
+## 27 October 2026 — unrelated metadata and lifecycle completion
+
+Read owner plan/checklist/validation, current metadata native/browser suites, exact maps-first prerequisites and OG01 lessons. CP-001/002/006/010/018/023/028/033 apply. Preflight `evidence/acceptance/session/20261027T053759.450866Z/metadata-lifecycle-preflight.json` extends existing arbitrary/publisher journeys with four unrelated no-template records, exact API/UI reload and empty unverified provenance; existing native lifecycle adds independent recorded-versus-effective timestamps. Preserve prior exact data/privacy/history/assertions. Native then10 selected five-profile browser cells, expected2-3minutes, serial unchanged limits. Java/product identity and full original package/production acceptance remain open.
+
+First lifecycle browser attempt `evidence/P10/editor-browser-runs/20261027T083235.742504Z/report.json` refused before browser execution: its shared map helper hardcoded the stale20October archive build wrapper. Preserve the failed setup. Add confined explicit --archive-report plumbing to the existing metadata/map helper, reuse the fully hash-verified current27October archive, and capture the complete Go build closure/inert source snapshots. No archive/source validation is removed, no reimport/build required and no browser timeout changes.
+
+The first executing browser retry `evidence/P08/editor-browser-runs/20261027T083539.970760Z/report.json` caught a new test expectation error: the existing editor explicitly serializes an unused optional template as null, permitted by the contract, rather than omitting the field. Assert that exact null instead; all category attributes/API/UI equality and no-template semantics remain. First failure and9 unrun cases retained; no runtime behavior changes. CP-002 recurrence.
+
+Final lifecycle native `evidence/P10/editor-native-runs/20261027T084112.278126Z/report.json` passes the source-bearing immutable record, controlled before/at/after both effective boundaries and independently later recorded clock. The exact-current browser child `evidence/P08/editor-browser-runs/20261027T083804.555286Z/report.json` passes10cells, fiveprofiles; later changes affect native test assertions only, with runtime/browser equality and native rerun recorded in the session reuse receipt. Four declared rows completed; original Java/product/private/full-unit gates remain open.
+
+### 27 October2026 — distinct-editor template transport preconditions
+
+Read owning plan/checklist/T048 procedure, current shared mutation transport and
+actual OG01 lessons; CP-001/002/006/013/018/020/023 apply. Existing native template
+race used two commands from A. Extend that same setup with B's explicit current
+read/edit grant and actual handler updates from separate A/B identities sharing
+one ETag. Missing/null/stale HTTP preconditions retain all durable counts; one
+current update wins and the other returns412. Native verification is pending;
+Java/session composition, retirement overlap orders and full original/unit
+acceptance remain separately open. No duplicate template or identity service.

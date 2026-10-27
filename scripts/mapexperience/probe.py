@@ -16,10 +16,10 @@ def port():
 def now():return dt.datetime.now(dt.timezone.utc).isoformat()
 PROJECTS=['chromium-desktop','firefox-desktop','webkit-desktop','chromium-android-emulated','webkit-ios-emulated']
 def main():
-    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--project',action='append',choices=PROJECTS);ap.add_argument('--base',choices=['/','/maps-service/'],default='/');ap.add_argument('--grep');ap.add_argument('--postal-url');ap.add_argument('--area-url');ap.add_argument('--saved-areas',action='store_true');ap.add_argument('--metadata',action='store_true');ap.add_argument('--workflows',action='store_true');ap.add_argument('--compatibility',action='store_true');ap.add_argument('--roads',action='store_true');a=ap.parse_args()
+    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--project',action='append',choices=PROJECTS);ap.add_argument('--base',choices=['/','/maps-service/'],default='/');ap.add_argument('--grep');ap.add_argument('--postal-url');ap.add_argument('--area-url');ap.add_argument('--saved-areas',action='store_true');ap.add_argument('--metadata',action='store_true');ap.add_argument('--workflows',action='store_true');ap.add_argument('--compatibility',action='store_true');ap.add_argument('--roads',action='store_true');ap.add_argument('--archive-report',type=Path);a=ap.parse_args()
     stamp=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run=ROOT/('evidence/P10/road-selection-browser' if a.roads else 'evidence/P12/compatibility-browser' if a.compatibility else 'evidence/P12/workflow-browser' if a.workflows else 'evidence/P08/editor-browser-runs' if a.area_url else 'evidence/P07/explorer-runs' if a.postal_url else 'evidence/P06/map-runs')/stamp;run.mkdir(parents=True);runtime=ROOT/'.tools/mapexperience'/stamp;runtime.mkdir(parents=True)
     pkg=ROOT/'tests/e2e';go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go');children=[];created=False;name='maps-experience-'+secrets.token_hex(5);commands=[]
-    env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),GOFLAGS='-mod=readonly',PLAYWRIGHT_BROWSERS_PATH=str(ROOT/'.tools/playwright-browsers'),npm_config_cache=str(ROOT/'.tools/npm-cache'),MAPS_E2E_RUN_DIR=str(run),MAPS_PUBLIC_BASE=a.base)
+    env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),GOFLAGS='-mod=readonly -p=2',GOMAXPROCS='2',PLAYWRIGHT_BROWSERS_PATH=str(ROOT/'.tools/playwright-browsers'),npm_config_cache=str(ROOT/'.tools/npm-cache'),MAPS_E2E_RUN_DIR=str(run),MAPS_PUBLIC_BASE=a.base)
     inputs=[Path(__file__),ROOT/'scripts/mapassets/build.py',ROOT/'scripts/publicmaps/pack.py',*list((ROOT/'internal/mapassets').glob('*.go')),*list((ROOT/'cmd/maps-assets').glob('*.go')),*list((ROOT/'apps/web/src/map-assets').glob('*.ts')),*[p for p in (pkg/'assets-app').iterdir() if p.is_file()],*list((pkg/'assets').glob('*.ts')),pkg/'assets.config.ts',pkg/'assets-vite.config.ts',pkg/'serve-assets.mjs',pkg/'playwright.config.ts',pkg/'package-lock.json',ROOT/'apps/web/package-lock.json',ROOT/'pipelines/basemap/schema.v1.json',*list((ROOT/'experiments/P02/cartographic/fonts').glob('*'))]
     inputs += [ROOT/'scripts/dev/maplibre-assets.mjs',*[ROOT/'apps/web/node_modules/maplibre-gl/dist'/n for n in ['maplibre-gl.mjs','maplibre-gl-worker.mjs','maplibre-gl-shared.mjs']]]
     inputs += [ROOT/'apps/web/vite.config.ts',ROOT/'apps/web/tsconfig.json',ROOT/'scripts/dev/maplibre-assets.mjs',ROOT/'tests/e2e/mapexperience.config.ts',*[p for p in (ROOT/'apps/web/src').rglob('*') if p.is_file()],*list((ROOT/'tests/e2e/mapexperience').glob('*.ts')),*list((ROOT/'tests/map').glob('*.mjs')),ROOT/'tests/e2e/serve-workspace.mjs']
@@ -55,6 +55,12 @@ def main():
             if child is not None and child.poll() is not None:raise RuntimeError('owned process exited during readiness')
             time.sleep(.15)
         raise RuntimeError('bounded readiness failed '+url)
+    sys.path.insert(0,str(ROOT/'scripts/testing'))
+    from go_closure import project_inputs
+    inputs += project_inputs(ROOT,go,env,['./cmd/maps-assets','./cmd/maps-public','./cmd/maps-edge'],report)
+    report['inputs_sha256'].update({str(p.relative_to(ROOT)):sha(p) for p in inputs})
+    for p in inputs:
+        snapshot=run/'sources'/(str(p.relative_to(ROOT))+'.snapshot');snapshot.parent.mkdir(parents=True,exist_ok=True);snapshot.write_bytes(p.read_bytes())
     install_cancellation()
     try:
         for declared,installed in [(pkg/'package.json',pkg/'node_modules/@playwright/test/package.json'),(ROOT/'apps/web/package.json',ROOT/'apps/web/node_modules/maplibre-gl/package.json')]:
@@ -70,7 +76,9 @@ def main():
         fonts=ROOT/'experiments/P02/cartographic/fonts';bundle=runtime/'bundle';build(bundle);build(runtime/'repeat')
         if {p.relative_to(bundle):sha(p) for p in bundle.rglob('*') if p.is_file()}!={p.relative_to(runtime/'repeat'):sha(p) for p in (runtime/'repeat').rglob('*') if p.is_file()}:raise ValueError('nonreproducible asset bundle')
         report['cases_passed'].append('ReproducibleHashLockedLocalAssetBundle')
-        reference=ROOT/'evidence/P06/archive-runs/20261020T044240.680458Z/build-a/report.json';source=json.loads(reference.read_text());archive=reference.parent/'archive/basemap.mbtiles'
+        reference=a.archive_report.resolve() if a.archive_report else ROOT/'evidence/P06/archive-runs/20261020T044240.680458Z/build-a/report.json'
+        reference.relative_to(ROOT/'evidence/P06/archive-runs')
+        source=json.loads(reference.read_text());archive=reference.parent/'archive/basemap.mbtiles'
         if source['status']!='passed' or sha(archive)!=source['archive']['sha256'] or any(sha(ROOT/n)!=h for n,h in source['inputs_sha256'].items()):raise ValueError('stale W01 archive')
         snapshot=runtime/'snapshot';revision,_=pack(archive,ROOT/'pipelines/basemap/schema.v1.json',snapshot)
         report['inputs_sha256'].update({str(reference.relative_to(ROOT)):sha(reference),str(archive.relative_to(ROOT)):sha(archive)})

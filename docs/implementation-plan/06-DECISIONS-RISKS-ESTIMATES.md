@@ -1,5 +1,7 @@
 # 06 — Decisions, risks, effort and cost
 
+**Estimate scope — 27 October 2026:** [Java reuse](15-JAVA-IDENTITY-GATEWAY-REUSE.md) removes duplicate responsibilities. The original numeric table is retained as a historical whole-project estimate, not revised remaining effort; no unmeasured savings or new completion date is claimed.
+
 ## Decision register
 
 “Confirmed” comes from the user's replies. “Recommended” is a proposed engineering choice. “Pending gate” means a test or external fact still has to be established; it is not a request to stop planning.
@@ -15,7 +17,7 @@
 | D07 | Official source controls postal/coverage production claims | Pending acquisition/quality/rights gates; synthetic work can proceed |
 | D08 | Go application services, TypeScript frontend | Recommended; one backend language, small shared primitives |
 | D09 | Three first-party deployables plus independent engines/build workers | Recommended; extract more services only after measured ownership/scale need |
-| D10 | Established OIDC provider rather than custom password system | Recommended; integrate operator's existing provider if appropriate |
+| D10 | Reuse existing Java IdentityService and ApiGateway; keep Maps grants in Go | User adopted 27 October 2026; remove duplicate provider/account/token/gateway work, implement a trusted adapter and combined acceptance |
 | D11 | Martin public tiles; authenticated private MVT through spatial service | Recommended; test pool/access/cache contracts |
 | D12 | Planetiler profile + immutable archives for basemap | Pending P02 cartographic/profile experiment |
 | D13 | Terra Draw adapter, no initial custom editor engine | Pending full editing suite; official demo alone is insufficient |
@@ -83,7 +85,7 @@ These are **rough engineering estimates**, including implementation, relevant te
 | P02 | 4–7 | Editor/graph association and explicit routing-control compatibility |
 | P03 | 3–5 | Existing operator infrastructure, if any |
 | P04 | 4–7 | Postal quality, extraction and India build size |
-| P05 | 3–5 | OIDC integration and grant/publisher model |
+| P05 | 3–5 | Historical estimate; revised Java integration and Maps grants need re-estimation after the contract inventory |
 | P06 | 5–8 | Basemap, assets, independent-client hosting and map controls |
 | P07 | 4–6 | Postal topology, bounded ad-hoc analysis and explicit inline geometry |
 | P08 | 4–7 | Editing complexity/mobile experience |

@@ -1,5 +1,5 @@
 // Package relations implements bounded read-only spatial domain analysis.
-// It is deliberately not mounted by an HTTP handler until identity integration.
+// Its candidate HTTP handler stays unmounted in the product until identity integration.
 package relations
 
 import (

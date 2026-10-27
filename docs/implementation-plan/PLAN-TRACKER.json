@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "document_revision": "1.6",
+  "document_revision": "1.8",
   "created_date": "2026-10-19",
   "timezone": "Asia/Kolkata",
   "status": "implementation_in_progress",
@@ -18,6 +18,24 @@
       "authority": "Direct user instruction, 21 October 2026",
       "stop_after_this_chat_work": true,
       "full_acceptance": "open: independent actual-source corpus and review"
+    },
+    "identity_gateway_reuse": {
+      "decision_date": "2026-10-27",
+      "authority": "Direct user instruction: rewrite plan to reuse existing Java services and remove duplicate work.",
+      "identity_service_path": "/Users/parthureddy/Documents/Food Delivery.nosync/IdentityService",
+      "api_gateway_path": "/Users/parthureddy/Documents/Food Delivery.nosync/ApiGateway",
+      "plan_path": "docs/implementation-plan/15-JAVA-IDENTITY-GATEWAY-REUSE.md",
+      "new_identity_provider_or_generic_gateway": false,
+      "maps_permissions_retained": true
+    },
+    "acceptance_scope_2026_10_27": {
+      "authority": "Direct user instruction",
+      "plan_path": "docs/implementation-plan/16-ACCEPTANCE-SCOPE-AND-DEPLOYMENT.md",
+      "deployment_target_path": "config/acceptance-deployment-target.json",
+      "physical_device_testing": "Separate final instructions outside plan and acceptance; after all implementation and Java integration",
+      "browser_mobile_acceptance": "Android and iPhone browser profiles; supported browser UI and keyboard assertions remain required",
+      "java_schedule": "At the end after independent maps acceptance, before separate physical testing",
+      "validation_order": "Current development machine first; adapt the later 4-core/24-GB/200-GB deployment after local behavior works"
     }
   },
   "recommended_scope_interpretation": {
@@ -793,7 +811,7 @@
       ],
       "evidence_target": "evidence/P01/P01-W02/manifest.json",
       "source_document": "04-DELIVERY-PHASES.md",
-      "execution_note": "Actual original/product/permission/quality inputs or prerequisite admission remain missing; see OG02 human-responsibility and feasibility dossier.",
+      "execution_note": "Postal boundary/directory files and publisher/distributor information are received. Department of Posts metadata PDF, directory resource identity and exact Kaggle version-1 byte match are recorded. Remaining applicability/date/datum/quality and reviewer admission are agent/reviewer work; no repeat upload/origin request. See current source-device status and OG02 HumanResponsibility.",
       "requirement_ids": [
         "R02",
         "R03"
@@ -816,7 +834,7 @@
       ],
       "evidence_target": "evidence/P01/P01-W03/manifest.json",
       "source_document": "04-DELIVERY-PHASES.md",
-      "execution_note": "Actual original/product/permission/quality inputs or prerequisite admission remain missing; see OG02 human-responsibility and feasibility dossier.",
+      "execution_note": "OSM India/regional PBFs and administrative boundary candidates are present, with regional tag and bounded assembly evidence. Broader approved coverage/political depiction review remains deferred; no additional PBF upload requested. Source/full-original acceptance remains open.",
       "requirement_ids": [
         "R02",
         "R03"
@@ -1367,7 +1385,7 @@
       "external_gates": [],
       "evidence_target": "evidence/P04/P04-W04/manifest.json",
       "source_document": "04-DELIVERY-PHASES.md",
-      "execution_note": "Tiny synthetic plain OSM XML preparation, complete references, exact topology preservation and indexed type-qualified public subset locally verified. Actual PBF/large sources, rights/admission, engine builds and product release remain separately gated.",
+      "execution_note": "Tiny synthetic plain OSM XML preparation, complete references, exact topology preservation and indexed type-qualified public subset locally verified. Actual PBF/large sources, rights/admission, engine builds and product release remain separately gated. 26 October: nine-item real-source local Bengaluru functional application verified in bounded development scope; see OG07 and execution regional_functional_batch. Production source admission and original/whole-unit acceptance remain open.",
       "requirement_ids": [
         "R01",
         "R02",
@@ -1468,7 +1486,7 @@
       "external_gates": [],
       "evidence_target": "evidence/P04/P04-W05/manifest.json",
       "source_document": "04-DELIVERY-PHASES.md",
-      "execution_note": "Tiny synthetic acquired-GeoJSON jobs locally verify checkpoints, killed-worker resume, commit reconciliation, quotas, parser/SQL cancellation, actual ENOSPC and owner-safe inactive scratch cleanup. Other adapter integrations, actual-source admission and production release remain separate.",
+      "execution_note": "Tiny synthetic acquired-GeoJSON jobs locally verify checkpoints, killed-worker resume, commit reconciliation, quotas, parser/SQL cancellation, actual ENOSPC and owner-safe inactive scratch cleanup. Other adapter integrations, actual-source admission and production release remain separate. 26 October: nine-item real-source local Bengaluru functional application verified in bounded development scope; see OG07 and execution regional_functional_batch. Production source admission and original/whole-unit acceptance remain open.",
       "requirement_ids": [
         "R01",
         "R02",
@@ -1569,9 +1587,9 @@
     {
       "id": "P05-W01",
       "phase_id": "P05",
-      "deliverable": "Configure OIDC/BFF sessions, privileged MFA and test identities",
-      "acceptance": "Login/logout/expiry/key rotation work; no tokens in URLs or browser persistent storage",
-      "status": "locally_verified",
+      "deliverable": "Integrate existing Java IdentityService and ApiGateway with Maps browser sessions and trusted principals",
+      "acceptance": "Combined Java/Go login, logout, expiry, key rotation and privileged authentication work; no tokens in URLs or browser persistent storage",
+      "status": "in_progress",
       "dependencies": [
         "P03-W02",
         "P03-W03"
@@ -1579,7 +1597,7 @@
       "external_gates": [],
       "evidence_target": "evidence/P05/P05-W01/manifest.json",
       "source_document": "04-DELIVERY-PHASES.md",
-      "execution_note": "Actual pinned Keycloak/Go BFF, seven native cases, signed-token boundaries and twenty rendered root/subpath identity cells locally verify W01. Full resource permissions, T032 grants/outbox variants, production IdP and whole-unit acceptance remain open.",
+      "execution_note": "27 October 2026 scope amendment: reuse existing Java IdentityService/ApiGateway; retain old proof, reopen combined-path acceptance. Implementation remains deferred until the maps-stage review unlocks identity. See 15-JAVA-IDENTITY-GATEWAY-REUSE.md.",
       "requirement_ids": [
         "R01",
         "R14",
@@ -1590,15 +1608,24 @@
       "requirement_mapping_note": "Phase-level mapping; scenario catalogue supplies assertion-level links.",
       "phase_plan_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/plan.md",
       "implementation_unit_id": "OG05",
-      "implementation_completed_at_utc": "2026-10-20T00:39:12.680592+00:00",
-      "last_validated_at_utc": "2026-10-21T00:22:07.873679+00:00"
+      "implementation_completed_at_utc": null,
+      "last_validated_at_utc": "2026-10-21T00:22:07.873679+00:00",
+      "previous_scoped_acceptance": {
+        "status": "locally_verified",
+        "scope": "Historical Go OIDC/Keycloak and shared Maps primitive engineering; not Java integration",
+        "completed_at_utc": "2026-10-20T00:39:12.680592+00:00",
+        "evidence_path": "evidence/P05/P05-W01/manifest.json",
+        "snapshot": "evidence/planning/java-identity-gateway-reuse/20261027T010833.659247Z/before/docs/implementation-plan/PLAN-TRACKER.json.snapshot"
+      },
+      "scope_revision": "java_identity_gateway_reuse_2026_10_27",
+      "scheduling_status": "deferred_until_maps_core_complete"
     },
     {
       "id": "P05-W02",
       "phase_id": "P05",
-      "deliverable": "Implement scopes, ownership/grants and separate publisher permissions",
-      "acceptance": "Viewer, editor A, editor B and publisher matrix passes",
-      "status": "locally_verified",
+      "deliverable": "Map verified Java identities to existing Maps ownership, grants and separate publisher permissions",
+      "acceptance": "Java identity cannot self-grant Maps authority; viewer, editor A, editor B and publisher matrix passes with current resource grants",
+      "status": "in_progress",
       "dependencies": [
         "P05-W01",
         "P00-W02"
@@ -1606,7 +1633,7 @@
       "external_gates": [],
       "evidence_target": "evidence/P05/P05-W02/manifest.json",
       "source_document": "04-DELIVERY-PHASES.md",
-      "execution_note": "Ten actual BFF/PostGIS native matrix cases verify current approvals, issuer+subject ownership, explicit grants, separate MFA publisher entitlement and both revoke/edit lock orderings on synthetic domain documents. Product endpoint/representation/session recovery and whole-unit acceptance remain open.",
+      "execution_note": "27 October 2026 scope amendment: reuse existing Java IdentityService/ApiGateway; retain old proof, reopen combined-path acceptance. Implementation remains deferred until the maps-stage review unlocks identity. See 15-JAVA-IDENTITY-GATEWAY-REUSE.md.",
       "requirement_ids": [
         "R01",
         "R14",
@@ -1617,22 +1644,31 @@
       "requirement_mapping_note": "Phase-level mapping; scenario catalogue supplies assertion-level links.",
       "phase_plan_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/plan.md",
       "implementation_unit_id": "OG05",
-      "implementation_completed_at_utc": "2026-10-20T01:09:04.849082+00:00",
-      "last_validated_at_utc": "2026-10-21T00:22:07.873679+00:00"
+      "implementation_completed_at_utc": null,
+      "last_validated_at_utc": "2026-10-21T00:22:07.873679+00:00",
+      "previous_scoped_acceptance": {
+        "status": "locally_verified",
+        "scope": "Historical Go OIDC/Keycloak and shared Maps primitive engineering; not Java integration",
+        "completed_at_utc": "2026-10-20T01:09:04.849082+00:00",
+        "evidence_path": "evidence/P05/P05-W02/manifest.json",
+        "snapshot": "evidence/planning/java-identity-gateway-reuse/20261027T010833.659247Z/before/docs/implementation-plan/PLAN-TRACKER.json.snapshot"
+      },
+      "scope_revision": "java_identity_gateway_reuse_2026_10_27",
+      "scheduling_status": "deferred_until_maps_core_complete"
     },
     {
       "id": "P05-W03",
       "phase_id": "P05",
-      "deliverable": "Add authorisation to API/tile/search/export/history/jobs and scoped machine-client access when needed",
-      "acceptance": "No alternate-path denial bypass; role query/browser identifier grants no private access; machine expiry/revocation tested",
-      "status": "locally_verified",
+      "deliverable": "Integrate gateway identity with protected Maps API, tile, search, export, history, jobs and required machine access",
+      "acceptance": "Verified gateway identity and current Maps grants protect every representation; spoofed headers, direct access and expired or revoked machine credentials fail closed",
+      "status": "in_progress",
       "dependencies": [
         "P05-W02"
       ],
       "external_gates": [],
       "evidence_target": "evidence/P05/P05-W03/manifest.json",
       "source_document": "04-DELIVERY-PHASES.md",
-      "execution_note": "13 native shared-handler inventories verify real HTTPS/BFF/PostGIS authorization across API/MVT/list/search/export/history/jobs, both response/revoke orders, and scoped machine expiry/revocation/rotation with per-client quotas. Owning feature adapters, complete scenario/product/production acceptance remain open.",
+      "execution_note": "27 October 2026 scope amendment: reuse existing Java IdentityService/ApiGateway; retain old proof, reopen combined-path acceptance. Implementation remains deferred until the maps-stage review unlocks identity. See 15-JAVA-IDENTITY-GATEWAY-REUSE.md.",
       "requirement_ids": [
         "R01",
         "R14",
@@ -1643,22 +1679,31 @@
       "requirement_mapping_note": "Phase-level mapping; scenario catalogue supplies assertion-level links.",
       "phase_plan_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/plan.md",
       "implementation_unit_id": "OG05",
-      "implementation_completed_at_utc": "2026-10-20T01:38:17.493615+00:00",
-      "last_validated_at_utc": "2026-10-21T00:22:07.873679+00:00"
+      "implementation_completed_at_utc": null,
+      "last_validated_at_utc": "2026-10-21T00:22:07.873679+00:00",
+      "previous_scoped_acceptance": {
+        "status": "locally_verified",
+        "scope": "Historical Go OIDC/Keycloak and shared Maps primitive engineering; not Java integration",
+        "completed_at_utc": "2026-10-20T01:38:17.493615+00:00",
+        "evidence_path": "evidence/P05/P05-W03/manifest.json",
+        "snapshot": "evidence/planning/java-identity-gateway-reuse/20261027T010833.659247Z/before/docs/implementation-plan/PLAN-TRACKER.json.snapshot"
+      },
+      "scope_revision": "java_identity_gateway_reuse_2026_10_27",
+      "scheduling_status": "deferred_until_maps_core_complete"
     },
     {
       "id": "P05-W04",
       "phase_id": "P05",
-      "deliverable": "Add redacted audit/outbox events, CSRF/CORS and rate/payload controls",
-      "acceptance": "Mutations audit once; CSRF/token replay/oversize attempts fail appropriately",
-      "status": "locally_verified",
+      "deliverable": "Compose Java gateway controls with existing Maps audit, CSRF/CORS and operation limits",
+      "acceptance": "Java/Go trust and control owners are explicit; mutations audit once; CSRF, replay, origin and payload limits retain safe correlated failures",
+      "status": "in_progress",
       "dependencies": [
         "P05-W02"
       ],
       "external_gates": [],
       "evidence_target": "evidence/P05/P05-W04/manifest.json",
       "source_document": "04-DELIVERY-PHASES.md",
-      "execution_note": "Ten native actual HTTPS/BFF/PostGIS inventories verify shared redacted atomic audit/outbox, actor-bound idempotent retries, lost response, both revoke/replay orders and CSRF/CORS/body denial. Current rate/body unit boundaries, twenty rendered identity cells and affected native/build regressions pass. Feature adapters and whole-unit/production acceptance remain open.",
+      "execution_note": "27 October 2026 scope amendment: reuse existing Java IdentityService/ApiGateway; retain old proof, reopen combined-path acceptance. Implementation remains deferred until the maps-stage review unlocks identity. See 15-JAVA-IDENTITY-GATEWAY-REUSE.md.",
       "requirement_ids": [
         "R01",
         "R14",
@@ -1669,15 +1714,24 @@
       "requirement_mapping_note": "Phase-level mapping; scenario catalogue supplies assertion-level links.",
       "phase_plan_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/plan.md",
       "implementation_unit_id": "OG05",
-      "implementation_completed_at_utc": "2026-10-20T02:55:10.517247+00:00",
-      "last_validated_at_utc": "2026-10-21T00:22:07.873679+00:00"
+      "implementation_completed_at_utc": null,
+      "last_validated_at_utc": "2026-10-21T00:22:07.873679+00:00",
+      "previous_scoped_acceptance": {
+        "status": "locally_verified",
+        "scope": "Historical Go OIDC/Keycloak and shared Maps primitive engineering; not Java integration",
+        "completed_at_utc": "2026-10-20T02:55:10.517247+00:00",
+        "evidence_path": "evidence/P05/P05-W04/manifest.json",
+        "snapshot": "evidence/planning/java-identity-gateway-reuse/20261027T010833.659247Z/before/docs/implementation-plan/PLAN-TRACKER.json.snapshot"
+      },
+      "scope_revision": "java_identity_gateway_reuse_2026_10_27",
+      "scheduling_status": "deferred_until_maps_core_complete"
     },
     {
       "id": "P05-W05",
       "phase_id": "P05",
-      "deliverable": "Verify revocation, inactive accounts, cache isolation and session failure UX",
-      "acceptance": "Removed grant takes effect on next server read; client clears private sources within defined refresh bound",
-      "status": "locally_verified",
+      "deliverable": "Verify combined Java identity/gateway and Maps revocation, account state, cache isolation and recovery",
+      "acceptance": "Java session or account revocation and current Maps grant revocation deny protected access; private UI clears within the defined bound while public maps remain available",
+      "status": "in_progress",
       "dependencies": [
         "P05-W03",
         "P05-W04"
@@ -1685,7 +1739,7 @@
       "external_gates": [],
       "evidence_target": "evidence/P05/P05-W05/manifest.json",
       "source_document": "04-DELIVERY-PHASES.md",
-      "execution_note": "Five actual native recovery inventories and ten rendered synthetic recovery cells verify grant revocation, actor/issuer isolation, account disable, policy failure, expiry/login recovery and private-state cleanup/fencing. Current affected native, identity/foundation browser and build regressions pass. Feature adapters/full scenario/whole-unit/production acceptance remain open.",
+      "execution_note": "27 October 2026 scope amendment: reuse existing Java IdentityService/ApiGateway; retain old proof, reopen combined-path acceptance. Implementation remains deferred until the maps-stage review unlocks identity. See 15-JAVA-IDENTITY-GATEWAY-REUSE.md.",
       "requirement_ids": [
         "R01",
         "R14",
@@ -1696,8 +1750,17 @@
       "requirement_mapping_note": "Phase-level mapping; scenario catalogue supplies assertion-level links.",
       "phase_plan_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/plan.md",
       "implementation_unit_id": "OG05",
-      "implementation_completed_at_utc": "2026-10-20T04:06:00.554805+00:00",
-      "last_validated_at_utc": "2026-10-21T00:22:07.873679+00:00"
+      "implementation_completed_at_utc": null,
+      "last_validated_at_utc": "2026-10-21T00:22:07.873679+00:00",
+      "previous_scoped_acceptance": {
+        "status": "locally_verified",
+        "scope": "Historical Go OIDC/Keycloak and shared Maps primitive engineering; not Java integration",
+        "completed_at_utc": "2026-10-20T04:06:00.554805+00:00",
+        "evidence_path": "evidence/P05/P05-W05/manifest.json",
+        "snapshot": "evidence/planning/java-identity-gateway-reuse/20261027T010833.659247Z/before/docs/implementation-plan/PLAN-TRACKER.json.snapshot"
+      },
+      "scope_revision": "java_identity_gateway_reuse_2026_10_27",
+      "scheduling_status": "deferred_until_maps_core_complete"
     },
     {
       "id": "P06-W01",
@@ -1804,7 +1867,7 @@
       "external_gates": [],
       "evidence_target": "evidence/P06/P06-W04/manifest.json",
       "source_document": "04-DELIVERY-PHASES.md",
-      "execution_note": "Public maps slice verified. Full ACL/private-overlay/canonical-detail/stable-ID source assertions remain pending; no full W04 or OG09 scenario pass.",
+      "execution_note": "Public maps slice verified. Full ACL/private-overlay/canonical-detail/stable-ID source assertions remain pending; no full W04 or OG09 scenario pass. 26 October: nine-item real-source local Bengaluru functional application verified in bounded development scope; see OG07 and execution regional_functional_batch. Production source admission and original/whole-unit acceptance remain open.",
       "requirement_ids": [
         "R01",
         "R04",
@@ -1988,7 +2051,7 @@
       "external_gates": [],
       "evidence_target": "evidence/P07/P07-W04/manifest.json",
       "source_document": "04-DELIVERY-PHASES.md",
-      "execution_note": "Verified public postal explorer maps implementation slice: PIN search/map selection, canonical release-pinned pages/highlights, exact edge/corner lists, keyboard controls, coverage/failure states and stale-response/picker guards on tiny authored fixtures. Full work-package acceptance waits for the original P06-W04 dependency and every original gate.",
+      "execution_note": "Verified public postal explorer maps implementation slice: PIN search/map selection, canonical release-pinned pages/highlights, exact edge/corner lists, keyboard controls, coverage/failure states and stale-response/picker guards on tiny authored fixtures. Full work-package acceptance waits for the original P06-W04 dependency and every original gate. 26 October: nine-item real-source local Bengaluru functional application verified in bounded development scope; see OG07 and execution regional_functional_batch. Production source admission and original/whole-unit acceptance remain open.",
       "requirement_ids": [
         "R07",
         "R08",
@@ -2400,7 +2463,7 @@
       "external_gates": [],
       "evidence_target": "evidence/P09/P09-W05/manifest.json",
       "source_document": "04-DELIVERY-PHASES.md",
-      "execution_note": "Verified P09-W05 inactive synthetic maps slice: native legal alternatives with exact directed walks, matching geometry/SI metrics/narratives, ordered waypoint and map editing, static ETA/dismount labels, cancellation/stale-response protection and style/retry reconstruction; 80 root/subpath rendered cells with current map/postal/foundation/native/CI regressions.",
+      "execution_note": "Verified P09-W05 inactive synthetic maps slice: native legal alternatives with exact directed walks, matching geometry/SI metrics/narratives, ordered waypoint and map editing, static ETA/dismount labels, cancellation/stale-response protection and style/retry reconstruction; 80 root/subpath rendered cells with current map/postal/foundation/native/CI regressions. 26 October: nine-item real-source local Bengaluru functional application verified in bounded development scope; see OG07 and execution regional_functional_batch. Production source admission and original/whole-unit acceptance remain open.",
       "requirement_ids": [
         "R16",
         "R21",
@@ -2491,7 +2554,7 @@
       "external_gates": [],
       "evidence_target": "evidence/P10/P10-W02/manifest.json",
       "source_document": "04-DELIVERY-PHASES.md",
-      "execution_note": "Verified P10-W02 bounded native catalogue breadth: explicit forward-only/reverse-only catalogues preserve unique opposite topology without fabricating selected edges; catalogue-only one-way inspection never changes route legality; actual native one-way partial fractions, genuine reverse NO_ROUTE and the two-edge source loop pass. Independent Go fixtures cover single closed physical edges, seam/full/repeated traversal and malformed closure. Combined native catalogue selections retain canonical bytes and matching across actual database/process restart. Existing rendered selector proof is historical; its single-closed-edge UI support, general graph enumeration, downstream saved-path/enrichment/control/release composition and complete original/source/India/operator/device/identity/production gates remain open.",
+      "execution_note": "Verified P10-W02 bounded native catalogue breadth: explicit forward-only/reverse-only catalogues preserve unique opposite topology without fabricating selected edges; catalogue-only one-way inspection never changes route legality; actual native one-way partial fractions, genuine reverse NO_ROUTE and the two-edge source loop pass. Independent Go fixtures cover single closed physical edges, seam/full/repeated traversal and malformed closure. Combined native catalogue selections retain canonical bytes and matching across actual database/process restart. Existing rendered selector proof is historical; its single-closed-edge UI support, general graph enumeration, downstream saved-path/enrichment/control/release composition and complete original/source/India/operator/device/identity/production gates remain open. 26 October: see ready_35_engineering for bounded SDK/native-source import, closed-edge browser, durable retention and actual prior/current API/web matrix; original/full acceptance remains open.",
       "requirement_ids": [
         "R14",
         "R17",
@@ -2774,7 +2837,7 @@
       "acceptance": "Approved controls affect pathfinding as advertised; descriptive fields remain data; route/cache exposes control revision and never ignores unsupported required rules",
       "source_document": "04-DELIVERY-PHASES.md",
       "phase_plan_path": "phased-plan/05_MetadataAndSavedRoutes/OG23_TypedRoutingControls/plan.md",
-      "execution_note": "Verified P10-W07 unmounted maps/domain slice: separate typed routing controls, immutable proposal/revision/approval/withdrawal, distinct current MFA publisher, exact graph/profile/direction/fraction scopes, departure validity and current cross-instance policy acceptance. Conflicts, stale/self/forged/revoked approval, unknown capabilities/restrictions and graph changes fail closed. Accepted in-flight policy stays pinned; new requests observe withdrawal. Ten native inventories plus actual database/process restart and thirteen application-compiled policy cases on the pinned engine pass, with current required regressions and fresh seventy-cell foundation browser proof. Product control/route/cache adapters, authenticated approval UI, distributed deployment/recovery, general actual-engine catalog import, full original/source/India/device/production acceptance remain open.",
+      "execution_note": "Verified P10-W07 unmounted maps/domain slice: separate typed routing controls, immutable proposal/revision/approval/withdrawal, distinct current MFA publisher, exact graph/profile/direction/fraction scopes, departure validity and current cross-instance policy acceptance. Conflicts, stale/self/forged/revoked approval, unknown capabilities/restrictions and graph changes fail closed. Accepted in-flight policy stays pinned; new requests observe withdrawal. Ten native inventories plus actual database/process restart and thirteen application-compiled policy cases on the pinned engine pass, with current required regressions and fresh seventy-cell foundation browser proof. Product control/route/cache adapters, authenticated approval UI, distributed deployment/recovery, general actual-engine catalog import, full original/source/India/device/production acceptance remain open. 26 October: see ready_35_engineering for bounded SDK/native-source import, closed-edge browser, durable retention and actual prior/current API/web matrix; original/full acceptance remains open.",
       "requirement_ids": [
         "R14",
         "R17",
@@ -2929,7 +2992,7 @@
       "external_gates": [],
       "evidence_target": "evidence/P11/P11-W05/manifest.json",
       "source_document": "04-DELIVERY-PHASES.md",
-      "execution_note": "Verified inactive English search maps UI slice: submit name/address/PIN/coordinate search, source-backed result/details selection, reverse and bounded POI discovery, checked release/geometry identity, exact chosen route endpoints, requested-versus-routed coordinates, cancellation/stale response fencing, style/retry reconstruction and explicit unavailable advanced autocomplete. Tiny self-authored fixtures only; source/full original scenario/private/physical-device/production acceptance remains open.",
+      "execution_note": "Verified inactive English search maps UI slice: submit name/address/PIN/coordinate search, source-backed result/details selection, reverse and bounded POI discovery, checked release/geometry identity, exact chosen route endpoints, requested-versus-routed coordinates, cancellation/stale response fencing, style/retry reconstruction and explicit unavailable advanced autocomplete. Tiny self-authored fixtures only; source/full original scenario/private/physical-device/production acceptance remains open. 26 October: nine-item real-source local Bengaluru functional application verified in bounded development scope; see OG07 and execution regional_functional_batch. Production source admission and original/whole-unit acceptance remain open.",
       "requirement_ids": [
         "R28",
         "R35"
@@ -3248,7 +3311,7 @@
       "external_gates": [],
       "evidence_target": "evidence/P13/P13-W03/manifest.json",
       "source_document": "04-DELIVERY-PHASES.md",
-      "execution_note": "Verified P13-W03 unmounted engineering coordinator and standalone public client: complete warmed graph/tile/search adapter sets, immutable bounded request chains, explicit old-client window and drain/retirement, current admitted-set/review-generation checks, bounded public response projection, release-aware conditionals and explicit reload/upgrade errors. Actual pinned G1/G2 native engines pass across a switch; 20 rendered five-project root/subpath checks use synthetic style/GeoJSON/search/route adapters. Durable registry/restart and current required regressions pass. Full native tile/search/source adapter integration, product mounting/identity, distributed retention/restart reconstruction, original scenarios, real source/India/operator/physical-device and production acceptance remain open. Verified bounded release-pool public tile transport: gzip negotiation and representation-specific release ETags, HEAD and conditional metadata, credential-free public CORS/preflight, single PMTiles ranges and exact If-Range against the complete release representation. Admission, cancellation, bounded buffering, old-client pins and credential isolation remain enforced. Safe correlated operation/stage/duration/cause diagnostics pass privacy checks. Actual tiny Martin/archive/assets pass at root and subpath, selected standalone Chromium release-client journeys and affected race/CI/lifecycle/packaging gates pass. Default product mounting, national/source admission, cross-service product composition, distributed retention/recovery, original scenarios and production remain open. Verified bounded release-context readiness: each new context probes its exact graph/tile/search backends under one chain deadline and rechecks admission/review generation and current publication before projection. Post-warm outages, revoked/readmitted/superseded sets and canceled/deadline contexts return no-store unavailability without partial pins or fallback. Executing probes remain counted during drain and run outside the manager lock. Correlated safe stage/cause diagnostics, actual G1/G2 native chains with controlled transport outage/recovery, four existing Chromium standalone-client root/subpath checks and current CI/lifecycle/packaging pass. This is point-in-time engineering readiness; main-product composition/mounting, native tile/search breadth, distributed retention/recovery, full original/source/India/operator/device/production acceptance remain open. Verified bounded opt-in main public workspace composition: one immutable release client owns the map, search/detail and directions/capabilities across publication switches, style recreation and retries. Native tile bootstrap returns exact pinned asset and TileJSON URLs; the existing asset hash/MIME checks remain enforced. Public POST/query transport omits credentials, checks response pins, preserves domain errors and refuses expired or mismatched releases without automatic replacement. Explicit reload recreates the workspace and clears route/endpoint state. Eight Chromium/Firefox root/subpath journeys use the real Go coordinator with synthetic renderer assets and retained native search/route replay. Native tile/bootstrap transport, standalone Chromium root/subpath, current public models, legacy style/retry and CI/lifecycle/packaging gates pass. Default product activation, combined live native graph/tile/search rendering, postal/private composition, identity, distributed retention, full original/source/India/operator/device/production and whole-unit acceptance remain open. Verified bounded graph-adapter review correction: typed live graph/pool smoke-profile proof, preserved owner validation during outage, bounded data withheld until live integrity and final cancel/close, trusted correlated safe diagnostics across readiness and service operations. 28 focused race methods, fresh native three-adapter composition/90-case certificate, 191 ordinary Go race methods, eight lifecycle and five packaging cases pass. No browser, original/source/India/operator/device/distributed/production or whole-unit acceptance is added. Historical canonical-integrity findings remain separately open.",
+      "execution_note": "Verified P13-W03 unmounted engineering coordinator and standalone public client: complete warmed graph/tile/search adapter sets, immutable bounded request chains, explicit old-client window and drain/retirement, current admitted-set/review-generation checks, bounded public response projection, release-aware conditionals and explicit reload/upgrade errors. Actual pinned G1/G2 native engines pass across a switch; 20 rendered five-project root/subpath checks use synthetic style/GeoJSON/search/route adapters. Durable registry/restart and current required regressions pass. Full native tile/search/source adapter integration, product mounting/identity, distributed retention/restart reconstruction, original scenarios, real source/India/operator/physical-device and production acceptance remain open. Verified bounded release-pool public tile transport: gzip negotiation and representation-specific release ETags, HEAD and conditional metadata, credential-free public CORS/preflight, single PMTiles ranges and exact If-Range against the complete release representation. Admission, cancellation, bounded buffering, old-client pins and credential isolation remain enforced. Safe correlated operation/stage/duration/cause diagnostics pass privacy checks. Actual tiny Martin/archive/assets pass at root and subpath, selected standalone Chromium release-client journeys and affected race/CI/lifecycle/packaging gates pass. Default product mounting, national/source admission, cross-service product composition, distributed retention/recovery, original scenarios and production remain open. Verified bounded release-context readiness: each new context probes its exact graph/tile/search backends under one chain deadline and rechecks admission/review generation and current publication before projection. Post-warm outages, revoked/readmitted/superseded sets and canceled/deadline contexts return no-store unavailability without partial pins or fallback. Executing probes remain counted during drain and run outside the manager lock. Correlated safe stage/cause diagnostics, actual G1/G2 native chains with controlled transport outage/recovery, four existing Chromium standalone-client root/subpath checks and current CI/lifecycle/packaging pass. This is point-in-time engineering readiness; main-product composition/mounting, native tile/search breadth, distributed retention/recovery, full original/source/India/operator/device/production acceptance remain open. Verified bounded opt-in main public workspace composition: one immutable release client owns the map, search/detail and directions/capabilities across publication switches, style recreation and retries. Native tile bootstrap returns exact pinned asset and TileJSON URLs; the existing asset hash/MIME checks remain enforced. Public POST/query transport omits credentials, checks response pins, preserves domain errors and refuses expired or mismatched releases without automatic replacement. Explicit reload recreates the workspace and clears route/endpoint state. Eight Chromium/Firefox root/subpath journeys use the real Go coordinator with synthetic renderer assets and retained native search/route replay. Native tile/bootstrap transport, standalone Chromium root/subpath, current public models, legacy style/retry and CI/lifecycle/packaging gates pass. Default product activation, combined live native graph/tile/search rendering, postal/private composition, identity, distributed retention, full original/source/India/operator/device/production and whole-unit acceptance remain open. Verified bounded graph-adapter review correction: typed live graph/pool smoke-profile proof, preserved owner validation during outage, bounded data withheld until live integrity and final cancel/close, trusted correlated safe diagnostics across readiness and service operations. 28 focused race methods, fresh native three-adapter composition/90-case certificate, 191 ordinary Go race methods, eight lifecycle and five packaging cases pass. No browser, original/source/India/operator/device/distributed/production or whole-unit acceptance is added. Historical canonical-integrity findings remain separately open. 26 October: nine-item real-source local Bengaluru functional application verified in bounded development scope; see OG07 and execution regional_functional_batch. Production source admission and original/whole-unit acceptance remain open. 26 October: see ready_35_engineering for bounded SDK/native-source import, closed-edge browser, durable retention and actual prior/current API/web matrix; original/full acceptance remains open.",
       "requirement_ids": [
         "R03",
         "R18",
@@ -3417,7 +3480,7 @@
       "external_gates": [],
       "evidence_target": "evidence/P13/P13-W05/manifest.json",
       "source_document": "04-DELIVERY-PHASES.md",
-      "execution_note": "Verified P13-W05 owned database-upgrade regression engineering: six test-only SQL consumer/expand/backfill/contract inventories exercise the actual forward migration runner, kill/retry, lock budgets, ACL/revision and future-field preservation, live-old/incomplete-backfill contract gates and unsafe migrator downgrade refusal. Actual release/area/metadata/saved-route stores retain all 55 spatial/routing base-table hashes, grants/revocations, immutable history, receipts/outbox and selected path through synthetic whole-set rollback and real database/process restart. Installed migrations and application/browser behavior are unchanged. Actual prior/current product binaries, API/browser mixed-version negotiation, production startup/contract gates, distributed draining, large backfills, full original/source/India/operator/device/production acceptance remain open.",
+      "execution_note": "Verified P13-W05 owned database-upgrade regression engineering: six test-only SQL consumer/expand/backfill/contract inventories exercise the actual forward migration runner, kill/retry, lock budgets, ACL/revision and future-field preservation, live-old/incomplete-backfill contract gates and unsafe migrator downgrade refusal. Actual release/area/metadata/saved-route stores retain all 55 spatial/routing base-table hashes, grants/revocations, immutable history, receipts/outbox and selected path through synthetic whole-set rollback and real database/process restart. Installed migrations and application/browser behavior are unchanged. Actual prior/current product binaries, API/browser mixed-version negotiation, production startup/contract gates, distributed draining, large backfills, full original/source/India/operator/device/production acceptance remain open. 26 October: see ready_35_engineering for bounded SDK/native-source import, closed-edge browser, durable retention and actual prior/current API/web matrix; original/full acceptance remains open.",
       "requirement_ids": [
         "R03",
         "R18",
@@ -5119,7 +5182,7 @@
         "P15-W03"
       ],
       "boundary_note": "",
-      "status": "planned",
+      "status": "in_progress",
       "directory": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance",
       "source_milestone_ids": [
         "P15"
@@ -5140,7 +5203,7 @@
         "P15-W04"
       ],
       "boundary_note": "",
-      "status": "planned",
+      "status": "in_progress",
       "directory": "phased-plan/06_IntegrationAndAcceptance/OG31_SourcePrivacyAndGeographicAcceptance",
       "source_milestone_ids": [
         "P15"
@@ -5162,7 +5225,7 @@
         "P15-W07"
       ],
       "boundary_note": "Preserve the full required-core dependency closure and source-feature audit.",
-      "status": "planned",
+      "status": "in_progress",
       "directory": "phased-plan/06_IntegrationAndAcceptance/OG32_EvidenceDossierAndRunbookReview",
       "source_milestone_ids": [
         "P15"
@@ -5342,29 +5405,28 @@
         ]
       },
       "dependency_rule": "Overrides apply only to maps implementation slices; otherwise inherit work_packages[].dependencies. A verified predecessor maps slice may support downstream maps engineering. Full completion always uses the original dependency graph and every acceptance assertion.",
-      "completion_rule": "Implement the listed core maps capabilities and pass applicable maps-only API/native/browser/regression checks with current scoped evidence. Record actual-source/DEM/physical-device blockers separately without claiming those acceptance gates passed. Unfinished implementation stays unfinished. Record a maps completion review before unlocking identity_and_sessions.",
+      "completion_rule": "Implement the listed core maps capabilities and pass applicable maps-only API/native/browser/regression checks with current scoped evidence. Record actual-source/DEM blockers separately without claiming those acceptance gates passed. Unfinished implementation stays unfinished. Record a maps completion review before unlocking identity_and_sessions. Physical-device checks are outside active acceptance under the 2026-10-27 user amendment.",
       "blocked_policy": "Continue independent maps work. A source/device/environment blocker does not authorise an early return to login/session development.",
       "completion_review": {
         "status": "reviewed_implementation_open",
-        "review_date": "2026-10-23",
-        "evidence_path": "evidence/planning/maps-core-review/20261023T011340.800422Z/audit-2/report.json",
+        "review_date": "2026-10-26",
+        "evidence_path": "evidence/planning/ready-35-final/20261026T121807.927736Z/report.json",
         "validation_path": "evidence/planning/maps-core-review/20261023T011340.800422Z/validation-final/report.json",
         "document_path": "docs/implementation-plan/14-MAPS-COMPLETION-REVIEW.md",
         "assessment_path": "docs/implementation-plan/maps-core-review.v1.json",
         "maps_stage_complete": false,
         "unlock_identity": false,
         "work_packages_reviewed": 46,
-        "implementation_open": 15,
-        "bounded_slices_retained": 26,
+        "implementation_open": 1,
+        "bounded_slices_retained": 40,
         "source_or_dependency_gated": 5,
         "next_work": {
-          "work_package_id": "P10-W02",
-          "unit_id": "OG20",
-          "status": "selected_not_started",
+          "work_package_id": "P13-W05",
+          "unit_id": "OG07",
+          "status": "bounded_public_pair_verified_full_matrix_gated",
           "prerequisites": [
-            "P10-W01",
-            "P02-W05",
-            "P09-W04"
+            "P13-W01",
+            "P03-W04"
           ]
         },
         "retained_first_audit": "evidence/planning/maps-core-review/20261023T011340.800422Z/audit/report.json"
@@ -5381,7 +5443,8 @@
         "P05-W05",
         "P06-W05"
       ],
-      "scope": "All remaining login/logout/OIDC/MFA/session/account/recovery work, protected overlay integration and deferred identity/permission/product adapters in maps owners. Preserve existing locally verified identity code and evidence."
+      "scope": "Integrate existing Java IdentityService and ApiGateway using one trusted Maps principal/browser adapter; reuse Maps grants, protected product adapters and combined recovery/security checks. Do not build another account system, token issuer or generic gateway. OIDC is conditional; preserve historical Go/Keycloak proof.",
+      "schedule_confirmation": "2026-10-27: integrate at the end after independent maps acceptance, before separate final device testing."
     },
     "final_acceptance": {
       "status": "pending",
@@ -5402,10 +5465,73 @@
         "P15-W06",
         "P15-W07"
       ],
-      "scope": "Complete full work-package and scenario acceptance, independent hosting with private overlays, capacity/security/recovery/source/privacy and launch gates. Existing completion graph and external gates remain mandatory."
+      "scope": "Complete full work-package and scenario acceptance, independent hosting with private overlays, capacity/security/recovery/source/privacy and launch gates. Existing completion graph and external gates remain mandatory.",
+      "independent_checks": "Run non-Java browser/domain/source/operator checks now where prerequisites permit. Combined identity/private acceptance follows Java at the end. Physical-device testing is separate."
     },
     "preserve_existing_identity_evidence": true,
     "private_operations_rule": "Retain existing controls or leave private routes unmounted; no anonymous private writes or authentication bypass. Fixed-principal/local domain fixtures are engineering evidence, not authenticated journeys.",
     "supplemental_plan_activated": false
+  },
+  "identity_gateway_reuse": {
+    "schema_version": 1,
+    "status": "planned_not_integrated",
+    "plan_path": "docs/implementation-plan/15-JAVA-IDENTITY-GATEWAY-REUSE.md",
+    "owner_unit_id": "OG05",
+    "work_package_ids": [
+      "P05-W01",
+      "P05-W02",
+      "P05-W03",
+      "P05-W04",
+      "P05-W05"
+    ],
+    "removed_duplicate_responsibilities": [
+      "standalone_maps_identity_provider",
+      "maps_account_and_otp_implementation",
+      "second_token_issuer_refresh_and_session_registry",
+      "second_general_api_gateway",
+      "unconditional_oidc_code_flow",
+      "duplicate_provider_authentication_screens"
+    ],
+    "remaining_scope": [
+      "java_gateway_routes_and_transport",
+      "trusted_identity_and_secure_browser_adapter",
+      "maps_resource_grants_and_publisher_approval",
+      "protected_feature_adapters",
+      "combined_revocation_controls_recovery_and_acceptance"
+    ],
+    "scenario_dispositions": {
+      "P05-T032": {
+        "disposition": "conditional_oidc_only",
+        "default_flow": "Existing Java OTP/JWT through a server-side adapter",
+        "replacement_security_obligations": [
+          "OTP and session replay rejection",
+          "browser/session/account binding",
+          "approved return destinations",
+          "no unauthorized grant or outbox effects"
+        ],
+        "original_procedure_preserved": true
+      }
+    },
+    "preserve_historical_evidence": true,
+    "integration_verified": false,
+    "production_ready": false,
+    "reopened_scenarios": [
+      "P05-T009",
+      "P05-T010"
+    ]
+  },
+  "acceptance_scope_overrides": {
+    "plan_path": "docs/implementation-plan/16-ACCEPTANCE-SCOPE-AND-DEPLOYMENT.md",
+    "excluded_scenarios": {
+      "P14-T015": "Physical hardware frame/memory/thermal observations moved to separate final checklist; never marked passed"
+    },
+    "browser_profile_variants": {
+      "P02-T007": "Emulated touch plus keyboard alternatives",
+      "P08-T038": "Mobile browser profile, declared geometry complexity; hardware frame/memory excluded",
+      "P12-T025": "Browser touch/high-DPR/resize/orientation; actual sensors/GPU excluded",
+      "P12-T029": "Chromium/Firefox/WebKit browser workflows; hardware certification excluded",
+      "P06-T033": "Recorded desktop/mobile browser stress; actual-device performance excluded"
+    },
+    "native_assistive_testing": "VoiceOver/TalkBack on physical devices moved to separate final checklist; browser semantics/keyboard/focus remain acceptance"
   }
 }

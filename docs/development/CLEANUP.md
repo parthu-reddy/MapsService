@@ -5,7 +5,8 @@ cleanup on 23 October 2026, and explicitly requested fixes for persistent host
 slowdown and post-test disk growth on 26 October. Completed tests must release
 their owned runtime resources and verified disposable scratch. Run the idle
 audit/apply after a work item when disk space needs attention, once fixture
-runners have finished. This is on demand, with no background schedule.
+runners have finished. On 26 October the user also authorized recurring upkeep;
+an hourly Codex heartbeat now invokes the guarded low-space coordinator below.
 
 ```sh
 python3 scripts/maintenance/cleanup.py --docker
@@ -74,6 +75,41 @@ receipts, original failures, graph bundles or runtime binaries as generic cache.
 
 Safety regression: `python3 -m unittest discover -s tests/maintenance -v`.
 
+## Retire unneeded successful generated builds — 27 October 2026
+
+The user explicitly requested deletion of data not needed now after reviewing
+the storage breakdown. This additional on-demand policy removes individual old
+generated executables; it does not remove evidence directories or uploaded data.
+
+```sh
+python3 scripts/maintenance/retire_builds.py
+python3 scripts/maintenance/retire_builds.py --apply --approved-report REVIEWED_REPORT
+```
+
+Review the audit's exact `items[].relative_path` list before applying it. Only
+24-hour-old regular executables in the named timestamped map/browser/P03–P13
+fixture paths qualify. A unique final successful owner receipt must record the
+exact current binary hash. Scalar or unknown historical hash fields confer no
+deletion authority. Failed, unfinished, ambiguous, changed and recent runs stay.
+The latest runtime for each owner stays even when old.
+
+Current canonical proof input/artifact references, execution/checkpoint resources,
+Docker bind mounts (including host-mapped paths) and open files are protected.
+The tool shares both maintenance locks, refuses active builds or incomplete
+inspection, and refreshes process/reference/mount/open-file fences in bounded
+batches. It rechecks the successful receipt hash, file identity, age and bytes
+before unlinking each exact file. It never recursively removes a directory.
+Generated files in unknown/random fixture roots are excluded.
+
+All evidence, failed outputs, original sources/uploads, pinned toolchains,
+regional services and other projects remain. Old successful raw reports keep
+their recorded hashes; rebuilding a retired historical executable requires the
+retained source/toolchain recipe. No current canonical closure is intentionally
+retired. Audit/apply/deferred receipts live under
+`evidence/maintenance/build-retirement/`. This policy is separate from the
+existing hourly coordinator's reviewed allowlists. Report logical removed bytes
+and observed filesystem free-space change separately because APFS shares extents.
+
 ## Verified duplicate-build storage reclamation — 24 October 2026
 
 The user explicitly requested deletion of unwanted data to recover disk space.
@@ -141,3 +177,71 @@ builds remain busy. Preview processes and data are not stopped or removed. These
 exempted P02 trees are outside every deletion/reclamation allowlist; actual open
 file and mount checks still apply. A runtime update requires a reviewed pin
 change rather than a broad exemption.
+
+## Hourly low-space upkeep — 26 October 2026
+
+The active Codex heartbeat `mapsservice-safe-disk-cleanup` is attached to the
+MapsService cleanup chat. It checks hourly while the local Codex scheduler is
+available and runs:
+
+```sh
+python3 scripts/maintenance/auto_cleanup.py --apply
+```
+
+With at least 25 GiB free, the coordinator records `not_needed` and performs no
+cleanup. Below that threshold it checks real runner activity, audits the existing
+cache/successful-export/Docker policy, builds an exact reviewed cache proposal,
+then applies it. If still low, it audits duplicate builds and retained artifacts
+and shares at most 200 verified duplicate files per run with APFS clones. The
+existing narrowly owned unused-image policy is the final fallback. All stages
+retain their own receipts under `evidence/maintenance/`; the coordinator and its
+latest state are under `automatic-cleanup/` and
+`.tools/maintenance-auto-state.json` respectively.
+
+The phone and board supervisors are exempt from the busy-build check only when
+their exact serving arguments, current registry heartbeat, child PID/parent and
+fixed runtime commands match. Stale records, changed children, build commands,
+unknown project jobs, missing process visibility and mounts remain guarded. A
+newly active runner pauses work at the next guarded boundary. Already committed
+safe changes and the original failed/deferred child receipt remain recorded;
+later runs retry after the workspace becomes idle.
+
+The heartbeat stays quiet for healthy, busy, locked or unchanged states. It
+notifies for material recovery (at least 250 MiB), a new failure needing attention,
+or an unresolved critical state below 10 GiB. This is an hourly local scheduler,
+not a universal session-end hook or a service that runs while Codex is unavailable.
+
+## Lossless storage sharing for retained run artifacts
+
+The existing APFS hash/metadata/atomic-swap/write-isolation mechanism also accepts
+large regular artifacts in exact timestamped `evidence/Pxx`, `planning` or
+`maintenance` run paths, and timestamped hygiene `image.tar` exports:
+
+```sh
+python3 scripts/maintenance/audit_builds.py --retained-artifacts
+python3 scripts/maintenance/reclaim_builds.py --audit REVIEWED_REPORT --apply
+```
+
+The audit selects artifacts at least 1 MiB and one hour old, groups exact sizes
+and SHA-256 hashes, and excludes already shared immutable targets. Every apply
+rechecks path shape, ownership, age, symlinks/hard links, flags, metadata, hashes,
+open files, mounts and runner activity. A separate retained-artifact pilot and
+the existing native rollback/future-write tests precede the full operation.
+Canonical non-timestamped manifest paths, original data/uploads, active regional
+bundles and toolchains are outside this extension.
+
+All logical paths and original file bytes remain readable, including failed
+evidence. Only a verified redundant physical copy is unlinked after an independent
+APFS clone is installed at the same path. Hard links and lossy rewrites are never
+used. This can substantially reduce physical disk usage while ordinary `du`
+continues counting the same shared extents repeatedly. Report filesystem free
+space separately from the audit's logical duplicate total.
+
+
+The bounded analysis runner now uses the same owned process-group cancellation
+helper. It registers container/network/volume creation attempts before creation
+and runs owner-checked teardown on normal completion, failure and TERM/INT.
+`python3 scripts/analyses/cancellation_probe.py` verifies actual cancellation
+during a native test, retained failed evidence and absence of owned labelled
+resources without removing pre-existing containers. SIGKILL/power failure still
+requires the idle orphan audit.

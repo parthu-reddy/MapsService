@@ -19,7 +19,8 @@
       "concurrent_sessions": 25,
       "capacity_claim": false,
       "data": "admitted representative India release and frozen corpus",
-      "environment": "India same-region staging; candidate 8 vCPU/32 GiB RAM/500 GiB SSD; unprovisioned sizing hypothesis requiring P02/P14 measurement and operator budget"
+      "environment": "User target: 4 CPU cores, 24 GB RAM and 200 GB disk. First validate functional behavior on the development machine, then adapt/measure this deployment. Unprovisioned and not rated.",
+      "previous_environment_hypothesis": "India same-region staging; candidate 8 vCPU/32 GiB RAM/500 GiB SSD; unprovisioned sizing hypothesis requiring P02/P14 measurement and operator budget"
     },
     {
       "id": "medium_candidate",
@@ -88,7 +89,7 @@
       "measurement_boundary": "same-region staging ingress including DB/cache",
       "workload_tier": "small_pilot",
       "cache_state": "warm; cold distributions reported separately and targets pending P02",
-      "payload": "summary without inline full geometries; ≤100 KiB target",
+      "payload": "summary without inline full geometries; \u2264100 KiB target",
       "machine_profile": "tier_environment_and_exact_observed_run_inventory",
       "client_location": "same-region ingress; separate India/overseas browser probes",
       "source_stretch_ms": 5,
@@ -140,7 +141,7 @@
       "measurement_boundary": "same-region staging ingress including routing engine",
       "workload_tier": "small_pilot",
       "cache_state": "warm; cold distributions reported separately and targets pending P02",
-      "payload": "10 sources × 10 targets, separate quota",
+      "payload": "10 sources \u00d7 10 targets, separate quota",
       "machine_profile": "tier_environment_and_exact_observed_run_inventory",
       "client_location": "same-region ingress; separate India/overseas browser probes",
       "source_stretch_ms": null,
@@ -153,7 +154,7 @@
       "measurement_boundary": "same-region staging ingress including routing engine",
       "workload_tier": "small_pilot",
       "cache_state": "warm; cold distributions reported separately and targets pending P02",
-      "payload": "25 × 25, exposure depends on P02 proof",
+      "payload": "25 \u00d7 25, exposure depends on P02 proof",
       "machine_profile": "tier_environment_and_exact_observed_run_inventory",
       "client_location": "same-region ingress; separate India/overseas browser probes",
       "source_stretch_ms": null,
@@ -166,7 +167,7 @@
       "measurement_boundary": "same-region staging ingress including owned search",
       "workload_tier": "small_pilot",
       "cache_state": "warm; cold distributions reported separately and targets pending P02",
-      "payload": "frozen ≥1000 query corpus with per-language/geography quality results",
+      "payload": "frozen \u22651000 query corpus with per-language/geography quality results",
       "machine_profile": "tier_environment_and_exact_observed_run_inventory",
       "client_location": "same-region ingress; separate India/overseas browser probes",
       "source_stretch_ms": null,
@@ -192,7 +193,7 @@
       "measurement_boundary": "browser navigation to first usable map; p75 target 3000 ms",
       "workload_tier": "small_pilot",
       "cache_state": "warm; cold distributions reported separately and targets pending P02",
-      "payload": "10 Mbps down/2 Mbps up/80 ms RTT/4× CPU slowdown; declared viewport/style/device",
+      "payload": "10 Mbps down/2 Mbps up/80 ms RTT/4\u00d7 CPU slowdown; declared viewport/style/device",
       "machine_profile": "tier_environment_and_exact_observed_run_inventory",
       "client_location": "same-region ingress; separate India/overseas browser probes",
       "source_stretch_ms": null,
@@ -244,10 +245,12 @@
       "cpu_slowdown": 4
     },
     "real_devices": [
-      "desktop",
-      "mid-tier Android; physical test device not yet supplied"
+      "desktop browser",
+      "Android browser emulation",
+      "iPhone/WebKit browser emulation"
     ],
-    "physical_devices_required_for_acceptance": true
+    "physical_devices_required_for_acceptance": false,
+    "scope_authority": "User instruction 2026-10-27: physical device tests are a separate final checklist outside active acceptance"
   },
   "cold_cache_gate": "characterise P02; freeze numerical bounds before P14 acceptance; never discard cold failures",
   "source_dates": {

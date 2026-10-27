@@ -44,7 +44,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t031"></a>
 ### P06-T031 — WebGL unsupported or lost context has useful recovery state
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P06. **Work:** P06-W06. **Coverage:** R30, R34, U11.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P06/scenarios/P06-T031/manifest.json). **Category:** compatibility. **Stable milestone:** P06. **Work:** P06-W06. **Coverage:** R30, R34, U11.
 
 **Preconditions**
 

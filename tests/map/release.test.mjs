@@ -57,3 +57,9 @@ test('cancelled context cannot leave a pin; transport logs contain safe categori
  assert.equal(await publicStartup('/',new AbortController().signal),null);assert.equal(rows.at(-1).stage,'startup_discovery_transport');assert.equal(rows.at(-1).cause,'discovery_unavailable');assert.ok(!JSON.stringify(rows).includes('private raw canary'));
  }finally{globalThis.fetch=original;console.info=log;}
 });
+
+test('recovery clears only after every failed public service returns a successful pinned response',async()=>{
+ const original=globalThis.fetch;let response=json(context()),recovered=0;globalThis.fetch=async()=>response;
+ try{const c=new ReleaseClient(base);await c.connect();c.onRecovery=()=>recovered++;response=json({},503);await assert.rejects(c.fetch('graph','capabilities'));await assert.rejects(c.fetch('search','search?q=test'));response=json({});await c.fetch('tiles','map.json');assert.equal(recovered,0);await c.fetch('graph','capabilities');assert.equal(recovered,0);response=json({error:{code:'OUT_OF_COVERAGE'}},422);await c.fetch('search','search?q=test');assert.equal(recovered,0);response=json({});await c.fetch('search','search?q=test');assert.equal(recovered,1);await c.fetch('graph','capabilities');assert.equal(recovered,1);
+ }finally{globalThis.fetch=original;}
+});

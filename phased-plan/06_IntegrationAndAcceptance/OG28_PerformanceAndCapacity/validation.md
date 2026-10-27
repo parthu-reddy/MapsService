@@ -35,7 +35,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 | [P14-T012](#p14-t012) — Dense tiles and overzoom have measured payload behaviour | boundary | P14-W02, P14-W04, P14-W05 |
 | [P14-T013](#p14-t013) — Long route with heavy metadata avoids per-edge fan-out | performance | P14-W02, P14-W04 |
 | [P14-T014](#p14-t014) — Browser usable viewport under agreed network CPU profile | performance | P14-W05 |
-| [P14-T015](#p14-t015) — Real mobile frame memory and thermal profile | compatibility | P14-W05 |
+
 | [P14-T016](#p14-t016) — Browser session does not leak layers listeners or GPU memory | recovery | P14-W05 |
 | [P14-T017](#p14-t017) — Cache failure and stampede do not overwhelm database | recovery | P14-W02, P14-W03 |
 | [P14-T018](#p14-t018) — Builders and ingestion cannot consume serving capacity invisibly | performance | P14-W02, P14-W06 |
@@ -51,7 +51,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p14-t001"></a>
 ### P14-T001 — Benchmark contract retains original and adopted targets
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P14. **Work:** P14-W01. **Coverage:** R22, R25, U44, U45, U47.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P14/scenarios/P14-T001/manifest.json). **Category:** data_quality. **Stable milestone:** P14. **Work:** P14-W01. **Coverage:** R22, R25, U44, U45, U47.
 
 **Preconditions**
 
@@ -371,27 +371,9 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 - `Planned: evidence/P14/P14-T014/browser-lab-traces.json`
 
 <a id="p14-t015"></a>
-### P14-T015 — Real mobile frame memory and thermal profile
+### P14-T015 — Separate final device testing
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P14. **Work:** P14-W05. **Coverage:** R22, R30, R34, U11, U23, U24, U44.
-
-**Preconditions**
-
-- Named real mid-tier mobile/GPU/device browser and repeatable interaction script exist.
-
-**Procedure**
-
-1. Pan/zoom/style-swap/draw for sustained session; rotate/background/resume.
-
-**Observable pass assertions**
-
-- Frame-time distribution, long tasks, memory/GPU symptoms and usability are recorded on actual device.
-- Headless emulation or a desktop 60-FPS screenshot cannot certify mobile performance.
-
-**Planned evidence**
-
-- `Planned: evidence/P14/P14-T015/manifest.json`
-- `Planned: evidence/P14/P14-T015/real-mobile-performance.json`
+**Status:** excluded from active plan and acceptance by direct user instruction on 27 October 2026; no pass claimed. Physical instructions live only in [the separate final device checklist](../../../docs/testing/PHYSICAL-DEVICE-FINAL-CHECKLIST.md). The immutable original catalogue retains historical wording.
 
 <a id="p14-t016"></a>
 ### P14-T016 — Browser session does not leak layers listeners or GPU memory

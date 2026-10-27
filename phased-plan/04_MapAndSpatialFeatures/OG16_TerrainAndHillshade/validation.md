@@ -71,7 +71,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t008"></a>
 ### P12-T008 — Satellite unavailable state is stable and informative
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P12. **Work:** P12-W02. **Coverage:** R05, R27, U12.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T008/manifest.json). **Category:** negative. **Stable milestone:** P12. **Work:** P12-W02. **Coverage:** R05, R27, U12.
 
 **Preconditions**
 

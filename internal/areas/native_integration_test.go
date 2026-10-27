@@ -100,10 +100,12 @@ func TestNativeAreas(t *testing.T) {
 	a := fixtureIdentity{"A", time.Now().Add(time.Hour)}
 	b := fixtureIdentity{"B", a.expires}
 	viewer := fixtureIdentity{"viewer", a.expires}
-	for _, p := range []fixtureIdentity{a, b, viewer} {
+	for _, p := range []fixtureIdentity{a, b, viewer, {"publisher", a.expires}} {
 		role := "editor"
 		if p.subject == "viewer" {
 			role = "viewer"
+		} else if p.subject == "publisher" {
+			role = "publisher"
 		}
 		exec(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('urn:owned-area-fixture',$1,$2,true)`, p.subject, role)
 	}

@@ -586,3 +586,79 @@ not execute every original scenario: no network response-loss journey, rendered
 inert-data/export check, editing/removal, original coverage fixture, physical
 device or complete authenticated/product acceptance is asserted. Scenario
 statuses remain unchanged. Continue P08-W02 independently; preserve the main search checkpoint and deferred identity stage.
+
+
+## Checklist reconciliation — 26 October 2026
+
+Direct user request: mark completed checklist steps and state actual remaining
+work. Reviewed this owner's plan, checklist, validation scope, prerequisite
+records and OG01's observed lessons, the shared CP-002/006/007/018/037 rules,
+current execution data, later owning receipts and the common 35-package review.
+The immutable baseline and every per-entry decision/proof hash are in
+`evidence/planning/checklist-reconciliation/20261026T171641.420963Z/`. This is document reconciliation,
+not newly executed application/engine/source/India/device acceptance.
+
+Unchecked owner entries change from 64 to 58. Existing
+checked history, original work/scenario IDs and full requirements are preserved.
+Completed bounded steps are checked with their actual retained proof; mixed rows
+separate done engineering from remaining full/product/deployment gates. Repeated
+historical scope limits stay as notes linked to the final unchecked unit review.
+Current remainder: Actual session/grant/private-overlay product adapters, admitted geography and complete subject/original scenario variants plus physical/assistive devices remain open. Draft/geometry/editor/revision/save/history engineering is verified.
+
+Coverage/reuse preflight: reuse existing proof records, frozen before/after
+checklists and the unchanged dashboard binary/JS; validate all 909 decisions,
+original assertion/checked-history preservation, exact evidence statuses/hashes,
+current model/cache/source counts and the three existing checklist/narrow browser
+cells. No new test suite, native maps build/import or whole-product rerun is
+needed. Selected commands, exact input/output hashes, outcomes and retained
+failures are recorded by the reconciliation verification receipt. Original
+package/scenario/unit status and maps-first/identity/source/production gates
+remain unchanged; no completion-only lessons file is due.
+
+Verification of this reconciliation passes at `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/verification/20261026T173924.167749Z/report.json`:
+all 909 ledger decisions, original assertion/status/checked-history preservation,
+evidence hashes/outcomes, eight existing focused Go race methods and all three
+selected checklist/narrow browser cells, contracts-check, repository guard and
+whitespace check. Runtime 36.334 seconds (browser 10.847 seconds); no skip, flake
+or automatic retry. The exact earlier seven-cell dashboard implementation proof
+is reused without relabelling its historical data/bytes. Live source counts are
+827 unchecked / 895 checked across 35 owners, with 69 original packages open.
+The final documentation/live closure is recorded in `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/report.json`.
+Initial apply and scope-note-reference failures remain separate. No original
+application scenario, phase, source admission or production gate advances.
+
+## 27 October 2026 — saved geometry corpus acceptance review
+
+Read the owner plan/checklist/validation and actual OG01 prerequisite lessons; reuse the current six draft/nine geometry/twelve revision inventories and independent GeographicLib coverage-hole/island corpus. Add one distinct persistence case because readonly validation cannot prove canonical save/rejection/unchanged-prior-head effects. It shares the existing owned actors/PostGIS/restart and independently checks exact whole-shape equality, metrics and durable non-effects across every corpus case and reversed orientation. Byte/parser early refusal stays in the existing real chunked HTTP unit test. Expected 1–3 minutes after all browser runners finish. CP-001/002/006/009/018/023/033 apply; `evidence/acceptance/session/20261027T053759.450866Z/area-native-preflight.json` retains selection/limits. No actual Java, rendered save journey, admitted geography or whole-unit gate is claimed.
+
+## 27 October 2026 — live approximate area and rendered saved-area batch
+
+P08-T010 exposed an actual missing client preview. Add a bounded mean-radius spherical estimate with a clear approximate/server-final label; persisted WGS84 server measurements are unchanged. Extend existing area document units with analytic latitude-strip, orientation, hole/multipart, non-mutation and invalid/budget controls. Retain all eleven area model/resource checks and web typecheck. Reuse the independent GeographicLib oracle helper to author two-latitude before/after hole-edit fixtures. New browser cases are distinct from existing save flows: live preview/authoritative metric agreement, targeted disconnected-component editing, explicit downloaded canonical transfer and a genuinely uncommitted transport loss (existing lost-response case commits before disconnect). Use rendered controls and actual owned PostGIS, with explicit fixed A/B/publisher fixture principals; no product login/session acceptance. Selected existing save/reload, stale-editor, committed-loss, keyboard and 551-position cases plus these distinct cases total 50 across five profiles at root. Expected 6–12 minutes, one worker, serial fixtures; existing 60/120-second case limits remain. CP-001/002/006/009/012/018/023/033 apply. `evidence/acceptance/session/20261027T053759.450866Z/area-browser-preflight.json` records scope.
+
+### 27 October2026 — joint drawing/canonical persistence continuation
+
+Read owner plan/checklist/original selected procedures and completed OG01 lessons.
+CP-001/002/005/006/010/011/012/013/014/018/023/033 apply. Existing drawing and
+saved canonical workflows were separate, so the new distinct journey draws a
+hole via actual pointer/touch controls, saves, reloads, exports and reimports.
+The unchanged screen-projector/pointer helper is shared with the earlier studio
+suite. Existing independent two-latitude geodesic metric assertions are reused.
+
+The saved runner can share its one owned native database fixture with selected
+read-only studio cases, retaining separate full child receipts. Original native
+A/B authority checks remain domain fixtures; this is not a Java/session journey.
+Selected scope is20saved+15studio cells across five profiles, with no resource
+stress repetition or assertion removal. Full acceptance remains pending.
+
+First attempts are retained: saved115247/child115419 exposed host runtime being
+selected by the old exact stage name; the new child inherited Linux/CGO-disabled
+flags. Explicit host role fixes that pre-browser failure. Saved115613/child115642
+then rejected a stale old default archive; explicit current075945/build-a proof
+is now forwarded to both children. Saved115933/child120002 completed the first
+canonical workflow but failed its mandatory ingress audit because shared status
+lacked the credential_leaks field. The shared fixture now observes actual
+Cookie/Authorization headers for area-editor requests and exposes that counter;
+no default0 or dropped privacy assertion is used. Fourteen unrun cells in that
+failed attempt remain unrun. Safe exact decisions and full retained reports
+belong to the next100session093122 evidence. Current verification is continuing;
+no scenario is promoted from these failed attempts.

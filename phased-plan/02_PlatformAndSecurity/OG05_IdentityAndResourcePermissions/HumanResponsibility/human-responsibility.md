@@ -1,0 +1,33 @@
+# Shared Java identity and gateway deployment decisions
+
+**Updated:** 27 October 2026. The user supplied the existing IdentityService and
+ApiGateway paths and authorized revising the Maps plan to reuse them. Both source
+trees were inspected read-only. No repeated upload or credentials are requested.
+
+Agents prepare the contract inventory, adapter design, isolated fixtures and
+reviewable deployment matrix under the [reuse plan](../../../../docs/implementation-plan/15-JAVA-IDENTITY-GATEWAY-REUSE.md).
+These decisions do not block the plan rewrite or independent maps work. Runtime
+identity integration retains the existing maps-first scheduling gate.
+
+## Before connecting a shared or deployed environment
+
+1. Choose whether Maps uses the existing account system/running services or
+   separately deployed instances of the same Java code. Provide a short written
+   decision naming environment and permitted account/organization sharing.
+   This blocks access to live account data and cross-project runtime wiring.
+2. Review the agent-prepared origin/route/version matrix. Confirm external HTTPS
+   origin/base path, identity and Maps auth namespaces, supported Java/Go versions,
+   session durations and required publisher authentication strength. This blocks
+   deployment-specific routing and final compatibility/MFA acceptance.
+3. Approve the prepared resource/retention/traffic and gateway trust configuration.
+   Required output: environment identifier, resource budget, key custody/rotation
+   owner, authenticated downstream transport and rollback window. Provision secrets
+   through private runtime configuration; never put secret values in this folder.
+   This blocks deployment-scale tests, publication and production acceptance.
+
+Record non-secret decisions in this folder or its `resources/` directory. Retain
+any uploads and hash them before making implementation copies. Agents update the
+adjacent checklist from actual supplied evidence, separately from validation.
+
+The project paths establish source availability only. They do not establish a
+healthy shared runtime, accepted authentication strength or production admission.

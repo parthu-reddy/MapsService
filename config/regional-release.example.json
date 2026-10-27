@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "mode": "regional_development",
+  "listen": "127.0.0.1:8810",
+  "public_url": "http://127.0.0.1:8810/",
+  "web_directory": "/absolute/path/to/ordinary-web-build",
+  "regional": {
+    "directory": "/absolute/path/to/sealed-regional-bundle",
+    "manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "graph_url": "http://127.0.0.1:8811",
+    "search_url": "http://127.0.0.1:8812"
+  }
+}

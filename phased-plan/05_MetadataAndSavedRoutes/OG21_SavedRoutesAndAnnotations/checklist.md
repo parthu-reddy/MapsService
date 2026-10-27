@@ -1,5 +1,10 @@
 # OG21 — Implementation checklist
 
+**Current remaining work — reconciled 26 October 2026:** Independent note ACL/template/publication policy, actual authenticated private-product integration and cross-navigation pending-mutation recovery remain open. Native selected-path save/replacement/recalculation, annotations and public-road enrichment are verified.
+
+Checked entries describe only the work and proof scope explicitly stated. Original unchecked scenario rows still require their complete variants. The [entry-by-entry reconciliation](../../../evidence/planning/checklist-reconciliation/20261026T171641.420963Z/decisions.json) retains every prior unchecked entry and its decision; historical scope notes link to the original acceptance gates that remain open.
+
+
 **State:** in progress. The live native creation/path-replacement/annotation/history slice passes current native/restart, 104 browser and scoped shared CI/lifecycle/packaging checks. Canonical recording and final bookkeeping pass; full original scenarios remain open.
 
 - [x] Read owner, contracts/tracker, actual P10-W01/P09-W05 records and OG01 boundary lessons. Open prerequisites have no whole-unit lessons.
@@ -8,13 +13,15 @@
 ## Work packages
 
 - [ ] **P10-W04 — Implement saved-route identity, immutable path revisions and path-specific annotations**
+  Remaining for P10-W04: Independent note ACL/template/publication and cross-navigation private-product recovery.
   - [ ] Acceptance: Same endpoints/different paths remain distinct; reversed/recalculated paths do not inherit invalid annotations.
   - [x] Implement stable route identity, immutable selected paths and bounded path-specific whole/point/segment annotations; name/metadata edits preserve path bytes.
   - [x] Preserve exact alternative/ordered stops, geometry/metrics/narratives, string IDs and graph/profile/coverage/source/time pins. Reverse/changed/identical recalculations carry no notes; historical paths/notes remain intact.
   - [x] Five race methods, twelve native inventories and database/process restart pass, including retained native directions replay, current authority/retries/concurrency/rollback/archive/isolation and annotation limits.
   - [x] Current CI (136 active plus four retained-baseline race methods), eighteen-migration database, permission/control, metadata/restart, roads/restart, areas/restart, lifecycle and packaging pass. [Canonical proof](../../../evidence/P10/P10-W04/manifest.json) retains all runs, exact hashes and 88 predecessor proof versions.
   - [x] Rendered create/name/save/reload and explicit path replacement/recalculation; whole/point/segment annotation create/edit/remove and current-authority historical reads pass in the owned fixture. Actual committed-reply disconnect, cancelled same-command recovery and restart preserve exact history.
-  - [ ] Actual authenticated/private integration, independent annotation ACLs, approved routing templates/publication/native enrichment and full original scenario variants remain open.
+  - [x] Verify native public-road enrichment of calculated and persisted saved paths under current fixed-principal fixture authority. [Recorded proof](../../../evidence/P10/P10-W05/manifest.json).
+  - [ ] Remaining: Actual authenticated private integration, independent note ACLs, saved-note routing templates/publication and all original variants.
 
 ## Primary scenario execution
 
@@ -27,9 +34,11 @@
 
 Coordinate the linked procedures in validation.md with their primary owners. Do not create a second test implementation or count one run twice.
 
+<a id="remaining-unit-acceptance"></a>
+
 ## Closeout
 
-- [ ] Review participating regressions, recovery and all applicable external gates.
+- [ ] Final whole-unit acceptance review: complete every original/participating regression and recovery variant and resolve all applicable external gates; verified engineering alone does not close this review.
 - [x] Preserve both first native failures, final native/restart and regression evidence; keep full original assertions open.
 - [x] Update owner, progress and maps-first execution state without closing original scenario/full-package gates.
 - [ ] After actual whole-unit completion, record observed mistakes and improvements.

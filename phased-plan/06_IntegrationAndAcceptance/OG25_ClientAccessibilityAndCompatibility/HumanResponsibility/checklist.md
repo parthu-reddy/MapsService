@@ -1,12 +1,7 @@
-# OG25 — human resource receipt and validation
+# OG25 — browser resource receipt
 
-- [x] Existing resources inspected: no OG25 physical-device or assistive-technology evidence is present at the start of this slice.
-- [ ] Physical Android device report and recordings provided — missing; not admitted/validated.
-- [ ] Physical iPhone device report and recordings provided — missing; not admitted/validated.
-- [ ] Assistive-technology workflow report provided — missing; not admitted/validated.
-- [ ] Record actual uploaded file paths/SHA-256, copy destinations and receipt verification.
-- [ ] Validate received evidence against exact builds, releases, devices and applicable scenario assertions.
+- [x] User scope recorded: iPhone/Android browser views are the active mobile acceptance target.
+- [x] Physical-device report requirements removed from active acceptance; no physical result is marked provided or passed.
+- [x] Java integration remains deferred until the end.
 
-No resource has been copied or accepted. Emulated automation is recorded in the
-implementation evidence, separately from this checklist. No immediate new upload
-is required to continue the authorised engineering work.
+No human upload is currently requested for isolated browser acceptance.

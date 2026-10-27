@@ -7,7 +7,9 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"math"
 	"os"
 	"strings"
@@ -96,6 +98,7 @@ func TestNativeAreaRevisions(t *testing.T) {
 	a := fixtureIdentity{"A", time.Now().Add(time.Hour)}
 	b := fixtureIdentity{"B", a.expires}
 	viewer := fixtureIdentity{"viewer", a.expires}
+	exec(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('urn:owned-area-fixture','coverage-publisher','publisher',true) ON CONFLICT (issuer,subject) DO NOTHING`)
 	authority := access.Store{DB: pool}
 	repo := Repository{authority, v}
 	doc := revisionDoc(t, revisionBody)
@@ -133,6 +136,10 @@ func TestNativeAreaRevisions(t *testing.T) {
 		// Discarded return models an unknown outcome at the domain boundary;
 		// this does not claim a rendered network-loss journey.
 		prior := counts()
+		beforeConflict, err := repo.Get(ctx, a, first.ResourceID)
+		if err != nil {
+			t.Fatal(err)
+		}
 		withoutValidator := Repository{Authority: authority}
 		r, e := withoutValidator.Create(ctx, a, "revision-create-key-0001", doc)
 		if e != nil || r != first || counts() != prior {
@@ -140,6 +147,10 @@ func TestNativeAreaRevisions(t *testing.T) {
 		}
 		_, e = repo.Create(ctx, a, "revision-create-key-0001", revisionDoc(t, strings.Replace(revisionBody, "Owned area", "Changed area", 1)))
 		requireGeometryError(t, e, 409, "IDEMPOTENCY_CONFLICT")
+		unchanged, err := repo.Get(ctx, a, first.ResourceID)
+		if err != nil || unchanged.Revision != 1 || !bytes.Equal(unchanged.Document, beforeConflict.Document) || counts() != prior {
+			t.Fatal("body conflict changed original durable state", err)
+		}
 		other, e := repo.Create(ctx, b, "revision-create-key-0001", doc)
 		if e != nil || other.ResourceID == first.ResourceID {
 			t.Fatal("actor scope", e)
@@ -328,6 +339,13 @@ func TestNativeAreaRevisions(t *testing.T) {
 		if _, e = repo.Export(ctx, b, first.ResourceID); !errors.Is(e, access.ErrNotFound) {
 			t.Fatal("export leak", e)
 		}
+		if _, e = repo.Get(ctx, b, first.ResourceID); !errors.Is(e, access.ErrNotFound) {
+			t.Fatal("revoked full geometry read", e)
+		}
+		if _, e = repo.History(ctx, b, first.ResourceID, 0, 20); !errors.Is(e, access.ErrNotFound) {
+			t.Fatal("revoked history list", e)
+		}
+
 		exec(`UPDATE spatial.actor_authorities SET active=false WHERE subject='A'`)
 		if _, e = repo.Create(ctx, a, "revision-create-key-0001", doc); e == nil {
 			t.Fatal("inactive replay")
@@ -364,6 +382,252 @@ func TestNativeAreaRevisions(t *testing.T) {
 		if e == nil || counts() != before {
 			t.Fatal("timeout partial effects", e)
 		}
+	})
+	t.Run("SavedCoverageCorpusAtomicRejectionAndOrientation", func(t *testing.T) {
+		var fixture struct {
+			Coverage []struct {
+				ID       string          `json:"id"`
+				Purpose  string          `json:"purpose"`
+				Geometry json.RawMessage `json:"geometry"`
+			} `json:"coverage"`
+			Cases []struct {
+				ID       string          `json:"id"`
+				Geometry json.RawMessage `json:"geometry"`
+				Code     string          `json:"code"`
+				Status   int             `json:"status"`
+				Area     float64         `json:"area_m2"`
+			} `json:"cases"`
+		}
+		raw, e := os.ReadFile("/fixtures/geometry.json")
+		if e != nil || json.Unmarshal(raw, &fixture) != nil {
+			t.Fatal("independent corpus unavailable", e)
+		}
+		const release = "93000000-0000-4000-8000-000000000001"
+		exec(`INSERT INTO spatial.postal_releases VALUES($1,'IN','synthetic',$1,$1,'94000000-0000-4000-8000-000000000001',false,false)`, release)
+		exec(`INSERT INTO spatial.postal_sources VALUES($1,'coverage','saved-independent-corpus',repeat('c',64))`, release)
+		for _, c := range fixture.Coverage {
+			exec(`INSERT INTO spatial.postal_coverage VALUES($1,$2,$3,public.ST_Multi(public.ST_GeomFromGeoJSON($4::text)))`, release, c.ID, c.Purpose, string(c.Geometry))
+		}
+		validator, e := NewCandidateValidator(ctx, validationPool, release)
+		if e != nil {
+			t.Fatal(e)
+		}
+		candidate := Repository{authority, validator}
+		for _, who := range []struct{ subject, role string }{{"A", "editor"}, {"B", "editor"}, {"coverage-publisher", "publisher"}} {
+			exec(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('urn:owned-area-fixture',$1,$2,true) ON CONFLICT (issuer,subject) DO NOTHING`, who.subject, who.role)
+		}
+		if scalar(`SELECT count(*)::text FROM spatial.actor_authorities WHERE issuer='urn:owned-area-fixture' AND subject IN ('A','B','coverage-publisher') AND approved`) != "3" {
+			t.Fatal("required fixture actors missing")
+		}
+		document := func(geometry []byte) Document {
+			return revisionDoc(t, `{"name":"Independent saved corpus","attributes":{},"geometry":`+string(geometry)+`}`)
+		}
+		var saved Snapshot
+		valid, rejected := 0, 0
+		for _, c := range fixture.Cases {
+			before := counts()
+			receipt, e := candidate.Create(ctx, a, "saved-corpus-"+c.ID, document(c.Geometry))
+			if c.Code != "" {
+				requireGeometryError(t, e, c.Status, c.Code)
+				if c.ID == "bowtie" {
+					var issue *GeometryIssue
+					if !errors.As(e, &issue) || issue.Field != "geometry" || issue.Reason == "" || issue.Location == nil {
+						t.Fatal("missing self-intersection diagnostic")
+					}
+				}
+				if counts() != before {
+					t.Fatal("rejected save changed canonical/audit state", c.ID)
+				}
+				if _, e = candidate.Replace(ctx, a, first.ResourceID, 5, "saved-corpus-replace-"+c.ID, document(c.Geometry)); e == nil {
+					t.Fatal("invalid replacement accepted", c.ID)
+				}
+				prior, e := repo.Get(ctx, a, first.ResourceID)
+				if e != nil || prior.Revision != 5 || counts() != before {
+					t.Fatal("rejected replacement changed prior head", c.ID, e)
+				}
+				rejected++
+				continue
+			}
+			if e != nil {
+				t.Fatal(c.ID, e)
+			}
+			current, e := candidate.Get(ctx, a, receipt.ResourceID)
+			if e != nil || current.Summary == nil || math.Abs(current.Summary.AreaM2-c.Area) > math.Max(.002, c.Area*1e-9) {
+				t.Fatal("saved independent area oracle", c.ID, e)
+			}
+			var equal bool
+			if e = admin.QueryRow(ctx, `SELECT public.ST_Equals(canonical,public.ST_GeomFromGeoJSON($2::text)) FROM spatial.area_revisions WHERE area_id=$1 AND revision=1`, receipt.ResourceID, string(c.Geometry)).Scan(&equal); e != nil || !equal {
+				t.Fatal("save clipped/changed intended geometry", c.ID, e)
+			}
+			if c.ID == "hole_precision_12" {
+				saved = current
+			}
+			valid++
+		}
+		if valid != 8 || rejected != 10 {
+			t.Fatal("corpus inventory incomplete", valid, rejected)
+		}
+		// Persist opposite ring orientation through a new revision; closure,
+		// membership and canonical shape/area remain exactly the same.
+		var envelope map[string]json.RawMessage
+		if e = json.Unmarshal(saved.Document, &envelope); e != nil {
+			t.Fatal(e)
+		}
+		var geometry struct {
+			Type        string        `json:"type"`
+			Coordinates [][][]float64 `json:"coordinates"`
+		}
+		if e = json.Unmarshal(envelope["geometry"], &geometry); e != nil {
+			t.Fatal(e)
+		}
+		for _, ring := range geometry.Coordinates {
+			for i, j := 0, len(ring)-1; i < j; i, j = i+1, j-1 {
+				ring[i], ring[j] = ring[j], ring[i]
+			}
+		}
+		reversed, e := json.Marshal(geometry)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if _, e = candidate.Replace(ctx, a, saved.ID, 1, "saved-orientation-reverse", document(reversed)); e != nil {
+			t.Fatal(e)
+		}
+		again, e := candidate.Get(ctx, a, saved.ID)
+		if e != nil || again.Summary.ShapeSHA256 != saved.Summary.ShapeSHA256 || again.Summary.AreaM2 != saved.Summary.AreaM2 || again.Summary.Holes != saved.Summary.Holes {
+			t.Fatal("saved orientation changed shape", e)
+		}
+		for _, shape := range []string{`{"type":"Polygon","coordinates":[]}`, `{"type":"Polygon","coordinates":[[[181,11],[76,11],[76,12],[181,11]]]}`, `{"type":"Polygon","coordinates":[[[76,11],[77,11],[77,12],[76,12]]]}`} {
+			before := counts()
+			_, e = candidate.Create(ctx, a, fmt.Sprintf("saved-invalid-shape-%d", len(shape)), document([]byte(shape)))
+			requireGeometryError(t, e, 422, "INVALID_GEOMETRY")
+			if counts() != before {
+				t.Fatal("invalid shape committed")
+			}
+		}
+		metadataRaw := `{"name":"ಬೆಂಗಳೂರು é 👋","address":{"formatted":"12, 市場","street":"Inspection Street","country_iso":"IN"},"category":"ecology","attributes":{"null":null,"empty":"","empty_array":[],"empty_object":{},"false":false,"zero":0,"number":1.25,"date":"2026-10-27","list":[1,true,null],"nested":{"inspection":"tree"},"ಕನ್ನಡ":"é 👋","é":1,"é":2},"geometry":{"type":"Polygon","coordinates":[[[76.5,11.5],[76.6,11.5],[76.6,11.6],[76.5,11.6],[76.5,11.5]]]}}`
+		metadataDoc := revisionDoc(t, metadataRaw)
+		created, e := candidate.Create(ctx, a, "saved-corpus-metadata-create", metadataDoc)
+		if e != nil {
+			t.Fatal(e)
+		}
+		current, e := candidate.Get(ctx, a, created.ResourceID)
+		if e != nil || !bytes.Equal(current.Document, metadataDoc.JSON()) {
+			t.Fatal("metadata create/reload changed", e)
+		}
+		if scalar(`SELECT owner_subject||'|'||visibility||'|'||publication FROM spatial.resource_authorities WHERE id=$1`, created.ResourceID) != "A|private|draft" {
+			t.Fatal("metadata ownership/default changed")
+		}
+		for _, other := range []access.Identity{nil, b} {
+			if _, e = candidate.Get(ctx, other, created.ResourceID); !errors.Is(e, access.ErrNotFound) {
+				t.Fatal("metadata private read disclosed", e)
+			}
+		}
+		var body map[string]json.RawMessage
+		var attrs map[string]json.RawMessage
+		if json.Unmarshal(current.Document, &body) != nil || json.Unmarshal(body["attributes"], &attrs) != nil {
+			t.Fatal("canonical metadata shape")
+		}
+		if _, present := attrs["missing"]; present {
+			t.Fatal("absent field invented")
+		}
+		for key, want := range map[string]string{"null": "null", "empty": `""`, "empty_array": "[]", "empty_object": "{}", "false": "false", "zero": "0", "é": "1", "é": "2"} {
+			if string(attrs[key]) != want {
+				t.Fatal("typed presence/Unicode changed", key)
+			}
+		}
+		// Full canonical replacement is the explicit set/remove operation; null
+		// remains a value until that exact key is deliberately omitted.
+		delete(attrs, "null")
+		attrs["novel_field_without_migration"] = json.RawMessage(`{"ecology":"canopy"}`)
+		body["attributes"], e = json.Marshal(attrs)
+		if e != nil {
+			t.Fatal(e)
+		}
+		changedRaw, e := json.Marshal(body)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if _, e = candidate.Replace(ctx, a, created.ResourceID, 1, "saved-corpus-metadata-replace", revisionDoc(t, string(changedRaw))); e != nil {
+			t.Fatal(e)
+		}
+		exported, e := candidate.Export(ctx, a, created.ResourceID)
+		if e != nil {
+			t.Fatal(e)
+		}
+		imported, e := DecodeImport(bytes.NewReader(exported))
+		if e != nil {
+			t.Fatal(e)
+		}
+		current, e = candidate.Get(ctx, a, created.ResourceID)
+		if e != nil || !bytes.Equal(current.Document, imported.JSON()) {
+			t.Fatal("canonical metadata export changed", e)
+		}
+		if bytes.Contains(current.Document, []byte(`"null":null`)) || !bytes.Contains(current.Document, []byte(`"novel_field_without_migration"`)) || !bytes.Contains(current.Document, []byte("ಬೆಂಗಳೂರು é 👋")) {
+			t.Fatal("explicit removal/new field/Unicode changed")
+		}
+		old, e := candidate.GetRevision(ctx, a, created.ResourceID, 1)
+		if e != nil || !bytes.Contains(old.Document, []byte(`"null":null`)) {
+			t.Fatal("prior null history changed", e)
+		}
+		// Explicit set-null and each selected key removal keep every other
+		// supported value byte-identical and preserve the prior revision.
+		attrs["null"] = json.RawMessage("null")
+		keys := []string{"null", "empty", "empty_array", "empty_object", "false", "zero"}
+		expectedRevision := int64(2)
+		for step := -1; step < len(keys); step++ {
+			prior := current
+			if step >= 0 {
+				delete(attrs, keys[step])
+			}
+			body["attributes"], e = json.Marshal(attrs)
+			if e != nil {
+				t.Fatal(e)
+			}
+			raw, e := json.Marshal(body)
+			if e != nil {
+				t.Fatal(e)
+			}
+			d := revisionDoc(t, string(raw))
+			_, e = candidate.Replace(ctx, a, created.ResourceID, expectedRevision, fmt.Sprintf("saved-presence-explicit-step-%02d", step+1), d)
+			if e != nil {
+				t.Fatal(e)
+			}
+			expectedRevision++
+			current, e = candidate.Get(ctx, a, created.ResourceID)
+			if e != nil || current.Revision != expectedRevision || !bytes.Equal(current.Document, d.JSON()) {
+				t.Fatal("typed set/remove changed unrelated values", e)
+			}
+			history, e := candidate.GetRevision(ctx, a, created.ResourceID, expectedRevision-1)
+			if e != nil || !bytes.Equal(history.Document, prior.Document) {
+				t.Fatal("set/remove rewrote history", e)
+			}
+		}
+		exported, e = candidate.Export(ctx, a, created.ResourceID)
+		if e != nil {
+			t.Fatal(e)
+		}
+		imported, e = DecodeImport(bytes.NewReader(exported))
+		if e != nil || !bytes.Equal(imported.JSON(), current.Document) {
+			t.Fatal("set/remove export changed", e)
+		}
+		for _, raw := range []string{strings.Replace(metadataRaw, `"zero":0`, `"zero":0,"zero":1`, 1), strings.Replace(metadataRaw, `"formatted":"12, 市場"`, `"formatted":"a","formatted":"b"`, 1)} {
+			before := counts()
+			_, e := Decode(strings.NewReader(raw))
+			var issue *Issue
+			if !errors.As(e, &issue) || issue.Status != 400 || issue.Code != "DUPLICATE_KEY" || counts() != before {
+				t.Fatal("duplicate parser mutated/accepted", e)
+			}
+		}
+		for _, shape := range []string{`{"type":"LineString","coordinates":[[76,11],[77,12]]}`, `{"type":"Polygon","coordinates":[[[NaN,11],[77,11],[77,12],[NaN,11]]]}`, `{"type":"Polygon","coordinates":[[[Infinity,11],[77,11],[77,12],[Infinity,11]]]}`} {
+			before := counts()
+			_, e := Decode(strings.NewReader(`{"name":"Invalid raw","attributes":{},"geometry":` + shape + `}`))
+			var issue *Issue
+			if !errors.As(e, &issue) || issue.Status != 400 || issue.Code != "MALFORMED_REQUEST" || counts() != before {
+				t.Fatal("raw malformed geometry changed/accepted", e)
+			}
+		}
+		t.Log("saved_metadata_presence_unicode_explicit_removal_new_field_and_private_isolation=passed")
+		t.Logf("saved_coverage_corpus valid=%d rejected=%d full_shape_metric_and_atomic_non_effects=passed", valid, rejected)
 	})
 	t.Run("RevocationSerializesBeforeAndAfterSaveAndReplay", func(t *testing.T) {
 		fresh, e := repo.Create(ctx, a, "revocation-order-create", doc)

@@ -52,6 +52,15 @@ class BuildReclaimSafety(unittest.TestCase):
   listing='999991 node /Applications/ChatGPT.app/Contents/Resources/cua_node/lib/node_modules/@oai/cua-repl/bin/cua-repl.mjs\n999992 node scripts/build.mjs\n'
   with patch.object(reclaim.subprocess,'check_output',return_value=listing),patch.object(reclaim.subprocess,'run',return_value=subprocess.CompletedProcess([],0,'n/owned/MapsService\n','')):
    self.assertEqual(reclaim.busy(root),[999992])
+ def test_retained_artifact_sharing_preserves_failure_bytes_and_independent_writes(self):
+  with tempfile.TemporaryDirectory(dir=ROOT/'.tools') as folder:
+   root=Path(folder);a=root/'evidence/P13/phone-preview-checks/20261026T000000.000000Z/browser/workspace-network.json';b=a.parent/'attachments/network.json'
+   for p in [a,b]:p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b'{"owned_failure_evidence":"unchanged"}\n'*4096);p.chmod(0o644)
+   raw=a.read_bytes();before=b.stat();digest=reclaim.sha(a)
+   self.assertTrue(reclaim.allowed(root,a));self.assertEqual(reclaim.reclaim_one(root,a,b,digest),len(raw));self.assertEqual(b.read_bytes(),raw);self.assertEqual(b.stat().st_mtime_ns,before.st_mtime_ns);self.assertNotEqual(a.stat().st_ino,b.stat().st_ino)
+   b.write_bytes(b'future independent bytes');self.assertEqual(a.read_bytes(),raw)
+   for n in ['evidence/P13/P13-W01/manifest.json','evidence/P13/phone-preview-checks/current/network.json','phased-plan/01/HumanResponsibility/resources/upload.json','data/originals/original.json']:
+    p=root/n;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(raw);self.assertFalse(reclaim.allowed(root,p),n)
  def test_post_swap_fault_rolls_back_exact_original(self):
   with tempfile.TemporaryDirectory(dir=ROOT/'.tools') as folder:
    root=Path(folder);a,b=self.fixture(root);raw=b.read_bytes();inode=b.stat().st_ino;digest=reclaim.sha(a);real_sha=reclaim.sha;swapped=False;real_swap=reclaim.swap

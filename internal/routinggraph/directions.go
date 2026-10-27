@@ -30,6 +30,12 @@ func (g *ProfileGate) Directions(parent context.Context, l Lease, points []Point
 	if g.graph != l.GraphRelease {
 		return nil, ErrStale
 	}
+	return l.directions(parent, points, opt)
+}
+func (l Lease) directions(parent context.Context, points []Point, opt ProfileOptions) ([]Direction, error) {
+	return l.directionsConfigured(parent, points, opt, true)
+}
+func (l Lease) directionsConfigured(parent context.Context, points []Point, opt ProfileOptions, alternatives bool) ([]Direction, error) {
 	costing, mode, kind, controls, e := opt.native()
 	if e != nil || len(points) < 2 || len(points) > RouteLocationLimit {
 		return nil, ErrInput
@@ -54,7 +60,7 @@ func (g *ProfileGate) Directions(parent context.Context, l Lease, points []Point
 		locations[i] = map[string]any{"lon": p.Lon, "lat": p.Lat, "type": "break", "radius": 50, "search_cutoff": 50, "minimum_reachability": 0}
 	}
 	alternates := 0
-	if len(points) == 2 {
+	if len(points) == 2 && alternatives {
 		alternates = 2
 	}
 	body, _ := json.Marshal(map[string]any{"locations": locations, "costing": costing, "units": "kilometers", "language": "en-US", "shape_format": "polyline6", "costing_options": map[string]any{costing: controls}, "alternates": alternates})
@@ -122,49 +128,56 @@ func (g *ProfileGate) Directions(parent context.Context, l Lease, points []Point
 // Keep the W04 source guard for every alternative, including destination-only
 // endpoints and unsupported conditional access. Native penalties are preferences.
 func (l Lease) directionAccess(ctx context.Context, route Route, opt ProfileOptions) ([][]ProfileEdge, error) {
-	raw, e := Read(l.pool.root, "source.osm", 1<<20)
-	if e != nil {
-		return nil, ErrUnavailable
-	}
-	var source struct {
-		Ways []struct {
-			ID   int64 `xml:"id,attr"`
-			Tags []struct {
-				K string `xml:"k,attr"`
-				V string `xml:"v,attr"`
-			} `xml:"tag"`
-		} `xml:"way"`
-	}
-	if xml.Unmarshal(raw, &source) != nil {
-		return nil, ErrResponse
-	}
 	policy := map[string]string{}
-	for _, w := range source.Ways {
-		tags := map[string]string{}
-		for _, t := range w.Tags {
-			tags[t.K] = t.V
+	if l.pool.regionalAccess != nil {
+		for id, tags := range l.pool.regionalAccess {
+			policy[id] = sourceAccess(tags, opt.Profile)
 		}
-		v := tags["access"]
-		keys := []string{"vehicle", "motor_vehicle", "motorcar"}
-		switch opt.Profile {
-		case "truck":
-			keys = []string{"vehicle", "motor_vehicle", "hgv"}
-		case "bicycle":
-			keys = []string{"vehicle", "bicycle"}
-		case "pedestrian":
-			keys = []string{"foot"}
+	} else {
+		raw, e := Read(l.pool.root, "source.osm", 1<<20)
+		if e != nil {
+			return nil, ErrUnavailable
 		}
-		for _, k := range keys {
-			if x, ok := tags[k]; ok {
-				v = x
+		var source struct {
+			Ways []struct {
+				ID   int64 `xml:"id,attr"`
+				Tags []struct {
+					K string `xml:"k,attr"`
+					V string `xml:"v,attr"`
+				} `xml:"tag"`
+			} `xml:"way"`
+		}
+		if xml.Unmarshal(raw, &source) != nil {
+			return nil, ErrResponse
+		}
+		for _, w := range source.Ways {
+			tags := map[string]string{}
+			for _, t := range w.Tags {
+				tags[t.K] = t.V
 			}
-		}
-		for k := range tags {
-			if strings.HasSuffix(k, ":conditional") {
-				v = "unsupported_conditional"
+			v := tags["access"]
+			keys := []string{"vehicle", "motor_vehicle", "motorcar"}
+			switch opt.Profile {
+			case "truck":
+				keys = []string{"vehicle", "motor_vehicle", "hgv"}
+			case "bicycle":
+				keys = []string{"vehicle", "bicycle"}
+			case "pedestrian":
+				keys = []string{"foot"}
 			}
+			for _, k := range keys {
+				if x, ok := tags[k]; ok {
+					v = x
+				}
+			}
+			for k := range tags {
+				if strings.HasSuffix(k, ":conditional") {
+					v = "unsupported_conditional"
+				}
+			}
+			policy[strconv.FormatInt(w.ID, 10)] = v
 		}
-		policy[strconv.FormatInt(w.ID, 10)] = v
+
 	}
 	out := make([][]ProfileEdge, len(route.Legs))
 	for i, leg := range route.Legs {

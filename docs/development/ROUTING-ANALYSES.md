@@ -21,8 +21,9 @@ and exercises actual first-party TLS JSON APIs. One snapshot has a hole across a
 path whose endpoints remain covered. Raw native requests/responses, API captures,
 commands, binaries, source/config/graph hashes, limits and failures are retained.
 Each engine process has its own CPU/memory cap and the fixture owns its cleanup.
-The final distinct 25×25 observation took 16.4 s against the 20 s engineering
-deadline; the separate 3 s pilot target remains unmet.
+The original host-bind distinct 25×25 observation took 16.4 s against the 20 s
+engineering deadline. The later shared read-only Linux volume configuration
+measured 1.69 s; that tiny-fixture observation does not establish rated capacity.
 No rendered analysis UI or physical-device journey is claimed.
 
 | API under `/api/v1/routes/` | Inputs and semantics | Per-request budget |
@@ -67,6 +68,9 @@ edge-walk/source-access checked and the entire expansion is covered, including
 expansion beyond the cutoff. Missing/oversized/discontinuous proof fails closed.
 Only then may native polygons pass valid/nonempty Polygon/MultiPolygon and
 coverage/complexity checks. Contours are returned in requested cutoff order.
+The outer `data.metric`/`data.cutoffs` use requested seconds or metres. Retained
+native GeoJSON properties use `metric=time` with minutes or `metric=distance`
+with kilometres; each feature is checked against its matching requested cutoff.
 There is no clipping as proof. Native raster contours are approximate envelopes;
 their interior is not a pointwise reachability or exact-boundary guarantee.
 
@@ -98,3 +102,38 @@ Reference semantics were checked against the official
 [expansion](https://valhalla.github.io/valhalla/api/expansion/) documentation.
 The actual pinned 3.9.1 engine fixture decides compatibility; current upstream
 features do not automatically become candidate capabilities.
+
+
+## Approved analysis controls — 27 October 2026
+
+`AnalysisWithControls` passes one compiler-issued immutable acceptance token to
+the isochrone expansion and contour requests. Both use the shared trusted
+protobuf costing builder, exact approved polygon exclusions, directed/partial
+preference factors and the maximum of approved/requested truck height. Existing
+source/access, exact-walk, whole-expansion coverage, contour validity and resource
+checks remain mandatory; failure returns no certified partial result. Native
+captures verify identical options for both computations apart from action flags.
+
+The pinned engine's HMM matcher was observed ignoring a polygon exclusion.
+Matching with any active control revision therefore returns
+`UNSUPPORTED_ROUTING_CONTROL` before native work, including direct gate calls.
+An accepted empty policy retains approximate matching with static timestamps.
+Withdrawal is reflected in the next request; an already accepted token keeps its
+original policy. Capabilities describe the current default car policy.
+
+The native Dijkstra expansion was also observed seeding a height-restricted
+initial edge. With an approved height, every expanded source way now receives
+an additional conservative decimal-metre maxheight check. Exceeding it returns
+`ROUTE_ACCESS_REJECTED`; unknown height units/values cannot certify a traversal.
+This can refuse an entire expansion even if another legal route exists. The
+API does not synthesize a smaller contour or clip out the forbidden edge.
+
+The extended existing fixture verifies car polygon/preference effects, truck
+height refusal and compatible success, policy identity, current withdrawal and
+exact native protobuf settings. Other source/profile/production acceptance
+remains open. Reusable cancellation verification:
+`python3 scripts/analyses/cancellation_probe.py`. It sends actual SIGTERM during
+the native test and verifies expected failed evidence and complete owned Docker
+teardown while preserving pre-existing containers.
+
+Required directions control compilation failures return503 `CONTROL_POLICY_UNAVAILABLE` while retaining operation/stage/correlation diagnostics; they cannot fall back to uncontrolled native pathfinding. The capabilities reason `CONTROL_POLICY_UNSUPPORTED` remains a separate availability value.

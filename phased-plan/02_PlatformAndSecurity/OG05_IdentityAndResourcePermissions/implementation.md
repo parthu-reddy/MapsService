@@ -617,3 +617,121 @@ all 52 ordinary Go methods remain current and both original source documents
 match their baseline hashes. `make contracts-check` and the execution validator
 pass. The current state/checkpoint point to P06-W01; whole-product acceptance
 remains open.
+
+
+## Checklist reconciliation — 26 October 2026
+
+Direct user request: mark completed checklist steps and state actual remaining
+work. Reviewed this owner's plan, checklist, validation scope, prerequisite
+records and OG01's observed lessons, the shared CP-002/006/007/018/037 rules,
+current execution data, later owning receipts and the common 35-package review.
+The immutable baseline and every per-entry decision/proof hash are in
+`evidence/planning/checklist-reconciliation/20261026T171641.420963Z/`. This is document reconciliation,
+not newly executed application/engine/source/India/device acceptance.
+
+Unchecked owner entries change from 34 to 32. Existing
+checked history, original work/scenario IDs and full requirements are preserved.
+Completed bounded steps are checked with their actual retained proof; mixed rows
+separate done engineering from remaining full/product/deployment gates. Repeated
+historical scope limits stay as notes linked to the final unchecked unit review.
+Current remainder: Full authenticated feature adapters, protected-overlay integration and all original scenario variants remain deferred until the maps-stage review unlocks identity. Existing shared identity/session/permission/control engineering remains verified.
+
+Coverage/reuse preflight: reuse existing proof records, frozen before/after
+checklists and the unchanged dashboard binary/JS; validate all 909 decisions,
+original assertion/checked-history preservation, exact evidence statuses/hashes,
+current model/cache/source counts and the three existing checklist/narrow browser
+cells. No new test suite, native maps build/import or whole-product rerun is
+needed. Selected commands, exact input/output hashes, outcomes and retained
+failures are recorded by the reconciliation verification receipt. Original
+package/scenario/unit status and maps-first/identity/source/production gates
+remain unchanged; no completion-only lessons file is due.
+
+Verification of this reconciliation passes at `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/verification/20261026T173924.167749Z/report.json`:
+all 909 ledger decisions, original assertion/status/checked-history preservation,
+evidence hashes/outcomes, eight existing focused Go race methods and all three
+selected checklist/narrow browser cells, contracts-check, repository guard and
+whitespace check. Runtime 36.334 seconds (browser 10.847 seconds); no skip, flake
+or automatic retry. The exact earlier seven-cell dashboard implementation proof
+is reused without relabelling its historical data/bytes. Live source counts are
+827 unchecked / 895 checked across 35 owners, with 69 original packages open.
+The final documentation/live closure is recorded in `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/report.json`.
+Initial apply and scope-note-reference failures remain separate. No original
+application scenario, phase, source admission or production gate advances.
+
+
+## Java identity and gateway reuse plan amendment — 27 October 2026
+
+Authority: the user supplied both Java code paths, requested reuse and then
+explicitly requested rewriting the plan and removing unnecessary duplicate work.
+This is a plan-only amendment; no Java or Go application source, credentials,
+runtime service, account or production configuration is changed.
+
+Applicable pitfalls: CP-006 (historical/current proof), CP-007 (metadata refresh
+order), CP-009 (environment results), CP-013 (reuse), CP-018 (coverage preflight)
+and CP-037 (remaining-work counts). Read OG05 plan/checklist/full validation,
+OG04 prerequisite plan/validation, OG01 actual completed lessons and the shared
+automation rules. OG04/OG05 are unfinished and have no whole-unit lessons file.
+
+The [current amendment](../../../docs/implementation-plan/15-JAVA-IDENTITY-GATEWAY-REUSE.md)
+removes a separate provider/account/OTP/token/session authority/generic gateway
+and unconditional OIDC setup from active Maps work. Five stable P05 packages are
+re-scoped/reopened for Java integration and Maps authorization. Old accepted
+records/manifests and T009/T010 results remain historical; no Java-path pass is
+inferred. P05-T032 is conditional on OIDC and removed from the mandatory OTP/JWT
+checklist; session/account binding and replay/return-location outcomes remain.
+Original scenario bodies, task dependency edges, source documents, data and the
+supplemental plan are preserved.
+
+Preflight and exact baseline: `evidence/planning/java-identity-gateway-reuse/20261027T010833.659247Z/amendment.json`, `baseline.json`,
+`before/` snapshots and `previous-identity-acceptance.json`. Source inspection
+hashes: `evidence/planning/java-identity-gateway-reuse/20261027T010833.659247Z/external-source-inventory.json`. No external source file was
+copied or changed. Existing source fixtures, original browser/engine proof and
+Java tests are reviewed for future integration reuse, not relabelled as current
+combined-path execution.
+
+Selected checks: regenerate the scenario linkage/hash index, parse existing
+changed diagrams, run current plan structure/contract/evidence validation and
+existing dashboard read-model tests, then independently compare original
+scenario/dependency/source/supplement bytes and historical records. Expected
+runtime is minutes; no import, native engine, Java build, browser journey or
+long capacity regression is needed because application sources are unchanged.
+The execution evidence validator retains its full hashes; no closure is reduced.
+
+Observed tooling failure: the initial pinned diagram-tool installation omitted
+an explicit cache and npm refused the existing non-writable global cache
+(EPERM). It exited before successful installation. The separate retry uses
+`/private/tmp/maps-java-plan-npm-cache`; no permission/ownership change or
+escalation is attempted. Both commands/outcomes are retained separately in
+`evidence/planning/java-identity-gateway-reuse/20261027T010833.659247Z/tooling-attempts.json`.
+
+Actual validation commands, elapsed times, failures and final scoped outcome are
+recorded under `evidence/planning/java-identity-gateway-reuse/20261027T010833.659247Z/checks/` and its final `report.json`. These certify the
+plan rewrite only. Runtime integration, Maps-stage unlock and production
+acceptance remain open. No whole-unit lessons file is created.
+
+Two dashboard checks failed at setup because assumed Go executable paths were absent; no test executed in either attempt. The separate retry uses the exact pinned path read from scripts/implementation/work_dashboard.py. Preserve both setup results separately from the actual Go test result.
+
+The first full execution-evidence audit refused 87 old proof references to changed ADR/index/identity documentation. No runtime defect or failed historical test is inferred. The existing regional-history preservation algorithm is reused with explicit baseline/output paths and plan-amendment wording; its complete prospective hash checks remain intact. Every old canonical manifest is snapshotted before parent references change. Changed input paths resolve the exact old bytes and digests; commands, result status and timestamps are retained. The separate execution retry must pass after preservation and coverage refresh. See history-adaptation.json and checks/execution/ for the retained first failure.
+
+Historical preservation passed for 150 canonical proofs; 122 path closures
+were rebound to exact retained bytes. The full prospective audit checked
+498,616 unique file versions in 376.796 seconds. Original commands, status,
+intervals and digest values survive, independently checked by
+`evidence/planning/java-identity-gateway-reuse/20261027T010833.659247Z/amendment-audit.json`. This is metadata preservation, not a runtime rerun.
+The four selected existing dashboard race methods pass in 4.653 seconds. The
+75 planning checks, 59 catalogue/131 Markdown diagram parses and contracts-check
+pass. Initial npm/Go-path setup failures, the 87-reference stale-document refusal
+and a quoted blank-line whitespace failure remain in their separate first-run
+receipts. The corrected whitespace check passes. Temporary successful diagram
+dependencies/cache were removed only after their retained package/lock hashes
+matched; original evidence, data, uploads and active services are preserved.
+
+Current scope counts are 66 open core packages and eight inactive future
+packages, with 838 overlapping owner checklist entries. Five former scoped
+identity package passes are now pending Java integration; count increases do
+not imply more product features. Removed duplicate responsibilities and the
+conditional OIDC procedure are explicit in the amended plan.
+
+The separate post-preservation execution validator passes with zero errors, 273,724 hash requests and 42,397 unique file versions in 58.414 seconds. It reports 30 locally verified historical packages and does not promote the five pending Java integration packages. Final state references, coverage hashes and planning validation are refreshed in that order.
+
+The repository guard first refused execution/STATE.json at 10,232,055 bytes after historical path rebinding. One-space JSON indentation reduces it to 9,921,465 bytes with parsed semantic equality independently asserted. No field, input hash, historical record or guard limit is removed or relaxed. Retain checks/repository/ and state-formatting.json; the corrected repository check and coverage/plan refresh are separate runs.

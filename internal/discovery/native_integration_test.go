@@ -171,6 +171,13 @@ func TestNativeDiscovery(t *testing.T) {
 		if b["postal"].(map[string]any)["postal_code"] != "012345" {
 			t.Fatal(b)
 		}
+		b = request(t, "/api/v1/search?q="+url.QueryEscape(" 012345 "), 200, "")
+		if b["postal"].(map[string]any)["postal_code"] != "012345" {
+			t.Fatal("PIN whitespace or leading zero changed")
+		}
+		for _, q := range []string{"pin:12345", "pin:12345a", "pin:1234567"} {
+			request(t, "/api/v1/search?q="+url.QueryEscape(q), 400, "INVALID_PIN")
+		}
 		b = request(t, "/api/v1/search?q=012346", 200, "")
 		if b["postal"].(map[string]any)["state"] != "GEOMETRY_UNAVAILABLE" {
 			t.Fatal(b)
@@ -178,6 +185,20 @@ func TestNativeDiscovery(t *testing.T) {
 		request(t, "/api/v1/search?q=999999", 404, "UNKNOWN_POSTAL_CODE")
 		request(t, "/api/v1/search?q=77.6,12.98", 400, "AMBIGUOUS_COORDINATES")
 		request(t, "/api/v1/search?q=lonlat:77.6,12.98", 200, "")
+		for _, q := range []string{"latlon:12.98,77.6", " lonlat:+77.6, 12.98 "} {
+			request(t, "/api/v1/search?q="+url.QueryEscape(q), 200, "")
+		}
+		for _, c := range []struct {
+			q        string
+			lon, lat float64
+		}{{"lonlat:-180,-90", -180, -90}, {"lonlat:180,90", 180, 90}} {
+			value := request(t, "/api/v1/search?q="+url.QueryEscape(c.q), 200, "")
+			location := value["location"].(map[string]any)
+			if location["lon"] != c.lon || location["lat"] != c.lat || value["postal"].(map[string]any)["state"] != "OUT_OF_COVERAGE" {
+				t.Fatal("coordinate parsing and coverage were conflated")
+			}
+		}
+		request(t, "/api/v1/search?q=lonlat:12.98,177.6", 422, "INVALID_COORDINATES")
 		request(t, "/api/v1/search?q=content:private", 503, "PRIVATE_SEARCH_UNAVAILABLE")
 		nativeOff := service
 		nativeOff.Native = Native{}
@@ -228,6 +249,18 @@ func TestNativeDiscovery(t *testing.T) {
 		var token string
 		for i := 0; i < 10; i++ {
 			b := request(t, path, 200, "")
+			if b["release"].(map[string]any)["release_id"] != release {
+				t.Fatal("page escaped pinned release")
+			}
+			if i == 0 {
+				// Change the separately owned, unpublished candidate projection
+				// between pages. This is not source admission or an active update.
+				must(`DELETE FROM spatial.discovery_features WHERE release_id=$1 AND feature_id='osm:node:103'`, second)
+				var remaining int
+				if e := admin.QueryRow(ctx, `SELECT count(*) FROM spatial.discovery_features WHERE release_id=$1 AND feature_id='osm:node:103'`, second).Scan(&remaining); e != nil || remaining != 0 {
+					t.Fatal("candidate fixture did not change")
+				}
+			}
 			for _, f := range b["features"].([]any) {
 				seen = append(seen, f.(map[string]any)["id"].(string))
 			}
@@ -247,6 +280,10 @@ func TestNativeDiscovery(t *testing.T) {
 		if strings.Join(seen, ",") != expected {
 			t.Fatal(seen)
 		}
+		pagination, _ := json.Marshal(map[string]any{"pinned_release": release, "candidate_release": second, "unpublished_fixture_mutation": map[string]any{"removed_feature": "osm:node:103", "remaining": 0, "source_admitted": false}, "seen": seen, "expected_ordered_ids": expected})
+		if e := os.WriteFile("/results/pagination.json", pagination, 0600); e != nil {
+			t.Fatal("retain pagination observation")
+		}
 		request(t, base+"&cursor="+url.QueryEscape(token[:len(token)-4]+"xxxx"), 400, "INVALID_CURSOR")
 		q := POIQuery{Category: "amenity:cafe", BBox: &[4]float64{77.59, 12.97, 77.62, 12.99}, Limit: 1, Cursor: token}
 		other, _ := New(pool, second, manifest.Release, key)
@@ -256,8 +293,35 @@ func TestNativeDiscovery(t *testing.T) {
 		_, e = store.POIs(ctx, q)
 		code(t, e, "STALE_SEARCH_CONTEXT")
 		request(t, "/api/v1/pois?category=all&bbox=77.59,12.97,77.62,12.99", 400, "UNSUPPORTED_CATEGORY")
+		request(t, "/api/v1/pois?category=amenity::cafe&bbox=77.59,12.97,77.62,12.99", 400, "UNSUPPORTED_CATEGORY")
 		request(t, "/api/v1/pois?category=amenity:cafe&bbox=0,0,1,1", 422, "TOO_COMPLEX")
 		request(t, "/api/v1/pois?category=amenity:cafe&lon=77.6&lat=12.98&radius_m=25001", 422, "TOO_COMPLEX")
+		request(t, "/api/v1/pois?category=amenity:cafe&lon=77.6&lat=12.98&radius_m=25000&limit=50", 200, "")
+		request(t, "/api/v1/pois?category=amenity:cafe&lon=77.6&lat=12.98&radius_m=1000&limit=51", 422, "TOO_COMPLEX")
+		request(t, "/api/v1/pois?category=amenity:cafe&bbox=77,12.98,78,12.981", 200, "")
+		request(t, "/api/v1/pois?category=amenity:cafe&bbox=77,12.98,78.000001,12.981", 422, "TOO_COMPLEX")
+		request(t, "/api/v1/pois?category=amenity:cafe&bbox=77.6,12.5,77.601,13.5", 200, "")
+		request(t, "/api/v1/pois?category=amenity:cafe&bbox=77.6,12.5,77.601,13.500001", 422, "TOO_COMPLEX")
+		var areas struct {
+			Cases []struct {
+				BBox   [4]float64 `json:"bbox"`
+				Status int        `json:"expected_status"`
+			} `json:"cases"`
+		}
+		raw, e := os.ReadFile("/acquired/bbox-areas.json")
+		if e != nil || json.Unmarshal(raw, &areas) != nil || len(areas.Cases) != 3 {
+			t.Fatal("independent area oracle missing")
+		}
+		for _, c := range areas.Cases {
+			code := ""
+			if c.Status != 200 {
+				code = "TOO_COMPLEX"
+			}
+			request(t, fmt.Sprintf("/api/v1/pois?category=amenity:cafe&bbox=%.17g,%.17g,%.17g,%.17g", c.BBox[0], c.BBox[1], c.BBox[2], c.BBox[3]), c.Status, code)
+		}
+		if e := os.WriteFile("/results/bbox-areas.json", raw, 0600); e != nil {
+			t.Fatal("retain area oracle")
+		}
 	})
 	t.Run("MetricRadiusIndependentGeodesicAndCoverageFiltering", func(t *testing.T) {
 		var oracle struct {
@@ -352,8 +416,12 @@ func TestNativeDiscovery(t *testing.T) {
 			request(t, "/api/v1/search?q="+url.QueryEscape(q), 200, "")
 		}
 		request(t, "/api/v1/search?q="+strings.Repeat("a", 129), 422, "TOO_COMPLEX")
+		request(t, "/api/v1/search?q="+url.QueryEscape(strings.Repeat("é", 65)), 422, "TOO_COMPLEX")
+		request(t, "/api/v1/search?q="+url.QueryEscape("nul\x00query"), 400, "INVALID_QUERY")
+		request(t, "/api/v1/search?q="+url.QueryEscape(strings.Repeat("%", 128)), 200, "")
 		request(t, "/api/v1/search?q=x&q=y", 400, "MALFORMED_REQUEST")
 		request(t, "/api/v1/search?q=x&url=http://evil", 400, "MALFORMED_REQUEST")
+		request(t, "/api/v1/search?q="+url.QueryEscape("place:Test Cafe"), 200, "")
 		for _, secret := range []string{"Meridian", "77.6", "012345", "script", "OR 1=1"} {
 			if strings.Contains(logs.String(), secret) {
 				t.Fatal("raw query/location in ordinary logs")

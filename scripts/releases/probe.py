@@ -32,7 +32,7 @@ def main():
     passwords = {name:secrets.token_hex(32) for name in ['operator','migrator','spatial','routing','martin','ingest']}
     env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off',
                GOPATH=str(ROOT/'.tools/go-path'), GOCACHE=str(ROOT/'.tools/go-cache'),
-               CGO_ENABLED='0', GOOS='linux', GOARCH='arm64', GOFLAGS='-mod=readonly')
+               CGO_ENABLED='0', GOOS='linux', GOARCH='arm64', GOMAXPROCS='2', GOFLAGS='-mod=readonly -p=2')
     go = str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go')
     commands, errors = [], []
     started = client_started = recovery_started = False
@@ -45,6 +45,9 @@ def main():
     inputs=[Path(__file__),ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'cmd/maps-db/main.go',ROOT/'cmd/maps-db/main_test.go']
     inputs += [p for folder in ['internal/platform/database','internal/releases','internal/access'] for p in (ROOT/folder).rglob('*') if p.is_file() and p.name!='.DS_Store']
     inputs += [ROOT/'scripts/dev/owned_process.py',ROOT/'contracts/schemas/release-set.schema.json',ROOT/'scripts/releases/check-schema.mjs',ROOT/'apps/web/package.json',ROOT/'apps/web/package-lock.json',ROOT/'Makefile']
+    sys.path.insert(0,str(ROOT/'scripts/testing'))
+    from go_closure import project_inputs
+    inputs += project_inputs(ROOT,go,env,['./internal/releases','./cmd/maps-db'],report)
     inputs_before={str(p.relative_to(ROOT)):sha(p) for p in inputs}
     for n in inputs_before:
         target=run/'inputs'/(n+'.snapshot' if n.endswith('.go') else n)

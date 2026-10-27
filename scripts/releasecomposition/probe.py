@@ -220,7 +220,7 @@ def main():
             call('build-product', [go, 'build', '-o', product, './cmd/maps-release'], timeout=105, custom=native_env)
             report['product_binary_sha256'] = sha(product)
             if args.analyses:
-                prior_report = ROOT / 'evidence/P13/release-composition-runs/20261026T003301.987479Z/report.json'
+                prior_report = ROOT / ('evidence/P13/release-composition-runs/' + ('20261026T003301.987479Z' if args.base=='/' else '20261026T003532.848409Z') + '/report.json')
                 prior_doc = require_report(prior_report)
                 builds = [x for x in prior_doc['commands'] if x['name'] == 'build-product' and x['exit_code'] == 0]
                 if len(builds) != 1:
@@ -231,6 +231,13 @@ def main():
                 observe(prior_report)
                 observe(prior_product)
                 report['prior_product_binary_sha256'] = sha(prior_product)
+                prior_builds = [x for x in prior_doc['commands'] if x['name']=='workspace-build' and x['exit_code']==0]
+                if len(prior_builds)!=1: raise ValueError('prior browser build identity unavailable')
+                prior_assets=Path(prior_builds[0]['argv'][-1])
+                for n,h in prior_doc['workspace_build_sha256'].items():
+                    if sha(prior_assets/n)!=h: raise ValueError('prior browser build drift')
+                    observe(prior_assets/n)
+                report['prior_workspace_build_sha256']=prior_doc['workspace_build_sha256']
 
         endpoint, _ = call("local-docker", ["docker", "context", "inspect", "--format", "{{.Endpoints.docker.Host}}"])
         if not endpoint.strip().startswith("unix://") or os.environ.get("DOCKER_HOST") or os.environ.get("DOCKER_CONTEXT"):
@@ -281,7 +288,7 @@ def main():
                 search_args[offset] = 'MAPS_POOL_BASE='+args.base+'api/v1/release/'
                 search_args[2:2] = ['--env', 'MAPS_RELEASE_STARTUP=owned-disposable', '--env', 'MAPS_POOL_UI_BASE='+args.base, '--mount', 'type=bind,src='+str(product)+',dst=/maps-release,readonly']
                 if args.analyses:
-                    search_args[2:2] = ['--env', 'MAPS_RELEASE_ANALYSIS_PREFIX='+prefix, '--mount', 'type=bind,src='+str(prior_product)+',dst=/maps-release-prior,readonly']
+                    search_args[2:2] = ['--env', 'MAPS_RELEASE_ANALYSIS_PREFIX='+prefix, '--mount', 'type=bind,src='+str(prior_product)+',dst=/maps-release-prior,readonly', '--mount','type=bind,src='+str(prior_assets)+',dst=/prior-workspace-assets,readonly']
         call("start-search", search_args, timeout=45)
         owned.append(("container", search_name))
         if args.workspace:
@@ -302,8 +309,9 @@ def main():
             workspace_child = subprocess.Popen(native_argv, cwd=ROOT, env=env, stdout=workspace_log, stderr=workspace_log, start_new_session=True)
             report['commands'].append(dict(name='owned-live-workspace', argv=native_argv, owned_pid=workspace_child.pid))
             readiness = time.monotonic()
+            readiness_limit = 150 if args.startup else 90
             stage_event(out, stamp, 'workspace_readiness', 'started', operation='release_composition_fixture')
-            while time.monotonic() - readiness < 90:
+            while time.monotonic() - readiness < readiness_limit:
                 if workspace_child.poll() is not None:
                     raise ValueError('native workspace exited before ready')
                 try:
@@ -324,6 +332,16 @@ def main():
             report['stats'] = stats
             if stats['expected'] != len(projects) or any(stats.get(k) for k in ['unexpected', 'skipped', 'flaky']):
                 raise ValueError('incomplete live browser inventory')
+            if args.analyses:
+                urllib.request.urlopen(urllib.request.Request(origin+'/_fixture/application?version=prior',method='POST'),timeout=3).close()
+                prior_out=out/'prior-browser';prior_out.mkdir()
+                prior_env=dict(env,MAPS_E2E_RUN_DIR=str(prior_out))
+                call('prior-workspace-browser',argv,timeout=270,custom=prior_env)
+                prior_stats=json.loads((prior_out/'playwright.json').read_text())['stats']
+                if prior_stats['expected']!=len(projects) or any(prior_stats.get(k) for k in ['unexpected','skipped','flaky']):raise ValueError('incomplete prior browser inventory')
+                report['prior_stats']=prior_stats
+                report['selection']['browser_executions']=len(projects)*2
+                urllib.request.urlopen(urllib.request.Request(origin+'/_fixture/application?version=current',method='POST'),timeout=3).close()
             urllib.request.urlopen(urllib.request.Request(origin + '/_fixture/stop', method='POST'), timeout=3).close()
             workspace_child.wait(timeout=10)
             workspace_log.close()

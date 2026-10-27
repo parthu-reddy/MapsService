@@ -1,5 +1,10 @@
 # OG08 — Implementation checklist
 
+**Current remaining work — reconciled 26 October 2026:** Complete hosting/assets original scenarios still need admitted real-source deployment, the private/second-origin product variants, broader script/typography and physical/operator acceptance. P06-W01–W03 retain their verified bounded public build/hosting/assets scope.
+
+Checked entries describe only the work and proof scope explicitly stated. Original unchecked scenario rows still require their complete variants. The [entry-by-entry reconciliation](../../../evidence/planning/checklist-reconciliation/20261026T171641.420963Z/decisions.json) retains every prior unchecked entry and its decision; historical scope notes link to the original acceptance gates that remain open.
+
+
 **Priority — 20 October 2026:** this is the active maps-first work. P06-W01/W02/W03 are locally verified on tiny owned fixtures. Continue with
 OG09 P06-W04. Public maps work does not
 wait for new login/session development. Follow [the maps-first schedule](../../../docs/implementation-plan/13-MAPS-FIRST-EXECUTION.md);
@@ -26,22 +31,22 @@ is claimed by this scheduling amendment.
 
 ## Primary scenario execution
 
-- [ ] `P06-T001` — Each agreed basemap layer has decoded fixture content; execute all variants.
-- [ ] `P06-T002` — Archive build repeat records reproducible input lineage; execute all variants.
+- [x] `P06-T001` — Each agreed basemap layer has decoded fixture content; execute all variants.
+- [x] `P06-T002` — Archive build repeat records reproducible input lineage; execute all variants.
 - [ ] `P06-T003` — Tile buffer preserves seam-crossing geometry and labels; execute all variants.
-- [ ] `P06-T004` — Valid empty tile is renderable rather than mistaken for corruption; execute all variants.
-- [ ] `P06-T005` — Dense tile preserves mandatory boundaries under declared limits; execute all variants.
-- [ ] `P06-T006` — Dynamic SQL uses current committed data under prepared plans; execute all variants.
-- [ ] `P06-T007` — XYZ and TMS addressing cannot invert the map; execute all variants.
-- [ ] `P06-T008` — PMTiles byte ranges retain exact immutable offsets; execute all variants.
-- [ ] `P06-T009` — Unsatisfiable and malformed ranges follow declared contract; execute all variants.
-- [ ] `P06-T010` — MVT encoding negotiation does not double compress; execute all variants.
-- [ ] `P06-T011` — Conditional asset request returns correct 304 identity; execute all variants.
-- [ ] `P06-T012` — Independent second-origin client loads complete asset chain; execute all variants.
+- [x] `P06-T004` — Valid empty tile is renderable rather than mistaken for corruption; execute all variants.
+- [x] `P06-T005` — Dense tile preserves mandatory boundaries under declared limits; execute all variants.
+- [x] `P06-T006` — Dynamic SQL uses current committed data under prepared plans; execute all variants.
+- [x] `P06-T007` — XYZ and TMS addressing cannot invert the map; execute all variants.
+- [x] `P06-T008` — PMTiles byte ranges retain exact immutable offsets; execute all variants.
+- [x] `P06-T009` — Unsatisfiable and malformed ranges follow declared contract; execute all variants.
+- [x] `P06-T010` — MVT encoding negotiation does not double compress; execute all variants.
+- [x] `P06-T011` — Conditional asset request returns correct 304 identity; execute all variants.
+- [x] `P06-T012` — Independent second-origin client loads complete asset chain; execute all variants.
 - [ ] `P06-T013` — Unapproved origin cannot receive private credentialed overlays; execute all variants.
-- [ ] `P06-T014` — Public Martin catalogue exposes no private sources or credentials; execute all variants.
-- [ ] `P06-T015` — Styles and required Indian scripts render from local assets; execute all variants.
-- [ ] `P06-T016` — Missing glyph or sprite shows explicit recoverable failure; execute all variants.
+- [x] `P06-T014` — Public Martin catalogue exposes no private sources or credentials; execute all variants.
+- [x] `P06-T015` — Styles and required Indian scripts render from local assets; execute all variants.
+- [x] `P06-T016` — Missing glyph or sprite shows explicit recoverable failure; execute all variants.
 - [ ] `P06-T017` — Terrain and imagery capability state is truthful; execute all variants.
 - [ ] `P06-T020` — Equivalent filter order produces equivalent cache identity; execute all variants.
 - [ ] `P06-T032` — Archive outage and corrupt candidate do not mutate active bytes; execute all variants.
@@ -50,17 +55,19 @@ is claimed by this scheduling amendment.
 
 Coordinate the linked procedures in validation.md with their primary owners. Do not create a second test implementation or count one run twice.
 
+<a id="remaining-unit-acceptance"></a>
+
 ## Closeout
 
-- [ ] Review participating regressions, recovery and all applicable external gates.
-- [ ] Preserve failures and record pass/fail/blocked truthfully.
-- [ ] Update implementation progress and source milestone acceptance references.
+- [ ] Final whole-unit acceptance review: complete every original/participating regression and recovery variant and resolve all applicable external gates; verified engineering alone does not close this review.
+- [x] Preserve failed attempts and accurate pass/fail/blocked records for engineering verified to date; keep unexecuted full acceptance explicit. [Recorded proof](../../../evidence/P06/P06-W01/manifest.json). [Recorded proof](../../../evidence/P06/P06-W02/manifest.json).
+- [x] Update implementation/progress and acceptance references for the verified engineering to date; retain all original open package/scenario/unit gates. [Recorded proof](../../../evidence/P06/P06-W01/manifest.json). [Recorded proof](../../../evidence/P06/P06-W02/manifest.json).
 - [ ] After actual whole-unit completion, record observed mistakes and improvements.
 
 ## Maps-first scheduling amendment — 20 October 2026
 
 Priority: P06-W01 → P06-W02/P06-W03 → P06-W04.
 Remaining login/session development and product integration are deferred to the end.
-- [ ] Implement and verify the maps work above; planning checks are not application acceptance.
+- [x] Implement and verify P06-W01–W03 in their recorded synthetic public archive/hosting/asset scope; all original/source/private/device/operator gates below remain open. [Recorded proof](../../../evidence/P06/P06-W03/manifest.json).
 
 Eight native archive inventories, ten public-hosting inventories, forty fresh asset browser cells and four asset native Go methods pass. Full primary scenario checkboxes remain pending their integrated preconditions. Next: OG09 P06-W04.

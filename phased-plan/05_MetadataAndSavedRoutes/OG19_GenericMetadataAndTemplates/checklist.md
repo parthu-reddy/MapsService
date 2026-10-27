@@ -1,5 +1,10 @@
 # OG19 — Implementation checklist
 
+**Current remaining work — reconciled 26 October 2026:** Authenticated publisher/product integration and complete original subject/template/publication variants, the unexecuted device/stale-editor matrix and rendered UI after database/process restart remain open. Native complete-history restart, routing templates and bounded catalogue/correction are verified.
+
+Checked entries describe only the work and proof scope explicitly stated. Original unchecked scenario rows still require their complete variants. The [entry-by-entry reconciliation](../../../evidence/planning/checklist-reconciliation/20261026T171641.420963Z/decisions.json) retains every prior unchecked entry and its decision; historical scope notes link to the original acceptance gates that remain open.
+
+
 ## Complete history-page restart recovery — 25 October 2026
 
 - [x] Resolve checkpoint wording from actual owners; inspect/reuse existing pagination/restart helpers and exact P10-W01/P06-W04 prerequisites, record mandatory assertion/runtime preflight and relevant CP IDs.
@@ -7,7 +12,8 @@
 - [x] Four unchanged Chromium/Firefox root/subpath pagination journeys and 28 native groups per prefix pass; actual database/process restart recovers all 44 records/86 revisions/46 pages in each fixture.
 - [x] Current record/section/road grants independently gate retained second-page cursors and oldest raw HTTP documents after restart, with private no-store/nosniff headers and no duplicate metadata effects.
 - [x] Retain failed sandbox launch and distinct host retry; preserve test sources, all original scenario statuses and prior proofs. Canonical/final and shared regression status is tracked in execution `road_history_recovery` / `road_history_recovery_final_evidence`.
-- [ ] Post-restart rendered UI, broader native catalogue/correction/product integration and full original/authenticated/source/India/device/operator/production/whole-unit acceptance.
+- [x] Verify complete oldest-page HTTP/history recovery after actual database/process restart plus bounded native catalogue/correction integration. [Recorded proof](../../../evidence/P10/road-history-recording/20261025T054825.106526Z/report.json). [Recorded proof](../../../evidence/planning/ready-35-final/20261026T121807.927736Z/report.json).
+- [ ] Remaining: Rendered UI after restart, general operator catalogue and authenticated product/source/India/device/full original acceptance.
 
 ## Small-agent batch 2 — 25 October 2026
 
@@ -27,7 +33,7 @@
 - [x] Independent audit passes 280 response byte/SHA-256/inventory/no-store checks. Retain first failures, interrupted reuse correction, exact-current prerequisites and cleanup receipts.
 - [x] Capacity recovered; current lifecycle-owned CI (179 Go race methods), eight lifecycle and five packaging cases pass. Preserve the historic disk refusal and extra workflow runs caused by corrected resume precedence.
 - [x] Canonical recording passes with 98 versioned predecessor proofs; first pre-write recorder failure is retained. Final integrity status is linked from execution state.
-- [ ] Broader original/product/authenticated/source/India/device/operator/production and whole-unit acceptance.
+- Historical scope limit: Broader original/product/authenticated/source/India/device/operator/production and whole-unit acceptance. Current remaining acceptance is tracked in the [final unit review](#remaining-unit-acceptance); this note is not another unfinished task.
 
 
 ## Routing-template foundation — 24 October 2026
@@ -55,14 +61,16 @@
 ## Work packages
 
 - [ ] **P10-W01 — Implement subject/metadata-record/revision and optional template contracts**
+  Remaining for P10-W01: Authenticated product integration and full original subject/publication acceptance.
   - [x] Maps/domain slice verified: seven ordinary contract methods (including the explicit schema-observation run), ten schema observations, nine native metadata inventories and actual database/process restart. Shared three-kind subject contracts; spatial-owned private canonical records/templates; no contractor fields required. [Canonical proof](../../../evidence/P10/P10-W01/manifest.json).
   - [x] Current CI: 123 active Go race methods plus four retained-baseline methods; one schema-observation method is deliberately skipped in CI because its owned harness runs it. Fifteen-migration database, permission/control, area draft/geometry/revision/restart, lifecycle and packaging checks pass.
   - [x] Preserve exact input/binary/artifact hashes, first CI failure, source-snapshot relocation, selective reuse/retry and original predecessor proofs. No rendered metadata or full authenticated scenario claim.
   - [ ] Acceptance: Untemplated arbitrary JSON and typed template fields both work; no contractor-only mandatory fields.
-  - [ ] Retain actual invocation, versions, observed results and evidence.
+  - [x] Retain actual commands, versions, hashes, failures and results for the recorded P10-W01 engineering scope; full package acceptance remains unchecked. [Recorded proof](../../../evidence/P10/P10-W01/manifest.json).
 - [ ] **P10-W03 — Implement editor forms, optional schema builder, history, effective dates and publication**
+  Remaining for P10-W03: Authenticated publisher/product journeys and full original acceptance.
   - [x] Integrated the [reviewed S01/S02 client assertions and S03 template-error-code assertion](../../../docs/development/agent-handoffs/2026-10-24-small-jobs/RESULTS.md#primary-agent-verification-decisions--leave-unchanged): seven Node methods and all 24 native inventories/actual restart pass. S04 has a current scoped guide addendum. All 229 runtime files remain unchanged; the integration receipt records prior-proof continuations and final integrity separately from historical browser/domain acceptance.
-  - [ ] Next applicable road-authoring browser run: recheck the current contract and apply the [prepared template-unavailability UI assertions](plan.md#pending-browser-check--unavailable-road-templates-24-october-2026); require a visible notice and absent Use metadata template control in the existing editor, preserving the full journey. Statically reviewed; unapplied and runtime-untested.
+  - [x] Record the prepared unavailable-template UI patch as superseded by implemented routing-template capability; do not apply its absent-control assertion to the current supported editor. The typed template/history/retirement/denial journey is verified; preserve prior proposal and failures. [Recorded proof](../../../evidence/P10/P10-W03/manifest.json).
   - [x] Bounded native/HTTP road record/history pagination: exact 19/20/21 boundaries/cursors, complete independent ordered enumeration, hidden rows before LIMIT, current grant/catalogue/section guards on later pages, immutable reasons and raw precision. Existing no-store and original assertions preserved; first attempt passes in 0.57 seconds.
   - [x] All 24 owning native inventories/existing restart seeds, current CI (179 Go race methods/54 HTTP observations), eight lifecycle and five packaging cases pass. Exact-current prerequisites and four workflow browser executions reused; runtime sources unchanged. Verification takes 342.771 seconds; canonical/final status linked from execution state.
   - [x] Selected Firefox root/subpath rendered road pagination: actual UI-created 21 records/21 revisions, exact independent 20/1 pages/cursors/order, reset/tail loading and oldest immutable raw history; local draft/current head retained. Six road plus four fresh workflow executions, owning native/restart and exact-current scoped regressions pass; runtime sources unchanged.
@@ -95,36 +103,38 @@
 
 ## Primary scenario execution
 
-- [ ] `P10-T001` — Untemplated unrelated metadata requires no construction fields; execute all variants.
-- [ ] `P10-T002` — Supported field types and unit semantics; execute all variants.
+- [x] `P10-T001` — Untemplated unrelated metadata requires no construction fields; execute all variants.
+- [x] `P10-T002` — Supported field types and unit semantics; execute all variants.
 - [ ] `P10-T003` — Template evolution cannot reinterpret history; execute all variants.
-- [ ] `P10-T004` — Metadata size, field-count and depth boundaries; execute all variants.
-- [ ] `P10-T005` — Duplicate keys and reserved envelope fields; execute all variants.
-- [ ] `P10-T006` — Script and prototype-like values remain inert data; execute all variants.
-- [ ] `P10-T007` — External metadata URLs are not server fetches; execute all variants.
+- [x] `P10-T004` — Metadata size, field-count and depth boundaries; execute all variants.
+- [x] `P10-T005` — Duplicate keys and reserved envelope fields; execute all variants.
+- [x] `P10-T006` — Script and prototype-like values remain inert data; execute all variants.
+- [x] `P10-T007` — External metadata URLs are not server fetches; execute all variants.
 - [ ] `P10-T011` — Area metadata stays under spatial subject ownership; execute all variants.
-- [ ] `P10-T020` — Metadata lifecycle uses immutable revisions; execute all variants.
-- [ ] `P10-T021` — Effective-time boundary and late-recorded correction; execute all variants.
-- [ ] `P10-T022` — Unsourced and unknown values remain honest; execute all variants.
+- [x] `P10-T020` — Metadata lifecycle uses immutable revisions; execute all variants.
+- [x] `P10-T021` — Effective-time boundary and late-recorded correction; execute all variants.
+- [x] `P10-T022` — Unsourced and unknown values remain honest; execute all variants.
 - [ ] `P10-T023` — Actor by metadata representation permission matrix; execute all variants.
 - [ ] `P10-T024` — Publisher approval is separate from editor write; execute all variants.
-- [ ] `P10-T026` — Concurrent record edits return safe stale conflict; execute all variants.
-- [ ] `P10-T027` — Idempotent create commits one record and event; execute all variants.
+- [x] `P10-T026` — Concurrent record edits return safe stale conflict; execute all variants.
+- [x] `P10-T027` — Idempotent create commits one record and event; execute all variants.
 - [ ] `P10-T029` — Acknowledged write survives failed outbox delivery; execute all variants.
-- [ ] `P10-T046` — Absent null empty false and zero retain distinct values; execute all variants.
-- [ ] `P10-T047` — Large numeric values and Unicode keys round-trip losslessly; execute all variants.
-- [ ] `P10-T048` — Stale template edit and template retirement; execute all variants.
-- [ ] `P10-T049` — Invalid effective interval is rejected atomically; execute all variants.
-- [ ] `P10-T053` — Required update precondition cannot be omitted; execute all variants.
-- [ ] `P10-T054` — Exact numeric token validation precedes lossy conversion; execute all variants.
+- [x] `P10-T046` — Absent null empty false and zero retain distinct values; execute all variants.
+- [x] `P10-T047` — Large numeric values and Unicode keys round-trip losslessly; execute all variants.
+- [x] `P10-T048` — Stale template edit and template retirement; execute all variants.
+- [x] `P10-T049` — Invalid effective interval is rejected atomically; execute all variants.
+- [x] `P10-T053` — Required update precondition cannot be omitted; execute all variants.
+- [x] `P10-T054` — Exact numeric token validation precedes lossy conversion; execute all variants.
 
 ## Participating scenarios
 
 Coordinate the linked procedures in validation.md with their primary owners. Do not create a second test implementation or count one run twice.
 
+<a id="remaining-unit-acceptance"></a>
+
 ## Closeout
 
-- [ ] Review participating regressions, recovery and all applicable external gates.
-- [ ] Preserve failures and record pass/fail/blocked truthfully.
-- [ ] Update implementation progress and source milestone acceptance references.
+- [ ] Final whole-unit acceptance review: complete every original/participating regression and recovery variant and resolve all applicable external gates; verified engineering alone does not close this review.
+- [x] Preserve failed attempts and accurate pass/fail/blocked records for engineering verified to date; keep unexecuted full acceptance explicit. [Recorded proof](../../../evidence/P10/P10-W01/manifest.json). [Recorded proof](../../../evidence/P10/P10-W03/manifest.json).
+- [x] Update implementation/progress and acceptance references for the verified engineering to date; retain all original open package/scenario/unit gates. [Recorded proof](../../../evidence/P10/P10-W01/manifest.json). [Recorded proof](../../../evidence/P10/P10-W03/manifest.json).
 - [ ] After actual whole-unit completion, record observed mistakes and improvements.

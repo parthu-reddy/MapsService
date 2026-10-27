@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import secrets
+import shutil
 import subprocess
 import sys
 import socket,time,urllib.request
@@ -23,9 +24,12 @@ def sha(path):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--native-bridge',type=Path)
+    parser.add_argument('--closed-loop',action='store_true',help='isolated self-authored single closed-edge browser variant; not native geometry proof')
     parser.add_argument('--browser',action='store_true');parser.add_argument('--base',default='/',choices=['/','/maps-service/']);parser.add_argument('--project',action='append');parser.add_argument('--grep')
     args=parser.parse_args()
     if args.browser and not args.native_bridge:parser.error('--browser requires --native-bridge')
+    if args.closed_loop and not args.browser:parser.error('--closed-loop requires --browser')
+    if args.closed_loop and not args.grep:args.grep='single closed physical edge'
     with socket.socket() as sock:sock.bind(('127.0.0.1',0));browser_port=sock.getsockname()[1]
     bridge=args.native_bridge.resolve() if args.native_bridge else None
     if bridge and not all((bridge/n).is_file() for n in ['catalog.json','paths.json']):
@@ -55,7 +59,8 @@ def main():
     passwords = {name:secrets.token_hex(32) for name in ['operator','migrator','spatial','routing','martin']}
     env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off',
                GOPATH=str(ROOT/'.tools/go-path'), GOCACHE=str(ROOT/'.tools/go-cache'),
-               CGO_ENABLED='0', GOOS='linux', GOARCH='arm64', GOFLAGS='-mod=readonly')
+               CGO_ENABLED='0', GOOS='linux', GOARCH='arm64', GOMAXPROCS='2', GOFLAGS='-mod=readonly -p=2')
+    env['MAPS_ROAD_CLOSED_EDGE']='owned' if args.closed_loop else ''
     go = str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go')
     commands, errors = [], []
     started = client_started = recovery_started = False
@@ -83,6 +88,8 @@ def main():
     results=run/'results';results.mkdir()
     if args.browser:
         report['scope']='Rendered explicit road selection and routing-owned durable storage using exact retained native curved catalogue, fixed principal, pinned browser/asset fixtures. Native authority/strict HTTP, restart and existing road inventories remain integration evidence; identity/source/India/devices/full-original/production remain open.'
+        report['selection']=dict(variant='self_authored_closed_edge' if args.closed_loop else 'retained_native',projects=args.project or [],base=args.base,grep=args.grep,automatic_retries=0)
+        if args.closed_loop:report['scope']='Rendered self-authored single closed physical edge selection, exact seam/full/reverse scope, real routing-owned durable save/reload and database/process restart. Retained native bridge and other native road inventories remain separate. No native closed-edge geometry, source/India/identity/device/production or whole-unit acceptance.'
         inputs_before.update({str(p.relative_to(ROOT)):sha(p) for folder in ['apps/web/src','tests/e2e/roads','tests/roads','tests/metadata'] for p in (ROOT/folder).rglob('*') if p.is_file()})
         for p in [ROOT/'scripts/mapexperience/probe.py',ROOT/'tests/e2e/serve-workspace.mjs',ROOT/'tests/e2e/roads.config.ts']:inputs_before[str(p.relative_to(ROOT))]=sha(p)
     # Snapshot the complete browser/native closure after optional inputs join it.
@@ -170,11 +177,12 @@ def main():
         client_started=True
         bridge_mount=(['--env','MAPS_NATIVE_ROAD_RESULTS=/native-road','--mount','type=bind,src='+str(bridge)+',dst=/native-road,readonly'] if bridge else [])
         browser_mount=(['--publish',f'127.0.0.1:{browser_port}:8080','--env','MAPS_ROAD_SELECTION_HOLD=owned','--env','MAPS_ROAD_SELECTION_RESULTS=/results','--mount','type=bind,src='+str(results)+',dst=/results'] if args.browser else [])
+        if args.closed_loop:browser_mount += ['--env','MAPS_ROAD_SELECTION_CLOSED=owned']
         _,code=call('native-integration',['docker','run',*bridge_mount,*browser_mount,'--name',client,'--label',label,'--network',project+'_data','--platform','linux/arm64','--memory','256m','--cpus','1','--pids-limit','96','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--env','MAPS_DATABASE_FIXTURE=owned-disposable','--mount','type=bind,src='+str(runtime/'roads.test')+',dst=/roads.test,readonly','--mount','type=bind,src='+str(runtime/'maps-db')+',dst=/maps-db,readonly','--mount','type=bind,src='+str(private)+',dst=/secrets,readonly',client_image,'/bin/sh','-c','/roads.test -test.v -test.run ^TestNativeRoads$ -test.timeout '+('1250s' if args.browser else '125s')],required=False,timeout=1350 if args.browser else 385)
         call('client-bounds-and-exit',['docker','inspect','--format','{{json .State}} memory={{.HostConfig.Memory}} cpus={{.HostConfig.NanoCpus}} pids={{.HostConfig.PidsLimit}}',client],required=False)
         if code:
             raise RuntimeError('Native integration failed; first attempt retained')
-        expected=['CanonicalSelectionIdentityAndAtomicAudit','ConcurrentRetriesBodyActorAndOperationScopes','ScopeMatchingDirectionPointAndRepeatedPaths','CurrentAuthorityGrantsRevocationAndReplay','PreconditionsConcurrentEditsAndImmutableHistory','GraphSwitchAndReviewRequiredHistoricalSelection','ImmutableSQLDomainAndPublicationIsolation','RollbackCancellationOutboxAndRecovery','DurableSeedAndPoolRelease','EnrichmentPublicationConflictProvenanceAndBatchPagination','EnrichmentWithdrawalCorrectionAndCurrentPublisher','EnrichmentCancellationRecoveryAndSQLDomainIsolation','EnrichmentLongPathMeasuredBudgetAndExplicitContinuation','EnrichmentHTTPCurrentPublicationAfterPinnedPathBarrier','CorrectionReviewedGraph_split','CorrectionReviewedGraph_merge','CorrectionReviewedGraph_deleted','CorrectionReviewedGraph_realigned','CorrectionReviewedGraph_reused','CorrectionTransferIdempotencyAuthorityAndMalformed','CorrectionReviewConcurrencyRollbackCancellationAndSQLIsolation','CorrectionEnrichmentRechecksHeadBeforeProjection']
+        expected=['CanonicalSelectionIdentityAndAtomicAudit','ConcurrentRetriesBodyActorAndOperationScopes','ScopeMatchingDirectionPointAndRepeatedPaths','CurrentAuthorityGrantsRevocationAndReplay','PreconditionsConcurrentEditsAndImmutableHistory','GraphSwitchAndReviewRequiredHistoricalSelection','ImmutableSQLDomainAndPublicationIsolation','RollbackCancellationOutboxAndRecovery','DurableSeedAndPoolRelease','EnrichmentPublicationConflictProvenanceAndBatchPagination','EnrichmentWithdrawalCorrectionAndCurrentPublisher','EnrichmentCancellationRecoveryAndSQLDomainIsolation','EnrichmentLongPathMeasuredBudgetAndExplicitContinuation','EnrichmentHTTPCurrentPublicationAfterPinnedPathBarrier','EnrichmentExactPartialPointDirectionAndDisagreement','CorrectionReviewedGraph_split','CorrectionReviewedGraph_merge','CorrectionReviewedGraph_deleted','CorrectionReviewedGraph_realigned','CorrectionReviewedGraph_reused','CorrectionTransferIdempotencyAuthorityAndMalformed','CorrectionReviewConcurrencyRollbackCancellationAndSQLIsolation','CorrectionEnrichmentRechecksHeadBeforeProjection']
         expected.extend(['SelectionHTTPAuthorityPinsExactScopeAndStrictWire','RoutingTemplatesOwnershipAdmissionAndRecovery','CorrectionTemplateTransferAndAdmission'])
         if args.browser:expected.append('RenderedNativeRoadSelectionFixture')
         if bridge: expected.extend(['NativeCurvedCatalogPersistenceAndExactPathMatch','NativeCurvedBindingCorrectionAndRecovery'])
@@ -231,6 +239,10 @@ def main():
         report['inputs_sha256']=inputs_before
         if any(sha(ROOT/n)!=h for n,h in inputs_before.items()):
             errors.append('Inputs changed during execution; proof invalid');report['outcome']='failed'
+        if not errors:
+            try:shutil.rmtree(runtime);report['successful_owned_runtime_removed']=True
+            except OSError:errors.append('Owned successful runtime cleanup failed');report['outcome']='failed'
+        report['status']='failed' if errors else 'passed'
         report['source_sha256']=originals
         report['artifacts_sha256']={str(p.relative_to(run)):sha(p) for p in run.rglob('*') if p.is_file() and p.name!='.DS_Store'}
         (run/'report.json').write_text(json.dumps(report,indent=2)+'\n')

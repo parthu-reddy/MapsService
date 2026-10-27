@@ -1,5 +1,9 @@
 # Original implementation plan — feature and work folders
 
+**Current acceptance amendment — 27 October 2026:** [browser/mobile scope, deployment target and final Java ordering](../docs/implementation-plan/16-ACCEPTANCE-SCOPE-AND-DEPLOYMENT.md). Physical-device testing is outside active plan/acceptance.
+
+**Current architecture amendment — 27 October 2026:** [Reuse existing Java IdentityService and ApiGateway](../docs/implementation-plan/15-JAVA-IDENTITY-GATEWAY-REUSE.md). Duplicate account/provider/token/gateway construction is removed; remaining identity work is integration plus Maps permissions and combined acceptance. Historical evidence is retained. The maps-first runtime schedule and separate supplemental scope remain unchanged.
+
 **Current reviewed continuation — 64 small jobs:** primary review integrated
 60 bounded patch jobs with corrections, resolved source-ID/context-log findings,
 verified configuration correspondence and retained already-covered location

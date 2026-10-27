@@ -1,6 +1,16 @@
 # OG04 — Implementation checklist
 
+**Current remaining work — reconciled 26 October 2026:** Ready-data/identity recovery in P03-T008 and future authentication redirect variants in P03-T010 remain open before whole-unit acceptance. Bounded lifecycle, telemetry, constrained-resource and dashboard engineering are verified; whole-host capacity is not established.
+
+Checked entries describe only the work and proof scope explicitly stated. Original unchecked scenario rows still require their complete variants. The [entry-by-entry reconciliation](../../../evidence/planning/checklist-reconciliation/20261026T171641.420963Z/decisions.json) retains every prior unchecked entry and its decision; historical scope notes link to the original acceptance gates that remain open.
+
+
 ## Host performance and completed-test cleanup — 26 October 2026
+
+- [x] 27 October: retire 1,386 exact old successful unreferenced generated binaries;
+  retain current proof closure, latest owner runtimes, failed outputs, all evidence,
+  sources and active services. Thirty-four scoped maintenance safety methods pass.
+  Review, actual recovery and preservation: `evidence/maintenance/build-retirement-review/20261027T070411.904813Z/`.
 
 - [x] Record CPU/memory/swap/disk and owned container observations; distinguish Food Delivery work and leave it running as directed.
 - [x] Reuse existing process supervisor/cancellation handling in controls and hygiene; register attempted resource ownership before creation returns.
@@ -21,7 +31,7 @@ Exact scope, commands, first failures and final observations:
   This changes no original scenario or whole-unit acceptance.
 
 - [x] Read the current folder, contracts, tracker and available completed-predecessor lessons.
-- [ ] Resolve prerequisite contract, source/permission/environment gates and independent fixtures.
+- [ ] Resolve remaining full-acceptance prerequisites/gates: Ready-data/identity recovery in P03-T008 and future authentication redirect variants in P03-T010 remain open before whole-unit acceptance. Bounded lifecycle, telemetry, constrained-resource and dashboard engineering are verified; whole-host capacity is not established.
 
 ## Work packages
 
@@ -71,11 +81,13 @@ Exact scope, commands, first failures and final observations:
 
 Coordinate the linked procedures in validation.md with their primary owners. Do not create a second test implementation or count one run twice.
 
+<a id="remaining-unit-acceptance"></a>
+
 ## Closeout
 
-- [ ] Review participating regressions, recovery and all applicable external gates.
-- [ ] Preserve failures and record pass/fail/blocked truthfully.
-- [ ] Update implementation progress and source milestone acceptance references.
+- [ ] Final whole-unit acceptance review: complete every original/participating regression and recovery variant and resolve all applicable external gates; verified engineering alone does not close this review.
+- [x] Preserve failed attempts and accurate pass/fail/blocked records for engineering verified to date; keep unexecuted full acceptance explicit. [Recorded proof](../../../evidence/P03/P03-W01/manifest.json). [Recorded proof](../../../evidence/P03/P03-W02/manifest.json).
+- [x] Update implementation/progress and acceptance references for the verified engineering to date; retain all original open package/scenario/unit gates. [Recorded proof](../../../evidence/P03/P03-W01/manifest.json). [Recorded proof](../../../evidence/P03/P03-W02/manifest.json).
 - [ ] After actual whole-unit completion, record observed mistakes and improvements.
 
 Actual scope, retained failures and current evidence: [implementation.md](implementation.md). W03 infrastructure acceptance is verified. P03-T008 has supporting native DB/cache recovery evidence; its ready-data/identity variants remain open until their owning implementations. W04 migrations/roles/fixtures and P03-T006/T011/T012/T013 are locally verified; full lifecycle/browser/production completion remains open.
@@ -154,4 +166,41 @@ and [current record](implementation.md).
 
 - [x] Review the applicable small-job assertions/contracts and primary corrections; preserve submitted patches and first failure.
 - [x] Pass current combined models, affected root/subpath Chromium/Firefox workspace and one shared CI/lifecycle/packaging selection.
-- [ ] Whole-unit/full-original/source/India/device/operator/production acceptance remains separate.
+- Historical scope limit: Whole-unit/full-original/source/India/device/operator/production acceptance remains separate. Current remaining acceptance is tracked in the [final unit review](#remaining-unit-acceptance); this note is not another unfinished task.
+
+
+## Work atlas supporting tooling — 26 October 2026
+
+- [x] Every main-plan work package/scenario/feature/requirement visible; future scope inactive and supplemental plan separate.
+- [x] Original dependencies, maps-only overrides and transitive source gates remain explicit; no scoped-proof promotion.
+- [x] Owner records, exact source snapshot fingerprints and recorded evidence available.
+- [x] Session-associated jobs, fresh/stale heartbeat identity, optional safe process inventory and dated chat snapshot.
+- [x] Five race methods, pinned TypeScript and three selected rendered browser cells; contracts and repository guard pass.
+- [x] First failures retained; owned test listener retired and intentional 8810/8820 services preserved.
+- Historical scope limit: Original/full-unit/source/India/device/operator/production acceptance remains open. Current remaining acceptance is tracked in the [final unit review](#remaining-unit-acceptance); this note is not another unfinished task.
+
+- [x] Separate completed reviewed engineering, remaining independent engineering
+  and full acceptance gates in metrics, filters, graph and item details.
+- [x] Require explicit scoped rows and passed review receipt; retain original
+  package/scenario status and reject stale/invalid completion records.
+- [x] Pass six focused race methods and three browser cells; verify updated live
+  8820 assets/counts and retained 8810 readiness after owned listener replacement.
+
+- [x] Project supplied postal/publisher information and available OSM administrative candidates separately from pending validation/deferred coverage.
+- [x] Show agent, reviewer/user, operator and deferred responsibilities; document Safari web access and browser-emulation limits.
+- [x] Retain the final source/board/browser/HTTPS/shared and live-runtime checks for the recorded public preview; physical/source/private/operator/full-unit acceptance remains separate. [Recorded proof](../../../evidence/P03/source-phone-board/20261026T143650.513292Z/report.json). [Recorded proof](../../../evidence/P03/work-dashboard/20261026T165957.603089Z/report.json).
+
+- [x] Final five-profile HTTPS map matrix passes after the observed iPhone banner-layout fix; physical-device acceptance stays separate.
+
+
+## Dashboard remaining-work and owner checklist correction — 26 October 2026
+
+- [x] Show original open package totals separately from ready scheduling and bounded review slices; keep all 69 original open package headings/statuses and dependencies unchanged.
+- [x] Project each of the 35 owner checklists once, retaining unchecked text, wrapped obligations, section/line references and source links; fingerprint checklist-only edits and refuse unavailable sources.
+- [x] Verify eight focused Go race methods, seven Chromium/Firefox/narrow browser cells, strict build, contracts-check and repository guard; retain failed attempts and exact hashes in `evidence/P03/work-dashboard/20261026T165957.603089Z/report.json`. These checks cover developer tooling only; original product/scenario/whole-unit/production acceptance stays open.
+
+
+## Low-space upkeep — 26 October 2026
+
+- [x] Audit/apply current safe reclamation, preserve earlier refusals, independently verify 1,467 target hashes plus original/canonical/cache inputs and active services.
+- [x] Enable hourly guarded cleanup below 25 GiB; verify healthy, busy, failed-audit and incomplete-inspection behavior. See `evidence/maintenance/low-space-review/20261026T172000Z/report.json`.

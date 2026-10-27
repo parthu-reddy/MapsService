@@ -39,7 +39,7 @@ func (c profileObservedContext) Done() <-chan struct{} {
 	return c.Context.Done()
 }
 
-func profileHTTP(t *testing.T, ctx context.Context, pool *routinggraph.Pool, gate *routinggraph.ProfileGate, raw []byte, lease routinggraph.Lease) {
+func profileHTTP(t *testing.T, ctx context.Context, pool *routinggraph.Pool, gate *routinggraph.ProfileGate, raw []byte, lease routinggraph.Lease, nativeCalls func() int32) {
 	t.Helper()
 	secret, _ := os.ReadFile("/secrets/operator_dsn")
 	admin, e := pgx.Connect(ctx, strings.TrimSpace(string(secret)))
@@ -210,6 +210,43 @@ func profileHTTP(t *testing.T, ctx context.Context, pool *routinggraph.Pool, gat
 	})
 	base := body(corpus.Cases[0])
 	t.Run("W04StrictControlsStaleReleaseAndProductIsolation", func(t *testing.T) {
+		beforeInvalid := nativeCalls()
+		for _, invalid := range []struct {
+			body, code string
+			status     int
+		}{
+			{`{}`, "MALFORMED_REQUEST", 400},
+			{`{"locations":[],"profile":"car"}`, "MALFORMED_REQUEST", 400},
+			{`{"locations":[{"lon":77.592,"lat":12.97}],"profile":"car"}`, "MALFORMED_REQUEST", 400},
+			{`{"locations":[{"lat":12.97},{"lon":77.608,"lat":12.97}],"profile":"car"}`, "MALFORMED_REQUEST", 400},
+			{`{"locations":[{"lon":77.592},{"lon":77.608,"lat":12.97}],"profile":"car"}`, "MALFORMED_REQUEST", 400},
+			{`{"locations":[{"lon":NaN,"lat":12.97},{"lon":77.608,"lat":12.97}],"profile":"car"}`, "MALFORMED_REQUEST", 400},
+			{`{"locations":[{"lon":Infinity,"lat":12.97},{"lon":77.608,"lat":12.97}],"profile":"car"}`, "MALFORMED_REQUEST", 400},
+			{`{"locations":[{"lon":1e309,"lat":12.97},{"lon":77.608,"lat":12.97}],"profile":"car"}`, "UNSAFE_NUMBER", 422},
+			{`{"locations":[{"lon":null,"lat":12.97},{"lon":77.608,"lat":12.97}],"profile":"car"}`, "MALFORMED_REQUEST", 400},
+			{`{"locations":[{"lon":181,"lat":12.97},{"lon":77.608,"lat":12.97}],"profile":"car"}`, "MALFORMED_REQUEST", 400},
+			{`{"locations":[{"lon":77.592,"lat":91},{"lon":77.608,"lat":12.97}],"profile":"car"}`, "MALFORMED_REQUEST", 400},
+			{`{"locations":[{"lon":77.592,"lat":12.97},{"lon":77.608,"lat":12.97}],"profile":"car","profile":"truck"}`, "MALFORMED_REQUEST", 400},
+			{base + `{}`, "MALFORMED_REQUEST", 400},
+			{base + strings.Repeat(" ", 4097-len(base)), "PAYLOAD_TOO_LARGE", 413},
+		} {
+			request(s, "POST", "/api/v1/routes/calculate", invalid.body, invalid.status, invalid.code)
+		}
+		tooMany := corpus.Cases[0]
+		tooMany.Locations = make([]routinggraph.Point, 17)
+		for i := range tooMany.Locations {
+			tooMany.Locations[i] = corpus.Cases[0].Locations[i%2]
+		}
+		request(s, "POST", "/api/v1/routes/calculate", body(tooMany), 400, "MALFORMED_REQUEST")
+		if nativeCalls() != beforeInvalid {
+			t.Fatal("invalid input reached native engine")
+		}
+		for _, size := range []int{4095, 4096} {
+			request(s, "POST", "/api/v1/routes/calculate", base+strings.Repeat(" ", size-len(base)), 200, "")
+		}
+		if nativeCalls() <= beforeInvalid {
+			t.Fatal("valid traffic did not reach real engine after input refusals")
+		}
 		for _, field := range []string{`"vehicle":null,`, `"exclude_ferries":null,`, `"profile_gate":"",`, `"profile_release":null,`, `"options":{"height_m":3},`, `"options":{"departure_time":"2026-10-20T12:00:00Z"},`, `"departure_time":"2026-10-20T12:00:00Z",`, `"options":{"ignore_access":true},`, `"options":{"speed_types":["current"]},`, `"EXCLUDE_FERRIES":true,`} {
 			request(s, "POST", "/api/v1/routes/calculate", "{"+field+base[1:], 400, "MALFORMED_REQUEST")
 		}

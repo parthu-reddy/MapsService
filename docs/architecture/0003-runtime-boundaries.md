@@ -1,5 +1,7 @@
 # ADR 0003 — Application boundaries and technology proof
 
+**Amendment — 27 October 2026:** use the existing Java IdentityService and ApiGateway as platform dependencies. Keep Go Maps orchestration/spatial/routing and TypeScript browser boundaries. No new Maps identity provider, account/token service or generic gateway is planned. The [integration plan](../implementation-plan/15-JAVA-IDENTITY-GATEWAY-REUSE.md) controls this boundary; old provider experiments remain historical.
+
 **Status:** architecture adopted; actual versions/compatibility pending P02.
 
 Use Go for first-party APIs and TypeScript/React/MapLibre for the browser.
@@ -10,8 +12,7 @@ durable state; a disposable Redis-compatible cache accelerates reads. Public
 tile delivery uses Martin and immutable archives produced by a real profile.
 Private overlays use authenticated spatial delivery and current grants.
 
-Valhalla, Terra Draw, Planetiler, Nominatim and an established OIDC provider are
-candidates requiring P02 capability and version tests. No floating production
+Valhalla, Terra Draw, Planetiler and Nominatim require P02 capability and version tests. The existing Java identity/gateway versions and their Go compatibility require the revised P05 integration checks. No floating production
 image tag is accepted. Local arm64 and production amd64 compatibility must be
 recorded when both are used. Exact source dates and tool/image digests belong
 to each build and evidence record. No custom routing/GIS editor is commissioned

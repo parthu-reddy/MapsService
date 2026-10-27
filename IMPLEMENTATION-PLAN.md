@@ -1,5 +1,7 @@
 # Self-hosted maps platform — implementation plan
 
+**Current architecture amendment — 27 October 2026:** [Reuse existing Java IdentityService and ApiGateway](docs/implementation-plan/15-JAVA-IDENTITY-GATEWAY-REUSE.md). Duplicate account/provider/token/gateway construction is removed; remaining identity work is integration plus Maps permissions and combined acceptance. Historical evidence is retained. The maps-first runtime schedule and separate supplemental scope remain unchanged.
+
 **Execution amendment — 20 October 2026:** [Maps first; login and sessions last](docs/implementation-plan/13-MAPS-FIRST-EXECUTION.md).
 Core maps implementation takes priority. Remaining identity/session work and
 product permission integration move to the end, before full acceptance/release.

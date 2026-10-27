@@ -3,19 +3,22 @@
 from pathlib import Path
 import datetime as dt,hashlib,json,os,secrets,subprocess,sys
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/dev'))
+from owned_process import install_cancellation,run as owned_run
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
+ install_cancellation()
  stamp=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run=ROOT/'evidence/P09/graph-runs'/stamp;runtime=ROOT/'.tools/P09'/stamp
  run.mkdir(parents=True);runtime.mkdir(parents=True);results=run/'results';results.mkdir();prefix='maps-graph-'+secrets.token_hex(5);label='mapsservice.p09.run='+stamp;network=prefix+'-net';owned=[]
  go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
  image=json.loads((ROOT/'config/technology/P02-candidates.json').read_text())['images']['valhalla']['platforms']['linux/arm64']
- paths=[Path(__file__),ROOT/'go.mod',ROOT/'go.sum',ROOT/'config/technology/P02-candidates.json',ROOT/'tests/fixtures/osm/config.json',ROOT/'experiments/P02/routing/fixtures/network.osm',ROOT/'experiments/P02/requirements-tools-darwin-arm64.lock']
+ paths=[Path(__file__),ROOT/'scripts/dev/owned_process.py',ROOT/'go.mod',ROOT/'go.sum',ROOT/'config/technology/P02-candidates.json',ROOT/'tests/fixtures/osm/config.json',ROOT/'experiments/P02/routing/fixtures/network.osm',ROOT/'experiments/P02/requirements-tools-darwin-arm64.lock']
  for folder in ['internal/routinggraph','cmd/maps-graph','internal/ingestion']:
   paths.extend(p for p in (ROOT/folder).rglob('*.go'))
  report=dict(status='in_progress',started_at_utc=dt.datetime.now(dt.timezone.utc).isoformat(),commands=[],errors=[],cases_passed=[],inputs_sha256={str(p.relative_to(ROOT)):sha(p) for p in paths},engine_image=image,scope='Native arm64 Valhalla inactive graph candidates and Go supervisor; tiny self-authored complete XML only. No product routing adapter, source admission, legality corpus, India coverage or production acceptance.',production_ready=False)
  def call(name,argv,required=True,timeout=120,custom=None):
   start=dt.datetime.now(dt.timezone.utc).isoformat()
-  try:p=subprocess.run(argv,cwd=ROOT,env=custom or env,capture_output=True,text=True,timeout=timeout);out,err,code=p.stdout,p.stderr,p.returncode
+  try:p=owned_run(argv,cwd=ROOT,env=custom or env,timeout=timeout);out,err,code=p.stdout,p.stderr,p.returncode
   except subprocess.TimeoutExpired as e:out=e.stdout or '';out=out.decode() if isinstance(out,bytes) else out;err='bounded command timeout';code=124
   (run/(name+'.stdout')).write_text(out);(run/(name+'.stderr')).write_text(err);report['commands'].append(dict(name=name,argv=argv,exit_code=code,started_at_utc=start,finished_at_utc=dt.datetime.now(dt.timezone.utc).isoformat()))
   if code and required:raise ValueError(name+' failed; retained logs')
@@ -92,8 +95,8 @@ def main():
   if json.loads(raw)['status']!=200:raise ValueError('outage changed good pool')
   call('restart-candidate',['docker','start',prefix+'-g2']);client('wait-restarted',[wait,prefix+'-g2']);report['cases_passed'].append('SupervisorStopRestartAndIndependentGoodPool')
   empty=runtime/'empty';empty.mkdir();(empty/'valhalla.json').write_bytes((runtime/'g1/valhalla.json').read_bytes());(empty/'tiles').mkdir()
-  _,code=call('missing-graph-supervisor',common(prefix+'-empty-supervisor',empty)+['--mount','type=bind,src='+str(runtime/'maps-graph')+',dst=/maps-graph,readonly',image,'/maps-graph','serve','--root','/data'],required=False)
-  if code!=1:raise ValueError('graphless supervisor started')
+  raw,code=call('missing-graph-supervisor',common(prefix+'-empty-supervisor',empty)+['--mount','type=bind,src='+str(runtime/'maps-graph')+',dst=/maps-graph,readonly',image,'/maps-graph','serve','--root','/data'],required=False)
+  if code!=1 or json.loads(raw).get('code')!='GRAPH_UNAVAILABLE':raise ValueError('graphless supervisor was not typed unavailable')
   args=common(prefix+'-graphless',empty,network,'256m');call('graphless-engine',args+['--detach',image,'valhalla_service','/data/valhalla.json','1'])
   livewait=wait.replace(':8792/readyz',':8002/status');client('wait-graphless',[livewait,prefix+'-graphless']);raw,_=client('graphless-status',[fetch,'http://'+prefix+'-graphless:8002/status'])
   # Non-verbose status is live even without tiles. A real route must fail.
@@ -101,6 +104,16 @@ def main():
   raw,_=client('graphless-route',[emptyroute,'http://'+prefix+'-graphless:8002/route'])
   if json.loads(raw)['status']==200:raise ValueError('graphless native route succeeded')
   report['cases_passed'].append('LiveNativeProcessWithoutGraphCannotStartCandidatePool')
+  # Repeat liveness/readiness after mounting the verified development graph,
+  # while the independent last-good pool remains available throughout.
+  args=common(prefix+'-mounted',runtime/'g1',network,'512m');idx=args.index('--mount');args[idx+1]+=',readonly'
+  call('mount-verified-graph',args+['--detach','--mount','type=bind,src='+str(runtime/'maps-graph')+',dst=/maps-graph,readonly',image,'/maps-graph','serve','--root','/data','--listen','0.0.0.0:8792'])
+  client('wait-mounted-candidate',[wait,prefix+'-mounted'])
+  for path in ['healthz','readyz']:
+   raw,_=client('mounted-'+path,[fetch,'http://'+prefix+'-mounted:8792/'+path]);observed=json.loads(raw)
+   if observed['status']!=200:raise ValueError('mounted_graph_'+path+'_failed')
+   if path=='readyz' and (observed['body']['graph_release']!=manifests['g1']['graph_release'] or observed['body']['profile_release']!='sha256:'+manifests['g1']['profile_sha256'] or observed['body']['canary_metres']<=0):raise ValueError('mounted_graph_provenance_or_route_mismatch')
+  report['cases_passed'].append('GraphlessThenVerifiedMountNamesLoadedGraphProfileAndKnownRoute')
   report['candidate_files_sha256']={str(p.relative_to(runtime)):sha(p) for n in ['g1','g1r','g1p','g2'] for p in (runtime/n).rglob('*') if p.is_file()}
   report['runtime_directory']=str(runtime.relative_to(ROOT));report['status']='passed'
  except Exception as e:report['errors'].append(type(e).__name__+': '+str(e));report['status']='failed'
@@ -114,6 +127,10 @@ def main():
    if code:report['errors'].append('owned cleanup failed '+name)
   if report['inputs_sha256']!={str(p.relative_to(ROOT)):sha(p) for p in paths}:report['errors'].append('inputs changed during run')
   if report['errors']:report['status']='failed'
+  if report['status']=='passed':
+   import shutil
+   shutil.rmtree(runtime)
+   report['successful_owned_runtime_removed']=True
   report['finished_at_utc']=dt.datetime.now(dt.timezone.utc).isoformat();report['artifacts_sha256']={str(p.relative_to(run)):sha(p) for p in run.rglob('*') if p.is_file()};(run/'report.json').write_text(json.dumps(report,indent=2)+'\n')
  print(json.dumps(dict(evidence=str((run/'report.json').relative_to(ROOT)),status=report['status'],errors=report['errors']),indent=2));return bool(report['errors'])
 if __name__=='__main__':sys.exit(main())

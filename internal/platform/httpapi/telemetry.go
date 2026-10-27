@@ -28,9 +28,11 @@ const (
 	PostalLookup
 	PostalGeometry
 	PostalNeighbors
+	SpatialRelations
+	RoutingControlOperation
 )
 
-var operationNames = [...]string{"unmatched", "health", "ready", "capabilities", "postal_point", "calculate_route", "metrics", "postal_lookup", "postal_geometry", "postal_neighbors"}
+var operationNames = [...]string{"unmatched", "health", "ready", "capabilities", "postal_point", "calculate_route", "metrics", "postal_lookup", "postal_geometry", "postal_neighbors", "spatial_relations", "routing_control"}
 
 type requestTelemetryKey struct{}
 type requestTelemetry struct {

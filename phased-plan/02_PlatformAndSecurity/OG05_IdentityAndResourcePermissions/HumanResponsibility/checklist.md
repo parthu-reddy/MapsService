@@ -1,0 +1,12 @@
+# Java reuse input and decision receipts
+
+- [x] IdentityService source path supplied by the user and inspected read-only: `/Users/parthureddy/Documents/Food Delivery.nosync/IdentityService`.
+- [x] ApiGateway source path supplied by the user and inspected read-only: `/Users/parthureddy/Documents/Food Delivery.nosync/ApiGateway`.
+- [x] Reuse direction and plan rewrite authorized on 27 October 2026. This is source/plan authority, not a deployed integration pass.
+- [ ] Missing before live integration: written shared-account/shared-runtime versus separate-instance decision and named environment.
+- [ ] Missing before deployment acceptance: approved origins/routes/version/session/MFA matrix prepared by the agent.
+- [ ] Missing before deployment-scale work: resource/traffic/retention budget and private trust/key configuration ownership.
+
+No resource was uploaded or copied for this revision. Exact inspected source-file
+SHA-256 values are in the plan amendment's `external-source-inventory.json` receipt
+linked from OG05 implementation.md. No credentials are recorded here.

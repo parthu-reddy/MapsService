@@ -293,11 +293,11 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    U["Public browser or approved editor"] --> I["TLS ingress: quotas and request limits"]
+    U["Public browser or approved editor"] --> I["Existing Java ApiGateway: TLS ingress and request limits"]
     I --> T["Public Martin tile and asset delivery"]
     T --> A["Immutable admitted public archives / public read views"]
-    I --> B["Edge API and secure browser session"]
-    B --> ID["OIDC identity provider"]
+    I --> B["Go Maps orchestration and secure browser adapter"]
+    B --> ID["Existing Java IdentityService"]
     B --> S["Spatial service: coverage, postal, areas"]
     B --> R["Routing service: paths, road metadata and explicit controls"]
     B --> Q["Local search and owned POI adapter"]
@@ -545,15 +545,15 @@ flowchart TD
 flowchart TD
     INPUT["Accepted prerequisite contracts and applicable fixtures"] --> READY{"Inputs, source rights and grants valid?"}
     READY -->|No| BLOCK["Record affected gate blocked; continue independent work"]
-    P05_W01["P05-W01: Configure OIDC/BFF sessions, privileged MFA and test identities"]
+    P05_W01["P05-W01: Integrate existing Java IdentityService and ApiGateway with Maps browser sessions and trusted principals"]
     READY -->|Yes| P05_W01
-    P05_W02["P05-W02: Implement scopes, ownership/grants and separate publisher permissions"]
+    P05_W02["P05-W02: Map verified Java identities to existing Maps ownership, grants and separate publisher permissions"]
     P05_W01 --> P05_W02
-    P05_W03["P05-W03: Add authorisation to API/tile/search/export/history/jobs and scoped machine-client access when needed"]
+    P05_W03["P05-W03: Integrate gateway identity with protected Maps API, tile, search, export, history, jobs and required machine access"]
     P05_W02 --> P05_W03
-    P05_W04["P05-W04: Add redacted audit/outbox events, CSRF/CORS and rate/payload controls"]
+    P05_W04["P05-W04: Compose Java gateway controls with existing Maps audit, CSRF/CORS and operation limits"]
     P05_W02 --> P05_W04
-    P05_W05["P05-W05: Verify revocation, inactive accounts, cache isolation and session failure UX"]
+    P05_W05["P05-W05: Verify combined Java identity/gateway and Maps revocation, account state, cache isolation and recovery"]
     P05_W03 --> P05_W05
     P05_W04 --> P05_W05
     P05_W05 --> CHECK["Run owned scenarios and participating regressions"]

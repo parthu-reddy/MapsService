@@ -55,7 +55,7 @@ func runLifecycle(t *testing.T, ctx context.Context, s SpatialStore, admin *pgx.
 		if count() != before {
 			t.Fatal("denial committed")
 		}
-		body := strings.TrimSuffix(string(free.JSON()), "}") + `,"valid_from":"2026-10-21T00:00:00Z","valid_to":"2026-10-22T00:00:00Z"}`
+		body := strings.TrimSuffix(string(free.JSON()), "}") + `,"sources":["self-authored-lifecycle-fixture"],"valid_from":"2026-10-21T00:00:00Z","valid_to":"2026-10-22T00:00:00Z"}`
 		d := mustRecord(t, body)
 		record, e = s.ReplaceAreaRecord(ctx, a, id, "lifecycle-edited-record-1", 1, d, "Set observed effective interval")
 		if e != nil {
@@ -68,7 +68,7 @@ func runLifecycle(t *testing.T, ctx context.Context, s SpatialStore, admin *pgx.
 		for _, c := range []struct {
 			at string
 			ok bool
-		}{{"2026-10-20T23:59:59.999999999Z", false}, {"2026-10-21T00:00:00Z", true}, {"2026-10-21T23:59:59.999999999Z", true}, {"2026-10-22T00:00:00Z", false}} {
+		}{{"2026-10-20T23:59:59.999999999Z", false}, {"2026-10-21T00:00:00Z", true}, {"2026-10-21T00:00:00.000000001Z", true}, {"2026-10-21T23:59:59.999999999Z", true}, {"2026-10-22T00:00:00Z", false}, {"2026-10-22T00:00:00.000000001Z", false}} {
 			at, _ := time.Parse(time.RFC3339Nano, c.at)
 			v, e := s.PublicRecord(ctx, id, at)
 			if (e == nil) != c.ok {
@@ -97,6 +97,16 @@ func runLifecycle(t *testing.T, ctx context.Context, s SpatialStore, admin *pgx.
 		v, e := s.GetRevision(ctx, a, id, 3)
 		if e != nil || v.Lifecycle != "published" || !bytes.Equal(v.Document.JSON(), d.JSON()) {
 			t.Fatal("published history rewritten", e)
+		}
+		// Source-effective dates are historical; the actual recorded audit time
+		// remains independently later and is not overwritten by a correction.
+		recorded, timeErr := time.Parse(time.RFC3339Nano, v.RecordedAt)
+		effective, _ := time.Parse(time.RFC3339Nano, "2026-10-22T00:00:00Z")
+		if timeErr != nil || !recorded.After(effective) || v.AuthorSubject != "publisher" || v.Reason != "Reviewed this complete record" {
+			t.Fatal("recorded/effective audit conflated", v.RecordedAt)
+		}
+		if prior, err := s.GetRevision(ctx, a, id, 1); err != nil || prior.RecordedAt != old.RecordedAt || prior.AuthorSubject != old.AuthorSubject || !bytes.Equal(prior.Document.JSON(), old.Document.JSON()) {
+			t.Fatal("immutable prior audit changed", err)
 		}
 		record, e = s.Publish(ctx, pub, id, "lifecycle-republish-key-1", 4, "Review correction")
 		if e != nil {
@@ -264,7 +274,303 @@ func runLifecycle(t *testing.T, ctx context.Context, s SpatialStore, admin *pgx.
 				t.Fatal("forgery or unsafe accepted")
 			}
 		}
-		code, body := send("PUT", "records/"+id, free.JSON(), false, "", "metadata-wire-no-tag-01")
+		// Reuse this real wire/store fixture for exact parser failures. Count
+		// every durable side effect independently, including rejected updates.
+		durable := func() string {
+			t.Helper()
+			var value string
+			if e := admin.QueryRow(ctx, `SELECT (SELECT count(*) FROM spatial.metadata_objects)||'|'||(SELECT count(*) FROM spatial.metadata_record_revisions)||'|'||(SELECT count(*) FROM spatial.resource_authorities)||'|'||(SELECT count(*) FROM spatial.permission_events)||'|'||(SELECT count(*) FROM spatial.mutation_outbox)||'|'||(SELECT count(*) FROM spatial.mutation_receipts)`).Scan(&value); e != nil {
+				t.Fatal(e)
+			}
+			return value
+		}
+		withAttrs := func(attrs string) []byte {
+			t.Helper()
+			var envelope map[string]json.RawMessage
+			if e := json.Unmarshal(free.JSON(), &envelope); e != nil {
+				t.Fatal(e)
+			}
+			delete(envelope, "attributes")
+			raw, e := json.Marshal(envelope)
+			if e != nil {
+				t.Fatal(e)
+			}
+			return []byte(strings.TrimSuffix(string(raw), "}") + `,"attributes":` + attrs + `}`)
+		}
+		attempt := 0
+		reject := func(raw []byte, want int, wantCode string) {
+			t.Helper()
+			for _, method := range []string{"POST", "PUT"} {
+				for _, compressed := range []bool{false, true} {
+					attempt++
+					before := durable()
+					path, tag := "records", ""
+					if method == "PUT" {
+						path, tag = "records/"+id, ETag(id, 7)
+					}
+					status, body := send(method, path, raw, compressed, tag, fmt.Sprintf("metadata-exact-invalid-%03d", attempt))
+					var problem struct {
+						Code  string `json:"code"`
+						Error struct {
+							Code string `json:"code"`
+						} `json:"error"`
+					}
+					decodeErr := json.Unmarshal([]byte(body), &problem)
+					if want == 413 {
+						problem.Code = problem.Error.Code
+					}
+					if decodeErr != nil || status != want || problem.Code != wantCode {
+						t.Fatalf("invalid boundary %d: got %d %s, want %d %s", attempt, status, problem.Code, want, wantCode)
+					}
+					current, e := s.ReadRecord(ctx, a, id)
+					if e != nil || current.Revision != 7 || !bytes.Equal(current.Document.JSON(), free.JSON()) || durable() != before {
+						t.Fatal("invalid wire input committed effects or changed prior revision", e)
+					}
+				}
+			}
+		}
+		reject(append(free.JSON(), bytes.Repeat([]byte(" "), RecordBytes+1-len(free.JSON()))...), 413, "PAYLOAD_TOO_LARGE")
+		for _, raw := range []string{`{"x":1,"x":2}`, `{"x":1,"\u0078":2}`, `{"nested":{"x":1,"x":2}}`} {
+			reject(withAttrs(raw), 400, "DUPLICATE_KEY")
+		}
+		for _, token := range []string{"NaN", "Infinity", "-Infinity"} {
+			reject(withAttrs(`{"number":`+token+`}`), 400, "MALFORMED_REQUEST")
+		}
+		for _, token := range []string{"1e309", "-1e309", "9007199254740992", "9.007199254740992e15", "9007199254740992.0"} {
+			reject(withAttrs(`{"number":`+token+`}`), 422, "UNSAFE_NUMBER")
+		}
+		base := strings.TrimSuffix(string(free.JSON()), "}")
+		for _, suffix := range []string{`,"valid_from":"2026-10-21T00:00:00Z","valid_to":"2026-10-21T00:00:00Z"}`, `,"valid_from":"2026-10-22T00:00:00Z","valid_to":"2026-10-21T00:00:00Z"}`, `,"valid_from":"2026-02-30T00:00:00Z"}`, `,"valid_from":"2026-10-21T00:00:00"}`} {
+			reject([]byte(base+suffix), 422, "INVALID_EFFECTIVE_INTERVAL")
+		}
+		for _, key := range []string{"subject_id", "subject_kind", "subject_revision", "schema_version"} {
+			var envelope map[string]json.RawMessage
+			if e := json.Unmarshal(free.JSON(), &envelope); e != nil {
+				t.Fatal(e)
+			}
+			envelope[key] = json.RawMessage("null")
+			raw, e := json.Marshal(envelope)
+			if e != nil {
+				t.Fatal(e)
+			}
+			reject(raw, 400, "MALFORMED_REQUEST")
+		}
+		reject([]byte(strings.Replace(string(free.JSON()), `"schema_version":1`, `"schema_version":2`, 1)), 400, "MALFORMED_REQUEST")
+		for _, kind := range []string{"fields", "depth"} {
+			for _, over := range []bool{false, true} {
+				attrs := ""
+				if kind == "fields" {
+					values := map[string]int{}
+					n := 64
+					if over {
+						n++
+					}
+					for i := 0; i < n; i++ {
+						values[fmt.Sprintf("field-%02d", i)] = i
+					}
+					raw, e := json.Marshal(values)
+					if e != nil {
+						t.Fatal(e)
+					}
+					attrs = string(raw)
+				} else {
+					n := 8
+					if over {
+						n++
+					}
+					attrs = `{"nested":` + strings.Repeat("[", n) + "0" + strings.Repeat("]", n) + "}"
+				}
+				if over {
+					reject(withAttrs(attrs), 422, "TOO_COMPLEX")
+				} else {
+					for _, compressed := range []bool{false, true} {
+						attempt++
+						status, _ := send("POST", "records", withAttrs(attrs), compressed, "", fmt.Sprintf("metadata-exact-limit-%03d", attempt))
+						if status != 200 {
+							t.Fatal("at-limit input refused", kind, status)
+						}
+					}
+				}
+			}
+		}
+		// Custom authority-looking keys and lossless strings remain inert data;
+		// the committed owner and subject are derived from trusted authority.
+		exact := withAttrs(`{"owner":"forged","acl":"public","subject_id":"forged","revision":999,"number":"9007199254740992","decimal":"0.123456789012345678901","n":null,"zero":0,"false":false}`)
+		status, body := send("POST", "records", exact, false, "", "metadata-exact-inert-001")
+		var created access.Receipt
+		if status != 200 || json.Unmarshal([]byte(body), &created) != nil {
+			t.Fatal("lossless input failed", status)
+		}
+		canonical, e := s.ReadRecord(ctx, a, created.ResourceID)
+		if e != nil || canonical.AuthorSubject != "A" || canonical.Document.Subject() != free.Subject() {
+			t.Fatal("custom attribute changed envelope", e)
+		}
+		for _, token := range []string{`"9007199254740992"`, `"0.123456789012345678901"`, `"n":null`, `"zero":0`, `"false":false`} {
+			if !bytes.Contains(canonical.Document.JSON(), []byte(token)) {
+				t.Fatal("lossless value changed", token)
+			}
+		}
+		// Exercise the same independently authored typed values through editing,
+		// publication and canonical transfer. The local URL is an actual canary,
+		// not an assertion that a URL-looking string is a safe outbound request.
+		fetches := make(chan struct{}, 1)
+		canary := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			select {
+			case fetches <- struct{}{}:
+			default:
+			}
+			w.WriteHeader(http.StatusNoContent)
+		}))
+		defer canary.Close()
+		urls, _ := json.Marshal([]string{canary.URL + "/no-fetch", "file:///tmp/maps-metadata-no-fetch", "javascript:window.metadataExecuted=1", "https://example.invalid/no-fetch"})
+		attrs := `{"decimal":0.12345678901234567890123456789,"large_id":"9007199254740993","safe_integer":9007199254740991,"é":1,"é":2,"ಕನ್ನಡ":"ಸ್ಥಳ","中文":"名称","n":null,"empty":"","array":[],"object":{},"zero":0,"false":false,"html":"<script>window.metadataExecuted=1</script>","__proto__":{"polluted":"no"},"formula":"=1+2","urls":` + string(urls) + `}`
+		typed := mustRecord(t, string(withAttrs(attrs)))
+		typedReceipt, e := s.CreateAreaRecord(ctx, a, "metadata-value-transfer-create", typed)
+		if e != nil {
+			t.Fatal(e)
+		}
+		// Replacing an entire custom document is explicit removal, never merge
+		// patch null-deletion. Preserve the historical null and every other key.
+		edited := mustRecord(t, string(withAttrs(strings.Replace(attrs, `,"zero":0`, "", 1))))
+		changed, e := s.ReplaceAreaRecord(ctx, a, typedReceipt.ResourceID, "metadata-value-explicit-remove", 1, edited, "Explicitly remove zero; retain custom null")
+		if e != nil {
+			t.Fatal(e)
+		}
+		old, e := s.GetRevision(ctx, a, typedReceipt.ResourceID, 1)
+		if e != nil || !bytes.Equal(old.Document.JSON(), typed.JSON()) {
+			t.Fatal("typed history changed", e)
+		}
+		if e := s.Authority.Grant(ctx, a, typedReceipt.ResourceID, changed.Revision, issuer, "publisher", []string{"read", "publish"}); e != nil {
+			t.Fatal(e)
+		}
+		published, e := s.Publish(ctx, pub, typedReceipt.ResourceID, "metadata-value-publish", changed.Revision, "Review complete inert value fixture")
+		if e != nil {
+			t.Fatal(e)
+		}
+		public, e := s.PublicRecord(ctx, published.ResourceID, time.Now())
+		if e != nil || !bytes.Equal(public.Document.JSON(), edited.JSON()) {
+			t.Fatal("public typed values changed", e)
+		}
+		secret, e := s.CreateAreaRecord(ctx, a, "metadata-separate-private-create", mustRecord(t, string(withAttrs(`{"private_canary":"separate-private-record"}`))))
+		if e != nil {
+			t.Fatal(e)
+		}
+		if _, e = s.PublicRecord(ctx, secret.ResourceID, time.Now()); !errors.Is(e, access.ErrNotFound) {
+			t.Fatal("separate private record disclosed", e)
+		}
+		for index, document := range []Document{typed, edited} {
+			copy, e := s.CreateAreaRecord(ctx, a, fmt.Sprintf("metadata-transfer-%d", index), document)
+			if e != nil {
+				t.Fatal(e)
+			}
+			x, e := s.ExportAreaRecord(ctx, a, copy.ResourceID, fmt.Sprintf("typed-values-%d", index))
+			if e != nil {
+				t.Fatal(e)
+			}
+			imported, e := s.ImportAreaRecord(ctx, a, bytes.NewReader(x.JSON()))
+			if e != nil {
+				t.Fatal(e)
+			}
+			y, e := s.ExportAreaRecord(ctx, a, imported.ResourceID, fmt.Sprintf("typed-values-%d", index))
+			if e != nil || !bytes.Equal(x.JSON(), y.JSON()) {
+				t.Fatal("typed transfer changed", e)
+			}
+			got, e := s.ReadRecord(ctx, a, imported.ResourceID)
+			if e != nil || !bytes.Equal(got.Document.JSON(), document.JSON()) || got.Lifecycle != "draft" {
+				t.Fatal("typed imported document changed", e)
+			}
+		}
+		if len(fetches) != 0 {
+			t.Fatal("metadata URL was fetched")
+		}
+		// The handler boundary must retain the domain's concurrency guarantees.
+		// Shared request setup is unchanged; each request owns its recorder/body.
+		type wireResult struct {
+			status int
+			body   string
+		}
+		createBody := withAttrs(`{"concurrent":"original","zero":0}`)
+		start := make(chan struct{})
+		results := make(chan wireResult, 2)
+		for range 2 {
+			go func() {
+				<-start
+				code, body := send("POST", "records", createBody, false, "", "metadata-http-concurrent-create")
+				results <- wireResult{code, body}
+			}()
+		}
+		close(start)
+		var same access.Receipt
+		for range 2 {
+			r := <-results
+			var receipt access.Receipt
+			if r.status != 200 || json.Unmarshal([]byte(r.body), &receipt) != nil || receipt.Revision != 1 {
+				t.Fatal("concurrent HTTP create", r)
+			}
+			if same.ResourceID != "" && receipt != same {
+				t.Fatal("different replay receipt")
+			}
+			same = receipt
+		}
+		joined := func() int {
+			var n int
+			if e := admin.QueryRow(ctx, `SELECT count(*) FROM spatial.permission_events e JOIN spatial.mutation_outbox o ON o.event_id=e.id JOIN spatial.mutation_receipts m ON m.event_id=e.id WHERE e.resource_id=$1`, same.ResourceID).Scan(&n); e != nil {
+				t.Fatal(e)
+			}
+			return n
+		}
+		if joined() != 1 {
+			t.Fatal("duplicate/missing HTTP create effects")
+		}
+		original, e := s.ReadRecord(ctx, a, same.ResourceID)
+		if e != nil || !bytes.Contains(original.Document.JSON(), []byte(`"concurrent":"original"`)) {
+			t.Fatal("HTTP original document missing", e)
+		}
+		prior := durable()
+		code, _ := send("POST", "records", withAttrs(`{"concurrent":"different"}`), false, "", "metadata-http-concurrent-create")
+		if code != 409 || durable() != prior {
+			t.Fatal("HTTP key/body conflict mutated")
+		}
+		unchanged, e := s.ReadRecord(ctx, a, same.ResourceID)
+		if e != nil || !bytes.Equal(unchanged.Document.JSON(), original.Document.JSON()) {
+			t.Fatal("HTTP conflict changed canonical input", e)
+		}
+		for _, tag := range []struct {
+			value  string
+			status int
+		}{{"", 428}, {"null", 412}, {ETag(same.ResourceID, 42), 412}} {
+			code, _ := send("PUT", "records/"+same.ResourceID, createBody, false, tag.value, "metadata-http-precondition-"+fmt.Sprint(tag.status))
+			if code != tag.status || durable() != prior {
+				t.Fatal("HTTP precondition changed state", tag.status, code)
+			}
+		}
+		start = make(chan struct{})
+		for _, label := range []string{"red", "blue"} {
+			go func(label string) {
+				<-start
+				code, body := send("PUT", "records/"+same.ResourceID, withAttrs(`{"concurrent":"`+label+`"}`), false, ETag(same.ResourceID, 1), "metadata-http-edit-"+label)
+				results <- wireResult{code, body}
+			}(label)
+		}
+		close(start)
+		wins, stale := 0, 0
+		for range 2 {
+			r := <-results
+			switch r.status {
+			case 200:
+				wins++
+			case 412:
+				stale++
+			default:
+				t.Fatal("HTTP edit race", r)
+			}
+		}
+		latest, e := s.ReadRecord(ctx, a, same.ResourceID)
+		if e != nil || latest.Revision != 2 || wins != 1 || stale != 1 || joined() != 2 {
+			t.Fatal("HTTP edit race lost/duplicated effects", e, wins, stale)
+		}
+		t.Logf("exact_metadata_wire_boundary_attempts=%d atomic_rejection_and_prior_revision_checks=passed", attempt)
+		code, body = send("PUT", "records/"+id, free.JSON(), false, "", "metadata-wire-no-tag-01")
 		if code != 428 {
 			t.Fatal(code, body)
 		}

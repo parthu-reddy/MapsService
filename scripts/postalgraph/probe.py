@@ -11,10 +11,13 @@ import subprocess
 import sys
 
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/dev'))
+from owned_process import install_cancellation,run as owned_run
 
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 
 def main():
+    install_cancellation()
     stamp=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
     run=ROOT/'evidence/P07/graph-runs'/stamp
     runtime=ROOT/'.tools/P07/graph'/stamp
@@ -29,7 +32,7 @@ def main():
     go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go')
     report=dict(started_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),commands=[],errors=[],
                 scope='Actual Go atomic graph builder and postal read model against capped native PostGIS on frozen synthetic topology and independent GeographicLib metre oracles. No rendered journey, source admission, India coverage, rights, active publication or capacity claim.',production_ready=False)
-    paths=[Path(__file__),ROOT/'scripts/postalgraph/fixtures.py',ROOT/'config/contracts/geospatial.v1.json',ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json']
+    paths=[Path(__file__),ROOT/'scripts/dev/owned_process.py',ROOT/'scripts/postalgraph/fixtures.py',ROOT/'config/contracts/geospatial.v1.json',ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json']
     for d in ['internal/postalgraph','internal/postal','cmd/maps-postal-graph','internal/spatial','internal/ingestion','internal/platform/database','internal/platform/httpapi','internal/platform/server','internal/platform/readiness','cmd/maps-spatial']:
         paths += [p for p in (ROOT/d).rglob('*') if p.suffix in {'.go','.sql'}]
     paths += [ROOT/'experiments/P02/topology/fixtures.json',ROOT/'experiments/P02/topology/requirements-oracle.lock']
@@ -39,7 +42,7 @@ def main():
     def call(name,args,required=True,timeout=120,custom_env=None):
         start=datetime.datetime.now(datetime.timezone.utc).isoformat()
         try:
-            p=subprocess.run(args,cwd=ROOT,env=custom_env or env,text=True,capture_output=True,timeout=timeout)
+            p=owned_run(args,cwd=ROOT,env=custom_env or env,timeout=timeout)
             out,err,code=p.stdout,p.stderr,p.returncode
         except subprocess.TimeoutExpired as e:
             out=e.stdout or '';out=out.decode() if isinstance(out,bytes) else out
@@ -108,6 +111,10 @@ def main():
         if report['inputs_sha256']!={str(p.relative_to(ROOT)):sha(p) for p in paths}:report['errors'].append('inputs changed during run')
         report.update(finished_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),original_source_sha256=sources)
         if report['errors']:report['status']='failed'
+        if report['status']=='passed':
+            import shutil
+            shutil.rmtree(runtime)
+            report['successful_owned_runtime_removed']=True
         report['artifacts_sha256']={str(p.relative_to(run)):sha(p) for p in run.rglob('*') if p.is_file()}
         (run/'report.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps(dict(evidence=str(run.relative_to(ROOT)),status=report['status'],errors=report['errors']),indent=2))

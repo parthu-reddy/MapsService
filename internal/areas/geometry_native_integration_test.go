@@ -345,13 +345,14 @@ func TestNativeAreaGeometry(t *testing.T) {
 		blocked, cancelBlocked := context.WithCancel(ctx)
 		var wg sync.WaitGroup
 		errs := make(chan error, 2)
-		for i := 0; i < 2; i++ {
+		requests := []Document{geometryDocument(t, string(good.Geometry())), geometryDocument(t, complexityGeometry("vertices", 25000))}
+		for _, request := range requests {
 			wg.Add(1)
-			go func() {
+			go func(request Document) {
 				defer wg.Done()
-				_, e := v.Validate(blocked, geometryDocument(t, string(good.Geometry())))
+				_, e := v.Validate(blocked, request)
 				errs <- e
-			}()
+			}(request)
 		}
 		deadline := time.Now().Add(time.Second)
 		for len(v.slots) != 2 && time.Now().Before(deadline) {
@@ -378,9 +379,13 @@ func TestNativeAreaGeometry(t *testing.T) {
 		if time.Since(start) > time.Second || len(v.slots) != 0 {
 			t.Fatal("cancelled capacity leaked")
 		}
-		if _, e = v.Validate(ctx, geometryDocument(t, string(good.Geometry()))); e != nil {
-			t.Fatal("capacity recovery", e)
+		for i, request := range requests {
+			result, err := v.Validate(ctx, request)
+			if err != nil || result.Summary().Vertices < 4 || i == 1 && result.Summary().Vertices != 25000 {
+				t.Fatal("mixed-size capacity recovery", i, err)
+			}
 		}
+		t.Log("mixed_size_validation admitted_slots=2 excess_status=429 cancellation_and_exact_large_recovery=passed")
 		// A native backend is terminated; the pool must replace it without
 		// contaminating the next read-only validation transaction.
 		conn, e := pool.Acquire(ctx)

@@ -4,7 +4,9 @@ package postalgraph
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math"
 	"os"
@@ -14,6 +16,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/platform/database"
 	"mapsservice.local/maps/internal/postal"
@@ -78,8 +81,9 @@ func TestNativePostalGraph(t *testing.T) {
 	}
 	reports := []Report{}
 	measurements := []map[string]any{}
+	invalidInputs := []map[string]any{}
 	defer func() {
-		v, _ := json.MarshalIndent(map[string]any{"reports": reports, "measurements": measurements}, "", "  ")
+		v, _ := json.MarshalIndent(map[string]any{"reports": reports, "measurements": measurements, "invalid_inputs": invalidInputs}, "", "  ")
 		if os.WriteFile("/results/graph.json", v, 0600) != nil {
 			t.Error("retain results")
 		}
@@ -150,6 +154,9 @@ func TestNativePostalGraph(t *testing.T) {
 				if c.Length > 0 && (math.Abs(actual.SharedBorderM-c.Length) > oracle.Tolerance || math.Abs(reverse.SharedBorderM-c.Length) > oracle.Tolerance) {
 					t.Fatalf("independent common-line oracle %.12g got %.12g/%.12g", c.Length, actual.SharedBorderM, reverse.SharedBorderM)
 				}
+				if c.Expected == "POINT_CONTACT" && (actual.SharedBorderM != 0 || reverse.SharedBorderM != 0) {
+					t.Fatal("point contact has nonzero line length")
+				}
 				if c.Distance > 0 && (actual.DistanceM == nil || math.Abs(*actual.DistanceM-c.Distance) > oracle.Tolerance) {
 					t.Fatalf("independent distance %.12g got %+v", c.Distance, actual)
 				}
@@ -160,6 +167,7 @@ func TestNativePostalGraph(t *testing.T) {
 				release := seed(t, c.A, c.B)
 				before := scalar(t, `SELECT string_agg(encode(public.ST_AsEWKB(canonical),'hex'),',' ORDER BY postal_code) FROM spatial.postal_boundaries WHERE release_id=$1`, release)
 				r := build(t, release)
+				measurements[len(measurements)-1]["graph_report"] = r
 				switch c.Expected {
 				case "EDGE_NEIGHBOUR", "POINT_CONTACT":
 					if r.Status != "built" || len(r.Relationships) != 1 || r.Relationships[0].Relation != c.Expected {
@@ -172,7 +180,7 @@ func TestNativePostalGraph(t *testing.T) {
 							t.Fatal(e)
 						}
 						n := v.(postal.Neighborhood)
-						if len(n.Neighbors) != 1 || n.Neighbors[0].SharedBorderM != actual.SharedBorderM {
+						if len(n.Neighbors) != 1 || n.Neighbors[0].SharedBorderM != actual.SharedBorderM || n.Neighbors[0].Relation != c.Expected {
 							t.Fatal(n)
 						}
 					}
@@ -194,6 +202,11 @@ func TestNativePostalGraph(t *testing.T) {
 					if r.Status != "quality_rejected" || len(r.Diagnostics) != 1 || scalar(t, `SELECT count(*)::text FROM spatial.postal_graphs WHERE release_id=$1`, release) != "0" {
 						t.Fatal(r)
 					}
+					store, _ := postal.New(pool, release, true)
+					if _, e := store.Neighbors(ctx, "000001", false); e == nil || e.Error() != "ADJACENCY_UNAVAILABLE" {
+						t.Fatal("quality-rejected graph returned neighbours")
+					}
+					measurements[len(measurements)-1]["neighbour_query"] = "ADJACENCY_UNAVAILABLE"
 				}
 				again := build(t, release)
 				if r.ResultSHA256 != again.ResultSHA256 || r.Adjacency != again.Adjacency {
@@ -212,6 +225,11 @@ func TestNativePostalGraph(t *testing.T) {
 			if e == nil {
 				t.Fatal("invalid geometry admitted")
 			}
+			var constraint *pgconn.PgError
+			if !errors.As(e, &constraint) || constraint.Code != "23514" {
+				t.Fatal("invalid fixture did not reach the canonical check constraint")
+			}
+			invalidInputs = append(invalidInputs, map[string]any{"original_wkt": wkt, "sha256": fmt.Sprintf("%x", sha256.Sum256([]byte(wkt))), "finding": "CANONICAL_CHECK_VIOLATION", "sqlstate": constraint.Code, "accepted": false, "repair_performed": false})
 		}
 		if scalar(t, `SELECT spatial.postal_relation_v1(public.ST_MakeEnvelope(77,12,78,13,3857),public.ST_MakeEnvelope(78,12,79,13,4326))->>'relation'`) != "INVALID_GEOMETRY" {
 			t.Fatal("wrong CRS guessed")
@@ -385,6 +403,9 @@ func TestNativePostalGraph(t *testing.T) {
 		}
 		if scalar(t, `SELECT count(*)::text FROM spatial.postal_relationships WHERE release_id=$1`, release) != "1" {
 			t.Fatal("duplicate pair")
+		}
+		if scalar(t, `SELECT count(*)::text FROM spatial.postal_relationships WHERE release_id=$1 AND (code_low>=code_high OR shared_border_m<0)`, release) != "0" {
+			t.Fatal("self/reversed/negative relation")
 		}
 	})
 	t.Run("RuntimeRolesCannotBuildAndFixturesPreserved", func(t *testing.T) {

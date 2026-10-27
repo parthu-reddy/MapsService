@@ -42,3 +42,14 @@ func transportFailure(w http.ResponseWriter, stage string, started time.Time, ca
 	// private content or arbitrary adapter/registry error text.
 	transportLog.Error("public_release_failure", "operation", "release_transport", "stage", stage, "request_id", w.Header().Get("X-Request-ID"), "duration_seconds", time.Since(started).Seconds(), "error_kind", cause)
 }
+
+func retentionFailure(ctx context.Context, started time.Time, stage, cause string) {
+	id := RequestCorrelation(ctx)
+	if id == "" {
+		var entropy [16]byte
+		if _, err := rand.Read(entropy[:]); err == nil {
+			id = hex.EncodeToString(entropy[:])
+		}
+	}
+	transportLog.Error("public_release_failure", "operation", "release_retention", "stage", stage, "request_id", id, "duration_seconds", time.Since(started).Seconds(), "error_kind", cause)
+}

@@ -1,5 +1,10 @@
 # OG27 — Implementation checklist
 
+**Current remaining work — reconciled 26 October 2026:** Protected overlays and actual authenticated second-origin product integration, admitted-source/operator hosting and physical-device/full original acceptance remain open. Independent public consumer/asset/graphics engineering is verified.
+
+Checked entries describe only the work and proof scope explicitly stated. Original unchecked scenario rows still require their complete variants. The [entry-by-entry reconciliation](../../../evidence/planning/checklist-reconciliation/20261026T171641.420963Z/decisions.json) retains every prior unchecked entry and its decision; historical scope notes link to the original acceptance gates that remain open.
+
+
 **State:** public maps implementation slice verified; full package/scenario acceptance remains open.
 
 - [x] Read the current folder, contracts, tracker, maps-first policy, W01–W04 evidence and OG01's actual lessons. OG08/OG09 are unfinished and have no whole-unit lessons.
@@ -15,21 +20,24 @@
 ## Work packages
 
 - [ ] **P06-W06 — Verify independent MapLibre client integration, viewport, UI z0–22/overzoom, headers/assets, empty/dense tiles and WebGL fallback**
+  Remaining for P06-W06: Protected overlays, physical devices and admitted-source/operator acceptance.
   - [ ] Acceptance: HOST/TILE/STYLE/FILTER/MAPCTRL suites pass; authorised second-origin integration uses no app-internal assumptions.
-  - [ ] Retain actual invocation, versions, observed results and evidence.
+  - [x] Retain actual commands, versions, hashes, failures and results for the recorded P06-W06 engineering scope; full package acceptance remains unchecked. [Recorded proof](../../../evidence/P06/P06-W06/manifest.json).
 
 ## Primary scenario execution
 
-- [ ] `P06-T031` — WebGL unsupported or lost context has useful recovery state; execute all variants.
+- [x] `P06-T031` — WebGL unsupported or lost context has useful recovery state; execute all variants.
 - [ ] `P06-T033` — Viewport stress respects bounded resource and browser budgets; execute all variants.
 
 ## Participating scenarios
 
 Coordinate the linked procedures in validation.md with their primary owners. Do not create a second test implementation or count one run twice.
 
+<a id="remaining-unit-acceptance"></a>
+
 ## Closeout
 
-- [ ] Review participating regressions, recovery and all applicable external gates.
-- [ ] Preserve failures and record pass/fail/blocked truthfully.
-- [ ] Update implementation progress and source milestone acceptance references.
+- [ ] Final whole-unit acceptance review: complete every original/participating regression and recovery variant and resolve all applicable external gates; verified engineering alone does not close this review.
+- [x] Preserve failed attempts and accurate pass/fail/blocked records for engineering verified to date; keep unexecuted full acceptance explicit. [Recorded proof](../../../evidence/P06/P06-W06/manifest.json).
+- [x] Update implementation/progress and acceptance references for the verified engineering to date; retain all original open package/scenario/unit gates. [Recorded proof](../../../evidence/P06/P06-W06/manifest.json).
 - [ ] After actual whole-unit completion, record observed mistakes and improvements.

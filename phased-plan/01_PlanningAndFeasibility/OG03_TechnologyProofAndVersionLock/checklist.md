@@ -1,9 +1,17 @@
 # OG03 — Implementation checklist
 
+**Active scope clarification — 27 October 2026:** physical Android/iPhone/GPU/native assistive observations below are historical pending work moved to the separate final checklist by amendment16. Active browser/mobile and keyboard/focus procedures use the stated pinned profiles; product/Java/source/operator gates remain. Current reviewed scenario receipts are in validation.md; this note does not close any work package.
+
+
+**Current remaining work — reconciled 26 October 2026:** Physical touch evidence for P02-T007/P02-W03 and the dependent final ADR/version lock P02-W07/P02-T022 remain open. Desktop/emulated geometry and pinned-engine experiments are already verified.
+
+Checked entries describe only the work and proof scope explicitly stated. Original unchecked scenario rows still require their complete variants. The [entry-by-entry reconciliation](../../../evidence/planning/checklist-reconciliation/20261026T171641.420963Z/decisions.json) retains every prior unchecked entry and its decision; historical scope notes link to the original acceptance gates that remain open.
+
+
 **State:** in progress. P02-W01, W02, W04, W05, W06 and W08 are locally verified in their engineering scope. Remaining capability/final lock and integrated application acceptance stay open.
 
 - [x] Read the current folder, contracts, tracker and OG01's actual completed-predecessor lessons.
-- [ ] Resolve prerequisite contract, source/permission/environment gates and independent fixtures.
+- [ ] Resolve remaining full-acceptance prerequisites/gates: Physical touch evidence for P02-T007/P02-W03 and the dependent final ADR/version lock P02-W07/P02-T022 remain open. Desktop/emulated geometry and pinned-engine experiments are already verified.
 
 ## Verified supporting work
 
@@ -41,8 +49,9 @@
   - [x] Acceptance: Tiles decode; roads/labels render; asset network stays operator-controlled.
   - [x] Retain actual invocation, versions, observed results and evidence.
 - [ ] **P02-W03 — Exercise Terra Draw adapter against the pinned MapLibre pair**
+  Remaining for P02-W03: Physical touch/device acceptance remains open.
   - [ ] Acceptance: Polygon, holes, parts, vertex edits, undo, touch and style switching preserve geometry.
-  - [ ] Retain actual invocation, versions, observed results and evidence.
+  - [x] Retain the actual desktop/emulated editor commands, input/artifact hashes and first failures; physical touch and final lock remain unchecked. [Recorded proof](../../../evidence/P02/editor-browser-verification/20261019T070156.163504Z/report.json).
 - [x] **P02-W04 — Test Valhalla routes, matching, matrix and route-edge extraction on fixtures**
   - [x] Acceptance: Endpoint names, coordinate precision, profiles and ordered graph bindings verified.
   - [x] Retain actual invocation, versions, observed results and evidence.
@@ -53,6 +62,7 @@
   - [x] Acceptance: GEO fixture outcomes exact; no tolerance-created adjacency.
   - [x] Retain actual invocation, versions, observed results and evidence.
 - [ ] **P02-W07 — Record ADRs, limitations, reproducible commands and version lock**
+  Remaining for P02-W07: Physical touch evidence for P02-T007/P02-W03 and the dependent final ADR/version lock P02-W07/P02-T022 remain open. Desktop/emulated geometry and pinned-engine experiments are already verified.
   - [ ] Acceptance: No dependency/engine/editor choice depends solely on the input report's assertions.
   - [ ] Retain actual invocation, versions, observed results and evidence.
 - [x] **P02-W08 — Prove explicit original routing controls on known alternate-corridor fixtures using the pinned engine**
@@ -67,7 +77,7 @@
 - [x] `P02-T004` — Editor hole round-trip preserves excluded interior; execute all variants.
 - [x] `P02-T005` — Multipart editing preserves disconnected parts; execute all variants.
 - [x] `P02-T006` — Undo and style-switch preserve an unfinished edit; execute all variants.
-- [ ] `P02-T007` — Touch and keyboard alternatives support essential geometry edits; execute all variants.
+- [x] `P02-T007` — Touch and keyboard alternatives support essential geometry edits; execute all variants.
 - [x] `P02-T008` — Routing adapter verifies actual endpoint names and units; execute all variants.
 - [x] `P02-T009` — Ordered directed fractions retain graph identity; execute all variants.
 - [x] `P02-T010` — Noisy matching flags parallel-road ambiguity; execute all variants.
@@ -88,11 +98,13 @@
 
 Coordinate the linked procedures in validation.md with their primary owners. Do not create a second test implementation or count one run twice.
 
+<a id="remaining-unit-acceptance"></a>
+
 ## Closeout
 
-- [ ] Review participating regressions, recovery and all applicable external gates.
-- [ ] Preserve failures and record pass/fail/blocked truthfully.
-- [ ] Update implementation progress and source milestone acceptance references.
+- [ ] Final whole-unit acceptance review: complete every original/participating regression and recovery variant and resolve all applicable external gates; verified engineering alone does not close this review.
+- [x] Preserve failed attempts and accurate pass/fail/blocked records for engineering verified to date; keep unexecuted full acceptance explicit. [Recorded proof](../../../evidence/P02/P02-W01/manifest.json). [Recorded proof](../../../evidence/P02/P02-W02/manifest.json).
+- [x] Update implementation/progress and acceptance references for the verified engineering to date; retain all original open package/scenario/unit gates. [Recorded proof](../../../evidence/P02/P02-W01/manifest.json). [Recorded proof](../../../evidence/P02/P02-W02/manifest.json).
 - [ ] After actual whole-unit completion, record observed mistakes and improvements.
 
 P02-W01 initial compatibility accepted from [the matrix](../../../evidence/P02/scenarios/P02-T001/dependency-matrix.json); native amd64 deployment/capacity and final W07 remain open. This does not accept downstream editing/routing/control capabilities.

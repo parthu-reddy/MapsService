@@ -21,3 +21,14 @@ test('road list pages validate item bounds, duplicate identity, cursors and UTF-
  assert.equal(roadPage({items:[{id,label:validLabel}]}).items[0].label,validLabel);
  assert.throws(()=>roadPage({items:[{id,label:invalidLabel}]}),/Road list is invalid/);
 });
+
+test('closed physical edges preserve full/reverse traversal and distinct point seam identities',async()=>{
+ const loop={...e,node_ids:['a','a'],geometry:[[0,0],[0,0]],shape:[[0,0],[0,1],[1,1],[0,0]]},lc={...c,edges:[loop]};
+ catalog(lc);assert.deepEqual(clipped(loop,0,1000000),loop.shape);assert.deepEqual(clipped(loop,1000000,0),loop.shape.toReversed());
+ const start=selection(lc,[{edge_id:loop.edge_id,from_ppm:0,to_ppm:0}],'point','selected'),end=selection(lc,[{edge_id:loop.edge_id,from_ppm:1000000,to_ppm:1000000}],'point','selected');
+ assert.deepEqual(start.anchors,end.anchors);assert.notDeepEqual(start.spans,end.spans);
+ const full=selection(lc,[{edge_id:loop.edge_id,from_ppm:0,to_ppm:1000000},{edge_id:loop.edge_id,from_ppm:0,to_ppm:1000000}],'section','selected');assert.equal(full.spans.length,2);
+ const document_json=JSON.stringify({schema_version:1,graph_release:c.graph_release,profile_release:c.profile_release,catalog_sha256:c.catalog_sha256,state:'matched',selection:full,bindings:full.spans.map(s=>({...s,edge:loop}))}),digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(document_json)),document_sha256=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
+ assert.equal((await snapshot({document_json,document_sha256})).binding.bindings.length,2);
+ for(const bad of [{...loop,shape:undefined},{...loop,node_ids:['a','b']},{...e,node_ids:['a','a']},{...loop,shape:[[0,0],[0,1],[0,0]]},{...loop,shape:[[0,0],[0,1],[0,0],[0,1],[0,0]]},{...loop,shape:[[0,0],[0,0],[1,1],[0,0]]}])assert.throws(()=>catalog({...lc,edges:[bad]}));
+});

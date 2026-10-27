@@ -10,6 +10,7 @@ import (
 
 	"google.golang.org/protobuf/proto"
 	"mapsservice.local/maps/internal/nativevalhalla/enginepb"
+	"mapsservice.local/maps/internal/routingcontrols"
 )
 
 // NativeRoadEdge is graph-local evidence, never a name/proximity association.
@@ -21,6 +22,18 @@ type NativeRoadEdge struct {
 type RoadCatalogEvidence struct {
 	graph, profile, source string
 	edges                  []NativeRoadEdge
+	eligibility            map[string]routingcontrols.Legality
+}
+
+// PreferenceLegality is conservative static compiler evidence, not permission
+// to travel or a source-admission verdict. Unknown restrictions are absent and
+// the existing compiler refuses required preferences without this evidence.
+func (e RoadCatalogEvidence) PreferenceLegality() map[string]routingcontrols.Legality {
+	out := make(map[string]routingcontrols.Legality, len(e.eligibility))
+	for k, v := range e.eligibility {
+		out[k] = v
+	}
+	return out
 }
 
 func (e RoadCatalogEvidence) Values() (string, string, string, []NativeRoadEdge) {

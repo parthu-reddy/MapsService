@@ -44,7 +44,7 @@ const test=base.extend<{audit:void}>({audit:[async({page,context,browser},use,in
 const status=(p:Page)=>p.getByRole('status',{name:'Road selection status',exact:true});
 const button=(p:Page,name:string)=>p.getByRole('button',{name,exact:true});
 async function ready(p:Page){await expect(p.getByRole('status',{name:'Map status',exact:true})).toContainText('map ready',{timeout:25000});}
-async function open(p:Page){await p.goto(url);await ready(p);await button(p,'Open road selector').click();await button(p,'Refresh roads').click();await expect(status(p)).toContainText('Choose a road.');const select=p.getByLabel('Road catalogue',{exact:true});const v=await select.locator('option').nth(1).getAttribute('value');await select.selectOption(v!);await button(p,'Load road').click();await expect(status(p)).toContainText('Road loaded.');}
+async function open(p:Page){await p.goto(url);await ready(p);await button(p,'Open road selector').click();await button(p,'Refresh roads').click();await expect(status(p)).toContainText('Choose a road.');const select=p.getByLabel('Road catalogue',{exact:true});const option=process.env.MAPS_ROAD_CLOSED_EDGE==='owned'?select.locator('option').nth(1):select.getByRole('option',{name:/^Owned native curve ·/});const v=await option.getAttribute('value');await select.selectOption(v!);await button(p,'Load road').click();await expect(status(p)).toContainText('Road loaded.');}
 async function add(p:Page,from='12.3403',to='87.3543'){await p.getByLabel('Road start percent',{exact:true}).fill(from);await p.getByLabel('Road end percent',{exact:true}).fill(to);await button(p,'Add directed interval').click();}
 async function preview(p:Page){await button(p,'Preview road selection').click();await expect(status(p)).toContainText('Selection preview ready.');return JSON.parse(await p.getByLabel('Road binding JSON',{exact:true}).textContent()??'{}');}
 async function save(p:Page){await button(p,'Save road section').click();await expect(status(p)).toContainText('Saved private road section.');const id=await p.getByLabel('Saved section reference',{exact:true}).inputValue();await inspect(p);return id;}
@@ -68,6 +68,32 @@ test('native curved partial selection saves and reloads exact scope with visible
  const reference=await save(page);const raw=await page.getByLabel('Road binding JSON',{exact:true}).textContent();await button(page,'Dark').click();await expect(page.getByRole('status',{name:'Map status',exact:true})).toHaveText('Dark map ready.',{timeout:25000});await expect.poll(()=>pixels(page)).toBeGreaterThan(30);await page.reload();await button(page,'Open road selector').click();await page.getByLabel('Saved section reference',{exact:true}).fill(reference);await button(page,'Load saved section').click();await expect(status(page)).toContainText('Saved section loaded.');await expect(page.getByLabel('Road binding JSON',{exact:true})).toHaveText(raw!);await inspect(page);await inspector(page).scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('section-metadata.png'),animations:'disabled',fullPage:false});expect(page.url()).toBe(url);
 
 
+});
+
+if(process.env.MAPS_ROAD_CLOSED_EDGE==='owned')test('single closed physical edge saves full and reverse traversal with distinct seam positions',async({page},info)=>{
+ await open(page);await add(page,'0','100');const full=await preview(page);
+ expect(full.graph_release).toBe('self-authored-single-closed-edge-v1');
+ expect(full.bindings[0].edge.node_ids[0]).toBe(full.bindings[0].edge.node_ids[1]);
+ expect(full.bindings[0].edge.geometry[0]).toEqual(full.bindings[0].edge.geometry[1]);
+ expect(full.bindings[0].edge.shape).toEqual([[77.65,12.95],[77.652,12.95],[77.652,12.952],[77.65,12.952],[77.65,12.95]]);
+ expect(full.selection.spans).toEqual([{edge_id:'18446744073709551614',from_ppm:0,to_ppm:1000000}]);
+ await expect.poll(()=>pixels(page)).toBeGreaterThan(30);await mapRaster(page,info.outputPath('closed-loop.png'));
+ const reference=await save(page),exact=await page.getByLabel('Road binding JSON',{exact:true}).textContent();
+ // The existing complete metadata/restart oracle requires a genuinely rendered
+ // extra record. Reuse its editor instead of injecting rows or weakening it.
+ const editor=page.getByRole('region',{name:'Metadata editor',exact:true});
+ await editor.getByRole('button',{name:'New metadata record',exact:true}).click();
+ await editor.getByLabel('Metadata attributes JSON',{exact:true}).fill('{"closed":true,"exact":0.12345678901234567890123456789}');
+ await editor.getByLabel('Metadata sources JSON',{exact:true}).fill('["self-authored closed-loop browser source"]');
+ await editor.getByRole('button',{name:'Save metadata',exact:true}).click();await expect(editor.getByLabel('Metadata revision',{exact:true})).toContainText('revision 1 · draft');
+ await button(page,'Dark').click();await ready(page);await expect.poll(()=>pixels(page)).toBeGreaterThan(30);
+ await page.reload();await ready(page);await button(page,'Open road selector').click();await page.getByLabel('Saved section reference',{exact:true}).fill(reference);await button(page,'Load saved section').click();await expect(status(page)).toContainText('Saved section loaded.');await expect(page.getByLabel('Road binding JSON',{exact:true})).toHaveText(exact!);await inspect(page);
+ await button(page,'Refresh roads').click();await page.getByLabel('Road catalogue',{exact:true}).selectOption(full.selection.road_id);await button(page,'Load road').click();await expect(status(page)).toContainText('Road loaded.');
+ await page.getByLabel('Road scope',{exact:true}).selectOption('point');await page.getByLabel('Road start percent',{exact:true}).fill('0');await button(page,'Select road point').click();const seamStart=await preview(page);
+ await page.getByLabel('Road start percent',{exact:true}).fill('100');await button(page,'Select road point').click();const seamEnd=await preview(page);
+ expect(seamStart.selection.anchors).toEqual(seamEnd.selection.anchors);expect(seamStart.selection.spans).not.toEqual(seamEnd.selection.spans);
+ await page.getByLabel('Road scope',{exact:true}).selectOption('interval');await page.getByLabel('Directed road edge',{exact:true}).selectOption('18446744073709551615');await add(page,'100','0');const reverse=await preview(page);
+ expect(reverse.selection.spans).toEqual([{edge_id:'18446744073709551615',from_ppm:1000000,to_ppm:0}]);expect(await save(page)).not.toBe(reference);
 });
 test('saved road section metadata authoring publication correction and immutable history reload',async({page},info)=>{
  await open(page);await add(page);await preview(page);const reference=await save(page);

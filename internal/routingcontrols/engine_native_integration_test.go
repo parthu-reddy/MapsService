@@ -3,10 +3,13 @@
 package routingcontrols
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"testing"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -127,9 +130,13 @@ func nativeEnginePolicies(t *testing.T, ctx context.Context, admin *pgx.Conn, po
 	r.Section = section.ResourceID
 	r.SectionRevision = 1
 	r.Factor = 100
+	calculate("truck-preference-baseline", "truck", r.From, true, false, points)
+	calculate("bicycle-preference-baseline", "bicycle", r.From, false, false, points)
 	pref := approve("engine-preference-01", r)
 	calculate("directed-preference", "car", r.From, true, false, points)
 	calculate("reverse-unaffected", "car", r.From, false, false, [][2]float64{points[1], points[0]})
+	calculate("truck-preference-unaffected", "truck", r.From, true, false, points)
+	calculate("bicycle-preference-unaffected", "bicycle", r.From, false, false, points)
 	withdraw(pref, "engine-preference-withdraw")
 	selection, e = catalog.Resolve(roads.Request{RoadID: road.ResourceID, Scope: "interval", Direction: "selected", Method: "selected_edges", Confidence: 1000, Spans: []roads.Span{{EdgeID: fixture.IDs[0], From: 250000, To: 750000}}, Anchors: [2]roads.Point{{77.5925, 12.970}, {77.5975, 12.970}}})
 	if e != nil {
@@ -144,6 +151,49 @@ func nativeEnginePolicies(t *testing.T, ctx context.Context, admin *pgx.Conn, po
 	calculate("partial-outside", "car", r.From, false, false, [][2]float64{{77.5901, 12.970}, {77.5915, 12.970}})
 	calculate("partial-inside", "car", r.From, true, false, points)
 	withdraw(pref, "engine-partial-withdraw")
+	// Approval is current at acceptance; explicit departure determines validity.
+	// This future interval is relative to the observed fixture wall clock.
+	future := r
+	future.Kind, future.Section, future.SectionRevision, future.Factor = "polygon_exclusion", "", 0, 0
+	future.Polygon = []Point{{77.5945, 12.9695}, {77.5955, 12.9695}, {77.5955, 12.9705}, {77.5945, 12.9705}, {77.5945, 12.9695}}
+	from := time.Now().UTC().Add(30 * time.Minute).Truncate(time.Second)
+	until := from.Add(30 * time.Minute)
+	future.From, future.Until = from.Format(time.RFC3339Nano), until.Format(time.RFC3339Nano)
+	temporal := approve("engine-future-departure", future)
+	calculate("future-departure-before-start", "car", from.Add(-time.Microsecond).Format(time.RFC3339Nano), false, false, points)
+	calculate("future-departure-at-start", "car", future.From, true, false, points)
+	calculate("future-departure-offset", "car", from.In(time.FixedZone("owned-offset", 19800)).Format(time.RFC3339Nano), true, false, points)
+	calculate("departure-before-expiry-route-crosses", "car", until.Add(-time.Second).Format(time.RFC3339Nano), true, false, points)
+	calculate("future-departure-at-expiry", "car", future.Until, false, false, points)
+	calculate("future-departure-after-expiry", "car", until.Add(time.Microsecond).Format(time.RFC3339Nano), false, false, points)
+	withdraw(temporal, "engine-future-withdraw")
+	calculate("future-departure-withdrawn", "car", future.From, false, false, points)
+	// Hold the exact accepted policy across an actual clock boundary. The next
+	// acceptance uses a post-expiry departure; retained bytes never change.
+	expiring := future
+	expiring.From = time.Now().UTC().Truncate(time.Microsecond).Add(-time.Minute).Format(time.RFC3339Nano)
+	expiry := time.Now().UTC().Truncate(time.Microsecond).Add(1500 * time.Millisecond)
+	expiring.Until = expiry.Format(time.RFC3339Nano)
+	exp := approve("engine-inflight-expiry", expiring)
+	accepted, e := s.Compile(ctx, "car", time.Now().UTC().Truncate(time.Microsecond).Format(time.RFC3339Nano))
+	if e != nil || len(accepted.Policy().Revisions) != 1 {
+		t.Fatal("expiry acceptance", e)
+	}
+	before := accepted.JSON()
+	select {
+	case <-time.After(time.Until(expiry) + 20*time.Millisecond):
+	case <-ctx.Done():
+		t.Fatal(ctx.Err())
+	}
+	if !bytes.Equal(before, accepted.JSON()) {
+		t.Fatal("expired accepted snapshot changed")
+	}
+	cases = append(cases, engineCase{"inflight-pinned-across-expiry", accepted.JSON(), points, true, false})
+	calculate("new-acceptance-after-expiry", "car", time.Now().UTC().Truncate(time.Microsecond).Format(time.RFC3339Nano), false, false, points)
+	if e = os.WriteFile(dir+"/clock-boundaries.json", []byte(fmt.Sprintf(`{"expiry":%q,"accepted_departure":%q,"resumed_at":%q,"route_crosses_expiry_seconds":1}`, expiring.Until, accepted.Policy().Departure, time.Now().UTC().Truncate(time.Microsecond).Format(time.RFC3339Nano))), 0600); e != nil {
+		t.Fatal(e)
+	}
+	withdraw(exp, "engine-inflight-expiry-withdraw")
 	r.Kind = "polygon_exclusion"
 	r.Section = ""
 	r.SectionRevision = 0

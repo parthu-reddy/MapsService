@@ -103,7 +103,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t022"></a>
 ### P06-T022 — Map controls preserve intended view across supported range
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P06. **Work:** P06-W04, P06-W06. **Coverage:** R04, R34, U11.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P06/scenarios/P06-T022/manifest.json). **Category:** compatibility. **Stable milestone:** P06. **Work:** P06-W04, P06-W06. **Coverage:** R04, R34, U11.
 
 **Preconditions**
 
@@ -127,7 +127,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t023"></a>
 ### P06-T023 — Coordinate picker uses longitude latitude and finite range
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P06. **Work:** P06-W04. **Coverage:** R02, R34.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P06/scenarios/P06-T023/manifest.json). **Category:** boundary. **Stable milestone:** P06. **Work:** P06-W04. **Coverage:** R02, R34.
 
 **Preconditions**
 
@@ -151,7 +151,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t024"></a>
 ### P06-T024 — Current location requires explicit consent
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P06. **Work:** P06-W04. **Coverage:** R34.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P06/scenarios/P06-T024/manifest.json). **Category:** security. **Stable milestone:** P06. **Work:** P06-W04. **Coverage:** R34.
 
 **Preconditions**
 
@@ -175,7 +175,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t025"></a>
 ### P06-T025 — Denied timed-out and insecure-context location remain usable
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P06. **Work:** P06-W04. **Coverage:** R30, R34.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P06/scenarios/P06-T025/manifest.json). **Category:** recovery. **Stable milestone:** P06. **Work:** P06-W04. **Coverage:** R30, R34.
 
 **Preconditions**
 
@@ -223,7 +223,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t030"></a>
 ### P06-T030 — Stale viewport responses cannot overwrite latest view
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P06. **Work:** P06-W04, P06-W06. **Coverage:** R06, R34, U08, U11.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P06/scenarios/P06-T030/manifest.json). **Category:** concurrency. **Stable milestone:** P06. **Work:** P06-W04, P06-W06. **Coverage:** R06, R34, U08, U11.
 
 **Preconditions**
 
@@ -297,3 +297,32 @@ first failure are in `evidence/planning/small-agent-64-integration/20261026T0254
 Complete original scenarios below/above remain at their prior outcomes. Final
 source/canonical integrity is recorded separately; this adds no native/actual
 source/India/device/operator/production or whole-unit acceptance.
+
+## Verified functional regional continuation — 26 October 2026
+
+Nine-item local application batch verified in scope; the existing original
+acceptance checkboxes and dependencies remain unchanged. Reuse/selection, exact
+commands, source/artifact hashes and first failures are in OG07 implementation.md
+and `evidence/P13/regional-functional/20261026T081129.396771Z/report.json`.
+Source/private/India/device/operator/production and whole-unit acceptance remain open.
+
+
+## Verified regional location correction — 26 October 2026
+
+An accepted one-shot fix is checked against the configured regional bounds before
+creating a marker or moving the camera. Outside coverage, the UI gives an explicit
+message and retains browsing; sharing stays paused. Inside coverage, the map is
+focused/brought into view and its actual marker is visible. No user location was
+collected. All original acceptance checkboxes and external gates remain unchanged.
+
+Five current local browser profiles pass across two selective receipts:
+`evidence/P13/phone-preview-checks/20261026T170248.095446Z/report.json` and
+`evidence/P13/phone-preview-checks/20261026T170406.097653Z/report.json`.
+Actual HTTPS iPhone emulation passes at `evidence/P13/phone-preview-checks/20261026T165923.457174Z/report.json`.
+The full local Firefox regional map/search/routing journey, including exact pins,
+bytes and recovery, passes at `evidence/P13/phone-preview-checks/20261026T170041.577057Z/report.json`.
+Strict browser build, existing location model and contracts-check pass. Earlier
+startup, recorder and pointer/idle timing failures are retained separately.
+Source snapshots, runtime restoration and final receipt: `evidence/P13/runtime-restoration/20261026T162153.935039Z/closeout.json`.
+This is scoped browser engineering; physical Safari/GPS/VoiceOver, national/source,
+private identity, operator, full original scenarios and production remain open.

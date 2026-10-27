@@ -44,6 +44,9 @@ def main():
     inputs += [p for folder in ['internal/platform/database','internal/metadata','internal/areas','internal/access','internal/platform/httpapi'] for p in (ROOT/folder).rglob('*') if p.is_file() and p.name!='.DS_Store']
     inputs += [ROOT/'config/contracts/limits.v1.json', ROOT/'config/contracts/metadata.v1.json',ROOT/'contracts/schemas/metadata-record.schema.json',ROOT/'contracts/schemas/metadata-template.schema.json',ROOT/'scripts/implementation/check_metadata_schema.mjs',ROOT/'scripts/dev/owned_process.py']
     inputs += [ROOT/'tests/fixtures/areas/geometry.json',ROOT/'scripts/areageometry/fixtures.py',ROOT/'experiments/P02/topology/requirements-oracle.lock']
+    sys.path.insert(0,str(ROOT/'scripts/testing'))
+    from go_closure import project_inputs
+    inputs += project_inputs(ROOT,go,env,['./internal/metadata','./cmd/maps-db'],report)
     inputs_before={str(p.relative_to(ROOT)):sha(p) for p in inputs}
     for n in inputs_before:
         target=run/'inputs'/(n+'.snapshot' if n.endswith('.go') else n)
@@ -145,11 +148,16 @@ def main():
                 if code:errors.append('Owned stack cleanup failed')
             else:errors.append('Volume owner mismatch; retained')
         if errors: report['outcome']='failed'
+        report['status']='passed' if not errors and report.get('outcome')=='passed_metadata_editor_native' else 'failed'
         report['finished_at_utc']=datetime.datetime.now(datetime.timezone.utc).isoformat()
         report['inputs_sha256']=inputs_before
         if inputs_before!={str(p.relative_to(ROOT)):sha(p) for p in inputs}:
             errors.append('Inputs changed during execution; proof invalid');report['outcome']='failed'
         report['source_sha256']=originals
+        if not errors and report.get('outcome')=='passed_metadata_editor_native':
+            import shutil
+            shutil.rmtree(runtime)
+            report['successful_owned_runtime_removed']=True
         report['artifacts_sha256']={str(p.relative_to(run)):sha(p) for p in run.rglob('*') if p.is_file() and p.name!='.DS_Store'}
         (run/'report.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps(dict(evidence=str(run.relative_to(ROOT)),outcome=report['outcome'],errors=errors),indent=2))

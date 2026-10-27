@@ -10,6 +10,7 @@ import json
 import os
 import secrets
 import shutil
+import argparse
 import socket
 import ssl
 import subprocess
@@ -19,9 +20,12 @@ import time
 from pack import pack
 
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/dev'))
+from owned_process import run as owned_run,install_cancellation
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def now():return dt.datetime.now(dt.timezone.utc).isoformat()
 def main():
+    parser=argparse.ArgumentParser();parser.add_argument('--archive-report',type=Path);options=parser.parse_args()
     stamp=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
     run=ROOT/'evidence/P06/hosting-runs'/stamp;run.mkdir(parents=True)
     runtime=ROOT/'.tools/P06/hosting'/stamp;runtime.mkdir(parents=True,mode=0o700)
@@ -29,20 +33,27 @@ def main():
     project='maps-public-'+secrets.token_hex(5);label='mapsservice.p06.run='+stamp
     with socket.socket() as s:s.bind(('127.0.0.1',0));port=s.getsockname()[1]
     passwords={n:secrets.token_hex(32) for n in ['operator','martin']}
-    env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),GOFLAGS='-mod=readonly')
+    env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),GOFLAGS='-mod=readonly -p=2',GOMAXPROCS='2')
     go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go')
     report=dict(status='failed',started_at_utc=now(),commands=[],http=[],errors=[],cases_passed=[],production_ready=False,
         scope='Tiny synthetic public hosting native integration: actual Go, Martin, PostgreSQL/PostGIS and trusted local HTTPS. No rendered journey, actual-source admission, active release, full scenario or production acceptance.')
     inputs=[Path(__file__),ROOT/'scripts/publicmaps/pack.py',ROOT/'go.mod',ROOT/'go.sum',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'pipelines/basemap/schema.v1.json',
         *list((ROOT/'internal/publicmaps').glob('*.go')),*list((ROOT/'cmd/maps-public').glob('*.go')),*[p for p in (ROOT/'internal/platform/database').rglob('*') if p.is_file()],*list((ROOT/'deploy/publicmaps').glob('*'))]
+    inputs += [ROOT/'scripts/dev/owned_process.py']
+    sys.path.insert(0,str(ROOT/'scripts/testing'))
+    from go_closure import project_inputs
+    inputs += project_inputs(ROOT,go,env,['./internal/publicmaps','./cmd/maps-public','./cmd/maps-probe'],report)
     report['inputs_sha256']={str(p.relative_to(ROOT)):sha(p) for p in inputs}
+    for p in inputs:
+        snapshot=run/'sources'/(str(p.relative_to(ROOT))+'.snapshot');snapshot.parent.mkdir(parents=True,exist_ok=True);snapshot.write_bytes(p.read_bytes())
+    install_cancellation()
     report['originals_sha256']={n:sha(ROOT/n) for n in ['Self-Hosted Maps Server Prompt.md','maps-deep-research-report.md']}
     composepath=run/'compose.json';base=['docker','compose','--project-name',project,'--file',str(composepath),'--env-file',str(runtime/'compose.env')]
     created=False
     def call(name,argv,success=True,timeout=120,extra=None):
         at=now()
         try:
-            p=subprocess.run(argv,cwd=ROOT,env={**env,**(extra or {})},text=True,capture_output=True,timeout=timeout);code,out,err=p.returncode,p.stdout,p.stderr
+            p=owned_run(argv,cwd=ROOT,env={**env,**(extra or {})},timeout=timeout,grace=10);code,out,err=p.returncode,p.stdout,p.stderr
         except subprocess.TimeoutExpired as e:code,out,err=124,e.stdout or '', 'bounded command timeout';out=out.decode(errors='replace') if isinstance(out,bytes) else out
         for password in passwords.values():out=out.replace(password,'[REDACTED]');err=err.replace(password,'[REDACTED]')
         (run/(name+'.stdout')).write_text(out);(run/(name+'.stderr')).write_text(err)
@@ -70,7 +81,8 @@ def main():
         for name,pkg,args in [('maps-public','./cmd/maps-public',['build','-trimpath','-buildvcs=false']),('maps-probe','./cmd/maps-probe',['build','-trimpath','-buildvcs=false']),('public.test','./internal/publicmaps',['test','-tags','integration','-c'])]:
             call('build-'+name,[go,*args,'-o',str(runtime/name),pkg],extra=dict(CGO_ENABLED='0',GOOS='linux',GOARCH='arm64'))
         report['binary_sha256']={n:sha(runtime/n) for n in ['maps-public','public.test']}
-        reference=ROOT/'evidence/P06/archive-runs/20261020T044240.680458Z/build-a/report.json';r=json.loads(reference.read_text())
+        reference=options.archive_report.resolve() if options.archive_report else ROOT/'evidence/P06/archive-runs/20261020T044240.680458Z/build-a/report.json'
+        reference.relative_to(ROOT/'evidence/P06/archive-runs');r=json.loads(reference.read_text())
         archive=reference.parent/'archive/basemap.mbtiles'
         if r['status']!='passed' or sha(archive)!=r['archive']['sha256']:raise ValueError('unverified W01 archive')
         for p,h in r['inputs_sha256'].items():

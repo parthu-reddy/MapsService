@@ -58,7 +58,11 @@ type Manifest struct {
 }
 
 func decode(raw []byte, value any) error {
-	if len(raw) > MetadataLimit {
+	return decodeLimit(raw, value, MetadataLimit)
+}
+
+func decodeLimit(raw []byte, value any, limit int) error {
+	if len(raw) > limit {
 		return ErrInvalid
 	}
 	d := json.NewDecoder(bytes.NewReader(raw))

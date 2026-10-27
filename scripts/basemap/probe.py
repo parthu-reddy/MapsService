@@ -13,6 +13,8 @@ import sys
 import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/dev'))
+from owned_process import run as owned_run, install_cancellation
 sys.path.insert(0, str(ROOT/'tools'))
 from source_intake import ingest
 sys.path.insert(0, str(ROOT/'scripts/basemap'))
@@ -35,12 +37,19 @@ def main():
     inputs += list((ROOT/'cmd/maps-basemap-prepare').glob('*.go')) + list((ROOT/'internal/ingestion').glob('*.go'))
     report['inputs_sha256'] = {str(p.relative_to(ROOT)):sha(p) for p in inputs if p.is_file()}
     report['original_source_sha256'] = {name:sha(ROOT/name) for name in ['Self-Hosted Maps Server Prompt.md','maps-deep-research-report.md']}
-    env = dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'),GOFLAGS='-mod=readonly')
+    env = dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'),GOMAXPROCS='2',GOFLAGS='-mod=readonly -p=2')
     go = str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go'); cli = runtime/'maps-basemap-prepare'
+    sys.path.insert(0,str(ROOT/'scripts/testing'))
+    from go_closure import project_inputs
+    inputs += [ROOT/'scripts/dev/owned_process.py',*project_inputs(ROOT,go,env,['./internal/ingestion','./cmd/maps-basemap-prepare'],report)]
+    report['inputs_sha256']={str(p.relative_to(ROOT)):sha(p) for p in inputs if p.is_file()}
+    for n in report['inputs_sha256']:
+        target=run/'inputs'/(n+'.snapshot');target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes((ROOT/n).read_bytes())
+    install_cancellation()
     def call(name,argv,success=True,timeout=180):
         start=now()
         try:
-            p=subprocess.run(argv,cwd=ROOT,env=env,text=True,capture_output=True,timeout=timeout)
+            p=owned_run(argv,cwd=ROOT,env=env,timeout=timeout)
             code,out,err=p.returncode,p.stdout,p.stderr
         except subprocess.TimeoutExpired as e:
             code,out,err=124,e.stdout or '', 'Bounded command timed out'
@@ -142,6 +151,10 @@ def main():
         report['cases_passed'].append('OriginalsAndExistingResourcesPreserved')
         report['status']='passed'
     except Exception as e:report['errors'].append(type(e).__name__+': '+str(e))
+    if any(sha(ROOT/n)!=h for n,h in report['inputs_sha256'].items()):report['errors'].append('inputs_changed');report['status']='failed'
+    if report['status']=='passed':
+        try:shutil.rmtree(runtime);report['successful_owned_runtime_removed']=True
+        except OSError:report['errors'].append('owned_runtime_cleanup_failed');report['status']='failed'
     report['finished_at_utc']=now()
     report['artifacts_sha256']={str(p.relative_to(run)):sha(p) for p in run.rglob('*') if p.is_file()}
     (run/'report.json').write_text(json.dumps(report,indent=2)+'\n')

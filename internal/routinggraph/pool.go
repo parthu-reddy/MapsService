@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"os"
@@ -16,12 +17,14 @@ import (
 // The supervisor binds the engine to this read-only bundle. URL alone is not an
 // authenticated statement of which files a separately managed engine loaded.
 type Pool struct {
-	root     *os.Root
-	manifest Manifest
-	profile  Profile
-	base     string
-	client   *http.Client
-	gate     chan struct{}
+	root           *os.Root
+	manifest       Manifest
+	profile        Profile
+	base           string
+	client         *http.Client
+	gate           chan struct{}
+	regionalVerify func(context.Context) error
+	regionalAccess map[string]map[string]string
 }
 type Lease struct {
 	pool           *Pool
@@ -93,7 +96,15 @@ func (p *Pool) request(ctx context.Context, endpoint string, body []byte, out an
 	}
 	return nil
 }
-func (l Lease) Check(parent context.Context) (Proof, error) {
+func (l Lease) Check(parent context.Context) (proof Proof, err error) {
+	started := time.Now()
+	stage := "lease"
+	defer func() {
+		if err != nil && l.pool != nil && l.pool.regionalVerify != nil {
+			slog.Error("regional_graph_check_failed", "operation", "regional_graph_check", "stage", stage, "run_id", l.GraphRelease, "duration_seconds", time.Since(started).Seconds(), "error_kind", "graph_or_dependency_unavailable")
+		}
+	}()
+
 	p := l.pool
 	if p == nil {
 		return Proof{}, ErrUnavailable
@@ -109,7 +120,8 @@ func (l Lease) Check(parent context.Context) (Proof, error) {
 	case <-ctx.Done():
 		return Proof{}, ErrUnavailable
 	}
-	m, err := Verify(ctx, p.root)
+	stage = "artifact_integrity"
+	m, err := p.verify(ctx)
 	if err != nil || m.Release != l.GraphRelease {
 		return Proof{}, ErrUnavailable
 	}
@@ -117,6 +129,7 @@ func (l Lease) Check(parent context.Context) (Proof, error) {
 		Version  string `json:"version"`
 		HasTiles bool   `json:"has_tiles"`
 	}
+	stage = "native_status"
 	if p.request(ctx, "/status", []byte(`{"verbose":true}`), &status) != nil || status.Version != "3.9.1" || !status.HasTiles {
 		return Proof{}, ErrUnavailable
 	}
@@ -138,9 +151,11 @@ func (l Lease) Check(parent context.Context) (Proof, error) {
 			} `json:"legs"`
 		} `json:"trip"`
 	}
+	stage = "native_canary"
 	if p.request(ctx, "/route", body, &route) != nil {
 		return Proof{}, ErrUnavailable
 	}
+	stage = "canary_response"
 	trip := route.Trip
 	metres := trip.Summary.Length * 1000
 	if trip.Status == nil || *trip.Status != 0 || trip.Units != "kilometers" || !finite(metres) || metres < p.profile.MinMetres || metres > p.profile.MaxMetres || !finite(trip.Summary.Time) || trip.Summary.Time <= 0 || len(trip.Legs) != 1 || !canaryShape(trip.Legs[0].Shape, p.profile.Locations) {
@@ -177,4 +192,14 @@ func Handler(pool *Pool) http.Handler {
 		_ = json.NewEncoder(w).Encode(proof)
 	})
 	return mux
+}
+
+func (p *Pool) verify(ctx context.Context) (Manifest, error) {
+	if p.regionalVerify != nil {
+		if err := p.regionalVerify(ctx); err != nil {
+			return Manifest{}, ErrUnavailable
+		}
+		return p.manifest, nil
+	}
+	return Verify(ctx, p.root)
 }

@@ -2,8 +2,8 @@ import type {ReleaseClient} from './release';
 import {coordinate} from './model';
 export type Stop={lon:number;lat:number};
 export type Mode='car'|'truck'|'bicycle'|'pedestrian';
-export type RouteCapabilities={graph_release:string;coverage_snapshot:string;profile_gate:string;production_admitted:false;eta_model:'static_model';live_traffic:false;departure_time:false;modes:{profile:string;available:boolean;reason:string}[];ferry_exclusion:boolean};
-export type RouteRequest={locations:Stop[];profile:Mode;graph_release:string;coverage_snapshot:string;profile_gate:string;exclude_ferries:boolean;vehicle?:{height_m:number;width_m:number;length_m:number;weight_kg:number}};
+export type RouteCapabilities={scope?:'regional_development'|'inactive_synthetic_validated_profiles';alternatives_supported?:false;graph_release:string;coverage_snapshot:string;profile_gate:string;production_admitted:false;eta_model:'static_model';live_traffic:false;departure_time:false;modes:{profile:string;available:boolean;reason:string}[];ferry_exclusion:boolean};
+export type RouteRequest={alternatives?:false;locations:Stop[];profile:Mode;graph_release:string;coverage_snapshot:string;profile_gate:string;exclude_ferries:boolean;vehicle?:{height_m:number;width_m:number;length_m:number;weight_kg:number}};
 export type Maneuver={instruction:string;begin_shape_index:number;end_shape_index:number;distance_m:number;duration_s:number};
 export type Direction={id:string;computed_at_utc:string;graph_release:string;profile_release:string;profile:string;eta_model:string;production_admitted:boolean;coverage_validated:boolean;requested_locations:{lon:number;lat:number}[];distance_m:number;duration_s:number;legs:{index:number;coordinates:[number,number][];distance_m:number;duration_s:number;maneuvers:Maneuver[]}[];maneuver_modes:{travel_mode:string;travel_type:string}[][];edge_walks:{edge_id:string;osm_way_id:string;forward:boolean;begin_shape_index:number;end_shape_index:number}[][]};
 export type DirectionSet={id:string;routes:Direction[];coverage_snapshot:string;coverage_source_release_id:string;profile_gate:string;alternatives_supported:boolean;save_selection?:string};
@@ -13,6 +13,7 @@ const invalid=()=>Error('The route response is inconsistent. Check availability 
 export function checkRouteCapabilities(c:RouteCapabilities){try{return checkedCapabilities(c);}catch{throw invalid();}}
 function checkedCapabilities(c:RouteCapabilities){
  if(!c||c.production_admitted!==false||c.eta_model!=='static_model'||c.live_traffic!==false||c.departure_time!==false||typeof c.ferry_exclusion!=='boolean'||!Array.isArray(c.modes)||c.modes.length>8||new Set(c.modes.map(m=>m.profile)).size!==c.modes.length||c.modes.some(m=>typeof m.available!=='boolean'||typeof m.profile!=='string'||m.available&&!['car','truck','bicycle','pedestrian'].includes(m.profile)))throw invalid();
+ if(c.scope!==undefined&&!['regional_development','inactive_synthetic_validated_profiles'].includes(c.scope)||c.scope==='regional_development'&&c.alternatives_supported!==false)throw invalid();
  if(c.modes.some(m=>m.available)&&(!hash(c.graph_release)||!hash(c.coverage_snapshot)||!hash(c.profile_gate)))throw invalid();
  return c;
 }
@@ -21,7 +22,7 @@ export function routeRequest(rows:[string,string][],profile:Mode,c:RouteCapabili
  const locations=rows.map(row=>{const [lon,lat]=coordinate(...row);return {lon,lat};});
  if(locations.some((p,i)=>i>0&&p.lon===locations[i-1].lon&&p.lat===locations[i-1].lat))throw Error('Adjacent stops must differ. Move a stop to calculate a route.');
  if(!c.modes.some(m=>m.profile===profile&&m.available))throw Error('This travel mode is unavailable. Check availability.');
- const q:RouteRequest={locations,profile,graph_release:c.graph_release,coverage_snapshot:c.coverage_snapshot,profile_gate:c.profile_gate,exclude_ferries:ferry};
+ const q:RouteRequest={locations,profile,graph_release:c.graph_release,coverage_snapshot:c.coverage_snapshot,profile_gate:c.profile_gate,exclude_ferries:ferry,...(c.scope==='regional_development'?{alternatives:false as const}:{})};
  if(profile==='truck'){
   const limits=[[.1,10],[.1,5],[.1,30],[100,100000]];
   if(vehicle.length!==4||vehicle.some((s,i)=>!/^\d+(?:\.\d{1,2})?$/.test(s)||!Number.isFinite(Number(s))||Number(s)<limits[i][0]||Number(s)>limits[i][1]||i===3&&Number(s)%10!==0))throw Error('Truck needs height 0.1–10 m, width 0.1–5 m, length 0.1–30 m (0.01 m steps), and weight 100–100000 kg (10 kg steps).');
@@ -31,7 +32,7 @@ export function routeRequest(rows:[string,string][],profile:Mode,c:RouteCapabili
 export function checkDirections(s:DirectionSet,q:RouteRequest){try{return checkedDirections(s,q);}catch{throw invalid();}}
 function checkedDirections(s:DirectionSet,q:RouteRequest){
  if(s?.save_selection!==undefined&&!/^[a-f0-9]{64}$/.test(s.save_selection))throw invalid();
- if(!s||!hash(s.id)||s.coverage_snapshot!==q.coverage_snapshot||s.profile_gate!==q.profile_gate||typeof s.coverage_source_release_id!=='string'||!/^\w{8}-\w{4}-4\w{3}-[89ab]\w{3}-\w{12}$/.test(s.coverage_source_release_id)||s.alternatives_supported!==(q.locations.length===2)||!Array.isArray(s.routes)||s.routes.length<1||s.routes.length>(q.locations.length===2?3:1)||new Set(s.routes.map(r=>r.id)).size!==s.routes.length)throw invalid();
+ if(!s||!hash(s.id)||s.coverage_snapshot!==q.coverage_snapshot||s.profile_gate!==q.profile_gate||typeof s.coverage_source_release_id!=='string'||!/^\w{8}-\w{4}-4\w{3}-[89ab]\w{3}-\w{12}$/.test(s.coverage_source_release_id)||s.alternatives_supported!==(q.locations.length===2&&q.alternatives!==false)||!Array.isArray(s.routes)||s.routes.length<1||s.routes.length>(q.locations.length===2&&q.alternatives!==false?3:1)||new Set(s.routes.map(r=>r.id)).size!==s.routes.length)throw invalid();
  for(const r of s.routes){
   if(!hash(r.id)||!hash(r.profile_release)||r.graph_release!==q.graph_release||r.profile!==q.profile||r.eta_model!=='static_model'||r.production_admitted!==false||r.coverage_validated!==true||!finite(r.distance_m)||!finite(r.duration_s)||!Array.isArray(r.requested_locations)||r.requested_locations.length!==q.locations.length||r.requested_locations.some((p,i)=>p.lon!==q.locations[i].lon||p.lat!==q.locations[i].lat)||!Array.isArray(r.legs)||r.legs.length!==q.locations.length-1||r.maneuver_modes?.length!==r.legs.length||r.edge_walks?.length!==r.legs.length)throw invalid();
   let vertices=0,metres=0,seconds=0;

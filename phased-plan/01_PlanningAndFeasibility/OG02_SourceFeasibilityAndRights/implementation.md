@@ -167,3 +167,85 @@ The original source documents and research supplemental plan remain unchanged.
 The user explicitly requested source research alongside the public integration and actual regional pilot. Reused the existing supplied-version/metadata/quality review; captured current bounded primary-source licence/catalogue pages and the dated Geofabrik checksum. The directory's discovered official CSV download returns 403; no bypass or source substitution occurred. AIKosh confirms the catalogue/OGD locator/licence claim but supplies no binding checksum/effective-date for the exact uploaded versions. Public embedded demo API keys are redacted with original-response hashes retained. Research is complete with unresolved admission gates, not source approval. See HumanResponsibility/source-admission-research-2026-10-26.md and evidence/P01/public-metadata-review/20261025T184940.011481Z/report.json. CP-006/009/018/023 apply; all source manifests and uploads remain preserved.
 
 Source preservation review found a literal PDF filename with brackets omitted by a glob-based supplemental selection. The original intake receipt's exact upload_path supplies the correct literal path; both provided directory/PDF uploads, immutable copies and the properties image now verify as five paths. The independent filename control and final supplemental receipt are retained in the session development evidence. This is CP-031; it changes no resource bytes or admission gate.
+
+## Publisher/source receipt reconciliation — 26 October 2026
+
+Direct user correction confirms already-provided publisher information must not
+be repeatedly requested. Rechecked the Department of Posts metadata PDF and CSV
+receipt, human Kaggle origin, later exact version-1 ZIP-member SHA-256 match,
+data.gov.in directory resource identity and the existing regional OSM boundary
+inventory/assembly. Source selection and original uploads are unchanged; no new
+data download, duplicate parse or national import is performed. Earlier missing-
+origin wording is superseded; current checklist distinguishes provided receipt
+from unresolved agent applicability/date/datum/quality and reviewer admission.
+Broader country/coverage/political review stays deferred; no new PBF is requested.
+
+Applicable CP-006/007/018/023/031/037. Original canonical-linked document bytes are
+retained before updates by the source-phone-board preservation receipt. Reuse the
+existing complete inventories and source hash comparisons; these metadata/role
+corrections do not require native source reprocessing or new acceptance tests.
+The board uses the explicit source/device status record without changing original
+package/scenario outcomes, source admission or production. The combined current
+UI/preview verification and exact commands/hashes are recorded separately under
+evidence/P03/source-phone-board/ and the owning OG04 record.
+
+
+## Checklist reconciliation — 26 October 2026
+
+Direct user request: mark completed checklist steps and state actual remaining
+work. Reviewed this owner's plan, checklist, validation scope, prerequisite
+records and OG01's observed lessons, the shared CP-002/006/007/018/037 rules,
+current execution data, later owning receipts and the common 35-package review.
+The immutable baseline and every per-entry decision/proof hash are in
+`evidence/planning/checklist-reconciliation/20261026T171641.420963Z/`. This is document reconciliation,
+not newly executed application/engine/source/India/device acceptance.
+
+Unchecked owner entries change from 37 to 35. Existing
+checked history, original work/scenario IDs and full requirements are preserved.
+Completed bounded steps are checked with their actual retained proof; mixed rows
+separate done engineering from remaining full/product/deployment gates. Repeated
+historical scope limits stay as notes linked to the final unchecked unit review.
+Current remainder: Exact-source terms applicability, effective date/datum, directory/postal quality and reviewer admission remain open. Country/political review stays deferred; auxiliary/DEM admission is missing. Supplied publisher/origin information and original uploads are already received.
+
+Coverage/reuse preflight: reuse existing proof records, frozen before/after
+checklists and the unchanged dashboard binary/JS; validate all 909 decisions,
+original assertion/checked-history preservation, exact evidence statuses/hashes,
+current model/cache/source counts and the three existing checklist/narrow browser
+cells. No new test suite, native maps build/import or whole-product rerun is
+needed. Selected commands, exact input/output hashes, outcomes and retained
+failures are recorded by the reconciliation verification receipt. Original
+package/scenario/unit status and maps-first/identity/source/production gates
+remain unchanged; no completion-only lessons file is due.
+
+Verification of this reconciliation passes at `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/verification/20261026T173924.167749Z/report.json`:
+all 909 ledger decisions, original assertion/status/checked-history preservation,
+evidence hashes/outcomes, eight existing focused Go race methods and all three
+selected checklist/narrow browser cells, contracts-check, repository guard and
+whitespace check. Runtime 36.334 seconds (browser 10.847 seconds); no skip, flake
+or automatic retry. The exact earlier seven-cell dashboard implementation proof
+is reused without relabelling its historical data/bytes. Live source counts are
+827 unchecked / 895 checked across 35 owners, with 69 original packages open.
+The final documentation/live closure is recorded in `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/report.json`.
+Initial apply and scope-note-reference failures remain separate. No original
+application scenario, phase, source admission or production gate advances.
+
+## 27 October 2026 — reviewed acceptance execution
+
+12 generated-source procedures accepted; actual publisher/terms/coverage/DEM admission remains open. See the canonical per-scenario manifests linked from validation and `evidence/acceptance/session/20261027T033159.374242Z/`.
+
+Coverage preflight reused existing methods/helpers and source/proof closures; source HTTP replacement/recovery, CRS non-mutation, safe redirects, postal zero-length corner labels, rejected-graph reads, exact invalid-input hashes, whitespace PINs and cold DB-outage recovery extended their owning cases. CP-001/002/006/007/009/018/023/033 apply. Source tests passed 18/18 after retained first failures; current postal native/API/cache and browser inventories passed. The local browser runner now works without a preview tunnel. No whole-unit completion or lessons file is claimed.
+
+### 27 October 2026 — current negative source procedures
+
+Read owning plan/checklist/validation, current source-selection policy and actual
+OG01 lessons; CP-001/002/006/009/018/023/031 apply. Reuse existing hashes, source
+intake refusal and retained OpenCity reference metadata; no polygon reparse or
+new full download. The bounded unauthenticated official CSV request still returns
+403; public CKAN metadata is200. Large directory/GODL HTML snapshots hit1MiB cap
+and are explicitly truncated, so they do not supply complete version terms.
+Current selected90,323,809-byte supplied original hash is unchanged. Actual
+source-admission check remains ineligible with permission/version/review blockers.
+P01-T003/004/005 negative-procedure receipts now record actual observations, not
+source admission. OpenCity remains reference-only/held. Full source, India,
+quality, exact terms and production gates remain open. Evidence:
+`evidence/acceptance/session/20261027T093122.960964Z/source-negative-114034/report.json`.

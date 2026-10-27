@@ -1,5 +1,7 @@
 # OG27 — IndependentHostingIntegration
 
+**Java reuse amendment — 27 October 2026:** the [shared identity/gateway integration plan](../../../docs/implementation-plan/15-JAVA-IDENTITY-GATEWAY-REUSE.md) controls authentication and ingress. Reuse Java-owned account/session/gateway capabilities; this owner retains its Maps-specific hosting, security or recovery assertions. New integration evidence is required; historical scoped passes remain historical.
+
 **Type:** work_type. **Scope:** core. **Status:** public maps implementation in progress; full acceptance open. **Milestones:** P06.
 
 ## Maps-first execution slice — 20 October 2026

@@ -224,3 +224,11 @@ error, callback policy, cancellation and first-pin semantics remain unchanged;
 invalid contexts never establish a pin. The existing release model privacy test
 covers malformed JSON, invalid UTF-8, overflow, contract/source skew and exact
 allowed diagnostic fields.
+
+
+Approved analysis policy failures reuse the correlated diagnostic sink.
+`routing_control_compile` identifies acceptance/unsupported-policy failure;
+`routing_analysis_match` and `routing_analysis_isochrone` identify computation or
+proof failure, with safe dependency/context classification and elapsed time.
+The correlated HTTP record retains its finite response code. No native text,
+policy/resource identity, geometry, request options or source tags are logged.

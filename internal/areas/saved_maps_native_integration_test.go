@@ -39,7 +39,7 @@ func runNativeSavedMaps(t *testing.T, v *Validator) {
 	defer pool.Close()
 	repo := Repository{Authority: access.Store{DB: pool}, Validator: v}
 	a := fixtureIdentity{"A", time.Now().Add(time.Hour)}
-	var writes atomic.Int64
+	var writes, editorCredentialLeaks atomic.Int64
 	snapshot := func(w http.ResponseWriter, r *http.Request, id string, committed int64) {
 		x, e := repo.Get(r.Context(), a, id)
 		if e != nil {
@@ -236,7 +236,7 @@ func runNativeSavedMaps(t *testing.T, v *Validator) {
 		}
 
 		if r.URL.Path == "/fixture-status" {
-			_ = json.NewEncoder(w).Encode(map[string]int64{"writes": writes.Load()})
+			_ = json.NewEncoder(w).Encode(map[string]int64{"writes": writes.Load(), "credential_leaks": editorCredentialLeaks.Load()})
 			return
 		}
 		if strings.HasPrefix(r.URL.Path, "/api/v1/metadata/") && os.Getenv("MAPS_METADATA_FIXTURE") == "owned" {
@@ -244,6 +244,9 @@ func runNativeSavedMaps(t *testing.T, v *Validator) {
 			return
 		}
 		if strings.HasPrefix(r.URL.Path, "/api/v1/area-editor/") {
+			if r.Header.Get("Cookie") != "" || r.Header.Get("Authorization") != "" {
+				editorCredentialLeaks.Add(1)
+			}
 			editor.ServeHTTP(w, r)
 			return
 		}

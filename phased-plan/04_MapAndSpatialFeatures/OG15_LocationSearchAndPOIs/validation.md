@@ -199,7 +199,7 @@ first failures and explicit limits.
 <a id="p11-t002"></a>
 ### P11-T002 — Exact coordinate parsing is deterministic
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P11. **Work:** P11-W02. **Coverage:** R02, R28, R34, U04, U22, U34.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P11/scenarios/P11-T002/manifest.json). **Category:** boundary. **Stable milestone:** P11. **Work:** P11-W02. **Coverage:** R02, R28, R34, U04, U22, U34.
 
 **Preconditions**
 
@@ -222,7 +222,7 @@ first failures and explicit limits.
 <a id="p11-t003"></a>
 ### P11-T003 — PIN dispatch preserves leading zeros and known missing geometry
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P11. **Work:** P11-W02. **Coverage:** R07, R28, U14, U15, U22.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P11/scenarios/P11-T003/manifest.json). **Category:** data_quality. **Stable milestone:** P11. **Work:** P11-W02. **Coverage:** R07, R28, U14, U15, U22.
 
 **Preconditions**
 
@@ -429,7 +429,7 @@ first failures and explicit limits.
 <a id="p11-t012"></a>
 ### P11-T012 — Malformed and hostile search text stays bounded
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P11. **Work:** P11-W02. **Coverage:** R23, R28, U46.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P11/scenarios/P11-T012/manifest.json). **Category:** security. **Stable milestone:** P11. **Work:** P11-W02. **Coverage:** R23, R28, U46.
 
 **Preconditions**
 
@@ -452,7 +452,7 @@ first failures and explicit limits.
 <a id="p11-t013"></a>
 ### P11-T013 — Location and query privacy in logs and links
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P11. **Work:** P11-W02, P11-W05. **Coverage:** R24, R28, R34, U22, U34.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P11/scenarios/P11-T013/manifest.json). **Category:** security. **Stable milestone:** P11. **Work:** P11-W02, P11-W05. **Coverage:** R24, R28, R34, U22, U34.
 
 **Preconditions**
 
@@ -475,7 +475,7 @@ first failures and explicit limits.
 <a id="p11-t014"></a>
 ### P11-T014 — POI category and area limits are enforced
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P11. **Work:** P11-W02. **Coverage:** R22, R35, U08.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P11/scenarios/P11-T014/manifest.json). **Category:** boundary. **Stable milestone:** P11. **Work:** P11-W02. **Coverage:** R22, R35, U08.
 
 **Preconditions**
 
@@ -498,7 +498,7 @@ first failures and explicit limits.
 <a id="p11-t015"></a>
 ### P11-T015 — POI cursor pagination is stable and duplicate-free
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P11. **Work:** P11-W02. **Coverage:** R35, U06.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P11/scenarios/P11-T015/manifest.json). **Category:** concurrency. **Stable milestone:** P11. **Work:** P11-W02. **Coverage:** R35, U06.
 
 **Preconditions**
 
@@ -567,7 +567,7 @@ first failures and explicit limits.
 <a id="p11-t018"></a>
 ### P11-T018 — Nearby POI metric radius uses real units
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P11. **Work:** P11-W02, P11-W03. **Coverage:** R02, R35, U04, U06.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P11/scenarios/P11-T018/manifest.json). **Category:** boundary. **Stable milestone:** P11. **Work:** P11-W02, P11-W03. **Coverage:** R02, R35, U04, U06.
 
 **Preconditions**
 
@@ -590,7 +590,7 @@ first failures and explicit limits.
 <a id="p11-t019"></a>
 ### P11-T019 — Search result cancellation and stale response race
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P11. **Work:** P11-W05. **Coverage:** R28, R34, U34.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P11/scenarios/P11-T019/manifest.json). **Category:** concurrency. **Stable milestone:** P11. **Work:** P11-W05. **Coverage:** R28, R34, U34.
 
 **Preconditions**
 
@@ -613,7 +613,7 @@ first failures and explicit limits.
 <a id="p11-t020"></a>
 ### P11-T020 — Selected result preserves route endpoint identity
 
-**Status:** planned / not run. **Category:** happy_path. **Stable milestone:** P11. **Work:** P11-W05. **Coverage:** R16, R28, U33, U34.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P11/scenarios/P11-T020/manifest.json). **Category:** happy_path. **Stable milestone:** P11. **Work:** P11-W05. **Coverage:** R16, R28, U33, U34.
 
 **Preconditions**
 
@@ -636,7 +636,7 @@ first failures and explicit limits.
 <a id="p11-t021"></a>
 ### P11-T021 — Advanced autocomplete remains independently gated
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P11. **Work:** P11-W04, P11-W05. **Coverage:** R28, U34.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P11/scenarios/P11-T021/manifest.json). **Category:** negative. **Stable milestone:** P11. **Work:** P11-W04, P11-W05. **Coverage:** R28, U34.
 
 **Preconditions**
 
@@ -830,3 +830,11 @@ first failure are in `evidence/planning/small-agent-64-integration/20261026T0254
 Complete original scenarios below/above remain at their prior outcomes. Final
 source/canonical integrity is recorded separately; this adds no native/actual
 source/India/device/operator/production or whole-unit acceptance.
+
+## Verified functional regional continuation — 26 October 2026
+
+Nine-item local application batch verified in scope; the existing original
+acceptance checkboxes and dependencies remain unchanged. Reuse/selection, exact
+commands, source/artifact hashes and first failures are in OG07 implementation.md
+and `evidence/P13/regional-functional/20261026T081129.396771Z/report.json`.
+Source/private/India/device/operator/production and whole-unit acceptance remain open.

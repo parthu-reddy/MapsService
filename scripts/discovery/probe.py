@@ -7,9 +7,12 @@ import json
 import os
 import secrets
 import subprocess
+import sys
 import traceback
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/dev'))
+from owned_process import install_cancellation,run as owned_run
 IMAGE = 'mediagis/nominatim:5.3@sha256:71ffe5c57d253a00a1f28dc7cd5397f5e352802f9ed56366d065a20f1b43eb3a'
 
 
@@ -18,6 +21,7 @@ def sha(p):
 
 
 def main(suite="dispatch"):
+    install_cancellation()
     stamp = dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
     run = ROOT/('evidence/P11/policy-runs' if suite=='policy' else 'evidence/P11/dispatch-runs')/stamp
     runtime = ROOT/('.tools/P11/discoverypolicy' if suite=='policy' else '.tools/P11/discovery')/stamp
@@ -30,7 +34,7 @@ def main(suite="dispatch"):
     name = 'maps-discovery-'+secrets.token_hex(5)
     env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off', GOFLAGS='-mod=readonly', GOPATH=str(ROOT/'.tools/go-path'), GOCACHE=str(ROOT/'.tools/go-cache'))
     go = str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go')
-    paths = [Path(__file__), ROOT/'scripts/discovery/native.py', ROOT/'scripts/discovery/check-schema.mjs', ROOT/'contracts/openapi/discovery-candidate-v1.json', ROOT/'scripts/searchindex/native.sh', fixture, ROOT/'config/searchindex/candidate-v1.json', ROOT/'tests/fixtures/osm/config.json', ROOT/'go.mod', ROOT/'go.sum']
+    paths = [Path(__file__), ROOT/'scripts/dev/owned_process.py', ROOT/'scripts/discovery/bbox_oracle.py', ROOT/'scripts/discovery/native.py', ROOT/'scripts/discovery/check-schema.mjs', ROOT/'contracts/openapi/discovery-candidate-v1.json', ROOT/'scripts/searchindex/native.sh', fixture, ROOT/'config/searchindex/candidate-v1.json', ROOT/'tests/fixtures/osm/config.json', ROOT/'go.mod', ROOT/'go.sum']
     if suite=='policy': paths.extend([ROOT/'scripts/discoverypolicy/probe.py'])
     for folder in ['internal/discovery', 'internal/searchindex', 'cmd/maps-search-index', 'internal/ingestion', 'internal/postal', 'internal/platform/database', 'internal/platform/httpapi']:
         paths.extend(p for p in (ROOT/folder).rglob('*') if p.suffix in {'.go', '.sql'})
@@ -41,7 +45,7 @@ def main(suite="dispatch"):
     def call(label, argv, timeout=90, custom=None, required=True):
         start = dt.datetime.now(dt.timezone.utc).isoformat()
         try:
-            p = subprocess.run([str(x) for x in argv], cwd=ROOT, env=custom or env, text=True, capture_output=True, timeout=timeout)
+            p = owned_run([str(x) for x in argv], cwd=ROOT, env=custom or env, timeout=timeout)
             out, err, code = p.stdout, p.stderr, p.returncode
         except subprocess.TimeoutExpired as exc:
             out = exc.stdout or b''
@@ -82,6 +86,8 @@ def main(suite="dispatch"):
         oracle = "from geographiclib.geodesic import Geodesic;import json;print(json.dumps({'distance_m':Geodesic.WGS84.Inverse(12.98,77.6,12.981,77.601)['s12']}))"
         out, _ = call('independent-geodesic', [ROOT/'.tools/topology-oracle/bin/python', '-c', oracle])
         (acquired/'distance.json').write_text(out)
+        out,_=call('independent-bbox-areas',[ROOT/'.tools/topology-oracle/bin/python','scripts/discovery/bbox_oracle.py'])
+        (acquired/'bbox-areas.json').write_text(out)
         if suite=='policy':
             out,_=call('second-latitude-geodesic',[ROOT/'.tools/topology-oracle/bin/python','-c',"from geographiclib.geodesic import Geodesic;import json;print(json.dumps({'distance_m':Geodesic.WGS84.Inverse(28.6,77.6,28.601,77.601)['s12']}))"])
             (acquired/'second-distance.json').write_text(out)
@@ -147,6 +153,14 @@ def main(suite="dispatch"):
         if not report['inputs_unchanged']:
             report['status']='failed'
             report['errors'].append('inputs changed during run')
+        if report['status']=='passed':
+            import shutil
+            retained=run/'fixture-inputs';retained.mkdir()
+            for source in [*acquired.glob('*.json'),candidate/'manifest.json',candidate/'prepared.json']:
+                if source.is_file() and source.stat().st_size<=2_000_000:
+                    shutil.copyfile(source,retained/(source.parent.name+'-'+source.name+'.snapshot'))
+            shutil.rmtree(runtime)
+            report['successful_owned_runtime_removed']=True
         report['finished_at_utc'] = dt.datetime.now(dt.timezone.utc).isoformat()
         report['artifacts_sha256'] = {str(p.relative_to(run)):sha(p) for p in run.rglob('*') if p.is_file()}
         (run/'report.json').write_text(json.dumps(report,indent=2)+'\n')

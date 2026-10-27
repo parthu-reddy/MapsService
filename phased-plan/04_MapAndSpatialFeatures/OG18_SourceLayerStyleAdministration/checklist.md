@@ -1,9 +1,14 @@
 # OG18 — Implementation checklist
 
+**Current remaining work — reconciled 26 October 2026:** Authenticated publisher/admin UI, admitted-source publication and general operator deployment remain unfinished. Actual bounded worker dispatch/review/restart is verified; physical release retention/GC and full version acceptance remain with OG07.
+
+Checked entries describe only the work and proof scope explicitly stated. Original unchecked scenario rows still require their complete variants. The [entry-by-entry reconciliation](../../../evidence/planning/checklist-reconciliation/20261026T171641.420963Z/decisions.json) retains every prior unchecked entry and its decision; historical scope notes link to the original acceptance gates that remain open.
+
+
 **State:** P12-W04 maps/domain engineering verified; full original/authenticated/operator acceptance remains open.
 
 - [x] Read the current folder, contracts, tracker and available completed-predecessor lessons.
-- [ ] Resolve prerequisite contract, source/permission/environment gates and independent fixtures.
+- [ ] Resolve remaining full-acceptance prerequisites/gates: Authenticated publisher/admin UI, admitted-source publication and general operator deployment remain unfinished. Actual bounded worker dispatch/review/restart is verified; physical release retention/GC and full version acceptance remain with OG07.
 
 ## Verified maps/domain slice
 
@@ -13,13 +18,15 @@
 - [x] Capped jobs, eight generations, cancellation/restart/redelivery and bounded opaque rebinding review queue.
 - [x] All 15 native inventories, 15 TLS observations, real restart and current required regressions pass.
 - [x] Original sources/scenario outcomes, historical proofs, uploads and active resources preserved.
-- [ ] Actual source/admission, session/publisher UI, artifact serving and real worker/road-verifier integration.
+- [x] Wire public artifact serving, bounded native build dispatch and actual graph-review proof/catalogue integration with restart recovery. [Recorded proof](../../../evidence/P13/regional-final/20261026T091816.573472Z/report.json). [Recorded proof](../../../evidence/P13/combined-session-final/20261026T044022.160963Z/report.json).
+- [ ] Remaining: Admitted sources, authenticated session/publisher UI and general operator deployment/full original acceptance.
 
 ## Work packages
 
 - [ ] **P12-W04 — Implement source/layer/style catalogue, candidate preview, admission/publish/revert and job/rebinding review**
+  Remaining for P12-W04: Authenticated administration, admitted-source publishing and operator deployment.
   - [ ] Acceptance: Authorised lifecycle only; source rights/health/zoom/bounds visible; rejected or private candidates never become public.
-  - [ ] Retain actual invocation, versions, observed results and evidence.
+  - [x] Retain actual commands, versions, hashes, failures and results for the recorded P12-W04 engineering scope; full package acceptance remains unchecked. [Recorded proof](../../../evidence/P12/P12-W04/manifest.json).
 
 ## Primary scenario execution
 
@@ -32,11 +39,13 @@
 
 Coordinate the linked procedures in validation.md with their primary owners. Do not create a second test implementation or count one run twice.
 
+<a id="remaining-unit-acceptance"></a>
+
 ## Closeout
 
-- [ ] Review participating regressions, recovery and all applicable external gates.
-- [ ] Preserve failures and record pass/fail/blocked truthfully.
-- [ ] Update implementation progress and source milestone acceptance references.
+- [ ] Final whole-unit acceptance review: complete every original/participating regression and recovery variant and resolve all applicable external gates; verified engineering alone does not close this review.
+- [x] Preserve failed attempts and accurate pass/fail/blocked records for engineering verified to date; keep unexecuted full acceptance explicit. [Recorded proof](../../../evidence/P12/P12-W04/manifest.json).
+- [x] Update implementation/progress and acceptance references for the verified engineering to date; retain all original open package/scenario/unit gates. [Recorded proof](../../../evidence/P12/P12-W04/manifest.json).
 - [ ] After actual whole-unit completion, record observed mistakes and improvements.
 
 
@@ -63,7 +72,8 @@ See implementation.md and execution `postal_source_catalogue_review` for exact s
 - [x] Distinct 25-by-25 matrix measures 1.69 seconds on a shared read-only Linux graph volume, with every original native/path/hash check retained. Host-bind timeout/failures remain historical.
 - [x] Shared root/subpath Chromium/Firefox, current CI, eight lifecycle and five packaging cases pass.
 - [x] Reconcile 150 canonical proofs with exact earlier manifest/source bytes retained. The final integrity receipt linked in execution state controls the final metadata gate.
-- [ ] Full distributed release retention/reconstruction, complete mixed-version migration matrix, general legal/catalogue import and authenticated administration.
+- [x] Verify bounded durable publication/generation windows, named bundle reconstruction and complete bounded SDK catalogue import. [Recorded proof](../../../evidence/planning/ready-35-final/20261026T121807.927736Z/report.json).
+- [ ] Remaining: Physical deployed retention/GC/resources, full mixed-version/backfill/private-product matrix, all-source legal/topology review and authenticated administration.
 - [ ] Approved controls in matching/isochrone computation: currently explicitly unavailable when essential rules cannot be enforced.
 - [ ] Full source quality/admission, approved country coverage, DEM/coastline, national resources/builds and original/whole-unit/production acceptance.
 

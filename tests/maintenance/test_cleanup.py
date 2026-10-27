@@ -131,5 +131,37 @@ class CleanupSafety(unittest.TestCase):
         with patch.object(cleanup.subprocess,'run',return_value=subprocess.CompletedProcess([],2,'','inspection unavailable')):
             with self.assertRaises(RuntimeError):cleanup.open_files([Path('/owned/image.tar')])
 
+    def test_retained_preview_requires_fresh_exact_supervisor_and_children(self):
+        with tempfile.TemporaryDirectory(dir='/private/tmp') as folder:
+            root=Path(folder);state=root/'.tools/regional/phone-preview/state.json';state.parent.mkdir(parents=True)
+            pin=root/'config/toolchain/cloudflared.json';pin.parent.mkdir(parents=True);pin.write_text('{"version":"pinned"}')
+            row={'status':'running','supervisor_pid':1234,'application_pid':1235,'tunnel_pid':1236,'heartbeat_at':dt.datetime.now(dt.timezone.utc).isoformat()}
+            state.write_text(json.dumps(row));argv=['/usr/bin/python3','scripts/regional/phone_preview.py','serve']
+            tunnel=[str(root/'.tools/cloudflared/pinned/cloudflared'),'tunnel','--config',str(root/'.tools/regional/phone-preview/empty.yml'),'--no-autoupdate','--url','http://127.0.0.1:8840','--protocol','http2','--metrics','127.0.0.1:18840']
+            commands={1235:[str(root/'.tools/regional/phone-preview/maps-release')],1236:tunnel}
+            import shlex
+            def result(args,**kwargs):return subprocess.CompletedProcess(args,0,'1234 '+shlex.join(commands[int(args[2])])+'\n','')
+            with patch.object(cleanup.subprocess,'run',side_effect=result):
+                self.assertTrue(cleanup.non_build_process(root,argv,1234))
+                self.assertFalse(cleanup.non_build_process(root,argv))
+                self.assertFalse(cleanup.non_build_process(root,argv,9999))
+                self.assertFalse(cleanup.non_build_process(root,argv+['--build'],1234))
+                commands[1235]=['go','build','./cmd/maps-release'];self.assertFalse(cleanup.non_build_process(root,argv,1234))
+                commands[1235]=[str(root/'.tools/regional/phone-preview/maps-release')]
+                state.write_text(json.dumps({**row,'heartbeat_at':(dt.datetime.now(dt.timezone.utc)-dt.timedelta(seconds=20)).isoformat()}));self.assertFalse(cleanup.non_build_process(root,argv,1234))
+
+    def test_dashboard_job_exemption_requires_serving_child_and_current_registry(self):
+        with tempfile.TemporaryDirectory(dir='/private/tmp') as folder:
+            root=Path(folder);p=root/'.tools/work-dashboard/jobs/owned.json';p.parent.mkdir(parents=True)
+            row={'state':'running','session_id':'owned-session','instance':'a'*32,'pid':4322,'heartbeat_at':dt.datetime.now(dt.timezone.utc).isoformat()};p.write_text(json.dumps(row))
+            script='scripts/implementation/work_dashboard.py';argv=['python3',script,'job','--session-id','owned-session','--title','Retained','board','--','python3',script,'serve','--no-build']
+            import shlex
+            expected=[str(root/'.tools/work-dashboard/maps-work-dashboard'),'--root',str(root),'--port','8820']
+            with patch.object(cleanup.subprocess,'run',return_value=subprocess.CompletedProcess([],0,'4321 '+shlex.join(expected)+'\n','')):
+                self.assertTrue(cleanup.non_build_process(root,argv,4321))
+                self.assertFalse(cleanup.non_build_process(root,argv[:-1],4321))
+                self.assertFalse(cleanup.non_build_process(root,argv,9999))
+                p.write_text(json.dumps({**row,'instance':'invalid'}));self.assertFalse(cleanup.non_build_process(root,argv,4321))
+
 
 if __name__=='__main__':unittest.main()

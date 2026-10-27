@@ -4,6 +4,7 @@ from pathlib import Path
 import datetime
 import hashlib
 import io
+import shutil
 import json
 import os
 import secrets
@@ -11,6 +12,8 @@ import subprocess
 import sys
 
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/dev'))
+from owned_process import run as owned_run,install_cancellation
 
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 
@@ -22,24 +25,32 @@ def main():
     run.mkdir(parents=True);private.mkdir(parents=True,mode=0o700);fixtures.mkdir();results.mkdir()
     project='maps-relations-'+secrets.token_hex(5);client=project+'-client'
     passwords={k:secrets.token_hex(32) for k in ['operator','spatial']}
-    env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly',
+    env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly -p=2',GOMAXPROCS='2',
              GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
     for k in list(env):
         if k.startswith(('MAPS_','COMPOSE_')):env.pop(k)
     go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go')
     report=dict(started_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),commands=[],errors=[],
-                scope='Actual unmounted Go relation domain with trusted fixed-principal fixtures, a dedicated restricted runtime login and capped native PostGIS. Explicit geometries and finite release-pinned public postal IDs only. No authenticated HTTP journey, private adapters, source admission, coverage or production acceptance.',production_ready=False)
+                scope='Actual candidate TLS POST and Go relation domain with trusted fixed-principal fixtures, a dedicated restricted runtime login and capped native PostGIS. Explicit geometries and finite release-pinned public postal IDs only. Product route unmounted. No Java authenticated journey, private adapters, source admission, coverage or production acceptance.',production_ready=False)
     paths=[Path(__file__),ROOT/'scripts/postalgraph/fixtures.py',ROOT/'config/contracts/geospatial.v1.json',ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json']
     for d in ['internal/relations','internal/postalgraph','internal/postal','cmd/maps-postal-graph','internal/spatial','internal/ingestion','internal/platform/database','internal/platform/httpapi','internal/platform/server','internal/platform/readiness','cmd/maps-spatial']:
         paths += [p for p in (ROOT/d).rglob('*') if p.suffix in {'.go','.sql'}]
     paths += [ROOT/'experiments/P02/topology/fixtures.json',ROOT/'experiments/P02/topology/requirements-oracle.lock']
+    paths += [ROOT/'scripts/dev/owned_process.py']
+    sys.path.insert(0,str(ROOT/'scripts/testing'))
+    from go_closure import project_inputs
+    paths += project_inputs(ROOT,go,env,['./internal/relations'],report)
+    paths=list(dict.fromkeys(paths))
     report['inputs_sha256']={str(p.relative_to(ROOT)):sha(p) for p in paths}
+    for p in paths:
+        snapshot=run/'sources'/(str(p.relative_to(ROOT))+'.snapshot');snapshot.parent.mkdir(parents=True,exist_ok=True);snapshot.write_bytes(p.read_bytes())
+    install_cancellation()
     sources={p:sha(ROOT/p) for p in ['Self-Hosted Maps Server Prompt.md','maps-deep-research-report.md']}
     started=client_started=False
     def call(name,args,required=True,timeout=120,custom_env=None):
         start=datetime.datetime.now(datetime.timezone.utc).isoformat()
         try:
-            p=subprocess.run(args,cwd=ROOT,env=custom_env or env,text=True,capture_output=True,timeout=timeout)
+            p=owned_run(args,cwd=ROOT,env=custom_env or env,timeout=timeout,grace=10)
             out,err,code=p.stdout,p.stderr,p.returncode
         except subprocess.TimeoutExpired as e:
             out=e.stdout or '';out=out.decode() if isinstance(out,bytes) else out
@@ -81,7 +92,7 @@ def main():
         for src,dst in [(runtime/'postal.test','/postal.test'),(private,'/secrets'),(fixtures,'/fixtures')]:args+=['--mount','type=bind,src='+str(src)+',dst='+dst+',readonly']
         args+=['--mount','type=bind,src='+str(results)+',dst=/results']
         call('native-integration',args+[image,'/postal.test','-test.v','-test.run','^TestNativeRelations$','-test.timeout','140s'],timeout=155)
-        cases=['ExactCorpusBothDirectionsAndIndependentMetrics','ReleasePinnedFiniteSelectionAndCursorIsolation','ActualInclusiveVerticesPartsHolesAndCandidateBounds','CancellationStopsBlockedSQLAndRecoversCapacity','ReadOnlyRoleOfficialCacheAndUnrelatedFixturePreservation','TrustedActorAdmissionAndHTTPRouteStaysUnmounted']
+        cases=['HTTPAdmissionGrammarAndByteLimits','ExactCorpusBothDirectionsAndIndependentMetrics','ReleasePinnedFiniteSelectionAndCursorIsolation','ActualInclusiveVerticesPartsHolesAndCandidateBounds','CancellationStopsBlockedSQLAndRecoversCapacity','ReadOnlyRoleOfficialCacheAndUnrelatedFixturePreservation','TrustedActorAdmissionAndHTTPRouteStaysUnmounted']
         output=(run/'native-integration.stdout').read_text()
         if any('--- PASS: TestNativeRelations/'+c+' (' not in output for c in cases):raise ValueError('incomplete native cases')
         report['cases_passed']=cases
@@ -105,6 +116,8 @@ def main():
             if not code and owner.strip()==stamp:call('cleanup-stack',base+['down','--volumes'],required=False)
             else:report['errors'].append('owner mismatch; retained stack')
         if report['inputs_sha256']!={str(p.relative_to(ROOT)):sha(p) for p in paths}:report['errors'].append('inputs changed during run')
+        if report.get('status')=='passed' and not report['errors']:
+            shutil.rmtree(runtime);report['successful_owned_runtime_removed']=True
         report.update(finished_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),original_source_sha256=sources)
         if report['errors']:report['status']='failed'
         report['artifacts_sha256']={str(p.relative_to(run)):sha(p) for p in run.rglob('*') if p.is_file()}

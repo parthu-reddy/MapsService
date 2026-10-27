@@ -1,5 +1,10 @@
 # OG07 — Implementation checklist
 
+**Current remaining work — reconciled 26 October 2026:** Admitted-source builds/QA/change reports (W02), the full deployed application/schema/backfill/private-product rollback matrix (W05), physical artifact GC and deployment retention/storage policy, general old-engine replay, authenticated publishing/review and the complete W06 drill remain open.
+
+Checked entries describe only the work and proof scope explicitly stated. Original unchecked scenario rows still require their complete variants. The [entry-by-entry reconciliation](../../../evidence/planning/checklist-reconciliation/20261026T171641.420963Z/decisions.json) retains every prior unchecked entry and its decision; historical scope notes link to the original acceptance gates that remain open.
+
+
 ## P13-W03 configured public startup — 25 October 2026
 
 - [x] Review exact prerequisites, test bodies, source/fixture reuse and CP-001/002/004/005/006/007/009/013/014/015/017/018/020/023/026/027/028; retain exact baseline sources/proofs.
@@ -9,7 +14,8 @@
 - [x] Four live root/subpath Chromium/Firefox journeys, actual normal-process refusal/restart and 380 credential-free public ingress observations pass; preserve first failures and superseded passes.
 - [x] Existing models/focused race/compile/vet, two synthetic helper journeys, 28 foundation checks and current CI/eight lifecycle/five packaging cases pass.
 - [x] Intentional wrong-path recorder control refuses before writes; all 150 canonical hashes and tracking files remain unchanged.
-- [ ] Real-source/production activation, postal/private/identity, canonical feature/source references, distributed/operator/device/full original/whole-unit acceptance remain separate.
+- [x] Compose public selected postal data and canonical source feature references through the configured same-release host. [Recorded proof](../../../evidence/P13/public-composition-doc-repair/20261026T005919.513611Z/report.json). [Recorded proof](../../../evidence/P13/regional-final/20261026T091816.573472Z/report.json).
+- [ ] Remaining: Real-source/production admission, private identity, general distributed/operator/device/full original acceptance.
 
 Canonical and final integrity status: execution `release_startup` /
 `release_startup_final_evidence`; see the owning implementation record.
@@ -23,7 +29,8 @@ Canonical and final integrity status: execution `release_startup` /
 - [x] Two actual tiny graph builds: explicit compatible curved split acceptance, incompatible interior realignment refusal/quarantine, no partial decision and separate private-draft metadata correction.
 - [x] Recover exact original/current sections, native saved path, metadata revisions and three decisions after actual database/process restart and physical source-engine retirement; history/owner cancellation remain available.
 - [x] Preserve sixteen existing queue inventories; all 17 current native groups, focused race/compile/vet, current 192-method Go race CI, eight lifecycle and five packaging cases pass. First build/queue failures and retries remain distinct.
-- [ ] General graph enumeration, actual source admission, old-engine replay, product/authenticated reviews, distributed workers/outbox/catalogue verifier/retention, full original/source/India/operator/device/production/whole-unit acceptance remain separate.
+- [x] Verify bounded complete SDK graph enumeration/import, tiny native graph review and distributed job claim/generation/restart fences. [Recorded proof](../../../evidence/planning/ready-35-final/20261026T121807.927736Z/report.json). [Recorded proof](../../../evidence/P13/native-upgrade-final-checks/20261025T064804.593047Z/report.json). [Recorded proof](../../../evidence/P13/combined-session-final/20261026T044022.160963Z/report.json).
+- [ ] Remaining: All-source/national topology, old-engine replay, source admission, authenticated reviews and deployed retention/operator/full original acceptance.
 
 Canonical/final status: execution `native_graph_upgrade` /
 `native_graph_upgrade_final_evidence`; see the owning implementation record.
@@ -38,7 +45,8 @@ Canonical/final status: execution `native_graph_upgrade` /
 - [x] Wrong-path recording control refuses without changing any of the 150 canonical proofs; preserve prior sources, original scenario states, uploads and resources.
 - [x] Canonical recording publishes 98 reviewed continuations with all 150 originals retained; current runtime/source/report closures pass.
 - [x] Independent final plan/execution/contracts/doctor, all 150 canonical closures and original/runtime/upload/scenario/resource preservation pass; see `release_workspace_live_final_evidence`.
-- [ ] Default activation, postal/private/identity, source/India/distributed/operator/device/production and full original/whole-unit acceptance.
+- [x] Mount and verify the normal configured public regional startup and selected postal composition. [Recorded proof](../../../evidence/P13/startup-recording/20261025T083123.781718Z/report.json). [Recorded proof](../../../evidence/P13/regional-final/20261026T091816.573472Z/report.json). [Recorded proof](../../../evidence/P13/public-composition-doc-repair/20261026T005919.513611Z/report.json).
+- [ ] Remaining: Production/source admission, private identity, general distributed/operator/device and full original acceptance.
 
 
 ## P13-W03 historical proof reconciliation — 25 October 2026
@@ -47,7 +55,8 @@ Canonical/final status: execution `native_graph_upgrade` /
 - [x] Recheck exact current graph/native/shared report closures; record 98 continuations covering 534 stale references without changing original outcomes, dependencies, commands or historical fixture architecture.
 - [x] Retain a 156.166-second no-write preparation, corrected syntax failure and wrong-hash refusal with all 150 canonical hashes unchanged before the passing 207.109-second recording.
 - [x] Independent all 150 proof closures, execution, 12 existing verifier contracts, plan/contracts/doctor and final preservation gates pass; final documentation/state checks retain their own receipt.
-- [ ] Live native workspace rendering; the prior planning-guard timeout and full original/source/India/distributed/operator/device/production/whole-unit acceptance remain open.
+- [x] Verify live native workspace rendering and later successful planning/integrity checks; retain the earlier guard timeout as historical failure. [Recorded proof](../../../evidence/P13/live-workspace-recording/20261025T051815.012923Z/report.json). [Recorded proof](../../../evidence/planning/ready-35-final/20261026T121807.927736Z/report.json).
+- [ ] Remaining: Full original/source/India/private identity/deployed distributed/operator/device/production and whole-unit acceptance.
 
 ## P13-W03 graph-adapter review correction — 25 October 2026
 
@@ -56,7 +65,8 @@ Canonical/final status: execution `native_graph_upgrade` /
 - [x] Retain initial pass, intentional correlation failure and final attempt separately. Trusted coordinator IDs correlate readiness and pinned/direct operations without caller headers or raw native errors.
 - [x] Final 28 focused race methods, native three-adapter composition/90-case certificate, 191 ordinary Go race methods, eight lifecycle and five packaging cases pass at `evidence/P13/graph-review-fix-runs/20261025T035928.220583Z/report.json`.
 - [x] Historical canonical source integrity is reconciled by the separately recorded current continuation above.
-- [ ] Live workspace rendering and full original/source/India/distributed/operator/device/production/whole-unit gates remain open.
+- [x] Verify live same-pin native graph/tile/search workspace rendering. [Recorded proof](../../../evidence/P13/live-workspace-recording/20261025T051815.012923Z/report.json).
+- [ ] Remaining: Full original/source/India/private/deployed distributed/operator/device/production and whole-unit gates.
 
 ## P13-W03 bounded public graph adapter — 25 October 2026
 
@@ -65,7 +75,8 @@ Canonical/final status: execution `native_graph_upgrade` /
 - [x] Preserve the incompatible-PostGIS-platform setup failure and missing-direct-test-content-type failure, correct their observed runner/test causes, then pass the fresh owned native fixture (90 profile-corpus cases plus the adapter subtest).
 - [x] Compose the verified graph backend with actual retained tile and search adapters under one immutable release-pool pin; exercise context, TileJSON, search, capabilities and directions, then reject all three services after admission revocation. Preserve the setup/topology/handler first failures and final owned native evidence.
 - [x] Render the live three-adapter set through the opt-in workspace; see the separately scoped current evidence above.
-- [ ] Default activation, postal/private composition, source/India/product and whole-unit gates remain open.
+- [x] Mount the configured public workspace and selected same-pin postal/canonical detail composition. [Recorded proof](../../../evidence/P13/startup-recording/20261025T083123.781718Z/report.json). [Recorded proof](../../../evidence/P13/public-composition-doc-repair/20261026T005919.513611Z/report.json).
+- [ ] Remaining: Production/admitted-source activation and private identity/publisher product acceptance.
 
 ## P13-W03 opt-in main public workspace — 25 October 2026
 
@@ -75,7 +86,8 @@ Canonical/final status: execution `native_graph_upgrade` /
 - [x] Eight selected Chromium/Firefox root/subpath workspace journeys pass, with independent 676-request credential checks; four existing standalone Chromium journeys and the existing selected style/retry journey pass.
 - [x] Current 22 public models, three native tile inventories/root/subpath, 183 Go race methods, eight lifecycle and five packaging gates pass. Retain first failures and retries.
 - [x] Preserve original scenario/dependency states and predecessor source evidence; canonical/final status is linked by `release_workspace` / `release_workspace_final_evidence`.
-- [ ] Combined live native graph/tile/search rendering, default activation, postal/private composition, identity, distributed recovery and original/source/India/operator/device/production/whole-unit acceptance.
+- [x] Verify combined live native graph/tile/search rendering, public startup and selected postal composition. [Recorded proof](../../../evidence/P13/live-workspace-recording/20261025T051815.012923Z/report.json). [Recorded proof](../../../evidence/P13/public-composition-doc-repair/20261026T005919.513611Z/report.json). [Recorded proof](../../../evidence/P13/regional-final/20261026T091816.573472Z/report.json).
+- [ ] Remaining: Private identity, admitted production, general deployed distributed recovery and source/India/operator/device/full original acceptance.
 
 
 ## P13-W03 live release-context readiness — 25 October 2026
@@ -85,7 +97,8 @@ Canonical/final status: execution `native_graph_upgrade` /
 - [x] Verify ten fault-table cases, separate deadline/drain barriers, correlated safe cause logs and actual G1/G2 probes/routes through controlled transport outage/recovery.
 - [x] Four existing Chromium root/subpath client journeys, current 183-method Go race CI, eight lifecycle and five packaging gates pass; retain sandbox launch failure and superseded pre-refinement passes separately.
 - [x] Record the scoped continuation with preserved predecessor proofs and unchanged original scenario/dependency states; current canonical/final status is linked by `release_readiness` / `release_readiness_final_evidence` in execution state.
-- [ ] Main public-client map/search/route composition and product mounting; full original/source/India/distributed/operator/device/production and whole-unit acceptance.
+- [x] Mount public map/search/directions through the normal regional Go server/browser workspace. [Recorded proof](../../../evidence/P13/regional-final/20261026T091816.573472Z/report.json).
+- [ ] Remaining: Full original/source/India/private product/deployed distributed/operator/device acceptance.
 
 
 ## P13-W03 public tile transport — 25 October 2026
@@ -95,13 +108,14 @@ Canonical/final status: execution `native_graph_upgrade` /
 - [x] Extend the existing pool HTTP and native tile-chain tests, retaining all 29 exact native tile comparisons per pin at root/subpath, all three native adapter inventories, 17 affected race methods and safe correlated privacy diagnostics.
 - [x] Four existing Chromium release-pool client journeys at root/subpath and current 180-method Go race CI, eight lifecycle and five packaging gates pass. Preserve the first launch failure/76 artifact-build files separately from unchanged permitted-host retries.
 - [x] Preserve historical proof versions and record the bounded continuation; canonical/final status is linked from execution state by `release_transport` / `release_transport_final_evidence`.
-- [ ] Main product map/search/route composition and release readiness, source/India/distributed/device/operator/full original/production and whole-unit acceptance remain open.
+- [x] Verify main public map/search/route composition and same-release readiness/outage/recovery. [Recorded proof](../../../evidence/P13/regional-final/20261026T091816.573472Z/report.json). [Recorded proof](../../../evidence/planning/ready-35-final/20261026T121807.927736Z/report.json).
+- [ ] Remaining: Admitted sources, India-wide scope, private identity, general deployment/operator/device/full original and production acceptance.
 
 
 **State:** P13-W01 unmounted domain and P13-W03 coordinator/client and P13-W04 graph-upgrade queue/P13-W05 upgrade validation engineering verified; full original/source/operator/product acceptance remains open.
 
 - [x] Read the current folder, contracts, tracker and available completed-predecessor lessons.
-- [ ] Resolve prerequisite contract, source/permission/environment gates and independent fixtures.
+- [ ] Resolve remaining full-acceptance prerequisites/gates: Admitted-source builds/QA/change reports (W02), the full deployed application/schema/backfill/private-product rollback matrix (W05), physical artifact GC and deployment retention/storage policy, general old-engine replay, authenticated publishing/review and the complete W06 drill remain open.
 
 ## Verified P13-W01 engineering slice
 
@@ -112,8 +126,10 @@ Canonical/final status: execution `native_graph_upgrade` /
 - [x] Sixteen native inventories, schema checks, interruption and real DB/process restart.
 - [x] Current required regressions and 70 fresh foundation browser checks; feature UI unchanged.
 - [x] Preserve sources/scenario outcomes, active resources/releases, historical proofs and failures.
-- [ ] Actual source/component adapters/native decoding, product identity/publisher mounting and full original scenarios.
-- [ ] Full native/product pools/client integration, builds/rebinding, rolling upgrades, distributed retention and full drills in W02–W06.
+- [x] Verify bounded native graph/tile/search adapters and decoding, selected postal/source-detail adapters and normal public serving. [Recorded proof](../../../evidence/P13/public-composition-doc-repair/20261026T005919.513611Z/report.json). [Recorded proof](../../../evidence/P13/regional-final/20261026T091816.573472Z/report.json).
+- [ ] Remaining: Admitted-source quality/rights and authenticated publisher/product mounting plus all original scenarios.
+- [x] Verify bounded native pools/client composition, actual tiny rebinding and durable publication/bundle reconstruction. [Recorded proof](../../../evidence/planning/ready-35-final/20261026T121807.927736Z/report.json). [Recorded proof](../../../evidence/P13/native-upgrade-final-checks/20261025T064804.593047Z/report.json).
+- [ ] Remaining: Complete deployed rolling-upgrade/backfill/rollback matrix, physical retention/GC, admitted-source W02 and full W06 drill.
 
 ## Verified P13-W03 engineering slice
 
@@ -127,8 +143,9 @@ Canonical/final status: execution `native_graph_upgrade` /
 - [x] Additive bounded native public-tile adapter with exact descriptor/payload/URL binding and root/subpath switch proof; see [independent record](implementation.md#p13-w03-public-tile-adapter--23-october-2026).
 - [x] Additive bounded public search adapter: exact sealed-index/read-model descriptor binding, actual native root/subpath switches and independent database/process byte recovery; see [independent record](implementation.md#p13-w03-public-search-adapter--23-october-2026).
 - [x] Additive bounded public graph adapter: canonical graph/profile/coverage/gate roots and live candidate rechecks, with actual Valhalla/PostGIS/profile-corpus directions; see [independent record](implementation.md#p13-w03-bounded-public-graph-adapter-preflight--25-october-2026).
-- [ ] Remaining native artifact/namespace/transport composition, main-product client/identity mounting and distributed retention/reconstruction.
-- [ ] Full original scenarios, real source/India/operator/physical-device and production acceptance.
+- [x] Verify native asset/namespace/transport composition, public-client mounting and durable named bundle reconstruction. [Recorded proof](../../../evidence/planning/ready-35-final/20261026T121807.927736Z/report.json). [Recorded proof](../../../evidence/P13/regional-final/20261026T091816.573472Z/report.json).
+- [ ] Remaining: Authenticated private-product mounting and actual deployed physical storage/retention/GC policy and resources.
+- Historical scope limit: Full original scenarios, real source/India/operator/physical-device and production acceptance. Current remaining acceptance is tracked in the [final unit review](#remaining-unit-acceptance); this note is not another unfinished task.
 
 ## Verified P13-W04 engineering slice
 
@@ -140,8 +157,10 @@ Canonical/final status: execution `native_graph_upgrade` /
 - [x] Generation/delegation/quota/cancellation boundaries and current per-subject ACLs.
 - [x] Sixteen native inventories/schema and actual database/process restart.
 - [x] Required current regressions/CI, seventy foundation browser checks and proof preservation.
-- [ ] Actual native catalogue/retirement/replay and source admission adapters.
-- [ ] Product identity/rendered reviews, distributed workers/catalogue verifier/retention and full original acceptance.
+- [x] Verify tiny actual native G1/G2 catalogue/review/history recovery after physical old-engine retirement. [Recorded proof](../../../evidence/P13/native-upgrade-final-checks/20261025T064804.593047Z/report.json).
+- [ ] Remaining: General old-engine replay and admitted actual-source adapters/reviewer acceptance.
+- [x] Verify bounded distributed worker claims, deterministic review receipts, current generation fences and actual restart replay. [Recorded proof](../../../evidence/P13/combined-session-final/20261026T044022.160963Z/report.json). [Recorded proof](../../../evidence/planning/ready-35-final/20261026T121807.927736Z/report.json).
+- [ ] Remaining: Authenticated rendered product reviews and general operator catalogue/retention deployment plus full original acceptance.
 
 ## Verified P13-W05 validation engineering slice
 
@@ -152,27 +171,34 @@ Canonical/final status: execution `native_graph_upgrade` /
 - [x] Actual area/metadata/saved-route stores and all 55 user tables retain acknowledged state through synthetic release rollback.
 - [x] Real database/process restart checks both rehearsal and actual user-domain state, selected path and revoked access.
 - [x] Current database/release native, CI/lifecycle and packaging; exact historical browser evidence, first failures and previous proofs retained.
-- [ ] Actual prior/current product binaries, full API/browser version matrix and production startup/contract gates.
+- [x] Verify actual prior/current public binaries and exact browser bundles at root/subpath. [Recorded proof](../../../evidence/planning/ready-35-final/20261026T121807.927736Z/report.json).
+- [ ] Remaining: Full deployed application/schema/backfill/private-product compatibility/rollback matrix and production startup/contract/operator gates.
 - [ ] Distributed inventory/draining, large backfills, full original/source/India/operator/device and production acceptance.
 
 ## Work packages
 
 - [ ] **P13-W01 — Implement compatible release-set manifest and atomic active pointer**
+  Remaining for P13-W01: Actual source/quality/geography admission and production publication.
   - [ ] Acceptance: Mixed incompatible postal/adjacency/graph/style combinations cannot activate.
-  - [ ] Retain actual invocation, versions, observed results and evidence.
+  - [x] Retain actual commands, versions, hashes, failures and results for the recorded P13-W01 engineering scope; full package acceptance remains unchecked. [Recorded proof](../../../evidence/P13/P13-W01/manifest.json).
 - [ ] **P13-W02 — Automate candidate builds, QA, freshness checks and source-change reports**
+  Remaining for P13-W02: Admitted-source build/QA/freshness/reporting unstarted; exact P04-W06 prerequisite unsatisfied; no new override.
   - [ ] Acceptance: Failed/new malformed source never replaces known-good data.
   - [ ] Retain actual invocation, versions, observed results and evidence.
 - [ ] **P13-W03 — Implement blue/green graph/tile/search pools and client release pinning**
+  Remaining for P13-W03: Physical artifact GC/deployed routing/storage/resources, source/operator/full acceptance.
   - [ ] Acceptance: In-flight requests and old browser sessions remain on compatible assets.
-  - [ ] Retain actual invocation, versions, observed results and evidence.
+  - [x] Retain actual commands, versions, hashes, failures and results for the recorded P13-W03 engineering scope; full package acceptance remains unchecked. [Recorded proof](../../../evidence/P13/P13-W03/manifest.json).
 - [ ] **P13-W04 — Implement section/path rebinding and review queue for graph upgrades**
+  Remaining for P13-W04: Authenticated review and broader operator/source/admission acceptance.
   - [ ] Acceptance: Changed geometry does not silently move metadata; record availability explicit.
-  - [ ] Retain actual invocation, versions, observed results and evidence.
+  - [x] Retain actual commands, versions, hashes, failures and results for the recorded P13-W04 engineering scope; full package acceptance remains unchecked. [Recorded proof](../../../evidence/P13/P13-W04/manifest.json).
 - [ ] **P13-W05 — Add expand/migrate/contract database upgrade and application rollback tests**
+  Remaining for P13-W05: Complete deployed version/backfill/private-product/rollback matrix and operator resources remain open.
   - [ ] Acceptance: Old/new application overlap safe; user data retained through data rollback.
-  - [ ] Retain actual invocation, versions, observed results and evidence.
+  - [x] Retain actual commands, versions, hashes, failures and results for the recorded P13-W05 engineering scope; full package acceptance remains unchecked. [Recorded proof](../../../evidence/P13/P13-W05/manifest.json).
 - [ ] **P13-W06 — Execute update, bad-release rejection and rollback drill**
+  Remaining for P13-W06: Full drill unexecuted; P13-W02 lacks source prerequisite and native release/upgrade gaps remain in W03-W05.
   - [ ] Acceptance: Actual timings/artifact IDs captured; old assets retained for tested recovery window.
   - [ ] Retain actual invocation, versions, observed results and evidence.
 
@@ -211,18 +237,20 @@ Canonical/final status: execution `native_graph_upgrade` /
 
 Coordinate the linked procedures in validation.md with their primary owners. Do not create a second test implementation or count one run twice.
 
+<a id="remaining-unit-acceptance"></a>
+
 ## Closeout
 
-- [ ] Review participating regressions, recovery and all applicable external gates.
-- [ ] Preserve failures and record pass/fail/blocked truthfully.
-- [ ] Update implementation progress and source milestone acceptance references.
+- [ ] Final whole-unit acceptance review: complete every original/participating regression and recovery variant and resolve all applicable external gates; verified engineering alone does not close this review.
+- [x] Preserve failed attempts and accurate pass/fail/blocked records for engineering verified to date; keep unexecuted full acceptance explicit. [Recorded proof](../../../evidence/P13/P13-W01/manifest.json). [Recorded proof](../../../evidence/P13/P13-W03/manifest.json).
+- [x] Update implementation/progress and acceptance references for the verified engineering to date; retain all original open package/scenario/unit gates. [Recorded proof](../../../evidence/P13/P13-W01/manifest.json). [Recorded proof](../../../evidence/P13/P13-W03/manifest.json).
 - [ ] After actual whole-unit completion, record observed mistakes and improvements.
 
 ## 23 October maps completion review
 
 - [x] Review remaining maps implementation against current source and exact scoped proofs; retain original package/scenario acceptance.
 - [x] Select P10-W02 native catalogue/curve/fraction bridge with exact P10-W01/P02-W05/P09-W04 prerequisites; keep identity deferred.
-- [ ] Implement and verify that native bridge before treating rendered selection/native enrichment as complete.
+- [x] Implement and verify the bounded native curve/fraction catalogue bridge and rendered selection/native enrichment; keep larger/source/private/full original acceptance open. [Recorded proof](../../../evidence/planning/ready-35-final/20261026T121807.927736Z/report.json).
 
 
 ## Public postal/canonical-feature composition — 26 October 2026
@@ -243,7 +271,7 @@ The normal configured public process now binds the bounded postal read model and
 - [x] Actual catalogue consumer of complete graph reviews; current fences before effects/replay and held locks.
 - [x] Eleven postal/eighteen graph native inventories, exact catalogue restart recovery and shared regressions pass.
 - [x] Eighteen original uploads preserved; failed runs and unchanged original acceptance retained.
-- [ ] Source admission, approved coverage, national/India/cartographic and production gates.
+- Historical scope limit: Source admission, approved coverage, national/India/cartographic and production gates. Current remaining acceptance is tracked in the [final unit review](#remaining-unit-acceptance); this note is not another unfinished task.
 - [ ] Authenticated publisher UI, external workers and full original/whole-unit acceptance.
 
 See implementation.md and execution `postal_source_catalogue_review` for exact scope and final evidence.
@@ -253,7 +281,7 @@ See implementation.md and execution `postal_source_catalogue_review` for exact s
 
 - [x] Review the applicable small-job assertions/contracts and primary corrections; preserve submitted patches and first failure.
 - [x] Pass current combined models, affected root/subpath Chromium/Firefox workspace and one shared CI/lifecycle/packaging selection.
-- [ ] Whole-unit/full-original/source/India/device/operator/production acceptance remains separate.
+- Historical scope limit: Whole-unit/full-original/source/India/device/operator/production acceptance remains separate. Current remaining acceptance is tracked in the [final unit review](#remaining-unit-acceptance); this note is not another unfinished task.
 
 
 ## Combined worker/control/analysis batch — 26 October 2026
@@ -266,8 +294,50 @@ See implementation.md and execution `postal_source_catalogue_review` for exact s
 - [x] Distinct 25-by-25 matrix measures 1.69 seconds on a shared read-only Linux graph volume, with every original native/path/hash check retained. Host-bind timeout/failures remain historical.
 - [x] Shared root/subpath Chromium/Firefox, current CI, eight lifecycle and five packaging cases pass.
 - [x] Reconcile 150 canonical proofs with exact earlier manifest/source bytes retained. The final integrity receipt linked in execution state controls the final metadata gate.
-- [ ] Full distributed release retention/reconstruction, complete mixed-version migration matrix, general legal/catalogue import and authenticated administration.
+- [x] Verify bounded durable publication/generation windows, named bundle reconstruction and complete bounded SDK catalogue import. [Recorded proof](../../../evidence/planning/ready-35-final/20261026T121807.927736Z/report.json).
+- [ ] Remaining: Physical deployed retention/GC/resources, full mixed-version/backfill/private-product matrix, all-source legal/topology review and authenticated administration.
 - [ ] Approved controls in matching/isochrone computation: currently explicitly unavailable when essential rules cannot be enforced.
 - [ ] Full source quality/admission, approved country coverage, DEM/coastline, national resources/builds and original/whole-unit/production acceptance.
 
 Native aggregate: `evidence/P13/combined-integration-runs/20261026T042849.422181Z/report.json`. This is engineering evidence; original scenario/package statuses are unchanged.
+
+## Verified functional regional continuation — 26 October 2026
+
+Nine-item local application batch verified in scope; the existing original
+acceptance checkboxes and dependencies remain unchanged. Reuse/selection, exact
+commands, source/artifact hashes and first failures are in OG07 implementation.md
+and `evidence/P13/regional-functional/20261026T081129.396771Z/report.json`.
+Source/private/India/device/operator/production and whole-unit acceptance remain open.
+
+## Nine-item functional regional batch closeout
+
+- [x] Normal regional development startup through maps-release and the ordinary browser build.
+- [x] Real tiles, streets/dark styles, pinned local assets, attribution and exact camera bounds.
+- [x] Native regional search with source-backed place/address records and honest unknown fields.
+- [x] Four supported development travel modes, exact native/source/path guards and coverage failures.
+- [x] Rendered search-to-route, ordered waypoint editing, cancellation and verified service recovery.
+- [x] Stable original OSM tile identities and canonical source feature/POI inspection.
+- [x] Selected postal boundary/directory data with incomplete-dataset states and no fabricated neighbours.
+- [x] Owned start/stop/status/restart, persistent artifacts and actual service outage recovery.
+- [x] Complete bounded native/HTTP/source/browser verification, first failures and exact evidence retained.
+- Historical scope limit: Source/India/national/device/operator/production and full original/whole-unit acceptance remain open. Current remaining acceptance is tracked in the [final unit review](#remaining-unit-acceptance); this note is not another unfinished task.
+
+Current full functional proof: `evidence/P13/regional-functional/20261026T090727.498251Z/report.json`.
+Final shared/cleanup/canonical integrity is controlled by execution `regional_functional_batch.final_evidence`.
+
+
+## 26 October durable retention supporting proof
+
+- [x] Verify named active/prepared/retained bundles, durable publication/generation
+  windows, actual restart, strict expiry/readmission/revert and four old-service pins.
+- [x] Preserve first compiler/sandbox failures and the independent old-source
+  regression. Current root/subpath reports: `20261026T103225.170762Z` and
+  `20261026T103500.488571Z` under `evidence/P13/release-composition-runs/`.
+- [ ] Physical artifact GC, operator deployment/retention/resources, source/India,
+  authenticated private journeys and full original/whole-unit acceptance.
+
+- [x] Verify atomic retirement/publication ordering, zero-effect cancellation,
+  durable restart/expiry and actual prior/current API/browser bytes at root and
+  subpath; final reports `20261026T120350.346713Z` and `20261026T120821.847431Z`.
+- [ ] Complete original P13-W05 deployed version/schema/backfill/private-product
+  and operator matrix after the documented independent operator inputs arrive.

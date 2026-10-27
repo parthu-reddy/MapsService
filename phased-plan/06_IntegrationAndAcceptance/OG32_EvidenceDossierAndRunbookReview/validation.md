@@ -122,7 +122,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="xc-t024"></a>
 ### XC-T024 — Lessons cannot be fabricated during planning
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P15. **Work:** P00-W05, P03-W01, P15-W07. **Coverage:** R25, U47.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P15/scenarios/XC-T024/manifest.json). **Category:** negative. **Stable milestone:** P15. **Work:** P00-W05, P03-W01, P15-W07. **Coverage:** R25, U47.
 
 **Preconditions**
 

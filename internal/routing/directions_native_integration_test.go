@@ -65,6 +65,7 @@ func TestNativeDirections(t *testing.T) {
 	}()
 	var sequence atomic.Int32
 	var delayNext atomic.Bool
+	var stopNext atomic.Bool
 	var holding atomic.Bool
 	var cancelled atomic.Int32
 	var apiCancelled atomic.Int32
@@ -79,7 +80,25 @@ func TestNativeDirections(t *testing.T) {
 			case <-r.Context().Done():
 				cancelled.Add(1)
 				return
-			case <-time.After(3 * time.Second):
+			case <-time.After(30 * time.Second):
+			}
+		}
+
+		if r.URL.Path == "/route" && bytes.Contains(body, []byte(`"alternates"`)) && stopNext.Swap(false) {
+			if err := os.WriteFile("/results/engine-down.request", []byte("owned in-flight route reached native proxy"), 0600); err != nil {
+				w.WriteHeader(503)
+				return
+			}
+			deadline := time.Now().Add(10 * time.Second)
+			for {
+				if _, err := os.Stat("/results/engine-down.done"); err == nil {
+					break
+				}
+				if time.Now().After(deadline) || r.Context().Err() != nil {
+					w.WriteHeader(503)
+					return
+				}
+				time.Sleep(10 * time.Millisecond)
 			}
 		}
 
@@ -308,11 +327,59 @@ func TestNativeDirections(t *testing.T) {
 			}
 		}
 
+		request(t, []routinggraph.Point{{Lon: 77.592, Lat: 12.97}, {Lon: 77.608, Lat: 12.97}}, "transit", 422)
+		var unavailable httpapi.ErrorEnvelope
+		_ = json.Unmarshal(rows[len(rows)-1]["body"].(json.RawMessage), &unavailable)
+		if unavailable.Error.Code != "CAPABILITY_UNAVAILABLE" {
+			t.Fatal(unavailable)
+		}
 		request(t, []routinggraph.Point{{Lon: 77.592, Lat: 12.97}, {Lon: 77.592, Lat: 12.97}}, "car", 422)
 		request(t, []routinggraph.Point{{Lon: 77.592, Lat: 12.97}, {Lon: 77.59201, Lat: 12.97}}, "car", 422)
 		request(t, []routinggraph.Point{{Lon: 77.59201, Lat: 12.97}, {Lon: 77.592, Lat: 12.97}}, "car", 422)
 		request(t, []routinggraph.Point{{Lon: 77.5925, Lat: 12.97}, {Lon: 77.592, Lat: 12.97}}, "car", 422)
 		request(t, []routinggraph.Point{{Lon: 0, Lat: 0}, {Lon: 77.592, Lat: 12.97}}, "car", 422)
+	})
+	t.Run("NativeTimeoutEngineStopAndRecovery", func(t *testing.T) {
+		points := []routinggraph.Point{{Lon: 77.592, Lat: 12.97}, {Lon: 77.608, Lat: 12.97}}
+		delayNext.Store(true)
+		start := time.Now()
+		request(t, points, "car", 503)
+		var failure httpapi.ErrorEnvelope
+		_ = json.Unmarshal(rows[len(rows)-1]["body"].(json.RawMessage), &failure)
+		if failure.Error.Code != "GRAPH_UNAVAILABLE" || time.Since(start) > 7*time.Second {
+			t.Fatal("timeout classification/budget", failure, time.Since(start))
+		}
+		deadline := time.Now().Add(time.Second)
+		for holding.Load() && time.Now().Before(deadline) {
+			time.Sleep(10 * time.Millisecond)
+		}
+		if holding.Load() {
+			t.Fatal("timed-out native work retained")
+		}
+		request(t, points, "car", 200)
+		stopNext.Store(true)
+		request(t, points, "car", 503)
+		_ = json.Unmarshal(rows[len(rows)-1]["body"].(json.RawMessage), &failure)
+		if failure.Error.Code != "GRAPH_UNAVAILABLE" {
+			t.Fatal("stopped engine misclassified", failure)
+		}
+		if err := os.WriteFile("/results/engine-up.request", []byte("restore owned fixture"), 0600); err != nil {
+			t.Fatal(err)
+		}
+		deadline = time.Now().Add(12 * time.Second)
+		for {
+			if _, err := os.Stat("/results/engine-up.done"); err == nil {
+				break
+			}
+			if time.Now().After(deadline) {
+				t.Fatal("native restart deadline")
+			}
+			time.Sleep(20 * time.Millisecond)
+		}
+		if _, err := lease.Check(ctx); err != nil {
+			t.Fatal("recovered graph readiness", err)
+		}
+		request(t, points, "car", 200)
 	})
 	t.Run("LiveNativeSelectionSaveHTTPAndNameOnlyEdit", func(t *testing.T) {
 		set := request(t, []routinggraph.Point{{Lon: 77.602, Lat: 13.11}, {Lon: 77.638, Lat: 13.11}}, "car", 200)

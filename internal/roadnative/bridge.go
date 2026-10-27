@@ -12,6 +12,7 @@ import (
 	"sort"
 
 	"mapsservice.local/maps/internal/roads"
+	"mapsservice.local/maps/internal/routingcontrols"
 	"mapsservice.local/maps/internal/routinggraph"
 )
 
@@ -45,6 +46,53 @@ func Import(ctx context.Context, l routinggraph.Lease, opt routinggraph.ProfileO
 	}
 	graph, profile, source, edges := evidence.Values()
 	return build(graph, profile, source, edges, groups)
+}
+
+// ImportInventory joins explicit operator road groups to a complete offline SDK
+// inventory. Sampling is unnecessary; profile legality remains a separate gate.
+// Neither native access masks nor OSM ways/names assign a durable road identity.
+func ImportInventory(ctx context.Context, l routinggraph.Lease, opt routinggraph.ProfileOptions, raw []byte, seal routinggraph.RoadInventorySeal, groups []Group) (*Bridge, error) {
+	if len(groups) == 0 || len(groups) > roads.MaxSpans/2 {
+		return nil, roads.ErrInput
+	}
+	evidence, err := l.InspectRoadInventory(ctx, raw, seal)
+	if err != nil {
+		return nil, err
+	}
+	graph, _, source, edges := evidence.Values()
+	profile, err := opt.Release(graph)
+	if err != nil {
+		return nil, err
+	}
+	return build(graph, profile, source, edges, groups)
+}
+
+// InventoryCompiler constructs the existing compiler from exact native/source
+// eligibility, instead of an independently authored legality map. Support still
+// comes from the trusted pinned engine capability proof. No rule is approved or
+// made public; unknown restrictions retain the compiler's fail-closed behavior.
+func InventoryCompiler(ctx context.Context, l routinggraph.Lease, opt routinggraph.ProfileOptions, raw []byte, seal routinggraph.RoadInventorySeal, groups []Group, support routingcontrols.Support) (*Bridge, *routingcontrols.Compiler, error) {
+	if len(groups) == 0 || len(groups) > roads.MaxSpans/2 {
+		return nil, nil, roads.ErrInput
+	}
+	evidence, err := l.InspectRoadInventory(ctx, raw, seal)
+	if err != nil {
+		return nil, nil, err
+	}
+	graph, _, source, edges := evidence.Values()
+	profile, err := opt.Release(graph)
+	if err != nil {
+		return nil, nil, err
+	}
+	bridge, err := build(graph, profile, source, edges, groups)
+	if err != nil {
+		return nil, nil, err
+	}
+	compiler, err := routingcontrols.NewCompiler(bridge.Catalog(), support, evidence.PreferenceLegality())
+	if err != nil {
+		return nil, nil, err
+	}
+	return bridge, compiler, nil
 }
 func build(graph, profile, source string, native []routinggraph.NativeRoadEdge, groups []Group) (*Bridge, error) {
 	found := map[string]routinggraph.NativeRoadEdge{}

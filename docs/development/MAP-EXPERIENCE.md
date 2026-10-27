@@ -67,3 +67,17 @@ It retains full-page and viewport/inspector screenshots plus before/after DOM
 metrics against that exact built client. It is a selective supplemental capture,
 not a new full browser inventory. Do not substitute a transient full-page image
 for a verified ready-state viewport or assert a resize cause without evidence.
+
+
+## Bounded regional location
+
+The regional client checks an accepted one-shot fix against the configured map
+bounds before creating its marker or moving the camera. An outside fix displays
+a coverage message and leaves browsing usable; it still pauses sharing and
+persistence. The check does not remove maxBounds or pretend wider tiles exist.
+`python3 scripts/regional/verify_phone_preview.py --location --local` reuses the five
+existing browser profiles on the same local web build with owned sensor positions, visible marker
+geometry, four outside edges, manual browsing and privacy assertions.
+
+Omit --local for the actual temporary HTTPS origin. Receipts label the hosting
+path separately; local sensor/emulation proof does not certify tunnel uptime.

@@ -588,3 +588,68 @@ J49/J64 implementation findings resolved, J63 correspondence verified and J62
 already covered. Final canonical closure/metadata outcome is in the same run
 folder and execution `small_agent_64_integration`. Unit/full-original acceptance
 remains open; no whole-unit lessons file is due.
+
+## Functional regional application continuation — 26 October 2026
+
+Participating feature work is verified only within the nine-item local Bengaluru
+batch. The normal Go server/ordinary workspace uses real regional source data,
+exact pins and honest missing/unavailable states. Full original/source/India/device/
+identity/operator/production and whole-unit gates remain open.
+
+See OG07 implementation.md, `docs/development/REGIONAL-FUNCTIONAL-BATCH.md` and
+`evidence/P13/regional-functional/20261026T081129.396771Z/report.json` for exact
+commands, existing coverage/reuse, 12 native source canaries, four rendered
+Chromium/Firefox root/subpath cells, restart/outage proof and retained failures.
+Applied CP-001/002/006/009/012/013/018/023/026/027/028/030/031/033.
+
+
+## Checklist reconciliation — 26 October 2026
+
+Direct user request: mark completed checklist steps and state actual remaining
+work. Reviewed this owner's plan, checklist, validation scope, prerequisite
+records and OG01's observed lessons, the shared CP-002/006/007/018/037 rules,
+current execution data, later owning receipts and the common 35-package review.
+The immutable baseline and every per-entry decision/proof hash are in
+`evidence/planning/checklist-reconciliation/20261026T171641.420963Z/`. This is document reconciliation,
+not newly executed application/engine/source/India/device acceptance.
+
+Unchecked owner entries change from 47 to 42. Existing
+checked history, original work/scenario IDs and full requirements are preserved.
+Completed bounded steps are checked with their actual retained proof; mixed rows
+separate done engineering from remaining full/product/deployment gates. Repeated
+historical scope limits stay as notes linked to the final unchecked unit review.
+Current remainder: Search source/geographic admission, deferred independent actual-source English judgments, private discovery/product grants and full physical-device/original variants remain open. Further languages stay parked; the earlier Android full-page visual duplication is not silently accepted.
+
+Coverage/reuse preflight: reuse existing proof records, frozen before/after
+checklists and the unchanged dashboard binary/JS; validate all 909 decisions,
+original assertion/checked-history preservation, exact evidence statuses/hashes,
+current model/cache/source counts and the three existing checklist/narrow browser
+cells. No new test suite, native maps build/import or whole-product rerun is
+needed. Selected commands, exact input/output hashes, outcomes and retained
+failures are recorded by the reconciliation verification receipt. Original
+package/scenario/unit status and maps-first/identity/source/production gates
+remain unchanged; no completion-only lessons file is due.
+
+Verification of this reconciliation passes at `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/verification/20261026T173924.167749Z/report.json`:
+all 909 ledger decisions, original assertion/status/checked-history preservation,
+evidence hashes/outcomes, eight existing focused Go race methods and all three
+selected checklist/narrow browser cells, contracts-check, repository guard and
+whitespace check. Runtime 36.334 seconds (browser 10.847 seconds); no skip, flake
+or automatic retry. The exact earlier seven-cell dashboard implementation proof
+is reused without relabelling its historical data/bytes. Live source counts are
+827 unchecked / 895 checked across 35 owners, with 69 original packages open.
+The final documentation/live closure is recorded in `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/report.json`.
+Initial apply and scope-note-reference failures remain separate. No original
+application scenario, phase, source admission or production gate advances.
+
+## 27 October 2026 — acceptance checkpoint, stopped by user
+
+P11-T002/T003/T012/T014/T015/T018 now have reviewed fixture receipts backed by 12 native inventories and 66 HTTPS observations; candidate mutation is unpublished fixture-only, not source admission. See `evidence/acceptance/session/20261027T033159.374242Z/HANDOFF.md`. Per-row statuses are recorded; final historical-proof/plan/execution integrity checks are pending. CP-001/002/006/009/018/023/033 apply. No unit closeout or completion-only lessons is claimed.
+
+## 27 October 2026 — search stale selection and endpoint acceptance
+
+Read owner plan/checklist/validation and exact maps-first native prerequisites, OG01 lessons and CP-001/002/006/014/018/023/028/033. Extend existing stale request with B selected as route endpoint before releasing late A, existing second-same-name path with share-safe reload, and existing actual transport cancellation with an explicit5s measurement. Reuse exact privacy/link and no-prefix-index journeys. Selected50 root/subpath cells in five profiles share live Nominatim/PostGIS plus current native directions and English synthetic quality prerequisites; reuse only the hash-verified immutable g4 graph. Expected5–9minutes, one worker/current native limits. No unrelated browser matrix, private/Java or actual language/source/India quality claim. Preflight: `evidence/acceptance/session/20261027T053759.450866Z/search-completion-preflight.json`.
+
+First current search run `evidence/P11/ui-runs/20261027T080629.439275Z/report.json` passed the native dispatch/quality cases but failed the existing bounded-category test because this older UI wrapper omitted the shared independent bbox-area oracle added to the owning discovery runner. Reuse `scripts/discovery/bbox_oracle.py` exactly, pin its source and write its three GeographicLib fixtures into the existing acquired mount before native execution. Keep the first missing-fixture failure and area L−1/L/L+1 assertions; no SQL guard, query budget or product code changes.
+
+The next search attempt `evidence/P11/ui-runs/20261027T080749.779657Z/report.json` passed every native search/quality assertion then its child correctly refused a stale historical archive build-wrapper input before any browser case. Thread an explicit `--archive-report` through search/directions wrappers to the child, retain full source/archive hash and evidence-root confinement checks, and use the already-passing current `20261027T075945.870167Z/build-a/report.json`. This mirrors the reviewed asset fixture reuse; it avoids another equivalent archive build and does not relabel old source proof.

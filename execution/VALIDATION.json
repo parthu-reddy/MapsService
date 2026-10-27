@@ -3,10 +3,10 @@
   "errors": [],
   "scope": "Actual recorded main-plan evidence integrity and dependency/state consistency. It does not establish source rights or production approval.",
   "hashing": {
-    "requests": 286241,
-    "unique_file_versions_hashed": 46133
+    "requests": 467778,
+    "unique_file_versions_hashed": 71421
   },
-  "verified_work_packages": 35,
+  "verified_work_packages": 30,
   "passed_contract_scenarios": 16,
   "application_service_tests_executed": 107,
   "production_ready": false

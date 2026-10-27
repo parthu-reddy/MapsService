@@ -121,13 +121,16 @@ func (s *analysisService) capabilities(w http.ResponseWriter, r *http.Request) {
 				available = false
 				reason = "CONTROL_POLICY_UNAVAILABLE"
 			} else {
-				p, e := s.compile.Compile(ctx, "car", time.Now().UTC().Truncate(time.Microsecond).Format(time.RFC3339Nano))
+				policy, e := s.compile.Compile(ctx, "car", time.Now().UTC().Truncate(time.Microsecond).Format(time.RFC3339Nano))
 				if e != nil {
 					available = false
 					reason = "CONTROL_POLICY_UNAVAILABLE"
-				} else if (name == "match" || name == "isochrones") && len(p.Policy().Revisions) > 0 {
-					available = false
-					reason = "CONTROL_POLICY_UNSUPPORTED"
+				} else {
+					options, err := (routinggraph.ProfileOptions{Profile: "car"}).WithControls(policy)
+					if err != nil || options.AnalysisSupport(name) != nil {
+						available = false
+						reason = "CONTROL_POLICY_UNSUPPORTED"
+					}
 				}
 			}
 		}
@@ -167,7 +170,7 @@ func analysisFail(w http.ResponseWriter, r *http.Request, e error) {
 	case errors.Is(e, routinganalysis.ErrDEM):
 		code = "DEM_UNAVAILABLE"
 	case errors.Is(e, routingcontrols.ErrUnsupported):
-		status, code = 422, "CONTROL_POLICY_UNSUPPORTED"
+		status, code = 422, "UNSUPPORTED_ROUTING_CONTROL"
 	case errors.Is(e, context.DeadlineExceeded):
 		status, code = 504, "ANALYSIS_TIMEOUT"
 	case errors.Is(e, context.Canceled):
@@ -218,6 +221,9 @@ func (s *analysisService) handle(w http.ResponseWriter, r *http.Request, name st
 	out := analysisEnvelope{Scope: "inactive_owned_synthetic_analysis"}
 	var result any
 	var e error
+	var failureStage *httpapi.DiagnosticStage
+	failureStarted := time.Now()
+	setStage := func(stage httpapi.DiagnosticStage) { failureStage = &stage; failureStarted = time.Now() }
 	if name == "elevation" {
 		// The graph pin identifies the caller's immutable path context. No route
 		// ownership or DEM admission is inferred from possession of this hash.
@@ -237,6 +243,7 @@ func (s *analysisService) handle(w http.ResponseWriter, r *http.Request, name st
 		}
 		options := q.options()
 		if e == nil && s.compile != nil {
+			setStage(httpapi.RoutingControlCompile)
 			var policy routingcontrols.Accepted
 			if s.compile.Compile == nil {
 				e = routingcontrols.ErrUnsupported
@@ -246,10 +253,9 @@ func (s *analysisService) handle(w http.ResponseWriter, r *http.Request, name st
 			if e == nil {
 				p := policy.Policy()
 				out.ControlPolicy = &ControlContext{Fingerprint: policy.CacheKey(), Epoch: p.Epoch, Departure: p.Departure, PayloadSHA256: p.PayloadHash, Revisions: p.Revisions}
-				if (name == "match" || name == "isochrones") && len(p.Revisions) > 0 {
-					e = routingcontrols.ErrUnsupported
-				} else if name == "matrix" || name == "optimise" {
-					options, e = options.WithControls(policy)
+				options, e = options.WithControls(policy)
+				if e == nil {
+					e = options.AnalysisSupport(name)
 				}
 			}
 		}
@@ -302,6 +308,7 @@ func (s *analysisService) handle(w http.ResponseWriter, r *http.Request, name st
 					result, e = optimiseAnalysis(ctx, stops, q.EndpointPolicy, route)
 				}
 			case "match":
+				setStage(httpapi.RoutingAnalysisMatch)
 				points := make([]routinggraph.Point, len(q.Trace))
 				for i, p := range q.Trace {
 					points[i] = routinggraph.Point{Lon: p.Lon, Lat: p.Lat}
@@ -309,18 +316,19 @@ func (s *analysisService) handle(w http.ResponseWriter, r *http.Request, name st
 				e = s.analysisInputs(ctx, points)
 				var match routinggraph.TraceMatch
 				if e == nil {
-					match, e = s.profiles.Match(ctx, l, q.options(), q.Trace)
+					match, e = s.profiles.Match(ctx, l, options, q.Trace)
 				}
 				if e == nil {
 					e = s.coverage.path(ctx, routinggraph.Route{GraphRelease: l.GraphRelease, Legs: []routinggraph.Leg{{Geometry: match.Geometry}}})
 				}
 				result = match
 			case "isochrones":
+				setStage(httpapi.RoutingAnalysisIsochrone)
 				origin := routinggraph.Point{Lon: *q.Origin.Longitude, Lat: *q.Origin.Latitude}
 				e = s.coverage.inputs(ctx, []routinggraph.Point{origin})
 				var iso routinggraph.NativeIsochrones
 				if e == nil {
-					iso, e = s.profiles.Isochrones(ctx, l, q.options(), origin, q.Metric, q.Cutoffs)
+					iso, e = s.profiles.Isochrones(ctx, l, options, origin, q.Metric, q.Cutoffs)
 				}
 				if e == nil {
 					e = s.coverage.covers(ctx, "MultiLineString", iso.Traversal)
@@ -337,6 +345,9 @@ func (s *analysisService) handle(w http.ResponseWriter, r *http.Request, name st
 		e = ctx.Err()
 	}
 	if e != nil {
+		if failureStage != nil {
+			httpapi.DependencyFailure(ctx, *failureStage, failureStarted, e)
+		}
 		analysisFail(w, r, e)
 		return
 	}

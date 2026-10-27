@@ -7,6 +7,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"strings"
 	"sync"
@@ -275,13 +277,45 @@ func TestNativeMetadata(t *testing.T) {
 		if counts() != before {
 			t.Fatal("precondition failure committed")
 		}
+		issuer, subject, _, _ := b.Authority()
+		if e := s.Authority.Grant(ctx, a, template.ResourceID, 2, issuer, subject, []string{"read", "edit"}); e != nil {
+			t.Fatal(e)
+		}
+		transport := func(actor fixtureIdentity, key, tag string) int {
+			request := httptest.NewRequest("PUT", "/api/v1/metadata/templates/"+template.ResourceID, bytes.NewReader(current.JSON()))
+			request.Header.Set("Content-Type", "application/json")
+			request.Header.Set("Idempotency-Key", key)
+			request.Header.Set("If-Match", tag)
+			response := httptest.NewRecorder()
+			Handler(s, func(*http.Request) access.Identity { return actor }).ServeHTTP(response, request)
+			return response.Code
+		}
+		prior := counts()
+		for i, tag := range []string{"", "null", ETag(template.ResourceID, 1)} {
+			want := 412
+			if i == 0 {
+				want = 428
+			}
+			if got := transport(a, fmt.Sprintf("metadata-template-wire-invalid-%d", i), tag); got != want || counts() != prior {
+				t.Fatal("template HTTP precondition/effects", got, want)
+			}
+		}
 		start := make(chan struct{})
 		result := make(chan error, 2)
-		for _, key := range []string{"metadata-template-race-01", "metadata-template-race-02"} {
+		for index, key := range []string{"metadata-template-race-01", "metadata-template-race-02"} {
+			actor := []fixtureIdentity{a, b}[index]
+
 			go func(key string) {
 				<-start
-				_, e := s.ReviseTemplate(ctx, a, template.ResourceID, key, 2, current, false)
-				result <- e
+				code := transport(actor, key, ETag(template.ResourceID, 2))
+				switch code {
+				case 200:
+					result <- nil
+				case 412:
+					result <- access.ErrStale
+				default:
+					result <- fmt.Errorf("unexpected template HTTP status %d", code)
+				}
 			}(key)
 		}
 		close(start)

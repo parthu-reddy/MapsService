@@ -1,5 +1,9 @@
 # Maps first; login and sessions last
 
+**Current acceptance amendment — 27 October 2026:** [browser/mobile scope, deployment target and final Java ordering](16-ACCEPTANCE-SCOPE-AND-DEPLOYMENT.md). Physical-device testing is outside active plan/acceptance.
+
+**Architecture amendment — 27 October 2026:** the [Java reuse plan](15-JAVA-IDENTITY-GATEWAY-REUSE.md) replaces new provider/account/gateway work with integration of the existing Java services. The stage key `identity_and_sessions` now means shared identity/gateway integration and Maps protected adapters. Planning is updated now; runtime work remains after the recorded maps completion review. Historical checkpoints below retain their original scope.
+
 **Decision:** direct user instruction, 20 October 2026 (Asia/Kolkata).
 
 **Current checkpoint — 23 October 2026:** P10-W02 / OG20's bounded native

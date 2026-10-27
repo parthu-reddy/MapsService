@@ -23,3 +23,35 @@ corresponding W02/W06 operations. They do not block independent synthetic maps
 engineering. Agents inspect supplied files, retain originals, record SHA-256 and
 any implementation copy path in the adjacent checklist, and assess validation and
 admission separately from receipt. No real release can be inferred from a receipt.
+
+
+## Full deployed version/backfill matrix — still missing
+
+The 26 October current/prior public binary/browser fixture is bounded engineering;
+it does not establish the full deployed application/schema/backfill matrix.
+No additional action is needed to run the retained tiny fixture. Before the full
+operator acceptance, provide `resources/application-version-matrix.json` containing:
+
+1. Exact supported old/new application image/binary and web-build hashes, schema
+   versions, deployment topology and intended compatibility/retention window.
+2. Representative permitted user-data/backfill fixture IDs/hashes and independently
+   expected immutable revision/count/privacy outcomes before and after rollback.
+3. Adopted storage/CPU/memory/deadline budgets, migration/backfill size and recovery
+   retention capacity, plus the operator's reviewed rollback/contract sequence.
+4. Named reviewer, UTC decision and relevant existing source/release admission
+   references. Do not include credentials or raw private user data.
+
+Missing evidence blocks deployed-version/backfill/rollback and full P13-W05/whole-
+unit acceptance. It does not block the existing isolated current/prior public
+engineering checks. Receipt, validation and admission must be recorded separately.
+
+## Responsibility clarification — operator choices versus agent preparation
+
+The operator supplies intended deployment/geography, resource/traffic budget,
+retention/session window and supported-version policy. Agents produce the exact
+binary/web/source hashes, schema/version inventory, safe representative fixture
+IDs, expected count/privacy outcomes and migration/rollback test evidence, then
+assemble application-version-matrix.json for review. The operator reviews that
+concrete matrix. Do not require a human to reconstruct build hashes or generate
+the technical test evidence the agent can prepare. This clarification does not
+waive source, workload, deployed-version or production acceptance.

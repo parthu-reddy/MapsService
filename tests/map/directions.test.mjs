@@ -55,5 +55,14 @@ test('response identity geometry SI summaries and narrative are one checked unit
 });
 test('only explicit validated static modes can be offered',()=>{
  assert.equal(checkRouteCapabilities(caps),caps);
+ assert.equal(checkRouteCapabilities({...caps,scope:'inactive_synthetic_validated_profiles'}).scope,'inactive_synthetic_validated_profiles');assert.throws(()=>checkRouteCapabilities({...caps,scope:'unknown_scope'}));
  for(const change of [{live_traffic:true},{production_admitted:true},{profile_gate:''},{modes:[{profile:'motorcycle',available:true}]},{departure_time:true},{eta_model:'live'},{coverage_snapshot:'bad-hash'},{modes:[...caps.modes,caps.modes[0]]},{modes:[{profile:'car',available:'true',reason:'test'}]}])assert.throws(()=>checkRouteCapabilities({...caps,...change}));
+});
+
+test('regional primary-route capability is explicit and preserves every path check',()=>{
+ const regional={...caps,scope:'regional_development',alternatives_supported:false};
+ checkRouteCapabilities(regional);const request=routeRequest([['77','12'],['77.001','12']],'car',regional,false,[]);assert.equal(request.alternatives,false);
+ const response={...result(),alternatives_supported:false};assert.equal(checkDirections(response,request).routes.length,1);
+ assert.throws(()=>checkDirections(response,q));assert.throws(()=>checkDirections({...response,alternatives_supported:true},request));assert.throws(()=>checkRouteCapabilities({...regional,alternatives_supported:true}));
+ const corrupt=structuredClone(response);corrupt.routes[0].edge_walks[0][0].end_shape_index=0;assert.throws(()=>checkDirections(corrupt,request));
 });

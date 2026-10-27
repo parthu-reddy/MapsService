@@ -4,6 +4,7 @@ package releasestartup
 
 import (
 	"bytes"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
@@ -14,32 +15,37 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"mapsservice.local/maps/internal/regionalmap"
 	"mapsservice.local/maps/internal/releasepool"
 )
 
 var ErrConfiguration = errors.New("INVALID_PUBLIC_STARTUP_CONFIGURATION")
 
 type Config struct {
-	Version              int             `json:"version"`
-	Mode                 string          `json:"mode"`
-	Listen               string          `json:"listen"`
-	PublicURL            string          `json:"public_url"`
-	WebDirectory         string          `json:"web_directory"`
-	DatabaseFile         string          `json:"database_file"`
-	CursorKeyFile        string          `json:"cursor_key_file"`
-	DescriptorsDirectory string          `json:"descriptors_directory"`
-	GraphDirectory       string          `json:"graph_directory"`
-	GraphEngineURL       string          `json:"graph_engine_url"`
-	ProfileCorpusFile    string          `json:"profile_corpus_file"`
-	CoverageRelease      string          `json:"coverage_release"`
-	PostalRelease        string          `json:"postal_release"`
-	MapDirectory         string          `json:"map_directory"`
-	AssetsDirectory      string          `json:"assets_directory"`
-	MartinURL            string          `json:"martin_url"`
-	SearchDirectory      string          `json:"search_directory"`
-	DiscoveryRelease     string          `json:"discovery_release"`
-	Analysis             *AnalysisConfig `json:"analysis,omitempty"`
-	Controls             *ControlsConfig `json:"controls,omitempty"`
+	// Up to three complete previous bundles; private host fields must match the
+	// current host. Nested retention and browser-supplied bundle selection refuse.
+	Retained             map[string]Config   `json:"retained,omitempty"`
+	Regional             *regionalmap.Config `json:"regional,omitempty"`
+	Version              int                 `json:"version"`
+	Mode                 string              `json:"mode"`
+	Listen               string              `json:"listen"`
+	PublicURL            string              `json:"public_url"`
+	WebDirectory         string              `json:"web_directory"`
+	DatabaseFile         string              `json:"database_file"`
+	CursorKeyFile        string              `json:"cursor_key_file"`
+	DescriptorsDirectory string              `json:"descriptors_directory"`
+	GraphDirectory       string              `json:"graph_directory"`
+	GraphEngineURL       string              `json:"graph_engine_url"`
+	ProfileCorpusFile    string              `json:"profile_corpus_file"`
+	CoverageRelease      string              `json:"coverage_release"`
+	PostalRelease        string              `json:"postal_release"`
+	MapDirectory         string              `json:"map_directory"`
+	AssetsDirectory      string              `json:"assets_directory"`
+	MartinURL            string              `json:"martin_url"`
+	SearchDirectory      string              `json:"search_directory"`
+	DiscoveryRelease     string              `json:"discovery_release"`
+	Analysis             *AnalysisConfig     `json:"analysis,omitempty"`
+	Controls             *ControlsConfig     `json:"controls,omitempty"`
 }
 
 type ControlsConfig struct {
@@ -100,7 +106,7 @@ func decode(raw []byte) (Config, error) {
 	d.UseNumber()
 	var unique func(int) error
 	unique = func(depth int) error {
-		if depth > 4 {
+		if depth > 6 {
 			return ErrConfiguration
 		}
 		tok, e := d.Token()
@@ -143,6 +149,32 @@ func decode(raw []byte) (Config, error) {
 }
 
 func (c Config) validate() error {
+	if len(c.Retained) >= releasepool.MaxSets {
+		return ErrConfiguration
+	}
+	for hash, previous := range c.Retained {
+		decoded, err := hex.DecodeString(hash)
+		if err != nil || len(decoded) != 32 || strings.ToLower(hash) != hash || previous.Retained != nil || previous.Mode != "engineering" || previous.DatabaseFile != c.DatabaseFile || previous.CursorKeyFile != c.CursorKeyFile || previous.PublicURL != c.PublicURL || previous.Listen != c.Listen || previous.WebDirectory != c.WebDirectory || previous.validate() != nil {
+			return ErrConfiguration
+		}
+	}
+	if c.Mode == "regional_development" {
+		u, e := url.Parse(c.PublicURL)
+		host, port, e2 := net.SplitHostPort(c.Listen)
+		if c.Version != 1 || c.Regional == nil || !regionalmap.Valid(*c.Regional) || e != nil || e2 != nil || host != "127.0.0.1" || port == "" || port == "0" || !regionalmap.ValidPublicURL(c.PublicURL) || u.Scheme == "http" && u.Host != c.Listen || !filepath.IsAbs(c.WebDirectory) || filepath.Clean(c.WebDirectory) != c.WebDirectory {
+			return ErrConfiguration
+		}
+		if _, e := (&releasepool.Manager{}).Handler(u.Path); e != nil {
+			return ErrConfiguration
+		}
+		if c.Retained != nil || c.DatabaseFile != "" || c.CursorKeyFile != "" || c.DescriptorsDirectory != "" || c.GraphDirectory != "" || c.ProfileCorpusFile != "" || c.MapDirectory != "" || c.AssetsDirectory != "" || c.SearchDirectory != "" || c.GraphEngineURL != "" || c.MartinURL != "" || c.CoverageRelease != "" || c.PostalRelease != "" || c.DiscoveryRelease != "" || c.Analysis != nil || c.Controls != nil {
+			return ErrConfiguration
+		}
+		return nil
+	}
+	if c.Regional != nil {
+		return ErrConfiguration
+	}
 	if c.Version != 1 || c.Mode != "engineering" {
 		return ErrConfiguration
 	}

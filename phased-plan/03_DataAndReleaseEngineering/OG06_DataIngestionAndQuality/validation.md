@@ -612,7 +612,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p04-t024"></a>
 ### P04-T024 — Candidate incompatible pointers cannot activate
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P04. **Work:** P04-W06. **Coverage:** R03, R32, U48.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P04/scenarios/P04-T024/manifest.json). **Category:** negative. **Stable milestone:** P04. **Work:** P04-W06. **Coverage:** R03, R32, U48.
 
 **Preconditions**
 
@@ -636,7 +636,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p04-t025"></a>
 ### P04-T025 — Missing actual source cannot satisfy production dataset admission
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P04. **Work:** P04-W06. **Coverage:** R02, R03, R07, U02, U14.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P04/scenarios/P04-T025/manifest.json). **Category:** negative. **Stable milestone:** P04. **Work:** P04-W06. **Coverage:** R02, R03, R07, U02, U14.
 
 **Preconditions**
 
@@ -882,3 +882,11 @@ first failure are in `evidence/planning/small-agent-64-integration/20261026T0254
 Complete original scenarios below/above remain at their prior outcomes. Final
 source/canonical integrity is recorded separately; this adds no native/actual
 source/India/device/operator/production or whole-unit acceptance.
+
+## Verified functional regional continuation — 26 October 2026
+
+Nine-item local application batch verified in scope; the existing original
+acceptance checkboxes and dependencies remain unchanged. Reuse/selection, exact
+commands, source/artifact hashes and first failures are in OG07 implementation.md
+and `evidence/P13/regional-functional/20261026T081129.396771Z/report.json`.
+Source/private/India/device/operator/production and whole-unit acceptance remain open.

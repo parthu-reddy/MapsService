@@ -3,6 +3,10 @@
 from pathlib import Path
 import datetime as dt,hashlib,io,json,os,secrets,shutil,subprocess,sys,time
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/dev'))
+from owned_process import run as owned_run, install_cancellation
+sys.path.insert(0,str(ROOT/'scripts/testing'))
+from go_closure import project_inputs
 sys.path.insert(0,str(ROOT/'tools'))
 from source_intake import ingest
 from fixtures import make
@@ -13,13 +17,14 @@ def main():
  run.mkdir(parents=True);runtime.mkdir(parents=True);results=run/'results';results.mkdir();private=runtime/'private';private.mkdir(mode=0o700)
  prefix='maps-profiles-'+secrets.token_hex(5);label='mapsservice.profiles.run='+stamp;network=prefix+'-net';owned=[]
  passwords={n:secrets.token_hex(32) for n in ['operator','spatial']}
- go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
+ go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS='2',GOFLAGS='-mod=readonly -p=2',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
  native=dict(env,CGO_ENABLED='0',GOOS='linux',GOARCH='arm64')
  image=json.loads((ROOT/'config/technology/P02-candidates.json').read_text())['images']['valhalla']['platforms']['linux/arm64'];dbimage=json.loads((ROOT/'config/toolchain/stack-images.json').read_text())['postgis']
- paths=[Path(__file__),ROOT/'scripts/routingprofiles/fixtures.py',ROOT/'scripts/routingprofiles/check-schema.mjs',ROOT/'contracts/openapi/routing-profile-candidate-v1.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'go.mod',ROOT/'go.sum',ROOT/'apps/web/package.json',ROOT/'apps/web/package-lock.json',ROOT/'tools/source_intake.py',ROOT/'tests/fixtures/osm/config.json',ROOT/'experiments/P02/routing/fixtures/network.osm']
+ paths=[ROOT/'scripts/dev/owned_process.py',ROOT/'scripts/testing/go_closure.py',Path(__file__),ROOT/'scripts/routingprofiles/fixtures.py',ROOT/'scripts/routingprofiles/check-schema.mjs',ROOT/'contracts/openapi/routing-profile-candidate-v1.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'go.mod',ROOT/'go.sum',ROOT/'apps/web/package.json',ROOT/'apps/web/package-lock.json',ROOT/'tools/source_intake.py',ROOT/'tests/fixtures/osm/config.json',ROOT/'experiments/P02/routing/fixtures/network.osm']
  for folder in ['internal/routing','internal/routinggraph','internal/releasegraph','internal/releasepool','internal/releases','internal/ingestion','internal/platform/database','internal/platform/server','internal/platform/httpapi','cmd/maps-graph']:
   paths.extend(p for p in (ROOT/folder).rglob('*') if p.suffix in {'.go','.sql'})
  paths.extend((ROOT/'tests/fixtures/ingestion/postal').glob('*.json'))
+ paths=sorted(set(paths+project_inputs(ROOT,go,env,['./internal/routing','./cmd/maps-graph'])))
  report=dict(status='in_progress',started_at_utc=dt.datetime.now(dt.timezone.utc).isoformat(),commands=[],errors=[],cases_passed=[],inputs_sha256={str(p.relative_to(ROOT)):sha(p) for p in paths},engine_image=image,database_image=dbimage,scope='Fresh owned inactive four-mode legality corpus, guarded native directed walks, actual P04/PostGIS product coverage and first-party HTTPS candidate API on self-authored OSM. It additionally exercises the unmounted P13 release-graph adapter against the same live graph/coverage/profile certificate. No actual-source, mounted product, browser or production acceptance.',production_ready=False)
  def call(name,argv,timeout=120,required=True,custom=None):
   start=dt.datetime.now(dt.timezone.utc).isoformat()
@@ -40,7 +45,7 @@ def main():
      code=process.returncode
     out,err=stdout.read_text(),stderr.read_text();report['dependency_controls']=sorted(completed)
    else:
-    p=subprocess.run(argv,cwd=ROOT,env=custom or env,capture_output=True,text=True,timeout=timeout);out,err,code=p.stdout,p.stderr,p.returncode
+    p=owned_run(argv,cwd=ROOT,env=custom or env,timeout=timeout);out,err,code=p.stdout,p.stderr,p.returncode
   except subprocess.TimeoutExpired as e:out=e.stdout or '';out=out.decode() if isinstance(out,bytes) else out;err='bounded command timeout';code=124
   for pw in passwords.values():out=out.replace(pw,'[REDACTED]');err=err.replace(pw,'[REDACTED]')
   (run/(name+'.stdout')).write_text(out);(run/(name+'.stderr')).write_text(err);report['commands'].append(dict(name=name,argv=argv,exit_code=code,started_at_utc=start,finished_at_utc=dt.datetime.now(dt.timezone.utc).isoformat()))
@@ -48,6 +53,7 @@ def main():
   return out,code
  def common(name,net='none',memory='512m',platform='linux/arm64'):
   owned.append(('container',name));return ['docker','run','--name',name,'--label',label,'--platform',platform,'--pull','never','--network',net,'--memory',memory,'--memory-swap',memory,'--cpus','1','--pids-limit','256','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--tmpfs','/tmp:rw,size=32m']
+ install_cancellation()
  try:
   endpoint,_=call('docker-context',['docker','context','inspect','--format','{{.Endpoints.docker.Host}}'])
   if not endpoint.strip().startswith('unix://') or env.get('DOCKER_HOST') or env.get('DOCKER_CONTEXT'):raise ValueError('local Unix Docker required')

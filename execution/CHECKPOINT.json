@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_task_id": "P13-W03",
+  "current_task_id": "P12-W03",
   "failed_checks": [
     "P02-W03/T007 actual physical touch remains unexecuted; W07 waits on W03.",
     "Source admission/provenance/rights, directory metadata/quality, DEM and full-source quality remain open; directory bytes received; political acquisition deferred.",
@@ -14,7 +14,7 @@
     "G-DATA-RIGHTS"
   ],
   "active_release": null,
-  "next_safe_action": "Continue dependency-ready maps publication/upgrade-review and real-source adapter engineering; exact postal provenance/terms, source quality/coastline/approved coverage and national resource/operator gates remain open. Public postal/source-feature composition and actual bounded Bengaluru pipeline are verified. Identity/private work stays deferred.",
+  "next_safe_action": "Continue the main maps-first plan from evidence/acceptance/session/20261027T053759.450866Z/HANDOFF.md after reading its exact final-checks receipt. The100additional-scenario target is complete;239scoped passes/268unfinished of507active core. Choose the next dependency-ready non-Java batch with owner/pitfall/coverage preflight. Java integration remains last; no national/paid/source/operator gate bypass.",
   "active_resources": [
     {
       "kind": "local_engineering_preview",
@@ -71,6 +71,61 @@
       "label": "mapsservice.p02.run=20261019T130942.312374Z",
       "loopback_tile_font_port": 8789,
       "scope": "Retained capped loopback Martin; preserve recorded owner and readonly archive."
+    },
+    {
+      "kind": "regional_functional_application",
+      "url": "http://127.0.0.1:8810/",
+      "directory": ".tools/regional/functional-map",
+      "pid": 73556,
+      "scope": "Intentional functional local real-data map; development only, no production active release."
+    },
+    {
+      "kind": "regional_functional_search",
+      "container": "maps-functional-4dd326e137-search",
+      "volume": "maps-functional-4dd326e137-search-data",
+      "label": "mapsservice.regional.owner=maps-functional-4dd326e137",
+      "scope": "Intentional local sealed-dump Nominatim service; persistent owned development index."
+    },
+    {
+      "kind": "regional_functional_graph",
+      "container": "maps-functional-4dd326e137-graph",
+      "label": "mapsservice.regional.owner=maps-functional-4dd326e137",
+      "scope": "Intentional local read-only native graph service."
+    },
+    {
+      "kind": "temporary_https_phone_preview",
+      "url": "https://promised-ppm-hall-struck.trycloudflare.com/",
+      "directory": ".tools/regional/phone-preview",
+      "supervisor_pid": 3211,
+      "scope": "Five local desktop/emulated profile location journeys, one actual HTTPS WebKit iPhone-emulation location journey and the full local Firefox regional map/search/routing journey. Earlier failures retained. Source/India/private/operator/full-original/physical/production acceptance remains open.",
+      "runtime_evidence": "evidence/P13/phone-preview/20261026T162330.122268Z"
+    },
+    {
+      "kind": "work_dependency_dashboard",
+      "url": "http://127.0.0.1:8820/",
+      "directory": ".tools/work-dashboard",
+      "scope": "Read-only local board with original open package totals, deduplicated owner checklist entries, bounded review scope, source receipts and phone preview link.",
+      "pid": 10119,
+      "session_id": "01a178ea-0af7-71a1-a59c-a81c899c0659",
+      "job_evidence": "evidence/P03/dashboard-jobs/20261026T170326.200359Z"
+    },
+    {
+      "kind": "retained_bengaluru_address_tiles",
+      "container": "maps-bengaluru-city-20261025t133526-917798z",
+      "url": "http://127.0.0.1:8803/catalog",
+      "scope": "User-requested retained preview restored after exact owner/read-only-mount verification; not a production release."
+    },
+    {
+      "kind": "retained_bengaluru_city_tiles",
+      "container": "maps-bengaluru-city-20261025t123548-150679z",
+      "url": "http://127.0.0.1:8801/catalog",
+      "scope": "User-requested retained preview restored after exact owner/read-only-mount verification; not a production release."
+    },
+    {
+      "kind": "retained_bengaluru_review_tiles",
+      "container": "maps-bengaluru-review-9e13cdbb1b",
+      "url": "http://127.0.0.1:8789/catalog",
+      "scope": "User-requested retained preview restored after exact owner/read-only-mount verification; not a production release."
     }
   ],
   "current_supporting_evidence": "evidence/P02/PROGRESS.json",
@@ -125,7 +180,7 @@
   },
   "foundation_readiness_recovery_evidence": "evidence/P03/readiness-recovery/20261019T163956.993791Z/report.json",
   "foundation_infrastructure_acceptance": "evidence/P03/P03-W03/manifest.json",
-  "updated_at_utc": "2026-10-26T00:44:29.121136+00:00",
+  "updated_at_utc": "2026-10-27T12:14:19.414045+00:00",
   "foundation_database_evidence": "evidence/P03/database-runs/20261020T050443.572077Z/report.json",
   "foundation_lifecycle_evidence": "evidence/P03/lifecycle-commands/20261020T040400.249481Z/report.json",
   "foundation_final_integrity_evidence": "evidence/P03/foundation-final/20261019T170334.931937Z/report.json",
@@ -1017,5 +1072,217 @@
     "evidence_path": "evidence/maintenance/performance-review/20261026T061650.488330Z/report.json",
     "food_delivery": "left_running_by_explicit_user_instruction",
     "remaining_host_load": "Other project Java work and swap remain active; machine-wide resolution unclaimed."
+  },
+  "regional_functional_batch": {
+    "status": "verified_in_scope",
+    "items_completed": 9,
+    "native_http_browser": "evidence/P13/regional-functional/20261026T090727.498251Z/report.json",
+    "shared": "evidence/P13/pool-regressions/20261026T091204.668727Z/report.json",
+    "legacy": "evidence/P13/release-composition-runs/20261026T091111.081205Z/report.json",
+    "cleanup": "evidence/P13/regional-cleanup/20261026T091816.495021Z/report.json",
+    "final_evidence": "evidence/P13/regional-final/20261026T091816.573472Z/report.json",
+    "url": "http://127.0.0.1:8810/",
+    "runtime_directory": ".tools/regional/functional-map",
+    "bundle_directory": ".tools/regional/bengaluru/v1",
+    "scope": "Functional local real-source Bengaluru application only. Original package/scenario/unit/source/India/device/operator and production acceptance are not promoted.",
+    "production_ready": false
+  },
+  "work_dependency_dashboard": {
+    "status": "verified_in_scope",
+    "url": "http://127.0.0.1:8820/",
+    "documentation": "docs/development/WORK-DASHBOARD.md",
+    "verification": "evidence/P03/work-dashboard/20261026T100248.367287Z/report.json",
+    "final_evidence": "evidence/P03/work-dashboard-final/20261026T100400.310431Z/report.json",
+    "heartbeat_verification": "evidence/P03/dashboard-heartbeat-tests/20261026T095511.322237Z/report.json",
+    "cleanup": "evidence/P03/work-dashboard-cleanup/20261026T095403.380929Z/report.json",
+    "scope": "Read-only local supporting developer UI. All 104 original work packages, 545 scenarios, 52 features, 37 requirements and 35 owners included. Engineering readiness and original acceptance remain separate. Registered session jobs use fresh instance heartbeats; chat activity is a dated app snapshot, not a live app connection. No original package/scenario/unit/production promotion.",
+    "production_ready": false
+  },
+  "ready_35_engineering": {
+    "status": "verified_in_scope",
+    "packages_reviewed": 35,
+    "original_packages_newly_completed": 0,
+    "independent_engineering_advances": [
+      "durable_release_retention_reconstruction",
+      "bounded_complete_native_catalogue_enumeration_import",
+      "conservative_native_source_control_compiler_import",
+      "closed_physical_edge_browser_support",
+      "actual_prior_current_api_and_browser_matrix"
+    ],
+    "review": "docs/development/READY-35-ENGINEERING-REVIEW.md",
+    "assessment": "docs/implementation-plan/ready-35-review.v1.json",
+    "baseline": "evidence/P13/durable-retention-development/20261026T101627.901772Z/baseline.json",
+    "native_inventory": "evidence/P10/native-enumeration-checks/20261026T114226.685030Z/report.json",
+    "sdk_build": "evidence/P10/native-sdk-build/20261026T113052.826930Z/report.json",
+    "sdk_export": "evidence/P10/native-enumeration/20261026T113237.048182Z/report.json",
+    "release_root": "evidence/P13/release-composition-runs/20261026T120350.346713Z/report.json",
+    "release_subpath": "evidence/P13/release-composition-runs/20261026T120821.847431Z/report.json",
+    "closed_edge_root": "evidence/P10/road-runs/20261026T110546.748770Z/report.json",
+    "closed_edge_subpath": "evidence/P10/road-runs/20261026T111813.257164Z/report.json",
+    "ordinary_road_root": "evidence/P10/road-runs/20261026T105229.857772Z/report.json",
+    "ordinary_road_subpath": "evidence/P10/road-runs/20261026T105355.412490Z/report.json",
+    "typed_controls": "evidence/P10/typed-control-runs/20261026T114701.657170Z/report.json",
+    "shared": "evidence/P13/pool-regressions/20261026T121323.638759Z/report.json",
+    "cleanup": "evidence/maintenance/cleanup-runs/20261026T115025.921692Z/report.json",
+    "final_evidence": "evidence/planning/ready-35-final/20261026T121807.927736Z/report.json",
+    "scope": "Bounded local engineering and every captured ready-package assessment; original source/device/private identity/operator/deployed-version/full package/scenario/unit/production gates remain open.",
+    "production_ready": false
+  },
+  "source_device_preview": {
+    "status": "verified_in_scope",
+    "source_status": "Publisher/distributor information and postal/OSM datasets provided; remaining source validation/reviewer approval and deferred coverage are separate.",
+    "board": "evidence/P03/work-dashboard/20261026T153308.869034Z/report.json",
+    "https_browser": "evidence/P13/phone-preview-checks/20261026T152707.364258Z/report.json",
+    "shared": "evidence/P13/pool-regressions/20261026T150638.785858Z/report.json",
+    "guide": "docs/development/PHONE-TESTING.md",
+    "https_url": "https://promised-ppm-hall-struck.trycloudflare.com/",
+    "final_evidence": "evidence/P03/source-phone-board/20261026T143650.513292Z/report.json",
+    "physical_device_acceptance": false,
+    "production_ready": false,
+    "scope": "Read-only source/document/board correction and temporary regional HTTPS preview. Five desktop/emulated profiles passed; physical Safari/GPS/VoiceOver, source/India/private/operator/full-original and production gates remain open.",
+    "runtime_location_recovery": "evidence/P13/runtime-restoration/20261026T162153.935039Z/closeout.json"
+  },
+  "dashboard_checklist_reconciliation": {
+    "status": "verified_in_scope",
+    "recorded_at": "2026-10-26T17:02:59.678707+00:00",
+    "verification": "evidence/P03/work-dashboard/20261026T165957.603089Z/report.json",
+    "final_evidence": "evidence/P03/dashboard-checklist-reconciliation/20261026T162502.008814Z/report.json",
+    "url": "http://127.0.0.1:8820/",
+    "counts": {
+      "original_packages_open": 69,
+      "core_open": 61,
+      "future_open": 8,
+      "owner_checklist_unchecked": 909,
+      "owners": 35
+    },
+    "scope": "Read-only developer dashboard pending totals, exact owner checklist projection and bounded inactive-DOM lifecycle. No original work/scenario completion, source admission, identity unlock or production promotion.",
+    "production_ready": false,
+    "cleanup_audit": "evidence/maintenance/cleanup-runs/20261026T170342.052504Z/report.json",
+    "cleanup_result": "Refused active repository runners; no deletions; intentional dashboard retained."
+  },
+  "runtime_location_recovery": {
+    "status": "verified_in_scope",
+    "verified_at_utc": "2026-10-26T17:06:04.978905+00:00",
+    "https_url": "https://promised-ppm-hall-struck.trycloudflare.com/",
+    "runtime": "evidence/P13/phone-preview/20261026T162330.122268Z",
+    "local_location": [
+      "evidence/P13/phone-preview-checks/20261026T170248.095446Z/report.json",
+      "evidence/P13/phone-preview-checks/20261026T170406.097653Z/report.json"
+    ],
+    "https_location": "evidence/P13/phone-preview-checks/20261026T165923.457174Z/report.json",
+    "regional_functional": "evidence/P13/phone-preview-checks/20261026T170041.577057Z/report.json",
+    "web_index_sha256": "38fb8521c2e83840f4638a705b041df4ce905653c9e10b559458130f84372947",
+    "final_evidence": "evidence/P13/runtime-restoration/20261026T162153.935039Z/closeout.json",
+    "production_ready": false,
+    "physical_device_acceptance": false,
+    "scope": "Five local desktop/emulated profile location journeys, one actual HTTPS WebKit iPhone-emulation location journey and the full local Firefox regional map/search/routing journey. Earlier failures retained. Source/India/private/operator/full-original/physical/production acceptance remains open."
+  },
+  "checklist_status_review": {
+    "status": "verified_in_scope",
+    "recorded_at_utc": "2026-10-26T17:46:44.696001+00:00",
+    "scope": "Checklist/document reconciliation only; no new original package/scenario/unit/source/identity/production acceptance.",
+    "baseline_unchecked": 909,
+    "completed_entries": 62,
+    "split_entries": 43,
+    "scope_notes": 20,
+    "current_unchecked": 827,
+    "current_checked": 895,
+    "original_unchecked_scenarios": 464,
+    "original_open_packages": 69,
+    "summary": "docs/development/CHECKLIST-RECONCILIATION.md",
+    "decisions": "evidence/planning/checklist-reconciliation/20261026T171641.420963Z/decisions.json",
+    "verification": "evidence/planning/checklist-reconciliation/20261026T171641.420963Z/verification/20261026T173924.167749Z/report.json",
+    "final_evidence": "evidence/planning/checklist-reconciliation/20261026T171641.420963Z/report.json",
+    "cleanup_audit": "evidence/maintenance/cleanup-runs/20261026T174359.672198Z/report.json",
+    "cleanup_result": "Failed before deletion: temporary host resource unavailable; cause beyond that observation remains unknown.",
+    "production_ready": false
+  },
+  "host_storage_cleanup_automation": {
+    "status": "verified_in_scope",
+    "updated_at_utc": "2026-10-26T17:55:57.562243+00:00",
+    "report": "evidence/maintenance/low-space-review/20261026T172000Z/report.json",
+    "automation_id": "mapsservice-safe-disk-cleanup",
+    "automation_status": "ACTIVE",
+    "cadence": "hourly local Codex heartbeat",
+    "minimum_free_gib": 25,
+    "max_shared_files_per_scheduled_run": 200,
+    "verified_reclaimed_files": 1467,
+    "observed_free_gib": 29.22,
+    "scope": "Disposable unreferenced caches removed; exact duplicate builds and retained artifacts share APFS storage with bytes/paths/metadata preserved. Active services, original data/uploads, all evidence and existing acceptance states retained. Unknown/busy/incomplete-visibility cases defer without bypass."
+  },
+  "analysis_controls_batch": {
+    "status": "verified_in_scope",
+    "items_reviewed": 9,
+    "native": "evidence/P12/analysis-runs/20261027T004203.058267Z/report.json",
+    "cancellation": "evidence/P12/analysis-cancellation/20261027T004033.382258Z/report.json",
+    "shared": "evidence/P13/pool-regressions/20261027T004242.404433Z/report.json",
+    "final_evidence": "evidence/P12/analysis-controls-final/20261027T004903.410789Z/report.json",
+    "owner": "OG17",
+    "work_package": "P12-W03",
+    "matching_with_active_controls": false,
+    "source_height_refusal": true,
+    "production_ready": false,
+    "scope": "Bounded inactive approved isochrone controls and explicit matching refusal; original full acceptance remains open.",
+    "items_completed_in_scope": 9
+  },
+  "identity_gateway_reuse_plan": {
+    "status": "revised_not_integrated",
+    "date": "2026-10-27",
+    "plan_path": "docs/implementation-plan/15-JAVA-IDENTITY-GATEWAY-REUSE.md",
+    "evidence_directory": "evidence/planning/java-identity-gateway-reuse/20261027T010833.659247Z",
+    "reopened_work_packages": [
+      "P05-W01",
+      "P05-W02",
+      "P05-W03",
+      "P05-W04",
+      "P05-W05"
+    ],
+    "production_ready": false,
+    "plan_validation": "verified_plan_only",
+    "report": "evidence/planning/java-identity-gateway-reuse/20261027T010833.659247Z/report.json"
+  },
+  "acceptance_session": {
+    "status": "in_progress",
+    "evidence_directory": "evidence/acceptance/session/20261027T093122.960964Z",
+    "initial_passed_core_scenarios": 239,
+    "target_additional_scenarios": 100,
+    "passed_this_session": 29,
+    "current_passed_core_scenarios": 268,
+    "remaining_core_scenarios": 239,
+    "previous_handoff_path": "evidence/acceptance/session/20261027T053759.450866Z/HANDOFF.md",
+    "java_integration_started": false,
+    "production_ready": false,
+    "current_batch": "01 public rendering/control/empty/dense/graphics full-procedure review",
+    "passed_scenario_ids": [
+      "P01-T003",
+      "P01-T004",
+      "P01-T005",
+      "P04-T024",
+      "P04-T025",
+      "P06-T004",
+      "P06-T005",
+      "P06-T006",
+      "P06-T011",
+      "P06-T015",
+      "P06-T022",
+      "P06-T023",
+      "P06-T030",
+      "P06-T031",
+      "P08-T008",
+      "P09-T003",
+      "P09-T004",
+      "P09-T007",
+      "P09-T017",
+      "P09-T023",
+      "P09-T025",
+      "P09-T026",
+      "P09-T028",
+      "P10-T042",
+      "P10-T044",
+      "P10-T048",
+      "P10-T053",
+      "P12-T008",
+      "P14-T001"
+    ]
   }
 }

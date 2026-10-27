@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Bounded real PostGIS/Valhalla proof of inactive routing coverage."""
 from pathlib import Path
-import datetime as dt,hashlib,io,json,os,secrets,shutil,subprocess,sys,time,base64
+import datetime as dt,hashlib,io,json,os,secrets,shutil,subprocess,sys,time,base64,signal
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools'))
 from source_intake import ingest
 sys.path.insert(0,str(ROOT/'scripts/routingprofiles'))
 from fixtures import make
+sys.path.insert(0,str(ROOT/'scripts/dev'))
+from owned_process import run as owned_run,install_cancellation
 
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
@@ -14,10 +16,10 @@ def main():
  run.mkdir(parents=True);runtime.mkdir(parents=True);results=run/'results';results.mkdir();private=runtime/'private';private.mkdir(mode=0o700)
  prefix='maps-analyses-'+secrets.token_hex(5);label='mapsservice.analyses.run='+stamp;network=prefix+'-net';owned=[]
  passwords={n:secrets.token_hex(32) for n in ['operator','spatial']}
- go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
+ go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS='2',GOFLAGS='-mod=readonly -p=2',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
  native=dict(env,CGO_ENABLED='0',GOOS='linux',GOARCH='arm64')
  image=json.loads((ROOT/'config/technology/P02-candidates.json').read_text())['images']['valhalla']['platforms']['linux/arm64'];dbimage=json.loads((ROOT/'config/toolchain/stack-images.json').read_text())['postgis']
- paths=[Path(__file__),ROOT/'scripts/routingprofiles/fixtures.py',ROOT/'scripts/routingprofiles/probe.py',ROOT/'scripts/analyses/check-schema.mjs',ROOT/'contracts/openapi/routing-analysis-candidate-v1.json',ROOT/'contracts/openapi/routing-directions-candidate-v1.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'go.mod',ROOT/'go.sum',ROOT/'apps/web/package.json',ROOT/'apps/web/package-lock.json',ROOT/'tools/source_intake.py',ROOT/'tests/fixtures/osm/config.json',ROOT/'experiments/P02/routing/fixtures/network.osm']
+ paths=[Path(__file__),ROOT/'scripts/routingprofiles/fixtures.py',ROOT/'scripts/routingprofiles/probe.py',ROOT/'scripts/analyses/check-schema.mjs',ROOT/'scripts/dev/owned_process.py',ROOT/'contracts/openapi/routing-analysis-candidate-v1.json',ROOT/'contracts/openapi/routing-directions-candidate-v1.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'go.mod',ROOT/'go.sum',ROOT/'apps/web/package.json',ROOT/'apps/web/package-lock.json',ROOT/'tools/source_intake.py',ROOT/'tests/fixtures/osm/config.json',ROOT/'experiments/P02/routing/fixtures/network.osm']
  for folder in ['internal/routing','internal/routinggraph','internal/routinganalysis','internal/ingestion','internal/platform/database','internal/platform/server','internal/platform/httpapi','cmd/maps-graph']:
   paths.extend(p for p in (ROOT/folder).rglob('*') if p.suffix in {'.go','.sql'})
  paths.extend((ROOT/'tests/fixtures/ingestion/postal').glob('*.json'))
@@ -28,27 +30,41 @@ def main():
    if name=='native-https':
     stdout=run/'native.live.stdout';stderr=run/'native.live.stderr';completed=set()
     with stdout.open('w') as out_file,stderr.open('w') as err_file:
-     process=subprocess.Popen(argv,cwd=ROOT,env=custom or env,text=True,stdout=out_file,stderr=err_file);limit=time.monotonic()+timeout
-     while process.poll() is None and time.monotonic()<limit:
-      for action in ['match-down','match-up']:
-       if action not in completed and (results/(action+'.request')).exists():
-        call('control-'+action,['docker','stop','--time','1',prefix+'-match'] if action.endswith('down') else ['docker','start',prefix+'-match'],timeout=20)
-        if action.endswith('up'):
-         call('control-worker-ready',['docker','exec',prefix+'-match','python3','-c',"import urllib.request,time;\nfor i in range(60):\n try:urllib.request.urlopen('http://127.0.0.1:8792/readyz',timeout=1).close();break\n except OSError:time.sleep(.2)\nelse:raise RuntimeError('worker not ready')"],timeout=20)
-        (results/(action+'.done')).write_text('completed');completed.add(action)
-      time.sleep(.05)
-     if process.poll() is None:process.kill();process.wait();raise subprocess.TimeoutExpired(argv,timeout)
-     code=process.returncode
+     process=subprocess.Popen(argv,cwd=ROOT,env=custom or env,text=True,stdout=out_file,stderr=err_file,start_new_session=True);limit=time.monotonic()+timeout
+     try:
+      while process.poll() is None and time.monotonic()<limit:
+       for action in ['match-down','match-up']:
+        if action not in completed and (results/(action+'.request')).exists():
+         call('control-'+action,['docker','stop','--time','1',prefix+'-match'] if action.endswith('down') else ['docker','start',prefix+'-match'],timeout=20)
+         if action.endswith('up'):
+          call('control-worker-ready',['docker','exec',prefix+'-match','python3','-c',"import urllib.request,time;\nfor i in range(60):\n try:urllib.request.urlopen('http://127.0.0.1:8792/readyz',timeout=1).close();break\n except OSError:time.sleep(.2)\nelse:raise RuntimeError('worker not ready')"],timeout=20)
+         (results/(action+'.done')).write_text('completed');completed.add(action)
+       time.sleep(.05)
+      if process.poll() is None:raise subprocess.TimeoutExpired(argv,timeout)
+      code=process.returncode
+     finally:
+      if process.poll() is None:
+       try:os.killpg(process.pid,signal.SIGTERM)
+       except ProcessLookupError:pass
+       try:process.wait(timeout=10)
+       except subprocess.TimeoutExpired:
+        try:os.killpg(process.pid,signal.SIGKILL)
+        except ProcessLookupError:pass
+        process.wait(timeout=5)
     out,err=stdout.read_text(),stderr.read_text();report['dependency_controls']=sorted(completed)
    else:
-    p=subprocess.run(argv,cwd=ROOT,env=custom or env,capture_output=True,text=True,timeout=timeout);out,err,code=p.stdout,p.stderr,p.returncode
+    p=owned_run(argv,cwd=ROOT,env=custom or env,timeout=timeout,grace=10);out,err,code=p.stdout,p.stderr,p.returncode
+  except RuntimeError:
+   out,err,code='','owned command cancelled',130
   except subprocess.TimeoutExpired as e:out=e.stdout or '';out=out.decode() if isinstance(out,bytes) else out;err='bounded command timeout';code=124
   for pw in passwords.values():out=out.replace(pw,'[REDACTED]');err=err.replace(pw,'[REDACTED]')
   (run/(name+'.stdout')).write_text(out);(run/(name+'.stderr')).write_text(err);report['commands'].append(dict(name=name,argv=argv,exit_code=code,started_at_utc=start,finished_at_utc=dt.datetime.now(dt.timezone.utc).isoformat()))
+  print(json.dumps(dict(operation='analysis_verification',stage=name,run_id=stamp,exit_code=code,started_at_utc=start,finished_at_utc=report['commands'][-1]['finished_at_utc'])),flush=True)
   if code and required:raise ValueError(name+' failed; retained logs')
   return out,code
  def common(name,net='none',memory='512m',platform='linux/arm64'):
   owned.append(('container',name));return ['docker','run','--name',name,'--label',label,'--platform',platform,'--pull','never','--network',net,'--memory',memory,'--memory-swap',memory,'--cpus','1','--pids-limit','256','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--tmpfs','/tmp:rw,size=32m']
+ install_cancellation()
  try:
   closure,_=call('go-input-closure',[go,'list','-tags','integration','-deps','-test','-json','./internal/routing'])
   decoder=json.JSONDecoder()
@@ -58,6 +74,8 @@ def main():
     for name in item.get('GoFiles',[])+item.get('TestGoFiles',[])+item.get('EmbedFiles',[]):
      path=directory/name
      if path.is_file() and path not in paths:paths.append(path);report['inputs_sha256'][str(path.relative_to(ROOT))]=sha(path)
+  for source in paths:
+   snapshot=run/'sources'/(str(source.relative_to(ROOT))+'.snapshot');snapshot.parent.mkdir(parents=True,exist_ok=True);snapshot.write_bytes(source.read_bytes())
   call('doctor',['make','doctor'],timeout=30)
   memory,_=call('docker-memory',['docker','info','--format','{{.MemTotal}}'])
   if int(memory)<3_000_000_000:raise ValueError('analysis fixture requires measured 3 GB Docker memory')
@@ -110,13 +128,13 @@ def main():
   (private/'database_password').write_text(passwords['operator']+'\n');(private/'database_password').chmod(0o444)
   for name,user in [('operator','maps_bootstrap'),('spatial','fixture_spatial')]:
    (private/(name+'_dsn')).write_text('postgres://'+user+':'+passwords[name]+'@'+prefix+'-db:5432/maps?sslmode=disable\n');(private/(name+'_dsn')).chmod(0o400)
-  call('network' ,['docker','network','create','--internal','--label',label,network]);owned.append(('network',network))
+  owned.append(('network',network));call('network' ,['docker','network','create','--internal','--label',label,network])
   # Dedicated labelled volume survives the owned stop/restart, then is removed.
-  call('database-volume',['docker','volume','create','--label',label,prefix+'-data']);owned.append(('volume',prefix+'-data'))
+  owned.append(('volume',prefix+'-data'));call('database-volume',['docker','volume','create','--label',label,prefix+'-data'])
   dbargs=common(prefix+'-db',network,'768m','linux/arm64');dbargs.remove('--cap-drop');dbargs.remove('ALL')
   call('database',dbargs+['--detach','--mount','type=volume,src='+prefix+'-data,dst=/var/lib/postgresql','--tmpfs','/var/run/postgresql:rw,size=8m','--env','POSTGRES_DB=maps','--env','POSTGRES_USER=maps_bootstrap','--env','POSTGRES_PASSWORD_FILE=/run/secrets/database_password','--mount','type=bind,src='+str(private/'database_password')+',dst=/run/secrets/database_password,readonly',dbimage])
   graph_volume=prefix+'-graph-data'
-  call('graph-volume',['docker','volume','create','--label',label,graph_volume]);owned.append(('volume',graph_volume))
+  owned.append(('volume',graph_volume));call('graph-volume',['docker','volume','create','--label',label,graph_volume])
   copy_graph="import pathlib,shutil,hashlib,json;src=pathlib.Path('/input');dst=pathlib.Path('/data');expected={str(p.relative_to(src)):hashlib.sha256(p.read_bytes()).hexdigest() for p in src.rglob('*') if p.is_file()};shutil.copytree(src,dst,dirs_exist_ok=True);actual={str(p.relative_to(dst)):hashlib.sha256(p.read_bytes()).hexdigest() for p in dst.rglob('*') if p.is_file()};assert actual==expected;print(json.dumps(expected,sort_keys=True))"
   copied,_=call('exact-graph-volume-copy',common(prefix+'-copy',memory='128m')+['--mount','type=bind,src='+str(graph)+',dst=/input,readonly','--mount','type=volume,src='+graph_volume+',dst=/data',image,'python3','-c',copy_graph])
   report['graph_storage']={'kind':'shared_readonly_linux_volume','files_sha256':json.loads(copied),'source':'exact sealed authored graph; full per-native-response Verify unchanged'}
@@ -148,6 +166,9 @@ def main():
   call('schema-locked-dependencies',['npm','--prefix',str(schema),'ci','--ignore-scripts','--no-audit','--no-fund','--cache',str(ROOT/'.tools/npm-cache')],timeout=120)
   call('schema',['node','scripts/analyses/check-schema.mjs',str(results/'http.jsonl'),str(schema/'package.json')])
   report['https_observations']=len((results/'http.jsonl').read_text().splitlines())
+  invalid_requests=[row for row in [json.loads(line) for line in (results/'http.jsonl').read_text().splitlines()] if row.get('request_was_valid_json') is False]
+  if len(invalid_requests)!=2 or any(row['status']!=400 or row['response']['error']['code']!='MALFORMED_REQUEST' or not base64.b64decode(row['request_raw_base64']) for row in invalid_requests):raise ValueError('malformed request capture incomplete')
+  report['malformed_json_requests_retained_exactly']=len(invalid_requests)
   report['candidate_files_sha256']={str(p.relative_to(runtime)):sha(p) for p in [*graph.rglob('*'),runtime/'corpus.json',*acquired.rglob('*'),*coverage.rglob('*'),*gap.rglob('*'),schema/'package.json',schema/'package-lock.json'] if p.is_file()}
   report['runtime_directory']=str(runtime.relative_to(ROOT));report['binary_sha256']={n:sha(runtime/n) for n in ['maps-graph','maps-graph-host','routing.test']};report['status']='passed'
  except Exception as e:report['errors'].append(type(e).__name__+': '+str(e));report['status']='failed'
@@ -163,6 +184,14 @@ def main():
    if current!={n for n in report['inputs_sha256'] if n.startswith(folder+'/') and n.endswith('.go')}:report['errors'].append('compiled input inventory changed '+folder)
   if report['inputs_sha256']!={str(p.relative_to(ROOT)):sha(p) for p in paths}:report['errors'].append('inputs changed during run')
   if report['errors']:report['status']='failed'
+  if report['status']=='passed':
+   retained=run/'fixture-inputs';retained.mkdir()
+   for folder in [graph,acquired,coverage,gap]:
+    for source in folder.rglob('*'):
+     if source.is_file() and source.suffix in ['.json','.osm'] and source.stat().st_size<=2_000_000:
+      target=retained/folder.name/source.relative_to(folder);target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,target)
+   shutil.rmtree(runtime)
+   report['successful_owned_runtime_removed']=True
   report['finished_at_utc']=dt.datetime.now(dt.timezone.utc).isoformat();report['artifacts_sha256']={str(p.relative_to(run)):sha(p) for p in run.rglob('*') if p.is_file()};(run/'report.json').write_text(json.dumps(report,indent=2)+'\n')
  print(json.dumps(dict(status=report['status'],evidence=str((run/'report.json').relative_to(ROOT)),errors=report['errors']),indent=2));return bool(report['errors'])
 if __name__=='__main__':sys.exit(main())

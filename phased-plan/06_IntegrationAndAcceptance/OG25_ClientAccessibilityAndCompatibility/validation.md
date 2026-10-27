@@ -28,7 +28,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t024"></a>
 ### P12-T024 — Keyboard user completes map and editing workflows
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P12. **Work:** P12-W05, P12-W06. **Coverage:** R11, R14, R30, R34, U23, U26, U29, U34.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T024/manifest.json). **Category:** compatibility. **Stable milestone:** P12. **Work:** P12-W05, P12-W06. **Coverage:** R11, R14, R30, R34, U23, U26, U29, U34.
 
 **Preconditions**
 
@@ -74,7 +74,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t026"></a>
 ### P12-T026 — Current location consent denied timeout and stale location
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P12. **Work:** P12-W05. **Coverage:** R30, R34, U34.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T026/manifest.json). **Category:** security. **Stable milestone:** P12. **Work:** P12-W05. **Coverage:** R30, R34, U34.
 
 **Preconditions**
 
@@ -97,7 +97,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t027"></a>
 ### P12-T027 — Map controls and coordinate pick stay consistent
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P12. **Work:** P12-W05. **Coverage:** R04, R34, U04, U11, U34.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T027/manifest.json). **Category:** boundary. **Stable milestone:** P12. **Work:** P12-W05. **Coverage:** R04, R34, U04, U11, U34.
 
 **Preconditions**
 
@@ -120,7 +120,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t028"></a>
 ### P12-T028 — WebGL context loss and unsupported GPU recovery
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P12. **Work:** P12-W05, P12-W06. **Coverage:** R23, R30, R34, U34, U46.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T028/manifest.json). **Category:** recovery. **Stable milestone:** P12. **Work:** P12-W05, P12-W06. **Coverage:** R23, R30, R34, U34, U46.
 
 **Preconditions**
 
@@ -213,3 +213,48 @@ first failure are in `evidence/planning/small-agent-64-integration/20261026T0254
 Complete original scenarios below/above remain at their prior outcomes. Final
 source/canonical integrity is recorded separately; this adds no native/actual
 source/India/device/operator/production or whole-unit acceptance.
+
+## Verified functional regional continuation — 26 October 2026
+
+Nine-item local application batch verified in scope; the existing original
+acceptance checkboxes and dependencies remain unchanged. Reuse/selection, exact
+commands, source/artifact hashes and first failures are in OG07 implementation.md
+and `evidence/P13/regional-functional/20261026T081129.396771Z/report.json`.
+Source/private/India/device/operator/production and whole-unit acceptance remain open.
+
+The user-requested regional HTTPS journey reuses existing desktop, Pixel and
+WebKit iPhone profiles plus a tablet profile. Emulated secure-origin, layout/
+rotation and normal map/search/route/partial-postal/recovery assertions retain
+separate proof in evidence/P13/phone-preview-checks/. Physical Safari, actual GPS
+permissions/fixes and VoiceOver remain unexecuted; no original device acceptance
+is promoted. Exact build/source/URL and short physical steps are in PHONE-TESTING.md.
+
+Final current HTTPS emulation proof:
+`evidence/P13/phone-preview-checks/20261026T152707.364258Z/report.json`
+passes all five desktop/phone/tablet profiles in 210.301 seconds, including exact
+real asset MIME/hash/pins and the iPhone banner-width/rotation regression. First
+recorder, query, conditional-body, action-timeout and persistent-width failures
+remain distinct. This does not satisfy actual physical Safari/GPS/VoiceOver or
+unmounted/deferred private/area journeys. Agents prepare URL/build/source evidence;
+humans only perform the distinct physical checks listed in PHONE-TESTING.md.
+
+
+## Verified regional location correction — 26 October 2026
+
+An accepted one-shot fix is checked against the configured regional bounds before
+creating a marker or moving the camera. Outside coverage, the UI gives an explicit
+message and retains browsing; sharing stays paused. Inside coverage, the map is
+focused/brought into view and its actual marker is visible. No user location was
+collected. All original acceptance checkboxes and external gates remain unchanged.
+
+Five current local browser profiles pass across two selective receipts:
+`evidence/P13/phone-preview-checks/20261026T170248.095446Z/report.json` and
+`evidence/P13/phone-preview-checks/20261026T170406.097653Z/report.json`.
+Actual HTTPS iPhone emulation passes at `evidence/P13/phone-preview-checks/20261026T165923.457174Z/report.json`.
+The full local Firefox regional map/search/routing journey, including exact pins,
+bytes and recovery, passes at `evidence/P13/phone-preview-checks/20261026T170041.577057Z/report.json`.
+Strict browser build, existing location model and contracts-check pass. Earlier
+startup, recorder and pointer/idle timing failures are retained separately.
+Source snapshots, runtime restoration and final receipt: `evidence/P13/runtime-restoration/20261026T162153.935039Z/closeout.json`.
+This is scoped browser engineering; physical Safari/GPS/VoiceOver, national/source,
+private identity, operator, full original scenarios and production remain open.

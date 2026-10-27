@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"strconv"
+	"strings"
 )
 
 var ErrMatchUncertain = errors.New("TRACE_MATCH_UNCERTAIN")
@@ -54,6 +55,11 @@ func (g *ProfileGate) analysisCall(ctx context.Context, l Lease, opt ProfileOpti
 	if g.graph != l.GraphRelease {
 		return nil, ErrStale
 	}
+	if path == "/trace_attributes" {
+		if e := opt.AnalysisSupport("match"); e != nil {
+			return nil, e
+		}
+	}
 	costing, _, _, controls, e := opt.native()
 	if e != nil {
 		return nil, e
@@ -63,6 +69,11 @@ func (g *ProfileGate) analysisCall(ctx context.Context, l Lease, opt ProfileOpti
 	}
 	fields["costing"], fields["units"], fields["costing_options"] = costing, "kilometers", map[string]any{costing: controls}
 	raw, e := json.Marshal(fields)
+	media := "application/json"
+	if opt.policy != nil {
+		raw, e = controlledAnalysisRequest(l.GraphRelease, opt, path, fields)
+		media = "application/x-protobuf"
+	}
 	if e != nil || len(raw) > 1<<20 {
 		return nil, ErrInput
 	}
@@ -75,7 +86,7 @@ func (g *ProfileGate) analysisCall(ctx context.Context, l Lease, opt ProfileOpti
 	// Advanced traces have their own measured envelope. The ordinary 64 KiB
 	// native-route/metadata limits remain unchanged.
 	req, _ := http.NewRequestWithContext(ctx, "POST", l.pool.base+path, bytes.NewReader(raw))
-	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Content-Type", media)
 	response, e := l.pool.client.Do(req)
 	if e != nil {
 		return nil, ErrUnavailable
@@ -294,7 +305,7 @@ func (g *ProfileGate) Isochrones(ctx context.Context, l Lease, opt ProfileOption
 		}
 		// An expansion edge is not a trip endpoint. In particular, validating
 		// destination-only access edge by edge must not authorise through travel.
-		if e = rejectExpansionDestination(l, edges); e != nil {
+		if e = rejectExpansionAccess(l, opt, edges); e != nil {
 			return NativeIsochrones{}, e
 		}
 		out.Traversal = append(out.Traversal, shape)
@@ -344,7 +355,7 @@ func (g *ProfileGate) Isochrones(ctx context.Context, l Lease, opt ProfileOption
 	return out, nil
 }
 
-func rejectExpansionDestination(l Lease, edges []ProfileEdge) error {
+func rejectExpansionAccess(l Lease, opt ProfileOptions, edges []ProfileEdge) error {
 	raw, e := Read(l.pool.root, "source.osm", 1<<20)
 	if e != nil {
 		return ErrUnavailable
@@ -362,16 +373,41 @@ func rejectExpansionDestination(l Lease, edges []ProfileEdge) error {
 		return ErrResponse
 	}
 	destination := map[string]bool{}
+	heights := map[string]string{}
 	for _, w := range source.Ways {
 		for _, tag := range w.Tags {
 			if tag.V == "destination" {
 				destination[w.ID] = true
+			}
+			if tag.K == "maxheight" {
+				heights[w.ID] = tag.V
 			}
 		}
 	}
 	for _, edge := range edges {
 		if destination[edge.Way] {
 			return ErrRouteAccess
+		}
+		// The pinned Dijkstra expansion can seed a restricted initial edge.
+		// Never certify it merely because the native request carried the rule.
+		// Reuse the inventory's conservative decimal-metre height admission.
+		if opt.policy != nil && opt.policy.Policy().Payload.Height > 0 {
+			if raw, ok := heights[edge.Way]; ok {
+				if !inventoryHeight.MatchString(raw) {
+					return ErrAnalysisProof
+				}
+				limit, err := strconv.ParseFloat(strings.TrimSuffix(raw, " m"), 64)
+				if err != nil || !finite(limit) || limit <= 0 || limit > 100 {
+					return ErrAnalysisProof
+				}
+				height := opt.policy.Policy().Payload.Height
+				if opt.Vehicle != nil {
+					height = max(height, opt.Vehicle.Height)
+				}
+				if height > limit {
+					return ErrRouteAccess
+				}
+			}
 		}
 	}
 	return nil

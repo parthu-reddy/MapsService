@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 registerHooks({resolve(s,c,next){return next(c.parentURL?.includes('/areas/')&&['./composition','./resources'].includes(s)?s+'.ts':s,c);}});
+const {approximateAreaM2}=await import('../../apps/web/src/areas/preview.ts');
 const {AreaDocument}=await import('../../apps/web/src/areas/document.ts');
 const {editRingVertex}=await import('../../apps/web/src/areas/vertices.ts');
 const {StudioResources,repairHistory,RETAINED_BYTES}=await import('../../apps/web/src/areas/resources.ts');
@@ -44,4 +45,20 @@ test('response bytes are bounded while streaming, bad UTF8 is refused and reader
 });
 test('cancelling an outstanding stream read releases the reader and its source',async()=>{
  let cancelled=0;const stream=new ReadableStream({cancel(){cancelled++;}}),controller=new AbortController(),result=boundedResponse(new Response(stream),controller.signal,100);controller.abort();await assert.rejects(result,/Aborted/);assert.equal(cancelled,1);assert.equal(stream.locked,false);
+});
+
+test('approximate draft area follows independent spherical rectangles holes parts and bounds without mutation',()=>{
+ const radius=6371008.8,radians=Math.PI/180;
+ const rectangle=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]];
+ // Analytic latitude-strip area is independent of the polygon edge summation.
+ const analytic=(y,w,h)=>radius**2*w*radians*(Math.sin((y+h)*radians)-Math.sin(y*radians));
+ for(const latitude of [12.2,28.2]){
+  const shell=rectangle(77.2,latitude,.02,.02),inner=rectangle(77.205,latitude+.005,.005,.005);
+  const geometry={type:'Polygon',coordinates:[shell,inner]},before=JSON.stringify(geometry),want=analytic(latitude,.02,.02)-analytic(latitude+.005,.005,.005);
+  assert.ok(Math.abs(approximateAreaM2(geometry)-want)<.001);assert.equal(JSON.stringify(geometry),before);
+  const reversed={type:'Polygon',coordinates:geometry.coordinates.map(r=>r.toReversed())};assert.ok(Math.abs(approximateAreaM2(reversed)-want)<.001);
+  assert.ok(Math.abs(approximateAreaM2({type:'MultiPolygon',coordinates:[geometry.coordinates,[rectangle(78,latitude,.01,.01)]]})-(want+analytic(latitude,.01,.01)))<.001);
+ }
+ for(const coordinates of [[],[[]],[[[0,0],[1,0],[1,1],[0,.1]]],[[[181,0],[182,0],[182,1],[181,0]]],[[[0,0],[1,0],[1,NaN],[0,0]]]])assert.equal(approximateAreaM2({type:'Polygon',coordinates}),null);
+ assert.equal(approximateAreaM2({type:'Polygon',coordinates:[Array.from({length:25001},(_,i)=>[i===25000?0:i/25000,0])]}),null);
 });

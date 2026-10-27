@@ -1,10 +1,8 @@
 # OG02 — Human responsibility: source metadata and remaining access
 
-**Updated 2026-10-19:** remaining postal source-information follow-up is parked
-by your request; saved download metadata has been inspected. Your 20 source/preview/metadata files have been received and preserved, including seven OSM PBFs and the new directory CSV/boundary metadata PDF. Your
-commercial/public-use answer is recorded. No political-data work or submission
-is requested now; it is deferred as you instructed. Independent implementation
-continues. No production source is admitted yet.
+**Updated 26 October 2026:** postal data and publisher/distributor information are already provided. The Department of Posts metadata PDF, data.gov.in directory resource identity, supplied Kaggle origin and independent exact version-1 byte match are recorded. Do not request those uploads or origin explanations again. OSM PBFs and administrative boundary candidates are also received. Broader country/political coverage review remains deferred; no additional PBF is currently requested.
+
+Remaining source applicability/effective-date/datum and quality questions belong to agent validation followed by an explicit reviewer decision. Public catalogue dates and distributor licence claims remain distinct from complete source approval. These open checks do not mean the user failed to provide publisher information. Source admission and production publication remain open.
 
 ## Resources and receipt
 
@@ -103,3 +101,7 @@ Your current request reopens agent research. The agent has completed live catalo
 When available, provide publisher-issued source metadata or an official original/checksum for the boundary files (GeoJSON SHA-256 fda259ea5e9a44ad992080f9edb9b21d81e4dc64d27a1812436943d956661947 or 5405c3d79e0f0dee854ffaa05007b45caa3da10775873e5551701714480b8f5e) and office directory (CSV SHA-256 701ee84ba125a914e7ffc979c0308b3a041b8adffa85ec9d5f4e0579ecf062e5). Required output: publisher/resource/version URL or document, exact checksum or a new official original, dataset-effective date, CRS/datum, and applicable full terms. Save non-secret resources under resources/; retain filenames. Do not provide API keys, sessions or credentials. If only a newer version is obtainable, label it as new rather than asserting equality.
 
 The MapsDataApprover must record the eventual source/version/attribution/redistribution-and-derivatives review artifact once those inputs are available. This blocks production source admission, national publication and actual India acceptance; independent engineering and inactive regional experiments continue. Full technical/source QA remains agent work, not a request to rubber-stamp quality. Approved geographic coverage/coastline and national measured-resource/operator gates also remain separate.
+
+## Agent work and genuine reviewer inputs
+
+Agents reuse the exact receipts, source selection and previous full inventories; no duplicate geometry parse/download is needed for this clarification. Agents reconcile unresolved metadata, positional/identity findings and geographic quality, then prepare the evidence and a specific source-use decision. The reviewer assesses that prepared result; an existing role label is not itself an approval. No immediate additional publisher-info upload is requested. Resume the broader coverage/political work only under the existing scope decision.

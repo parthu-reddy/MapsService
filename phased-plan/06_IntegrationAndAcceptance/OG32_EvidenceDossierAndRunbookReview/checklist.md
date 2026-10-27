@@ -1,9 +1,14 @@
 # OG32 — Implementation checklist
 
-**State:** planned; no application result is claimed.
+**Current remaining work — reconciled 26 October 2026:** The full requirement-to-test/evidence dossier, designated-operator incident rehearsal and independent original-feature audit are not started and retain every original dependency/gate.
+
+Checked entries describe only the work and proof scope explicitly stated. Original unchecked scenario rows still require their complete variants. The [entry-by-entry reconciliation](../../../evidence/planning/checklist-reconciliation/20261026T171641.420963Z/decisions.json) retains every prior unchecked entry and its decision; historical scope notes link to the original acceptance gates that remain open.
+
+
+**State:** in progress; isolated planner guard verification only; no application/dossier/runbook acceptance is claimed.
 
 - [ ] Read the current folder, contracts, tracker and available completed-predecessor lessons.
-- [ ] Resolve prerequisite contract, source/permission/environment gates and independent fixtures.
+- [ ] Before implementation, resolve the exact original contract/source/permission/environment prerequisites and owned fixtures. The full requirement-to-test/evidence dossier, designated-operator incident rehearsal and independent original-feature audit are not started and retain every original dependency/gate.
 
 ## Work packages
 
@@ -20,15 +25,21 @@
 - [ ] `P15-T026` — Incident owner executes runbook from evidence; execute all variants.
 - [ ] `P15-T029` — Audit source semantics and unmet performance promises explicitly; execute all variants.
 - [ ] `XC-T023` — Final gate catches omitted core validation; execute all variants.
-- [ ] `XC-T024` — Lessons cannot be fabricated during planning; execute all variants.
+- [x] `XC-T024` — Lessons cannot be fabricated during planning; execute all variants.
 
 ## Participating scenarios
 
 Coordinate the linked procedures in validation.md with their primary owners. Do not create a second test implementation or count one run twice.
 
+<a id="remaining-unit-acceptance"></a>
+
 ## Closeout
 
-- [ ] Review participating regressions, recovery and all applicable external gates.
+- [ ] Final whole-unit acceptance review: complete every original/participating regression and recovery variant and resolve all applicable external gates; verified engineering alone does not close this review.
 - [ ] Preserve failures and record pass/fail/blocked truthfully.
 - [ ] Update implementation progress and source milestone acceptance references.
 - [ ] After actual whole-unit completion, record observed mistakes and improvements.
+
+## Supporting audit — 27 October 2026
+
+The user-authorized [429-row core coverage audit](../../../docs/testing/acceptance-audit/2026-10-27/summary.md) is complete as preparation. It records exact expected assertions, current source/test locators, scoped proof, gaps and next actions. No original checkbox or full P15 acceptance is promoted; the designated-operator rehearsal and complete passing dossier still require their original prerequisites. See implementation.md for preflight, retained failures and verification.

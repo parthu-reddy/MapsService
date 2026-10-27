@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import secrets
+import shutil
 import subprocess
 import argparse
 import socket
@@ -23,7 +24,10 @@ def sha(path):
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--base',default='/',choices=['/','/maps-service/']);parser.add_argument('--project',action='append');parser.add_argument('--grep');parser.add_argument('--workflows',action='store_true');parser.add_argument('--compatibility',action='store_true');parser.add_argument('--native-only',action='store_true');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--base',default='/',choices=['/','/maps-service/']);parser.add_argument('--project',action='append');parser.add_argument('--grep');parser.add_argument('--workflows',action='store_true');parser.add_argument('--compatibility',action='store_true');parser.add_argument('--native-only',action='store_true');parser.add_argument('--archive-report',type=Path);args=parser.parse_args()
+    # Compatibility journeys require the same explicit public replay and live
+    # saved-store composition as the workflow fixture.
+    args.workflows = args.workflows or args.compatibility
     with socket.socket() as sock:sock.bind(('127.0.0.1',0));editor_port=sock.getsockname()[1]
     rid = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
     run = ROOT/('evidence/P12/compatibility-runs' if args.compatibility else 'evidence/P12/workflow-runs' if args.workflows else 'evidence/P10/editor-browser-runs')/rid
@@ -37,7 +41,7 @@ def main():
     passwords = {name:secrets.token_hex(32) for name in ['operator','migrator','spatial','routing','martin']}
     env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off',
                GOPATH=str(ROOT/'.tools/go-path'), GOCACHE=str(ROOT/'.tools/go-cache'),
-               CGO_ENABLED='0', GOOS='linux', GOARCH='arm64', GOFLAGS='-mod=readonly')
+               CGO_ENABLED='0', GOOS='linux', GOARCH='arm64', GOMAXPROCS='2', GOFLAGS='-mod=readonly -p=2')
     go = str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go')
     commands, errors = [], []
     started = client_started = False
@@ -86,6 +90,7 @@ def main():
                     if not args.native_only:
                         browser=['python3','scripts/mapexperience/probe.py','--area-url',f'http://127.0.0.1:{editor_port}','--workflows' if args.workflows else '--metadata','--base',args.base]
                         if args.compatibility:browser+=['--compatibility']
+                        if args.archive_report:browser+=['--archive-report',str(args.archive_report)]
                         for project_name in args.project or []:browser+=['--project',project_name]
                         if args.grep:browser+=['--grep',args.grep]
                         browser_out,_=call('editor-browser',browser,timeout=1000)
@@ -195,6 +200,10 @@ def main():
         report['inputs_sha256']=inputs_before
         if inputs_before!={str(p.relative_to(ROOT)):sha(p) for p in inputs}:
             errors.append('Inputs changed during execution; proof invalid');report['outcome']='failed'
+        if not errors:
+            try:shutil.rmtree(runtime);report['successful_owned_runtime_removed']=True
+            except OSError:errors.append('Owned successful runtime cleanup failed');report['outcome']='failed'
+        report['status']='failed' if errors else 'passed'
         report['source_sha256']=originals
         report['artifacts_sha256']={str(p.relative_to(run)):sha(p) for p in run.rglob('*') if p.is_file() and p.name!='.DS_Store'}
         (run/'report.json').write_text(json.dumps(report,indent=2)+'\n')

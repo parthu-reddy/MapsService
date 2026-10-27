@@ -1,5 +1,7 @@
 # OG12 — BoundedSpatialRelations
 
+**27 October2026 scoped continuation:** Seven original bounded candidate TLS procedures now pass; T034 Java/private resource admission, product mounting, actor quotas and whole-unit acceptance remain open. The older unmounted-domain status below describes20October history; the product still remains unmounted.
+
 **Type:** feature. **Scope:** core. **Status:** maps/domain implementation verified; full authenticated acceptance in progress. **Milestones:** P07.
 
 ## Outcome and ownership

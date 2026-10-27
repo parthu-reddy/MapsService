@@ -57,7 +57,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t001"></a>
 ### P09-T001 — Graph readiness requires usable versioned graph
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P09. **Work:** P09-W01. **Coverage:** R03, R16, R23, R32, U32, U46.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P09/scenarios/P09-T001/manifest.json). **Category:** negative. **Stable milestone:** P09. **Work:** P09-W01. **Coverage:** R03, R16, R23, R32, U32, U46.
 
 **Preconditions**
 
@@ -81,7 +81,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t002"></a>
 ### P09-T002 — Source, engine and build configuration identify graph release
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P09. **Work:** P09-W01. **Coverage:** R03, R16, R32, U01, U32, U46.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P09/scenarios/P09-T002/manifest.json). **Category:** data_quality. **Stable milestone:** P09. **Work:** P09-W01. **Coverage:** R03, R16, R32, U01, U32, U46.
 
 **Preconditions**
 
@@ -105,7 +105,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t003"></a>
 ### P09-T003 — Coordinate order and units are exact
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P09. **Work:** P09-W02. **Coverage:** R02, R16, U04, U33, U34.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P09/scenarios/P09-T003/manifest.json). **Category:** boundary. **Stable milestone:** P09. **Work:** P09-W02. **Coverage:** R02, R16, U04, U33, U34.
 
 **Preconditions**
 
@@ -128,7 +128,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t004"></a>
 ### P09-T004 — Malformed, nonfinite and oversized routing inputs
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P09. **Work:** P09-W02. **Coverage:** R16, R21, R23, U32, U34.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P09/scenarios/P09-T004/manifest.json). **Category:** negative. **Stable milestone:** P09. **Work:** P09-W02. **Coverage:** R16, R21, R23, U32, U34.
 
 **Preconditions**
 
@@ -151,7 +151,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t005"></a>
 ### P09-T005 — Every advertised profile uses its actual tested mode
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P09. **Work:** P09-W02, P09-W04. **Coverage:** R16, U32.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P09/scenarios/P09-T005/manifest.json). **Category:** compatibility. **Stable milestone:** P09. **Work:** P09-W02, P09-W04. **Coverage:** R16, U32.
 
 **Preconditions**
 
@@ -174,7 +174,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t006"></a>
 ### P09-T006 — Directed one-way legality
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P09. **Work:** P09-W04, P09-W06. **Coverage:** R16, U32, U33.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P09/scenarios/P09-T006/manifest.json). **Category:** data_quality. **Stable milestone:** P09. **Work:** P09-W04, P09-W06. **Coverage:** R16, U32, U33.
 
 **Preconditions**
 
@@ -197,7 +197,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t007"></a>
 ### P09-T007 — Prohibited turn and restriction relation legality
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P09. **Work:** P09-W04, P09-W06. **Coverage:** R16, U32, U33.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P09/scenarios/P09-T007/manifest.json). **Category:** data_quality. **Stable milestone:** P09. **Work:** P09-W04, P09-W06. **Coverage:** R16, U32, U33.
 
 **Preconditions**
 
@@ -243,7 +243,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t009"></a>
 ### P09-T009 — Divided carriageways and legal U-turns
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P09. **Work:** P09-W04, P09-W06. **Coverage:** R16, R18, U32, U33, U35.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P09/scenarios/P09-T009/manifest.json). **Category:** data_quality. **Stable milestone:** P09. **Work:** P09-W04, P09-W06. **Coverage:** R16, R18, U32, U33, U35.
 
 **Preconditions**
 
@@ -266,7 +266,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t010"></a>
 ### P09-T010 — Private and access-restricted road handling
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P09. **Work:** P09-W04, P09-W06. **Coverage:** R16, U32.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P09/scenarios/P09-T010/manifest.json). **Category:** security. **Stable milestone:** P09. **Work:** P09-W04, P09-W06. **Coverage:** R16, U32.
 
 **Preconditions**
 
@@ -289,7 +289,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t011"></a>
 ### P09-T011 — Truck dimension boundary and units
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P09. **Work:** P09-W02, P09-W04. **Coverage:** R16, R37, U32, U39.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P09/scenarios/P09-T011/manifest.json). **Category:** boundary. **Stable milestone:** P09. **Work:** P09-W02, P09-W04. **Coverage:** R16, R37, U32, U39.
 
 **Preconditions**
 
@@ -312,7 +312,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t012"></a>
 ### P09-T012 — Pedestrian and bicycle mode-specific access
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P09. **Work:** P09-W04, P09-W06. **Coverage:** R16, U32.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P09/scenarios/P09-T012/manifest.json). **Category:** data_quality. **Stable milestone:** P09. **Work:** P09-W04, P09-W06. **Coverage:** R16, U32.
 
 **Preconditions**
 
@@ -335,7 +335,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t013"></a>
 ### P09-T013 — Disconnected rural and island destinations
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P09. **Work:** P09-W03, P09-W06. **Coverage:** R02, R16, U02, U32, U33.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P09/scenarios/P09-T013/manifest.json). **Category:** negative. **Stable milestone:** P09. **Work:** P09-W03, P09-W06. **Coverage:** R02, R16, U02, U32, U33.
 
 **Preconditions**
 
@@ -358,7 +358,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t014"></a>
 ### P09-T014 — Coverage boundary includes declared boundary points
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P09. **Work:** P09-W03. **Coverage:** R02, R16, U02, U34.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P09/scenarios/P09-T014/manifest.json). **Category:** boundary. **Stable milestone:** P09. **Work:** P09-W03. **Coverage:** R02, R16, U02, U34.
 
 **Preconditions**
 
@@ -381,7 +381,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t015"></a>
 ### P09-T015 — Snapped point outside coverage cannot be accepted
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P09. **Work:** P09-W03. **Coverage:** R02, R16, U02, U34.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P09/scenarios/P09-T015/manifest.json). **Category:** negative. **Stable milestone:** P09. **Work:** P09-W03. **Coverage:** R02, R16, U02, U34.
 
 **Preconditions**
 
@@ -404,7 +404,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t016"></a>
 ### P09-T016 — Inside endpoints do not authorise outside path
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P09. **Work:** P09-W03. **Coverage:** R02, R16, U02, U34.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P09/scenarios/P09-T016/manifest.json). **Category:** negative. **Stable milestone:** P09. **Work:** P09-W03. **Coverage:** R02, R16, U02, U34.
 
 **Preconditions**
 
@@ -427,7 +427,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t017"></a>
 ### P09-T017 — Ferry and coastal coverage policy
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P09. **Work:** P09-W03, P09-W04, P09-W06. **Coverage:** R02, R16, U02, U32.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P09/scenarios/P09-T017/manifest.json). **Category:** data_quality. **Stable milestone:** P09. **Work:** P09-W03, P09-W04, P09-W06. **Coverage:** R02, R16, U02, U32.
 
 **Preconditions**
 
@@ -450,7 +450,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t018"></a>
 ### P09-T018 — Ordered waypoints preserve visit sequence
 
-**Status:** planned / not run. **Category:** happy_path. **Stable milestone:** P09. **Work:** P09-W02, P09-W05. **Coverage:** R16, R17, U33, U34.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P09/scenarios/P09-T018/manifest.json). **Category:** happy_path. **Stable milestone:** P09. **Work:** P09-W02, P09-W05. **Coverage:** R16, R17, U33, U34.
 
 **Preconditions**
 
@@ -473,7 +473,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t019"></a>
 ### P09-T019 — Alternatives retain selected path and instructions
 
-**Status:** planned / not run. **Category:** happy_path. **Stable milestone:** P09. **Work:** P09-W05. **Coverage:** R16, R17, U33, U34, U36.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P09/scenarios/P09-T019/manifest.json). **Category:** happy_path. **Stable milestone:** P09. **Work:** P09-W05. **Coverage:** R16, R17, U33, U34, U36.
 
 **Preconditions**
 
@@ -519,7 +519,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t021"></a>
 ### P09-T021 — Stale calculation cannot replace newest route
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P09. **Work:** P09-W05. **Coverage:** R16, R34, U33, U34.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P09/scenarios/P09-T021/manifest.json). **Category:** concurrency. **Stable milestone:** P09. **Work:** P09-W05. **Coverage:** R16, R34, U33, U34.
 
 **Preconditions**
 
@@ -542,7 +542,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t022"></a>
 ### P09-T022 — Cancellation propagates bounded resource release
 
-**Status:** planned / not run. **Category:** performance. **Stable milestone:** P09. **Work:** P09-W02, P09-W05. **Coverage:** R16, R21, R22, U34, U44.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P09/scenarios/P09-T022/manifest.json). **Category:** performance. **Stable milestone:** P09. **Work:** P09-W02, P09-W05. **Coverage:** R16, R21, R22, U34, U44.
 
 **Preconditions**
 
@@ -565,7 +565,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t023"></a>
 ### P09-T023 — Timeout and engine failure differ from no route
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P09. **Work:** P09-W02, P09-W06. **Coverage:** R16, R23, R24, U32, U46.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P09/scenarios/P09-T023/manifest.json). **Category:** recovery. **Stable milestone:** P09. **Work:** P09-W02, P09-W06. **Coverage:** R16, R23, R24, U32, U46.
 
 **Preconditions**
 
@@ -612,7 +612,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t025"></a>
 ### P09-T025 — Exact directed path identity survives engine adapter
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P09. **Work:** P09-W02, P09-W06. **Coverage:** R16, R18, U33, U35, U37.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P09/scenarios/P09-T025/manifest.json). **Category:** compatibility. **Stable milestone:** P09. **Work:** P09-W02, P09-W06. **Coverage:** R16, R18, U33, U35, U37.
 
 **Preconditions**
 
@@ -635,7 +635,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t026"></a>
 ### P09-T026 — Basic map matching detects ambiguity and discontinuity
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P09. **Work:** P09-W02, P09-W06. **Coverage:** R18, R21, U35.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P09/scenarios/P09-T026/manifest.json). **Category:** data_quality. **Stable milestone:** P09. **Work:** P09-W02, P09-W06. **Coverage:** R18, R21, U35.
 
 **Preconditions**
 
@@ -681,7 +681,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t028"></a>
 ### P09-T028 — No traffic feed means static ETA disclosure
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P09. **Work:** P09-W02, P09-W05. **Coverage:** R16, R31, U33, U43.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P09/scenarios/P09-T028/manifest.json). **Category:** compatibility. **Stable milestone:** P09. **Work:** P09-W02, P09-W05. **Coverage:** R16, R31, U33, U43.
 
 **Preconditions**
 
@@ -819,3 +819,11 @@ first failure are in `evidence/planning/small-agent-64-integration/20261026T0254
 Complete original scenarios below/above remain at their prior outcomes. Final
 source/canonical integrity is recorded separately; this adds no native/actual
 source/India/device/operator/production or whole-unit acceptance.
+
+## Verified functional regional continuation — 26 October 2026
+
+Nine-item local application batch verified in scope; the existing original
+acceptance checkboxes and dependencies remain unchanged. Reuse/selection, exact
+commands, source/artifact hashes and first failures are in OG07 implementation.md
+and `evidence/P13/regional-functional/20261026T081129.396771Z/report.json`.
+Source/private/India/device/operator/production and whole-unit acceptance remain open.

@@ -160,6 +160,9 @@ claims keep their original scope; no whole-unit or full-scenario gate is promote
 
 ## Pending browser check — unavailable road templates (24 October 2026)
 
+**Superseded by verified routing-template HTTP/rendered integration (26 October review):** retain this old unavailable-capability proposal as historical context only. The implemented routing template editor now has typed definition/history/retirement/denial checks in the existing road-template journey; do not apply the old absent-control assertion to that supported capability. See implementation.md and the reconciled checklist.
+
+
 The [prepared two-assertion patch](../../../evidence/P10/road-template-preparation/20261024-unavailable-ui/road-metadata-template-rejection.patch)
 extends the existing road metadata authoring/publication/history journey after
 clicking New metadata record. Require the explicit road-template unavailability

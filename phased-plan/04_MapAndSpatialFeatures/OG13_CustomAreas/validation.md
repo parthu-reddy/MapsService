@@ -193,7 +193,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t001"></a>
 ### P08-T001 — Create area with typed address and private default
 
-**Status:** planned / not run. **Category:** happy_path. **Stable milestone:** P08. **Work:** P08-W01. **Coverage:** R11, R12, R14, U26, U27, U29.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T001/manifest.json). **Category:** happy_path. **Stable milestone:** P08. **Work:** P08-W01. **Coverage:** R11, R12, R14, U26, U27, U29.
 
 **Preconditions**
 
@@ -217,7 +217,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t002"></a>
 ### P08-T002 — Template-free arbitrary attributes retain unrelated types
 
-**Status:** planned / not run. **Category:** happy_path. **Stable milestone:** P08. **Work:** P08-W01. **Coverage:** R12, R20, U28, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T002/manifest.json). **Category:** happy_path. **Stable milestone:** P08. **Work:** P08-W01. **Coverage:** R12, R20, U28, U50.
 
 **Preconditions**
 
@@ -241,7 +241,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t003"></a>
 ### P08-T003 — Missing null empty false and zero retain distinct meanings
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P08. **Work:** P08-W01. **Coverage:** R12, R20, U27, U28, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T003/manifest.json). **Category:** boundary. **Stable milestone:** P08. **Work:** P08-W01. **Coverage:** R12, R20, U27, U28, U50.
 
 **Preconditions**
 
@@ -265,7 +265,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t004"></a>
 ### P08-T004 — Unicode custom keys and text round-trip exactly
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P08. **Work:** P08-W01. **Coverage:** R12, R20, R30, U27, U28, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T004/manifest.json). **Category:** compatibility. **Stable milestone:** P08. **Work:** P08-W01. **Coverage:** R12, R20, R30, U27, U28, U50.
 
 **Preconditions**
 
@@ -289,7 +289,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t005"></a>
 ### P08-T005 — Duplicate JSON object keys are rejected rather than overwritten
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P08. **Work:** P08-W01. **Coverage:** R12, R20, U28.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T005/manifest.json). **Category:** negative. **Stable milestone:** P08. **Work:** P08-W01. **Coverage:** R12, R20, U28.
 
 **Preconditions**
 
@@ -337,7 +337,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t007"></a>
 ### P08-T007 — Metadata byte field and depth boundaries are enforced
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P08. **Work:** P08-W01, P08-W06. **Coverage:** R12, R20, R22, U28, U44.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T007/manifest.json). **Category:** boundary. **Stable milestone:** P08. **Work:** P08-W01, P08-W06. **Coverage:** R12, R20, R22, U28, U44.
 
 **Preconditions**
 
@@ -361,7 +361,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t008"></a>
 ### P08-T008 — Geometry polygon and hole round-trip preserves canonical identity
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P08. **Work:** P08-W02, P08-W03. **Coverage:** R11, R13, U23, U24, U25.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T008/manifest.json). **Category:** data_quality. **Stable milestone:** P08. **Work:** P08-W02, P08-W03. **Coverage:** R11, R13, U23, U24, U25.
 
 **Preconditions**
 
@@ -385,7 +385,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t009"></a>
 ### P08-T009 — Multipart disconnected parts remain independently editable
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P08. **Work:** P08-W02, P08-W03. **Coverage:** R11, R13, U23, U25.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T009/manifest.json). **Category:** boundary. **Stable milestone:** P08. **Work:** P08-W02, P08-W03. **Coverage:** R11, R13, U23, U25.
 
 **Preconditions**
 
@@ -409,7 +409,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t010"></a>
 ### P08-T010 — Server geodesic area is final after client preview
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P08. **Work:** P08-W02, P08-W03. **Coverage:** R13, U24.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T010/manifest.json). **Category:** data_quality. **Stable milestone:** P08. **Work:** P08-W02, P08-W03. **Coverage:** R13, U24.
 
 **Preconditions**
 
@@ -433,7 +433,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t011"></a>
 ### P08-T011 — Self-intersection produces useful invalidity diagnostic
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P08. **Work:** P08-W02. **Coverage:** R11, R13, U25.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T011/manifest.json). **Category:** negative. **Stable milestone:** P08. **Work:** P08-W02. **Coverage:** R11, R13, U25.
 
 **Preconditions**
 
@@ -457,7 +457,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t012"></a>
 ### P08-T012 — Collapsed empty wrong-type and nonfinite geometry fail
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P08. **Work:** P08-W02. **Coverage:** R13, U04, U25.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T012/manifest.json). **Category:** negative. **Stable milestone:** P08. **Work:** P08-W02. **Coverage:** R13, U04, U25.
 
 **Preconditions**
 
@@ -481,7 +481,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t013"></a>
 ### P08-T013 — Orientation normalization does not change intended shape
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P08. **Work:** P08-W02. **Coverage:** R13, U25.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T013/manifest.json). **Category:** data_quality. **Stable milestone:** P08. **Work:** P08-W02. **Coverage:** R13, U25.
 
 **Preconditions**
 
@@ -529,7 +529,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t015"></a>
 ### P08-T015 — Partial-outside geometry cannot pass via centroid or clipping
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P08. **Work:** P08-W02. **Coverage:** R02, R13, U04, U25.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T015/manifest.json). **Category:** boundary. **Stable milestone:** P08. **Work:** P08-W02. **Coverage:** R02, R13, U04, U25.
 
 **Preconditions**
 
@@ -553,7 +553,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t016"></a>
 ### P08-T016 — Coverage boundary and island shapes use canonical covers policy
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P08. **Work:** P08-W02. **Coverage:** R02, R13, U04, U25.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T016/manifest.json). **Category:** boundary. **Stable milestone:** P08. **Work:** P08-W02. **Coverage:** R02, R13, U04, U25.
 
 **Preconditions**
 
@@ -577,7 +577,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t017"></a>
 ### P08-T017 — Vertex part and hole limits fail before costly geometry work
 
-**Status:** planned / not run. **Category:** performance. **Stable milestone:** P08. **Work:** P08-W02, P08-W06. **Coverage:** R11, R13, R22, U23, U25, U44.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T017/manifest.json). **Category:** performance. **Stable milestone:** P08. **Work:** P08-W02, P08-W06. **Coverage:** R11, R13, R22, U23, U25, U44.
 
 **Preconditions**
 
@@ -601,7 +601,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t018"></a>
 ### P08-T018 — Oversized compressed upload returns byte limit error
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P08. **Work:** P08-W03, P08-W06. **Coverage:** R11, R22, U23, U44.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T018/manifest.json). **Category:** security. **Stable milestone:** P08. **Work:** P08-W03, P08-W06. **Coverage:** R11, R22, U23, U44.
 
 **Preconditions**
 
@@ -649,7 +649,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t020"></a>
 ### P08-T020 — Create retry after lost response has one mutation
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P08. **Work:** P08-W01, P08-W04. **Coverage:** R11, R14, R25, U26, U47.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T020/manifest.json). **Category:** concurrency. **Stable milestone:** P08. **Work:** P08-W01, P08-W04. **Coverage:** R11, R14, R25, U26, U47.
 
 **Preconditions**
 
@@ -673,7 +673,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t021"></a>
 ### P08-T021 — Idempotency key with different canonical body conflicts
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P08. **Work:** P08-W01, P08-W04. **Coverage:** R11, R14, U26.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T021/manifest.json). **Category:** negative. **Stable milestone:** P08. **Work:** P08-W01, P08-W04. **Coverage:** R11, R14, U26.
 
 **Preconditions**
 
@@ -697,7 +697,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t022"></a>
 ### P08-T022 — Same idempotency text is isolated by actor and operation
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P08. **Work:** P08-W01, P08-W04. **Coverage:** R11, R14, U26, U29.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T022/manifest.json). **Category:** security. **Stable milestone:** P08. **Work:** P08-W01, P08-W04. **Coverage:** R11, R14, U26, U29.
 
 **Preconditions**
 
@@ -745,7 +745,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t024"></a>
 ### P08-T024 — Simultaneous edits yield one commit and recoverable stale draft
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P08. **Work:** P08-W04. **Coverage:** R11, R14, U26.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T024/manifest.json). **Category:** concurrency. **Stable milestone:** P08. **Work:** P08-W04. **Coverage:** R11, R14, U26.
 
 **Preconditions**
 
@@ -889,7 +889,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t030"></a>
 ### P08-T030 — History and export require current object permission
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P08. **Work:** P08-W04. **Coverage:** R14, U26, U30.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T030/manifest.json). **Category:** security. **Stable milestone:** P08. **Work:** P08-W04. **Coverage:** R14, U26, U30.
 
 **Preconditions**
 
@@ -1059,7 +1059,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t037"></a>
 ### P08-T037 — Network loss and cancelled save distinguish pending from committed
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P08. **Work:** P08-W04, P08-W05. **Coverage:** R11, R15, U26, U31.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T037/manifest.json). **Category:** recovery. **Stable milestone:** P08. **Work:** P08-W04, P08-W05. **Coverage:** R11, R15, U26, U31.
 
 **Preconditions**
 
@@ -1083,7 +1083,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t038"></a>
 ### P08-T038 — Touch editing is usable at declared mobile complexity
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P08. **Work:** P08-W03, P08-W06. **Coverage:** R11, R30, U23, U24.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T038/manifest.json). **Category:** compatibility. **Stable milestone:** P08. **Work:** P08-W03, P08-W06. **Coverage:** R11, R30, U23, U24.
 
 **Preconditions**
 
@@ -1107,7 +1107,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t039"></a>
 ### P08-T039 — Keyboard workflow exposes geometry and validation alternatives
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P08. **Work:** P08-W03, P08-W06. **Coverage:** R11, R30, U23, U24, U25.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T039/manifest.json). **Category:** compatibility. **Stable milestone:** P08. **Work:** P08-W03, P08-W06. **Coverage:** R11, R30, U23, U24, U25.
 
 **Preconditions**
 
@@ -1131,7 +1131,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t040"></a>
 ### P08-T040 — Canonical export imports without permission or precision loss
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P08. **Work:** P08-W03, P08-W04. **Coverage:** R11, R12, R13, U23, U26, U27, U28.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T040/manifest.json). **Category:** data_quality. **Stable milestone:** P08. **Work:** P08-W03, P08-W04. **Coverage:** R11, R12, R13, U23, U26, U27, U28.
 
 **Preconditions**
 
@@ -1203,7 +1203,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t043"></a>
 ### P08-T043 — Bounded concurrent validation preserves service capacity
 
-**Status:** planned / not run. **Category:** performance. **Stable milestone:** P08. **Work:** P08-W06. **Coverage:** R11, R13, R22, U23, U25, U44.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T043/manifest.json). **Category:** performance. **Stable milestone:** P08. **Work:** P08-W06. **Coverage:** R11, R13, R22, U23, U25, U44.
 
 **Preconditions**
 

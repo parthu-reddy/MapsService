@@ -35,7 +35,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t036"></a>
 ### P10-T036 — Typed control approval changes pre-pathfinding result
 
-**Status:** planned / not run. **Category:** happy_path. **Stable milestone:** P10. **Work:** P10-W07. **Coverage:** R16, R37, U39.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T036/manifest.json). **Category:** happy_path. **Stable milestone:** P10. **Work:** P10-W07. **Coverage:** R16, R37, U39.
 
 **Preconditions**
 
@@ -58,7 +58,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t037"></a>
 ### P10-T037 — Unsupported mandatory routing control fails closed
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P10. **Work:** P10-W07. **Coverage:** R16, R37, U39.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T037/manifest.json). **Category:** negative. **Stable milestone:** P10. **Work:** P10-W07. **Coverage:** R16, R37, U39.
 
 **Preconditions**
 
@@ -82,7 +82,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t038"></a>
 ### P10-T038 — Control scope direction and profile isolation
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P10. **Work:** P10-W07. **Coverage:** R16, R18, R37, U32, U37, U39.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T038/manifest.json). **Category:** boundary. **Stable milestone:** P10. **Work:** P10-W07. **Coverage:** R16, R18, R37, U32, U37, U39.
 
 **Preconditions**
 
@@ -105,7 +105,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t039"></a>
 ### P10-T039 — Control validity at timezone and expiry boundary
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P10. **Work:** P10-W07. **Coverage:** R16, R37, U39.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T039/manifest.json). **Category:** boundary. **Stable milestone:** P10. **Work:** P10-W07. **Coverage:** R16, R37, U39.
 
 **Preconditions**
 
@@ -129,7 +129,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t040"></a>
 ### P10-T040 — Control withdrawal invalidates policy cache
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P10. **Work:** P10-W07. **Coverage:** R16, R24, R37, U39.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T040/manifest.json). **Category:** concurrency. **Stable milestone:** P10. **Work:** P10-W07. **Coverage:** R16, R24, R37, U39.
 
 **Preconditions**
 
@@ -152,7 +152,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t041"></a>
 ### P10-T041 — Control authorisation and approval race
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P10. **Work:** P10-W07. **Coverage:** R14, R37, U29, U39, U49.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T041/manifest.json). **Category:** security. **Stable milestone:** P10. **Work:** P10-W07. **Coverage:** R14, R37, U29, U39, U49.
 
 **Preconditions**
 
@@ -175,7 +175,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t042"></a>
 ### P10-T042 — Conflicting or impossible controls have explicit outcome
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P10. **Work:** P10-W07. **Coverage:** R16, R37, U39.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T042/manifest.json). **Category:** negative. **Stable milestone:** P10. **Work:** P10-W07. **Coverage:** R16, R37, U39.
 
 **Preconditions**
 
@@ -222,7 +222,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t044"></a>
 ### P10-T044 — Control body and compilation resource limits
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P10. **Work:** P10-W07. **Coverage:** R22, R37, U39, U44.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T044/manifest.json). **Category:** negative. **Stable milestone:** P10. **Work:** P10-W07. **Coverage:** R22, R37, U39, U44.
 
 **Preconditions**
 
@@ -269,7 +269,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t051"></a>
 ### P10-T051 — Future departure determines applicable control revision
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P10. **Work:** P10-W07. **Coverage:** R16, R37, U39.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T051/manifest.json). **Category:** boundary. **Stable milestone:** P10. **Work:** P10-W07. **Coverage:** R16, R37, U39.
 
 **Preconditions**
 
@@ -293,7 +293,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t052"></a>
 ### P10-T052 — Rule expiry during in-flight calculation preserves one context
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P10. **Work:** P10-W07. **Coverage:** R16, R32, R37, U39.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T052/manifest.json). **Category:** concurrency. **Stable milestone:** P10. **Work:** P10-W07. **Coverage:** R16, R32, R37, U39.
 
 **Preconditions**
 
@@ -317,7 +317,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t056"></a>
 ### P10-T056 — Departure validity does not imply per-edge-time policy
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P10. **Work:** P10-W07. **Coverage:** R16, R37, U39.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T056/manifest.json). **Category:** compatibility. **Stable milestone:** P10. **Work:** P10-W07. **Coverage:** R16, R37, U39.
 
 **Preconditions**
 
@@ -387,3 +387,18 @@ claimed. Required domain regressions and canonical recording pass. Final integri
 - [ ] Full source quality/admission, approved country coverage, DEM/coastline, national resources/builds and original/whole-unit/production acceptance.
 
 Native aggregate: `evidence/P13/combined-integration-runs/20261026T042849.422181Z/report.json`. This is engineering evidence; original scenario/package statuses are unchanged.
+
+
+## 26 October 35-ready-package engineering continuation
+
+- [x] Complete bounded offline SDK enumeration/import, explicit grouping and
+  conservative native/source preference-eligibility adapter; exact current
+  inventory native/model checks at
+  `evidence/P10/native-enumeration-checks/20261026T114226.685030Z/report.json`.
+- [x] Preserve original sample/curve/fraction contracts, unknown restriction
+  refusal, all existing authority/approval/native path guards and first failures.
+- [x] Pin SDK build, packages, complete original graph, output and tool bytes;
+  remove verified successful disposable downloads and exact owned fixtures.
+- [ ] National/large/all-source-topology, reviewed source/geographic legality,
+  operator deployment, private identity/device and full original/whole-unit
+  acceptance remain separate. No completion-only lessons file is due.

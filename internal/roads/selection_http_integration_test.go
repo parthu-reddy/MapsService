@@ -105,10 +105,45 @@ func runSelectionHTTP(t *testing.T, ctx context.Context, admin *pgx.Conn, pool *
 			t.Fatal("seed")
 		}
 		native := mustCatalog(t, seed.Catalog)
+		if os.Getenv("MAPS_ROAD_SELECTION_CLOSED") == "owned" {
+			// The pinned native engine splits its loop into two edges. This
+			// distinct domain/browser variant is explicitly self-authored, with
+			// its own graph/profile/source pins and no claimed native edge ID.
+			shape := []Point{{77.65, 12.95}, {77.652, 12.95}, {77.652, 12.952}, {77.65, 12.952}, {77.65, 12.95}}
+			forward := Edge{ID: "18446744073709551614", Segment: "authored-loop", RoadID: native.doc.Edges[0].RoadID, Forward: true, Carriageway: "authored", Geometry: [2]Point{shape[0], shape[0]}, Nodes: [2]string{"authored-seam", "authored-seam"}, Shape: shape}
+			reverse := forward
+			reverse.ID, reverse.Forward = "18446744073709551615", false
+			native = mustCatalog(t, CatalogDocument{Schema: 1, Graph: "self-authored-single-closed-edge-v1", Profile: "self-authored-loop-profile-v1", SourceSHA256: digest([]byte("self-authored single closed physical edge browser fixture")), Edges: []Edge{forward, reverse}})
+			if _, err := admin.Exec(ctx, `INSERT INTO routing.road_graph_catalogs(graph_release,profile_release,catalog_sha256,canonical_document) VALUES($1,$2,$3,$4)`, native.doc.Graph, native.doc.Profile, native.hash, native.raw); err != nil {
+				t.Fatal(err)
+			}
+			t.Log("single closed physical edge fixture is self-authored; native graph/catalogue proof remains separate")
+		}
 		store := NewStore(pool, native)
 		roadHandler := Handler(store, func(*http.Request) access.Identity { return a })
 		metadataHandler := MetadataHandler(store, func(*http.Request) access.Identity { return a })
 		seedSectionMetadata(t, ctx, store, a)
+		// Freeze exact pre-browser identities after all native/breadth/metadata
+		// prerequisites. The post-browser oracle must inspect new UI writes,
+		// rather than mistake earlier breadth selections for browser output.
+		existing := []string{}
+		before, err := admin.Query(ctx, `SELECT DISTINCT section_id::text FROM routing.road_section_revisions WHERE graph_release=$1 LIMIT 257`, native.doc.Graph)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for before.Next() {
+			var id string
+			if err := before.Scan(&id); err != nil {
+				before.Close()
+				t.Fatal(err)
+			}
+			existing = append(existing, id)
+		}
+		beforeError := before.Err()
+		before.Close()
+		if beforeError != nil || len(existing) > 256 {
+			t.Fatal("pre-browser fixture inventory", beforeError)
+		}
 		inspector, err := inspection.Handler(bytes.Repeat([]byte{63}, 32), func(*http.Request) access.Identity { return a }, map[string]inspection.Reader{"road-sections": store.SectionReader()})
 		if err != nil {
 			t.Fatal(err)
@@ -137,6 +172,10 @@ func runSelectionHTTP(t *testing.T, ctx context.Context, admin *pgx.Conn, pool *
 		if dir == "" {
 			t.Fatal("result path")
 		}
+		beforeJSON, _ := json.Marshal(existing)
+		if err := os.WriteFile(filepath.Join(dir, "fixture-before-sections.json"), beforeJSON, 0600); err != nil {
+			t.Fatal(err)
+		}
 		deadline := time.NewTimer(1100 * time.Second)
 		defer deadline.Stop()
 		ticker := time.NewTicker(100 * time.Millisecond)
@@ -156,7 +195,7 @@ func runSelectionHTTP(t *testing.T, ctx context.Context, admin *pgx.Conn, pool *
 	finished:
 		// Browser-created rows are inspected independently after the journey; no row
 		// injection is used to create selections for the rendered test.
-		rows, e := admin.Query(context.Background(), `SELECT v.section_id::text,v.canonical_document FROM routing.road_section_revisions v WHERE v.graph_release=$1 AND v.section_id NOT IN (SELECT section_id FROM routing.metadata_revisions WHERE convert_from(canonical_document,'UTF8')::jsonb->'sources' @> '["independent-map-source-0"]'::jsonb) AND v.section_id NOT IN (SELECT (private_value->>'section')::uuid FROM routing.engineering_fixtures WHERE id='00000000-0000-4000-8000-000000000123')`, native.doc.Graph)
+		rows, e := admin.Query(context.Background(), `SELECT v.section_id::text,v.canonical_document FROM routing.road_section_revisions v WHERE v.graph_release=$1 AND v.section_id <> ALL($2::uuid[])`, native.doc.Graph, existing)
 		if e != nil {
 			t.Fatal(e)
 		}

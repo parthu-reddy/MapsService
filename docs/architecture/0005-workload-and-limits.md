@@ -11,9 +11,10 @@ and 5 writes/s. Neither implies national capacity. The dynamic mixture is
 
 The versioned workload contract retains original 10/50/5/100-ms stretch values
 separately from engineering targets. Every target names its boundary, payload,
-cache state, workload, machine inventory and client location. The candidate
-8-vCPU/32-GiB/500-GiB pilot host is an unprovisioned sizing hypothesis. Exact
-hardware, corpus and costs require P02/P14 measurements and operator budget.
+cache state, workload, machine inventory and client location. The later user deployment target is4CPUcores/24GBRAM/200GBdisk; the earlier
+8-vCPU/32-GiB/500-GiB hypothesis is historical. Neither is measured capacity.
+Exact observed hardware, admitted corpus and costs require P02/P14 measurements
+and operator budget.
 Medium/scale tiers are not launch promises. Cold-cache numerical acceptance
 remains a P02 decision that must be resolved before P14 rating; cold failures
 must be retained and reported.

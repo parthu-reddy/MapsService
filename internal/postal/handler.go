@@ -147,6 +147,9 @@ func respond(w http.ResponseWriter, r *http.Request, v any, err error, geometry 
 		if i.Code == "TOO_COMPLEX" {
 			message = "Reduce the page limit or request individual geometry details; the canonical response exceeds its budget."
 		}
+		if i.Code == "RELEASE_MISMATCH" {
+			message = "The postal boundary, adjacency or cursor context does not match the configured release. Request the current release."
+		}
 		httpapi.Fail(w, r, i.Status, i.Code, message)
 		return
 	}

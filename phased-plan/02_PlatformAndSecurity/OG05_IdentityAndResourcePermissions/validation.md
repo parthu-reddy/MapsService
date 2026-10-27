@@ -1,5 +1,7 @@
 # OG05 — Detailed validation
 
+**Current applicability — 27 October 2026:** The [Java reuse amendment](../../../docs/implementation-plan/15-JAVA-IDENTITY-GATEWAY-REUSE.md) controls current fixtures and acceptance. Execute P05-T001–T031 at the combined Java/Go boundary. P05-T032 is conditional on choosing OIDC; it is not a prerequisite for the default Java OTP/JWT flow. Its original procedure below is retained unchanged. P05-W01 still requires OTP replay, browser/session/account binding, safe return locations and unchanged grants/outbox on failure. Historical Keycloak evidence is reusable only for its original boundary.
+
 **Scheduling decision — 20 October 2026:** remaining login/session/account work
 and product identity/permission integration are **deferred until core maps
 implementation finishes**. Follow [the maps-first schedule](../../../docs/implementation-plan/13-MAPS-FIRST-EXECUTION.md).
@@ -8,7 +10,7 @@ whole-unit acceptance remain open. Do not resume this work merely because a maps
 task is blocked.
 
 
-**Execution status:** W01–W05 locally verified in shared engineering scope. T009/T010 pass within the recorded identity/session engineering scope. Other scenarios retain their planned procedures and remain open.
+**Execution status:** revised Java/Go integration is not run. W01–W05 and T009/T010 historical passes retain only their recorded Go/Keycloak/shared-primitive scope. They do not accept the new Java path.
 
 ## Shared fixture and evidence requirements
 
@@ -18,11 +20,11 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 
 | Work ID | Required result | Execution |
 |---|---|---|
-| P05-W01 | Login/logout/expiry/key rotation work; no tokens in URLs or browser persistent storage | Locally verified: [canonical proof](../../../evidence/P05/P05-W01/manifest.json); seven native cases and 20 fresh rendered cells |
-| P05-W02 | Viewer, editor A, editor B and publisher matrix passes | Locally verified: [canonical proof](../../../evidence/P05/P05-W02/manifest.json); ten native BFF/PostGIS cases and affected regressions |
-| P05-W03 | No alternate-path denial bypass; role query/browser identifier grants no private access; machine expiry/revocation tested | Locally verified: [canonical proof](../../../evidence/P05/P05-W03/manifest.json); thirteen shared native inventories |
-| P05-W04 | Mutations audit once; CSRF/token replay/oversize attempts fail appropriately | Locally verified: [canonical proof](../../../evidence/P05/P05-W04/manifest.json); ten shared native inventories, control boundary tests and twenty rendered identity regressions |
-| P05-W05 | Removed grant takes effect on next server read; client clears private sources within defined refresh bound | Locally verified in shared engineering scope: [canonical proof](../../../evidence/P05/P05-W05/manifest.json); product integration/whole-unit acceptance deferred |
+| P05-W01 | Combined Java/Go login, logout, expiry, key rotation and privileged authentication work; no tokens in URLs or browser persistent storage | Revised Java/Go integration pending; previous [scoped proof](../../../evidence/P05/P05-W01/manifest.json) retained as history |
+| P05-W02 | Java identity cannot self-grant Maps authority; viewer, editor A, editor B and publisher matrix passes with current resource grants | Revised Java/Go integration pending; previous [scoped proof](../../../evidence/P05/P05-W02/manifest.json) retained as history |
+| P05-W03 | Verified gateway identity and current Maps grants protect every representation; spoofed headers, direct access and expired or revoked machine credentials fail closed | Revised Java/Go integration pending; previous [scoped proof](../../../evidence/P05/P05-W03/manifest.json) retained as history |
+| P05-W04 | Java/Go trust and control owners are explicit; mutations audit once; CSRF, replay, origin and payload limits retain safe correlated failures | Revised Java/Go integration pending; previous [scoped proof](../../../evidence/P05/P05-W04/manifest.json) retained as history |
+| P05-W05 | Java session or account revocation and current Maps grant revocation deny protected access; private UI clears within the defined bound while public maps remain available | Revised Java/Go integration pending; previous [scoped proof](../../../evidence/P05/P05-W05/manifest.json) retained as history |
 
 ## Primary scenario index
 

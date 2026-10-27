@@ -351,7 +351,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t001"></a>
 ### P10-T001 — Untemplated unrelated metadata requires no construction fields
 
-**Status:** planned / not run. **Category:** happy_path. **Stable milestone:** P10. **Work:** P10-W01, P10-W03. **Coverage:** R20, U28, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T001/manifest.json). **Category:** happy_path. **Stable milestone:** P10. **Work:** P10-W01, P10-W03. **Coverage:** R20, U28, U50.
 
 **Preconditions**
 
@@ -375,7 +375,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t002"></a>
 ### P10-T002 — Supported field types and unit semantics
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P10. **Work:** P10-W01, P10-W03. **Coverage:** R20, U28, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T002/manifest.json). **Category:** boundary. **Stable milestone:** P10. **Work:** P10-W01, P10-W03. **Coverage:** R20, U28, U50.
 
 **Preconditions**
 
@@ -421,7 +421,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t004"></a>
 ### P10-T004 — Metadata size, field-count and depth boundaries
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P10. **Work:** P10-W01, P10-W03. **Coverage:** R20, R22, U28, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T004/manifest.json). **Category:** boundary. **Stable milestone:** P10. **Work:** P10-W01, P10-W03. **Coverage:** R20, R22, U28, U50.
 
 **Preconditions**
 
@@ -444,7 +444,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t005"></a>
 ### P10-T005 — Duplicate keys and reserved envelope fields
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P10. **Work:** P10-W01. **Coverage:** R14, R20, U28, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T005/manifest.json). **Category:** negative. **Stable milestone:** P10. **Work:** P10-W01. **Coverage:** R14, R20, U28, U50.
 
 **Preconditions**
 
@@ -469,7 +469,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t006"></a>
 ### P10-T006 — Script and prototype-like values remain inert data
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P10. **Work:** P10-W03, P10-W05. **Coverage:** R14, R20, U28, U30, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T006/manifest.json). **Category:** security. **Stable milestone:** P10. **Work:** P10-W03, P10-W05. **Coverage:** R14, R20, U28, U30, U50.
 
 **Preconditions**
 
@@ -492,7 +492,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t007"></a>
 ### P10-T007 — External metadata URLs are not server fetches
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P10. **Work:** P10-W03, P10-W06. **Coverage:** R14, R20, U28, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T007/manifest.json). **Category:** security. **Stable milestone:** P10. **Work:** P10-W03, P10-W06. **Coverage:** R14, R20, U28, U50.
 
 **Preconditions**
 
@@ -538,7 +538,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t020"></a>
 ### P10-T020 — Metadata lifecycle uses immutable revisions
 
-**Status:** planned / not run. **Category:** happy_path. **Stable milestone:** P10. **Work:** P10-W03, P10-W06. **Coverage:** R20, R25, U28, U47, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T020/manifest.json). **Category:** happy_path. **Stable milestone:** P10. **Work:** P10-W03, P10-W06. **Coverage:** R20, R25, U28, U47, U50.
 
 **Preconditions**
 
@@ -562,7 +562,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t021"></a>
 ### P10-T021 — Effective-time boundary and late-recorded correction
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P10. **Work:** P10-W03, P10-W05. **Coverage:** R19, R20, U38, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T021/manifest.json). **Category:** boundary. **Stable milestone:** P10. **Work:** P10-W03, P10-W05. **Coverage:** R19, R20, U38, U50.
 
 **Preconditions**
 
@@ -585,7 +585,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t022"></a>
 ### P10-T022 — Unsourced and unknown values remain honest
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P10. **Work:** P10-W03, P10-W05. **Coverage:** R19, R20, U38, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T022/manifest.json). **Category:** data_quality. **Stable milestone:** P10. **Work:** P10-W03, P10-W05. **Coverage:** R19, R20, U38, U50.
 
 **Preconditions**
 
@@ -655,7 +655,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t026"></a>
 ### P10-T026 — Concurrent record edits return safe stale conflict
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P10. **Work:** P10-W03. **Coverage:** R14, R20, U28, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T026/manifest.json). **Category:** concurrency. **Stable milestone:** P10. **Work:** P10-W03. **Coverage:** R14, R20, U28, U50.
 
 **Preconditions**
 
@@ -679,7 +679,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t027"></a>
 ### P10-T027 — Idempotent create commits one record and event
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P10. **Work:** P10-W01, P10-W03. **Coverage:** R20, R25, U28, U47, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T027/manifest.json). **Category:** concurrency. **Stable milestone:** P10. **Work:** P10-W01, P10-W03. **Coverage:** R20, R25, U28, U47, U50.
 
 **Preconditions**
 
@@ -725,7 +725,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t046"></a>
 ### P10-T046 — Absent null empty false and zero retain distinct values
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P10. **Work:** P10-W01, P10-W03. **Coverage:** R20, U28, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T046/manifest.json). **Category:** boundary. **Stable milestone:** P10. **Work:** P10-W01, P10-W03. **Coverage:** R20, U28, U50.
 
 **Preconditions**
 
@@ -749,7 +749,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t047"></a>
 ### P10-T047 — Large numeric values and Unicode keys round-trip losslessly
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P10. **Work:** P10-W01, P10-W03, P10-W06. **Coverage:** R20, R30, U28, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T047/manifest.json). **Category:** compatibility. **Stable milestone:** P10. **Work:** P10-W01, P10-W03, P10-W06. **Coverage:** R20, R30, U28, U50.
 
 **Preconditions**
 
@@ -773,7 +773,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t048"></a>
 ### P10-T048 — Stale template edit and template retirement
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P10. **Work:** P10-W01, P10-W03. **Coverage:** R14, R20, U28, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T048/manifest.json). **Category:** concurrency. **Stable milestone:** P10. **Work:** P10-W01, P10-W03. **Coverage:** R14, R20, U28, U50.
 
 **Preconditions**
 
@@ -797,7 +797,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t049"></a>
 ### P10-T049 — Invalid effective interval is rejected atomically
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P10. **Work:** P10-W01, P10-W03. **Coverage:** R20, U28, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T049/manifest.json). **Category:** negative. **Stable milestone:** P10. **Work:** P10-W01, P10-W03. **Coverage:** R20, U28, U50.
 
 **Preconditions**
 
@@ -820,7 +820,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t053"></a>
 ### P10-T053 — Required update precondition cannot be omitted
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P10. **Work:** P10-W03, P10-W04. **Coverage:** R14, R17, R20, U26, U28, U36, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T053/manifest.json). **Category:** negative. **Stable milestone:** P10. **Work:** P10-W03, P10-W04. **Coverage:** R14, R17, R20, U26, U28, U36, U50.
 
 **Preconditions**
 
@@ -843,7 +843,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t054"></a>
 ### P10-T054 — Exact numeric token validation precedes lossy conversion
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P10. **Work:** P10-W01, P10-W03. **Coverage:** R20, R23, U28, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T054/manifest.json). **Category:** negative. **Stable milestone:** P10. **Work:** P10-W01, P10-W03. **Coverage:** R20, R23, U28, U50.
 
 **Preconditions**
 

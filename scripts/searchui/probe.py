@@ -6,10 +6,15 @@ import hashlib
 import json
 import os
 import secrets
+import sys
 import subprocess
 import traceback
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts/dev'))
+from owned_process import run as owned_run,install_cancellation
+sys.path.insert(0,str(ROOT/'scripts/testing'))
+from go_closure import project_inputs
 IMAGE = 'mediagis/nominatim:5.3@sha256:71ffe5c57d253a00a1f28dc7cd5397f5e352802f9ed56366d065a20f1b43eb3a'
 
 
@@ -19,7 +24,7 @@ def sha(p):
 
 def main():
     import argparse,socket,time
-    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--project',action='append');ap.add_argument('--grep');ap.add_argument('--reuse-graph',type=Path);a=ap.parse_args()
+    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--project',action='append');ap.add_argument('--grep');ap.add_argument('--reuse-graph',type=Path);ap.add_argument('--archive-report',type=Path);a=ap.parse_args()
     suite='searchui'
     policy=True
     quality=True
@@ -35,12 +40,15 @@ def main():
     name = 'maps-searchui-'+secrets.token_hex(5)
     network=name+'-net'
     with socket.socket() as sock:sock.bind(('127.0.0.1',0));fixture_port=sock.getsockname()[1]
-    env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off', GOFLAGS='-mod=readonly', GOPATH=str(ROOT/'.tools/go-path'), GOCACHE=str(ROOT/'.tools/go-cache'))
+    env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off', GOMAXPROCS='2',GOFLAGS='-mod=readonly -p=2', GOPATH=str(ROOT/'.tools/go-path'), GOCACHE=str(ROOT/'.tools/go-cache'))
     go = str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go')
-    paths = [Path(__file__), ROOT/'scripts/discovery/native.py', ROOT/'scripts/discovery/check-schema.mjs', ROOT/'contracts/openapi/discovery-candidate-v1.json', ROOT/'scripts/searchindex/native.sh', fixture, ROOT/'config/searchindex/candidate-v1.json', ROOT/'tests/fixtures/osm/config.json', ROOT/'go.mod', ROOT/'go.sum']
+    paths = [ROOT/'scripts/discovery/bbox_oracle.py',Path(__file__), ROOT/'scripts/discovery/native.py', ROOT/'scripts/discovery/check-schema.mjs', ROOT/'contracts/openapi/discovery-candidate-v1.json', ROOT/'scripts/searchindex/native.sh', fixture, ROOT/'config/searchindex/candidate-v1.json', ROOT/'tests/fixtures/osm/config.json', ROOT/'go.mod', ROOT/'go.sum']
     paths.extend([*sorted((ROOT/'scripts/searchui').glob('*.py')), ROOT/'scripts/directions/probe.py', ROOT/'scripts/directions/browser.py', ROOT/'tests/e2e/serve-directions.mjs', *sorted((ROOT/'scripts/searchquality').glob('*.py')), ROOT/'scripts/searchquality/check-schema.mjs', ROOT/'tests/fixtures/discovery/english-corpus.json', ROOT/'tests/testing/test_searchquality.py'])
     for folder in ['internal/discovery', 'internal/searchindex', 'cmd/maps-search-index', 'internal/ingestion', 'internal/postal', 'internal/platform/database', 'internal/platform/httpapi']:
         paths.extend(p for p in (ROOT/folder).rglob('*') if p.suffix in {'.go', '.sql'})
+    paths += [ROOT/'scripts/dev/owned_process.py',*project_inputs(ROOT,go,env,['./internal/discovery','./cmd/maps-search-index'])]
+    for p in paths:
+        snapshot=run/'inputs'/(str(p.relative_to(ROOT))+'.snapshot');snapshot.parent.mkdir(parents=True,exist_ok=True);snapshot.write_bytes(p.read_bytes())
     report = dict(status='in_progress', started_at_utc=dt.datetime.now(dt.timezone.utc).isoformat(), inputs_sha256={str(p.relative_to(ROOT)): sha(p) for p in paths}, commands=[], errors=[], production_ready=False, engine_image=IMAGE,
                   scope='Inactive synthetic public discovery over actual Nominatim/PostGIS, predecessor native inventories and the English fixture corpus; native routing legality/directions and rendered search/directions matrices are retained in child reports. No admitted actual-source corpus, mounted private/product release, physical-device or India/production acceptance.')
     started = False
@@ -50,7 +58,7 @@ def main():
     def call(label, argv, timeout=90, custom=None, required=True):
         start = dt.datetime.now(dt.timezone.utc).isoformat()
         try:
-            p = subprocess.run([str(x) for x in argv], cwd=ROOT, env=custom or env, text=True, capture_output=True, timeout=timeout)
+            p = owned_run([str(x) for x in argv], cwd=ROOT, env=custom or env, timeout=timeout)
             out, err, code = p.stdout, p.stderr, p.returncode
         except subprocess.TimeoutExpired as exc:
             out = exc.stdout or b''
@@ -64,6 +72,7 @@ def main():
             raise RuntimeError(label+' failed; retained logs')
         return out, code
 
+    install_cancellation()
     try:
         endpoint, _ = call('docker-context', ['docker', 'context', 'inspect', '--format', '{{.Endpoints.docker.Host}}'])
         assert endpoint.strip().startswith('unix://') and not env.get('DOCKER_HOST') and not env.get('DOCKER_CONTEXT')
@@ -93,6 +102,8 @@ def main():
         oracle = "from geographiclib.geodesic import Geodesic;import json;print(json.dumps({'distance_m':Geodesic.WGS84.Inverse(12.98,77.6,12.981,77.601)['s12']}))"
         out, _ = call('independent-geodesic', [ROOT/'.tools/topology-oracle/bin/python', '-c', oracle])
         (acquired/'distance.json').write_text(out)
+        out,_=call('independent-bbox-areas',[ROOT/'.tools/topology-oracle/bin/python','scripts/discovery/bbox_oracle.py'])
+        (acquired/'bbox-areas.json').write_text(out)
         if policy:
             out,_=call('second-latitude-geodesic',[ROOT/'.tools/topology-oracle/bin/python','-c',"from geographiclib.geodesic import Geodesic;import json;print(json.dumps({'distance_m':Geodesic.WGS84.Inverse(28.6,77.6,28.601,77.601)['s12']}))"])
             (acquired/'second-distance.json').write_text(out)
@@ -136,6 +147,7 @@ def main():
             else:raise RuntimeError('native fixture readiness timeout')
             call('browser-ingress-ready',['python3','-c',"import urllib.request;print(urllib.request.urlopen('http://127.0.0.1:"+str(fixture_port)+"/api/v1/search-fixture-status',timeout=4).read().decode())"])
             route_argv=['python3','scripts/directions/probe.py','--discovery-url','http://127.0.0.1:'+str(fixture_port)]
+            if a.archive_report:route_argv+=['--archive-report',str(a.archive_report)]
             for project in a.project or []:route_argv+=['--project',project]
             if a.grep:route_argv+=['--grep',a.grep]
             if a.reuse_graph:route_argv+=['--reuse-graph',str(a.reuse_graph)]

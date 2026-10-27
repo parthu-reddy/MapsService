@@ -1,15 +1,17 @@
 # 02 — Architecture, domain model and contracts
 
+**Adopted reuse decision — 27 October 2026:** [Java IdentityService and ApiGateway reuse](15-JAVA-IDENTITY-GATEWAY-REUSE.md) supersedes the earlier separate-provider/gateway assumptions. Combined runtime integration remains pending.
+
 All structures in this document are proposed implementation contracts. They are not claims that code, schemas or endpoints currently exist.
 
 ## System boundaries
 
 ```mermaid
 flowchart TB
-    Browser[MapLibre web client] --> Ingress[TLS ingress / request limits]
-    Ingress --> Edge[Edge API / BFF]
+    Browser[MapLibre web client] --> Ingress[Existing Java ApiGateway / TLS and request limits]
+    Ingress --> Edge[Go Maps orchestration / browser adapter]
     Ingress --> PublicTiles[Public tile delivery / Martin]
-    Edge --> Identity[OIDC identity provider]
+    Edge --> Identity[Existing Java IdentityService]
     Edge --> Spatial[Spatial API: coverage, postal, areas]
     Edge --> Routing[Routing API: calculation, saved paths, road metadata]
     Edge --> Search[Location search adapter]
@@ -35,12 +37,13 @@ Private overlay requests enter the authenticated spatial API. That service valid
 |---|---|---|
 | Browser | TypeScript, React, Vite, MapLibre GL JS | Typed interactive map and independent style/data control |
 | Geometry editor | Terra Draw adapter behind `GeometryEditor` | Test polygon parts, holes, select/edit, undo, touch and current MapLibre compatibility; choose a different adapter only on evidence |
-| Application APIs | Go with standard HTTP tooling and focused interfaces | One backend language; avoid framework-specific assumptions in domain code |
+| Maps domain APIs | Go with standard HTTP tooling and focused interfaces | Reuse Java platform services over HTTP; keep map domain ownership in Go |
 | Public tiles | Martin; immutable PMTiles/MBTiles plus selected SQL sources | Retains named-brief design and makes dynamic/public boundaries explicit |
 | Basemap build | Planetiler profile, compatible layer schema and styles | Produces real cartographic tiles from owned OSM input; licensing/profile compatibility tested |
 | Spatial/application state | PostgreSQL/PostGIS, supported pinned pair | Exact topology, transactional state, GiST and JSONB |
 | Routing | Valhalla HTTP adapter | Broad profile/analysis capabilities; exact road-binding behaviour validated early |
-| Identity | Keycloak or equivalent existing OIDC provider | Delegate credentials, recovery and MFA to established identity software |
+| Identity | Existing Java IdentityService | Reuse accounts, OTP, issuance, sessions and revocation; adapt the verified contract for Maps |
+| External gateway | Existing Java ApiGateway | Reuse routing and gateway authentication; preserve Maps public transport and private resource checks |
 | Cache | Pinned Redis-compatible implementation, provisionally Valkey | Disposable acceleration; choose actual product/version after licence and client tests |
 | Location search | Local Nominatim plus first-party PIN/private-content and POI search | Basic place/address/forward/reverse search is recommended core; advanced autocomplete needs a suitable tested index |
 | Development | Docker Compose and tiny versioned fixtures | Reproducible local work without India-scale hardware |
@@ -68,7 +71,8 @@ services/routing-api/
 web-client/
 internal/                        # small shared primitives, not shared domain ownership
 db/migrations/
-infra/{postgres,martin,valhalla,identity,ingress,observability}/
+infra/{postgres,martin,valhalla,ingress,observability}/
+# Java identity/gateway codebases are external dependencies, not duplicate services here.
 infra/deploy/                    # provider-neutral first; selected provider later
 pipelines/{acquire,postal,basemap,routing,terrain,releases}/
 scripts/{doctor,dev,validate,benchmark,release}/
@@ -83,7 +87,7 @@ Proposed local ports: browser 5173, ingress 8080, edge internal 8081, spatial in
 
 ## Domain ownership and consistency
 
-The spatial service owns coverage, postal release metadata, adjacency, areas and grants. The routing service owns road-section identities, saved routes, path revisions, graph bindings and road/route metadata. Area metadata remains within the spatial domain. Shared metadata contracts/types do not imply shared table writes or an extra mandatory microservice. Identity owns credentials and identity-provider roles.
+The spatial service owns coverage, postal release metadata, adjacency, areas and grants. The routing service owns road-section identities, saved routes, path revisions, graph bindings and road/route metadata. Area metadata remains within the spatial domain. Shared metadata contracts/types do not imply shared table writes or an extra mandatory microservice. The reused Java IdentityService owns accounts, credentials and its platform roles; Maps owns its resource grants and explicit editor/publisher approvals.
 
 One PostgreSQL deployment may initially host separate schemas and roles. Each first-party service gets only its necessary grants. Nominatim uses a separate database/import lifecycle and, at production scale, a separately budgeted instance. Martin's public read role cannot read private user tables.
 
@@ -211,7 +215,7 @@ The public map may use anonymous read access under quotas. If protected machine-
 
 The confirmed first-release audience is public map + approved editors. Reading a route geometry and reading its sensitive metadata can have distinct permissions. Approved-editor status does not automatically grant publication or editing another editor's records.
 
-Use OIDC Authorization Code + PKCE and a BFF-managed secure session for the web client. Cookies are HttpOnly/Secure with chosen SameSite policy; cookie-authenticated mutations have CSRF protection. Validate issuer/audience/signature/expiry on service tokens; use short lifetimes and key rotation. Resource grants are checked in current application state, so revocation does not wait for a long-lived role token to expire. MFA is required for production privileged roles.
+Reuse the Java OTP/JWT identity flow through one server-side browser adapter and the Java ApiGateway. Freeze verified identity propagation, current session/account validation and Maps audience/freshness before enabling protected routes. Do not implement another account store, OTP/token issuer or generic gateway. OIDC Authorization Code + PKCE is conditional on explicitly selecting OIDC; the existing Java API is not assumed to be an OIDC provider. Cookies are HttpOnly/Secure with chosen SameSite policy; cookie-authenticated mutations have CSRF protection. Validate issuer/audience/signature/expiry on service tokens; use short lifetimes and key rotation. Resource grants are checked in current application state, so revocation does not wait for a long-lived role token to expire. MFA is required for production privileged roles.
 
 ## Cache and tile security
 

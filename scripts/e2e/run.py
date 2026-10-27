@@ -113,6 +113,11 @@ def main():
     if code:errors.append('Owned '+kind+' cleanup failed')
    else:errors.append('Cleanup owner mismatch '+name)
   if errors and report.get('outcome','').startswith('passed'):report['outcome']='failed_cleanup_or_integrity'
+  report['status']='passed' if not errors and report.get('outcome')=='passed_selected_browser_e2e' else 'failed'
+  if report['status']=='passed':
+   import shutil
+   shutil.rmtree(runtime)
+   report['successful_owned_runtime_removed']=True
   report['finished_at_utc']=datetime.datetime.now(datetime.timezone.utc).isoformat();report['inputs_sha256']=inputs;report['artifacts_sha256']={str(p.relative_to(run)):sha(p) for p in run.rglob('*') if p.is_file()};(run/'report.json').write_text(json.dumps(report,indent=2)+'\n')
  print(json.dumps({'evidence':str(run.relative_to(ROOT)),'outcome':report['outcome'],'stats':report.get('stats'),'errors':errors},indent=2));return bool(errors)
 if __name__=='__main__':raise SystemExit(main())

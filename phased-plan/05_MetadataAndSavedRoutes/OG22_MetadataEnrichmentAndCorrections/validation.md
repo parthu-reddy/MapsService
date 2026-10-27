@@ -178,7 +178,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t017"></a>
 ### P10-T017 — Overlapping records preserve provenance and disagreement
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P10. **Work:** P10-W05. **Coverage:** R19, R20, U38, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T017/manifest.json). **Category:** data_quality. **Stable milestone:** P10. **Work:** P10-W05. **Coverage:** R19, R20, U38, U50.
 
 **Preconditions**
 

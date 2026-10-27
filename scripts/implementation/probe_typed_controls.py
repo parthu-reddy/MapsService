@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import secrets
+import shutil
 import subprocess
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'scripts/dev'))
@@ -31,14 +32,14 @@ def main():
     passwords = {name:secrets.token_hex(32) for name in ['operator','migrator','spatial','routing','martin']}
     env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off',
                GOPATH=str(ROOT/'.tools/go-path'), GOCACHE=str(ROOT/'.tools/go-cache'),
-               CGO_ENABLED='0', GOOS='linux', GOARCH='arm64', GOFLAGS='-mod=readonly')
+               CGO_ENABLED='0', GOOS='linux', GOARCH='arm64', GOMAXPROCS='2', GOFLAGS='-mod=readonly -p=2')
     go = str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go')
     commands, errors = [], []
     started = client_started = recovery_started = False
     recovery = client+'-recovery'
     report = dict(run_id=rid, started_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
                   commands=commands, errors=errors, compose_project=project,
-                  scope='Unmounted typed-control proposal, separate approval/withdrawal, current authority, exact graph/profile/direction/fraction bindings and departure-pinned policy. Ten fixed-principal native inventories and database/process restart. Thirteen application-compiled policy payloads execute through an owned pinned native protobuf fixture bridge. No mounted product adapter, login, browser, general engine catalog importer, actual source/India/device/production acceptance.',
+                  scope='Unmounted typed-control proposal, separate approval/withdrawal, current authority, exact graph/profile/direction/fraction bindings and departure-pinned policy. Ten fixed-principal native inventories and database/process restart. Twenty-six application-compiled policy payloads execute through an owned pinned native protobuf fixture bridge. No mounted product adapter, login, browser, general engine catalog importer, actual source/India/device/production acceptance.',
                   production_ready=False)
     originals = {p:sha(ROOT/p) for p in ['Self-Hosted Maps Server Prompt.md','maps-deep-research-report.md']}
     inputs=[Path(__file__),ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'cmd/maps-db/main.go',ROOT/'cmd/maps-db/main_test.go']
@@ -54,6 +55,9 @@ def main():
     engine_started=False
     for n,h in reference['graph_files_sha256'].items():
         if sha(graphdir/n)!=h:raise ValueError('Retained native graph changed')
+    sys.path.insert(0,str(ROOT/'scripts/testing'))
+    from go_closure import project_inputs
+    inputs += project_inputs(ROOT,go,env,['./internal/routingcontrols','./cmd/maps-db'],report)
     inputs_before={str(p.relative_to(ROOT)):sha(p) for p in inputs}
     for n in inputs_before:
         target=run/'inputs'/(n+'.snapshot' if n.endswith('.go') else n)
@@ -145,7 +149,12 @@ def main():
         report['restart_recovery_passed']=True
         native,_=call('native-compiled-policies',bridge)
         report['native_engine']=json.loads(native)
-        if report['native_engine'].get('cases')!=13 or not report['native_engine'].get('passed'):raise ValueError('Incomplete native engine policy matrix')
+        policies=json.loads((run/'native/engine-cases.json').read_text())
+        required={'baseline','draft-inert','polygon-approved','polygon-offset','future-after-expiry','polygon-withdrawn','truck-low','truck-high','directed-preference','reverse-unaffected','partial-outside','partial-inside','policy-no-route','truck-preference-unaffected','bicycle-preference-unaffected','future-departure-before-start','future-departure-at-start','future-departure-offset','departure-before-expiry-route-crosses','future-departure-at-expiry','future-departure-after-expiry','future-departure-withdrawn','inflight-pinned-across-expiry','new-acceptance-after-expiry','truck-preference-baseline','bicycle-preference-baseline'}
+        if len(policies)!=26 or {p['name'] for p in policies}!=required or report['native_engine'].get('cases')!=26 or not report['native_engine'].get('passed'):raise ValueError('Incomplete native engine policy matrix')
+        effects={x['name']:x for x in json.loads((run/'native/engine-results.json').read_text())}
+        for mode in ['truck','bicycle']:
+            if effects[mode+'-preference-baseline']['native_request_sha256']!=effects[mode+'-preference-unaffected']['native_request_sha256']:raise ValueError('Car preference changed another profile native request')
         call('database-versions',base+['exec','--no-TTY','database','psql','-U','maps_bootstrap','-d','maps','-At','-c','SELECT version(); SELECT public.PostGIS_Full_Version();'])
         report['original_sources_preserved']=originals=={p:sha(ROOT/p) for p in originals}
         if not report['original_sources_preserved']:
@@ -184,6 +193,10 @@ def main():
         report['inputs_sha256']=inputs_before
         if inputs_before!={str(p.relative_to(ROOT)):sha(p) for p in inputs}:
             errors.append('Inputs changed during execution; proof invalid');report['outcome']='failed'
+        if not errors:
+            try:shutil.rmtree(runtime);report['successful_owned_runtime_removed']=True
+            except OSError:errors.append('Owned successful runtime cleanup failed');report['outcome']='failed'
+        report['status']='failed' if errors else 'passed'
         report['source_sha256']=originals
         report['artifacts_sha256']={str(p.relative_to(run)):sha(p) for p in run.rglob('*') if p.is_file() and p.name!='.DS_Store'}
         (run/'report.json').write_text(json.dumps(report,indent=2)+'\n')

@@ -516,3 +516,118 @@ J49/J64 implementation findings resolved, J63 correspondence verified and J62
 already covered. Final canonical closure/metadata outcome is in the same run
 folder and execution `small_agent_64_integration`. Unit/full-original acceptance
 remains open; no whole-unit lessons file is due.
+
+## Functional regional application continuation — 26 October 2026
+
+Participating feature work is verified only within the nine-item local Bengaluru
+batch. The normal Go server/ordinary workspace uses real regional source data,
+exact pins and honest missing/unavailable states. Full original/source/India/device/
+identity/operator/production and whole-unit gates remain open.
+
+See OG07 implementation.md, `docs/development/REGIONAL-FUNCTIONAL-BATCH.md` and
+`evidence/P13/regional-functional/20261026T081129.396771Z/report.json` for exact
+commands, existing coverage/reuse, 12 native source canaries, four rendered
+Chromium/Firefox root/subpath cells, restart/outage proof and retained failures.
+Applied CP-001/002/006/009/012/013/018/023/026/027/028/030/031/033.
+
+
+## 26 October 2026 — regional alternate proof diagnosis
+
+The 35-ready-package review reused the retained regional failure and performed
+three bounded read-only native requests against the existing sealed development
+graph. The primary `edge_walk` returns its exact calculated geometry (nine edges).
+The pedestrian alternate returns HTTP 200 but a different geometry (also nine
+edges). Thus a successful native response cannot verify that alternate. Exact
+requests/responses, hashes and configured-host hash are retained in
+`evidence/P09/regional-alternate-diagnosis/20261026T104646.842013Z/report.json`.
+The strict whole-path guard and explicit unavailable alternative capability remain;
+no parser, source guard, acceptance or source/production admission is weakened.
+This diagnosis is not a new full route-profile/browser acceptance run. Applicable
+CP-002/006/018/020/023; source-backed primary engineering remains separately
+verified and the native alternate compatibility limitation remains open.
+
+
+## Checklist reconciliation — 26 October 2026
+
+Direct user request: mark completed checklist steps and state actual remaining
+work. Reviewed this owner's plan, checklist, validation scope, prerequisite
+records and OG01's observed lessons, the shared CP-002/006/007/018/037 rules,
+current execution data, later owning receipts and the common 35-package review.
+The immutable baseline and every per-entry decision/proof hash are in
+`evidence/planning/checklist-reconciliation/20261026T171641.420963Z/`. This is document reconciliation,
+not newly executed application/engine/source/India/device acceptance.
+
+Unchecked owner entries change from 46 to 43. Existing
+checked history, original work/scenario IDs and full requirements are preserved.
+Completed bounded steps are checked with their actual retained proof; mixed rows
+separate done engineering from remaining full/product/deployment gates. Repeated
+historical scope limits stay as notes linked to the final unchecked unit review.
+Current remainder: Reviewed actual-source/profile/India legality and performance corpus, complete restriction/exact-edge/matching variants, private/product/device acceptance and regional alternate compatibility remain open. Primary four-mode regional routing and opt-in native path save/recalculation are verified.
+
+Coverage/reuse preflight: reuse existing proof records, frozen before/after
+checklists and the unchanged dashboard binary/JS; validate all 909 decisions,
+original assertion/checked-history preservation, exact evidence statuses/hashes,
+current model/cache/source counts and the three existing checklist/narrow browser
+cells. No new test suite, native maps build/import or whole-product rerun is
+needed. Selected commands, exact input/output hashes, outcomes and retained
+failures are recorded by the reconciliation verification receipt. Original
+package/scenario/unit status and maps-first/identity/source/production gates
+remain unchanged; no completion-only lessons file is due.
+
+Verification of this reconciliation passes at `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/verification/20261026T173924.167749Z/report.json`:
+all 909 ledger decisions, original assertion/status/checked-history preservation,
+evidence hashes/outcomes, eight existing focused Go race methods and all three
+selected checklist/narrow browser cells, contracts-check, repository guard and
+whitespace check. Runtime 36.334 seconds (browser 10.847 seconds); no skip, flake
+or automatic retry. The exact earlier seven-cell dashboard implementation proof
+is reused without relabelling its historical data/bytes. Live source counts are
+827 unchecked / 895 checked across 35 owners, with 69 original packages open.
+The final documentation/live closure is recorded in `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/report.json`.
+Initial apply and scope-note-reference failures remain separate. No original
+application scenario, phase, source admission or production gate advances.
+
+## 27 October 2026 — acceptance checkpoint, stopped by user
+
+P09-T001/T002 now have reviewed candidate-fixture receipts; missing serving graphs are typed unavailable and exact loaded graph/profile are proven. Actual source/product/India acceptance remains open. See `evidence/acceptance/session/20261027T033159.374242Z/HANDOFF.md`. Per-row statuses are recorded; final historical-proof/plan/execution integrity checks are pending. CP-001/002/006/009/018/023/033 apply. No unit closeout or completion-only lessons is claimed.
+
+## 27 October 2026 — ordered/current/cancelled routing acceptance batch
+
+Reviewed current owner/checklist/validation, exact tracker prerequisites and OG01 lessons. CP-001/002/006/014/018/023/028/033 apply. Extend the existing three-stop, late-response, cancellation and strict-mode journeys instead of adding duplicate cases: independently compare every leg endpoint/index, save B after late A, measure native/API cancellation under the existing five-second observation bound, and inspect transit/live-traffic disclosure with native refusal. Reuse only hash-verified immutable authored g4 graph bytes; rerun current native/profile/Go and 40 selected root/subpath five-profile browser cells with one worker, unchanged timeouts. Expected 5–9 minutes. Shared owned process-group cancellation replaces bare wrapper subprocesses; existing cleanup/finally retains failures and removes owned fixtures. Exact selection: `evidence/acceptance/session/20261027T053759.450866Z/routing-preflight.json`. Actual source/India/Java/physical/whole-unit acceptance stays open.
+
+The following native review reuses the existing 90 authored independent profile cases and nine coverage inventories without adding equivalent tests. Current compiled closure changed; run the existing two wrappers serially after browser completion, with full Go dependency hashing and owned signal teardown. Frozen profile/covers/snap/whole-path assertions and budgets remain. Expected 2–4 minutes for tiny fixtures. Candidate/full-procedure map and exclusions: `evidence/acceptance/session/20261027T053759.450866Z/routing-native-preflight.json`. No matching/ferry/India source or product permission claim follows.
+
+
+## 27 October 2026 — final bounded nine-item continuation
+
+Reviewed this owner plan/checklist/complete candidate validation and existing native/browser bodies, exact dependencies and OG01 lessons. CP-001/002/005/006/007/018/023/028/033 apply. Shared preflight `evidence/acceptance/session/20261027T053759.450866Z/final-nine-preflight.json` maps nine candidate procedures to existing assertions and exact small extensions. Run existing fixture owners serially, reuse current archived/graph bytes with complete hash checks, preserve all original browser paths/resource bounds/failures. This is supporting engineering only; Java/source/India/operator/physical/full-unit/production gates remain open.
+
+Final selected native/browser run `evidence/P09/directions-runs/20261027T085940.551232Z/report.json` passes90current profile cases, allfour native direction inventories, native/store persistence and10selected browser executions acrossfiveprofiles/root/subpath. P09-T005 same-stops mode semantics and P09-T019 exact second-alternative save/reload are reviewed separately. Prior long annotation/history journey remains intact and its deadline unchanged. No Java/source/India/operator/whole-unit/production acceptance.
+
+Review description corrected: this selected run omits --saved-selection, so it claims page reload and actual store persistence only. Earlier separate database/process-restart proof retains its own historical scope. Exact correction/old wording retained at `evidence/acceptance/session/20261027T053759.450866Z/routing-final-description-correction.json`; no requirement/status/test result changed.
+
+
+## Next100 batch02 route contract review —27October2026
+
+Read current OG14 plan/checklist/full procedures, OG01 actual lessons and prerequisite implementations, current90case direction report and stale covered-profile report. Applicable pitfalls CP-001/002/005/006/007/009/016/018/020/023/028/029/030/033/040. Exact selected assertions, current reuse and runtime are recorded before new tests in `evidence/acceptance/session/20261027T093122.960964Z/batch-02-preflight.json`. Extend the existing strict profile HTTP case, reuse actual graph/native helpers and keep unimplemented/missing original variants open. Source/India, Java/private, whole-unit/operator/production gates remain separate.
+
+### 27 October 2026 — current native failure lifecycle and regional ETA/recovery
+
+Current90legality/native directions proof:
+`evidence/P09/directions-runs/20261027T103158.551893Z/report.json`.
+Extended the existing nativefixture with real in-flight timeout, owned engine
+stop/start marker controls, readiness/graph check and recovered routes; retained
+all earlier strict/no-route/access/profile/selection assertions. First failure
+`20261027T103034.007858Z` timed out because marker handling was mistakenly added
+to an unused helper. The actual native-readiness loop now owns those actions;
+first failure and exact corrective decision remain in the session evidence.
+This was test orchestration, not an observed application cause. CP-013/023/033.
+
+Rebuilt current regional HTTP/models/race:
+`evidence/P13/regional-functional/20261027T114510.089540Z/report.json`.
+All five current browserprofiles passed:
+`evidence/P13/phone-preview-checks/20261027T114710.340353Z/report.json`.
+Static ETA/no-traffic disclosure and unavailable transit are asserted in rendered
+controls. P09-T023/025/026/028 scoped receipts retain actual evidence. Short-route
+minimal semantics, explicit API departure, level-aware matching at the exact
+flyover, general graph-switch chains, source/Java/operator and package acceptance
+remain open rather than inferred from related tests.

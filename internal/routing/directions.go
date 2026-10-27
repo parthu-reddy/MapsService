@@ -198,6 +198,7 @@ func directionsConfigured(pool *routinggraph.Pool, coverage *Coverage, profiles 
 		}
 		var routes []routinggraph.Direction
 		var accepted *routingcontrols.Accepted
+		controlFailure := false
 		if e == nil && compile != nil {
 			compileStarted := time.Now()
 			var policy routingcontrols.Accepted
@@ -212,6 +213,7 @@ func directionsConfigured(pool *routinggraph.Pool, coverage *Coverage, profiles 
 				accepted = &policy
 			}
 			e = err
+			controlFailure = err != nil
 			if err != nil {
 				httpapi.DependencyFailure(ctx, httpapi.RoutingControlCompile, compileStarted, err)
 			}
@@ -230,11 +232,13 @@ func directionsConfigured(pool *routinggraph.Pool, coverage *Coverage, profiles 
 		if e != nil {
 			switch {
 			case errors.Is(e, routingcontrols.ErrUnsupported):
-				httpapi.Fail(w, r, 422, "CONTROL_POLICY_UNSUPPORTED", "An approved required control is unsupported by this engine context.")
+				httpapi.Fail(w, r, 422, "UNSUPPORTED_ROUTING_CONTROL", "An approved required control is unsupported by this engine context.")
 			case errors.Is(e, routingcontrols.ErrConflict):
 				httpapi.Fail(w, r, 422, "CONTROL_POLICY_CONFLICT", "Approved controls conflict with each other or hard restrictions.")
 			case errors.Is(e, routingcontrols.ErrGraph):
 				httpapi.Fail(w, r, 409, "CONTROL_POLICY_STALE", "The approved control catalogue does not match this graph context.")
+			case controlFailure:
+				httpapi.Fail(w, r, 503, "CONTROL_POLICY_UNAVAILABLE", "Required control compilation is unavailable. Retry after the dependency recovers.")
 			case errors.Is(e, routinggraph.ErrDirectionPath):
 				httpapi.Fail(w, r, 422, "PATH_VERIFICATION_UNAVAILABLE", "The native engine could not verify the exact directed path. Move a stop or try a longer route.")
 			case errors.Is(e, routinggraph.ErrLocationsTooClose):

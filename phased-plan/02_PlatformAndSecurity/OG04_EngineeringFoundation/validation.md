@@ -705,3 +705,82 @@ first failure are in `evidence/planning/small-agent-64-integration/20261026T0254
 Complete original scenarios below/above remain at their prior outcomes. Final
 source/canonical integrity is recorded separately; this adds no native/actual
 source/India/device/operator/production or whole-unit acceptance.
+
+
+## Work atlas supporting verification — 26 October 2026
+
+Five focused Go race tests and all three selected browser cells (Chromium/Firefox
+desktop and Chromium narrow) pass with source/type/build/contracts/repository
+checks. Exact commands, hashes, scope and first failures: `evidence/P03/work-dashboard/20261026T100248.367287Z/report.json`.
+Explicit missing-process/stale-instance regression: `evidence/P03/dashboard-heartbeat-tests/20261026T095511.322237Z/report.json`.
+This is developer-tool verification only; original scenario procedures/statuses
+and full-unit/product acceptance are unchanged. See implementation.md and
+docs/development/WORK-DASHBOARD.md for coverage/reuse and session limits.
+
+Reviewed-engineering board correction: six Go race methods and all three browser
+cells pass at `evidence/P03/work-dashboard/20261026T123952.405426Z/report.json`.
+Includes 35/0/35 metrics, filters and per-item results/gates/evidence; original
+inventory/dependencies/scenarios/job/read-only and narrow-layout assertions stay.
+Invalid/pending/duplicate/unknown/stale/promoted/incomplete review records refuse;
+review-only source edits refresh cached snapshots. Live service/asset/preservation
+receipt: `evidence/P03/work-dashboard-review/20261026T123706.640352Z/`.
+No original product/scenario/source/device/production acceptance is promoted.
+
+Source/phone continuation: recheck provided postal publisher/distributor records,
+explicit source-review versus deferred labels and current responsibility split.
+Use existing model/freshness/HTTP and three dashboard browser cells. The temporary
+HTTPS regional journey uses direct real browser transport in Chromium/Firefox,
+Pixel, WebKit iPhone and tablet emulation with exact asset MIME/hash/release pins.
+Record the controlled outage separately; first replay/direct-recorder failures
+remain in phone-preview-checks. Physical GPS/Safari/VoiceOver stay open. The
+source-phone-board receipt binds final runtime, tests, logs and documents.
+
+Final source-stable board: `evidence/P03/work-dashboard/20261026T153308.869034Z/report.json`
+passes all seven focused race methods and three browser cells (zero skips/flakes),
+plus strict build/contracts/repository checks. Final HTTPS map:
+`evidence/P13/phone-preview-checks/20261026T152707.364258Z/report.json` passes
+all five desktop/emulated profiles. Current shared Go/native proof and the precise
+later two-file web-layout delta are recorded in implementation.md. Final live/
+source/state/historical integrity receipt is under evidence/P03/source-phone-board/.
+
+
+## Remaining-work and checklist visibility correction — 26 October 2026
+
+Final scoped verifier: `evidence/P03/work-dashboard/20261026T165957.603089Z/report.json` passes eight focused race methods and
+seven rendered cells (three distinct desktop journeys on Chromium/Firefox and
+Chromium narrow), strict TypeScript/build, contracts-check and repository guard.
+No skips, flaky results or automatic retries. Prior launch, deadline, actionability
+and source-drift failures remain separate in the owning implementation record.
+Original scenario/package states and all source/device/operator/production gates
+are unchanged. Checklist counts are raw source entries, not unique features or
+inferred implementation completion; inactive collections are released/rebuilt.
+
+
+## Verified low-space upkeep and automation — 26 October 2026
+
+The user explicitly requested current reclamation and recurring maintenance.
+Cache cleanup removes ~1.6 GiB of unreferenced Go/npm entries, keeping canonical
+cache inputs. APFS sharing independently verifies 1,467 reclaimed target hashes;
+all logical paths and failed/passing evidence bytes remain intact. Observed free
+space rises from about 9.2 GiB to 29.2 GiB; physical observations and the
+audit's logical duplicate totals are recorded separately. Both the generated
+binary and retained-artifact pilots pass. Initial busy-runner and subsequent
+process-visibility deferrals and metadata-difference refusals stay retained.
+
+The exact phone/board supervisors require fresh registry and child-parent/command
+identity before being exempted from build checks. Unknown or changed jobs remain
+guarded. The coordinator stops when a real runner appears or inspection becomes
+unavailable, retains already committed results and retries on a later safe run.
+Native maintenance safety tests cover failed audit admission, healthy/busy no-op,
+partial cleanup deferral, incomplete visibility, APFS metadata/rollback and future
+write isolation. No application or original scenario/whole-unit acceptance changes.
+
+The active hourly Codex heartbeat `mapsservice-safe-disk-cleanup` invokes
+`python3 scripts/maintenance/auto_cleanup.py --apply`. It starts cleanup below
+25 GiB, caps scheduled APFS sharing at 200 files, preserves sources/toolchains/
+active services/evidence/other projects and stays quiet for non-actionable checks.
+The healthy end-to-end invocation records not_needed and launches no cleanup.
+Local scheduled runs require the Mac and app to remain available, as confirmed
+by official scheduling documentation. Current receipts, source hashes, automation
+configuration, protected manifest/original checks and service checks:
+`evidence/maintenance/low-space-review/20261026T172000Z/report.json`.

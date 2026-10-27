@@ -1,6 +1,6 @@
 # OG20 — RoadSectionIdentityAndBinding
 
-**Type:** feature. **Scope:** core. **Status:** in progress; unmounted road domain, bounded native curve/fraction bridge, rendered selector and bounded native one-way/loop breadth verified. Current breadth has 25 road inventories/restart, 175 shared Go race methods and independent shape/legacy-byte checks. The earlier 980 browser executions retain historical scope. General graph enumeration, single-closed-edge browser support, downstream integration and complete original/source/device/production acceptance remain open. **Milestones:** P10.
+**Type:** feature. **Scope:** core. **Status:** in progress; unmounted road domain, bounded native curve/fraction bridge, rendered selector and bounded native one-way/loop breadth verified. Current breadth has 25 road inventories/restart, 175 shared Go race methods and independent shape/legacy-byte checks. The earlier 980 browser executions retain historical scope. Bounded complete SDK catalogue enumeration/import, single-closed-edge browser support and opt-in downstream saving/enrichment are verified by the 26 October engineering review. Larger/national/all-source-topology, operator grouping/deployment and complete original/authenticated/source/device/production acceptance remain open. **Milestones:** P10.
 
 The [current proof](../../../evidence/P10/P10-W02/manifest.json) and
 [owner record](implementation.md#rendered-road-selection--23-october-2026-verified-supporting-scope)

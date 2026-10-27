@@ -23,7 +23,7 @@ def sha(path):
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--base',default='/',choices=['/','/maps-service/']);parser.add_argument('--project',action='append');parser.add_argument('--grep');parser.add_argument('--native-only',action='store_true');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--base',default='/',choices=['/','/maps-service/']);parser.add_argument('--project',action='append');parser.add_argument('--grep');parser.add_argument('--native-only',action='store_true');parser.add_argument('--editor-grep');parser.add_argument('--archive-report',type=Path);args=parser.parse_args()
     with socket.socket() as sock:sock.bind(('127.0.0.1',0));editor_port=sock.getsockname()[1]
     rid = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
     run = ROOT/'evidence/P08/saved-runs'/rid
@@ -37,7 +37,7 @@ def main():
     passwords = {name:secrets.token_hex(32) for name in ['operator','migrator','spatial','routing','martin']}
     env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off',
                GOPATH=str(ROOT/'.tools/go-path'), GOCACHE=str(ROOT/'.tools/go-cache'),
-               CGO_ENABLED='0', GOOS='linux', GOARCH='arm64', GOFLAGS='-mod=readonly')
+               CGO_ENABLED='0', GOOS='linux', GOARCH='arm64', GOMAXPROCS='2', GOFLAGS='-mod=readonly -p=2')
     go = str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go')
     commands, errors = [], []
     started = client_started = False
@@ -54,12 +54,16 @@ def main():
     inputs += [ROOT/'scripts/mapexperience/probe.py',ROOT/'tests/e2e/serve-workspace.mjs',ROOT/'apps/web/package.json',ROOT/'apps/web/package-lock.json',ROOT/'tests/e2e/savedareas.config.ts']
     inputs += [p for folder in ['apps/web/src','scripts/areaeditor','tests/e2e/savedareas','tests/areas','scripts/areasaved'] for p in (ROOT/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts]
     inputs += [ROOT/'contracts/openapi/area-editor-candidate-v1.json',ROOT/'contracts/schemas/area-draft.schema.json',ROOT/'docs/development/AREA-EDITOR.md',ROOT/'scripts/dev/owned_process.py',ROOT/'docs/development/AREA-SAVED-MAPS.md']
+    sys.path.insert(0,str(ROOT/'scripts/testing'))
+    from go_closure import project_inputs
+    inputs += project_inputs(ROOT,go,env,['./internal/areas','./cmd/maps-db'],report)
+    inputs += [ROOT/'tests/fixtures/areas/preview-metrics.json']
     inputs_before={str(p.relative_to(ROOT)):sha(p) for p in inputs}
 
     for n in inputs_before:
         target=run/'inputs'/(n+'.snapshot' if n.endswith('.go') else n)
         target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes((ROOT/n).read_bytes())
-    def call(name, argv, *, required=True, timeout=90):
+    def call(name, argv, *, required=True, timeout=90, host=False):
         try:
             if name=='native-integration':
                 out_file=(run/'native.live.stdout').open('w');err_file=(run/'native.live.stderr').open('w')
@@ -78,10 +82,17 @@ def main():
                         time.sleep(.1)
                     if not ready:raise RuntimeError('native editor fixture did not become ready')
                     if not args.native_only:
+                        if args.editor_grep:
+                            editor=['python3','scripts/mapexperience/probe.py','--area-url',f'http://127.0.0.1:{editor_port}','--base',args.base,'--grep',args.editor_grep]
+                            if args.archive_report:editor+=['--archive-report',str(args.archive_report)]
+                            for project_name in args.project or []:editor+=['--project',project_name]
+                            editor_out,_=call('shared-readonly-editor-browser',editor,timeout=1000,host=True)
+                            report['editor_browser_report']=json.loads(editor_out)['evidence']
                         browser=['python3','scripts/mapexperience/probe.py','--area-url',f'http://127.0.0.1:{editor_port}','--saved-areas','--base',args.base]
+                        if args.archive_report:browser+=['--archive-report',str(args.archive_report)]
                         for project_name in args.project or []:browser+=['--project',project_name]
                         if args.grep:browser+=['--grep',args.grep]
-                        browser_out,_=call('editor-browser',browser,timeout=1000)
+                        browser_out,_=call('editor-browser',browser,timeout=1000,host=True)
                         report['browser_report']=json.loads(browser_out)['evidence']
                         browser_path=ROOT/report['browser_report']
                         rows=[]
@@ -97,7 +108,7 @@ def main():
                     out_file.close();err_file.close();native_command['exit_code']=process.returncode
                 out,err,code=(run/'native.live.stdout').read_text(),(run/'native.live.stderr').read_text(),process.returncode
             else:
-                p = owned_run(argv,cwd=ROOT,env=(dict(env,CGO_ENABLED="1",GOOS="darwin",GOARCH="arm64") if name=="editor-browser" else env),timeout=timeout)
+                p = owned_run(argv,cwd=ROOT,env=(dict(env,CGO_ENABLED="1",GOOS="darwin",GOARCH="arm64") if host else env),timeout=timeout)
                 out, err, code = p.stdout,p.stderr,p.returncode
         except subprocess.TimeoutExpired as exc:
             out = exc.stdout.decode() if isinstance(exc.stdout,bytes) else exc.stdout or ''
@@ -188,6 +199,11 @@ def main():
         report['inputs_sha256']=inputs_before
         if inputs_before!={str(p.relative_to(ROOT)):sha(p) for p in inputs}:
             errors.append('Inputs changed during execution; proof invalid');report['outcome']='failed'
+        report['status']='passed' if not errors and report.get('outcome')=='passed_saved_maps' else 'failed'
+        if report['status']=='passed':
+            import shutil
+            shutil.rmtree(runtime)
+            report['successful_owned_runtime_removed']=True
         report['source_sha256']=originals
         report['artifacts_sha256']={p.name:sha(p) for p in run.iterdir() if p.is_file()}
         (run/'report.json').write_text(json.dumps(report,indent=2)+'\n')

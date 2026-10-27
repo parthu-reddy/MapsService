@@ -537,3 +537,109 @@ J49/J64 implementation findings resolved, J63 correspondence verified and J62
 already covered. Final canonical closure/metadata outcome is in the same run
 folder and execution `small_agent_64_integration`. Unit/full-original acceptance
 remains open; no whole-unit lessons file is due.
+
+## Functional regional application continuation — 26 October 2026
+
+Participating feature work is verified only within the nine-item local Bengaluru
+batch. The normal Go server/ordinary workspace uses real regional source data,
+exact pins and honest missing/unavailable states. Full original/source/India/device/
+identity/operator/production and whole-unit gates remain open.
+
+See OG07 implementation.md, `docs/development/REGIONAL-FUNCTIONAL-BATCH.md` and
+`evidence/P13/regional-functional/20261026T081129.396771Z/report.json` for exact
+commands, existing coverage/reuse, 12 native source canaries, four rendered
+Chromium/Firefox root/subpath cells, restart/outage proof and retained failures.
+Applied CP-001/002/006/009/012/013/018/023/026/027/028/030/031/033.
+
+## Physical Safari versus browser device mode — 26 October 2026
+
+User asked whether mobile/tablet browser mode can cover device work. It covers
+responsive layout, emulated touch controls and many repeatable interactions;
+existing Pixel and WebKit iPhone profiles are reused with a tablet profile on the
+same regional journey. It does not establish real Safari memory/compositing,
+physical gestures, actual GPS permissions/fixes or VoiceOver. A real-device check
+is reserved for those distinct risks and the exact deployed build, not wholesale
+manual repetition of the automated suite. Public regional preview cannot accept
+unmounted/deferred protected/area/identity journeys.
+
+Agents prepare an explicit HTTPS phone URL, exact build/source identities and
+PHONE-TESTING.md. Users open it in Safari; an optional Home Screen shortcut does
+not make it a native App Store build. Mac loopback URLs are not phone-reachable.
+Quick Tunnel is temporary public development access, not production/source
+admission. Physical-device evidence remains missing until actual observations
+are supplied and validated; current emulated proof retains its own scope.
+
+
+## Verified regional location correction — 26 October 2026
+
+An accepted one-shot fix is checked against the configured regional bounds before
+creating a marker or moving the camera. Outside coverage, the UI gives an explicit
+message and retains browsing; sharing stays paused. Inside coverage, the map is
+focused/brought into view and its actual marker is visible. No user location was
+collected. All original acceptance checkboxes and external gates remain unchanged.
+
+Five current local browser profiles pass across two selective receipts:
+`evidence/P13/phone-preview-checks/20261026T170248.095446Z/report.json` and
+`evidence/P13/phone-preview-checks/20261026T170406.097653Z/report.json`.
+Actual HTTPS iPhone emulation passes at `evidence/P13/phone-preview-checks/20261026T165923.457174Z/report.json`.
+The full local Firefox regional map/search/routing journey, including exact pins,
+bytes and recovery, passes at `evidence/P13/phone-preview-checks/20261026T170041.577057Z/report.json`.
+Strict browser build, existing location model and contracts-check pass. Earlier
+startup, recorder and pointer/idle timing failures are retained separately.
+Source snapshots, runtime restoration and final receipt: `evidence/P13/runtime-restoration/20261026T162153.935039Z/closeout.json`.
+This is scoped browser engineering; physical Safari/GPS/VoiceOver, national/source,
+private identity, operator, full original scenarios and production remain open.
+
+
+## Checklist reconciliation — 26 October 2026
+
+Direct user request: mark completed checklist steps and state actual remaining
+work. Reviewed this owner's plan, checklist, validation scope, prerequisite
+records and OG01's observed lessons, the shared CP-002/006/007/018/037 rules,
+current execution data, later owning receipts and the common 35-package review.
+The immutable baseline and every per-entry decision/proof hash are in
+`evidence/planning/checklist-reconciliation/20261026T171641.420963Z/`. This is document reconciliation,
+not newly executed application/engine/source/India/device acceptance.
+
+Unchecked owner entries change from 16 to 12. Existing
+checked history, original work/scenario IDs and full requirements are preserved.
+Completed bounded steps are checked with their actual retained proof; mixed rows
+separate done engineering from remaining full/product/deployment gates. Repeated
+historical scope limits stay as notes linked to the final unchecked unit review.
+Current remainder: Actual Android/iPhone/Safari/GPS, touch and assistive-technology observations and the deferred private/area product journeys remain open. Desktop and emulated public-map/location checks do not complete physical-device acceptance.
+
+Coverage/reuse preflight: reuse existing proof records, frozen before/after
+checklists and the unchanged dashboard binary/JS; validate all 909 decisions,
+original assertion/checked-history preservation, exact evidence statuses/hashes,
+current model/cache/source counts and the three existing checklist/narrow browser
+cells. No new test suite, native maps build/import or whole-product rerun is
+needed. Selected commands, exact input/output hashes, outcomes and retained
+failures are recorded by the reconciliation verification receipt. Original
+package/scenario/unit status and maps-first/identity/source/production gates
+remain unchanged; no completion-only lessons file is due.
+
+Verification of this reconciliation passes at `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/verification/20261026T173924.167749Z/report.json`:
+all 909 ledger decisions, original assertion/status/checked-history preservation,
+evidence hashes/outcomes, eight existing focused Go race methods and all three
+selected checklist/narrow browser cells, contracts-check, repository guard and
+whitespace check. Runtime 36.334 seconds (browser 10.847 seconds); no skip, flake
+or automatic retry. The exact earlier seven-cell dashboard implementation proof
+is reused without relabelling its historical data/bytes. Live source counts are
+827 unchecked / 895 checked across 35 owners, with 69 original packages open.
+The final documentation/live closure is recorded in `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/report.json`.
+Initial apply and scope-note-reference failures remain separate. No original
+application scenario, phase, source admission or production gate advances.
+
+## 27 October 2026 — P12-T026 complete location variant review
+
+Reuse all 35 location consent/fault/manual-continuation observations from `evidence/P06/map-runs/20261027T041452.419328Z/report.json` only after checking all 92 current input hashes. Run the six existing compatibility location/revocation cases in five desktop/mobile browser profiles (30 expected) to add stale/future/inaccurate/invalid, accepted uncertainty/age, delayed clear and revocation evidence. No new tests or application code; root-only selection because no hosting-path behavior changed. Expected 2–4 minutes, capped native asset fixture and one browser worker. CP-001/002/006/009/018/023/033/039 apply. Receipt/preflight: `evidence/acceptance/session/20261027T053759.450866Z/location-completion-preflight.json`. Hardware/sensor checks remain in the separate final checklist.
+
+## 27 October 2026 — public controls and unavailable capability review
+
+Inspect/reuse the existing two public coordinate/view-link journeys and model/native-asset prerequisites. Extend only missing rendered malformed URL variants, known-centre coordinate oracle, latitude scale and style persistence. Ten expected cases across five profiles at root; expected 2–4 minutes, one worker. CP-001/002/006/009/018/023/033 apply. `evidence/acceptance/session/20261027T053759.450866Z/public-controls-preflight.json` records per-row scope. Terrain/imagery/Java/private/whole-unit gates remain; no lessons file is due.
+
+## 27 October 2026 — keyboard and acknowledged graphics recovery
+
+Read owner plan/checklist/validation, exact OG24 prerequisite scope, OG01 lessons and shared CP-002/006/010/012/014/018/023/033. Reuse existing keyboard/PIN/route/area metadata/export/focus and real WebGL context/unsupported-GPU tests. Extend the same context-loss case with acknowledged revision1 and exact canonical geometry reload after restoration; original route-delay, draft/pixels, single-canvas/control assertions remain. Select15 executions in five pinned profiles at root, expected 2–4 minutes with one native fixture/one worker and unchanged budgets. The routing platform response is an explicitly retained native capture, not new engine proof; actual owned PostGIS area save remains live. `evidence/acceptance/session/20261027T053759.450866Z/compatibility-completion-preflight.json` records reuse. Current Java/private-ACL/product, real GPU/assistive devices and full-unit acceptance stay separate.
+
+First current compatibility run `evidence/P12/compatibility-runs/20261027T075415.608128Z/report.json` failed before PIN selection: the compatibility flag alone did not enable its documented workflow replay composition, returning search404. Earlier location-only checks did not exercise search. Make compatibility imply the existing workflow fixture (same explicit public replay, actual private store and two workflow-native assertions); preserve the missing-composition failure and test unchanged keyboard path. This changes only fixture composition, not application search or credentials.

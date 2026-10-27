@@ -25,10 +25,58 @@ TOOL_RUNTIME_SHA256 = {
 }
 
 
-def non_build_process(root, argv):
+def retained_preview_process(root, argv, pid):
+    """Exempt only a fresh registered supervisor of exact read-only children."""
+    if not pid or len(argv) < 3 or not Path(argv[0]).name.lower().startswith('python'):
+        return False
+    root = root.resolve()
+    def fresh(path):
+        if path.is_symlink() or not path.resolve().is_relative_to(root) or path.stat().st_uid != os.getuid():
+            raise ValueError('unsafe_runtime_record')
+        row = json.loads(path.read_text())
+        age = (dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(row['heartbeat_at'])).total_seconds()
+        if not -5 <= age <= 15:
+            raise ValueError('stale_runtime_record')
+        return row
+    def child(identity, expected):
+        if not isinstance(identity, int) or identity <= 0:
+            return False
+        result = subprocess.run(['ps', '-p', str(identity), '-o', 'ppid=,command='], capture_output=True, text=True, timeout=5)
+        fields = result.stdout.strip().split(None, 1)
+        return result.returncode == 0 and len(fields) == 2 and fields[0] == str(pid) and shlex.split(fields[1]) == expected
+    try:
+        phone = ['scripts/regional/phone_preview.py', 'serve']
+        if argv[1:] in [phone, [str(root / phone[0]), 'serve']]:
+            row = fresh(root / '.tools/regional/phone-preview/state.json')
+            if row.get('status') != 'running' or row.get('supervisor_pid') != pid:
+                return False
+            pin = json.loads((root / 'config/toolchain/cloudflared.json').read_text())
+            tunnel = [str(root / '.tools/cloudflared' / pin['version'] / 'cloudflared'), 'tunnel', '--config', str(root / '.tools/regional/phone-preview/empty.yml'), '--no-autoupdate', '--url', 'http://127.0.0.1:8840', '--protocol', 'http2', '--metrics', '127.0.0.1:18840']
+            return child(row.get('application_pid'), [str(root / '.tools/regional/phone-preview/maps-release')]) and child(row.get('tunnel_pid'), tunnel)
+        script = 'scripts/implementation/work_dashboard.py'
+        if argv[1] not in [script, str(root / script)] or argv[2] != 'job' or argv[-5:] != ['--', 'python3', script, 'serve', '--no-build']:
+            return False
+        if argv.count('--session-id') != 1:
+            return False
+        session = argv[argv.index('--session-id') + 1]
+        for path in (root / '.tools/work-dashboard/jobs').glob('*.json'):
+            try:
+                row = fresh(path)
+                if row.get('state') == 'running' and row.get('session_id') == session and re.fullmatch(r'[a-f0-9]{32}', row.get('instance', '')) and child(row.get('pid'), [str(root / '.tools/work-dashboard/maps-work-dashboard'), '--root', str(root), '--port', '8820']):
+                    return True
+            except (OSError, ValueError, KeyError, TypeError):
+                continue
+    except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired):
+        return False
+    return False
+
+
+def non_build_process(root, argv, pid=None):
     """Recognize exact read-only previews/tool providers, never generic Node/Python."""
     if not argv:
         return False
+    if retained_preview_process(root, argv, pid):
+        return True
     exe = argv[0]
     bundled = {f'/Applications/{app}.app/Contents/Resources/cua_node/bin/node' for app in ['ChatGPT', 'Codex']}
     providers = {f'/Applications/{app}.app/Contents/Resources/cua_node/lib/node_modules/@oai/cua-repl/bin/cua-repl.mjs' for app in ['ChatGPT', 'Codex']}
@@ -193,7 +241,7 @@ def busy_processes(root):
             continue
         pid, args = fields
         argv = shlex.split(args)
-        if non_build_process(root, argv):
+        if non_build_process(root, argv, int(pid)):
             continue
         relevant = bool(argv) and bool(re.search(r'(?:^|/)(?:go|node|npm|python[\d.]*)\b', argv[0], re.I))
         cwd = ''

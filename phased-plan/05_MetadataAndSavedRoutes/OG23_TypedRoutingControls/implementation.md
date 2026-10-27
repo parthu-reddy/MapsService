@@ -96,3 +96,130 @@ behavior, malformed/unsupported rules, path/source/coverage validation and
 bounded cancellation. One combined CI/lifecycle/packaging run follows final
 source changes. Authenticated approval UI and source/India/operator acceptance
 remain separate. Work is in progress; no new original scenario pass is claimed.
+
+
+## 26 October — source/native preference-eligibility import preflight
+
+Authority: finish independent engineering; keep blocked gates. Read current
+OG23 plan/checklist/validation, maps-only P02-W08/P09-W04/P10-W02 prerequisite
+records and OG01 observed lessons. CP-001/002/006/013/018/020/023 apply. The SDK
+inventory now exposes all bounded directed edges and explicit road grouping;
+source/engine eligibility must remain distinct from legally admitted geography.
+
+Extend the same inventory with native restriction masks and derive conservative
+static preference eligibility from the sealed original source plus exact native
+forward-access masks for car/truck/bicycle/pedestrian. Unknown conditional,
+vehicle/turn/complex/native restrictions remain unsupported rather than ignored.
+Do not infer road identity or production legality, change native access options,
+or give a preference permission to bypass a hard restriction. Import only known
+unconditional physical-height values; retain unknowns as absent compiler evidence.
+
+Coverage/reuse: extend the new inventory contract/native test with source/private/
+destination/conditional/unknown units/height and directional access boundaries.
+Reuse existing compiler conflict/unsupported and native controlled-route tests;
+no duplicate policy compiler, metadata UI or broad browser matrix. Expected
+under one minute SDK rebuild and 1–2 minutes focused/native checks plus the final
+shared gate once after all implementation. No authenticated product activation.
+
+
+## Bounded native/source compiler import verified
+
+Complete SDK evidence now supplies the existing compiler's static preference
+eligibility for exact native directed IDs. Source no/private/destination guards
+and native mode-access masks remain hard denials. Conditional, unknown vehicle,
+access/turn/complex restrictions and unknown height units yield absent evidence;
+the compiler refuses a required unsupported preference. Source overrides and plain
+numeric metre heights are tested independently. `InventoryCompiler` constructs
+the existing compiler with exact catalogue/source/native pins; it never grants
+approval, publication or runtime capability support. The native tiny graph verifies
+one-way direction, immutable imported evidence and an actual compiler fingerprint.
+Existing typed-control native/database-process restart and application-compiled
+engine inventory pass at `evidence/P10/typed-control-runs/20261026T113523.646846Z/report.json`.
+Final inventory/shared checks are linked by the 35-package session receipt.
+Unknown restrictions are explicit unsupported capability states; no source/legal/
+India/device/operator/product-identity/whole-unit/production acceptance is inferred.
+
+
+## Checklist reconciliation — 26 October 2026
+
+Direct user request: mark completed checklist steps and state actual remaining
+work. Reviewed this owner's plan, checklist, validation scope, prerequisite
+records and OG01's observed lessons, the shared CP-002/006/007/018/037 rules,
+current execution data, later owning receipts and the common 35-package review.
+The immutable baseline and every per-entry decision/proof hash are in
+`evidence/planning/checklist-reconciliation/20261026T171641.420963Z/`. This is document reconciliation,
+not newly executed application/engine/source/India/device acceptance.
+
+Unchecked owner entries change from 24 to 21. Existing
+checked history, original work/scenario IDs and full requirements are preserved.
+Completed bounded steps are checked with their actual retained proof; mixed rows
+separate done engineering from remaining full/product/deployment gates. Repeated
+historical scope limits stay as notes linked to the final unchecked unit review.
+Current remainder: Authenticated approval/product deployment and independently reviewed source legality/full original variants remain open. Native/source compiler eligibility and supported directions/matrix controls are verified; required unsupported conditional/turn/vehicle or matching/isochrone controls must still refuse honestly.
+
+Coverage/reuse preflight: reuse existing proof records, frozen before/after
+checklists and the unchanged dashboard binary/JS; validate all 909 decisions,
+original assertion/checked-history preservation, exact evidence statuses/hashes,
+current model/cache/source counts and the three existing checklist/narrow browser
+cells. No new test suite, native maps build/import or whole-product rerun is
+needed. Selected commands, exact input/output hashes, outcomes and retained
+failures are recorded by the reconciliation verification receipt. Original
+package/scenario/unit status and maps-first/identity/source/production gates
+remain unchanged; no completion-only lessons file is due.
+
+Verification of this reconciliation passes at `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/verification/20261026T173924.167749Z/report.json`:
+all 909 ledger decisions, original assertion/status/checked-history preservation,
+evidence hashes/outcomes, eight existing focused Go race methods and all three
+selected checklist/narrow browser cells, contracts-check, repository guard and
+whitespace check. Runtime 36.334 seconds (browser 10.847 seconds); no skip, flake
+or automatic retry. The exact earlier seven-cell dashboard implementation proof
+is reused without relabelling its historical data/bytes. Live source counts are
+827 unchecked / 895 checked across 35 owners, with 69 original packages open.
+The final documentation/live closure is recorded in `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/report.json`.
+Initial apply and scope-note-reference failures remain separate. No original
+application scenario, phase, source admission or production gate advances.
+
+## 27 October 2026 — typed-control native procedure batch
+
+Read owner plan/checklist/validation, exact maps-first prerequisite scope and OG01 lessons. CP-001/002/006/017/018/022/023/033/040 apply. Reuse ten existing native approval/withdrawal/instances/deadline/restart inventories and actual application-compiled native policy bridge. Extend that same engine-case owner for unaffected truck/bicycle under car-only preference, a currently future rule with timezone/boundary departures and traversal extending beyond expiry, and an actual 1.5s wall-clock expiry barrier retaining one immutable accepted context. Full Go input closure and successful runtime removal are added to the existing owned runner. Expected 1–3 minutes on the existing tiny graph after metadata browser ends; unchanged compiler/native budgets. Exact preflight: `evidence/acceptance/session/20261027T053759.450866Z/typed-controls-preflight.json`. Do not claim current Java approvals, actual source legality, distributed deployment, arbitrary matching/terrain semantics or whole-unit production acceptance.
+
+First control extension run `evidence/P10/typed-control-runs/20261027T074809.699762Z/report.json` correctly refused bicycle compilation: the earlier rule-count test intentionally leaves sixteen approved bicycle rules on another graph. Move the independent engine-isolation case before that saturation case; retain every rule-count, stale-graph and native effect assertion and the first refusal. This is fixture ordering, not weaker graph compatibility.
+
+The second control fixture run `20261027T074937.550365Z` rejected a newly authored nanosecond departure. The existing instant contract explicitly requires PostgreSQL-aligned microseconds. Freeze before/after boundaries at one microsecond and truncate actual fixture clock samples to that declared precision; retain the rejected attempt, half-open equality checks and all input validation unchanged.
+
+The third control extension run `20261027T075029.876292Z` passed all domain/time/restart checks then caught an invalid truck-isolation assumption: the pinned default truck height already selects the authored high-clearance bypass. Add pre-approval truck/bicycle baseline cases and assert each before/after native request SHA is identical under car-only preference. Preserve the hard-clearance bypass oracle and all initial failures. Expanded actual native matrix is26 cases; source graph/resource limits unchanged.
+
+## 27 October 2026 — unsupported-control response alignment
+
+Original P10-T037 requires422 `UNSUPPORTED_ROUTING_CONTROL`, matching the existing domain error. Current public handlers instead map that error to `CONTROL_POLICY_UNSUPPORTED`; observed by current source and native response assertions. Align the HTTP failure code with the original contract, retaining that separate capability reason and releasegraph gate. Extend existing controlled-serving checks with unavailable compiler and before/after actual native request counters, preserving safe structured correlation logs and fail-closed matching. CP-006/018/020/023/028/040 apply. Combine verification with the planned trace native batch after search ends; no service duplication or new capability. Preflight: `evidence/acceptance/session/20261027T053759.450866Z/unsupported-control-preflight.json`.
+
+
+Verified combined native analysis/control run `evidence/P12/analysis-runs/20261027T081753.278051Z/report.json` passes all19 groups, actual worker stop/restart and90 profile prerequisite. Trace-specific transport cancellation/recovered native match, unsupported422 before native calls and real locked compiler503/independent route/recovery assertions pass. Original full package, Java, source/operator and production gates remain open.
+
+
+## Next100 batch02 conflict/legal-route review —27October2026
+
+Read current OG23 plan/checklist/full P10-T042/T050 procedures, exact P02-W08/P09-W04/P10-W02 maps prerequisites and actual OG01 lessons. CP-001/002/005/006/007/009/016/018/020/023/040 apply. Review existing compiler and actual native preference/contradiction cases before any expansion; reuse current graph/profile proofs once per complete input/artifact identity. Selection/runtime/limits: `evidence/acceptance/session/20261027T093122.960964Z/batch-02-preflight.json`. No Java/publisher product, source/legal national or whole-unit/production acceptance follows from the native fixture.
+
+### 27 October 2026 — next100 batch02 command transport and bounded native proof
+
+Reviewed existing ten native inventories, 26 engine policies, rule/HTTP primitives
+before extending assertions (CP-001/002/005/006/018/020/023/040). The original
+P10-T042 requires HTTP409; the store previously exposed only ErrConflict.
+Added the unmounted candidate command adapter over the existing store, with
+trusted principal resolution, path-bound strong revision preconditions, strict
+body/key limits and safe correlated dependency diagnostics. No product mount,
+identity service or gateway is added. Finite out-of-range factors now have a
+distinct typed validation error retaining errors.Is(ErrInput); syntax remains400.
+
+The existing native conflict inventory now exercises the real adapter409 and
+independently verifies the rejected draft revision remains1. Distinct transport
+unit cases cover admission before store calls, exact decimal limits, forged
+identity fields, revision pins, error typing and diagnostic privacy. Shared
+telemetry coverage extends its existing finite-stage matrix. Affected race tests
+pass at `evidence/acceptance/session/20261027T093122.960964Z/control-http-102428/report.json`.
+Current owned native proof passes at
+`evidence/P10/typed-control-runs/20261027T102437.660713Z/report.json`, preserving
+all ten inventories, actual database/process restart and26 native policy cases,
+including genuine policy-constrained no-route with exact compiled revision.
+The bounded native fixture is not general source/India/Java/production acceptance.

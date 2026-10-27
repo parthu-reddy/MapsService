@@ -1,6 +1,8 @@
 # OG31 — SourcePrivacyAndGeographicAcceptance
 
-**Type:** work_type. **Scope:** core. **Status:** planned; implementation not started. **Milestones:** P15.
+**27 October2026 scoped continuation:** XC-T016 and XC-T027 isolated native coverage/diagnostic assertions pass. Source/legal/privacy/operator P15-W04 remains planned with its exact dependencies; no whole-package acceptance.
+
+**Type:** work_type. **Scope:** core. **Status:** in progress for isolated supporting engineering assertions; full original work packages remain planned. **Milestones:** P15.
 
 ## Outcome and ownership
 

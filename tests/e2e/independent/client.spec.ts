@@ -35,6 +35,14 @@ test('UI zoom zero through 22, native overzoom and ordinary controls',async({pag
  await page.getByRole('button',{name:'Zoom out',exact:true}).click();await ready(page);expect(JSON.parse(await page.getByLabel('Map view',{exact:true}).innerText()).zoom).toBe(21);
  await page.getByRole('button',{name:'Fixture view',exact:true}).click();await ready(page);const canvas=page.locator('canvas');await canvas.focus();await page.keyboard.press('ArrowRight');await ready(page);expect(JSON.parse(await page.getByLabel('Map view',{exact:true}).innerText()).center[0]).toBeGreaterThan(77.596);
  await expect(page.getByRole('button',{name:'Drag to rotate map, click to reset north'})).toBeVisible();
+ const readView=async()=>JSON.parse(await page.getByLabel('Map view',{exact:true}).innerText());
+ await page.getByRole('button',{name:'Fixture view',exact:true}).click();await ready(page);
+ await canvas.scrollIntoViewIfNeeded();const box=(await canvas.boundingBox())!,cx=box.x+box.width/2,cy=box.y+box.height/2;
+ const start=await readView();await page.mouse.move(cx,cy);await page.mouse.down();await page.mouse.move(cx+60,cy+20,{steps:8});await page.mouse.up();await ready(page);
+ await expect.poll(async()=>Math.abs((await readView()).center[0]-start.center[0])).toBeGreaterThan(.00001);await ready(page);
+ await page.mouse.move(cx,cy);await page.mouse.down({button:'right'});await page.mouse.move(cx+75,cy,{steps:8});await page.mouse.up({button:'right'});await ready(page);
+ await expect.poll(async()=>Math.abs((await readView()).bearing)).toBeGreaterThan(1);await ready(page);
+ await page.getByRole('button',{name:'Drag to rotate map, click to reset north'}).click();await expect.poll(async()=>Math.abs((await readView()).bearing)).toBeLessThan(.01);await ready(page);
  const before=page.viewportSize()!;await page.setViewportSize({width:before.height,height:before.width});await ready(page);const extent=await canvas.evaluate(c=>({width:c.clientWidth,height:c.clientHeight,pixels:(c as HTMLCanvasElement).width}));expect(extent.width).toBeGreaterThan(200);expect(extent.height).toBeGreaterThan(200);expect(extent.pixels).toBeGreaterThanOrEqual(extent.width);
 });
 test('empty viewport and invalid coordinates remain usable',async({page,audit})=>{

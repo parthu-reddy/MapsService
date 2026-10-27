@@ -57,7 +57,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t001"></a>
 ### P07-T001 — Known PIN lookup exposes directory and geometry release
 
-**Status:** planned / not run. **Category:** happy_path. **Stable milestone:** P07. **Work:** P07-W01. **Coverage:** R07, R10, U15, U21.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T001/manifest.json). **Category:** happy_path. **Stable milestone:** P07. **Work:** P07-W01. **Coverage:** R07, R10, U15, U21.
 
 **Preconditions**
 
@@ -81,7 +81,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t002"></a>
 ### P07-T002 — Malformed India code is distinct from unknown valid code
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P07. **Work:** P07-W01. **Coverage:** R07, U15.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T002/manifest.json). **Category:** negative. **Stable milestone:** P07. **Work:** P07-W01. **Coverage:** R07, U15.
 
 **Preconditions**
 
@@ -105,7 +105,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t003"></a>
 ### P07-T003 — Known code without geometry is not complete-empty island
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P07. **Work:** P07-W01. **Coverage:** R07, R10, U15, U21.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T003/manifest.json). **Category:** boundary. **Stable milestone:** P07. **Work:** P07-W01. **Coverage:** R07, R10, U15, U21.
 
 **Preconditions**
 
@@ -129,7 +129,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t004"></a>
 ### P07-T004 — Incomplete dataset cannot imply no neighbours
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P07. **Work:** P07-W01. **Coverage:** R03, R07, U14, U15, U21.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T004/manifest.json). **Category:** negative. **Stable milestone:** P07. **Work:** P07-W01. **Coverage:** R03, R07, U14, U15, U21.
 
 **Preconditions**
 
@@ -153,7 +153,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t005"></a>
 ### P07-T005 — Full shared edge is one symmetric positive-length relation
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P07. **Work:** P07-W02. **Coverage:** R08, R09, U16, U18.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T005/manifest.json). **Category:** data_quality. **Stable milestone:** P07. **Work:** P07-W02. **Coverage:** R08, R09, U16, U18.
 
 **Preconditions**
 
@@ -177,7 +177,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t006"></a>
 ### P07-T006 — Corner contact is absent from default edge response
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P07. **Work:** P07-W02. **Coverage:** R08, U16, U17.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T006/manifest.json). **Category:** boundary. **Stable milestone:** P07. **Work:** P07-W02. **Coverage:** R08, U16, U17.
 
 **Preconditions**
 
@@ -201,7 +201,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t007"></a>
 ### P07-T007 — Microscopic positive gap never becomes exact edge
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P07. **Work:** P07-W02. **Coverage:** R08, R09, U16, U19.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T007/manifest.json). **Category:** boundary. **Stable milestone:** P07. **Work:** P07-W02. **Coverage:** R08, R09, U16, U19.
 
 **Preconditions**
 
@@ -225,7 +225,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t008"></a>
 ### P07-T008 — Three-metre diagnostic threshold has explicit metre boundaries
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P07. **Work:** P07-W02. **Coverage:** R08, R09, U19.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T008/manifest.json). **Category:** boundary. **Stable milestone:** P07. **Work:** P07-W02. **Coverage:** R08, R09, U19.
 
 **Preconditions**
 
@@ -249,7 +249,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t009"></a>
 ### P07-T009 — Overlap with shared boundary segment is still a defect
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P07. **Work:** P07-W02. **Coverage:** R08, R13, U16, U19.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T009/manifest.json). **Category:** negative. **Stable milestone:** P07. **Work:** P07-W02. **Coverage:** R08, R13, U16, U19.
 
 **Preconditions**
 
@@ -273,7 +273,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t010"></a>
 ### P07-T010 — Containment and identical geometry are not neighbours
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P07. **Work:** P07-W02. **Coverage:** R08, R13, U16, U19.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T010/manifest.json). **Category:** negative. **Stable milestone:** P07. **Work:** P07-W02. **Coverage:** R08, R13, U16, U19.
 
 **Preconditions**
 
@@ -297,7 +297,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t011"></a>
 ### P07-T011 — Hole-filling polygon shares the true inner boundary
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P07. **Work:** P07-W02. **Coverage:** R08, R09, U16, U18.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T011/manifest.json). **Category:** data_quality. **Stable milestone:** P07. **Work:** P07-W02. **Coverage:** R08, R09, U16, U18.
 
 **Preconditions**
 
@@ -321,7 +321,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t012"></a>
 ### P07-T012 — Multipart contact is deduplicated at entity level
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P07. **Work:** P07-W02. **Coverage:** R08, R09, U16, U18.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T012/manifest.json). **Category:** data_quality. **Stable milestone:** P07. **Work:** P07-W02. **Coverage:** R08, R09, U16, U18.
 
 **Preconditions**
 
@@ -345,7 +345,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t013"></a>
 ### P07-T013 — Any positive common line survives display rounding
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P07. **Work:** P07-W02. **Coverage:** R08, R09, U16, U18.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T013/manifest.json). **Category:** boundary. **Stable milestone:** P07. **Work:** P07-W02. **Coverage:** R08, R09, U16, U18.
 
 **Preconditions**
 
@@ -369,7 +369,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t014"></a>
 ### P07-T014 — Complex shared line length follows independent oracle
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P07. **Work:** P07-W02. **Coverage:** R08, R09, U16, U18.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T014/manifest.json). **Category:** data_quality. **Stable milestone:** P07. **Work:** P07-W02. **Coverage:** R08, R09, U16, U18.
 
 **Preconditions**
 
@@ -393,7 +393,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t015"></a>
 ### P07-T015 — Invalid source geometry cannot enter published graph
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P07. **Work:** P07-W02. **Coverage:** R03, R08, R13, U19, U25.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T015/manifest.json). **Category:** negative. **Stable milestone:** P07. **Work:** P07-W02. **Coverage:** R03, R08, R13, U19, U25.
 
 **Preconditions**
 
@@ -417,7 +417,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t016"></a>
 ### P07-T016 — Recomputation is deterministic and duplicate-free
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P07. **Work:** P07-W02. **Coverage:** R08, R09, U16, U20.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T016/manifest.json). **Category:** concurrency. **Stable milestone:** P07. **Work:** P07-W02. **Coverage:** R08, R09, U16, U20.
 
 **Preconditions**
 
@@ -441,7 +441,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t017"></a>
 ### P07-T017 — Warm cold and cache-down answers are semantically equal
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P07. **Work:** P07-W03. **Coverage:** R07, R08, R09, U20, U21.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T017/manifest.json). **Category:** recovery. **Stable milestone:** P07. **Work:** P07-W03. **Coverage:** R07, R08, R09, U20, U21.
 
 **Preconditions**
 
@@ -465,7 +465,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t018"></a>
 ### P07-T018 — Postal and adjacency release mismatch cannot be cached as current
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P07. **Work:** P07-W03. **Coverage:** R07, R09, R32, U20, U48.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T018/manifest.json). **Category:** negative. **Stable milestone:** P07. **Work:** P07-W03. **Coverage:** R07, R09, R32, U20, U48.
 
 **Preconditions**
 
@@ -513,7 +513,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t020"></a>
 ### P07-T020 — Default neighbour summary excludes bulk geometry
 
-**Status:** planned / not run. **Category:** performance. **Stable milestone:** P07. **Work:** P07-W03. **Coverage:** R07, R09, R10, U20, U21.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T020/manifest.json). **Category:** performance. **Stable milestone:** P07. **Work:** P07-W03. **Coverage:** R07, R09, R10, U20, U21.
 
 **Preconditions**
 
@@ -537,7 +537,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t021"></a>
 ### P07-T021 — Explicit include_geometry returns real inline GeoJSON
 
-**Status:** planned / not run. **Category:** happy_path. **Stable milestone:** P07. **Work:** P07-W03. **Coverage:** R07, R08, R09, R10, U21.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T021/manifest.json). **Category:** happy_path. **Stable milestone:** P07. **Work:** P07-W03. **Coverage:** R07, R08, R09, R10, U21.
 
 **Preconditions**
 
@@ -561,7 +561,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t022"></a>
 ### P07-T022 — Inline geometry page counts and cursor preserve exact set
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P07. **Work:** P07-W03. **Coverage:** R07, R09, R10, U21.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T022/manifest.json). **Category:** boundary. **Stable milestone:** P07. **Work:** P07-W03. **Coverage:** R07, R09, R10, U21.
 
 **Preconditions**
 
@@ -585,7 +585,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t023"></a>
 ### P07-T023 — Too-complex explicit geometry never silently degrades
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P07. **Work:** P07-W03. **Coverage:** R07, R09, R22, U21, U44.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T023/manifest.json). **Category:** negative. **Stable milestone:** P07. **Work:** P07-W03. **Coverage:** R07, R09, R22, U21, U44.
 
 **Preconditions**
 
@@ -609,7 +609,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t024"></a>
 ### P07-T024 — Cursor tampering or another release cannot read inconsistent page
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P07. **Work:** P07-W03. **Coverage:** R07, R09, R32, U21, U48.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T024/manifest.json). **Category:** security. **Stable milestone:** P07. **Work:** P07-W03. **Coverage:** R07, R09, R32, U21, U48.
 
 **Preconditions**
 
@@ -633,7 +633,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t025"></a>
 ### P07-T025 — Canonical geometry cache preserves holes and precision
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P07. **Work:** P07-W03. **Coverage:** R07, R13, U04, U15, U21.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T025/manifest.json). **Category:** data_quality. **Stable milestone:** P07. **Work:** P07-W03. **Coverage:** R07, R13, U04, U15, U21.
 
 **Preconditions**
 
@@ -657,7 +657,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t026"></a>
 ### P07-T026 — Postal point lookup exposes shared-boundary ambiguity
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P07. **Work:** P07-W01. **Coverage:** R07, R13, U22.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T026/manifest.json). **Category:** boundary. **Stable milestone:** P07. **Work:** P07-W01. **Coverage:** R07, R13, U22.
 
 **Preconditions**
 
@@ -681,7 +681,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t027"></a>
 ### P07-T027 — Explorer list IDs and lengths match highlighted polygons
 
-**Status:** planned / not run. **Category:** happy_path. **Stable milestone:** P07. **Work:** P07-W04. **Coverage:** R07, R08, R09, R10, U15, U16, U17, U18.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T027/manifest.json). **Category:** happy_path. **Stable milestone:** P07. **Work:** P07-W04. **Coverage:** R07, R08, R09, R10, U15, U16, U17, U18.
 
 **Preconditions**
 
@@ -705,7 +705,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t028"></a>
 ### P07-T028 — Rapid PIN selection ignores older responses
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P07. **Work:** P07-W04. **Coverage:** R07, R10, U15.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T028/manifest.json). **Category:** concurrency. **Stable milestone:** P07. **Work:** P07-W04. **Coverage:** R07, R10, U15.
 
 **Preconditions**
 
@@ -729,7 +729,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t029"></a>
 ### P07-T029 — Postal explorer supports keyboard and clear missing states
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P07. **Work:** P07-W04. **Coverage:** R07, R10, R30, U15, U17.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T029/manifest.json). **Category:** compatibility. **Stable milestone:** P07. **Work:** P07-W04. **Coverage:** R07, R10, R30, U15, U17.
 
 **Preconditions**
 
@@ -777,7 +777,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t031"></a>
 ### P07-T031 — Postal database failure is unavailable rather than no neighbours
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P07. **Work:** P07-W03. **Coverage:** R07, R09, R24, U20.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T031/manifest.json). **Category:** recovery. **Stable milestone:** P07. **Work:** P07-W03. **Coverage:** R07, R09, R24, U20.
 
 **Preconditions**
 
@@ -934,3 +934,11 @@ first failure are in `evidence/planning/small-agent-64-integration/20261026T0254
 Complete original scenarios below/above remain at their prior outcomes. Final
 source/canonical integrity is recorded separately; this adds no native/actual
 source/India/device/operator/production or whole-unit acceptance.
+
+## Verified functional regional continuation — 26 October 2026
+
+Nine-item local application batch verified in scope; the existing original
+acceptance checkboxes and dependencies remain unchanged. Reuse/selection, exact
+commands, source/artifact hashes and first failures are in OG07 implementation.md
+and `evidence/P13/regional-functional/20261026T081129.396771Z/report.json`.
+Source/private/India/device/operator/production and whole-unit acceptance remain open.

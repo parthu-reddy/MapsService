@@ -68,6 +68,30 @@ def planning_markdown(directory: Path) -> list[Path]:
     return found
 
 
+def lesson_lifecycle_issue(phase: dict, exists: bool) -> str | None:
+    completed = bool(phase.get("implementation_completed_at_utc")) or phase["status"] in {
+        "implementation_complete", "complete", "locally_verified", "staging_accepted", "production_validated"}
+    if exists and not completed:
+        return "premature"
+    if completed and not exists:
+        return "missing_after_completion"
+    return None
+
+
+def primary_procedure_matches(case: dict, text: str, tracker: dict) -> bool:
+    """Keep active procedures exact; recognise the authorised physical-only stub."""
+    excluded = tracker.get("acceptance_scope_overrides", {}).get("excluded_scenarios", {})
+    if case["id"] in excluded:
+        return (case["id"] == "P14-T015"
+                and f'### {case["id"]} — Separate final device testing' in text
+                and "excluded from active plan and acceptance" in text
+                and "no pass claimed" in text
+                and "../../../docs/testing/PHYSICAL-DEVICE-FINAL-CHECKLIST.md" in text)
+    return (text.count(f'### {case["id"]} — {case["title"]}') == 1
+            and all(value in text for field in ["preconditions", "steps", "expected", "evidence"]
+                    for value in case[field]))
+
+
 def validate_scenarios(tracker: dict, phase_by: dict, package_by: dict,
                        requirements: set[str], requested: set[str], check) -> dict:
     required_fields = {
@@ -166,8 +190,7 @@ def validate_scenarios(tracker: dict, phase_by: dict, package_by: dict,
         path = ROOT / units[assignments[case['id']]['primary_unit_id']]['validation_path']
         if not path.is_file() or not re.search(r"(?<![A-Z0-9-])" + re.escape(case["id"]) + r"(?![A-Z0-9-])", path.read_text()):
             missing_local.append(f"{case['id']}: {path.relative_to(ROOT)}")
-        elif (path.read_text().count(f'### {case["id"]} — {case["title"]}') != 1
-              or any(value not in path.read_text() for field in ['preconditions','steps','expected','evidence'] for value in case[field])):
+        elif not primary_procedure_matches(case, path.read_text(), tracker):
             missing_local.append(f'{case["id"]}: full primary procedure does not match catalogue')
     check("scenario_ids_present_in_own_validation_or_crosscutting_index", not missing_local, missing_local)
     by_id = {case["id"]: case for case in cases}
@@ -522,12 +545,13 @@ def main() -> int:
                 invalid_completion.append(phase["id"])
         elif completed_state:
             invalid_completion.append(phase["id"])
-        completed = bool(completion_time) or completed_state
-        if lessons_path.exists():
+        exists = lessons_path.exists()
+        if exists:
             lesson_files.append(lessons_path)
-            if not completed:
-                early_lessons.append(phase["mistakes_file_path"])
-        elif completed:
+        issue = lesson_lifecycle_issue(phase, exists)
+        if issue == "premature":
+            early_lessons.append(phase["mistakes_file_path"])
+        elif issue == "missing_after_completion":
             missing_lessons.append(phase["mistakes_file_path"])
 
     check("all_105_feature_work_planning_files_exist", not missing_files and len(phase_markdown) == 105, missing_files)

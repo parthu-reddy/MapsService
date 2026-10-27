@@ -1,5 +1,7 @@
 # OG30 — Detailed validation
 
+**27 October2026 scoped continuation:** XC-T018 isolated required-control dependency assertion passes. Backup/PITR and deployed recovery work packages remain planned with exact original dependencies; no full recovery gate has started or passed.
+
 **Execution status:** not run. All outcomes are expected future assertions.
 
 ## Shared fixture and evidence requirements
@@ -662,7 +664,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="xc-t018"></a>
 ### XC-T018 — Required control dependency fails before pathfinding
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P15. **Work:** P10-W07, P13-W04, P15-W03. **Coverage:** R16, R37, U32, U39.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P15/scenarios/XC-T018/manifest.json). **Category:** recovery. **Stable milestone:** P15. **Work:** P10-W07, P13-W04, P15-W03. **Coverage:** R16, R37, U32, U39.
 
 **Preconditions**
 

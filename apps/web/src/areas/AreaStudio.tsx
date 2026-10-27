@@ -1,4 +1,4 @@
-import {useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState,useMemo} from 'react';
 import {Map as MapGL,NavigationControl,type GeoJSONSource,type RequestParameters,type TransformStyleFunction} from 'maplibre-gl';
 import {TerraDraw,TerraDrawPolygonMode,TerraDrawSelectMode} from 'terra-draw';
 import {TerraDrawMapLibreGLAdapter} from 'terra-draw-maplibre-gl-adapter';
@@ -8,6 +8,7 @@ import {AreaDocument,type AreaFeature} from './document';
 import {editRingVertex,type VertexOperation} from './vertices';
 import {canonicalExport,documentJSON,metadataJSON,editorRequest,IMPORT_BYTES,NAME_BYTES,fitsBytes,type AreaInput,type Result} from './model';
 import './studio.css';
+import {approximateAreaM2} from './preview';
 import {useSavedAreas} from './useSavedAreas';
 import {StudioResources,repairHistory as retainRepair,type RepairRecord} from './resources';
 const preserve:TransformStyleFunction=(previous,next)=>{
@@ -25,6 +26,7 @@ export function AreaStudio({releaseURL,workspaceMap}:{releaseURL:string;workspac
  const [repairHistory,setRepairHistory]=useState<RepairRecord[]>([]);
  const [mapRetry,setMapRetry]=useState(0),redrawPending=useRef(false);
  const state=doc.current?.value,draft=doc.current?.draft(),selected=draft?.editorFeatures.find(f=>f.id===ring),points=selected?.geometry.coordinates[0].slice(0,-1)??[];
+ const approximate=useMemo(()=>doc.current?approximateAreaM2(doc.current.value.feature.geometry):null,[revision]);
  function invalidate(){epoch.current++;resources.current.cancelRequest();repairBefore.current=null;setBusy(false);setResult(null);setPreview(null);setExportText('');}
  function inputJSON():string{if(!doc.current)throw Error('Draw or import an area first.');return documentJSON(metadata.current.name,doc.current.value.feature.geometry,metadataRaw.current);}
  function overlay(m:MapGL,id:string,feature:AreaFeature|null,color:string){
@@ -125,6 +127,7 @@ export function AreaStudio({releaseURL,workspaceMap}:{releaseURL:string;workspac
    </fieldset>
    <div className="area-actions"><button disabled={!doc.current||drawing} onClick={()=>action(()=>{doc.current!.undo();},'Draft undo applied.')}>Undo area</button><button disabled={!doc.current||drawing} onClick={()=>action(()=>{doc.current!.redo();},'Draft redo applied.')}>Redo area</button><button disabled={!ready} onClick={()=>{const m=map.current;if(!m)return;theme.current=!theme.current;m.setStyle(assets.current+(theme.current?'dark':'streets')+'.json',{transformStyle:preserve});}}>Switch area style</button><button onClick={()=>setMapRetry(n=>n+1)}>Retry area map</button></div>
    <p aria-label="Area counts">{state?`${state.feature.geometry.type} · ${state.parts.length} parts · ${state.parts.reduce((n,p)=>n+p.holeRingIds.length,0)} holes · draft ${state.revision}`:'No geometry yet'}</p>
+   {state&&<p aria-label="Approximate area preview">Approximate preview: {approximate===null?'unavailable for this draft':approximate.toFixed(2)+' m²'}. Server validation and saved WGS84 area are final.</p>}
    <div className="area-actions"><button disabled={!doc.current||drawing||busy} onClick={()=>void request('validate')}>Validate area</button><button disabled={!doc.current||drawing||busy} onClick={()=>void request('repair')}>Preview repair</button>{busy&&<button onClick={()=>{invalidate();setMessage('Area request cancelled. Draft retained.');}}>Cancel area request</button>}</div>
    <p role="status" aria-label="Area status">{message}</p>
    {result?.summary&&<div aria-label="Canonical area metrics"><p>Server WGS84 area: {result.summary.area_m2} m²</p><p>Perimeter: {result.summary.perimeter_m} m</p><p>{result.summary.shape_sha256}</p><button onClick={()=>setExportText(canonicalExport(result.document,result.metadata_json))}>Export canonical area</button></div>}

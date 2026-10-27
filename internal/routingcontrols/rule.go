@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"math"
 	"math/big"
@@ -21,14 +22,16 @@ const MaxRules = 16
 const MaxBytes = 65536
 
 var (
-	ErrInput       = errors.New("INVALID_ROUTING_CONTROL")
-	ErrUnsupported = errors.New("UNSUPPORTED_ROUTING_CONTROL")
-	ErrConflict    = errors.New("CONTROL_CONFLICT")
-	ErrGraph       = errors.New("CONTROL_GRAPH_INCOMPATIBLE")
-	ErrLimit       = errors.New("CONTROL_TOO_COMPLEX")
-	ErrAuthority   = errors.New("CONTROL_AUTHORITY_UNAVAILABLE")
-	safeID         = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$`)
-	uuid           = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
+	ErrInput        = errors.New("INVALID_ROUTING_CONTROL")
+	ErrUnsupported  = errors.New("UNSUPPORTED_ROUTING_CONTROL")
+	ErrConflict     = errors.New("CONTROL_CONFLICT")
+	ErrGraph        = errors.New("CONTROL_GRAPH_INCOMPATIBLE")
+	ErrLimit        = errors.New("CONTROL_TOO_COMPLEX")
+	ErrAuthority    = errors.New("CONTROL_AUTHORITY_UNAVAILABLE")
+	ErrSelfApproval = fmt.Errorf("CONTROL_SELF_APPROVAL_FORBIDDEN: %w", ErrAuthority)
+	ErrValueRange   = fmt.Errorf("CONTROL_VALUE_OUT_OF_RANGE: %w", ErrInput)
+	safeID          = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$`)
+	uuid            = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
 )
 
 type Point [2]float64
@@ -133,7 +136,7 @@ func DecodeRule(input io.Reader) (Rule, error) {
 		// Bound magnitude before arbitrary-precision parsing. A short exponent
 		// such as 1e2147483647 must never allocate an enormous integer.
 		f, err := strconv.ParseFloat(string(raw), 64)
-		if err != nil || !finite(f) || f <= 0 {
+		if err != nil || !finite(f) {
 			return Rule{}, ErrInput
 		}
 		v, ok := new(big.Rat).SetString(string(raw))
@@ -142,8 +145,8 @@ func DecodeRule(input io.Reader) (Rule, error) {
 		}
 		lo, _ := new(big.Rat).SetString(bound.lo)
 		hi, _ := new(big.Rat).SetString(bound.hi)
-		if v.Sign() != 0 && (v.Cmp(lo) < 0 || v.Cmp(hi) > 0) {
-			return Rule{}, ErrInput
+		if v.Cmp(lo) < 0 || v.Cmp(hi) > 0 {
+			return Rule{}, ErrValueRange
 		}
 	}
 	d = json.NewDecoder(bytes.NewReader(b))

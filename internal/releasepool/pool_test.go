@@ -143,6 +143,104 @@ func TestWholeSetSwitchRetainsInflightAndOldClient(t *testing.T) {
 	}
 }
 
+type durableRegistry struct {
+	*registry
+	remaining time.Duration
+	failure   error
+}
+
+func (r *durableRegistry) Retention(ctx context.Context, hash string, window time.Duration) (time.Duration, error) {
+	if ctx.Err() != nil {
+		return 0, ctx.Err()
+	}
+	if r.failure != nil {
+		return 0, r.failure
+	}
+	return r.remaining, nil
+}
+
+func (r *durableRegistry) WhileRetirable(ctx context.Context, h string, w time.Duration, fn func() error) error {
+	if ctx.Err() != nil {
+		return ctx.Err()
+	}
+	if r.failure != nil {
+		return r.failure
+	}
+	if r.remaining < 0 || r.remaining > w {
+		return ErrUnavailable
+	}
+	if r.remaining > 0 {
+		return releases.ErrGate
+	}
+	return fn()
+}
+
+func TestDurableRetentionReconstructsPinAndNeverExtendsExpiry(t *testing.T) {
+	_, r, ss := setup(t)
+	r.publish(ss[1].SHA256)
+	durable := &durableRegistry{registry: r, remaining: 250 * time.Millisecond}
+	m, err := New(durable, time.Minute, time.Second)
+	if err != nil {
+		t.Fatal(err)
+	}
+	warm(t, m, ss[0])
+	warm(t, m, ss[1])
+	if _, err := m.Acquire(context.Background(), hash("unknown-durable-pin")); err != ErrReload {
+		t.Fatal("unknown pin changed reload contract", err)
+	}
+	// This process has never seen blue active. A durable publication, rather
+	// than a warm or local observation, allows the still-valid old client.
+	old, err := m.Acquire(context.Background(), ss[0].SHA256)
+	if err != nil {
+		t.Fatal("old pin not reconstructed", err)
+	}
+	if err = m.Retire(context.Background(), ss[0].SHA256); err != ErrBusy {
+		t.Fatal("retained bundle retired", err)
+	}
+	durable.remaining = 0
+	if _, err = m.Acquire(context.Background(), ss[0].SHA256); err != ErrReload {
+		t.Fatal("expired old pin served", err)
+	}
+	if err = m.Retire(context.Background(), ss[0].SHA256); err != ErrBusy {
+		t.Fatal("in-flight bundle retired", err)
+	}
+	old.Close()
+	if err = m.Retire(context.Background(), ss[0].SHA256); err != nil {
+		t.Fatal("durable expiry extended by local switch clock", err)
+	}
+	for _, remaining := range []time.Duration{0, -time.Second, time.Minute + time.Nanosecond} {
+		durable.remaining = remaining
+		if _, err = m.Acquire(context.Background(), ss[1].SHA256); err != ErrReload {
+			t.Fatal("invalid durable window served", err)
+		}
+		if remaining != 0 {
+			if err = m.Retire(context.Background(), ss[1].SHA256); err != ErrUnavailable {
+				t.Fatal("invalid journal duration permitted retirement", err)
+			}
+		}
+	}
+	durable.remaining = time.Minute
+	var sink bytes.Buffer
+	previousLog := transportLog
+	transportLog = slog.New(slog.NewJSONHandler(&sink, nil))
+	defer func() { transportLog = previousLog }()
+	durable.failure = fmt.Errorf("PRIVATE-JOURNAL-ERROR-do-not-log")
+	trusted := context.WithValue(context.Background(), transportCorrelationKey{}, "trusted-retention-correlation")
+	if _, err = m.Acquire(trusted, ""); err != ErrUnavailable {
+		t.Fatal("journal outage fell back to local clock", err)
+	}
+	var event map[string]any
+	if json.Unmarshal(sink.Bytes(), &event) != nil || event["operation"] != "release_retention" || event["stage"] != "acquire" || event["request_id"] != "trusted-retention-correlation" || event["duration_seconds"] == nil || event["error_kind"] != "journal_unavailable" || strings.Contains(sink.String(), "PRIVATE") || strings.Contains(sink.String(), ss[0].SHA256) {
+		t.Fatal("unsafe or unactionable retention diagnostic", sink.String())
+	}
+	durable.failure = nil
+	current, err := m.Acquire(context.Background(), "")
+	if err != nil {
+		t.Fatal("journal recovery", err)
+	}
+	current.Close()
+}
+
 func TestDrainBoundaryQuotaAndNoEarlyClose(t *testing.T) {
 	m, r, ss := setup(t)
 	var count atomic.Int32
