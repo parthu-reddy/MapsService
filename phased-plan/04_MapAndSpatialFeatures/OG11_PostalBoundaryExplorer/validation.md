@@ -489,7 +489,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t019"></a>
 ### P07-T019 — Concurrent release switch pins each response to one pair
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P07. **Work:** P07-W03. **Coverage:** R07, R09, R32, U20, U48.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T019/manifest.json). **Category:** concurrency. **Stable milestone:** P07. **Work:** P07-W03. **Coverage:** R07, R09, R32, U20, U48.
 
 **Preconditions**
 

@@ -182,6 +182,16 @@ func runRoadMetadataEditor(t *testing.T, ctx context.Context, admin *pgx.Conn, s
 	replayBody := call("POST", "records", body, "road-editor-B-create-01", "", "", 200)
 	var bReceipt access.Receipt
 	json.Unmarshal(replayBody, &bReceipt)
+	call("POST", "records/"+bReceipt.ResourceID+"/publish", `{"role":"publisher","publisher":true}`, "road-editor-own-forged", metadata.ETag(bReceipt.ResourceID, 1), "Review", 400)
+	call("POST", "records/"+bReceipt.ResourceID+"/publish", "{}", "road-editor-own-denied", metadata.ETag(bReceipt.ResourceID, 1), "Review", 404)
+	// Owning the record and holding subject grants do not grant publication.
+	aIssuer, aSubject, _, _ := a.Authority()
+	if e := s.authority.Grant(ctx, b, bReceipt.ResourceID, 1, aIssuer, aSubject, []string{"read", "publish"}); e != nil {
+		t.Fatal(e)
+	}
+	principal = a
+	call("POST", "records/"+bReceipt.ResourceID+"/publish", "{}", "road-editor-own-approved", metadata.ETag(bReceipt.ResourceID, 1), "Distinct approved publisher", 200)
+	principal = b
 	// Current road access is independent from record/section access.
 	exec(`DELETE FROM routing.resource_grants WHERE resource_id=$1 AND issuer=$2 AND subject=$3`, s.catalog.doc.Edges[0].RoadID, issuer, subject)
 	call("GET", "sections/"+section, "", "", "", "", 404)
@@ -448,6 +458,37 @@ func captureRoadEditor(t *testing.T, c context.Context, admin *pgx.Conn, s Store
 	rows.Close()
 	if e != nil {
 		t.Fatal(e)
+	}
+	if os.Getenv("MAPS_ROAD_SELECTION_CLOSED") == "owned" {
+		// Preserve the real rendered-extra-record gate before creating a
+		// native transfer result; imports cannot manufacture a browser pass.
+		if len(ids) < 3 {
+			t.Fatal("no extra rendered metadata before transfer")
+		}
+		sourceKey := "browser-large-edge-" + s.catalog.Hash()[:16]
+		exported, e := s.ExportMetadata(c, a, ids[0], sourceKey)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if !bytes.Contains(exported.JSON(), []byte(`"edge_id":"18446744073709551614"`)) || !bytes.Contains(exported.JSON(), []byte(s.catalog.doc.Graph)) {
+			t.Fatal("large edge ID/context lost on export")
+		}
+		imported, e := s.ImportMetadata(c, a, bytes.NewReader(exported.JSON()))
+		if e != nil {
+			t.Fatal(e)
+		}
+		retried, e := s.ImportMetadata(c, a, bytes.NewReader(exported.JSON()))
+		if e != nil || retried != imported {
+			t.Fatal("large edge transfer replay", e)
+		}
+		again, e := s.ExportMetadata(c, a, imported.ResourceID, sourceKey)
+		if e != nil || !bytes.Equal(exported.JSON(), again.JSON()) {
+			t.Fatal("binding transfer not byte exact", e)
+		}
+		ids = append(ids, imported.ResourceID)
+		if e := os.WriteFile(filepath.Join(dir, "large-edge-binding-transfer.json"), exported.JSON(), 0600); e != nil {
+			t.Fatal(e)
+		}
 	}
 	values := []editorRecovery{}
 	for _, id := range ids {

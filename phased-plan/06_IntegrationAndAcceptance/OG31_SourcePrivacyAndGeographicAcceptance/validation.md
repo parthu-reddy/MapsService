@@ -103,7 +103,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="xc-t006"></a>
 ### XC-T006 — Reused edge number points to a different road
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P15. **Work:** P10-W06, P13-W04, P15-W04. **Coverage:** R18, R19, R32, U37, U38.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P15/scenarios/XC-T006/manifest.json). **Category:** data_quality. **Stable milestone:** P15. **Work:** P10-W06, P13-W04, P15-W04. **Coverage:** R18, R19, R32, U37, U38.
 
 **Preconditions**
 

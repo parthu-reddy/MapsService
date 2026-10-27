@@ -53,7 +53,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P09-T005` — Every advertised profile uses its actual tested mode; execute all variants.
 - [x] `P09-T006` — Directed one-way legality; execute all variants.
 - [x] `P09-T007` — Prohibited turn and restriction relation legality; execute all variants.
-- [ ] `P09-T008` — Grade-separated crossing does not create connectivity; execute all variants.
+- [x] `P09-T008` — Grade-separated crossing does not create connectivity; execute all variants.
 - [x] `P09-T009` — Divided carriageways and legal U-turns; execute all variants.
 - [x] `P09-T010` — Private and access-restricted road handling; execute all variants.
 - [x] `P09-T011` — Truck dimension boundary and units; execute all variants.
@@ -69,7 +69,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P09-T021` — Stale calculation cannot replace newest route; execute all variants.
 - [x] `P09-T022` — Cancellation propagates bounded resource release; execute all variants.
 - [x] `P09-T023` — Timeout and engine failure differ from no route; execute all variants.
-- [ ] `P09-T024` — Graph switch pins each route and match chain; execute all variants.
+- [x] `P09-T024` — Graph switch pins each route and match chain; execute all variants.
 - [x] `P09-T025` — Exact directed path identity survives engine adapter; execute all variants.
 - [x] `P09-T026` — Basic map matching detects ambiguity and discontinuity; execute all variants.
 - [ ] `P09-T027` — Departure time is explicit and versioned; execute all variants.

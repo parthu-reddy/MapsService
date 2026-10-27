@@ -240,6 +240,8 @@ func TestNativeDiscovery(t *testing.T) {
 			t.Fatal(b)
 		}
 		request(t, "/api/v1/features/osm:node:99999", 404, "FEATURE_NOT_FOUND")
+		request(t, "/api/v1/features/osm:node:101?properties=private", 400, "MALFORMED_REQUEST")
+		request(t, "/api/v1/features/osm:node:101?role=admin", 400, "MALFORMED_REQUEST")
 		request(t, "/api/v1/features/osm:node:110", 422, "OUT_OF_COVERAGE")
 	})
 	base := "/api/v1/pois?category=amenity:cafe&bbox=77.59,12.97,77.62,12.99&limit=1"
@@ -411,6 +413,7 @@ func TestNativeDiscovery(t *testing.T) {
 		_, e = wrong.Detail(ctx, "osm:node:101")
 		code(t, e, "STALE_SEARCH_CONTEXT")
 	})
+	t.Run("BoundedMixedLoadAndCancellationDistributions", func(t *testing.T) { nativeMixedLoad(t, ctx, admin, pool, service) })
 	t.Run("HTTPSControlsPrivacyAndUnavailableStates", func(t *testing.T) {
 		for _, q := range []string{"name' OR 1=1 --", "<script>alert(1)</script>", "%%%"} {
 			request(t, "/api/v1/search?q="+url.QueryEscape(q), 200, "")

@@ -30,10 +30,10 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 
 ## Primary scenario execution
 
-- [ ] `P12-T020` — Catalogue inventory exposes only public-safe source metadata; execute all variants.
-- [ ] `P12-T021` — Candidate preview cannot publish invalid or private data; execute all variants.
-- [ ] `P12-T022` — Layer style publish and rollback are atomic and audited; execute all variants.
-- [ ] `P12-T023` — Catalogue job cancellation and review queue are bounded; execute all variants.
+- [x] `P12-T020` — Catalogue inventory exposes only public-safe source metadata; execute all variants.
+- [x] `P12-T021` — Candidate preview cannot publish invalid or private data; execute all variants.
+- [x] `P12-T022` — Layer style publish and rollback are atomic and audited; execute all variants.
+- [x] `P12-T023` — Catalogue job cancellation and review queue are bounded; execute all variants.
 
 ## Participating scenarios
 

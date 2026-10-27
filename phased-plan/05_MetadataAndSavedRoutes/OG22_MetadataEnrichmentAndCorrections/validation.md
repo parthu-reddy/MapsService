@@ -225,7 +225,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t033"></a>
 ### P10-T033 — Metadata import and export retain contract and privacy
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P10. **Work:** P10-W06. **Coverage:** R14, R18, R20, U28, U30, U37, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T033/manifest.json). **Category:** compatibility. **Stable milestone:** P10. **Work:** P10-W06. **Coverage:** R14, R18, R20, U28, U30, U37, U50.
 
 **Preconditions**
 
@@ -248,7 +248,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t034"></a>
 ### P10-T034 — Metadata enrichment is bounded and batch-based
 
-**Status:** planned / not run. **Category:** performance. **Stable milestone:** P10. **Work:** P10-W05. **Coverage:** R19, R20, R22, U38, U44, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T034/manifest.json). **Category:** performance. **Stable milestone:** P10. **Work:** P10-W05. **Coverage:** R19, R20, R22, U38, U44, U50.
 
 **Preconditions**
 
@@ -271,7 +271,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t035"></a>
 ### P10-T035 — Descriptive fields cannot execute routing policy
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P10. **Work:** P10-W05, P10-W07. **Coverage:** R16, R20, R37, U28, U39, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T035/manifest.json). **Category:** security. **Stable milestone:** P10. **Work:** P10-W05, P10-W07. **Coverage:** R16, R20, R37, U28, U39, U50.
 
 **Preconditions**
 
@@ -294,7 +294,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t045"></a>
 ### P10-T045 — No pre-created lessons or fabricated metadata evidence
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P10. **Work:** P10-W06. **Coverage:** R20, R25, U47, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T045/manifest.json). **Category:** data_quality. **Stable milestone:** P10. **Work:** P10-W06. **Coverage:** R20, R25, U47, U50.
 
 **Preconditions**
 

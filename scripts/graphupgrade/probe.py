@@ -39,7 +39,7 @@ def main():
     passwords = {name:secrets.token_hex(32) for name in ['operator','migrator','spatial','routing','martin','ingest']}
     env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off',
                GOPATH=str(ROOT/'.tools/go-path'), GOCACHE=str(ROOT/'.tools/go-cache'),
-               CGO_ENABLED='0', GOOS='linux', GOARCH='arm64', GOFLAGS='-mod=readonly')
+               CGO_ENABLED='0', GOOS='linux', GOARCH='arm64', GOMAXPROCS='2', GOFLAGS='-mod=readonly -p=2')
     go = str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go')
     commands, errors = [], []
     started = client_started = recovery_started = False
@@ -55,6 +55,9 @@ def main():
         inputs += [ROOT/'scripts/graphupgrade/native_fixture.py',ROOT/'scripts/implementation/fixture_diagnostics.py',ROOT/'tests/fixtures/osm/config.json',ROOT/'experiments/P02/routing/fixtures/network.osm']
     inputs += [p for folder in ['internal','cmd'] for p in (ROOT/folder).rglob('*') if p.is_file() and p.name!='.DS_Store' and (not p.name.endswith('_test.go') or 'graphupgrade' in p.parts)]
     inputs += [ROOT/'scripts/dev/owned_process.py',ROOT/'contracts/schemas/graph-upgrade-job.schema.json',ROOT/'scripts/graphupgrade/check-schema.mjs',ROOT/'apps/web/package.json',ROOT/'apps/web/package-lock.json',ROOT/'Makefile']
+    sys.path.insert(0,str(ROOT/'scripts/testing'))
+    from go_closure import project_inputs
+    inputs=sorted(set(inputs+project_inputs(ROOT,go,env,['./internal/graphupgrade','./cmd/maps-db'],report)))
     inputs_before={str(p.relative_to(ROOT)):sha(p) for p in inputs}
     for n in inputs_before:
         target=run/'inputs'/(n+'.snapshot' if n.endswith('.go') else n)

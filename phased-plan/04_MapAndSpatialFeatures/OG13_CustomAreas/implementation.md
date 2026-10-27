@@ -662,3 +662,17 @@ no default0 or dropped privacy assertion is used. Fourteen unrun cells in that
 failed attempt remain unrun. Safe exact decisions and full retained reports
 belong to the next100session093122 evidence. Current verification is continuing;
 no scenario is promoted from these failed attempts.
+
+
+## 27 October next100 revision transport and atomicity
+
+CP-001/002/005/006/013/018/022/023 applied. Narrow unmounted ReplacementHandler reuses Repository.Replace, trusted identity resolver, strictIfMatch/idempotency, completeJSON/body/contextbounds; no duplicateaccount/gateway. Native131926 passes all schema/geometry/revision groups, newtransportguards and actualDB/processrestart. P08T023 actualPATCH428/currentPATCH200 and P08T042 real rowlock504/unchangedcanonicalhistory+audi toutbox are recorded. Concurrentrestore4versusstaleedit3 and deniedBrestore are nativeprepared; explicitBsessionacceptanceP08T027 remainspendingJava. InertHTML/prototype/formula/URL values retainprivateaccess and zero nativeoutboundcanarycalls; renderedtransferextensionpending. First130620proofmount,130837masked503,131014unchanged5sabuse and131624OSsupervisionfailures retained. Correctedtelemetryexactmatrix30lines/28diagnostics passedseparately. Idlecleanup131434 removedonly3auditeddisposablepaths, noDockerresources, free10.2GiB; no hostslowdownresolvedclaim. Exactpreflights/reviews evidence/acceptance/session/20261027T093122.960964Z.
+
+
+The two affected saved-area journeys pass10cells acrossChromium/Firefox/WebKit/Android/iPhone at132308; parent132239passedownedcleanup. P08T006 recordsnativeoutboundURLcanary0 andbrowser literal/prototype/formula/HTML/noexecution/network/dialog+canonicalJSON exactdecimalroundtrip. NativeB/anonymousdenialsretained; noJava/session/privateoverlayproductpromotion. ExplicitBsessionP08T027 remainsopen despitepreparednativeconcurrency. Nativepointfunction alone isnotclaimedasanHTTPareas/at-pointjourney.
+
+## Area read transport continuation — 27 October 2026
+
+Inprogress. Preflight `evidence/acceptance/session/20261027T093122.960964Z/wave-11-area-preflight.json` maps existingnativecovers/ACL assertions toactualareas/at-pointHTTP and boundedunmountedreadadapter. Extendexistingnativegroup; preserveallhole/boundary/island/pagination/privacyassertions. Adddistinctearlytransportguards andfinitecorrelatedreadfailuretelemetry.5s/page50/currentauthority contracts unchanged; fixednativepublicrowfixturedoesnotprovepublicationtransition. Java/product/source/wholeunit/productionremainopen. Expected~120seconds; heavyfixtures serialized; CP001/002/005/006/013/018/023/024.
+
+Area readtransport passed `evidence/P08/revision-runs/20261027T144721.136989Z/report.json` plus current31-record diagnosticprivacy/raceproof `evidence/acceptance/session/20261027T093122.960964Z/wave11-httpapi-race-report.json`. ActualHTTPcoversouter/holeboundaries,island and3ambiguousoverlaps; A3/B1/anonymous0privatecontainingrecords; document/name/geometry absent fromsummaries, spoofheadersdonotcreateauthority. P08-T028receiptpassed. Firstcompilefailure unusedtestimport (`144435`) corrected; nextfixtureattempt actualSQL23514 guardblockedpublicarea (`144537`). Existing0013guardintentionallyblocksallareapublication; preserveitandP08-T029public/private-overlap remainsopen. NoSQLbypass/loosenedprecondition. Currenttestedprivatequerysliceverified only; fullJava/product/publication/wholeunitgatesremainopen. CP001existinggateinspection applies.

@@ -398,7 +398,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t003"></a>
 ### P10-T003 — Template evolution cannot reinterpret history
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P10. **Work:** P10-W01, P10-W03. **Coverage:** R20, U28, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T003/manifest.json). **Category:** compatibility. **Stable milestone:** P10. **Work:** P10-W01, P10-W03. **Coverage:** R20, U28, U50.
 
 **Preconditions**
 
@@ -632,7 +632,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t024"></a>
 ### P10-T024 — Publisher approval is separate from editor write
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P10. **Work:** P10-W03, P10-W06. **Coverage:** R14, R20, R29, U29, U30, U49, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T024/manifest.json). **Category:** security. **Stable milestone:** P10. **Work:** P10-W03, P10-W06. **Coverage:** R14, R20, R29, U29, U30, U49, U50.
 
 **Preconditions**
 

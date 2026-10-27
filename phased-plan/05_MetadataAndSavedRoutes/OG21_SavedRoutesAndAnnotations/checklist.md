@@ -25,10 +25,10 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 
 ## Primary scenario execution
 
-- [ ] `P10-T012` — Whole-route note stays on exact saved route; execute all variants.
-- [ ] `P10-T028` — Lost response retry cannot duplicate saved route; execute all variants.
-- [ ] `P10-T030` — Saved alternative and ordered waypoint identity; execute all variants.
-- [ ] `P10-T031` — Saved route deletion and visibility do not erase shared road facts; execute all variants.
+- [x] `P10-T012` — Whole-route note stays on exact saved route; execute all variants.
+- [x] `P10-T028` — Lost response retry cannot duplicate saved route; execute all variants.
+- [x] `P10-T030` — Saved alternative and ordered waypoint identity; execute all variants.
+- [x] `P10-T031` — Saved route deletion and visibility do not erase shared road facts; execute all variants.
 
 ## Participating scenarios
 

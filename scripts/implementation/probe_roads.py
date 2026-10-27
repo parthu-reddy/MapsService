@@ -24,6 +24,7 @@ def sha(path):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--native-bridge',type=Path)
+    parser.add_argument('--archive-report',type=Path,help='Explicit hash-checked existing archive passed to the owned browser fixture')
     parser.add_argument('--closed-loop',action='store_true',help='isolated self-authored single closed-edge browser variant; not native geometry proof')
     parser.add_argument('--browser',action='store_true');parser.add_argument('--base',default='/',choices=['/','/maps-service/']);parser.add_argument('--project',action='append');parser.add_argument('--grep')
     args=parser.parse_args()
@@ -81,6 +82,10 @@ def main():
     sys.path.insert(0,str(ROOT/'scripts/testing'))
     from go_closure import project_inputs
     inputs += project_inputs(ROOT,go,env,['./internal/roads','./cmd/maps-db'],report)
+    if args.archive_report:
+        archive_report=args.archive_report.resolve()
+        archive_report.relative_to(ROOT/'evidence/P06/archive-runs')
+        inputs.append(archive_report)
     inputs_before={str(p.relative_to(ROOT)):sha(p) for p in inputs}
     for n in inputs_before:
         target=run/'inputs'/(n+'.snapshot' if n.endswith('.go') else n)
@@ -115,6 +120,7 @@ def main():
                         else:raise RuntimeError('native road fixture readiness timeout')
                         if process.poll() is not None:raise RuntimeError('native road fixture exited before browser')
                         browser=['python3','scripts/mapexperience/probe.py','--area-url',f'http://127.0.0.1:{browser_port}','--roads','--base',args.base]
+                        if args.archive_report:browser+=['--archive-report',str(args.archive_report)]
                         for project_name in args.project or []:browser+=['--project',project_name]
                         if args.grep:browser+=['--grep',args.grep]
                         browser_out,_=call('road-browser',browser,required=False,timeout=1100)

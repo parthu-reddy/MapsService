@@ -137,3 +137,5 @@ the native test and verifies expected failed evidence and complete owned Docker
 teardown while preserving pre-existing containers.
 
 Required directions control compilation failures return503 `CONTROL_POLICY_UNAVAILABLE` while retaining operation/stage/correlation diagnostics; they cannot fall back to uncontrolled native pathfinding. The capabilities reason `CONTROL_POLICY_UNSUPPORTED` remains a separate availability value.
+
+27Octoberowned-elevationfixturebudget:5000sampleprofile<=8MiB Goallocations and<=2s inexistingmodeltest; actualHTTP retains2sdeadline/100km/1000vertices/10–10000mspacing. Controlledmid-loopcontextcancellationreturnsno partialprofile. SyntheticD1/D2handleractivation/pinnedrequestsandreverseendpointoracles do notadmitactualDEM or implyproductionterrain.

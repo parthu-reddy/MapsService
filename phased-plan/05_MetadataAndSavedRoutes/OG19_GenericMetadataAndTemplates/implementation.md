@@ -1969,3 +1969,8 @@ one ETag. Missing/null/stale HTTP preconditions retain all durable counts; one
 current update wins and the other returns412. Native verification is pending;
 Java/session composition, retirement overlap orders and full original/unit
 acceptance remain separately open. No duplicate template or identity service.
+
+
+## 27 October next100 immutable template interpretation
+
+CP-002/005/006/018/022/024: existing native TypedTemplateSnapshotAndPinnedEvolution extended with explicitvisiblelabelrename, alongsideunit/enumchange. Native132635passes15groupsandactualDB/processrestart: oldrecordandtemplate1byteexact, revision2oldenum422noeffects; explicitoldpin/retirementunchanged. P10T003recordsboundednativeprocedure only. ReusedfullGo/nativehelpersandcappedGOMAXPROCS2/-p2. NoJava/product/source/wholeunit/production admission. Exactreview/preflight evidence/acceptance/session/20261027T093122.960964Z.

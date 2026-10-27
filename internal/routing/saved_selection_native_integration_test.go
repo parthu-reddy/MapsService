@@ -390,6 +390,93 @@ func (f *liveSavedFixture) verify(t *testing.T, ctx context.Context, set Directi
 
 }
 
+// Extend the live inventory with separate subjects so its existing edit/remove
+// journey and every historical snapshot remain independently exercised.
+func (f *liveSavedFixture) verifyScope(t *testing.T, ctx context.Context, alternatives, partial, changed DirectionSet) {
+	t.Helper()
+	h := f.handler()
+	call := func(path string, body any, key, etag string) access.Receipt {
+		t.Helper()
+		raw, _ := json.Marshal(body)
+		r := httptest.NewRequest("POST", path, bytes.NewReader(raw))
+		r.Header.Set("Content-Type", "application/json")
+		r.Header.Set("Idempotency-Key", key)
+		r.Header.Set("If-Match", etag)
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		var out access.Receipt
+		if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &out) != nil {
+			t.Fatal("native subject scope HTTP", path, w.Code, w.Body.String())
+		}
+		return out
+	}
+	ref := func(set DirectionSet, i int) savedroutes.SelectionReference {
+		return savedroutes.SelectionReference{Token: set.SaveSelection, SetID: set.ID, DirectionID: set.Routes[i].ID, Alternative: i, ComputedAt: set.Routes[i].ComputedAt}
+	}
+	create := func(set DirectionSet, i int, key string) access.Receipt {
+		return call("/api/v1/saved-routes", map[string]any{"name": key, "selection": ref(set, i)}, key, "")
+	}
+	add := func(r access.Receipt, kind, key string, end bool) access.Receipt {
+		scope := map[string]any{"kind": kind}
+		if kind != "whole_route" {
+			scope["start"] = savedroutes.Position{Leg: 0, Segment: 0, Fraction: 250000}
+		}
+		if end {
+			scope["end"] = savedroutes.Position{Leg: 0, Segment: 0, Fraction: 750000}
+		}
+		body := map[string]any{"id": "", "path_revision": 1, "scope": scope, "record_json": fmt.Sprintf(`{"schema_version":1,"subject_kind":"saved_route","subject_id":%q,"subject_revision":"1","attributes":{"note":%q,"exact":0.123456789012345678901}}`, r.ResourceID, key)}
+		return call("/api/v1/saved-routes/"+r.ResourceID+"/annotations", body, key, fmt.Sprintf(`"saved-route:%s:%d"`, r.ResourceID, r.Revision))
+	}
+	a := create(alternatives, 1, "native-scope-whole-A")
+	b := create(alternatives, 0, "native-scope-other-B")
+	c := create(partial, 0, "native-scope-partial-C")
+	a = add(a, "whole_route", "native-scope-whole-note", false)
+	read := func(id string, revision int64) savedroutes.Snapshot {
+		t.Helper()
+		v, err := f.store.Read(ctx, f.actor, id, revision)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return v
+	}
+	av, bv, cv := read(a.ResourceID, 0), read(b.ResourceID, 0), read(c.ResourceID, 0)
+	left, _ := json.Marshal(alternatives.Routes[0].Requested)
+	right, _ := json.Marshal(alternatives.Routes[1].Requested)
+	if !bytes.Equal(left, right) || bytes.Equal(av.Path.JSON(), bv.Path.JSON()) || len(av.Annotations) != 1 || len(bv.Annotations) != 0 || len(cv.Annotations) != 0 {
+		t.Fatal("whole note crossed saved subject")
+	}
+	shared := false
+	for _, walk := range alternatives.Routes[1].EdgeWalks {
+		for _, edge := range walk {
+			for _, short := range partial.Routes[0].EdgeWalks {
+				for _, other := range short {
+					shared = shared || edge.ID == other.ID && edge.Way == other.Way
+				}
+			}
+		}
+	}
+	if !shared || partial.Routes[0].Distance >= alternatives.Routes[1].Distance {
+		t.Fatal("incidental route is not a native shared-road subset")
+	}
+	p := create(alternatives, 1, "native-scope-path-notes")
+	p = add(p, "point", "native-scope-point-note", false)
+	p = add(p, "segment", "native-scope-segment-note", true)
+	old := read(p.ResourceID, 0)
+	oldNotes, _ := json.Marshal(old.Annotations)
+	p = call("/api/v1/saved-routes/"+p.ResourceID+"/path", map[string]any{"selection": ref(changed, 0)}, "native-scope-changed-path", fmt.Sprintf(`"saved-route:%s:%d"`, p.ResourceID, p.Revision))
+	current, historical := read(p.ResourceID, 0), read(p.ResourceID, old.Revision)
+	historyNotes, _ := json.Marshal(historical.Annotations)
+	if len(old.Annotations) != 2 || old.PathRevision != 1 || len(current.Annotations) != 0 || current.PathRevision != p.Revision || !bytes.Equal(historical.Path.JSON(), old.Path.JSON()) || !bytes.Equal(oldNotes, historyNotes) || bytes.Equal(current.Path.JSON(), old.Path.JSON()) {
+		t.Fatal("point/segment silently relocated or history changed")
+	}
+	for _, n := range historical.Annotations {
+		if n.Scope.Start == nil || n.Scope.Start.Fraction != 250000 || n.Scope.Kind == "segment" && (n.Scope.End == nil || n.Scope.End.Fraction != 750000) {
+			t.Fatal("historical fractions changed")
+		}
+	}
+	t.Log("Actual native alternatives/shared-edge subset retain subject-only whole notes; changed repeated stops+bicycle replacement preserves exact point/segment history, with all HTTP commands captured for database/process restart")
+}
+
 func TestNativeSavedSelectionRecovery(t *testing.T) {
 	if os.Getenv("MAPS_DIRECTIONS_FIXTURE") != "owned-disposable" {
 		t.Skip("owned directions fixture only")

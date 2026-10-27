@@ -106,3 +106,24 @@ on 2026-10-23. At a completed work/phase's idle boundary, run the on-demand audi
 use `--apply` for its verified allowlist. Follow `docs/development/CLEANUP.md`.
 Preserve evidence, original data/uploads, active releases/resources, pinned tools
 and other projects. Never use global Docker prune. Retain each cleanup receipt.
+
+
+## Fastest reliable execution — 27 October 2026
+
+The user requires the fastest reliable approach in this and future sessions.
+This supersedes a fixed nine-item batch preference. Treat a requested 100 items
+as a delivery target; adapt internal dependency-ready batch sizes to the work
+instead of enforcing a fixed count. Around 18 planning items is a useful starting
+point when they can share implementation and verification.
+
+- Identify actual blockers and ready dependencies before coding; continue ready
+  work while keeping blocked obligations visibly unfinished.
+- Group related source changes before one shared native/browser verification
+  cycle. Reuse fixtures, setup and exact-current prerequisite evidence by source,
+  toolchain and artifact hashes; avoid repeated unchanged full runs.
+- Run affected tests and distinct required gates. Parallelize lightweight
+  independent inspection; keep heavy fixture suites within measured host limits.
+- Keep checkpoints and one delivery ledger so limits or session handoffs do not
+  repeat completed work. Batch size never weakens unique assertions, first-failure
+  retention, evidence integrity, dependencies or source/identity/operator/resource
+  and production gates. Count only the scope actually verified.

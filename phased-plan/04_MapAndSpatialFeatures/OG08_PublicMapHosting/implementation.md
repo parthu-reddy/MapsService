@@ -358,3 +358,8 @@ Current hosting run `evidence/P06/hosting-runs/20261027T084606.313914Z/report.js
 ## Next100 batch01 review —27October2026
 
 Read current owning plans/checklists/validation, actual OG01 prerequisite lessons and common pitfalls CP-001/002/005/006/007/009/010/012/013/014/018/023/033. The exact coverage/reuse/runtime selection is `evidence/acceptance/session/20261027T093122.960964Z/batch-01-preflight.json`. Existing public render/control/empty/dense/graphics assertions are reused and refreshed only where source closure changed; missing full-procedure variants remain pending. Historical sources/manifests are preserved before changes; no package, Java/source/operator/whole-unit or production promotion.
+
+
+## 27 October next100 prior-manifest recovery
+
+CP-002/005/006/013: existing native outage/corrupt-candidate inventory extended with explicit real Martin/public restart on unchanged prior manifest. Current hosting125540 passes ten groups; A PMTiles full/during-outage/afterrestart hashes identical, B startup refused. Reused unchanged075945 archive and exact-current independent-client09485240cells without another archive build/browser run. P06-T032 records only this public engineering procedure. Private/Java/source/national/operator/production acceptance remains open. Preflight/review under evidence/acceptance/session/20261027T093122.960964Z.

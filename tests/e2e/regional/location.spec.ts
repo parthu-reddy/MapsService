@@ -40,7 +40,7 @@ test('regional location is visible inside coverage and honestly unavailable outs
  await page.screenshot({path:info.outputPath('location-inside.png'),animations:'disabled'});
  await page.getByRole('button',{name:'Clear location',exact:true}).press('Enter');await expect(marker).toHaveCount(0);
  for(const [longitude,latitude] of [[77.72,12.97654],[77.50,12.97654],[77.60123,13.08],[77.60123,12.88]]){
-  await context.setGeolocation({longitude,latitude,accuracy:25});await locate.press('Enter');
+  await page.getByRole('button',{name:'Clear location',exact:true}).press('Enter');await expect(status).toContainText('Location cleared');await context.setGeolocation({longitude,latitude,accuracy:25});await expect(locate).toBeEnabled();await locate.press('Enter');
   await expect(status).toContainText('outside this preview');await expect(status).not.toContainText('Location shown');
   await expect(marker).toHaveCount(0);await expect(state(page)).toHaveText('Streets map ready.');
   await expect(page.getByRole('button',{name:'Create public view link',exact:true})).toBeDisabled();
@@ -51,6 +51,20 @@ test('regional location is visible inside coverage and honestly unavailable outs
  for(const coordinate of ['77.60123','77.72','77.50','13.08','12.88']){
   expect(page.url()).not.toContain(coordinate);expect(audit.some(r=>r.url.includes(coordinate))).toBe(false);
   expect(await page.evaluate(()=>JSON.stringify({...localStorage,...sessionStorage}))).not.toContain(coordinate);
+ }
+ // Simulate only the browser sensor boundary; all following form requests and
+ // native search/detail responses use the ordinary rendered product flow.
+ for(const [code,message] of [[1,'permission denied'],[3,'timed out'],[2,'unavailable']] as const){
+  await page.getByRole('button',{name:'Clear location',exact:true}).press('Enter');await expect(status).toContainText('Location cleared');
+  await page.evaluate(code=>{Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition:(_ok:PositionCallback,fail?:PositionErrorCallback)=>fail?.({code,message:'owned sensor failure',PERMISSION_DENIED:1,POSITION_UNAVAILABLE:2,TIMEOUT:3}),watchPosition:()=>{throw Error('Continuous tracking must not start');},clearWatch:()=>{}}});},code);
+  await expect(locate).toBeEnabled();await locate.press('Enter');await expect(status).toContainText(message);await expect(marker).toHaveCount(0);
+  await page.getByText('Reverse lookup and nearby places',{exact:true}).click();
+  await page.getByLabel('Search longitude',{exact:true}).fill('77.5857517');await page.getByLabel('Search latitude',{exact:true}).fill('12.9235041');
+  await page.getByRole('button',{name:'Reverse lookup',exact:true}).press('Enter');await expect(page.getByLabel('Search results')).toContainText('osm:node:303924572');
+  await page.getByLabel('Place category',{exact:true}).selectOption('amenity:hospital');await page.getByRole('button',{name:'Find nearby places',exact:true}).press('Enter');await expect(page.getByLabel('Search results')).toContainText('osm:node:303924572');
+  await page.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill('Shanti Hospital');await page.getByRole('button',{name:'Search places',exact:true}).press('Enter');await page.getByRole('button',{name:'Select osm:node:303924572',exact:true}).press('Enter');await expect(page.getByLabel('Selected search detail')).toContainText('osm:node:303924572');
+  await page.getByText('Reverse lookup and nearby places',{exact:true}).click();
+  await expect(state(page)).toContainText('map ready.');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  }
  await page.screenshot({path:info.outputPath('location-outside.png'),animations:'disabled'});
 });

@@ -180,7 +180,7 @@ func TestNativeMetadata(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
-		changed := mustTemplate(t, strings.Replace(strings.Replace(allFields, `"unit":"m"`, `"unit":"cm"`, 1), `["new","old"]`, `["changed"]`, 1))
+		changed := mustTemplate(t, strings.Replace(strings.Replace(strings.Replace(allFields, `"text":{"type":"text"}`, `"text":{"type":"text","label":"Renamed visible label"}`, 1), `"unit":"m"`, `"unit":"cm"`, 1), `["new","old"]`, `["changed"]`, 1))
 		_, e = s.ReviseTemplate(ctx, a, template.ResourceID, "metadata-template-rev-02", 1, changed, false)
 		if e != nil {
 			t.Fatal(e)

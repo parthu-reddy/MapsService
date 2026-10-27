@@ -269,7 +269,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t019"></a>
 ### P12-T019 — Advanced feature timeout and per-feature load isolation
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R21, R22, R24, U35, U40, U41, U42, U44.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T019/manifest.json). **Category:** recovery. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R21, R22, R24, U35, U40, U41, U42, U44.
 
 **Preconditions**
 
@@ -338,7 +338,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t033"></a>
 ### P12-T033 — Elevation units and vertical datum are explicit
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R05, R21, U13, U51.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T033/manifest.json). **Category:** compatibility. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R05, R21, U13, U51.
 
 **Preconditions**
 
@@ -361,7 +361,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t034"></a>
 ### P12-T034 — Elevation void and missing DEM samples remain unknown
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R05, R21, U13, U51.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T034/manifest.json). **Category:** negative. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R05, R21, U13, U51.
 
 **Preconditions**
 
@@ -384,7 +384,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t035"></a>
 ### P12-T035 — Elevation sample count and path limits
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R05, R21, R22, U13, U44, U51.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T035/manifest.json). **Category:** boundary. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R05, R21, R22, U13, U44, U51.
 
 **Preconditions**
 
@@ -407,7 +407,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t036"></a>
 ### P12-T036 — Elevation profile direction and release changes
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R05, R21, R32, U13, U48, U51.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T036/manifest.json). **Category:** concurrency. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R05, R21, R32, U13, U48, U51.
 
 **Preconditions**
 

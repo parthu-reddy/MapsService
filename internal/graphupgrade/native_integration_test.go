@@ -456,6 +456,69 @@ func TestNativeUpgrade(t *testing.T) {
 			}
 			_ = j
 		}
+		// Reuse the exact numeric edge ID on an independently authored different
+		// physical road, then actually activate that catalogue's complete set.
+		selected := section()
+		doc, err := metadata.DecodeRecord(strings.NewReader(fmt.Sprintf(`{"schema_version":1,"subject_kind":"road_section","subject_id":%q,"subject_revision":"1","attributes":{"fixture":"old physical road"}}`, selected.ResourceID)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		record := must(oldRoads.PutMetadata(ctx, a, "", key(), 0, doc))
+		for _, id := range []string{record.ResourceID, road, selected.ResourceID} {
+			permissions := []string{"read"}
+			if id == record.ResourceID {
+				permissions = append(permissions, "publish")
+			}
+			if err = access.NewRouting(routing).Grant(ctx, a, id, 1, "urn:upgrade-fixture", "publisher", permissions); err != nil {
+				t.Fatal(err)
+			}
+		}
+		record = must(oldRoads.PublishMetadata(ctx, pub, record.ResourceID, key(), 1, true))
+		newRoad := must(roads.NewStore(routing, nil).CreateRoad(ctx, a, key(), "Different physical road with reused number")).ResourceID
+		newProfile, _ := opts.Release("g2-reused-number")
+		reused := edge
+		reused.RoadID, reused.Segment = newRoad, "different-physical-road"
+		reused.Geometry = [2]roads.Point{{78, 13}, {78.001, 13}}
+		reused.Nodes = [2]string{"other-a", "other-z"}
+		newCatalog := cat("g2-reused-number", newProfile, []roads.Edge{reused})
+		newManifest, newFence := register("g2-reused-number")
+		newStore := roads.NewStore(routing, newCatalog)
+		newRequest := roads.Request{RoadID: newRoad, Scope: "interval", Direction: "selected", Method: "selected_edges", Confidence: 1000, Spans: []roads.Span{{EdgeID: edge.ID, From: 0, To: 1000000}}, Anchors: reused.Geometry}
+		queue := Store{DB: routing, Releases: rs, Target: newCatalog, SourceProfile: ProfileBinding{m1.Components["profiles"].SHA256, pr1}, TargetProfile: ProfileBinding{newManifest.Components["profiles"].SHA256, newProfile}}
+		job := must(queue.Enqueue(ctx, a, key(), Plan{Source: f1, Target: newFence, Items: []Ref{{selected.ResourceID, 1}}}))
+		job = must(queue.Step(ctx, a, job.ResourceID, key(), job.Revision, 1, "start"))
+		if _, err = queue.Review(ctx, a, job.ResourceID, key(), job.Revision, 1, Ref{selected.ResourceID, 1}, Decision{"accept", "Same number cannot prove identity", &newRequest}); err == nil {
+			t.Fatal("reused number rebound metadata")
+		}
+		must(queue.Review(ctx, a, job.ResourceID, key(), job.Revision, 1, Ref{selected.ResourceID, 1}, Decision{"quarantine", "Different physical road; new selection required", nil}))
+		current, err := rs.Current(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err = rs.Switch(ctx, pub, key(), newFence.SHA256, current.Revision, false); err != nil {
+			t.Fatal("activate reused-number set", err)
+		}
+		current, err = rs.Current(ctx)
+		if err != nil || current.SHA256 != newFence.SHA256 {
+			t.Fatal("wrong active reused set", err)
+		}
+		at := time.Now().UTC()
+		projection, err := newStore.Enrich(ctx, nil, roads.Path{Graph: "g2-reused-number", Profile: newProfile, CatalogSHA256: newCatalog.Hash(), ID: "reused-number-path", Revision: "selected", Spans: newRequest.Spans}, at, "")
+		if err != nil || len(projection.Items) != 0 {
+			t.Fatal("old metadata followed bare edge number", err)
+		}
+		oldRevision, err := oldRoads.ReadSection(ctx, a, selected.ResourceID, 1)
+		oldCurrent, readErr := oldRoads.ReadSection(ctx, a, selected.ResourceID, 0)
+		if err != nil || readErr != nil || oldRevision.Selection.Graph() != "g1" || oldCurrent.Selection.State() != "review_required" {
+			t.Fatal("old subject/history lost", err, readErr)
+		}
+		if scalar(`SELECT v.section_id::text FROM routing.metadata_records r JOIN routing.metadata_revisions v ON (v.record_id,v.revision)=(r.id,r.current_revision) WHERE r.id=$1`, record.ResourceID) != selected.ResourceID {
+			t.Fatal("metadata subject moved")
+		}
+		observation, _ := json.Marshal(map[string]any{"active_set": current.SHA256, "old_graph": "g1", "new_graph": "g2-reused-number", "reused_edge_id": edge.ID, "old_road": road, "new_road": newRoad, "public_metadata_count": len(projection.Items), "old_binding_state": oldCurrent.Selection.State(), "scope": "Authored physical-road/catalogue fixture, actual SQL queue/activation/enrichment; separate from native engine chains"})
+		if err = os.WriteFile("/proof/reused-number-activation.json", observation, 0600); err != nil {
+			t.Fatal(err)
+		}
 	})
 	t.Run("SavedHistoryAndControlApprovalNotMigrated", func(t *testing.T) {
 		path := savedPath(t, "g1")

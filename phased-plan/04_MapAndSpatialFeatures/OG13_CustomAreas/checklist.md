@@ -54,7 +54,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P08-T003` — Missing null empty false and zero retain distinct meanings; execute all variants.
 - [x] `P08-T004` — Unicode custom keys and text round-trip exactly; execute all variants.
 - [x] `P08-T005` — Duplicate JSON object keys are rejected rather than overwritten; execute all variants.
-- [ ] `P08-T006` — HTML prototype-like and formula-looking fields stay inert data; execute all variants.
+- [x] `P08-T006` — HTML prototype-like and formula-looking fields stay inert data; execute all variants.
 - [x] `P08-T007` — Metadata byte field and depth boundaries are enforced; execute all variants.
 - [x] `P08-T008` — Geometry polygon and hole round-trip preserves canonical identity; execute all variants.
 - [x] `P08-T009` — Multipart disconnected parts remain independently editable; execute all variants.
@@ -67,30 +67,30 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P08-T016` — Coverage boundary and island shapes use canonical covers policy; execute all variants.
 - [x] `P08-T017` — Vertex part and hole limits fail before costly geometry work; execute all variants.
 - [x] `P08-T018` — Oversized compressed upload returns byte limit error; execute all variants.
-- [ ] `P08-T019` — Import schema and CRS must be explicit; execute all variants.
+- [x] `P08-T019` — Import schema and CRS must be explicit; execute all variants.
 - [x] `P08-T020` — Create retry after lost response has one mutation; execute all variants.
 - [x] `P08-T021` — Idempotency key with different canonical body conflicts; execute all variants.
 - [x] `P08-T022` — Same idempotency text is isolated by actor and operation; execute all variants.
-- [ ] `P08-T023` — Missing If-Match cannot overwrite current area; execute all variants.
+- [x] `P08-T023` — Missing If-Match cannot overwrite current area; execute all variants.
 - [x] `P08-T024` — Simultaneous edits yield one commit and recoverable stale draft; execute all variants.
 - [ ] `P08-T025` — Reload and service restart preserve acknowledged revisions; execute all variants.
 - [ ] `P08-T026` — Archive removes current discovery without deleting history; execute all variants.
 - [ ] `P08-T027` — Restore obeys permissions and concurrency; execute all variants.
-- [ ] `P08-T028` — Point lookup includes boundary but excludes hole interior; execute all variants.
+- [x] `P08-T028` — Point lookup includes boundary but excludes hole interior; execute all variants.
 - [ ] `P08-T029` — Point lookup never reveals another owner’s containing area; execute all variants.
 - [x] `P08-T030` — History and export require current object permission; execute all variants.
 - [ ] `P08-T031` — Publication projects only permitted records; execute all variants.
 - [ ] `P08-T032` — Edit read-your-write refreshes only permitted live overlays; execute all variants.
 - [ ] `P08-T033` — Revocation during pending overlay response cannot resurrect area; execute all variants.
-- [ ] `P08-T034` — Undo redo and vertex dragging preserve editable geometry; execute all variants.
-- [ ] `P08-T035` — Style switch and out-of-order responses do not discard draft; execute all variants.
+- [x] `P08-T034` — Undo redo and vertex dragging preserve editable geometry; execute all variants.
+- [x] `P08-T035` — Style switch and out-of-order responses do not discard draft; execute all variants.
 - [ ] `P08-T036` — Session expiry retains draft without public disclosure; execute all variants.
 - [x] `P08-T037` — Network loss and cancelled save distinguish pending from committed; execute all variants.
 - [x] `P08-T038` — Touch editing is usable at declared mobile complexity; execute all variants.
 - [x] `P08-T039` — Keyboard workflow exposes geometry and validation alternatives; execute all variants.
 - [x] `P08-T040` — Canonical export imports without permission or precision loss; execute all variants.
 - [ ] `P08-T041` — Duplicate save clicks and outbox retry do not duplicate overlays; execute all variants.
-- [ ] `P08-T042` — Database or validation timeout leaves prior revision intact; execute all variants.
+- [x] `P08-T042` — Database or validation timeout leaves prior revision intact; execute all variants.
 - [x] `P08-T043` — Bounded concurrent validation preserves service capacity; execute all variants.
 
 ## Participating scenarios

@@ -1,4 +1,6 @@
 import {expect} from '@playwright/test';
+import {readFileSync} from 'node:fs';
+const canaries=JSON.parse(readFileSync(new URL('../../../evidence/P04/actual-region-runs/20261025T184845.955377Z/oracle.json',import.meta.url),'utf8')).canaries;
 import {test,state,color} from '../releasepool/workspace-fixture';
 const origin=process.env.MAPS_POOL_BROWSER_ORIGIN!,base=process.env.MAPS_POOL_UI_BASE!;
 test('real regional map search directions source and postal remain usable through recreation and retry',async({page,audit,settleAudit},info)=>{
@@ -30,8 +32,21 @@ test('real regional map search directions source and postal remain usable throug
  await expect(page.getByLabel('Selected route summary')).toHaveText(summary!);
  // Actual tile properties retain source type and exact original OSM identity.
  await page.getByRole('button',{name:'Browse visible features',exact:true}).click();
- const feature=page.getByLabel('Visible public features').getByRole('button').first();await expect(feature).toBeVisible();await feature.click();
- await page.getByRole('button',{name:'Load source detail',exact:true}).click();await expect(page.getByRole('status',{name:'Source feature status',exact:true})).toHaveText('Source detail loaded from this map version.');
+ const source=canaries.find((c:any)=>c.osm_id===303924572),identity=`osm:${source.osm_type}:${source.osm_id}`;
+ await page.getByLabel('Longitude',{exact:true}).fill(String(source.lon));await page.getByLabel('Latitude',{exact:true}).fill(String(source.lat));await page.getByRole('button',{name:'Show coordinate',exact:true}).click();
+ const zoom=async()=>Number((await page.getByLabel('Map view',{exact:true}).innerText()).split('· z')[1].split(' ·')[0]);for(let i=0;i<8&&await zoom()<19;i++){const before=await zoom();await page.getByRole('button',{name:'Zoom in',exact:true}).click();await expect.poll(zoom).toBeGreaterThan(before+.9);}expect(await zoom()).toBeGreaterThanOrEqual(19);await page.getByRole('button',{name:'Show coordinate',exact:true}).click();
+ await expect(state(page)).toHaveText('Dark map ready.',{timeout:25000});
+ await expect.poll(async()=>{await page.getByRole('button',{name:'Browse visible features',exact:true}).click();return page.getByLabel('Visible public features').getByRole('button',{name:'Inspect '+identity,exact:true}).count();},{timeout:10000}).toBe(1);
+ const feature=page.getByLabel('Visible public features').getByRole('button',{name:'Inspect '+identity,exact:true});await expect(feature).toBeVisible();await feature.click();
+ const detailResponse=page.waitForResponse(r=>r.url().includes('/features/'+identity)&&r.status()===200);
+ await page.getByRole('button',{name:'Load source detail',exact:true}).click();await detailResponse;await settleAudit();const detail=JSON.parse(audit.filter(r=>r.url.includes('/features/'+identity)&&r.status===200).at(-1)!.body);await expect(page.getByRole('status',{name:'Source feature status',exact:true})).toHaveText('Source detail loaded from this map version.');
+ const record=detail.features[0];expect(record.id).toBe(identity);expect(record.osm_type).toBe(source.osm_type);expect(record.osm_id).toBe(String(source.osm_id));expect(record.geometry).toEqual({type:'Point',coordinates:[source.lon,source.lat]});expect(record.name).toBe(source.name);
+ await expect(page.getByLabel('Canonical feature detail')).toContainText(detail.release.source_id);await expect(page.getByLabel('Canonical feature detail')).toContainText(detail.release.release_id);
+ await page.getByText('Reverse lookup and nearby places',{exact:true}).click();await page.getByLabel('Search longitude',{exact:true}).fill(String(source.lon));await page.getByLabel('Search latitude',{exact:true}).fill(String(source.lat));await page.getByLabel('Place category',{exact:true}).selectOption('amenity:hospital');
+ const nearbyResponse=page.waitForResponse(r=>r.url().includes('/pois?')&&r.status()===200);await page.getByRole('button',{name:'Find nearby places',exact:true}).click();await nearbyResponse;await settleAudit();const nearby=JSON.parse(audit.filter(r=>r.url.includes('/pois?')&&r.status===200).at(-1)!.body);
+ expect(nearby.exhaustive).toBe(false);expect(nearby.features.length).toBeLessThanOrEqual(10);const discovered=nearby.features.find((f:any)=>f.id===identity);expect(discovered).toBeDefined();expect(discovered.geometry).toEqual(record.geometry);expect(discovered.osm_type).toBe(record.osm_type);expect(discovered.osm_id).toBe(record.osm_id);expect(nearby.release).toEqual(detail.release);
+ await expect(page.getByRole('region',{name:'Location search',exact:true})).toContainText('Results may be incomplete.');await expect(page.getByRole('button',{name:'Select '+identity,exact:true})).toBeVisible();
+ await info.attach('tile-detail-discovery-oracle',{body:JSON.stringify({source,detail,nearby}),contentType:'application/json'});
  // The source-backed partial postal sample displays its boundary, never a
  // fabricated complete-empty neighbour list.
  await page.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill('pin:560001');await page.getByRole('button',{name:'Search places',exact:true}).click();await page.getByRole('button',{name:'Explore PIN boundary',exact:true}).click();

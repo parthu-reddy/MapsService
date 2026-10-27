@@ -23,7 +23,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [ ] `P15-T022` — Source rights geographic and attribution acceptance; execute all variants.
 - [ ] `P15-T023` — User metadata publication moderation correction and retention; execute all variants.
 - [ ] `P15-T025` — Cross-browser language accessibility final gate; execute all variants.
-- [ ] `XC-T006` — Reused edge number points to a different road; execute all variants.
+- [x] `XC-T006` — Reused edge number points to a different road; execute all variants.
 - [ ] `XC-T015` — Geocoder country hint versus official product coverage; execute all variants.
 - [x] `XC-T016` — Inside matrix endpoints with outside connecting path; execute all variants.
 - [ ] `XC-T017` — Elevation void mistaken for zero or bridge road grade; execute all variants.

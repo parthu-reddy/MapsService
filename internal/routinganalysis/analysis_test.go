@@ -6,7 +6,9 @@ import (
 	"math"
 	"math/rand"
 	"reflect"
+	"runtime"
 	"testing"
+	"time"
 )
 
 func ref(v float64) *float64 { return &v }
@@ -218,12 +220,41 @@ func TestElevationReferenceAlignmentUnitsDirectionReleaseAndVoids(t *testing.T) 
 		t.Fatal(e)
 	}
 }
+
+type elevationCancelProgress struct {
+	context.Context
+	calls  int
+	cancel context.CancelFunc
+}
+
+func (c *elevationCancelProgress) Err() error {
+	c.calls++
+	if c.calls >= 16 {
+		c.cancel()
+	}
+	return c.Context.Err()
+}
+
 func TestElevationBoundsCancellationAndImmutableInputs(t *testing.T) {
 	g := testGrid(t, false)
 	q := ElevationRequest{Geometry: []Position{{0, 0}, {49989.9 / 111195.0802335329, 0}}, Spacing: 10, Unit: "m", Interpolation: "none"}
+	var before, after runtime.MemStats
+	runtime.ReadMemStats(&before)
+	started := time.Now()
 	if p, e := g.Profile(context.Background(), q); e != nil || len(p.Samples) != 5000 {
 		t.Fatal(len(p.Samples), e)
 	}
+	runtime.ReadMemStats(&after)
+	if after.TotalAlloc-before.TotalAlloc > 8<<20 || time.Since(started) > 2*time.Second {
+		t.Fatal("elevation request budget", after.TotalAlloc-before.TotalAlloc, time.Since(started))
+	}
+	progressContext, stopProgress := context.WithCancel(context.Background())
+	defer stopProgress()
+	progress := &elevationCancelProgress{Context: progressContext, cancel: stopProgress}
+	if partial, e := g.Profile(progress, q); !errors.Is(e, context.Canceled) || partial.ID != "" || len(partial.Samples) != 0 || progress.calls != 16 {
+		t.Fatal("cancelled partial profile escaped", e, len(partial.Samples), progress.calls)
+	}
+	t.Logf("5000sample model allocation=%d elapsed=%s; adopted8MiB/2s; controlledcontextcancelafter15samples returnszero partialprofile", after.TotalAlloc-before.TotalAlloc, time.Since(started))
 	q.Geometry[1][0] = 50000.1 / 111195.0802335329
 	if _, e := g.Profile(context.Background(), q); !errors.Is(e, ErrInput) {
 		t.Fatal("sample overflow", e)
@@ -244,5 +275,21 @@ func TestElevationBoundsCancellationAndImmutableInputs(t *testing.T) {
 	q.Geometry = make([]Position, 1001)
 	if e := q.Validate(); !errors.Is(e, ErrInput) {
 		t.Fatal("vertices")
+	}
+	q.Geometry = make([]Position, 1000)
+	for i := range q.Geometry {
+		q.Geometry[i] = Position{float64(i) / 1000000, 0}
+	}
+	if _, e := g.Profile(context.Background(), q); e != nil {
+		t.Fatal("exactvertexlimit", e)
+	}
+	q.Spacing = 1000
+	q.Geometry = []Position{{0, 0}, {99999.9 / 111195.0802335329, 0}}
+	if _, e := g.Profile(context.Background(), q); e != nil {
+		t.Fatal("nearinclusive100kmlimit", e)
+	}
+	q.Geometry[1][0] = 100000.1 / 111195.0802335329
+	if _, e := g.Profile(context.Background(), q); !errors.Is(e, ErrInput) {
+		t.Fatal("over100kmlimit", e)
 	}
 }

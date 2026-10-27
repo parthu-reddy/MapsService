@@ -75,17 +75,17 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P11-T013` — Location and query privacy in logs and links; execute all variants.
 - [x] `P11-T014` — POI category and area limits are enforced; execute all variants.
 - [x] `P11-T015` — POI cursor pagination is stable and duplicate-free; execute all variants.
-- [ ] `P11-T016` — Stable public feature details tolerate missing fields; execute all variants.
-- [ ] `P11-T017` — Click detail and discovery use owned POI inventory; execute all variants.
+- [x] `P11-T016` — Stable public feature details tolerate missing fields; execute all variants.
+- [x] `P11-T017` — Click detail and discovery use owned POI inventory; execute all variants.
 - [x] `P11-T018` — Nearby POI metric radius uses real units; execute all variants.
 - [x] `P11-T019` — Search result cancellation and stale response race; execute all variants.
 - [x] `P11-T020` — Selected result preserves route endpoint identity; execute all variants.
 - [x] `P11-T021` — Advanced autocomplete remains independently gated; execute all variants.
-- [ ] `P11-T022` — Geocoder outage degrades truthfully; execute all variants.
+- [x] `P11-T022` — Geocoder outage degrades truthfully; execute all variants.
 - [ ] `P11-T023` — Index build interruption preserves serving release; execute all variants.
-- [ ] `P11-T024` — Concurrent search quotas preserve bounded resources; execute all variants.
+- [x] `P11-T024` — Concurrent search quotas preserve bounded resources; execute all variants.
 - [ ] `P11-T025` — Search release skew and stale feature selection; execute all variants.
-- [ ] `P11-T026` — Denied location permission does not block manual discovery; execute all variants.
+- [x] `P11-T026` — Denied location permission does not block manual discovery; execute all variants.
 
 ## Participating scenarios
 

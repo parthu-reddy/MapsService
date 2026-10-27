@@ -41,7 +41,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [ ] `XC-T002` — Metadata withdrawal across route search and export; execute all variants.
 - [ ] `XC-T003` — Lost mutation response followed by revoked replay; execute all variants.
 - [ ] `XC-T004` — Duplicate and reordered outbox delivery; execute all variants.
-- [ ] `XC-T005` — Graph switch between calculation and edge binding; execute all variants.
+- [x] `XC-T005` — Graph switch between calculation and edge binding; execute all variants.
 - [ ] `XC-T007` — Failed import under live request load; execute all variants.
 - [ ] `XC-T008` — Competing publishers switch one active manifest; execute all variants.
 - [ ] `XC-T009` — Source rollback during acknowledged user write; execute all variants.
@@ -49,9 +49,9 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [ ] `XC-T012` — Cache stampede while database capacity is reduced; execute all variants.
 - [ ] `XC-T014` — Old browser assets survive a new release; execute all variants.
 - [x] `XC-T018` — Required control dependency fails before pathfinding; execute all variants.
-- [ ] `XC-T019` — Clock shift and timezone at control validity boundary; execute all variants.
+- [x] `XC-T019` — Clock shift and timezone at control validity boundary; execute all variants.
 - [ ] `XC-T020` — Restore user state with identity and graph compatibility; execute all variants.
-- [ ] `XC-T025` — Cancelled large work recovers worker capacity; execute all variants.
+- [x] `XC-T025` — Cancelled large work recovers worker capacity; execute all variants.
 
 ## Participating scenarios
 

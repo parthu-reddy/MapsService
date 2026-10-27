@@ -9,7 +9,7 @@ from owned_process import run as owned_run,install_cancellation
 def sha(p):
  with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--stage',choices=['http','browser-root','browser-subpath','models'],action='append');a=ap.parse_args();selected=a.stage or ['http','browser-root','browser-subpath','models'];rid=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');out=ROOT/'evidence/P13/regional-functional'/rid;out.mkdir(parents=True);at=time.monotonic();sources=[p for folder in ['internal','cmd/maps-release','apps/web/src','scripts/regional','tests/e2e/regional'] for p in (ROOT/folder).rglob('*') if p.is_file() and p.suffix in ['.go','.ts','.tsx','.py','.mjs','.css']]+[ROOT/'go.mod',ROOT/'go.sum',ROOT/'tests/e2e/regional.config.ts',ROOT/'tests/e2e/releasepool/workspace-fixture.ts',ROOT/'tests/e2e/package-lock.json',ROOT/'tests/e2e/playwright.config.ts',ROOT/'tests/map/directions.test.mjs'];inputs={str(p.relative_to(ROOT)):sha(p) for p in sources};report=dict(status='running',run_id=rid,selection=selected,inputs_sha256=inputs,commands=[],cases_passed=[],errors=[],production_ready=False);env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'),GOFLAGS='-mod=readonly',GOMAXPROCS='2',PLAYWRIGHT_BROWSERS_PATH=str(ROOT/'.tools/playwright-browsers'))
+ ap=argparse.ArgumentParser();ap.add_argument('--stage',choices=['http','browser-root','browser-subpath','models'],action='append');a=ap.parse_args();selected=a.stage or ['http','browser-root','browser-subpath','models'];rid=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');out=ROOT/'evidence/P13/regional-functional'/rid;out.mkdir(parents=True);at=time.monotonic();sources=[p for folder in ['internal','cmd/maps-release','apps/web/src','scripts/regional','tests/e2e/regional'] for p in (ROOT/folder).rglob('*') if p.is_file() and p.suffix in ['.go','.ts','.tsx','.py','.mjs','.css']]+[ROOT/'go.mod',ROOT/'go.sum',ROOT/'tests/e2e/regional.config.ts',ROOT/'tests/e2e/releasepool/workspace-fixture.ts',ROOT/'tests/e2e/package-lock.json',ROOT/'tests/e2e/playwright.config.ts',ROOT/'tests/map/directions.test.mjs'];sources+=[ROOT/'evidence/P04/actual-region-runs/20261025T184845.955377Z/oracle.json'];inputs={str(p.relative_to(ROOT)):sha(p) for p in sources};report=dict(status='running',run_id=rid,selection=selected,inputs_sha256=inputs,commands=[],cases_passed=[],errors=[],production_ready=False);env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'),GOFLAGS='-mod=readonly',GOMAXPROCS='2',PLAYWRIGHT_BROWSERS_PATH=str(ROOT/'.tools/playwright-browsers'))
  for p in sources:
   dest=out/'sources'/(str(p.relative_to(ROOT))+'.snapshot');dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(p.read_bytes())
  install_cancellation()
@@ -72,7 +72,7 @@ def main():
      request(graph+'directions',q)
     # These exact independent reads must remain available during either outage.
     mapdoc=request(pin['services']['tiles']+'map.json');request(urllib.parse.urlparse(mapdoc['tilejson']).path)
-    request(postal+'560001?release_id='+code['release']['release_id'])
+    request(postal+'560001')
     if name=='search':
      independent=request(search+'search?q=pin:560001');assert independent['postal']['postal_code']=='560001'
      independent=request(search+'search?q=lonlat:77.596,12.974');assert independent['kind']=='coordinate'

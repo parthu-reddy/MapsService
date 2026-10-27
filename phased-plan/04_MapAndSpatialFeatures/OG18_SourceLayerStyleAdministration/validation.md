@@ -26,7 +26,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t020"></a>
 ### P12-T020 — Catalogue inventory exposes only public-safe source metadata
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P12. **Work:** P12-W04. **Coverage:** R14, R33, R36, U01, U30, U46.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T020/manifest.json). **Category:** security. **Stable milestone:** P12. **Work:** P12-W04. **Coverage:** R14, R33, R36, U01, U30, U46.
 
 **Preconditions**
 
@@ -49,7 +49,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t021"></a>
 ### P12-T021 — Candidate preview cannot publish invalid or private data
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P12. **Work:** P12-W04. **Coverage:** R03, R14, R36, U30, U46.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T021/manifest.json). **Category:** security. **Stable milestone:** P12. **Work:** P12-W04. **Coverage:** R03, R14, R36, U30, U46.
 
 **Preconditions**
 
@@ -72,7 +72,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t022"></a>
 ### P12-T022 — Layer style publish and rollback are atomic and audited
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P12. **Work:** P12-W04. **Coverage:** R25, R32, R36, U47, U48.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T022/manifest.json). **Category:** concurrency. **Stable milestone:** P12. **Work:** P12-W04. **Coverage:** R25, R32, R36, U47, U48.
 
 **Preconditions**
 
@@ -95,7 +95,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t023"></a>
 ### P12-T023 — Catalogue job cancellation and review queue are bounded
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P12. **Work:** P12-W04. **Coverage:** R18, R24, R36, U37, U46.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T023/manifest.json). **Category:** recovery. **Stable milestone:** P12. **Work:** P12-W04. **Coverage:** R18, R24, R36, U37, U46.
 
 **Preconditions**
 

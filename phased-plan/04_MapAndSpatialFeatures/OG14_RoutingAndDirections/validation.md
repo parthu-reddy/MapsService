@@ -220,7 +220,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t008"></a>
 ### P09-T008 — Grade-separated crossing does not create connectivity
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P09. **Work:** P09-W04, P09-W06. **Coverage:** R16, R18, U32, U35, U37.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P09/scenarios/P09-T008/manifest.json). **Category:** negative. **Stable milestone:** P09. **Work:** P09-W04, P09-W06. **Coverage:** R16, R18, U32, U35, U37.
 
 **Preconditions**
 
@@ -588,7 +588,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t024"></a>
 ### P09-T024 — Graph switch pins each route and match chain
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P09. **Work:** P09-W01, P09-W02. **Coverage:** R16, R18, R32, U35, U37, U48.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P09/scenarios/P09-T024/manifest.json). **Category:** concurrency. **Stable milestone:** P09. **Work:** P09-W01, P09-W02. **Coverage:** R16, R18, R32, U35, U37, U48.
 
 **Preconditions**
 

@@ -85,3 +85,10 @@ packaging regressions sequentially, with exact-current selective resume support.
 There is no new rendered journey in W04: W05 owns saved editor integration.
 Original scenarios, source/India rights and coverage, identity/private overlays,
 physical devices and production remain open. No new human resource is required.
+
+
+## Unmounted full-document replacement transport — 27 October2026
+
+ReplacementHandler accepts PUT or PATCH /api/v1/areas/{id} with a complete bounded JSON area document, a strong resource-bound If-Match and idempotency key. PATCH is full-document replacement; it does not implement JSON Merge Patch. The verifiedprincipal resolver is supplied by the host; headers/body never grant identity. Shared origin/CSRF/quota wiring and product mount remain deferred to Java integration. Missing precondition returns428, stale412, bounded oversize413, deadline504AREA_TIMEOUT and safe stage/correlation diagnostics. Current native proof131926 includes currentPATCH200, missing428, real rowlock timeout/noeffects, browser-independent inert URL canary and actualDB/processrestart. Source/Java/fullunit/production admission remains separate.
+
+27 October unmountedreadtransport: `areas.ReadHandler` acceptsGET `/api/v1/areas`, `/at-point?lon=&lat=`, `/{uuid}` and `/{uuid}/history`, pages1–50 and canonicalUUIDafter. Trustedresolveronly; anonymousonlycurrentpublicrecords; private,no-store; summariesomitdocument/name/geometry. Five-secondboundedreads andcorrelatedfinite area_read/area_revision_read failurediagnostics. Currentdomainselectorsarenot signedpubliccursors. Java integrationstillownsproductmount, authentication andingresspolicies.

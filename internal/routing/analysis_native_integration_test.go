@@ -11,6 +11,7 @@ import (
 	"google.golang.org/protobuf/proto"
 	"io"
 	enginepb "mapsservice.local/maps/internal/nativevalhalla/enginepb"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -255,6 +256,20 @@ func TestNativeBoundedAnalyses(t *testing.T) {
 		passed := t.Run(name, f)
 		observations = append(observations, map[string]any{"case": name, "passed": passed})
 	}
+	control := func(t *testing.T, action string) {
+		t.Helper()
+		if err := os.WriteFile("/results/"+action+".request", []byte("owned-worker-only"), 0600); err != nil {
+			t.Fatal(err)
+		}
+		end := time.Now().Add(30 * time.Second)
+		for time.Now().Before(end) {
+			if _, err := os.Stat("/results/" + action + ".done"); err == nil {
+				return
+			}
+			time.Sleep(20 * time.Millisecond)
+		}
+		t.Fatal("operator control missing", action)
+	}
 	a := routinggraph.Point{Lon: 77.65, Lat: 12.95}
 	b := routinggraph.Point{Lon: 77.655, Lat: 12.95}
 	d := routinggraph.Point{Lon: 77.65, Lat: 12.955}
@@ -476,6 +491,7 @@ func TestNativeBoundedAnalyses(t *testing.T) {
 			t.Fatal("match worker barrier missing")
 		}
 		request(t, s, "/api/v1/routes/match", map[string]any{"profile": "car", "trace": trace}, 429, "ANALYSIS_BUSY")
+		control(t, "public-match-saturated")
 		request(t, s, "/api/v1/routes/matrix", matrixBody([]routinggraph.Point{a}, []routinggraph.Point{b}), 200, "")
 		began := time.Now()
 		cancelMatch()
@@ -520,6 +536,34 @@ func TestNativeBoundedAnalyses(t *testing.T) {
 		request(t, s, "/api/v1/routes/match", map[string]any{"profile": "car", "trace": tunnel}, 422, "TRACE_MATCH_UNCERTAIN")
 		tunnel = []routinggraph.TracePoint{{Lon: 77.5901, Lat: 12.97}, {Lon: 77.595, Lat: 12.97}, {Lon: 77.60, Lat: 12.97}, {Lon: 77.605, Lat: 12.97}, {Lon: 77.6099, Lat: 12.97}}
 		request(t, s, "/api/v1/routes/match", map[string]any{"profile": "car", "trace": tunnel}, 200, "")
+		// Independent authored two-level crossing: OSM1013 runs east/west on
+		// the flyover;1014 runs north/south without a connecting graph node.
+		for _, level := range []struct {
+			way   string
+			trace []routinggraph.TracePoint
+		}{
+			{"1013", []routinggraph.TracePoint{{Lon: 77.8102, Lat: 12.953}, {Lon: 77.814, Lat: 12.953}, {Lon: 77.8178, Lat: 12.953}}},
+			{"1014", []routinggraph.TracePoint{{Lon: 77.814, Lat: 12.9502}, {Lon: 77.814, Lat: 12.953}, {Lon: 77.814, Lat: 12.9558}}},
+		} {
+			raw := request(t, s, "/api/v1/routes/match", map[string]any{"profile": "car", "trace": level.trace}, 200, "")
+			var matched struct {
+				Data struct {
+					Edges []struct {
+						Way string `json:"osm_way_id"`
+					} `json:"edges"`
+				} `json:"data"`
+			}
+			if json.Unmarshal(raw, &matched) != nil || len(matched.Data.Edges) == 0 {
+				t.Fatal("missing crossing match edges")
+			}
+			for _, edge := range matched.Data.Edges {
+				if edge.Way != level.way {
+					t.Fatal("match crossed disconnected grade", edge.Way, level.way)
+				}
+			}
+		}
+		jump := []routinggraph.TracePoint{{Lon: 77.8102, Lat: 12.953}, {Lon: 77.812, Lat: 12.953}, {Lon: 77.814, Lat: 12.953}, {Lon: 77.814, Lat: 12.9545}, {Lon: 77.814, Lat: 12.9558}}
+		request(t, s, "/api/v1/routes/match", map[string]any{"profile": "car", "trace": jump}, 422, "TRACE_MATCH_UNCERTAIN")
 	})
 
 	run("StopOrderOpenRoundtripRepeatedOccurrencesAndNativeLegs", func(t *testing.T) {
@@ -622,7 +666,142 @@ func TestNativeBoundedAnalyses(t *testing.T) {
 			t.Fatal(string(raw))
 		}
 		body["elevation_unit"] = "ft"
-		request(t, ds, "/api/v1/routes/elevation", body, 200, "")
+		feetRaw := request(t, ds, "/api/v1/routes/elevation", body, 200, "")
+		var feet struct {
+			Data routinganalysis.ElevationProfile `json:"data"`
+		}
+		if json.Unmarshal(feetRaw, &feet) != nil || feet.Data.Unit != "ft" || feet.Data.DEM.Datum != "synthetic_known_vertical_reference" || feet.Data.DEM.Source != "owned-only-raster" || feet.Data.DEM.Date != "2026-10-22" || feet.Data.DEM.Resolution != 10 || feet.Data.Length != v.Data.Length {
+			t.Fatal("unit/datum identity changed")
+		}
+		for i, sample := range v.Data.Samples {
+			other := feet.Data.Samples[i]
+			if sample.Elevation == nil {
+				if other.Elevation != nil || sample.Status != other.Status {
+					t.Fatal("void converted tozero")
+				}
+			} else if other.Elevation == nil || math.Abs(*other.Elevation-*sample.Elevation/0.3048) > 1e-9 {
+				t.Fatal("independentmetrestofeet conversion")
+			}
+		}
+		body["elevation_unit"] = "m"
+		body["interpolation"] = "linear"
+		request(t, ds, "/api/v1/routes/elevation", body, 422, "TOO_COMPLEX")
+		body["interpolation"] = "none"
+		body["geometry"] = [][2]float64{{77.6499, 12.95}, {77.655, 12.95}}
+		outsideRaw := request(t, ds, "/api/v1/routes/elevation", body, 200, "")
+		var outside struct {
+			Data routinganalysis.ElevationProfile `json:"data"`
+		}
+		if json.Unmarshal(outsideRaw, &outside) != nil || outside.Data.Samples[0].Elevation != nil || outside.Data.Samples[0].Status != "outside_dem" || outside.Data.Ascent != nil {
+			t.Fatal("outsideDEMinventedheight")
+		}
+		body["geometry"] = [][2]float64{{77.65, 12.95}, {77.655, 12.95}}
+		for _, spacing := range []float64{0, -1, 9.99, 10001} {
+			body["spacing_m"] = spacing
+			request(t, ds, "/api/v1/routes/elevation", body, 422, "TOO_COMPLEX")
+		}
+		body["spacing_m"] = 100
+		// Each handler captures one immutable grid. The owned dispatcher pins
+		// its handler before a controlled activation, just like an in-flight
+		// request retaining its release; no actual DEM admission is implied.
+		newValues := make([]*float64, len(values))
+		for i, value := range values {
+			if value != nil {
+				x := *value + 100
+				newValues[i] = &x
+			}
+		}
+		dem2, err := routinganalysis.NewSyntheticGrid(routinganalysis.DEMMetadata{Source: "owned-only-raster", Date: "2026-10-23", Resolution: 10, Datum: "synthetic_known_vertical_reference", Synthetic: true}, 77.65, 12.95, .001, 2, 6, newValues)
+		if err != nil {
+			t.Fatal(err)
+		}
+		one, err := AnalysisCandidateHandler(workers, coverage, gate, dem)
+		if err != nil {
+			t.Fatal(err)
+		}
+		two, err := AnalysisCandidateHandler(workers, coverage, gate, dem2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var active atomic.Pointer[http.Handler]
+		active.Store(&one)
+		paused, release := make(chan struct{}), make(chan struct{})
+		var releaseOnce sync.Once
+		defer releaseOnce.Do(func() { close(release) })
+		switcher := httptest.NewTLSServer(server.Handler("routing", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			pinned := *active.Load()
+			if r.Header.Get("X-Owned-DEM-Pin") == "yes" {
+				close(paused)
+				select {
+				case <-release:
+				case <-r.Context().Done():
+					return
+				}
+			}
+			pinned.ServeHTTP(w, r)
+		})))
+		defer switcher.Close()
+		held := make(chan []byte, 1)
+		go func() {
+			raw, _ := json.Marshal(body)
+			r, _ := http.NewRequestWithContext(ctx, "POST", switcher.URL+"/api/v1/routes/elevation", bytes.NewReader(raw))
+			r.Header.Set("Content-Type", "application/json")
+			r.Header.Set("X-Owned-DEM-Pin", "yes")
+			response, e := switcher.Client().Do(r)
+			if e != nil {
+				held <- nil
+				return
+			}
+			defer response.Body.Close()
+			raw, _ = io.ReadAll(response.Body)
+			if response.StatusCode != 200 {
+				raw = nil
+			}
+			held <- raw
+		}()
+		select {
+		case <-paused:
+		case <-ctx.Done():
+			t.Fatal("DEMpinbarrier")
+		}
+		active.Store(&two)
+		releaseOnce.Do(func() { close(release) })
+		var old struct {
+			Data routinganalysis.ElevationProfile `json:"data"`
+		}
+		if json.Unmarshal(<-held, &old) != nil || old.Data.DEM.Release != dem.Metadata().Release || old.Data.Samples[0].Elevation == nil || *old.Data.Samples[0].Elevation != 100 {
+			t.Fatal("inflightDEMpinchanged")
+		}
+		newRaw := request(t, switcher, "/api/v1/routes/elevation", body, 200, "")
+		var current struct {
+			Data routinganalysis.ElevationProfile `json:"data"`
+		}
+		if json.Unmarshal(newRaw, &current) != nil || current.Data.DEM.Release != dem2.Metadata().Release || current.Data.ID == old.Data.ID || *current.Data.Samples[0].Elevation != 200 {
+			t.Fatal("newDEMnotused")
+		}
+		body["dem_release"] = dem.Metadata().Release
+		request(t, switcher, "/api/v1/routes/elevation", body, 409, "RELEASE_MISMATCH")
+		delete(body, "dem_release")
+		// Endpoint-exact short polyline makes the independent reverse sample
+		// oracle insensitive to a non-integral spacing remainder.
+		body["geometry"] = [][2]float64{{77.65, 12.95}, {77.651, 12.95}}
+		body["spacing_m"] = 10000
+		forwardRaw := request(t, switcher, "/api/v1/routes/elevation", body, 200, "")
+		body["geometry"] = [][2]float64{{77.651, 12.95}, {77.65, 12.95}}
+		reverseRaw := request(t, switcher, "/api/v1/routes/elevation", body, 200, "")
+		var forward, reverse struct {
+			Data routinganalysis.ElevationProfile `json:"data"`
+		}
+		if json.Unmarshal(forwardRaw, &forward) != nil || json.Unmarshal(reverseRaw, &reverse) != nil || len(forward.Data.Samples) != 2 || len(reverse.Data.Samples) != 2 || forward.Data.ID == reverse.Data.ID || *forward.Data.Ascent != *reverse.Data.Descent || *forward.Data.Descent != *reverse.Data.Ascent {
+			t.Fatal("reverseprofileidentity/ascent")
+		}
+		for i, sample := range forward.Data.Samples {
+			other := reverse.Data.Samples[1-i]
+			if sample.Position != other.Position || *sample.Elevation != *other.Elevation {
+				t.Fatal("reverseposition/value")
+			}
+		}
+		t.Log("ActualsyntheticDEMHTTP metre/feet conversion, datum/void/outside/nointerpolation, in-flight D1 retained across D2activation, staleD1refusal and reversedD2endpoint/ascent identity pass; actualsourceadmission remainsopen")
 		body["dem_release"] = "sha256:" + strings.Repeat("0", 64)
 		request(t, ds, "/api/v1/routes/elevation", body, 409, "RELEASE_MISMATCH")
 	})
@@ -674,20 +853,7 @@ func TestNativeBoundedAnalyses(t *testing.T) {
 			time.Sleep(time.Millisecond * 10)
 		}
 	})
-	control := func(t *testing.T, action string) {
-		t.Helper()
-		if err := os.WriteFile("/results/"+action+".request", []byte("owned-worker-only"), 0600); err != nil {
-			t.Fatal(err)
-		}
-		end := time.Now().Add(20 * time.Second)
-		for time.Now().Before(end) {
-			if _, err := os.Stat("/results/" + action + ".done"); err == nil {
-				return
-			}
-			time.Sleep(20 * time.Millisecond)
-		}
-		t.Fatal("operator control missing", action)
-	}
+
 	run("ActualMatchWorkerStopLeavesOrdinaryAndMatrixIndependent", func(t *testing.T) {
 		control(t, "match-down")
 		request(t, s, "/api/v1/routes/match", map[string]any{"profile": "car", "trace": trace}, 503, "ANALYSIS_UNAVAILABLE")

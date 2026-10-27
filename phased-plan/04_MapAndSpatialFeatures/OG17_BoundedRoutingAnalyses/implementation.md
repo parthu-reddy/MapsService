@@ -210,3 +210,14 @@ Re-read common pitfalls and owning plan/checklist/validation, current prerequisi
 
 
 Verified combined native analysis/control run `evidence/P12/analysis-runs/20261027T081753.278051Z/report.json` passes all19 groups, actual worker stop/restart and90 profile prerequisite. Trace-specific transport cancellation/recovered native match, unsupported422 before native calls and real locked compiler503/independent route/recovery assertions pass. Original full package, Java, source/operator and production gates remain open.
+
+
+## 27 October next100 native analysis follow-up
+
+CP-002/005/006/013/040 applied. Extended existing native groups; no duplicate suite. Current proof evidence/P12/analysis-runs/20261027T125745.426313Z/report.json passes90legality/19analysisgroups andownedcleanup. P12-T019: public-match-saturated and match-down barriers each measured real regional context,map metadata,TileJSON,nonemptyMVT,Postal560001,ordinarycapabilities/directions200; maximum235ms under3000ms peroperation. Existing429/cancellation/deadline/recovery/workerbounds unchanged. Native source/protobuf bytes and fullGo closure retained. Preflight/reviews evidence/acceptance/session/20261027T093122.960964Z; no Java/source/DEM/national/wholeunit/production admission.
+
+## Grouped synthetic elevation and cancellation continuation — 27 October2026
+
+Inprogress. Mandatorypreflight `evidence/acceptance/session/20261027T093122.960964Z/wave-13-analysis-preflight.json` reusesexisting90legality/19nativegroups, exactelevationreference/boundsunitmethods andpublicregionalcanaries whileactualtraceheld/cancelled. Extendexistingnativeelevationgroup with independentm/ft/datum/void/outside/nointerpolation andcontrolledinflightD1→D2/reverseidentity; extendexistingboundstestwith5000samples8MiB/2s andactualcontextcancelafter15samples/zeroescapedpartialprofile,1000vertices/100kmcap. Syntheticimmutablegridsremainexplicit; realDEM/P12-T032staysopen.OwningelevationHTTPdeadline remains2s; no runtimepolicychange. Expected~180seconds, sourcefrozenbeforefreshnativeverificationfollowinghttpapiepoch. CP001/002/005/006/008/013/018/019/023/040. Fullsource/Java/productiongateunchanged.
+
+Groupedelevation/cancellationpassed `evidence/P12/analysis-runs/20261027T145645.473554Z/report.json`: all19nativegroups/90legalitycases/currentunitrace; actualsyntheticDEMm/ft/datum/void/outside/unsupportedinterpolation,D1retainedduringD2activation andreverseD2identity.5000sampleunitallocations~3.98MB,36ms; controlledrealcontextcancelafter15samplesreturnzeropartial; limits1000vertices/100km/5000samplesretained. Actualtracecancel11ms/local3sbound; publicmap/postal/ordinarydirectionscanariesallwithin3s. P12-T033/034/035/036andXC-T025 scopedreceipts. Firstnative145504failureincorrectnew400expectationretained; existingsemantic422TOO_COMPLEXverifiedandonlytestexpectationcorrected. ActualDEM/P12-T032/source/Java/product/productionremainopen.

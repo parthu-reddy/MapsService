@@ -24,6 +24,7 @@ def main():
     runtime = ROOT/'.tools/P08/revisions'/rid
     private = runtime/'private'
     run.mkdir(parents=True)
+    results=run/'results';results.mkdir()
     private.mkdir(parents=True, mode=0o700)
     project = 'maps-area-revisions-'+secrets.token_hex(5)
     label = 'mapsservice.p08.run='+rid
@@ -37,7 +38,7 @@ def main():
     started = client_started = False
     report = dict(run_id=rid, started_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
                   commands=commands, errors=errors, compose_project=project,
-                  scope='Unmounted canonical validated save/replacement/history/archive/restore/export and covers-point domain methods; trusted fixed principals, synthetic coverage, native arm64 Go/emulated amd64 PostGIS. W01/W02 regressions and actual database/process restart. No HTTP or rendered authenticated journey, identity/private overlay, source/India, devices or production acceptance.',
+                  scope='Unmounted canonical validated save/replacement/history/archive/restore/export and covers-point domain methods; trusted fixed principals, synthetic coverage, native arm64 Go/emulated amd64 PostGIS. W01/W02 regressions and actual database/process restart. Narrow unmounted HTTP replacement adapter tested; no rendered authenticated journey, identity/private overlay, source/India, devices or production acceptance.',
                   production_ready=False)
     originals = {p:sha(ROOT/p) for p in ['Self-Hosted Maps Server Prompt.md','maps-deep-research-report.md']}
     inputs=[Path(__file__),ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'cmd/maps-db/main.go',ROOT/'cmd/maps-db/main_test.go']
@@ -60,6 +61,8 @@ def main():
         except subprocess.TimeoutExpired as exc:
             out = exc.stdout.decode() if isinstance(exc.stdout,bytes) else exc.stdout or ''
             err, code = 'Timed out',124
+        except OSError as failure:
+            out,err,code='',json.dumps({'operation':'area_revision_verification','stage':name,'run_id':rid,'error_kind':type(failure).__name__,'errno':failure.errno,'underlying_kind':type(failure.__context__).__name__ if failure.__context__ else 'unknown'}),125
         for password in passwords.values():
             out,err=out.replace(password,'[REDACTED]'),err.replace(password,'[REDACTED]')
         (run/(name+'.stdout')).write_text(out)
@@ -91,7 +94,7 @@ def main():
         (runtime/'compose.env').write_text('MAPS_RUNTIME_DIR='+str(runtime)+'\nMAPS_POSTGIS_IMAGE='+pins['postgis']+'\n')
         cross_env=env
         env=dict(env,CGO_ENABLED='1',GOOS='darwin',GOARCH='arm64')
-        call('unit-contracts',[go,'test','-race','-count=1','-v','./internal/areas'],timeout=60)
+        call('unit-contracts',[go,'test','-race','-count=1','-timeout=45s','-v','./internal/areas'],timeout=180)
         env=cross_env
         call('build-integration',[go,'test','-tags','integration','-c','-o',str(runtime/'areas.test'),'./internal/areas'],timeout=120)
         call('build-cli',[go,'build','-trimpath','-buildvcs=false','-o',str(runtime/'maps-db'),'./cmd/maps-db'],timeout=120)
@@ -102,7 +105,7 @@ def main():
         client_image=json.loads((ROOT/'config/technology/P02-candidates.json').read_text())['images']['valhalla']['platforms']['linux/arm64']
         report['client_image_pin']=client_image
         client_started=True
-        _,code=call('native-integration',['docker','run','--name',client,'--label',label,'--network',project+'_data','--platform','linux/arm64','--memory','256m','--cpus','1','--pids-limit','96','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--env','MAPS_DATABASE_FIXTURE=owned-disposable','--mount','type=bind,src='+str(runtime/'areas.test')+',dst=/areas.test,readonly','--mount','type=bind,src='+str(runtime/'maps-db')+',dst=/maps-db,readonly','--mount','type=bind,src='+str(private)+',dst=/secrets,readonly','--mount','type=bind,src='+str(ROOT/'tests/fixtures/areas')+',dst=/fixtures,readonly',client_image,'/bin/sh','-c','/areas.test -test.v -test.run ^TestNativeAreas$ -test.timeout 115s && /areas.test -test.v -test.run ^TestNativeAreaGeometry$ -test.timeout 115s && /areas.test -test.v -test.run ^TestNativeAreaRevisions$ -test.timeout 125s'],required=False,timeout=385)
+        _,code=call('native-integration',['docker','run','--name',client,'--label',label,'--mount','type=bind,src='+str(results)+',dst=/results','--network',project+'_data','--platform','linux/arm64','--memory','256m','--cpus','1','--pids-limit','96','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--env','MAPS_DATABASE_FIXTURE=owned-disposable','--mount','type=bind,src='+str(runtime/'areas.test')+',dst=/areas.test,readonly','--mount','type=bind,src='+str(runtime/'maps-db')+',dst=/maps-db,readonly','--mount','type=bind,src='+str(private)+',dst=/secrets,readonly','--mount','type=bind,src='+str(ROOT/'tests/fixtures/areas')+',dst=/fixtures,readonly',client_image,'/bin/sh','-c','/areas.test -test.v -test.run ^TestNativeAreas$ -test.timeout 115s && /areas.test -test.v -test.run ^TestNativeAreaGeometry$ -test.timeout 115s && /areas.test -test.v -test.run ^TestNativeAreaRevisions$ -test.timeout 125s'],required=False,timeout=385)
         call('client-bounds-and-exit',['docker','inspect','--format','{{json .State}} memory={{.HostConfig.Memory}} cpus={{.HostConfig.NanoCpus}} pids={{.HostConfig.PidsLimit}}',client],required=False)
         if code:
             raise RuntimeError('Native integration failed; first attempt retained')

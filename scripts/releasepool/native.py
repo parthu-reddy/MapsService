@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Actual retained native G1/G2 engines behind bounded whole-release leases."""
 from pathlib import Path
-import datetime as dt,hashlib,json,os,secrets,subprocess,sys
+import datetime as dt,hashlib,json,os,secrets,subprocess,sys,shutil
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'scripts/dev'))
 from owned_process import run as owned_run,install_cancellation
@@ -10,8 +10,11 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
  rid=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');out=ROOT/'evidence/P13/pool-native'/rid;out.mkdir(parents=True);runtime=ROOT/'.tools/P13/pool-native'/rid;runtime.mkdir(parents=True)
  report=dict(status='running',commands=[],errors=[],started_at_utc=dt.datetime.now(dt.timezone.utc).isoformat(),scope='Actual pinned Valhalla G1/G2 graph/readiness/routes behind whole-set leases; synthetic registry/tile/search adapters. Native source admission and complete cross-service production integration remain open.',production_ready=False)
- env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
+ env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS='2',GOFLAGS='-mod=readonly -p=2',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
  files=[Path(__file__),ROOT/'scripts/dev/owned_process.py',ROOT/'go.mod',ROOT/'go.sum',ROOT/'config/technology/P02-candidates.json']+[p for folder in ['internal/releasepool','internal/releases','internal/routinggraph'] for p in (ROOT/folder).glob('*.go')]
+ sys.path.insert(0,str(ROOT/'scripts/testing'))
+ from go_closure import project_inputs
+ files=sorted(set(files+project_inputs(ROOT,ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go',env,['./internal/releasepool'],report)))
  inputs={str(p.relative_to(ROOT)):sha(p) for p in files};report['inputs_sha256']=inputs
  for n in inputs:
   p=out/'inputs'/(n+'.snapshot');p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes((ROOT/n).read_bytes())
@@ -24,11 +27,20 @@ def main():
  try:
   p=call('local-docker',['docker','context','inspect','--format','{{.Endpoints.docker.Host}}'])
   if not p.stdout.strip().startswith('unix://') or os.environ.get('DOCKER_HOST') or os.environ.get('DOCKER_CONTEXT'):raise ValueError('Local Unix Docker context required')
-  before=call('preexisting',['docker','ps','--all','--quiet','--no-trunc']).stdout.splitlines()
+  preexisting_ids=call('preexisting',['docker','ps','--all','--quiet','--no-trunc']).stdout.splitlines()
   proof=json.loads((ROOT/'evidence/P09/P09-W01/manifest.json').read_text())
   raw=json.loads((ROOT/'evidence/P09/graph-runs/20261020T124650.910042Z/report.json').read_text());graphs=ROOT/raw['runtime_directory'];image=raw['engine_image']
   for n,h in raw['candidate_files_sha256'].items():
    if sha(graphs/n)!=h:raise ValueError('Retained native graph drift '+n)
+   inputs[str((graphs/n).relative_to(ROOT))]=h
+   snapshot=out/'inputs'/(str((graphs/n).relative_to(ROOT))+'.snapshot');snapshot.parent.mkdir(parents=True,exist_ok=True);snapshot.write_bytes((graphs/n).read_bytes())
+  corrupt=out/'fixtures';corrupt.mkdir();faults=[]
+  for kind in ['graph','source']:
+   copied=corrupt/('corrupt-'+kind);shutil.copytree(graphs/'g2',copied)
+   target=next(copied.rglob('*.gph')) if kind=='graph' else copied/'source.osm'
+   original_sha256=sha(target);data=bytearray(target.read_bytes());data[0]^=1;target.chmod(0o644);target.write_bytes(data);target.chmod(0o444)
+   faults.append(dict(kind=kind,path=str(target.relative_to(out)),before_sha256=original_sha256,after_sha256=sha(target)))
+  (out/'corruption.json').write_text(json.dumps(faults,indent=2)+'\n')
   report['native_graph_files_sha256']=raw['candidate_files_sha256'];report['graph_runtime_directory']=str(graphs.relative_to(ROOT));report['engine_image']=image
   call('unit-race',[go,'test','-race','-count=1','-timeout=45s','-v','./internal/releasepool','./internal/releases'])
   call('build-native',[go,'test','-tags','integration','-c','-o',runtime/'pools.test','./internal/releasepool'],custom=dict(env,CGO_ENABLED='0',GOOS='linux',GOARCH='arm64'))
@@ -37,11 +49,11 @@ def main():
   for name in ['g1','g2']:
    container=prefix+'-'+name;owned.append(('container',container));call('start-'+name,['docker','run','--detach','--name',container,'--label',label,'--network',network,'--platform','linux/arm64','--pull','never','--memory','512m','--memory-swap','512m','--cpus','1','--pids-limit','128','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--tmpfs','/tmp:rw,size=32m','--mount','type=bind,src='+str(graphs/name)+',dst=/data,readonly',image,'valhalla_service','/data/valhalla.json','1'])
   name=prefix+'-client';owned.append(('container',name))
-  call('native-chains',['docker','run','--name',name,'--label',label,'--network',network,'--platform','linux/arm64','--pull','never','--memory','256m','--memory-swap','256m','--cpus','1','--pids-limit','96','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--env','MAPS_POOL_FIXTURE=owned-disposable','--env','MAPS_GRAPH_PREFIX='+prefix,'--mount','type=bind,src='+str(graphs)+',dst=/fixtures,readonly','--mount','type=bind,src='+str(runtime/'pools.test')+',dst=/pools.test,readonly',image,'/pools.test','-test.v','-test.run','^TestNativePoolGraphChains$','-test.timeout','40s'],timeout=55)
+  call('native-chains',['docker','run','--name',name,'--label',label,'--network',network,'--platform','linux/arm64','--pull','never','--memory','256m','--memory-swap','256m','--cpus','1','--pids-limit','96','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--env','MAPS_POOL_FIXTURE=owned-disposable','--env','MAPS_GRAPH_PREFIX='+prefix,'--mount','type=bind,src='+str(graphs)+',dst=/fixtures,readonly','--mount','type=bind,src='+str(corrupt)+',dst=/corruption,readonly','--mount','type=bind,src='+str(runtime/'pools.test')+',dst=/pools.test,readonly',image,'/pools.test','-test.v','-test.run','^TestNativePoolGraphChains$','-test.timeout','40s'],timeout=55)
   if '--- PASS: TestNativePoolGraphChains (' not in (out/'native-chains.stdout').read_text():raise ValueError('Native graph inventory missing')
   for _,name in owned[1:]:call('bounds-'+name,['docker','inspect','--format','{{json .State}} memory={{.HostConfig.Memory}} cpus={{.HostConfig.NanoCpus}} pids={{.HostConfig.PidsLimit}}',name])
   after=call('preexisting-after',['docker','ps','--all','--quiet','--no-trunc']).stdout.splitlines()
-  if not set(before)<=set(after):raise ValueError('Preexisting container missing')
+  if not set(preexisting_ids)<=set(after):raise ValueError('Preexisting container missing')
   report.update(status='passed',native_graph_chains_passed=True,preexisting_containers_preserved=True)
  except Exception as e:report['errors'].append(type(e).__name__+': '+str(e));report['status']='failed'
  finally:

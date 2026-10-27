@@ -660,7 +660,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p02-t022"></a>
 ### P02-T022 — ADR lock waits for essential failed experiments
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P02. **Work:** P02-W07. **Coverage:** R01, R25, R37, U05, U23, U35, U39, U47.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P02/scenarios/P02-T022/manifest.json). **Category:** negative. **Stable milestone:** P02. **Work:** P02-W07. **Coverage:** R01, R25, R37, U05, U23, U35, U39, U47.
 
 **Preconditions**
 

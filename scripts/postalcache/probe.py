@@ -28,7 +28,7 @@ def main():
     run.mkdir(parents=True);private.mkdir(parents=True,mode=0o700);fixtures.mkdir();results.mkdir()
     project='maps-postal-cache-'+secrets.token_hex(5);client=project+'-client'
     passwords={k:secrets.token_hex(32) for k in ['operator','spatial','cache']}
-    env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly',
+    env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS='2',GOFLAGS='-mod=readonly -p=2',
              GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
     for k in list(env):
         if k.startswith(('MAPS_','COMPOSE_')):env.pop(k)
@@ -39,7 +39,13 @@ def main():
     for d in ['internal/postal','internal/spatial','internal/ingestion','internal/platform/database','internal/platform/httpapi','internal/platform/server','internal/platform/readiness','cmd/maps-spatial']:
         paths += [p for p in (ROOT/d).rglob('*') if p.suffix in {'.go','.sql'}]
     paths += [ROOT/'docs/development/POSTAL-API.md', ROOT/'contracts/openapi/maps-v1.json',ROOT/'scripts/postal/check_contract.mjs',ROOT/'deploy/cache-health.sh',ROOT/'apps/web/package-lock.json', *list((ROOT/'tests/fixtures/postal').glob('*.json'))]
+    sys.path.insert(0,str(ROOT/'scripts/testing'))
+    from go_closure import project_inputs
+    paths=sorted(set(paths+project_inputs(ROOT,go,env,['./internal/postal','./cmd/maps-spatial'],report)))
     report['inputs_sha256']={str(p.relative_to(ROOT)):sha(p) for p in paths}
+    for source in paths:
+        if source.suffix=='.go':
+            snapshot=run/'inputs'/(str(source.relative_to(ROOT))+'.snapshot');snapshot.parent.mkdir(parents=True,exist_ok=True);snapshot.write_bytes(source.read_bytes())
     sources={p:sha(ROOT/p) for p in ['Self-Hosted Maps Server Prompt.md','maps-deep-research-report.md']}
     started=client_started=False
     def call(name,args,required=True,timeout=120,custom_env=None):

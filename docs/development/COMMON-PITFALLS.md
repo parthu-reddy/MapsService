@@ -72,6 +72,8 @@ from prevention that still depends on following the instructions.
 
 ## CP-001: Isolate the boundary being tested
 
+**Area publicfixture recurrence,27October2026:** validatedgeometrydidnotgrantpublication; predecessor0013SQLguardblocksallarea publication untiltheowningworkflowexists (`evidence/P08/revision-runs/20261027T144537.587504Z/report.json`). Do notinjectpublicstateorbypasstheguardtoforceP08-T029preconditions. Keepthatscenarioopen; actualprivateHTTPcovers/ACLslicepasses `20261027T144721.136989Z`. InspectowningSQLanddocumentedpublicationgapbeforepreparingpublicfixtures.
+
 **OG23 profile-isolation recurrence, 27 October 2026:** the prior limit test left sixteen approved bicycle rules on another graph, so new independent engine isolation correctly failed graph compatibility. Run that independent case before saturation, retaining all limit/graph assertions and first failure `evidence/P10/typed-control-runs/20261027T074809.699762Z/report.json`. An uncontrolled truck already took the high-clearance bypass; freeze actual separate profile baselines and compare exact native requests before/after car-only approval. The final26-case proof is `20261027T075129.988020Z`; no clearance or profile rule is relaxed.
 
 
@@ -1880,6 +1882,8 @@ acceptance.
 
 ## CP-023: Log actionable safe failure context
 
+**Postal retained-pin fixture recurrence,27October2026:** a new TLSdispatcher called thedomainHandler directly, omittingsharedserver.Handler requestcorrelation. Nativechecks passed but strictOpenAPI guard correctlyrefusedemptyrequest_id (`evidence/P07/cache-runs/20261027T143950.495029Z/report.json`). Wrapfixture ingress withsharedserver.Handler; preserveallresponse/schema/requestID assertions. Current16nativegroups/88HTTPobservationspass `20261027T144128.194947Z`.
+
 **Regional startup recurrence, 26 October 2026:** a broad graph-stage failure hid
 a specific pedestrian alternate edge-walk failure. Refined mode/canary stages and
 safe classifications identified it; the retained primary route/trace agree at
@@ -2253,6 +2257,18 @@ The unchanged native assertions remain mandatory in the final separate rerun.
 
 ## CP-033: Release completed test resources and scratch
 
+**Evidence growth recurrence, 27 October 2026:** phone-preview-checks grew to
+28.71 GiB logical, with 19.80 GiB modified today. The recorder stores response
+bodies as both text/base64 and report attachments produce further copies.
+Preserve required original evidence; use exact-byte APFS sharing and the
+existing guarded cache policy instead of deleting directories by size. The
+user-requested pass recovers an observed 15.82 GiB, verifies all 989 target
+hashes/separate inodes, 25 originals and 355 unchanged canonical manifests.
+Real test activity defers further retirement; metadata/open-file refusals stay.
+Evidence: `evidence/maintenance/storage-growth-review/20261027T135027.615123Z/`.
+Future recorder storage changes must retain every unique response/header/hash
+and failure observation and verify readers before changing the evidence format.
+
 **Independent-client recurrence,27October2026:** the older runner used raw subprocess waits without a TERM handler. It now reuses owned_process supervision and full Go input closure. Actual TERM at the Chromium barrier removes both owned Martin containers and every recorded host listener while preserving pre-existing containers: `evidence/P06/independent-cancellation/20261027T094433.643269Z/report.json`. The expected failed child remains retained; it is not feature acceptance. Fresh normal-path verification is separate.
 
 **Successful-build retirement, 27 October 2026:** the user requested deletion
@@ -2516,3 +2532,19 @@ refused Go race before browser execution. Retain
 `evidence/P08/editor-browser-runs/20261027T115419.732361Z/report.json`.
 The saved-area runner now selects host execution explicitly for either browser
 child, independently of log labels. No test bound or browser assertion is removed.
+
+
+**CP-014 recurrence, 27 October2026:** a new regional POI assertion read Playwright response.json after awaiting the button action. Android lost the volatile response body even though actual rendering/source lookup succeeded. Retain phone-preview-checks/20261027T124453.802439Z; reuse the existing workspace immediate isolated-forwarder raw-body recorder and settleAudit, rather than rereading browser response bodies. Five-profile124809 passes.
+
+**CP-002/012 observation, 27 October2026:** viewport-specific starting zoom and unfinished animations made a test assume a POI label was rendered. Wait for actual camera zoom after each ordinary control, then inspect real rendered membership; preserve first failures123743/123941/124214. Repeated identical location messages also failed to distinguish invocations: clear old status and require enabled controls per fixture variant. Location125326 passes all five profiles; no application state is injected.
+
+
+**CP-013 fixture-ownership recurrence, 27 October2026:** the new native PATCH observation wrote to a guessed /results path while the area revision runner had no output mount. First130620failed after actual428; subsequent stateful tests cascaded. The owner now creates/mounts its ownresults directory. Real lock-test transactions also deferrollback before assertions, preventing a failed assertion from retaining its lock into later tests. Current131926passes native/restart.
+
+**CP-023 timeout-cause recurrence, 27 October2026:** a real rowlock deadline reached the area replacement transport as maskedauthority unavailable; first130837returned503. The boundary now uses its observed requestcontextdeadline to return504AREA_TIMEOUT and safe area_revision_write correlation/stage diagnostics. Current131926proves exact priorrevision/document/history/audit/outbox unchanged. Addeddiagnosticcoverage initially retained a stale29-linecount; update complete28-stage/30-linematrix, retainfirstfailure and passing batch07-http-race. No rawSQL/geometry/identity/errorstring addedtologs.
+
+**CP-008 build-budget observation, 27 October2026:** after audited disposablecachecleanup, the area unit wrapper ended61.8s with PermissionError during processsupervision. ExactOScauseunknown; no lingeringownedGo child found. Retain131624. Separate boundedcoldcompileallowance180s from explicitGo test-runtime45s and unchanged5s geometryrequestlimits; newOSErrorreceipts record safename/errno/underlyingexceptionclass. Current131926passes; no relaxed productdeadline or hostcapacityclaim.
+
+
+### Native continuation — 27 October2026
+CP-013 recurrence, OG07,27October2026: corruption helper reused before for checksum, overwriting Docker inventory. Native assertions passed but preservation refused (pool-native/20261027T152913.903420Z). Actual inventory proves all5 prior IDs remained. Separate preexisting_ids/original_sha256 locals retain strict subset guard; fresh153527 passes. No unrelated removal inferred.

@@ -82,6 +82,45 @@ func TestNativePoolGraphChains(t *testing.T) {
 		b["graph"] = v
 		// Actual readiness/route probes take their bounded native deadline.
 		m.requestLimit = 15 * time.Second
+		if i == 1 {
+			for _, kind := range []string{"graph", "source"} {
+				badRoot, err := os.OpenRoot("/corruption/corrupt-" + kind)
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer badRoot.Close()
+				badBackends := adapters(ss[i], nil)
+				badGraph := v
+				badGraph.Probe = func(check context.Context) error {
+					badPool, e := routinggraph.New(check, badRoot, transport.URL)
+					if e != nil {
+						return e
+					}
+					defer badPool.Close()
+					l, e := badPool.Pin("")
+					if e != nil {
+						return e
+					}
+					_, e = l.Check(check)
+					return e
+				}
+				badBackends["graph"] = badGraph
+				if err := m.Warm(ctx, ss[i].SHA256, badBackends); err == nil {
+					t.Fatal("corrupt candidate warmed", kind)
+				}
+				old, e := m.Acquire(ctx, "")
+				if e != nil || old.Snapshot().SHA256 != ss[0].SHA256 {
+					t.Fatal("corruption replaced active", kind, e)
+				}
+				old.Close()
+			}
+			outage.Store(true)
+			if err := m.Warm(ctx, ss[i].SHA256, b); err == nil {
+				t.Fatal("bad native readiness canary accepted")
+			}
+			outage.Store(false)
+			t.Log("Ownedactualgraph/sourcebytecorruptionandactual503readinesscanaryrefusedbeforewarm; verifiedG1remainsactive")
+		}
 		if err = m.Warm(ctx, ss[i].SHA256, b); err != nil {
 			t.Fatal(name, err)
 		}
@@ -135,4 +174,24 @@ func TestNativePoolGraphChains(t *testing.T) {
 	if recovered := get(t, h, "/v1/context"); recovered.Code != 200 || !strings.Contains(recovered.Body.String(), ss[1].SHA256) {
 		t.Fatal("native recovery changed release", recovered.Code, recovered.Body.String())
 	}
+	outages[1].Store(true)
+	rollbackStarted := time.Now()
+	r.publish(ss[0].SHA256)
+	if current := get(t, h, "/v1/context"); current.Code != 200 || !strings.Contains(current.Body.String(), ss[0].SHA256) {
+		t.Fatal("rollback context unavailable", current.Code)
+	}
+	if route := get(t, h, "/v1/sets/"+ss[0].SHA256+"/graph/route"); route.Code != 200 || !strings.Contains(route.Body.String(), expected.GraphRelease) {
+		t.Fatal("rollback native journey unavailable", route.Code)
+	}
+	for _, service := range []string{"tiles", "search"} {
+		if result := get(t, h, "/v1/sets/"+ss[0].SHA256+"/"+service+"/probe"); result.Code != 200 || !strings.Contains(result.Body.String(), ss[0].Manifest.Name) {
+			t.Fatal("rollback protocol context mixed", service, result.Code)
+		}
+	}
+	if time.Since(rollbackStarted) > 3*time.Second {
+		t.Fatal("rollback local3sbudget exceeded")
+	}
+	t.Logf("NativeG2canary/outage→verifiedG1rollback elapsed_ms=%d budget_ms=3000; actualgraphroute andsynthetictile/searchprotocolcontextsallG1", time.Since(rollbackStarted).Milliseconds())
+	outages[1].Store(false)
+	r.publish(ss[1].SHA256)
 }

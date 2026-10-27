@@ -1,6 +1,16 @@
 # Implementation progress
 
-**27 October2026 — next100 continuation in progress:** 29 additional reviewed procedure receipts; 268 scoped passes/239 unfinished of507 active core. Target100additional from239baseline. Current bounded routing, source-negative and canonical area workflow verification is continuing. Evidence: `evidence/acceptance/session/20261027T093122.960964Z`. Java/source/operator and whole-unit/production gates remain open.
+**27 October 2026 — later storage-growth cleanup:** recovered an observed
+15.82 GiB (7.61 to 23.43 GiB free during the pass) by deleting unreferenced
+cache entries and sharing 989 exact duplicate generated/evidence files. All
+989 target hashes, 25 original datasets and 355 canonical manifests verify;
+pre-existing containers and map remain. Phone-preview-checks explains most new
+growth (19.80 GiB modified today); its recorder remains unchanged. Additional
+66 old build files are audited but removal defers for real test work. Later
+concurrent writes can change free space. No acceptance status changes.
+Receipt: `evidence/maintenance/storage-growth-review/20261027T135027.615123Z/`.
+
+**27 October2026 — next100 continuation in progress:** 84 additional reviewed procedure receipts; 323 scoped passes/184 unfinished of507 active core. Target100additional from239baseline. Current bounded routing, source-negative and canonical area workflow verification is continuing. Evidence: `evidence/acceptance/session/20261027T093122.960964Z`. Java/source/operator and whole-unit/production gates remain open.
 
 **27 October 2026 — user-requested storage retirement:** removed 1,386 old
 successful generated executables outside current canonical/active references

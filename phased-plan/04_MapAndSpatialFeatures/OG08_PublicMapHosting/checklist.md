@@ -49,7 +49,7 @@ is claimed by this scheduling amendment.
 - [x] `P06-T016` — Missing glyph or sprite shows explicit recoverable failure; execute all variants.
 - [ ] `P06-T017` — Terrain and imagery capability state is truthful; execute all variants.
 - [ ] `P06-T020` — Equivalent filter order produces equivalent cache identity; execute all variants.
-- [ ] `P06-T032` — Archive outage and corrupt candidate do not mutate active bytes; execute all variants.
+- [x] `P06-T032` — Archive outage and corrupt candidate do not mutate active bytes; execute all variants.
 
 ## Participating scenarios
 

@@ -6,8 +6,10 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"io"
 	"mapsservice.local/maps/internal/access"
@@ -15,11 +17,39 @@ import (
 	"mapsservice.local/maps/internal/metadata"
 	"net/http"
 	"net/http/httptest"
+	"runtime"
 	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
 )
+
+// Count calls without retaining SQL text, parameters or private document bytes.
+type enrichmentCounter struct {
+	pool  *pgxpool.Pool
+	calls int
+}
+type enrichmentCountedTx struct {
+	pgx.Tx
+	owner *enrichmentCounter
+}
+
+func (c *enrichmentCounter) Begin(ctx context.Context) (pgx.Tx, error) {
+	tx, err := c.pool.Begin(ctx)
+	return enrichmentCountedTx{tx, c}, err
+}
+func (t enrichmentCountedTx) Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error) {
+	t.owner.calls++
+	return t.Tx.Query(ctx, sql, args...)
+}
+func (t enrichmentCountedTx) QueryRow(ctx context.Context, sql string, args ...any) pgx.Row {
+	t.owner.calls++
+	return t.Tx.QueryRow(ctx, sql, args...)
+}
+func (t enrichmentCountedTx) Exec(ctx context.Context, sql string, args ...any) (pgconn.CommandTag, error) {
+	t.owner.calls++
+	return t.Tx.Exec(ctx, sql, args...)
+}
 
 func runEnrichment(t *testing.T, ctx context.Context, s Store, admin *pgx.Conn, pool *pgxpool.Pool, a, b fixtureIdentity) {
 	at := time.Date(2026, 10, 21, 12, 0, 0, 0, time.UTC)
@@ -127,6 +157,102 @@ func runEnrichment(t *testing.T, ctx context.Context, s Store, admin *pgx.Conn, 
 		if _, e = s.Enrich(ctx, nil, path(c, tooMany...), at, ""); e != ErrComplex {
 			t.Fatal("path cap", e)
 		}
+		// Retain the repeated-traversal oracle above and separately exercise
+		// distinct connected edges so query fan-out cannot hide behind repeats.
+		road, e := NewStore(pool, nil).CreateRoad(ctx, a, "enrichment-many-road", "Owned 128-edge chain")
+		if e != nil {
+			t.Fatal(e)
+		}
+		doc := CatalogDocument{Schema: 1, Graph: "enrichment-many-graph", Profile: "enrichment-many-profile", SourceSHA256: strings.Repeat("b", 64)}
+		many := []Span{}
+		for i := 0; i < MaxSpans; i++ {
+			id := fmt.Sprint(10000 + i)
+			doc.Edges = append(doc.Edges, Edge{ID: id, Segment: fmt.Sprintf("chain-%d", i), RoadID: road.ResourceID, Forward: true, Carriageway: "owned", Geometry: [2]Point{{77 + float64(i)/10000, 12}, {77 + float64(i+1)/10000, 12}}, Nodes: [2]string{fmt.Sprint(i + 1), fmt.Sprint(i + 2)}})
+			many = append(many, Span{id, 0, FractionScale})
+		}
+		catalog := mustCatalog(t, doc)
+		if _, e := admin.Exec(ctx, `INSERT INTO routing.road_graph_catalogs(graph_release,profile_release,catalog_sha256,canonical_document) VALUES($1,$2,$3,$4)`, doc.Graph, doc.Profile, catalog.Hash(), catalog.JSON()); e != nil {
+			t.Fatal(e)
+		}
+		store := NewStore(pool, catalog)
+		selected, e := store.CreateSection(ctx, a, "enrichment-many-section", resolve(t, catalog, request(catalog, many...)))
+		if e != nil {
+			t.Fatal(e)
+		}
+		for i := 0; i < 22; i++ {
+			d, e := metadata.DecodeRecord(strings.NewReader(fmt.Sprintf(`{"schema_version":1,"subject_kind":"road_section","subject_id":%q,"subject_revision":"1","attributes":{"owned_index":%d,"exact":0.123456789012345678901}}`, selected.ResourceID, i)))
+			if e != nil {
+				t.Fatal(e)
+			}
+			r, e := store.PutMetadata(ctx, a, "", fmt.Sprintf("enrichment-many-record-%02d", i), 0, d)
+			if e != nil {
+				t.Fatal(e)
+			}
+			if _, e := store.PublishMetadata(ctx, a, r.ResourceID, fmt.Sprintf("enrichment-many-publish-%02d", i), r.Revision, true); e != nil {
+				t.Fatal(e)
+			}
+		}
+		counter := &enrichmentCounter{pool: pool}
+		measured := NewStore(counter, catalog)
+		if _, e := measured.Enrich(ctx, nil, path(catalog, many[0]), at, ""); e != nil {
+			t.Fatal(e)
+		}
+		oneEdgeCalls := counter.calls
+		counter.calls = 0
+		var memBefore, memAfter runtime.MemStats
+		runtime.ReadMemStats(&memBefore)
+		started = time.Now()
+		first, e := measured.Enrich(ctx, nil, path(catalog, many...), at, "")
+		encoded, _ := json.Marshal(first)
+		duration = time.Since(started)
+		runtime.ReadMemStats(&memAfter)
+		allocation := memAfter.TotalAlloc - memBefore.TotalAlloc
+		if e != nil || len(first.Items) != 20 || !first.Truncated || first.NextAfter == "" || len(encoded) > metadata.EnrichmentBytes || counter.calls != oneEdgeCalls || counter.calls > 8 || duration > 5*time.Second || allocation > 32<<20 {
+			t.Fatal("distinct-edge budget", e, len(first.Items), len(encoded), counter.calls, oneEdgeCalls, duration, allocation)
+		}
+		seen := map[string]bool{}
+		for _, item := range first.Items {
+			if len(item.Matches) != MaxSpans {
+				t.Fatal("distinct intervals lost")
+			}
+			for i, match := range item.Matches {
+				if match.EdgeID != many[i].EdgeID || match.Sequence != i {
+					t.Fatal("distinct path order changed")
+				}
+			}
+			seen[item.ID] = true
+		}
+		second, e := measured.Enrich(ctx, nil, path(catalog, many...), at, first.NextAfter)
+		if e != nil || len(second.Items) != 2 || second.Truncated {
+			t.Fatal("distinct continuation", e)
+		}
+		for _, item := range second.Items {
+			if seen[item.ID] {
+				t.Fatal("duplicate page item")
+			}
+		}
+		lock, e := admin.Begin(ctx)
+		if e != nil {
+			t.Fatal(e)
+		}
+		defer lock.Rollback(ctx)
+		if _, e := lock.Exec(ctx, `LOCK TABLE routing.metadata_revisions IN ACCESS EXCLUSIVE MODE`); e != nil {
+			t.Fatal(e)
+		}
+		short, cancel := context.WithTimeout(ctx, 100*time.Millisecond)
+		_, cancelled := measured.Enrich(short, nil, path(catalog, many...), at, "")
+		cancel()
+		_ = lock.Rollback(ctx)
+		if cancelled == nil {
+			t.Fatal("distinct metadata cancellation ignored")
+		}
+		if _, e := measured.Enrich(ctx, nil, path(catalog, many...), at, ""); e != nil {
+			t.Fatal("distinct cancellation recovery", e)
+		}
+		if pool.Stat().AcquiredConns() != 0 {
+			t.Fatal("distinct pool leak")
+		}
+		t.Logf("128 distinct connected edges; 22 records; pages20+2; calls per page=%d equal one-edge=%d; first-page bytes=%d elapsed=%s allocated=%d; adopted budgets5s/262144bytes/32MiB allocations, fixture cgroup256MiB; actual100ms cancellation and recovery", oneEdgeCalls, oneEdgeCalls, len(encoded), duration, allocation)
 	})
 	t.Run("EnrichmentWithdrawalCorrectionAndCurrentPublisher", func(t *testing.T) {
 		r := records[0]
@@ -296,6 +422,47 @@ func runEnrichment(t *testing.T, ctx context.Context, s Store, admin *pgx.Conn, 
 			return nil
 		}
 		from, to := "2026-10-21T00:00:00Z", "2026-10-22T00:00:00Z"
+		// The two source road resources deliberately share "Market Road".
+		// Whole-road scope enumerates the durable group's physical segments;
+		// neither the other nearby group nor crossing bridge can inherit it.
+		wholeRequest := request(c, Span{bigEdge, 0, FractionScale}, Span{"3", 0, FractionScale}, Span{"6", FractionScale, 0})
+		wholeRequest.Scope = "whole_road"
+		wholeRequest.Direction = "both"
+		whole := publish("scope-whole-durable", wholeRequest, `{"scope":"whole durable road"}`, "whole-group-oracle", from, to)
+		for _, tc := range []struct {
+			span Span
+			want bool
+		}{{Span{bigEdge, 0, FractionScale}, true}, {Span{"3", 0, FractionScale}, true}, {Span{"6", FractionScale, 0}, true}, {Span{"5", 0, FractionScale}, false}, {Span{"7", 0, FractionScale}, false}} {
+			if (find(path(c, tc.span), whole.ResourceID) != nil) != tc.want {
+				t.Fatal("same-name whole-road leakage", tc.span)
+			}
+		}
+		uncertain := request(c, Span{bigEdge, 250000, 750000})
+		uncertain.Method = "noisy_trace"
+		uncertain.Confidence = 999
+		candidate, e := c.Resolve(uncertain)
+		if e != nil || candidate.State() != "review_required" {
+			t.Fatal("ambiguous trace autoapproved", e)
+		}
+		selected, e := s.CreateSection(ctx, a, "scope-ambiguous-private", candidate)
+		if e != nil {
+			t.Fatal(e)
+		}
+		raw, e := metadata.DecodeRecord(bytes.NewBufferString(fmt.Sprintf(`{"schema_version":1,"subject_kind":"road_section","subject_id":%q,"subject_revision":"1","attributes":{"ambiguous_note":"must not publish"}}`, selected.ResourceID)))
+		if e != nil {
+			t.Fatal(e)
+		}
+		if _, e = s.PutMetadata(ctx, a, "", "scope-ambiguous-record", 0, raw); !errors.Is(e, ErrReview) {
+			t.Fatal("unreviewed binding became publishable", e)
+		}
+		private, e := s.ReadSection(ctx, a, selected.ResourceID, 1)
+		if e != nil || private.Selection.State() != "review_required" || !bytes.Contains(private.Selection.JSON(), []byte(`"confidence_permille":999`)) || !bytes.Contains(private.Selection.JSON(), []byte(`"anchors"`)) {
+			t.Fatal("ambiguous provenance lost", e)
+		}
+		if matches, e := c.Match(candidate, path(c, Span{bigEdge, 0, FractionScale})); !errors.Is(e, ErrReview) || len(matches) != 0 {
+			t.Fatal("ambiguous candidate exact match", e)
+		}
+
 		req := request(c, Span{bigEdge, 250000, 750000})
 		partial := publish("scope-partial-exact", req, `{"scope":"partial"}`, "partial-oracle", from, to)
 		for _, test := range []struct {

@@ -385,6 +385,12 @@ func TestNativeDirections(t *testing.T) {
 		set := request(t, []routinggraph.Point{{Lon: 77.602, Lat: 13.11}, {Lon: 77.638, Lat: 13.11}}, "car", 200)
 		enrichment.verify(t, ctx, set)
 		saved.verify(t, ctx, set)
+		partial := request(t, []routinggraph.Point{{Lon: 77.602, Lat: 13.11}, {Lon: 77.608, Lat: 13.11}}, "car", 200)
+		changed := request(t, []routinggraph.Point{{Lon: 77.592, Lat: 12.97}, {Lon: 77.596, Lat: 12.97}, {Lon: 77.604, Lat: 12.97}, {Lon: 77.596, Lat: 12.97}, {Lon: 77.608, Lat: 12.97}}, "bicycle", 200)
+		saved.verifyScope(t, ctx, set, partial, changed)
+		enrichment.verifyDescriptiveIsolation(t, ctx, func() DirectionSet {
+			return request(t, []routinggraph.Point{{Lon: 77.602, Lat: 13.11}, {Lon: 77.638, Lat: 13.11}}, "car", 200)
+		})
 	})
 	data, _ = json.MarshalIndent(rows, "", "  ")
 	_ = os.WriteFile("/results/directions.json", data, 0600)

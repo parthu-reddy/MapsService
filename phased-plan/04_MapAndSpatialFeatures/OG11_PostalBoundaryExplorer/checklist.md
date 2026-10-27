@@ -51,7 +51,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P07-T016` — Recomputation is deterministic and duplicate-free; execute all variants.
 - [x] `P07-T017` — Warm cold and cache-down answers are semantically equal; execute all variants.
 - [x] `P07-T018` — Postal and adjacency release mismatch cannot be cached as current; execute all variants.
-- [ ] `P07-T019` — Concurrent release switch pins each response to one pair; execute all variants.
+- [x] `P07-T019` — Concurrent release switch pins each response to one pair; execute all variants.
 - [x] `P07-T020` — Default neighbour summary excludes bulk geometry; execute all variants.
 - [x] `P07-T021` — Explicit include_geometry returns real inline GeoJSON; execute all variants.
 - [x] `P07-T022` — Inline geometry page counts and cursor preserve exact set; execute all variants.

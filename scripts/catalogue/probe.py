@@ -36,7 +36,7 @@ def main():
     passwords = {name:secrets.token_hex(32) for name in ['operator','migrator','spatial','routing','martin','ingest']}
     env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off',
                GOPATH=str(ROOT/'.tools/go-path'), GOCACHE=str(ROOT/'.tools/go-cache'),
-               CGO_ENABLED='0', GOOS='linux', GOARCH='arm64', GOFLAGS='-mod=readonly')
+               CGO_ENABLED='0', GOOS='linux', GOARCH='arm64', GOMAXPROCS='2', GOFLAGS='-mod=readonly -p=2')
     go = str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go')
     commands, errors = [], []
     started = client_started = recovery_started = False
@@ -71,6 +71,9 @@ def main():
         inputs += [prior,seal,prior.parent/'fresh.stdout',prior.parent/'fixture/policy.json',*[p for p in prepared.rglob('*') if p.is_file()],plan/'plan.json']
         engine_args=['--env','MAPS_CATALOGUE_ENGINE_FIXTURE=owned-disposable','--tmpfs','/tmp:rw,size=32m','--hostname','maps-engine-worker','--add-host','maps-engine-worker:127.0.0.1','--mount','type=bind,src='+str(prepared)+',dst=/engine-prepared,readonly','--mount','type=bind,src='+str(plan)+',dst=/engine-proof,readonly','--mount','type=bind,src='+str(output)+',dst=/engine-output']
         report['native_engine_input_reuse']=dict(report=str(prior.relative_to(ROOT)),prepared_sha256=pin['prepared_manifest_sha256'],source_sha256=pin['source_sha256'],source_scope='Exact immutable tiny input only; new build and worker dispatch execute freshly')
+    sys.path.insert(0,str(ROOT/'scripts/testing'))
+    from go_closure import project_inputs
+    inputs=sorted(set(inputs+project_inputs(ROOT,go,env,['./internal/catalogue','./cmd/maps-db'],report)))
     inputs_before={str(p.relative_to(ROOT)):sha(p) for p in inputs}
     for n in inputs_before:
         target=run/'inputs'/(n+'.snapshot' if n.endswith('.go') else n)

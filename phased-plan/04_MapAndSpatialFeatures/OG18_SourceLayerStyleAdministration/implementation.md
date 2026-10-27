@@ -277,3 +277,9 @@ is reused without relabelling its historical data/bytes. Live source counts are
 The final documentation/live closure is recorded in `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/report.json`.
 Initial apply and scope-note-reference failures remain separate. No original
 application scenario, phase, source admission or production gate advances.
+
+## Grouped catalogue boundary continuation — 27 October 2026
+
+Preflight `evidence/acceptance/session/20261027T093122.960964Z/wave-12-catalogue-preflight.json` maps4originalprocedures toexistingTLSinventory/nativeCAS/cancelworker/reviewqueue/restart groups. Missinginterruption/userdraftretention/role-invariantpublicinventory/directcandidateassetrefusalassertionsextendexistingtests; noextranativeenginebuild. ExactfullGo closure/inertsnapshots,2compilerprocessbudget. Expected120seconds; heavyfixturequeuedafterarea. CP001/002/005/006/013/018/022/023/024. NoJava/authenticatedpublisher/product/operator/source/productionacceptance.
+
+Cataloguecontinuationpassed `evidence/P12/catalogue-native/20261027T145048.001921Z/report.json` (normalized`evidence/acceptance/session/20261027T093122.960964Z/catalogue-current-report.json`):16nativegroups/actualDB+processrestart,20TLSobservations/5bundles. Anonymous/editor/publisher/distinctapprovedcatalogueadministrator (existingMFApublishercapability) returnbyteequalpublicsafeinventory. Invalidrights/QA/privatecandidatesanddirectcandidateassetaccessrefused. Actual50msblockedSwitchinterruptnocommit, concurrentCASonewinner/staleother, wholebundleexactrevert preservesactualacknowledgedareadraftandBgrant. Actualworkerclaim/cancel<=3s,restartgeneration/redelivery and128review_required refs/20pagecap pass. CanonicalP12-T020/021/022/023 scopedprocedure receipts; wholeunit/authenticatedJava/operator/source/publicdeployment/productionremainopen. Prior19TLSsupportingrun144900retained; final20TLSaddsdistinctnativeadministrator, nofailure.

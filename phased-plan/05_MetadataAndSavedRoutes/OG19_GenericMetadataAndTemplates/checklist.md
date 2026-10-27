@@ -105,7 +105,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 
 - [x] `P10-T001` — Untemplated unrelated metadata requires no construction fields; execute all variants.
 - [x] `P10-T002` — Supported field types and unit semantics; execute all variants.
-- [ ] `P10-T003` — Template evolution cannot reinterpret history; execute all variants.
+- [x] `P10-T003` — Template evolution cannot reinterpret history; execute all variants.
 - [x] `P10-T004` — Metadata size, field-count and depth boundaries; execute all variants.
 - [x] `P10-T005` — Duplicate keys and reserved envelope fields; execute all variants.
 - [x] `P10-T006` — Script and prototype-like values remain inert data; execute all variants.
@@ -115,7 +115,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P10-T021` — Effective-time boundary and late-recorded correction; execute all variants.
 - [x] `P10-T022` — Unsourced and unknown values remain honest; execute all variants.
 - [ ] `P10-T023` — Actor by metadata representation permission matrix; execute all variants.
-- [ ] `P10-T024` — Publisher approval is separate from editor write; execute all variants.
+- [x] `P10-T024` — Publisher approval is separate from editor write; execute all variants.
 - [x] `P10-T026` — Concurrent record edits return safe stale conflict; execute all variants.
 - [x] `P10-T027` — Idempotent create commits one record and event; execute all variants.
 - [ ] `P10-T029` — Acknowledged write survives failed outbox delivery; execute all variants.

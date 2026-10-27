@@ -695,3 +695,14 @@ is reused without relabelling its historical data/bytes. Live source counts are
 The final documentation/live closure is recorded in `evidence/planning/checklist-reconciliation/20261026T171641.420963Z/report.json`.
 Initial apply and scope-note-reference failures remain separate. No original
 application scenario, phase, source admission or production gate advances.
+
+
+## 27 October next100 durable grouping follow-up
+
+CP-002/005/006/018/022/024 applied. Existing EnrichmentExactPartialPointDirectionAndDisagreement extended with whole_roadscope acrossallAphysicalsegments, sameMarketRoadnameBservice/flyovernegativeoracles and a privatelyretainednoisy candidate thatrefusespublishablemetadata creation. Native132923passes26groups andactualDB/processrestart. P10T008recordsstructuralpath/durablegroup procedureonly. P10T019remainsopen: structuralnoisyflag/provenanceguardpreparation isnotactualambiguousnative trace proof. Currentunit/source/operator/Java/wholeunit/production gates remainexplicit. Preflights/reviews evidence/acceptance/session/20261027T093122.960964Z.
+
+## Repeated traversal/lossless binding continuation — 27October2026
+
+Inprogress. Preflight `evidence/acceptance/session/20261027T093122.960964Z/wave-16-road-preflight.json` maps3missingcontracts toexisting2browserjourneys/nativepublishermatrix andcompletebrowser/restartcapture. Forward/reverse/forwardpreservesinitial2spanoracle thenaddsnoncontiguoussame-directed-edgeoccurrences0/2. Renderedlargeuint64bindingsroundtripviaactualnativeexport/import/retry; everynewimportaddedtorestartcaptureafterrealUIrecordcountguard. ExistingBeditorown-recordpublishdenial+forgedrolebodythenapprovedpublisherprojection. Rootx5profiles/2journeys10cells, exactretainedbridgeinputs, selfauthoredclosedloopindependentvariant, expected150seconds. CP001/002/005/006/013/014/018/022/023/025. Java/source/operator/productionremainopen.
+
+Repeated/lossless/publishergrouppassed `evidence/P10/road-runs/20261027T151236.987026Z/report.json` +child`evidence/P10/road-selection-browser/20261027T151252.154040Z/report.json`:10rootbrowsercells(5profilesx2existingjourneys), exactforward/reverse/forwardoccurrences0/1/2, samedirectedID0/2; selfauthoreduint64stringlooprenders/save/reload plusactualnativeexport/import/retry/exportbyteexact, importedrecordincludedincompleteactualDB/processrestartcapture. CurrentBeditorownrecordpublish404, forgedrole400, distinctapprovedpublisherA200+auditedreason/publicprojection. P10-T016/018/024receipts. Firstsetup151020failedbeforebrowsertests onstaleolddefaultarchive; parentnowaccepts/forwards explicitarchive-report retainingchildhashchecks and075945reuse. Noextraarchivebuild. Declarednativecurve/selfauthoredloopscopes, Java/source/physical/operator/productiongatesremainseparate.

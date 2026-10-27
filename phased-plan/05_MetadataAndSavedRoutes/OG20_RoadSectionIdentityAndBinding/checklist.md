@@ -33,16 +33,16 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 
 ## Primary scenario execution
 
-- [ ] `P10-T008` — Whole-road grouping uses durable identity; execute all variants.
+- [x] `P10-T008` — Whole-road grouping uses durable identity; execute all variants.
 - [x] `P10-T009` — Section record clips to traversed partial interval; execute all variants.
 - [x] `P10-T010` — Point annotation is not expanded into whole road; execute all variants.
-- [ ] `P10-T013` — Path-segment note remains bound to path revision; execute all variants.
+- [x] `P10-T013` — Path-segment note remains bound to path revision; execute all variants.
 - [x] `P10-T014` — Reverse direction and divided carriageway scope; execute all variants.
 - [ ] `P10-T015` — Flyover and crossing roads do not share records; execute all variants.
-- [ ] `P10-T016` — Repeated edge traversal preserves all occurrences; execute all variants.
-- [ ] `P10-T018` — Graph edge identifiers avoid JavaScript precision loss; execute all variants.
+- [x] `P10-T016` — Repeated edge traversal preserves all occurrences; execute all variants.
+- [x] `P10-T018` — Graph edge identifiers avoid JavaScript precision loss; execute all variants.
 - [ ] `P10-T019` — Noisy or ambiguous binding enters review; execute all variants.
-- [ ] `P10-T032` — Graph split merge and realignment preserve review obligation; execute all variants.
+- [x] `P10-T032` — Graph split merge and realignment preserve review obligation; execute all variants.
 
 ## Participating scenarios
 

@@ -620,3 +620,8 @@ application scenario, phase, source admission or production gate advances.
 ## 27 October 2026 — P02-T007 effective browser input acceptance
 
 Read the exact owner/dependency/OG01 lessons and current scope override: emulated touch plus keyboard alternatives are active acceptance; physical hardware is separate. Reuse the three existing editor-input journeys across five pinned profiles (15 expected), including actual .tap on mobile profiles and keyboard-only coordinate/history edits with independent geometry assertions. No new test or application code. Expected 1–3 minutes. Existing runner now emits explicit success status and removes successful owned ready-file scratch after child teardown, retaining failures and intentional preview assets. CP-001/002/006/009/018/033 apply. Preflight/commands: `evidence/acceptance/session/20261027T053759.450866Z/editor-input-preflight.json`. Full W03/W07 and whole-unit acceptance are reviewed separately.
+
+
+## 27 October next100 final-lock negative guard
+
+CP-002/005/006/007: P02-T022 exercises actual evidence_errors and validate_execution against isolated failed/incomplete lock attempts using the exact W07 predecessor list, including W08. The real pinned native HMM control failure is retained as historical bytes; a deliberately missing command and unaccepted W08 both refuse final acceptance. Proof evidence/acceptance/session/20261027T093122.960964Z/adr-lock-negative/report.json. Full ADR/version lock remains planned; supported operations and explicitly unavailable active-control matching remain separate. No premature unit lessons file.

@@ -197,3 +197,5 @@ Reuse `scripts/implementation/probe_roads.py --native-bridge <retained-results>
 journeys/five pinned projects, native authority and database/process restart.
 The same native catalogue bytes are hash-checked before every run. Full original,
 authenticated/source/India/operator/device/production acceptance remains open.
+
+27 October distinct-edge fixture budget:128 connected directed edges and22 published records retain pages20+2,<=262144responsebytes,<=5s,<=32MiB per-request Go allocations within the256MiB native fixture; one-edge/128-edge query counts must match and remain<=8. This adopted fixture budget does not establish production capacity.

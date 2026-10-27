@@ -482,7 +482,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t032"></a>
 ### P06-T032 — Archive outage and corrupt candidate do not mutate active bytes
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P06. **Work:** P06-W02, P06-W06. **Coverage:** R04, R24, U05, U46.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P06/scenarios/P06-T032/manifest.json). **Category:** recovery. **Stable milestone:** P06. **Work:** P06-W02, P06-W06. **Coverage:** R04, R24, U05, U46.
 
 **Preconditions**
 

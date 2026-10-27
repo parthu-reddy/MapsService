@@ -96,7 +96,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t008"></a>
 ### P10-T008 — Whole-road grouping uses durable identity
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P10. **Work:** P10-W02. **Coverage:** R18, R20, U37, U38, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T008/manifest.json). **Category:** data_quality. **Stable milestone:** P10. **Work:** P10-W02. **Coverage:** R18, R20, U37, U38, U50.
 
 **Preconditions**
 
@@ -165,7 +165,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t013"></a>
 ### P10-T013 — Path-segment note remains bound to path revision
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P10. **Work:** P10-W02, P10-W04. **Coverage:** R17, R18, R20, U36, U37, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T013/manifest.json). **Category:** boundary. **Stable milestone:** P10. **Work:** P10-W02, P10-W04. **Coverage:** R17, R18, R20, U36, U37, U50.
 
 **Preconditions**
 
@@ -234,7 +234,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t016"></a>
 ### P10-T016 — Repeated edge traversal preserves all occurrences
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P10. **Work:** P10-W02, P10-W05. **Coverage:** R18, R19, U37, U38.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T016/manifest.json). **Category:** data_quality. **Stable milestone:** P10. **Work:** P10-W02, P10-W05. **Coverage:** R18, R19, U37, U38.
 
 **Preconditions**
 
@@ -257,7 +257,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t018"></a>
 ### P10-T018 — Graph edge identifiers avoid JavaScript precision loss
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P10. **Work:** P10-W02, P10-W04. **Coverage:** R18, U37.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T018/manifest.json). **Category:** compatibility. **Stable milestone:** P10. **Work:** P10-W02, P10-W04. **Coverage:** R18, U37.
 
 **Preconditions**
 
@@ -303,7 +303,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t032"></a>
 ### P10-T032 — Graph split merge and realignment preserve review obligation
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P10. **Work:** P10-W02, P10-W06. **Coverage:** R18, R19, R20, R32, U37, U38, U48, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T032/manifest.json). **Category:** recovery. **Stable milestone:** P10. **Work:** P10-W02, P10-W06. **Coverage:** R18, R19, R20, R32, U37, U38, U48, U50.
 
 **Preconditions**
 

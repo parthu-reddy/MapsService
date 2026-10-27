@@ -17,7 +17,7 @@ def main():
   state=json.loads((ROOT/'.tools/regional/phone-preview/state.json').read_text());url=state['url'];assert url.startswith('https://') and url.endswith('.trycloudflare.com/') and state['status']=='running'
  sources=[*[p for f in ['internal','cmd/maps-release','apps/web/src'] for p in (ROOT/f).rglob('*') if p.is_file() and p.suffix in ['.go','.ts','.tsx','.css','.sql']],Path(__file__),ROOT/'scripts/regional/phone_preview.py',ROOT/'tests/e2e/regional/functional.spec.ts',ROOT/'tests/e2e/regional-preview.config.ts',ROOT/'tests/e2e/releasepool/workspace-fixture.ts',ROOT/'tests/e2e/playwright.config.ts',ROOT/'tests/e2e/package-lock.json',ROOT/'config/toolchain/cloudflared.json',ROOT/'go.mod',ROOT/'go.sum']
  sources += [ROOT/'tests/e2e/regional/location.spec.ts',ROOT/'tests/e2e/regional-location.config.ts']
- inputs={str(p.relative_to(ROOT)):sha(p) for p in sources}
+ sources+=[ROOT/'evidence/P04/actual-region-runs/20261025T184845.955377Z/oracle.json'];inputs={str(p.relative_to(ROOT)):sha(p) for p in sources}
  for p in sources:
   target=out/'sources'/(str(p.relative_to(ROOT))+'.snapshot');target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(p.read_bytes())
  report={'status':'running','scope':'Actual temporary HTTPS regional map and existing rendered journey in two desktop and three emulated device profiles. No physical Safari/GPS/VoiceOver, national/source/private/production acceptance.','url':url,'inputs_sha256':inputs,'commands':[],'errors':[],'production_ready':False,'application_sha256':sha(Path(state['binary'])) if args.local else state['application_sha256'],'cloudflared_sha256':None if args.local else state['cloudflared_sha256']}

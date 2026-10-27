@@ -653,3 +653,37 @@ Read owner plan/checklist/validation and exact maps-first native prerequisites, 
 First current search run `evidence/P11/ui-runs/20261027T080629.439275Z/report.json` passed the native dispatch/quality cases but failed the existing bounded-category test because this older UI wrapper omitted the shared independent bbox-area oracle added to the owning discovery runner. Reuse `scripts/discovery/bbox_oracle.py` exactly, pin its source and write its three GeographicLib fixtures into the existing acquired mount before native execution. Keep the first missing-fixture failure and area L−1/L/L+1 assertions; no SQL guard, query budget or product code changes.
 
 The next search attempt `evidence/P11/ui-runs/20261027T080749.779657Z/report.json` passed every native search/quality assertion then its child correctly refused a stale historical archive build-wrapper input before any browser case. Thread an explicit `--archive-report` through search/directions wrappers to the child, retain full source/archive hash and evidence-root confinement checks, and use the already-passing current `20261027T075945.870167Z/build-a/report.json`. This mirrors the reviewed asset fixture reuse; it avoids another equivalent archive build and does not relabel old source proof.
+
+### 27 October2026 — actual regional geocoder outage independence
+
+Read owner plan/checklist/T016/T022/T024, exact current regional/search adapter
+source and actual OG01 lessons. CP-001/002/006/013/018/020/023/026/027/033 apply.
+Reuse existing regional lifecycle automation. The extended drill actually stops
+the owned search engine: place/reverse are typed503 SEARCH_UNAVAILABLE, while
+PIN/coordinate, postal, map+TileJSON and direct route requests remain successful.
+Global readiness remains503 until native status/known-POI probes recover. Full
+restart preserves the same regional release/service pin. Current evidence:
+`evidence/P13/regional-functional/20261027T122549.806001Z/report.json`.
+
+Two first canary failures are retained:122051 used an assumed tiles/release.json
+path (404);122413 used the generic postal release_id query on the stricter
+regional pinned lookup (400). Correct existing paths were verified from current
+source/live metadata; no application failure or fix is inferred from those setup
+errors. T022 is scoped to this real regional HTTP recovery procedure; generic
+release-search fixture composition, Java/private/source/geography/operator and
+whole-unit/production gates remain separately open.
+
+
+## 27 October next100 public discovery follow-up
+
+CP-002/006/010/014/039 applied. Native dispatch123011 passes eight groups with full Go closure/inert snapshots, including overlapping node/way/relation101, missing fields, unknown404 and unsupported-property400. P11-T016 recorded only in that synthetic native scope. Regional functional124809 passes five profiles: independent original hospital303924572 is actually rendered at measuredzoom19+, detail and bounded hospital inventory have identical identity/source/release/geometry and explicit incomplete inventory. P11-T017 recorded in regional development scope. Location125326 passes five profiles: denied/timeout/unavailable each followed by actual manual native search/reverse/POI/detail; P11-T026 recorded.
+
+First failures123743,123941,124214,124453 and125107 remain under evidence/P13/phone-preview-checks. Camera animation, viewport-dependent starting zoom and volatile-body lifetime were test-orchestration gaps. Use measured camera progress and the existing immediate isolated raw-body recorder; do not weaken ID/geometry/header/privacy assertions. Clear repeated location status and require enabled control to distinguish each invocation. No admitted source, Java/private, physical hardware or whole-unit completion follows. Exact reviews/preflights in evidence/acceptance/session/20261027T093122.960964Z.
+
+## Native discovery workload continuation — 27October2026
+
+Inprogress. Preflight `evidence/acceptance/session/20261027T093122.960964Z/wave-17-discovery-load-preflight.json` mapsexistingcapacityfake/nativeSQLcancel/strictPOI oracles toseparateactualmixedloadperformancegap. Add1distinctnativegroup tosamefixture(8retained):5queriesperclassdense/empty/typo/reverse/nearby,8HTTPoverloadarrivalsunderactualSQLlock,4handler/2DBcaps,429/cancel/recovery/distributions andboundedhostregionalpubliccanarywhileblocked. Optionalrunnerflagownsone3sbarrierwatcherthreadandjoinsbeforecleanup; noagentdelegation. Expected90seconds; compiler2/-p2, existingfullsourceclosure. CP001/002/005/006/013/018/023/033. Smallauthoreddata/localbudgets only; ratedproduction/source/Java/fullacceptanceremainopen.
+
+
+### Native continuation — 27 October2026
+Mixed-load proof evidence/P11/dispatch-runs/20261027T152336.740422Z/report.json passes9 groups, five samples per dense/empty/typo/reverse/nearby class, four429/four client cancels under actualSQL lock, pool2/acquired0 recovery. Concurrent existing regional wholeprobe212.404ms under local3s bound. First missing-import compile failure152217 remains. Local fixture isolation only, not production rated capacity/source/Java/whole-unit acceptance.

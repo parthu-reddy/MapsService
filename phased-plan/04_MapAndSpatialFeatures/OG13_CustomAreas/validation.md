@@ -313,7 +313,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t006"></a>
 ### P08-T006 — HTML prototype-like and formula-looking fields stay inert data
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P08. **Work:** P08-W01, P08-W06. **Coverage:** R12, R20, U28, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T006/manifest.json). **Category:** security. **Stable milestone:** P08. **Work:** P08-W01, P08-W06. **Coverage:** R12, R20, U28, U50.
 
 **Preconditions**
 
@@ -625,7 +625,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t019"></a>
 ### P08-T019 — Import schema and CRS must be explicit
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P08. **Work:** P08-W03. **Coverage:** R11, R13, U04, U23, U25.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T019/manifest.json). **Category:** negative. **Stable milestone:** P08. **Work:** P08-W03. **Coverage:** R11, R13, U04, U23, U25.
 
 **Preconditions**
 
@@ -721,7 +721,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t023"></a>
 ### P08-T023 — Missing If-Match cannot overwrite current area
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P08. **Work:** P08-W04. **Coverage:** R11, R14, U26.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T023/manifest.json). **Category:** negative. **Stable milestone:** P08. **Work:** P08-W04. **Coverage:** R11, R14, U26.
 
 **Preconditions**
 
@@ -841,7 +841,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t028"></a>
 ### P08-T028 — Point lookup includes boundary but excludes hole interior
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P08. **Work:** P08-W04. **Coverage:** R13, R15, U22.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T028/manifest.json). **Category:** boundary. **Stable milestone:** P08. **Work:** P08-W04. **Coverage:** R13, R15, U22.
 
 **Preconditions**
 
@@ -987,7 +987,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t034"></a>
 ### P08-T034 — Undo redo and vertex dragging preserve editable geometry
 
-**Status:** planned / not run. **Category:** happy_path. **Stable milestone:** P08. **Work:** P08-W03. **Coverage:** R11, U23, U24.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T034/manifest.json). **Category:** happy_path. **Stable milestone:** P08. **Work:** P08-W03. **Coverage:** R11, U23, U24.
 
 **Preconditions**
 
@@ -1011,7 +1011,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t035"></a>
 ### P08-T035 — Style switch and out-of-order responses do not discard draft
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P08. **Work:** P08-W03, P08-W05. **Coverage:** R11, R15, U23, U31.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T035/manifest.json). **Category:** recovery. **Stable milestone:** P08. **Work:** P08-W03, P08-W05. **Coverage:** R11, R15, U23, U31.
 
 **Preconditions**
 
@@ -1179,7 +1179,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t042"></a>
 ### P08-T042 — Database or validation timeout leaves prior revision intact
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P08. **Work:** P08-W02, P08-W04. **Coverage:** R11, R13, R24, U25, U26.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T042/manifest.json). **Category:** recovery. **Stable milestone:** P08. **Work:** P08-W02, P08-W04. **Coverage:** R11, R13, R24, U25, U26.
 
 **Preconditions**
 

@@ -10,10 +10,15 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"mapsservice.local/maps/internal/platform/httpapi"
+	"mapsservice.local/maps/internal/platform/server"
 	"math"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -163,6 +168,30 @@ func TestNativeAreaRevisions(t *testing.T) {
 	})
 	t.Run("MissingStaleETagAndExplicitTypedReplacement", func(t *testing.T) {
 		before := counts()
+
+		beforeSnapshot, err := repo.Get(ctx, a, first.ResourceID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var diagnostics bytes.Buffer
+		handler := server.HandlerWithTelemetry("spatial", ReplacementHandler(repo, func(*http.Request) access.Identity { return a }), nil, httpapi.NewTelemetry("spatial", &diagnostics))
+		request := httptest.NewRequest("PATCH", "/api/v1/areas/"+first.ResourceID, bytes.NewReader(doc.JSON()))
+		request.Header.Set("Content-Type", "application/json")
+		request.Header.Set("Idempotency-Key", "http-missing-match-key-01")
+		response := httptest.NewRecorder()
+		handler.ServeHTTP(response, request)
+		var envelope httpapi.ErrorEnvelope
+		if response.Code != 428 || json.Unmarshal(response.Body.Bytes(), &envelope) != nil || envelope.Error.Code != "PRECONDITION_REQUIRED" || envelope.Error.RequestID == "" {
+			t.Fatal("PATCH precondition", response.Code, response.Body.String())
+		}
+		afterSnapshot, err := repo.Get(ctx, a, first.ResourceID)
+		if err != nil || afterSnapshot.Revision != beforeSnapshot.Revision || !bytes.Equal(afterSnapshot.Document, beforeSnapshot.Document) || counts() != before {
+			t.Fatal("PATCH without precondition changed state", err)
+		}
+		retained, _ := json.Marshal(map[string]any{"method": "PATCH", "status": response.Code, "error": envelope, "before_revision": beforeSnapshot.Revision, "after_revision": afterSnapshot.Revision, "document_sha256": afterSnapshot.DocumentSHA256, "counts_unchanged": true})
+		if err = os.WriteFile("/results/patch-precondition.json", retained, 0600); err != nil {
+			t.Fatal(err)
+		}
 		_, e := repo.Replace(ctx, a, first.ResourceID, 0, "missing-match-key-0001", doc)
 		requireGeometryError(t, e, 428, "PRECONDITION_REQUIRED")
 		_, e = repo.Replace(ctx, a, first.ResourceID, 42, "stale-match-key-00001", doc)
@@ -171,7 +200,18 @@ func TestNativeAreaRevisions(t *testing.T) {
 			t.Fatal("failed write committed")
 		}
 		changed := revisionDoc(t, strings.Replace(revisionBody, `"null":null,`, "", 1))
-		r, e := repo.Replace(ctx, a, first.ResourceID, 1, "revision-create-key-0001", changed)
+
+		update := httptest.NewRequest("PATCH", "/api/v1/areas/"+first.ResourceID, bytes.NewReader(changed.JSON()))
+		update.Header.Set("Content-Type", "application/json")
+		update.Header.Set("If-Match", beforeSnapshot.ETag())
+		update.Header.Set("Idempotency-Key", "revision-create-key-0001")
+		ack := httptest.NewRecorder()
+		handler.ServeHTTP(ack, update)
+		var r access.Receipt
+		if ack.Code != 200 || json.Unmarshal(ack.Body.Bytes(), &r) != nil {
+			t.Fatal("current PATCH", ack.Code, ack.Body.String())
+		}
+		e = nil
 		if e != nil || r.Revision != 2 {
 			t.Fatal(r, e)
 		}
@@ -248,9 +288,40 @@ func TestNativeAreaRevisions(t *testing.T) {
 		if _, e = repo.Restore(ctx, b, first.ResourceID, 4, "denied-restore-key-01"); !errors.Is(e, access.ErrNotFound) {
 			t.Fatal("foreign restore", e)
 		}
-		r, e = repo.Restore(ctx, a, first.ResourceID, 4, "revision-create-key-0001")
-		if e != nil || r.Revision != 5 {
-			t.Fatal(r, e)
+
+		barrier := make(chan struct{})
+		restored := make(chan access.Receipt, 1)
+		failures := make(chan error, 2)
+		var group sync.WaitGroup
+		group.Add(2)
+		go func() {
+			defer group.Done()
+			<-barrier
+			x, err := repo.Restore(ctx, a, first.ResourceID, 4, "revision-create-key-0001")
+			restored <- x
+			failures <- err
+		}()
+		go func() {
+			defer group.Done()
+			<-barrier
+			_, err := repo.Replace(ctx, a, first.ResourceID, 3, "stale-before-restore-001", doc)
+			if issue, ok := err.(*Issue); ok && issue.Status == 412 {
+				failures <- nil
+				return
+			}
+			failures <- fmt.Errorf("stale restore competitor: %v", err)
+		}()
+		close(barrier)
+		group.Wait()
+		close(failures)
+		for err := range failures {
+			if err != nil {
+				t.Fatal(err)
+			}
+		}
+		r = <-restored
+		if r.Revision != 5 || scalar(`SELECT count(*)::text FROM spatial.area_revisions WHERE area_id=$1`, first.ResourceID) != "5" {
+			t.Fatal("restore race changed history", r)
 		}
 		_, e = repo.Archive(ctx, a, first.ResourceID, 4, "stale-archive-key-001")
 		requireGeometryError(t, e, 412, "STALE_REVISION")
@@ -280,6 +351,15 @@ func TestNativeAreaRevisions(t *testing.T) {
 			if e != nil || len(anon.Items) != 0 {
 				t.Fatal("anonymous leak", e)
 			}
+			// Exercise the actual areas/at-point transport against the same
+			// independently authored outer/hole/island/overlap oracle.
+			h := server.Handler("spatial", ReadHandler(repo, func(*http.Request) access.Identity { return a }))
+			w := httptest.NewRecorder()
+			h.ServeHTTP(w, httptest.NewRequest("GET", fmt.Sprintf("/api/v1/areas/at-point?lon=%g&lat=%g", tc.lon, tc.lat), nil))
+			var httpPage AreaPage
+			if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &httpPage) != nil || len(httpPage.Items) != tc.want || w.Header().Get("X-Request-ID") == "" || w.Header().Get("Cache-Control") != "private, no-store" {
+				t.Fatal("actual point HTTP", tc, w.Code, w.Body.String())
+			}
 		}
 		seen := map[string]bool{}
 		after := ""
@@ -305,6 +385,39 @@ func TestNativeAreaRevisions(t *testing.T) {
 		if _, e := repo.AtPoint(ctx, a, math.NaN(), 11, "", 1); e == nil {
 			t.Fatal("nonfinite accepted")
 		}
+		// Public area publication remains unavailable under the existing SQL
+		// guard. Test only admitted private/granted reads; never bypass that gate
+		// to manufacture the public/private-overlap scenario precondition.
+		responses := []map[string]any{}
+		for _, actor := range []struct {
+			name     string
+			identity access.Identity
+			expected int
+		}{{"anonymous", nil, 0}, {"B", b, 1}, {"A", a, 3}} {
+			h := server.Handler("spatial", ReadHandler(repo, func(*http.Request) access.Identity { return actor.identity }))
+			w := httptest.NewRecorder()
+			r := httptest.NewRequest("GET", "/api/v1/areas/at-point?lon=76.7&lat=11.7", nil)
+			r.Header.Set("X-User-ID", "A")
+			h.ServeHTTP(w, r)
+			var page AreaPage
+			if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &page) != nil || len(page.Items) != actor.expected {
+				t.Fatal("actor point HTTP", actor.name, w.Code, w.Body.String())
+			}
+			for _, item := range page.Items {
+				if actor.name != "A" && seen[item.ID] {
+					t.Fatal("private containing A identity leaked", actor.name)
+				}
+			}
+			if bytes.Contains(w.Body.Bytes(), []byte("0.12345678901234567890123456789")) {
+				t.Fatal("point summary leaked document")
+			}
+			responses = append(responses, map[string]any{"actor": actor.name, "status": w.Code, "body": json.RawMessage(w.Body.Bytes()), "request_id": w.Header().Get("X-Request-ID")})
+		}
+		raw, _ := json.MarshalIndent(responses, "", "  ")
+		if err := os.WriteFile("/results/area-point-http.json", raw, 0600); err != nil {
+			t.Fatal(err)
+		}
+		t.Log("Actualareas/at-point HTTP covers outer/hole boundaries,island and3ambiguousoverlaps; A3/B1/anonymous0 permittedcontainingrecords; private document/names/geometry absent fromsummaries. Publicarea fixture remains blocked by existing publication SQL guard.")
 	})
 	t.Run("CurrentGrantsControlHistoryExportAndReplay", func(t *testing.T) {
 		if e := authority.Grant(ctx, a, first.ResourceID, 5, "urn:owned-area-fixture", "B", []string{"read", "edit", "export"}); e != nil {
@@ -368,19 +481,48 @@ func TestNativeAreaRevisions(t *testing.T) {
 			t.Fatal("failed save partial effects")
 		}
 		// A real row lock forces timeout. No validation or write can outlive it.
+		initial, err := repo.Get(ctx, a, first.ResourceID)
+		if err != nil {
+			t.Fatal(err)
+		}
 		tx, e := admin.Begin(ctx)
 		if e != nil {
 			t.Fatal(e)
 		}
+		defer tx.Rollback(context.Background())
 		if _, e = tx.Exec(ctx, `SELECT FROM spatial.resource_authorities WHERE id=$1 FOR UPDATE`, first.ResourceID); e != nil {
 			t.Fatal(e)
 		}
 		short, stop := context.WithTimeout(ctx, 50*time.Millisecond)
-		_, e = repo.Replace(short, a, first.ResourceID, 5, "locked-update-key-01", doc)
+
+		var diagnostics bytes.Buffer
+		handler := server.HandlerWithTelemetry("spatial", ReplacementHandler(repo, func(*http.Request) access.Identity { return a }), nil, httpapi.NewTelemetry("spatial", &diagnostics))
+		request := httptest.NewRequest("PUT", "/api/v1/areas/"+first.ResourceID, bytes.NewReader(doc.JSON())).WithContext(short)
+		request.Header.Set("Content-Type", "application/json")
+		request.Header.Set("If-Match", initial.ETag())
+		request.Header.Set("Idempotency-Key", "locked-update-http-001")
+		response := httptest.NewRecorder()
+		handler.ServeHTTP(response, request)
+		var envelope httpapi.ErrorEnvelope
+		if response.Code != 504 || json.Unmarshal(response.Body.Bytes(), &envelope) != nil || envelope.Error.Code != "AREA_TIMEOUT" || envelope.Error.RequestID == "" {
+			t.Fatal("typed lock timeout", response.Code, response.Body.String())
+		}
+		if !strings.Contains(diagnostics.String(), `"stage":"area_revision_write"`) || strings.Contains(diagnostics.String(), first.ResourceID) || strings.Contains(diagnostics.String(), "coordinates") {
+			t.Fatal("unsafe or absent timeout diagnostic")
+		}
+		e = short.Err()
 		stop()
 		_ = tx.Rollback(ctx)
 		if e == nil || counts() != before {
 			t.Fatal("timeout partial effects", e)
+		}
+		current, err := repo.Get(ctx, a, first.ResourceID)
+		if err != nil || current.Revision != initial.Revision || current.Lifecycle != "active" || !bytes.Equal(current.Document, initial.Document) || current.DocumentSHA256 != initial.DocumentSHA256 {
+			t.Fatal("timeout changed current canonical overlay", err)
+		}
+		retained, _ := json.Marshal(map[string]any{"method": "PUT", "status": response.Code, "error": envelope, "before_revision": initial.Revision, "after_revision": current.Revision, "document_sha256": current.DocumentSHA256, "counts_unchanged": true, "diagnostics": diagnostics.String()})
+		if err = os.WriteFile("/results/row-lock-timeout.json", retained, 0600); err != nil {
+			t.Fatal(err)
 		}
 	})
 	t.Run("SavedCoverageCorpusAtomicRejectionAndOrientation", func(t *testing.T) {
@@ -759,6 +901,35 @@ func TestNativeAreaRevisions(t *testing.T) {
 			if x.ID == draft.ResourceID {
 				t.Fatal("unvalidated discovery")
 			}
+		}
+	})
+
+	t.Run("InertMetadataDoesNotFetchURLsOrChangeAccess", func(t *testing.T) {
+		var calls atomic.Int32
+		canary := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { calls.Add(1); w.WriteHeader(204) }))
+		defer canary.Close()
+		doc := revisionDoc(t, fmt.Sprintf(`{"name":"Inert literal","address":{"formatted":"<img src=x onerror=alert(1)>"},"attributes":{"__proto__":{"polluted":"inert"},"constructor":{"prototype":{"polluted":"inert"}},"url":%q,"formula":"=HYPERLINK(https://unowned.invalid)","scheme":"javascript:alert(1)"},"geometry":%s}`, canary.URL, revisionShape))
+		created, err := repo.Create(ctx, a, "inert-area-url-key-001", doc)
+		if err != nil {
+			t.Fatal(err)
+		}
+		x, err := repo.Get(ctx, a, created.ResourceID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		raw, err := repo.Export(ctx, a, created.ResourceID)
+		if err != nil || !bytes.Contains(raw, []byte(canary.URL)) || !bytes.Contains(raw, []byte("javascript:alert(1)")) || calls.Load() != 0 {
+			t.Fatal("URL executed or literal changed", err, calls.Load())
+		}
+		if _, err = repo.Get(ctx, b, created.ResourceID); !errors.Is(err, access.ErrNotFound) {
+			t.Fatal("literal changed access", err)
+		}
+		if _, err = repo.Get(ctx, nil, created.ResourceID); !errors.Is(err, access.ErrNotFound) {
+			t.Fatal("anonymous literal leak", err)
+		}
+		observation, _ := json.Marshal(map[string]any{"canonical_document_sha256": x.DocumentSHA256, "outbound_canary_requests": calls.Load(), "private_denials": 2, "format": "maps-area-v1 JSON only"})
+		if err = os.WriteFile("/results/inert-literals.json", observation, 0600); err != nil {
+			t.Fatal(err)
 		}
 	})
 	t.Run("DurableRecoverySeedAndPoolRelease", func(t *testing.T) {

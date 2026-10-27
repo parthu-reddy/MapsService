@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -265,12 +266,52 @@ func (f *liveEnrichmentFixture) verify(t *testing.T, ctx context.Context, set Di
 	if page, err := reader(ctx, f.saved.actor, []string{scratch.ResourceID, "2"}, time.Now(), ""); err != nil || len(page.Items) != 2 {
 		t.Fatal("replacement path projection", err)
 	}
+	// Retained route deletion and sharing must not mutate the independently
+	// published road facts actually referenced by this native saved path.
+	roadBytes := func() string {
+		var raw string
+		if err := f.saved.pool.QueryRow(ctx, `SELECT coalesce(string_agg(v.record_id::text || ':' || v.revision::text || ':' || encode(v.canonical_document,'hex'),',' ORDER BY v.record_id,v.revision),'') FROM routing.metadata_revisions v`).Scan(&raw); err != nil {
+			t.Fatal(err)
+		}
+		return raw
+	}
+	independentBefore := roadBytes()
+	note, err := metadata.DecodeRecord(strings.NewReader(fmt.Sprintf(`{"schema_version":1,"subject_kind":"saved_route","subject_id":%q,"subject_revision":"2","attributes":{"private_note":"route retention only"}}`, scratch.ResourceID)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	scratch, err = f.saved.store.PutAnnotation(ctx, f.saved.actor, scratch.ResourceID, "", "persisted-retention-note", scratch.Revision, 2, savedroutes.Scope{Kind: "whole_route"}, note)
+	if err != nil {
+		t.Fatal(err)
+	}
+	authority := access.NewRouting(f.saved.pool)
+	if err := authority.Grant(ctx, f.saved.actor, scratch.ResourceID, scratch.Revision, "urn:owned-live-selection", "B", []string{"read"}); err != nil {
+		t.Fatal(err)
+	}
+	if value, err := f.saved.store.Read(ctx, savedSelectionActor{"B"}, scratch.ResourceID, 0); err != nil || len(value.Annotations) != 1 {
+		t.Fatal("shared route note before archive", err)
+	}
 	scratch, err = f.saved.store.Archive(ctx, f.saved.actor, scratch.ResourceID, "persisted-inspection-archive", scratch.Revision, true)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if _, err := reader(ctx, f.saved.actor, []string{scratch.ResourceID, "2"}, time.Now(), ""); err != access.ErrNotFound {
 		t.Fatal("archived path projection", err)
+	}
+	if value, err := f.saved.store.Read(ctx, f.saved.actor, scratch.ResourceID, 0); err != nil || value.State != "archived" || len(value.Annotations) != 1 {
+		t.Fatal("archive lost retained route history/notes", err)
+	}
+	if err := authority.Revoke(ctx, f.saved.actor, scratch.ResourceID, scratch.Revision, "urn:owned-live-selection", "B"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.saved.store.Read(ctx, savedSelectionActor{"B"}, scratch.ResourceID, 1); err != access.ErrNotFound {
+		t.Fatal("revoked archive history leaked", err)
+	}
+	if independentBefore != roadBytes() {
+		t.Fatal("route archive/revocation changed independent road facts")
+	}
+	if page, err := f.store.Enrich(ctx, nil, paths[1], time.Now(), ""); err != nil || len(page.Items) != 2 {
+		t.Fatal("independent road facts disappeared", err)
 	}
 	if _, err := f.saved.store.ProjectPath(ctx, f.saved.actor, persisted[0], 1, func(context.Context, savedroutes.Path) (metadata.Enrichment, error) {
 		return metadata.NewEnrichment(time.Now()), context.Canceled
@@ -290,6 +331,70 @@ func (f *liveEnrichmentFixture) verify(t *testing.T, ctx context.Context, set Di
 	}
 	raw, _ := json.Marshal(map[string]any{"catalog": json.RawMessage(f.bridge.Catalog().JSON()), "paths": paths, "expected_ids": expected, "persisted_ids": persisted})
 	if err = os.WriteFile("/results/live-enrichment.json", raw, 0600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func (f *liveEnrichmentFixture) verifyDescriptiveIsolation(t *testing.T, ctx context.Context, calculate func() DirectionSet) {
+	t.Helper()
+	before := calculate()
+	r := f.public["9002"][0]
+	var original []byte
+	if err := f.saved.pool.QueryRow(ctx, `SELECT canonical_document FROM routing.metadata_revisions WHERE record_id=$1 AND revision=$2`, r.ResourceID, r.Revision).Scan(&original); err != nil {
+		t.Fatal(err)
+	}
+	var document map[string]json.RawMessage
+	var attributes map[string]json.RawMessage
+	if json.Unmarshal(original, &document) != nil || json.Unmarshal(document["attributes"], &attributes) != nil {
+		t.Fatal("descriptive baseline")
+	}
+	attributes["avoid"], attributes["cost"], attributes["closed"], attributes["contractor"] = json.RawMessage(`true`), json.RawMessage(`-999999`), json.RawMessage(`true`), json.RawMessage(`"DROP TABLE routing.road_assets; <script>policy()</script>"`)
+	document["attributes"], _ = json.Marshal(attributes)
+	changedRaw, _ := json.Marshal(document)
+	changed, err := metadata.DecodeRecord(bytes.NewReader(changedRaw))
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err = f.store.PutMetadata(ctx, f.saved.actor, r.ResourceID, "descriptive-policy-change", r.Revision, changed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err = f.store.PublishMetadata(ctx, f.saved.actor, r.ResourceID, "descriptive-policy-publish", r.Revision, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	after := calculate()
+	stable := func(set DirectionSet) []byte {
+		// Calculation time and one-use staging tokens are intentionally fresh;
+		// retain every path, narrative, metric and engine/control context field.
+		set.SaveSelection = ""
+		set.Routes = append([]routinggraph.Direction{}, set.Routes...)
+		for i := range set.Routes {
+			set.Routes[i].ComputedAt = ""
+		}
+		raw, _ := json.Marshal(set)
+		return raw
+	}
+	if len(before.Routes) != 2 || !bytes.Equal(stable(before), stable(after)) {
+		t.Fatal("descriptive metadata executed native routing policy")
+	}
+	// Restore the fixture's publication for the unchanged browser corridor
+	// oracle, preserving both changed immutable revisions in the native ledger.
+	originalDocument, err := metadata.DecodeRecord(bytes.NewReader(original))
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err = f.store.PutMetadata(ctx, f.saved.actor, r.ResourceID, "descriptive-policy-restore", r.Revision, originalDocument)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err = f.store.PublishMetadata(ctx, f.saved.actor, r.ResourceID, "descriptive-policy-republish", r.Revision, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.public["9002"][0] = r
+	raw, _ := json.Marshal(map[string]any{"before": before, "after": after, "changed_record": json.RawMessage(changedRaw), "restored_record": json.RawMessage(original), "scope": "actual native two-corridor recalculation; descriptive fields remain inert; typed control policy absent identically in both calculations"})
+	if err := os.WriteFile("/results/descriptive-policy-isolation.json", raw, 0600); err != nil {
 		t.Fatal(err)
 	}
 }

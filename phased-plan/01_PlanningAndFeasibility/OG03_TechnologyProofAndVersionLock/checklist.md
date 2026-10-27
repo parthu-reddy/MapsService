@@ -92,7 +92,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P02-T019` — Unsupported advertised road-cost rule blocks the decision; execute all variants.
 - [x] `P02-T020` — Control withdrawal and graph mismatch prevent stale execution; execute all variants.
 - [x] `P02-T021` — Descriptive route key never becomes native engine option; execute all variants.
-- [ ] `P02-T022` — ADR lock waits for essential failed experiments; execute all variants.
+- [x] `P02-T022` — ADR lock waits for essential failed experiments; execute all variants.
 
 ## Participating scenarios
 

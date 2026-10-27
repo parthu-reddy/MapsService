@@ -521,7 +521,7 @@ first failures and explicit limits.
 <a id="p11-t016"></a>
 ### P11-T016 — Stable public feature details tolerate missing fields
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P11. **Work:** P11-W02. **Coverage:** R03, R35, U06.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P11/scenarios/P11-T016/manifest.json). **Category:** compatibility. **Stable milestone:** P11. **Work:** P11-W02. **Coverage:** R03, R35, U06.
 
 **Preconditions**
 
@@ -544,7 +544,7 @@ first failures and explicit limits.
 <a id="p11-t017"></a>
 ### P11-T017 — Click detail and discovery use owned POI inventory
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P11. **Work:** P11-W02, P11-W05. **Coverage:** R28, R35, U06.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P11/scenarios/P11-T017/manifest.json). **Category:** data_quality. **Stable milestone:** P11. **Work:** P11-W02, P11-W05. **Coverage:** R28, R35, U06.
 
 **Preconditions**
 
@@ -659,7 +659,7 @@ first failures and explicit limits.
 <a id="p11-t022"></a>
 ### P11-T022 — Geocoder outage degrades truthfully
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P11. **Work:** P11-W01, P11-W05. **Coverage:** R23, R24, R28, U01, U46.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P11/scenarios/P11-T022/manifest.json). **Category:** recovery. **Stable milestone:** P11. **Work:** P11-W01, P11-W05. **Coverage:** R23, R24, R28, U01, U46.
 
 **Preconditions**
 
@@ -705,7 +705,7 @@ first failures and explicit limits.
 <a id="p11-t024"></a>
 ### P11-T024 — Concurrent search quotas preserve bounded resources
 
-**Status:** planned / not run. **Category:** performance. **Stable milestone:** P11. **Work:** P11-W02, P11-W05. **Coverage:** R22, R28, R35, U44.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P11/scenarios/P11-T024/manifest.json). **Category:** performance. **Stable milestone:** P11. **Work:** P11-W02, P11-W05. **Coverage:** R22, R28, R35, U44.
 
 **Preconditions**
 
@@ -751,7 +751,7 @@ first failures and explicit limits.
 <a id="p11-t026"></a>
 ### P11-T026 — Denied location permission does not block manual discovery
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P11. **Work:** P11-W05. **Coverage:** R28, R30, R34, R35, U06, U34.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P11/scenarios/P11-T026/manifest.json). **Category:** compatibility. **Stable milestone:** P11. **Work:** P11-W05. **Coverage:** R28, R30, R34, R35, U06, U34.
 
 **Preconditions**
 

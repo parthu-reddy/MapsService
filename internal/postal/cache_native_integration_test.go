@@ -295,8 +295,31 @@ func runCacheNative(t *testing.T, ctx context.Context, admin *pgx.Conn, pool *pg
 		next, _ = next.WithCache(measured, key)
 		var active atomic.Pointer[Store]
 		active.Store(cached)
-		switcher := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { Handler(active.Load()).ServeHTTP(w, r) }))
+		paused, release := make(chan struct{}), make(chan struct{})
+		var barrier atomic.Bool
+		var releaseOnce sync.Once
+		switcher := httptest.NewTLSServer(server.Handler("spatial", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			pinned := active.Load()
+			// Explicit retained release routing belongs to this owned fixture;
+			// each real postal handler still validates its own release/cursor.
+			switch r.URL.Query().Get("release_id") {
+			case a:
+				pinned = cached
+			case b:
+				pinned = next
+			}
+			if r.Header.Get("X-Owned-Pin-Barrier") == "yes" && !barrier.Swap(true) {
+				close(paused)
+				select {
+				case <-release:
+				case <-r.Context().Done():
+					return
+				}
+			}
+			Handler(pinned).ServeHTTP(w, r)
+		})))
 		defer switcher.Close()
+		defer releaseOnce.Do(func() { close(release) })
 		var wg sync.WaitGroup
 		for i := 0; i < 20; i++ {
 			wg.Add(1)
@@ -332,6 +355,84 @@ func runCacheNative(t *testing.T, ctx context.Context, admin *pgx.Conn, pool *pg
 		if _, e := next.NeighborPage(ctx, "123456", PageOptions{Corners: true, Limit: 1, Cursor: old["next_cursor"].(string)}); e == nil {
 			t.Fatal("cross-release cursor accepted")
 		}
+		get := func(path string, hold bool) (map[string]any, error) {
+			req, e := http.NewRequestWithContext(ctx, "GET", switcher.URL+path, nil)
+			if e != nil {
+				return nil, e
+			}
+			if hold {
+				req.Header.Set("X-Owned-Pin-Barrier", "yes")
+			}
+			response, e := switcher.Client().Do(req)
+			if e != nil {
+				return nil, e
+			}
+			defer response.Body.Close()
+			var body map[string]any
+			if e := json.NewDecoder(response.Body).Decode(&body); e != nil {
+				return nil, e
+			}
+			rows = append(rows, map[string]any{"path": path, "status": response.StatusCode, "body": body, "cache_control": response.Header.Get("Cache-Control"), "content_type": response.Header.Get("Content-Type"), "etag": response.Header.Get("ETag"), "request_id": response.Header.Get("X-Request-ID")})
+			if response.StatusCode != 200 {
+				return nil, fmt.Errorf("pinned postal response status %d", response.StatusCode)
+			}
+			return body, nil
+		}
+		active.Store(cached)
+		pagePath := base + "123456/neighbors?include_corners=true&include_geometry=true&format=geojson&limit=1"
+		type result struct {
+			body map[string]any
+			err  error
+		}
+		held := make(chan result, 1)
+		go func() { body, err := get(pagePath, true); held <- result{body, err} }()
+		select {
+		case <-paused:
+		case <-ctx.Done():
+			t.Fatal("postal pin barrier not reached")
+		}
+		active.Store(next)
+		releaseOnce.Do(func() { close(release) })
+		first := <-held
+		if first.err != nil {
+			t.Fatal(first.err)
+		}
+		current, e := get(base+"123456/neighbors", false)
+		if e != nil || current["adjacency_release_id"] != b || current["neighbors"].([]any)[0].(map[string]any)["shared_border_m"] != float64(999) {
+			t.Fatal("B not active", e)
+		}
+		page := first.body
+		seen := []string{}
+		for {
+			if page["adjacency_release_id"] != a || page["target"].(map[string]any)["release"].(map[string]any)["boundary_release_id"] != a {
+				t.Fatal("in-flight A pin mixed B")
+			}
+			for _, raw := range page["features"].([]any) {
+				feature := raw.(map[string]any)
+				properties := feature["properties"].(map[string]any)
+				code := properties["postal_code"].(string)
+				geometry, e := get(base+code+"/geometry?release_id="+a, false)
+				if e != nil || geometry["release"].(map[string]any)["release_id"] != a || properties["boundary_release_id"] != a || digest(geometry["geometry"]) != digest(feature["geometry"]) {
+					t.Fatal("retained geometry pin/canonical mismatch", e)
+				}
+				canonical := request(base+code+"/geometry", 200, "")
+				if digest(canonical["geometry"]) != digest(geometry["geometry"]) {
+					t.Fatal("retained canonical geometry changed")
+				}
+				seen = append(seen, code)
+			}
+			if page["next_cursor"] == nil {
+				break
+			}
+			page, e = get(pagePath+"&release_id="+a+"&cursor="+url.QueryEscape(page["next_cursor"].(string)), false)
+			if e != nil {
+				t.Fatal(e)
+			}
+		}
+		if strings.Join(seen, ",") != "234567,567890" {
+			t.Fatal("retained A pages lost relation", seen)
+		}
+		t.Log("Controlled in-flight A request survives B activation; B relation999, retained A geometry URLs/canonical inline pages and exact2-neighbour set remain usable; actual cursor rejects another release")
 	})
 	if e := os.WriteFile("/results/cache-http.json", mustJSON(rows), 0600); e != nil {
 		t.Fatal(e)

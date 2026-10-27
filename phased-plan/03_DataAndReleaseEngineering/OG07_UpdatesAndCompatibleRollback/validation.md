@@ -200,7 +200,7 @@ browser/product/source and all original procedures below remain open.
 <a id="p13-t001"></a>
 ### P13-T001 — Release manifest covers all coupled artefacts
 
-**Status:** planned / not run. **Category:** happy_path. **Stable milestone:** P13. **Work:** P13-W01. **Coverage:** R03, R18, R32, R33, R36, U07, U20, U37, U48.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P13/scenarios/P13-T001/manifest.json). **Category:** happy_path. **Stable milestone:** P13. **Work:** P13-W01. **Coverage:** R03, R18, R32, R33, R36, U07, U20, U37, U48.
 
 **Preconditions**
 
@@ -269,7 +269,7 @@ browser/product/source and all original procedures below remain open.
 <a id="p13-t004"></a>
 ### P13-T004 — Graph profile bindings and controls share compatible context
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P13. **Work:** P13-W01, P13-W04. **Coverage:** R16, R18, R32, R37, U32, U37, U39, U48.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P13/scenarios/P13-T004/manifest.json). **Category:** negative. **Stable milestone:** P13. **Work:** P13-W01, P13-W04. **Coverage:** R16, R18, R32, R37, U32, U37, U39, U48.
 
 **Preconditions**
 
@@ -315,7 +315,7 @@ browser/product/source and all original procedures below remain open.
 <a id="p13-t006"></a>
 ### P13-T006 — Concurrent publisher uses compare-and-swap
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P13. **Work:** P13-W01, P13-W06. **Coverage:** R14, R25, R32, R36, U47, U48.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P13/scenarios/P13-T006/manifest.json). **Category:** concurrency. **Stable milestone:** P13. **Work:** P13-W01, P13-W06. **Coverage:** R14, R25, R32, R36, U47, U48.
 
 **Preconditions**
 
@@ -546,7 +546,7 @@ browser/product/source and all original procedures below remain open.
 <a id="p13-t016"></a>
 ### P13-T016 — Road split and merge rebind only reviewed associations
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P13. **Work:** P13-W04. **Coverage:** R18, R19, R20, R32, U37, U38, U48, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P13/scenarios/P13-T016/manifest.json). **Category:** data_quality. **Stable milestone:** P13. **Work:** P13-W04. **Coverage:** R18, R19, R20, R32, U37, U38, U48, U50.
 
 **Preconditions**
 
@@ -569,7 +569,7 @@ browser/product/source and all original procedures below remain open.
 <a id="p13-t017"></a>
 ### P13-T017 — Deleted or realigned road marks records stale
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P13. **Work:** P13-W04. **Coverage:** R18, R19, R20, R32, U37, U38, U48, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P13/scenarios/P13-T017/manifest.json). **Category:** negative. **Stable milestone:** P13. **Work:** P13-W04. **Coverage:** R18, R19, R20, R32, U37, U38, U48, U50.
 
 **Preconditions**
 
@@ -592,7 +592,7 @@ browser/product/source and all original procedures below remain open.
 <a id="p13-t018"></a>
 ### P13-T018 — Saved path history remains pinned after graph retirement
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P13. **Work:** P13-W04. **Coverage:** R17, R18, R32, U36, U37, U48.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P13/scenarios/P13-T018/manifest.json). **Category:** compatibility. **Stable milestone:** P13. **Work:** P13-W04. **Coverage:** R17, R18, R32, U36, U37, U48.
 
 **Preconditions**
 
@@ -615,7 +615,7 @@ browser/product/source and all original procedures below remain open.
 <a id="p13-t019"></a>
 ### P13-T019 — Rebinding jobs are idempotent and revision-safe
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P13. **Work:** P13-W04. **Coverage:** R18, R20, R25, R32, U37, U47, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P13/scenarios/P13-T019/manifest.json). **Category:** concurrency. **Stable milestone:** P13. **Work:** P13-W04. **Coverage:** R18, R20, R25, R32, U37, U47, U50.
 
 **Preconditions**
 
@@ -730,7 +730,7 @@ browser/product/source and all original procedures below remain open.
 <a id="p13-t024"></a>
 ### P13-T024 — Archive graph and source checksum corruption blocks promotion
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P13. **Work:** P13-W01, P13-W06. **Coverage:** R03, R23, R32, U01, U46, U48.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P13/scenarios/P13-T024/manifest.json). **Category:** security. **Stable milestone:** P13. **Work:** P13-W01, P13-W06. **Coverage:** R03, R23, R32, U01, U46, U48.
 
 **Preconditions**
 
@@ -800,7 +800,7 @@ browser/product/source and all original procedures below remain open.
 <a id="p13-t027"></a>
 ### P13-T027 — Bad release canary triggers measured rollback
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P13. **Work:** P13-W06. **Coverage:** R23, R24, R32, U45, U46, U48.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P13/scenarios/P13-T027/manifest.json). **Category:** recovery. **Stable milestone:** P13. **Work:** P13-W06. **Coverage:** R23, R24, R32, U45, U46, U48.
 
 **Preconditions**
 

@@ -9,6 +9,11 @@ import secrets
 import subprocess
 import sys
 import traceback
+import argparse
+import threading
+import time
+import urllib.request
+import urllib.parse
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'scripts/dev'))
@@ -20,7 +25,7 @@ def sha(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
-def main(suite="dispatch"):
+def main(suite="dispatch", public_canary=False):
     install_cancellation()
     stamp = dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
     run = ROOT/('evidence/P11/policy-runs' if suite=='policy' else 'evidence/P11/dispatch-runs')/stamp
@@ -32,18 +37,62 @@ def main(suite="dispatch"):
     results.chmod(0o777)
     fixture=ROOT/('tests/fixtures/discovery/policy.osm' if suite=='policy' else 'tests/fixtures/discovery/owned.osm')
     name = 'maps-discovery-'+secrets.token_hex(5)
-    env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off', GOFLAGS='-mod=readonly', GOPATH=str(ROOT/'.tools/go-path'), GOCACHE=str(ROOT/'.tools/go-cache'))
+    env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off', GOFLAGS='-mod=readonly -p=2', GOMAXPROCS='2', GOPATH=str(ROOT/'.tools/go-path'), GOCACHE=str(ROOT/'.tools/go-cache'))
     go = str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go')
     paths = [Path(__file__), ROOT/'scripts/dev/owned_process.py', ROOT/'scripts/discovery/bbox_oracle.py', ROOT/'scripts/discovery/native.py', ROOT/'scripts/discovery/check-schema.mjs', ROOT/'contracts/openapi/discovery-candidate-v1.json', ROOT/'scripts/searchindex/native.sh', fixture, ROOT/'config/searchindex/candidate-v1.json', ROOT/'tests/fixtures/osm/config.json', ROOT/'go.mod', ROOT/'go.sum']
     if suite=='policy': paths.extend([ROOT/'scripts/discoverypolicy/probe.py'])
+    if public_canary:
+        regional=json.loads((ROOT/'.tools/regional/functional-map/state.json').read_text())
+        paths += [ROOT/'.tools/regional/bengaluru/v1/manifest.json',Path(regional['binary'])]
     for folder in ['internal/discovery', 'internal/searchindex', 'cmd/maps-search-index', 'internal/ingestion', 'internal/postal', 'internal/platform/database', 'internal/platform/httpapi']:
         paths.extend(p for p in (ROOT/folder).rglob('*') if p.suffix in {'.go', '.sql'})
     report = dict(status='in_progress', started_at_utc=dt.datetime.now(dt.timezone.utc).isoformat(), inputs_sha256={str(p.relative_to(ROOT)): sha(p) for p in paths}, commands=[], errors=[], production_ready=False, engine_image=IMAGE,
                   scope='Inactive synthetic public discovery composition over actual Nominatim and PostGIS; P04 acquired OSM projection and W01 sealed index. Postal tables/coverage are labelled structural fixtures. No mounted product, private search, reviewed corpus, source admission, rendered journey or India/production acceptance.')
+    sys.path.insert(0,str(ROOT/'scripts/testing'))
+    from go_closure import project_inputs
+    paths += project_inputs(ROOT,go,env,['./internal/discovery','./cmd/maps-search-index'],report)
+    report['inputs_sha256'].update({str(p.relative_to(ROOT)):sha(p) for p in paths})
+    for p in paths:
+        snapshot=run/'sources'/(str(p.relative_to(ROOT))+'.snapshot');snapshot.parent.mkdir(parents=True,exist_ok=True);snapshot.write_bytes(p.read_bytes())
     started = False
+
+    def public_traffic():
+        tick=time.monotonic();rows=[];origin='http://127.0.0.1:8810'
+        def fetch(label,path,body=None):
+            url=path if path.startswith('http://') else origin+path
+            parsed=urllib.parse.urlparse(url)
+            if parsed.scheme!='http' or parsed.netloc!='127.0.0.1:8810':raise ValueError('owned_public_origin')
+            remaining=3-(time.monotonic()-tick)
+            if remaining<=0:raise TimeoutError('owned_public_deadline')
+            before=time.monotonic();req=urllib.request.Request(url,data=json.dumps(body).encode() if body is not None else None,headers={'Content-Type':'application/json'})
+            with urllib.request.urlopen(req,timeout=remaining) as response:
+                data=response.read((2<<20)+1)
+                if response.status!=200 or not data or len(data)>2<<20:raise ValueError('owned_public_response')
+            artifact=results/('public-load-'+label+'.response.bin');artifact.write_bytes(data)
+            rows.append(dict(operation=label,status=200,elapsed_ms=(time.monotonic()-before)*1000,response_sha256=sha(artifact)))
+            return json.loads(data) if label!='tile' else data
+        pin=fetch('context','/api/v1/release/v1/context');services=pin['services']
+        metadata=fetch('map',services['tiles']+'map.json');tilejson=fetch('tilejson',metadata['tilejson'])
+        bundle=json.loads((ROOT/'.tools/regional/bengaluru/v1/manifest.json').read_text());tile=next(n for n in bundle['files_sha256'] if n.startswith('tiles/'));z,x,y=tile.split('/')[1:];y=y.split('.')[0]
+        fetch('tile',tilejson['tiles'][0].replace('{z}',z).replace('{x}',x).replace('{y}',y));fetch('postal',services['postal']+'560001')
+        capabilities=fetch('capabilities',services['graph']+'capabilities')
+        directions=fetch('directions',services['graph']+'directions',dict(profile='car',locations=[dict(lon=77.5837775,lat=12.9309193),dict(lon=77.5857517,lat=12.9235041)],graph_release=capabilities['graph_release'],coverage_snapshot=capabilities['coverage_snapshot'],profile_gate=capabilities['profile_gate'],exclude_ferries=False,alternatives=False))
+        if not directions.get('routes') or directions['routes'][0]['distance_m']<=0:raise ValueError('owned_public_direction')
+        proof=dict(status='passed',release=pin['release'],elapsed_ms=(time.monotonic()-tick)*1000,budget_ms=3000,observations=rows,scope='ExistingregionalpublictrafficduringseparateownedSQLsearchpressure; localbudgetonly, noproductionratedcapacity.')
+        (results/'public-load-isolation.json').write_text(json.dumps(proof,indent=2)+'\n')
+        return proof
 
     def call(label, argv, timeout=90, custom=None, required=True):
         start = dt.datetime.now(dt.timezone.utc).isoformat()
+        stop=threading.Event();watcher=None;watch_errors=[]
+        if label=='native-integration' and public_canary:
+            def watch():
+                while not stop.wait(.02):
+                    if (results/'search-heavy.request').exists():
+                        try:report['public_load_isolation']=public_traffic();state='passed'
+                        except Exception as error:watch_errors.append(type(error).__name__);state='failed'
+                        (results/'search-heavy.done').write_text(state);return
+            watcher=threading.Thread(target=watch);watcher.start()
         try:
             p = owned_run([str(x) for x in argv], cwd=ROOT, env=custom or env, timeout=timeout)
             out, err, code = p.stdout, p.stderr, p.returncode
@@ -52,6 +101,11 @@ def main(suite="dispatch"):
             if isinstance(out, bytes):
                 out = out.decode(errors='replace')
             err, code = 'bounded command timeout', 124
+        finally:
+            stop.set()
+            if watcher:watcher.join(timeout=4)
+        if watcher and watcher.is_alive():raise RuntimeError('owned public canary watcher did not finish')
+        if watch_errors:err+='\npublic_canary_error='+','.join(watch_errors);code=125
         (run/(label+'.stdout')).write_text(out)
         (run/(label+'.stderr')).write_text(err)
         report['commands'].append(dict(name=label, argv=[str(x) for x in argv], exit_code=code, started_at_utc=start, finished_at_utc=dt.datetime.now(dt.timezone.utc).isoformat()))
@@ -116,8 +170,9 @@ def main(suite="dispatch"):
         call('fixture-local-auth', ['docker','exec',name,'python3','-c',local_auth])
         call('reload-local-auth', ['docker','exec',name,'pg_ctlcluster','16','main','reload'])
         call('create-app-db', ['docker','exec','--user','nominatim',name,'createdb','maps'])
-        out, _ = call('native-integration', ['docker','exec','--user','nominatim',name,'/discovery.test','-test.v','-test.run','^TestNativeDiscovery$','-test.timeout','90s'], timeout=100)
+        out, _ = call('native-integration', ['docker','exec',*(['--env','MAPS_DISCOVERY_PUBLIC_CANARY=owned'] if public_canary else []),'--user','nominatim',name,'/discovery.test','-test.v','-test.run','^TestNativeDiscovery$','-test.timeout','90s'], timeout=100)
         cases = ['AcquiredProjectionSnapshotContextNoClobber','ExactDispatchPostalStatesAndOutageIndependence','NativeForwardReverseAndOwnedFeatureIntersection','StableTypedDetailsMissingOptionalFields','BoundedCategoryPaginationCursorReleaseIsolation','MetricRadiusIndependentGeodesicAndCoverageFiltering','NativeReadonlyCancellationAndRecovery','HTTPSControlsPrivacyAndUnavailableStates']
+        cases.append('BoundedMixedLoadAndCancellationDistributions')
         assert all('--- PASS: TestNativeDiscovery/'+c+' (' in out for c in cases), 'native inventory incomplete'
         if suite=='policy':
             cases += ['PolicyLanguageFallbackAndStableIdentity','PolicyCoverageHolesGapsWholeGeometryAndBorders','PolicyReverseCandidateOutsideCoverageAndHonestSemantics','PolicySecondLatitudeMetricAndLanguageCursor']
@@ -169,4 +224,5 @@ def main(suite="dispatch"):
 
 
 if __name__=='__main__':
-    raise SystemExit(main())
+    parser=argparse.ArgumentParser();parser.add_argument('--public-canary',action='store_true');args=parser.parse_args()
+    raise SystemExit(main(public_canary=args.public_canary))

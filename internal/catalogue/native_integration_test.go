@@ -20,6 +20,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/areas"
 	"mapsservice.local/maps/internal/platform/database"
 )
 
@@ -99,9 +100,12 @@ func TestNativeCatalogue(t *testing.T) {
 	b := principal{"other", a.expires, true}
 	p := principal{"publisher", a.expires, true}
 	q := principal{"publisher-two", a.expires, true}
-	for _, who := range []principal{a, b, p, q} {
+	// Catalogue administration is the current publisher capability with MFA;
+	// there is no generic role string accepted from an HTTP request.
+	administrator := principal{"catalogue-admin", a.expires, true}
+	for _, who := range []principal{a, b, p, q, administrator} {
 		role := "editor"
-		if strings.HasPrefix(who.subject, "publisher") {
+		if strings.HasPrefix(who.subject, "publisher") || who.subject == administrator.subject {
 			role = "publisher"
 		}
 		exec(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('urn:catalogue-fixture',$1,$2,true)`, who.subject, role)
@@ -146,6 +150,25 @@ func TestNativeCatalogue(t *testing.T) {
 		return scalar(`SELECT (SELECT count(*) FROM platform.layer_catalogue)||'|'||(SELECT count(*) FROM platform.catalogue_events)||'|'||(SELECT count(*) FROM platform.catalogue_outbox)||'|'||(SELECT revision FROM platform.catalogue_active)||'|'||(SELECT count(*) FROM platform.catalogue_jobs)`)
 	}
 	var first Receipt
+	// An acknowledged independent user draft/grant must survive catalogue
+	// publication and revert; a generic sentinel cannot establish that behavior.
+	userDocument, e := areas.Decode(strings.NewReader(`{"name":"Acknowledged user draft","address":{"formatted":null},"attributes":{"exact":0.123456789012345678901},"geometry":{"type":"Polygon","coordinates":[[[77,12],[77.01,12],[77.01,12.01],[77,12]]]}}`))
+	if e != nil {
+		t.Fatal(e)
+	}
+	userAuthority := access.Store{DB: pool}
+	userDraft, e := (areas.Store{Authority: userAuthority}).CreateDraft(ctx, a, "catalogue-user-retention", userDocument)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e := userAuthority.Grant(ctx, a, userDraft.ResourceID, 1, "urn:catalogue-fixture", b.subject, []string{"read"}); e != nil {
+		t.Fatal(e)
+	}
+	userRepo := areas.Repository{Authority: userAuthority}
+	userBefore, e := userRepo.Get(ctx, b, userDraft.ResourceID)
+	if e != nil {
+		t.Fatal(e)
+	}
 	t.Run("PublicSafeInventoryAndPrivateIsolation", func(t *testing.T) {
 		if v := active(); v.Bundle != nil || v.ActiveRevision != 1 {
 			t.Fatal("unexpected active")
@@ -252,6 +275,22 @@ func TestNativeCatalogue(t *testing.T) {
 			t.Fatal(e)
 		}
 		c1, c2 := admit(create("race-one")), admit(create("race-two"))
+		lock, e := admin.Begin(ctx)
+		if e != nil {
+			t.Fatal(e)
+		}
+		defer lock.Rollback(ctx)
+		if _, e := lock.Exec(ctx, `SELECT revision FROM platform.catalogue_active FOR UPDATE`); e != nil {
+			t.Fatal(e)
+		}
+		prior := counts()
+		short, cancel := context.WithTimeout(ctx, 50*time.Millisecond)
+		_, interrupted := s.Switch(short, p, next(), c1.CandidateID, 2, false)
+		cancel()
+		_ = lock.Rollback(ctx)
+		if interrupted == nil || counts() != prior || active().ActiveRevision != 2 {
+			t.Fatal("interrupted publisher partially committed", interrupted)
+		}
 		var wg sync.WaitGroup
 		results := make(chan Receipt, 2)
 		errs := make(chan error, 2)
@@ -309,6 +348,10 @@ func TestNativeCatalogue(t *testing.T) {
 		want, _ := json.Marshal(fixtureBundle("release-first"))
 		if !bytes.Equal(got, want) {
 			t.Fatal("partial rollback")
+		}
+		retained, e := userRepo.Get(ctx, b, userDraft.ResourceID)
+		if e != nil || retained.Revision != userBefore.Revision || retained.DocumentSHA256 != userBefore.DocumentSHA256 || !bytes.Equal(retained.Document, userBefore.Document) {
+			t.Fatal("catalogue revert lost acknowledged user draft/grant", e)
 		}
 		d := decision
 		d.Rights = false
@@ -529,6 +572,8 @@ func TestNativeCatalogue(t *testing.T) {
 				return p
 			case "other":
 				return b
+			case "admin":
+				return administrator
 			}
 			return nil
 		}}
@@ -548,7 +593,7 @@ func TestNativeCatalogue(t *testing.T) {
 			path, actor, method string
 			status              int
 		}{
-			{"/api/v1/catalogue", "", "GET", 200}, {"/api/v1/catalogue?actor=publisher", "", "GET", 400}, {"/api/v1/catalogue/candidates", "", "GET", 401}, {"/api/v1/catalogue/candidates", "other", "GET", 200}, {"/api/v1/catalogue/candidates/" + first.CandidateID, "other", "GET", 404}, {"/api/v1/catalogue/candidates/" + first.CandidateID, "author", "GET", 200}, {"/api/v1/catalogue/candidates/" + job.CandidateID + "/jobs", "publisher", "GET", 200}, {"/api/v1/catalogue/candidates?limit=0", "publisher", "GET", 400}, {"/api/v1/catalogue/candidates?limit=1&limit=2", "publisher", "GET", 400}, {"/api/v1/catalogue/reviews?after=bad", "publisher", "GET", 400}, {"/api/v1/catalogue/reviews?limit=2", "publisher", "GET", 200}, {"/api/v1/catalogue/reviews", "author", "GET", 403}, {"/api/v1/catalogue/candidates/unknown", "publisher", "GET", 404}, {"/api/v1/catalogue", "publisher", "POST", 405}, {"/api/v1/catalogue/candidates/" + first.CandidateID + "/publish", "publisher", "GET", 404},
+			{"/api/v1/catalogue", "", "GET", 200}, {"/api/v1/catalogue", "author", "GET", 200}, {"/api/v1/catalogue", "publisher", "GET", 200}, {"/api/v1/catalogue", "admin", "GET", 200}, {"/api/v1/catalogue/candidates/" + job.CandidateID + "/tiles/0/0/0.pbf", "", "GET", 401}, {"/api/v1/catalogue/candidates/" + job.CandidateID + "/tiles/0/0/0.pbf", "publisher", "GET", 404}, {"/api/v1/catalogue?actor=publisher", "", "GET", 400}, {"/api/v1/catalogue/candidates", "", "GET", 401}, {"/api/v1/catalogue/candidates", "other", "GET", 200}, {"/api/v1/catalogue/candidates/" + first.CandidateID, "other", "GET", 404}, {"/api/v1/catalogue/candidates/" + first.CandidateID, "author", "GET", 200}, {"/api/v1/catalogue/candidates/" + job.CandidateID + "/jobs", "publisher", "GET", 200}, {"/api/v1/catalogue/candidates?limit=0", "publisher", "GET", 400}, {"/api/v1/catalogue/candidates?limit=1&limit=2", "publisher", "GET", 400}, {"/api/v1/catalogue/reviews?after=bad", "publisher", "GET", 400}, {"/api/v1/catalogue/reviews?limit=2", "publisher", "GET", 200}, {"/api/v1/catalogue/reviews", "author", "GET", 403}, {"/api/v1/catalogue/candidates/unknown", "publisher", "GET", 404}, {"/api/v1/catalogue", "publisher", "POST", 405}, {"/api/v1/catalogue/candidates/" + first.CandidateID + "/publish", "publisher", "GET", 404},
 		} {
 			req, _ := http.NewRequest(cell.method, server.URL+cell.path, nil)
 			req.Header.Set("X-Owned-Actor", cell.actor)

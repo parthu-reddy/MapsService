@@ -489,7 +489,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="xc-t005"></a>
 ### XC-T005 — Graph switch between calculation and edge binding
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P15. **Work:** P09-W06, P10-W02, P13-W03, P15-W03. **Coverage:** R16, R18, R32, U33, U37.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P15/scenarios/XC-T005/manifest.json). **Category:** concurrency. **Stable milestone:** P15. **Work:** P09-W06, P10-W02, P13-W03, P15-W03. **Coverage:** R16, R18, R32, U33, U37.
 
 **Preconditions**
 
@@ -689,7 +689,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="xc-t019"></a>
 ### XC-T019 — Clock shift and timezone at control validity boundary
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P15. **Work:** P02-W08, P10-W07, P15-W03. **Coverage:** R16, R37, U34, U39.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P15/scenarios/XC-T019/manifest.json). **Category:** boundary. **Stable milestone:** P15. **Work:** P02-W08, P10-W07, P15-W03. **Coverage:** R16, R37, U34, U39.
 
 **Preconditions**
 
@@ -740,7 +740,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="xc-t025"></a>
 ### XC-T025 — Cancelled large work recovers worker capacity
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P15. **Work:** P07-W06, P08-W06, P12-W03, P14-W03, P15-W03. **Coverage:** R13, R21, R22, R24, U25, U35, U40, U44, U52.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P15/scenarios/XC-T025/manifest.json). **Category:** recovery. **Stable milestone:** P15. **Work:** P07-W06, P08-W06, P12-W03, P14-W03, P15-W03. **Coverage:** R13, R21, R22, R24, U25, U35, U40, U44, U52.
 
 **Preconditions**
 

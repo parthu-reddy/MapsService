@@ -97,7 +97,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="xc-t023"></a>
 ### XC-T023 — Final gate catches omitted core validation
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P15. **Work:** P03-W05, P03-W06, P08-W06, P15-W07. **Coverage:** R23, R25, U45, U46, U47.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P15/scenarios/XC-T023/manifest.json). **Category:** negative. **Stable milestone:** P15. **Work:** P03-W05, P03-W06, P08-W06, P15-W07. **Coverage:** R23, R25, U45, U46, U47.
 
 **Preconditions**
 

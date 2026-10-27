@@ -56,10 +56,10 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 
 - [x] `P10-T017` — Overlapping records preserve provenance and disagreement; execute all variants.
 - [ ] `P10-T025` — Revocation invalidates new route and map responses; execute all variants.
-- [ ] `P10-T033` — Metadata import and export retain contract and privacy; execute all variants.
-- [ ] `P10-T034` — Metadata enrichment is bounded and batch-based; execute all variants.
-- [ ] `P10-T035` — Descriptive fields cannot execute routing policy; execute all variants.
-- [ ] `P10-T045` — No pre-created lessons or fabricated metadata evidence; execute all variants.
+- [x] `P10-T033` — Metadata import and export retain contract and privacy; execute all variants.
+- [x] `P10-T034` — Metadata enrichment is bounded and batch-based; execute all variants.
+- [x] `P10-T035` — Descriptive fields cannot execute routing policy; execute all variants.
+- [x] `P10-T045` — No pre-created lessons or fabricated metadata evidence; execute all variants.
 - [ ] `P10-T055` — In-flight graph snapshot does not preserve revoked metadata access; execute all variants.
 
 ## Participating scenarios

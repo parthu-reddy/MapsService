@@ -1315,6 +1315,41 @@ by official scheduling documentation. Current receipts, source hashes, automatio
 configuration, protected manifest/original checks and service checks:
 `evidence/maintenance/low-space-review/20261026T172000Z/report.json`.
 
+## Later disk-growth cleanup — 27 October 2026
+
+The user reported evidence growth and explicitly requested reduction/deletion.
+Fresh read-only inventory records 80.56 GiB logical/82.76 GiB reported allocated
+in evidence and 53.52 GiB in tools. Phone-preview-checks accounts for 28.71 GiB,
+including 19.80 GiB modified today. The shared releasepool recorder retains both
+UTF-8 and base64 response bodies and attaches network JSON; retained report and
+HTML attachment copies amplify storage. These are observations, not grounds to
+delete required proof. Existing recorder behavior/tests are unchanged here.
+
+Reuse CP-006/018/023/033 and the existing tested cache/APFS/retirement policies;
+no new test assertions, policy expansion, product regression or application code.
+The 34-method maintenance evidence from the earlier retirement review is reused
+for unchanged maintenance sources. The scheduled attempt first defers without
+deletion, then the user-directed coordinator removes unreferenced Go/npm cache
+entries and commits independent APFS sharing for 989 duplicate files. Preserve
+the failed child receipt when a real road runner starts; do not waive its guard.
+Observed free-space increase during this pass is 16,990,658,560 bytes (15.82 GiB),
+from 7.61 to 23.43 GiB. Logical duplicate storage represented is 24.33 GiB;
+ordinary directory sizes still count shared extents. All paths/bytes remain.
+
+The next retirement audit passes for 66 old successful unreferenced executables
+(906,305,103 logical bytes). Its apply defers with zero removal for active work.
+Independent verification hashes all 989 reclaimed targets, verifies separate
+inodes and all 25 original datasets, and preserves all 355 baseline canonical
+manifest hashes. Every pre-existing container remains and the map returns 204;
+the board was already stopped before this cleanup. No original source, failed
+evidence, toolchain, current proof or service is removed. Later free-space changes
+from concurrent acceptance work remain separate from the measured cleanup pass.
+
+Exact inventories, commands, retained deferrals, hashes and preservation:
+`evidence/maintenance/storage-growth-review/20261027T135027.615123Z/`.
+Coordinator: `evidence/maintenance/automatic-cleanup/20261027T135153.069926Z/report.json`.
+No original scenario/package/gate status is promoted or edited by this maintenance.
+
 ## Successful build retirement preflight — 27 October 2026
 
 The user requested deletion of currently unneeded data after a live assessment.

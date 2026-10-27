@@ -196,6 +196,21 @@ def main():
         call('build-local',[go,'build','-trimpath','-buildvcs=false','-o',str(runtime/'maps-public-local'),'./cmd/maps-public'])
         call('corrupt-startup',[str(runtime/'maps-public-local')],success=False,extra={'MAPS_PUBLIC_CONFIG':str(runtime/'bad.json')})
         request('old-snapshot-after-corruption',prefix+'schema.json')
+        # Explicitly reselect the unchanged prior manifest after the failed
+        # candidate; startup must revalidate every native tile before serving.
+        call('restore-prior-martin',base+['up','--detach','--wait','--wait-timeout','25','martin'])
+        call('restore-prior-public',base+['restart','--timeout','3','public'])
+        restored=False
+        for _ in range(60):
+            try:
+                conn=http.client.HTTPSConnection('localhost',port,timeout=1,context=context);conn.request('GET',prefix+'schema.json');response=conn.getresponse();restored=response.status==200;response.read();conn.close()
+                if restored:break
+            except OSError:pass
+            time.sleep(.25)
+        if not restored:raise ValueError('prior_manifest_recovery_deadline')
+        recovered,_=request('archive-after-prior-manifest-restart',prefix+'basemap.pmtiles')
+        if recovered!=full:raise ValueError('prior_manifest_archive_changed')
+        report['prior_manifest_recovery']={'manifest_sha256':sha(snapshot/'manifest.json'),'archive_sha256':hashlib.sha256(recovered).hexdigest(),'failed_candidate_admitted':False,'original_revision':revision}
         report['cases_passed'].append('OutageAndCorruptCandidatePreserveVerifiedSnapshot')
         if report['originals_sha256']!={n:sha(ROOT/n) for n in report['originals_sha256']}:raise ValueError('originals changed')
         if any(sha(ROOT/p)!=h for p,h in report['inputs_sha256'].items()):raise ValueError('input changed during run')

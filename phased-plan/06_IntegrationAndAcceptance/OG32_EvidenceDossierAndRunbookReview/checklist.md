@@ -24,7 +24,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [ ] `P15-T001` — Every core requirement and requested feature has evidence; execute all variants.
 - [ ] `P15-T026` — Incident owner executes runbook from evidence; execute all variants.
 - [ ] `P15-T029` — Audit source semantics and unmet performance promises explicitly; execute all variants.
-- [ ] `XC-T023` — Final gate catches omitted core validation; execute all variants.
+- [x] `XC-T023` — Final gate catches omitted core validation; execute all variants.
 - [x] `XC-T024` — Lessons cannot be fabricated during planning; execute all variants.
 
 ## Participating scenarios

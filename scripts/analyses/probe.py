@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bounded real PostGIS/Valhalla proof of inactive routing coverage."""
 from pathlib import Path
-import datetime as dt,hashlib,io,json,os,secrets,shutil,subprocess,sys,time,base64,signal
+import argparse,datetime as dt,hashlib,io,json,os,secrets,shutil,subprocess,sys,time,base64,signal,urllib.request,urllib.parse
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools'))
 from source_intake import ingest
@@ -12,6 +12,7 @@ from owned_process import run as owned_run,install_cancellation
 
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
+ parser=argparse.ArgumentParser();parser.add_argument('--public-canary',action='store_true',help='Measure actual existing regional map/postal/ordinary routes during match saturation/outage');options=parser.parse_args()
  stamp=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run=ROOT/'evidence/P12/analysis-runs'/stamp;runtime=ROOT/'.tools/P12/analyses'/stamp
  run.mkdir(parents=True);runtime.mkdir(parents=True);results=run/'results';results.mkdir();private=runtime/'private';private.mkdir(mode=0o700)
  prefix='maps-analyses-'+secrets.token_hex(5);label='mapsservice.analyses.run='+stamp;network=prefix+'-net';owned=[]
@@ -23,7 +24,31 @@ def main():
  for folder in ['internal/routing','internal/routinggraph','internal/routinganalysis','internal/ingestion','internal/platform/database','internal/platform/server','internal/platform/httpapi','cmd/maps-graph']:
   paths.extend(p for p in (ROOT/folder).rglob('*') if p.suffix in {'.go','.sql'})
  paths.extend((ROOT/'tests/fixtures/ingestion/postal').glob('*.json'))
+ if options.public_canary:
+  regional=json.load(open(ROOT/'.tools/regional/functional-map/state.json'));paths += [ROOT/'.tools/regional/bengaluru/v1/manifest.json',Path(regional['binary'])]
+  paths += [p for folder in ['internal/regionalmap','internal/releasepool','internal/releasegraph','cmd/maps-release'] for p in (ROOT/folder).rglob('*') if p.suffix in {'.go','.sql'}]
  report=dict(status='in_progress',started_at_utc=dt.datetime.now(dt.timezone.utc).isoformat(),commands=[],errors=[],cases_passed=[],inputs_sha256={str(p.relative_to(ROOT)):sha(p) for p in paths},engine_image=image,database_image=dbimage,scope='Owned isolated bounded analysis HTTP/native fixtures, pinned 90-case profile gate, every successful path/traversal coverage, five separate capped engine processes and explicit synthetic/absent DEM. No actual source/India/DEM admission, rendered analysis UI, product mount or production acceptance.',production_ready=False)
+ def public_canaries(phase):
+  if not options.public_canary:return
+  origin='http://127.0.0.1:8810';rows=[];budget=3000
+  def fetch(label,path,body=None):
+   parsed=urllib.parse.urlparse(path)
+   if parsed.netloc and (parsed.scheme!='http' or parsed.netloc!='127.0.0.1:8810'):raise ValueError('public_canary_origin')
+   url=path if parsed.netloc else origin+path;at=time.monotonic();raw=json.dumps(body).encode() if body is not None else None
+   request=urllib.request.Request(url,data=raw,headers={'Content-Type':'application/json'})
+   with urllib.request.urlopen(request,timeout=budget/1000) as response:
+    data=response.read((2<<20)+1);status=response.status;headers=dict(response.headers)
+   elapsed=(time.monotonic()-at)*1000
+   if status!=200 or elapsed>budget or len(data)>2<<20 or not data:raise ValueError('public_canary_budget_or_response')
+   target=results/(phase+'-'+label+'.response.bin');target.write_bytes(data);rows.append(dict(label=label,status=status,path=urllib.parse.urlparse(url).path,elapsed_ms=elapsed,budget_ms=budget,response_sha256=sha(target),headers=headers))
+   return data
+  pin=json.loads(fetch('context','/api/v1/release/v1/context'));services=pin['services'];metadata=json.loads(fetch('map',services['tiles']+'map.json'));tilejson=json.loads(fetch('tilejson',metadata['tilejson']))
+  manifest=json.load(open(ROOT/'.tools/regional/bengaluru/v1/manifest.json'));tile=next(n for n in manifest['files_sha256'] if n.startswith('tiles/'));z,x,y=tile.split('/')[1:];y=y.split('.')[0]
+  url=tilejson['tiles'][0].replace('{z}',z).replace('{x}',x).replace('{y}',y);fetch('tile',url)
+  postal=json.loads(fetch('postal',services['postal']+'560001'));assert postal
+  capabilities=json.loads(fetch('ordinary-capabilities',services['graph']+'capabilities'));query={'profile':'car','locations':[{'lon':77.5837775,'lat':12.9309193},{'lon':77.5857517,'lat':12.9235041}],'graph_release':capabilities['graph_release'],'coverage_snapshot':capabilities['coverage_snapshot'],'profile_gate':capabilities['profile_gate'],'exclude_ferries':False,'alternatives':False};directions=json.loads(fetch('ordinary-directions',services['graph']+'directions',query));assert directions['routes'] and directions['routes'][0]['distance_m']>0
+  observation=dict(phase=phase,status='passed',release=pin['release'],observations=rows,budget_ms_per_operation=budget,scope='Existing regional public app concurrent with separate owned analysis workers on same host; bounded local isolation, no production capacity claim.')
+  (results/(phase+'-public-isolation.json')).write_text(json.dumps(observation,indent=2)+'\n');report.setdefault('public_isolation',[]).append(observation)
  def call(name,argv,timeout=120,required=True,custom=None):
   start=dt.datetime.now(dt.timezone.utc).isoformat()
   try:
@@ -33,9 +58,11 @@ def main():
      process=subprocess.Popen(argv,cwd=ROOT,env=custom or env,text=True,stdout=out_file,stderr=err_file,start_new_session=True);limit=time.monotonic()+timeout
      try:
       while process.poll() is None and time.monotonic()<limit:
-       for action in ['match-down','match-up']:
+       for action in ['public-match-saturated','match-down','match-up']:
         if action not in completed and (results/(action+'.request')).exists():
-         call('control-'+action,['docker','stop','--time','1',prefix+'-match'] if action.endswith('down') else ['docker','start',prefix+'-match'],timeout=20)
+         if action=='public-match-saturated':public_canaries(action)
+         else:call('control-'+action,['docker','stop','--time','1',prefix+'-match'] if action.endswith('down') else ['docker','start',prefix+'-match'],timeout=20)
+         if action=='match-down':public_canaries(action)
          if action.endswith('up'):
           call('control-worker-ready',['docker','exec',prefix+'-match','python3','-c',"import urllib.request,time;\nfor i in range(60):\n try:urllib.request.urlopen('http://127.0.0.1:8792/readyz',timeout=1).close();break\n except OSError:time.sleep(.2)\nelse:raise RuntimeError('worker not ready')"],timeout=20)
          (results/(action+'.done')).write_text('completed');completed.add(action)

@@ -194,6 +194,36 @@ func nativeEnginePolicies(t *testing.T, ctx context.Context, admin *pgx.Conn, po
 		t.Fatal(e)
 	}
 	withdraw(exp, "engine-inflight-expiry-withdraw")
+	// Adjacent windows use one frozen departure interpretation. Simulate the
+	// trusted acceptance clock moving across the boundary through explicit UTC
+	// instants, and compare an equivalent +05:30 departure. Never alter host time.
+	boundary := time.Now().UTC().Add(time.Hour).Truncate(time.Microsecond)
+	left, right := future, future
+	left.From, left.Until = boundary.Add(-time.Hour).Format(time.RFC3339Nano), boundary.Format(time.RFC3339Nano)
+	right.From, right.Until = left.Until, boundary.Add(time.Hour).Format(time.RFC3339Nano)
+	right.Polygon = []Point{{77.5945, 12.9795}, {77.5955, 12.9795}, {77.5955, 12.9805}, {77.5945, 12.9805}, {77.5945, 12.9795}}
+	leftReceipt := approve("engine-adjacent-left", left)
+	rightReceipt := approve("engine-adjacent-right", right)
+	leftAccepted, e := s.Compile(ctx, "car", boundary.Add(-time.Microsecond).Format(time.RFC3339Nano))
+	if e != nil || len(leftAccepted.Policy().Revisions) != 1 || leftAccepted.Policy().Revisions[0].ID != leftReceipt.ResourceID {
+		t.Fatal("adjacent left policy", e)
+	}
+	retainedLeft := leftAccepted.JSON()
+	withdraw(leftReceipt, "engine-adjacent-left-withdraw")
+	rightAccepted, e := s.Compile(ctx, "car", boundary.In(time.FixedZone("owned-offset", 19800)).Format(time.RFC3339Nano))
+	if e != nil || len(rightAccepted.Policy().Revisions) != 1 || rightAccepted.Policy().Revisions[0].ID != rightReceipt.ResourceID || rightAccepted.Policy().Departure != boundary.Format(time.RFC3339Nano) {
+		t.Fatal("adjacent right policy", e)
+	}
+	if !bytes.Equal(retainedLeft, leftAccepted.JSON()) || rightAccepted.Policy().Epoch <= leftAccepted.Policy().Epoch {
+		t.Fatal("withdrawal changed accepted policy or omitted new epoch")
+	}
+	cases = append(cases, engineCase{"adjacent-before-boundary-pinned", leftAccepted.JSON(), points, true, false}, engineCase{"adjacent-at-boundary-offset", rightAccepted.JSON(), points, false, false})
+	withdraw(rightReceipt, "engine-adjacent-right-withdraw")
+	calculate("adjacent-at-boundary-withdrawn", "car", right.From, false, false, points)
+	adjacent, _ := json.Marshal(map[string]any{"boundary": boundary.Format(time.RFC3339Nano), "before": leftAccepted.Policy(), "at_boundary": rightAccepted.Policy(), "retained_before_sha256": hash(retainedLeft), "retained_after_sha256": hash(leftAccepted.JSON()), "clock": "Explicit trusted departure clock advances across frozen boundary; host wall clock unchanged", "left_withdrawn_before_new_acceptance": true})
+	if e = os.WriteFile(dir+"/adjacent-clock-boundaries.json", adjacent, 0600); e != nil {
+		t.Fatal(e)
+	}
 	r.Kind = "polygon_exclusion"
 	r.Section = ""
 	r.SectionRevision = 0

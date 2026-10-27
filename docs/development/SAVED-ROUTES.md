@@ -79,3 +79,5 @@ adds opt-in current-authority path replacement, whole/point/segment annotation
 editing/removal and read-only historical selection in the owned fixture.
 Replacement never carries notes, and historical-note removal is refused through
 the current path. Full product/identity/original acceptance remains open.
+
+27 October continuation: the live fixed-principal directions fixture additionally checks subject-only whole notes on actual alternative/shared-edge subset calculations, simultaneous point/segment history after changed ordered stops and bicycle replacement, and captures those commands for actual database/process recovery. Original authenticated/product/source/production gates remain open.

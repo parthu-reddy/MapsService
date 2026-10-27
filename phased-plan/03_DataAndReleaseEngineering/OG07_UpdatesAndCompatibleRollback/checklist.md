@@ -204,12 +204,12 @@ Canonical/final status: execution `native_graph_upgrade` /
 
 ## Primary scenario execution
 
-- [ ] `P13-T001` — Release manifest covers all coupled artefacts; execute all variants.
+- [x] `P13-T001` — Release manifest covers all coupled artefacts; execute all variants.
 - [ ] `P13-T002` — Incompatible postal and adjacency cannot activate; execute all variants.
 - [ ] `P13-T003` — Style tile schema glyph and sprite compatibility; execute all variants.
-- [ ] `P13-T004` — Graph profile bindings and controls share compatible context; execute all variants.
+- [x] `P13-T004` — Graph profile bindings and controls share compatible context; execute all variants.
 - [ ] `P13-T005` — Atomic active pointer never exposes partial release; execute all variants.
-- [ ] `P13-T006` — Concurrent publisher uses compare-and-swap; execute all variants.
+- [x] `P13-T006` — Concurrent publisher uses compare-and-swap; execute all variants.
 - [ ] `P13-T007` — Malformed changed upstream source remains quarantined; execute all variants.
 - [ ] `P13-T008` — Freshness clocks source acquired and active time differ; execute all variants.
 - [ ] `P13-T009` — Source count and geographic changes require explanation; execute all variants.
@@ -219,18 +219,18 @@ Canonical/final status: execution `native_graph_upgrade` /
 - [ ] `P13-T013` — Old browser sessions retain versioned map assets; execute all variants.
 - [ ] `P13-T014` — Client and API compatibility window is enforced; execute all variants.
 - [ ] `P13-T015` — Search POI and map allowed skew is explicit; execute all variants.
-- [ ] `P13-T016` — Road split and merge rebind only reviewed associations; execute all variants.
-- [ ] `P13-T017` — Deleted or realigned road marks records stale; execute all variants.
-- [ ] `P13-T018` — Saved path history remains pinned after graph retirement; execute all variants.
-- [ ] `P13-T019` — Rebinding jobs are idempotent and revision-safe; execute all variants.
+- [x] `P13-T016` — Road split and merge rebind only reviewed associations; execute all variants.
+- [x] `P13-T017` — Deleted or realigned road marks records stale; execute all variants.
+- [x] `P13-T018` — Saved path history remains pinned after graph retirement; execute all variants.
+- [x] `P13-T019` — Rebinding jobs are idempotent and revision-safe; execute all variants.
 - [ ] `P13-T020` — Expand migrate contract preserves rolling overlap; execute all variants.
 - [ ] `P13-T021` — Backfill interruption and lock budget; execute all variants.
 - [ ] `P13-T022` — Application rollback retains new user content; execute all variants.
 - [ ] `P13-T023` — New schema incompatibility blocks unsafe downgrade; execute all variants.
-- [ ] `P13-T024` — Archive graph and source checksum corruption blocks promotion; execute all variants.
+- [x] `P13-T024` — Archive graph and source checksum corruption blocks promotion; execute all variants.
 - [ ] `P13-T025` — Cache namespace and revocation survive release switch; execute all variants.
 - [ ] `P13-T026` — Release retention and garbage collection protect references; execute all variants.
-- [ ] `P13-T027` — Bad release canary triggers measured rollback; execute all variants.
+- [x] `P13-T027` — Bad release canary triggers measured rollback; execute all variants.
 - [ ] `P13-T028` — Unauthorised publish import or rollback cannot mutate active set; execute all variants.
 
 ## Participating scenarios

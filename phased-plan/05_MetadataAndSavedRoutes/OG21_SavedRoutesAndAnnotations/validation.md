@@ -97,7 +97,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t012"></a>
 ### P10-T012 — Whole-route note stays on exact saved route
 
-**Status:** planned / not run. **Category:** happy_path. **Stable milestone:** P10. **Work:** P10-W04, P10-W05. **Coverage:** R17, R20, U36, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T012/manifest.json). **Category:** happy_path. **Stable milestone:** P10. **Work:** P10-W04, P10-W05. **Coverage:** R17, R20, U36, U50.
 
 **Preconditions**
 
@@ -120,7 +120,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t028"></a>
 ### P10-T028 — Lost response retry cannot duplicate saved route
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P10. **Work:** P10-W04. **Coverage:** R17, R25, U36, U47.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T028/manifest.json). **Category:** recovery. **Stable milestone:** P10. **Work:** P10-W04. **Coverage:** R17, R25, U36, U47.
 
 **Preconditions**
 
@@ -143,7 +143,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t030"></a>
 ### P10-T030 — Saved alternative and ordered waypoint identity
 
-**Status:** planned / not run. **Category:** happy_path. **Stable milestone:** P10. **Work:** P10-W04. **Coverage:** R16, R17, U33, U34, U36.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T030/manifest.json). **Category:** happy_path. **Stable milestone:** P10. **Work:** P10-W04. **Coverage:** R16, R17, U33, U34, U36.
 
 **Preconditions**
 
@@ -166,7 +166,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t031"></a>
 ### P10-T031 — Saved route deletion and visibility do not erase shared road facts
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P10. **Work:** P10-W04, P10-W06. **Coverage:** R17, R19, R20, U36, U38, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T031/manifest.json). **Category:** boundary. **Stable milestone:** P10. **Work:** P10-W04, P10-W06. **Coverage:** R17, R19, R20, U36, U38, U50.
 
 **Preconditions**
 

@@ -631,3 +631,8 @@ controls. P09-T023/025/026/028 scoped receipts retain actual evidence. Short-rou
 minimal semantics, explicit API departure, level-aware matching at the exact
 flyover, general graph-switch chains, source/Java/operator and package acceptance
 remain open rather than inferred from related tests.
+
+
+## 27 October next100 native analysis follow-up
+
+CP-002/005/006/013/040 applied. Extended existing native groups; no duplicate suite. Current proof evidence/P12/analysis-runs/20261027T125745.426313Z/report.json passes90legality/19analysisgroups andownedcleanup. P09-T008: actual native HMM upper1013/lower1014 edgewalks remainonlevel; L-shaped crossing422TRACE_MATCH_UNCERTAIN. 90caselegality route throughlevels and NO_ROUTE disconnectedturn retained. Native source/protobuf bytes and fullGo closure retained. Preflight/reviews evidence/acceptance/session/20261027T093122.960964Z; no Java/source/DEM/national/wholeunit/production admission.
