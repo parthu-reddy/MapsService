@@ -211,7 +211,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t015"></a>
 ### P10-T015 — Flyover and crossing roads do not share records
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P10. **Work:** P10-W02, P10-W05. **Coverage:** R18, R19, R20, U37, U38, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T015/manifest.json). **Category:** negative. **Stable milestone:** P10. **Work:** P10-W02, P10-W05. **Coverage:** R18, R19, R20, U37, U38, U50.
 
 **Preconditions**
 
@@ -280,7 +280,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t019"></a>
 ### P10-T019 — Noisy or ambiguous binding enters review
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P10. **Work:** P10-W02, P10-W06. **Coverage:** R18, R19, U35, U37, U38.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T019/manifest.json). **Category:** negative. **Stable milestone:** P10. **Work:** P10-W02, P10-W06. **Coverage:** R18, R19, U35, U37, U38.
 
 **Preconditions**
 

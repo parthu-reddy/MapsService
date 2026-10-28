@@ -706,3 +706,32 @@ CP-002/005/006/018/022/024 applied. Existing EnrichmentExactPartialPointDirectio
 Inprogress. Preflight `evidence/acceptance/session/20261027T093122.960964Z/wave-16-road-preflight.json` maps3missingcontracts toexisting2browserjourneys/nativepublishermatrix andcompletebrowser/restartcapture. Forward/reverse/forwardpreservesinitial2spanoracle thenaddsnoncontiguoussame-directed-edgeoccurrences0/2. Renderedlargeuint64bindingsroundtripviaactualnativeexport/import/retry; everynewimportaddedtorestartcaptureafterrealUIrecordcountguard. ExistingBeditorown-recordpublishdenial+forgedrolebodythenapprovedpublisherprojection. Rootx5profiles/2journeys10cells, exactretainedbridgeinputs, selfauthoredclosedloopindependentvariant, expected150seconds. CP001/002/005/006/013/014/018/022/023/025. Java/source/operator/productionremainopen.
 
 Repeated/lossless/publishergrouppassed `evidence/P10/road-runs/20261027T151236.987026Z/report.json` +child`evidence/P10/road-selection-browser/20261027T151252.154040Z/report.json`:10rootbrowsercells(5profilesx2existingjourneys), exactforward/reverse/forwardoccurrences0/1/2, samedirectedID0/2; selfauthoreduint64stringlooprenders/save/reload plusactualnativeexport/import/retry/exportbyteexact, importedrecordincludedincompleteactualDB/processrestartcapture. CurrentBeditorownrecordpublish404, forgedrole400, distinctapprovedpublisherA200+auditedreason/publicprojection. P10-T016/018/024receipts. Firstsetup151020failedbeforebrowsertests onstaleolddefaultarchive; parentnowaccepts/forwards explicitarchive-report retainingchildhashchecks and075945reuse. Noextraarchivebuild. Declarednativecurve/selfauthoredloopscopes, Java/source/physical/operator/productiongatesremainseparate.
+
+
+## 28 October 2026 level-separated crossing implementation
+
+Maps-first user clarification is retained in `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T014029.882602Z/sequence-decision.json`; no Java source/runtime changed. Coverage/runtime preflight `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T014029.882602Z/preflight-crossing.json` extends existing native source9001/9002, exact domain matching and browser selector rather than introducing another graph/dataset or mirrored assertions. Applicable pitfalls: CP-001, CP-002, CP-006, CP-010, CP-012, CP-013, CP-014, CP-018, CP-019, CP-025, CP-033. Runtime estimate300s for grouped owning native and focused10browser cells, then affected shared gates. No scenario advances before complete proof.
+
+
+## 28 October 2026 crossing verification
+
+P10-T015 passes `evidence/P10/scenarios/P10-T015/manifest.json`. Native source9001/9002, graph edges, levels and explicit road/segment identity remain distinct at their independently intersecting geometry. Current metadata follows flyover native paths and rendered feature clicks only; ground native/point projections have no transferred flyover record. One shared fixture runs10 root/subpath cells,31 mandatory native inventories and real database/process restart. New point selection operates only on a loaded directed graph feature and retains coordinate alternatives, style/cancel ownership, exact pins and bounded safe diagnostics. Existing pre-browser section IDs are joined by a frozen metadata-ID set so new native fixtures cannot satisfy the fresh-rendered-write gate. Eight existing/extended model methods and typecheck pass. First attempts `evidence/P10/road-runs/20261028T014950.851047Z` and `20261028T015306.331153Z` retain unnecessary auxiliary geometry/UUID fixture failures; the redundant row was removed, using owned result artifacts and existing actual domain rows. Final parent `20261028T015903.333326Z` and native `evidence/P10/native-road-runs/20261028T015716.411792Z` pass. No Java/source/India/whole-unit/production promotion.
+
+###28October2026 — ambiguous parallel-road review obligation
+
+Owner plan/checklist/P10-T019 validation and exact W01/P02-W05/P09-W04
+engineering dependencies reviewed; those owners have no completed unit lessons.
+Read current shared pitfalls and OG01 boundary/oracle lessons. CP001/002/006/018/
+022/023/025 apply. Existing EnrichmentExactPartialPointDirectionAndDisagreement
+already persists confidence999/noisy anchors, refuses metadata create and exact
+Match. Extend that case with a common midpoint trace for both distinct parallel
+roads, confidence1000 negative, unchanged audit/metadata counts and anonymous
+public enrichment over both roads. No duplicate matcher, endpoint or browser
+journey. The authored trace and source road identities are independently fixed;
+confidence is never authority to choose a road. One existing road native/SQL/
+HTTP/restart suite estimated35s, isolated owned fixtures, all original assertions
+retained. No native noisy-matcher capability or Java integration is implied.
+
+First attempt `evidence/P10/road-runs/20261028T025530.854531Z/report.json` retained: the new auxiliary count query incorrectly used spatial-style metadata_objects in routing. PostgreSQL42P01 identifies the actual cause; routing owns metadata_records. Correct only that count oracle, retaining target ErrReview/private provenance/public projection and all original inventories. No application data or authority schema was changed.
+
+Final ambiguous parallel proof `evidence/P10/road-runs/20261028T025559.644704Z/report.json` passes26 required road inventories and actual database/process restart in19.341s. P10-T019 recorded with exact observed source edges/shared anchors/private candidate bytes and both public negative paths. Scope is explicit noisy-candidate review, not native matcher quality or automatic/human approval. Original source/operator/Java/private/whole-unit/production gates remain open;348/507 scoped passes,159unfinished.

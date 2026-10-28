@@ -1,0 +1,64 @@
+{
+  "scope": "Self-authored synthetic consent fixture; no source admission or India coverage.",
+  "oracle": "Authored planar triangle split plus Python GeographicLib 2.1 WGS84 metrics; independent of PostGIS/GEOS.",
+  "generator_sha256": "97b4a52edac4fa9148df0f74a748803eb2ede365bd0df952582ada935c21da48",
+  "metric_generator_sha256": "153c3dbf80ff2bbec64e7c478a46b5b4a0fdde13cf7ef487d378f0a8d2af4b4c",
+  "input_document_json": "{\"attributes\":{\"decimal\":0.12345678901234567890123456789,\"false\":false,\"null\":null,\"zero\":0},\"geometry\":{\"coordinates\":[[[77.6,12.974],[77.606,12.98],[77.6,12.98],[77.606,12.974],[77.6,12.974]]],\"type\":\"Polygon\"},\"name\":\"Repair consent\"}",
+  "input_sha256": "7ed1525189a60ed790a8c2e7fc1a3de4284fdc293d491d46649d9cda6a9033b9",
+  "valid_document_json": "{\"attributes\":{\"decimal\":0.12345678901234567890123456789,\"false\":false,\"null\":null,\"zero\":0},\"geometry\":{\"coordinates\":[[[77.6,12.974],[77.606,12.974],[77.606,12.98],[77.6,12.98],[77.6,12.974]]],\"type\":\"Polygon\"},\"name\":\"Repair consent\"}",
+  "expected_geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+      [
+        [
+          [
+            77.6,
+            12.974
+          ],
+          [
+            77.606,
+            12.974
+          ],
+          [
+            77.603,
+            12.977
+          ],
+          [
+            77.6,
+            12.974
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            77.603,
+            12.977
+          ],
+          [
+            77.606,
+            12.98
+          ],
+          [
+            77.6,
+            12.98
+          ],
+          [
+            77.603,
+            12.977
+          ]
+        ]
+      ]
+    ]
+  },
+  "metrics": {
+    "area_m2": 216050.4779241085,
+    "perimeter_m": 3161.36266260931
+  },
+  "tolerance": {
+    "coordinate_degrees": 1e-11,
+    "area_absolute_m2": 0.002,
+    "area_relative": 1e-09,
+    "perimeter_absolute_m": 1e-05
+  }
+}

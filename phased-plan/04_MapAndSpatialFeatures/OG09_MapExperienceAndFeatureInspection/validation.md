@@ -199,7 +199,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t026"></a>
 ### P06-T026 — Safe view link restores public view without private payload
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P06. **Work:** P06-W04. **Coverage:** R14, R34.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P06/scenarios/P06-T026/manifest.json). **Category:** security. **Stable milestone:** P06. **Work:** P06-W04. **Coverage:** R14, R34.
 
 **Preconditions**
 

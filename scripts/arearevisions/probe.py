@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """P08-W04 canonical saved revisions, concurrency, lifecycle and authorised point queries."""
 from pathlib import Path
+import argparse
+import socket
+import time
+import urllib.request
 import datetime
 import hashlib
 import json
@@ -19,6 +23,8 @@ def sha(path):
 
 
 def main():
+    parser=argparse.ArgumentParser();parser.add_argument('--browser',action='store_true');parser.add_argument('--archive-report',type=Path);args=parser.parse_args()
+    with socket.socket() as sock:sock.bind(('127.0.0.1',0));browser_port=sock.getsockname()[1]
     rid = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
     run = ROOT/'evidence/P08/revision-runs'/rid
     runtime = ROOT/'.tools/P08/revisions'/rid
@@ -38,16 +44,19 @@ def main():
     started = client_started = False
     report = dict(run_id=rid, started_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
                   commands=commands, errors=errors, compose_project=project,
-                  scope='Unmounted canonical validated save/replacement/history/archive/restore/export and covers-point domain methods; trusted fixed principals, synthetic coverage, native arm64 Go/emulated amd64 PostGIS. W01/W02 regressions and actual database/process restart. Narrow unmounted HTTP replacement adapter tested; no rendered authenticated journey, identity/private overlay, source/India, devices or production acceptance.',
+                  scope='Unmounted canonical validated save/replacement/history/archive/restore/export and covers-point domain methods; trusted fixed principals, synthetic coverage, native arm64 Go/emulated amd64 PostGIS. W01/W02 regressions and actual database/process restart. Reviewed complete area publication, private/public record isolation and current anonymous projection, plus optional rendered fixed-publisher root/subpath journey. Narrow unmounted adapters tested; no rendered authenticated journey, identity/private overlay, source/India, devices or production acceptance.',
                   production_ready=False)
     originals = {p:sha(ROOT/p) for p in ['Self-Hosted Maps Server Prompt.md','maps-deep-research-report.md']}
     inputs=[Path(__file__),ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'cmd/maps-db/main.go',ROOT/'cmd/maps-db/main_test.go']
-    inputs += [p for folder in ['internal/platform/database','internal/areas','internal/access'] for p in (ROOT/folder).rglob('*') if p.is_file()]
-    inputs += [ROOT/'config/contracts/limits.v1.json', ROOT/'config/contracts/metadata.v1.json']
+    inputs += [p for folder in ['internal/platform/database','internal/areas','internal/access','internal/areapublication'] for p in (ROOT/folder).rglob('*') if p.is_file()]
+    inputs += [ROOT/'config/contracts/limits.v1.json', ROOT/'config/contracts/metadata.v1.json',ROOT/'contracts/openapi/area-publication-candidate-v1.json']
     inputs += [ROOT/'tests/fixtures/areas/geometry.json',ROOT/'scripts/areageometry/fixtures.py',ROOT/'experiments/P02/topology/requirements-oracle.lock']
     sys.path.insert(0,str(ROOT/'scripts/testing'))
     from go_closure import project_inputs
-    inputs += project_inputs(ROOT,go,env,['./internal/areas','./cmd/maps-db'],report)
+    inputs += project_inputs(ROOT,go,env,['./internal/areas','./internal/areapublication','./cmd/maps-db'],report)
+    if args.browser:
+        inputs += [ROOT/'scripts/mapexperience/probe.py',ROOT/'tests/e2e/areapublication.config.ts',ROOT/'tests/e2e/savedareas/fixtures.ts',ROOT/'tests/e2e/serve-workspace.mjs']
+        inputs += [p for folder in ['apps/web/src','tests/e2e/areapublication'] for p in (ROOT/folder).rglob('*') if p.is_file()]
     inputs_before={str(p.relative_to(ROOT)):sha(p) for p in inputs}
     for n in inputs_before:
         target=run/'inputs'/(n+'.snapshot' if n.endswith('.go') else n)
@@ -88,17 +97,18 @@ def main():
         compose['services']={'database':compose['services']['database']}
         compose['services']['database']['labels']={'mapsservice.p08.run':rid}
         compose['secrets']={'database_password':compose['secrets']['database_password']}
-        compose['networks']={'data':{'internal':True,'labels':{'mapsservice.p08.run':rid}}}
+        compose['networks']={'data':{'internal':not args.browser,'labels':{'mapsservice.p08.run':rid}}}
         compose['volumes']['database']['labels']={'mapsservice.p08.run':rid}
         (run/'compose.json').write_text(json.dumps(compose,indent=2)+'\n')
         (runtime/'compose.env').write_text('MAPS_RUNTIME_DIR='+str(runtime)+'\nMAPS_POSTGIS_IMAGE='+pins['postgis']+'\n')
         cross_env=env
         env=dict(env,CGO_ENABLED='1',GOOS='darwin',GOARCH='arm64')
-        call('unit-contracts',[go,'test','-race','-count=1','-timeout=45s','-v','./internal/areas'],timeout=180)
+        call('unit-contracts',[go,'test','-race','-count=1','-timeout=45s','-v','./internal/areas','./internal/areapublication'],timeout=180)
         env=cross_env
         call('build-integration',[go,'test','-tags','integration','-c','-o',str(runtime/'areas.test'),'./internal/areas'],timeout=120)
+        call('build-publication',[go,'test','-tags','integration','-c','-o',str(runtime/'publication.test'),'./internal/areapublication'],timeout=120)
         call('build-cli',[go,'build','-trimpath','-buildvcs=false','-o',str(runtime/'maps-db'),'./cmd/maps-db'],timeout=120)
-        report['binary_sha256']={name:sha(runtime/name) for name in ['areas.test','maps-db']}
+        report['binary_sha256']={name:sha(runtime/name) for name in ['areas.test','publication.test','maps-db']}
         report['database_image_pin']=pins['postgis']
         started=True
         call('start-database',base+['up','--detach','--wait','--wait-timeout','70'],timeout=100)
@@ -122,6 +132,47 @@ def main():
         if any('--- PASS: TestNativeAreaRevisions/'+name+' (' not in output for name in revision_cases):
             raise ValueError('Missing required saved revision case')
         report['revision_cases_passed']=revision_cases
+        publication_client=client+'-publication'
+        publication_argv=['docker','run','--name',publication_client,'--label',label,'--mount','type=bind,src='+str(results)+',dst=/results','--network',project+'_data','--platform','linux/arm64','--memory','256m','--cpus','1','--pids-limit','96','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--env','MAPS_DATABASE_FIXTURE=owned-disposable','--mount','type=bind,src='+str(runtime/'publication.test')+',dst=/publication.test,readonly','--mount','type=bind,src='+str(private)+',dst=/secrets,readonly','--mount','type=bind,src='+str(ROOT/'tests/fixtures/areas')+',dst=/fixtures,readonly']
+        if args.browser:publication_argv += ['--publish',f'127.0.0.1:{browser_port}:8080','--env','MAPS_PUBLICATION_HOLD=owned']
+        publication_argv += [client_image,'/publication.test','-test.v','-test.run','^TestNativeAreaPublication$','-test.timeout','850s' if args.browser else '115s']
+        try:
+            if args.browser:
+                with (run/'publication-native.stdout').open('w') as out,(run/'publication-native.stderr').open('w') as err:
+                    process=subprocess.Popen(publication_argv,cwd=ROOT,env=env,stdout=out,stderr=err)
+                    command=dict(name='publication-native',argv=publication_argv,exit_code=None);commands.append(command)
+                    try:
+                        ready=False
+                        for _ in range(600):
+                            try:
+                                with urllib.request.urlopen(f'http://127.0.0.1:{browser_port}/fixture-status',timeout=.5) as response:ready=response.status==200
+                                if ready:break
+                            except OSError:pass
+                            if process.poll() is not None:break
+                            time.sleep(.1)
+                        if not ready:raise RuntimeError('publication fixture did not become ready; native failure retained')
+                        report['browser_reports']=[]
+                        for index,hosting in enumerate(['/','/maps-service/']):
+                            browser=['python3','scripts/mapexperience/probe.py','--area-url',f'http://127.0.0.1:{browser_port}','--area-publication','--base',hosting]
+                            if args.archive_report:browser += ['--archive-report',str(args.archive_report)]
+                            cross_env=env;env=dict(env,CGO_ENABLED='1',GOOS='darwin',GOARCH='arm64')
+                            try:output,_=call('publication-browser-'+str(index),browser,timeout=390)
+                            finally:env=cross_env
+                            report['browser_reports'].append(json.loads(output)['evidence'])
+                    finally:
+                        (results/'browser.done').write_text('done')
+                        try:process.wait(timeout=15)
+                        except subprocess.TimeoutExpired:process.kill();process.wait()
+                        command['exit_code']=process.returncode
+                if process.returncode:raise RuntimeError('Publication native failed; evidence retained')
+            else:call('publication-native',publication_argv,timeout=125)
+        finally:
+            owner,_=call('publication-owner',['docker','inspect','--format','{{index .Config.Labels "mapsservice.p08.run"}}',publication_client],required=False)
+            if owner.strip()==rid:call('cleanup-owned-publication',['docker','rm','--force',publication_client])
+        publication_cases=['DistinctCurrentPublisherMFAAndExactValidatedContent','ExplicitHTTPPublicationOnlyPublicRecordsAndPrivateHistory','PointLookupExactAnonymousBOwnerSets','OneConnectionCurrentChildWithdrawalAndParentSerialization','EditArchiveRestoreWithdrawAndNeverImplicitlyRepublish','CurrentApprovalReplayAndImmutableReviewSQL','DurablePublicationRecoverySeed']
+        output=(run/'publication-native.stdout').read_text()
+        if any('--- PASS: TestNativeAreaPublication/'+name+' (' not in output for name in publication_cases):raise ValueError('Missing required area publication case')
+        report['publication_cases_passed']=publication_cases
         call('database-stop',base+['stop','database'])
         call('database-restart',base+['up','--detach','--wait','--wait-timeout','70'],timeout=100)
         recovery=client+'-recovery'
@@ -133,6 +184,12 @@ def main():
             call('cleanup-owned-recovery',['docker','rm','--force',recovery])
         else:raise ValueError('Recovery owner mismatch')
         if recovery_code:raise ValueError('Restart recovery failed')
+        publication_recovery=[x.replace(recovery,recovery+'-publication').replace(str(runtime/'areas.test'),str(runtime/'publication.test')).replace('dst=/areas.test','dst=/publication.test').replace('/areas.test','/publication.test').replace('^TestNativeAreaRevisionRecovery$','^TestNativeAreaPublicationRecovery$') for x in argv]
+        publication_recovery[publication_recovery.index(client_image):publication_recovery.index(client_image)]=['--mount','type=bind,src='+str(results)+',dst=/results']
+        try:call('publication-restart-recovery',publication_recovery,timeout=35)
+        finally:
+            owner,_=call('publication-recovery-owner',['docker','inspect','--format','{{index .Config.Labels "mapsservice.p08.run"}}',recovery+'-publication'],required=False)
+            if owner.strip()==rid:call('cleanup-owned-publication-recovery',['docker','rm','--force',recovery+'-publication'])
         report['restart_recovery_passed']=True
         call('database-versions',base+['exec','--no-TTY','database','psql','-U','maps_bootstrap','-d','maps','-At','-c','SELECT version(); SELECT public.PostGIS_Full_Version();'])
         report['original_sources_preserved']=originals=={p:sha(ROOT/p) for p in originals}
@@ -168,7 +225,7 @@ def main():
             shutil.rmtree(runtime)
             report['successful_owned_runtime_removed']=True
         report['source_sha256']=originals
-        report['artifacts_sha256']={p.name:sha(p) for p in run.iterdir() if p.is_file()}
+        report['artifacts_sha256']={str(p.relative_to(run)):sha(p) for p in run.rglob('*') if p.is_file() and (p.parent==run or p.is_relative_to(results))}
         (run/'report.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps(dict(evidence=str(run.relative_to(ROOT)),outcome=report['outcome'],errors=errors),indent=2))
     return bool(errors)

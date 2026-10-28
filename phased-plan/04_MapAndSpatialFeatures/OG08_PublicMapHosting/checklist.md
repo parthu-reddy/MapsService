@@ -33,7 +33,7 @@ is claimed by this scheduling amendment.
 
 - [x] `P06-T001` — Each agreed basemap layer has decoded fixture content; execute all variants.
 - [x] `P06-T002` — Archive build repeat records reproducible input lineage; execute all variants.
-- [ ] `P06-T003` — Tile buffer preserves seam-crossing geometry and labels; execute all variants.
+- [x] `P06-T003` — Tile buffer preserves seam-crossing geometry and labels; execute all variants.
 - [x] `P06-T004` — Valid empty tile is renderable rather than mistaken for corruption; execute all variants.
 - [x] `P06-T005` — Dense tile preserves mandatory boundaries under declared limits; execute all variants.
 - [x] `P06-T006` — Dynamic SQL uses current committed data under prepared plans; execute all variants.

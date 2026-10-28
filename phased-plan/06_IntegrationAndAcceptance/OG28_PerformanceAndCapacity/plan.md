@@ -1,6 +1,6 @@
 # OG28 — PerformanceAndCapacity
 
-**Type:** work_type. **Scope:** core. **Status:** planned; implementation not started. **Milestones:** P14.
+**Type:** work_type. **Scope:** core. **Status:** in progress for scoped acceptance review. Only the benchmark-contract procedure has passed. Rated load, tuning, soak, device/network performance and capacity/operator work remain unstarted. **Milestones:** P14.
 
 ## Outcome and ownership
 

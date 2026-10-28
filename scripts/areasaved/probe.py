@@ -23,7 +23,7 @@ def sha(path):
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--base',default='/',choices=['/','/maps-service/']);parser.add_argument('--project',action='append');parser.add_argument('--grep');parser.add_argument('--native-only',action='store_true');parser.add_argument('--editor-grep');parser.add_argument('--archive-report',type=Path);args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--base',default='/',choices=['/','/maps-service/']);parser.add_argument('--project',action='append');parser.add_argument('--grep');parser.add_argument('--native-only',action='store_true');parser.add_argument('--private-overlays',action='store_true');parser.add_argument('--editor-grep');parser.add_argument('--archive-report',type=Path);args=parser.parse_args()
     with socket.socket() as sock:sock.bind(('127.0.0.1',0));editor_port=sock.getsockname()[1]
     rid = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
     run = ROOT/'evidence/P08/saved-runs'/rid
@@ -57,7 +57,8 @@ def main():
     sys.path.insert(0,str(ROOT/'scripts/testing'))
     from go_closure import project_inputs
     inputs += project_inputs(ROOT,go,env,['./internal/areas','./cmd/maps-db'],report)
-    inputs += [ROOT/'tests/fixtures/areas/preview-metrics.json']
+    inputs += [ROOT/'tests/fixtures/areas/preview-metrics.json',ROOT/'tests/fixtures/areas/repair-consent.json',ROOT/'scripts/areageometry/repair_fixture.py',ROOT/'contracts/openapi/area-repair-candidate-v1.json',ROOT/'scripts/areasaved/check-repair-schema.mjs']
+    if args.private_overlays:inputs += [ROOT/'tests/e2e/privateareas.config.ts',*list((ROOT/'tests/e2e/privateareas').glob('*.ts'))]
     inputs_before={str(p.relative_to(ROOT)):sha(p) for p in inputs}
 
     for n in inputs_before:
@@ -88,7 +89,7 @@ def main():
                             for project_name in args.project or []:editor+=['--project',project_name]
                             editor_out,_=call('shared-readonly-editor-browser',editor,timeout=1000,host=True)
                             report['editor_browser_report']=json.loads(editor_out)['evidence']
-                        browser=['python3','scripts/mapexperience/probe.py','--area-url',f'http://127.0.0.1:{editor_port}','--saved-areas','--base',args.base]
+                        browser=['python3','scripts/mapexperience/probe.py','--area-url',f'http://127.0.0.1:{editor_port}',('--private-areas' if args.private_overlays else '--saved-areas'),'--base',args.base]
                         if args.archive_report:browser+=['--archive-report',str(args.archive_report)]
                         for project_name in args.project or []:browser+=['--project',project_name]
                         if args.grep:browser+=['--grep',args.grep]
@@ -147,7 +148,7 @@ def main():
         env=dict(env,CGO_ENABLED='1',GOOS='darwin',GOARCH='arm64')
         call('editor-model',['node','--test','tests/areas/document.test.mjs','tests/areas/saved.test.mjs'])
         call('owned-process-tests',['python3','tests/areas/processes_test.py'])
-        call('unit-contracts',[go,'test','-race','-count=1','-v','./internal/areas'],timeout=60)
+        call('unit-contracts',[go,'test','-race','-count=1','-timeout=45s','-v','./internal/areas'],timeout=180)
         env=cross_env
         call('build-integration',[go,'test','-tags','integration','-c','-o',str(runtime/'areas.test'),'./internal/areas'],timeout=120)
         call('build-cli',[go,'build','-trimpath','-buildvcs=false','-o',str(runtime/'maps-db'),'./cmd/maps-db'],timeout=120)
@@ -158,7 +159,7 @@ def main():
         client_image=json.loads((ROOT/'config/technology/P02-candidates.json').read_text())['images']['valhalla']['platforms']['linux/arm64']
         report['client_image_pin']=client_image
         client_started=True
-        _,code=call('native-integration',['docker','run','--name',client,'--label',label,'--network',project+'_data','--publish',f'127.0.0.1:{editor_port}:8080','--env','MAPS_SAVED_HOLD=owned','--mount','type=bind,src='+str(results)+',dst=/results','--platform','linux/arm64','--memory','256m','--cpus','1','--pids-limit','96','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--env','MAPS_DATABASE_FIXTURE=owned-disposable','--mount','type=bind,src='+str(runtime/'areas.test')+',dst=/areas.test,readonly','--mount','type=bind,src='+str(runtime/'maps-db')+',dst=/maps-db,readonly','--mount','type=bind,src='+str(private)+',dst=/secrets,readonly','--mount','type=bind,src='+str(ROOT/'tests/fixtures/areas')+',dst=/fixtures,readonly',client_image,'/bin/sh','-c','/areas.test -test.v -test.run ^TestNativeAreas$ -test.timeout 115s && /areas.test -test.v -test.run ^TestNativeAreaGeometry$ -test.timeout 2200s'],required=False,timeout=2250)
+        _,code=call('native-integration',['docker','run','--name',client,'--label',label,'--network',project+'_data','--publish',f'127.0.0.1:{editor_port}:8080','--env','MAPS_SAVED_HOLD=owned','--env','MAPS_PRIVATE_OVERLAYS='+('owned' if args.private_overlays else ''),'--mount','type=bind,src='+str(results)+',dst=/results','--platform','linux/arm64','--memory','256m','--cpus','1','--pids-limit','96','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--env','MAPS_DATABASE_FIXTURE=owned-disposable','--mount','type=bind,src='+str(runtime/'areas.test')+',dst=/areas.test,readonly','--mount','type=bind,src='+str(runtime/'maps-db')+',dst=/maps-db,readonly','--mount','type=bind,src='+str(private)+',dst=/secrets,readonly','--mount','type=bind,src='+str(ROOT/'tests/fixtures/areas')+',dst=/fixtures,readonly',client_image,'/bin/sh','-c','/areas.test -test.v -test.run ^TestNativeAreas$ -test.timeout 115s && /areas.test -test.v -test.run ^TestNativeAreaGeometry$ -test.timeout 2200s && while test -f /results/restart.request; do rm /results/restart.request; /areas.test -test.v -test.run ^TestNativeSavedMapsRestart$ -test.timeout 2200s || exit 1; done'],required=False,timeout=2250)
         call('client-bounds-and-exit',['docker','inspect','--format','{{json .State}} memory={{.HostConfig.Memory}} cpus={{.HostConfig.NanoCpus}} pids={{.HostConfig.PidsLimit}}',client],required=False)
         if code:
             raise RuntimeError('Native integration failed; first attempt retained')
@@ -167,10 +168,21 @@ def main():
         if any('--- PASS: TestNativeAreas/'+name+' (' not in output for name in expected):
             raise ValueError('Native integration returned without every required case passing')
         report['schema_regression_cases_passed']=expected
-        geometry_cases=['SavedMapsTransportCanonicalAckAndNonOwnerDenial']
+        geometry_cases=['SavedMapsTransportCanonicalAckAndNonOwnerDenial','SavedMapsAcceptedRepairConsentAndAtomicProvenance']
         if any('--- PASS: TestNativeAreaGeometry/'+name+' (' not in output for name in geometry_cases):
             raise ValueError('Missing required editor case')
+        if args.private_overlays:
+            if '--- PASS: TestNativeAreaGeometry/PrivateOverlayCurrentActorGrantAndNoStoreProjection (' not in output:raise ValueError('Missing private overlay native inventory')
+            geometry_cases+=['PrivateOverlayCurrentActorGrantAndNoStoreProjection']
         report['integration_cases_passed']=geometry_cases
+        observations=[]
+        for line in (run/'unit-contracts.stdout').read_text().splitlines():
+            if 'repair_http_observation=' in line: observations.append(json.loads(line.split('repair_http_observation=',1)[1]))
+        for name in ['repair-http.json','repair-command-boundaries.json']:
+            observations.extend(json.loads((results/name).read_text()) or [])
+        (run/'repair-command-http.json').write_text(json.dumps(observations,indent=2)+'\n')
+        call('repair-command-schema',['node','scripts/areasaved/check-repair-schema.mjs',str(run/'repair-command-http.json')],host=True)
+
         call('database-versions',base+['exec','--no-TTY','database','psql','-U','maps_bootstrap','-d','maps','-At','-c','SELECT version(); SELECT public.PostGIS_Full_Version();'])
         report['original_sources_preserved']=originals=={p:sha(ROOT/p) for p in originals}
         if not report['original_sources_preserved']:
@@ -205,7 +217,7 @@ def main():
             shutil.rmtree(runtime)
             report['successful_owned_runtime_removed']=True
         report['source_sha256']=originals
-        report['artifacts_sha256']={p.name:sha(p) for p in run.iterdir() if p.is_file()}
+        report['artifacts_sha256']={str(p.relative_to(run)):sha(p) for p in run.rglob('*') if p.is_file() and (p.parent==run or p.is_relative_to(results))}
         (run/'report.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps(dict(evidence=str(run.relative_to(ROOT)),outcome=report['outcome'],errors=errors),indent=2))
     return bool(errors)

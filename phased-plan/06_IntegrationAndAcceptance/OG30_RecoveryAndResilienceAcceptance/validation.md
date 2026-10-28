@@ -439,7 +439,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="xc-t003"></a>
 ### XC-T003 — Lost mutation response followed by revoked replay
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P15. **Work:** P05-W05, P08-W04, P10-W04, P15-W03. **Coverage:** R14, R17, R25, U26, U36, U47.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P15/scenarios/XC-T003/manifest.json). **Category:** concurrency. **Stable milestone:** P15. **Work:** P05-W05, P08-W04, P10-W04, P15-W03. **Coverage:** R14, R17, R25, U26, U36, U47.
 
 **Preconditions**
 
@@ -539,7 +539,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="xc-t008"></a>
 ### XC-T008 — Competing publishers switch one active manifest
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P15. **Work:** P12-W04, P13-W01, P15-W03. **Coverage:** R23, R32, R36, U48.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P15/scenarios/XC-T008/manifest.json). **Category:** concurrency. **Stable milestone:** P15. **Work:** P12-W04, P13-W01, P15-W03. **Coverage:** R23, R32, R36, U48.
 
 **Preconditions**
 
@@ -614,7 +614,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="xc-t012"></a>
 ### XC-T012 — Cache stampede while database capacity is reduced
 
-**Status:** planned / not run. **Category:** performance. **Stable milestone:** P15. **Work:** P07-W03, P14-W03, P15-W03. **Coverage:** R09, R22, R24, U20, U44, U45.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P15/scenarios/XC-T012/manifest.json). **Category:** performance. **Stable milestone:** P15. **Work:** P07-W03, P14-W03, P15-W03. **Coverage:** R09, R22, R24, U20, U44, U45.
 
 **Preconditions**
 
@@ -639,7 +639,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="xc-t014"></a>
 ### XC-T014 — Old browser assets survive a new release
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P15. **Work:** P06-W06, P13-W03, P15-W03. **Coverage:** R04, R30, R32, R33, U07, U10, U48.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P15/scenarios/XC-T014/manifest.json). **Category:** compatibility. **Stable milestone:** P15. **Work:** P06-W06, P13-W03, P15-W03. **Coverage:** R04, R30, R32, R33, U07, U10, U48.
 
 **Preconditions**
 

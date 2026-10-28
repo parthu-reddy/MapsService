@@ -461,6 +461,52 @@ func TestNativeMetadata(t *testing.T) {
 		if _, e = s.ReadRecord(ctx, a, first.ResourceID); e != nil {
 			t.Fatal("acknowledged data lost", e)
 		}
+		// A real Dispatch worker loses acknowledgement after the subscriber's
+		// effect. Event-ID deduplication must make the subsequent delivery inert.
+		seen := map[string]bool{}
+		var lost access.Receipt
+		effects, deliveries := 0, 0
+		sink := func(c context.Context, event access.Receipt) error {
+			deliveries++
+			if seen[event.EventID] {
+				return nil
+			}
+			seen[event.EventID] = true
+			if event.ResourceID == first.ResourceID {
+				current, err := s.ReadRecord(c, a, event.ResourceID)
+				if err != nil || !bytes.Equal(current.Document.JSON(), free.JSON()) {
+					return access.ErrUnavailable
+				}
+				effects++
+				if lost.EventID == "" {
+					lost = event
+					return access.ErrUnavailable
+				}
+			}
+			return nil
+		}
+		if _, e = authority.Dispatch(ctx, 100, sink); !errors.Is(e, access.ErrUnavailable) || lost.ResourceID != first.ResourceID || effects != 1 {
+			t.Fatal("lost subscriber acknowledgement not observed", e)
+		}
+		if current, err := s.ReadRecord(ctx, a, first.ResourceID); err != nil || !bytes.Equal(current.Document.JSON(), free.JSON()) {
+			t.Fatal("read-your-write lost during delivery lag", err)
+		}
+		if _, e = authority.Dispatch(ctx, 100, sink); e != nil {
+			t.Fatal("outbox retry", e)
+		}
+		if n, err := authority.Dispatch(ctx, 100, sink); err != nil || n != 0 {
+			t.Fatal("duplicate worker retry", n, err)
+		}
+		if e = sink(ctx, lost); e != nil || effects != 1 || counts() != before {
+			t.Fatal("duplicate event repeated domain effect", e)
+		}
+		if scalar(`SELECT attempts::text||'/'||(delivered_at IS NOT NULL)::text FROM spatial.mutation_outbox WHERE event_id=$1`, lost.EventID) != "2/true" {
+			t.Fatal("outbox delivery history missing")
+		}
+		if _, e = s.ReadRecord(ctx, nil, first.ResourceID); e == nil {
+			t.Fatal("private outbox effect became public")
+		}
+		t.Logf("outbox lost_ack_event=%s retry_attempts=2 subscriber_effects=%d deliveries=%d backlog=0 acknowledged_private_record_retained=true", lost.EventID, effects, deliveries)
 	})
 	t.Run("DurableSeedAndPoolRelease", func(t *testing.T) {
 		x, e := s.ReadRecord(ctx, a, first.ResourceID)

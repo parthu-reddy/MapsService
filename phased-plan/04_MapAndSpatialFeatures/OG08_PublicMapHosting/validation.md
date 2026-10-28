@@ -98,7 +98,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t003"></a>
 ### P06-T003 — Tile buffer preserves seam-crossing geometry and labels
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P06. **Work:** P06-W01, P06-W02. **Coverage:** R04, R06, U06.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P06/scenarios/P06-T003/manifest.json). **Category:** boundary. **Stable milestone:** P06. **Work:** P06-W01, P06-W02. **Coverage:** R04, R06, U06.
 
 **Preconditions**
 

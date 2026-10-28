@@ -676,3 +676,70 @@ The two affected saved-area journeys pass10cells acrossChromium/Firefox/WebKit/A
 Inprogress. Preflight `evidence/acceptance/session/20261027T093122.960964Z/wave-11-area-preflight.json` maps existingnativecovers/ACL assertions toactualareas/at-pointHTTP and boundedunmountedreadadapter. Extendexistingnativegroup; preserveallhole/boundary/island/pagination/privacyassertions. Adddistinctearlytransportguards andfinitecorrelatedreadfailuretelemetry.5s/page50/currentauthority contracts unchanged; fixednativepublicrowfixturedoesnotprovepublicationtransition. Java/product/source/wholeunit/productionremainopen. Expected~120seconds; heavyfixtures serialized; CP001/002/005/006/013/018/023/024.
 
 Area readtransport passed `evidence/P08/revision-runs/20261027T144721.136989Z/report.json` plus current31-record diagnosticprivacy/raceproof `evidence/acceptance/session/20261027T093122.960964Z/wave11-httpapi-race-report.json`. ActualHTTPcoversouter/holeboundaries,island and3ambiguousoverlaps; A3/B1/anonymous0privatecontainingrecords; document/name/geometry absent fromsummaries, spoofheadersdonotcreateauthority. P08-T028receiptpassed. Firstcompilefailure unusedtestimport (`144435`) corrected; nextfixtureattempt actualSQL23514 guardblockedpublicarea (`144537`). Existing0013guardintentionallyblocksallareapublication; preserveitandP08-T029public/private-overlap remainsopen. NoSQLbypass/loosenedprecondition. Currenttestedprivatequerysliceverified only; fullJava/product/publication/wholeunitgatesremainopen. CP001existinggateinspection applies.
+
+
+### Browser closeout preflight — 28 October2026
+See `evidence/acceptance/session/20261027T093122.960964Z/wave-20-browser-closeout-preflight.json`. Existing suites are extended for distinct retained-asset, actual process restart and independent-origin semantic compatibility risks. Reuse exact075945 archive and verified retained font/sprite bytes. First192434 and passing192550 remain separate. Applicable CP-006/013/014/018/026/033. Java/source/operator/full-unit/production gates remain open.
+
+
+### 28 October2026 — browser closeout result
+Saved193044 with independent browser193114 passes all five process-restart cells and original native ACL/schema/transport groups. Each actual API PID changes; exact acknowledged revision2 geometry/address/decimal/hash/summary persists and ordinary reload restores editor/current overlay. P08-T025 receipt records this fixed-principal synthetic procedure only. First failures remain separate. Full commands/input/artifact hashes and review observations are retained in `evidence/acceptance/session/20261027T093122.960964Z`. CP-006/013/014/018/026/033 apply; Java/source/operator/physical/full-unit/production gates remain open. Final shared selection/runtime is `evidence/acceptance/session/20261027T093122.960964Z/final-closeout-preflight.json`.
+
+
+## Remaining168 repair-consent implementation — 28 October 2026
+
+Read current OG13 plan/checklist/validation and actual OG01 predecessor lessons; current shared CP-001/002/005/006/007/008/013/018/019/022/023/024/033 apply. Coverage map, source baseline, new-versus-extended test decisions, exact reuse and runtime selection are in `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261027T214217.308194Z/preflight.json`. Add explicit accepted repair provenance to the existing atomic area save, with preview context/body fingerprint and immutable per-revision records; keep ordinary save, ACL, grants, source/identity/publication gates and exact metadata unchanged. A new forward table preserves existing schema bytes and prior app compatibility. Implementation precedes the shared native/browser cycle. No scenario is marked passed until its complete declared fixture procedure is reviewed.
+
+
+## 28 October 2026 accepted repair consent verified
+
+P08-T014 passes in its declared synthetic fixed-principal scope. Explicit preview fingerprint binds exact canonical derivative and current validation context. Accepted command recomputes then atomically saves immutable provenance with the area revision/audit/outbox; normal edits do not inherit it. Ten root/subpath browser cells pass decline, accept, undo/redo, lost response/same-key recovery and reload. Final native proof includes exact audit/receipt/outbox counts, actual sidecar insert rollback, private/stale/wrong-preview refusals and immutable historical revision. Forward28-migration and saved revision/restart checks pass. Canonical scenario receipt: `evidence/P08/scenarios/P08-T014/manifest.json`. First canonical-byte mismatch and sandbox browser launch failure are preserved; native-only recorder null empty browser observation was fixed without relaxing inventory/schema assertions. Java mounting/source/whole-unit/production remain open. No completion-only lessons are due.
+
+
+## 28 October 2026 independent publication preflight
+
+`evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T021400.315703Z/preflight.json` maps current native/archive/restore/point, metadata publication, shared parent/child transaction and browser coverage. Applicable pitfalls: CP-001, CP-002, CP-004, CP-006, CP-008, CP-013, CP-014, CP-018, CP-019, CP-022, CP-023, CP-024, CP-033. Group immutable reviewed publication, withdrawal and permission-filtered projection before one selected native/browser campaign. No direct SQL publication bypass, field ACL product, Java change or production promotion is authorized. Estimate360s plus bounded cold compilation if needed.
+
+### 28 October2026 — explicit complete area publication (Maps first)
+
+User instruction: leave all Java source/configuration unchanged; describe any
+requested Java changes in docs/integration/JAVA-CHANGE-REQUIREMENTS.md for the
+user's review. Continue independent Maps Go/TypeScript work first. No Java work
+was started. Source/deployment/private-product/full-original/production gates
+remain open.
+
+Preflight and before bytes:
+evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T021400.315703Z/.
+Applicable CP001/002/004/006/008/013/014/018/019/022/023/024/033 were reviewed.
+Existing revision native cases already own restore denial/stale races/audit;
+metadata owns explicit complete-record publication. Extend their composition
+without duplicate identity, grant ledger or field ACL. A separate publication
+package/test binary avoids the actual areas/metadata test import cycle; a
+separate browser configuration is needed for its distinct fixed-publisher
+fixture. Saved-area browser helpers are shared, with every existing assertion
+retained. Both hosting paths share one native fixture/compilation; heavy suites
+remain serialized. Original full inventories and exact input hashing remain.
+
+Implementation: forward0029 immutable review marker plus deferred current
+publication guard, distinct approved publisher/MFA/exact saved document/current
+frozen coverage, one-transaction anonymous parent/child projection, explicit
+publish/withdraw HTTP candidate, saved revision UI/credential-omitting preview.
+Edit/repair/archive withdraw atomically; restore never republishes (CP004).
+Publication is the complete area document and separately approved complete
+metadata records; no arbitrary field ACL. Product handlers remain unmounted.
+
+First browser attempt: revision-runs/20261028T023209.916192Z and child
+editor-browser-runs/20261028T023232.087385Z retained. All native publication
+assertions ran, but the test attempted a map-style click behind the open studio
+modal. Use the existing real close/reopen flow, preserve ordinary click
+hit-testing and the same strict preview/style assertions. This is a fixture
+journey error, not evidence of a publication leak or an application style fault.
+Final native/browser/restart proof and scenario review are recorded below after
+verification. The initial360-second estimate is for the passing shared run;
+first-failure diagnosis remains separately retained, not silently retried.
+
+Final current verification: `evidence/P08/revision-runs/20261028T023400.679312Z/report.json` passes all retained schema/geometry/revision cases, seven publication contracts, ten browser cells across five profiles at root/subpath, actual database/process restart and owned cleanup in97.624s. Shared13-gate CI: `evidence/P03/ci-runs/20261028T023615.961960Z/report.json`. Explicit reviews/receipts for P08-T027/T029/T031 are recorded in the continuation and scenario manifests; count346/507,161remaining. No whole-unit/Java/source/operator/production promotion.
+
+Shared save-hook regression selection: existing canonical save/reload/export, lost committed-create response, archive/restore and accepted repair consent across five profiles; required SQL upgrade/rollback/restart and13-gate CI remain separate. First run `evidence/P08/saved-runs/20261028T024021.370635Z/report.json` retains15 passed cells, Android repair capture failure and4 not run. CP014 observed Chromium response-body eviction in the recorder, with no application failure established. The repair fault route already forwards actual retry requests; capture bounded actual preview/retry response bytes there before fulfill, retaining exact headers/privacy/provenance/numbers/consent counts and original network-loss abort. This extends the existing fault fixture, adding no duplicate journey. Retry the affected/remaining mobile cells explicitly; no full-pass claim for the first parent.
+
+Selective mobile recorder retry passes all8 selected Android/iPhone cells at `evidence/P08/saved-runs/20261028T024324.910578Z/report.json` and child `evidence/P08/editor-browser-runs/20261028T024345.012514Z/report.json`. First run retains15 pass/1fail/4notrun; no full-parent pass is asserted. Its preceding desktop cells plus the affected/remaining mobile retry cover canonical save/reload/export, lost-reply recovery, archive/restore and accepted repair. Current schema29 database-role/restart proof `evidence/P03/database-runs/20261028T024432.575564Z/report.json`; upgrade/rollback/restart `evidence/P13/upgrade-native/20261028T023749.524514Z/report.json`.

@@ -14,6 +14,7 @@ import (
 	"os"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -99,11 +100,32 @@ func TestNativeReleases(t *testing.T) {
 	}
 	key := 0
 	next := func() string { key++; return fmt.Sprintf("release-command-%06d", key) }
+	exec(`CREATE TABLE platform.release_topology_fixture(set_name text,code text,geom public.geometry(MultiPolygon,4326),PRIMARY KEY(set_name,code))`)
 	register := func(name string) (Manifest, map[string]Artifact) {
 		t.Helper()
 		m, as, ps := fixture(name, 86400)
-		for k, artifact := range as {
+		if name == "release-a" || name == "release-b" {
+			shift := 0.0
+			if name == "release-b" {
+				shift = .1
+			}
+			exec(`INSERT INTO platform.release_topology_fixture VALUES($1,'123456',public.ST_Multi(public.ST_MakeEnvelope(77,12,77.01,12.01,4326))),($1,'234567',public.ST_Multi(public.ST_MakeEnvelope(77.01+$2,12,77.02+$2,12.01,4326)))`, name, shift)
+			ps["postal"] = []byte(scalar(`SELECT jsonb_agg(jsonb_build_array(code,encode(public.ST_AsEWKB(geom),'hex')) ORDER BY code)::text FROM platform.release_topology_fixture WHERE set_name=$1`, name))
+			ps["adjacency"] = []byte(scalar(`SELECT jsonb_build_object('left','123456','right','234567','shared_metres',public.ST_Length(public.ST_Intersection(public.ST_Boundary(a.geom),public.ST_Boundary(b.geom))::public.geography),'boundary_payload_sha256',encode(sha256($2::bytea),'hex'))::text FROM platform.release_topology_fixture a JOIN platform.release_topology_fixture b ON a.set_name=b.set_name AND a.code='123456' AND b.code='234567' WHERE a.set_name=$1`, name, ps["postal"]))
+		}
+		// Freeze actual postal/adjacency payloads and rebuild exact authored
+		// descriptor dependencies, so A1 cannot be paired with different B2.
+		for _, entry := range fixtureOrder {
+			k := entry.kind
+			artifact := as[k]
+			artifact.PayloadSHA256 = digest(ps[k])
+			artifact.Requires = map[string]Ref{}
+			for _, dep := range entry.deps {
+				artifact.Requires[dep] = m.Components[dep]
+			}
 			raw, _ := json.Marshal(artifact)
+			m.Components[k] = Ref{Release: name, SHA256: digest(raw)}
+			as[k] = artifact
 			exec(`INSERT INTO platform.release_artifacts(sha256,document,payload,payload_sha256,eligible,synthetic,evidence_sha256) VALUES($1,$2,$3,$4,true,true,$5)`, m.Components[k].SHA256, raw, ps[k], artifact.PayloadSHA256, digest([]byte("independent registry review")))
 		}
 		return m, as
@@ -159,7 +181,9 @@ func TestNativeReleases(t *testing.T) {
 		serving := current()
 		observations := []map[string]any{}
 		for _, edge := range []struct{ kind, from string }{{"postal", "release-b"}, {"adjacency", "release-b"}, {"tile_schema", "release-b"}, {"glyphs", "release-b"}, {"sprite_png", "release-b"}, {"profiles", "release-b"}, {"graph", "release-b"}, {"bindings", "release-b"}, {"controls", "release-b"}, {"templates", "release-b"}} {
-			mixed, _, _ := fixture("release-a", 86400)
+			var mixed Manifest
+			rawManifest, _ := json.Marshal(m1)
+			_ = json.Unmarshal(rawManifest, &mixed)
 			mixed.Name = "mixed"
 			mixed.Components[edge.kind] = m2.Components[edge.kind]
 			if _, e := s.Prepare(ctx, a, next(), mixed); !errors.Is(e, ErrCompatibility) {
@@ -182,6 +206,19 @@ func TestNativeReleases(t *testing.T) {
 
 	}
 	t.Run("CompletePreparedSetAndInspectableContext", func(t *testing.T) {
+		var connected, separated float64
+		for name, dst := range map[string]*float64{"release-a": &connected, "release-b": &separated} {
+			if err := admin.QueryRow(ctx, `SELECT public.ST_Length(public.ST_Intersection(public.ST_Boundary(a.geom),public.ST_Boundary(b.geom))::public.geography) FROM platform.release_topology_fixture a JOIN platform.release_topology_fixture b ON a.set_name=b.set_name AND a.code='123456' AND b.code='234567' WHERE a.set_name=$1`, name).Scan(dst); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if connected < 1000 || connected > 1200 || separated != 0 {
+			t.Fatal("independent postal topology oracle", connected, separated)
+		}
+		raw, _ := json.Marshal(map[string]any{"b1_shared_metres": connected, "b2_shared_metres": separated, "b1": m1.Components["postal"], "a1": m1.Components["adjacency"], "b2": m2.Components["postal"], "a2": m2.Components["adjacency"], "scope": "Actual PostGIS authored boundary/adjacency payloads; synthetic registry admission only"})
+		if err := os.WriteFile("/proof/postal-topology.json", raw, 0600); err != nil {
+			t.Fatal(err)
+		}
 		r1 = prepare(m1)
 		r2 = prepare(m2)
 		if current().Manifest != nil {
@@ -196,7 +233,9 @@ func TestNativeReleases(t *testing.T) {
 	})
 	t.Run("ExactPostalStyleGraphBindingsAndControls", assertCompatibility)
 	t.Run("MissingUnadmittedAndCorruptArtifactsRefused", func(t *testing.T) {
-		bad, _, _ := fixture("release-a", 86400)
+		var bad Manifest
+		rawManifest, _ := json.Marshal(m1)
+		_ = json.Unmarshal(rawManifest, &bad)
 		bad.Name = "missing"
 		bad.Components["graph"] = Ref{"missing", digest([]byte("missing"))}
 		if _, e := s.Prepare(ctx, a, next(), bad); !errors.Is(e, ErrGate) {
@@ -218,7 +257,10 @@ func TestNativeReleases(t *testing.T) {
 	})
 	t.Run("ExplicitSourceSkewThresholds", func(t *testing.T) {
 		for _, limit := range []int64{86399, 86400, 86401} {
-			m, _, _ := fixture("release-a", limit)
+			var m Manifest
+			rawManifest, _ := json.Marshal(m1)
+			_ = json.Unmarshal(rawManifest, &m)
+			m.MaxSourceSkewSeconds = limit
 			m.Name = fmt.Sprintf("skew-%d", limit)
 			_, e := s.Prepare(ctx, a, next(), m)
 			if (e == nil) != (limit >= 86400) {
@@ -253,8 +295,43 @@ func TestNativeReleases(t *testing.T) {
 	var raceKey string
 	var raceWinner Receipt
 	var racePublisher principal
+	var raceExpected int64
 	t.Run("ConcurrentPublishCASAndDurableRetry", func(t *testing.T) {
+		publish(r1)
 		rev := current().Revision
+		raceExpected = rev
+		var reading atomic.Bool
+		reading.Store(true)
+		firstRead := make(chan struct{})
+		var signalRead sync.Once
+		readerDone := make(chan error, 1)
+		observed := make(chan Snapshot, 32)
+		go func() {
+			for reading.Load() {
+				v, err := s.Current(ctx)
+				if err != nil {
+					signalRead.Do(func() { close(firstRead) })
+					readerDone <- err
+					return
+				}
+				if v.Manifest == nil || len(v.Manifest.Components) != 21 || (v.SHA256 != r1.SHA256 && v.SHA256 != r2.SHA256) {
+					signalRead.Do(func() { close(firstRead) })
+					readerDone <- ErrCompatibility
+					return
+				}
+				select {
+				case observed <- v:
+				default:
+				}
+				signalRead.Do(func() { close(firstRead) })
+			}
+			readerDone <- nil
+		}()
+		select {
+		case <-firstRead:
+		case <-ctx.Done():
+			t.Fatal("reader start", ctx.Err())
+		}
 		var wg sync.WaitGroup
 		receipts := make([]Receipt, 2)
 		errs := make([]error, 2)
@@ -269,6 +346,22 @@ func TestNativeReleases(t *testing.T) {
 			}(i)
 		}
 		wg.Wait()
+		reading.Store(false)
+		if err := <-readerDone; err != nil {
+			t.Fatal("concurrent manifest reader", err)
+		}
+		close(observed)
+		observations := []Snapshot{}
+		for v := range observed {
+			observations = append(observations, v)
+		}
+		if len(observations) == 0 {
+			t.Fatal("no concurrent reader observed")
+		}
+		raw, _ := json.Marshal(observations)
+		if err := os.WriteFile("/proof/publisher-reader-contexts.json", raw, 0600); err != nil {
+			t.Fatal(err)
+		}
 		wins := 0
 		for i, e := range errs {
 			if e == nil {
@@ -337,6 +430,27 @@ func TestNativeReleases(t *testing.T) {
 		// pointer and journal transaction are still uncommitted.
 		if scalar(`SELECT release_sha256 FROM platform.release_active WHERE singleton`) != before.SHA256 {
 			t.Fatal("partial publication exposed")
+		}
+		for i := 0; i < 8; i++ {
+			var hash string
+			var manifestRaw []byte
+			if err := admin.QueryRow(ctx, `SELECT a.release_sha256,s.document FROM platform.release_active a JOIN platform.release_sets s ON s.sha256=a.release_sha256 WHERE singleton`).Scan(&hash, &manifestRaw); err != nil {
+				t.Fatal(err)
+			}
+			manifest, err := Decode(manifestRaw)
+			if err != nil {
+				t.Fatal(err)
+			}
+			v := Snapshot{SHA256: hash, Manifest: &manifest}
+			if v.SHA256 != before.SHA256 || v.Manifest == nil || len(v.Manifest.Components) != 21 {
+				t.Fatal("partial concurrent context")
+			}
+			for _, kind := range []string{"postal", "tiles", "style", "graph", "profiles", "search"} {
+				ref := v.Manifest.Components[kind]
+				if ref.SHA256 == "" || ref != before.Manifest.Components[kind] {
+					t.Fatal("partial service reference", kind)
+				}
+			}
 		}
 		exec(`SELECT pg_terminate_backend($1::int)`, pid)
 		if e := <-done; e == nil {
@@ -419,6 +533,10 @@ func TestNativeReleases(t *testing.T) {
 			t.Fatal("failed promotion replaced active")
 		}
 	})
+	t.Run("RollbackRetentionMinimumPriorAndSharedReferenceInventory", func(t *testing.T) { retentionInventoryFixture(t, ctx, admin, s, a, p, next, current, counts) })
+	t.Run("GeneratedPayloadGCDryRunCutoffAndReferenceFence", func(t *testing.T) {
+		generatedGCFixture(t, ctx, admin, s, current, counts)
+	})
 	t.Run("ImmutableSQLServiceRoleAndUserDataIsolation", func(t *testing.T) {
 		for _, name := range []string{"spatial", "routing", "martin", "ingest"} {
 			c, e := pgx.Connect(ctx, dsn(t, name))
@@ -470,7 +588,7 @@ func TestNativeReleases(t *testing.T) {
 			t.Fatal("event history limit", e)
 		}
 		// Durable retries remain possible even when history is full.
-		if _, e := s.Switch(ctx, racePublisher, raceKey, raceWinner.SHA256, 1, false); e != nil {
+		if _, e := s.Switch(ctx, racePublisher, raceKey, raceWinner.SHA256, raceExpected, false); e != nil {
 			t.Fatal("full-history retry", e)
 		}
 		if current().Revision != before.Revision {

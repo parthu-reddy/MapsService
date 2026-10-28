@@ -246,7 +246,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t050"></a>
 ### P10-T050 — Soft preference cannot bypass hard legal restrictions
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P10. **Work:** P10-W07. **Coverage:** R16, R37, U32, U39.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T050/manifest.json). **Category:** security. **Stable milestone:** P10. **Work:** P10-W07. **Coverage:** R16, R37, U32, U39.
 
 **Preconditions**
 

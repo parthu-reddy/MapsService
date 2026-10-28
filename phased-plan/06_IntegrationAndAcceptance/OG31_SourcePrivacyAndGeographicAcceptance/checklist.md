@@ -29,7 +29,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [ ] `XC-T017` — Elevation void mistaken for zero or bridge road grade; execute all variants.
 - [ ] `XC-T026` — Locale change during search editing and style reload; execute all variants.
 - [x] `XC-T027` — Three-metre diagnostic cannot rewrite exact graph; execute all variants.
-- [ ] `XC-T028` — Unadmitted extension stays unavailable in core client; execute all variants.
+- [x] `XC-T028` — Unadmitted extension stays unavailable in core client; execute all variants.
 
 ## Participating scenarios
 

@@ -65,7 +65,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P11-T003` — PIN dispatch preserves leading zeros and known missing geometry; execute all variants.
 - [ ] `P11-T004` — Public place and address search selects source-backed result; execute all variants.
 - [ ] `P11-T005` — Reverse lookup does not promise verified address; execute all variants.
-- [ ] `P11-T006` — Search and reverse coverage apply to result geometry; execute all variants.
+- [x] `P11-T006` — Search and reverse coverage apply to result geometry; execute all variants.
 - [ ] `P11-T007` — Boundary ambiguity in area and address lookup; execute all variants.
 - [ ] `P11-T008` — Multilingual corpus quality is stratified; execute all variants.
 - [ ] `P11-T009` — Language preference fallback retains identity; execute all variants.

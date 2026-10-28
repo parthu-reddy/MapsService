@@ -249,3 +249,17 @@ Coverage preflight reused existing methods/helpers and source/proof closures; so
 ## Next100 batch01 review —27October2026
 
 Read current owning plans/checklists/validation, actual OG01 prerequisite lessons and common pitfalls CP-001/002/005/006/007/009/010/012/013/014/018/023/033. The exact coverage/reuse/runtime selection is `evidence/acceptance/session/20261027T093122.960964Z/batch-01-preflight.json`. Existing public render/control/empty/dense/graphics assertions are reused and refreshed only where source closure changed; missing full-procedure variants remain pending. Historical sources/manifests are preserved before changes; no package, Java/source/operator/whole-unit or production promotion.
+
+## 28 October 2026 — P06-T026 original fixture procedure review
+
+Read owning plan/checklist/validation, current source, original procedure and
+OG01 lessons; CP001/002/006/007/009/014/018apply. Reuse only exact-current
+independent consumer50cells and archive bytes, with complete input/artifact
+rehash. Existing public model assertions were reused for parser negatives; the
+current A/B private fixture supplies the shared original fixture precondition.
+No duplicate seam/client suite was added. Every original precondition/step/result
+is mapped in `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T044913.887822Z/reviews/P06-T026.json`.
+The original fixture-only procedure is accepted; full product/Java/source/India/
+deployed/whole-unit gates remain open. Public link opening under B is explicit
+owned-fixture setup, not Java authentication. Final shared integrity and required
+plan checks are recorded in the continuation final-checks.json.

@@ -208,6 +208,9 @@ func profileHTTP(t *testing.T, ctx context.Context, pool *routinggraph.Pool, gat
 			}
 		}
 	})
+	t.Run("StrongestPreferencesRespectNativeSourceLegality", func(t *testing.T) {
+		nativePreferenceLegality(t, ctx, admin, db, pool, lease, gate, coverage, corpus.Cases)
+	})
 	base := body(corpus.Cases[0])
 	t.Run("W04StrictControlsStaleReleaseAndProductIsolation", func(t *testing.T) {
 		beforeInvalid := nativeCalls()

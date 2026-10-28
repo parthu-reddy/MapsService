@@ -23,12 +23,13 @@ import (
 const ExportFormat = "maps-area-v1"
 
 type EditorResult struct {
-	Document     json.RawMessage  `json:"document"`
-	MetadataJSON string           `json:"metadata_json"`
-	Geometry     json.RawMessage  `json:"geometry,omitempty"`
-	Summary      *GeometrySummary `json:"summary,omitempty"`
-	InputSHA256  string           `json:"input_sha256,omitempty"`
-	Reason       string           `json:"reason,omitempty"`
+	Document      json.RawMessage  `json:"document"`
+	MetadataJSON  string           `json:"metadata_json"`
+	Geometry      json.RawMessage  `json:"geometry,omitempty"`
+	Summary       *GeometrySummary `json:"summary,omitempty"`
+	InputSHA256   string           `json:"input_sha256,omitempty"`
+	PreviewSHA256 string           `json:"preview_sha256,omitempty"`
+	Reason        string           `json:"reason,omitempty"`
 }
 
 // Keep arbitrary decimal metadata as canonical raw JSON. Browser binary64
@@ -93,13 +94,18 @@ func exportDocument(d Document, v Validation) json.RawMessage {
 // revision. Mixed/collapsed output is refused rather than dropping line/point
 // pieces with ST_CollectionExtract. A separate UI acceptance creates a draft.
 func (v *Validator) RepairPreview(parent context.Context, d Document) (EditorResult, error) {
+	result, _, err := v.repairPreview(parent, d)
+	return result, err
+}
+
+func (v *Validator) repairPreview(parent context.Context, d Document) (EditorResult, Validation, error) {
 	started := time.Now()
 	input, err := preflight(d)
 	if err != nil {
-		return EditorResult{}, err
+		return EditorResult{}, Validation{}, err
 	}
 	if v == nil || v.db == nil || v.slots == nil {
-		return EditorResult{}, validationUnavailable(parent, httpapi.ValidationConfiguration, started, nil)
+		return EditorResult{}, Validation{}, validationUnavailable(parent, httpapi.ValidationConfiguration, started, nil)
 	}
 	ctx, cancel := context.WithTimeout(parent, 2*time.Second)
 	defer cancel()
@@ -131,11 +137,11 @@ func (v *Validator) RepairPreview(parent context.Context, d Document) (EditorRes
 		return nil
 	}()
 	if err != nil {
-		return EditorResult{}, err
+		return EditorResult{}, Validation{}, err
 	}
 	g, err := geometryFromEWKB(candidate)
 	if err != nil {
-		return EditorResult{}, geometryIssue(422, "REPAIR_UNAVAILABLE", "geometry", "Repair did not produce a bounded closed polygon")
+		return EditorResult{}, Validation{}, geometryIssue(422, "REPAIR_UNAVAILABLE", "geometry", "Repair did not produce a bounded closed polygon")
 	}
 	var members map[string]json.RawMessage
 	_ = json.Unmarshal(d.JSON(), &members)
@@ -143,15 +149,24 @@ func (v *Validator) RepairPreview(parent context.Context, d Document) (EditorRes
 	raw, _ := json.Marshal(members)
 	derivative, err := Decode(bytes.NewReader(raw))
 	if err != nil {
-		return EditorResult{}, err
+		return EditorResult{}, Validation{}, err
 	}
 	validated, err := v.Validate(ctx, derivative)
 	if err != nil {
-		return EditorResult{}, err
+		return EditorResult{}, Validation{}, err
 	}
 	h := sha256.Sum256(d.JSON())
 	s := validated.Summary()
-	return EditorResult{Document: exportDocument(d, validated), Geometry: validated.Geometry(), Summary: &s, InputSHA256: hex.EncodeToString(h[:]), Reason: "Explicit PostGIS ST_MakeValid derivative; topology and component identities may change. Review before accepting."}, nil
+	document := exportDocument(d, validated)
+	// Preview and persistence must bind the same canonical bytes, including
+	// geometry member order, rather than equivalent JSON encodings.
+	canonical, err := Decode(bytes.NewReader(document))
+	if err != nil {
+		return EditorResult{}, Validation{}, err
+	}
+	document = canonical.JSON()
+	inputSHA := hex.EncodeToString(h[:])
+	return EditorResult{Document: document, Geometry: validated.Geometry(), Summary: &s, InputSHA256: inputSHA, PreviewSHA256: repairPreviewHash(inputSHA, document, s), Reason: "Explicit PostGIS ST_MakeValid derivative; topology and component identities may change. Review before accepting."}, validated, nil
 }
 
 // EditorHandler performs bounded read-only imports/validation/repair. It has no

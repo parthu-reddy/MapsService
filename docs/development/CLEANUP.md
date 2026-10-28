@@ -5,8 +5,9 @@ cleanup on 23 October 2026, and explicitly requested fixes for persistent host
 slowdown and post-test disk growth on 26 October. Completed tests must release
 their owned runtime resources and verified disposable scratch. Run the idle
 audit/apply after a work item when disk space needs attention, once fixture
-runners have finished. On 26 October the user also authorized recurring upkeep;
-an hourly Codex heartbeat now invokes the guarded low-space coordinator below.
+runners have finished. The user canceled the hourly Codex cleanup scheduler on
+28 October 2026; `mapsservice-safe-disk-cleanup` was deleted from the app.
+The guarded coordinator below remains available for explicit manual upkeep.
 
 ```sh
 python3 scripts/maintenance/cleanup.py --docker
@@ -156,6 +157,11 @@ No broader scratch-directory or evidence deletion is authorized by this command.
 `python3 scripts/maintenance/audit_builds.py` creates an immutable current duplicate
 inventory using the same strict allowlist as `reclaim_builds.py`. It excludes
 already reclaimed immutable targets except one representative per digest.
+The audit now remembers both the source and target of each committed clone.
+Remembering targets alone repeatedly proposed the original source and one known
+target; two historical 200-file passes repeated all 200 exact path/hash pairs.
+Both-end bookkeeping prevents that loop while still detecting a newly created
+copy and retaining one available representative when an old source is retired.
 The reclaim tool additionally accepts old generated `maps-db`, `maps-edge`,
 `maps-spatial`, `maps-routing` and `maps-probe` files in exact
 `.tools/dev/test-<10 hex>/{image,operator-image}/` contexts and timestamped
@@ -178,11 +184,11 @@ exempted P02 trees are outside every deletion/reclamation allowlist; actual open
 file and mount checks still apply. A runtime update requires a reviewed pin
 change rather than a broad exemption.
 
-## Hourly low-space upkeep — 26 October 2026
+## Former hourly upkeep and manual coordinator — 28 October 2026
 
-The active Codex heartbeat `mapsservice-safe-disk-cleanup` is attached to the
-MapsService cleanup chat. It checks hourly while the local Codex scheduler is
-available and runs:
+The Codex heartbeat `mapsservice-safe-disk-cleanup` was created on 26 October
+and deleted on 28 October at the user's explicit request. No recurring cleanup
+is scheduled by this task. The same guarded tool can still be run manually:
 
 ```sh
 python3 scripts/maintenance/auto_cleanup.py --apply
@@ -206,10 +212,11 @@ newly active runner pauses work at the next guarded boundary. Already committed
 safe changes and the original failed/deferred child receipt remain recorded;
 later runs retry after the workspace becomes idle.
 
-The heartbeat stays quiet for healthy, busy, locked or unchanged states. It
-notifies for material recovery (at least 250 MiB), a new failure needing attention,
-or an unresolved critical state below 10 GiB. This is an hourly local scheduler,
-not a universal session-end hook or a service that runs while Codex is unavailable.
+The former heartbeat notified only for material recovery, a new failure or an
+unresolved critical state. Its deletion does not remove maintenance receipts or
+the owned completion/cancellation cleanup performed by individual test runners.
+Manual upkeep remains subject to the same process/reference/mount/ownership
+checks; cancellation of the scheduler does not authorize deleting required proof.
 
 ## Lossless storage sharing for retained run artifacts
 

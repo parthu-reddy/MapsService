@@ -176,6 +176,7 @@ func TestTelemetryPanicCancellationAndResponseSemantics(t *testing.T) {
 			kind, state string
 		}{
 			{fmt.Errorf("%s: %w", telemetryCanaries[0], &pgconn.PgError{Code: "57014", Message: "canceling statement due to statement timeout", Detail: telemetryCanaries[5]}), "statement_timeout", "57014"},
+			{&pgconn.PgError{Code: "23514", Message: telemetryCanaries[2], Detail: telemetryCanaries[5]}, "constraint_violation", "23514"},
 			{&pgconn.PgError{Code: "55P03", Message: telemetryCanaries[2]}, "lock_unavailable", "55P03"},
 			{&pgconn.PgError{Code: telemetryCanaries[4], Message: telemetryCanaries[5]}, "database_error", "other"},
 			{fmt.Errorf("%s: %w", telemetryCanaries[1], context.DeadlineExceeded), "deadline_exceeded", ""},
@@ -188,17 +189,17 @@ func TestTelemetryPanicCancellationAndResponseSemantics(t *testing.T) {
 			telemetry.Wrap(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				httpapi.DependencyFailure(r.Context(), httpapi.GeometryMeasurement, time.Now(), fixture.err)
 				httpapi.DependencyFailure(r.Context(), httpapi.DiagnosticStage(255), time.Now().Add(time.Second), fixture.err)
-				for _, stage := range []httpapi.DiagnosticStage{httpapi.AuthorityPageBegin, httpapi.AuthorityPageSubject, httpapi.AuthorityPageGuard, httpapi.AuthorityPageQuery, httpapi.AuthorityPageScan, httpapi.AuthorityPageRecheck, httpapi.AuthorityPageProjection, httpapi.AuthorityPageCommit, httpapi.RoutingTemplateOperation, httpapi.RoutingTemplateAuthority, httpapi.RoutingTemplateRead, httpapi.RoutingTemplateInsert, httpapi.RoutingTemplateHead, httpapi.RoutingTemplateIntegrity, httpapi.RoadMetadataExport, httpapi.RoadMetadataImport, httpapi.RoadMetadataCorrection, httpapi.RoadMetadataRead, httpapi.RoadMetadataReview, httpapi.RoadMetadataIntegrity, httpapi.RoutingControlCompile, httpapi.RoutingAnalysisMatch, httpapi.RoutingAnalysisIsochrone, httpapi.SpatialRelationAnalysis, httpapi.RoutingControlMutation, httpapi.AreaRevisionWrite, httpapi.AreaRevisionRead} {
+				for _, stage := range []httpapi.DiagnosticStage{httpapi.AuthorityPageBegin, httpapi.AuthorityPageSubject, httpapi.AuthorityPageGuard, httpapi.AuthorityPageQuery, httpapi.AuthorityPageScan, httpapi.AuthorityPageRecheck, httpapi.AuthorityPageProjection, httpapi.AuthorityPageCommit, httpapi.RoutingTemplateOperation, httpapi.RoutingTemplateAuthority, httpapi.RoutingTemplateRead, httpapi.RoutingTemplateInsert, httpapi.RoutingTemplateHead, httpapi.RoutingTemplateIntegrity, httpapi.RoadMetadataExport, httpapi.RoadMetadataImport, httpapi.RoadMetadataCorrection, httpapi.RoadMetadataRead, httpapi.RoadMetadataReview, httpapi.RoadMetadataIntegrity, httpapi.RoutingControlCompile, httpapi.RoutingAnalysisMatch, httpapi.RoutingAnalysisIsochrone, httpapi.SpatialRelationAnalysis, httpapi.RoutingControlMutation, httpapi.AreaRevisionWrite, httpapi.AreaRevisionRead, httpapi.AreaRepairConsentWrite, httpapi.AreaPublicationWrite, httpapi.AreaPublicationProjectionRead} {
 					httpapi.DependencyFailure(r.Context(), stage, time.Now(), fixture.err)
 				}
 				httpapi.Fail(w, r, 503, "GEOMETRY_UNAVAILABLE", "The request could not be completed.")
 			})).ServeHTTP(w, httptest.NewRequest("GET", "/"+telemetryCanaries[4], nil))
 			noPrivateTelemetry(t, output.String()+telemetry.MetricsText())
 			lines := strings.Split(strings.TrimSpace(output.String()), "\n")
-			if len(lines) != 31 {
+			if len(lines) != 34 {
 				t.Fatal("Missing diagnostic/completion records")
 			}
-			for i, line := range lines[:29] {
+			for i, line := range lines[:32] {
 				var record map[string]any
 				if json.Unmarshal([]byte(line), &record) != nil {
 					t.Fatal("Unstructured diagnostic")
@@ -239,6 +240,15 @@ func TestTelemetryPanicCancellationAndResponseSemantics(t *testing.T) {
 				}
 				if i == 28 {
 					operation, stage = "area_read", "area_revision_read"
+				}
+				if i == 29 {
+					operation, stage = "area_mutation", "area_repair_consent_write"
+				}
+				if i == 30 {
+					operation, stage = "area_mutation", "area_publication_write"
+				}
+				if i == 31 {
+					operation, stage = "area_read", "area_publication_projection_read"
 				}
 				if len(record) != 13 || record["level"] != "ERROR" || record["event"] != "dependency_failure" || record["service"] != "spatial" || record["operation"] != operation || record["stage"] != stage || record["error_kind"] != fixture.kind || record["sqlstate"] != fixture.state || record["context_state"] != "active" || record["request_id"] != w.Header().Get("X-Request-ID") || record["trace_id"] != w.Header().Get("X-Request-ID") || record["duration_seconds"].(float64) < 0 {
 					t.Fatalf("Diagnostic contract mismatch: %v", record)

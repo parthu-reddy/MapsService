@@ -5,7 +5,7 @@
 Checked entries describe only the work and proof scope explicitly stated. Original unchecked scenario rows still require their complete variants. The [entry-by-entry reconciliation](../../../evidence/planning/checklist-reconciliation/20261026T171641.420963Z/decisions.json) retains every prior unchecked entry and its decision; historical scope notes link to the original acceptance gates that remain open.
 
 
-**State:** planned; no application result is claimed.
+**State:** in progress for scoped acceptance review. Only unavailable-satellite capability acceptance has started. DEM-derived terrain/hillshade implementation and P12-W02 acceptance remain unstarted/source-gated.
 
 - [ ] Read the current folder, contracts, tracker and available completed-predecessor lessons.
 - [ ] Before implementation, resolve the exact original contract/source/permission/environment prerequisites and owned fixtures. Terrain/hillshade implementation is not started: admitted real DEM and P04-W06/P06-W06 prerequisites remain unsatisfied. A colour theme or unavailable imagery state does not complete terrain.

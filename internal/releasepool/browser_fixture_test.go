@@ -43,17 +43,77 @@ func TestBrowserReleaseFixture(t *testing.T) {
 				return
 			}
 			w.Header().Set("Content-Type", "application/json")
-			if req.URL.Path == "/style.json" {
+			prefix := base + "v1/sets/" + s.SHA256 + "/tiles/"
+			attribute := "label"
+			if s.Manifest.Name == "green" {
+				attribute = "new_label"
+			}
+			if req.URL.Path == "/schema.json" {
+				_ = json.NewEncoder(w).Encode(map[string]any{"release": s.Manifest.Name, "label_attribute": attribute, "property_type": "string"})
+				return
+			}
+			if strings.HasPrefix(req.URL.Path, "/glyphs/"+s.Manifest.Name+"/") {
+				parts := strings.Split(req.URL.Path, "/")
+				if len(parts) != 5 || parts[4] != "0-255.pbf" {
+					http.NotFound(w, req)
+					return
+				}
+				b, e := os.ReadFile(filepath.Join(os.Getenv("MAPS_POOL_NATIVE_ASSETS"), "glyphs/0-255.pbf"))
+				if e != nil {
+					w.WriteHeader(503)
+					return
+				}
+				w.Header().Set("Content-Type", "application/x-protobuf")
+				_, _ = w.Write(b)
+				return
+			}
+			if req.URL.Path == "/sprites/"+s.Manifest.Name+".png" || req.URL.Path == "/sprites/"+s.Manifest.Name+"@2x.png" {
+				name := "poi.png"
+				if strings.Contains(req.URL.Path, "@2x") {
+					name = "poi@2x.png"
+				}
+				b, e := os.ReadFile(filepath.Join(os.Getenv("MAPS_POOL_NATIVE_ASSETS"), "sprites", name))
+				if e != nil {
+					w.WriteHeader(503)
+					return
+				}
+				w.Header().Set("Content-Type", "image/png")
+				_, _ = w.Write(b)
+				return
+			}
+			if req.URL.Path == "/sprites/"+s.Manifest.Name+".json" || req.URL.Path == "/sprites/"+s.Manifest.Name+"@2x.json" {
+				name := "poi.json"
+				if strings.Contains(req.URL.Path, "@2x") {
+					name = "poi@2x.json"
+				}
+				b, e := os.ReadFile(filepath.Join(os.Getenv("MAPS_POOL_NATIVE_ASSETS"), "sprites", name))
+				if e != nil {
+					w.WriteHeader(503)
+					return
+				}
+				var sprite map[string]any
+				if json.Unmarshal(b, &sprite) != nil {
+					w.WriteHeader(503)
+					return
+				}
+				_ = json.NewEncoder(w).Encode(map[string]any{"pin_" + s.Manifest.Name: sprite["poi"]})
+				return
+			}
+			if req.URL.Path == "/style.json" || req.URL.Path == "/dark.json" {
 				color := "#007b8d"
 				if s.Manifest.Name == "green" {
 					color = "#b84a22"
 				}
-				_ = json.NewEncoder(w).Encode(map[string]any{"version": 8, "name": s.Manifest.Name, "sources": map[string]any{"owned": map[string]any{"type": "geojson", "data": base + "v1/sets/" + s.SHA256 + "/tiles/area1"}}, "layers": []any{map[string]any{"id": "background", "type": "background", "paint": map[string]any{"background-color": "#eef4f2"}}, map[string]any{"id": "road", "type": "line", "source": "owned", "paint": map[string]any{"line-color": color, "line-width": 8}}}})
+				background := "#eef4f2"
+				if req.URL.Path == "/dark.json" {
+					background = "#17252d"
+				}
+				_ = json.NewEncoder(w).Encode(map[string]any{"version": 8, "name": s.Manifest.Name, "glyphs": prefix + "glyphs/" + s.Manifest.Name + "/{fontstack}/{range}.pbf", "sprite": prefix + "sprites/" + s.Manifest.Name, "sources": map[string]any{"owned": map[string]any{"type": "geojson", "data": prefix + "area1"}}, "layers": []any{map[string]any{"id": "background", "type": "background", "paint": map[string]any{"background-color": background}}, map[string]any{"id": "road", "type": "line", "source": "owned", "paint": map[string]any{"line-color": color, "line-width": 8}}, map[string]any{"id": "label", "type": "symbol", "source": "owned", "layout": map[string]any{"symbol-placement": "line-center", "text-field": []string{"get", attribute}, "text-font": []string{"Noto Sans Regular"}, "text-size": 16, "icon-image": "pin_" + s.Manifest.Name, "text-offset": []float64{0, 1.5}}}}})
 				return
 			}
 			if strings.HasPrefix(req.URL.Path, "/area") {
 				w.Header().Set("Content-Type", "application/geo+json")
-				_ = json.NewEncoder(w).Encode(map[string]any{"type": "FeatureCollection", "features": []any{map[string]any{"type": "Feature", "properties": map[string]string{"release": s.Manifest.Name}, "geometry": map[string]any{"type": "LineString", "coordinates": [][2]float64{{77.59, 12.97}, {77.61, 12.97}}}}}})
+				_ = json.NewEncoder(w).Encode(map[string]any{"type": "FeatureCollection", "features": []any{map[string]any{"type": "Feature", "properties": map[string]string{"release": s.Manifest.Name, attribute: s.Manifest.Name + " road"}, "geometry": map[string]any{"type": "LineString", "coordinates": [][2]float64{{77.59, 12.97}, {77.61, 12.97}}}}}})
 				return
 			}
 			http.NotFound(w, req)

@@ -144,6 +144,28 @@ func runSelectionHTTP(t *testing.T, ctx context.Context, admin *pgx.Conn, pool *
 		if beforeError != nil || len(existing) > 256 {
 			t.Fatal("pre-browser fixture inventory", beforeError)
 		}
+		var metadataBefore []string
+		metadataRows, metadataErr := admin.Query(ctx, `SELECT DISTINCT v.record_id::text FROM routing.metadata_revisions v JOIN routing.road_section_revisions b ON (b.section_id,b.revision)=(v.section_id,v.section_revision) WHERE b.graph_release=$1`, native.doc.Graph)
+		if metadataErr != nil {
+			t.Fatal(metadataErr)
+		}
+		for metadataRows.Next() {
+			var id string
+			if e := metadataRows.Scan(&id); e != nil {
+				metadataRows.Close()
+				t.Fatal(e)
+			}
+			metadataBefore = append(metadataBefore, id)
+		}
+		metadataErr = metadataRows.Err()
+		metadataRows.Close()
+		if metadataErr != nil {
+			t.Fatal(metadataErr)
+		}
+		metadataRaw, _ := json.Marshal(metadataBefore)
+		if err := os.WriteFile(filepath.Join(os.Getenv("MAPS_ROAD_SELECTION_RESULTS"), "fixture-before-metadata.json"), metadataRaw, 0600); err != nil {
+			t.Fatal(err)
+		}
 		inspector, err := inspection.Handler(bytes.Repeat([]byte{63}, 32), func(*http.Request) access.Identity { return a }, map[string]inspection.Reader{"road-sections": store.SectionReader()})
 		if err != nil {
 			t.Fatal(err)

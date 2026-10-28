@@ -12,6 +12,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -21,6 +22,7 @@ import (
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/inspection"
 	md "mapsservice.local/maps/internal/metadata"
+	"mapsservice.local/maps/internal/platform/server"
 	"mapsservice.local/maps/internal/savedroutes"
 	"strconv"
 )
@@ -40,6 +42,18 @@ func runNativeSavedMaps(t *testing.T, v *Validator) {
 	repo := Repository{Authority: access.Store{DB: pool}, Validator: v}
 	a := fixtureIdentity{"A", time.Now().Add(time.Hour)}
 	var writes, editorCredentialLeaks atomic.Int64
+	var repairMu sync.Mutex
+	var repairHTTP []map[string]any
+	defer func() {
+		repairMu.Lock()
+		defer repairMu.Unlock()
+		raw, _ := json.Marshal(repairHTTP)
+		if err := os.WriteFile("/results/repair-http.json", raw, 0600); err != nil {
+			t.Error(err)
+		}
+	}()
+	repairHandler := server.Handler("spatial", RepairHandler(repo, func(*http.Request) access.Identity { return a }))
+
 	snapshot := func(w http.ResponseWriter, r *http.Request, id string, committed int64) {
 		x, e := repo.Get(r.Context(), a, id)
 		if e != nil {
@@ -47,6 +61,9 @@ func runNativeSavedMaps(t *testing.T, v *Validator) {
 			return
 		}
 		value := map[string]any{"id": x.ID, "revision": x.Revision, "lifecycle": x.Lifecycle, "etag": x.ETag(), "document_json": string(x.Document), "document_sha256": x.DocumentSHA256, "metadata_json": metadataFields(x.Document), "summary": x.Summary}
+		if x.Repair != nil {
+			value["repair"] = x.Repair
+		}
 		if committed > 0 {
 			value["committed_revision"] = committed
 			value["operation_key"] = r.Header.Get("Idempotency-Key")
@@ -73,6 +90,29 @@ func runNativeSavedMaps(t *testing.T, v *Validator) {
 			}
 			w.WriteHeader(status)
 			_ = json.NewEncoder(w).Encode(map[string]string{"code": code})
+		}
+		if r.URL.Path == "/api/v1/areas/repair" || strings.HasSuffix(r.URL.Path, "/repair") {
+			recorder := httptest.NewRecorder()
+			repairHandler.ServeHTTP(recorder, r)
+			repairMu.Lock()
+			repairHTTP = append(repairHTTP, map[string]any{"path": r.URL.Path, "method": r.Method, "request_id": recorder.Header().Get("X-Request-ID"), "status": recorder.Code, "headers": recorder.Header(), "body": json.RawMessage(recorder.Body.Bytes())})
+			repairMu.Unlock()
+			for name, values := range recorder.Header() {
+				w.Header()[name] = values
+			}
+			if recorder.Code != 200 {
+				w.WriteHeader(recorder.Code)
+				_, _ = w.Write(recorder.Body.Bytes())
+				return
+			}
+			var receipt access.Receipt
+			if json.Unmarshal(recorder.Body.Bytes(), &receipt) != nil {
+				fail(access.ErrUnavailable)
+				return
+			}
+			writes.Add(1)
+			snapshot(w, r, receipt.ResourceID, receipt.Revision)
+			return
 		}
 		path := strings.TrimPrefix(r.URL.Path, "/api/v1/areas")
 		parts := strings.Split(strings.Trim(path, "/"), "/")
@@ -144,31 +184,34 @@ func runNativeSavedMaps(t *testing.T, v *Validator) {
 		writes.Add(1)
 		snapshot(w, r, receipt.ResourceID, receipt.Revision)
 	})
-	t.Run("SavedMapsTransportCanonicalAckAndNonOwnerDenial", func(t *testing.T) {
-		body := `{"name":"Wire oracle","attributes":{"decimal":0.12345678901234567890123456789},"geometry":{"type":"Polygon","coordinates":[[[77.6,12.974],[77.606,12.974],[77.606,12.98],[77.6,12.98],[77.6,12.974]]]}}`
-		request := httptest.NewRequest("POST", "/api/v1/areas", strings.NewReader(body))
-		request.Header.Set("Content-Type", "application/json")
-		request.Header.Set("Idempotency-Key", "saved-wire-oracle-0001")
-		w := httptest.NewRecorder()
-		h.ServeHTTP(w, request)
-		if w.Code != 200 || !strings.Contains(w.Body.String(), "0.12345678901234567890123456789") || !strings.Contains(w.Body.String(), `"committed_revision":1`) {
-			t.Fatal(w.Code, w.Body.String())
-		}
-		var value struct {
-			ID string `json:"id"`
-		}
-		_ = json.Unmarshal(w.Body.Bytes(), &value)
-		if _, e := repo.Get(ctx, fixtureIdentity{"B", a.expires}, value.ID); !errors.Is(e, access.ErrNotFound) {
-			t.Fatal("non-owner disclosure", e)
-		}
-		if _, e := repo.Get(ctx, nil, value.ID); !errors.Is(e, access.ErrNotFound) {
-			t.Fatal("anonymous disclosure", e)
-		}
-		// Keep browser discovery empty initially without destroying history.
-		if _, e := repo.Archive(ctx, a, value.ID, 1, "saved-wire-archive-0001"); e != nil {
-			t.Fatal(e)
-		}
-	})
+	if os.Getenv("MAPS_SAVED_RESTART") != "owned" {
+		t.Run("SavedMapsAcceptedRepairConsentAndAtomicProvenance", func(t *testing.T) { runRepairConsentNative(t, ctx, repo, v, a) })
+		t.Run("SavedMapsTransportCanonicalAckAndNonOwnerDenial", func(t *testing.T) {
+			body := `{"name":"Wire oracle","attributes":{"decimal":0.12345678901234567890123456789},"geometry":{"type":"Polygon","coordinates":[[[77.6,12.974],[77.606,12.974],[77.606,12.98],[77.6,12.98],[77.6,12.974]]]}}`
+			request := httptest.NewRequest("POST", "/api/v1/areas", strings.NewReader(body))
+			request.Header.Set("Content-Type", "application/json")
+			request.Header.Set("Idempotency-Key", "saved-wire-oracle-0001")
+			w := httptest.NewRecorder()
+			h.ServeHTTP(w, request)
+			if w.Code != 200 || !strings.Contains(w.Body.String(), "0.12345678901234567890123456789") || !strings.Contains(w.Body.String(), `"committed_revision":1`) {
+				t.Fatal(w.Code, w.Body.String())
+			}
+			var value struct {
+				ID string `json:"id"`
+			}
+			_ = json.Unmarshal(w.Body.Bytes(), &value)
+			if _, e := repo.Get(ctx, fixtureIdentity{"B", a.expires}, value.ID); !errors.Is(e, access.ErrNotFound) {
+				t.Fatal("non-owner disclosure", e)
+			}
+			if _, e := repo.Get(ctx, nil, value.ID); !errors.Is(e, access.ErrNotFound) {
+				t.Fatal("anonymous disclosure", e)
+			}
+			// Keep browser discovery empty initially without destroying history.
+			if _, e := repo.Archive(ctx, a, value.ID, 1, "saved-wire-archive-0001"); e != nil {
+				t.Fatal(e)
+			}
+		})
+	}
 	if t.Failed() {
 		return
 	}
@@ -220,7 +263,23 @@ func runNativeSavedMaps(t *testing.T, v *Validator) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	var overlayHook func(http.ResponseWriter, *http.Request) bool
+	if os.Getenv("MAPS_PRIVATE_OVERLAYS") == "owned" {
+		overlayHook = overlayFixture(t, repo, a)
+	}
 	server.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if overlayHook != nil && overlayHook(w, r) {
+			return
+		}
+		if r.URL.Path == "/api/v1/areas/_fixture-restart" && r.Method == "POST" {
+			if err := os.WriteFile("/results/restart.request", []byte("owned application process restart"), 0600); err != nil {
+				w.WriteHeader(503)
+				return
+			}
+			w.WriteHeader(204)
+			go func() { time.Sleep(50 * time.Millisecond); _ = server.Close() }()
+			return
+		}
 		if workflowHandler != nil && r.URL.Path == "/api/fixture-workflow" {
 			w.Header().Set("Cache-Control", "no-store")
 			_ = json.NewEncoder(w).Encode(workflowInfo)
@@ -236,7 +295,12 @@ func runNativeSavedMaps(t *testing.T, v *Validator) {
 		}
 
 		if r.URL.Path == "/fixture-status" {
-			_ = json.NewEncoder(w).Encode(map[string]int64{"writes": writes.Load(), "credential_leaks": editorCredentialLeaks.Load()})
+			var consents int64
+			if err := pool.QueryRow(r.Context(), `SELECT count(*) FROM spatial.area_repair_consents`).Scan(&consents); err != nil {
+				w.WriteHeader(503)
+				return
+			}
+			_ = json.NewEncoder(w).Encode(map[string]int64{"writes": writes.Load(), "credential_leaks": editorCredentialLeaks.Load(), "process_id": int64(os.Getpid()), "repair_consents": consents})
 			return
 		}
 		if strings.HasPrefix(r.URL.Path, "/api/v1/metadata/") && os.Getenv("MAPS_METADATA_FIXTURE") == "owned" {
@@ -266,10 +330,34 @@ func runNativeSavedMaps(t *testing.T, v *Validator) {
 		}
 		select {
 		case e := <-done:
+			if errors.Is(e, http.ErrServerClosed) {
+				if _, err := os.Stat("/results/restart.request"); err == nil {
+					return
+				}
+			}
 			t.Fatal(e)
 		default:
 		}
 		time.Sleep(100 * time.Millisecond)
 	}
 	t.Fatal("bounded saved maps fixture deadline")
+}
+
+func TestNativeSavedMapsRestart(t *testing.T) {
+	if os.Getenv("MAPS_DATABASE_FIXTURE") != "owned-disposable" || os.Getenv("MAPS_SAVED_HOLD") != "owned" {
+		t.Skip("owned restart process only")
+	}
+	t.Setenv("MAPS_SAVED_RESTART", "owned")
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	pool, err := pgxpool.New(ctx, revisionDSN(t, "spatial"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	validator, err := NewCandidateValidator(ctx, pool, "81000000-0000-4000-8000-000000000001")
+	if err != nil {
+		t.Fatal(err)
+	}
+	runNativeSavedMaps(t, validator)
 }

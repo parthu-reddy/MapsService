@@ -1,0 +1,51 @@
+# OG10 — Private overlay Maps adapter
+
+28October2026 implementation in progress. Read owner plan/checklist/validation, exact P06-W05 dependencies, OG01 lessons, current SessionController and area-authority source and CP001/002/006/010/012/013/018/022/023/024/033. Coverage/reuse/run budgets: evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T044913.887822Z/private-overlays-preflight.json.
+
+Build only the independent Maps adapter over existing trusted-principal permissions and session generation. Java service/config/runtime changes, Java authentication, product private endpoint mounting and full combined acceptance stay deferred. Fixed-principal tests establish their declared fixture boundary only. Do not promote a complete original scenario until every original precondition and assertion is demonstrated.
+
+First native/domain projection passes at evidence/P08/saved-runs/20261028T050228.094814Z. Chromium launch then failed before any browser journey with SIGABRT/kill EPERM under the sandbox (child evidence/P08/editor-browser-runs/20261028T050301.686288Z). Preserve as environment refusal under CP009; retain assertions and use the authorized isolated browser test with required process access. Reuse existing boundedResponse streaming helper rather than a late text-length guard. Source review also connected saved-area selection/drafts to existing SessionController.clear so actor switches cannot leave a separate saved canonical overlay visible. No new identity authority or Java edit.
+
+Second first-party browser attempt evidence/P08/editor-browser-runs/20261028T050459.035756Z rendered A and B correctly and exercised current native permissions. Its held-route fixture attempted to fulfill a request that SessionController had already canceled; Playwright raised Route is already handled, terminating the test before its final revoke assertion. Correct the fixture to hold only the original A response, independently assert those bytes, retain observed cancellation, wait for its completion and allow only that superseded cancellation classification. Do not weaken actor/late-response/grant/revoke/pixel assertions.
+
+Current Chromium first actor/grant/revoke/held-cancellation journey passes (evidence/P08/editor-browser-runs/20261028T050912.459768Z). The second journey attempted to click a background map control while the area editor modal was open. Preserve the failed modal/inert-control assertion and close the dialog before map interaction, then reopen for real coordinate editing. Extend that same selected-area journey to open the generated public view in a fresh page and independently assert the exact URL allowlist/no private overlay request. This is the same selection/privacy contract, not a duplicated fixture.
+
+Focused root Chromium native/browser campaign evidence/P08/saved-runs/20261028T051124.395260Z passes both journeys (child051154,32.5s). Next full20cells are2journeys ×5pinned projects ×root/subpath, serial native fixtures, expected6–7min before shared/final audits. Record the material expansion explicitly; do not claim physical devices. Extend the existing response recorder to begin body capture immediately and retain exact deduplicated SHA256/raw-body artifacts with an explicit unavailable row, per CP014. Preserve decoded JSON consumers and request/header evidence. Added model boundary5000/5001vertices and49/50features are distinct contracts. Reuse exact-current independent minimal-client48input closure and seam proof031014; verify all artifact hashes before any acceptance review.
+
+First complete root matrix evidence/P08/editor-browser-runs/20261028T051545.690185Z passes10/10 in1.8min, all five pinned desktop/emulated projects. Before final root/subpath acceptance, add the distinct original P06-T028 archive-hash/mtime/byte before/after assertion to the same owning harness, and preserve header observations independently of raw-body availability in the shared recorder. These changed evidence/assertion closures justify the final rerun; application/runtime geometry code is unchanged.
+
+## Final review and additional public-link assertion
+
+Current root/subpath private-overlay matrices each passed10/10, and the affected
+saved-area regression selection passed7/7. Response headers and60subpath raw
+bodies are independently retained with SHA-256/bytes. Completed native output
+inspection passed its10group owning native suite at
+`evidence/P04/engine-job-runs/20261028T054701.840141Z/report.json` (33.49seconds).
+That read-only receipt does not authorize native retirement or deletion.
+
+Original-procedure review found that the public-link destination had used a new
+page under actor A. Extend the existing committed-edit/style/link journey with
+explicit owned-fixture B setup, independently observed B session subject, no A
+selection and zero destination overlay requests. This is the same P06-T026 link
+contract, not a new duplicate test or Java authentication assertion. Re-run the
+20root/subpath cells after this test-closure change (about4minutes total, serial
+fixtures); re-use the exact archive and unchanged independent seam consumer.
+Existing map model tests supply distinct malformed/unknown/role/private-query
+negatives, so re-run their five tests with the three current overlay boundary
+models rather than creating overlapping browser cases. Follow with one shared
+13gate CI cycle, contracts/doctor/coverage/plan and complete integrity audit.
+
+Full P06-W05/P06-T027/T028/T029 acceptance stays pending P05-W05 Java/session
+integration and the complete postal/filter/private composition; do not promote
+these based on fixed-principal fixture checks. P12-T004 still requires every
+original selection and destination-authorization variant. No staging is available
+per user reply; deployment acceptance remains separate from this local work.
+
+Final actor-B root/subpath matrices pass10/10each at browser runs
+20261028T060913.800661Z/20261028T061208.999867Z. Complete492input/1310artifact
+closure rehashes with zero drift;125raw response rows match exact hashes/bytes,
+all successful private overlay rows have private/no-store and Vary headers, and
+both archives retain exact hash/size/mtime. Public seam/link procedures close
+only their declared fixture scope. Full P06-W05/original private scenarios remain
+open. Shared CI20261028T061436.152528Z passes13gates. No Java/runtime mounting,
+native retirement, source/DEM, staging/deployed or production claim.

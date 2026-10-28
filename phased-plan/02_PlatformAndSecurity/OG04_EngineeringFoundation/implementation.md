@@ -1315,6 +1315,46 @@ by official scheduling documentation. Current receipts, source hashes, automatio
 configuration, protected manifest/original checks and service checks:
 `evidence/maintenance/low-space-review/20261026T172000Z/report.json`.
 
+## Manual cleanup and cancellation follow-up — 28 October 2026
+
+The user supplied broad size/prune estimates, requested safe deletion and then
+explicitly canceled the scheduler. App `automation_update` confirms the exact
+task was deleted; its configuration file is absent. No task was recreated.
+The read-only baseline and policy snapshots are in
+`evidence/maintenance/manual-prune-review/20261027T202236.644444Z/`.
+Applicable CP-006/018/023/033 remain: preserve current proof, all failed evidence,
+original data/uploads, active resources and unrelated projects.
+
+The exact retirement audit selects 85 old successful binaries. Guarded apply
+removes 83, preserves two opened/newly protected files, and observes
+476,569,600 additional free bytes for 1,171,641,458 logical bytes removed.
+Manual cache/duplicate upkeep is serialized; its 898-copy pass has negligible
+net recovery. Two historical 200-file receipts repeat all 200 exact path/hash
+pairs. Root cause: duplicate auditing remembers target paths only, leaving the
+source and one known representative to be re-proposed on every run. Index both
+ends of each committed sharing receipt, preserving the one-representative rule.
+
+Coverage review: existing suites cover cache/ref/link/process/mount selection,
+APFS metadata/atomic rollback/future-write isolation and successful executable
+unlink. Two new tiny read-only audit tests cover the distinct selection gap:
+zero re-proposal after committed sharing; one new copy with one representative,
+including retirement of the original source. Initial harness AttributeError is
+retained; the corrected tests reproduce both old behavioral failures against an
+exact saved source. All 36 methods then pass with the fix in 0.162 seconds.
+No product/browser/native acceptance regression or test scope expansion is needed.
+
+The corrected actual audit finds nine groups/498,952,531 logical duplicate bytes
+instead of 900 groups. The first apply was not executed because approval review
+could not complete after a usage limit; preserve that review failure separately
+from the subsequent authorized resume after reset. Final guarded apply passes:
+four copies/38,657,204 logical bytes, 20,664,320 observed additional free bytes;
+metadata/open-file refusals stay protected. Canonical manifests do not reference
+the modified audit source. Old raw audit receipts are historical maintenance data.
+
+Actual commands, failed/passing test logs, audit-before snapshot, scheduler
+confirmation, read-only size estimates and final preservation are retained in
+the review directory. No work/scenario status or production gate changes.
+
 ## Later disk-growth cleanup — 27 October 2026
 
 The user reported evidence growth and explicitly requested reduction/deletion.

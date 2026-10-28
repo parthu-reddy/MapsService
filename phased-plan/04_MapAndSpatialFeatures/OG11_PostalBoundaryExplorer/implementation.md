@@ -423,3 +423,15 @@ Coverage preflight reused existing methods/helpers and source/proof closures; so
 Mandatory preflight: `evidence/acceptance/session/20261027T093122.960964Z/wave-10-postal-preflight.json`. Extend existing W03ConcurrentServingSwitchPinsCompletePair with barrier-controlled actualHTTPS A response during B activation and explicit retainedA pages/geometry, preserving20concurrent whole-pair and crossreleasecursor assertions. Existing independent canonical polygon/point/directory/corner/page oracles remain. FullGo compileclosure/inert snapshots and GOMAXPROCS2/-p2 added to existingrunner; heavyfixtures serialized. Expected150seconds. CP002/005/006/013/018/023/036 apply. No activepublication/source/India/Java/productionadmission.
 
 Controlledretainedpinpassed `evidence/P07/cache-runs/20261027T144128.194947Z/report.json`: all16nativegroups,88actualHTTPschemaobservations,actualcache/dbdown/up,20concurrentA/Bpairs,barrierA→B plusretainedAcanonicalgeometry/pages. Firstfailure `20261027T143950.495029Z` retained: newdispatcher lackedsharedserver.HandlerrequestIDs; strictschemaassertioncaughtemptyrequest_id althoughnativechecks passed. Fixedmiddlewarewrapper; allrequestID/schema/privacyassertionsretained. P07-T019receiptpassed; fixturecompositionnotactualpublication/sourceadmission.
+
+
+### Final16 shared-wave preflight — 27 October2026
+Read current common pitfalls/owning plans and existing native tests; see `evidence/acceptance/session/20261027T093122.960964Z/wave-20-final16-preflight.json` for assertion mapping, commands, runtime and scope. Extend the existing groups and reuse full immutable input closures. CP-001/002/005/006/007/013/017/018/019/022/023/024/025/026/033/036 apply as relevant. Java/source/operator and full original/whole-unit/production gates remain separate.
+
+
+### Remaining-item wave result — 28 October2026
+Postal cache191739 passes the prior inventory plus20 open arrivals at10ms over three codes after actual Valkey hot-key eviction. An actual SQL relationship lock and pool capacity2 yield explicit503 and200 distributions, no dropped arrivals, correlated responses and zero final acquired connections. Successful and recovered answers match independently recorded warm hashes; this proves bounded local repopulation, not distributed single-flight or production rated capacity.
+
+
+### 28October2026 — exact intermediate wrapper recovery
+CP-006 recurrence: final historical audit194725 refused the older postal wrapper source98463133. Recover its exact bytes from current commitfb4b2288, retaining full SHA-256 comparison and immutable version snapshot. Preflight other changed logical sources before retry. First failed audit and exact recovery records remain under `evidence/acceptance/session/20261027T093122.960964Z`; native/runtime results and acceptance scopes are unchanged.

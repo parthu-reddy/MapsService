@@ -28,7 +28,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P10-T042` — Conflicting or impossible controls have explicit outcome; execute all variants.
 - [ ] `P10-T043` — Graph change invalidates incompatible controls; execute all variants.
 - [x] `P10-T044` — Control body and compilation resource limits; execute all variants.
-- [ ] `P10-T050` — Soft preference cannot bypass hard legal restrictions; execute all variants.
+- [x] `P10-T050` — Soft preference cannot bypass hard legal restrictions; execute all variants.
 - [x] `P10-T051` — Future departure determines applicable control revision; execute all variants.
 - [x] `P10-T052` — Rule expiry during in-flight calculation preserves one context; execute all variants.
 - [x] `P10-T056` — Departure validity does not imply per-edge-time policy; execute all variants.

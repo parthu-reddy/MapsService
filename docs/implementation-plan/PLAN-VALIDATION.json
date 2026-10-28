@@ -1,6 +1,6 @@
 {
   "checked_date": "2026-10-19",
-  "checked_at_utc": "2026-10-27T09:26:23.068731+00:00",
+  "checked_at_utc": "2026-10-28T06:19:41.283861+00:00",
   "scope": "Planning structure, source/request traceability and consistency only. No application or production validation.",
   "document_revision": "1.8",
   "passed": true,
@@ -416,7 +416,7 @@
     "work_packages": 104,
     "core_work_packages": 96,
     "mistakes_files_created": 1,
-    "markdown_documents": 205,
+    "markdown_documents": 211,
     "planned_scenarios": 545,
     "core_scenarios": 509,
     "future_scenarios": 36,

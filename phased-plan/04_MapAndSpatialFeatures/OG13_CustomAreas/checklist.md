@@ -35,6 +35,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
   - [x] Retain actual commands, versions, hashes, failures and results for the recorded P08-W04 engineering scope; full package acceptance remains unchecked. [Recorded proof](../../../evidence/P08/P08-W04/manifest.json).
 - [ ] **P08-W05 — Integrate authorised overlays, read-your-write and permission-aware UI**
   Remaining for P08-W05: Actual protected product/session composition deferred.
+  - [x] Explicit reviewed complete area publication: distinct current publisher/MFA and exact canonical content/coverage, separate private metadata exclusion, one-connection anonymous projection, edit/archive/withdraw removal without restore republishing;10 root/subpath rendered cells and actual restart. [Scoped procedure](../../../evidence/P08/scenarios/P08-T031/manifest.json). Java/private product, source and full original gates remain open.
   - [x] Saved-editor maps slice: 90 saved and 530 affected current rendered cells; canonical precision, revision overlays/style/retry reconstruction, conflict comparison/reload, response-loss/cancellation recovery, unfinished-drawing/newer-edit fencing and lifecycle draft preservation pass. Current CI, native restart, lifecycle and packaging pass; unchanged database/permission/control proof is reused by exact hash. [Canonical proof](../../../evidence/P08/P08-W05/manifest.json). Product routes remain unmounted; authenticated overlays and full original acceptance remain open.
   - [x] Retain exact source/build/artifact hashes, 105-file retained-build audit, original failures/interrupted runs, recorder-only correction provenance and sixteen versioned predecessor proofs.
   - [ ] Acceptance: Reload retains record; revoked/non-owner users cannot inspect geometry or metadata.
@@ -62,7 +63,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P08-T011` — Self-intersection produces useful invalidity diagnostic; execute all variants.
 - [x] `P08-T012` — Collapsed empty wrong-type and nonfinite geometry fail; execute all variants.
 - [x] `P08-T013` — Orientation normalization does not change intended shape; execute all variants.
-- [ ] `P08-T014` — Repair preview must be accepted before changing topology; execute all variants.
+- [x] `P08-T014` — Repair preview must be accepted before changing topology; execute all variants.
 - [x] `P08-T015` — Partial-outside geometry cannot pass via centroid or clipping; execute all variants.
 - [x] `P08-T016` — Coverage boundary and island shapes use canonical covers policy; execute all variants.
 - [x] `P08-T017` — Vertex part and hole limits fail before costly geometry work; execute all variants.
@@ -73,13 +74,13 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P08-T022` — Same idempotency text is isolated by actor and operation; execute all variants.
 - [x] `P08-T023` — Missing If-Match cannot overwrite current area; execute all variants.
 - [x] `P08-T024` — Simultaneous edits yield one commit and recoverable stale draft; execute all variants.
-- [ ] `P08-T025` — Reload and service restart preserve acknowledged revisions; execute all variants.
+- [x] `P08-T025` — Reload and service restart preserve acknowledged revisions; execute all variants.
 - [ ] `P08-T026` — Archive removes current discovery without deleting history; execute all variants.
-- [ ] `P08-T027` — Restore obeys permissions and concurrency; execute all variants.
+- [x] `P08-T027` — Restore obeys permissions and concurrency; execute all variants.
 - [x] `P08-T028` — Point lookup includes boundary but excludes hole interior; execute all variants.
-- [ ] `P08-T029` — Point lookup never reveals another owner’s containing area; execute all variants.
+- [x] `P08-T029` — Point lookup never reveals another owner’s containing area; execute all variants.
 - [x] `P08-T030` — History and export require current object permission; execute all variants.
-- [ ] `P08-T031` — Publication projects only permitted records; execute all variants.
+- [x] `P08-T031` — Publication projects only permitted records; execute all variants.
 - [ ] `P08-T032` — Edit read-your-write refreshes only permitted live overlays; execute all variants.
 - [ ] `P08-T033` — Revocation during pending overlay response cannot resurrect area; execute all variants.
 - [x] `P08-T034` — Undo redo and vertex dragging preserve editable geometry; execute all variants.

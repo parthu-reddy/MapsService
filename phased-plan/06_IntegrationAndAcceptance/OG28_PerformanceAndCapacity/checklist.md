@@ -5,7 +5,7 @@
 Checked entries describe only the work and proof scope explicitly stated. Original unchecked scenario rows still require their complete variants. The [entry-by-entry reconciliation](../../../evidence/planning/checklist-reconciliation/20261026T171641.420963Z/decisions.json) retains every prior unchecked entry and its decision; historical scope notes link to the original acceptance gates that remain open.
 
 
-**State:** planned; no application result is claimed.
+**State:** in progress for scoped acceptance review. Only the benchmark-contract procedure has passed. Rated load, tuning, soak, device/network performance and capacity/operator work remain unstarted.
 
 - [ ] Read the current folder, contracts, tracker and available completed-predecessor lessons.
 - [ ] Before implementation, resolve the exact original contract/source/permission/environment prerequisites and owned fixtures. Rated-load/step-stress/recovery/eight-hour soak, agreed actual device/network benchmarks, final tuned release capacity and regional cost/operator budgets are not started; tiny synthetic timings do not establish them.

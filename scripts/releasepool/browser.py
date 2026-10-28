@@ -16,6 +16,8 @@ def main():
  files += [ROOT/'tests/fixtures/workflows/replay.json',ROOT/'tests/fixtures/savedroutes/native-directions.json',ROOT/'apps/web/vite.config.ts',ROOT/'apps/web/tsconfig.json',ROOT/'apps/web/index.html',ROOT/'scripts/dev/maplibre-assets.mjs',ROOT/'tests/e2e/release-workspace.config.ts'] + [p for p in (ROOT/'apps/web/src').rglob('*') if p.is_file()]
  sys.path.insert(0,str(ROOT/'scripts/testing'))
  from go_closure import project_inputs
+ files += [ROOT/'.tools/regional/bengaluru/v1/manifest.json']+[ROOT/'.tools/regional/bengaluru/v1/assets'/n for n in ['glyphs/0-255.pbf','sprites/poi.png','sprites/poi.json','sprites/poi@2x.png','sprites/poi@2x.json']]
+ env['MAPS_POOL_NATIVE_ASSETS']=str(ROOT/'.tools/regional/bengaluru/v1/assets')
  files += project_inputs(ROOT,ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go',env,['./internal/releasepool'],report)
  inputs={str(p.relative_to(ROOT)):sha(p) for p in files};report['inputs_sha256']=inputs
  for n in inputs:

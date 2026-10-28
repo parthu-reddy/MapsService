@@ -7,6 +7,13 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 
 ## Host performance and completed-test cleanup — 26 October 2026
 
+- [x] 28 October: cancel/delete the hourly task at the user's request; manually
+  remove 83 old successful executables, preserve two opened/protected candidates,
+  and fix source/target audit bookkeeping that repeated already-shared pairs.
+  Two distinct selection regressions reproduce the original bug; all 36 maintenance
+  methods pass. Exact deletion/reclamation/preservation and retained failures:
+  `evidence/maintenance/manual-prune-review/20261027T202236.644444Z/`.
+
 - [x] Later 27 October cleanup: remove unreferenced cache entries and reclaim exact
   duplicate storage for 989 files; observe 15.82 GiB filesystem recovery. Verify
   all target hashes, 25 source originals, 355 unchanged canonical proofs and

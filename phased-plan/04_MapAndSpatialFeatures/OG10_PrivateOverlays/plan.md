@@ -1,6 +1,6 @@
 # OG10 — PrivateOverlays
 
-**Type:** feature. **Scope:** core. **Status:** planned; implementation not started. **Milestones:** P06.
+**Type:** feature. **Scope:** core. **Status:** in progress; independent Maps adapter verified in owned fixtures, product/Java dependency and full acceptance pending. **Milestones:** P06.
 
 ## Outcome and ownership
 

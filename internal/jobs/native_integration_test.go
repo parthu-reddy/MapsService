@@ -204,6 +204,113 @@ func TestNativeJobs(t *testing.T) {
 		return scalar(`SELECT count(*)::text FROM ingest.features WHERE release_id=$1`, id)
 	}
 	checkLive()
+	t.Run("CheckpointCrashesPreserveConcurrentCandidateAndServing", func(t *testing.T) {
+		startChild := func(id, checkpoint string) *exec.Cmd {
+			t.Helper()
+			cmd := exec.CommandContext(ctx, "/jobs.test", "-test.run", "^TestJobCheckpointCrashHelper$", "-test.timeout", "35s")
+			cmd.Env = append(os.Environ(), "MAPS_JOB_CRASH_RELEASE="+id, "MAPS_JOB_CRASH_CHECKPOINT="+checkpoint)
+			if e := cmd.Start(); e != nil {
+				t.Fatal(e)
+			}
+			t.Cleanup(func() { _ = cmd.Process.Kill() })
+			wait(t, func() bool { _, e := os.Stat("/state/checkpoint-" + id + ".ready"); return e == nil })
+			return cmd
+		}
+		capture := func(id string) string {
+			t.Helper()
+			var all []byte
+			entries, e := os.ReadDir(filepath.Join(workspace, "candidates", id))
+			if e != nil {
+				t.Fatal(e)
+			}
+			for _, entry := range entries {
+				if entry.Name() == "parsed.json" || strings.HasPrefix(entry.Name(), "event-") {
+					raw, e := os.ReadFile(filepath.Join(workspace, "candidates", id, entry.Name()))
+					if e != nil {
+						t.Fatal(e)
+					}
+					all = append(all, []byte(entry.Name())...)
+					all = append(all, raw...)
+				}
+			}
+			return ingestion.Digest(all)
+		}
+		otherID := release()
+		other := startChild(otherID, "parsed")
+		otherBefore := capture(otherID)
+		for _, checkpoint := range []string{"acquired", "parsed", "staged"} {
+			id := release()
+			child := startChild(id, checkpoint)
+			if e := child.Process.Kill(); e != nil {
+				t.Fatal(e)
+			}
+			if e := child.Wait(); e == nil {
+				t.Fatal("checkpoint child was not killed")
+			}
+			resumed := invoke(t, args(workspace, id, "small"), "")
+			if resumed.State.Status != "succeeded" || resumed.State.Attempts != 2 || count(id) != "2" || capture(otherID) != otherBefore || other.Process.Signal(syscall.Signal(0)) != nil {
+				t.Fatal("cross-candidate mutation or failed recovery", checkpoint)
+			}
+			interruptions := 0
+			for _, event := range states(workspace, id) {
+				if event.Status == "interrupted" {
+					interruptions++
+				}
+			}
+			if interruptions != 1 {
+				t.Fatal("lost first killed attempt", checkpoint, interruptions)
+			}
+			checkLive()
+			t.Logf("checkpoint=%s actual_sigkill=true resumed_sha256=%s attempts=2 concurrent_candidate_sha256=%s serving_unchanged=true", checkpoint, resumed.State.OutputSHA, otherBefore)
+		}
+		if e := other.Process.Kill(); e != nil {
+			t.Fatal(e)
+		}
+		_ = other.Wait()
+		if r := invoke(t, args(workspace, otherID, "small"), ""); r.State.Status != "succeeded" || count(otherID) != "2" {
+			t.Fatal("independent candidate recovery")
+		}
+	})
+	t.Run("ChangedUpstreamURLRetainsOriginalAndQuarantinesCandidate", func(t *testing.T) {
+		readSource := func(name string) (map[string]any, []byte) {
+			t.Helper()
+			raw, err := os.ReadFile("/fixtures/" + name + "-manifest.json")
+			if err != nil {
+				t.Fatal(err)
+			}
+			var m map[string]any
+			if json.Unmarshal(raw, &m) != nil {
+				t.Fatal("manifest")
+			}
+			body, err := os.ReadFile("/fixtures/" + m["original_object_uri"].(string))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if ingestion.Digest(body) != m["sha256"] {
+				t.Fatal("immutable source hash")
+			}
+			return m, body
+		}
+		good, original := readSource("upstream-good")
+		changed, _ := readSource("upstream-changed")
+		if good["origin_url"] != changed["origin_url"] || good["sha256"] == changed["sha256"] {
+			t.Fatal("changing URL fixture is not distinct")
+		}
+		goodID, badID := release(), release()
+		if r := invoke(t, args(workspace, goodID, "upstream-good"), ""); r.State.Status != "succeeded" {
+			t.Fatal("last-good source")
+		}
+		rejected := invoke(t, args(workspace, badID, "upstream-changed"), "MALFORMED_JSON")
+		if rejected.State.Status != "failed" || rejected.State.Reason != "MALFORMED_JSON" || count(badID) != "0" || count(goodID) != "2" {
+			t.Fatal("bad source escaped quarantine")
+		}
+		_, stillOriginal := readSource("upstream-good")
+		if !bytes.Equal(original, stillOriginal) {
+			t.Fatal("latest URL replaced immutable original")
+		}
+		checkLive()
+		t.Logf("same_upstream_url=true old_sha256=%s changed_sha256=%s candidate_failure=MALFORMED_JSON original_and_serving_preserved=true", good["sha256"], changed["sha256"])
+	})
 	t.Run("P04T020ConcurrentAndRepeated", func(t *testing.T) {
 		id := release()
 		tx := lockTable()
@@ -551,3 +658,29 @@ func TestNativeJobs(t *testing.T) {
 type zeroReader struct{}
 
 func (zeroReader) Read(b []byte) (int, error) { clear(b); return len(b), nil }
+
+// Run only in an owned Linux child; the parent kills this actual worker after
+// the selected checkpoint has been fsynced by the production runner.
+func TestJobCheckpointCrashHelper(t *testing.T) {
+	id, checkpoint := os.Getenv("MAPS_JOB_CRASH_RELEASE"), os.Getenv("MAPS_JOB_CRASH_CHECKPOINT")
+	if id == "" || os.Getenv("MAPS_INGEST_FIXTURE") != "owned-disposable" {
+		t.Skip("owned checkpoint child only")
+	}
+	raw, err := os.ReadFile("/secrets/ingest_dsn")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	_, err = run(ctx, Config{Workspace: "/state/jobs", Owner: "fixture", Release: id, SourceRoot: "/fixtures", Manifest: "small-manifest.json", Format: "geojson", Compression: "none", Connect: func(c context.Context) (*pgx.Conn, error) { return pgx.Connect(c, strings.TrimSpace(string(raw))) }}, func(name string) {
+		if name == checkpoint {
+			if e := os.WriteFile("/state/checkpoint-"+id+".ready", []byte(name), 0600); e != nil {
+				t.Fatal(e)
+			}
+			<-ctx.Done()
+		}
+	})
+	if err != nil {
+		t.Fatal("checkpoint child ended without parent kill", err)
+	}
+}

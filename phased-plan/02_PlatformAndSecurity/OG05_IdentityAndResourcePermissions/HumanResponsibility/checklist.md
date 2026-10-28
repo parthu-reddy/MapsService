@@ -10,3 +10,7 @@
 No resource was uploaded or copied for this revision. Exact inspected source-file
 SHA-256 values are in the plan amendment's `external-source-inventory.json` receipt
 linked from OG05 implementation.md. No credentials are recorded here.
+
+
+- [x] Agent prepared separate Java change requirements and recorded inspected source hashes; no Java edits or runtime changes.
+- [ ] User review/implementation of needed Java changes and agreed assertion/route/session/MFA contract remains pending. This blocks Java combined acceptance; it does not block independent Maps work.

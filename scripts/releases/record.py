@@ -36,7 +36,7 @@ def main():
   for rel in d.get('reports',{}).values():accept(ROOT/rel)
   return d
  native=accept(a.native);reg=accept(a.regressions)
- if len(native.get('integration_cases_passed',[]))!=16 or not native.get('restart_recovery_passed') or not native.get('preexisting_containers_preserved'):raise ValueError('Incomplete native/restart/preservation inventory')
+ if (len(native.get('integration_cases_passed',[]))!=17 or 'GeneratedPayloadGCDryRunCutoffAndReferenceFence' not in native.get('integration_cases_passed',[])) or not native.get('restart_recovery_passed') or not native.get('preexisting_containers_preserved'):raise ValueError('Incomplete native/restart/preservation inventory')
  required={'database','jobs','metadata','catalogue','permissions','controls','foundation','lifecycle','ci','packaging'}
  if set(reg.get('reports',{}))!=required:raise ValueError('Incomplete regression inventory')
  foundation=reports[reg['reports']['foundation']]

@@ -1,0 +1,278 @@
+{
+  "schema_version": 1,
+  "prepared_at_utc": "2026-10-27T21:07:12.687639+00:00",
+  "status": "candidate_requires_completion_and_operator_review",
+  "accepted": false,
+  "production_ready": false,
+  "purpose": "Agent-prepared technical inventory so the operator is not asked to reconstruct build hashes. Existing bounded pair is preserved; full deployed acceptance remains open.",
+  "deployment_target": {
+    "schema_version": 1,
+    "authority": "Direct user instruction, 2026-10-27",
+    "cpu_cores": 4,
+    "ram_gb": 24,
+    "disk_gb": 200,
+    "traffic_transfer_quota": "unlimited",
+    "measured_capacity": false,
+    "requests_per_second_target": null,
+    "concurrency_target": null,
+    "latency_objective": null,
+    "deployment_origin": null,
+    "geography": "Current regional scope; broader scope requires admitted inputs and measured resources",
+    "paid_provisioning_authorized": false,
+    "validation_order": [
+      "Current development machine: functional application and browser acceptance with measured local resource limits",
+      "Later deployment adaptation and capacity verification on the 4-core/24-GB/200-GB target"
+    ],
+    "active_environment": "current_development_machine"
+  },
+  "retained_public_pair_inventory": [
+    {
+      "report": "evidence/P13/release-composition-runs/20261026T120350.346713Z/report.json",
+      "report_sha256": "82d5c719d443651559e723418f2c6a8d985222d2fd78ad68ca95cc65e588bd10",
+      "scope": "Retained bounded public current/prior engineering pair. Not a final Java/private/deployed version matrix or proof of today's changed source.",
+      "base": "/",
+      "supported_browsers": [
+        "chromium-desktop",
+        "firefox-desktop"
+      ],
+      "current_reported_binary": {
+        "path": ".tools/P13/release-composition/20261026T120350.346713Z/maps-release",
+        "expected_sha256": "8b5c09120e48f74069e556b35db049873b3298423659dfafe9fcaaf4a19fdfb5",
+        "present": true,
+        "actual_sha256": "8b5c09120e48f74069e556b35db049873b3298423659dfafe9fcaaf4a19fdfb5",
+        "matches": true
+      },
+      "prior_reported_binary": {
+        "path": ".tools/P13/release-composition/20261026T003301.987479Z/maps-release",
+        "expected_sha256": "70faa9bce0ca446874d9242942817e228bf0768fea440b3330c7340c09e6bf88",
+        "present": true,
+        "actual_sha256": "70faa9bce0ca446874d9242942817e228bf0768fea440b3330c7340c09e6bf88",
+        "matches": true
+      },
+      "assets": [
+        {
+          "version": "current",
+          "path": ".tools/P13/release-composition/20261026T120350.346713Z/assets/index.html",
+          "expected_sha256": "e2382c66c2078fab5b63f8995c92b8f538cabf48a19e3f25144e6ad299f15111",
+          "actual_sha256": "e2382c66c2078fab5b63f8995c92b8f538cabf48a19e3f25144e6ad299f15111",
+          "matches": true
+        },
+        {
+          "version": "current",
+          "path": ".tools/P13/release-composition/20261026T120350.346713Z/assets/assets/maplibre-gl-worker.mjs",
+          "expected_sha256": "1c69066368331aae63967ed24a9affcf962cf55fcc6d8f532a8b040f736dbcfa",
+          "actual_sha256": "1c69066368331aae63967ed24a9affcf962cf55fcc6d8f532a8b040f736dbcfa",
+          "matches": true
+        },
+        {
+          "version": "current",
+          "path": ".tools/P13/release-composition/20261026T120350.346713Z/assets/assets/maplibre-gl-shared.mjs",
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "matches": true
+        },
+        {
+          "version": "current",
+          "path": ".tools/P13/release-composition/20261026T120350.346713Z/assets/assets/index-B13zLU3V.js",
+          "expected_sha256": "cb2fb9f393c23a32f10c9b564b0cc4e11b673f0a8fa164c3a5e5ab12f5656763",
+          "actual_sha256": "cb2fb9f393c23a32f10c9b564b0cc4e11b673f0a8fa164c3a5e5ab12f5656763",
+          "matches": true
+        },
+        {
+          "version": "current",
+          "path": ".tools/P13/release-composition/20261026T120350.346713Z/assets/assets/index-DLjOOZot.css",
+          "expected_sha256": "c618da2250da25795641d3556a37ab787af4f33a8d8979c043e7620460b7d8a1",
+          "actual_sha256": "c618da2250da25795641d3556a37ab787af4f33a8d8979c043e7620460b7d8a1",
+          "matches": true
+        },
+        {
+          "version": "prior",
+          "path": ".tools/P13/release-composition/20261026T003301.987479Z/assets/index.html",
+          "expected_sha256": "cac4a96191760490452815bda90163c499586fbd9dade1ebbd668ddd1c415084",
+          "actual_sha256": "cac4a96191760490452815bda90163c499586fbd9dade1ebbd668ddd1c415084",
+          "matches": true
+        },
+        {
+          "version": "prior",
+          "path": ".tools/P13/release-composition/20261026T003301.987479Z/assets/assets/maplibre-gl-worker.mjs",
+          "expected_sha256": "1c69066368331aae63967ed24a9affcf962cf55fcc6d8f532a8b040f736dbcfa",
+          "actual_sha256": "1c69066368331aae63967ed24a9affcf962cf55fcc6d8f532a8b040f736dbcfa",
+          "matches": true
+        },
+        {
+          "version": "prior",
+          "path": ".tools/P13/release-composition/20261026T003301.987479Z/assets/assets/index-DoU2TFPu.js",
+          "expected_sha256": "a1b6ae5af83d0aa91acc1f85cdd37a8041fcb3d359f1d4acd3a1e6d1a3793279",
+          "actual_sha256": "a1b6ae5af83d0aa91acc1f85cdd37a8041fcb3d359f1d4acd3a1e6d1a3793279",
+          "matches": true
+        },
+        {
+          "version": "prior",
+          "path": ".tools/P13/release-composition/20261026T003301.987479Z/assets/assets/maplibre-gl-shared.mjs",
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "matches": true
+        },
+        {
+          "version": "prior",
+          "path": ".tools/P13/release-composition/20261026T003301.987479Z/assets/assets/index-DLjOOZot.css",
+          "expected_sha256": "c618da2250da25795641d3556a37ab787af4f33a8d8979c043e7620460b7d8a1",
+          "actual_sha256": "c618da2250da25795641d3556a37ab787af4f33a8d8979c043e7620460b7d8a1",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "report": "evidence/P13/release-composition-runs/20261026T120821.847431Z/report.json",
+      "report_sha256": "85315fa38752bd89f201f807838bd1d3528af791a3a96e8310a34f2bed57383b",
+      "scope": "Retained bounded public current/prior engineering pair. Not a final Java/private/deployed version matrix or proof of today's changed source.",
+      "base": "/maps-service/",
+      "supported_browsers": [
+        "chromium-desktop",
+        "firefox-desktop"
+      ],
+      "current_reported_binary": {
+        "path": ".tools/P13/release-composition/20261026T120821.847431Z/maps-release",
+        "expected_sha256": "8b5c09120e48f74069e556b35db049873b3298423659dfafe9fcaaf4a19fdfb5",
+        "present": true,
+        "actual_sha256": "8b5c09120e48f74069e556b35db049873b3298423659dfafe9fcaaf4a19fdfb5",
+        "matches": true
+      },
+      "prior_reported_binary": {
+        "path": ".tools/P13/release-composition/20261026T003532.848409Z/maps-release",
+        "expected_sha256": "70faa9bce0ca446874d9242942817e228bf0768fea440b3330c7340c09e6bf88",
+        "present": true,
+        "actual_sha256": "70faa9bce0ca446874d9242942817e228bf0768fea440b3330c7340c09e6bf88",
+        "matches": true
+      },
+      "assets": [
+        {
+          "version": "current",
+          "path": ".tools/P13/release-composition/20261026T120821.847431Z/assets/index.html",
+          "expected_sha256": "9f8ebd455333c81e58db070a63302e5e657ef3933a6718385d0fc2b4461f6bc2",
+          "actual_sha256": "9f8ebd455333c81e58db070a63302e5e657ef3933a6718385d0fc2b4461f6bc2",
+          "matches": true
+        },
+        {
+          "version": "current",
+          "path": ".tools/P13/release-composition/20261026T120821.847431Z/assets/assets/maplibre-gl-worker.mjs",
+          "expected_sha256": "1c69066368331aae63967ed24a9affcf962cf55fcc6d8f532a8b040f736dbcfa",
+          "actual_sha256": "1c69066368331aae63967ed24a9affcf962cf55fcc6d8f532a8b040f736dbcfa",
+          "matches": true
+        },
+        {
+          "version": "current",
+          "path": ".tools/P13/release-composition/20261026T120821.847431Z/assets/assets/index-C8HK0sHS.js",
+          "expected_sha256": "b0292afab0b2a13d9ba1e05cffd7f535f611dba3fb499a5ad8e84f0a6de192bb",
+          "actual_sha256": "b0292afab0b2a13d9ba1e05cffd7f535f611dba3fb499a5ad8e84f0a6de192bb",
+          "matches": true
+        },
+        {
+          "version": "current",
+          "path": ".tools/P13/release-composition/20261026T120821.847431Z/assets/assets/maplibre-gl-shared.mjs",
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "matches": true
+        },
+        {
+          "version": "current",
+          "path": ".tools/P13/release-composition/20261026T120821.847431Z/assets/assets/index-DLjOOZot.css",
+          "expected_sha256": "c618da2250da25795641d3556a37ab787af4f33a8d8979c043e7620460b7d8a1",
+          "actual_sha256": "c618da2250da25795641d3556a37ab787af4f33a8d8979c043e7620460b7d8a1",
+          "matches": true
+        },
+        {
+          "version": "prior",
+          "path": ".tools/P13/release-composition/20261026T003532.848409Z/assets/index.html",
+          "expected_sha256": "02996235f367bd739d86618fe82f49224e262477c2bc2c33304e33228f1ba5a9",
+          "actual_sha256": "02996235f367bd739d86618fe82f49224e262477c2bc2c33304e33228f1ba5a9",
+          "matches": true
+        },
+        {
+          "version": "prior",
+          "path": ".tools/P13/release-composition/20261026T003532.848409Z/assets/assets/maplibre-gl-worker.mjs",
+          "expected_sha256": "1c69066368331aae63967ed24a9affcf962cf55fcc6d8f532a8b040f736dbcfa",
+          "actual_sha256": "1c69066368331aae63967ed24a9affcf962cf55fcc6d8f532a8b040f736dbcfa",
+          "matches": true
+        },
+        {
+          "version": "prior",
+          "path": ".tools/P13/release-composition/20261026T003532.848409Z/assets/assets/maplibre-gl-shared.mjs",
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "matches": true
+        },
+        {
+          "version": "prior",
+          "path": ".tools/P13/release-composition/20261026T003532.848409Z/assets/assets/index-DLjOOZot.css",
+          "expected_sha256": "c618da2250da25795641d3556a37ab787af4f33a8d8979c043e7620460b7d8a1",
+          "actual_sha256": "c618da2250da25795641d3556a37ab787af4f33a8d8979c043e7620460b7d8a1",
+          "matches": true
+        },
+        {
+          "version": "prior",
+          "path": ".tools/P13/release-composition/20261026T003532.848409Z/assets/assets/index-BTZ1GMUD.js",
+          "expected_sha256": "dd1ca930151ace444228e646cb7e992451f9b221cd45b93a0deba0376526a3a3",
+          "actual_sha256": "dd1ca930151ace444228e646cb7e992451f9b221cd45b93a0deba0376526a3a3",
+          "matches": true
+        }
+      ]
+    }
+  ],
+  "schema_inventory": {
+    "internal/platform/database/sql/migrations/0001_fixture_tables.sql": "2ba091239d909a2d9c463fb8e85b7494a496133c4f117b8340869464c41b8f71",
+    "internal/platform/database/sql/migrations/0002_ingestion_staging.sql": "e3cf95801eba3a84e7188a7efd0369044631f17c3b59971de1c12b371b428eca",
+    "internal/platform/database/sql/migrations/0003_postal_candidates.sql": "6831260e92ff075e89161c67049afcc0dbdfdbc4543762ba2e1a741ad1b25847",
+    "internal/platform/database/sql/migrations/0004_osm_candidates.sql": "eba6c9cdae468438c8796e8506d7bb2e969fb6379ea7d5eaa42e9203463d7142",
+    "internal/platform/database/sql/migrations/0005_resource_permissions.sql": "c13989805f1d4981df3aaeaf77ee73991cfd7e3d52e74f68494a7e638500f77a",
+    "internal/platform/database/sql/migrations/0006_delivery_jobs_and_machines.sql": "c97b088288711e6f004f351d42a76b0cb13b2a48d917e3d924dc87e2e01b130e",
+    "internal/platform/database/sql/migrations/0007_audit_outbox_and_retries.sql": "734afdf34d90647d07f53c4f1950ee05d534487747927898b08e8cb39abd2a62",
+    "internal/platform/database/sql/migrations/0008_public_fixture_tiles.sql": "2296396f29e94f5471735c75f310c0727b468bac8d6eeb680ee01622f98db02d",
+    "internal/platform/database/sql/migrations/0009_postal_read_models.sql": "74ce9798fcdd18d4e27f30b98dec8e0026348662c423eeda5fe0182bbc30334a",
+    "internal/platform/database/sql/migrations/0010_postal_graph_builds.sql": "eb3ead4a2b309a9931c74d09930e29ba76f73a2c8c91ea7e4ea5a7c27b669af8",
+    "internal/platform/database/sql/migrations/0011_spatial_relation_read.sql": "1b9e99a7a30f9050723df8c319904c76aeed3074a73b6ac06ff1031436194ba9",
+    "internal/platform/database/sql/migrations/0012_public_discovery.sql": "b90c6511dc02fcfa02db1b60ba1a15889bb4101521af5c754cf0099419f00e47",
+    "internal/platform/database/sql/migrations/0013_area_drafts.sql": "9cbe289b1d58b8f2827a7c9b54e3e33425e8b43ad3429f8df5f2442fe1967fde",
+    "internal/platform/database/sql/migrations/0014_area_revisions.sql": "d639cda5ae2b65ecb04de6f5a7f211400a7697cffd8a120a635f22795e40c0fc",
+    "internal/platform/database/sql/migrations/0015_metadata_contracts.sql": "8967f44e824f7fdbf74510a83a44c946362aad0048d77cb2ee67bc2ce131dd9c",
+    "internal/platform/database/sql/migrations/0016_road_sections.sql": "057f960e96357c4ce0ba1179d80faf9ab8ddfc559ee69eeae1ea1f5a392029ea",
+    "internal/platform/database/sql/migrations/0017_metadata_lifecycle.sql": "3d7fa2b7f1f5d9ed6b7b04821426611c270e5860bd323208176a9b2802170c0e",
+    "internal/platform/database/sql/migrations/0018_saved_routes.sql": "dc40c463ff95368b54d74942770a5c9a81786a49bf2a5f539e8a9d7e6744d053",
+    "internal/platform/database/sql/migrations/0019_road_metadata.sql": "24f4ab10d2cd89e993acf21cbb44c49ae54ecc10ee212f63189565586a477d4f",
+    "internal/platform/database/sql/migrations/0020_road_corrections.sql": "1ba930d606c2a5972348d76a993d35052f5bf0cbd32fa45e41055b8f331257b3",
+    "internal/platform/database/sql/migrations/0021_typed_routing_controls.sql": "4837090f821e3766356df83ad47990f8ca7fb1fe05ff42e2b429d4ff7073274f",
+    "internal/platform/database/sql/migrations/0022_layer_catalogue.sql": "1f3e9b7f8edd16aef5a03def754ed38f18bc421fad6edcae06f25e0e0a8c87b2",
+    "internal/platform/database/sql/migrations/0023_compatible_releases.sql": "2db2cce3d961af7fab04f7afcacb36a5811edc440ea6ccf41ecfa215ecd1e104",
+    "internal/platform/database/sql/migrations/0024_graph_upgrade_reviews.sql": "3145bf94766a712ef1d6edd43284077d4bdd24f23b12f5d609da023bbf434b72",
+    "internal/platform/database/sql/migrations/0025_road_metadata_reasons.sql": "272e2195f4d529545582e5850564db9eb127e0cc7eb14796ca59904b8bfaf355",
+    "internal/platform/database/sql/migrations/0026_routing_metadata_templates.sql": "cfdb5a012d444f75cb1ae3835aceab5f5ebb28ad26abcb95c00380cfe872a4a1",
+    "internal/platform/database/sql/migrations/0027_regional_osm_staging.sql": "0e83d856686c74131a18b080d9ed9d6a0600bbc079f236a1e5f03461c13fb114"
+  },
+  "independent_expected_outcomes": [
+    "Supported field, SI-unit and error semantics stay identical across the declared API/web overlap.",
+    "Current Maps ownership/grants, every acknowledged area/metadata/saved-path revision, history and receipt/outbox survive forward expansion and app/data rollback.",
+    "The contract step refuses while supported old consumers remain; unsupported app/schema pairs get an explicit upgrade refusal without guessed field removal.",
+    "Backfill is independently checkpointed, idempotent and bounded; interruption resumes with no missing/duplicate logical values and measured editor lock/latency budgets."
+  ],
+  "engineering_session_window_seconds": 600,
+  "deployment_retention_window_seconds": 86400,
+  "deployment_topology": null,
+  "deployment_origin": null,
+  "approved_workload": null,
+  "operator_review": null,
+  "remaining_agent_work": [
+    "Implement the full physical native-bundle/shared-reference GC path; the generated-payload cache primitive is only partial.",
+    "Prepare actual supported app/schema/backfill/private-product pairs after Java-stage prerequisites permit integration.",
+    "Build and test the final changed release; retained historical binaries are not relabelled as current.",
+    "Measure the agreed backfill, resource, rollback and recovery workload in the selected environment."
+  ],
+  "remaining_operator_choices": [
+    "Review the concrete target environment/origin and supported-version/retention policy.",
+    "Adopt traffic/concurrency/latency and migration/recovery budgets, including the exact long soak.",
+    "Review existing exact source/release admission and publication authority."
+  ],
+  "physical_device_scope": "Outside active acceptance; browser/profile functionality remains required.",
+  "minimum_previous_release_sets": 1,
+  "retention_policy_path": "config/operator/release-retention.v1.json",
+  "retention_policy_sha256": "fb5a989d40aef59f63d8fc90256442c99995e07e4b87d8823d99bb66a1b6842b"
+}

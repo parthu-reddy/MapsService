@@ -69,3 +69,42 @@ test('repeated studio teardown releases maps workers listeners and bounded Chrom
   const baseline=samples[0],last=samples.at(-1);expect(last.workers).toBe(baseline.workers);expect(last.keydown).toBe(baseline.keydown);expect(last.blobURLs).toBe(baseline.blobURLs);if(cdp){expect(last.heap).toBeLessThanOrEqual(baseline.heap+12*1024*1024);expect(last.dom.jsEventListeners).toBeLessThanOrEqual(baseline.dom.jsEventListeners+20);expect(last.dom.nodes).toBeLessThanOrEqual(baseline.dom.nodes+100);}
  }finally{await fs.writeFile(info.outputPath('resource-samples.json'),JSON.stringify({samples,scope:'Eight real open/style/close cycles, retained tab draft; weak resource observers. Chromium GC-retained JS heap and DOM counters only. No indefinite/physical-device/GPU-RSS or production-capacity guarantee.'},null,2));await cdp?.detach();}
 });
+
+test('unadmitted extension remains unavailable while core map and editor work',async({page,context},info)=>{
+ expect(process.env.MAPS_UNADMITTED_EXTENSION).toBe('owned-unvalidated');
+ await page.goto(url);
+ await expect(page.getByRole('status',{name:'Map status'})).toHaveText('Streets map ready.',{timeout:25000});
+ await page.getByText('Map availability',{exact:true}).click();
+ await expect(page.getByText('Terrain, hillshade, satellite and hybrid are unavailable',{exact:false})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Satellite',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Hybrid',exact:true})).toHaveCount(0);
+ const capsResponse=await context.request.get(new URL('api/v1/capabilities',url).href);
+ const caps=await capsResponse.json();
+ expect(capsResponse.status()).toBe(200);
+ expect(caps.features.routing.available).toBe(false);
+ expect(caps.features.terrain.available).toBe(false);
+ await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
+ await expect(page.getByRole('status',{name:'Directions status'})).not.toContainText('Checking routing');
+ const transit=page.getByRole('option',{name:'Transit · unavailable',exact:true});
+ await expect(transit).toHaveAttribute('disabled','');
+ expect(await transit.evaluate((option:HTMLOptionElement)=>option.disabled)).toBe(true);
+ await expect(page.getByRole('button',{name:'Calculate directions',exact:true})).toBeDisabled();
+ const refused=[];
+ for(const path of ['api/v1/routes/capabilities','api/v1/traffic','api/v1/transit','api/v1/satellite','unvalidated-feed.json']){
+  const response=await context.request.get(new URL(path,url).href);
+  expect(response.status()).toBe(404);refused.push({path,status:response.status(),body:await response.text()});
+ }
+ await page.getByRole('button',{name:'Open area studio',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Draw area',exact:true})).toBeEnabled();
+ const before=await imported(page);
+ const exported=JSON.parse(await exportArea(page));
+ expect(exported.format).toBe('maps-area-v1');
+ expect(exported.crs).toBe('EPSG:4326');
+ expect(exported.document.geometry.type).toBe('MultiPolygon');
+ expect(exported.document.geometry.coordinates).toHaveLength(2);
+ expect(exported.document.geometry.coordinates[0]).toHaveLength(2);
+ expect(exported.document.attributes.false).toBe(false);
+ expect(exported.document.attributes.zero).toBe(0);
+ expect((await read(page)).feature.geometry).toEqual(before.feature.geometry);
+ await fs.writeFile(info.outputPath('unadmitted-extension.json'),JSON.stringify({caps,refused,exported,draft:await read(page)},null,2));
+});

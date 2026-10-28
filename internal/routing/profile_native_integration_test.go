@@ -37,7 +37,7 @@ func TestNativeProfileLegality(t *testing.T) {
 		n := sequence.Add(1)
 		body, _ := io.ReadAll(r.Body)
 		req, _ := http.NewRequestWithContext(r.Context(), r.Method, "http://"+os.Getenv("MAPS_ROUTE_PREFIX")+"-g4:8002"+r.URL.Path, bytes.NewReader(body))
-		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Content-Type", r.Header.Get("Content-Type"))
 		resp, err := http.DefaultClient.Do(req)
 		if err != nil {
 			w.WriteHeader(503)
@@ -45,7 +45,11 @@ func TestNativeProfileLegality(t *testing.T) {
 		}
 		defer resp.Body.Close()
 		raw, _ := io.ReadAll(resp.Body)
-		_ = os.WriteFile(fmt.Sprintf("/results/engine/%04d-%s.request.json", n, r.URL.Path[1:]), body, 0600)
+		suffix := "json"
+		if r.Header.Get("Content-Type") == "application/x-protobuf" {
+			suffix = "pbf"
+		}
+		_ = os.WriteFile(fmt.Sprintf("/results/engine/%04d-%s.request.%s", n, r.URL.Path[1:], suffix), body, 0600)
 		_ = os.WriteFile(fmt.Sprintf("/results/engine/%04d-%s.response.json", n, r.URL.Path[1:]), raw, 0600)
 		w.WriteHeader(resp.StatusCode)
 		_, _ = w.Write(raw)

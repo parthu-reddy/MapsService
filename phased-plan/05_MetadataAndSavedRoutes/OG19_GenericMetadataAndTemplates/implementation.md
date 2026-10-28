@@ -1974,3 +1974,11 @@ acceptance remain separately open. No duplicate template or identity service.
 ## 27 October next100 immutable template interpretation
 
 CP-002/005/006/018/022/024: existing native TypedTemplateSnapshotAndPinnedEvolution extended with explicitvisiblelabelrename, alongsideunit/enumchange. Native132635passes15groupsandactualDB/processrestart: oldrecordandtemplate1byteexact, revision2oldenum422noeffects; explicitoldpin/retirementunchanged. P10T003recordsboundednativeprocedure only. ReusedfullGo/nativehelpersandcappedGOMAXPROCS2/-p2. NoJava/product/source/wholeunit/production admission. Exactreview/preflight evidence/acceptance/session/20261027T093122.960964Z.
+
+
+### Final16 shared-wave preflight — 27 October2026
+Read current common pitfalls/owning plans and existing native tests; see `evidence/acceptance/session/20261027T093122.960964Z/wave-20-final16-preflight.json` for assertion mapping, commands, runtime and scope. Extend the existing groups and reuse full immutable input closures. CP-001/002/005/006/007/013/017/018/019/022/023/024/025/026/033/036 apply as relevant. Java/source/operator and full original/whole-unit/production gates remain separate.
+
+
+### Remaining-item wave result — 28 October2026
+Metadata161848 passes native/restart. An acknowledged record survives failed delivery and subscriber effect followed by lost acknowledgement; EventID deduplication keeps one subscriber effect through actual Dispatch retry and explicit duplicate, with attempts2, delivered state, backlog0 and unchanged domain revision/audit/outbox rows. Private values remain inaccessible anonymously. This is an owned subscriber fixture, not a deployed worker claim.

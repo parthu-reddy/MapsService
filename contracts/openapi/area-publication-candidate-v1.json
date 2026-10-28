@@ -1,0 +1,286 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Reviewed complete area publication candidate",
+    "version": "1.0.0",
+    "description": "Unmounted Maps Go adapter and fixed-principal local fixture. No Java source changes or authenticated product/India/production acceptance."
+  },
+  "paths": {
+    "/api/v1/areas/{id}/publish": {
+      "post": {
+        "description": "Explicit reviewed complete saved area publication. Current approved publisher with MFA, resource read/publish permission and a distinct content author required. The current frozen coverage and exact canonical document are reviewed in the authority transaction.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\"area:[0-9a-f-]{36}:[1-9][0-9]*\"$"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current-authorized durable receipt. Replays do not republish after a later withdrawal.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "event_id",
+                    "resource_id",
+                    "revision",
+                    "epoch"
+                  ],
+                  "properties": {
+                    "event_id": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                    },
+                    "resource_id": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "epoch": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed command or query"
+          },
+          "401": {
+            "description": "Trusted authentication required"
+          },
+          "404": {
+            "description": "Resource not disclosed"
+          },
+          "409": {
+            "description": "Stale revision, content/coverage change, or invalid publication lifecycle"
+          },
+          "413": {
+            "description": "Bounded representation or request exceeded"
+          },
+          "415": {
+            "description": "Unsupported media or encoding"
+          },
+          "428": {
+            "description": "Strong current area ETag required"
+          },
+          "503": {
+            "description": "Dependency unavailable"
+          },
+          "504": {
+            "description": "Bounded operation timed out"
+          }
+        }
+      }
+    },
+    "/api/v1/areas/{id}/withdraw": {
+      "post": {
+        "description": "Explicit withdrawal. New public authorization is denied after commit; already sent bytes cannot be retracted.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\"area:[0-9a-f-]{36}:[1-9][0-9]*\"$"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current-authorized durable receipt. Replays do not republish after a later withdrawal.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "event_id",
+                    "resource_id",
+                    "revision",
+                    "epoch"
+                  ],
+                  "properties": {
+                    "event_id": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                    },
+                    "resource_id": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "epoch": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed command or query"
+          },
+          "401": {
+            "description": "Trusted authentication required"
+          },
+          "404": {
+            "description": "Resource not disclosed"
+          },
+          "409": {
+            "description": "Stale revision, content/coverage change, or invalid publication lifecycle"
+          },
+          "413": {
+            "description": "Bounded representation or request exceeded"
+          },
+          "415": {
+            "description": "Unsupported media or encoding"
+          },
+          "428": {
+            "description": "Strong current area ETag required"
+          },
+          "503": {
+            "description": "Dependency unavailable"
+          },
+          "504": {
+            "description": "Bounded operation timed out"
+          }
+        }
+      }
+    },
+    "/api/v1/areas/{id}/publication": {
+      "get": {
+        "description": "Always anonymous projection, regardless of editor cookies. Current reviewed active area plus only separately published complete metadata records pinned to the reviewed content revision. One authority transaction; no private record, private history, author or reviewer identities. Maximum2MiB; metadata20records/256KiB per page. no-store, no ETag/304. Product route stays unmounted pending reviewed Java adapter.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reviewed area with decimal-preserving canonical document_json, content_revision and bounded metadata enrichment."
+          },
+          "400": {
+            "description": "Malformed command or query"
+          },
+          "401": {
+            "description": "Trusted authentication required"
+          },
+          "404": {
+            "description": "Resource not disclosed"
+          },
+          "409": {
+            "description": "Stale revision, content/coverage change, or invalid publication lifecycle"
+          },
+          "413": {
+            "description": "Bounded representation or request exceeded"
+          },
+          "415": {
+            "description": "Unsupported media or encoding"
+          },
+          "428": {
+            "description": "Strong current area ETag required"
+          },
+          "503": {
+            "description": "Dependency unavailable"
+          },
+          "504": {
+            "description": "Bounded operation timed out"
+          }
+        }
+      }
+    }
+  }
+}

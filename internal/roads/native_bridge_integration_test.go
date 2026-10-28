@@ -67,6 +67,7 @@ func runNativeBridgePersistence(t *testing.T, ctx context.Context, admin *pgx.Co
 				}
 			}
 		}
+		d = appendCrossingCatalog(t, ctx, store, a, d)
 		c := mustCatalog(t, d)
 		store = NewStore(pool, c)
 		if _, e = admin.Exec(ctx, `INSERT INTO routing.road_graph_catalogs(graph_release,profile_release,catalog_sha256,canonical_document) VALUES($1,$2,$3,$4)`, d.Graph, d.Profile, c.Hash(), c.JSON()); e != nil {
@@ -107,6 +108,9 @@ func runNativeBridgePersistence(t *testing.T, ctx context.Context, admin *pgx.Co
 		t.Run("NativeBreadthCatalogPersistenceAndExactPathMatch", func(t *testing.T) {
 			runNativeBreadthPersistence(t, ctx, admin, pool, a)
 		})
+	}
+	if _, ok := readNativeCrossing(t); ok {
+		t.Run("NativeLevelSeparatedCrossingEnrichment", func(t *testing.T) { runNativeCrossingPersistence(t, ctx, admin, pool, a) })
 	}
 	t.Run("NativeCurvedBindingCorrectionAndRecovery", func(t *testing.T) { runNativeCurvedCorrections(t, ctx, admin, pool, a) })
 }

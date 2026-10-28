@@ -1,20 +1,4 @@
-import {test as base,expect,type Page} from '@playwright/test';
-import fs from 'node:fs/promises';
-import {mapPoint,projection,dragAreaVertex} from '../areas/drawing';
-const url=process.env.MAPS_ASSET_CLIENT!;
-const test=base.extend<{audit:void}>({audit:[async({page},use,info)=>{
- const consoleErrors:string[]=[],rows:any[]=[],network:any[]=[];page.on('console',e=>network.push({kind:'console',type:e.type(),text:e.text()}));page.on('requestfailed',r=>network.push({kind:'requestfailed',url:r.url(),method:r.method(),failure:r.failure()}));page.on('request',r=>{if(r.url().includes('/api/v1/areas'))network.push({kind:'request',url:r.url(),method:r.method(),headers:r.headers(),body:r.postData()});});page.on('pageerror',e=>consoleErrors.push(String(e)));page.on('response',async r=>{if(r.url().includes('/api/v1/areas')){try{rows.push({url:r.url(),status:r.status(),headers:await r.allHeaders(),body:await r.json(),method:r.request().method(),requestHeaders:await r.request().allHeaders(),requestBody:r.request().postData()});}catch{}}});
- await use();await fs.writeFile(info.outputPath('saved-network.json'),JSON.stringify(network,null,2));await fs.writeFile(info.outputPath('saved-http.json'),JSON.stringify(rows,null,2));if(!page.isClosed())await page.screenshot({path:info.outputPath('final.png'),fullPage:false,animations:'disabled',timeout:30000});expect(consoleErrors).toEqual([]);
- },{auto:true}]});
-const shape={type:'MultiPolygon',coordinates:[[[[77.60000000000002,12.97400000000003],[77.606,12.97400000000003],[77.606,12.98],[77.60000000000002,12.98],[77.60000000000002,12.97400000000003]],[[77.602,12.976],[77.602,12.978],[77.604,12.978],[77.604,12.976],[77.602,12.976]]],[[[77.608,12.974],[77.61,12.974],[77.61,12.976],[77.608,12.976],[77.608,12.974]]]]};
-const body=()=>JSON.stringify({format:'maps-area-v1',crs:'EPSG:4326',document:{name:'Saved ಕನ್ನಡ é '+crypto.randomUUID(),address:{formatted:'<script>literal</script>'},attributes:{zero:0,false:false,null:null,empty:''},geometry:shape}}).replace('"zero":0','"decimal":0.12345678901234567890123456789,"zero":0');
-const status=(p:Page)=>p.getByRole('status',{name:'Persistence status'});
-const current=(p:Page)=>p.getByLabel('Saved area revision',{exact:true});
-async function open(p:Page,theme='Streets'){await p.goto(url);await expect(p.getByRole('status',{name:'Map status'})).toHaveText(theme+' map ready.',{timeout:25000});await p.getByRole('button',{name:'Open area studio',exact:true}).click();await expect(p.getByRole('button',{name:'Draw area',exact:true})).toBeEnabled({timeout:25000});}
-async function imported(p:Page,input=body()){await p.getByText('Import area',{exact:true}).click();await p.getByLabel('Area import JSON',{exact:true}).fill(input);await p.getByRole('button',{name:'Preview import',exact:true}).click();await expect(p.getByRole('button',{name:'Use imported draft',exact:true})).toBeVisible();await p.getByRole('button',{name:'Use imported draft',exact:true}).click();return p.getByLabel('Area name',{exact:true}).inputValue();}
-async function save(p:Page){await p.getByRole('button',{name:'Save area',exact:true}).click();await expect(status(p)).toContainText('Saved revision');return p.getByLabel('Saved area',{exact:true}).inputValue();}
-async function draft(p:Page){return JSON.parse((await p.getByLabel('Area draft',{exact:true}).textContent())!);}
-async function loaded(p:Page,id:string){await p.getByRole('button',{name:'Refresh saved areas',exact:true}).click();await expect(status(p)).toContainText('Choose an area');for(let i=0;i<10&&!await p.getByLabel('Saved area',{exact:true}).locator('option').evaluateAll((options,id)=>options.some(o=>o.getAttribute('value')===id),id);i++){await p.getByRole('button',{name:'Next saved page',exact:true}).click();await expect(status(p)).not.toContainText('Checking');}await p.getByLabel('Saved area',{exact:true}).selectOption(id);await p.getByRole('button',{name:'Load selected area',exact:true}).click();await expect(status(p)).toContainText('Loaded saved revision');}
+import {test,expect,fs,url,shape,body,status,current,open,imported,save,draft,loaded,mapPoint,projection,dragAreaVertex} from './fixtures';
 
 test('save reload and canonical export preserve exact metadata geometry and immediate map revisions',async({page,audit},info)=>{
  await open(page);const name=await imported(page),id=await save(page);await expect(current(page)).toContainText('revision 1');const canonical=(await draft(page)).feature.geometry;expect(canonical).toEqual(shape);
@@ -108,4 +92,76 @@ test('drawn hole saves reloads exports and imports exact canonical geometry',asy
  expect((await draft(page)).feature.geometry).toEqual(canonical);await page.getByRole('button',{name:'Export canonical area',exact:true}).click();const exported=await page.getByLabel('Canonical export JSON',{exact:true}).inputValue();expect(JSON.parse(exported).document.geometry).toEqual(canonical);
  await page.getByText('Import area',{exact:true}).click();await page.getByLabel('Area import JSON',{exact:true}).fill(exported);await page.getByRole('button',{name:'Preview import',exact:true}).click();await page.getByRole('button',{name:'Use imported draft',exact:true}).click();expect((await draft(page)).feature.geometry).toEqual(canonical);await save(page);expect((await draft(page)).feature.geometry).toEqual(canonical);
  await fs.writeFile(info.outputPath('drawn-canonical-roundtrip.json'),JSON.stringify({independent_screen_oracle:shell.slice(0,-1).map(projection),drawn:drawn.feature.geometry,canonical,exported:JSON.parse(exported),scope:'Actual pointer/touch browser interaction and fixed-principal native save; no Java session or source acceptance.'},null,2));
+});
+
+// Separate process-lifecycle fault: keep acknowledged native state, restart the
+// actual Go API process, then recover through ordinary browser controls.
+test('acknowledged area reload survives actual application process restart',async({page,audit},info)=>{
+ await open(page);const name=await imported(page),id=await save(page);
+ await page.getByLabel('Area name',{exact:true}).fill(name+' durable');await save(page);
+ const endpoint=new URL('api/v1/areas/'+id,url).href,statusURL=new URL('api/fixture-status',url).href;
+ const original=await(await page.request.get(endpoint)).json();expect(original.revision).toBe(2);expect(original.document_json).toContain('0.12345678901234567890123456789');
+ const pid=(await(await page.request.get(statusURL)).json()).process_id;expect(pid).toBeGreaterThan(0);
+ expect((await page.request.post(new URL('api/v1/areas/_fixture-restart',url).href)).status()).toBe(204);
+ await expect.poll(async()=>{try{const r=await page.request.get(statusURL);return r.status()===200?(await r.json()).process_id:pid;}catch{return pid;}},{timeout:15000}).not.toBe(pid);
+ const restarted=(await(await page.request.get(statusURL)).json()).process_id;
+ const after=await(await page.request.get(endpoint)).json();expect(after).toEqual(original);
+ await page.reload();await page.getByRole('button',{name:'Open area studio',exact:true}).click();await loaded(page,id);
+ await expect(page.getByLabel('Area name',{exact:true})).toHaveValue(name+' durable');await expect(current(page)).toContainText('revision 2');
+ expect((await draft(page)).feature.geometry).toEqual(JSON.parse(original.document_json).geometry);
+ await page.getByRole('button',{name:'Close area studio',exact:true}).click();await expect(page.getByRole('status',{name:'Area overlay status'})).toHaveText('Saved area shown · revision 2.');
+ await fs.writeFile(info.outputPath('application-restart.json'),JSON.stringify({prior_pid:pid,current_pid:restarted,prior:original,current:after,scope:'Actual Go process exit/restart with preserved native PostGIS; fixed trusted principals; no Java or operator deployment acceptance.'},null,2));
+});
+
+// A separate mutation contract: the read-only preview must not become an
+// ordinary save that loses the original input, reason or retry identity.
+test('accepted repair consent survives decline undo retry and saved reload',async({page,context,audit},info)=>{
+ const fixture=JSON.parse(await fs.readFile(new URL('../../fixtures/areas/repair-consent.json',import.meta.url),'utf8'));
+ const fixtureURL=new URL('api/fixture-status',url).href;
+ const readStatus=async()=>await(await context.request.get(fixtureURL)).json();
+ const importRaw=async(raw:string)=>{
+  if(!await page.getByLabel('Area import JSON',{exact:true}).isVisible())await page.getByText('Import area',{exact:true}).click();
+  await page.getByLabel('Area import JSON',{exact:true}).fill('{"format":"maps-area-v1","crs":"EPSG:4326","document":'+raw+'}');
+  await page.getByRole('button',{name:'Preview import',exact:true}).click();
+  await page.getByRole('button',{name:'Use imported draft',exact:true}).click();
+ };
+ await open(page);await importRaw(fixture.valid_document_json);const id=await save(page);
+ const original=(await(await context.request.get(new URL('api/v1/areas/'+id,url).href)).json());
+ await importRaw(fixture.input_document_json);const intended=await draft(page),initial=await readStatus();
+ const previews:any[]=[];
+ await context.route('**/api/v1/area-editor/repair',async route=>{const response=await route.fetch(),body=await response.body();expect(response.status()).toBe(200);expect(body.length).toBeLessThanOrEqual(2097152);previews.push(JSON.parse(body.toString('utf8')));await route.fulfill({response,body});});
+ const preview=async()=>{
+  const count=previews.length;
+  await page.getByRole('button',{name:'Preview repair',exact:true}).click();await expect.poll(()=>previews.length).toBe(count+1);const value=previews[count];
+  await expect(page.getByLabel('Area preview',{exact:true})).toContainText('2 parts');
+  expect(value.input_sha256).toBe(fixture.input_sha256);expect(value.summary.parts).toBe(2);expect(value.summary.holes).toBe(0);
+  expect(Math.abs(value.summary.area_m2-fixture.metrics.area_m2)).toBeLessThanOrEqual(Math.max(.002,fixture.metrics.area_m2*1e-9));
+  expect(Math.abs(value.summary.perimeter_m-fixture.metrics.perimeter_m)).toBeLessThanOrEqual(.00001);
+  return value;
+ };
+ const first=await preview();expect(await draft(page)).toEqual(intended);
+ await page.getByRole('button',{name:'Decline preview',exact:true}).click();expect(await draft(page)).toEqual(intended);
+ const declined=await(await context.request.get(new URL('api/v1/areas/'+id,url).href)).json();expect(declined.document_sha256).toBe(original.document_sha256);expect(declined.revision).toBe(1);expect(await readStatus()).toMatchObject({writes:initial.writes,repair_consents:initial.repair_consents});
+ const accepted=await preview();expect(accepted.preview_sha256).toBe(first.preview_sha256);
+ await page.getByRole('button',{name:'Accept repair',exact:true}).click();const repaired=(await draft(page)).feature.geometry;
+ expect(repaired.type).toBe('MultiPolygon');expect(repaired.coordinates).toHaveLength(2);expect((await readStatus()).repair_consents).toBe(initial.repair_consents);
+ await page.getByRole('button',{name:'Undo area',exact:true}).click();expect((await draft(page)).feature.geometry).toEqual(intended.feature.geometry);
+ await page.getByRole('button',{name:'Redo area',exact:true}).click();expect((await draft(page)).feature.geometry).toEqual(repaired);
+ const requests:{key:string|undefined;preview:string|undefined;body:string|null}[]=[];let lost=false;let committed:any;
+ await context.route('**/api/v1/areas/*/repair',async route=>{
+  const request=route.request();requests.push({key:request.headers()['idempotency-key'],preview:request.headers()['if-repair-match'],body:request.postData()});
+  const response=await route.fetch(),body=await response.body();expect(response.status()).toBe(200);expect(body.length).toBeLessThanOrEqual(2097152);
+  if(!lost){lost=true;await route.abort('failed');}else{committed=JSON.parse(body.toString('utf8'));await route.fulfill({response,body});}
+ });
+ await page.getByRole('button',{name:'Save area',exact:true}).click();await expect(status(page)).toContainText('Save outcome unknown');expect((await draft(page)).feature.geometry).toEqual(repaired);
+ expect((await readStatus()).repair_consents).toBe(initial.repair_consents+1);
+ await page.getByRole('button',{name:'Retry same save',exact:true}).click();await expect.poll(()=>committed?.revision).toBe(2);
+ await expect(status(page)).toContainText('Saved revision 2');await expect(page.getByLabel('Saved repair provenance',{exact:true})).toContainText('Topology repair accepted from the displayed preview. Revision 2.');
+ expect(requests).toHaveLength(2);expect(requests[1]).toEqual(requests[0]);expect(requests[0].preview).toBe('"area-repair:'+accepted.preview_sha256+'"');
+ expect(committed.repair).toEqual({revision:2,input_sha256:fixture.input_sha256,preview_sha256:accepted.preview_sha256,algorithm:'postgis_makevalid_v1',reason:'Topology repair accepted from the displayed preview.'});
+ expect(committed.document_json).toContain('0.12345678901234567890123456789');expect(JSON.parse(committed.document_json).geometry).toEqual(repaired);expect((await readStatus()).repair_consents).toBe(initial.repair_consents+1);
+ await context.unroute('**/api/v1/areas/*/repair');await context.unroute('**/api/v1/area-editor/repair');
+ await page.reload();await expect(page.getByRole('status',{name:'Map status'})).toHaveText('Streets map ready.',{timeout:25000});await page.getByRole('button',{name:'Open area studio',exact:true}).click();await loaded(page,id);
+ await expect(page.getByLabel('Saved repair provenance',{exact:true})).toContainText('Revision 2.');expect((await draft(page)).feature.geometry).toEqual(repaired);
+ await fs.writeFile(info.outputPath('repair-consent-observations.json'),JSON.stringify({decline:declined,preview:first,accepted:committed,requests,repair_consents_after:(await readStatus()).repair_consents,independent_oracle:fixture},null,2));
 });

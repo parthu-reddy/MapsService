@@ -20,10 +20,11 @@ func run(ctx context.Context, args []string, out, logs io.Writer) int {
 	var random [16]byte
 	_, _ = rand.Read(random[:])
 	id := hex.EncodeToString(random[:])
+	operation := "native_engine_build"
 	stage := "arguments"
 	attempt := 0
 	log := func(cause, code string) {
-		_ = json.NewEncoder(logs).Encode(map[string]any{"operation": "native_engine_build", "stage": stage, "run_id": id, "elapsed_seconds": time.Since(started).Seconds(), "attempt": attempt, "error_kind": cause, "code": code})
+		_ = json.NewEncoder(logs).Encode(map[string]any{"operation": operation, "stage": stage, "run_id": id, "elapsed_seconds": time.Since(started).Seconds(), "attempt": attempt, "error_kind": cause, "code": code})
 	}
 	fail := func(e error) int {
 		cause, code := enginejobs.SafeCause(e)
@@ -34,7 +35,7 @@ func run(ctx context.Context, args []string, out, logs io.Writer) int {
 	f := flag.NewFlagSet("maps-engine-build", flag.ContinueOnError)
 	f.SetOutput(io.Discard)
 	var c enginejobs.Config
-	var policy string
+	var policy, inspectSHA string
 	f.StringVar(&c.Prepared, "prepared", "", "verified regional build-input folder")
 	f.StringVar(&c.Output, "output-root", "", "private inactive engine workspace")
 	f.StringVar(&c.Release, "release", "", "same prepared candidate UUID")
@@ -43,7 +44,18 @@ func run(ctx context.Context, args []string, out, logs io.Writer) int {
 	f.StringVar(&policy, "policy", "", "reviewed engine policy file")
 	f.BoolVar(&c.Resume, "resume", false, "resume exact job pins")
 	f.BoolVar(&c.PauseAfterBuild, "pause-after-build", false, "pause after durable native build")
-	if f.Parse(args) != nil || f.NArg() != 0 || policy == "" || c.Prepared == "" || c.Output == "" {
+	f.StringVar(&inspectSHA, "inspect-completed", "", "inspect an exact completed manifest SHA256 without native execution or source parsing")
+	parseErr := f.Parse(args)
+	inspectMode := false
+	f.Visit(func(flag *flag.Flag) {
+		if flag.Name == "inspect-completed" {
+			inspectMode = true
+		}
+	})
+	if inspectMode {
+		operation = "native_completed_inspection"
+	}
+	if parseErr != nil || f.NArg() != 0 || policy == "" || c.Prepared == "" && !inspectMode || c.Output == "" {
 		return fail(os.ErrInvalid)
 	}
 	stage = "policy"
@@ -62,6 +74,18 @@ func run(ctx context.Context, args []string, out, logs io.Writer) int {
 		return fail(e)
 	}
 	c.Notify = func(s string, n int) { stage = s; attempt = n; log("none", "") }
+	if inspectMode {
+		operation = "native_completed_inspection"
+		stage = "completed_inspection"
+		result, e := enginejobs.InspectCompleted(ctx, c, inspectSHA)
+		if e != nil {
+			return fail(e)
+		}
+		if json.NewEncoder(out).Encode(map[string]any{"run_id": id, "result": result}) != nil {
+			return 1
+		}
+		return 0
+	}
 	result, e := enginejobs.Run(ctx, c)
 	if e != nil {
 		return fail(e)

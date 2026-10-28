@@ -86,42 +86,15 @@ func (s Store) retention(ctx context.Context, tx pgx.Tx, hash string, window tim
 	if err != nil {
 		return 0, err
 	}
-	type publication struct {
-		receipt Receipt
-		at      time.Time
-	}
-	journal := []publication{}
-	rows, err := tx.Query(ctx, `SELECT release_sha256,receipt,recorded_at FROM platform.release_events WHERE operation IN ('publish','revert') LIMIT 8193`)
+	journal, err := readPublicationJournal(ctx, tx, active, revision)
 	if err != nil {
-		return 0, access.ErrUnavailable
+		return 0, err
 	}
-	for rows.Next() {
-		var p publication
-		var raw []byte
-		var hash string
-		if rows.Scan(&hash, &raw, &p.at) != nil || len(raw) > 4096 || json.Unmarshal(raw, &p.receipt) != nil || p.receipt.SHA256 != hash || !hashPattern.MatchString(hash) || !hashPattern.MatchString(p.receipt.EventID) || p.receipt.ActiveRevision < 2 || p.receipt.CandidateRevision < 1 || p.at.IsZero() || len(journal) >= 8192 {
-			rows.Close()
-			return 0, access.ErrUnavailable
-		}
-		journal = append(journal, p)
-	}
-	err = rows.Err()
-	rows.Close()
-	if err != nil {
-		return 0, access.ErrUnavailable
-	}
-	sort.Slice(journal, func(i, j int) bool { return journal[i].receipt.ActiveRevision < journal[j].receipt.ActiveRevision })
 	selected := -1
 	for i, p := range journal {
-		if p.receipt.ActiveRevision > revision || i > 0 && (journal[i-1].receipt.ActiveRevision == p.receipt.ActiveRevision || p.at.Before(journal[i-1].at)) {
-			return 0, access.ErrUnavailable
-		}
 		if p.receipt.SHA256 == hash {
 			selected = i
 		}
-	}
-	if active != nil && (len(journal) == 0 || journal[len(journal)-1].receipt.SHA256 != *active || journal[len(journal)-1].receipt.ActiveRevision != revision) {
-		return 0, access.ErrUnavailable
 	}
 	var databaseNow time.Time
 	if err = tx.QueryRow(ctx, `SELECT clock_timestamp()`).Scan(&databaseNow); err != nil {
@@ -143,4 +116,46 @@ func (s Store) retention(ctx context.Context, tx pgx.Tx, hash string, window tim
 		}
 	}
 	return remaining, nil
+}
+
+// Shared durable journal parser. The caller holds release_active FOR SHARE (the
+// publication lock order), so no new transition can race inventory projection.
+type publication struct {
+	receipt Receipt
+	at      time.Time
+}
+
+func readPublicationJournal(ctx context.Context, tx pgx.Tx, active *string, revision int64) ([]publication, error) {
+	var err error
+	journal := []publication{}
+	rows, err := tx.Query(ctx, `SELECT release_sha256,receipt,recorded_at FROM platform.release_events WHERE operation IN ('publish','revert') LIMIT 8193`)
+	if err != nil {
+		return nil, access.ErrUnavailable
+	}
+	for rows.Next() {
+		var p publication
+		var raw []byte
+		var hash string
+		if rows.Scan(&hash, &raw, &p.at) != nil || len(raw) > 4096 || json.Unmarshal(raw, &p.receipt) != nil || p.receipt.SHA256 != hash || !hashPattern.MatchString(hash) || !hashPattern.MatchString(p.receipt.EventID) || p.receipt.ActiveRevision < 2 || p.receipt.CandidateRevision < 1 || p.at.IsZero() || len(journal) >= 8192 {
+			rows.Close()
+			return nil, access.ErrUnavailable
+		}
+		journal = append(journal, p)
+	}
+	err = rows.Err()
+	rows.Close()
+	if err != nil {
+		return nil, access.ErrUnavailable
+	}
+	sort.Slice(journal, func(i, j int) bool { return journal[i].receipt.ActiveRevision < journal[j].receipt.ActiveRevision })
+	for i, p := range journal {
+		if p.receipt.ActiveRevision > revision || i > 0 && (journal[i-1].receipt.ActiveRevision == p.receipt.ActiveRevision || p.at.Before(journal[i-1].at)) {
+			return nil, access.ErrUnavailable
+		}
+	}
+	if active != nil && (len(journal) == 0 || journal[len(journal)-1].receipt.SHA256 != *active || journal[len(journal)-1].receipt.ActiveRevision != revision) {
+		return nil, access.ErrUnavailable
+	}
+
+	return journal, nil
 }

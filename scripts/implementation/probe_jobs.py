@@ -9,6 +9,11 @@ import os
 import secrets
 import subprocess
 import sys
+import threading
+import http.server
+import urllib.request
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"scripts/dev"))
+from owned_process import run as owned_run, install_cancellation
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools'))
@@ -24,7 +29,7 @@ def main():
     run.mkdir(parents=True);private.mkdir(parents=True,mode=0o700);fixtures.mkdir()
     project='maps-jobs-'+secrets.token_hex(5);client=project+'-client'
     passwords={k:secrets.token_hex(32) for k in ['operator','ingest']}
-    env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly',
+    env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS='2',GOFLAGS='-mod=readonly -p=2',
              GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
     for k in list(env):
         if k.startswith(('MAPS_','COMPOSE_')):env.pop(k)
@@ -35,13 +40,23 @@ def main():
     for d in ['internal/jobs','internal/ingestion','internal/platform/database','cmd/maps-jobs']:
         paths += [p for p in (ROOT/d).rglob('*') if p.suffix in {'.go','.sql'}]
     paths += [ROOT/'docs/development/INGESTION-JOBS.md']
+    paths += [ROOT/'scripts/dev/owned_process.py']
+    sys.path.insert(0,str(ROOT/'scripts/testing'))
+    from go_closure import project_inputs
+    paths=sorted(set(paths+project_inputs(ROOT,go,env,['./internal/jobs','./cmd/maps-jobs'],report)))
     report['inputs_sha256']={str(p.relative_to(ROOT)):sha(p) for p in paths}
+    for n in report['inputs_sha256']:
+        target=run/'inputs'/(n+'.snapshot');target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes((ROOT/n).read_bytes())
+    install_cancellation()
     sources={p:sha(ROOT/p) for p in ['Self-Hosted Maps Server Prompt.md','maps-deep-research-report.md']}
     started=client_started=False
+    state_volume=project+"-state"
+    state_created=False
+    state_retained=False
     def call(name,args,required=True,timeout=120,custom_env=None):
         start=datetime.datetime.now(datetime.timezone.utc).isoformat()
         try:
-            p=subprocess.run(args,cwd=ROOT,env=custom_env or env,text=True,capture_output=True,timeout=timeout)
+            p=owned_run(args,cwd=ROOT,env=custom_env or env,timeout=timeout)
             out,err,code=p.stdout,p.stderr,p.returncode
         except subprocess.TimeoutExpired as e:
             out=e.stdout or '';out=out.decode() if isinstance(out,bytes) else out
@@ -70,6 +85,27 @@ def main():
         for name,body in [('small',json.dumps(small).encode()),('heavy',json.dumps(heavy).encode()),('malformed',b'{bad')]:
             manifest,manifest_path=ingest(fixtures,dict(source_id='job-'+name,synthetic=True,crs_declared='EPSG:4326'),io.BytesIO(body))
             (fixtures/(name+'-manifest.json')).write_bytes(manifest_path.read_bytes())
+        # Fetch two different bodies from the same real owned upstream URL.
+        upstream_body=[json.dumps(small).encode()]
+        class Upstream(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                if self.path!='/latest.json':self.send_error(404);return
+                body=upstream_body[0];self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
+            def log_message(self,*args):pass
+        upstream=http.server.ThreadingHTTPServer(('127.0.0.1',0),Upstream)
+        thread=threading.Thread(target=upstream.serve_forever,daemon=True);thread.start()
+        try:
+            upstream_url='http://127.0.0.1:'+str(upstream.server_port)+'/latest.json'
+            acquired=[]
+            for name,body in [('upstream-good',json.dumps(small).encode()),('upstream-changed',b'{changed-but-malformed')]:
+                upstream_body[0]=body
+                with urllib.request.urlopen(upstream_url,timeout=2) as response:
+                    manifest,mp=ingest(fixtures,dict(source_id='job-changing-upstream',origin_url=upstream_url,synthetic=True,crs_declared='EPSG:4326'),response,max_bytes=1<<20)
+                (fixtures/(name+'-manifest.json')).write_bytes(mp.read_bytes());acquired.append(manifest)
+            assert acquired[0]['sha256']!=acquired[1]['sha256'] and acquired[0]['origin_url']==acquired[1]['origin_url']
+            (run/'upstream-acquisition.json').write_text(json.dumps(acquired,indent=2)+'\n')
+        finally:
+            upstream.shutdown();upstream.server_close();thread.join(timeout=2)
         report['fixture_sha256']={str(p.relative_to(fixtures)):sha(p) for p in fixtures.rglob('*') if p.is_file()}
         compose=json.loads((ROOT/'deploy/compose.json').read_text())
         compose['services']={'database':compose['services']['database']};compose['services']['database']['labels']={'mapsservice.p04.run':stamp}
@@ -84,12 +120,14 @@ def main():
         started=True;call('start-db',base+['up','--detach','--wait','--wait-timeout','70'],timeout=100)
         image=json.loads((ROOT/'config/technology/P02-candidates.json').read_text())['images']['valhalla']['platforms']['linux/arm64']
         report['database_image_pin']=pins['postgis'];report['worker_image_pin']=image
+        state_created=True
+        call("create-owned-state-volume",["docker","volume","create","--label","mapsservice.p04.run="+stamp,state_volume])
         client_started=True
         args=['docker','run','--name',client,'--label','mapsservice.p04.run='+stamp,'--platform','linux/arm64','--pull','never','--network',project+'_data','--memory','256m','--memory-swap','256m','--cpus','1','--pids-limit','64','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--tmpfs','/tmp:rw,size=32m','--tmpfs','/scratch-full:rw,size=2m','--env','MAPS_INGEST_FIXTURE=owned-disposable']
         for src,dst in [(runtime/'jobs.test','/jobs.test'),(runtime/'maps-jobs','/maps-jobs'),(private,'/secrets'),(fixtures,'/fixtures')]:args+=['--mount','type=bind,src='+str(src)+',dst='+dst+',readonly']
-        args+=['--mount','type=bind,src='+str(run/'state')+',dst=/state']
+        args+=['--mount','type=volume,src='+state_volume+',dst=/state']
         call('native-integration',args+[image,'/jobs.test','-test.v','-test.run','^TestNativeJobs$','-test.timeout','160s'],timeout=175)
-        cases=['P04T020ConcurrentAndRepeated','P04T021KilledAfterParsedCheckpoint','P04T021LostDatabaseCommitAcknowledgement','IdentityCorruptionAndCompletedCleanupDenied','P04T022ActualENOSPCAndRetry','P04T023SignalAndSQLDeadline','P04T023ParserDeadline','P04T026OwnedCleanupAndSentinels','WorkerAndRetryQuotas','RolesResourcesAndSourcePreservation']
+        cases=['CheckpointCrashesPreserveConcurrentCandidateAndServing','ChangedUpstreamURLRetainsOriginalAndQuarantinesCandidate','P04T020ConcurrentAndRepeated','P04T021KilledAfterParsedCheckpoint','P04T021LostDatabaseCommitAcknowledgement','IdentityCorruptionAndCompletedCleanupDenied','P04T022ActualENOSPCAndRetry','P04T023SignalAndSQLDeadline','P04T023ParserDeadline','P04T026OwnedCleanupAndSentinels','WorkerAndRetryQuotas','RolesResourcesAndSourcePreservation']
         output=(run/'native-integration.stdout').read_text()
         if any('--- PASS: TestNativeJobs/'+c+' (' not in output for c in cases):raise ValueError('incomplete native cases')
         report['cases_passed']=cases
@@ -102,13 +140,21 @@ def main():
         if not set(before.splitlines())<=set(after.splitlines()):raise ValueError('pre-existing resource disappeared')
         report['originals_preserved']=sources=={p:sha(ROOT/p) for p in sources}
         if not report['originals_preserved']:raise ValueError('source documents changed')
+        report['state_storage']='owned labelled Linux volume; retained exact state export, APFS bind semantics not accepted by this fixture'
         report['status']='passed'
     except Exception as e:
         report['errors'].append(type(e).__name__+': '+str(e));report['status']='failed'
     finally:
         if client_started:
+            _,copy_code=call('retain-owned-native-state',['docker','cp',client+':/state/.',str(run/'state')],required=False)
+            state_retained=copy_code==0
+            if not state_retained:report['errors'].append('Native state export failed; preserve volume')
             owner,code=call('client-owner',['docker','inspect','--format','{{index .Config.Labels "mapsservice.p04.run"}}',client],required=False)
             if not code and owner.strip()==stamp:call('cleanup-client',['docker','rm','--force',client],required=False)
+        if state_created and state_retained:
+            owner,code=call('state-volume-owner',['docker','volume','inspect','--format','{{index .Labels "mapsservice.p04.run"}}',state_volume],required=False)
+            if not code and owner.strip()==stamp:call('cleanup-state-volume',['docker','volume','rm',state_volume],required=False)
+            else:report['errors'].append('State volume owner mismatch; retained')
         if started:
             call('db-logs',base+['logs','--no-color','--tail','100'],required=False)
             owner,code=call('db-volume-owner',['docker','volume','inspect','--format','{{index .Labels "mapsservice.p04.run"}}',project+'_database'],required=False)

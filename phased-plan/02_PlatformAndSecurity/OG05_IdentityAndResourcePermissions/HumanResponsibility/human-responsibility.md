@@ -31,3 +31,8 @@ adjacent checklist from actual supplied evidence, separately from validation.
 
 The project paths establish source availability only. They do not establish a
 healthy shared runtime, accepted authentication strength or production admission.
+
+
+## 28 October 2026 Java change review
+
+The user reserved Java edits for review. Agents must not edit Java source/configuration or running services. Review `docs/integration/JAVA-CHANGE-REQUIREMENTS.md` items JAVA-MAPS-01–06, choose the trusted assertion/verification and route/session/MFA contracts, and communicate approved changes in this chat or an adjacent resource note. No credentials or repeat code upload is needed. Until that review, Java implementation and combined private acceptance are unfinished; independent Go/TypeScript Maps work continues. Current Java sources were inspected read-only and exact hashes are retained in `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T014029.882602Z/java-requirements-source-review.json`.

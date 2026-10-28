@@ -1,6 +1,6 @@
 # OG16 — Detailed validation
 
-**Execution status:** not run. All outcomes are expected future assertions.
+**Execution status:** P12-T008 passes within its declared procedure. Only unavailable-satellite capability acceptance has started. DEM-derived terrain/hillshade implementation and P12-W02 acceptance remain unstarted/source-gated.
 
 ## Shared fixture and evidence requirements
 

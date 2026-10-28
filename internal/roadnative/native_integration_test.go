@@ -117,6 +117,7 @@ func TestNativeRoadBridge(t *testing.T) {
 	if e = os.WriteFile("/results/paths.json", raw, 0600); e != nil {
 		t.Fatal(e)
 	}
+	t.Run("LevelSeparatedNativeCrossingRoutes", func(t *testing.T) { nativeCrossing(t, ctx, lease, opt) })
 	t.Run("OneWaySingleDirectionsAndClosedLoop", func(t *testing.T) {
 		runNativeBreadth(t, ctx, lease, opt)
 	})

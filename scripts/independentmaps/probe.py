@@ -23,7 +23,7 @@ def main():
     inputs=[Path(__file__),ROOT/'scripts/mapassets/build.py',ROOT/'scripts/publicmaps/pack.py',ROOT/'scripts/dev/maplibre-assets.mjs',ROOT/'go.mod',ROOT/'go.sum',ROOT/'config/technology/P02-candidates.json',ROOT/'pipelines/basemap/schema.v1.json',pkg/'playwright.config.ts',pkg/'independent.config.ts',pkg/'independent-vite.config.ts',pkg/'serve-independent.mjs',pkg/'package.json',pkg/'package-lock.json',ROOT/'apps/web/package.json',ROOT/'apps/web/package-lock.json']
     inputs += [*[p for p in (ROOT/'examples/public-map-client').rglob('*') if p.is_file()],*list((pkg/'independent').glob('*.ts')),*list((ROOT/'experiments/P02/cartographic/fonts').glob('*'))]
     inputs += [*[p for folder in ['internal/mapassets','internal/publicmaps','cmd/maps-assets','cmd/maps-public'] for p in (ROOT/folder).glob('*.go')],*[ROOT/'apps/web/node_modules/maplibre-gl/dist'/n for n in ['maplibre-gl.mjs','maplibre-gl-worker.mjs','maplibre-gl-shared.mjs']]]
-    inputs += [ROOT/'scripts/dev/owned_process.py']
+    inputs += [ROOT/'scripts/dev/owned_process.py',ROOT/'scripts/basemap/seams.py']
     report=dict(status='running',started_at_utc=now(),errors=[],commands=commands,cases_passed=[],http=[],inputs_sha256={str(p.relative_to(ROOT)):sha(p) for p in inputs},selection=dict(projects=a.project or PROJECTS,base=a.base,grep=a.grep,kind='selective' if a.project or a.grep else 'fresh_current_inventory'),scope='Independent MapLibre consumer with no app imports/API, public root/subpath and separate-origin HTTPS, standard and 128-boundary synthetic archives. Local fixture TLS certificate exception is not production TLS acceptance. No identity/private-overlay/full-scenario/physical-device/source/India/production claim.',production_ready=False)
     def call(key,argv,timeout=90,required=True):
         at=now();started=time.monotonic();row=dict(name=key,argv=[str(x) for x in argv],run_id=stamp,operation='independent_fixture',stage=key,started_at_utc=at,exit_code=None);commands.append(row)
@@ -74,6 +74,13 @@ def main():
         reference=a.archive_report.resolve() if a.archive_report else ROOT/'evidence/P06/archive-runs/20261020T044240.680458Z/build-a/report.json';source=json.loads(reference.read_text());archive=reference.parent/'archive/basemap.mbtiles'
         reference.relative_to(ROOT/'evidence/P06/archive-runs')
         if source['status']!='passed' or sha(archive)!=source['archive']['sha256'] or any(sha(ROOT/n)!=h for n,h in source['inputs_sha256'].items()):raise ValueError('stale W01 archive')
+        sys.path.insert(0,str(ROOT/'scripts/basemap'))
+        from seams import verify as verify_seams
+        semantic=reference.parent/'semantic-tiles.json'
+        if sha(semantic)!=source['artifacts_sha256']['semantic-tiles.json']:raise ValueError('decoded archive bytes changed')
+        seam_oracle=verify_seams(json.loads(semantic.read_text()))
+        (run/'decoded-seams.json').write_text(json.dumps(seam_oracle,indent=2)+'\n')
+        report['inputs_sha256'][str(semantic.relative_to(ROOT))]=sha(semantic)
         snapshot=runtime/'snapshot';revision,_=pack(archive,ROOT/'pipelines/basemap/schema.v1.json',snapshot)
         report['inputs_sha256'].update({str(reference.relative_to(ROOT)):sha(reference),str(archive.relative_to(ROOT)):sha(archive)})
         mp,pp,ap,httpsp,cp,ep=[port() for _ in range(6)]
@@ -142,6 +149,16 @@ def main():
             get('public-filter-denied-'+str(len(report['http'])),'/maps/public/'+revision+'/tiles/14/11723/7596.mvt?'+query,expected=404)
         empty,h=get('empty-tile','/maps/public/'+revision+'/tiles/14/0/0.mvt',{'Origin':f'https://127.0.0.1:{cp}'})
         if empty or h['content-type']!='application/vnd.mapbox-vector-tile':raise ValueError('empty tile contract')
+        encoded=reference.parent/'tiles.json'
+        if sha(encoded)!=source['artifacts_sha256']['tiles.json']:raise ValueError('encoded archive bytes changed')
+        import base64
+        encoded_tiles=json.loads(encoded.read_text());wire=[]
+        for x,y in [(11723,7595),(11723,7596),(11724,7595),(11724,7596)]:
+            body,headers=get(f'seam-{x}-{y}',f'/maps/public/{revision}/tiles/14/{x}/{y}.mvt',{'Accept-Encoding':'identity'})
+            expected=next(t for t in encoded_tiles if (t['z'],t['x'],t['y'])==(14,x,y))
+            if body!=base64.b64decode(expected['base64']):raise ValueError('wire seam bytes differ from decoded archive')
+            wire.append(dict(x=x,y=y,sha256=hashlib.sha256(body).hexdigest(),bytes=len(body)))
+        (run/'seam-wire.json').write_text(json.dumps(wire,indent=2)+'\n');report['inputs_sha256'][str(encoded.relative_to(ROOT))]=sha(encoded)
         report['cases_passed'].append('EveryAssetHTTPSMIMEHashConditionalAndPublicCORS')
         # Validate exact served styles with the locked renderer specification, not a hand-rolled JSON check.
         for theme in ['streets','dark']:
@@ -155,7 +172,7 @@ def main():
         if a.grep:argv+=['--grep',a.grep]
         _,code=call('browser',argv,timeout=890,required=False);result=json.loads((run/'playwright.json').read_text());report['stats']=result['stats']
         if code or result['stats'].get('unexpected') or result['stats'].get('skipped'):raise ValueError('browser inventory failed')
-        if not a.grep and result['stats'].get('expected')!=8*len(a.project or PROJECTS):raise ValueError('browser inventory incomplete')
+        if not a.grep and result['stats'].get('expected')!=9*len(a.project or PROJECTS):raise ValueError('browser inventory incomplete')
         observed=[json.loads(line) for line in (run/'ingress-observations.jsonl').read_text().splitlines()]
         public_observed=[r for r in observed if r['surface']=='public']
         if any(r['cookie'] or r['authorization'] for r in public_observed):raise ValueError('public request sent credentials')

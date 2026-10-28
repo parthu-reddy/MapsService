@@ -82,6 +82,40 @@ func TestAssetSnapshotBindingsAndCorruption(t *testing.T) {
 	if e != nil || next.Revision() == h.Revision() {
 		t.Fatal("tile revision not in identity")
 	}
+	// A candidate with valid file checksums still cannot refer to an old
+	// complete bundle's glyph/sprite URLs. This is a semantic binding gate.
+	for _, field := range []string{"glyphs", "sprite"} {
+		candidate, _ := fixture(t)
+		stylePath := filepath.Join(candidate.Directory, "styles/streets.json")
+		raw, _ := os.ReadFile(stylePath)
+		var style map[string]any
+		_ = json.Unmarshal(raw, &style)
+		oldBase := strings.TrimSuffix(c.PublicURL, "/") + "/assets/" + h.Revision()
+		if field == "glyphs" {
+			style[field] = oldBase + "/glyphs/{fontstack}/{range}.pbf"
+		} else {
+			style[field] = oldBase + "/sprites/poi"
+		}
+		changed, _ := json.Marshal(style)
+		if err := os.WriteFile(stylePath, changed, 0600); err != nil {
+			t.Fatal(err)
+		}
+		manifestPath := filepath.Join(candidate.Directory, "manifest.json")
+		raw, _ = os.ReadFile(manifestPath)
+		var manifest Manifest
+		_ = json.Unmarshal(raw, &manifest)
+		entry := manifest.Files["styles/streets.json"]
+		entry.SHA256 = hash(changed)
+		manifest.Files["styles/streets.json"] = entry
+		raw, _ = json.Marshal(manifest)
+		if err := os.WriteFile(manifestPath, raw, 0600); err != nil {
+			t.Fatal(err)
+		}
+		candidate.TileJSON = c2.TileJSON
+		if _, err := New(candidate); err == nil || !strings.Contains(err.Error(), "style contract") {
+			t.Fatal("old bundle reference not rejected by semantic gate", field, err)
+		}
+	}
 	prior := w.Body.String()
 	if e = os.WriteFile(filepath.Join(c.Directory, "styles/streets.json"), []byte("corrupt"), 0600); e != nil {
 		t.Fatal(e)

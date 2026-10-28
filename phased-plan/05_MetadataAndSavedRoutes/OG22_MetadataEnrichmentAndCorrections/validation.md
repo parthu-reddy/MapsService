@@ -317,7 +317,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t055"></a>
 ### P10-T055 — In-flight graph snapshot does not preserve revoked metadata access
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P10. **Work:** P10-W05, P10-W06. **Coverage:** R14, R19, R20, R32, U30, U37, U38, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T055/manifest.json). **Category:** security. **Stable milestone:** P10. **Work:** P10-W05, P10-W06. **Coverage:** R14, R19, R20, R32, U30, U37, U38, U50.
 
 **Preconditions**
 

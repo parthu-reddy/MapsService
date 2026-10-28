@@ -24,6 +24,7 @@ def main():
  for folder in ['internal/routing','internal/routinggraph','internal/releasegraph','internal/releasepool','internal/releases','internal/ingestion','internal/platform/database','internal/platform/server','internal/platform/httpapi','cmd/maps-graph']:
   paths.extend(p for p in (ROOT/folder).rglob('*') if p.suffix in {'.go','.sql'})
  paths.extend((ROOT/'tests/fixtures/ingestion/postal').glob('*.json'))
+ paths += [ROOT/'scripts/roadnative/enumerate.py',ROOT/'tools/native-road-inventory/main.cc',ROOT/'evidence/P10/native-sdk-build/20261026T113052.826930Z/report.json']
  paths=sorted(set(paths+project_inputs(ROOT,go,env,['./internal/routing','./cmd/maps-graph'])))
  report=dict(status='in_progress',started_at_utc=dt.datetime.now(dt.timezone.utc).isoformat(),commands=[],errors=[],cases_passed=[],inputs_sha256={str(p.relative_to(ROOT)):sha(p) for p in paths},engine_image=image,database_image=dbimage,scope='Fresh owned inactive four-mode legality corpus, guarded native directed walks, actual P04/PostGIS product coverage and first-party HTTPS candidate API on self-authored OSM. It additionally exercises the unmounted P13 release-graph adapter against the same live graph/coverage/profile certificate. No actual-source, mounted product, browser or production acceptance.',production_ready=False)
  def call(name,argv,timeout=120,required=True,custom=None):
@@ -64,7 +65,8 @@ def main():
   call('native-test',[go,'test','-tags','integration','-c','-o',str(runtime/'routing.test'),'./internal/routing'],custom=native)
   # Separate new acquisition and graph. Previous W01 snapshots are never edited.
   acquired=runtime/'acquired';acquired.mkdir();graph=runtime/'g4';graph.mkdir()
-  xml,corpus=make();(runtime/'corpus.json').write_text(json.dumps(corpus,indent=2)+'\n')
+  preference_oracles=[]
+  xml,corpus=make(preference_oracles);(runtime/'preferences.json').write_text(json.dumps(preference_oracles,indent=2)+'\n');(runtime/'corpus.json').write_text(json.dumps(corpus,indent=2)+'\n')
   _,manifest_path=ingest(acquired,dict(source_id='synthetic-profile-legality',synthetic=True,crs_declared='EPSG:4326'),io.BytesIO(xml))
   (acquired/'full-source-manifest.json').write_bytes(manifest_path.read_bytes())
   full=json.loads(manifest_path.read_text());minimal={k:full[k] for k in ['schema_version','source_id','record_kind','sha256','bytes','original_object_uri','crs_declared','synthetic','acquisition_status','availability_gate']}
@@ -97,6 +99,13 @@ def main():
   # Dedicated labelled volume survives the owned stop/restart, then is removed.
   call('database-volume',['docker','volume','create','--label',label,prefix+'-data']);owned.append(('volume',prefix+'-data'))
   dbargs=common(prefix+'-db',network,'768m','linux/arm64');dbargs.remove('--cap-drop');dbargs.remove('ALL')
+  enum_out,_=call('native-inventory',['python3','scripts/roadnative/enumerate.py','--graph',str(graph),'--tool-receipt','evidence/P10/native-sdk-build/20261026T113052.826930Z/report.json'],timeout=90)
+  enum_report=ROOT/json.loads(enum_out.splitlines()[-1])['evidence']
+  enum_data=json.loads(enum_report.read_text())
+  if enum_data.get('status')!='passed' or enum_data.get('errors'):raise ValueError('native inventory missing')
+  inventory=runtime/'inventory';inventory.mkdir()
+  for n in ['inventory.json','seal.json']:shutil.copyfile(enum_report.parent/n,inventory/n)
+  report['native_inventory_report']=str(enum_report.relative_to(ROOT))
   call('database',dbargs+['--detach','--mount','type=volume,src='+prefix+'-data,dst=/var/lib/postgresql','--tmpfs','/var/run/postgresql:rw,size=8m','--env','POSTGRES_DB=maps','--env','POSTGRES_USER=maps_bootstrap','--env','POSTGRES_PASSWORD_FILE=/run/secrets/database_password','--mount','type=bind,src='+str(private/'database_password')+',dst=/run/secrets/database_password,readonly',dbimage])
   call('serve',common(prefix+'-g4',network)+['--detach','--mount','type=bind,src='+str(graph)+',dst=/data,readonly','--mount','type=bind,src='+str(runtime/'maps-graph')+',dst=/maps-graph,readonly',image,'/maps-graph','serve','--root','/data','--listen','0.0.0.0:8792'])
   wait="import urllib.request,time,socket,sys;\nfor i in range(60):\n try:\n  urllib.request.urlopen('http://'+sys.argv[1]+':8792/readyz',timeout=3).close();s=socket.create_connection((sys.argv[2],5432),timeout=2);s.close();break\n except OSError:time.sleep(.3)\nelse:raise RuntimeError('owned dependencies not ready')"
@@ -109,13 +118,14 @@ def main():
   if '--- PASS: TestNativeProfileLegality/P13ReleaseGraphAdapterBindsLiveCandidate' not in native_log:raise ValueError('native release graph adapter incomplete')
   report['cases_passed']=[row['case'] for row in proof['observations'] if row['passed']]
   report['profile_gate']=proof['profile_gate'];report['corpus_cases']=len(proof['observations'])
+  if '--- PASS: TestNativeProfileLegality/StrongestPreferencesRespectNativeSourceLegality' not in native_log:raise ValueError('native hard-versus-soft policy incomplete')
   report['release_graph_adapter']=dict(result='passed',test='TestNativeProfileLegality/P13ReleaseGraphAdapterBindsLiveCandidate',scope='Actual Valhalla/PostGIS/profile-corpus candidate handler through the bounded graph adapter. It is not tile/search/browser/product composition.')
   schema=runtime/'schema';schema.mkdir()
   for name in ['package.json','package-lock.json']:shutil.copyfile(ROOT/'apps/web'/name,schema/name)
   call('schema-locked-dependencies',['npm','--prefix',str(schema),'ci','--ignore-scripts','--no-audit','--no-fund','--cache',str(ROOT/'.tools/npm-cache')],timeout=120)
   call('schema',['node','scripts/routingprofiles/check-schema.mjs',str(results/'http.jsonl'),str(schema/'package.json')])
   report['https_observations']=len((results/'http.jsonl').read_text().splitlines())
-  report['candidate_files_sha256']={str(p.relative_to(runtime)):sha(p) for p in [*graph.rglob('*'),runtime/'corpus.json',*acquired.rglob('*'),*coverage.rglob('*'),schema/'package.json',schema/'package-lock.json'] if p.is_file()}
+  report['candidate_files_sha256']={str(p.relative_to(runtime)):sha(p) for p in [*graph.rglob('*'),runtime/'corpus.json',runtime/'preferences.json',*inventory.rglob('*'),*acquired.rglob('*'),*coverage.rglob('*'),schema/'package.json',schema/'package-lock.json'] if p.is_file()}
   report['runtime_directory']=str(runtime.relative_to(ROOT));report['binary_sha256']={n:sha(runtime/n) for n in ['maps-graph','maps-graph-host','routing.test']};report['status']='passed'
  except Exception as e:report['errors'].append(type(e).__name__+': '+str(e));report['status']='failed'
  finally:

@@ -1430,7 +1430,8 @@
                     "summary",
                     "input_sha256",
                     "reason",
-                    "metadata_json"
+                    "metadata_json",
+                    "preview_sha256"
                   ],
                   "properties": {
                     "document": {
@@ -1622,6 +1623,11 @@
                     "metadata_json": {
                       "type": "string",
                       "description": "Canonical raw JSON members excluding name/geometry. Preserves accepted decimal metadata through browser edits/export."
+                    },
+                    "preview_sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$",
+                      "description": "Exact repair input, canonical document and complete validation context; required by a separate explicit save command."
                     }
                   }
                 }

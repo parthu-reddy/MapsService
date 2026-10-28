@@ -253,7 +253,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="xc-t028"></a>
 ### XC-T028 — Unadmitted extension stays unavailable in core client
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P15. **Work:** P06-W04, P12-W02, P15-W04. **Coverage:** R05, R27, R31, U12, U13, U43.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P15/scenarios/XC-T028/manifest.json). **Category:** negative. **Stable milestone:** P15. **Work:** P06-W04, P12-W02, P15-W04. **Coverage:** R05, R27, R31, U12, U13, U43.
 
 **Preconditions**
 

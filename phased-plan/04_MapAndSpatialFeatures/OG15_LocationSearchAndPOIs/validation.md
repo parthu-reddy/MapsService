@@ -291,7 +291,7 @@ first failures and explicit limits.
 <a id="p11-t006"></a>
 ### P11-T006 — Search and reverse coverage apply to result geometry
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P11. **Work:** P11-W03. **Coverage:** R02, R28, U02, U22.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P11/scenarios/P11-T006/manifest.json). **Category:** negative. **Stable milestone:** P11. **Work:** P11-W03. **Coverage:** R02, R28, U02, U22.
 
 **Preconditions**
 

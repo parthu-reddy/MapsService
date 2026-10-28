@@ -3,10 +3,13 @@ package main
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"flag"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/url"
 	"os"
 	"os/signal"
@@ -16,6 +19,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/platform/database"
+	"mapsservice.local/maps/internal/releasestartup"
 )
 
 func readConfig(path string, insecure bool) (*pgx.ConnConfig, error) {
@@ -54,17 +58,36 @@ func readConfig(path string, insecure bool) (*pgx.ConnConfig, error) {
 
 func run() int {
 	flags := flag.NewFlagSet("maps-db", flag.ContinueOnError)
-	var dsnFile string
+	flags.SetOutput(io.Discard)
+	var dsnFile, policyPath, policySHA, nativePath, nativeSHA string
+	var reserve uint64
 	var insecure, synthetic bool
 	flags.StringVar(&dsnFile, "dsn-file", "", "private file containing operator or migrator DSN")
 	flags.BoolVar(&insecure, "local-insecure", false, "allow plaintext only in an isolated local fixture network")
 	flags.BoolVar(&synthetic, "synthetic", false, "acknowledge synthetic-only fixtures in a dedicated development database")
+	flags.StringVar(&policyPath, "retention-policy", "", "absolute operator policy file for inspect-only retention")
+	flags.StringVar(&policySHA, "policy-sha256", "", "expected exact operator policy SHA256")
+	flags.StringVar(&nativePath, "native-config", "", "optional canonical serving configuration for read-only file inventory")
+	flags.StringVar(&nativeSHA, "native-config-sha256", "", "expected exact serving configuration SHA256")
+	flags.Uint64Var(&reserve, "storage-reserve-bytes", 64<<20, "minimum measured available bytes on each configured filesystem")
 	if flags.Parse(os.Args[1:]) != nil || flags.NArg() != 1 || dsnFile == "" {
 		return 2
 	}
 	action := flags.Arg(0)
-	if action != "bootstrap" && action != "migrate" && action != "fixtures" {
+	if action != "bootstrap" && action != "migrate" && action != "fixtures" && action != "retention" {
 		return 2
+	}
+	reserveSet := false
+	flags.Visit(func(f *flag.Flag) {
+		if f.Name == "storage-reserve-bytes" {
+			reserveSet = true
+		}
+	})
+	if action != "retention" && (policyPath != "" || policySHA != "" || nativePath != "" || nativeSHA != "" || reserveSet) || nativePath == "" && (nativeSHA != "" || reserveSet) {
+		return 2
+	}
+	if action == "retention" {
+		return runRetention(dsnFile, insecure, synthetic, policyPath, policySHA, nativePath, nativeSHA, reserve)
 	}
 	fail := func() int { fmt.Println(`{"status":"failed","code":"DATABASE_COMMAND_FAILED"}`); return 1 }
 	if action == "fixtures" && !synthetic {
@@ -97,6 +120,57 @@ func run() int {
 	}
 	if json.NewEncoder(os.Stdout).Encode(result) != nil {
 		return 1
+	}
+	return 0
+}
+
+func runRetention(dsn string, insecure, synthetic bool, path, expected, nativePath, nativeSHA string, reserve uint64) int {
+	started := time.Now()
+	var entropy [16]byte
+	if _, err := rand.Read(entropy[:]); err != nil {
+		return 1
+	}
+	runID := hex.EncodeToString(entropy[:])
+	stage := "policy"
+	fail := func() int {
+		slog.New(slog.NewJSONHandler(os.Stderr, nil)).Error("retention_inspection_failed", "operation", "release_retention_inspection", "stage", stage, "run_id", runID, "duration_seconds", time.Since(started).Seconds(), "error_kind", "inspection_refused")
+		fmt.Println(`{"status":"rejected","code":"RETENTION_INSPECTION_REFUSED"}`)
+		return 1
+	}
+	if !synthetic {
+		return fail()
+	}
+	p, rules, err := retentionPolicy(path, expected)
+	if err != nil {
+		return fail()
+	}
+	var native *nativeInspection
+	if nativePath != "" {
+		stage = "native_configuration"
+		c, e := releasestartup.LoadPinned(nativePath, nativeSHA)
+		if e != nil || reserve < 1<<20 || reserve > releasestartup.MaxNativeReserveBytes {
+			return fail()
+		}
+		native = &nativeInspection{c, nativeSHA, reserve}
+	}
+	stage = "database_configuration"
+	config, err := readConfig(dsn, insecure)
+	if err != nil {
+		return fail()
+	}
+	config.RuntimeParams["application_name"] = "maps-retention-inspect"
+	parent, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	ctx, cancel := context.WithTimeout(parent, 10*time.Second)
+	defer cancel()
+	stage = "inventory"
+	result, files, err := inspectRetention(ctx, config, rules, native)
+	if err != nil {
+		return fail()
+	}
+	stage = "receipt"
+	if writeRetention(os.Stdout, p, expected, result, files, nativeSHA) != nil {
+		return fail()
 	}
 	return 0
 }

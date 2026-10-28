@@ -1,14 +1,14 @@
 # OG10 — Implementation checklist
 
-**Current remaining work — reconciled 26 October 2026:** Private overlays are not started and remain deferred to identity/session integration under original P06-W04/P05-W05 dependencies; no public preview is a substitute.
+**Current remaining work — reconciled 26 October 2026:** Product private overlays remain deferred to identity/session integration under original P06-W04/P05-W05 dependencies. The unmounted trusted-principal Maps adapter has current isolated native/browser evidence; it is not authenticated product acceptance.
 
 Checked entries describe only the work and proof scope explicitly stated. Original unchecked scenario rows still require their complete variants. The [entry-by-entry reconciliation](../../../evidence/planning/checklist-reconciliation/20261026T171641.420963Z/decisions.json) retains every prior unchecked entry and its decision; historical scope notes link to the original acceptance gates that remain open.
 
 
-**State:** planned; no application result is claimed.
+**State:** independent Maps adapter engineering verified; full P06-W05 and original scenario acceptance remain pending Java/session integration.
 
-- [ ] Read the current folder, contracts, tracker and available completed-predecessor lessons.
-- [ ] Before implementation, resolve the exact original contract/source/permission/environment prerequisites and owned fixtures. Private overlays are not started and remain deferred to identity/session integration under original P06-W04/P05-W05 dependencies; no public preview is a substitute.
+- [x] Read the current folder, contracts, tracker and available completed-predecessor lessons; applicable pitfalls and coverage preflight are in implementation.md.
+- [ ] Before implementation, resolve the exact original contract/source/permission/environment prerequisites and owned fixtures. Product private overlays remain deferred to identity/session integration under original P06-W04/P05-W05 dependencies. The unmounted trusted-principal Maps adapter has current isolated native/browser evidence; it is not authenticated product acceptance.
 
 ## Work packages
 
@@ -34,3 +34,15 @@ Coordinate the linked procedures in validation.md with their primary owners. Do 
 - [ ] Preserve failures and record pass/fail/blocked truthfully.
 - [ ] Update implementation progress and source milestone acceptance references.
 - [ ] After actual whole-unit completion, record observed mistakes and improvements.
+
+## Verified independent engineering — 28 October 2026
+
+- [x] Bounded current-authority native GeoJSON projection, strict indices/query contract and private/no-store headers; existing permission transaction reused.
+- [x] A/B fixture isolation, grant/revoke, held-response fencing and committed geometry/revision refresh; original failures retained.
+- [x] Selected private area and rendered pixels reconstruct after map style rebuild; archive hash/size/mtime unchanged.
+- [x] Shared existing saved-area clear lifecycle and seven affected saved-area browser regressions pass.
+- [ ] Trusted Java transport/product mounting, full postal/filter/private composition and original P06-T027/T028/T029/participating gates remain unfinished.
+
+Exact commands, hashes, browser profiles, runtime and current proof links are in
+[implementation.md](implementation.md). These engineering rows do not close the
+unchecked work package or original scenarios above.

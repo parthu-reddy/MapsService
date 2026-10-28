@@ -23,7 +23,7 @@ def sha(path):
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--base',default='/',choices=['/','/maps-service/']);parser.add_argument('--project',action='append');parser.add_argument('--grep');parser.add_argument('--native-only',action='store_true');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--base',default='/',choices=['/','/maps-service/']);parser.add_argument('--project',action='append');parser.add_argument('--grep');parser.add_argument('--native-only',action='store_true');parser.add_argument('--archive-report',type=Path);parser.add_argument('--unadmitted-extension',action='store_true');args=parser.parse_args()
     with socket.socket() as sock:sock.bind(('127.0.0.1',0));editor_port=sock.getsockname()[1]
     rid = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
     run = ROOT/'evidence/P08/editor-runs'/rid
@@ -81,6 +81,8 @@ def main():
                         browser=['python3','scripts/mapexperience/probe.py','--area-url',f'http://127.0.0.1:{editor_port}','--base',args.base]
                         for project_name in args.project or []:browser+=['--project',project_name]
                         if args.grep:browser+=['--grep',args.grep]
+                        if args.archive_report:browser+=['--archive-report',str(args.archive_report)]
+                        if args.unadmitted_extension:browser+=['--unadmitted-extension']
                         browser_out,_=call('editor-browser',browser,timeout=1000)
                         report['browser_report']=json.loads(browser_out)['evidence']
                         browser_path=ROOT/report['browser_report']

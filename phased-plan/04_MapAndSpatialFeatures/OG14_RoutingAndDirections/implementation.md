@@ -636,3 +636,22 @@ remain open rather than inferred from related tests.
 ## 27 October next100 native analysis follow-up
 
 CP-002/005/006/013/040 applied. Extended existing native groups; no duplicate suite. Current proof evidence/P12/analysis-runs/20261027T125745.426313Z/report.json passes90legality/19analysisgroups andownedcleanup. P09-T008: actual native HMM upper1013/lower1014 edgewalks remainonlevel; L-shaped crossing422TRACE_MATCH_UNCERTAIN. 90caselegality route throughlevels and NO_ROUTE disconnectedturn retained. Native source/protobuf bytes and fullGo closure retained. Preflight/reviews evidence/acceptance/session/20261027T093122.960964Z; no Java/source/DEM/national/wholeunit/production admission.
+
+###28October2026 — endpoint semantics continuation (Maps only)
+
+Read owner plan/checklist/validation, exact P09-W02/W05 dependencies, current
+common pitfalls and completed OG01 lessons. P05-W05/private product and source
+admission remain unfinished; the existing Maps-first local fixture slice may
+progress independently without any Java edits. CP001/002/006/008/018/020/023/028
+apply. The existing DistinctFailuresAndShortRoutes case already requests
+identical/~1m/reverse endpoints but only checks422. Extend it with exact
+non-NO_ROUTE codes, a real finite minimal forward route bounded by an independent
+straight-road metric, explicit short reverse verification refusal and unchanged
+following normal-route recovery. No duplicate unit/browser test is needed.
+Reuse exact sealed graph/source/config/profile bytes and the original90-case
+legality corpus; run one existing native-only suite (estimated75s), retaining
+original captures and failures. Product behavior is unchanged unless current
+native evidence exposes a contract bug. Preconditions/reuse/runtime are in the
+new delivery continuation preflight; Java source/config/runtime stays untouched.
+
+Current endpoint proof: `evidence/P09/directions-runs/20261028T025259.685803Z/report.json`,28.765s with exact sealed graph verification/reuse. P09-T020 reviewed and recorded; no runtime product changes were needed. All90 legality and original directions/selection/native engine-stop/recovery assertions pass. Short reverse remains PATH_VERIFICATION_UNAVAILABLE; departure time and actual-source/private/deployed acceptance remain unfinished. Count347/507,160remaining.

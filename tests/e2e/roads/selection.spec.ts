@@ -260,3 +260,45 @@ test('road metadata lost acknowledgement retry and late selection reads retain t
  let release!:()=>void,held=false;const barrier=new Promise<void>(r=>release=r);
  await page.route('**/api/v1/road-metadata/records/'+record,async route=>{const response=await route.fetch();held=true;await barrier;await route.fulfill({response}).catch(()=>{});});await editor.getByRole('button',{name:'Load metadata record',exact:true}).click();await expect.poll(()=>held).toBe(true);await button(page,'Clear road selection').click();release();await expect(revision).toHaveCount(0);await expect(editor.getByLabel('Metadata comparison',{exact:true})).toHaveCount(0);await expect(attrs).toHaveValue('{"newer":"retained"}');await expect(editor.getByRole('button',{name:'Save metadata',exact:true})).toBeDisabled();
 });
+
+test('level-separated crossing feature clicks keep flyover records off the ground road',async({page},info)=>{
+ await page.goto(url);await ready(page);await button(page,'Open road selector').click();
+ const choose=async(label:RegExp)=>{
+  await button(page,'Refresh roads').click();await expect(status(page)).toContainText('Choose a road.');
+  const select=page.getByLabel('Road catalogue',{exact:true});const id=await select.getByRole('option',{name:label}).getAttribute('value');await select.selectOption(id!);
+  await button(page,'Load road').click();await expect(status(page)).toContainText('Road loaded.');
+ };
+ const pickCrossing=async()=>{
+  await button(page,'Pick point on loaded road').click();
+  const map=page.getByRole('region',{name:'Public map',exact:true});await map.scrollIntoViewIfNeeded();
+  const view=(await page.getByLabel('Map view',{exact:true}).textContent())!;
+  const match=view.match(/^(-?[\d.]+), (-?[\d.]+) · z([\d.]+) · bearing (-?[\d.]+)/);expect(match).not.toBeNull();
+  const [,lon,lat,zoom,bearing]=match!;expect(Number(bearing)).toBe(0);
+  const box=(await page.locator('.map-canvas canvas').boundingBox())!,scale=512*2**Number(zoom);
+  const merc=(latitude:number)=>.5-Math.log((1+Math.sin(latitude*Math.PI/180))/(1-Math.sin(latitude*Math.PI/180)))/(4*Math.PI);
+  const x=box.x+box.width/2+(77.634-Number(lon))/360*scale,y=box.y+box.height/2+(merc(12.992)-merc(Number(lat)))*scale;
+  expect(x).toBeGreaterThan(box.x);expect(x).toBeLessThan(box.x+box.width);expect(y).toBeGreaterThan(box.y);expect(y).toBeLessThan(box.y+box.height);
+  if(info.project.use.hasTouch)await page.touchscreen.tap(x,y);else await page.mouse.click(x,y);
+  await expect(status(page)).toContainText('Point selected on the loaded graph feature.');
+  const chosen=await preview(page);expect(chosen.selection.scope).toBe('point');expect(chosen.selection.spans[0].from_ppm).toBe(chosen.selection.spans[0].to_ppm);
+  expect(Math.abs(chosen.selection.anchors[0][0]-77.634)).toBeLessThan(.00005);expect(Math.abs(chosen.selection.anchors[0][1]-12.992)).toBeLessThan(.00005);
+  await button(page,'Save road section').click();await expect(status(page)).toContainText('Saved private road section.');
+  await inspector(page).getByRole('button',{name:'Inspect matching metadata',exact:true}).click();await expect(inspector(page).getByRole('article')).toHaveCount(2);
+  return chosen;
+ };
+ await choose(/^Owned native flyover ·/);const flyover=await pickCrossing();
+ expect(flyover.bindings[0].edge.level).toBe(1);expect(flyover.bindings[0].edge.osm_way_id).toBe('9002');
+ await expect(inspector(page)).toContainText('flyover_only');await expect(inspector(page)).toContainText('independent-flyover-source-0');await expect(inspector(page)).toContainText('independent-flyover-source-1');
+ const flyoverIDs=await inspector(page).getByRole('article').evaluateAll(ns=>ns.map(n=>n.getAttribute('aria-label')));
+ await button(page,'Dark').click();await ready(page);await choose(/^Owned native curve ·/);const ground=await pickCrossing();
+ expect(ground.bindings[0].edge.level).toBe(0);expect(ground.bindings[0].edge.osm_way_id).toBe('9001');
+ expect(ground.selection.road_id).not.toBe(flyover.selection.road_id);expect(ground.bindings[0].edge.segment_id).not.toBe(flyover.bindings[0].edge.segment_id);
+ await expect(inspector(page)).not.toContainText('flyover_only');await expect(inspector(page)).toContainText('independent-map-source-0');
+ const groundIDs=await inspector(page).getByRole('article').evaluateAll(ns=>ns.map(n=>n.getAttribute('aria-label')));expect(groundIDs.some(id=>flyoverIDs.includes(id))).toBe(false);
+ // Keep the owning fixture's fresh rendered-metadata/restart gate meaningful;
+ // newly added native crossing records cannot satisfy it by their mere count.
+ const editor=page.getByRole('region',{name:'Metadata editor',exact:true});await editor.getByRole('button',{name:'New metadata record',exact:true}).click();
+ await editor.getByLabel('Metadata attributes JSON',{exact:true}).fill('{"browser_crossing":true,"false":false,"exact":0.12345678901234567890123456789}');await editor.getByLabel('Metadata sources JSON',{exact:true}).fill('["owned crossing browser source"]');
+ await editor.getByRole('button',{name:'Save metadata',exact:true}).click();await expect(editor.getByLabel('Metadata revision',{exact:true})).toContainText('revision 1 · draft');
+ await fs.writeFile(info.outputPath('crossing-feature-clicks.json'),JSON.stringify({flyover,ground,flyoverIDs,groundIDs,version:'actual-source9001-source9002-native-catalogue'},null,2));
+});

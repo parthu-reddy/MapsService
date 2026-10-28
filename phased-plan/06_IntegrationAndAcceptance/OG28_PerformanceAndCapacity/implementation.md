@@ -20,3 +20,7 @@ Current existing assertion passes in
 `evidence/acceptance/session/20261027T093122.960964Z/benchmark-contract/report.json`.
 P14-T001 records only target-contract acceptance. No work package, rated load,
 latency target, source stretch goal, cost, operator or production acceptance.
+
+
+## 28 October2026 — scoped procedure status reconciliation
+Read owner plan/checklist/validation, shared CP-006/007/018 and actual prerequisite limits. Only the benchmark-contract procedure has passed. Rated load, tuning, soak, device/network performance and capacity/operator work remain unstarted. No terrain generation, workload execution, whole-unit completion or new scenario promotion is claimed. The existing P14-T001 receipt required unit review status to move from planned to in_progress; work-package states, dependencies, completion dates and gates are unchanged. First failed75-check plan receipt is retained in `evidence/acceptance/session/20261027T093122.960964Z/closeout-attempts/20261027T195738Z`. Full historical byte audit and main execution validation already pass; reverse-dependency inspection isolates the policy-source rebind below to one canonical manifest. No runtime inputs or suites changed.

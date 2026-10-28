@@ -29,7 +29,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P06-T023` — Coordinate picker uses longitude latitude and finite range; execute all variants.
 - [x] `P06-T024` — Current location requires explicit consent; execute all variants.
 - [x] `P06-T025` — Denied timed-out and insecure-context location remain usable; execute all variants.
-- [ ] `P06-T026` — Safe view link restores public view without private payload; execute all variants.
+- [x] `P06-T026` — Safe view link restores public view without private payload; execute all variants.
 - [x] `P06-T030` — Stale viewport responses cannot overwrite latest view; execute all variants.
 
 ## Participating scenarios

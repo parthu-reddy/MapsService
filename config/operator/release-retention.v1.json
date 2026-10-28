@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "policy_id": "maps-rollback-retention-20261028",
+  "authority": "Direct user selection: 1 \u2014 1 day, 1 previous release set",
+  "selected_at_utc": "2026-10-28T03:30:36.686982+00:00",
+  "rollback_retention_seconds": 86400,
+  "minimum_previous_release_sets": 1,
+  "active_and_in_use_always_protected": true,
+  "source_uploads_evidence_and_user_records_preserved": true,
+  "production_deletion_authorized": false,
+  "scope": "Operator retention choice. Application/native ownership inventory, reference fencing, storage admission and deployed acceptance remain separate requirements."
+}

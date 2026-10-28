@@ -3,7 +3,7 @@ import json,xml.etree.ElementTree as ET
 from pathlib import Path
 MODES=['car','truck','bicycle','pedestrian']
 
-def make():
+def make(preference_oracles=None):
  root=ET.Element('osm',version='0.6',generator='MapsService-owned-profile-legality')
  canary=ET.fromstring(Path('experiments/P02/routing/fixtures/network.osm').read_bytes())
  for el in canary:
@@ -15,6 +15,8 @@ def make():
   for key,(a,b) in coords.items():
    nid+=1;nodes[key]=(nid,round(x+a*.001,6),round(y+b*.001,6));ET.SubElement(root,'node',id=str(nid),version='1',lon=str(nodes[key][1]),lat=str(nodes[key][2]))
   return nodes
+ def prohibition(case_id, way_id, forward=True):
+  if preference_oracles is not None:preference_oracles.append(dict(case_id=case_id,way=way_id,forward=forward,factor=.1))
  def way(nodes,seq,**tags):
   nonlocal wid
   wid+=1;el=ET.SubElement(root,'way',id=str(wid),version='1')
@@ -39,6 +41,7 @@ def make():
  direct=way(n,'AB',oneway='yes');detour=way(n,'BCDA')
  add('oneway-forward','oneway',n,'A','B',[[direct,True]])
  add('oneway-reverse','oneway',n,'B','A',[[detour,True]],profiles=['car','truck','bicycle'])
+ for mode in ['car','truck','bicycle']:prohibition('oneway-reverse-'+mode,direct,False)
  add('oneway-walk-reverse','oneway',n,'B','A',[[direct,False]],profiles=['pedestrian'])
  # Explicit bicycle contra-flow exception, kept separate from ordinary one-way.
  n=network(dict(A=(0,0),B=(5,0),C=(5,5),D=(0,5)))
@@ -68,6 +71,7 @@ def make():
   n=network(dict(A=(0,0),B=(2,0),C=(6,0),D=(8,0),E=(2,8),F=(6,8)))
   a=way(n,'AB');restricted=way(n,'BC',access=access);b=way(n,'CD');alt=way(n,'BEFC')
   add('access-'+access,'access',n,'A','D',[[a,True],[alt,True],[b,True]])
+  for mode in MODES:prohibition('access-'+access+'-'+mode,restricted)
   if access in ['private','destination']:
    for c in cases[-4:]:
     if c['profile'] in ['bicycle','pedestrian']:c['expected_access_rejection']=True;c['expected_walk']=[]
@@ -78,6 +82,8 @@ def make():
   a=way(n,'AB');middle=way(n,'BC',**tags);b=way(n,'CD');alt=way(n,'BEFC')
   add(label+'-allowed','mode_access',n,'A','D',[[a,True],[middle,True],[b,True]],profiles=allowed)
   add(label+'-denied','mode_access',n,'A','D',[[a,True],[alt,True],[b,True]],profiles=[m for m in MODES if m not in allowed])
+  for mode in MODES:
+   if mode not in allowed:prohibition(label+'-denied-'+mode,middle)
  n=network(dict(A=(0,0),B=(2,0),C=(6,0),D=(8,0)))
  a=way(n,'AB');middle=way(n,'BC',bicycle='dismount');b=way(n,'CD')
  add('dismount','dismount',n,'A','D',[[a,True],[middle,True],[b,True]],profiles=['bicycle','pedestrian'])
@@ -89,6 +95,7 @@ def make():
   for delta_name,value in [('below',limit-delta),('equal',limit),('above',limit+delta)]:
    add(dim+'-'+delta_name,'truck_dimensions',n,'A','D',[[a,True],[alt if delta_name=='above' else middle,True],[b,True]],profiles=['truck'])
    cases[-1]['vehicle'][dim]=value
+   if delta_name=='above':prohibition(dim+'-above-truck',middle)
  # Ferry exclusion is a hard option, never use_ferry=0 as an alleged prohibition.
  n=network(dict(A=(0,0),B=(2,0),C=(8,0),D=(10,0),E=(2,12),F=(8,12)))
  a=way(n,'AB');ferry=way(n,'BC',route='ferry',highway='service',motor_vehicle='yes',foot='yes',bicycle='yes',duration='00:01');b=way(n,'CD');alt=way(n,'BEFC')

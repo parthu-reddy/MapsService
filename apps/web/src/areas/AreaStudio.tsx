@@ -10,6 +10,7 @@ import {canonicalExport,documentJSON,metadataJSON,editorRequest,IMPORT_BYTES,NAM
 import './studio.css';
 import {approximateAreaM2} from './preview';
 import {useSavedAreas} from './useSavedAreas';
+import type {RepairConsent} from './saved';
 import {StudioResources,repairHistory as retainRepair,type RepairRecord} from './resources';
 const preserve:TransformStyleFunction=(previous,next)=>{
  if(!previous)return next;
@@ -23,6 +24,8 @@ export function AreaStudio({releaseURL,workspaceMap}:{releaseURL:string;workspac
  const [drawing,setDrawing]=useState(false),[busy,setBusy]=useState(false),[result,setResult]=useState<Result|null>(null),[preview,setPreview]=useState<{kind:'import'|'repair';value:Result;revision:number}|null>(null),[importText,setImportText]=useState(''),[exportText,setExportText]=useState('');
  const dialog=useRef<HTMLDialogElement>(null),element=useRef<HTMLDivElement>(null),map=useRef<MapGL|null>(null),draw=useRef<TerraDraw|null>(null),loading=useRef(false),pending=useRef<{kind:'new'|'part'|'hole';part:string;revision:number}|null>(null),theme=useRef(false),assets=useRef('');
  const epoch=useRef(0),resources=useRef(new StudioResources()),localRevision=useRef(0),opener=useRef<HTMLButtonElement>(null),repairBefore=useRef<string|null>(null);
+ const privateDraft=useRef(false);
+ const acceptedRepair=useRef<RepairConsent|null>(null);
  const [repairHistory,setRepairHistory]=useState<RepairRecord[]>([]);
  const [mapRetry,setMapRetry]=useState(0),redrawPending=useRef(false);
  const state=doc.current?.value,draft=doc.current?.draft(),selected=draft?.editorFeatures.find(f=>f.id===ring),points=selected?.geometry.coordinates[0].slice(0,-1)??[];
@@ -102,10 +105,10 @@ export function AreaStudio({releaseURL,workspaceMap}:{releaseURL:string;workspac
   }catch(e){if(token===epoch.current){repairBefore.current=null;setMessage(work.signal.aborted?'Area request cancelled or timed out. Draft retained.':String(e));}}
   finally{work.finish();if(token===epoch.current)setBusy(false);}
  }
- function accept(){const p=preview;if(!p||p.revision!==localRevision.current)return;const before=repairBefore.current;action(()=>{const feature:AreaFeature={type:'Feature',id:crypto.randomUUID(),properties:{},geometry:p.value.document.geometry};if(p.kind==='repair'&&doc.current)doc.current.replaceShape(feature);else doc.current=AreaDocument.create(feature);const {geometry:_,...fields}=p.value.document;metadata.current=fields;metadataRaw.current=p.value.metadata_json;setName(fields.name);},p.kind==='repair'?'Repair accepted as a new draft; previous shape is retained in history.':'Imported document is now the draft.');if(p.kind==='repair')setRepairHistory(h=>retainRepair(h,{before,after:documentJSON(p.value.document.name,p.value.document.geometry,p.value.metadata_json),reason:p.value.reason}));}
+ function accept(){const p=preview;if(!p||p.revision!==localRevision.current)return;const before=repairBefore.current;action(()=>{const feature:AreaFeature={type:'Feature',id:crypto.randomUUID(),properties:{},geometry:p.value.document.geometry};if(p.kind==='repair'&&doc.current)doc.current.replaceShape(feature);else doc.current=AreaDocument.create(feature);const {geometry:_,...fields}=p.value.document;metadata.current=fields;metadataRaw.current=p.value.metadata_json;setName(fields.name);},p.kind==='repair'?'Repair accepted as a new draft; previous shape is retained in history.':'Imported document is now the draft.');if(p.kind==='repair'&&before){const after=inputJSON();acceptedRepair.current={before,after,preview:p.value.preview_sha256!};setRepairHistory(h=>retainRepair(h,{before,after,reason:p.value.reason}));}else acceptedRepair.current=null;}
  function vertexEdit(operation:VertexOperation){action(()=>{const d=doc.current;if(!d)throw Error('No draft');const features=d.draft().editorFeatures,f=features.find(f=>f.id===ring);if(!f)throw Error('Select a ring');f.geometry=editRingVertex(f.geometry,vertex,operation);d.replaceEditor(features);},'Vertex edit applied to the draft.');}
- function loadSaved(value:Result){action(()=>{doc.current=AreaDocument.create({type:'Feature',id:crypto.randomUUID(),properties:{},geometry:value.document.geometry});const {geometry:_,...fields}=value.document;metadata.current=fields;metadataRaw.current=value.metadata_json;setName(fields.name);},'Saved canonical area loaded.');setResult(value);}
- const savedControls=useSavedAreas({open,locked:drawing,version:revision,getDraft:inputJSON,loadDraft:loadSaved,map:workspaceMap});
+ function loadSaved(value:Result){privateDraft.current=true;acceptedRepair.current=null;action(()=>{doc.current=AreaDocument.create({type:'Feature',id:crypto.randomUUID(),properties:{},geometry:value.document.geometry});const {geometry:_,...fields}=value.document;metadata.current=fields;metadataRaw.current=value.metadata_json;setName(fields.name);},'Saved canonical area loaded.');setResult(value);}
+ const savedControls=useSavedAreas({open,locked:drawing,version:revision,getDraft:inputJSON,getRepair:()=>acceptedRepair.current?.after===inputJSON()?acceptedRepair.current:null,loadDraft:loadSaved,onPrivateClear:()=>{if(!privateDraft.current)return;privateDraft.current=false;acceptedRepair.current=null;doc.current=null;metadata.current={name:"Untitled area",attributes:{}};metadataRaw.current='{"attributes":{}}';setName("Untitled area");setImportText("");setRepairHistory([]);refresh("Private saved draft cleared after access changed.");},map:workspaceMap});
  function close(){invalidate();resources.current.dispose();finishDrawing();setOpen(false);queueMicrotask(()=>opener.current?.focus());}
  return <><button ref={opener} onClick={()=>setOpen(true)}>Open area studio</button><p role="status" aria-label="Area overlay status">{savedControls.overlayStatus}</p>{open&&<dialog ref={dialog} className="area-studio" aria-label="Area studio" onKeyDownCapture={e=>{
   if(e.key!=='Tab')return;

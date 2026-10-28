@@ -687,3 +687,11 @@ Inprogress. Preflight `evidence/acceptance/session/20261027T093122.960964Z/wave-
 
 ### Native continuation — 27 October2026
 Mixed-load proof evidence/P11/dispatch-runs/20261027T152336.740422Z/report.json passes9 groups, five samples per dense/empty/typo/reverse/nearby class, four429/four client cancels under actualSQL lock, pool2/acquired0 recovery. Concurrent existing regional wholeprobe212.404ms under local3s bound. First missing-import compile failure152217 remains. Local fixture isolation only, not production rated capacity/source/Java/whole-unit acceptance.
+
+
+### Final16 shared-wave preflight — 27 October2026
+Read current common pitfalls/owning plans and existing native tests; see `evidence/acceptance/session/20261027T093122.960964Z/wave-20-final16-preflight.json` for assertion mapping, commands, runtime and scope. Extend the existing groups and reuse full immutable input closures. CP-001/002/005/006/007/013/017/018/019/022/023/024/025/026/033/036 apply as relevant. Java/source/operator and full original/whole-unit/production gates remain separate.
+
+
+### Remaining-item wave result — 28 October2026
+Policy192307 passes all13 native groups. Existing actual nearest-candidate coverage tests were reused without adding a duplicate suite: an inside narrow query returns an actual native outside candidate, which is excluded by result geometry; an independent TLS read remains empty. Hole/gap/whole geometry/border tests retain source uncertainty and explicit outside errors. Synthetic operator candidate coverage is not actual-source/India admission.

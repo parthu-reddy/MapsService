@@ -515,7 +515,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t011"></a>
 ### P10-T011 — Area metadata stays under spatial subject ownership
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P10. **Work:** P10-W01, P10-W05. **Coverage:** R12, R14, R20, U27, U28, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T011/manifest.json). **Category:** compatibility. **Stable milestone:** P10. **Work:** P10-W01, P10-W05. **Coverage:** R12, R14, R20, U27, U28, U50.
 
 **Preconditions**
 
@@ -702,7 +702,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t029"></a>
 ### P10-T029 — Acknowledged write survives failed outbox delivery
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P10. **Work:** P10-W01, P10-W05, P10-W06. **Coverage:** R20, R24, R25, U28, U47, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P10/scenarios/P10-T029/manifest.json). **Category:** recovery. **Stable milestone:** P10. **Work:** P10-W01, P10-W05, P10-W06. **Coverage:** R20, R24, R25, U28, U47, U50.
 
 **Preconditions**
 

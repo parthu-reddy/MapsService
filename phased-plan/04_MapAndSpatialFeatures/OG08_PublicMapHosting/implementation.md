@@ -363,3 +363,46 @@ Read current owning plans/checklists/validation, actual OG01 prerequisite lesson
 ## 27 October next100 prior-manifest recovery
 
 CP-002/005/006/013: existing native outage/corrupt-candidate inventory extended with explicit real Martin/public restart on unchanged prior manifest. Current hosting125540 passes ten groups; A PMTiles full/during-outage/afterrestart hashes identical, B startup refused. Reused unchanged075945 archive and exact-current independent-client09485240cells without another archive build/browser run. P06-T032 records only this public engineering procedure. Private/Java/source/national/operator/production acceptance remains open. Preflight/review under evidence/acceptance/session/20261027T093122.960964Z.
+
+
+### Browser closeout preflight — 28 October2026
+See `evidence/acceptance/session/20261027T093122.960964Z/wave-20-browser-closeout-preflight.json`. Existing suites are extended for distinct retained-asset, actual process restart and independent-origin semantic compatibility risks. Reuse exact075945 archive and verified retained font/sprite bytes. First192434 and passing192550 remain separate. Applicable CP-006/013/014/018/026/033. Java/source/operator/full-unit/production gates remain open.
+
+
+### 28 October2026 — browser closeout result
+Assets193219 passes existing native semantic/integrity inventory, every local asset HTTPS/hash/MIME/conditional/CORS and selected independent Chromium licensed-script/sprite streets/dark rendering. The two valid-checksum old glyph/sprite-reference candidates are rejected specifically by semantic style contract. P13-T003 covers asset-reference variant, not all schema migrations. First failures remain separate. Full commands/input/artifact hashes and review observations are retained in `evidence/acceptance/session/20261027T093122.960964Z`. CP-006/013/014/018/026/033 apply; Java/source/operator/physical/full-unit/production gates remain open. Final shared selection/runtime is `evidence/acceptance/session/20261027T093122.960964Z/final-closeout-preflight.json`.
+
+###28October2026 — seam engineering coverage gap
+
+Read owner plan/checklist/P06-T003, exact P02-W02/P04-W04/P03-W03 engineering
+prerequisites, completed OG01 lessons and current pitfalls CP001/002/006/010/012/
+014/018/026. Reuse the existing independently authored archive and decoded tiles:
+road buffer equality already passes; corner source membership and one rendered
+label already pass. Distinct missing contract: polygon buffers through a four-
+tile corner, actual road/polygon visible pixels across seams, raw rendered label
+placement count and requested adjacent byte identity. Extend the independent
+MapLibre public geometry inspector and add one distinct journey, retaining all
+original eight. Five profiles at root, expected75s, exact archive/source/config
+and served-byte checks, no archive reimport/rebuild. Private-overlay actors are
+not established by this independent public client, so P06-T003 remains open until
+its complete precondition is met. Java code/config/runtime remains untouched.
+
+First seam run `evidence/P06/independent-runs/20261028T030755.875458Z/report.json` retained. Native four-tile buffers and wire-byte checks passed; the polygon pixel oracle sampled12.981 exactly where the independently authored diagonal road crosses the vertical seam. Screenshot establishes painted road, not a polygon crack. Move only the authored polygon sample to12.986 and horizontal sample to77.6045 away from overlaid road/label geometry; keep exact pixel colors, consecutive coverage and buffer/ID/label-count assertions. CP001 applies; no renderer/style change.
+
+Seam root selective run `evidence/P06/independent-runs/20261028T030904.757695Z/report.json` passes all5profiles, zero skips/flaky/unexpected. Existing archive+semantic hashes and actual four wire tile bytes agree; road/polygon buffers are128MVTunits, corner source coordinates agree, continuous61road columns/41land columns/31land rows and one placed corner label pass in streets/dark. New public geometry inspection runs on the shared independent-client idle path, so current affected controls/dense viewport/stress/graphics recovery need regression. Run the original eight plus seam journey across all5profiles at /maps-service/ (45cells, estimated150s); root seam is already current and not repeated. This is the explicit material expansion for shared idle/allocation/clearing and hosting risks, not promotion of Java/actor/source/production acceptance.
+
+Final seam proof: root5cells `evidence/P06/independent-runs/20261028T030904.757695Z/report.json`; full subpath45cells `evidence/P06/independent-runs/20261028T031014.250175Z/report.json` (130.537s browser), zero failures/skips/flaky. Actual wire bytes/decoded source IDs/buffer coordinates plus streets/dark road+land pixels and unique placed corner label pass. Independent client original8journeys remain, including dense128membership, stress/cancellation, styles, credentials and graphics recovery. Product Go/Java unchanged by this seam slice. P06-T003 deliberately remains unchecked: independent public consumer cannot establish its private-overlay actor precondition. Scope receipt in the current delivery continuation; no count increase.
+
+## 28 October 2026 — P06-T003 original fixture procedure review
+
+Read owning plan/checklist/validation, current source, original procedure and
+OG01 lessons; CP001/002/006/007/009/014/018apply. Reuse only exact-current
+independent consumer50cells and archive bytes, with complete input/artifact
+rehash. Existing public model assertions were reused for parser negatives; the
+current A/B private fixture supplies the shared original fixture precondition.
+No duplicate seam/client suite was added. Every original precondition/step/result
+is mapped in `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T044913.887822Z/reviews/P06-T003.json`.
+The original fixture-only procedure is accepted; full product/Java/source/India/
+deployed/whole-unit gates remain open. Public link opening under B is explicit
+owned-fixture setup, not Java authentication. Final shared integrity and required
+plan checks are recorded in the continuation final-checks.json.

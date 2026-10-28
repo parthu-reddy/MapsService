@@ -65,7 +65,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P09-T017` — Ferry and coastal coverage policy; execute all variants.
 - [x] `P09-T018` — Ordered waypoints preserve visit sequence; execute all variants.
 - [x] `P09-T019` — Alternatives retain selected path and instructions; execute all variants.
-- [ ] `P09-T020` — Identical and nearby endpoints have explicit semantics; execute all variants.
+- [x] `P09-T020` — Identical and nearby endpoints have explicit semantics; execute all variants.
 - [x] `P09-T021` — Stale calculation cannot replace newest route; execute all variants.
 - [x] `P09-T022` — Cancellation propagates bounded resource release; execute all variants.
 - [x] `P09-T023` — Timeout and engine failure differ from no route; execute all variants.

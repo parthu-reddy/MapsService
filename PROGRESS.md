@@ -1,5 +1,42 @@
 # Implementation progress
 
+**28 October 2026 — private Maps adapter and public fixture acceptance:** bounded current-authority private overlays pass20root/subpath browser cells,7affected saved-area regressions and the shared13CI gates. Public seam P06-T003 and safe-link P06-T026 are reviewed complete within their declared pinned fixture scope: **350/507 scoped passes,157unfinished;11of168delivery complete**. Full private Java/session/product acceptance remains open;3language variants are parked and no staging is available. Read-only completed-native output inspection passes10owning groups, with no file deletion or full GC acceptance. [Current evidence](evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T044913.887822Z/private-overlay-engineering.json).
+
+**28 October 2026 — configured native-file inventory verified:** the existing retention CLI now accepts an exact-hash serving configuration and bounded streaming inventory, preserving all shared bundle/role references and refusing private/link/root inputs or insufficient filesystem reserve. All18 native release cases, actual CLI/database/process restart and13 CI gates pass. Docker filesystem availability is explicitly separate from host/quota admission; first failure retained. No files deleted or scenario promoted:348/507 scoped passes,159 unfinished. Java unchanged. [Current record](evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T041537.275051Z/native-file-inventory-engineering.json).
+
+**28October2026 — retention policy and reference planning verified:** user selected1day/at least1previous release set, with active/in-use always protected. The read-only planner and hash-bound maps-db retention command pass18native inventories and actual restart in18.975s; shared13-gate CI and exact-current input/artifact hashes pass. Full native ownership/reference/drain/storage collection stays unfinished, so P13-T026 is not promoted. Java unchanged. Count348/507 scoped core passes;9of168 complete,159unfinished. See [retention engineering record](evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T033036.684410Z/retention-cli-engineering.json).
+
+**28October2026 — independent seam engineering verified:** four native HTTPS tile bytes equal the retained decoded archive; road/polygon128-unit buffers and corner-label coordinates agree. Five root plus45subpath browser cells pass streets/dark continuous seam pixels, one placed corner label and all original independent client regressions. P06-T003 remains unfinished because the public-only consumer does not establish its private-overlay actors. Count348/507;159unfinished. Scope: `evidence/P06/independent-runs/20261028T031014.250175Z/report.json`. Java unchanged.
+
+**28October2026 — ambiguous road review verified:** P10-T019 passes both independently authored parallel-road hypotheses with common noisy anchors at confidence1000, private immutable review provenance, publication prerequisite refusal without effects, exact-match denial and current anonymous enrichment on both roads. All26 native inventories and database/process restart pass in19.341s. First auxiliary count-query failure retained. Count348/507;159unfinished,9 of original168 completed. `evidence/P10/scenarios/P10-T019/manifest.json`. Java remains untouched.
+
+**28October2026 — short endpoint semantics verified:** P09-T020 passes exact identical/near-forward/reverse errors, finite9–13m minimal sub-snap route and explicit short reverse verification limitation on current native graph/coverage. All90 legality cases and normal-route engine-stop/recovery pass. Native campaign28.765s with exact graph reuse; no graph rebuild. Count347/507;160unfinished,8 of delivery168. `evidence/P09/scenarios/P09-T020/manifest.json`.
+
+**28 October2026 — Maps area publication verified:** P08-T027/T029/T031 pass actual restore denial/stale race, exact private/public point sets, distinct-publisher complete area review, separately approved/private metadata, withdrawal and immutable history. Seven publication contracts,10 root/subpath browser cells and database/process restart pass in97.624s. Shared13-gate CI passes. Count346/507;161unfinished (7 of this delivery168). Java code/config/runtime unchanged; proposed requirements remain in `docs/integration/JAVA-CHANGE-REQUIREMENTS.md` for user review.
+
+**28 October2026 — level-separated Maps feature clicks verified:** P10-T015 passes actual source9001/9002 native paths, explicit road/level groups, geometry-intersection negative, current metadata,10 graph-feature point-click browser cells and database/process restart. `evidence/P10/scenarios/P10-T015/manifest.json`. Count343/507;164 unfinished. Java remains after independent Maps and no Java edits are authorized; proposed changes are in `docs/integration/JAVA-CHANGE-REQUIREMENTS.md`.
+
+**28 October2026 — unadmitted extension procedure verified:** XC-T028 passes actual read-only unvalidated file/catalog/release invariance, unavailable feed/capability/direct URL checks and10 root/subpath core/editor browser cells. `evidence/P15/scenarios/XC-T028/manifest.json`. This delivery now has3 complete procedures:342/507 scoped core,165 unfinished. Shared13-gate CI passes. Java scheduling decision, admitted source/DEM, operator/deployment, language and full acceptance gates remain open.
+
+**28 October2026 — hard restrictions versus strongest preference verified:** P10-T050 passes27 prohibited directed-way/profile cases and legal factor0.1 positive on the existing90-case authored native graph, including source/native refusal and exact independent legal walks. `evidence/P10/scenarios/P10-T050/manifest.json`. Delivery now2 passes:341/507 scoped core,166 unfinished; original/full/production gates remain open.
+
+**28 October2026 — accepted repair consent completed:** P08-T014 passes the declared synthetic procedure with independent shape/metric oracles, immutable reason/hash/revision, actual atomic audit/receipt/outbox, failure rollback and10 rendered root/subpath browser cells. Complete current proof: `evidence/P08/scenarios/P08-T014/manifest.json`. This delivery adds1 pass:340/507 scoped core,167 unfinished. Java/private mounting, source/operator/whole-unit and production remain open.
+
+**28 October 2026 — remaining168 plan and first bounded implementation:** [optimized plan](docs/development/REMAINING-168-PLAN.md) and exact168-row delivery ledger saved at `evidence/acceptance/session/20261027T205003.194144Z/ledger.json`. Initial queues distinguish Java, deployed workload/recovery, source/DEM, coverage review, implementation, browser scope, deferred language and final gates. Added an unmounted operator-only generated-payload collector; all17 release inventories, owning race/schema checks and actual database/process restart pass in22.341s. Three first failures remain retained. This is partial GC engineering, not native bundle GC or scenario completion:339/507 passed,168 unfinished; Java unlock and production_ready stayfalse. Current proof: `evidence/P13/releases-native/20261027T210200.435715Z/report.json`. Required8-hour soak cannot be shortened into a quick-session pass.
+
+**28 October 2026 — manual cleanup and scheduler cancellation:** the user canceled
+the hourly MapsService cleanup task; the app confirmed deletion. Manual cleanup
+removed 83 old successful unreferenced generated executables (1.09 GiB logical;
+about 0.44 GiB observed recovery), retaining two opened/protected candidates.
+Investigation also found repeated APFS work: audits remembered committed targets
+but not their source, so two 200-file passes repeated the same 200 path/hash pairs.
+The read-only audit now remembers both; two regressions reproduce the old bug
+and all 36 maintenance methods pass. The corrected audit finds nine remaining
+groups instead of 900; final guarded apply preserves metadata refusals and
+reclaims four exact copies. No required evidence or source upload is deleted.
+Receipts and preservation: `evidence/maintenance/manual-prune-review/20261027T202236.644444Z/`.
+The maintenance tools remain available manually; no recurring task was recreated.
+
 **27 October 2026 — later storage-growth cleanup:** recovered an observed
 15.82 GiB (7.61 to 23.43 GiB free during the pass) by deleting unreferenced
 cache entries and sharing 989 exact duplicate generated/evidence files. All
@@ -10,7 +47,7 @@ growth (19.80 GiB modified today); its recorder remains unchanged. Additional
 concurrent writes can change free space. No acceptance status changes.
 Receipt: `evidence/maintenance/storage-growth-review/20261027T135027.615123Z/`.
 
-**27 October2026 — next100 continuation in progress:** 84 additional reviewed procedure receipts; 323 scoped passes/184 unfinished of507 active core. Target100additional from239baseline. Current bounded routing, source-negative and canonical area workflow verification is continuing. Evidence: `evidence/acceptance/session/20261027T093122.960964Z`. Java/source/operator and whole-unit/production gates remain open.
+**28 October2026 — original100 additional scenario procedures complete:** baseline239→339 scoped passes of507 active core;168 unfinished. The same requested100 target is complete. Current native/browser, full13-gate CI, contract/doctor, historical410-proof byte preservation and fresh execution/75-check plan validation pass. Exact final results, retained failures and resume instructions: `evidence/acceptance/session/20261027T093122.960964Z/final-checks.json` and `evidence/acceptance/session/20261027T093122.960964Z/HANDOFF.md`. No Java/source/operator/whole-unit or production acceptance is implied; production_ready remains false.
 
 **27 October 2026 — user-requested storage retirement:** removed 1,386 old
 successful generated executables outside current canonical/active references

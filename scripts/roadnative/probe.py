@@ -10,7 +10,7 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
  rid=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');out=ROOT/'evidence/P10/native-road-runs'/rid;work=ROOT/'.tools/P10/native-roads'/rid
  out.mkdir(parents=True);work.mkdir(parents=True);results=out/'results';results.mkdir();owned=[];prefix='maps-native-roads-'+secrets.token_hex(5);label='mapsservice.roadnative.run='+rid;network=prefix+'-net'
- env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
+ env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly -p=2',GOMAXPROCS='2',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
  go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go');image=json.loads((ROOT/'config/technology/P02-candidates.json').read_text())['images']['valhalla']['platforms']['linux/arm64']
  paths=[Path(__file__),ROOT/'scripts/dev/owned_process.py',ROOT/'go.mod',ROOT/'go.sum',ROOT/'config/technology/P02-candidates.json',ROOT/'tests/fixtures/osm/config.json',ROOT/'experiments/P02/routing/fixtures/network.osm',ROOT/'internal/nativevalhalla/proto-lock.json',ROOT/'internal/nativevalhalla/COPYING']
  paths += [p for f in ['internal','cmd/maps-graph'] for p in (ROOT/f).rglob('*') if p.suffix in {'.go','.sql'}]
@@ -64,7 +64,7 @@ def main():
   wait="import urllib.request,time;\nfor i in range(40):\n try:urllib.request.urlopen('http://"+prefix+"-engine:8002/status',timeout=1).close();break\n except OSError:time.sleep(.2)\nelse:raise RuntimeError('Engine not ready')"
   call('ready',container(prefix+'-ready','128m',network)+[image,'python3','-c',wait])
   call('native',container(prefix+'-test','256m',network)+['--env','MAPS_ROAD_NATIVE_FIXTURE=owned-disposable','--env','MAPS_ENGINE_URL=http://'+prefix+'-engine:8002','--mount','type=bind,src='+str(work)+',dst=/fixtures,readonly','--mount','type=bind,src='+str(results)+',dst=/results',image,'/fixtures/roadnative.test','-test.v','-test.run','^TestNativeRoadBridge$','-test.timeout','50s'],timeout=65)
-  if not all((results/n).is_file() for n in ['paths.json','catalog.json','breadth.json','breadth-topology.json']):raise ValueError('Missing native bridge artifacts')
+  if not all((results/n).is_file() for n in ['paths.json','catalog.json','breadth.json','breadth-topology.json','crossing.json']):raise ValueError('Missing native bridge artifacts')
   d['runtime_directory']=str(work.relative_to(ROOT));d['candidate_files_sha256']={str(p.relative_to(work)):sha(p) for p in work.rglob('*') if p.is_file()}
   d['status']='passed'
  except Exception as e:d['errors'].append(type(e).__name__+': '+str(e));d['status']='failed'

@@ -39,15 +39,15 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [ ] `P15-T030` — Final recovery repeats critical journeys with current user edits; execute all variants.
 - [ ] `P15-T031` — PITR lost security updates keep protected serving fenced; execute all variants.
 - [ ] `XC-T002` — Metadata withdrawal across route search and export; execute all variants.
-- [ ] `XC-T003` — Lost mutation response followed by revoked replay; execute all variants.
+- [x] `XC-T003` — Lost mutation response followed by revoked replay; execute all variants.
 - [ ] `XC-T004` — Duplicate and reordered outbox delivery; execute all variants.
 - [x] `XC-T005` — Graph switch between calculation and edge binding; execute all variants.
 - [ ] `XC-T007` — Failed import under live request load; execute all variants.
-- [ ] `XC-T008` — Competing publishers switch one active manifest; execute all variants.
+- [x] `XC-T008` — Competing publishers switch one active manifest; execute all variants.
 - [ ] `XC-T009` — Source rollback during acknowledged user write; execute all variants.
 - [ ] `XC-T010` — Identity key rotation with independent public reads; execute all variants.
-- [ ] `XC-T012` — Cache stampede while database capacity is reduced; execute all variants.
-- [ ] `XC-T014` — Old browser assets survive a new release; execute all variants.
+- [x] `XC-T012` — Cache stampede while database capacity is reduced; execute all variants.
+- [x] `XC-T014` — Old browser assets survive a new release; execute all variants.
 - [x] `XC-T018` — Required control dependency fails before pathfinding; execute all variants.
 - [x] `XC-T019` — Clock shift and timezone at control validity boundary; execute all variants.
 - [ ] `XC-T020` — Restore user state with identity and graph compatibility; execute all variants.

@@ -124,7 +124,7 @@ def main():
         for src,dst in [(runtime/'postal.test','/postal.test'),(private,'/secrets'),(fixtures,'/fixtures')]:args+=['--mount','type=bind,src='+str(src)+',dst='+dst+',readonly']
         args+=['--mount','type=bind,src='+str(results)+',dst=/results']
         call('native-integration',args+[image,'/postal.test','-test.v','-test.run','^TestNativePostalAPI$','-test.timeout','180s'],timeout=200)
-        cases=['W03WarmColdCacheDownAndPoisonFallback','W03InlinePagesCornersAndSummaryBudget','W03CursorValidationAndReleaseMismatchOnWarmCache','W03ConditionalCanonicalGeometry','W03PageCountVertexAndOutputLimits','W03DatabaseFailureIsNotCachedEmptyAndRecovery','W03ConcurrentServingSwitchPinsCompletePair']
+        cases=['W03ColdBurstReducedDatabaseCapacityAndRecovery','W03WarmColdCacheDownAndPoisonFallback','W03InlinePagesCornersAndSummaryBudget','W03CursorValidationAndReleaseMismatchOnWarmCache','W03ConditionalCanonicalGeometry','W03PageCountVertexAndOutputLimits','W03DatabaseFailureIsNotCachedEmptyAndRecovery','W03ConcurrentServingSwitchPinsCompletePair']
         prior_cases=['KnownCodeOfficesAndProvenance','MalformedVersusUnknownAndDirectoryCompleteness','MissingIncompleteAndCompleteEmptyAreDistinct','CanonicalPartsHolesAndPrecision','PointInteriorSharedEdgeHoleIslandAndCoverage','ReleaseGatesAndDependenciesFailClosed','ReadRoleCannotWritePublishOrReadPrivateSources','InclusiveOfficeLimitAndCancellation','PinnedReadSnapshotAndCandidatePreservation']
         output=(run/'native-integration.stdout').read_text()
         if any('--- PASS: TestNativePostalAPI/'+c+' (' not in output for c in cases+prior_cases):raise ValueError('incomplete native cases')

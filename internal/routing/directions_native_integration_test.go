@@ -15,6 +15,7 @@ import (
 	"mapsservice.local/maps/internal/platform/httpapi"
 	"mapsservice.local/maps/internal/platform/server"
 	"mapsservice.local/maps/internal/routinggraph"
+	"math"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -333,10 +334,54 @@ func TestNativeDirections(t *testing.T) {
 		if unavailable.Error.Code != "CAPABILITY_UNAVAILABLE" {
 			t.Fatal(unavailable)
 		}
-		request(t, []routinggraph.Point{{Lon: 77.592, Lat: 12.97}, {Lon: 77.592, Lat: 12.97}}, "car", 422)
-		request(t, []routinggraph.Point{{Lon: 77.592, Lat: 12.97}, {Lon: 77.59201, Lat: 12.97}}, "car", 422)
-		request(t, []routinggraph.Point{{Lon: 77.59201, Lat: 12.97}, {Lon: 77.592, Lat: 12.97}}, "car", 422)
-		request(t, []routinggraph.Point{{Lon: 77.5925, Lat: 12.97}, {Lon: 77.592, Lat: 12.97}}, "car", 422)
+
+		shortRows := []map[string]any{}
+		// Independent authored straight-road pairs. Error classifications are
+		// fixed by the documented contract; NO_ROUTE cannot mask verification.
+		for _, fixture := range []struct {
+			name   string
+			points []routinggraph.Point
+			code   string
+		}{
+			{"identical", []routinggraph.Point{{Lon: 77.592, Lat: 12.97}, {Lon: 77.592, Lat: 12.97}}, "IDENTICAL_LOCATIONS"},
+			{"sub_five_metres_forward", []routinggraph.Point{{Lon: 77.592, Lat: 12.97}, {Lon: 77.59201, Lat: 12.97}}, "LOCATIONS_TOO_CLOSE"},
+			{"sub_five_metres_reverse", []routinggraph.Point{{Lon: 77.59201, Lat: 12.97}, {Lon: 77.592, Lat: 12.97}}, "LOCATIONS_TOO_CLOSE"},
+			{"short_reverse_native_verification", []routinggraph.Point{{Lon: 77.5925, Lat: 12.97}, {Lon: 77.592, Lat: 12.97}}, "PATH_VERIFICATION_UNAVAILABLE"},
+		} {
+			request(t, fixture.points, "car", 422)
+			row := rows[len(rows)-1]
+			var failure httpapi.ErrorEnvelope
+			if json.Unmarshal(row["body"].(json.RawMessage), &failure) != nil || failure.Error.Code != fixture.code {
+				t.Fatal("short endpoint classification", fixture.name, failure)
+			}
+			shortRows = append(shortRows, map[string]any{"case": fixture.name, "expected_code": fixture.code, "observed": row})
+		}
+		// ~10.85m is below the50m native snap radius but above the documented
+		//5m exclusion. The independent bound prevents a long detour success.
+		points := []routinggraph.Point{{Lon: 77.592, Lat: 12.97}, {Lon: 77.5921, Lat: 12.97}}
+		minimal := request(t, points, "car", 200)
+		for _, route := range minimal.Routes {
+			if math.IsNaN(route.Distance) || math.IsInf(route.Distance, 0) || route.Distance < 9 || route.Distance > 13 || math.IsNaN(route.Duration) || math.IsInf(route.Duration, 0) || route.Duration < 0 || route.Duration > 30 || len(route.Legs) != 1 || len(route.EdgeWalks) != 1 {
+				t.Fatal("minimal-route metric/path oracle", route)
+			}
+			for _, point := range route.Legs[0].Geometry {
+				if math.Abs(point[1]-12.97) > 0.000002 || point[0] < 77.591998 || point[0] > 77.592102 {
+					t.Fatal("short route detoured off authored interval", point)
+				}
+			}
+		}
+		if len(minimal.Routes) != 1 {
+			t.Fatal("short forward path choices", len(minimal.Routes))
+		}
+		shortRows = append(shortRows, map[string]any{"case": "sub_snap_radius_minimal_forward", "independent_distance_m_min": 9, "independent_distance_m_max": 13, "observed": rows[len(rows)-1]})
+		data, err := json.MarshalIndent(shortRows, "", "  ")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err = os.WriteFile("/results/short-route-results.json", data, 0600); err != nil {
+			t.Fatal(err)
+		}
+
 		request(t, []routinggraph.Point{{Lon: 0, Lat: 0}, {Lon: 77.592, Lat: 12.97}}, "car", 422)
 	})
 	t.Run("NativeTimeoutEngineStopAndRecovery", func(t *testing.T) {
@@ -382,6 +427,9 @@ func TestNativeDirections(t *testing.T) {
 		request(t, points, "car", 200)
 	})
 	t.Run("LiveNativeSelectionSaveHTTPAndNameOnlyEdit", func(t *testing.T) {
+		enrichment.verifyAreaIsolation(t, ctx, admin, db, release, func() DirectionSet {
+			return request(t, []routinggraph.Point{{Lon: 77.602, Lat: 13.11}, {Lon: 77.638, Lat: 13.11}}, "car", 200)
+		})
 		set := request(t, []routinggraph.Point{{Lon: 77.602, Lat: 13.11}, {Lon: 77.638, Lat: 13.11}}, "car", 200)
 		enrichment.verify(t, ctx, set)
 		saved.verify(t, ctx, set)

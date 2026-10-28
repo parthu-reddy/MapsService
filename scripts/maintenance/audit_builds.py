@@ -28,7 +28,13 @@ def main():
     prior={}
     for receipt in (ROOT/'evidence/maintenance/build-reclaim-runs').glob('*/files.jsonl'):
         for line in receipt.read_text().splitlines():
-            row=json.loads(line);prior[row['path']]=row['sha256']
+            row=json.loads(line)
+            # A committed clone shares storage with its source too. Without
+            # remembering both, the original source plus one retained target
+            # form the same duplicate group on every subsequent audit.
+            for key in ('path','source'):
+                name=row.get(key)
+                if isinstance(name,str):prior[name]=row['sha256']
     # Already cloned immutable paths need not be replaced again. Include one
     # existing representative per prior digest to match newly generated copies.
     representatives={}

@@ -223,7 +223,7 @@ browser/product/source and all original procedures below remain open.
 <a id="p13-t002"></a>
 ### P13-T002 — Incompatible postal and adjacency cannot activate
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P13. **Work:** P13-W01. **Coverage:** R03, R07, R09, R32, U14, U16, U20, U48.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P13/scenarios/P13-T002/manifest.json). **Category:** negative. **Stable milestone:** P13. **Work:** P13-W01. **Coverage:** R03, R07, R09, R32, U14, U16, U20, U48.
 
 **Preconditions**
 
@@ -246,7 +246,7 @@ browser/product/source and all original procedures below remain open.
 <a id="p13-t003"></a>
 ### P13-T003 — Style tile schema glyph and sprite compatibility
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P13. **Work:** P13-W01, P13-W03. **Coverage:** R04, R05, R32, R33, U05, U06, U10, U48.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P13/scenarios/P13-T003/manifest.json). **Category:** compatibility. **Stable milestone:** P13. **Work:** P13-W01, P13-W03. **Coverage:** R04, R05, R32, R33, U05, U06, U10, U48.
 
 **Preconditions**
 
@@ -292,7 +292,7 @@ browser/product/source and all original procedures below remain open.
 <a id="p13-t005"></a>
 ### P13-T005 — Atomic active pointer never exposes partial release
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P13. **Work:** P13-W01, P13-W06. **Coverage:** R23, R25, R32, U46, U47, U48.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P13/scenarios/P13-T005/manifest.json). **Category:** concurrency. **Stable milestone:** P13. **Work:** P13-W01, P13-W06. **Coverage:** R23, R25, R32, U46, U47, U48.
 
 **Preconditions**
 
@@ -338,7 +338,7 @@ browser/product/source and all original procedures below remain open.
 <a id="p13-t007"></a>
 ### P13-T007 — Malformed changed upstream source remains quarantined
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P13. **Work:** P13-W02. **Coverage:** R03, R32, U14, U46, U48.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P13/scenarios/P13-T007/manifest.json). **Category:** data_quality. **Stable milestone:** P13. **Work:** P13-W02. **Coverage:** R03, R32, U14, U46, U48.
 
 **Preconditions**
 
@@ -384,7 +384,7 @@ browser/product/source and all original procedures below remain open.
 <a id="p13-t009"></a>
 ### P13-T009 — Source count and geographic changes require explanation
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P13. **Work:** P13-W02. **Coverage:** R02, R03, R32, U02, U14, U48.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P13/scenarios/P13-T009/manifest.json). **Category:** data_quality. **Stable milestone:** P13. **Work:** P13-W02. **Coverage:** R02, R03, R32, U02, U14, U48.
 
 **Preconditions**
 
@@ -407,7 +407,7 @@ browser/product/source and all original procedures below remain open.
 <a id="p13-t010"></a>
 ### P13-T010 — Interrupted build resumes only its inactive staging
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P13. **Work:** P13-W02. **Coverage:** R03, R24, R25, R32, U46, U47, U48.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P13/scenarios/P13-T010/manifest.json). **Category:** recovery. **Stable milestone:** P13. **Work:** P13-W02. **Coverage:** R03, R24, R25, R32, U46, U47, U48.
 
 **Preconditions**
 
@@ -477,7 +477,7 @@ browser/product/source and all original procedures below remain open.
 <a id="p13-t013"></a>
 ### P13-T013 — Old browser sessions retain versioned map assets
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P13. **Work:** P13-W03. **Coverage:** R04, R05, R32, R33, U05, U10, U48.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P13/scenarios/P13-T013/manifest.json). **Category:** compatibility. **Stable milestone:** P13. **Work:** P13-W03. **Coverage:** R04, R05, R32, R33, U05, U10, U48.
 
 **Preconditions**
 
@@ -958,3 +958,6 @@ cancellation. All eight browser executions pass without skipped/flaky checks.
 The earlier 90-second setup failure remains retained separately. Complete
 deployed/private/backfill/physical-retention/operator/source/device/full-original
 and production acceptance remain open.
+
+
+28October2026 configured-file supporting verification: evidence/P13/releases-native/20261028T042300.894055Z/report.json (18mandatory inventories, actual CLI and database/process restart) and evidence/P03/ci-runs/20261028T042342.731871Z/report.json (13gates) pass. The optional inventory retains every configured file, does not decode or admit new native bundles, and does not authorize deletion. The first capacity-oracle failure041942 is retained. P13-T026, effective deployed capacity and full W06/whole-unit acceptance remain unfinished.

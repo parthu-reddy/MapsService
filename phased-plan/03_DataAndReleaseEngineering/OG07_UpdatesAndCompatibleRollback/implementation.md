@@ -2338,3 +2338,88 @@ See `evidence/acceptance/session/20261027T093122.960964Z/wave-19-graph-clock-pre
 
 ### Graph and adjacent-clock wave result — 27 October2026
 Graph native154337 passes all18 groups plus actual database/process restart. An actual SQL G2 activation between G1 native calculation and exact extraction retains the G1 path; the G2 bridge refuses the old proof and new G2 spans differ. The separately authored reused-number catalogue actually activates; wrong-road acceptance refuses, old binding becomes review_required and public enrichment on the new physical road has zero old records. Current proof: `evidence/P13/rebinding-native/20261027T154337.809067Z/report.json`. Typed controls154451 retain26 prior native effects and add3 adjacent-window effects, all29 pass; a committed withdrawal separates frozen before/boundary acceptances, offset canonicalizes, accepted bytes stay identical and current epoch advances. Current proof: `evidence/P10/typed-control-runs/20261027T154451.223623Z/report.json`. Logical clock fixture instants and actual separate expiry are distinguished from host/NTP faults. All source/Java/operator/whole-unit/production gates remain open.
+
+
+### Final16 shared-wave preflight — 27 October2026
+Read current common pitfalls/owning plans and existing native tests; see `evidence/acceptance/session/20261027T093122.960964Z/wave-20-final16-preflight.json` for assertion mapping, commands, runtime and scope. Extend the existing groups and reuse full immutable input closures. CP-001/002/005/006/007/013/017/018/019/022/023/024/025/026/033/036 apply as relevant. Java/source/operator and full original/whole-unit/production gates remain separate.
+
+
+### Remaining-item wave result — 28 October2026
+Release192140 passes native topology/concurrency/interruption and actual database/process restart. B1 shared edge measures1000–1200m; B2 separated polygons measure0. Exact actual PostGIS payload hashes feed the synthetic manifest registry; incompatible B2+A1 refuses and current matching review gates remain. Distinct publishers race while independent readers retain complete21-component manifests. A real trigger holds publication before commit; eight MVCC reads verify all scoped service references and termination leaves pointer/journal/outbox counts exact. First192014 is retained: negative fixtures used obsolete descriptor hashes, and source changes overlapped its input window. The passing run freezes source and retains every original gate. Native-all-service/product/Java/source/operator/production/whole-unit acceptance remains open.
+
+
+### Browser closeout preflight — 28 October2026
+See `evidence/acceptance/session/20261027T093122.960964Z/wave-20-browser-closeout-preflight.json`. Existing suites are extended for distinct retained-asset, actual process restart and independent-origin semantic compatibility risks. Reuse exact075945 archive and verified retained font/sprite bytes. First192434 and passing192550 remain separate. Applicable CP-006/013/014/018/026/033. Java/source/operator/full-unit/production gates remain open.
+
+
+### 28 October2026 —100 target browser closeout
+Standalone193305 root and193404 subpath each pass the full10-cell five-profile pin/expiry inventory. Both old/new sessions pan, zoom and switch style; independent map pixels, changed label schema, real retained local glyph/sprite URLs/bytes, uncached area2, exact conditionals, raw credential-free ingress and explicit expired reload pass. First192434 relative-URL refusal remains; absolute normalization preserves strict release prefix/omit credentials. P13-T013/XC-T014 record these synthetic-source fixture procedures only. CP-006/013/014/018/026/033 apply. Full source/command/artifact/reviewer records: `evidence/acceptance/session/20261027T093122.960964Z`. No Java/source/India/operator/physical/whole-unit/production promotion.
+
+
+### Remaining168 implementation preflight — 28 October 2026
+
+Read current owner plan/checklist/validation, exact original dependencies, OG01 actual lessons and shared CP-001/002/006/009/013/018/023/033/036. The optimized delivery plan is docs/development/REMAINING-168-PLAN.md; exact coverage/reuse and run selection are in evidence/acceptance/session/20261027T205003.194144Z/gc-preflight.json. Add only the missing bounded generated-payload collection primitive, extending the existing native release fixture. All registered descriptor payloads remain protected conservatively, including candidate/active/prior/rejected sets; no native bundle, original upload, user record or public handler is removed. Full P13-T026 remains open for complete physical bundle reference accounting/deployed policy. One owning native/race/schema/restart run follows the grouped change; no browser rerun is justified by an unmounted file operation.
+
+
+### Generated payload collection result — 28 October 2026
+
+Implemented the marked, bounded engineering payload-cache collector over a complete registry snapshot. Every registered descriptor/payload remains protected, including all historical/candidate/rejected objects. It uses an operator connection without widening domain grants, validates the entire file inventory before deletion, bounds cutoff/count/bytes and emits safe run/stage/cause/duration diagnostics. No native bundle, original source, user row, public endpoint or scheduled task changes. Details: docs/development/GENERATED-RELEASE-GC.md. Current passing native proof: evidence/P13/releases-native/20261027T210200.435715Z/report.json; all17 required inventories, owning unit race checks, schema verification, actual database/process restart and pre-existing container preservation pass. Runtime22.341 seconds. Three earlier attempts remain retained:205804 (read-only TempDir),205954 (domain table-lock denial),210105 (filesystem timestamp precision). CP-013/015/002 entries record the corrections; none relaxes product permissions or retention. Full P13-T026 stays unchecked: native bundle/shared-reference accounting and deployed policy remain. This is zero newly completed original scenarios;339/507 passed and168 unfinished.
+
+###28October2026 — user-selected rollback retention and reference inventory
+
+User explicitly selected1day/1previous release set; active and in-use releases
+always remain protected. Exact policy/hash is in config/operator/release-retention.v1.json
+and the current delivery continuation. HR marks provided separately from native/
+deployed validation and production deletion. Read owning plan/checklist/P13-T026,
+exact W06 dependencies, current CP001/002/006/015/017/018/022/023/033/036 and OG01
+lessons. Existing generated-cache collection protects all registered hashes;
+existing durable retention and pool drain own session/in-flight safety. Reuse
+the publication journal parser/fence, extending the existing native suite with
+one distinct minimum-prior/shared-component read inventory. Frozen one-day
+cutoff equality and unique prior ordering use independent fixture timestamps.
+No unchanged browser run. Expected native campaign40s. Full native ownership/
+saved-reference/drain/storage collection remains separate; this inventory does
+not authorize filesystem deletion or close P13-T026. Java unchanged.
+
+First development builds retained an unused pgx/access import; ordinary compilation and the tagged native compiler refused them before execution. Fixed imports and the intended explicit blocked-publisher ErrUnavailable assertion. Native `evidence/P13/releases-native/20261028T033858.579157Z/report.json` then refused the auxiliary expected21component count: the existing fixture contains three source families (63descriptors). Inventory correctly retained all families. Correct the oracle to independently aggregate persisted descriptor IDs and require the exact21shared baseline descriptors plus all5expected set references; no current-set-only filtering or weakened shared-reference checks. First attempts retained.
+
+Final current18-inventory reference-plan/session/native suite: `evidence/P13/releases-native/20261028T034358.195325Z/report.json` passes in19.328s, including actual database/process restart and owned cleanup. Shared parser preserves old-session expiry; minimum rollback storage does not renew a browser session. Rejected/changed generations cannot displace the last-good prior, and missing rollback capacity is explicit. Native files/user rows are untouched; P13-T026 remains unfinished pending complete native ownership/saved/session/drain/storage collection. No new scenario receipt or production claim.
+
+Operator invocation follow-up: reuse existing maps-db private DSN/TLS and signal handling, release strict JSON decoder and the same18-case native fixture. Add an inspect-only retention action with exact policy SHA256 and explicit synthetic acknowledgement; no delete flag/service/production path. Extend existing CLI admission tests for strict policy/acknowledgement/no-leak failures and the same native inventory subcase for real command/result comparison and refusal/no effects. Estimated additional native campaign40s; shared CI follows grouped changes. No browser/source/Java change.
+
+Final inspect-only command campaign: evidence/P13/releases-native/20261028T035809.774243Z/report.json passes all18mandatory inventories, actual CLI/native reference equality, hash/acknowledgement refusal with unchanged persisted rows, previous role/publication/GC contracts and database/process restart in18.975s. Shared13-gate CI: evidence/P03/ci-runs/20261028T035852.840275Z/report.json. Preserve CLI first-unit failure (canonical path fixture), native035728tagged compile failure (SQL helper exec shadows os/exec; use explicit import alias), all previous attempts and final retries. No assertion, source guard, product timeout or grant weakened. Full physical GC and P13-T026 remain unfinished;0new original scenarios.
+
+
+###28October2026 — configured native-file inventory preflight
+
+Continue P13-T026 from the18-case inspect-only retention checkpoint. Read the owner plan/checklist/validation, W06 exact dependencies, OG01 lessons and CP001/002/006/007/009/013/015/017/018/023/033/036. Assertion-to-current-test review and estimated campaign budgets: evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T041537.275051Z/preflight.json. Extend the existing Config/retention CLI and its native fixture; add a distinct physical inventory contract test for shared roles/bundles, complete bounded trees, hashes, secret-overlap/link refusal and measured capacity. Group edits before one native/CI/final campaign. Preserve all existing18native inventories and restart. No browser rerun is justified by an unmounted read-only operator path. Configured files always remain protected; saved/session/runtime/source ownership and atomic file-retirement remain separate, so P13-T026 stays unfinished. No Java change.
+
+Source review caught a file-role path being traversed as a directory, which could
+include protected siblings. Require regular-file type before traversal and keep
+the new explicit file-role/private-directory refusal in the existing inventory
+fault test. Shared-path reuse now rechecks identity/size/mode/time, and root
+identity is checked after inspection. These are pre-release source corrections,
+not observed production effects. First native attempt041942 failed the fixed
+1TiB insufficient-storage test because the shared filesystem reported3TB; CP009
+records the exact distinction and correction. No deletion or grant is enabled.
+
+Verified current configured-file inventory: evidence/P13/releases-native/20261028T042300.894055Z/report.json passes18mandatory release inventories, actual optional CLI and database/process restart in21.055s. Shared13-gate CI evidence/P03/ci-runs/20261028T042342.731871Z/report.json passes all three new inventory contract methods and existing tests. 1242 current input/artifact hashes match. Intermediate passing runs preceded additional root-role/exact-reference/capacity-classification assertions; each retains its own source closure. No browser source changed or new browser pass claimed. CP041 now records the source-review role correction. Final source/evidence/plan/contract/cleanup integrity is linked by the delivery handoff. P13-T026 remains incomplete; exclusive ownership, external/unconfigured/source/saved/session/in-flight references, atomic runtime/file retirement and effective deployed storage remain. No Java change or whole-unit lesson file.
+
+
+###28October2026 — completed native-builder ownership preflight
+
+Read COMMON-PITFALLS and current OG07 plan/checklist/validation, existing builder output/checkpoint/policy source and OG01 prerequisite lessons. Applicable CP001/002/006/013/018/023/033/036/041. Exact coverage/reuse/selection: evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T044913.887822Z/completed-native-output-preflight.json. Verify actual sealed builder outputs with the existing worker lock, manifest/policy/current-checkpoint bindings and complete file hashes. Reuse native kill/resume/retry/corruption fixture and extend its actual CLI inspection; no source reparsing or native rebuild solely for read-only inspection. Full reader drain/shared saved/session/source references and deployed storage/collection remain separate; no deletion or P13-T026 pass is implied.
+
+## 28 October 2026 — completed native output inspection result
+
+`python3 scripts/implementation/probe_engine_jobs.py` passes all10owning native
+groups at `evidence/P04/engine-job-runs/20261028T054701.840141Z/report.json` in
+33.49seconds. The new CLI checks the exact immutable manifest/policy/checkpoint
+and every completed native file under the existing worker lock; actual completed
+native output, wrong-manifest refusal and unchanged hashes/mtimes/history pass.
+All52current inputs and216artifacts were independently rehashed with zero drift.
+The reused kill/resume/corruption/native-route/tmpfs-exhaustion checks remain.
+No source is reparsed, native binary executed by inspection, completion rewritten
+or file removed. Worker locking does not prove runtime-reader drain. Complete
+serving-bundle ownership/shared references/atomic retirement and deployed reserve
+remain open; P13-T026 is not passed. CP006/018/023/033/036/041 apply.

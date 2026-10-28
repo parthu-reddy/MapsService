@@ -10,6 +10,8 @@ import secrets
 import subprocess
 import sys
 import zipfile
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"scripts/dev"))
+from owned_process import run as owned_run, install_cancellation
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools'))
@@ -25,7 +27,7 @@ def main():
     run.mkdir(parents=True);private.mkdir(parents=True,mode=0o700);fixtures.mkdir()
     project='maps-quality-'+secrets.token_hex(5);client=project+'-client'
     passwords={k:secrets.token_hex(32) for k in ['operator','ingest']}
-    env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly',
+    env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS='2',GOFLAGS='-mod=readonly -p=2',
              GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
     for k in list(env):
         if k.startswith(('MAPS_','COMPOSE_')):env.pop(k)
@@ -36,13 +38,20 @@ def main():
     for d in ['internal/ingestion','internal/platform/database','internal/quality','cmd/maps-quality']:
         paths += [p for p in (ROOT/d).rglob('*') if p.suffix in {'.go','.sql'}]
     paths += [ROOT/'docs/development/QUALITY.md', ROOT/'experiments/P02/topology/requirements-oracle.lock', *list((ROOT/'tests/fixtures/quality').glob('*'))]
+    paths += [ROOT/'scripts/dev/owned_process.py']
+    sys.path.insert(0,str(ROOT/'scripts/testing'))
+    from go_closure import project_inputs
+    paths=sorted(set(paths+project_inputs(ROOT,go,env,['./internal/quality','./cmd/maps-quality'],report)))
     report['inputs_sha256']={str(p.relative_to(ROOT)):sha(p) for p in paths}
+    for n in report['inputs_sha256']:
+        target=run/'inputs'/(n+'.snapshot');target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes((ROOT/n).read_bytes())
+    install_cancellation()
     sources={p:sha(ROOT/p) for p in ['Self-Hosted Maps Server Prompt.md','maps-deep-research-report.md']}
     started=client_started=False
     def call(name,args,required=True,timeout=120,custom_env=None):
         start=datetime.datetime.now(datetime.timezone.utc).isoformat()
         try:
-            p=subprocess.run(args,cwd=ROOT,env=custom_env or env,text=True,capture_output=True,timeout=timeout)
+            p=owned_run(args,cwd=ROOT,env=custom_env or env,timeout=timeout)
             out,err,code=p.stdout,p.stderr,p.returncode
         except subprocess.TimeoutExpired as e:
             out=e.stdout or '';out=out.decode() if isinstance(out,bytes) else out
@@ -75,6 +84,10 @@ def main():
         report['oracle_generator_source_sha256']=sha(ROOT/'tests/fixtures/quality/generate_oracles.py')
         oracle=json.loads((fixtures/'quality/metric-oracles.json').read_text())
         if oracle['oracle_source_sha256']!=report['oracle_generator_source_sha256']:raise ValueError('stale independent metric oracle')
+        same_count=json.loads((fixtures/'quality/baseline.json').read_text())
+        replacement=same_count['features'][0];replacement['properties']['source_feature_id']='unreviewed-replacement';replacement['properties']['review_stratum']='unreviewed';replacement['properties']['state_id']='s-new'
+        replacement['geometry']['coordinates']=[[[90,10],[90.01,10],[90.01,10.01],[90,10.01],[90,10]]]
+        (fixtures/'quality/equal-count-drift.json').write_text(json.dumps(same_count)+'\n')
         for path in sorted((fixtures/'quality').glob('*.json')):
             if path.name=='metric-oracles.json':continue
             metadata=dict(source_id='quality-'+path.stem,synthetic=True,crs_declared='EPSG:4326')

@@ -235,6 +235,15 @@ exit "$result"
         _,argv=worker('retry',extra=['--resume']);call('retry',argv)
         if any((sha(jobs/n),(jobs/n).stat().st_mtime_ns)!=v for n,v in complete.items()) or len(complete)!=sum(1 for p in (jobs/release).rglob('*') if p.is_file()):raise ValueError('completed retry changed accepted bytes/history')
         report['cases_passed'].append('durable_build_reuse_and_exact_completed_retry_no_clobber')
+        expected_build=sha(jobs/release/'build.json')
+        _,argv=worker('completed-inspection',extra=['--inspect-completed',expected_build]);inspected,_=call('completed-inspection',argv)
+        inspect_result=json.loads(inspected)['result']
+        if inspect_result['status']!='inspected' or inspect_result['build_manifest_sha256']!=expected_build or inspect_result['deletion_authorized'] or inspect_result['manifest']!=json.loads((jobs/release/'build.json').read_text()):raise ValueError('completed native inspection differs from independent sealed manifest')
+        if any((sha(jobs/n),(jobs/n).stat().st_mtime_ns)!=v for n,v in complete.items()) or len(complete)!=sum(1 for p in (jobs/release).rglob('*') if p.is_file()):raise ValueError('completed inspection changed payload/history')
+        _,argv=worker('inspection-wrong-manifest',extra=['--inspect-completed','0'*64]);bad_inspection,_=call('inspection-wrong-manifest',argv,expected=1)
+        if json.loads(bad_inspection)['code']!='ENGINE_OUTPUT_CORRUPT':raise ValueError('inspection accepted wrong manifest')
+        report['cases_passed'].append('exact_completed_native_manifest_policy_checkpoint_and_files_inspection_no_effect')
+
         for name,policy_name,want,extra in [('policy-drift','changed-policy.json','ENGINE_JOB_IDENTITY_CONFLICT',['--resume']),('engine-drift','bad-engine.json','ENGINE_IDENTITY_MISMATCH',['--resume']),('no-clobber','policy.json','JOB_OUTPUT_CONFLICT',[])]:
             _,argv=worker(name,policy=policy_name,extra=extra);raw,_=call(name,argv,expected=1)
             if json.loads(raw)['code']!=want:raise ValueError(name+' wrong refusal')

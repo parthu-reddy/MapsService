@@ -1,6 +1,6 @@
 # OG28 — Detailed validation
 
-**Execution status:** not run. All outcomes are expected future assertions.
+**Execution status:** P14-T001 passes within its declared procedure. Only the benchmark-contract procedure has passed. Rated load, tuning, soak, device/network performance and capacity/operator work remain unstarted.
 
 ## Shared fixture and evidence requirements
 

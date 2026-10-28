@@ -25,6 +25,23 @@ export function roadPage(v:any):{items:{id:string;label:string}[];next_after?:st
 export function fraction(text:string){if(!/^(?:0|[1-9][0-9]?|100)(?:\.[0-9]{1,4})?$/.test(text))throw Error('Use a percentage from 0 to 100 with up to four decimal places.');const [a,b='']=text.split('.');const n=Number(a)*10000+Number(b.padEnd(4,'0'));if(n>1000000)throw Error('Percentage exceeds 100.');return n;}
 export function percent(n:number){return String(n/10000);}
 function distance(a:Point,b:Point){const rad=Math.PI/180,x=(b[1]-a[1])*rad,y=(b[0]-a[0])*rad,h=Math.sin(x/2)**2+Math.cos(a[1]*rad)*Math.cos(b[1]*rad)*Math.sin(y/2)**2;return 6371008.8*2*Math.asin(Math.sqrt(Math.min(1,h)));}
+// The caller has already selected this exact graph edge. This projects only
+// onto its shape; it never selects or associates a nearby road or another level.
+export function clickedFraction(e:Edge,p:Point):number{
+ if(!edge(e)||!point(p))throw Error('Invalid road point.');
+ const shape=e.shape??e.geometry,lengths=shape.slice(1).map((b,i)=>distance(shape[i],b)),total=lengths.reduce((a,b)=>a+b,0);
+ let passed=0,best=Infinity,fraction=0;const scale=Math.cos(p[1]*Math.PI/180);
+ for(let i=0;i<lengths.length;i++){
+  const a=shape[i],b=shape[i+1],dx=(b[0]-a[0])*scale,dy=b[1]-a[1],square=dx*dx+dy*dy;
+  if(square===0)continue;
+  const k=Math.max(0,Math.min(1,((p[0]-a[0])*scale*dx+(p[1]-a[1])*dy)/square));
+  const q:Point=[a[0]+k*(b[0]-a[0]),a[1]+k*(b[1]-a[1])],offset=distance(p,q);
+  if(offset<best){best=offset;fraction=(passed+k*lengths[i])/total;}
+  passed+=lengths[i];
+ }
+ if(!Number.isFinite(fraction)||best>50)throw Error('Choose a point within 50 metres of the loaded road feature.');
+ return Math.max(0,Math.min(1000000,Math.round(fraction*1000000)));
+}
 export function at(e:Edge,n:number):Point{const p=e.shape??e.geometry;if(n===0)return p[0];if(n===1000000)return p.at(-1)!;const lengths=p.slice(1).map((b,i)=>distance(p[i],b));let left=n/1000000*lengths.reduce((a,b)=>a+b,0);for(let i=0;i<lengths.length;i++){if(left<=lengths[i]||i===lengths.length-1){const k=left/lengths[i];return [p[i][0]+k*(p[i+1][0]-p[i][0]),p[i][1]+k*(p[i+1][1]-p[i][1])];}left-=lengths[i];}throw Error('Invalid road geometry.');}
 export function clipped(e:Edge,from:number,to:number):Point[]{if(from===to)return [at(e,from)];const p=e.shape??e.geometry,lengths=p.slice(1).map((b,i)=>distance(p[i],b)),total=lengths.reduce((a,b)=>a+b,0);let passed=0;const points:Point[]=[at(e,Math.min(from,to))];for(let i=0;i<lengths.length-1;i++){passed+=lengths[i];const n=passed/total*1000000;if(n>Math.min(from,to)&&n<Math.max(from,to))points.push(p[i+1]);}points.push(at(e,Math.max(from,to)));return from>to?points.reverse():points;}
 export function selection(c:Catalog,spans:Span[],scope:string,direction:string):Selection{

@@ -52,6 +52,15 @@ func runProjectionRevocation(t *testing.T, ctx context.Context, s Store, pool *p
 				t.Fatal(e)
 			}
 			barrier := &projectionBarrier{pool: pool, paused: make(chan struct{}), release: make(chan struct{})}
+			epoch := func() int64 {
+				t.Helper()
+				var value int64
+				if err := auth.Apply(ctx, a, "read", r.ResourceID, 0, func(_ context.Context, _ pgx.Tx, resource access.Resource) error { value = resource.Epoch; return nil }); err != nil {
+					t.Fatal(err)
+				}
+				return value
+			}
+			beforeEpoch := epoch()
 			guarded := NewStore(barrier)
 			done := make(chan error, 1)
 			called := atomic.Bool{}
@@ -89,6 +98,15 @@ func runProjectionRevocation(t *testing.T, ctx context.Context, s Store, pool *p
 			if called.Load() {
 				t.Fatal("unauthorized/changed snapshot reached road projection")
 			}
+			afterEpoch := epoch()
+			if afterEpoch <= beforeEpoch {
+				t.Fatal("current authorization epoch did not advance")
+			}
+			owner, err := s.Read(ctx, a, r.ResourceID, 0)
+			if err != nil || owner.Path.SHA256() != path.SHA256() {
+				t.Fatal("revocation changed pinned graph/path", err)
+			}
+			t.Logf("projection=%s prior_epoch=%d current_epoch=%d denied_before_projection=true callback_called=false path_sha256=%s prior_delivered_bytes_not_retracted=true", projection, beforeEpoch, afterEpoch, path.SHA256())
 			if pool.Stat().AcquiredConns() != 0 {
 				t.Fatal("projection lease leak")
 			}

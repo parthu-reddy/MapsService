@@ -496,7 +496,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t020"></a>
 ### P09-T020 — Identical and nearby endpoints have explicit semantics
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P09. **Work:** P09-W02, P09-W05. **Coverage:** R16, U33, U34.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P09/scenarios/P09-T020/manifest.json). **Category:** boundary. **Stable milestone:** P09. **Work:** P09-W02, P09-W05. **Coverage:** R16, U33, U34.
 
 **Preconditions**
 

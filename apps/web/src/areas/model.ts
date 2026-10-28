@@ -2,7 +2,7 @@ import type {Polygon,MultiPolygon} from 'geojson';
 import {boundedResponse} from './response';
 export type AreaInput={name:string;address?:Record<string,string|null>|null;category?:string|null;attributes:Record<string,unknown>;geometry:Polygon|MultiPolygon};
 export type Summary={shape_sha256:string;coverage_snapshot:string;source_release:string;coverage_release:string;policy:string;area_m2:number;perimeter_m:number;parts:number;holes:number;vertices:number};
-export type Result={document:AreaInput;metadata_json:string;geometry?:Polygon|MultiPolygon;summary?:Summary;input_sha256?:string;reason?:string};
+export type Result={document:AreaInput;metadata_json:string;geometry?:Polygon|MultiPolygon;summary?:Summary;input_sha256?:string;preview_sha256?:string;reason?:string};
 export const IMPORT_BYTES=10000000;
 export const NAME_BYTES=16384;
 export function fitsBytes(text:string,limit:number){return text.length<=limit&&new TextEncoder().encode(text).byteLength<=limit;}
@@ -13,7 +13,7 @@ export function checkResult(kind:'import'|'validate'|'repair',result:any):Result
   const s=result.summary,g=result.geometry;
   if(!s||!g||g.type!==result.document.geometry.type||JSON.stringify(g.coordinates)!==JSON.stringify(result.document.geometry.coordinates)||!/^sha256:[a-f0-9]{64}$/.test(s.shape_sha256)||!/^sha256:[a-f0-9]{64}$/.test(s.coverage_snapshot)||!['area_m2','perimeter_m'].every(k=>typeof s[k]==='number'&&Number.isFinite(s[k])&&s[k]>0)||!['parts','holes','vertices'].every(k=>Number.isSafeInteger(s[k])&&s[k]>=0))throw Error('Invalid canonical validation response. Draft retained.');
  }
- if(kind==='repair'&&(!/^[a-f0-9]{64}$/.test(result.input_sha256)||typeof result.reason!=='string'||!result.reason))throw Error('Invalid repair response. Draft retained.');
+ if(kind==='repair'&&(!/^[a-f0-9]{64}$/.test(result.preview_sha256)||!/^[a-f0-9]{64}$/.test(result.input_sha256)||typeof result.reason!=='string'||!result.reason))throw Error('Invalid repair response. Draft retained.');
  return result;
 }
 export async function editorRequest(kind:'import'|'validate'|'repair',body:string,signal:AbortSignal):Promise<Result>{

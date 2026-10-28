@@ -205,18 +205,18 @@ Canonical/final status: execution `native_graph_upgrade` /
 ## Primary scenario execution
 
 - [x] `P13-T001` — Release manifest covers all coupled artefacts; execute all variants.
-- [ ] `P13-T002` — Incompatible postal and adjacency cannot activate; execute all variants.
-- [ ] `P13-T003` — Style tile schema glyph and sprite compatibility; execute all variants.
+- [x] `P13-T002` — Incompatible postal and adjacency cannot activate; execute all variants.
+- [x] `P13-T003` — Style tile schema glyph and sprite compatibility; execute all variants.
 - [x] `P13-T004` — Graph profile bindings and controls share compatible context; execute all variants.
-- [ ] `P13-T005` — Atomic active pointer never exposes partial release; execute all variants.
+- [x] `P13-T005` — Atomic active pointer never exposes partial release; execute all variants.
 - [x] `P13-T006` — Concurrent publisher uses compare-and-swap; execute all variants.
-- [ ] `P13-T007` — Malformed changed upstream source remains quarantined; execute all variants.
+- [x] `P13-T007` — Malformed changed upstream source remains quarantined; execute all variants.
 - [ ] `P13-T008` — Freshness clocks source acquired and active time differ; execute all variants.
-- [ ] `P13-T009` — Source count and geographic changes require explanation; execute all variants.
-- [ ] `P13-T010` — Interrupted build resumes only its inactive staging; execute all variants.
+- [x] `P13-T009` — Source count and geographic changes require explanation; execute all variants.
+- [x] `P13-T010` — Interrupted build resumes only its inactive staging; execute all variants.
 - [ ] `P13-T011` — Build disk memory and worker limits protect serving; execute all variants.
 - [ ] `P13-T012` — Blue green switch drains old graph pool safely; execute all variants.
-- [ ] `P13-T013` — Old browser sessions retain versioned map assets; execute all variants.
+- [x] `P13-T013` — Old browser sessions retain versioned map assets; execute all variants.
 - [ ] `P13-T014` — Client and API compatibility window is enforced; execute all variants.
 - [ ] `P13-T015` — Search POI and map allowed skew is explicit; execute all variants.
 - [x] `P13-T016` — Road split and merge rebind only reviewed associations; execute all variants.
@@ -341,3 +341,26 @@ Final shared/cleanup/canonical integrity is controlled by execution `regional_fu
   subpath; final reports `20261026T120350.346713Z` and `20261026T120821.847431Z`.
 - [ ] Complete original P13-W05 deployed version/schema/backfill/private-product
   and operator matrix after the documented independent operator inputs arrive.
+
+
+## Remaining168 bounded implementation — 28 October 2026
+
+- [x] Implement and verify explicit generated-payload-cache dry-run/orphan collection, conservative registered-reference protection, cutoff/byte bounds, operator-role isolation and safe failure diagnostics. [17-inventory native/restart proof](../../../evidence/P13/releases-native/20261027T210200.435715Z/report.json).
+- Full P13-T026 and P13-W06 remain open for physical native bundle/reference accounting and approved deployed retention; this partial implementation does not complete their original acceptance.
+
+##28October2026 retention policy and reference planning
+
+- [x] Operator provided1day/1previous release set, active/in-use always protected; exact policy receipt and version-matrix candidate updated. Provided is separate from GC/deployment admission.
+- [x] Current durable publication/current-review inventory retains complete shared descriptor families, minimum last-good distinct prior, exact cutoff and missing rollback capacity;18native inventories, existing session expiry/retirement guards and actual restart pass. [Scoped proof](../../../evidence/P13/releases-native/20261028T034358.195325Z/report.json).
+- [ ] Complete native file ownership, saved/session/in-flight reference accounting, safe physical collection/drain and storage-reserve gate. Inventory output alone is not deletion permission; P13-T026 remains open.
+
+
+- [x] Hash-bound inspect-only operator maps-db retention action uses the provided1day/1prior policy, strict unique/full policy fields and existing private DSN/TLS handling; actual native command equality/refusal/restart proof035809passes18required inventories. This does not authorize native deletion or close P13-T026.
+
+
+## Configured native file inventory —28October2026
+
+- [x] Optional hash-bound existing retention CLI inventories all explicit configured inputs with streaming hashes and full shared role/bundle references.
+- [x] Bounded entries/bytes/depth, private overlap/file roles/root/link/cancellation refusals, safe capacity logs, exact readonly file/row preservation and18native/restart plus13CI gates verified; current delivery record links exact evidence.
+- [x] Filesystem availability is labeled separately from effective host/container quota admission.
+- [ ] Exclusive native ownership, unconfigured/external/source/saved/session/in-flight references and atomic runtime/file retirement; full P13-T026/deployed/whole-unit acceptance remains unfinished.

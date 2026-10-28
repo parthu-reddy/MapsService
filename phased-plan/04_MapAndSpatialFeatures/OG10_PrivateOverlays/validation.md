@@ -1,6 +1,6 @@
 # OG10 — Detailed validation
 
-**Execution status:** not run. All outcomes are expected future assertions.
+**Execution status:** independent fixed-principal Maps engineering passes; original full product procedures remain pending the Java/session prerequisite and complete composition. See implementation.md for exact passing and failed evidence.
 
 ## Shared fixture and evidence requirements
 
@@ -10,7 +10,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 
 | Work ID | Required result | Execution |
 |---|---|---|
-| P06-W05 | No cross-user cache leak; saved edits update without full basemap rebuild | Not run |
+| P06-W05 | No cross-user cache leak; saved edits update without full basemap rebuild | Isolated Maps engineering verified; product dependency and full acceptance pending |
 
 ## Primary scenario index
 

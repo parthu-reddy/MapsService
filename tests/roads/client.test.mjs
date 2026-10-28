@@ -1,7 +1,7 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {registerHooks} from 'node:module';
 import './response-capture.test.mjs';
 registerHooks({resolve(s,c,next){return next(c.parentURL?.includes('/roads/')&&s==='../areas/response'?s+'.ts':s,c);}});
-const {fraction,clipped,selection,catalog,snapshot,roadPage}=await import('../../apps/web/src/roads/client.ts');
+const {fraction,clipped,selection,catalog,snapshot,roadPage,clickedFraction}=await import('../../apps/web/src/roads/client.ts');
 const id='12345678-1234-4123-8123-123456789abc',e={edge_id:'18446744073709551615',segment_id:'a',road_id:id,forward:true,carriageway:'north',level:0,node_ids:['a','b'],geometry:[[0,0],[1,1]],shape:[[0,0],[0,1],[1,1]]},c={road_id:id,graph_release:'graph',profile_release:'profile',catalog_sha256:'a'.repeat(64),edges:[e]};
 test('exact decimal percentages reject malformed and out of range tokens',()=>{for(const [input,want]of [['0',0],['0.0001',1],['12.3403',123403],['99.9999',999999],['100',1000000]])assert.equal(fraction(input),want);for(const value of ['-1','1e1','NaN','0.00001','100.0001','01',' 2'])assert.throws(()=>fraction(value));});
 test('curved clipping retains its corner and reversed path order without enlarging point scope',()=>{catalog(c);const p=clipped(e,250000,750000);assert.equal(p.length,3);assert.deepEqual(p[1],[0,1]);assert.ok(p[0][1]>.49&&p[0][1]<.51);assert.ok(p[2][0]>.49&&p[2][0]<.51);assert.deepEqual(clipped(e,750000,250000),p.toReversed());assert.equal(clipped(e,500000,500000).length,1);const v=selection(c,[{edge_id:e.edge_id,from_ppm:123403,to_ppm:873543}],'interval','selected');assert.equal(v.spans[0].edge_id,'18446744073709551615');assert.throws(()=>selection(c,[{edge_id:e.edge_id,from_ppm:750000,to_ppm:250000}],'interval','selected'));assert.throws(()=>catalog({...c,edges:[{...e,edge_id:18446744073709551615}]}));});
@@ -31,4 +31,19 @@ test('closed physical edges preserve full/reverse traversal and distinct point s
  const document_json=JSON.stringify({schema_version:1,graph_release:c.graph_release,profile_release:c.profile_release,catalog_sha256:c.catalog_sha256,state:'matched',selection:full,bindings:full.spans.map(s=>({...s,edge:loop}))}),digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(document_json)),document_sha256=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
  assert.equal((await snapshot({document_json,document_sha256})).binding.bindings.length,2);
  for(const bad of [{...loop,shape:undefined},{...loop,node_ids:['a','b']},{...e,node_ids:['a','a']},{...loop,shape:[[0,0],[0,1],[0,0]]},{...loop,shape:[[0,0],[0,1],[0,0],[0,1],[0,0]]},{...loop,shape:[[0,0],[0,0],[1,1],[0,0]]}])assert.throws(()=>catalog({...lc,edges:[bad]}));
+});
+
+// Distinct interaction contract: choose only a supplied directed graph shape,
+// including its curved interior; a nearby road/level cannot be inferred here.
+test('clicked graph points retain curve fractions and refuse far or malformed positions',()=>{
+ const straight={...e,geometry:[[77.63,12.992],[77.636,12.992]],shape:[[77.63,12.992],[77.636,12.992]]};
+ assert.equal(clickedFraction(straight,[77.634,12.992]),666667);
+ assert.equal(clickedFraction({...straight,forward:false,level:1},[77.634,12.992]),666667);
+ assert.equal(clickedFraction(straight,[77.63,12.992]),0);
+ assert.equal(clickedFraction(straight,[77.636,12.992]),1000000);
+ const curve={...e,geometry:[[77.63,12.99],[77.634,12.994]],shape:[[77.63,12.99],[77.634,12.99],[77.634,12.994]]};
+ const n=clickedFraction(curve,[77.634,12.992]);assert.ok(n>746000&&n<748000);assert.equal(clipped(curve,n,n).length,1);assert.ok(Math.abs(clipped(curve,n,n)[0][1]-12.992)<1e-8);
+ assert.throws(()=>clickedFraction(curve,[77.633,12.992]),/within 50 metres/);
+ assert.throws(()=>clickedFraction(curve,[NaN,12.99]),/Invalid road point/);
+ assert.throws(()=>clickedFraction({...curve,shape:[[77.63,12.99],[77.63,12.99]]},[77.63,12.99]),/Invalid road point/);
 });

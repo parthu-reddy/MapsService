@@ -16,3 +16,12 @@ resources/releases are preserved. No credentials belong in this folder.
 
 - [x] Clarified operator responsibility versus agent preparation: operator chooses intended environment/budgets/retention/support policy; agent assembles build/source/schema hashes, representative fixtures and rollback evidence for review.
 - [ ] Reviewed deployed-version matrix and production publication authority remain open. A temporary public HTTPS device preview does not admit source or production.
+
+
+- [x] Agent prepared the technical version-matrix candidate and rechecked four retained binary/20 browser asset hashes; [candidate](../../../../docs/development/remaining-168/application-version-matrix.candidate.json). This is preparation only.
+- [ ] Completed final integrated/deployed version matrix, workload/retention choices and operator review remain missing; the candidate does not mark these provided or admitted.
+
+- [x] Rollback retention policy provided28October2026: 1day (86400seconds), minimum1previous release set; active/in-use always protected. Exact user-selected policy and receipt are in `config/operator/release-retention.v1.json` and the current continuation. This is provided policy, not native/deployed GC validation or production deletion approval.
+
+- [x] 28 October 2026 user reply recorded: no staging environment is available yet. No upload/copy; SHA-256 not applicable.
+- [ ] `resources/staging-target.md`: missing; deployed load/recovery/version-matrix acceptance remains open. Agent preparation and local Maps checks continue.

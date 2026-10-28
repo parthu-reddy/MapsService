@@ -26,9 +26,10 @@ def main():
     parser.add_argument('--native-bridge',type=Path)
     parser.add_argument('--archive-report',type=Path,help='Explicit hash-checked existing archive passed to the owned browser fixture')
     parser.add_argument('--closed-loop',action='store_true',help='isolated self-authored single closed-edge browser variant; not native geometry proof')
-    parser.add_argument('--browser',action='store_true');parser.add_argument('--base',default='/',choices=['/','/maps-service/']);parser.add_argument('--project',action='append');parser.add_argument('--grep')
+    parser.add_argument('--browser',action='store_true');parser.add_argument('--base',default='/',choices=['/','/maps-service/']);parser.add_argument('--also-base',action='append',choices=['/','/maps-service/']);parser.add_argument('--project',action='append');parser.add_argument('--grep')
     args=parser.parse_args()
     if args.browser and not args.native_bridge:parser.error('--browser requires --native-bridge')
+    if args.also_base and (not args.browser or len(set([args.base,*args.also_base]))!=1+len(args.also_base)):parser.error('--also-base requires a distinct browser hosting path')
     if args.closed_loop and not args.browser:parser.error('--closed-loop requires --browser')
     if args.closed_loop and not args.grep:args.grep='single closed physical edge'
     with socket.socket() as sock:sock.bind(('127.0.0.1',0));browser_port=sock.getsockname()[1]
@@ -45,6 +46,7 @@ def main():
             if not all((bridge/n).is_file() for n in breadth_names):
                 parser.error('native breadth inputs are incomplete')
             bridge_names += breadth_names
+        if (bridge/'crossing.json').is_file():bridge_names.append('crossing.json')
         for n in bridge_names:
             if sha(bridge/n)!=native_report['artifacts_sha256']['results/'+n]:
                 parser.error('native bridge result hash changed')
@@ -78,7 +80,7 @@ def main():
     inputs += [ROOT/'scripts/dev/owned_process.py']
     if bridge:
         inputs += [bridge/n for n in ['catalog.json','paths.json']]+[bridge.parent/'report.json']
-        inputs += [bridge/n for n in ['breadth.json','breadth-topology.json'] if (bridge/n).is_file()]
+        inputs += [bridge/n for n in ['breadth.json','breadth-topology.json','crossing.json'] if (bridge/n).is_file()]
     sys.path.insert(0,str(ROOT/'scripts/testing'))
     from go_closure import project_inputs
     inputs += project_inputs(ROOT,go,env,['./internal/roads','./cmd/maps-db'],report)
@@ -93,7 +95,7 @@ def main():
     results=run/'results';results.mkdir()
     if args.browser:
         report['scope']='Rendered explicit road selection and routing-owned durable storage using exact retained native curved catalogue, fixed principal, pinned browser/asset fixtures. Native authority/strict HTTP, restart and existing road inventories remain integration evidence; identity/source/India/devices/full-original/production remain open.'
-        report['selection']=dict(variant='self_authored_closed_edge' if args.closed_loop else 'retained_native',projects=args.project or [],base=args.base,grep=args.grep,automatic_retries=0)
+        report['selection']=dict(variant='self_authored_closed_edge' if args.closed_loop else 'retained_native',projects=args.project or [],base=args.base,also_base=args.also_base or [],grep=args.grep,automatic_retries=0)
         if args.closed_loop:report['scope']='Rendered self-authored single closed physical edge selection, exact seam/full/reverse scope, real routing-owned durable save/reload and database/process restart. Retained native bridge and other native road inventories remain separate. No native closed-edge geometry, source/India/identity/device/production or whole-unit acceptance.'
         inputs_before.update({str(p.relative_to(ROOT)):sha(p) for folder in ['apps/web/src','tests/e2e/roads','tests/roads','tests/metadata'] for p in (ROOT/folder).rglob('*') if p.is_file()})
         for p in [ROOT/'scripts/mapexperience/probe.py',ROOT/'tests/e2e/serve-workspace.mjs',ROOT/'tests/e2e/roads.config.ts']:inputs_before[str(p.relative_to(ROOT))]=sha(p)
@@ -119,21 +121,25 @@ def main():
                             time.sleep(.1)
                         else:raise RuntimeError('native road fixture readiness timeout')
                         if process.poll() is not None:raise RuntimeError('native road fixture exited before browser')
-                        browser=['python3','scripts/mapexperience/probe.py','--area-url',f'http://127.0.0.1:{browser_port}','--roads','--base',args.base]
-                        if args.archive_report:browser+=['--archive-report',str(args.archive_report)]
-                        for project_name in args.project or []:browser+=['--project',project_name]
-                        if args.grep:browser+=['--grep',args.grep]
-                        browser_out,_=call('road-browser',browser,required=False,timeout=1100)
-                        report['browser_report']=json.loads(browser_out)['evidence']
-                        browser_report=json.loads((ROOT/report['browser_report']).read_text())
-                        if browser_report.get('status')!='passed':errors.append('Rendered browser inventory failed; retained')
+                        report['browser_reports']=[]
+                        for index,base_path in enumerate([args.base,*(args.also_base or [])]):
+                            browser=['python3','scripts/mapexperience/probe.py','--area-url',f'http://127.0.0.1:{browser_port}','--roads','--base',base_path]
+                            if args.archive_report:browser+=['--archive-report',str(args.archive_report)]
+                            for project_name in args.project or []:browser+=['--project',project_name]
+                            if args.grep:browser+=['--grep',args.grep]
+                            browser_out,_=call('road-browser'+('' if index==0 else '-'+str(index+1)),browser,required=False,timeout=1100)
+                            child=json.loads(browser_out)['evidence'];report['browser_reports'].append(child)
+                            if index==0:report['browser_report']=child
+                            browser_report=json.loads((ROOT/child).read_text())
+                            if browser_report.get('status')!='passed':
+                                errors.append('Rendered browser inventory failed; retained');break
                     finally:
                         (results/'browser.done').write_text('done')
                         try:process.wait(timeout=20)
                         except subprocess.TimeoutExpired:process.kill();process.wait()
                 out,err,code=(run/'native.live.stdout').read_text(),(run/'native.live.stderr').read_text(),process.returncode
             else:
-                p = owned_run(argv,cwd=ROOT,env=(dict(env,CGO_ENABLED="1",GOOS="darwin",GOARCH="arm64") if name=="road-browser" else env),timeout=timeout)
+                p = owned_run(argv,cwd=ROOT,env=(dict(env,CGO_ENABLED="1",GOOS="darwin",GOARCH="arm64") if name.startswith("road-browser") else env),timeout=timeout)
                 out, err, code = p.stdout,p.stderr,p.returncode
         except subprocess.TimeoutExpired as exc:
             out = exc.stdout.decode() if isinstance(exc.stdout,bytes) else exc.stdout or ''
@@ -182,9 +188,10 @@ def main():
         report['client_image_pin']=client_image
         client_started=True
         bridge_mount=(['--env','MAPS_NATIVE_ROAD_RESULTS=/native-road','--mount','type=bind,src='+str(bridge)+',dst=/native-road,readonly'] if bridge else [])
-        browser_mount=(['--publish',f'127.0.0.1:{browser_port}:8080','--env','MAPS_ROAD_SELECTION_HOLD=owned','--env','MAPS_ROAD_SELECTION_RESULTS=/results','--mount','type=bind,src='+str(results)+',dst=/results'] if args.browser else [])
+        results_mount=['--env','MAPS_ROAD_CROSSING_RESULTS=/results','--mount','type=bind,src='+str(results)+',dst=/results']
+        browser_mount=(['--publish',f'127.0.0.1:{browser_port}:8080','--env','MAPS_ROAD_SELECTION_HOLD=owned','--env','MAPS_ROAD_SELECTION_RESULTS=/results'] if args.browser else [])
         if args.closed_loop:browser_mount += ['--env','MAPS_ROAD_SELECTION_CLOSED=owned']
-        _,code=call('native-integration',['docker','run',*bridge_mount,*browser_mount,'--name',client,'--label',label,'--network',project+'_data','--platform','linux/arm64','--memory','256m','--cpus','1','--pids-limit','96','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--env','MAPS_DATABASE_FIXTURE=owned-disposable','--mount','type=bind,src='+str(runtime/'roads.test')+',dst=/roads.test,readonly','--mount','type=bind,src='+str(runtime/'maps-db')+',dst=/maps-db,readonly','--mount','type=bind,src='+str(private)+',dst=/secrets,readonly',client_image,'/bin/sh','-c','/roads.test -test.v -test.run ^TestNativeRoads$ -test.timeout '+('1250s' if args.browser else '125s')],required=False,timeout=1350 if args.browser else 385)
+        _,code=call('native-integration',['docker','run',*bridge_mount,*browser_mount,*results_mount,'--name',client,'--label',label,'--network',project+'_data','--platform','linux/arm64','--memory','256m','--cpus','1','--pids-limit','96','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--env','MAPS_DATABASE_FIXTURE=owned-disposable','--mount','type=bind,src='+str(runtime/'roads.test')+',dst=/roads.test,readonly','--mount','type=bind,src='+str(runtime/'maps-db')+',dst=/maps-db,readonly','--mount','type=bind,src='+str(private)+',dst=/secrets,readonly',client_image,'/bin/sh','-c','/roads.test -test.v -test.run ^TestNativeRoads$ -test.timeout '+('1250s' if args.browser else '125s')],required=False,timeout=1350 if args.browser else 385)
         call('client-bounds-and-exit',['docker','inspect','--format','{{json .State}} memory={{.HostConfig.Memory}} cpus={{.HostConfig.NanoCpus}} pids={{.HostConfig.PidsLimit}}',client],required=False)
         if code:
             raise RuntimeError('Native integration failed; first attempt retained')
@@ -193,6 +200,7 @@ def main():
         if args.browser:expected.append('RenderedNativeRoadSelectionFixture')
         if bridge: expected.extend(['NativeCurvedCatalogPersistenceAndExactPathMatch','NativeCurvedBindingCorrectionAndRecovery'])
         if bridge and (bridge/'breadth.json').is_file(): expected.append('NativeBreadthCatalogPersistenceAndExactPathMatch')
+        if bridge and (bridge/'crossing.json').is_file():expected.append('NativeLevelSeparatedCrossingEnrichment')
         output=(run/'native-integration.stdout').read_text()
         if any('--- PASS: TestNativeRoads/'+name+' (' not in output for name in expected):
             raise ValueError('Missing required road native inventory')
@@ -201,7 +209,7 @@ def main():
         call('database-restart',base+['up','--detach','--wait','--wait-timeout','70'],timeout=100)
         recovery_started=True
         # Label and identical caps/mounts; separate process after actual restart.
-        argv=['docker','run',*bridge_mount,*(['--env','MAPS_ROAD_SELECTION_RESULTS=/results','--mount','type=bind,src='+str(results)+',dst=/results,readonly'] if args.browser else []),'--name',recovery,'--label',label,'--network',project+'_data','--platform','linux/arm64','--memory','256m','--cpus','1','--pids-limit','96','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--env','MAPS_DATABASE_FIXTURE=owned-disposable','--mount','type=bind,src='+str(runtime/'roads.test')+',dst=/roads.test,readonly','--mount','type=bind,src='+str(private)+',dst=/secrets,readonly',client_image,'/roads.test','-test.v','-test.run','^TestNativeRoadsRecovery$','-test.timeout','25s']
+        argv=['docker','run',*bridge_mount,'--env','MAPS_ROAD_CROSSING_RESULTS=/results','--mount','type=bind,src='+str(results)+',dst=/results,readonly',*(['--env','MAPS_ROAD_SELECTION_RESULTS=/results'] if args.browser else []),'--name',recovery,'--label',label,'--network',project+'_data','--platform','linux/arm64','--memory','256m','--cpus','1','--pids-limit','96','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--env','MAPS_DATABASE_FIXTURE=owned-disposable','--mount','type=bind,src='+str(runtime/'roads.test')+',dst=/roads.test,readonly','--mount','type=bind,src='+str(private)+',dst=/secrets,readonly',client_image,'/roads.test','-test.v','-test.run','^TestNativeRoadsRecovery$','-test.timeout','25s']
         _,recovery_code=call('native-restart-recovery',argv,required=False,timeout=35)
         owner,_=call('recovery-owner',['docker','inspect','--format','{{index .Config.Labels "mapsservice.p10.roads.run"}}',recovery],required=False)
         if owner.strip()==rid:

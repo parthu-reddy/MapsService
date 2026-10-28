@@ -17,6 +17,7 @@ import (
 	"mapsservice.local/maps/internal/metadata"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"runtime"
 	"strings"
 	"sync/atomic"
@@ -461,6 +462,80 @@ func runEnrichment(t *testing.T, ctx context.Context, s Store, admin *pgx.Conn, 
 		}
 		if matches, e := c.Match(candidate, path(c, Span{bigEdge, 0, FractionScale})); !errors.Is(e, ErrReview) || len(matches) != 0 {
 			t.Fatal("ambiguous candidate exact match", e)
+		}
+
+		// Common noisy observations lie midway between two independent source
+		// roads about1.1m apart. Neither a high confidence value nor proximity
+		// proves which physical road was observed. Exercise both hypotheses.
+		ambiguous := []map[string]any{}
+		anchors := [2]Point{{77.00025, 12.000005}, {77.00075, 12.000005}}
+		firstEdge, parallel := c.edges[bigEdge], c.edges["5"]
+		if firstEdge.RoadID == parallel.RoadID || firstEdge.Geometry[0][1] != 12 || parallel.Geometry[0][1] != 12.00001 {
+			t.Fatal("independent parallel-road fixture changed")
+		}
+		for i, edge := range []string{bigEdge, "5"} {
+			hypothesis := request(c, Span{edge, 250000, 750000})
+			hypothesis.Method = "noisy_trace"
+			hypothesis.Confidence = 1000
+			hypothesis.Anchors = anchors
+			guess, e := c.Resolve(hypothesis)
+			if e != nil || guess.State() != "review_required" || !bytes.Contains(guess.JSON(), []byte(`"NOISY_OR_AMBIGUOUS_MATCH"`)) {
+				t.Fatal("confidence selected ambiguous road", e)
+			}
+			section, e := s.CreateSection(ctx, a, fmt.Sprintf("scope-parallel-ambiguous-%d", i), guess)
+			if e != nil {
+				t.Fatal(e)
+			}
+			value, e := s.ReadSection(ctx, a, section.ResourceID, 1)
+			if e != nil || !bytes.Equal(value.Selection.JSON(), guess.JSON()) {
+				t.Fatal("ambiguous immutable provenance", e)
+			}
+			if _, e = s.ReadSection(ctx, nil, section.ResourceID, 1); !errors.Is(e, access.ErrNotFound) {
+				t.Fatal("private candidate disclosed", e)
+			}
+			var before, after string
+			count := `SELECT (SELECT count(*) FROM routing.metadata_records)||'|'||(SELECT count(*) FROM routing.permission_events)||'|'||(SELECT count(*) FROM routing.mutation_outbox)`
+			if e = admin.QueryRow(ctx, count).Scan(&before); e != nil {
+				t.Fatal(e)
+			}
+			document, e := metadata.DecodeRecord(bytes.NewBufferString(fmt.Sprintf(`{"schema_version":1,"subject_kind":"road_section","subject_id":%q,"subject_revision":"1","attributes":{"ambiguous_note":"UNREVIEWED_GUESS_CANARY"}}`, section.ResourceID)))
+			if e != nil {
+				t.Fatal(e)
+			}
+			if _, e = s.PutMetadata(ctx, a, "", fmt.Sprintf("scope-parallel-record-%d", i), 0, document); !errors.Is(e, ErrReview) {
+				t.Fatal("ambiguous publication prerequisite accepted", e)
+			}
+			if e = admin.QueryRow(ctx, count).Scan(&after); e != nil || before != after {
+				t.Fatal("rejected publication prerequisite wrote state", e)
+			}
+			if matches, e := c.Match(guess, path(c, Span{edge, 0, FractionScale})); !errors.Is(e, ErrReview) || len(matches) != 0 {
+				t.Fatal("unreviewed exact match", e)
+			}
+			for _, target := range []string{bigEdge, "5"} {
+				after := ""
+				for pages := 0; pages < 5; pages++ {
+					projection, e := s.Enrich(ctx, nil, path(c, Span{target, 0, FractionScale}), at, after)
+					if e != nil {
+						t.Fatal(e)
+					}
+					encoded, _ := json.Marshal(projection)
+					if bytes.Contains(encoded, []byte("UNREVIEWED_GUESS_CANARY")) || bytes.Contains(encoded, []byte(section.ResourceID)) {
+						t.Fatal("public ambiguous enrichment")
+					}
+					if !projection.Truncated {
+						break
+					}
+					if projection.NextAfter == "" || projection.NextAfter == after || pages == 4 {
+						t.Fatal("ambiguous fixture pagination")
+					}
+					after = projection.NextAfter
+				}
+			}
+			ambiguous = append(ambiguous, map[string]any{"source_edges": []Edge{firstEdge, parallel}, "observed_anchors": anchors, "candidate": json.RawMessage(guess.JSON()), "section_id": section.ResourceID, "confidence_cannot_approve": true, "public_enrichment_both_roads_excludes_guess": true, "failed_metadata_create_no_effects": before == after})
+		}
+		evidence, _ := json.MarshalIndent(ambiguous, "", "  ")
+		if e = os.WriteFile("/results/ambiguous-parallel-roads.json", evidence, 0600); e != nil {
+			t.Fatal(e)
 		}
 
 		req := request(c, Span{bigEdge, 250000, 750000})

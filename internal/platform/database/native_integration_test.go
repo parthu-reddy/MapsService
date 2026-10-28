@@ -152,11 +152,11 @@ func TestNativeDatabaseFoundation(t *testing.T) {
 		applied := 0
 		for result := range results {
 			applied += len(result.Applied)
-			if result.Versions != 27 {
+			if result.Versions != 29 {
 				t.Fatal("unexpected version")
 			}
 		}
-		if applied != 27 || scalar(t, `SELECT count(*)::text FROM maps_migrations.versions`) != "27" {
+		if applied != 29 || scalar(t, `SELECT count(*)::text FROM maps_migrations.versions`) != "29" {
 			t.Fatal("migration did not apply exactly once")
 		}
 		result, err := cli("migrator", "migrate", false)
@@ -229,7 +229,7 @@ func TestNativeDatabaseFoundation(t *testing.T) {
 			t.Fatal("failure did not reach intentional SQL step")
 		}
 		t.Logf("intentional migration %04d failed with SQLSTATE 22012; raw prior-state assertions follow", len(migrations)+1)
-		if scalar(t, `SELECT count(*)::text FROM maps_migrations.versions`) != "27" || scalar(t, `SELECT (to_regclass('spatial.failed_partial') IS NULL)::text`) != "true" || scalar(t, `SELECT revision::text FROM spatial.engineering_fixtures WHERE id='00000000-0000-4000-8000-000000000101'`) != "1" {
+		if scalar(t, `SELECT count(*)::text FROM maps_migrations.versions`) != "29" || scalar(t, `SELECT (to_regclass('spatial.failed_partial') IS NULL)::text`) != "true" || scalar(t, `SELECT revision::text FROM spatial.engineering_fixtures WHERE id='00000000-0000-4000-8000-000000000101'`) != "1" {
 			t.Fatal("prior schema/state not recovered atomically")
 		}
 		altered := append([]migration{}, migrations...)

@@ -15,6 +15,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/httpapi"
 )
 
 // Repository is an unmounted domain composition. Validator is mandatory for
@@ -36,7 +37,8 @@ type RevisionInfo struct {
 }
 type Snapshot struct {
 	RevisionInfo
-	Document json.RawMessage `json:"document"`
+	Document json.RawMessage   `json:"document"`
+	Repair   *RepairProvenance `json:"repair,omitempty"`
 }
 type AreaPage struct {
 	Items     []RevisionInfo `json:"items"`
@@ -113,10 +115,18 @@ func (s Repository) Replace(ctx context.Context, p access.Identity, id string, e
 	return s.save(ctx, p, "replace", id, expected, key, d)
 }
 func (s Repository) save(parent context.Context, p access.Identity, operation, id string, expected int64, key string, d Document) (access.Receipt, error) {
+	return s.savePrepared(parent, p, operation, id, expected, key, d, nil)
+}
+
+func (s Repository) savePrepared(parent context.Context, p access.Identity, operation, id string, expected int64, key string, d Document, repairMatch *string) (access.Receipt, error) {
 	if !coverageUUID.MatchString(id) {
 		return access.Receipt{}, issue(400, "MALFORMED_REQUEST")
 	}
-	k, e := operationKey(operation, key)
+	keyOperation := operation
+	if repairMatch != nil {
+		keyOperation += "_repair"
+	}
+	k, e := operationKey(keyOperation, key)
 	if e != nil {
 		return access.Receipt{}, e
 	}
@@ -130,7 +140,11 @@ func (s Repository) save(parent context.Context, p access.Identity, operation, i
 	if operation == "create" {
 		action = "create"
 	}
-	receipt, e := s.Authority.Mutate(ctx, p, access.Mutation{Key: k, Action: action, ID: id, Kind: "area", Expected: expected, Body: input.raw}, func(ctx context.Context, tx pgx.Tx, r access.Resource) error {
+	requestBody := input.raw
+	if repairMatch != nil {
+		requestBody, _ = json.Marshal(struct{ Input, Preview string }{repairHash(input.raw), *repairMatch})
+	}
+	receipt, e := s.Authority.Mutate(ctx, p, access.Mutation{Key: k, Action: action, ID: id, Kind: "area", Expected: expected, Body: requestBody}, func(ctx context.Context, tx pgx.Tx, r access.Resource) error {
 		if r.Kind != "area" {
 			return access.ErrNotFound
 		}
@@ -147,9 +161,34 @@ func (s Repository) save(parent context.Context, p access.Identity, operation, i
 				return issue(409, "AREA_ARCHIVED")
 			}
 		}
-		v, e := s.Validator.Validate(ctx, input)
-		if e != nil {
-			return e
+		// An edit never implicitly republishes a new complete document.
+		if r.Publication == "published" {
+			if _, err := tx.Exec(ctx, `UPDATE spatial.resource_authorities SET visibility='private',publication='draft' WHERE id=$1`, id); err != nil {
+				return access.ErrUnavailable
+			}
+		}
+		var v Validation
+		var consent *RepairProvenance
+		if repairMatch != nil {
+			preview, validated, err := s.Validator.repairPreview(ctx, input)
+			if err != nil {
+				return err
+			}
+			if preview.PreviewSHA256 != *repairMatch {
+				return issue(409, "REPAIR_PREVIEW_CHANGED")
+			}
+			consent = &RepairProvenance{Revision: r.Revision, InputSHA256: preview.InputSHA256, PreviewSHA256: preview.PreviewSHA256, Algorithm: RepairAlgorithm, Reason: RepairReason}
+			input, err = Decode(bytes.NewReader(preview.Document))
+			if err != nil {
+				return err
+			}
+			v = validated
+		} else {
+			var err error
+			v, err = s.Validator.Validate(ctx, input)
+			if err != nil {
+				return err
+			}
 		}
 		var fields map[string]json.RawMessage
 		if json.Unmarshal(input.raw, &fields) != nil {
@@ -168,6 +207,13 @@ func (s Repository) save(parent context.Context, p access.Identity, operation, i
 		 VALUES($1,$2,$3::jsonb,$4,'validated',$5,$6,public.ST_GeomFromEWKB($7),$8,$9::jsonb,'active',$10)`, id, r.Revision, string(doc.raw), hex.EncodeToString(hash[:]), i, subject, v.EWKB(), doc.raw, string(summary), operation)
 		if e != nil {
 			return access.ErrUnavailable
+		}
+		if consent != nil {
+			consentStarted := time.Now()
+			if _, e = tx.Exec(ctx, `INSERT INTO spatial.area_repair_consents(area_id,revision,input_sha256,preview_sha256,reason_code) VALUES($1,$2,$3,$4,'explicit_topology_repair')`, id, r.Revision, consent.InputSHA256, consent.PreviewSHA256); e != nil {
+				httpapi.DependencyFailure(ctx, httpapi.AreaRepairConsentWrite, consentStarted, e)
+				return access.ErrUnavailable
+			}
 		}
 		_, e = tx.Exec(ctx, `UPDATE spatial.area_records SET current_revision=$2,lifecycle='active' WHERE id=$1`, id, r.Revision)
 		if e != nil {
@@ -220,6 +266,10 @@ func (s Repository) lifecycle(parent context.Context, p access.Identity, id stri
 				state = "active"
 			}
 		}
+		// Archive/restore retain history but require a fresh publication review.
+		if _, err := tx.Exec(ctx, `UPDATE spatial.resource_authorities SET visibility='private',publication='draft' WHERE id=$1`, id); err != nil {
+			return access.ErrUnavailable
+		}
 		i, subject, _, _ := p.Authority()
 		_, e := tx.Exec(ctx, `INSERT INTO spatial.area_revisions(area_id,revision,document,document_sha256,geometry_state,author_issuer,author_subject,canonical,canonical_document,geometry_summary,lifecycle,operation)
 		 SELECT area_id,$3,document,document_sha256,geometry_state,$4,$5,canonical,canonical_document,geometry_summary,$6,$7 FROM spatial.area_revisions WHERE area_id=$1 AND revision=$2`, id, prior, r.Revision, i, subject, state, operation)
@@ -238,7 +288,8 @@ func (s Repository) lifecycle(parent context.Context, p access.Identity, id stri
 func loadSnapshot(ctx context.Context, tx pgx.Tx, id string, revision int64) (Snapshot, error) {
 	var result Snapshot
 	var summary, document []byte
-	e := tx.QueryRow(ctx, `SELECT area_id::text,revision,lifecycle,operation,document_sha256,geometry_summary,coalesce(canonical_document,convert_to(document::text,'UTF8')) FROM spatial.area_revisions WHERE area_id=$1 AND revision=$2`, id, revision).Scan(&result.ID, &result.Revision, &result.Lifecycle, &result.Operation, &result.DocumentSHA256, &summary, &document)
+	var inputSHA, previewSHA, reason *string
+	e := tx.QueryRow(ctx, `SELECT v.area_id::text,v.revision,v.lifecycle,v.operation,v.document_sha256,v.geometry_summary,coalesce(v.canonical_document,convert_to(v.document::text,'UTF8')),p.input_sha256,p.preview_sha256,p.reason_code FROM spatial.area_revisions v LEFT JOIN spatial.area_repair_consents p ON (p.area_id,p.revision)=(v.area_id,v.revision) WHERE v.area_id=$1 AND v.revision=$2`, id, revision).Scan(&result.ID, &result.Revision, &result.Lifecycle, &result.Operation, &result.DocumentSHA256, &summary, &document, &inputSHA, &previewSHA, &reason)
 	if errors.Is(e, pgx.ErrNoRows) {
 		return Snapshot{}, access.ErrNotFound
 	}
@@ -259,6 +310,12 @@ func loadSnapshot(ctx context.Context, tx pgx.Tx, id string, revision int64) (Sn
 			return Snapshot{}, access.ErrUnavailable
 		}
 		document = d.raw
+	}
+	if inputSHA != nil {
+		if previewSHA == nil || reason == nil || *reason != "explicit_topology_repair" || !repairHashPattern.MatchString(*inputSHA) || !repairHashPattern.MatchString(*previewSHA) {
+			return Snapshot{}, access.ErrUnavailable
+		}
+		result.Repair = &RepairProvenance{Revision: result.Revision, InputSHA256: *inputSHA, PreviewSHA256: *previewSHA, Algorithm: RepairAlgorithm, Reason: RepairReason}
 	}
 	result.Document = bytes.Clone(document)
 	return result, nil

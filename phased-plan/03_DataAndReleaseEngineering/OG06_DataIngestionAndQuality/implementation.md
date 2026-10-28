@@ -1862,3 +1862,11 @@ active SHA/revision and side-effect counts. Synthetic production admission
 fence is retained. Release runner gains full actual project Go compile closure
 and established two-Go-CPU bounds. Native verification is pending; no source,
 India, actual graph/schema admission or package/production result follows.
+
+
+### Final16 shared-wave preflight — 27 October2026
+Read current common pitfalls/owning plans and existing native tests; see `evidence/acceptance/session/20261027T093122.960964Z/wave-20-final16-preflight.json` for assertion mapping, commands, runtime and scope. Extend the existing groups and reuse full immutable input closures. CP-001/002/005/006/007/013/017/018/019/022/023/024/025/026/033/036 apply as relevant. Java/source/operator and full original/whole-unit/production gates remain separate.
+
+
+### Remaining-item wave result — 28 October2026
+The extended native job run `evidence/P04/job-runs/20261027T161043.362224Z/report.json` passes all original checks and actual SIGKILL at acquired, parsed and staged checkpoints while a second candidate remains alive. Each retry retains one interruption, exact source/config/output hashes and unchanged other-candidate/serving bytes. State uses an owned labelled Linux volume and is exported before cleanup. The first host-bind run160613 passed the new assertions but failed original concurrent receipt stability; observed event ordering is retained, and the underlying host-bind locking cause remains unknown. The strict assertion is unchanged. Actual HTTP acquisition from one owned latest URL retains distinct immutable valid/malformed originals; malformed staging refuses with zero rows. Quality161218 passes all original metrics plus equal-count geographic substitution: seven codes cannot hide removed metro geometry and a far-away unreviewed replacement. Explicit decline and source/admission fences remain. These are synthetic engineering procedures, not actual-source or national acceptance.

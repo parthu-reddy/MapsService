@@ -7,9 +7,13 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -179,6 +183,87 @@ func TestNativeSavedRoutes(t *testing.T) {
 		if e != nil || other.ResourceID == first.ResourceID {
 			t.Fatal("actor scope", e)
 		}
+		// Drop an actual TLS response after Rename commits, then revoke the
+		// actor before either identical- or changed-body idempotency replay.
+		wire := Handler(s, NewSelections(), func(*http.Request) access.Identity { return a })
+		var drop atomic.Bool
+		drop.Store(true)
+		committedReplies := make(chan access.Receipt, 1)
+		srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			recorded := httptest.NewRecorder()
+			wire.ServeHTTP(recorded, req)
+			if recorded.Code == 200 && drop.CompareAndSwap(true, false) {
+				var committed access.Receipt
+				if json.Unmarshal(recorded.Body.Bytes(), &committed) != nil {
+					t.Error("commit receipt")
+				}
+				committedReplies <- committed
+				conn, _, err := w.(http.Hijacker).Hijack()
+				if err != nil {
+					t.Error(err)
+					return
+				}
+				_ = conn.Close()
+				return
+			}
+			for name, values := range recorded.Header() {
+				for _, value := range values {
+					w.Header().Add(name, value)
+				}
+			}
+			w.WriteHeader(recorded.Code)
+			_, _ = w.Write(recorded.Body.Bytes())
+		}))
+		defer srv.Close()
+		client := srv.Client()
+		client.Timeout = 3 * time.Second
+		client.Transport.(*http.Transport).DisableKeepAlives = true
+		call := func(body string) (*http.Response, error) {
+			req, _ := http.NewRequestWithContext(ctx, "POST", srv.URL+"/api/v1/saved-routes/"+first.ResourceID+"/name", strings.NewReader(body))
+			req.Header.Set("Content-Type", "application/json")
+			req.Header.Set("If-Match", `"saved-route:`+first.ResourceID+`:1"`)
+			req.Header.Set("Idempotency-Key", "lost-wire-revoked-rename-01")
+			return client.Do(req)
+		}
+		response, err := call(`{"name":"Committed before lost response"}`)
+		committed := <-committedReplies
+		if err == nil || response != nil || committed.ResourceID != first.ResourceID || committed.Revision != 2 {
+			t.Fatal("actual response loss not observed", err)
+		}
+		afterCommit := counts()
+		defer exec(`UPDATE routing.actor_authorities SET active=true WHERE subject='A'`)
+		exec(`UPDATE routing.actor_authorities SET active=false WHERE subject='A'`)
+		for _, body := range []string{`{"name":"Committed before lost response"}`, `{"name":"Changed replay body"}`} {
+			response, err = call(body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			raw, _ := io.ReadAll(response.Body)
+			response.Body.Close()
+			if response.StatusCode != 404 || bytes.Contains(raw, []byte(first.ResourceID)) || counts() != afterCommit {
+				t.Fatal("revoked replay leaked or mutated", response.StatusCode)
+			}
+		}
+		exec(`UPDATE routing.actor_authorities SET active=true WHERE subject='A'`)
+		response, err = call(`{"name":"Changed replay body"}`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		response.Body.Close()
+		if response.StatusCode != 409 || counts() != afterCommit {
+			t.Fatal("authorized changed replay not conflict")
+		}
+		response, err = call(`{"name":"Committed before lost response"}`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var replay access.Receipt
+		err = json.NewDecoder(response.Body).Decode(&replay)
+		response.Body.Close()
+		if err != nil || response.StatusCode != 200 || replay != committed || counts() != afterCommit {
+			t.Fatal("durable replay duplicated committed write", err)
+		}
+		t.Log("actual TLS response dropped after commit; inactive same/changed replay404 without disclosure; restored changed replay409; identical receipt200; revision/audit/outbox counts unchanged")
 	})
 	t.Run("WholePointSegmentAnnotationsAndMetadataOnlyEdits", func(t *testing.T) {
 		path := fixturePath(t, 0, 2)

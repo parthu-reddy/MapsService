@@ -230,6 +230,30 @@ func TestNativeQuality(t *testing.T) {
 			}
 		}
 		review(t, p, "decline", "")
+		// Total code count is unchanged, but a metro shape is replaced by an
+		// independently authored far-away, unreviewed geographic feature.
+		equal, er := inspect(t, "equal-count-drift", "--baseline", "reports/"+b.Artifact, "--baseline-sha", b.SHA256)
+		if equal.Drift == nil || equal.Drift.CodeCountBefore != 7 || equal.Drift.CodeCountAfter != 7 || equal.Drift.CodeDeltaFraction != 0 || !equal.ReviewRequired || equal.ProductionAdmitted {
+			t.Fatal("equal count hid geographic change")
+		}
+		findings := map[string]bool{}
+		for _, f := range equal.Drift.Findings {
+			findings[f.Code+":"+f.FeatureID] = true
+		}
+		for _, want := range []string{"FEATURE_REMOVED:area-0", "FEATURE_ADDED:unreviewed-replacement", "STRATUM_LOST:metro"} {
+			if !findings[want] {
+				t.Fatal("missing count-preserving change", want)
+			}
+		}
+		raw, e := os.ReadFile("/fixtures/reports/" + er.Artifact)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if _, e = Review(raw, er.SHA256, "approve", "fixture-operator", ""); e == nil {
+			t.Fatal("unexplained change approved")
+		}
+		review(t, er, "decline", "")
+		t.Log("source_feature_count=7 postal_code_count=7 unchanged; removed metro and far-away unreviewed replacement remain explicit; office entities are not inferred from polygon rows; blank review refuses; no source admission")
 	})
 	t.Run("DuplicateOverlapAndProximityDiagnostics", func(t *testing.T) {
 		r, _ := inspect(t, "pairs")

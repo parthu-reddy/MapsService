@@ -505,7 +505,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t014"></a>
 ### P08-T014 — Repair preview must be accepted before changing topology
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P08. **Work:** P08-W02, P08-W03. **Coverage:** R11, R13, U25.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T014/manifest.json). **Category:** security. **Stable milestone:** P08. **Work:** P08-W02, P08-W03. **Coverage:** R11, R13, U25.
 
 **Preconditions**
 
@@ -769,7 +769,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t025"></a>
 ### P08-T025 — Reload and service restart preserve acknowledged revisions
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P08. **Work:** P08-W04, P08-W05. **Coverage:** R11, R15, U26, U31.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T025/manifest.json). **Category:** recovery. **Stable milestone:** P08. **Work:** P08-W04, P08-W05. **Coverage:** R11, R15, U26, U31.
 
 **Preconditions**
 
@@ -817,7 +817,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t027"></a>
 ### P08-T027 — Restore obeys permissions and concurrency
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P08. **Work:** P08-W04. **Coverage:** R11, R14, U26, U30.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T027/manifest.json). **Category:** concurrency. **Stable milestone:** P08. **Work:** P08-W04. **Coverage:** R11, R14, U26, U30.
 
 **Preconditions**
 
@@ -865,7 +865,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t029"></a>
 ### P08-T029 — Point lookup never reveals another owner’s containing area
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P08. **Work:** P08-W04, P08-W05. **Coverage:** R14, R15, U22, U30.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T029/manifest.json). **Category:** security. **Stable milestone:** P08. **Work:** P08-W04, P08-W05. **Coverage:** R14, R15, U22, U30.
 
 **Preconditions**
 
@@ -913,7 +913,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t031"></a>
 ### P08-T031 — Publication projects only permitted records
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P08. **Work:** P08-W05. **Coverage:** R12, R14, R29, U29, U30.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P08/scenarios/P08-T031/manifest.json). **Category:** security. **Stable milestone:** P08. **Work:** P08-W05. **Coverage:** R12, R14, R29, U29, U30.
 
 **Preconditions**
 

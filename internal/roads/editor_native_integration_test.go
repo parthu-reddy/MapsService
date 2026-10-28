@@ -544,6 +544,27 @@ func captureRoadEditor(t *testing.T, c context.Context, admin *pgx.Conn, s Store
 		}
 		values = append(values, item)
 	}
+	beforeRaw, beforeErr := os.ReadFile(filepath.Join(dir, "fixture-before-metadata.json"))
+	if beforeErr != nil {
+		t.Fatal("pre-browser metadata inventory unavailable", beforeErr)
+	}
+	var beforeIDs []string
+	if json.Unmarshal(beforeRaw, &beforeIDs) != nil {
+		t.Fatal("pre-browser metadata inventory invalid")
+	}
+	beforeSet := map[string]bool{}
+	for _, id := range beforeIDs {
+		beforeSet[id] = true
+	}
+	fresh := 0
+	for _, value := range values {
+		if !beforeSet[value.ID] {
+			fresh++
+		}
+	}
+	if fresh == 0 {
+		t.Fatal("no actual browser-created metadata beyond native fixtures")
+	}
 	raw, _ := json.Marshal(values)
 	if len(values) < 3 {
 		t.Fatal("no browser-created metadata")

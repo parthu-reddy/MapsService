@@ -27,9 +27,17 @@ type measuredCache struct {
 	Cache
 	hits   atomic.Int32
 	poison atomic.Bool
+	mu     sync.Mutex
+	keys   map[string]bool
 }
 
 func (c *measuredCache) Get(ctx context.Context, k string) ([]byte, error) {
+	c.mu.Lock()
+	if c.keys == nil {
+		c.keys = map[string]bool{}
+	}
+	c.keys[k] = true
+	c.mu.Unlock()
 	b, e := c.Cache.Get(ctx, k)
 	if c.poison.Load() {
 		return []byte("unsigned corrupt cache"), nil
@@ -117,6 +125,122 @@ func runCacheNative(t *testing.T, ctx context.Context, admin *pgx.Conn, pool *pg
 		restored := request(base+"123456/neighbors?include_corners=true", 200, "")
 		if digest(cold) != digest(restored) {
 			t.Fatal("cache recovery drift")
+		}
+	})
+	t.Run("W03ColdBurstReducedDatabaseCapacityAndRecovery", func(t *testing.T) {
+		cfg := pool.Config()
+		cfg.MaxConns = 2
+		reduced, err := pgxpool.NewWithConfig(ctx, cfg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer reduced.Close()
+		bounded, _ := New(reduced, a, true)
+		bounded, _ = bounded.WithCache(measured, key)
+		host := httptest.NewTLSServer(server.Handler("spatial", Handler(bounded)))
+		defer host.Close()
+		type observation struct {
+			Code       string `json:"code"`
+			Status     int    `json:"status"`
+			ElapsedMS  int64  `json:"elapsed_ms"`
+			SHA        string `json:"body_sha256"`
+			Correlated bool   `json:"correlated"`
+		}
+		codes := []string{"123456", "234567", "567890"}
+		oracles := map[string]string{}
+		fetch := func(code string) observation {
+			start := time.Now()
+			row := observation{Code: code}
+			r, err := host.Client().Get(host.URL + base + code + "/neighbors")
+			if err != nil {
+				return row
+			}
+			defer r.Body.Close()
+			body, err := io.ReadAll(io.LimitReader(r.Body, OutputLimit+1))
+			if err != nil {
+				return row
+			}
+			row.Status = r.StatusCode
+			row.SHA = digest(json.RawMessage(body))
+			row.ElapsedMS = time.Since(start).Milliseconds()
+			row.Correlated = len(r.Header.Get("X-Request-ID")) == 32
+			return row
+		}
+		for _, code := range codes {
+			row := fetch(code)
+			if row.Status != 200 {
+				t.Fatal("warm oracle", row)
+			}
+			oracles[code] = row.SHA
+		}
+		measured.mu.Lock()
+		keys := make([]string, 0, len(measured.keys))
+		for k := range measured.keys {
+			keys = append(keys, k)
+		}
+		measured.mu.Unlock()
+		for _, k := range keys {
+			if err = redis.Set(ctx, k, nil, time.Minute); err != nil {
+				t.Fatal(err)
+			}
+			if b, e := redis.Get(ctx, k); e != nil || len(b) != 0 {
+				t.Fatal("exact hot key not evicted", e)
+			}
+		}
+		lock, err := admin.Begin(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer lock.Rollback(ctx)
+		if _, err = lock.Exec(ctx, `LOCK spatial.postal_relationships IN ACCESS EXCLUSIVE MODE`); err != nil {
+			t.Fatal(err)
+		}
+		const arrivals = 20
+		results := make(chan observation, arrivals)
+		start := time.Now()
+		for i := 0; i < arrivals; i++ {
+			code := codes[i%len(codes)]
+			go func() { results <- fetch(code) }()
+			time.Sleep(10 * time.Millisecond)
+		}
+		for time.Since(start) < 650*time.Millisecond {
+			if reduced.Stat().TotalConns() > 2 {
+				t.Fatal("connection amplification")
+			}
+			time.Sleep(5 * time.Millisecond)
+		}
+		if err = lock.Rollback(ctx); err != nil {
+			t.Fatal(err)
+		}
+		all := []observation{}
+		statuses := map[int]int{}
+		for i := 0; i < arrivals; i++ {
+			select {
+			case row := <-results:
+				all = append(all, row)
+				statuses[row.Status]++
+				if !row.Correlated || row.ElapsedMS > 3500 || (row.Status != 200 && row.Status != 503) {
+					t.Fatal("unreported/bad arrival", row)
+				}
+				if row.Status == 200 && row.SHA != oracles[row.Code] {
+					t.Fatal("incorrect successful answer", row)
+				}
+			case <-time.After(4 * time.Second):
+				t.Fatal("burst dropped arrival")
+			}
+		}
+		if statuses[503] == 0 || statuses[200] == 0 || reduced.Stat().AcquiredConns() != 0 || reduced.Stat().TotalConns() > 2 {
+			t.Fatal("failure or recovery not observed", statuses)
+		}
+		for _, code := range codes {
+			row := fetch(code)
+			if row.Status != 200 || row.SHA != oracles[code] {
+				t.Fatal("repopulation recovery", row)
+			}
+		}
+		raw, _ := json.Marshal(map[string]any{"arrivals": all, "statuses": statuses, "pool_limit": 2, "arrival_interval_ms": 10, "evicted_hot_keys": len(keys), "final_acquired": reduced.Stat().AcquiredConns(), "scope": "Actual Valkey cache eviction, SQL lock and open-arrival TLS burst; bounded local fixture, no production rated-load claim"})
+		if err = os.WriteFile("/results/cold-burst.json", raw, 0600); err != nil {
+			t.Fatal(err)
 		}
 	})
 	t.Run("W03InlinePagesCornersAndSummaryBudget", func(t *testing.T) {

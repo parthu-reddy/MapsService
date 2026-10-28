@@ -109,6 +109,12 @@ func source(c Config) ([]byte, *os.Root, ingestion.Manifest, error) {
 }
 
 func Run(ctx context.Context, c Config) (state State, returned error) {
+	return run(ctx, c, nil)
+}
+
+// observeCheckpoint is an internal test seam after the durable checkpoint write.
+// The public worker always passes nil and exposes no fault-control option.
+func run(ctx context.Context, c Config, observeCheckpoint func(string)) (state State, returned error) {
 	if c.ScratchBytes == 0 {
 		c.ScratchBytes = DefaultScratch
 	}
@@ -233,6 +239,9 @@ func Run(ctx context.Context, c Config) (state State, returned error) {
 			return err
 		}
 		steps++
+		if observeCheckpoint != nil {
+			observeCheckpoint(name)
+		}
 		return nil
 	}
 	pause := func() bool { return c.Steps > 0 && steps >= c.Steps }

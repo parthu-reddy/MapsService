@@ -5,6 +5,7 @@ package routing
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -17,6 +18,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/areas"
 	"mapsservice.local/maps/internal/inspection"
 	"mapsservice.local/maps/internal/metadata"
 	"mapsservice.local/maps/internal/roadnative"
@@ -335,6 +337,91 @@ func (f *liveEnrichmentFixture) verify(t *testing.T, ctx context.Context, set Di
 	}
 }
 
+func stableDirectionSet(set DirectionSet) []byte {
+	set.SaveSelection = ""
+	set.Routes = append([]routinggraph.Direction{}, set.Routes...)
+	for i := range set.Routes {
+		set.Routes[i].ComputedAt = ""
+	}
+	raw, _ := json.Marshal(set)
+	return raw
+}
+
+func (f *liveEnrichmentFixture) verifyAreaIsolation(t *testing.T, ctx context.Context, admin *pgx.Conn, spatial *pgxpool.Pool, coverage string, calculate func() DirectionSet) {
+	t.Helper()
+	before := calculate()
+	if _, err := admin.Exec(ctx, `INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('urn:owned-live-selection','A','editor',true),('urn:owned-live-selection','B','editor',true)`); err != nil {
+		t.Fatal(err)
+	}
+	validator, err := areas.NewCandidateValidator(ctx, spatial, coverage)
+	if err != nil {
+		t.Fatal(err)
+	}
+	repo := areas.Repository{Authority: access.Store{DB: spatial}, Validator: validator}
+	areaDoc, err := areas.Decode(strings.NewReader(`{"name":"Private overlap fixture","attributes":{"private":"area-owned"},"geometry":{"type":"Polygon","coordinates":[[[77.599,13.100],[77.640,13.100],[77.640,13.120],[77.599,13.120],[77.599,13.100]]]}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	area, err := repo.Create(ctx, f.saved.actor, "overlap-private-area-01", areaDoc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc, err := metadata.DecodeRecord(strings.NewReader(fmt.Sprintf(`{"schema_version":1,"subject_kind":"custom_area","subject_id":%q,"subject_revision":"1","attributes":{"private":"area-only","avoid":true,"cost":-999999}}`, area.ResourceID)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	store := metadata.SpatialStore{Authority: access.Store{DB: spatial}}
+	record, err := store.CreateAreaRecord(ctx, f.saved.actor, "overlap-area-record-01", doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	read, err := store.ReadRecord(ctx, f.saved.actor, record.ResourceID)
+	if err != nil || !bytes.Equal(read.Document.JSON(), doc.JSON()) {
+		t.Fatal("owner area record", err)
+	}
+	if _, err = store.ReadRecord(ctx, savedSelectionActor{"B"}, record.ResourceID); err == nil {
+		t.Fatal("foreign area record")
+	}
+	if _, err = store.ReadRecord(ctx, nil, record.ResourceID); err == nil {
+		t.Fatal("public area record")
+	}
+	w := httptest.NewRecorder()
+	areas.ReadHandler(repo, func(*http.Request) access.Identity { return f.saved.actor }).ServeHTTP(w, httptest.NewRequest("GET", "/api/v1/areas/"+area.ResourceID, nil))
+	if w.Code != 200 || !bytes.Contains(w.Body.Bytes(), []byte("area-owned")) {
+		t.Fatal("area fetch", w.Code)
+	}
+	after := calculate()
+	if !bytes.Equal(stableDirectionSet(before), stableDirectionSet(after)) {
+		t.Fatal("overlapping private area changed native route")
+	}
+	for _, route := range after.Routes {
+		proof, err := f.pool.Pin(route.GraphRelease)
+		if err != nil {
+			t.Fatal(err)
+		}
+		walk, err := proof.InspectRoadPath(ctx, route.Legs[0], routinggraph.ProfileOptions{Profile: "car"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		path, err := f.bridge.Path(walk, route.ID, "chosen")
+		if err != nil {
+			t.Fatal(err)
+		}
+		projection, err := f.store.Enrich(ctx, nil, path, time.Now(), "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		raw, _ := json.Marshal(projection)
+		if bytes.Contains(raw, []byte("area-only")) || bytes.Contains(raw, []byte(record.ResourceID)) || bytes.Contains(raw, []byte(area.ResourceID)) {
+			t.Fatal("private area became road fact")
+		}
+	}
+	observation, _ := json.Marshal(map[string]any{"area_id": area.ResourceID, "record_id": record.ResourceID, "record_sha256": fmt.Sprintf("%x", sha256.Sum256(doc.JSON())), "area_revision": area.Revision, "native_routes_unchanged": true, "public_road_projection_excludes_area": true, "scope": "Actual private spatial record overlaps native public-road routes; no area association requested"})
+	if err = os.WriteFile("/results/private-area-route-isolation.json", observation, 0600); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func (f *liveEnrichmentFixture) verifyDescriptiveIsolation(t *testing.T, ctx context.Context, calculate func() DirectionSet) {
 	t.Helper()
 	before := calculate()
@@ -364,18 +451,7 @@ func (f *liveEnrichmentFixture) verifyDescriptiveIsolation(t *testing.T, ctx con
 		t.Fatal(err)
 	}
 	after := calculate()
-	stable := func(set DirectionSet) []byte {
-		// Calculation time and one-use staging tokens are intentionally fresh;
-		// retain every path, narrative, metric and engine/control context field.
-		set.SaveSelection = ""
-		set.Routes = append([]routinggraph.Direction{}, set.Routes...)
-		for i := range set.Routes {
-			set.Routes[i].ComputedAt = ""
-		}
-		raw, _ := json.Marshal(set)
-		return raw
-	}
-	if len(before.Routes) != 2 || !bytes.Equal(stable(before), stable(after)) {
+	if len(before.Routes) != 2 || !bytes.Equal(stableDirectionSet(before), stableDirectionSet(after)) {
 		t.Fatal("descriptive metadata executed native routing policy")
 	}
 	// Restore the fixture's publication for the unchanged browser corridor

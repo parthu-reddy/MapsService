@@ -55,3 +55,48 @@ assemble application-version-matrix.json for review. The operator reviews that
 concrete matrix. Do not require a human to reconstruct build hashes or generate
 the technical test evidence the agent can prepare. This clarification does not
 waive source, workload, deployed-version or production acceptance.
+
+
+## Agent-prepared version inventory — 28 October 2026
+
+The [candidate version matrix](../../../../docs/development/remaining-168/application-version-matrix.candidate.json) now records the supplied4CPU/24GB/200GB target, exact retained prior/current public binary/web identities, current migration hashes and independent expected user-state/ACL/rollback outcomes. Four retained binaries and20 browser asset files match their recorded hashes. This is technical preparation, not human-provided admission or final-version/deployment acceptance. Review the completed integrated app/schema/backfill matrix and adopt origins, workload, version/retention and recovery budgets before the applicable deployed run. Do not ask the operator to reconstruct the hashes already prepared here.
+
+##28October2026 — concrete retention choice still needed
+
+The agent has asked the operator for the rollback-retention duration and minimum
+number of prior release sets. Record the answer here and in the reviewed version
+matrix when supplied; do not infer it from the600-second engineering browser
+session window. Deployment retention remains null. This choice informs native
+bundle/reference GC and its boundary fixtures; no production deletion is
+authorized by a test or an unanswered question. Complete source ownership and
+reference accounting still require engineering even after the choice arrives.
+
+##28October2026 — retention choice provided
+
+The user explicitly selected “1 — 1 day, 1 previous release set.” Preserve active
+and in-use releases regardless of age, retain rollback sets for at least86400
+seconds after replacement, and retain at least the most recent distinct prior
+release set regardless of age. The provided policy is recorded in
+`config/operator/release-retention.v1.json`; its receipt/hash is in the current
+delivery continuation. This supersedes the earlier missing-choice note. No new
+resource was uploaded/copied. Policy receipt is separate from native ownership/
+reference GC validation, deployed capacity/admission and production deletion.
+
+## 28 October 2026 — staging environment unavailable
+
+The user confirmed that no staging environment is available yet. The recorded
+4 CPU / 24 GB RAM / 200 GB target is a requested resource budget, not a runnable
+environment or measured capacity. No environment or resource was uploaded or
+copied; no provisioning is requested by this record.
+
+When an environment is available, provide its nonsecret hostname or project name,
+intended regional workload and operator-approved run window in
+`resources/staging-target.md`. Agents will prepare and record exact build/source/
+schema hashes, fixture IDs, commands, resource measurements and outcomes before
+requesting review of the concrete deployed run. Keep credentials, DSNs and keys
+out of documents; use the established secret mechanism.
+
+This missing target blocks the applicable deployed load/soak/capacity, full
+version/backfill/rollback and backup/PITR/failure-drill acceptance. It does not
+block independent local Maps engineering, and does not turn fixture results into
+deployed acceptance. Receipt, validation and admission stay separate.

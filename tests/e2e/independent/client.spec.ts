@@ -81,3 +81,33 @@ test('native WebGL context loss recovers through Retry without losing form or vi
  const fault=await page.locator('canvas').evaluate(canvas=>{const gl=(canvas as HTMLCanvasElement).getContext('webgl2')??(canvas as HTMLCanvasElement).getContext('webgl');const extension=gl?.getExtension('WEBGL_lose_context');if(!extension)return 'extension_unavailable';extension.loseContext();return 'native_context_loss';});
  await info.attach('graphics-fault',{body:Buffer.from(fault),contentType:'text/plain'});expect(fault).toBe('native_context_loss');await expect(page.getByRole('status',{name:'Map status'})).toContainText('graphics were interrupted');await expect(page.getByLabel('Longitude',{exact:true})).toHaveValue('77.600123456');await page.getByRole('button',{name:'Retry map',exact:true}).click();await ready(page);expect((await rows(page)).roads).toContain('osm:way:1');await expect(page.getByLabel('Longitude',{exact:true})).toHaveValue('77.600123456');
 });
+
+test('decoded four-tile corner renders continuous road polygon and one placed label',async({page,audit},info)=>{
+ const {PNG}=await import('pngjs');
+ await page.goto(process.env.MAPS_ASSET_CLIENT!);await ready(page);
+ await view(page,'77.607421875','12.9786','14');await ready(page);
+ const inspect=async()=>{const details=page.locator('details').filter({has:page.getByText('Rendered public features',{exact:true})});if(!await details.evaluate(d=>(d as HTMLDetailsElement).open))await page.getByText('Rendered public features',{exact:true}).click();const value=JSON.parse(await page.getByLabel('Rendered public geometry',{exact:true}).innerText());await page.getByText('Rendered public features',{exact:true}).click();return value as any[];};
+ const mercatorY=(lat:number)=>(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2;
+ const evidence:any[]=[];
+ for(const theme of ['streets','dark']){
+  if(theme==='dark'){await page.getByLabel('Style',{exact:true}).selectOption('dark');await ready(page);}
+  await expect.poll(async()=>(await inspect()).filter(f=>f.layer==='place-labels'&&f.id==='osm:node:3').length).toBe(1);
+  const geometry=await inspect(),label=geometry.filter(f=>f.layer==='place-labels'&&f.id==='osm:node:3');expect(label).toHaveLength(1);expect(label[0].properties.name).toBe('Synthetic Corner');
+  expect(geometry.some(f=>f.layer==='roads'&&f.id==='osm:way:1')).toBe(true);expect(geometry.some(f=>f.layer==='land'&&f.id==='osm:way:301')).toBe(true);
+  const state=JSON.parse(await page.getByLabel('Map view',{exact:true}).innerText()),canvas=page.locator('canvas');await canvas.scrollIntoViewIfNeeded();
+  const raw=await canvas.screenshot({scale:'css',animations:'disabled'});await fs.writeFile(info.outputPath('seam-'+theme+'.png'),raw);const pixels=PNG.sync.read(raw),scale=512*2**state.zoom;
+  const project=(lon:number,lat:number)=>({x:pixels.width/2+(lon-state.center[0])/360*scale,y:pixels.height/2+(mercatorY(lat)-mercatorY(state.center[1]))*scale});
+  const color=(x:number,y:number,rgb:number[])=>{if(x<0||y<0||x>=pixels.width||y>=pixels.height)return false;const i=(y*pixels.width+x)*4;return rgb.every((v,k)=>Math.abs(pixels.data[i+k]-v)<=14);};
+  const road=theme==='dark'?[237,190,105]:[177,107,41],land=theme==='dark'?[32,59,57]:[219,232,204],seam=project(77.607421875,12.975),inside=project(77.607421875,12.986);
+  const roadColumns=[];
+  for(let dx=-30;dx<=30;dx++){let painted=false;for(let dy=-3;dy<=3;dy++)if(color(Math.round(seam.x)+dx,Math.round(seam.y)+dy,road))painted=true;roadColumns.push(painted);}
+  expect(roadColumns.every(Boolean),'authored road has no blank seam columns').toBe(true);
+  const landColumns=[];for(let dx=-20;dx<=20;dx++)landColumns.push(color(Math.round(inside.x)+dx,Math.round(inside.y),land));expect(landColumns.every(Boolean),'authored polygon has no blank vertical seam').toBe(true);
+  // A second sample crosses the horizontal tile boundary inside the same polygon,
+  // away from the corner label's collision box and road-label halo.
+  const horizontal=project(77.6045,12.9831477),landRows=[];for(let dy=-15;dy<=15;dy++)landRows.push(color(Math.round(horizontal.x),Math.round(horizontal.y)+dy,land));expect(landRows.every(Boolean),'authored polygon has no blank horizontal seam').toBe(true);
+  evidence.push({theme,geometry,label_count:label.length,view:state,pixel_oracles:{road_columns:roadColumns,land_columns:landColumns,land_rows:landRows}});
+ }
+ await audit.flush();for(const tile of ['14/11723/7595','14/11723/7596','14/11724/7595','14/11724/7596'])expect(audit.requests.some((r:any)=>r.url.includes('/tiles/'+tile+'.mvt')&&r.status===200),tile).toBe(true);
+ await fs.writeFile(info.outputPath('seam-rendering.json'),JSON.stringify(evidence,null,2));
+});
