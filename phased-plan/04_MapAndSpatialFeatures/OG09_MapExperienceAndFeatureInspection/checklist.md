@@ -5,7 +5,7 @@
 Checked entries describe only the work and proof scope explicitly stated. Original unchecked scenario rows still require their complete variants. The [entry-by-entry reconciliation](../../../evidence/planning/checklist-reconciliation/20261026T171641.420963Z/decisions.json) retains every prior unchecked entry and its decision; historical scope notes link to the original acceptance gates that remain open.
 
 
-**State:** public maps slice verified on 20 October 2026; full P06-W04 and all nine full scenarios remain in progress. See [implementation.md](implementation.md).
+**State:** Eight of nine primary original scenarios now pass within their declared scope. P06-T018, full P06-W04 and whole-unit acceptance remain open. See [implementation.md](implementation.md).
 
 - [x] Read the current folder, contracts, tracker, W02/W03 evidence, maps-first schedule and actual OG01 lessons. OG08 has no completed-unit lessons.
 - [x] Verify W02/W03 dependencies and independent tiny public fixtures. Actual source/private/physical gates remain separately pending.
@@ -23,8 +23,8 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 ## Primary scenario execution
 
 - [ ] `P06-T018` — Filter changes agree with decoded allowed feature sets; execute all variants.
-- [ ] `P06-T019` — Malformed filter and injection values never become SQL; execute all variants.
-- [ ] `P06-T021` — Feature inspector distinguishes types releases and missing attributes; execute all variants.
+- [x] `P06-T019` — Malformed filter and injection values never become SQL; execute all variants.
+- [x] `P06-T021` — Feature inspector distinguishes types releases and missing attributes; execute all variants.
 - [x] `P06-T022` — Map controls preserve intended view across supported range; execute all variants.
 - [x] `P06-T023` — Coordinate picker uses longitude latitude and finite range; execute all variants.
 - [x] `P06-T024` — Current location requires explicit consent; execute all variants.
@@ -74,3 +74,29 @@ Source/private/India/device/operator/production and whole-unit acceptance remain
 
 - [x] Verify inside-marker geometry/focus, four outside-coverage edges and privacy in five local browser profiles; retain one actual HTTPS iPhone-emulation check, strict build/model and full local Firefox regional regression.
 - [x] Preserve earlier failures, historical proof and every original full-acceptance checkbox; see `evidence/P13/runtime-restoration/20261026T162153.935039Z/closeout.json`.
+
+## 28 October 2026 — public source consistency engineering
+
+- [x] Exact string OSM IDs preserve type and signed-bigint range; public filters reject unknown keys/null.
+- [x] Public discovery streams enforce10s/1MiB bounds, cancel/release the reader and return finite safe errors with correlated stage diagnostics. Selected source detail rechecks the search release/index.
+- [x] Public view-link invalidation follows camera/filter value changes; identical-camera idle events preserve a newly created link. Existing model and browser journeys were extended, with no duplicate suite.
+- [ ] Complete original source/filter/feature procedures and stable administrative-ID/oracle coverage; current engineering proof `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z/engineering-summary.json` does not close those gates.
+
+## 29 October 2026 — country workspace composition
+
+- [x] Connect the verified India basemap inside the existing workspace with ordinary coverage selection, exact separate source/archive identity and truthful regional service limits.
+- [x] Verify India navigation/inspection, regional search/directions, source isolation, style/route preservation and safe view links through8root/subpath Chromium/Firefox journeys plus shared13CI gates. `evidence/P13/regional-functional/20261028T163353.962334Z/report.json`.
+- [ ] Build/mount matching national routing/search/canonicalpostal/admin/terrain and complete original source/identity/operator/full-unit acceptance. No original scenario is promoted by this composition.
+
+
+## 30 October 2026 — complete P06-T021 inspector procedure
+
+- [x] Complete original same-number node/way, missing name/address, deleted/stale identity and source/release assertions across58final supported browser/root/subpath cells, with safe canonical diagnostics, exact-current independent consumer and actual native discovery/two-actor prerequisites.
+- [x] Retain first failures, intermediate58cell epoch and14gateCI separately from the final source cycle; canonical receipt `evidence/P06/scenarios/P06-T021/manifest.json`.
+- [ ] Complete P06-T018 original state/PIN/custom/public/ACL filter procedure and the remaining full package/source/Java/whole-unit acceptance.
+
+
+## Original18 checkpoint — 30 October 2026
+
+- [x] Review original criteria and existing coverage for P06-T018; retain scoped source/testing fixes and evidence in `evidence/acceptance/next18/20261030T040914.109098Z`.
+- [ ] Complete each original procedure and current required gates; no original checkbox is promoted by this checkpoint.

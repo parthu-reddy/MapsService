@@ -13,7 +13,9 @@ FILES=ObservedFiles(ROOT)
 def sha(p):
  return FILES.sha(str(p.resolve().relative_to(ROOT)))
 def write(p,d):
- q=p.with_name(p.name+'.pending');q.write_text(json.dumps(d,indent=2)+'\n');os.replace(q,p)
+ # Preserve the compact execution-record representation as well as its data.
+ raw=json.dumps(d,separators=(',',':')) if p==ROOT/'execution/STATE.json' else json.dumps(d,indent=2)
+ q=p.with_name(p.name+'.pending');q.write_text(raw+'\n');os.replace(q,p)
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--baseline',type=Path,required=True);ap.add_argument('--apply',action='store_true');a=ap.parse_args();started=time.monotonic();base=a.baseline.resolve();baseline=json.load(open(base/'baseline.json'));rid=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');out=ROOT/'evidence/P13/regional-history'/rid;out.mkdir(parents=True);state=json.load(open(ROOT/'execution/STATE.json'));rows=[];snapshots={};changes={};errors=[];pending=[]
  def snapshot(n,want):
@@ -68,7 +70,12 @@ def main():
      replacement=str(snapshot(n,h).relative_to(ROOT));item['path']=replacement;moved.append(dict(path=n,sha256=h,snapshot=replacement))
    if moved:
     note='Historical source/artifact paths now resolve exact retained bytes after the independent regional development continuation. Historical commands/results/statuses are unchanged and not rerun or promoted by this metadata maintenance.'
-    m['limitations'].append(note);receipt=out/(wid+'.json');write(receipt,dict(scope=note,previous_manifest=str(oldpath.relative_to(ROOT)),moves=moved,historical_commands_reexecuted=False));m['artifacts'] += [dict(path=str(oldpath.relative_to(ROOT)),sha256=sha(oldpath)),dict(path=str(receipt.relative_to(ROOT)),sha256=sha(receipt))];row['input_sha256']=m['inputs_sha256'];pending.append((ROOT/name,m));changes[wid]=moved
+    m['limitations'].append(note);receipt=out/(wid+'.json');write(receipt,dict(scope=note,previous_manifest=str(oldpath.relative_to(ROOT)),moves=moved,historical_commands_reexecuted=False));m['artifacts'] += [dict(path=str(oldpath.relative_to(ROOT)),sha256=sha(oldpath)),dict(path=str(receipt.relative_to(ROOT)),sha256=sha(receipt))]
+    # Work-package mirrors are required. Scenario mirrors are optional legacy
+    # summaries: preserve an existing one, but do not duplicate full closures
+    # into every scenario record while retaining all hashes in its manifest.
+    if group=='work_packages' or 'input_sha256' in row:row['input_sha256']=m['inputs_sha256']
+    pending.append((ROOT/name,m));changes[wid]=moved
   files=FILES
   for group,wid,row,name,m,oldpath in rows:
    issues=audit_manifest(files,m)+record_errors(group,row,m)

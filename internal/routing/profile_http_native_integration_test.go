@@ -276,6 +276,9 @@ func profileHTTP(t *testing.T, ctx context.Context, pool *routinggraph.Pool, gat
 		request(s, "GET", "/api/v1/routes/calculate", "", 405, "METHOD_NOT_ALLOWED")
 		request(s, "GET", "/api/v1/routes/capabilities?costing=auto", "", 400, "MALFORMED_REQUEST")
 	})
+	if os.Getenv("MAPS_TEMPORAL_FIXTURE") == "owned-disposable" {
+		t.Run("DepartureTimeNativeBoundariesAndStaticPublicContract", func(t *testing.T) { temporalBoundary(t, ctx, s, base, nativeCalls, request) })
+	}
 	t.Run("W04CancellationReleasesCapacityAndOutageDisablesCapabilities", func(t *testing.T) {
 		a, e := db.Acquire(ctx)
 		if e != nil {

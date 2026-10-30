@@ -1,6 +1,6 @@
 import {test as base,expect,type Page} from '@playwright/test';
 import fs from 'node:fs/promises';
-const url=process.env.MAPS_ASSET_CLIENT!,origin=process.env.MAPS_ASSET_ORIGIN!;
+const url=process.env.MAPS_ASSET_CLIENT!,origin=process.env.MAPS_ASSET_ORIGIN!,inspectorFixture=process.env.MAPS_INSPECTOR_FIXTURE==='owned-disposable';
 const test=base.extend<{audit:{requests:{url:string;status?:number}[];errors:string[]}}>({audit:[async({page,context,browser},use,info)=>{
  const audit={requests:[] as {url:string;status?:number}[],errors:[] as string[],console:[] as unknown[],unexpected:[] as string[]};
  const allowed=new Set([new URL(url).origin,origin]);
@@ -25,12 +25,12 @@ test('public map renders and exact presentation filters agree with visible fixtu
  await page.getByRole('button',{name:'Dark',exact:true}).click();await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});
  expect(await ids(page)).not.toContain('osm:way:1');await expect(page.getByLabel('Roads',{exact:true})).not.toBeChecked();
  expect(audit.requests.some(r=>r.url.includes('/tiles/14/')&&r.status===200)).toBe(true);
- await expect(page.getByLabel('State',{exact:true})).toBeDisabled();await expect(page.getByText('Private overlays are not connected yet')).toBeVisible();
+ await expect(page.getByLabel('State',{exact:true})).toBeDisabled();await expect(page.getByRole('checkbox',{name:/My areas/})).toBeDisabled();
 });
 test('inspector preserves type-qualified IDs, exact release and unknown fields; map clicks select',async({page})=>{
  await open(page);await point(page,'77.616','12.977');await expect.poll(()=>ids(page)).toContain('osm:node:4');
  await page.getByRole('button',{name:'Inspect osm:node:4',exact:true}).click();const inspector=page.getByRole('region',{name:'Feature inspector'});
- await expect(inspector.getByRole('heading')).toHaveText('Unknown name');await expect(inspector.locator('dd').filter({hasText:/^Unknown$/})).toHaveCount(1);
+ await expect(inspector.getByRole('heading',{level:2})).toHaveText('Unknown name');await expect(inspector.locator('dd').filter({hasText:/^Unknown$/})).toHaveCount(1);
  await expect(inspector.locator('dd').filter({hasText:/^[a-f0-9]{64}$/})).toHaveCount(1);
  await point(page,'77.6','12.975');await expect(inspector).not.toContainText('osm:node:4');
  const canvas=page.locator('.map-canvas canvas');await canvas.click({position:{x:(await canvas.boundingBox())!.width/2,y:(await canvas.boundingBox())!.height/2}});
@@ -56,13 +56,16 @@ test('coordinate precision, rejection, picking, z0 and z22 overzoom, scale and c
 });
 test('public view link restores allowed state and rejects forged role and private payload',async({page})=>{
  await open(page,'?role=admin&area=private');await expect(page.getByRole('alert')).toContainText('invalid');
- await page.getByRole('button',{name:'Create public view link',exact:true}).click();const link=await page.getByLabel('Public view link',{exact:true}).inputValue();expect(link).not.toMatch(/admin|area|private|token/);
+ await page.getByRole('button',{name:'Create public view link',exact:true}).click();const publicLink=page.getByLabel('Public view link',{exact:true});const link=await publicLink.inputValue();expect(link).not.toMatch(/admin|area|private|token/);
+ // Ordinary focus/scroll and a repeated creation retain the same view. This
+ // catches a late identical-camera idle erasing the just-created link.
+ await publicLink.focus();await page.getByRole('button',{name:'Create public view link',exact:true}).click();await expect(publicLink).toHaveValue(link);
  await page.goto(link);await expect(status(page)).toHaveText('Streets map ready.',{timeout:25000});await expect(page.getByRole('alert')).toHaveCount(0);
  await page.getByLabel('Roads',{exact:true}).uncheck();await page.getByRole('button',{name:'Create public view link',exact:true}).click();const filtered=await page.getByLabel('Public view link',{exact:true}).inputValue();await page.goto(filtered);await expect(status(page)).toHaveText('Streets map ready.',{timeout:25000});await expect(page.getByLabel('Roads',{exact:true})).not.toBeChecked();
 });
 // Distinct hostile-link contracts use isolated pages and the original per-case
 // deadline; the normal link journey keeps its complete original assertions.
-for(const [fault,query] of [['satellite','?style=satellite'],['hybrid','?style=hybrid'],['script','?style='+encodeURIComponent('<script>window.__viewLinkExecuted=1</script>')],['extreme','?z=99&lon=999&lat=-100'],['oversize','?lon='+'1'.repeat(2100)]])test('public view link rejects '+fault+' values with safe usable fallback',async({page,audit})=>{
+for(const [fault,query] of [['satellite','?style=satellite'],['hybrid','?style=hybrid'],['script','?style='+encodeURIComponent('<script>window.__viewLinkExecuted=1</script>')],['extreme','?z=99&lon=999&lat=-100'],['oversize','?lon='+'1'.repeat(2100)],['filter_sql','?highways='+encodeURIComponent("primary');DROP TABLE maps;--")],['filter_highway','?highways=unknown'],['filter_state','?state=unknown']])test('public view link rejects '+fault+' values with safe usable fallback',async({page,audit})=>{
  await open(page,query);await expect(page.getByRole('alert')).toContainText('invalid');await expect(page.getByLabel('Map view')).toContainText('z14.00');expect(await page.evaluate(()=>(window as any).__viewLinkExecuted)).toBeUndefined();
  await page.getByText('Map availability',{exact:true}).click();await expect(page.getByText('Terrain, hillshade, satellite and hybrid are unavailable',{exact:false})).toBeVisible();await expect(page.getByRole('button',{name:'Satellite',exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:'Hybrid',exact:true})).toHaveCount(0);
  expect(audit.requests.every(r=>[new URL(url).origin,origin].includes(new URL(r.url).origin))).toBe(true);
@@ -111,3 +114,45 @@ test('late tile response cannot restore old style filter or selection',async({pa
   await expect(page.getByRole('region',{name:'Feature inspector'})).not.toContainText('osm:way:1');
  }finally{release();}
 });
+
+// Distinct canonical faults reuse the same real native map and normal inspector
+// controls. Only upstream HTTP fault responses are injected; app state is never set.
+if(inspectorFixture){
+ for(const fault of ['missing','wrong-id','malformed-name'])test('canonical inspector clears previous detail on '+fault,async({page,context})=>{
+  const failures:Record<string,unknown>[]=[];page.on('console',message=>{try{const event=JSON.parse(message.text());if(event.operation==='canonical_feature')failures.push(event);}catch{/* Other browser console messages are captured by the shared audit. */}});
+  await open(page,'?lon=77.616&lat=12.977');await expect.poll(()=>ids(page)).toContain('osm:node:4');await page.getByRole('button',{name:'Inspect osm:node:4',exact:true}).click();
+  const detail=page.getByLabel('Canonical feature detail'),load=page.getByRole('button',{name:'Load source detail',exact:true});await load.click();await expect(detail.getByRole('status')).toHaveText('Source detail loaded from this map version.');
+  await context.route('**/search/features/osm:node:4?*',async route=>{
+   const response=await route.fetch();
+   if(fault==='missing'){await route.fulfill({response,status:404,json:{error:{code:'FEATURE_NOT_FOUND',detail:'PRIVATE-INSPECTOR-CANARY'}}});return;}
+   const body=await response.json();if(fault==='wrong-id'){body.features[0].id='osm:way:4';body.features[0].osm_type='way';}else body.features[0].name={secret:'PRIVATE-INSPECTOR-CANARY'};await route.fulfill({response,json:body});
+  });
+  await load.click();await expect(detail.getByRole('status')).toContainText(fault==='missing'?'no longer available':fault==='wrong-id'?'does not match':'inconsistent');await expect(detail.locator('dl')).toHaveCount(0);await expect(page.locator('body')).not.toContainText('PRIVATE-INSPECTOR-CANARY');
+  await expect.poll(()=>failures.length).toBe(1);const failure=failures[0];expect(Object.keys(failure).sort()).toEqual(['cause','elapsed_ms','operation','run_id','stage']);expect(failure.run_id).toMatch(/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/);expect(failure.stage).toBe(fault==='missing'?'request':fault==='wrong-id'?'selection_validation':'source_validation');expect(failure.cause).toBe(fault==='missing'?'request_failed':fault==='wrong-id'?'feature_mismatch':'source_invalid');expect(Number(failure.elapsed_ms)).toBeGreaterThanOrEqual(0);expect(JSON.stringify(failures)).not.toMatch(/CANARY|osm:|coordinates|token|secret/);
+  await context.unroute('**/search/features/osm:node:4?*');await load.click();await expect(detail.getByRole('status')).toHaveText('Source detail loaded from this map version.');await expect(detail).toContainText('Unknown name');
+ });
+ test('canonical inspector ignores late details after a new typed selection',async({page,context})=>{
+  await open(page,'?lon=77.606&lat=12.976');await expect.poll(()=>ids(page)).toContain('osm:node:4');await page.getByRole('button',{name:'Inspect osm:node:4',exact:true}).click();
+  let release!:()=>void,entered!:()=>void,finished!:()=>void;const barrier=new Promise<void>(r=>release=r),held=new Promise<void>(r=>entered=r),done=new Promise<void>(r=>finished=r);
+  await context.route('**/search/features/osm:node:4?*',async route=>{const response=await route.fetch();entered();await barrier;try{await route.fulfill({response});}catch{/* Selecting another source cancels the old transport. */}finally{finished();}});
+  try{await page.getByRole('button',{name:'Load source detail',exact:true}).click();await held;await page.getByRole('button',{name:'Inspect osm:way:1',exact:true}).click();await page.getByRole('button',{name:'Load source detail',exact:true}).click();const detail=page.getByLabel('Canonical feature detail');await expect(detail.getByRole('status')).toHaveText('Source detail loaded from this map version.');release();await done;await expect(detail).toContainText('osm:way:1');await expect(detail).not.toContainText('osm:node:4');}finally{release();}
+ });
+ test('canonical inspector keeps missing source name and address unknown',async({page})=>{
+  await open(page,'?lon=77.616&lat=12.977');await expect.poll(()=>ids(page)).toContain('osm:node:4');await page.getByRole('button',{name:'Inspect osm:node:4',exact:true}).click();await page.getByRole('button',{name:'Load source detail',exact:true}).click();const detail=page.getByLabel('Canonical feature detail');
+  await expect(detail.getByRole('status')).toHaveText('Source detail loaded from this map version.');await expect(detail.locator('dt').filter({hasText:/^Source name$/}).locator('xpath=following-sibling::dd[1]')).toHaveText('Unknown name');await expect(detail.locator('dt').filter({hasText:/^Source address$/}).locator('xpath=following-sibling::dd[1]')).toHaveText('Unknown');await expect(detail).not.toContainText('[object Object]');
+ });
+ test('canonical inspector distinguishes same-number node and way on one source release',async({page})=>{
+  await open(page,'?lon=77.596&lat=12.974');await expect.poll(()=>ids(page)).toContain('osm:node:1');const detail=page.getByLabel('Canonical feature detail');let sourceRelease:string|undefined;
+  for(const [id,name,type,geometry] of [['osm:node:1','Synthetic City','node','Point'],['osm:way:1','Synthetic Seam Road','way','LineString']]){
+   await page.getByRole('button',{name:'Inspect '+id,exact:true}).click();await page.getByRole('button',{name:'Load source detail',exact:true}).click();await expect(detail.getByRole('status')).toHaveText('Source detail loaded from this map version.');await expect(detail).toContainText(id);await expect(detail).toContainText(name);await expect(detail.locator('dt').filter({hasText:/^Source type$/}).locator('xpath=following-sibling::dd[1]')).toHaveText(type);
+   const actual=await detail.locator('dt').filter({hasText:/^Source release$/}).locator('xpath=following-sibling::dd[1]').innerText();if(sourceRelease)expect(actual).toBe(sourceRelease);else sourceRelease=actual;
+   const details=detail.locator('details');if(!await details.evaluate(d=>(d as HTMLDetailsElement).open))await detail.getByText('Source geometry and attributes',{exact:true}).click();const f=JSON.parse(await detail.locator('pre').innerText());expect(f.id).toBe(id);expect(f.geometry.type).toBe(geometry);expect(f.geometry.coordinates).toEqual(type==='node'?[77.596,12.974]:[[77.58,12.975],[77.62,12.975]]);
+  }
+ });
+ for(const fault of ['deleted','stale'])test('canonical inspector gives explicit '+fault+' tile-reference state',async({page,context},info)=>{
+  const query=new URLSearchParams({tile:fault==='deleted'?'osm:node:6':'osm:way:1',tile_release:fault==='deleted'?process.env.MAPS_INSPECTOR_TILE_REVISION!:'f'.repeat(64)});await open(page,'?'+query);await expect(page.getByLabel('Feature inspector')).toContainText('unavailable in this view or release');await expect(page.getByLabel('Canonical feature detail')).toHaveCount(0);
+  if(fault==='deleted'){
+   const pin=await (await context.request.get(new URL(url).origin+'/inspector/v1/context')).json();const response=await context.request.get(new URL(url).origin+'/inspector/v1/sets/'+pin.release+'/search/features/osm:node:6?lang=en');expect(response.status()).toBe(404);expect((await response.json()).error.code).toBe('FEATURE_NOT_FOUND');await info.attach('deleted-source-refusal',{body:Buffer.from(JSON.stringify({release:pin.release,id:'osm:node:6',status:response.status(),headers:response.headers(),body:await response.json()})),contentType:'application/json'});
+  }
+ });
+}

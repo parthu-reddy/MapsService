@@ -1,5 +1,7 @@
 # OG07 — Implementation checklist
 
+**Current scoped acceptance —30October2026:** P13-T026complete on tiny explicitly owned generated graph/runtime copies and disposable registry/user records; see `evidence/P13/scenarios/P13-T026/manifest.json`. Full deployed/country/analysis/external-reader/source/Java/whole-unit/production obligations remain open. Historical entries below retain their dates and narrower scopes.
+
 **Current remaining work — reconciled 26 October 2026:** Admitted-source builds/QA/change reports (W02), the full deployed application/schema/backfill/private-product rollback matrix (W05), physical artifact GC and deployment retention/storage policy, general old-engine replay, authenticated publishing/review and the complete W06 drill remain open.
 
 Checked entries describe only the work and proof scope explicitly stated. Original unchecked scenario rows still require their complete variants. The [entry-by-entry reconciliation](../../../evidence/planning/checklist-reconciliation/20261026T171641.420963Z/decisions.json) retains every prior unchecked entry and its decision; historical scope notes link to the original acceptance gates that remain open.
@@ -226,10 +228,10 @@ Canonical/final status: execution `native_graph_upgrade` /
 - [ ] `P13-T020` — Expand migrate contract preserves rolling overlap; execute all variants.
 - [ ] `P13-T021` — Backfill interruption and lock budget; execute all variants.
 - [ ] `P13-T022` — Application rollback retains new user content; execute all variants.
-- [ ] `P13-T023` — New schema incompatibility blocks unsafe downgrade; execute all variants.
+- [x] `P13-T023` — Complete declared compiled/native fixture procedure: unsafe startup/CLI downgrade denial, compatible native recovery/restart and unchanged acknowledged user/grant/history data. [Receipt](../../../evidence/P13/P13-T023/manifest.json).
 - [x] `P13-T024` — Archive graph and source checksum corruption blocks promotion; execute all variants.
 - [ ] `P13-T025` — Cache namespace and revocation survive release switch; execute all variants.
-- [ ] `P13-T026` — Release retention and garbage collection protect references; execute all variants.
+- [x] `P13-T026` — Release retention and garbage collection protect references; execute all variants.
 - [x] `P13-T027` — Bad release canary triggers measured rollback; execute all variants.
 - [ ] `P13-T028` — Unauthorised publish import or rollback cannot mutate active set; execute all variants.
 
@@ -364,3 +366,114 @@ Final shared/cleanup/canonical integrity is controlled by execution `regional_fu
 - [x] Bounded entries/bytes/depth, private overlap/file roles/root/link/cancellation refusals, safe capacity logs, exact readonly file/row preservation and18native/restart plus13CI gates verified; current delivery record links exact evidence.
 - [x] Filesystem availability is labeled separately from effective host/container quota admission.
 - [ ] Exclusive native ownership, unconfigured/external/source/saved/session/in-flight references and atomic runtime/file retirement; full P13-T026/deployed/whole-unit acceptance remains unfinished.
+
+## 28 October 2026 — scoped retirement and saved references
+
+- [x] Fence local Warm through one adapter close and trusted bounded RetireWith action; retain failed-action tombstone for explicit retry and refuse plain-retire bypass. Existing pool fixtures cover both concurrency contracts.
+- [x] Operator-only bounded aggregate graph/profile inventory includes archived/all saved-path and road-section revisions plus every catalogue, under a real insert fence; ordinary domain CLI remains denied. No private IDs/geometry in the report.
+- [x] Existing18native inventories and database/process restart pass; exact current receipt is `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z/engineering-summary.json`.
+- [ ] Complete P13-T026 exclusive native ownership, external runtime/readers, source/session/in-flight reference policy and atomic physical collection. These partial additions authorize no native deletion.
+
+
+- [x] 29 October: connect the existing sealed India graph to local8810via30.1million-original-way source guard, exact input/QA/serving pins and a read-only768MiBnativeprovider. Preserve Bengaluru recovery and truthfully separate regional search/postal.
+- [x] 29 October: verify16exactoriginalsource4city4profileAPIcases,8root/subpathChromium/Firefoxjourneys andactualnativeoutage/same-pinrecovery, preserving all first failures. Integration evidence: `evidence/P09/country-workspace/20261029T034527.204772Z`.
+- [ ] Reviewed whole-country road-law/long-distance/island/completeness/admin/timezone and full original/production acceptance remain open; local integration does not promote them.
+
+- [x] 29 October: address the user-observed interstate gap with country-only32kvertex/2MiB/18secondlimits, continuoussource-verifiedtracechunks, mode-specificconditionalrules andmeasured1536MiBmemory policy. Verify2,172kmDelhi–Bengaluru with17,303vertices/4,160edges inallfourbrowser/pathvariants; final13CI/native/sourcegatespass, firstfailuresretained.
+
+
+## 29 October 2026 — configured native inventory continuation
+
+- [x] Include regional/country/places/directory/original-geometry source roles with shared references and strict file/directory isolation, under unchanged limits.
+- [x] Protect the actual separate operator DSN/private connection files and aliases before native hashing/database connection; retain previous-call-path failure and current zero-connection refusal.
+- [x] Verify focused race,18native/restart and14CIgates with explicit later test-only refresh/binary correspondence; retain actual country capacity refusal. Proof: `evidence/P13/native-retention-config/20261029T123447.102595Z/bound-current-proof.json`.
+
+P13-T026 and complete native ownership/reader leases/drain/physical collection/effective deployed storage acceptance remain unfinished. This continuation does not mark their original procedure or whole unit complete.
+
+
+## 29 October 2026 — cooperating physical-file reader ownership
+
+- [x] Implement canonical physical-file shared leases and durable failed/successful retirement fences in a dedicated private control store; verify independent handles, links/corruption/root identity/cancellation/privacy and unchanged payload bytes.
+- [x] Start/drain/reap exact trusted foreground child with inherited leases; actual parent/action crashes preserve child/failure fences, and bounded Stop cannot report success before reap.
+- [x] Extend existing releasepool retirement with optional context-aware Drain before Close/action; failed/cancelled drain retains Warm fence, explicit retry and once-only Close. Tiny G1/G2/shared-file process proof passes.
+- [x] Negative drain-bypass control detects the gap;14sharedCIgates plus current test-only race/vet/integration refresh pass with retained first failures and exact closure. `evidence/P13/native-reader-leases/20261029T135111.547950Z/ci-current-binding.json`.
+- [ ] Integrate/verify actual engine descriptor preservation and managed host supervision, complete reference registration, effective reserve and physical collection. These unmounted primitives do not make external providers managed or complete P13-T026.
+
+
+- [x] Separately verify actual pinned tinyValhalla retains8physical lease descriptors through readiness/independent1,735mroute and exactTERM→reap/listener disappearance; original28sdrain under existing30scap, unchanged bytes, exact owned cleanup and7unrelated container preservation. Failed5sfixture attempt retained; current proof142807passes.
+- [ ] Connect tested native supervisor to explicit engineering host configuration, complete full physical reference/collector/reserve and deployed acceptance.
+
+
+## 29 October 2026 — operator drain and live publication fence
+
+- [x] Separate the bounded operator retirement context from unchanged public request/sync deadlines; require live guard context/checkpoints before close/action and retain local fences through final guard completion.
+- [x] Verify existing pool contracts plus guard cancellation, post-drain/pre-action/final-check failures, once-only close/retry and old-source negative control.
+- [x] Verify28secondowned database guard, exact publisher blocker,106msactual connection-loss cancellation/no effects, active/cancelled refusal and safe diagnostics; existing required native/restart inventories pass. Evidence: `evidence/P13/operator-drain/20261029T145255.724040Z/`; native `evidence/P13/releases-native/20261029T145843.949781Z/report.json`.
+- [ ] Explicit configured native host startup/abort/drain/restart, complete physical/source/shared/saved/session/in-flight references, effective reserve and policy-bound physical collector; P13-T026/full deployed acceptance stay unfinished.
+
+- [x] All14sharedCIgates pass in63.447seconds; complete current CI/native hash correspondence and final-history/metadata receipts are in `evidence/P13/operator-drain/20261029T145255.724040Z/completion-summary.json`. No original scenario promoted.
+
+
+## Explicit managed graph host —29October2026
+
+- [x] Strict opt-in single-bundle Linux Valhalla config binds set/graph/executable and fixed recipe; external/current8810providers remain protected.
+- [x] Actual tiny native lifecycle verifies all8graph file leases, owned listener,1735mroute,28.098sdrain, restart, cancelled-drain refusal/reap retry and unchanged bytes. Proof: `evidence/P13/managed-engine-host/20261029T154333.859992Z/report.json`.
+- [x] Host reports drain errors, fences new requests and retains cleanup for explicit retry; compiled host drains HTTP before native children. Focused race proof plus current shared CI are linked by execution managed_native_host.
+- [x] Verify tiny configured database/map/search managed-host startup/late-abort and retained foreground graph ownership; current proof: `evidence/P13/managed-retained-host/20261029T170326.823641Z/completion-summary.json`. Full reference/collector/P13-T026 acceptance remains open.
+- [ ] Complete physical/source/shared/saved/session/in-flight references, effective reserve and policy-bound physical collector; P13-T026/whole-unit/production remain open.
+
+- [x] Final exact-current lifecycle and live child guard plus safe shutdown request diagnostics pass: `evidence/P13/managed-engine-host/20261029T160136.890370Z/report.json`; all14currentsharedCIgates pass at `evidence/P03/ci-runs/20261029T160254.494569Z/report.json`. Earlier native/shared failures remain separate. Full managed product/collector acceptance stays open.
+
+
+## Composed managed host supporting verification —29October2026
+
+- [x] Selected same-Linux compiled maps-release/Valhalla host now passes full tiny durable DB/map/assets/search/postal startup, late-web abort, signal cancellation after native readiness, normal drain and exact restart. Evidence: `evidence/P13/release-composition-runs/20261029T164706.998205Z/report.json`. All 12 physical file hashes and publication stay unchanged; actual child reap/free locks/listener absence are independent. Existing external-provider/browser tests retain their scopes; minimal static HTML is not rendered acceptance. Owned resources/successful executables are cleaned; seven pre-existing containers preserved. Retained/multi-engine ownership, full source/shared/saved/session/in-flight references, reserve/collector/deployed acceptance and P13-T026 stay unfinished.
+
+
+## Managed retained runtime isolation —29October2026
+
+- [x] Read owning/prerequisite records and map coverage; record CP-001/002/006/007/017/018/023/028/033/036/041 and bounded fixture selection in `evidence/P13/managed-retained-host/20261029T170326.823641Z/preflight.json`.
+- [x] Implement exact v2 runtime relocation pins, retained key/port/shared-store guards, runtime/executable leases and concurrent host drain; preserve original sealed graphs and v1 behavior.
+- [x] Verify distinct tiny G1/G2 isolation, original-route geography, old-only drain/current service, shared executable protection, restart and simultaneous reap in the first retained native selection.
+- [x] Verify exact-current composed switch/restart/abort, v1 and distinct G1/G2 native selections plus all14sharedCIgates; retain first compile/audit refusals.
+- [x] Finish historical/metadata/full execution SHA/stability closure;75package/354scenario statuses and both original source documents preserved.
+- [ ] Complete analysis/other-engine ownership, full source/shared/saved/session/in-flight reference closure, effective capacity and policy-bound physical collection; P13-T026/production remain open.
+
+
+## P13-T023 acceptance — 30 October 2026
+
+- [x] Exact read-only embedded-catalogue check in configured database-backed engineering startup, before publication/native effects; service-role identity view without ledger write/lock rights.
+- [x] Compiled baseline/derived incompatible candidate, real renamed publication column and baseline reader negative control; current/pending/name/hash/future/cancellation boundaries.
+- [x] Actual candidate area/metadata/saved-route/grant/history writes and all56user-table hashes survive refusal and database/process restart.
+- [x] Compatible candidate serves graph/tiles/search/postal, survives process restart and passes current rendered discovery/map/search/source/directions/postal/style/retry/revocation smoke.
+- [x] Current14sharedCIgates,13cleanup safety methods and exact successful-output retirement; first failures/source snapshots retained.
+- [ ] Existing deployed/rolling version ranges, actual active-user expansion/large backfill, distributed consumer drain, Java/private-product and full W05/whole-unit/production acceptance remain open.
+
+Current complete procedure and all89remaining Maps obligations: `evidence/P13/schema-downgrade/20261030T020808.175839Z/remaining-89-actions.json`. Original P13-T020/T021 and every other unfinished procedure remain unchecked. No new human upload/action is required for the completed local safety procedure.
+
+
+## P13-T021 complete original recovery procedure — 30 October 2026
+
+- [x] Freeze complete original criteria/dependencies and coverage/runtime preflight; apply CP-001/002/005/006/007/009/013/015/018/023/024/033/037.
+- [x] Tiny first, then 65,536 actual area-schema scale rows; additive fixture expansion/index and atomic write maintenance.
+- [x] Actual worker kill, transactional cursor/value rollback, fresh-process resume, bounded row-lock refusal and actual concurrent editor operations.
+- [x] Independent all-row revision/value, immutable history/ACL, no-effect replay, future insert and denied-service-privilege assertions.
+- [x] Aborted expansion preserves normal store reads; real database/process restart plus all 56 user-table hashes and current 14 shared CI gates pass.
+- [x] Original P13-T021 accepted in its declared local native scale scope: `evidence/P13/P13-T021/manifest.json`.
+- [x] Prepare connected 18-item next-batch plan across P13-T014/T020/T022; planning only, no further acceptance claim.
+- [ ] Complete actual application/schema overlap, consumer-drain, compatible application rollback and remaining deployed/Java/source/whole-unit acceptance.
+
+
+## Connected18item complete original procedures — 30 October 2026
+
+- [x] Exact P13-T014/T020/T022 originals/dependencies, shared pitfalls, owner/source and assertion/runtime preflight frozen before changes.
+- [x] Compiled checksum-pinned schema windows; actual SQL-connection leases; migration contract fencing; hook-order/cancellation/backend-loss/reconnect assertions.
+- [x] Actual31/32/33compiledapplication/schema overlap, current area reads/writes, checkpoint backfill and independently isolated live-consumer/incomplete-backfill contract refusals.
+- [x] Actual prior/current TypeScript clients,1/2compiledcontract matrix:5supportedcells,3unsupportedvariants, fields/units/unknowns/immutablepins and exact versioned identity.
+- [x] Current private-domain HTTP ACLs, valid stale412/denied404with no effects, actual acknowledged new areas/metadata/savedroutes/grants/history and compatible app/data rollback.
+- [x] All56user-table hashes preserved through real DB/process restart; current native provider/configured startup and one rendered workspace journey;14sharedCIgates and14cleanup safety cases pass.
+- [x] Original P13-T014/P13-T020/P13-T022 accepted in declared local scopes;18work items verified; receipts at evidence/P13/P13-T014, evidence/P13/P13-T020 and evidence/P13/P13-T022.
+- [ ] Remaining: original85Maps procedures; Java/private-product integration, actual-source, deployed/operator/full W02/W06/whole-unit and production gates remain open.
+
+
+Current original-18 reconciliation: Shared current object/outage/index-recovery proof passes; original procedures are owned by OG15/OG30. Exact current Linux arm64 rolling application fixture binary equals the previously executed proof, retaining its 56-table acknowledged user-state and actual restart assertions. Existing retention/journal-clock proof is reused only by exact unchanged compiled product identity; the new corrupt-object drill runs after the original retention drill by default. No P13 whole-unit or production gate is promoted. See [implementation record](implementation.md) and the exact current summary above. Batch remains unfinished; five original passes are recorded once.

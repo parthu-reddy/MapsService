@@ -72,7 +72,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P09-T024` — Graph switch pins each route and match chain; execute all variants.
 - [x] `P09-T025` — Exact directed path identity survives engine adapter; execute all variants.
 - [x] `P09-T026` — Basic map matching detects ambiguity and discontinuity; execute all variants.
-- [ ] `P09-T027` — Departure time is explicit and versioned; execute all variants.
+- [x] `P09-T027` — Departure time is explicit and versioned; execute all variants.
 - [x] `P09-T028` — No traffic feed means static ETA disclosure; execute all variants.
 - [ ] `P09-T029` — Routing quotas and sensitive location telemetry; execute all variants.
 - [ ] `P09-T030` — Reviewed India corpus and long-route resource envelope; execute all variants.
@@ -104,3 +104,46 @@ acceptance checkboxes and dependencies remain unchanged. Reuse/selection, exact
 commands, source/artifact hashes and first failures are in OG07 implementation.md
 and `evidence/P13/regional-functional/20261026T081129.396771Z/report.json`.
 Source/private/India/device/operator/production and whole-unit acceptance remain open.
+
+
+## National worker engineering checkpoint — 29 October 2026
+
+- [x] Separate local country routing policy, native resource supervisor, fresh graph manifest and tiny four-profile/quota/cancel/no-clobber engineering implemented.
+- [x] Execute the single human-approved first country attempt; preserve actual nativeenhancement139failure and all failed data. This is not a successful country graph.
+- [x] Reusable read-only graph/corpus verifier and exact failedgraph/node/reference diagnostics implemented and tiny/model checked.
+- [x] Experimental fresh process-separated oneCPUrouting recipe matches ordinary tiny graph bytes and native route oracles; concrete retry proposal prepared.
+- [ ] Separate human decision for country retry and actual successful national routing build/QA/serving remain missing.
+- [ ] Complete original-source country corpus remains unprovided: node-limit and wall-time attempts retained; bounded progress/earlystop tooling is tiny verified only.
+- [x] Separate search worker import/snapshot/quota/cancel/no-clobber and readonly fresh-cluster restore/source-query/query-role checks verified on tiny independent data.
+- [x] Actual parentSIGTERM cleanup preserves everypreexistingcontainer and leavesnonewfixtures.
+- [ ] Country search resource/source approval/build/restore/relevance/serving and national postal/admin/terrain composition remain unfinished. Original93procedures and production remain open.
+
+
+### Approved country routing trial — 29 October 2026
+
+- [x] One fresh split-process country graph build completes within its approved limits; exact artifact and failure history retained.
+- [x] All 5,595 graph-file identities and 16 short original-source four-city/four-profile route samples pass read-only QA.
+- [x] Existing workspace pin/269 m regional route and both map roots remain available; owned trial containers retired.
+- [ ] Compatible national serving integration, complete reviewed India legality/coverage/profile corpus and original/full/production acceptance remain open.
+
+
+- [x] 29 October: connect the existing sealed India graph to local8810via30.1million-original-way source guard, exact input/QA/serving pins and a read-only768MiBnativeprovider. Preserve Bengaluru recovery and truthfully separate regional search/postal.
+- [x] 29 October: verify16exactoriginalsource4city4profileAPIcases,8root/subpathChromium/Firefoxjourneys andactualnativeoutage/same-pinrecovery, preserving all first failures. Integration evidence: `evidence/P09/country-workspace/20261029T034527.204772Z`.
+- [ ] Reviewed whole-country road-law/long-distance/island/completeness/admin/timezone and full original/production acceptance remain open; local integration does not promote them.
+
+- [x] 29 October: address the user-observed interstate gap with country-only32kvertex/2MiB/18secondlimits, continuoussource-verifiedtracechunks, mode-specificconditionalrules andmeasured1536MiBmemory policy. Verify2,172kmDelhi–Bengaluru with17,303vertices/4,160edges inallfourbrowser/pathvariants; final13CI/native/sourcegatespass, firstfailuresretained.
+
+- [x]29October2026 bounded implementation verification:8current rendered root/subpath cases and13sharedCIgates pass (`evidence/P13/regional-functional/20261029T070724.067619Z/report.json`, `evidence/P03/ci-runs/20261029T071011.437916Z/report.json`). This is engineering proof; complete-country search/whole-unit/original93acceptance remains unchecked.
+
+- [x] 29 October 2026 bounded routing-entry and multi-stop correction: current8rendered cases,13CIgates,16original-source route cases and6negativecontracts pass (`evidence/P09/routing-entry-flow/20261029T082300.252635Z/completion-summary.json`). Full unit/country/production/original procedure acceptance remains open.
+
+
+- [x]29October: reproduce raw release-code presentation in the existing adapter test; translate known typed failures while preserving pin identity/cancellation, and pass12affected methods.
+- [x]29October: automate the exact restricted-origin refusal, unchanged stops, Delhi–Kanyakumari rendered pixels and same-pin HTTP-outage/retry in existing journeys;8unique root/subpath Chromium/Firefox cells verified with explicit selective reuse and no automatic retries.
+- [x]29October: derive browser routing scope from hashed runtime configuration; wire30existing browser models into14-gate sharedCI and real-country E2E into the main local campaign. Actual native/source/whole-unit/production gates remain separate.
+
+
+## Original18 checkpoint — 30 October 2026
+
+- [x] Review original criteria and existing coverage for P09-T027, P09-T029; retain scoped source/testing fixes and evidence in `evidence/acceptance/next18/20261030T040914.109098Z`.
+- [ ] Complete each original procedure and current required gates; no original checkbox is promoted by this checkpoint.

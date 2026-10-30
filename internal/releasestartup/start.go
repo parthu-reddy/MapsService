@@ -16,10 +16,13 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"mapsservice.local/maps/internal/countrymap"
 	"mapsservice.local/maps/internal/discovery"
+	"mapsservice.local/maps/internal/platform/database"
 	"mapsservice.local/maps/internal/postal"
 	"mapsservice.local/maps/internal/regionalmap"
 	"mapsservice.local/maps/internal/releasegraph"
@@ -38,10 +41,52 @@ var log = slog.New(slog.NewJSONHandler(os.Stderr, nil))
 // Host owns all serving resources. Close is idempotent; callers first drain HTTP.
 type Host struct {
 	http.Handler
-	close func()
+	close    func()
+	drain    func(context.Context) error
+	mu       sync.Mutex
+	stopping atomic.Bool
+	closed   sync.Once
 }
 
-func (h *Host) Close() { h.close() }
+func (h *Host) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if h.stopping.Load() {
+		started := time.Now()
+		var entropy [16]byte
+		_, _ = rand.Read(entropy[:])
+		id := hex.EncodeToString(entropy[:])
+		w.Header().Set("X-Request-ID", id)
+		log.Warn("public_request_refused", "operation", "public_shutdown", "stage", "request_fenced", "request_id", id, "duration_seconds", time.Since(started).Seconds(), "error_kind", "host_stopping")
+		w.Header().Set("Cache-Control", "no-store")
+		http.Error(w, "Public release unavailable", http.StatusServiceUnavailable)
+		return
+	}
+	h.Handler.ServeHTTP(w, r)
+}
+
+// Shutdown requires the caller to drain HTTP first. A failed child stop keeps
+// the host fenced and retains cleanup handles for an explicit retry.
+func (h *Host) Shutdown(ctx context.Context) error {
+	started := time.Now()
+	h.stopping.Store(true)
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.drain != nil {
+		if err := h.drain(ctx); err != nil {
+			var entropy [16]byte
+			_, _ = rand.Read(entropy[:])
+			log.Error("public_shutdown_failed", "operation", "public_shutdown", "stage", "native_drain", "run_id", hex.EncodeToString(entropy[:]), "duration_seconds", time.Since(started).Seconds(), "error_kind", "native_drain_unavailable")
+			return err
+		}
+	}
+	h.closed.Do(h.close)
+	return nil
+}
+
+func (h *Host) Close() error {
+	ctx, cancel := context.WithTimeout(context.Background(), 40*time.Second)
+	defer cancel()
+	return h.Shutdown(ctx)
+}
 
 // Start verifies the durable active set and warms every actual backend before
 // returning a handler. Failure closes all resources and never changes publication.
@@ -54,7 +99,46 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 		if e != nil {
 			return nil, e
 		}
-		return &Host{Handler: h, close: h.Close}, nil
+		if c.Country == nil {
+			return &Host{Handler: h, close: h.Close}, nil
+		}
+		started := time.Now()
+		ctx, cancel := context.WithTimeout(parent, 90*time.Second)
+		p, e := countrymap.Open(ctx, *c.Country, log)
+		cancel()
+		if e != nil {
+			h.Close()
+			log.Error("country_workspace_startup_failed", "operation", "country_workspace_startup", "stage", "country_archive_and_index", "run_id", c.Country.QASHA256, "elapsed_seconds", time.Since(started).Seconds(), "error_kind", "COUNTRY_MAP_UNAVAILABLE")
+			return nil, e
+		}
+		u, _ := url.Parse(c.PublicURL)
+		options := u.Path + "api/v1/release/map-options.json"
+		handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path == options {
+				at := time.Now()
+				var entropy [16]byte
+				_, _ = rand.Read(entropy[:])
+				requestID := hex.EncodeToString(entropy[:])
+				w.Header().Set("X-Request-ID", requestID)
+				w.Header().Set("Cache-Control", "no-store")
+				w.Header().Set("X-Content-Type-Options", "nosniff")
+				if r.Host != u.Host || r.Method != "GET" || r.URL.RawQuery != "" || r.URL.ForceQuery || r.URL.RawPath != "" {
+					log.Warn("country_workspace_request_failed", "operation", "country_map_options", "stage", "validation", "request_id", requestID, "elapsed_seconds", time.Since(at).Seconds(), "error_kind", "MALFORMED_REQUEST")
+					http.Error(w, "Invalid public map request", 400)
+					return
+				}
+				w.Header().Set("Content-Type", "application/json")
+				_ = json.NewEncoder(w).Encode(map[string]any{"version": 1, "country_url": c.Country.PublicURL + "preview.json"})
+				return
+			}
+			if p.Handles(r.URL.Path) {
+				p.ServeHTTP(w, r)
+				return
+			}
+			h.ServeHTTP(w, r)
+		})
+		var once sync.Once
+		return &Host{Handler: handler, close: func() { once.Do(func() { p.Close(); h.Close() }) }}, nil
 	}
 	started := time.Now()
 	var entropy [16]byte
@@ -64,6 +148,14 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 	ctx, cancel := context.WithTimeout(parent, 90*time.Second)
 	defer cancel()
 	cleanups := []func(){}
+	managed := []*managedGraph{}
+	drainAll := func(ctx context.Context) error {
+		stops := make([]func(context.Context) error, 0, len(managed))
+		for _, child := range managed {
+			stops = append(stops, child.stop)
+		}
+		return drainManaged(ctx, stops)
+	}
 	var once sync.Once
 	closeAll := func() {
 		once.Do(func() {
@@ -74,10 +166,24 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 	}
 	defer func() {
 		if err != nil {
-			closeAll()
+			cleanup, done := context.WithTimeout(context.Background(), 40*time.Second)
+			if e := drainAll(cleanup); e != nil {
+				err = errors.Join(err, e)
+				// Preserve the initial refusal; Stop has killed only its child.
+				// Confirm reap before releasing the remaining resources.
+				if e = drainAll(cleanup); e == nil {
+					closeAll()
+				}
+			} else {
+				closeAll()
+			}
+			done()
 			cause := "dependency_unavailable"
 			if stage == "configuration" || errors.Is(err, ErrConfiguration) {
 				cause = "configuration_invalid"
+			}
+			if errors.Is(err, database.ErrSchemaCompatibility) {
+				cause = "schema_unsupported"
 			}
 			if ctx.Err() != nil {
 				cause = "context_unavailable"
@@ -101,11 +207,16 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 	pc.MaxConns = 4
 	pc.MinConns = 0
 	pc.ConnConfig.ConnectTimeout = 3 * time.Second
+	database.ProtectPool(pc)
 	db, err := pgxpool.NewWithConfig(ctx, pc)
 	if err != nil {
 		return nil, err
 	}
 	cleanups = append(cleanups, db.Close)
+	stage = "schema_compatibility"
+	if _, err = database.CheckSchema(ctx, db); err != nil {
+		return nil, err
+	}
 	stage = "publication"
 	registry := releases.Store{DB: db, Engineering: true}
 	snapshot, err := registry.Current(ctx)
@@ -120,6 +231,7 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 		return r, e
 	}
 	buildBackends := func(c Config, snapshot releases.Snapshot) (map[string]releasepool.Backend, error) {
+		var managedBackend *managedGraph
 		manifest := *snapshot.Manifest
 		stage = "descriptors"
 		descriptors := map[string][]byte{}
@@ -142,6 +254,17 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 		}
 		if releases.Compatible(manifest, decoded) != nil {
 			return nil, ErrConfiguration
+		}
+		if c.ManagedGraph != nil {
+			stage = "managed_graph"
+			m, e := startManagedGraph(ctx, c, snapshot.SHA256)
+			if m != nil {
+				managed = append(managed, m)
+				managedBackend = m
+			}
+			if e != nil {
+				return nil, e
+			}
 		}
 		selectDescriptors := func(kinds ...string) map[string][]byte {
 			out := map[string][]byte{}
@@ -229,7 +352,11 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 			return nil, releasepool.ErrUnavailable
 		}
 		graphContext.CoverageSnapshot = capabilities.CoverageSnapshot
-		graph, err := releasegraph.New(ctx, releasegraph.Config{Manifest: manifest, Descriptors: selectDescriptors("graph", "profiles", "bindings", "controls"), Context: graphContext, Handler: candidate, Analysis: analyses, Probe: lease.Check})
+		probe := lease.Check
+		if managedBackend != nil {
+			probe = managedBackend.guardProbe(probe)
+		}
+		graph, err := releasegraph.New(ctx, releasegraph.Config{Manifest: manifest, Descriptors: selectDescriptors("graph", "profiles", "bindings", "controls"), Context: graphContext, Handler: candidate, Analysis: analyses, Probe: probe})
 		if err != nil {
 			return nil, err
 		}
@@ -289,7 +416,11 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 			return nil, err
 		}
 		cleanups = append(cleanups, search.Backend().Close)
-		return map[string]releasepool.Backend{"graph": graph.Backend(), "tiles": tiles.Backend(), "search": search.Backend(), "postal": postalAdapter.Backend()}, nil
+		graphBackend := graph.Backend()
+		if managedBackend != nil {
+			graphBackend.Drain = managedBackend.stop
+		}
+		return map[string]releasepool.Backend{"graph": graphBackend, "tiles": tiles.Backend(), "search": search.Backend(), "postal": postalAdapter.Backend()}, nil
 	}
 	activeConfig := c
 	if configured, ok := c.Retained[snapshot.SHA256]; ok {
@@ -315,8 +446,19 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 	// Missing/outage bytes never fall back to the current bundle; listing a
 	// bundle cannot revive an expired or superseded publication generation.
 	stage = "retention"
-	hashes := make([]string, 0, len(c.Retained))
-	for hash := range c.Retained {
+	bundles := make(map[string]Config, len(c.Retained)+1)
+	for hash, previous := range c.Retained {
+		bundles[hash] = previous
+	}
+	// A v2 primary has an explicit durable identity. Retain it after a switch,
+	// even when it is no longer the active bundle chosen from Retained.
+	if c.ManagedGraph != nil && c.ManagedGraph.Version == 2 {
+		primary := c
+		primary.Retained = nil
+		bundles[c.ManagedGraph.ReleaseSetSHA256] = primary
+	}
+	hashes := make([]string, 0, len(bundles))
+	for hash := range bundles {
 		hashes = append(hashes, hash)
 	}
 	sort.Strings(hashes)
@@ -325,10 +467,13 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 			continue
 		}
 		retained, e := registry.Lookup(ctx, hash)
+		if errors.Is(e, releases.ErrNativeRetired) {
+			continue
+		}
 		if e != nil {
 			return nil, e
 		}
-		previous, e := buildBackends(c.Retained[hash], retained)
+		previous, e := buildBackends(bundles[hash], retained)
 		if e != nil {
 			return nil, e
 		}
@@ -425,5 +570,5 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 		return nil, releasepool.ErrUnavailable
 	}
 	log.Info("public_startup_ready", "operation", "public_startup", "stage", "ready", "run_id", run, "duration_seconds", time.Since(started).Seconds(), "mode", "engineering")
-	return &Host{Handler: mux, close: closeAll}, nil
+	return &Host{Handler: mux, close: closeAll, drain: drainAll}, nil
 }

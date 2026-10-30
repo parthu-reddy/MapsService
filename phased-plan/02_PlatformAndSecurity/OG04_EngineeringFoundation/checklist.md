@@ -217,3 +217,14 @@ and [current record](implementation.md).
 
 - [x] Audit/apply current safe reclamation, preserve earlier refusals, independently verify 1,467 target hashes plus original/canonical/cache inputs and active services.
 - [x] Enable hourly guarded cleanup below 25 GiB; verify healthy, busy, failed-audit and incomplete-inspection behavior. See `evidence/maintenance/low-space-review/20261026T172000Z/report.json`.
+
+
+- [x] 29 October: remove80verified old successful binaries and disposable cache/dependencies; share130exact duplicate files. Verify419manifestbytes,25originals,bothcountrygraphsandlive maps; observed3.1GiBoverall recovery.
+- [x] 29 October: implement replacement-certified completion mode andnativebuild-completionwatcher;39maintenance methods,Go race/vet/build andfiveactualnativeevent/cancellationchecks pass.
+- [x] 29 October: honor the user choice to disable startup; unload the exact cleanup job, remove its owned plist, verify no watcher remains, and retain manual cleanup. Unattended activation is not requested.
+
+
+- [x]29October: audit/apply disposable cache and79old successful executable removals; independently verify422APFS-shared targets and419canonical manifest bytes. Retain all cleanup refusals and exact receipts.
+- [x]29October: execute only the explicitly approved failed32search work exception, retaining original source/diagnostics and restoring the same seven containers after one Docker restart. No new import or automatic startup.
+
+- [x]29October: add the existing30browser-model methods as a serial sharedCI gate, retain their source/import hashes, and verify all14gates/14foundation methods. This does not dispatch hostedCI or complete whole-unit acceptance.

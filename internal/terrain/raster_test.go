@@ -1,0 +1,130 @@
+package terrain
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"math"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func rasterFixture(t *testing.T, values []float32) (*os.Root, []byte, string) {
+	t.Helper()
+	data := make([]byte, len(values)*4)
+	for i, value := range values {
+		binary.LittleEndian.PutUint32(data[i*4:], math.Float32bits(value))
+	}
+	m := RasterManifest{Version: "wgs84-north-first-f32le-v1", SourceSHA: strings.Repeat("a", 64), DataSHA: sha(data), Rows: 2, Columns: 2, West: 77, North: 13, Step: .25, Metadata: fixture(0).meta}
+	m.Metadata.Release = ""
+	raw, _ := json.Marshal(m)
+	directory := t.TempDir()
+	if e := os.WriteFile(filepath.Join(directory, "raster.f32"), data, 0600); e != nil {
+		t.Fatal(e)
+	}
+	root, e := os.OpenRoot(directory)
+	if e != nil {
+		t.Fatal(e)
+	}
+	t.Cleanup(func() { root.Close() })
+	return root, raw, sha(raw)
+}
+
+func sha(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(h[:]) }
+
+func TestRasterIndependentPointGridAndBilinearEdges(t *testing.T) {
+	root, raw, hash := rasterFixture(t, []float32{100, 200, 300, 500})
+	r, e := OpenRaster(context.Background(), root, raw, hash)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer r.Close()
+	for _, at := range [][3]float64{{77, 13, 100}, {77.25, 13, 200}, {77, 12.75, 300}, {77.25, 12.75, 500}, {77.125, 12.875, 275}, {77.0625, 12.8125, 293.75}} {
+		h, known, e := r.Sample(context.Background(), at[0], at[1])
+		if e != nil || !known || math.Abs(h-at[2]) > 1e-9 {
+			t.Fatal("independent north-first/LE/bilinear oracle", at, h, known, e)
+		}
+	}
+	if r.Metadata().Release != "sha256:"+hash || r.Metadata().VerticalDatum != "owned test reference" {
+		t.Fatal("manifest release or datum lost")
+	}
+	if _, known, e := r.Sample(context.Background(), 77.3, 13); known || e != nil {
+		t.Fatal("outside extrapolated")
+	}
+}
+
+func TestRasterVoidsDoNotFillOrPoisonZeroWeightNeighbours(t *testing.T) {
+	for _, bad := range []float32{float32(math.NaN()), float32(math.Inf(1)), -32768} {
+		root, raw, hash := rasterFixture(t, []float32{0, bad, 300, 500})
+		r, e := OpenRaster(context.Background(), root, raw, hash)
+		if e != nil {
+			t.Fatal(e)
+		}
+		h, known, e := r.Sample(context.Background(), 77, 13)
+		if e != nil || !known || h != 0 {
+			t.Fatal("valid zero replaced or neighbour leaked")
+		}
+		if _, known, e = r.Sample(context.Background(), 77.125, 12.875); e != nil || known {
+			t.Fatal("void interpolated")
+		}
+		r.Close()
+	}
+}
+
+func TestRasterStrictHashManifestMutationCancellationAndReplacement(t *testing.T) {
+	for _, variant := range []string{"hash", "data_hash", "duplicate", "unknown", "null", "utf8", "over_budget", "symlink", "cancel"} {
+		t.Run(variant, func(t *testing.T) {
+			root, raw, hash := rasterFixture(t, []float32{1, 2, 3, 4})
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			switch variant {
+			case "hash":
+				hash = strings.Repeat("b", 64)
+			case "data_hash":
+				root.WriteFile("raster.f32", make([]byte, 16), 0600)
+			case "duplicate":
+				raw = append([]byte(`{"rows":2,`), raw[1:]...)
+			case "unknown":
+				raw = append([]byte(`{"extra":1,`), raw[1:]...)
+			case "null":
+				raw = []byte(strings.Replace(string(raw), `"metadata":{`, `"metadata":null,"ignored":{`, 1))
+			case "utf8":
+				raw = []byte(strings.Replace(string(raw), "independently", string([]byte{255}), 1))
+			case "over_budget":
+				raw = []byte(strings.Replace(string(raw), `"rows":2`, `"rows":4097`, 1))
+			case "symlink":
+				root.Rename("raster.f32", "other")
+				root.Symlink("other", "raster.f32")
+			case "cancel":
+				cancel()
+			}
+			if variant != "hash" {
+				hash = sha(raw)
+			}
+			if r, e := OpenRaster(ctx, root, raw, hash); e == nil {
+				r.Close()
+				t.Fatal("unsafe input accepted")
+			}
+		})
+	}
+	root, raw, hash := rasterFixture(t, []float32{1, 2, 3, 4})
+	r, e := OpenRaster(context.Background(), root, raw, hash)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer r.Close()
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, _, e = r.Sample(ctx, 77, 13); e != ErrCancelled {
+		t.Fatal("cancellation ignored")
+	}
+	root.Rename("raster.f32", "previous")
+	root.WriteFile("raster.f32", make([]byte, 16), 0600)
+	if r.Metadata().Release != "" {
+		t.Fatal("replaced source retained readiness")
+	}
+}

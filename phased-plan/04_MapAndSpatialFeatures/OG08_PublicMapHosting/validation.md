@@ -545,3 +545,8 @@ passes. W03/W04/OG27 supply local styles/assets, renderer/second-origin/overzoom
 and remaining integrated proof; private overlay integration stays deferred. No
 actual-source admission, India coverage, physical-device, national-resource or
 production acceptance is implied. Next: P06-W03; no new human input is needed.
+
+
+## Original18 checkpoint — 30 October 2026
+
+P06-T017 remain unfinished. Current scoped verification, first failures and exact remaining assertions are in `evidence/acceptance/next18/20261030T040914.109098Z/checkpoint-summary.json` and `reviews/`. A passing component is not a complete original procedure.

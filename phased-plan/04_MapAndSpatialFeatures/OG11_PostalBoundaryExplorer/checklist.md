@@ -97,3 +97,12 @@ acceptance checkboxes and dependencies remain unchanged. Reuse/selection, exact
 commands, source/artifact hashes and first failures are in OG07 implementation.md
 and `evidence/P13/regional-functional/20261026T081129.396771Z/report.json`.
 Source/private/India/device/operator/production and whole-unit acceptance remain open.
+
+
+### Selected office-directory continuation — 29 October 2026
+
+- [x] Optional local lookup reuses the selected exact-source CSV parser, preserving distinct office rows, unknown status and missing/invalid coordinates; source/PIN/geometry-state HTTP and current four affected browser cells pass. `evidence/acceptance/maps93/20261029T102726.387626Z/completion-summary.json`.
+- [ ] National canonical polygon/administrative/adjacency quality, G-POSTAL-SOURCE and complete original P07-T030 acceptance remain open. Directory records do not satisfy these gates.
+
+- [x] Approved selected original PIN range index and optional local lookup verified/active: all19,312prior hashes,9runtime source canaries,8rendered cells and live source/office/release checks pass. `evidence/P07/postal-geometry/20261029T111556.295407Z/completion-summary.json`.
+- [ ] Actual national topological quality/adjacency/stable administrative data, source admission and complete P07-T030/whole-unit acceptance remain unfinished.

@@ -82,6 +82,26 @@ def non_build_process(root, argv, pid=None):
     providers = {f'/Applications/{app}.app/Contents/Resources/cua_node/lib/node_modules/@oai/cua-repl/bin/cua-repl.mjs' for app in ['ChatGPT', 'Codex']}
     if Path(exe).name == 'node' and len(argv) > 1 and argv[1] in providers:
         return True
+    # The installed provider now uses one access-guard preload. Recognize only
+    # its exact installed path, owner and bytes; arbitrary Node preloads remain
+    # build activity. This does not change any filesystem/Docker deletion rule.
+    if exe in bundled and len(argv) == 4 and argv[1] == '--import':
+        app_root = Path(exe).parents[2]
+        provider = str(app_root / 'cua_node/lib/node_modules/@oai/cua-repl/bin/cua-repl.mjs')
+        prefix = Path.home() / '.codex/plugins/cache/openai-bundled/unified-computer-use'
+        try:
+            from urllib.parse import urlsplit, unquote
+            u = urlsplit(argv[2])
+            wrapper = Path(unquote(u.path))
+            if (argv[3] == provider and u.scheme == 'file' and not u.netloc and not u.query and not u.fragment
+                    and wrapper.as_uri() == argv[2] and wrapper.name == 'require-browser-access.mjs'
+                    and wrapper.parent.parent == prefix and re.fullmatch(r'[0-9]+(?:\.[0-9]+){2}', wrapper.parent.name)
+                    and wrapper.resolve() == wrapper and wrapper.is_file() and not wrapper.is_symlink()
+                    and wrapper.stat().st_uid == os.getuid() and wrapper.stat().st_size <= 128
+                    and sha(wrapper) == 'd314c3f98b63d8c23c9989a3ef9c036e5d0e530d6c4a6a01e4d53da451aba815'):
+                return True
+        except (OSError, ValueError):
+            return False
     if exe in bundled and len(argv) > 2 and argv[1] == '--experimental-vm-modules':
         p = Path(argv[2])
         try:

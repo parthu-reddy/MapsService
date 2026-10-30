@@ -2,7 +2,7 @@
  * This module never authenticates, grants private access or falls back to a new set. */
 export type Service = 'graph' | 'tiles' | 'search' | 'postal';
 type Services = Record<Exclude<Service,'postal'>,string> & Partial<Record<'postal',string>>;
-export type ReleasePin = Readonly<{contract: 1; release: string; expires_at_utc: string;
+export type ReleasePin = Readonly<{contract: 1|2; release: string; expires_at_utc: string;
   synthetic: boolean; services: Readonly<Services>}>;
 export class ReleaseError extends Error {
   readonly code: string;
@@ -11,6 +11,7 @@ export class ReleaseError extends Error {
 export class ReleaseClient {
   #pin: ReleasePin | undefined;
   readonly #base: URL;
+  readonly #contract:1|2;
   onFailure?: (code:string)=>void;
   onRecovery?: ()=>void;
   readonly #failedServices=new Set<Service>();
@@ -22,7 +23,9 @@ export class ReleaseClient {
     this.#diagnostic(code,stage,response,started);
     throw new ReleaseError(code);
   }
-  constructor(base: string) {
+  constructor(base: string, contract:1|2=1) {
+    if(contract!==1&&contract!==2)throw new ReleaseError('INVALID_RELEASE_BASE');
+    this.#contract=contract;
     this.#base = new URL(base);
     if (!['http:', 'https:'].includes(this.#base.protocol) || this.#base.username || this.#base.password ||
         this.#base.search || this.#base.hash || !this.#base.pathname.endsWith('/')) throw new ReleaseError('INVALID_RELEASE_BASE');
@@ -39,7 +42,8 @@ export class ReleaseClient {
   async connect(signal?: AbortSignal): Promise<ReleasePin> {
     if (this.#pin) return this.#pin;
     const started=performance.now();
-    const response = await this.#send(new URL('v1/context', this.#base), {credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy:'no-referrer', signal},'context_transport');
+    const response = await this.#send(new URL(`v${this.#contract}/context`, this.#base), {credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy:'no-referrer', signal},'context_transport');
+    if (response.status === 409 || response.status === 426) this.#failure('RELEASE_RELOAD_REQUIRED','context_response',response,started);
     if (!response.ok) this.#failure('RELEASE_UNAVAILABLE','context_response',response,started);
     let p;
     try { p = await publicJSON(response,65536); }
@@ -49,22 +53,22 @@ export class ReleaseClient {
     }
     signal?.throwIfAborted();
     try {
-      if (!p || p.contract !== 1 || typeof p.release !== 'string' || typeof p.expires_at_utc !== 'string' || !/^[a-f0-9]{64}$/.test(p.release) || typeof p.synthetic !== 'boolean' ||
+      if (!p || p.contract !== this.#contract || typeof p.release !== 'string' || typeof p.expires_at_utc !== 'string' || !/^[a-f0-9]{64}$/.test(p.release) || typeof p.synthetic !== 'boolean' ||
           !Number.isFinite(Date.parse(p.expires_at_utc)) || Date.parse(p.expires_at_utc) <= Date.now()) throw new ReleaseError('INVALID_RELEASE_CONTEXT');
       const services = {} as Services;
       for (const service of ['graph', 'tiles', 'search'] as const) {
-        const expected = new URL(`v1/sets/${p.release}/${service}/`, this.#base);
+        const expected = new URL(`v${this.#contract}/sets/${p.release}/${service}/`, this.#base);
         if (typeof p.services?.[service] !== 'string' || new URL(p.services[service], this.#base).href !== expected.href) throw new ReleaseError('RELEASE_CONTEXT_MISMATCH');
         services[service] = expected.href;
       }
       if(p.services?.postal!==undefined){
-        const expected=new URL(`v1/sets/${p.release}/postal/`,this.#base);
+        const expected=new URL(`v${this.#contract}/sets/${p.release}/postal/`,this.#base);
         if(typeof p.services.postal!=='string'||new URL(p.services.postal,this.#base).href!==expected.href)throw new ReleaseError('RELEASE_CONTEXT_MISMATCH');
         services.postal=expected.href;
       }
       // Concurrent connects may finish out of order across a switch. First pin wins
       // for this client; no later response can replace a renderer's chosen set.
-      this.#pin ??= Object.freeze({contract: 1, release: p.release, expires_at_utc: p.expires_at_utc,
+      this.#pin ??= Object.freeze({contract: this.#contract, release: p.release, expires_at_utc: p.expires_at_utc,
         synthetic: p.synthetic, services: Object.freeze(services)});
       return this.#pin;
     } catch(error) {
@@ -89,7 +93,7 @@ export class ReleaseClient {
     const response = await this.#send(this.url(service, path), {credentials: 'omit', redirect: 'error', cache: 'no-store', referrerPolicy: 'no-referrer', signal, method: body === undefined ? 'GET' : 'POST', headers: {Accept: 'application/json', ...(body === undefined ? {} : {'Content-Type': 'application/json'})}, ...(body === undefined ? {} : {body: JSON.stringify(body)})},'service_transport');
     if (response.status === 409 || response.status === 426) this.#failure('RELEASE_RELOAD_REQUIRED','response',response,started);
     if (response.status >= 500 || response.status === 429) this.#failure('RELEASE_UNAVAILABLE','response',response,started);
-    if (response.headers.get('X-Maps-Release') !== pin?.release || response.headers.get('X-Maps-Contract') !== '1') this.#failure('RELEASE_CONTEXT_MISMATCH','response',response,started);
+    if (response.headers.get('X-Maps-Release') !== pin?.release || response.headers.get('X-Maps-Contract') !== String(this.#contract)) this.#failure('RELEASE_CONTEXT_MISMATCH','response',response,started);
     if(response.ok&&this.#failedServices.delete(service)&&this.#failedServices.size===0)this.onRecovery?.();
     return response;
     }catch(error){if(!signal?.aborted)this.#failedServices.add(service);throw error;}

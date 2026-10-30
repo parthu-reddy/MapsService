@@ -196,3 +196,8 @@ acceptance checkboxes and dependencies remain unchanged. Reuse/selection, exact
 commands, source/artifact hashes and first failures are in OG07 implementation.md
 and `evidence/P13/regional-functional/20261026T081129.396771Z/report.json`.
 Source/private/India/device/operator/production and whole-unit acceptance remain open.
+
+
+## Original18 checkpoint — 30 October 2026
+
+P12-T002, P12-T003, P12-T004 remain unfinished. Current scoped verification, first failures and exact remaining assertions are in `evidence/acceptance/next18/20261030T040914.109098Z/checkpoint-summary.json` and `reviews/`. A passing component is not a complete original procedure.

@@ -374,6 +374,10 @@ func TestNativeReleaseComposition(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if os.Getenv("MAPS_SEARCH_SKEW") == "owned-disposable" {
+		serveSearchSkew(t, ctx, graphContext, pool, candidateHandler, store, binding, postalStore, postalBinding, index, searchRoot)
+		return
+	}
 	manifest, descriptors, payloads := compositionManifest(t, graphContext, index, binding, postalBinding)
 
 	graph, err := releasegraph.New(ctx, releasegraph.Config{
@@ -560,6 +564,9 @@ func TestNativeReleaseComposition(t *testing.T) {
 		if got := request(http.MethodGet, path, "", http.StatusServiceUnavailable); got.Header().Get("Cache-Control") != "no-store" {
 			t.Fatalf("%s revocation cache contract lost", service)
 		}
+	}
+	if os.Getenv("MAPS_RELEASE_MANAGED_STARTUP") == "owned-disposable" {
+		compositionManagedProduct(t, admin, db, manifest, descriptors, payloads)
 	}
 	if os.Getenv("MAPS_RELEASE_WORKSPACE") == "owned-disposable" {
 		if os.Getenv("MAPS_RELEASE_STARTUP") == "owned-disposable" {

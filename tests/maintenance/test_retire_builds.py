@@ -8,6 +8,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]/'scripts/maintenance'))
 spec = importlib.util.spec_from_file_location('retire_builds', Path(sys.path[0])/'retire_builds.py')
@@ -16,6 +17,60 @@ spec.loader.exec_module(retire)
 
 
 class RetireBuildsSafety(unittest.TestCase):
+    def test_rolling_source_trees_prevalidate_every_tree_before_removal(self):
+        module_spec=importlib.util.spec_from_file_location('rolling_upgrade_retire',Path(__file__).resolve().parents[2]/'scripts/dbupgrade/retire.py')
+        upgrade=importlib.util.module_from_spec(module_spec);module_spec.loader.exec_module(upgrade)
+        runtime=self.root/'.tools/P13/upgrade/20261030T010204.123456Z';runtime.mkdir(parents=True)
+        binary=runtime/'rolling.test';binary.write_bytes(b'owned compiled rolling fixture')
+        trees={}
+        for phase in ['baseline','candidate','contract']:
+            folder=runtime/(phase+'-source');folder.mkdir();source=folder/'go.mod';source.write_text('module '+phase+'\n')
+            trees[phase]=dict(directory=folder.name,source_sha256={'go.mod':hashlib.sha256(source.read_bytes()).hexdigest()})
+        report=dict(run_id=runtime.name,runtime_directory=str(runtime.relative_to(self.root)),outcome='passed_database_upgrade_rehearsal',errors=[],binary_sha256={},rolling_binaries_sha256={'rolling.test':hashlib.sha256(binary.read_bytes()).hexdigest()},rolling_recipe={'trees':trees})
+        changed=runtime/'contract-source/go.mod';changed.write_text('changed')
+        with patch.object(upgrade.subprocess,'check_output',return_value=''):
+            with self.assertRaisesRegex(ValueError,'upgrade_output_identity_changed'):
+                upgrade.retire(self.root,report)
+        self.assertTrue(binary.exists());self.assertTrue((runtime/'baseline-source/go.mod').exists())
+        changed.write_text('module contract\n')
+        with patch.object(upgrade.subprocess,'check_output',return_value=''):
+            result=upgrade.retire(self.root,report)
+        self.assertEqual(len(result['removed']),4);self.assertFalse(binary.exists())
+        self.assertTrue(self.path.exists());self.assertTrue(self.receipt.exists())
+
+    def test_upgrade_candidate_source_inventory_and_retained_next_fixture(self):
+        # Distinct boundary: unlike old-build retirement, the current owned
+        # upgrade fixture also disposes exact copied source, retaining only two
+        # application executables when a subsequent native fixture needs them.
+        module_spec=importlib.util.spec_from_file_location('owned_upgrade_retire',Path(__file__).resolve().parents[2]/'scripts/dbupgrade/retire.py')
+        upgrade=importlib.util.module_from_spec(module_spec);module_spec.loader.exec_module(upgrade)
+        runtime=self.root/'.tools/P13/upgrade/20261030T010203.123456Z';runtime.mkdir(parents=True)
+        binaries={}
+        for name in ['maps-db','baseline-maps-db','candidate-maps-db','candidate-maps-release']:
+            p=runtime/name;p.write_bytes(name.encode());binaries[name]=hashlib.sha256(p.read_bytes()).hexdigest()
+        source=runtime/'candidate-source';source.mkdir();(source/'go.mod').write_text('module owned\n')
+        source_sha=hashlib.sha256((source/'go.mod').read_bytes()).hexdigest()
+        report=dict(run_id=runtime.name,runtime_directory=str(runtime.relative_to(self.root)),outcome='passed_database_upgrade_rehearsal',errors=[],binary_sha256={'maps-db':binaries['maps-db']},candidate_binaries_sha256={n:binaries[n] for n in ['candidate-maps-db','candidate-maps-release']},candidate_recipe={'source_sha256':{'go.mod':source_sha}})
+        # An unexpected source file refuses before any executable is removed.
+        (source/'unrecorded').write_text('preserve')
+        with patch.object(upgrade.subprocess,'check_output',return_value=''):
+            with self.assertRaisesRegex(ValueError,'unexpected_candidate_source_files'):
+                upgrade.retire(self.root,report,True)
+        self.assertTrue((runtime/'maps-db').exists());(source/'unrecorded').unlink()
+        # Candidate alias must be an exact copy of the recorded baseline CLI.
+        (runtime/'baseline-maps-db').write_bytes((runtime/'maps-db').read_bytes())
+        with patch.object(upgrade.subprocess,'check_output',return_value=''):
+            result=upgrade.retire(self.root,report,True)
+        self.assertEqual(result['retained_candidate'],['candidate-maps-db','candidate-maps-release'])
+        self.assertEqual(len(result['removed']),3)
+        self.assertFalse(source.exists());self.assertFalse((runtime/'maps-db').exists())
+        self.assertTrue((runtime/'candidate-maps-db').exists());self.assertTrue(self.path.exists());self.assertTrue(self.receipt.exists())
+        report['successful_scratch_cleanup']=result
+        with patch.object(upgrade.subprocess,'check_output',return_value=''):
+            final=upgrade.retire(self.root,report,False)
+        self.assertEqual(len(final['removed']),2)
+        self.assertFalse((runtime/'candidate-maps-release').exists());self.assertTrue(self.path.exists())
+
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory(dir='/private/tmp')
         self.addCleanup(self.folder.cleanup)
@@ -121,6 +176,51 @@ class RetireBuildsSafety(unittest.TestCase):
             self.assertIsNone(retire.recorded_hash({key:'historical scalar digest'}, self.name))
             self.assertIsNone(retire.recorded_hash({key:[]}, self.name))
         self.assertFalse(retire.success([]))
+
+    def replacement(self, status='passed'):
+        name = self.name.replace('20261020T010203.123456Z','20261021T010203.123456Z')
+        path = self.root/name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b'new verified executable')
+        path.chmod(0o755)
+        receipt = self.root/'evidence/P06/map-runs/20261021T010203.123456Z/report.json'
+        receipt.parent.mkdir(parents=True, exist_ok=True)
+        receipt.write_text(json.dumps(dict(status=status, finished_at_utc='2026-10-21T02:00:00Z', errors=[], build_sha256={name:retire.reclaim.sha(path)})))
+        return path, receipt
+
+    def test_completion_mode_retires_recent_verified_superseded_binary_and_keeps_replacement(self):
+        os.utime(self.path, None)
+        newer, receipt = self.replacement()
+        original = self.receipt.read_bytes()
+        self.assertEqual(retire.candidates(self.root, set())[0], [])
+        items, _ = retire.candidates(self.root, set(), after_build=True)
+        self.assertEqual([x['relative_path'] for x in items], [self.name])
+        retire.remove_one(self.root, items[0], set(), after_build=True)
+        self.assertFalse(self.path.exists())
+        self.assertTrue(newer.is_file())
+        self.assertTrue(receipt.is_file())
+        self.assertEqual(self.receipt.read_bytes(), original)
+
+    def test_completion_mode_failed_or_changed_successor_cannot_retire_last_success(self):
+        newer, receipt = self.replacement(status='failed')
+        self.assertEqual(retire.candidates(self.root, set(), after_build=True)[0], [])
+        newer, receipt = self.replacement()
+        item = retire.candidates(self.root, set(), after_build=True)[0][0]
+        newer.write_bytes(b'changed after audit')
+        with self.assertRaisesRegex(ValueError, 'verified_successor'):
+            retire.remove_one(self.root, item, set(), after_build=True)
+        self.assertTrue(self.path.exists())
+
+    def test_completion_mode_preserves_protected_binary_and_requires_same_executable_name(self):
+        newer, receipt = self.replacement()
+        self.assertEqual(retire.candidates(self.root, {self.name}, after_build=True)[0], [])
+        renamed = newer.with_name('maps-public')
+        newer.rename(renamed)
+        data = json.loads(receipt.read_text())
+        data['build_sha256'] = {str(renamed.relative_to(self.root)):retire.reclaim.sha(renamed)}
+        receipt.write_text(json.dumps(data))
+        self.assertIsNone(retire.successful_successor(self.root, self.name))
+        self.assertTrue(self.path.exists())
 
 
 if __name__ == '__main__':

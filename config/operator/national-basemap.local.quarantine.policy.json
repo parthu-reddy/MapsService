@@ -1,0 +1,24 @@
+{
+  "version": "local-country-basemap-v1",
+  "source_sha256": "ac4a79b54db8f4b1e8fe61ba04b5f176d4067f6ef648fea4bed17121f09b6c06",
+  "source_bytes": 1711013503,
+  "profile_sha256": "30c4af85acced6bd2b1ea3af852a1e9b9dc6b359deafadf2ad52fd3092252cd6",
+  "engine_image": "ghcr.io/onthegomap/planetiler:0.10.2@sha256:ca32bd564cba1f1a35aee35b786f56375cd48b56016017ee14c9731283d8ddb3",
+  "bounds": [
+    67,
+    5,
+    99,
+    38
+  ],
+  "memory_bytes": 4294967296,
+  "heap_mib": 2560,
+  "cpus": 2,
+  "disk_bytes": 34359738368,
+  "max_files": 10000,
+  "archive_bytes": 12884901888,
+  "minimum_host_free_bytes": 8589934592,
+  "timeout_seconds": 5400,
+  "maxzoom": 14,
+  "local_development_only": true,
+  "geometry_policy": "quarantine"
+}

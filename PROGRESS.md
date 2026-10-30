@@ -1,4 +1,251 @@
+# Current continuation — Java handoff and remaining Maps work (30 October 2026)
+
+Java implementation belongs to another agent. **This Maps agent must never change Java source, configuration, libraries or running services.** Detailed handoff: [JAVA-CHANGE-REQUIREMENTS.md](docs/integration/JAVA-CHANGE-REQUIREMENTS.md), with trust/session/route/strength contracts, compatibility/negative tests and required return artifacts. No Java change or runtime operation was performed.
+
+Verified independent Maps work: optional Go terrain HTTP admission/response/footprint/zoom/void/capacity/privacy fences and TypeScript/main-workspace terrain/hillshade controls, separate source-manager lifecycle, style restoration, automatic withdrawal and ordinary map recovery. Final-source Firefoxroot17.325s and Chromiumsubpath48.917s browser cases pass; default application and actual DEM remain unmounted. Final-source all14sharedCIgates pass; exact commands/timings are retained in the current handoff. Existing public viewport test now records10rendererheap samples and framepercentiles in2passing desktop/emulatedAndroidcells, retaining128features/requestbounds. Measuredframep95=83.4/116.7ms does **not** meet33msreference inthisheadlesssoftwareworkload; full adoptedperformance remains open.
+
+Actual existing regional source consistency review checked362,317records/48,045originalPBFpoint/tagmatches and exact parent/derivative/index hashes.64nativeaddressobservations retain22exactsourceIDmatches,10exactemptyresults and32street-onlyqueries without those particularaddressIDs; this is not an independentrelevance score or sourceadmission. Exact review packet, failures, commands and remainingcriteria: `evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z`.
+
+**Counts unchanged:365/507scoped passes;26/168deliverycomplete;142unfinished=78Maps+61Java/combined+3parkedlanguage. Sameoriginal18batch:7passed/11unfinished;delta0thiscontinuation.** Eightprotectedoriginals still need other-agentJava output plus Mapsproduct/originalvariants;2needactualsource/indexadmission and1independentEnglishcorpus. Twoalsoinclude admittedterrain. These remaining obligations are not all Java-only or missing uploads. Whole-unit/fulloriginal/production acceptance remains open. Current handoff: `evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z/HANDOFF.md`. Historical checkpoints below remain preserved.
+
+# Current continuation — seven of the original18 verified (30 October 2026)
+
+**365/507 scoped passes;26/168deliverycomplete;142unfinished=78Maps+61deferredJava+3parkedlanguage.** This resume closes **P09-T027 and P11-T025**, +2 original procedures; the same original18batch has **7complete/11unfinished**. Actual timezone-aware native restriction boundaries and the full frozen unsupported-time public contract pass; public timed routing stays unavailable. Two real native search indexes prove explicit S1/T2skew, retained selection/detail/endpoint through actual publication and changed/deleted stale-detail refusal.90routinglegality/192HTTPS,1exactChromiumjourney/112credentialfreepublicrequests and all14sharedCIgates pass. Exact current owning binary/source/artifact reuse and all first failures are recorded.
+
+Current handoff: `evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T061912.386118Z/HANDOFF.md`; reports, receipts and remaining IDs: `completion-summary.json` beside it. Eleven selected originals retain scheduledJava/product, actualsource/index or parkedindependentEnglishcorpus requirements; terrain-present variants remain gated. Existing source and DEM files are received, so no duplicate upload is requested. No Java activation, source admission, national retry, whole-unit or production completion occurred;production_ready=false. Historical entries below retain their checkpoint states.
+
+# Current continuation — five original procedures verified; original 18 unfinished (30 October 2026)
+
+**363/507 scoped passes; 24/168 delivery complete; 144 unfinished = 80 Maps + 61 deferred Java + 3 parked language. This batch adds five original passes: P11-T005, P11-T023, P15-T018, P15-T019 and XC-T009.** Exact native reverse-source checks, active-index candidate kill/ENOSPC/fresh retry, rendered graph/search/both outages and recovery, actual corrupt-object/prior-set rollback, and acknowledged user-state app/source rollback pass within their declared local scopes. Current shared CI passes all 14 gates; source and artifact hashes are audited.
+
+The original 18-target batch remains unfinished: 13 procedures remain. P09-T027 timed routing and P11-T025 full allowed-skew selection/detail/endpoint chain remain independent agent implementation. Eleven retain particular DEM/source, scheduled Java/product or parked independently judged English corpus requirements; they are not all missing source uploads. Existing OSM/postal uploads are received. No duplicate upload, DEM purchase or new host is requested now. The prior host-pressure interruption is historical; subsequent bounded current native/browser/actual-app/CI execution succeeded under unchanged limits.
+
+Current handoff and exact evidence: `evidence/acceptance/next18/20261030T040914.109098Z/HANDOFF.md` and `current-acceptance-summary.json` beside it. Continue the same original targets from `execution/CURRENT-BATCH.json`; do not restart completed procedures. Frozen projections, first failures, original data, seven pre-existing containers and active providers remain preserved. `production_ready=false`; no whole-unit completion, national retry, source admission or Java activation occurred. Earlier checkpoint entries below retain their historical state.
+
+# Current continuation — original18 acceptance checkpoint unfinished (30 October 2026)
+
+**358/507 scoped passes;19/168 delivery complete;149 unfinished =85Maps +61deferredJava +3parkedlanguage. No new original procedure closed; acceptance delta0.** The new delivery contract targets18original IDs in `execution/CURRENT-BATCH.json`. Current search verification passes18nativegroups and all38existingcorpusqueries, with authored locality/address/pond source truth; reverse non-OSM country fallback and empty503 public transport gaps are fixed. Three owned-controller cancellation/failure safety cases and16contractcases pass. These component results are not counted as18procedurepasses.
+
+Current native/browser/actual-application/sharedCI acceptance remains unfinished. Host observations show load above150androughly13GiBswap on16GiBRAM; one bounded fixture retry was cancelled, exactownedresourcesremoved and all7pre-existingcontainerspreserved. Earlier native readiness refusal cause remains unproven. Ten selected originals retain specific source/Java requirements; timedrouting/indexcandidate recovery/allowedsearchskew/nativeobjectrollback remain agent implementation, with no blanket source/staging blocker invented.
+
+Handoff: `evidence/acceptance/next18/20261030T040914.109098Z/HANDOFF.md`; exact current evidence and next commands: `checkpoint-summary.json` beside it. Resume after measuring usable host resources. No Java work, source admission/national retry, production activation, upload deletion or whole-unit completion occurred; `production_ready=false`. Historical entries below remain preserved.
+
+# Current continuation — 18-item compatibility batch completed (30 October 2026)
+
+**358/507 scoped active-core scenarios passed; 19/168 delivery complete; 149 unfinished = 85 Maps + 61 deferred Java + 3 parked language variants.** The connected **18-item** application/schema batch closes original **P13-T014, P13-T020 and P13-T022** in their complete declared local scope. Three independently compiled application/schema versions, actual old/new domain HTTP, five supported typed-client/API combinations across contracts1/2, three unsupported-version refusals, live SQL consumer fences, complete-backfill/drain contract gates and acknowledged user-state application/data rollback all pass. All56user-table hashes survive real DB/process restart. Current configured native graph/tiles/search/postal/browser recovery and all14sharedCIgates pass.
+
+Handoff: `evidence/P13/rolling-applications/20261030T031737.016596Z/HANDOFF.md`; completed work ledger: `work-items.json` beside it. Canonical receipts are `evidence/P13/P13-T014/manifest.json`, `evidence/P13/P13-T020/manifest.json` and `evidence/P13/P13-T022/manifest.json`. Source/command/build hashes, failed attempts and criterion reviews remain retained. The default product admits exact schema31/publiccontract1; reviewed future schema/contract variants are confined fixture builds, not deployment or source admission. No installed migration or active8810provider changed. P13-W05/OG07, Java/private-product integration, source, full deployed W02/W06 and production gates remain open.
+
+Select the next connected dependency-ready group from `remaining-85-actions.json` beside the handoff, starting around18related implementation/verification items where setup and gates can be shared. Batch count is not scenario count or heavy-test concurrency. Historical entries below remain preserved.
+
+# Current continuation — complete active-user backfill acceptance (30 October 2026)
+
+**355/507 scoped active-core scenarios passed; 16/168 delivery complete; 152 unfinished = 88 Maps + 61 deferred Java + 3 parked language variants.** Original **P13-T021** passes: 65,536 actual area-schema scale records plus real drafts, transactional 256-row checkpoints, actual worker kill/fresh-process resume, real area-store concurrent edits, full independent revision/ACL/value oracles, bounded lock refusals and real database/process restart. All 56 user-table hashes survive the related release rollback/restart; seven foundation groups, three distinct backfill groups and all 14 shared CI gates pass. Canonical receipt: `evidence/P13/P13-T021/manifest.json`.
+
+Current handoff: `evidence/P13/active-backfill/20261030T024926.829231Z/HANDOFF.md`. The next connected batch has **18 implementation/verification planning items across P13-T014/T020/T022**, with exact original criteria and dependency edges in `next-batch-18-items.json` beside that handoff. This is planning, not 18 acceptance passes or 18 simultaneous heavy suites. Review exact current owning prerequisites, group related changes and share verification. Application/schema overlap, compatible app rollback, Java/source/deployment/whole-unit gates and `production_ready=false` remain. No installed migration, active 8810 provider or original upload changed; successful owned executables and fixture containers were cleaned. Historical entries below remain preserved.
+
+# Current continuation — complete unsafe-downgrade acceptance (30 October 2026)
+
+**354/507 scoped active-core scenarios passed;15/168 delivery complete;153 unfinished =89 Maps +61 deferred Java +3 parked language variants.** Original **P13-T023** passes: actual compiled startup and operator checks reject the incompatible candidate schema; its compatible application restores native graph/tiles/search/postal through process restart. All56actual user-table hashes, grants/history/paths and publication state survive the refusal and real database restart. Seven native foundation groups, current rendered recovery,13cleanup safety methods and14sharedCIgates pass. Canonical receipt: `evidence/P13/P13-T023/manifest.json`.
+
+Current handoff: `evidence/P13/schema-downgrade/20261030T020808.175839Z/HANDOFF.md`. Next review the related exact P13-T014/T020/T021 application/schema-overlap and active-user backfill criteria; the exact startup gate does not prove rolling compatibility. Remaining89Maps obligations, separate Java/source/deployment/whole-unit gates and `production_ready=false` remain. Successful owned executables/source copies are retired; original data, failed evidence, active8810providers and all7pre-existing containers are preserved. Historical entries below remain unchanged.
+
+# Current continuation — complete feature-inspector acceptance (30 October 2026)
+
+**353/507 scoped active-core scenarios passed;14/168 delivery complete;154 unfinished =90 Maps +61 deferred Java +3 parked language variants.** Original **P06-T021** now passes the complete declared procedure: same-number typed IDs, pinned native map/source details, unknown name/address, deleted/stale states and late-response safety. Final58browsercells, nine native groups/55schemaHTTP, current fixedGoA/Boverlay prerequisite, exact-current independent consumer and14sharedCIgates pass. Canonical receipt: `evidence/P06/scenarios/P06-T021/manifest.json`.
+
+Current handoff: `evidence/P06/inspector-acceptance/20261029T223722.133080Z/HANDOFF.md`. Select the next complete-procedure batch from its90Maps obligations/16candidate pool after exact prerequisite review. Source/Java/physical-device/deployment/whole-unit/production gates stay open; `production_ready=false`. Historical entries below remain preserved.
+
+# Current continuation — complete retention/GC acceptance (30 October 2026)
+
+**352/507 scoped active-core scenarios passed;13/168 delivery complete;155 unfinished =91 Maps +61 deferred Java +3 parked language variants.** Original **P13-T026** now passes its complete declared tiny-native procedure: four real source-pinned graphs, dry/actual cutoff boundaries, active/prior/saved/shared/session protection, actual expired-file removal, rollback, effective capacity, unchanged user/manifest/source bytes and durable database/process restart denial. Canonical review: `evidence/P13/scenarios/P13-T026/manifest.json`.
+
+Batching is now anchored to complete original procedures in `execution/CURRENT-BATCH.json`; component/CI passes cannot finish a delivery batch. Related source work shares affected native gates and one shared 14-gate CI cycle. Lightweight independent inspection can overlap; heavy native/browser suites remain serialized within measured host limits. This does not impose a one-procedure batch limit.
+
+Current receipt/handoff: `evidence/P13/physical-collector/20261029T211824.486562Z/`. Select the next ready complete-procedure batch from its `remaining-91-actions.json`. External live 8810 providers, original uploads, larger/country/analysis/deployed collection and source/Java/production gates remain protected/open. `production_ready=false`. Earlier dated entries below retain their checkpoint history. Final complete integrity checks are recorded beside the current receipt.
+
+# Current execution rule — original acceptance procedure batches (29 October 2026)
+
+The user corrected stopping at prerequisite engineering checkpoints. Persistent
+rules are in AGENTS.md and docs/testing/AUTOMATION.md. The active delivery contract
+is `execution/CURRENT-BATCH.json`: complete original **P13-T026**, including all
+reference accounting, effective capacity, physical collection and the combined
+cutoff/rollback procedure. Internal component/CI passes do not finish this batch.
+Use `python3 scripts/testing/acceptance_batch.py` at preflight and `--finish`
+after canonical review; exit2 explicitly means unfinished. The campaign requires
+an affected suite selection or an explicit full-campaign reason. Workflow-only
+verification adds no scenario pass;351/507 and all original gates remain unchanged.
+
+# Current continuation — managed retained engines and switch/restart verified (29 October 2026)
+
+The engineering host owns two separately runtime-pinned foreground graph engines.
+Sealed source/graph/config bytes stay unchanged; v2 permits only bounded path,
+loopback listener and IPC relocation. Shared physical files/executable remain
+leased by every child, and host drain starts all children concurrently within the
+unchanged40soperator bound. Current compiled tiny DB/map/search/postal composition
+passes late abort, cancellation, unpublished refusal, durable switch, prior/current
+URLs and same-config restart. Normal drains28.126/28.128s. All14sharedCIgates and the complete final evidence
+SHA/stability audit pass; closure is recorded at `evidence/P13/managed-retained-host/20261029T170326.823641Z/`.
+
+Original acceptance counts remain351/507scoped;12/168delivery complete;
+156unfinished=92Maps+61deferredJava+3parkedlanguage. Next complete reference
+registration/effective capacity/policy-bound physical collector, retaining other
+engine/analysis and deployed gates. Existing8810providers remain external/protected;
+P13-T026 and production_ready=false remain open.
+
+# Current continuation — composed managed host verified (29 October 2026)
+
+The compiled engineering host now warms the actual tiny database/map/assets/search/postal composition while owning its same-Linux foreground Valhalla child. Late web failure, signal cancellation after native readiness, normal drain and exact restart pass. All 12 graph files retain their hashes; physical locks become free after exact child reap, and publication stays unchanged. Normal shutdowns take 28.933/28.980 seconds. All 14 shared CI gates and three cleanup checks pass; first failures remain. Seven pre-existing containers are preserved; owned fixtures and successful executables are cleaned. Receipt: `evidence/P13/managed-composed-host/20261029T163959.306952Z/completion-summary.json`.
+
+Next: retained/multi-engine managed ownership, then complete source/shared/saved/session/in-flight reference accounting, effective host/container reserve and policy-bound physical collection. Existing 8810 providers remain external/protected. Counts unchanged: 351/507 scoped, 12/168 delivery complete, 156 unfinished = 92 Maps + 61 deferred Java + 3 parked language. P13-T026 and production readiness remain open. Handoff: `evidence/P13/managed-composed-host/20261029T163959.306952Z/HANDOFF.md`.
+
+# Current continuation — managed Valhalla lifetime and live ownership verified (29 October 2026)
+
+Optional engineering managed_graph v1 binds one same-Linux foreground child to exact release/graph/executable pins and all8sealed graph files. Native proof verifies owned socket before/after each successful proof, child exit during a callback and refusal after reap, independent1735mroute, 28.104sdrain, restart and cancelled-drain refusal/reap retry. Host shutdown fences requests with safe correlation and retains cleanup on failure. All14currentCIgates pass; first native library and shared scheduling-oracle failures are retained. Receipt: `evidence/P13/managed-native-host/20261029T153010.853571Z/completion-summary.json`.
+
+Next: full configured DB/map/search managed startup/late-abort and retained/multi-engine ownership, then complete physical/source/shared/saved/session/in-flight references, effective reserve and physical collector. Existing8810providers remain external/protected. Counts unchanged351/507scoped,12/168deliverycomplete,156unfinished=92Maps+61deferredJava+3parkedlanguage. P13-T026/production_ready=false remain. Handoff: `evidence/P13/managed-native-host/20261029T153010.853571Z/HANDOFF.md`.
+
+# Current continuation — bounded operator drain and live publication fence verified (29 October 2026)
+
+Native retirement now has a separate40secondoperator bound; public request limits stay unchanged. A live same-transaction publication guard cancels on connection loss and checkpoints after drain/before close/action. Failed final guard checks retain local retirement fences for explicit retry. Actual tiny DB proof holds a competing publisher for28.003seconds and cancels in0.106secondsafter exact connection termination, with zero subsequent effects.18required native inventories plus existing admitted-lookup/restart and14CIgates pass. First helper/oracle failures and old-pool negative control remain; exact owned fixtures cleaned and7preexistingcontainers preserved. Current summary: `evidence/P13/operator-drain/20261029T145255.724040Z/completion-summary.json`.
+
+Next: explicit configured native host startup/abort/drain/restart, complete physical/source/shared/saved/session/in-flight references, effective reserve and policy-bound collector. Database checkpoints alone do not make filesystem effects atomic with lock loss. Existing8810providers remain external/protected. Counts unchanged351/507scoped,12/168deliverycomplete,156unfinished=92Maps+61deferredJava+3parkedlanguage; P13-T026 and production readiness stay open. Handoff: `evidence/P13/operator-drain/20261029T145255.724040Z/HANDOFF.md`.
+
+# Current continuation — actual tiny Valhalla physical-reader drain verified (29 October 2026)
+
+The pinned native service preserves all8inherited physical file leases through readiness and independent1,735mroute. Under its original28sdrain recipe, exactTERM→reap completes in28.129s, listener disappears and all bytes remain. Current actual proof: evidence/P13/native-engine-readers/20261029T142807.489305Z/report.json. First5sfixture failure retained; exact owned container removed,7preexisting containers preserved and verified successful test binary retired.
+
+Cooperating local lease/durable-crash/poolDrain contracts and14CIgates plus exact-current narrow refresh pass. Configured8810host activation, complete physical/shared/source/saved/session references, collector/effective reserve and deployed acceptance remain unfinished. Counts unchanged351/507scoped,12/168deliverycomplete,156unfinished=92Maps+61deferredJava+3parkedlanguage. Latest checkpoint: evidence/P13/native-reader-leases/20261029T135111.547950Z/HANDOFF.md; production_ready=false.
+
+# Current continuation — physical-reader leases and bounded owned child drain verified (29 October 2026)
+
+Unmounted Go nativelease now fences cooperating physical readers across host handles/processes, survives parent/action crashes and retains failed retirement for explicit retry. Trusted foreground children inherit leases; exact-child Stop waits for reap. Releasepool optional Drain runs before Close/action, preserving failed/cancelled warm fences. TinyG1/G2/shared-file tests and14CIgates plus narrow current test-only refresh pass; retained first failures and negative drain-bypass control remain. `evidence/P13/native-reader-leases/20261029T135111.547950Z/ci-current-binding.json`.
+
+Public8810serving/externally launched providers remain unchanged. Actual Valhalla/Martin/Nominatim/container descriptor/supervisor integration, full physical references, effective reserve and physical collection remain unfinished. Counts stay351/507scoped;156unfinished=92Maps+61deferredJava+3parkedlanguage;12/168deliverycomplete. P13-T026 and production readiness remain open. Current queue/next work: `evidence/P13/native-reader-leases/20261029T135111.547950Z/HANDOFF.md`.
+
+# Current continuation — native inventory roles and operator privacy verified (29 October 2026)
+
+The read-only retention inventory now covers configured regional/country/places/postal source/index roles and protects the actual distinct operator DSN/private connection inputs. Previous-call-path control fails the new preflight contract; corrected overlap refuses before hashing or any connection.18native/restart cases and14CIgates pass, with a later test-only CLI refresh and exact current/native binary hash equality. Existing6second/4096file/256MiB limits stay; actual country configuration explicitly capacity-gates after39.3MB, without deletion. Receipt: `evidence/P13/native-retention-config/20261029T123447.102595Z/completion-summary.json`.
+
+Public8810map/search/routing/PINboundary serving is unchanged and retains its verified component checkpoint below. Scoped counts remain351/507;156unfinished overall=92Maps+61deferredJava+3parkedlanguage;12/168deliverycomplete. Current queue and next ownership/leases/drain/physical-collector work: `evidence/P13/native-retention-config/20261029T123447.102595Z/HANDOFF.md`. Source/terrain/staging/Java-review/production gates stay open.
+
+# Current continuation — selected original PIN boundaries active; malformed-filter procedure closed (29 October 2026)
+
+The approved selected-source boundary lookup is active at8810. A5,594,865-byte metadata index references the original90,323,809-byte GeoJSON without copying/repairing/simplifying geometry. All19,312prior PINgeometry hashes and3,340,177coordinates match. Runtime direct reads pass9geographic source canaries;8current Chromium/Firefox root/subpath postal/common-pin journeys pass, including exactDelhi geometry hash, visible boundary pixels and style reconstruction. Active binary/referenced assets and live20city/PINgeometry/office/release checks pass. Point lookup remains regional and adjacency incomplete; browser limits remain20,000vertices/1MiB. Source/quality/nationaladministrative/production admission is open. Receipt: `evidence/P07/postal-geometry/20261029T111556.295407Z/completion-summary.json`.
+
+P06-T019malformed-filter security now passes its complete declared pinned-fixture procedure:40current public cells,16safeactualtile/metadata query refusals,5current A/B actor cells/native authority checks, and exact-current independent50cell prerequisite reuse. Receipt: `evidence/P06/scenarios/P06-T019/manifest.json`. Counts **351/507scoped active-core passes;156unfinished overall =92Maps+61deferredJava/combined+3parkedlanguage**.12of the original168delivery procedures complete. The frozenMaps93cohort remains historical; current queue is `evidence/acceptance/maps93/filter-review-20261029T113101.377879Z/remaining-92-actions.json`.
+
+Current missing-source inspector feedback also passes four real source/PIN browser cells and14sharedCIgates. The verified binary/referenced assets are active at8810; live20city/PINsource/geometry checks pass. Missing typed IDs and stale links cannot retain a source result/endpoint; ordinary search recovers. Current handoff: `evidence/acceptance/maps93/inspector-gap-20261029T120527.231480Z/HANDOFF.md`.
+
+NativeGC source review identifies remaining agent implementation: managed external-engine ownership/drain, durable native-file leases, full physical references and safe collection/effective reserve. Current local pool fences and inspection-only inventory cannot authorize deletion. Next implement that ownership boundary with tiny ownedG1/G2fixtures and finish remaining declared inspector/filter/terrain gaps where prerequisites exist. Java unchanged/deferred for user review; no staging/deployed/whole-unit or production readiness is claimed.
+
+# Current continuation — country place search and selected PIN directory active (29 October 2026)
+
+The explicitly approved compact alternative is active at8810. It retains311,001original named settlement points in38,113,875bytes; independent source QA verifies20city IDs/names/coordinates. Selected office lookup reuses the original CSV parser for165,627rows/19,586PINs, retaining230invalid coordinate pairs as unavailable and all office statuses unknown. It does not invent postal boundaries or complete country addresses/POIs. Existing Bengaluru address/reverse/nearby services and canonical boundary sample remain.
+
+Full12Chromium/Firefox root/subpath cells pass; after a visual PIN source-label correction, four affected current cells pass. All14sharedCIgates pass with explicit exact-current unaffected reuse and current web rebuild. The active binary, index and every referenced candidate asset match verified bytes. LiveHTTPchecks20cities, independent source office rows, missing boundaries, negative input, regional fallback and stable pin. First sandbox launch, scope-banner, source-text and canonical-temp failures remain.
+
+Current receipt: `evidence/acceptance/maps93/20261029T102726.387626Z/completion-summary.json`. Exact remaining queue: `evidence/acceptance/maps93/20261029T102726.387626Z/remaining-93-actions.json`. Original350/507scoped scenario passes,157unfinished overall and all93Maps procedures remain unchanged; this is a delivered engineering component. Next: selected canonical postal/admin source/resource preflight and original acceptance closure, with full address-search quality/capacity and terrain still open. Java/language sequencing and production_ready=false remain.
+
+# Current continuation — cleanup complete; routing regressions automated (29 October 2026)
+
+The exact user-approved failed32search work was retired:1,444hash/identity-checked
+files,34,410,454,910logical bytes, with original upload and all root diagnostics
+retained. One Docker restart restored the same seven containers and the same
+release/route/search; no new import or automatic cleanup startup. Also retired
+79old successful executables, cleared unreferenced caches and shared422exact
+duplicates through APFS. Independent preservation checked419current proof
+manifests and594unique shared source/target hashes. Current disk observations
+and receipts: `evidence/maintenance/disk-and-tests-review/20261029T090829.778026Z/completion-summary.json`.
+
+The exact reported route starts on two OSM service ways tagged access=private;
+source IDs1095879532/1313226339 are independently verified. The post-recovery
+response is ROUTE_ACCESS_REJECTED, separate from the restart's service failure.
+Known typed release failures now have readable routing guidance. A reproducing
+model failed before the fix;12affected adapter/release methods pass. Existing
+country/functional journeys now cover the exact private origin, preserved stops,
+Delhi–Kanyakumari pixels and HTTP-fault/retry. Eight unique Chromium/Firefox
+root/subpath cells pass with no skips or automatic retries, using seven newly
+successful cells and one exact-current passing cell from a retained failed parent.
+
+Browser scope derives from hashed runtime configuration; selective retries use
+the same discovered/executed grep/project inventory. Existing Node models are
+now a required14th shared CI gate, and real-country E2E is included in the main
+serial Maps93 campaign. All14sharedCIgates pass, including30browser models and14foundation methods;
+historical integrity passes. Final metadata results: `evidence/P09/route-recovery-automation/20261029T093428.015249Z/`. Original350/507scoped counts and all93Maps procedures
+remain unchanged. Java/source/quality/device/deployment/production gates remain.
+Next prepare measured compact national place/separate PIN lookup from selected
+source receipts; recovered disk space does not approve another full import.
+
+# Current routing fixes verified — 29 October 2026
+
+Calculate checks availability automatically. Added stops focus the new coordinate
+field and explain how to fill or pick the location before calculating. Multi-leg
+source-safe retries collect restricted edges across all legs within existing limits.
+The owned application was restored after desktop interruptions. All8root/subpath
+Chromium/Firefox cases,13sharedCIgates,16original-source/four-mode route cases
+and6negativecontracts pass. Final integrity: `evidence/P09/routing-entry-flow/20261029T082300.252635Z/final-integrity/report.json`.
+Exact user-added stop coordinates were not supplied; the tested middle point is
+an explicit fixture. No national search retry or original acceptance promotion.
+
+
+# Current continuation — search quota failure retained; route feedback verification (29 October 2026)
+
+The approved India search retries stopped at their19GiBand32GiBdisk quotas.
+The32GiBattempt reached place-table clustering after the source scan but did
+not produce a usable index/snapshot. Its32.05GiBlogical failed output and all
+diagnostics remain. No further native attempt or expansion is authorized.
+Existing India display/routing and Bengaluru search remain available at8810.
+Current result: `evidence/P04/national-search/20261029T050741.556393Z/retry32-outcome.json`.
+
+The optional source-pinned country-search integration passes affected Go race,
+Node and web-build checks. It remains inactive. OSM postcode observations are
+separate from official postal-directory/boundary contracts; country search,
+restore, source quality and completeness remain unfinished.
+
+The user's exact Bengaluru destination is on a source-mapped private road. The
+original pair is refused; an explicit nearby public destination returns3,438m.
+The clearer feedback is loaded; all8root/subpath Chromium/Firefox cases and
+all13sharedCIgates pass after grouped implementation. First failures remain.
+
+119 obsolete successful-run screenshots were retired (30,418,001logical bytes).
+No evidence moved to the phone; MacDroid is ignored at the user's request.
+Cleanup startup remains disabled. Original350/507scoped acceptance and all93
+Maps procedures are unchanged; Java integration remains deferred.
+
+# Current continuation — country search preflight ready; import decision pending (29 October2026)
+
+Nationwide place/address/PIN search is the chosen next priority. The new read-only Go source/resource preflight, separate original-source native QA tooling,19national model methods and all13sharedCI gates pass. Original OSM/recipe hashes are current. Default32GiBwork+8GiBreserve is short on this disk; a separate19GiBwork candidate passes the actual preflight. Exact proposal/command and first failures: `evidence/P04/national-search/20261029T050741.556393Z`. Explicit search operator question pending; no India search import, restore, serving change, PIN completeness or original scenario pass is claimed. Existing8810India basemap/country routing and Bengaluru search remain.350/507scoped counts/all93Maps unfinished remain unchanged; Java deferred, cleanup startup disabled by user.
+
 # Implementation progress
+
+**29 October 2026 — India routing connected and interstate journey verified:** The existing graph now serves8810via30.1millionoriginal-way source policies, fourmodecapabilities, boundedlong-route handling and a read-only1536MiB/oneCPUprovider. Exact public-road Delhi–Bengaluru route is2,172.32km/17,303vertices/4,160source-checkededges. All16shortsourceAPIcases,8root/subpathChromium/Firefoxjourneys including visible interstate route pixels, native same-pin outage/recovery and13currentCIgates pass. OOM/shape/conditional-policy/old-oracle failures remain retained. Search/PINlookupstilluseBengaluru; national search/postal/admin/terrain/quality and all93originalprocedures remain open.350/507scopedcounts unchanged; Java deferred andcleanupstartupdisabled. [Current results](evidence/P09/country-workspace/20261029T034527.204772Z/result.json).
+
+**29 October 2026 — automatic cleanup startup disabled by the user:** The exact cleanup LaunchAgent was unloaded and its owned startup plist removed. Verification finds no registered job or watcher process. Manual cleanup remains available; no OS permission action or automatic restart is currently requested. Earlier cleanup results remain retained. [Disable receipt](evidence/maintenance/build-watch-disable/20261029T031922.831675Z/report.json).
+
+**29 October 2026 — cleanup and build-completion automation:** Removed disposable caches/dependencies and80old successful unreferenced executables; shared130exact duplicate files while retaining all paths/bytes. Observed recovery3.1GiB, about38GiBfreeafterchecks. All419canonical manifests,25originals,bothcountryroutingattempts,sixexistingcontainersandbothmapsremain; fullrecursiveevidence/plan/contracts/doctor/repositorygatespass.39maintenancechecksandfiveactualnativeevent/cancellationchecks pass. Automation is implemented andtested; LaunchAgent startup awaits the actualmacOS Documents-folder permission, and is not declared enabled. [Cleanup result](evidence/maintenance/unused-data-cleanup/20261029T024944.135340Z/report.json).
+
+**29 October 2026 — approved India routing retry succeeded:** The fresh one-CPU, separate-process build completed in 27.91 minutes, producing 5,595 graph files / 4.66 GiB. Full output integrity and all 16 prepared short original-source routes passed across four cities and four profiles; native exit zero and zero OOM kills. The first failed graph remains preserved. The new graph is inactive; workspace directions still use Bengaluru, and broader legality/coverage/serving integration remains open. Original 93-scenario acceptance/counts are unchanged. [Trial results](evidence/P04/national-routing/20261029T003143.088100Z/approved-stage-isolated-attempt/result.json).
+
+**29 October 2026 — approved experimental India routing retry running:** Direct human approval received. The fresh oneCPU/two-process native build has started under4GiB RAM,31GiBmonitoredwork,8GiBreserve and90minutes. Original failedgraph and active8810/8830maps remain; liveBengaluru269mroute stillreturns200. Existing16original-source samples will verify a completedrawgraph read-only. No successfulcountrygraph, activation, production or original93scenario pass is yet claimed. [Live command](evidence/P04/national-routing/20261029T003143.088100Z/approved-stage-isolated-attempt/command.json).
+
+**29 October 2026 — bounded original-source route samples prepared:** Native original-ID filtering replaced the slow full-nodecallbackscan and prepared16four-cityroutecases in19.546s from originalOSMtags/coordinates, with789nodesretained; the600sfailedscan remains. CandidateIDs alonecome fromsealeddisplaytiles, so no display-completeness or native-countryroute acceptance is implied. Fifteenexistingoriginalsourcepointcanaries are reused for search; all14currentengineeringmodels and13sharedCIgates pass. Countryroutingretry stillawaits itsseparatehuman decision, and firstfailedgraph remains preserved. India8810workspace remains available. [Current summary](evidence/P04/national-routing/20261029T003143.088100Z/grouped-engineering-summary.json).
+
+**29 October 2026 — grouped routing/search workers pass shared CI:** All13currentgates pass; tiny searchimport/quota/cancel/restore/parentTERM checks and experimental singleCPU/two-process routing byte-equivalence pass. The firstcountrygraph remains failed at enhancement139/zeroOOMkill, preserved. A concrete fresh retry is ready but awaits its separate decision. The source-only sample correction is running under600s/oneparserworker/unchangednodebound after retained resource/time refusals. India8810workspace/8830preview remain available; original93procedures and350scoped passes remain unchanged. [Current checkpoint](evidence/P04/national-routing/20261029T003143.088100Z/checkpoint.json).
+
+**29 October 2026 — first country routing failure retained; search worker tiny-native verified:** The single approved India attempt wrote4,893initial tiles, then native enhancement segfaulted (exit139, zeroOOMkills) after19.93minutes. Failed17.375GiBoutput and logs remain; exact cause is unknown and no retry/activation has started. Search worker import/quota/native-start cancellation pass; its18,109,542byte snapshot restores into a different PostgreSQL cluster and passes source-backed forward/reverse and query-role denial. Restore-only retries reuse the original snapshot and preserve first harness failures. India8810workspace/8830preview remain available. [Routing outcome](evidence/P04/national-routing/20261029T003143.088100Z/country-first-outcome.json); [search result](evidence/P04/national-search/20261029T010225.531074Z/native-engineering-summary.json). All93original procedures/350scoped passes remain unchanged.
+
+**29 October 2026 — approved India routing attempt running:** The human approved one inactive country graph build under4GiB RAM,2CPUs,32GiB monitored output,8GiB free-space reserve and90minutes. Exact source/recipe/policy/executable pins match; native way parsing has started. The running8810India workspace remains intact. New readonly graph/corpus checks pass five guard methods, four real native profile samples and two negative source/distance cases on the reused tiny graph. The national graph is not yet complete or activated. [Live checkpoint](evidence/P04/national-routing/20261029T003143.088100Z/checkpoint.json).
+
+**29 October 2026 — national routing builder prepared:** Separate source/resource approval, pinned native recipe, bounded Go supervisor and immutable graph-file manifest are implemented. Nine existing tiny basemap controls and the three routing success/quota/cancellation cases pass; four native profiles each return 195 m within independent 190–201 m bounds. Current 13-gate CI inputs verify unchanged. The first fixture failure is retained. The India-sized routing attempt awaits its separate operator decision; the basemap approval does not authorize it. India remains available in the 8810 feature workspace. All 93 original Maps procedures and production acceptance remain open; counts stay 350/507. [Current evidence](evidence/P04/national-routing/20261029T003143.088100Z/engineering-summary.json).
+
+**29 October 2026 — India connected to the feature workspace:** India is the default basemap at[127.0.0.1:8810](http://127.0.0.1:8810/) with ordinary India/Bengaluru selection, full-country coordinate browsing and independently pinned regional services. All8Chromium/Firefox root/subpath journeys and13sharedCI gates pass. Actual country tile bytes match the complete archive index; no country rebuild or native-cap increase. The report-size first failure and exact old proofs are retained. Search/directions/postal remain Bengaluru-limited; national engines/data, all93original procedures and production remain unfinished,350/507scoped counts unchanged. [Current checkpoint](evidence/P13/country-workspace/20261028T160000.460869Z/HANDOFF.md).
+
+**28 October 2026 — India basemap built and locally rendered:** The approved15minute encode correction completed in259.46s using the sealed native features and64MiBSQLite cache. The3.118GiBarchive passes complete decoding of869,854tiles,91,448,696encoded tile-feature instances,15independent source-ID/name/position samples and exact1,816omission lineage. The loopback viewer at[127.0.0.1:8830](http://127.0.0.1:8830/) passes final Chromium India/three-city/Streets/Dark/home journeys with correctOSM attribution; Bengaluru8810 remains. About51.1GiBfree is observed. National routing/search/postal/terrain, geographic quality, all93original Maps procedures and full feature acceptance remain unfinished;350/507scoped passes unchanged, Java unchanged and production_ready=false. Current[handoff](evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T121553.451160Z/HANDOFF.md).
+
+**28 October 2026 — national disk preflight implemented:** read-only Go planning now separates nullable full-stack estimates from the proposed30GiB preparation target, checks exact plan hashes and real filesystem availability, and always leaves build authority closed. Six new methods and effective13CI gates pass; first metadata-size failure is retained with a focused retry.208redundant optional scenario mirrors are removed from the execution summary while complete canonical hashes/results remain. Available storage remains about11.2GiB; full India has not been built/loaded and all93Maps original procedures remain unfinished (350/507scoped passes). [Current proof](evidence/P04/national-disk-preflight/20261028T113214.314571Z/shared-ci-effective.json); [local India plan](docs/data/LOCAL-INDIA-BUILD.md).
+
+**28 October2026 — full India local objective and93-row grouped engineering:** user selected the current disk after safe cleanup. Public source-ID/filter/stream bounds and stable view links, private reload reauthorization, local retirement fences and saved graph-reference inventory are implemented and scoped verified. Current120browser cells,26models,18release native inventories/restart, existing native-pool chain,36maintenance methods and13CI gates pass;3,828current hashes match. Safe cleanup and exact-byte storage sharing preserve sources/evidence; current free space is about11.1GiB. CompleteIndia has not been built or loaded: national source/terrain review, separate measured worker policy and sufficient space remain open. All93Maps original procedures remain unfinished; counts stay350/507,157remaining (11of168done). Java untouched. [Engineering evidence](evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z/engineering-summary.json); [local India plan](docs/data/LOCAL-INDIA-BUILD.md).
 
 **28 October 2026 — private Maps adapter and public fixture acceptance:** bounded current-authority private overlays pass20root/subpath browser cells,7affected saved-area regressions and the shared13CI gates. Public seam P06-T003 and safe-link P06-T026 are reviewed complete within their declared pinned fixture scope: **350/507 scoped passes,157unfinished;11of168delivery complete**. Full private Java/session/product acceptance remains open;3language variants are parked and no staging is available. Read-only completed-native output inspection passes10owning groups, with no file deletion or full GC acceptance. [Current evidence](evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T044913.887822Z/private-overlay-engineering.json).
 

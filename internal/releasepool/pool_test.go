@@ -175,6 +175,10 @@ func (r *durableRegistry) WhileRetirable(ctx context.Context, h string, w time.D
 	return fn()
 }
 
+func (r *durableRegistry) WhileRetirableGuard(ctx context.Context, h string, w time.Duration, fn func(context.Context, func() error) error) error {
+	return r.WhileRetirable(ctx, h, w, func() error { return fn(ctx, ctx.Err) })
+}
+
 func TestDurableRetentionReconstructsPinAndNeverExtendsExpiry(t *testing.T) {
 	_, r, ss := setup(t)
 	r.publish(ss[1].SHA256)
@@ -420,6 +424,10 @@ func TestHTTPConditionalCredentialsVersionsAndBoundedResponses(t *testing.T) {
 			w.WriteHeader(204)
 			return
 		}
+		if r.URL.Path == "/empty-unavailable" {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			return
+		}
 		if r.URL.Path == "/large" {
 			_, _ = w.Write(make([]byte, MaxResponseBytes+1))
 			return
@@ -450,6 +458,11 @@ func TestHTTPConditionalCredentialsVersionsAndBoundedResponses(t *testing.T) {
 	w := get(t, h, path)
 	if w.Code != 200 || w.Body.String() != "blue-tile" || w.Header().Get("Set-Cookie") != "" || len(backendCorrelation) != 32 || backendCorrelation != w.Header().Get("X-Request-ID") {
 		t.Fatal(w)
+	}
+	unavailable := get(t, h, "/v1/sets/"+s.SHA256+"/tiles/empty-unavailable")
+	var typed map[string]string
+	if json.Unmarshal(unavailable.Body.Bytes(), &typed) != nil || unavailable.Code != 503 || typed["code"] != "RELEASE_UNAVAILABLE" || unavailable.Header().Get("Content-Type") != "application/json" || unavailable.Header().Get("Cache-Control") != "no-store" || unavailable.Header().Get("X-Maps-Release") != s.SHA256 || unavailable.Header().Get("X-Request-ID") != backendCorrelation || unavailable.Header().Get("Set-Cookie") != "" || unavailable.Header().Get("Access-Control-Allow-Credentials") != "" {
+		t.Fatal("empty native refusal lost public typed/correlation/privacy contract", unavailable)
 	}
 	req := httptest.NewRequest("GET", path, nil)
 	req.Header.Set("Cookie", "fixture=1")
@@ -628,7 +641,6 @@ func TestConcurrentSwitchChainsNeverMix(t *testing.T) {
 
 func TestCloseWaitsForHandlerAndDeadlineCannotProject(t *testing.T) {
 	m, r, ss := setup(t)
-	m.requestLimit = 10 * time.Millisecond
 	b := adapters(ss[0], nil)
 	v := b["graph"]
 	started := make(chan struct{})
@@ -644,6 +656,10 @@ func TestCloseWaitsForHandlerAndDeadlineCannotProject(t *testing.T) {
 		t.Fatal(err)
 	}
 	warm(t, m, ss[1])
+	// Warming is a prerequisite, not the deadline boundary. Keep a generous
+	// fixture request budget under -race, then observe its actual expiry before
+	// checking close/projection; no product timeout is changed by this fixture.
+	m.requestLimit = 250 * time.Millisecond
 	l, err := m.Acquire(context.Background(), "")
 	if err != nil {
 		t.Fatal(err)
@@ -652,6 +668,10 @@ func TestCloseWaitsForHandlerAndDeadlineCannotProject(t *testing.T) {
 	done := make(chan struct{})
 	go func() { defer close(done); l.Serve(w, httptest.NewRequest("GET", "/route", nil), "graph") }()
 	<-started
+	<-l.Context().Done()
+	if l.Context().Err() != context.DeadlineExceeded {
+		t.Fatal("fixture did not reach its request deadline", l.Context().Err())
+	}
 	r.publish(ss[1].SHA256)
 	n, err := m.Acquire(context.Background(), "")
 	if err != nil {

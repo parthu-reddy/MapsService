@@ -14,6 +14,11 @@ import (
 
 const MaxResponseBytes = 2 << 20
 
+// MaxPublicContract is a compiled admission boundary. The current product keeps
+// contract1; a reviewed derived build can exercise additive contract2 overlap.
+// Neither a request nor runtime configuration can widen this window.
+const MaxPublicContract = 1
+
 type response struct {
 	header   http.Header
 	body     bytes.Buffer
@@ -42,6 +47,10 @@ func (r *response) Write(p []byte) (int, error) {
 // bounds memory and permits a final live admission check before any bytes escape.
 // It deliberately does not support streams, redirects or private resources.
 func (l *Lease) Serve(w http.ResponseWriter, r *http.Request, service string) {
+	l.serveContract(w, r, service, 1)
+}
+
+func (l *Lease) serveContract(w http.ResponseWriter, r *http.Request, service string, contract int) {
 	started := beginTransport(w)
 	l.operations.RLock()
 	defer l.operations.RUnlock()
@@ -93,10 +102,18 @@ func (l *Lease) Serve(w http.ResponseWriter, r *http.Request, service string) {
 	}
 	hash := l.entry.snapshot.SHA256
 	w.Header().Set("X-Maps-Release", hash)
-	w.Header().Set("X-Maps-Contract", "1")
+	w.Header().Set("X-Maps-Contract", strconv.Itoa(contract))
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Content-Type", out.header.Get("Content-Type"))
 	w.Header().Set("X-Content-Type-Options", "nosniff")
+	// Direct adapters deliberately withhold unverified native bytes on a late
+	// readiness failure. Project their empty refusal as the public typed error,
+	// so clients can distinguish outage from a successful empty answer.
+	if out.status == http.StatusServiceUnavailable && out.body.Len() == 0 {
+		transportFailure(w, "projection", started, "backend_unavailable")
+		fail(w, ErrUnavailable)
+		return
+	}
 	if service == "tiles" {
 		// Only public transport metadata is projected. Backend credentials,
 		// redirects, cookies and arbitrary headers remain outside this boundary.
@@ -243,7 +260,17 @@ func (m *Manager) Handler(base string) (http.Handler, error) {
 			return
 		}
 		path := strings.TrimPrefix(r.URL.Path, base)
-		if path == "v1/context" && r.Method == "GET" {
+		protocol := strings.SplitN(path, "/", 2)[0]
+		contract := 0
+		if !strings.HasPrefix(path, protocol+"/") {
+			protocol = ""
+		}
+		if protocol == "v1" {
+			contract = 1
+		} else if protocol == "v2" && MaxPublicContract >= 2 {
+			contract = 2
+		}
+		if path == protocol+"/context" && contract > 0 && r.Method == "GET" {
 			l, err := m.Acquire(r.Context(), "")
 			if err != nil {
 				transportFailure(w, "admission", started, "admission_unavailable")
@@ -294,14 +321,14 @@ func (m *Manager) Handler(base string) (http.Handler, error) {
 			h := l.entry.snapshot.SHA256
 			urls := map[string]string{}
 			for service := range l.entry.backends {
-				urls[service] = base + "v1/sets/" + h + "/" + service + "/"
+				urls[service] = base + protocol + "/sets/" + h + "/" + service + "/"
 			}
 			w.Header().Set("Cache-Control", "no-store")
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(map[string]any{"contract": 1, "release": h, "expires_at_utc": m.clock().Add(m.window).UTC().Format(time.RFC3339Nano), "services": urls, "synthetic": l.entry.snapshot.Synthetic})
+			_ = json.NewEncoder(w).Encode(map[string]any{"contract": contract, "release": h, "expires_at_utc": m.clock().Add(m.window).UTC().Format(time.RFC3339Nano), "services": urls, "synthetic": l.entry.snapshot.Synthetic})
 			return
 		}
-		if !strings.HasPrefix(path, "v1/") {
+		if contract == 0 {
 			w.Header().Set("Cache-Control", "no-store")
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(426)
@@ -309,7 +336,7 @@ func (m *Manager) Handler(base string) (http.Handler, error) {
 			return
 		}
 		parts := strings.SplitN(path, "/", 5)
-		if len(parts) != 5 || parts[0] != "v1" || parts[1] != "sets" || len(parts[2]) != 64 || len(parts[4]) > 2048 || strings.Contains(parts[4], "..") || strings.Contains(parts[4], "//") {
+		if len(parts) != 5 || parts[0] != protocol || parts[1] != "sets" || len(parts[2]) != 64 || len(parts[4]) > 2048 || strings.Contains(parts[4], "..") || strings.Contains(parts[4], "//") {
 			http.NotFound(w, r)
 			return
 		}
@@ -329,6 +356,6 @@ func (m *Manager) Handler(base string) (http.Handler, error) {
 		u.Path = "/" + parts[4]
 		u.RawPath = ""
 		req.URL = &u
-		l.Serve(w, req, parts[3])
+		l.serveContract(w, req, parts[3], contract)
 	}), nil
 }

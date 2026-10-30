@@ -735,3 +735,20 @@ conditional OIDC procedure are explicit in the amended plan.
 The separate post-preservation execution validator passes with zero errors, 273,724 hash requests and 42,397 unique file versions in 58.414 seconds. It reports 30 locally verified historical packages and does not promote the five pending Java integration packages. Final state references, coverage hashes and planning validation are refreshed in that order.
 
 The repository guard first refused execution/STATE.json at 10,232,055 bytes after historical path rebinding. One-space JSON indentation reduces it to 9,921,465 bytes with parsed semantic equality independently asserted. No field, input hash, historical record or guard limit is removed or relaxed. Retain checks/repository/ and state-formatting.json; the corrected repository check and coverage/plan refresh are separate runs.
+
+
+## 30 October 2026 — Java requirements handed to another agent
+
+Direct user instruction: Java changes will be done by another agent; this Maps
+agent must never make Java changes. Detailed, versioned outcomes, trust/route/
+session/MFA requirements, eight-procedure ownership split, compatibility tests
+and return artifacts are in `docs/integration/JAVA-CHANGE-REQUIREMENTS.md`.
+The earlier implementation/approval proposal is superseded as to ownership and
+retained as history. Root AGENTS records the prohibition. No Java source/config/
+library or runtime was changed or started. No P05 or combined procedure advances.
+
+Read the owning plan/checklist/validation, reuse amendment, current source review
+and OG01 lessons; CP-006/007/013/018/023/037 apply. Current read-only source pins
+and the unchanged original-18 preflight are retained at `evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z`. Existing
+identity/session/grant tests remain scoped prerequisites; they are not fresh
+Java/Go results. Independent terrain/source work continues under its owners.

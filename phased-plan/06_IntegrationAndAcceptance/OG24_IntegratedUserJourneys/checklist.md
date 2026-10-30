@@ -67,3 +67,15 @@ acceptance checkboxes and dependencies remain unchanged. Reuse/selection, exact
 commands, source/artifact hashes and first failures are in OG07 implementation.md
 and `evidence/P13/regional-functional/20261026T081129.396771Z/report.json`.
 Source/private/India/device/operator/production and whole-unit acceptance remain open.
+
+## 28 October 2026 — reload/recovery engineering
+
+- [x] Clear private payload/drafts on every private scope clear. Preserve only the opaque saved-area reference on document inactivity, then reauthorize it through the current API on restore. Offline, unavailable/changed authority and signout forget the reference.
+- [x] Current100workflow and20private-overlay browser cells pass across five supported profiles at root/subpath; explicit unauthenticated transition clears rendered private state and stored reference. Missing/changed/malformed restored search detail supports real-control clear/retry.
+- [ ] Full Java-authenticated protected workflows and all original P12acceptance remain open. Test-only fixed-principal sessions establish no Java/login integration. Receipt: `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z/engineering-summary.json`.
+
+
+## Original18 checkpoint — 30 October 2026
+
+- [x] Review original criteria and existing coverage for P12-T002, P12-T003, P12-T004; retain scoped source/testing fixes and evidence in `evidence/acceptance/next18/20261030T040914.109098Z`.
+- [ ] Complete each original procedure and current required gates; no original checkbox is promoted by this checkpoint.

@@ -26,7 +26,7 @@ PATH = re.compile(
 )
 
 
-def eligible(root, name, now=None):
+def eligible(root, name, now=None, *, after_build=False):
     """No directories, sources, toolchains, evidence, links, or recent outputs."""
     match = PATH.fullmatch(name)
     if not match:
@@ -38,7 +38,7 @@ def eligible(root, name, now=None):
                 and stat.S_ISREG(info.st_mode) and bool(info.st_mode & 0o111)
                 and info.st_uid == os.getuid() and info.st_nlink == 1
                 and not (getattr(info, 'st_flags', 0) & ~0x40)
-                and (now or time.time()) - info.st_mtime >= 86400)
+                and (now or time.time()) - info.st_mtime >= (0 if after_build else 86400))
     except OSError:
         return False
 
@@ -98,7 +98,29 @@ def mounts(root):
     return result
 
 
-def candidates(root, refs):
+def successful_successor(root, name):
+    """A newer executable of the same owner/name must itself be certified."""
+    group, stamp = run_key(name)
+    parts = Path(name).parts
+    index = next(i for i, part in enumerate(parts) if re.fullmatch(STAMP, part))
+    tail = '/'.join(parts[index+1:])
+    for path in sorted((root/group).glob('*/'+tail), reverse=True):
+        newer = str(path.relative_to(root))
+        if not PATH.fullmatch(newer) or run_key(newer)[1] <= stamp or not eligible(root, newer, after_build=True):
+            continue
+        receipts = list((root/'evidence').glob('P*/*/'+run_key(newer)[1]+'/report.json'))
+        if len(receipts) != 1 or receipts[0].is_symlink() or receipts[0].stat().st_size > 8*1024**2:
+            continue
+        receipt = receipts[0]
+        report = json.loads(receipt.read_text())
+        digest = recorded_hash(report, newer)
+        before = reclaim.fingerprint(path)
+        if success(report) and digest and reclaim.sha(path) == digest and reclaim.fingerprint(path) == before:
+            return newer
+    return None
+
+
+def candidates(root, refs, *, after_build=False):
     paths = []
     for directory in ('mapexperience', 'directions-browser'):
         paths.extend((root / '.tools' / directory).glob('*/maps-*'))
@@ -136,7 +158,7 @@ def candidates(root, refs):
             continue
         receipt_hash = reclaim.sha(receipt)
         for name in sorted(names):
-            if not eligible(root, name):
+            if not eligible(root, name, after_build=after_build):
                 reasons['recent_or_unsafe'] += 1
                 continue
             # Keep the latest runtime for every exact fixture owner.
@@ -146,6 +168,9 @@ def candidates(root, refs):
                 continue
             if protected_by(name, refs):
                 reasons['canonical_or_active_reference'] += 1
+                continue
+            if after_build and not successful_successor(root, name):
+                reasons['no_verified_successor'] += 1
                 continue
             digest = recorded_hash(report, name)
             if not digest:
@@ -162,10 +187,10 @@ def candidates(root, refs):
     return items, dict(reasons)
 
 
-def remove_one(root, item, refs):
+def remove_one(root, item, refs, *, after_build=False):
     name = item['relative_path']
     path = root / name
-    if not eligible(root, name) or protected_by(name, refs):
+    if not eligible(root, name, after_build=after_build) or protected_by(name, refs):
         raise ValueError('path_no_longer_disposable')
     receipt = root / item['receipt']
     if (not re.fullmatch(rf'evidence/P\d{{2}}/[A-Za-z0-9_-]+/{STAMP}/report\.json', item['receipt'])
@@ -178,6 +203,8 @@ def remove_one(root, item, refs):
         raise ValueError('binary_changed')
     if list(reclaim.fingerprint(path)) != list(item['fingerprint']):
         raise ValueError('binary_changed_during_hash')
+    if after_build and not successful_successor(root, name):
+        raise ValueError('verified_successor_required')
     path.unlink()
 
 
@@ -185,6 +212,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--apply', action='store_true')
     parser.add_argument('--approved-report', type=Path)
+    parser.add_argument('--after-build', action='store_true', help='Retire recent builds only after an exact newer successful replacement is verified')
     args = parser.parse_args()
     if args.apply and not args.approved_report:
         parser.error('--apply requires an exact reviewed --approved-report')
@@ -192,10 +220,12 @@ def main():
     rid = dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
     out = ROOT / 'evidence/maintenance/build-retirement' / rid
     out.mkdir(parents=True)
-    report = dict(status='running', operation='retire_unused_builds', stage='preflight', run_id=rid, apply=args.apply,
+    report = dict(status='running', operation='retire_unused_builds', stage='preflight', run_id=rid, apply=args.apply, after_build=args.after_build,
                   root=str(ROOT), items=[], deleted=[], skipped={}, errors=[],
                   free_bytes_before=shutil.disk_usage(ROOT).free,
                   scope='Only 24-hour-old hash-verified executables of successful test runs; preserve current proof inputs/artifacts, failed runs, latest owner runtimes, all evidence/data/uploads/toolchains/active services and shared Docker cache.')
+    if args.after_build:
+        report['scope'] = 'User-authorized build-completion retirement: exact newer successful replacement required instead of 24-hour age. All ownership, proof/reference, failed-run, latest-runtime, mount/open-file, hash and idle fences remain.'
     locks = []
     def write():
         report.update(elapsed_seconds=round(time.monotonic()-started, 3),
@@ -218,11 +248,13 @@ def main():
             proposal = json.loads(args.approved_report.read_text())
             if proposal.get('root') != str(ROOT) or proposal.get('status') != 'passed' or proposal.get('apply') is not False:
                 raise ValueError('unpassed_or_foreign_audit')
+            if bool(proposal.get('after_build')) != args.after_build:
+                raise ValueError('audit_retention_mode_differs')
             report['approved_report'] = str(args.approved_report)
             report['approved_report_sha256'] = reclaim.sha(args.approved_report)
             items = proposal['items']
         else:
-            items, report['skipped'] = candidates(ROOT, refs)
+            items, report['skipped'] = candidates(ROOT, refs, after_build=args.after_build)
         report['items'] = items
         report['candidate_logical_bytes'] = sum(x['bytes'] for x in items)
         write()
@@ -240,7 +272,7 @@ def main():
                     continue
                 if args.apply:
                     report['stage'] = 'verified_unlink'
-                    remove_one(ROOT, item, fresh_refs)
+                    remove_one(ROOT, item, fresh_refs, after_build=args.after_build)
                     report['deleted'].append({k:item[k] for k in ('relative_path', 'sha256', 'bytes', 'receipt')})
             write()
             print(json.dumps(dict(operation=report['operation'], run_id=rid, stage='apply' if args.apply else 'audit',

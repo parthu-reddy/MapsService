@@ -263,3 +263,88 @@ The original fixture-only procedure is accepted; full product/Java/source/India/
 deployed/whole-unit gates remain open. Public link opening under B is explicit
 owned-fixture setup, not Java authentication. Final shared integrity and required
 plan checks are recorded in the continuation final-checks.json.
+
+
+## 28 October 2026 — grouped 93-row implementation and test preflight
+
+The exact 93 Maps-side rows are frozen in `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z/maps93-baseline.json`. Implementation is grouped before test extension and one serial shared campaign. CP-001/002/006/008/013/014/018/023/024/036/041 apply; assertion-to-existing-test mapping, selected commands, runtime budget and source/staging limits are in `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z/coverage-runtime-preflight.json`. Existing fixture helpers and exact pinned native outputs are reused. New retirement-action concurrency and source-stream faults have distinct failure boundaries; current source-ID/filter/restore assertions are extended in place. No original acceptance is promoted by source changes or this preflight. Results follow after the shared campaign.
+
+## 28 October 2026 — current grouped engineering results
+
+The exact93queue and assertion-to-existing-suite review remain at `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z`.
+`engineering-summary.json` independently verifies3,828current source/artifact hashes
+with zero drift:100workflow browser cells,20private-overlay cells,26model methods,
+18release native inventories with database/process restart, the existing native
+G1/G2 pool chain and all13CI gates. Campaign
+`evidence/acceptance/maps93/20261028T073833.958572Z/report.json` passes in one serial
+shared verification/fix cycle; the release-only exact-closure refresh is
+`evidence/acceptance/maps93/20261028T075254.344635Z/report.json` (22.060s).
+Pinned browser discovery now freezes complete case identities before execution
+and requires exactly-once passed results with zero retries;3distinct foundation
+regressions pass within shared CI. First failures and corrected fixture attempts
+remain retained. Earlier selective public-map80cells are supporting evidence at
+their original source hashes, not a fresh full current map-suite result.
+
+No original scenario is promoted by these engineering checks:350/507scoped core
+passes,157unfinished; all93Maps rows still need their complete original procedure
+and prerequisites. Java services/config/runtime are unchanged. FullIndia is the
+user's first local objective; source/terrain, explicit national worker resource
+policy and adequate current-disk capacity remain prerequisites. Staging absence
+does not block independent local implementation. See
+`docs/data/LOCAL-INDIA-BUILD.md` for the concrete current-disk candidate, preserved
+source identities and remaining source/resource work. Production-ready staysfalse.
+No whole-unit completion or completion-only lessons file is asserted.
+
+## 29 October 2026 — India inside the feature workspace
+
+User requested India in the existing feature workspace, not only its separate preview. Read owning plans/checklists/validation, W02/W03 prerequisite scope, OG01lessons and CP001/002/006/007/010/012/013/014/018/023/026/033/039. Preflight/assertion mapping: `evidence/P13/country-workspace/20261028T160000.460869Z/preflight.json`. Grouped implementation adds a separately pinned loopback-only country adapter to configured regional startup, explicit public options and safe correlated invalid-request logs. Country default/India-Bengaluru control, full-country camera/coordinates, source-qualified inspection and public-link coverage operands reuse the common workspace. Existing17asset cap, region/native input caps, source admissions and Java remain unchanged. Country canonical detail is explicitly unavailable until its matching index exists; regional service/route/search pins are never represented as country-wide. The country visible-feature list shows first200with total/narrowing disclosure; geometry/tiles remain unchanged.
+
+Extend existing public link, startup config and regional workflow tests; add a distinct country namespace/coverage isolation journey. The first TypeScript filter declaration mismatch is retained; the typed retry passes web/models/affectedGo race. First browser `20261028T162837.030505Z` completed4cases but finalJSONpackaging hit Invalidstringlength. Its parent stays failed, JUnit/screenshots retained. Shared recorder now stores every network JSON by file, preserving bodies/headers/assertions and avoiding inline report duplication. Current `evidence/P13/regional-functional/20261028T163353.962334Z/report.json` passes all8root/subpath Chromium/Firefox journeys with zero skip/flaky/retry. Every observed country tile body matches the independently sealed sorted archive index. Current `evidence/P03/ci-runs/20261028T163913.420950Z/report.json` passes all13gates.
+
+Exact case identities are reconciled in `evidence/P13/country-workspace/20261028T160000.460869Z/case-inventory-reconciliation.json` at unchanged test-source hashes; discovery occurred after this run, so no before-run claim is made. The reusable runner now discovers/verifies the exact inventory before future runs using existing browser_inventory helpers; Python syntax and the same helper/discovery/report mapping are verified without replaying the8unchanged journeys. Current coverage/model/runtime receipts and safe logs are retained.
+
+The single historical preservation `evidence/P13/regional-history/20261028T163339.791683Z/report.json` passes414canonical proofs and rebinds207to exact retained oldbytes in590.128s (592.968s supervisor). This is metadata preservation, not a product replay; do not repeat it for small edits. Source-only reload preserves prior executable/web snapshots and running native graph/search containers. Both8830and8810restored after app closure; primaryworkspace8810is India-enabled, standalone link now reads Featureworkspace. No original procedure/unit is promoted:350/507scoped passes; all93Maps original scenarios/fullnational services remain unfinished. Final integrity and live resource pins are in `evidence/P13/country-workspace/20261028T160000.460869Z/final-checks.json` when present. No completion-only lessons file is due.
+
+
+## 29 October 2026 — explicit malformed-filter procedure review
+
+Read owning and participating plans/checklists/validation, exact P06 prerequisites, completed OG01 lessons and shared CP-001/002/006/007/018/023/033. Assertion/reuse/runtime review: `evidence/acceptance/maps93/filter-review-20261029T113101.377879Z/preflight.json`. Extend the existing isolated hostile-view variants for SQL-like/unknown-highway/state values and existing public HTTP query refusal for metadata API reads. One current root/subpath selected20+20browser matrix reuses the exact immutable archive; do not rerun country jobs or promote original preconditions until individually reviewed.
+
+P06-T019 complete declared pinned-fixture procedure accepted at `evidence/P06/scenarios/P06-T019/manifest.json`. Exact review and bound proof: `evidence/acceptance/maps93/filter-review-20261029T113101.377879Z`. Current40public browser cells and16actual HTTPS query refusals pass;5fresh A/B actor browser cells/native current-authority checks and50exact-current independent-client prerequisite cells pass/reuse. The current archive revision is identical in all fixtures. First review-only default-Go404body assumption is retained; the service’s finite Not Found body passes the corrected retained-byte oracle without rerunning UI. Scoped active-core count351/507,156unfinished; currentMaps92,Java61,parkedlanguage3. No whole-unit, Java/source/deployed/production gate is promoted.
+
+
+## 29 October 2026 — actual missing source-detail recovery
+
+Read owning plans/checklists/validation, OG01 lessons and CP-001/002/006/007/018/023/033. Assertion/reuse/runtime preflight: `evidence/acceptance/maps93/inspector-gap-20261029T120527.231480Z/preflight.json`. Extend the existing source/PIN journey and existing discovery stream/privacy model; map actual regional FEATURE_UNAVAILABLE to an explicit source-index unavailable state. Render a real missing typed ID and stale index link, clear any search endpoint, then recover by ordinary search. No fixture response is substituted; absence is not proof of deletion. The complete P06-T021 same-number/deleted-source procedure and source/Java/whole-unit gates stay open. Verification results follow.
+
+Four current Chromium/Firefox root/subpath source/PIN cells pass at `evidence/P13/regional-functional/20261029T120608.132172Z/report.json`; all14sharedCI gates pass at `evidence/P03/ci-runs/20261029T120732.121988Z/report.json`. Actual absent-ID response is404FEATURE_UNAVAILABLE with fixed safe text, stale index clears selection, and ordinary Mumbai search recovers. Bound current source/artifact proof and active binary/referenced-asset comparison: `evidence/acceptance/maps93/inspector-gap-20261029T120527.231480Z/completion-summary.json`. No full P06-T021 promotion or deleted-source claim.
+
+
+## 30 October 2026 — complete original P06-T021 inspector delivery
+
+Selected original P06-T021 after reviewing the17next-batch candidates and91remaining Maps obligations. P13-T011 build isolation has unresolved P04-W06/admission/rated-workload prerequisites; protected workflows require the deferred Java stack. P06-W04's exact P06-W02/W03 dependencies have retained passing bounded public-host/assets proof. Read current OG09 plan/checklist/validation and OG15 query ownership, OG01 actual lessons and current COMMON-PITFALLS. Applicable CP-001/002/006/007/010/014/018/023/033/037.
+
+Frozen original criteria, exact dependencies, before-ledger, changed-source baselines and assertion/reuse/runtime mapping: `evidence/P06/inspector-acceptance/20261029T223722.133080Z/preflight.json`; delivery contract `execution/CURRENT-BATCH.json`. Existing mapexperience inspector and discovery model cases own type identity, unknown fields, map clicking and typed response validation. Extend those cases and the existing runner with exact-source canonical details; separate HTTP fault variants share setup and keep per-case deadlines. Native Martin MVT and ingestion parsing use the unchanged pinned W01 source; test detail fixture is explicitly separate from actual discovery/PostGIS proof. No app state injection is a journey.
+
+Planned full verification: five supported desktop/emulated profiles at root/subpath for the original inspector and distinct missing/mismatched/malformed/late/deleted/stale variants; exact-current independent minimal MapLibre evidence is reused after all48inputs and368artifacts match. Revalidate the two-actor prerequisite and native discovery only where prior source closure drifted. Heavy suites serialize; one shared14gateCI after source changes. Estimated browser2–4minutes, supporting fixtures2–5minutes and CI~2minutes; actual measurements and first failures follow below.
+
+The initial executable fixture refusals are preserved: `20261029T224642.130522Z` acquired-path absence, `20261029T224738.061172Z` authored prior-path shape, `20261029T224839.132428Z` sandbox Chromium launch, and `20261029T224930.985595Z` unsupported cross-origin coordinator fixture ingress. The corrected fixture uses the product's same-origin coordinator ingress; native public-asset CORS remains independently covered. `20261029T225116.947108Z` retains the expanded-journey35second deadline failure after passing unnamed/road canonical details. Added canonical assertions now use isolated cases and public initial view links, retaining the original canvas/POI/relation journey and all original deadlines.
+
+The concrete full selection is58unique cells: fivecore cases across fiveprofiles and twohostingpaths, plus fourdistinct HTTP/lifetime faults on Chromium at bothpaths. The successful exact-current initial Chromiumroot9cells will be reused; remaining root/subpath selections are explicit. This avoids32equivalent fault cells from a blind90cell product. Details/rationale are frozen in the preflight. Automatic review rejected an unexecuted combined command that would have removed newly added name/category bounds. The safer implementation retains finite type/length validation; source inspection independently derives the full category bound from256-byte keys+colon+4096-byte values. `source-field-bounds-review.json` records the exact source and before-snapshot hashes.
+
+
+Final P06-T021 acceptance:58/58unique cells pass on final frontend/test bytes with zero retries/skips/errors. Core cases cover fiveprofiles atroot/subpath; threeHTTPfaults assert finite canonical_feature operation/stage/run_id/duration/cause and privatecanary absence; late response cannot replace a new typed selection. The retained intermediate58cell/14CIepoch is not relabelled final. Current actual Nominatim/PostGIS discovery passes ninegroups/55schemaHTTP; refreshed fixedGoA/Boverlay authority/revocation journey passes. Independent-client48inputs/368artifacts remain exact. Final14sharedCIgates pass. Canonical receipt: `evidence/P06/scenarios/P06-T021/manifest.json`; full report: `evidence/P06/inspector-acceptance/20261029T223722.133080Z/feature-inspector-report.json`.
+
+Reconciled original delivery ledger, ownerchecklist/validation,90Maps projection, execution/checkpoint and progress to353/507scoped passes,14/168deliverycomplete and154unfinished=90Maps+61deferredJava+3parkedlanguage. Only P06-T021 gains a passed status. Final historical SHA/stability audit and cleanup receipts are recorded beside the report; wholeunit/physicaldevice/source/Java/deployment/production remain open. No lessonsfile is due.
+
+
+## Original18 procedure checkpoint — 30 October 2026
+
+Targets owned here: **P06-T018**. Reviewed full original preconditions/steps/assertions and exact dependencies against current source and existing suites. Complete state/PIN/custom/public decoded-filter composition with two protected actors requires the scheduled Java/product private-overlay mount. Existing public filters and isolated fixed-principal ACL proof are partial.
+
+Applicable shared pitfalls: CP-001/002/005/006/007/009/018/023/033/037; source roles and original procedures stay unchanged. Coverage/runtime preflight, first failures, exact commands/hashes, host resource snapshot and remaining criteria are retained in `evidence/acceptance/next18/20261030T040914.109098Z`. Heavy suites remain serial. Current measured host pressure (load above150 and approximately13GiBswap at the first snapshot;16GiBphysicalRAM) stopped further heavy execution; it is an environment observation, not proven causation for the earlier native readiness refusal. The cancelled fixture removed only exact owned resources and preserved all7pre-existingcontainers. No new original acceptance pass, whole-unit completion or lessons file is claimed.
+
+
+## 30 October 2026 — same original18 continuation reconciliation
+
+Independent P09-T027/P11-T025 complete local originals now pass; current365/507scoped,26/168deliverycomplete,142unfinished=78Maps+61Java+3language. This unit's selected original procedures remain unfinished with exact Java/protected workflow/terrain-present criteria; no public/fixed-principal proof substitutes for them. Existing OSM/postal/DEM resources are received, not automatically admitted. Review and exact affected criteria: `evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T061912.386118Z/remaining-original-criteria.json`; current handoff: `evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T061912.386118Z/HANDOFF.md`. No unit closure, Java activation or source/production admission.

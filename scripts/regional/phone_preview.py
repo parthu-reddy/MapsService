@@ -44,7 +44,7 @@ def main():
    if urls:public=urls[0];break
    save();time.sleep(.2)
   if not public:raise ValueError('tunnel_url_deadline')
-  state['url']=public+'/';config=dict(local,listen='127.0.0.1:8840',public_url=state['url']);configpath=RUNTIME/'config.json';write(configpath,config)
+  state['url']=public+'/';config=dict(local,listen='127.0.0.1:8840',public_url=state['url']);config.pop('country',None);configpath=RUNTIME/'config.json';write(configpath,config)
   application,_=launch('application',[app],{'MAPS_RELEASE_CONFIG':str(configpath)});event('application_start')
   for _ in range(120):
    if application.poll() is not None:raise ValueError('application_process_exited')

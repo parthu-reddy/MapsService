@@ -33,6 +33,7 @@ type candidate struct {
 	Manifest                         Manifest
 	Revision                         int64
 	State, OwnerIssuer, OwnerSubject string
+	NativeRetired                    bool
 }
 type command struct {
 	Operation, SHA256 string
@@ -64,6 +65,23 @@ func (s Store) resolve(ctx context.Context, tx pgx.Tx, m Manifest) error {
 		if e != nil || digest(raw) != ref.SHA256 || a.PayloadSHA256 != payloadHash || len(payload) < 1 || len(payload) > MaxPayloadBytes || digest(payload) != payloadHash {
 			return ErrCompatibility
 		}
+		if kind == "graph" {
+			var native struct {
+				GraphRelease string `json:"graph_release"`
+			}
+			if json.Unmarshal(payload, &native) == nil && nativeIdentity(native.GraphRelease) {
+				if nativePayload(payload, &native) != nil {
+					return ErrCompatibility
+				}
+				var retired bool
+				if tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM platform.release_native_retirements WHERE graph_release=$1)`, native.GraphRelease).Scan(&retired) != nil {
+					return access.ErrUnavailable
+				}
+				if retired {
+					return ErrNativeRetired
+				}
+			}
+		}
 		if !eligible || synthetic != s.Engineering {
 			return ErrGate
 		}
@@ -78,12 +96,15 @@ func load(ctx context.Context, tx pgx.Tx, h string, lock bool) (candidate, error
 	if lock {
 		clause = " FOR UPDATE"
 	}
-	e := tx.QueryRow(ctx, `SELECT document,revision,state,owner_issuer,owner_subject FROM platform.release_sets WHERE sha256=$1`+clause, h).Scan(&raw, &v.Revision, &v.State, &v.OwnerIssuer, &v.OwnerSubject)
+	e := tx.QueryRow(ctx, `SELECT document,revision,state,owner_issuer,owner_subject,EXISTS(SELECT 1 FROM platform.release_native_retirements n WHERE n.release_sha256=platform.release_sets.sha256) FROM platform.release_sets WHERE sha256=$1`+clause, h).Scan(&raw, &v.Revision, &v.State, &v.OwnerIssuer, &v.OwnerSubject, &v.NativeRetired)
 	if errors.Is(e, pgx.ErrNoRows) {
 		return v, access.ErrNotFound
 	}
 	if e != nil {
 		return v, access.ErrUnavailable
+	}
+	if v.NativeRetired {
+		return v, ErrNativeRetired
 	}
 	m, e := Decode(raw)
 	if e != nil || digest(raw) != h {

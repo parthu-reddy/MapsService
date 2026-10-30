@@ -1,4 +1,4 @@
-import {useSession} from '../Session';
+import {useSession,type PrivateClearReason} from '../Session';
 import {useEffect,useRef,useState} from 'react';
 import {readPrivateReference,rememberPrivateReference} from '../map/view-state';
 import {useMetadata} from '../metadata/useMetadata';
@@ -15,8 +15,8 @@ export function useSavedAreas({open,version,getDraft,getRepair,loadDraft,map,loc
  const head=useRef<SavedArea|null>(null),running=useRef(false);
  const overlayArea=current??restored;
  const metadataControls=useMetadata({area:current,open,locked});
- const {controller:sessionController}=useSession(),clearPrivate=useRef(()=>{});clearPrivate.current=()=>{interaction.current++;epoch.current++;resources.current.cancelRequest();running.current=false;pending.current=null;head.current=null;setCurrent(null);setRestored(null);setPage({items:[]});setSelected('');setCompare(null);setPublicPreview(null);setBusy(false);setUncertain(false);rememberPrivateReference('area',null);onPrivateClear?.();setMessage('Private saved areas cleared after access changed.');};
- useEffect(()=>sessionController.register({clear:()=>clearPrivate.current(),validate:async()=>{}}),[sessionController]);
+ const {controller:sessionController}=useSession(),clearPrivate=useRef<((reason:PrivateClearReason)=>void)>(()=>{});clearPrivate.current=reason=>{interaction.current++;epoch.current++;resources.current.cancelRequest();running.current=false;pending.current=null;head.current=null;setCurrent(null);setRestored(null);setPage({items:[]});setSelected('');setCompare(null);setPublicPreview(null);setBusy(false);setUncertain(false);if(reason!=='inactive')rememberPrivateReference('area',null);onPrivateClear?.();setMessage('Private saved areas cleared after access changed.');};
+ useEffect(()=>sessionController.register({clear:reason=>clearPrivate.current(reason),validate:async()=>{}}),[sessionController]);
  function display(value:SavedArea){setPublicPreview(null);rememberPrivateReference('area',value.id);if(head.current?.id===value.id&&head.current.revision>value.revision)return;head.current=value;setRestored(null);setCurrent(value);setSelected(value.id);}
  function stop(){running.current=false;epoch.current++;resources.current.cancelRequest();setBusy(false);if(pending.current){setUncertain(true);setMessage('Save outcome unknown. Retry the same save to recover its committed result. Draft retained.');}}
  useEffect(()=>{const id=readPrivateReference('area');if(!id)return;const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),6000);let disposed=false;const generation=interaction.current;

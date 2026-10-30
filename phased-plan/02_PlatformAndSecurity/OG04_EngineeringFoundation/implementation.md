@@ -1431,3 +1431,67 @@ then 204 on a fresh probe without intervention; its cause is unestablished.
 Retain both first checks separately from the final result. All 25 content-addressed
 source originals hash correctly, deleted paths have no overlap with current
 canonical references, and protected baseline hashes/statuses are unchanged.
+
+## 28 October 2026 — current-disk maintenance and campaign inventory
+
+Read owning plans/validation, current guards and CP006/018/023/033. Extended the existing provider-classification method, without expanding the deletion allowlist: only the exact bundled CUA executable/provider and installed owner/version/regular preload with its exact SHA256 are exempted from the busy guard. Changed/symlink/extra-argument/query/nonbundled variants remain refused. All36maintenance methods pass; outputs are retained under `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z`. Initial false-busy receipt `evidence/maintenance/cleanup-runs/20261028T070136.690020Z/report.json` is retained.
+
+User selected the current disk after safe cleanup. Guarded apply `evidence/maintenance/cleanup-runs/20261028T070519.612875Z/report.json` removes10disposable cache/schema-node directories and no Docker resource; observed free8,702,816,256→11,478,913,024bytes. Old successful executable retirement `evidence/maintenance/build-retirement/20261028T072949.656321Z/report.json` deletes20allowlisted executables (244,463,617logical bytes), safely skipping10. Existing APFS exact-byte sharing receipts `evidence/maintenance/build-reclaim-runs/20261028T073255.291233Z/report.json` and `20261028T073724.374735Z/report.json` share76generated and46retained-artifact copies. All268audited retained inputs independently rehash unchanged at `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z/storage-sharing-preservation.json`; no original/evidence logical content is compressed/deleted. Free space fluctuates with test writes; no machine-wide recovery claim or recurring scheduler is made.
+
+The Playwright discovery inventory fixes stale guessed count expectations while retaining every current test identity, unique assertion and zero-retry requirement. Three foundation methods pass in the shared13-gate CI. Local current model26methods have a separately retained full source closure. Fullcountry is not built by these checks; original acceptance counts remain unchanged.
+
+
+## 29 October 2026 — automatic verified-build retirement
+
+The user requested cleanup of unwanted old data, then explicitly asked for automatic retirement once replacement builds are generated. Existing manual cleanup removed unreferenced allowlisted caches/dependencies and 80 exact old successful generated executables. No unused old Docker image qualified; no global prune was run. Exact receipts: `evidence/maintenance/cleanup-runs/20261029T024959.770800Z/report.json` and `evidence/maintenance/build-retirement/20261029T025226.927830Z/report.json`. The first sandbox process-visibility refusal remains separate.
+
+Coverage/reuse and implementation preflight is `evidence/maintenance/unused-data-cleanup/20261029T024944.135340Z/automation-preflight.json`. Relevant CP-006/007/013/018/021/023/033/041 rules apply. The new local Go/macOS filesystem watcher observes allowlisted binaries and final owner receipts; it invokes a reusable Python maintenance hook after settling. Busy or locked work defers and retries, while failures back off. No model/chat heartbeat is scheduled. The existing manual retirement policy keeps its 24-hour default. Explicit completion mode instead requires a newer final-success, exact-hash-certified executable with the same owner/name and rechecks that replacement immediately before deleting the old one. Current proof, failed/unfinished/unknown outputs, latest runtime, mounts/open files, original data and all graph datasets remain protected.
+
+Extend the owning retirement tests for recent verified replacement, failed/changed replacement, exact same executable identity and reference refusal. Reuse all existing maintenance safeguards. A separate native test is needed for actual filesystem events, process cancellation and real isolated unlink; no product/browser suite can establish this daemon boundary. All39maintenance methods pass in0.102s; new Go race/vet/build gates pass; native event-to-retirement/cancellation passes five distinct checks in14.555s. Compiler logs retain the platform API deprecation warning; current native functionality passed. Exact source hashes and commands: `evidence/maintenance/unused-data-cleanup/20261029T024944.135340Z/automation-verification-first/report.json`; native receipt `evidence/maintenance/build-watch-native/20261029T030252.556186Z/report.json`. No source/product code from existing Maps features changed. Original scenario/production acceptance remains unchanged. Installation, current preservation and final integrity gates follow in the same cleanup record.
+
+
+Final cleanup preservation passed419canonical manifests,25original datasets,both retained country routing attempts and all pre-existing containers/maps. All409audited duplicate/source hashes retain exact bytes after130APFS replacements. Full recursive accepted-evidence integrity passed65.668s; plan,contracts,doctor,repository andwhitespace gates passed. Observed overall recovery3.107GiB afternewverificationbuild/cachewrites, about37.97GiBfree. Automatic service remains waiting on actualmacOSDocuments permission; first launch is preserved, not promoted. Current execution metadata records only this auxiliary status; all accepted rows/counts remain unchanged. Exact overall result: `evidence/maintenance/unused-data-cleanup/20261029T024944.135340Z/report.json`. No completion-onlyunitlessons or neworiginalscenarioacceptance.
+
+
+## 29 October 2026 — operator disabled automatic cleanup startup
+
+The user explicitly answered “Leave automatic startup disabled”. Unloaded only com.mapsservice.build-cleanup after verifying its registered program and owned plist; retained exact plist bytes and command/identity receipts before removal. Job registration, startup plist and watcher processes are verified absent. Manual cleanup source/commands, original cleanup proof and current maps remain. No OS permission action or automatic restart is requested. Applicable CP-006/007/018/033: this is configuration/status-only work; reuse unchanged39maintenance methods and5nativechecks, verify actual job/process absence, map HTTP, accepted execution projection preservation and lightweight metadata/plan/guard checks. No new tests, product/browser rebuild or full historical re-audit is needed. Exact receipt: `evidence/maintenance/build-watch-disable/20261029T031922.831675Z/report.json`. Original scenario counts/production status are unchanged.
+
+
+## 29 October 2026 — requested disk and automated-test review
+
+Applicable CP-001/006/009/018/023/033/034/041 rules and the owning plan, validation,
+checklist and prerequisite lessons were reviewed. Reuse/mapping/preflight is in
+`evidence/maintenance/disk-and-tests-review/20261029T090829.778026Z/`. Existing
+maintenance safety coverage was reused:39methods freshly pass, including native
+APFS metadata/rollback/independent-write contracts;19national QA/source methods
+also pass. No duplicate cleanup test or broad fixture rebuild was added.
+
+Removed79exact old successful unreferenced executables and unreferenced cache
+entries. A verified20-file sharing pilot preceded402further APFS replacements;
+all422targets retain exact bytes and separate inodes. Independent preservation
+checked594unique source/target hashes,419current canonical manifests and3source
+documents. The failed32search work deletion was separately approved by the human:
+1,444files/34,410,454,910logical bytes retired, original upload and diagnostics
+retained, exactly one Docker restart and the same seven containers restored.
+First process-visibility/busy refusals, recovery deadline and truncated-tile
+helper failure remain; the corrected8MiB helper only reused the known tile hash.
+No additional restart, native import, automatic startup or scenario promotion.
+
+The test review identified a shared-CI gap: existing browser models ran through
+regional/Maps93 commands but not the13-gate CI sequence. The follow-up adds the
+existing serial Node model selection to shared CI, making14gates, and includes
+its test source hashes. Routing presentation, exact restricted-origin and longer
+rendered interstate/retry assertions belong to OG14's follow-up record.
+
+
+## P03-W04 schema identity continuation — 30 October 2026
+
+OG07 owns complete P13-T023 (`evidence/P13/P13-T023/manifest.json`). Forward
+migration0031 adds a SELECT-only application migration-identity view for spatial
+startup, retaining all first30migration bytes and private-ledger/DDL/role/lock
+denials. The existing native foundation now has7groups, including exact
+current/name/hash/pending/future/cancellation schema checks and least privilege.
+Current proof is `evidence/P13/upgrade-native/20261030T021426.005899Z/report.json`;
+all14sharedCIgates also pass. No source/Java/deployed/whole-unit/production
+acceptance is inferred; OG04 remains in progress.

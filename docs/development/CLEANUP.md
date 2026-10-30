@@ -252,3 +252,81 @@ and runs owner-checked teardown on normal completion, failure and TERM/INT.
 during a native test, retained failed evidence and absence of owned labelled
 resources without removing pre-existing containers. SIGKILL/power failure still
 requires the idle orphan audit.
+
+## 28 October 2026 — installed provider preload guard
+
+The current CUA provider may run with the installed `--import file://.../require-browser-access.mjs` launcher. A busy-guard exemption requires the exact bundled executable/provider, canonical installed plugin/version path, current owner, regular non-symlink file, bounded size and SHA256 `d314c3f98b63d8c23c9989a3ef9c036e5d0e530d6c4a6a01e4d53da451aba815`. Other preloads/arguments remain busy; do not kill the provider or bypass visibility guards. The existing maintenance test method covers both admitted/refused forms;36methods pass. Receipts and preserved-data hashes are in `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z`. This changes process classification only, not deletion eligibility or the prior compression hold.
+
+
+## Automatic cleanup after verified build completion — 29 October 2026
+
+The user requested immediate retirement when replacement builds are generated.
+The local `maps-build-watch` service observes native macOS filesystem events for
+allowlisted generated binaries and their final owner reports. After a two-second
+settle period, it invokes the existing guarded retirement policy. If build/test
+activity or a maintenance lock is present, it waits and retries after 15 seconds.
+Idle operation launches no model/chat tasks and clears no dependency caches.
+
+```sh
+python3 scripts/maintenance/watch_builds.py install
+python3 scripts/maintenance/watch_builds.py status
+python3 scripts/maintenance/after_build.py
+```
+
+The final command is the same reusable build-completion hook, available to a
+runner that needs an explicit call. The native watcher also covers existing
+runners without editing their source/proof closures. The user LaunchAgent is
+`com.mapsservice.build-cleanup`; it starts at login and continues when Codex is
+closed. Stop it with `launchctl bootout gui/$(id -u)/com.mapsservice.build-cleanup`.
+
+Completion mode requires a newer **successful, exact-hash-certified executable
+with the same owner and filename**, and rechecks that replacement immediately
+before unlinking the old executable. This replaces the 24-hour age condition
+only for this explicitly authorized mode. Default manual retirement retains its
+24-hour rule. The newest runtime, failed/unfinished/unknown runs, active/open/
+mounted or proof-referenced binaries remain. Graph datasets, basemap archives,
+source uploads, evidence and toolchains are outside executable retirement.
+Reports without the required final success/hash fields confer no deletion authority.
+
+Every pass keeps exact audit/apply receipts under
+`evidence/maintenance/build-completion/`; installation and isolated native proof
+have their own receipts. Deferred passes preserve the queue; failures back off.
+The earlier canceled hourly Codex scheduler stays canceled.
+
+Historical first-install status: native automation was implemented/tested; unattended startup waited for macOS Documents-folder access. The user later chose to leave startup disabled. Retained initial OS-gate evidence: `evidence/maintenance/unused-data-cleanup/20261029T024944.135340Z/os-startup-gate.json`.
+
+
+**Current operator choice — 29 October 2026:** Automatic startup is disabled. The exact LaunchAgent was unloaded, its owned plist removed, and no watcher process remains. Keep manual commands available; do not restart/install/schedule automation without a new explicit request. No Documents permission action is currently required. Disable receipt: `evidence/maintenance/build-watch-disable/20261029T031922.831675Z/report.json`.
+
+
+## 29October2026: scopedmediaretirementandfailedsearchscratch
+
+Theuserrequestedunnecessaryoldscreenshots/traces/videosremoved. Aconservativeexternalreferenceauditkeptcurrentproof/latest/failure/recentmediaandretiredonly119oldsuccessfulunreferencedPNGfiles:30,418,001logicalbytes,26,894,336observedimmediatefreebytes. Exactreceiptsandsidecars: `evidence/maintenance/media-retirement/20261029T054339.843165Z/apply/report.json`. Originalownerreportsandcurrentcontrolhashesstayedunchanged. EarlierdeepJSONreferencewalkshitsafetycapsanddeletednothing; thefinalboundedrgscanrequirednoexternalrunreferenceforeachcandidatebeforeitsretirement. No globalmediaorevidenceprunewasadded.
+
+Thehumanseparatelyapprovedtheexactnewfailedcountrysearchworkdirectoryoutsideevidence. Its19.1GiB/1,417hash-auditedfileswereretiredwithallsource/failure/log/exit/policy/approvalmarkersretained. Theglobalcleanupallowlistandopen-fileguardwereunchanged. ThisoneexplicitexceptionmeasuredonlyreadonlyAppleVMcacheholders,norunningjobormountandstableoriginalhashes. ImmediatephysicalrecoverywaslimitedbecauseVMhandlesremained; user-approvedcontrolledDockerrestartlaterreleasedthem,restoredall7existingMapscontainersandverifiedsamepin/route/search. Neverinferphysicalrecoveryfromlogicaldeletions,orforcecloseVMhandles/stoprunningmapswithouttheapplicableoperatorinstruction. Receipts: `evidence/P04/national-search/20261029T050741.556393Z`. Automaticcleanupstartupremainsdisabledbyuserchoice.
+
+
+## 29 October 2026 — exact failed32 search scratch retirement
+
+The user explicitly approved the reviewed failed-search work deletion and one
+controlled Docker restart. This is an exception for
+`.tools/national/india-search/20261029T-first32-inactive-retry/work` only, not an
+expansion of the reusable failed-output deletion allowlist. The same seven
+containers were restored with unchanged image/command identities, public release,
+route geometry/source walk and Bengaluru search. The standalone preview host
+was restored from its unchanged existing binary/configuration.
+
+All 1,444 exact files (34,410,454,910 logical bytes) were hash/identity checked
+before unlinking; original upload and root failure/log/pin/exit records remain.
+An initial recovery deadline and a later readiness-helper refusal remain retained:
+the latter truncated the existing 3,495,203-byte zoom0 tile at an invented1MiB
+limit. The independent full-tile hash passed; use the existing8MiB tile bound.
+The deletion continuation performed no further Docker restart.
+
+This pass also retired79verified old successful executables and disposable Go/npm
+cache entries, and shared422exact duplicates through the existing APFS policy.
+All594unique sharing source/target hashes and419current proof-manifest bytes
+were independently checked. Report actual filesystem recovery separately from
+logical totals. Receipts and fresh39maintenance/19national model checks:
+`evidence/maintenance/disk-and-tests-review/20261029T090829.778026Z/`.
+Automatic cleanup startup remains disabled; no new import or retry was started.

@@ -1,0 +1,9 @@
+{
+  "version": "local-country-search-v1",
+  "threads": 2,
+  "osm2pgsql_cache_mib": 256,
+  "shared_buffers_mib": 256,
+  "maintenance_work_mem_mib": 128,
+  "work_mem_mib": 8,
+  "output_gid": 20
+}

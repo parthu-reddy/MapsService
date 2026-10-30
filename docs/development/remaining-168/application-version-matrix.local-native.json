@@ -1,0 +1,127 @@
+{
+  "status": "local_native_verified_not_deployment_admission",
+  "report": "evidence/P13/upgrade-native/20261030T034040.700510Z/report.json",
+  "report_sha256": "b123862a58f71c7929e12d8407f6820bfc5c9377317cb76518a45555d5329e27",
+  "application_binaries_sha256": {
+    "rolling.test": "77c2f5e1431751873a66c07e683f9f6d8aa858eb9c20065beb70afa3cff05e63",
+    "baseline-rolling.test": "7bf57ade3c991f3f755986888a111eb697367f2c1ce8c341126e37c3211bddb2",
+    "candidate-rolling.test": "79ed671b6268e5a798136fc8da36be0606708dd1fe5eb46940b7fc6fc229e223",
+    "candidate-maps-db": "ec798ef381dd0090b1dfc48880823aacf893f273b6126662fe51b4bd0fcfc0a1",
+    "contract-rolling.test": "08263e391677a5712eec798059af5cb20075d2af41073fee57d376359b79dcc2",
+    "contract-maps-db": "e729331346d4e06b0c0c01d5a66b8db3c9d5e47c32f1cd7c4bf46157a0bd420c"
+  },
+  "schema_windows": {
+    "baseline": {
+      "version": 1,
+      "minimum": 31,
+      "consumer": 31,
+      "future": [
+        {
+          "version": 32,
+          "name": "0032_rolling_area_expand.sql",
+          "sha256": "a351e59084a48a29df2434f2829d93256e2d28485efac9f0adea109a768c5933"
+        }
+      ],
+      "contracts": []
+    },
+    "candidate": {
+      "version": 1,
+      "minimum": 32,
+      "consumer": 32,
+      "future": [],
+      "contracts": []
+    },
+    "contract": {
+      "version": 1,
+      "minimum": 33,
+      "consumer": 33,
+      "future": [],
+      "contracts": [
+        {
+          "migration": 33,
+          "minimum_consumer": 33
+        }
+      ]
+    }
+  },
+  "actual_sql_changes": {
+    "baseline": [],
+    "candidate": [
+      "internal/releasepool/http.go",
+      "internal/areas/overlay.go",
+      "internal/areas/revisions.go",
+      "internal/areas/publication.go"
+    ],
+    "contract": [
+      "internal/releasepool/http.go",
+      "internal/areas/overlay.go",
+      "internal/areas/revisions.go",
+      "internal/areas/publication.go"
+    ]
+  },
+  "public_contracts": {
+    "baseline": [
+      1
+    ],
+    "candidate": [
+      1,
+      2
+    ],
+    "contract": [
+      1,
+      2
+    ]
+  },
+  "clients": {
+    "prior_sha256": "c63dec6522a78659cd02bc8e59388514024b48565a5d2c59ec9f31948e76839e",
+    "current_sha256": "bd5cccb91f94b0df33ba75b1117e983cd150fbe6915527ec0b582d6670e39ad6"
+  },
+  "matrix": [
+    {
+      "client": "prior",
+      "api": "prior",
+      "old_pin_preserved": true,
+      "new_context_updated": true,
+      "field_units_unknown_semantics": true,
+      "contract": 1
+    },
+    {
+      "client": "prior",
+      "api": "expanded",
+      "old_pin_preserved": true,
+      "new_context_updated": true,
+      "field_units_unknown_semantics": true,
+      "contract": 1
+    },
+    {
+      "client": "current",
+      "api": "prior",
+      "old_pin_preserved": true,
+      "new_context_updated": true,
+      "field_units_unknown_semantics": true,
+      "contract": 1
+    },
+    {
+      "client": "current",
+      "api": "expanded",
+      "old_pin_preserved": true,
+      "new_context_updated": true,
+      "field_units_unknown_semantics": true,
+      "contract": 1
+    },
+    {
+      "client": "current-v2",
+      "api": "expanded",
+      "old_pin_preserved": true,
+      "new_context_updated": true,
+      "field_units_unknown_semantics": true,
+      "contract": 2
+    }
+  ],
+  "unsupported_variants": 3,
+  "source_admission": false,
+  "deployment_admission": false,
+  "java_identity_integration": false,
+  "production_ready": false,
+  "scope": "Confined derived Go applications and actual TS clients; no historical shipped version or deployed image. Successful fixture executables retired by exact receipt; source snapshots retained. Operator deployment matrix remains separate."
+}

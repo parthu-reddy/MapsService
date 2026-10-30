@@ -89,7 +89,7 @@ def main():
         _,code=call('native-integration',['docker','run','--name',client,'--label',label,'--network',project+'_data','--platform','linux/arm64','--memory','256m','--cpus','1','--pids-limit','96','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--env','MAPS_DATABASE_FIXTURE=owned-disposable','--mount','type=bind,src='+str(runtime/'database.test')+',dst=/database.test,readonly','--mount','type=bind,src='+str(runtime/'maps-db')+',dst=/maps-db,readonly','--mount','type=bind,src='+str(private)+',dst=/secrets,readonly',client_image,'/database.test','-test.v','-test.run','^TestNativeDatabaseFoundation$','-test.timeout','115s'],required=False,timeout=130)
         if code:
             raise RuntimeError('Native integration failed; first attempt retained')
-        expected=['OperatorBootstrapAndDedicatedLogins','P03T011ConcurrentCLIAndRepeat','P03T013DeterministicSeedsAndConflictPreservation','P03T012TransactionalFailureDriftAndRecovery','P03T006ActualServiceCredentialIsolation','LockCancellationAndBootstrapCollision']
+        expected=['OperatorBootstrapAndDedicatedLogins','P03T011ConcurrentCLIAndRepeat','P03T013DeterministicSeedsAndConflictPreservation','P03T012TransactionalFailureDriftAndRecovery','ApplicationSchemaIdentityAndLeastPrivilege','P03T006ActualServiceCredentialIsolation','LockCancellationAndBootstrapCollision']
         output=(run/'native-integration.stdout').read_text()
         if any('--- PASS: TestNativeDatabaseFoundation/'+name+' (' not in output for name in expected):
             raise ValueError('Native integration returned without every required case passing')

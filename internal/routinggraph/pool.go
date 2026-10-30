@@ -25,6 +25,8 @@ type Pool struct {
 	gate           chan struct{}
 	regionalVerify func(context.Context) error
 	regionalAccess map[string]map[string]string
+	countryBudget  bool
+	sourcePolicy   func(context.Context, string, string) (string, bool)
 }
 type Lease struct {
 	pool           *Pool

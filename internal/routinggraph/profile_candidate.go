@@ -28,6 +28,8 @@ type ProfileOptions struct {
 	Profile        string   `json:"profile"`
 	Vehicle        *Vehicle `json:"vehicle,omitempty"`
 	ExcludeFerries bool     `json:"exclude_ferries"`
+	sourceAvoid    []uint64
+	sourceAttempts int
 	policy         *routingcontrols.Accepted
 }
 
@@ -189,8 +191,12 @@ func (l Lease) profileCallMedia(ctx context.Context, path string, body []byte, m
 		return nil, ErrUnavailable
 	}
 	defer response.Body.Close()
-	raw, e := io.ReadAll(io.LimitReader(response.Body, MetadataLimit+1))
-	if e != nil || len(raw) > MetadataLimit {
+	limit := MetadataLimit
+	if l.pool.countryBudget {
+		limit = 2 << 20
+	}
+	raw, e := io.ReadAll(io.LimitReader(response.Body, int64(limit+1)))
+	if e != nil || len(raw) > limit {
 		return nil, ErrResponse
 	}
 	m, e := l.pool.verify(ctx)
@@ -209,6 +215,9 @@ func (l Lease) profileCallMedia(ctx context.Context, path string, body []byte, m
 	return raw, nil
 }
 func parseProfileCandidate(raw []byte, points []Point, mode, kind string) (Route, bool, [][]NativeManeuverMode, error) {
+	return parseProfileCandidateLimit(raw, points, mode, kind, RouteVertexLimit)
+}
+func parseProfileCandidateLimit(raw []byte, points []Point, mode, kind string, vertexLimit int) (Route, bool, [][]NativeManeuverMode, error) {
 	// Verify actual native mode before adapting its common geometry/metrics to
 	// the existing strict W02 parser. This explicit DTO normalization cannot
 	// convert a wrongly costed route into an accepted mode.
@@ -260,7 +269,7 @@ func parseProfileCandidate(raw []byte, points []Point, mode, kind string) (Route
 	trip["legs"], _ = json.Marshal(legs)
 	doc["trip"], _ = json.Marshal(trip)
 	adapted, _ := json.Marshal(doc)
-	route, e := parseRoute(adapted, points)
+	route, e := parseRouteLimit(adapted, points, vertexLimit)
 	return route, *summary.Ferry, modes, e
 }
 
@@ -280,10 +289,13 @@ func (l Lease) InspectProfilePath(parent context.Context, leg Leg, options Profi
 }
 func (l Lease) inspectProfilePath(parent context.Context, leg Leg, options ProfileOptions, check bool) ([]ProfileEdge, error) {
 	costing, mode, _, controls, e := options.native()
-	if e != nil || len(leg.Geometry) < 2 || len(leg.Geometry) > RouteVertexLimit {
+	if e != nil || len(leg.Geometry) < 2 || len(leg.Geometry) > l.vertexLimit() {
 		return nil, ErrInput
 	}
-	ctx, cancel := context.WithTimeout(parent, 3*time.Second)
+	if l.pool.countryBudget && check && len(leg.Geometry) > 2 {
+		return l.inspectCountryChunks(parent, leg, options)
+	}
+	ctx, cancel := context.WithTimeout(parent, l.operationTimeout(3*time.Second))
 	defer cancel()
 	if check {
 		if _, e = l.Check(ctx); e != nil {
@@ -317,10 +329,10 @@ func (l Lease) inspectProfilePath(parent context.Context, leg Leg, options Profi
 			Mode    string      `json:"travel_mode"`
 		} `json:"edges"`
 	}
-	if json.Unmarshal(raw, &doc) != nil || len(doc.Edges) < 1 || len(doc.Edges) > RouteVertexLimit {
+	if json.Unmarshal(raw, &doc) != nil || len(doc.Edges) < 1 || len(doc.Edges) > l.vertexLimit() {
 		return nil, ErrResponse
 	}
-	decoded, e := routeShape(doc.Shape)
+	decoded, e := routeShapeLimit(doc.Shape, l.vertexLimit())
 	if e != nil {
 		return nil, ErrResponse
 	}
@@ -345,7 +357,7 @@ func (l Lease) inspectProfilePath(parent context.Context, leg Leg, options Profi
 		return nil, ErrResponse
 	}
 	for i, p := range compact {
-		if p != expected[i] {
+		if p != expected[i] && !(l.pool.countryBudget && (i == 0 || i == len(compact)-1) && sameBoundaryQuantum(p, expected[i])) {
 			return nil, ErrResponse
 		}
 	}

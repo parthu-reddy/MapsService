@@ -32,8 +32,8 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [ ] `P15-T015` — Node loss drains work without losing acknowledged state; execute all variants.
 - [ ] `P15-T016` — Identity outage never disables authorisation; execute all variants.
 - [ ] `P15-T017` — Cache outage keeps semantics and avoids stampede; execute all variants.
-- [ ] `P15-T018` — Engine and search outage preserve independent map service; execute all variants.
-- [ ] `P15-T019` — Object storage graph or archive corruption uses verified rollback; execute all variants.
+- [x] `P15-T018` — Engine and search outage preserve independent map service; execute all variants.
+- [x] `P15-T019` — Object storage graph or archive corruption uses verified rollback; execute all variants.
 - [ ] `P15-T020` — DNS TLS proxy base path and certificate renewal; execute all variants.
 - [ ] `P15-T021` — Network partition deadlines circuit breaker and bounded retries; execute all variants.
 - [ ] `P15-T030` — Final recovery repeats critical journeys with current user edits; execute all variants.
@@ -44,7 +44,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `XC-T005` — Graph switch between calculation and edge binding; execute all variants.
 - [ ] `XC-T007` — Failed import under live request load; execute all variants.
 - [x] `XC-T008` — Competing publishers switch one active manifest; execute all variants.
-- [ ] `XC-T009` — Source rollback during acknowledged user write; execute all variants.
+- [x] `XC-T009` — Source rollback during acknowledged user write; execute all variants.
 - [ ] `XC-T010` — Identity key rotation with independent public reads; execute all variants.
 - [x] `XC-T012` — Cache stampede while database capacity is reduced; execute all variants.
 - [x] `XC-T014` — Old browser assets survive a new release; execute all variants.
@@ -65,3 +65,12 @@ Coordinate the linked procedures in validation.md with their primary owners. Do 
 - [ ] Preserve failures and record pass/fail/blocked truthfully.
 - [ ] Update implementation progress and source milestone acceptance references.
 - [ ] After actual whole-unit completion, record observed mistakes and improvements.
+
+
+## Original18 checkpoint — 30 October 2026
+
+- [x] Review original criteria and existing coverage for P15-T018, P15-T019, XC-T009; retain scoped source/testing fixes and evidence in `evidence/acceptance/next18/20261030T040914.109098Z`.
+- [ ] Complete each original procedure and current required gates; no original checkbox is promoted by this checkpoint.
+
+
+Current original-18 reconciliation: P15-T018, P15-T019 and XC-T009 now pass their complete declared local procedures. Two exact-inventory rendered Chromium cases verify graph/search/both outages and actual restart/readiness recovery. Actual current PMTiles corruption prevents compiled readiness without changing publication; a separately stored prior compatible set restores useful native services and rendered directions while all 55 user-table hashes survive. XC-T009 reuses the actual three-app/DB/domain/client proof only after exact current Linux arm64 owning binary equality; all 56 user-table hashes survive the acknowledged-write rollback and real database restart. Deployed, Java, source and production gates remain separate. See [implementation record](implementation.md) and the exact current summary above. Batch remains unfinished; five original passes are recorded once.

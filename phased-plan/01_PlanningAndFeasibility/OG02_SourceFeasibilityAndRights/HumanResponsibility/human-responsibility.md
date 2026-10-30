@@ -105,3 +105,12 @@ The MapsDataApprover must record the eventual source/version/attribution/redistr
 ## Agent work and genuine reviewer inputs
 
 Agents reuse the exact receipts, source selection and previous full inventories; no duplicate geometry parse/download is needed for this clarification. Agents reconcile unresolved metadata, positional/identity findings and geographic quality, then prepare the evidence and a specific source-use decision. The reviewer assesses that prepared result; an existing role label is not itself an approval. No immediate additional publisher-info upload is requested. Resume the broader coverage/political work only under the existing scope decision.
+
+
+## Original-18 source/DEM clarification — 30 October 2026
+
+The user asked whether the group described as “10 source/DEM” needs action. That description was too broad: the selected set also includes scheduled Java/private workflows and a parked independent English quality corpus. Existing OSM and postal files and publisher/distributor information are provided; no duplicate upload is requested. Agent validation and a prepared exact-source-use review remain distinct from receipt.
+
+The existing 28 October Copernicus Bengaluru DEM candidate is present and hash-verified; it has not been admitted. Agent next steps are to complete its exact source/terms/quality review, using the retained conversion and pixel evidence and the current publisher/mirror/licence snapshots. The candidate is 41,962,096 bytes, SHA-256 a58736cc901e3baca38721d0dd4b1048bf2a67328592e93420c7413d5012ae02. Exact local epoch/fill provenance and the sample's absent NoData declaration remain explicit; publisher/product dates are not substituted for them. A later human decision, if required, will name that concrete candidate and its scope. No DEM purchase, large download or approval is requested now. Without a separately reviewed sample the terrain-present variant of P06-T017 and terrain variant of P12-T002 stay unfinished; independently ready work continues. This does not reopen the parked corpus or political/coverage work.
+
+Current actionable source/DEM split and exact inspected evidence: [review packet](../../../../evidence/acceptance/next18/20261030T040914.109098Z/dem-source-review/ACTIONS.md). No additional upload is requested.

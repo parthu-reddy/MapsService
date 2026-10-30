@@ -171,7 +171,13 @@ func retentionInventoryFixture(t *testing.T, ctx context.Context, admin *pgx.Con
 	if e = os.WriteFile(configFile, configRaw, 0600); e != nil {
 		t.Fatal(e)
 	}
+	savedReferencesFixture(t, ctx, admin, s, rules)
 	nativeArgs := append(append([]string{}, cliArgs[:len(cliArgs)-1]...), "--native-config", configFile, "--native-config-sha256", digest(configRaw), "--storage-reserve-bytes", "1048576", "retention")
+	deniedNativeOut, _, deniedNativeErr := invoke(nativeArgs)
+	if deniedNativeErr == nil || !bytes.Contains(deniedNativeOut, []byte("RETENTION_INSPECTION_REFUSED")) {
+		t.Fatal("domain CLI gained native private-reference inventory")
+	}
+	nativeArgs[1] = "/secrets/operator_dsn"
 	nativeOut, nativeErr, e := invoke(nativeArgs)
 	var physical struct {
 		NativeConfigSHA256 string `json:"native_config_sha256"`
@@ -279,6 +285,7 @@ func retentionInventoryFixture(t *testing.T, ctx context.Context, admin *pgx.Con
 	if e := s.WhileRetirable(ctx, oldest.SHA256, 24*time.Hour, func() error { closed = true; return nil }); e != nil || !closed {
 		t.Fatal("expired callback guard", e)
 	}
+	retirementGuardFixture(t, ctx, admin, s, p, next, oldest, active)
 	if len(aged.Components) != expectedComponents {
 		t.Fatal("complete component reference families", len(aged.Components), expectedComponents)
 	}

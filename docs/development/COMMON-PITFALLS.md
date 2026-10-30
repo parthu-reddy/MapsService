@@ -1,6 +1,6 @@
 # Common pitfalls
 
-Last updated: 28 October 2026. This rolling index shares observed mistakes across
+Last updated: 30 October 2026. This rolling index shares observed mistakes across
 implementation units and sessions. It is not a unit-completion or acceptance claim.
 
 ## Read and maintain this index
@@ -72,6 +72,25 @@ from prevention that still depends on following the instructions.
 | [CP-041](#cp-041-validate-filesystem-input-roles-before-traversal) | Native file inventory | Check file/directory roles and private overlap before opening; configured references do not prove exclusive ownership. |
 
 ## CP-001: Isolate the boundary being tested
+
+**Temporal source-fixture boundary, OG14, 30 October 2026:** restricted origin/destination edges did not test a conditional through-path. Keep ordinary approach/exit edges valid, derive direct/bypass geometry from original source coordinates and read pinned `is_conditional_active`: it uses local whole minutes with inclusive endpoints, not an assumed seconds-exclusive end. Native short-street maneuver coalescing names the approach; exact source geometry is the primary path oracle. First failed temporal runs062621/062903/063153/063307 remain; final12native boundaries under2engineTZs,3publichostclocks,90legality/192HTTPS pass at `evidence/P09/profile-runs/20261030T063529.608531Z/report.json`. Public time capability remains false.
+
+**Inspector source-fixture recurrence, OG09, 30 October 2026:** the retained archive copies source bytes as `input/source.osm`, while the immutable acquisition manifest requires its content-addressed `data/originals/sha256/.../original` path. The first inspector fixture correctly refused `OBJECT_UNAVAILABLE`; a separately authored prior-source manifest then correctly refused a flat path as `INVALID_OBJECT_PATH`. Preserve `evidence/P06/map-runs/20261029T224642.130522Z/report.json` and `20261029T224738.061172Z/report.json`. Read the acquisition loader before composing archive fixtures; stage hash-verified current/prior bytes at each exact declared content-addressed path. Keep the immutable original manifest and all parser/path/hash restrictions unchanged. Verification is recorded in the OG09 inspector delivery record.
+
+
+**Pool prerequisite-clock recurrence, OG07, 30 October 2026:** race instrumentation exhausted10/20ms fixture deadlines during Warm, before either target deadline/drain assertion. Preserve `evidence/P13/release-composition-runs/20261029T221442.160121Z/report.json`. Warm under the normal fixture budget; use250ms only for the tested public operation, explicitly observe DeadlineExceeded before checking blocked close/late bytes, and let the operator drain exceed it at300ms while retaining the40soperator cap and all five faults/retries. Product deadlines stay unchanged. Five repetitions pass in12.299seconds; exact native executable comparison avoids replaying unaffected physical collection for dependency-test-only changes. `evidence/P13/physical-collector/20261029T211824.486562Z/pool-fixture-race.json`.
+
+
+**Operational tile-probe recurrence,29October2026:** the cleanup recovery helper
+truncated an existing3,495,203-byte zoom0 tile at an invented1MiB read bound, then
+correctly failed its SHA check. The independent complete tile, archive, route and
+search checks passed. Reuse the existing8MiB country-tile bound; retain the first
+helper refusal and all exact deletion/diagnostic hashes. Evidence:
+`evidence/maintenance/disk-and-tests-review/20261029T090829.778026Z/probe-limit-correction.json`.
+
+**Search read-only preflight recurrence,29October2026:** the first new fixture put its output beside its inputs and correctly hit the unchanged output-parent overlap guard. Retain `evidence/P04/national-search/20261029T050741.556393Z/checks-first.json`; separate fixture input/output parents, then verify no-clobber, changed files, symlinks and cancellation. The later host-Python national inventory lacked the existing pinned osmium dependency; retain `checks-fixture-layout-retry.json` and reuse the recorded `.tools/pyosmium/bin/python` command instead of installing or changing global Python. Only failed/unexecuted stages were retried;19models/13CI pass.
+
+**Native search snapshot recurrence,29October2026:** the two-feature Nominatim dump includes18,109,542bytes of native reference data, exceeding an invented16MiBrestore-fixture threshold. First parent `evidence/P04/national-search-native/20261029T011620.487295Z/report.json` retains the failure and passing import/quota/cancel cases. Reuse the existing256MiBregional snapshot cap with an exact tiny-source SHA/row guard, then restore the same immutable dump rather than importing again. Native reverse may return the independently authored nearby road9001 at the cafe1coordinate; constrain all accepted identities/names/positions to original source geometry and retain unverified-address semantics. The final selective restore `20261029T011853.842890Z` passes with a new cluster and actual role-write denial.
 
 **Crossing fixture recurrence,28October2026:** an unnecessary auxiliary evidence row first used Point geometry in a LineString-only fixture table, then collided with an existing fixed UUID. Preserve road runs `20261028T014950.851047Z` and `20261028T015306.331153Z`. Reuse the actual domain rows and owned result artifact; do not add a duplicate fixture ledger. Final31-native/10-browser/restart proof `evidence/P10/road-runs/20261028T015903.333326Z/report.json` passes. Freeze exact pre-browser metadata IDs as well as sections so native fixture additions cannot manufacture rendered-write counts.
 
@@ -261,6 +280,31 @@ injected response.
 
 ## CP-002: Use independent test expectations
 
+**Rolling application fixture recurrence, OG07, 30 October 2026:** first actual
+area read correctly returned200 but its fixture expected `future` where the
+existing original document says `new_field`; the next native attempt correctly
+refused a metadata URL missing its established `records/` segment. Retain
+`evidence/P13/upgrade-native/20261030T032716.842558Z/report.json` and
+`20261030T032831.942555Z/report.json`. Read actual source/transport contracts before
+writing cross-version oracles; preserve null/false/Unicode/current-ACL assertions.
+The next byte bridge incorrectly constructed a Response with an empty Buffer
+for actual204; Node correctly rejected a body on a no-body status. Preserve
+`20261030T032920.158458Z/report.json`; use null for204/205/304 without synthesizing
+server bytes. Final actual31/32/33app and1/2contract proof passes at
+`20261030T034040.700510Z/report.json`. Exact valid stale412/denied404commands and
+full no-effect hashes replace a weaker malformed-body4xxfixture before acceptance.
+
+
+**Schema recovery oracle recurrence, OG07, 30 October 2026:** the compatible candidate correctly passed schema/publication and refused missing descriptor paths as `configuration_invalid`; the first fixture expected `dependency_unavailable`. Retain `evidence/P13/upgrade-native/20261030T021306.331783Z/report.json`. Inspect the owning `ReadFile`/startup classification; correct only that expected cause, preserve baseline schema refusal and every data/privacy assertion. The full native browser recovery then found a stale expectation for the internal search/directions code in UI (`20261030T022256.099373Z`). Current clients deliberately show friendly messages. Assert those exact messages and independently retain the actual503/RELEASE_UNAVAILABLE/no-store transport checks; do not expose technical codes merely to satisfy an old test. The raw coordinator error uses top-level `code`/`remedy`, rather than the domain error envelope; the mistaken nested-code check is retained at `20261030T022531.509485Z`. Inspect actual owning bytes before asserting the envelope. Final native/restoration/rendered proof passes at `20261030T022708.001083Z`.
+
+**Managed Linux child-oracle recurrence,29October2026:** Go may spawn an owned child from any runtime OS thread. The first composed run passed late-web/cancel cleanup then incorrectly found no child under only the main thread. Aggregate `/proc/<host>/task/*/children`, deduplicate, require exactly the pinned native executable, and confirm its exact PID disappears after host exit. Retain `evidence/P13/release-composition-runs/20261029T164324.105880Z/report.json`; physical-lock and listener checks remain independent.
+
+**Telemetry oracle recurrence,29October2026:** the new retirement fixture expected9JSON fields by copying a neighboring collector diagnostic that has an extra deleted-files field. Its actual eight-field guard event was correctly correlated and safe, but the fixture failed. Assert the explicit allowed field names for this operation. Retain `evidence/P13/releases-native/20261029T145726.906546Z/report.json`; owner correction and current retry are recorded in OG07.
+
+**Public error-review recurrence,29October2026:** the new retained-wire review expected the generic Go404body, while the owning bounded public service emits its finite Not Found body. Preserve `evidence/acceptance/maps93/filter-review-20261029T113101.377879Z/public-filter-error-oracle.json`; check the actual owning contract and raw bytes, then correct only the review oracle. The source-independent4queries×2resource kinds×2bases and40rendered cells pass; do not rerun or relabel UI for an auxiliary review-only error. Corrected reusable review: `scripts/testing/review_map_filter_errors.py`.
+
+**Original-name search recurrence,29October2026:** actual compact point loading refused ten source names containing only punctuation, although the exact selected-byte inventory passed. Keep `evidence/acceptance/maps93/20261029T102726.387626Z/actual-input-qa.json` and `source-text-diagnosis.json`. Preserve original IDs/points/literal labels and leave those labels without text tokens; do not rename or silently discard the source rows. A focused identity-lookup regression and20original city-ID/name/point cases pass using the same sealed derivative.
+
 **OG19 optional-template recurrence, 27 October2026:** a new category browser assertion expected an omitted template although the existing editor emits contract-permitted null. Keep failed `evidence/P08/editor-browser-runs/20261027T083539.970760Z/report.json`; assert exact null plus complete attribute/API/UI equality. All10 five-profile cases pass in `20261027T083804.555286Z`. Do not conflate optional absence/null or relax accepted field typing.
 
 **OG23 temporal recurrence, 27 October 2026:** new dynamic nanosecond departures violated the existing PostgreSQL-aligned microsecond contract. Retain `evidence/P10/typed-control-runs/20261027T074937.550365Z/report.json`. Use one-microsecond before/at/after cases and truncate recorded fixture clocks to that precision; never relax instant validation to admit a test. Actual1.5-second expiry and future-departure native effects pass at `20261027T075129.988020Z`.
@@ -403,6 +447,48 @@ Recursive Go checks exposed this occurrence. There is no dedicated automatic
 repository-wide rule enforcing snapshot suffixes; the naming rule requires care.
 
 ## CP-006: Separate current inputs from historical artifacts
+
+**Baseline omission recurrence, OG07, 30 October 2026:** the18itempreflight
+snapshotted changed Go/SQL/web/runner files but omitted the cleanup-test file
+before extending its method family. Full prospective historical audit refused
+`exact_historical_bytes_unavailable:tests/maintenance/test_retire_builds.py`
+without applying any manifest edits. Preserve
+`evidence/P13/regional-history/20261030T034756.078248Z/report.json`. Recover only
+exact previous bytes: remove the newly added method from a candidate copy and
+require its SHA256to match the existing canonical P13-T023input before saving
+an inert snapshot. Recovery receipt:
+`evidence/P13/rolling-applications/20261030T031737.016596Z/history-source-recovery.json`.
+Future preflight must snapshot every changed helper/test/runner as well as owning
+source, before editing. Product/native/browser/CI evidence was unchanged; repeat
+only prospective historical preservation and final integrity after recovery.
+
+
+**SQL embed input-closure review, OG07, 30 October 2026:** the new integration-only
+active-user backfill SQL lives outside database/sql. Native upgrade hashing
+already covers the complete internal tree; the shared CI catalogue had limited
+SQL hashes to database/sql. Extend it to all internal SQL before claiming the
+new fixture is covered by CI input identity. Current 14-gate proof:
+`evidence/P03/ci-runs/20261030T025241.504495Z/report.json`; owning preflight:
+`evidence/P13/active-backfill/20261030T024926.829231Z/preflight.json`.
+This was caught before verification, with no stale proof relabeled current.
+
+
+**Ordinary startup supervisor recurrence, OG07, 30 October 2026:** the schema recovery runner initially named an already retired successful `maps-graph` executable. Preserve `evidence/P13/release-composition-runs/20261030T021655.194278Z/report.json`. Reuse exact graph/corpus inputs and compile the current pinned supervisor when its old disposable binary is absent, as the managed fixture already does. Successful normal and managed compositions now retire only their own verified executables.
+
+**Recovery receipt recurrence, OG07, 30 October 2026:** the extended native retirement recovery passed its database/publication/reference assertions but its final receipt write failed because only the first client had `/proof` mounted. Retain `evidence/P13/releases-native/20261029T220537.182791Z/report.json`. Every separately restarted client that writes proof needs the same explicit owned output mount; read-only root and unrelated mounts/caps remain unchanged. The disposed database requires fresh prerequisites for actual restart verification; a receipt-only claim cannot turn the failed report into a pass.
+
+
+**Receipt assembly recurrence,29October2026:** the final metadata helper mixed a
+relative cleanup receipt with absolute workspace paths and correctly refused
+`relative_to`. Normalize receipt paths against the workspace before deriving
+logical proof names, preserve the first helper refusal and independently verify
+all resulting receipt hashes. Product source/tests remain unchanged. Evidence:
+`evidence/P13/managed-retained-host/20261029T170326.823641Z/receipt-helper-first-failure.json`.
+
+**Managed-composition executable recurrence,29October2026:** an immutable fixture report still named a successful disposable maps-graph executable retired by the owned cleanup policy. Retain the pre-setup refusal at `evidence/P13/release-composition-runs/20261029T164247.985132Z/report.json`; verify/reuse original graph/corpus/search/tile bytes and compile only the current pinned Go supervisor, with complete source/toolchain/artifact hashes. Do not silently substitute a new binary under the old digest or rebuild native source fixtures.
+
+**Execution mirror recurrence,28October2026:** historical rebinding added full optional input maps to every scenario and grew `execution/STATE.json` to14,494,646bytes. Shared CI retained the unchanged10MB guard failure at `evidence/P03/ci-runs/20261028T113614.214348Z/report.json`. Compare each redundant mirror to its canonical complete manifest before omitting it from the summary; keep all canonical input/artifact hashes and required work-package mirrors. The existing legacy-scenario contract explicitly permits omission but rejects an inconsistent present mirror.208matching mirrors were removed, reducing the state to5,445,821bytes; preserve this optionality during future rebinding. Focused guard/review tests pass; full historical integrity is recorded in `evidence/P04/national-disk-preflight/20261028T113214.314571Z/final-checks.json`. This is metadata normalization, not input hashing reduction, evidence compression or acceptance promotion.
+
 
 **Intermediate-commit source recurrence,28October2026:** final history audit `evidence/acceptance/session/20261027T093122.960964Z/history/20261027T194725.836397Z/report.json` refused a missing older postal-cache wrapper snapshot. Current HEAD contained the exact requested98463133 source bytes even though the session baseline commit did not. Recover from a retained commit only after full SHA-256 equality, snapshot every needed intermediate epoch before another edit, and preflight changed logical sources before the full closure walk. `postal-wrapper-history-recovery.json` and `head-input-recovery-preflight.json` beside the session retain exact hashes; the first failed audit is preserved. No runtime outcome is changed by this recovery.
 
@@ -764,6 +850,11 @@ exact-current recorder refusal control; no runtime outcome is promoted.
 
 ## CP-007: Refresh tracking and coverage in order
 
+**Final bookkeeping recurrence, OG07, 30 October 2026:** adding final integrity references/timestamps to STATE after coverage generation made the plan source-hash guard correctly stale. Preserve `evidence/P13/schema-downgrade/20261030T020808.175839Z/metadata-order-first-failure.json`. Finish all state/checklist bookkeeping before regenerating coverage and validating the plan. Pure derived-index repair does not require rerunning unchanged native/browser or full artifact-hash gates.
+
+**29 October 2026 owner-reference recurrence:** a postal component progress note named an unrelated scenario ID in two owner-only validation files. The final75-check plan correctly rejected both references. Keep cross-project counts in shared progress/ledger records, and use descriptive links in an unrelated owner’s validation; an ID mention is interpreted as participation. Preserve `evidence/acceptance/maps93/inspector-gap-20261029T120527.231480Z/final-checks/first-failed-report.json.snapshot` and both exact prior validation snapshots. Regenerate coverage before the selective plan retry; no product or original procedure changes are needed.
+
+
 **Scoped-review status recurrence,28October2026:** final75-check plan validation found OG16/OG28 still planned although P12-T008 unavailable imagery and P14-T001 benchmark-contract procedures had verified receipts. Move only unit review status to in_progress, explicitly retain unstarted terrain/performance work-package states and source/operator gates, and preserve the one old policy-source edge with exact bytes. `evidence/acceptance/session/20261027T093122.960964Z/metadata-reconciliation/report.json` records the reverse-dependency audit and unchanged409 other canonical manifests. Run cheap coverage/plan preflight before a long proof walk; a unit review status is not a coding-completion count. First failed plan report is retained under closeout-attempts/20261027T195738Z.
 
 **Public-composition documentation recurrence, 26 October 2026:** all 150 canonical closures and execution/contracts/doctor passed, but the plan guard refused an extra source-research Markdown file in OG02's reserved unit root. Retain `evidence/P13/public-composition-final/20261026T005056.681405Z/report.json`. Move the note into the existing HumanResponsibility folder, update literal references and preserve the exact old document/manifest bytes before metadata-only repair. The guard is unchanged; runtime/browser/pilot results are reused at their unchanged scope.
@@ -830,6 +921,10 @@ repository guard. Keep concurrent supporting records and all original work/scena
 values. Receipt: `evidence/P03/dashboard-checklist-reconciliation/20261026T162502.008814Z/source-size-first-failure.json`; the corrected guard passes.
 
 ## CP-008: Measure tooling within its real deadline
+
+**Operator context recurrence,29October2026:** a20ms public context was correctly expired by1.313ms when the race-suite caller inspected it; the first shared run retains `evidence/P03/ci-runs/20261029T155732.914758Z/report.json`. Compare the absolute context deadline to the measured Acquire entry/return interval plus the unchanged20ms limit. Caller scheduling delay is not a changed product deadline. Preserve the60ms native-drain-vs20ms public distinction,40s operator bound, every fault case and explicit retry. Current fixture source and final results: `evidence/P13/managed-native-host/20261029T153010.853571Z/completion-summary.json`.
+
+**Country source sampling recurrence,29October2026:** per-object Python callbacks exceeded600seconds beforeways, after240,434,517nodes, while the task needed boundedoriginal-ID samples. Retain node-limit/240s/600sfailures at `evidence/P04/national-routing/20261029T003143.088100Z/`. Use pinned nativeIdFilters for knownboundedIDs and independently verify alloriginalwaytags/nodes/positions/sourcehashes. Current96candidateway/789node/16casepreparation completes19.546s; two newindependentXMLfilter/denialtests pass. Displaytiles may selectcandidateIDs only: do not derive expectedgeometry oractualroutingfromthem, and keep samplingbias/completeness limitations explicit. Reuse15earlier originalsearchpointcanaries at exact16inputhashes instead of another nationalparse. Current evidence `indexed-source-samples/` and `evidence/P04/national-search/20261029T010225.531074Z/reused-public-source-canaries/`.
 
 **Regional historical audit recurrence, 26 October 2026:** the first apply
 attempt repeatedly hashed shared large inputs and was interrupted before
@@ -1410,6 +1505,8 @@ correction, not a repository-wide audit, physical-device or full product accepta
 
 ## CP-012: Reconcile deferred map overlays after style readiness
 
+**Private reference/payload recurrence,28October2026:** reload document inactivity cleared the opaque saved-area reference as well as sensitive payload, so no restore GET occurred despite all current session responses being authenticated. Preserve first workflow failures `evidence/P12/workflow-browser/20261028T072206.605175Z/report.json`. Clear all private payload/drafts immediately, preserve only opaque reference on inactivity, and forget it on unavailable/changed authority, offline or signout; restoration must reauthorize through current API/generation guards. Current100workflow+20overlay cells pass, including explicit unauthenticated clear; `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z/engineering-summary.json`. Test-only fixed-principal sessions are not Java authentication.
+
 **Independent pointer observation,27October2026:** a new WebKit drag test read the preceding ready status before the renderer emitted movement; the failed assertion saw zero delta while its retained screenshot/readout shows the actual changed centre. Wait for the expected camera delta/bearing/reset, then final readiness. Preserve the exact movement bounds and failure `evidence/P06/independent-runs/20261027T094548.908551Z/report.json`; do not infer a failed gesture from the old idle state.
 
 **Observed, 22 October 2026:** the area draft survived import/resize in React,
@@ -1449,6 +1546,35 @@ Earlier failures remain retained. This establishes the stated fixture/client
 correction, not a repository-wide audit, physical-device or full product acceptance.
 
 ## CP-013: Inspect pinned dependency lifecycle before duplicating it
+
+### 30 October 2026 — CP-013 terrain renderer recurrence
+
+Pinned MapLibre map.ts2978–3062 warns against sharing one DEM source manager
+between hillshade and3Dterrain. The initial joint-source rendered cases retained
+style/capture timeouts; that timing alone did not establish causation. Use
+separate owned source managers for the same pinned elevation bytes, restore
+only after style readiness, and inspect actual loaded state. Firefox root17.336s
+and Chromium subpath45.566s complete at `evidence/P06/map-runs/20261030T115105.305453Z/report.json`
+and `20261030T115150.641456Z/report.json`. Both retain source withdrawal and
+ordinary Streets recovery, zero page errors/unexpected origins and maxnative14.
+All first failures, including high host load and animated zoom assumptions,
+remain at `evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z/first-failures.json`.
+
+
+**Connection-hook ordering review, OG07, 30 October 2026:** the initial generic
+ProtectPool wrapper ran a previous AfterConnect callback before its lease/check.
+The current configured host had no earlier callback, but a future callback could
+run domain SQL before schema protection. Source review caught this before shared
+CI/acceptance. Acquire/check first, then call the previous hook; a native hook
+oracle requires its own actual pg_locks shared consumer entry before callback
+SQL. Exact backend termination, a second live connection, exclusive-fence startup
+refusal, cancellation and reconnect restoration pass at
+`evidence/P13/upgrade-native/20261030T034040.700510Z/report.json`.
+
+
+**Managed Valhalla host recurrence,29October2026:** sanitizing the foreground child environment removed the pinned image library search path. The first managed host exited before readiness; retained native failure `evidence/P13/managed-engine-host/20261029T154224.592360Z/report.json`. Independent ldd observes libprime_server.so.0 missing without the path and no missing libraries with fixed LD_LIBRARY_PATH=/usr/local/lib. Preserve the bounded fixed recipe and child-exit diagnostics; inspect pinned runtime libraries before dropping its required environment. Diagnosis: `evidence/P13/managed-native-host/20261029T153010.853571Z/native-exit-diagnosis.json`.
+
+**Map idle recurrence,28October2026:** repeated MapLibre idle events delivered a fresh view object with identical values; object-based invalidation erased a just-created public link, observed on iOS emulation in `evidence/P06/map-runs/20261028T065145.717071Z/report.json`. Depend on actual persisted primitive values for invalidation and extend the existing repeated-create/focus journey. Corrected40root+40subpath selective cells pass at their retained original source closures; do not relabel these as a later complete current suite.
 
 **Extension/browser fixture recurrence,28October2026:** inspect public controls before opening the area modal; an open modal correctly intercepts background clicks. Preserve `evidence/P08/editor-browser-runs/20261027T222257.527244Z`. For native disabled options, inspect both the disabled attribute and HTMLOptionElement.disabled property; the retained Playwright enabled-state mismatch is `20261027T222440.800494Z`. The final10 root/subpath cells at `20261027T222637.103663Z` and `20261027T222825.127772Z` pass without forced clicks or injected state.
 
@@ -1647,6 +1773,8 @@ rule and does not authorize new application writes to operator admission state.
 
 ## CP-016: Compare time offsets rather than location identities
 
+**Source-clock and publication-clock recurrence, OG15, 30 October 2026:** the new multi-publication fixture copied the one-publish helper that always emitted active revision2. A second distinct set correctly failed the pool's same-CAS check with503. Keep immutable review revisions fixed and increase the active CAS monotonically for each publication. Preserve `evidence/P13/release-composition-runs/20261030T065722.947766Z/report.json`; final actual S1/S2native+rendered proof passes at `20261030T065905.507180Z`. This changes fixture authority, not product CAS/admission rules.
+
 **Observed, 22 October 2026:** OG07 code review found that checking
 `parsed.Location() == time.UTC` could reject a valid `+00:00` timestamp depending
 on the host's local timezone. Go may associate a parsed numeric offset with the
@@ -1661,6 +1789,15 @@ retains the corrected source, race tests, 16 native inventories, schema and rest
 This is scoped parser proof, not a general source-date quality review.
 
 ## CP-017: Keep executing operations counted during drain
+
+**Managed multi-engine review,29October2026:** each pinned native child requires
+about28sdrain, so serially stopping two would exceed the unchanged40shost bound
+and a first refusal could skip the remaining child. Start every owned drain under
+one deadline, join every result, and verify both exact reaps and shared physical
+locks before cleanup. Distinct G1/G2 actual proof observes28.091sfor simultaneous
+drain: `evidence/P13/managed-retained-engine-host/20261029T170741.035775Z/report.json`.
+
+**Operator drain review,29October2026:** actual tiny Valhalla takes28.129seconds to stop, exceeding the public20second request bound. A pre-drain database check alone also cannot notify a callback when its publication connection is lost. Use a separately bounded operator lifecycle context, same-transaction liveness/checkpoints after drain and before effects, and retain local retirement fences until the durable guard finally succeeds. A database checkpoint alone does not make physical deletion atomic with lock loss; collector/physical reference fences remain required. Current work/evidence: `evidence/P13/operator-drain/20261029T145255.724040Z/`.
 
 **Observed during OG07 review, 22 October 2026:** the first pool coordinator
 could decrement a lease's in-flight count as soon as Close cancelled its context,
@@ -1680,6 +1817,39 @@ passes. This verifies local coordinator behavior; it does not prove distributed
 process termination or allow callbacks to ignore their context indefinitely.
 
 ## CP-018: Review existing coverage and runtime before expanding tests
+
+**Application/contract matrix review, OG07, 30 October 2026:** the first completed
+native matrix varied actual application builds while keeping protocol1 for all
+clients. The original P13-T014 precondition also calls for old/new contract
+versions. Preserve that supporting checkpoint without promoting acceptance;
+implement the missing compiled candidate protocol2 plus explicit current-client
+option2, with normal product default/admission1 unchanged. Final5supported
+client/API cells,3unsupported variants, immutable pins, field/unit/null/false
+oracles and actual private-domain ACL/revision checks pass at
+`evidence/P13/upgrade-native/20261030T034040.700510Z/report.json`. Check every
+original precondition dimension before launching the final shared/native gates;
+component success alone is not complete procedure evidence.
+
+
+**Inspector journey recurrence, OG09, 30 October 2026:** adding source-detail loads and another same-number selection to the original public inspector exceeded its unchanged35secondcase deadline after the unnamed and road details had passed. Preserve `evidence/P06/map-runs/20261029T225116.947108Z/report.json`. Keep the complete original canvas/POI/relation journey; give canonical unknown/type/HTTP-fault/deleted/stale assertions focused cases with the same fixture, public initial view inputs and original deadlines. Freeze the exact risk-based58cell selection and verify discovery versus executed identities; do not increase product/time limits or claim the partial run passed. Owning preflight: `evidence/P06/inspector-acceptance/20261029T223722.133080Z/preflight.json`.
+
+
+**29 October 2026 runner-entrypoint recurrence:** the release native runner has no argument parser and ignored --help, executing its already planned18case gate. Inspect entrypoint/argument handling before help probes. Retain `evidence/P13/native-retention-config/20261029T123447.102595Z/native-command-selection.json`; reuse the successful exact current native run instead of repeating it solely to correct the ignored flag.
+
+
+**Cross-owner preflight recurrence,29October2026:** the compact search/PIN batch named OG11 in its preflight but read its full owner records only at closeout. Source parser/state/geometry tests and gates were preserved; record the late review in OG11. Include each participating owner’s actual plan/checklist/validation read in initial preparation, alongside assertion mapping, before editing shared adapters. Evidence: `evidence/acceptance/maps93/20261029T102726.387626Z/`.
+
+**Shared-CI/browser-runner recurrence,29October2026:** browser model tests were
+automated in regional/Maps93 suites but absent from the shared13-gate CI command.
+Add the existing serial model selection and its hashes as gate14. A retained
+browser failure also exposed a hidden country-routing shell flag; derive and
+verify the expected scope from the live runtime configuration, and extend the
+existing browser-inventory method family. Extend the current journey for exact
+private-origin refusal, long-route pixels and HTTP-fault recovery; do not duplicate
+native fixtures or call the HTTP injection a native outage. Preflight/failures:
+`evidence/P09/route-recovery-automation/20261029T093428.015249Z/`.
+
+**Browser inventory recurrence,28October2026:** literal expected counts (old workflows7/current10, public map12/current18) drifted independently of actual tests. Freeze pinned Playwright --list identities before execution; require the same complete unique file/spec/project set exactly once passed with zero retries/errors. Separate3foundation methods prove missing/extra/duplicate/skipped/failure/retry rejection. Current120browser cells and13CI gates pass in `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z/engineering-summary.json`. No unique assertion is dropped to match a count.
 
 **OG25 composition recurrence, 27 October 2026:** location-only compatibility selections passed while the flag omitted its documented workflow replay and live-store composition. The first keyboard/PIN path exposed search404 in `evidence/P12/compatibility-runs/20261027T075415.608128Z/report.json`. Make compatibility select the existing workflow fixture, retain explicit replay versus native scopes and two workflow-native checks;15 keyboard/graphics cases then pass at `20261027T075638.447683Z`. A narrow passing selection never proves all fixture routes are configured.
 
@@ -2036,6 +2206,8 @@ belongs to the OG07 record; this does not activate a product or real data releas
 
 ## CP-027: Recheck live readiness before issuing a context
 
+**Managed host recurrence,29October2026:** startup child ownership alone cannot bind later successful URL-based native results to the same process. Source review found the first managed host passed lease.Check directly after initial ownership validation. Add exact child socket/lifetime checks before and after each typed native proof; retain existing response buffering. The actual-child lifecycle test stops/reaps during a successful callback and refuses a later replay before invocation. Source review: `evidence/P13/managed-native-host/20261029T153010.853571Z/live-guard-preflight.json`; no external takeover is claimed observed.
+
 **OG07 typed-proof/cancellation recurrence, 25 October 2026:** capabilities omitted
 the immutable pool smoke-profile. An error-only probe let consistently re-authored
 descriptors claim an unrelated profile; cancellation during capability handling
@@ -2267,6 +2439,16 @@ resource is removed, and no broader scratch deletion follows.
 
 ## CP-032: Keep parsed options separate from command arguments
 
+### 30 October 2026 — CP-032 terrain wrapper recurrence
+
+A cleanup variable named`build` shadowed the imported asset-builder function,
+refusing before native/browser work. Preserve `evidence/P06/map-runs/20261030T085852.498347Z/report.json`.
+Name it`terrain_build`; verify the complete wrapper and validate current inputs
+before successful scratch retirement. The next stale historical archive was
+correctly refused; select the already exact-current retained archive explicitly,
+without relaxing any input/archive hash. Final root/subpath runs above pass.
+
+
 **OG08 parsed-option recurrence, 27 October2026:** adding an explicit archive selector collided with the existing binary-build loop variable args. First failure `evidence/P06/hosting-runs/20261027T084540.083544Z/report.json` occurs before startup. Use a distinct options binding; retain all original validation/build arguments and first failure. Read local loop bindings before adding CLI state.
 
 **Observed, 26 October 2026:** adding `--source-candidate` to the postal wrapper
@@ -2279,6 +2461,22 @@ wrapper, including inventory, preservation and cleanup, before accepting a run.
 The unchanged native assertions remain mandatory in the final separate rerun.
 
 ## CP-033: Release completed test resources and scratch
+
+**Release finalizer recurrence,29October2026:** an isolated control found successful executable cleanup ran before final input-closure validation. A changed input would label the proof failed after losing its compiled outputs. Validate the complete input closure before successful scratch cleanup, verify every executable before effects, retain partial removal receipts and safe stage/cause/duration. Three isolated current cases cover success/input drift/binary drift. Current runner-only binding and original native pass are distinct: `evidence/P13/operator-drain/20261029T145255.724040Z/runner-continuation-binding.json`.
+
+**Restart-recovery preflight recurrence,29October2026:** a cleanup recovery loop
+required a standalone preview whose recorded host PID was no longer live when
+inspected. Preserve the deadline failure; verify claimed auxiliary services before
+planned interruption and distinguish container health from the host listener.
+The unchanged existing preview binary/configuration was restored and the same
+archive/tile, seven container identities, release, route and search checked.
+Continue an already approved scratch retirement without repeating the restart.
+Exact user exception and receipts:
+`evidence/maintenance/disk-and-tests-review/20261029T090829.778026Z/`.
+
+**Failed searchscratch/VMcache,29October2026:** logicalunlinkof19.1GiBdidnotimmediatelyfreeitsallocation: lsofshowedonlyreadonlyAppleVMhandlesaftertheexactownedcontainerandmountweregone. Retainbothstrictfirstcleanuprefusalsandtheexplicitlyauthorizedexactworkretirementreceipts. Do notstopVMsorothermapsimplicitly. ThehumanauthorizedonecontrolledDockerrestart; exact7containerimage/commandidentitiesandworkspace/samepinroute/searchwererecoveredbeforethealreadyapprovedretrycapacitycheck. Actualfreebecame45GiB,notapredictionfromlogicalbytes. See `evidence/P04/national-search/20261029T050741.556393Z/current-summary.json`. ThephoneFileProviderwrite/readprobesucceededlocallybutproviderstatusshowedisUploaded=falseandapro-write-licenseerror; no evidencewasmoved,andusercanceledthatpath. Inspectactualremoteuploadstatusbeforedeletinglocaldata.
+
+**Installed CUA launcher recurrence,28October2026:** the provider's exact installed --import preload was misclassified busy. Retain first audit `evidence/maintenance/cleanup-runs/20261028T070136.690020Z/report.json`; classify only verified canonical bundled/installed/owner/regular/hash-bound launcher arguments, with changed/symlink/extra/query/nonbundled cases refused.36maintenance methods pass. Safe cache/old-generated cleanup and existing APFS byte sharing preserve all268audited inputs; receipts `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z/storage-sharing-preservation.json`. Compression hold, active resources and deletion allowlist remain unchanged.
 
 **Duplicate-audit reuse bug, 28 October 2026:** prior sharing receipts recorded
 source and target, but the audit indexed only targets. Original source plus one
@@ -2371,6 +2569,15 @@ implementation record. No original scenario/unit/production gate is promoted.
 
 ## CP-034: Clear service failure state only after verified recovery
 
+**Routing error-presentation recurrence,29October2026:** the public release client
+throws a typed failure before the direction JSON error mapper runs, exposing raw
+`RELEASE_UNAVAILABLE` to the user. The new reproducing adapter test retains that
+first failure. Translate known typed release errors at the routing boundary while
+preserving cancellation, immutable pins and existing recovery authority; verify
+readable outage text, unchanged inputs and a real successful retry in the owning
+rendered journey. Evidence:
+`evidence/P09/route-recovery-automation/20261029T093428.015249Z/`.
+
 **Observed, OG07, 26 October 2026:** visual review of the passing regional journey
 showed a global service-failure banner alongside successful directions after a
 retry. The public client notified failures but had no recovery notification.
@@ -2392,6 +2599,16 @@ module script. The final compiler/build, five Go race and three rendered browser
 cells pass at `evidence/P03/work-dashboard/20261026T095627.896078Z/report.json`. This is supporting
 OG04 tooling, not product/unit completion.
 ## CP-036: Reconstruct retention from durable publication
+
+**CP-001/023/036 collector-clock recurrence, OG07, 30 October 2026:** the first physical collector passed its dry/actual cutoff and deletion checks, then correctly refused a rollback call whose frozen as-of preceded the new publication. Preserve `evidence/P13/releases-native/20261029T214556.858480Z/report.json`. Use current database time after a new rollback event; retain a distinct `decision_clock_invalid` refusal for stale decisions. Do not make the journal accept future publication events or advance an eligibility clock. The corrected first complete procedure passes at `evidence/P13/releases-native/20261029T214945.665528Z/report.json`; later guard/restart changes require their own exact-current receipt.
+
+
+**Managed retained restart review,29October2026:** selecting the active bundle from
+`retained` could leave the explicit original primary unwarmed after restart.
+Preserve its exact v2 release identity as an additional configured bundle, refuse
+a shadowing retained key, and check old/current native URLs after an actual durable
+switch and same-config process restart. Relocate a separately hash-pinned runtime
+recipe instead of rewriting sealed graph bytes. Owning evidence: `evidence/P13/managed-retained-host/20261029T170326.823641Z/`.
 
 **Observed, OG07, 26 October 2026:** the old pool only remembered whether a set
 had served and when a process observed its replacement. The new restart test
@@ -2430,6 +2647,12 @@ source-review correction; no unobserved production failure is asserted. Current
 native/browser/shared evidence is named by the final ready-35 session receipt.
 
 ## CP-037: Separate prerequisite readiness from remaining work
+
+**Source-receipt distinction, 30 October 2026:** the original-18 continuation initially described the DEM gate as no prepared candidate, although OG16 retained a 28 October 41,962,096-byte Copernicus sample and conversion/pixel proof. Inspect the owning implementation/checklist and hash the retained original before requesting another source. “Not admitted” does not mean “not received.” Current review reuses those bytes and records unresolved local epoch/fill/NoData/source-use checks, without promoting conversion into admission. Evidence: `evidence/acceptance/next18/20261030T040914.109098Z/dem-source-review/review.json`.
+
+**Batch-boundary correction,29October2026:** several prerequisite-native checkpoints left the same original P13-T026 procedure open. User required fixing execution batching. Name complete original procedures and all remaining assertions before coding, continue ready work through their closure, share expensive gates after related changes, and treat component success as an internal checkpoint. The new read-only acceptance guard refuses a finish claim for partial rows, missing/hash-invalid receipts or inconsistent counts; the campaign requires explicit affected suites/full-run reason. Nine foundation contracts verify the boundary. Evidence: `evidence/planning/acceptance-batching/20261029T173816.474225Z/preflight.json`; current delivery contract: `execution/CURRENT-BATCH.json`.
+
+**Delivery-row recurrence,29October2026:** updating a latest engineering checkpoint left the current P13-T026 row and older checklist text claiming that verified composed/retained startup was unfinished. Reconcile the scenario row, checklist and current remaining projection together; preserve historical queues and counts until the complete original procedure passes. Evidence: `evidence/acceptance/maps93/acceptance-status-review/20261029T173037.030381Z/report.json`.
 
 **Observed, OG04, 26 October 2026:** after the independent engineering review,
 the board still displayed 35 Can progress items because it only checked ready
@@ -2618,6 +2841,15 @@ separate in the owner record.
 
 ## CP-041: Validate filesystem input roles before traversal
 
+**29 October 2026 operator-input recurrence:** the serving-config DSN path did not identify the separately supplied operator DSN. Protect actual command credential/config paths and their resolved aliases before any public-file hash. Retain the exact old main/retention call-path control, which fails the new owned-listener preflight contract; current overlap refusal makes zero connection attempts and keeps private canaries out of logs. Extend existing configured-role tests for regional/country/places/original source single-file roles, preserving strict budgets and all-protected semantics. Proof: `evidence/P13/native-retention-config/20261029T123447.102595Z/bound-current-proof.json`. No live credential exposure or full native collection is claimed.
+
+
+**Compact-source fixture recurrence,29October2026:** strict canonical input guards correctly refused Go test temporary roots through the macOS alias. Retain `evidence/acceptance/maps93/20261029T102726.387626Z/adapter-first.json`; canonicalize only the newly owned tiny fixture directory, preserving symlink/source refusal. Focused selective retry passes place/directory/regional packages; the actual original CSV loads 165,627 rows/19,586 PINs with 230 invalid coordinate pairs explicitly unavailable.
+
+**Source CLI fixture recurrence,29October2026:** a new sampler progress/earlystop CLI check passed its macOS `/var/folders` temporary alias to a strict canonical-path boundary. Retain `evidence/P04/national-routing/20261029T003143.088100Z/stage-isolation-development/source-telemetry-models.json`; canonicalize only the owned fixture root, preserving the production symlink/output refusal. The affected3method retry passes with real tiny CLI progress/final pins and no source reparse.
+
+**Dropped-capability fixture recurrence,29October2026:** after CHOWN changes ownership toPG UID100/group20, a root process without DAC_OVERRIDE/FOWNER cannot freely traverse the path or signal UID100children. Restore failure `evidence/P04/national-search-native/20261029T011731.266415Z` retains the observed permission error; later source-canary failure retains cross-UID signal denial. Set root entry GID20, chmod while still owner, keep PostgreSQL allow-group-access, and send signals as the actual child owner. No DAC_OVERRIDE/FOWNER/KILL capability is added. Final native restore `20261029T011853.842890Z` passes; import/quota/cancel receipts remain separate.
+
 **Observed, OG07 source review, 28 October 2026:** the first configured native
 inventory implementation sent both directory and single-file inputs through
 the same recursive walker. A profile-corpus path replaced by a directory could
@@ -2638,3 +2870,75 @@ logs, and verifies retained input bytes. Shared-reference, inclusive byte/file
 budgets and capacity tests remain distinct. Current release/operator native proof:
 `evidence/P13/releases-native/20261028T042300.894055Z/report.json`; shared CI and
 final complete integrity are linked from the current delivery handoff.
+
+## 28 October 2026 — national-worker recurrences (CP-001/002/023/028/033)
+
+CP-001/002: Validate polygon geometry only for actually selected display features; independently exercise both invalid closed ways and multipolygon assembly exceptions. The first country source exposed unselected checks and a second native relation exposed an uncaught no-rings GeometryException. Keep unexpected exceptions fatal; record exact skipped OSM IDs before any display emission under explicitly approved omission policy. Seven corrected native variants pass in `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T121553.451160Z/national-memory-native.json`; originals and every failed attempt remain.
+
+CP-023: A bare native exit137/Killed is not enough to diagnose memory. The actual owned container emitted Docker OOM and cgroup memory.peak reached4294967296bytes. Preserve finite native exit/OOM fields and cgroup events before exact owned cleanup; do not copy arbitrary Docker Error strings into public logs. Lower native heap/concurrency within reviewed caps rather than inventing completion or increasing limits. See `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T121553.451160Z/national-memory-diagnosis.json`.
+
+CP-028/033: Verify the actual Martin tile after native catalogue readiness; Go listener readiness alone cannot prove dependency readiness. Docker Desktop's internal-only bridge prevented this fixture's published loopback reachability; an owned ordinary bridge plus loopback-only publishing passed catalogue/native tile identity. Local Docker logging needs compress=false when max-file=1. Retain first startup failures, bounded native logs and exact resource labels. A refused sandbox ps means cleanup must obtain process permission before stopping an owned PID; never stop by a stale PID alone. Current tiny lifecycle proof `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T121553.451160Z/preview-native-logged/report.json`.
+
+**CP-007 recurrence,28October2026:** changing OG16plan/checklist/validation left the scenario-coverage source hashes stale; the75-checkplan failed exactly that check. Preserve `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T121553.451160Z/plan-before-coverage-refresh.failed.snapshot`. Regenerate `build_scenario_coverage.py` before `validate_plan.py`; corrected75checks pass with unchanged scenario statuses.
+
+**CP-013/023 national SQLite recurrence,28October2026:** country encoding continued toOOM after reducing heap and splitting JVMs. Actual pinned SQLite writer defaults to1,000,000cache pages outside heap; explicit cache_size=-65536 and temp_store=FILE passed tiny decoded equivalence and the259.46s country encode. Capture native memory.peak/events and distinguishOOM from the separate agent-deadline timeout. Native peak still reached4GiB; do not claim lower than the cgroup cap. Evidence `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T121553.451160Z/national-sqlite-15min-command.json` and current native logs.
+
+**CP-013 country font recurrence,28October2026:** pinned Martin composite punctuation output contained211records/186uniqueIDs across3fallback fonts. Every bitmap was valid; relaxing whitespace validation would have concealed the actual issue. Read the fixed3fonts separately under one aggregate1MiBbudget, reject duplicate IDs within each font, and merge first available glyph in declared order. Independent comparison checks every returned glyph byte for Latin256-511 and punctuation8192-8447; `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T121553.451160Z/actual-font-fallback/report.json`. Keep immutable font hashes, finite queue/deadline and no-credential/source restrictions.
+
+**CP-010/012/026 country presentation recurrence,28October2026:** old ready/network state raced a coordinate jump; wait for independent expectedz14XYZ response before readiness. A wrapping View label included option text; use explicit for/label Map view without weakening exact locator. Visual review caught synthetic fixture attribution and maxBounds zoom clamping despite successfulHTTP. Adapt only country styles, remove whole-viewport containment to fit the full extent, and inspect India/city screenshots. Current final journey29tiles/Streets/Dark/home passes in15.147s; `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T121553.451160Z/country-browser-final/report.json`. Earlier four browser failures and source/runtime snapshots remain retained; no basemap rebuild or full coverage claim.
+
+**CP-009/013 final country continuation,28October2026:** TypeScript rejects spreading style metadata because its pinned type is unknown; use explicit country/schema metadata and refresh only the affected web/guard gates, preserving the failed full campaign. Final source closure is531files; `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T121553.451160Z/shared-ci-effective.json` maps all13gates. One preview restart failed with an unclassifiedOSError before any command; bothports were free at the later observation and an unchanged-source retry succeeds. Preserve the unknown rather than call it an observed port conflict. Final17.353s rendered proof is `country-browser-typed-final/report.json`.
+
+**CP-006/012/026 country workspace recurrence,29October2026:** a separately rendered country preview did not connect the actual feature workspace, whose map/search/graph pin still owned Bengaluru. Compose a separate explicitly pinned country display namespace; preserve regional service pins/coverage and suppress mismatched canonical lookup. Verify real country tile bytes and ordinary region/country switching, restored route overlays, source identity and public-view coverage. All8current root/subpath cases pass at `evidence/P13/regional-functional/20261028T163353.962334Z/report.json`; existing caps and original acceptance stay unchanged.
+
+**CP-014/018 report-size recurrence,29October2026:** all4first root cases passed but JSONreporter aggregated inline binary/text network attachments into Invalidstringlength. Preserve first parentfailure/JUnit/screenshots. Always attach full network JSON by file, retaining all body/hash/header/assertions. Current8cells package successfully in198.303s. Exact case discovery was reconciled after this run; the runner now freezes/verifies existing helper identities before future runs. Do not silently claim a before-run inventory or rerun unchanged expensive journeys solely to relabel their chronology. `evidence/P13/country-workspace/20261028T160000.460869Z/case-inventory-reconciliation.json`.
+
+**CP-008 preservation cost,29October2026:** full414proof preservation took590.128s and changed207paths without any product rerun. Reuse its exact old-byte snapshots and run final execution integrity once after grouped edits; do not repeat full preservation per scenario or metadata note. `evidence/P13/regional-history/20261028T163339.791683Z/report.json`.
+
+**CP-001/018 routing fault-oracle recurrence,29October2026:** the first country-worker native suite passed9basemap controls and actual tiny graph/fourprofile routes, then erroneously invoked the success-only route oracle on quota/cancel outputs. Retain `evidence/P04/national-routing/20261029T003143.088100Z/native-first.json`; fault outputs are deliberately incomplete. Run the route oracle only after successful graph sealing, keep quota/actual-start-cancel assertions and exact-owned cleanup. Selective3case routing retry passes18.212s, allfourroutes195mwithin independent190–201mbounds; no India/corpus acceptance inferred. Current13CI passes at `evidence/P03/ci-runs/20261029T004251.909554Z/report.json`.
+
+
+**CP-013 receipt-schema recurrence, OG06/OG14, 29 October 2026:** the final reuse wrapper expected a generic `passed` boolean, but the existing native routing QA receipt declares `status: passed`. Preserve `evidence/P04/national-routing/20261029T003143.088100Z/approved-stage-isolated-attempt/final-record-checks/reuse-schema-first-failure.json; inspect and require its exact `status`, zero native exit and all 16 recorded samples. The corrected wrapper passes all six metadata/record gates, including recursive integrity in 82.844 seconds. No native job, product assertion or browser journey was repeated or relaxed. Exact correction and successful report remain beside the first failure.
+
+
+**CP-009/033 background-startup observation, OG04, 29 October 2026:** native event-to-cleanup passes in an isolated operator-launched fixture, while the new LaunchAgent has no heartbeat. Preserve `evidence/maintenance/build-watch-install/20261029T030602.324341Z/report.json`; own-process sample is in loader open before application code. Filtered macOS tccd logs explicitly show Documents-folder AUTHREQ_PROMPTING for this executable. Obtain the user OS permission and verify a real live heartbeat/child receipt; a registered launchd job or isolated test alone is not activation. Do not bypass TCC. Declare Docker/Python PATH explicitly in the job, and retain startup failures separately from the tested cleanup policy.
+
+
+**CP-013/028 country readiness recurrence, OG14/OG07,29October2026:** the sealed build recipe disables verbose status, so native has_tiles is absent even while route tiles exist. Preserve `evidence/P09/country-routing-lifecycle/20261029T035403.649217Z/report.json` and first candidate failure; do not weaken readiness to listener liveness. Use a separate read-only serving config with status.allow_verbose=true and verify every other field equals the original recipe; exact source/graph bytes stay unchanged. Corrected native/candidate full-file/source-oracle checks pass.
+
+**CP-001/002 country browser-oracle recurrence,29October2026:** an old Bengaluru-only1.29km golden does not describe a different country graph/recipe (observed1.58km). Preserve the failed browser report; do not replace its expected number with the observed result. Country journey checks the independently summed decoded geometry under a declared envelope and exact graph identity; original regional golden and16exact original-source four-city metric/way checks remain. Generic7secondmap readiness also refused a country reconstruction with33HTTP200records andzeroerrors; use the already declared45secondcountry readiness budget, without increasing route/product deadlines. Evidence `evidence/P13/regional-functional/20261029T035802.683267Z` and `20261029T035950.984964Z`. Retain the later truthful-disclosure refusal at `20261029T040355.202226Z`: preserve the existing sentence “No live traffic.” and disclose missing timezone separately instead of weakening its browser assertion.
+
+
+**CP-001/002/040 national route-envelope correction,29October2026:** four-city short-route/browser passes did not cover Delhi–Bengaluru. User observation exposed actual3secondheader/64KiB/1000vertex regional limits and an owned768MiBOOM137. Keep all first attempts; country-only32kvertex/2MiB/18second limits, continuous100kmtrace chunks,1536MiB/oneCPU and reduced/cleared label reserves address the measured envelope without changing regional or source guards. A chunk endpoint is re-rounded by exactly1microdegree/0.111m: accept only onequantum/0.16m at endpoints, keep every interior exact and publish the unchanged originalgeometry. Mode-irrelevant hgv/motorcycle conditionals were also over-rejected; re-read the452flaggedoriginalways and verify mode-specific precedence rather than disabling access checks. Exact source/index/raw route/memory failures, independent tests and public-source2,172kmcase: `evidence/P09/country-workspace/20261029T034527.204772Z`. Full India quality remains separate.
+
+
+**CP-023/028 Nominatim capacity recurrence, OG06/OG15, 29 October 2026:** the approved19GiBattempt stopped during node import; the separate approved32GiBretry passed the full raw-source scan but hit JOB_DISK_QUOTA while clustering place, at34,410,632,518 retained logical bytes. Neither produced an index/snapshot. Preserve both failures and distinguish the before-cleanup native running/exit0 observation from actual successful completion. Source PBF size or an early-stage plateau is not a complete import/cluster/index/dump/restore capacity measurement. Keep the existing resource guard and reserve; prepare and measure a smaller city dataset or revised full-stage plan before another operator decision. `evidence/P04/national-search/20261029T050741.556393Z/retry32-outcome.json`.
+
+**CP-013 contract-type recurrence, OG15, 29 October 2026:** the first prepared country PIN response tried to put an unadmitted OSM-observation string in the established PostalCode source_kind enum. TypeScript refused it. Retain serving-models-first; use a separate local postcode_observation response with a source-pinned search release and explicit false official-directory/boundary/complete flags, not a fabricated postal release. Extended existing discovery checks reject certainty/source/capability skew; corrected Go race/Node/web build passes in serving-models-contract-retry. Native country activation remains unavailable.
+
+
+**CP-040/018 country browser forwarding recurrence, OG14,29October2026:** the first post-import browser run stopped at the inherited Playwright API-forwarder6000mslimit on the Delhi–Bengaluru request, before the existing18second native/22second UI deadline. Product logs show context cancellation at6.02seconds; all raw browser failure artifacts remain at `evidence/P13/regional-functional/20261029T070430.819385Z`. Give only explicitly enabled country graph forwarding25000ms so the actual product deadline/assertions remain authoritative. Keep other forwarders6000ms, retries0, exact source/geometry/private-access and visible-route assertions unchanged. Run the failed/unexecuted browser matrix and shared CI separately; do not reload the unchanged app again.
+
+
+**CP-010/011/018 route-control recurrence, OG14,29October2026:** the successful905muser-coordinate diagnostic called the existing helper that always checks availability first, so it did not exercise the user's disabled initial Calculate state. The panel required a manual caps fetch; editing during that fetch cancelled it and left caps=null/Calculate disabled. Preserve that successful but narrower diagnostic. Let Calculate discover capabilities itself after validating local stop/vehicle input, retain actual mode/source/release gates, and test interrupted discovery followed by a fresh click through rendered controls. Adding a blank stop clears an old route correctly but needs focused input and explicit fill/pick/calculate guidance. Extend the owning country/regional journeys for blank-stop no-request and ordered visible two-leg success; do not infer that the user failed to click a disabled control. Evidence: `evidence/P09/routing-entry-flow/20261029T082300.252635Z`.
+
+
+29October2026 CP001/018/023 multi-stop continuation: first browser run passed cold/edited capability and blank-stop assertions, then refused the arbitrary roundabout-centre intermediate point. A second point on the pinned prior905mroute also refused. Retain both, not a manufactured three-stop pass. Read-only native analysis found source-denied directed edges on BOTH legs; directionAccess returned at the first denied leg, spending successive attempts on later-leg discoveries. Collect denials from every verified leg before the SAME bounded retry, preserving all source checks, maximum3attempts/64deniededges/18secondcountrydeadline. The existing Go protocol guard is extended to require exact distinct IDs from two legs, and the actual ordered three-stop rendered case remains required. Evidence `evidence/P09/routing-entry-flow/20261029T082300.252635Z/three-stop-native-diagnosis/report.json`. Fixture point origin is disclosed separately from original-source authority.
+
+
+**29October2026 CP018/040 rendered wait recurrence:** retain `evidence/P13/regional-functional/20261029T083634.224140Z`: root4pass; subpathChromium2pass; Firefox country case observes the successful three-stopHTTP200near6931ms, then its generic7000msinstructions assertion ends before browser projection. The app still allowed its declared22000mscountrybudget. Wait for Directions ready under that existing stage deadline before inspecting Leg2; no product timeout or assertions/source guards change. Exact trace timings and final matrix/runtime decision are in `evidence/P09/routing-entry-flow/20261029T082300.252635Z/resume-after-interruptions-preflight.json`. Desktop interruptions stopped8810; restore the exact owned app/native resources and verify after startup without rebuilding country data.
+
+
+**CP-041/018 physical-reader fixture recurrence, OG07,29October2026:** strict canonical executable checks correctly refused the Go test binary through macOS's temporary alias. Retain `evidence/P13/native-reader-leases/20261029T135111.547950Z/focused-first/report.json` and its source snapshots. Resolve only the newly owned fixture executable, preserving all serving input/control symlink/hardlink refusals. Affected actual subprocess retry passes; actual parent/action crash and tiny G1/G2shared-reader contracts also pass. Do not unlock a parent descriptor with LOCK_UN when inherited child duplicates must preserve its flock. Current14CIgates and later test-only exact-source refresh: `evidence/P13/native-reader-leases/20261029T135111.547950Z/ci-current-binding.json`. Actual external engine descriptor preservation and full physical collection remain separate open work.
+
+
+**CP-001/013 actual-engine deadline recurrence, OG07,29October2026:** inherited8descriptors and native tinyroute passed, but a guessed5sStopfixture deadline refused the originalValhalla28sdrain+1sshutdown. Retain evidence/P13/native-engine-readers/20261029T142711.367914Z/report.json. Read the sealed recipe and use the existing30sdrainAPIcap, preserving source bytes/resource caps/all child-reap/listener/file assertions. Retry142807passes with28.129sdrain; do not shorten engine shutdown policy or count a stop request as a reap. Taggedvet/compile and14CIexact-source binding remain in evidence/P13/native-reader-leases/20261029T135111.547950Z/ci-current-binding.json.
+
+
+### 30 October 2026 original18 checkpoint — CP-001/009/018/020/033 recurrence
+
+The older English wrapper omitted the newer shared bbox-area oracle; reuse `scripts/discovery/bbox_oracle.py` rather than dropping its unique boundary assertions. Source fixtures now include actual authored localities and a pond, not cafe-only stand-ins for locality preconditions. Native Nominatim can return country reference data without OSM identity in sparse cells; classify only that observed fallback as no owned result, retain malformed identity refusal and never invent an address. Actual current18group proof: `evidence/P11/quality-runs/20261030T042559.381846Z/report.json`.
+
+A graph late-readiness refusal correctly withheld native bytes, but public transport forwarded empty503; the existing releasepool transport regression now requires its established typed unavailable envelope and safe correlation. Preserve the first browser failure at `evidence/P13/release-composition-runs/20261030T041427.577677Z/report.json`. The fault controller must record an attempted stop before signal/command acknowledgement so failed probes/lost acknowledgements still trigger recovery; three distinct foundation cases cover that cleanup boundary.
+
+Native search readiness later refused before fault injection. Cause is unproven; observed host load exceeded150withabout13GiBswap on16GiBphysicalRAM. Cancel the exact owned fixture and retain its receipt; do not weaken product limits or stop unrelated workloads. Current full original acceptance/sharedCI is unfinished. Evidence and next steps: `evidence/acceptance/next18/20261030T040914.109098Z/HANDOFF.md`.

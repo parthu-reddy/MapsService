@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Actual retained native G1/G2 engines behind bounded whole-release leases."""
 from pathlib import Path
+import argparse
 import datetime as dt,hashlib,json,os,secrets,subprocess,sys,shutil
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'scripts/dev'))
@@ -69,4 +70,14 @@ def main():
   if report['errors']:report['status']='failed'
   report['finished_at_utc']=dt.datetime.now(dt.timezone.utc).isoformat();report['artifacts_sha256']={str(p.relative_to(out)):sha(p) for p in out.rglob('*') if p.is_file()};(out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
  print(json.dumps(dict(status=report['status'],evidence=str((out/'report.json').relative_to(ROOT)),errors=report['errors']),indent=2));return bool(report['errors'])
-if __name__=='__main__':sys.exit(main())
+if __name__=='__main__':
+ parser=argparse.ArgumentParser(description=__doc__)
+ parser.add_argument('--reader-leases',action='store_true',help='only actual pinned foreground-engine reader inheritance/drain; no full graph-chain rerun')
+ parser.add_argument('--managed-host',action='store_true',help='only explicit managed Linux Valhalla host lifecycle on the existing tiny graph')
+ parser.add_argument('--managed-retained',action='store_true',help='only two independently pinned managed retained graph engines in one Linux namespace')
+ args=parser.parse_args()
+ if sum([args.reader_leases,args.managed_host,args.managed_retained]) > 1:parser.error('select one native scope')
+ if args.reader_leases or args.managed_host or args.managed_retained:
+  from native_readers import main as reader_main
+  sys.exit(reader_main(managed_host=args.managed_host,managed_retained=args.managed_retained))
+ sys.exit(main())

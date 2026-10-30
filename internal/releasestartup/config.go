@@ -15,6 +15,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"mapsservice.local/maps/internal/countrymap"
 	"mapsservice.local/maps/internal/regionalmap"
 	"mapsservice.local/maps/internal/releasepool"
 )
@@ -26,6 +27,7 @@ type Config struct {
 	// current host. Nested retention and browser-supplied bundle selection refuse.
 	Retained             map[string]Config   `json:"retained,omitempty"`
 	Regional             *regionalmap.Config `json:"regional,omitempty"`
+	Country              *countrymap.Config  `json:"country,omitempty"`
 	Version              int                 `json:"version"`
 	Mode                 string              `json:"mode"`
 	Listen               string              `json:"listen"`
@@ -46,6 +48,7 @@ type Config struct {
 	DiscoveryRelease     string              `json:"discovery_release"`
 	Analysis             *AnalysisConfig     `json:"analysis,omitempty"`
 	Controls             *ControlsConfig     `json:"controls,omitempty"`
+	ManagedGraph         *ManagedGraphConfig `json:"managed_graph,omitempty"`
 }
 
 type ControlsConfig struct {
@@ -158,6 +161,9 @@ func (c Config) validate() error {
 			return ErrConfiguration
 		}
 	}
+	if c.validateManagedTopology() != nil {
+		return ErrConfiguration
+	}
 	if c.Mode == "regional_development" {
 		u, e := url.Parse(c.PublicURL)
 		host, port, e2 := net.SplitHostPort(c.Listen)
@@ -167,15 +173,24 @@ func (c Config) validate() error {
 		if _, e := (&releasepool.Manager{}).Handler(u.Path); e != nil {
 			return ErrConfiguration
 		}
-		if c.Retained != nil || c.DatabaseFile != "" || c.CursorKeyFile != "" || c.DescriptorsDirectory != "" || c.GraphDirectory != "" || c.ProfileCorpusFile != "" || c.MapDirectory != "" || c.AssetsDirectory != "" || c.SearchDirectory != "" || c.GraphEngineURL != "" || c.MartinURL != "" || c.CoverageRelease != "" || c.PostalRelease != "" || c.DiscoveryRelease != "" || c.Analysis != nil || c.Controls != nil {
+		if (c.Regional.CountryRouting != nil || c.Regional.CountrySearch != nil) && u.Scheme != "http" {
+			return ErrConfiguration
+		}
+		if c.Country != nil && (u.Scheme != "http" || u.Host != c.Listen || c.Country.PublicURL != "http://"+c.Listen+"/") {
+			return ErrConfiguration
+		}
+		if c.Retained != nil || c.DatabaseFile != "" || c.CursorKeyFile != "" || c.DescriptorsDirectory != "" || c.GraphDirectory != "" || c.ProfileCorpusFile != "" || c.MapDirectory != "" || c.AssetsDirectory != "" || c.SearchDirectory != "" || c.GraphEngineURL != "" || c.MartinURL != "" || c.CoverageRelease != "" || c.PostalRelease != "" || c.DiscoveryRelease != "" || c.Analysis != nil || c.Controls != nil || c.ManagedGraph != nil {
 			return ErrConfiguration
 		}
 		return nil
 	}
-	if c.Regional != nil {
+	if c.Regional != nil || c.Country != nil {
 		return ErrConfiguration
 	}
 	if c.Version != 1 || c.Mode != "engineering" {
+		return ErrConfiguration
+	}
+	if c.ManagedGraph != nil && c.validateManagedGraph() != nil {
 		return ErrConfiguration
 	}
 	host, port, err := net.SplitHostPort(c.Listen)

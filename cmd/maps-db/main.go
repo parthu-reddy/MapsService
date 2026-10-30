@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -74,7 +75,7 @@ func run() int {
 		return 2
 	}
 	action := flags.Arg(0)
-	if action != "bootstrap" && action != "migrate" && action != "fixtures" && action != "retention" {
+	if action != "bootstrap" && action != "migrate" && action != "fixtures" && action != "retention" && action != "schema-check" {
 		return 2
 	}
 	reserveSet := false
@@ -111,9 +112,23 @@ func run() int {
 	case "bootstrap":
 		err = database.Bootstrap(ctx, conn)
 	case "migrate":
+		started := time.Now()
 		result, err = database.Migrate(ctx, conn)
+		if errors.Is(err, database.ErrSchemaCompatibility) {
+			var entropy [16]byte
+			_, _ = rand.Read(entropy[:])
+			slog.Error("schema_contract_refused", "operation", "application_schema", "stage", "migration_fence", "run_id", hex.EncodeToString(entropy[:]), "duration_seconds", time.Since(started).Seconds(), "error_kind", "schema_or_consumer_unsupported")
+		}
 	case "fixtures":
 		result, err = database.Fixtures(ctx, conn, synthetic)
+	case "schema-check":
+		started := time.Now()
+		result, err = database.CheckSchema(ctx, conn)
+		if err != nil {
+			var entropy [16]byte
+			_, _ = rand.Read(entropy[:])
+			slog.New(slog.NewJSONHandler(os.Stderr, nil)).Error("schema_check_refused", "operation", "application_schema", "stage", "compatibility", "run_id", hex.EncodeToString(entropy[:]), "duration_seconds", time.Since(started).Seconds(), "error_kind", "schema_unsupported")
+		}
 	}
 	if err != nil {
 		return fail()
@@ -151,12 +166,19 @@ func runRetention(dsn string, insecure, synthetic bool, path, expected, nativePa
 		if e != nil || reserve < 1<<20 || reserve > releasestartup.MaxNativeReserveBytes {
 			return fail()
 		}
-		native = &nativeInspection{c, nativeSHA, reserve}
+		native = &nativeInspection{config: c, sha: nativeSHA, reserve: reserve}
 	}
 	stage = "database_configuration"
 	config, err := readConfig(dsn, insecure)
 	if err != nil {
 		return fail()
+	}
+	if native != nil {
+		stage = "native_private_files"
+		native.private, err = retentionPrivateFiles(dsn, config)
+		if err != nil || releasestartup.ValidateNativePrivateFiles(native.config, native.private) != nil {
+			return fail()
+		}
 	}
 	config.RuntimeParams["application_name"] = "maps-retention-inspect"
 	parent, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

@@ -41,3 +41,22 @@ Coordinate the linked procedures in validation.md with their primary owners. Do 
 - [x] Preserve failed attempts and accurate pass/fail/blocked records for engineering verified to date; keep unexecuted full acceptance explicit. [Recorded proof](../../../evidence/P06/P06-W06/manifest.json).
 - [x] Update implementation/progress and acceptance references for the verified engineering to date; retain all original open package/scenario/unit gates. [Recorded proof](../../../evidence/P06/P06-W06/manifest.json).
 - [ ] After actual whole-unit completion, record observed mistakes and improvements.
+
+
+## Original18 checkpoint — 30 October 2026
+
+- [x] Review original criteria and existing coverage for P06-T033; retain scoped source/testing fixes and evidence in `evidence/acceptance/next18/20261030T040914.109098Z`.
+- [ ] Complete each original procedure and current required gates; no original checkbox is promoted by this checkpoint.
+
+
+## 30 October 2026 — public viewport measurement support
+
+The existing dense stress case passes2currentChromium desktop/emulatedAndroid
+cells with all128requiredIDs and unchanged30s/256request/32pendingbounds. Actual
+10rendererheap samples percell and framepercentiles are retained at
+`evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z/viewport-observations.json` and
+`evidence/P06/independent-runs/20261030T115303.185145Z/report.json`.
+Desktopframep95~83.4ms andAndroidemulated~116.7ms do not meet33msreference in
+this headlesssoftware workload. Native/GPUmemory and the separate adopted
+network/CPUworkload remain unmeasured. P06-T033staysunchecked: twoactualactors/
+protectedcomposition, adoptedfullperformance and otheroriginalgates remain.

@@ -12,3 +12,7 @@ and verified copy hash before use. See [steps and affected work](human-responsib
 
 - [x] HR04-04 — User confirmed the setting is enabled and supplied a screenshot, preserved/hash-verified under OG03. The setting-confirmation action is complete.
 - [x] Effective tool access restored after that confirmation. Historical retries remain recorded; foundation UI acceptance has its own agent-owned checks.
+
+
+- [x] 29 October: user requested automatic build cleanup; implementation and isolated tests verified.
+- [x] 29 October: user chose to leave automatic startup disabled; exact job/plist removed and watcher absence verified. No permission action currently required; OS grant/activation are not claimed.

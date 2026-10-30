@@ -1,13 +1,14 @@
 import {expect} from '@playwright/test';
+import {bengaluruSummary} from './route-oracle';
 import {readFileSync} from 'node:fs';
 const canaries=JSON.parse(readFileSync(new URL('../../../evidence/P04/actual-region-runs/20261025T184845.955377Z/oracle.json',import.meta.url),'utf8')).canaries;
 import {test,state,color} from '../releasepool/workspace-fixture';
 const origin=process.env.MAPS_POOL_BROWSER_ORIGIN!,base=process.env.MAPS_POOL_UI_BASE!;
 test('real regional map search directions source and postal remain usable through recreation and retry',async({page,audit,settleAudit},info)=>{
  const secure=process.env.MAPS_PHONE_PREVIEW==='owned-development';const insecure:string[]=[];page.on('request',r=>{if(secure&&/^https?:/.test(r.url())&&new URL(r.url()).origin!==origin)insecure.push(r.url());});
- await page.goto(origin+base+'?lon=77.6285&lat=12.94&z=15');
+ await page.goto(origin+base+'?map_scope=regional&lon=77.6285&lat=12.94&z=15');
  await expect(state(page)).toHaveText('Streets map ready.',{timeout:25000});
- await expect(page.getByLabel('Regional map scope')).toContainText('Bengaluru');
+ await expect(page.getByLabel('Regional map scope')).toContainText(process.env.MAPS_COUNTRY_ROUTING==='1'?'India development directions':'Bengaluru');
  await expect.poll(()=>color(page,[185,175,161])).toBeGreaterThan(50);
  await page.getByLabel('Longitude',{exact:true}).fill('78');await page.getByLabel('Latitude',{exact:true}).fill('12.94');await page.getByRole('button',{name:'Show coordinate',exact:true}).click();await expect(state(page)).toHaveText('Streets map ready.',{timeout:25000});
  await expect.poll(async()=>Number((await page.getByLabel('Map view',{exact:true}).textContent())!.split(',')[0])).toBeLessThanOrEqual(77.66);
@@ -22,7 +23,7 @@ test('real regional map search directions source and postal remain usable throug
  await page.getByRole('button',{name:'Use as destination',exact:true}).click();
  await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
  await page.getByRole('button',{name:'Calculate directions',exact:true}).click();
- await expect(page.getByLabel('Selected route summary')).toContainText('1.29 km');
+ await bengaluruSummary(page,audit,settleAudit);
  await expect(page.getByLabel('Selected route summary')).toContainText('static-model estimate');
  await expect(page.getByRole('region',{name:'Directions',exact:true})).toContainText('No live traffic.');
  await expect(page.getByLabel('Travel mode',{exact:true}).locator('option[value=transit]')).toHaveJSProperty('disabled',true);
@@ -55,17 +56,17 @@ test('real regional map search directions source and postal remain usable throug
  // Editing route stops follows the ordinary controls and invalidates old results.
  await page.getByLabel('Stop 1 longitude',{exact:true}).fill('77.6285803');await page.getByLabel('Stop 1 latitude',{exact:true}).fill('12.9408286');await page.getByLabel('Stop 2 longitude',{exact:true}).fill('77.6291682');await page.getByLabel('Stop 2 latitude',{exact:true}).fill('12.9384931');
  await page.getByRole('button',{name:'Calculate directions',exact:true}).click();await expect(page.getByLabel('Selected route summary')).toContainText('269 m');
- await page.getByRole('button',{name:'Add stop',exact:true}).click();await expect(page.getByLabel('Stop 3 longitude',{exact:true})).toBeVisible();await page.getByLabel('Stop 2 longitude',{exact:true}).fill('77.62885');await page.getByLabel('Stop 2 latitude',{exact:true}).fill('12.93965');await page.getByRole('button',{name:'Calculate directions',exact:true}).click();await expect(page.getByLabel('Selected route instructions')).toContainText('Leg 2');await page.getByRole('button',{name:'Remove stop 2',exact:true}).click();
+ await page.getByRole('button',{name:'Add stop',exact:true}).click();await expect(page.getByLabel('Stop 2 longitude',{exact:true})).toBeFocused();await expect(page.getByRole('button',{name:'Calculate directions',exact:true})).toBeEnabled();await expect(page.getByRole('status',{name:'Directions status',exact:true})).toContainText('New stop added.');await expect(page.getByLabel('Stop 3 longitude',{exact:true})).toBeVisible();await page.getByLabel('Stop 2 longitude',{exact:true}).fill('77.62885');await page.getByLabel('Stop 2 latitude',{exact:true}).fill('12.93965');await page.getByRole('button',{name:'Calculate directions',exact:true}).click();await expect(page.getByLabel('Selected route instructions')).toContainText('Leg 2');await page.getByRole('button',{name:'Remove stop 2',exact:true}).click();
  // Hold an actual browser request at the transport boundary, then cancel it
  // through the rendered control; no application state is injected.
  let unblock!:()=>void;let started!:()=>void;const waiting=new Promise<void>(r=>unblock=r),entered=new Promise<void>(r=>started=r);
  await page.route('**/graph/directions',async r=>{started();await waiting;try{await r.abort();}catch{}});
  await page.getByRole('button',{name:'Calculate directions',exact:true}).click();await entered;await page.getByRole('button',{name:'Cancel directions',exact:true}).click();await expect(page.getByRole('status',{name:'Directions status',exact:true})).toContainText('cancelled');unblock();await page.unroute('**/graph/directions');
  // Reproducible transport outage, followed by a real native retry.
- await page.route('**/graph/directions',r=>r.fulfill({status:503,contentType:'application/json',headers:{'x-maps-fixture-fault':'transport-outage'},body:'{}'}));await page.getByRole('button',{name:'Calculate directions',exact:true}).click();await expect(page.getByRole('status',{name:'Directions status',exact:true})).toContainText('RELEASE_UNAVAILABLE');await page.unroute('**/graph/directions');
+ await page.route('**/graph/directions',r=>r.fulfill({status:503,contentType:'application/json',headers:{'x-maps-fixture-fault':'transport-outage'},body:'{}'}));await page.getByRole('button',{name:'Calculate directions',exact:true}).click();await expect(page.getByRole('status',{name:'Directions status',exact:true})).toHaveText('Map services are temporarily unavailable. Wait a moment, then calculate again.');await page.unroute('**/graph/directions');
  await page.getByRole('button',{name:'Calculate directions',exact:true}).click();await expect(page.getByLabel('Selected route summary')).toContainText('269 m');
  await expect(page.getByRole('status',{name:'Map version status',exact:true})).toContainText('recovered');
- await page.getByLabel('Stop 2 longitude',{exact:true}).fill('78');await page.getByRole('button',{name:'Calculate directions',exact:true}).click();await expect(page.getByRole('status',{name:'Directions status',exact:true})).toContainText('leaves supported coverage');
+ await page.getByLabel('Stop 2 longitude',{exact:true}).fill(process.env.MAPS_COUNTRY_ROUTING==='1'?'120':'78');await page.getByRole('button',{name:'Calculate directions',exact:true}).click();await expect(page.getByRole('status',{name:'Directions status',exact:true})).toContainText('leaves supported coverage');
  await page.getByLabel('Stop 2 longitude',{exact:true}).fill('77.6291682');await page.getByRole('button',{name:'Calculate directions',exact:true}).click();await expect(page.getByLabel('Selected route summary')).toContainText('269 m');
  if(secure){expect(await page.evaluate(()=>window.isSecureContext)).toBe(true);expect(insecure).toEqual([]);if(info.project.name.includes('emulated')){const current=page.viewportSize()!;await page.setViewportSize({width:current.height,height:current.width});await expect(state(page)).toHaveText('Dark map ready.');await page.setViewportSize(current);await expect.poll(async()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),{timeout:5000}).toBe(true);await info.attach('emulated-layout',{body:JSON.stringify(await page.evaluate(()=>({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth}))),contentType:'application/json'});}}
  if(secure)await settleAudit();

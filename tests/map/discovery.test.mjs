@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 registerHooks({resolve(s,c,next){return next(s==='./model'&&c.parentURL?.endsWith('/discovery.ts')?'./model.ts':s,c);}});
-const {checkSearchPage,coordinateEndpoint,featureEndpoint,sameFeature,searchText}=await import('../../apps/web/src/map/discovery.ts');
+const {checkCountryPostcodeObservation,checkSearchPage,coordinateEndpoint,featureEndpoint,sameFeature,searchText}=await import('../../apps/web/src/map/discovery.ts');
 const release={release_id:'00000000-0000-4000-8000-000000001101',index_release:'sha256:'+'a'.repeat(64),source_id:'owned',source_sha256:'b'.repeat(64),prepared_sha256:'c'.repeat(64),coverage_release_id:'00000000-0000-4000-8000-000000001101',source_effective_at:null,production_admitted:false};
 const feature={id:'osm:node:9007199254740993',osm_type:'node',osm_id:'9007199254740993',name:'<img onerror=alert(1)>',label:{text:'Second place',language:'en',basis:'source_name'},category:null,address:{street:'Literal text'},geometry:{type:'Point',coordinates:[77.602,12.97]},geometry_status:'available',supported_coverage:true};
 const page=()=>({release:structuredClone(release),features:[structuredClone(feature)],next_cursor:null,exhaustive:false,interpretation:{confidence:'unassessed',address_verified:false,ambiguity:'not_resolved',coverage_rule:'full_canonical_geometry'}});
@@ -25,11 +25,12 @@ test('response validation rejects source skew duplicates malformed geometry and 
   p=>p.release.prepared_sha256='x',p=>p.release.coverage_release_id='bad-uuid',p=>p.release.source_id='',p=>p.release.source_effective_at=123,
   p=>p.interpretation.address_verified=true,p=>p.interpretation.ambiguity='resolved',p=>p.interpretation.confidence='high',p=>p.interpretation.coverage_rule='wrong',
   p=>p.exhaustive=true,p=>p.features.push(p.features[0]),p=>p.features[0].osm_id='12',
-  ...['0','01','1'+'0'.repeat(19),'1'+'0'.repeat(20)].map(id=>p=>Object.assign(p.features[0],{osm_id:id,id:'osm:node:'+id})),
+  ...['0','01','9223372036854775808','9999999999999999999','1'+'0'.repeat(19),'1'+'0'.repeat(20)].map(id=>p=>Object.assign(p.features[0],{osm_id:id,id:'osm:node:'+id})),
   p=>p.features[0].geometry.coordinates=[NaN,12],p=>p.features[0].geometry.coordinates=[[77,12]],
   p=>p.features[0].geometry.coordinates=[77,12,0],p=>p.features[0].geometry.coordinates=[181,12],p=>p.features[0].geometry.coordinates=[77,91],
   p=>p.features[0].supported_coverage=false,p=>p.features[0].geometry=null,p=>p.features[0].label=null,p=>p.features[0].label.text='',p=>p.features[0].label.text='x'.repeat(4097),
-  p=>p.features[0].address=null,p=>p.features[0].address={['a'.repeat(257)]:'v'},p=>p.features[0].address={k:'v'.repeat(16385)},p=>p.features[0].address={k:123},
+  p=>p.features[0].name={private:'inert'},p=>p.features[0].name=undefined,p=>p.features[0].name='x'.repeat(16385),p=>p.features[0].category={private:'inert'},p=>p.features[0].category=undefined,p=>p.features[0].category='k'.repeat(256)+':'+ 'v'.repeat(4097),
+  p=>p.features[0].address=null,p=>p.features[0].address=[],p=>p.features[0].address={['a'.repeat(257)]:'v'},p=>p.features[0].address={k:'v'.repeat(16385)},p=>p.features[0].address={k:123},
   p=>p.next_cursor='c'.repeat(4097),p=>p.next_cursor=123
  ]){const p=page();mutate(p);assert.throws(()=>checkSearchPage(p),/inconsistent/);}
  const pointEndW=structuredClone(feature);pointEndW.geometry.coordinates=[-180,-90];assert.equal(checkSearchPage({...page(),features:[pointEndW]}).features.length,1);
@@ -43,6 +44,7 @@ test('response validation rejects source skew duplicates malformed geometry and 
  const line10k_b_overflow={...structuredClone(line10k_b),geometry:{type:'LineString',coordinates:[...line10k_b.geometry.coordinates,[77.5,12.5]]}};
  assert.equal(line10k_a.geometry.coordinates.length+line10k_b_overflow.geometry.coordinates.length,20001);assert.throws(()=>checkSearchPage({...page(),features:[line10k_a,line10k_b_overflow]}),/inconsistent/);
  const boundLabel={...structuredClone(feature),label:{...feature.label,text:'x'.repeat(4096)}};assert.equal(checkSearchPage({...page(),features:[boundLabel]}).features[0].label.text,'x'.repeat(4096));
+ const sourceCategory='k'.repeat(256)+':'+ 'v'.repeat(4096);assert.equal(checkSearchPage({...page(),features:[{...structuredClone(feature),category:sourceCategory}]}).features[0].category,sourceCategory);
  const boundKey={...structuredClone(feature),address:{['k'.repeat(256)]:'v'}},boundValue={...structuredClone(feature),address:{k:'v'.repeat(16384)}};
  assert.deepEqual(checkSearchPage({...page(),features:[boundKey]}).features[0].address,{['k'.repeat(256)]:'v'});assert.deepEqual(checkSearchPage({...page(),features:[boundValue]}).features[0].address,{k:'v'.repeat(16384)});
  const maxID='9223372036854775807',maxFeature={...structuredClone(feature),id:'osm:node:'+maxID,osm_id:maxID};assert.equal(checkSearchPage({...page(),features:[maxFeature]}).features[0].osm_id,maxID);
@@ -58,4 +60,40 @@ test('coordinate dispatch binds the exact explicit query and postal coverage ide
  const v={kind:'coordinate',location:{lon:77.6,lat:12.98},postal:{matches:[],supported_coverage:true,release:{country_iso:'IN',release_id:release.release_id,coverage_release_id:release.coverage_release_id}}};
  assert.deepEqual(coordinateEndpoint('latlon:12.98,77.6',v).point,[77.6,12.98]);assert.match(coordinateEndpoint('lonlat:77.6,12.98',v).release,/coverage/);
  assert.throws(()=>coordinateEndpoint('lonlat:77.61,12.98',v));assert.throws(()=>coordinateEndpoint('place:example',v));assert.throws(()=>coordinateEndpoint('lonlat:77.6,12.98',{...v,postal:{...v.postal,supported_coverage:false}}));
+});
+
+test('discovery transport bounds streams, cancels readers and never exposes upstream text',async()=>{
+ const {discoveryRequest}=await import('../../apps/web/src/map/discovery.ts');
+ const logs=[],original=console.info;console.info=v=>logs.push(JSON.parse(v));
+ const signal=new AbortController().signal;
+ const run=response=>discoveryRequest('search',new URLSearchParams({q:'SENSITIVE-SEARCH-CANARY'}),signal,{fetch:async()=>response});
+ try{
+  for(const bytes of [new TextEncoder().encode('{"raw":"PRIVATE-ERROR-CANARY"'),new Uint8Array([255]),new Uint8Array(1048577)]){
+   let cancelled=false;
+   const response=bytes.length>1048576?new Response(new ReadableStream({start(c){c.enqueue(bytes);},cancel(){cancelled=true;}}),{headers:{'X-Request-ID':'bad request id private'}}):undefined;
+   // Invalid JSON/UTF8 need EOF; overflow must cancel before reaching EOF.
+   if(bytes.length<=1048576){const finite=new Response(bytes);await assert.rejects(run(finite),/inconsistent/);}else{await assert.rejects(run(response),/inconsistent/);assert.equal(cancelled,true);assert.equal(response.body.locked,false);}
+  }
+  const exact=new TextEncoder().encode('"'+'a'.repeat(1048574)+'"');assert.equal(exact.length,1048576);assert.equal((await run(new Response(exact))).length,1048574);
+  const broken=new Response(new ReadableStream({start(c){c.error(Error('PRIVATE-ERROR-CANARY'));}}));await assert.rejects(run(broken),/inconsistent/);assert.equal(broken.body.locked,false);
+  const abort=new AbortController();let entered,cancelled=false;const held=new Promise(r=>entered=r);
+  const pending=discoveryRequest('features/osm:node:1',new URLSearchParams(),abort.signal,{fetch:async()=>new Response(new ReadableStream({pull(){entered();},cancel(){cancelled=true;}}))});
+  await held;abort.abort();await assert.rejects(pending,{name:'AbortError'});assert.equal(cancelled,true);
+  let fetched=false;await assert.rejects(discoveryRequest('../private',new URLSearchParams(),signal,{fetch:async()=>{fetched=true;throw Error('private');}}),/unavailable/);assert.equal(fetched,false);
+  await assert.rejects(run(new Response('{"error":{"code":"FEATURE_NOT_FOUND","detail":"PRIVATE-ERROR-CANARY"}}',{status:404})),/no longer available/);
+  await assert.rejects(run(new Response('{"error":{"code":"FEATURE_UNAVAILABLE","detail":"PRIVATE-ERROR-CANARY"}}',{status:404})),/unavailable in this search index/);
+  assert.equal(JSON.stringify(logs).includes('CANARY'),false);assert.ok(logs.some(x=>x.cause==='request_cancelled'));
+  for(const row of logs){assert.deepEqual(Object.keys(row).sort(),['cause','elapsed_ms','operation','request_id','stage']);assert.equal(row.operation,'public_search');assert.ok(Number.isFinite(row.elapsed_ms));}
+ }finally{console.info=original;}
+});
+
+test('country coordinates require explicit capabilities and source release without inventing postal coverage',()=>{
+ const value={kind:'coordinate',coordinate_scope:'country_development',coordinate_release:structuredClone(release),location:{lon:77.6,lat:12.98},postal:{supported_coverage:false,matches:[],release:{country_iso:'IN',release_id:release.release_id,coverage_release_id:release.coverage_release_id}}};
+ assert.throws(()=>coordinateEndpoint('lonlat:77.6,12.98',value));
+ assert.deepEqual(coordinateEndpoint('lonlat:77.6,12.98',value,true).point,[77.6,12.98]);
+ for(const change of [v=>v.coordinate_release.source_sha256='bad',v=>v.coordinate_release.production_admitted=true,v=>v.location.lon=120]){const bad=structuredClone(value);change(bad);assert.throws(()=>coordinateEndpoint('lonlat:77.6,12.98',bad,true));}
+ const observation={kind:'postcode_observation',country_iso:'IN',postal_code:'560001',observation_status:'observed',official_directory:false,boundary_available:false,coverage_complete:false,release:structuredClone(release)};
+ assert.equal(checkCountryPostcodeObservation(observation,'560001',true),'560001');
+ assert.throws(()=>checkCountryPostcodeObservation(observation,'560001',false));
+ for(const change of [v=>v.postal_code='110001',v=>v.official_directory=true,v=>v.boundary_available=true,v=>v.coverage_complete=true,v=>v.release.production_admitted=true]){const bad=structuredClone(observation);change(bad);assert.throws(()=>checkCountryPostcodeObservation(bad,'560001',true));}
 });

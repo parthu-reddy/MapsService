@@ -93,72 +93,32 @@ func AdaptPostalSource(ctx context.Context, directory io.Reader, sample []byte) 
 	if _, err := parseFeatures(ctx, out.Boundaries, 4326); err != nil {
 		return nil, err
 	}
-	const csvLimit = 32 << 20
-	limited := &io.LimitedReader{R: directory, N: csvLimit + 1}
-	r := csv.NewReader(limited)
-	header, err := r.Read()
-	want := []string{"circlename", "regionname", "divisionname", "officename", "pincode", "officetype", "delivery", "district", "statename", "latitude", "longitude"}
-	if err != nil || !equalCSV(header, want) {
-		return nil, issue(400, "INVALID_DIRECTORY_LAYOUT", "directory")
-	}
 	offices := []Office{}
 	provenanceBytes := 0
-	for {
-		if ctx.Err() != nil {
-			return nil, issue(408, "SOURCE_CANCELED", "directory")
-		}
-		row, e := r.Read()
-		if limited.N <= 0 {
-			return nil, issue(413, "PAYLOAD_TOO_LARGE", "directory")
-		}
-		if e == io.EOF {
-			break
-		}
-		if e != nil || len(row) != len(want) {
-			return nil, issue(400, "INVALID_DIRECTORY_CSV", "directory")
-		}
-		recordBytes := 0
-		for _, value := range row {
-			if !utf8.ValidString(value) {
-				return nil, issue(400, "INVALID_DIRECTORY_CSV", "directory")
-			}
-			recordBytes += len(value)
-		}
-		if recordBytes > 65536 {
-			return nil, issue(422, "TOO_COMPLEX", "directory.record_bytes")
-		}
-		out.Scanned++
-		if out.Scanned > 200000 {
-			return nil, issue(422, "TOO_COMPLEX", "directory.rows")
-		}
+	var err error
+	out.Scanned, err = VisitPostalDirectory(ctx, directory, func(ordinal int, row []string) error {
 		if !pins[row[4]] {
-			continue
+			return nil
 		}
-		if len(offices) >= FeatureLimit || len(row[3]) < 1 || len(row[3]) > 256 || !validPIN(row[4]) {
-			return nil, issue(422, "INVALID_OFFICE", "directory")
+		if len(offices) >= FeatureLimit {
+			return issue(422, "INVALID_OFFICE", "directory")
 		}
-		provenanceBytes += recordBytes
+		for _, value := range row {
+			provenanceBytes += len(value)
+		}
 		if provenanceBytes > AcquiredLimit {
-			return nil, issue(413, "PAYLOAD_TOO_LARGE", "directory.provenance")
+			return issue(413, "PAYLOAD_TOO_LARGE", "directory.provenance")
 		}
-		o := Office{SourceOfficeID: fmt.Sprintf("directory-row-%06d", out.Scanned), PostalCode: row[4], Name: row[3], Status: "unknown"}
-		lat, lon := row[9], row[10]
-		missing := func(s string) bool { return s == "" || s == "NA" }
-		if !missing(lat) && !missing(lon) {
-			y, ey := strconv.ParseFloat(lat, 64)
-			x, ex := strconv.ParseFloat(lon, 64)
-			if ey != nil || ex != nil || math.IsNaN(x) || math.IsNaN(y) || math.IsInf(x, 0) || math.IsInf(y, 0) || math.Abs(x) > 180 || math.Abs(y) > 90 {
-				return nil, issue(422, "INVALID_COORDINATE", "directory")
-			}
-			// Retain numeric tokens rather than round-tripping through float64.
-			coordinate := []byte("[" + lon + "," + lat + "]")
-			if !json.Valid(coordinate) {
-				return nil, issue(422, "INVALID_COORDINATE", "directory")
-			}
-			o.Coordinates = coordinate
+		o, e := PostalOfficeFromRow(ordinal, row)
+		if e != nil {
+			return e
 		}
 		offices = append(offices, o)
-		out.Rows = append(out.Rows, PostalRow{out.Scanned, o.SourceOfficeID, append([]string(nil), row...)})
+		out.Rows = append(out.Rows, PostalRow{ordinal, o.SourceOfficeID, append([]string(nil), row...)})
+		return nil
+	})
+	if err != nil {
+		return nil, err
 	}
 	if len(offices) == 0 {
 		return nil, issue(422, "NO_SELECTED_OFFICES", "directory")
@@ -168,6 +128,69 @@ func AdaptPostalSource(ctx context.Context, directory io.Reader, sample []byte) 
 		return nil, issue(413, "PAYLOAD_TOO_LARGE", "directory")
 	}
 	return out, nil
+}
+
+// VisitPostalDirectory shares the selected acquired CSV layout and unchanged
+// byte/row/record limits. The caller chooses its role; visiting rows admits no
+// source, infers no geometry or status, and never merges distinct offices.
+func VisitPostalDirectory(ctx context.Context, directory io.Reader, visit func(int, []string) error) (int, error) {
+	limited := &io.LimitedReader{R: directory, N: (32 << 20) + 1}
+	r := csv.NewReader(limited)
+	header, err := r.Read()
+	want := []string{"circlename", "regionname", "divisionname", "officename", "pincode", "officetype", "delivery", "district", "statename", "latitude", "longitude"}
+	if err != nil || !equalCSV(header, want) || visit == nil {
+		return 0, issue(400, "INVALID_DIRECTORY_LAYOUT", "directory")
+	}
+	count := 0
+	for {
+		if ctx.Err() != nil {
+			return count, issue(408, "SOURCE_CANCELED", "directory")
+		}
+		row, e := r.Read()
+		if limited.N <= 0 {
+			return count, issue(413, "PAYLOAD_TOO_LARGE", "directory")
+		}
+		if e == io.EOF {
+			return count, nil
+		}
+		if e != nil || len(row) != len(want) {
+			return count, issue(400, "INVALID_DIRECTORY_CSV", "directory")
+		}
+		size := 0
+		for _, value := range row {
+			if !utf8.ValidString(value) {
+				return count, issue(400, "INVALID_DIRECTORY_CSV", "directory")
+			}
+			size += len(value)
+		}
+		if size > 65536 || count >= 200000 {
+			return count, issue(422, "TOO_COMPLEX", "directory.record_or_rows")
+		}
+		count++
+		if e = visit(count, row); e != nil {
+			return count, e
+		}
+	}
+}
+
+// PostalOfficeFromRow retains exact source tokens and unknown service status.
+func PostalOfficeFromRow(ordinal int, row []string) (Office, error) {
+	if ordinal < 1 || len(row) != 11 || len(row[3]) < 1 || len(row[3]) > 256 || !validPIN(row[4]) {
+		return Office{}, issue(422, "INVALID_OFFICE", "directory")
+	}
+	o := Office{SourceOfficeID: fmt.Sprintf("directory-row-%06d", ordinal), PostalCode: row[4], Name: row[3], Status: "unknown"}
+	lat, lon := row[9], row[10]
+	missing := func(s string) bool { return s == "" || s == "NA" }
+	if !missing(lat) && !missing(lon) {
+		y, ey := strconv.ParseFloat(lat, 64)
+		x, ex := strconv.ParseFloat(lon, 64)
+		coordinate := []byte("[" + lon + "," + lat + "]")
+		if ey != nil || ex != nil || math.IsNaN(x) || math.IsNaN(y) || math.IsInf(x, 0) || math.IsInf(y, 0) || math.Abs(x) > 180 || math.Abs(y) > 90 || !json.Valid(coordinate) {
+			return Office{}, issue(422, "INVALID_COORDINATE", "directory")
+		}
+		o.Coordinates = coordinate
+	}
+	return o, nil
 }
 
 func equalCSV(a, b []string) bool {

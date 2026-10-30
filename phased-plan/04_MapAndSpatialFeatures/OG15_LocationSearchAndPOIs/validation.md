@@ -268,7 +268,7 @@ first failures and explicit limits.
 <a id="p11-t005"></a>
 ### P11-T005 — Reverse lookup does not promise verified address
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P11. **Work:** P11-W02, P11-W03. **Coverage:** R28, R34, U22, U34.
+**Status:** passed within the complete declared local procedure; [reviewed evidence](../../../evidence/P11/scenarios/P11-T005/manifest.json). **Category:** data_quality. **Stable milestone:** P11. **Work:** P11-W02, P11-W03. **Coverage:** R28, R34, U22, U34.
 
 **Preconditions**
 
@@ -682,7 +682,7 @@ first failures and explicit limits.
 <a id="p11-t023"></a>
 ### P11-T023 — Index build interruption preserves serving release
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P11. **Work:** P11-W01. **Coverage:** R03, R24, R28, R32, U46, U48.
+**Status:** passed within the complete declared local procedure; [reviewed evidence](../../../evidence/P11/scenarios/P11-T023/manifest.json). **Category:** recovery. **Stable milestone:** P11. **Work:** P11-W01. **Coverage:** R03, R24, R28, R32, U46, U48.
 
 **Preconditions**
 
@@ -728,7 +728,7 @@ first failures and explicit limits.
 <a id="p11-t025"></a>
 ### P11-T025 — Search release skew and stale feature selection
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P11. **Work:** P11-W01, P11-W02, P11-W05. **Coverage:** R28, R32, R35, U06, U48.
+**Status:** passed within its complete declared local procedure; [reviewed evidence](../../../evidence/P11/P11-T025/manifest.json). **Category:** compatibility. **Stable milestone:** P11. **Work:** P11-W01, P11-W02, P11-W05. **Coverage:** R28, R32, R35, U06, U48.
 
 **Preconditions**
 
@@ -838,3 +838,18 @@ acceptance checkboxes and dependencies remain unchanged. Reuse/selection, exact
 commands, source/artifact hashes and first failures are in OG07 implementation.md
 and `evidence/P13/regional-functional/20261026T081129.396771Z/report.json`.
 Source/private/India/device/operator/production and whole-unit acceptance remain open.
+
+
+## Compact named settlement/PIN engineering — 29 October 2026
+
+Approved local candidate: `evidence/acceptance/maps93/20261029T102726.387626Z`. The original India file yields311,001named-node points/38,113,875bytes; independent original city examples verify20exact source IDs/names/coordinates. Loaded point/directory check takes1.392s with127,004,920-byte heap. The office lookup retains165,627distinct source rows/19,586PINs, including230unavailable invalid coordinate pairs. It grants no polygon, neighbour, service-status, country completeness, address or production claim.22national models and all14CIgates pass; full12isolated browser cases pass before a visual PIN-label correction. The following four affected cells/current web build and final activation are tracked in the same continuation. Original procedures and package gates stay open.
+
+Final local result: `evidence/acceptance/maps93/20261029T102726.387626Z/completion-summary.json`. Full12case matrix `evidence/P13/regional-functional/20261029T105038.662053Z/report.json` passed at its retained source closure; after the JSX-only PIN source-label correction, four affected current cells pass at `evidence/P13/regional-functional/20261029T105849.164310Z/report.json`. The current actual binary matches the verified candidate exactly; index.html and every referenced candidate asset match, while19older unreferenced web assets remain retained separately. Active HTTP verifies20original city ID/name/points plus independent110001/560001source-office rows, unknown status/missing geometry, negative queries, regional Canara search and stable pin. Actual local switch: `evidence/P13/regional-lifecycle/20261029T110020.952427Z/report.json`. No source/whole-unit/original procedure is promoted;350/507scoped passes and all93Maps obligations remain.
+
+
+## Original18 checkpoint — 30 October 2026
+
+P11-T001, P11-T004, P11-T005, P11-T007, P11-T010, P11-T023, P11-T025 remain unfinished. Current scoped verification, first failures and exact remaining assertions are in `evidence/acceptance/next18/20261030T040914.109098Z/checkpoint-summary.json` and `reviews/`. A passing component is not a complete original procedure.
+
+
+Current original-18 reconciliation: P11-T005 and P11-T023 now pass their complete declared local procedures. Actual reverse source fixtures preserve unknown-address/confidence/provenance semantics. The compiled last-good native index serves 63 unchanged queries during an observed candidate import kill, fresh attempt 2 and actual bounded ENOSPC; all 55 user-table hashes remain unchanged. P11-T001/T004 source admission, T007 protected composition, T010 independently judged admitted-source English corpus and T025 full skew chain remain unfinished. No synthetic quality or source admission is claimed. See [implementation record](implementation.md) and the exact current summary above. Batch remains unfinished; five original passes are recorded once.

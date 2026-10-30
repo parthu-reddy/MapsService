@@ -115,6 +115,17 @@ class CleanupSafety(unittest.TestCase):
                 script.write_bytes(b'changed runtime')
                 self.assertFalse(cleanup.non_build_process(root,argv))
             self.assertFalse(cleanup.non_build_process(root,['node','scripts/build.mjs']))
+            wrapper=root/'.codex/plugins/cache/openai-bundled/unified-computer-use/26.1023.50603/require-browser-access.mjs'
+            wrapper.parent.mkdir(parents=True);wrapper.write_bytes(b'process.env.BROWSER_USE_ACCESS_EXECUTOR_ID ??= "";\n')
+            imported=['/Applications/ChatGPT.app/Contents/Resources/cua_node/bin/node','--import',wrapper.as_uri(),'/Applications/ChatGPT.app/Contents/Resources/cua_node/lib/node_modules/@oai/cua-repl/bin/cua-repl.mjs']
+            with patch.object(cleanup.Path,'home',return_value=root):
+                self.assertTrue(cleanup.non_build_process(root,imported))
+                for bad in [imported+['--build'],['node',*imported[1:]],[*imported[:3],'scripts/build.mjs'],[imported[0],'--require',*imported[2:]],[imported[0],imported[1],wrapper.as_uri()+'?x=1',imported[3]]]:
+                    self.assertFalse(cleanup.non_build_process(root,bad))
+                wrapper.write_bytes(b'process.env.BROWSER_USE_ACCESS_EXECUTOR_ID ??= "";\nrunBuild();')
+                self.assertFalse(cleanup.non_build_process(root,imported))
+                wrapper.unlink();target=root/'other.mjs';target.write_bytes(b'process.env.BROWSER_USE_ACCESS_EXECUTOR_ID ??= "";\n');wrapper.symlink_to(target)
+                self.assertFalse(cleanup.non_build_process(root,imported))
 
     def test_docker_inspection_does_not_capture_environment_or_driver_secrets(self):
         calls=[]

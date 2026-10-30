@@ -152,11 +152,11 @@ func TestNativeDatabaseFoundation(t *testing.T) {
 		applied := 0
 		for result := range results {
 			applied += len(result.Applied)
-			if result.Versions != 29 {
+			if result.Versions != 31 {
 				t.Fatal("unexpected version")
 			}
 		}
-		if applied != 29 || scalar(t, `SELECT count(*)::text FROM maps_migrations.versions`) != "29" {
+		if applied != 31 || scalar(t, `SELECT count(*)::text FROM maps_migrations.versions`) != "31" {
 			t.Fatal("migration did not apply exactly once")
 		}
 		result, err := cli("migrator", "migrate", false)
@@ -229,7 +229,7 @@ func TestNativeDatabaseFoundation(t *testing.T) {
 			t.Fatal("failure did not reach intentional SQL step")
 		}
 		t.Logf("intentional migration %04d failed with SQLSTATE 22012; raw prior-state assertions follow", len(migrations)+1)
-		if scalar(t, `SELECT count(*)::text FROM maps_migrations.versions`) != "29" || scalar(t, `SELECT (to_regclass('spatial.failed_partial') IS NULL)::text`) != "true" || scalar(t, `SELECT revision::text FROM spatial.engineering_fixtures WHERE id='00000000-0000-4000-8000-000000000101'`) != "1" {
+		if scalar(t, `SELECT count(*)::text FROM maps_migrations.versions`) != "31" || scalar(t, `SELECT (to_regclass('spatial.failed_partial') IS NULL)::text`) != "true" || scalar(t, `SELECT revision::text FROM spatial.engineering_fixtures WHERE id='00000000-0000-4000-8000-000000000101'`) != "1" {
 			t.Fatal("prior schema/state not recovered atomically")
 		}
 		altered := append([]migration{}, migrations...)
@@ -246,6 +246,51 @@ func TestNativeDatabaseFoundation(t *testing.T) {
 			t.Fatal("safe recovery failed")
 		}
 		t.Log("failing DDL/data transaction rolled back; old checksum drift and unknown future history rejected; unchanged build resumed without down/reset")
+	})
+	t.Run("ApplicationSchemaIdentityAndLeastPrivilege", func(t *testing.T) {
+		conn := connect(t, "spatial")
+		if result, err := CheckSchema(ctx, conn); err != nil || result.Versions != 31 {
+			t.Fatal("current service build denied", err)
+		}
+		for _, sql := range []string{`UPDATE platform.application_schema SET name=name`, `DELETE FROM platform.application_schema`, `SELECT * FROM platform.application_schema FOR UPDATE`} {
+			if _, err := conn.Exec(ctx, sql); err == nil {
+				t.Fatal("service mutated or locked migration identity")
+			}
+		}
+		var name, checksum string
+		if err := admin.QueryRow(ctx, `SELECT name,sha256 FROM maps_migrations.versions WHERE version=31`).Scan(&name, &checksum); err != nil {
+			t.Fatal(err)
+		}
+		for _, fault := range []string{"checksum", "name", "pending", "future"} {
+			switch fault {
+			case "checksum":
+				execute(t, admin, `UPDATE maps_migrations.versions SET sha256=repeat('f',64) WHERE version=31`)
+			case "name":
+				execute(t, admin, `UPDATE maps_migrations.versions SET name='0031_untrusted.sql' WHERE version=31`)
+			case "pending":
+				execute(t, admin, `DELETE FROM maps_migrations.versions WHERE version=31`)
+			case "future":
+				execute(t, admin, `INSERT INTO maps_migrations.versions(version,name,sha256) VALUES(32,'0032_future.sql',repeat('f',64))`)
+			}
+			_, refused := CheckSchema(ctx, conn)
+			if fault == "future" {
+				execute(t, admin, `DELETE FROM maps_migrations.versions WHERE version=32`)
+			} else {
+				execute(t, admin, `INSERT INTO maps_migrations.versions(version,name,sha256) VALUES(31,$1,$2) ON CONFLICT(version) DO UPDATE SET name=excluded.name,sha256=excluded.sha256`, name, checksum)
+			}
+			if refused != ErrSchemaCompatibility {
+				t.Fatal("unsupported identity accepted", fault, refused)
+			}
+		}
+		cancelled, stop := context.WithCancel(ctx)
+		stop()
+		if _, err := CheckSchema(cancelled, conn); err != ErrSchemaCompatibility {
+			t.Fatal("cancelled check accepted")
+		}
+		// pgx may close a connection when cancellation interrupts protocol work.
+		if _, err := CheckSchema(ctx, connect(t, "spatial")); err != nil {
+			t.Fatal("restored exact build refused", err)
+		}
 	})
 	t.Run("P03T006ActualServiceCredentialIsolation", func(t *testing.T) {
 		denied := func(conn *pgx.Conn, sql string) {

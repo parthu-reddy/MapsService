@@ -15,7 +15,7 @@ test('strict view and filter allowlist rejects duplicates, injection, role, priv
  assert.equal(validated.roads,false);assert.equal(validated.pois,false);
  assert.deepEqual(validated.highways,['primary','service']);
  assert.deepEqual(frozenInput.highways,['service','primary']);
- for(const bad of [{...DEFAULT_FILTERS,roads:'true'},{...DEFAULT_FILTERS,pois:'false'}])assert.throws(()=>validateFilters(bad));
+ for(const bad of [null,{...DEFAULT_FILTERS,role:'admin'},{...DEFAULT_FILTERS,state:'unknown'},{...DEFAULT_FILTERS,roads:'true'},{...DEFAULT_FILTERS,pois:'false'}])assert.throws(()=>validateFilters(bad));
 });
 test('safe link roundtrips public precision and removes original query and hash',()=>{
  const v={...DEFAULT_VIEW,lon:77.1234567890123,lat:12.9876543210987,zoom:22,bearing:-180,pitch:60,theme:'dark'};
@@ -28,14 +28,20 @@ test('safe link roundtrips public precision and removes original query and hash'
 test('same-number OSM types and large string references remain distinct',()=>{
  for(const type of ['node','way','relation'])assert.equal(publicReference({feature_ref:`osm:${type}:1`,osm_type:type,osm_id:'1'}),`osm:${type}:1`);
  assert.equal(publicReference({feature_ref:'osm:way:9007199254740993',osm_type:'way',osm_id:'9007199254740993'}),'osm:way:9007199254740993');
- const maxID='9223372036854775807',overflowID='10000000000000000000',release='a'.repeat(64),uuid='00000000-0000-4000-8000-000000001101';
+ const maxID='9223372036854775807',overflowID='9223372036854775808',release='a'.repeat(64),uuid='00000000-0000-4000-8000-000000001101';
  for(const type of ['node','way','relation']){const ref='osm:'+type+':'+maxID;assert.equal(publicReference({feature_ref:ref,osm_type:type,osm_id:maxID}),ref);assert.equal(parseView('?tile='+ref+'&tile_release='+release).selection.tile.id,ref);assert.equal(parseView('?feature='+ref+'&search_release='+uuid+'&index=sha256:'+release).selection.search.id,ref);}
  assert.equal(publicReference({feature_ref:'osm:node:'+overflowID,osm_type:'node',osm_id:overflowID}),null);for(const query of ['?tile=osm:node:'+overflowID+'&tile_release='+release,'?feature=osm:node:'+overflowID+'&search_release='+uuid+'&index=sha256:'+release])assert.throws(()=>parseView(query));
- for(const f of [{feature_ref:'osm:way:1',osm_type:'node',osm_id:'1'},{feature_ref:'osm:way:0',osm_type:'way',osm_id:'0'},{feature_ref:1}])assert.equal(publicReference(f),null);
+ for(const f of [{feature_ref:'osm:way:1',osm_type:'way',osm_id:1},{feature_ref:'osm:way:1',osm_type:'node',osm_id:'1'},{feature_ref:'osm:way:0',osm_type:'way',osm_id:'0'},{feature_ref:1}])assert.equal(publicReference(f),null);
 });
 test('reversed asynchronous success and failure cannot replace the current generation',async()=>{
  const epoch=new RequestEpoch();let resolveOld,rejectOld;const old=epoch.next();
  const success=new Promise(r=>resolveOld=r).then(()=>{if(epoch.current(old))throw Error('stale success published');});
  const failure=new Promise((_,r)=>rejectOld=r).catch(()=>{if(epoch.current(old))throw Error('stale failure published');});
  const latest=epoch.next();assert.equal(epoch.current(latest),true);resolveOld();rejectOld(Error('late fault'));await Promise.all([success,failure]);
+});
+
+test('public basemap coverage roundtrips independently and rejects forged or duplicate choices',()=>{
+ for(const scope of ['india','regional']){const link=viewLink('http://127.0.0.1:8810/',DEFAULT_VIEW,DEFAULT_FILTERS,{},scope);assert.equal(parseView(new URL(link).search).mapScope,scope);}
+ for(const value of ['?map_scope=world','?map_scope=india&map_scope=regional','?map_scope=admin','?map_scope='])assert.throws(()=>parseView(value));
+ assert.equal(parseView('').mapScope,undefined);
 });

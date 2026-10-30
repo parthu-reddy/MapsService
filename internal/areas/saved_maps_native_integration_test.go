@@ -280,6 +280,15 @@ func runNativeSavedMaps(t *testing.T, v *Validator) {
 			go func() { time.Sleep(50 * time.Millisecond); _ = server.Close() }()
 			return
 		}
+		// Fixed-principal workflow fixture session, not Java authentication.
+		// The browser's real SessionController must not see an unrelated edge
+		// outage while the private native fixture is deliberately available.
+		if workflowHandler != nil && r.URL.Path == "/api/v1/auth/session" {
+			w.Header().Set("Cache-Control", "no-store")
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(map[string]any{"available": true, "authenticated": true, "mfa": true, "subject": a.subject, "csrf": "isolated-workflow-fixture", "expires_at": a.expires.UTC().Format(time.RFC3339)})
+			return
+		}
 		if workflowHandler != nil && r.URL.Path == "/api/fixture-workflow" {
 			w.Header().Set("Cache-Control", "no-store")
 			_ = json.NewEncoder(w).Encode(workflowInfo)

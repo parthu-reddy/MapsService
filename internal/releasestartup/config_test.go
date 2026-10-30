@@ -5,6 +5,8 @@ import (
 	"context"
 	"encoding/json"
 	"log/slog"
+	"mapsservice.local/maps/internal/countrymap"
+	"mapsservice.local/maps/internal/countrysearch"
 	"mapsservice.local/maps/internal/regionalmap"
 	"os"
 	"path/filepath"
@@ -134,10 +136,40 @@ func TestRegionalModeIsLocalAndDisjoint(t *testing.T) {
 	if _, e := decode(raw); e != nil {
 		t.Fatal(e)
 	}
+	search := c
+	regionalCopy := *c.Regional
+	search.Regional = &regionalCopy
+	search.Regional.CountrySearch = &countrysearch.Config{Directory: "/country", BuildSHA: strings.Repeat("a", 64), QAFile: "/qa.json", QASHA: strings.Repeat("b", 64), EngineURL: "http://127.0.0.1:8833", ProofURL: "http://127.0.0.1:8834"}
+	if search.validate() != nil {
+		t.Fatal("local reviewed country search refused")
+	}
+	search.PublicURL = "https://owned-preview.trycloudflare.com/"
+	if search.validate() == nil {
+		t.Fatal("country source development index escaped local host")
+	}
 	preview := c
 	preview.PublicURL = "https://owned-preview.trycloudflare.com/"
 	if preview.validate() != nil {
 		t.Fatal("explicit HTTPS preview refused")
+	}
+	withCountry := c
+	withCountry.Country = &countrymap.Config{PublicURL: c.PublicURL}
+	if withCountry.validate() != nil {
+		t.Fatal("local country display configuration refused")
+	}
+	for _, mutate := range []func(*Config){
+		func(v *Config) { v.Country.PublicURL = "http://127.0.0.1:8830/" },
+		func(v *Config) { v.Country.PublicURL = "https://maps.example/" },
+		func(v *Config) { v.Mode = "engineering" },
+		func(v *Config) { v.PublicURL = "https://owned-preview.trycloudflare.com/" },
+	} {
+		v := withCountry
+		pin := *withCountry.Country
+		v.Country = &pin
+		mutate(&v)
+		if v.validate() == nil {
+			t.Fatal("country display escaped local regional host")
+		}
 	}
 	for _, mutate := range []func(*Config){func(c *Config) { c.Mode = "production" }, func(c *Config) { c.Listen = "0.0.0.0:8810" }, func(c *Config) { c.PublicURL = "http://maps.example/" }, func(c *Config) { c.DatabaseFile = "/private/dsn" }, func(c *Config) { c.GraphEngineURL = "http://other:8002" }, func(c *Config) { c.Regional = nil }} {
 		copy := c
@@ -145,5 +177,51 @@ func TestRegionalModeIsLocalAndDisjoint(t *testing.T) {
 		if copy.validate() == nil {
 			t.Fatal("unsafe or mixed regional configuration accepted")
 		}
+	}
+}
+
+func TestManagedGraphConfigurationIsExplicitAndBounded(t *testing.T) {
+	c := configuration()
+	c.GraphDirectory, c.GraphEngineURL = "/data", "http://127.0.0.1:8002"
+	c.ManagedGraph = &ManagedGraphConfig{Version: 1, LeaseDirectory: "/leases", ReleaseSetSHA256: strings.Repeat("a", 64), GraphRelease: "sha256:" + strings.Repeat("b", 64), Executable: "/usr/local/bin/valhalla_service", ExecutableSHA256: strings.Repeat("c", 64)}
+	raw, _ := json.Marshal(c)
+	if _, err := decode(raw); err != nil {
+		t.Fatal("explicit bounded managed recipe refused", err)
+	}
+	for _, mutate := range []func(*Config){
+		func(v *Config) { v.ManagedGraph.Version = 2 },
+		func(v *Config) { v.ManagedGraph.ReleaseSetSHA256 = "" },
+		func(v *Config) { v.ManagedGraph.GraphRelease = strings.Repeat("b", 64) },
+		func(v *Config) { v.ManagedGraph.ExecutableSHA256 = strings.Repeat("C", 64) },
+		func(v *Config) { v.ManagedGraph.Executable = "/bin/sh" },
+		func(v *Config) { v.ManagedGraph.LeaseDirectory = "/" },
+		func(v *Config) { v.ManagedGraph.LeaseDirectory = "/data/leases" },
+		func(v *Config) { v.ManagedGraph.LeaseDirectory = "/secrets" },
+		func(v *Config) { v.ManagedGraph.LeaseDirectory = "/data/../leases" },
+		func(v *Config) { v.GraphDirectory = "/other" },
+		func(v *Config) { v.GraphEngineURL = "http://external:8002" },
+		func(v *Config) { v.Analysis = &AnalysisConfig{} },
+		func(v *Config) { v.Retained = map[string]Config{} },
+		func(v *Config) { v.Mode = "production" },
+	} {
+		v := c
+		m := *c.ManagedGraph
+		v.ManagedGraph = &m
+		mutate(&v)
+		if v.validate() == nil {
+			t.Fatal("unsupported managed ownership accepted")
+		}
+	}
+	for _, injected := range []string{`"arguments":["/bin/sh"],`, `"pid":123,`, `"lease_directory":"/other",`} {
+		bad := bytes.Replace(raw, []byte(`"managed_graph":{`), []byte(`"managed_graph":{`+injected), 1)
+		if _, err := decode(bad); err == nil {
+			t.Fatal("ambiguous/arbitrary managed command accepted")
+		}
+	}
+	previous := c
+	c.ManagedGraph = nil
+	c.Retained = map[string]Config{strings.Repeat("d", 64): previous}
+	if c.validate() == nil {
+		t.Fatal("managed retained engine escaped v1 single-bundle boundary")
 	}
 }

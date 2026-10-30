@@ -174,3 +174,35 @@ application scenario, phase, source admission or production gate advances.
 Reviewed current owning plan/checklist/validation and OG01 lessons, CP-001/002/006/007/009/018/023/033. Reuse current standard/dense archives via an explicit hash-checked archive-report option, matching other existing runners. Current independent renderer, resource measurements and graphics-fault checks use the full five-profile inventory; no private/Java, hardware, source, deployment, whole-package or production claim. Selection and missing-variant review: `evidence/acceptance/session/20261027T093122.960964Z/batch-01-preflight.json`.
 
 Actual independent40/40 and product15/15 current refreshes pass. Source review then found the independent runner lacked TERM supervision and complete Go dependency closure; reuse shared owned_process and go_closure, preserve the first browser sandbox launch failure, add one real TERM probe and extend the existing pointer-control test. The actual cancellation report `evidence/P06/independent-cancellation/20261027T094433.643269Z/report.json` passes: owned Martin containers and host listeners are absent, pre-existing containers retained. A fresh full40 normal-path refresh is required because runner ownership changed; no narrowed hashing, deadline or assertion. Follow-up selection: `evidence/acceptance/session/20261027T093122.960964Z/batch-01-followup-preflight.json`.
+
+
+## Original18 procedure checkpoint — 30 October 2026
+
+Targets owned here: **P06-T033**. Reviewed full original preconditions/steps/assertions and exact dependencies against current source and existing suites. Original private-overlay actors and complete dense protected workflow depend on Java/product mount. Current independent public stress does not include every memory/frame/budget assertion; physical hardware variants are excluded by the existing amendment.
+
+Applicable shared pitfalls: CP-001/002/005/006/007/009/018/023/033/037; source roles and original procedures stay unchanged. Coverage/runtime preflight, first failures, exact commands/hashes, host resource snapshot and remaining criteria are retained in `evidence/acceptance/next18/20261030T040914.109098Z`. Heavy suites remain serial. Current measured host pressure (load above150 and approximately13GiBswap at the first snapshot;16GiBphysicalRAM) stopped further heavy execution; it is an environment observation, not proven causation for the earlier native readiness refusal. The cancelled fixture removed only exact owned resources and preserved all7pre-existingcontainers. No new original acceptance pass, whole-unit completion or lessons file is claimed.
+
+
+## 30 October 2026 — independent viewport measurement gap
+
+Read owner plan/checklist/validation, CP-001/002/006/009/018/023/033/037 and actual
+OG01 lessons. The original private two-actor path remains pending other-agent
+Java integration. Extend the existing public dense viewport stress test with
+actual rendererJS heap samples and frame percentiles; no duplicated native
+setup/newscenario or forcedGC. Keep all128requiredIDs and30s/256request/32pending
+ceilings. Existing exact-current27Octoberarchive+dense source is reused.
+Preflight selection/runtime/limits: `evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z/viewport-preflight.json`.
+TwoChromium desktop/emulatedAndroidcells, serial afterterrain, expected<90seconds.
+Observed frames/heap are not a physical-device or production SLO guarantee;
+unknown memory API and adopted workload gaps remain visible.
+
+
+### Measured public viewport results
+
+Final2cells pass23.470s total; desktopworkload3.404s/44requests/9peak andAndroid
+emulated2.936s/36requests/4peak. Both retain all128authoredfeatureIDs and10real
+rendererheap samples: peaks17,597,920/11,672,596bytes. Framep95is83.4/116.7ms.
+These observed p95values do not meet33msreference; no frameSLO or unmeasured
+GPU/native-memory acceptance is claimed. No forcedGC, feature removal, changed
+archive or threshold weakening. FullP06-T033remains unfinished. Exactselection,
+source/tool/artifacthashes and all observations: `evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z/viewport-observations.json`.

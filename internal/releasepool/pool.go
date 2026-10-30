@@ -49,7 +49,11 @@ type Backend struct {
 	Components map[string]releases.Ref
 	Probe      func(context.Context) error
 	Handler    http.Handler
-	Close      func()
+	// Drain must stop and reap owned external readers before returning success.
+	// It must honor ctx and be idempotent on retry. Failure keeps retirement
+	// fenced; Close and a trusted retirement action cannot run before drain.
+	Drain func(context.Context) error
+	Close func()
 }
 
 var serviceKinds = map[string][]string{
@@ -75,11 +79,13 @@ func services(backends map[string]Backend) []string {
 }
 
 type entry struct {
-	snapshot releases.Snapshot
-	backends map[string]Backend
-	seen     bool
-	until    time.Time
-	inflight int
+	snapshot                 releases.Snapshot
+	backends                 map[string]Backend
+	seen                     bool
+	until                    time.Time
+	inflight                 int
+	retirementActionRequired bool
+	adaptersClosed           bool
 }
 
 type Manager struct {
@@ -88,6 +94,8 @@ type Manager struct {
 	window, requestLimit time.Duration
 	clock                func() time.Time
 	sets                 map[string]*entry
+	retiring             map[string]*entry
+	retirementRunning    map[string]bool
 	active               string
 	revision             int64
 }
@@ -98,7 +106,7 @@ func New(reg Registry, window, requestLimit time.Duration) (*Manager, error) {
 	if reg == nil || window < time.Second || window > 24*time.Hour || requestLimit < time.Millisecond || requestLimit > 30*time.Second {
 		return nil, ErrContext
 	}
-	return &Manager{registry: reg, window: window, requestLimit: requestLimit, clock: time.Now, sets: map[string]*entry{}}, nil
+	return &Manager{registry: reg, window: window, requestLimit: requestLimit, clock: time.Now, sets: map[string]*entry{}, retiring: map[string]*entry{}, retirementRunning: map[string]bool{}}, nil
 }
 
 func copySnapshot(s releases.Snapshot) releases.Snapshot {
@@ -168,10 +176,10 @@ func (m *Manager) Warm(parent context.Context, hash string, backends map[string]
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	if _, exists := m.sets[hash]; exists {
+	if _, exists := m.sets[hash]; exists || m.retiring[hash] != nil {
 		return ErrContext
 	}
-	if len(m.sets) >= MaxSets {
+	if len(m.sets)+len(m.retiring) >= MaxSets {
 		return ErrBusy
 	}
 	m.sets[hash] = &entry{snapshot: copySnapshot(s), backends: frozen}
@@ -325,20 +333,27 @@ func (m *Manager) Acquire(parent context.Context, hash string) (*Lease, error) {
 // bounded in-flight chain finish. Active sets and never-used warm candidates
 // require separate handling. No data or user records are deleted.
 func (m *Manager) Retire(parent context.Context, hash string) error {
-	ctx, cancel := context.WithTimeout(parent, m.requestLimit)
+	ctx, cancel := context.WithTimeout(parent, releases.MaxRetirementDuration)
 	defer cancel()
-	if err := m.sync(ctx); err != nil {
+	request, finishRequest := context.WithTimeout(ctx, m.requestLimit)
+	err := m.sync(request)
+	finishRequest()
+	if err != nil {
 		return err
 	}
 	if _, ok := m.registry.(DurableRegistry); ok {
 		guard, ok := m.registry.(interface {
-			WhileRetirable(context.Context, string, time.Duration, func() error) error
+			WhileRetirableGuard(context.Context, string, time.Duration, func(context.Context, func() error) error) error
 		})
 		if !ok {
 			return ErrUnavailable
 		}
 		started := time.Now()
-		err := guard.WhileRetirable(ctx, hash, m.window, func() error { return m.retireEntry(hash, true) })
+		attempt := &retirementAttempt{}
+		err := guard.WhileRetirableGuard(ctx, hash, m.window, func(drain context.Context, check func() error) error {
+			return m.retireEntry(drain, hash, true, nil, check, attempt)
+		})
+		m.finishRetirement(hash, attempt, err == nil)
 		if errors.Is(err, releases.ErrGate) {
 			return ErrBusy
 		}
@@ -348,26 +363,166 @@ func (m *Manager) Retire(parent context.Context, hash string) error {
 		}
 		return err
 	}
-	return m.retireEntry(hash, false)
+	return m.retireEntry(ctx, hash, false, nil, nil, nil)
 }
 
-func (m *Manager) retireEntry(hash string, durableExpired bool) error {
+// RetireWith keeps local re-warming fenced through a trusted retirement action.
+// It requires the durable publication guard. The action must independently check
+// file ownership, shared/saved references and external engine readers; a local
+// adapter drain alone never authorizes file deletion. The callback must honor ctx
+// and cannot publish. Failure retains the fence, and a later call can retry the
+// action without closing an adapter twice. No HTTP endpoint exposes this API.
+func (m *Manager) RetireWith(parent context.Context, hash string, action func(context.Context, releases.Snapshot) error) (err error) {
+	started := time.Now()
+	defer func() {
+		if err != nil {
+			cause := "retirement_unavailable"
+			if errors.Is(err, ErrBusy) {
+				cause = "references_busy"
+			}
+			if parent.Err() != nil {
+				cause = "context_unavailable"
+			}
+			retentionFailure(parent, started, "retirement_action", cause)
+		}
+	}()
+	if action == nil {
+		return ErrContext
+	}
+	guard, ok := m.registry.(interface {
+		WhileRetirableGuard(context.Context, string, time.Duration, func(context.Context, func() error) error) error
+	})
+	if _, durable := m.registry.(DurableRegistry); !ok || !durable {
+		return ErrUnavailable
+	}
+	ctx, cancel := context.WithTimeout(parent, releases.MaxRetirementDuration)
+	defer cancel()
+	request, finishRequest := context.WithTimeout(ctx, m.requestLimit)
+	err = m.sync(request)
+	finishRequest()
+	if err != nil {
+		return err
+	}
+	attempt := &retirementAttempt{}
+	err = guard.WhileRetirableGuard(ctx, hash, m.window, func(drain context.Context, check func() error) error {
+		return m.retireEntry(drain, hash, true, action, check, attempt)
+	})
+	m.finishRetirement(hash, attempt, err == nil)
+	if errors.Is(err, releases.ErrGate) {
+		return ErrBusy
+	}
+	return err
+}
+
+// A guarded attempt keeps its local fence until the durable guard has returned,
+// including the guard's final connection check after the callback completes.
+type retirementAttempt struct{ entry *entry }
+
+func (m *Manager) finishRetirement(hash string, attempt *retirementAttempt, success bool) {
+	if attempt.entry == nil {
+		return
+	}
 	m.mu.Lock()
+	defer m.mu.Unlock()
+	delete(m.retirementRunning, hash)
+	if success {
+		delete(m.retiring, hash)
+	}
+}
+
+func (m *Manager) retireEntry(ctx context.Context, hash string, durableExpired bool, action func(context.Context, releases.Snapshot) error, check func() error, attempt *retirementAttempt) error {
+	m.mu.Lock()
+	if m.retirementRunning[hash] {
+		m.mu.Unlock()
+		return ErrBusy
+	}
 	e := m.sets[hash]
+	if e == nil {
+		e = m.retiring[hash]
+	}
 	if e == nil {
 		m.mu.Unlock()
 		return ErrContext
+	}
+	if ctx.Err() != nil {
+		m.mu.Unlock()
+		return ErrUnavailable
+	}
+	if e.retirementActionRequired && action == nil {
+		m.mu.Unlock()
+		return ErrBusy
 	}
 	if hash == m.active || e.inflight != 0 || (!durableExpired && e.seen && m.clock().Before(e.until)) {
 		m.mu.Unlock()
 		return ErrBusy
 	}
+	// Keep the tombstone visible before releasing the lock to close adapters.
+	// Warm's final registration check sees it even if probing began earlier.
+	if action != nil {
+		e.retirementActionRequired = true
+	}
 	delete(m.sets, hash)
+	m.retiring[hash] = e
+	m.retirementRunning[hash] = true
+	if attempt != nil {
+		attempt.entry = e
+	}
 	m.mu.Unlock()
-	for _, service := range services(e.backends) {
-		if f := e.backends[service].Close; f != nil {
-			f()
+	success := false
+	checkpoint := func() error {
+		if ctx.Err() != nil {
+			return ErrUnavailable
+		}
+		if check != nil && check() != nil {
+			return ErrUnavailable
+		}
+		return nil
+	}
+	defer func() {
+		if attempt != nil {
+			return
+		}
+		m.mu.Lock()
+		delete(m.retirementRunning, hash)
+		if success {
+			delete(m.retiring, hash)
+		}
+		m.mu.Unlock()
+	}()
+	if !e.adaptersClosed {
+		for _, service := range services(e.backends) {
+			if f := e.backends[service].Drain; f != nil {
+				started := time.Now()
+				if err := f(ctx); err != nil {
+					retentionFailure(ctx, started, "native_drain", "reader_drain_unavailable")
+					return ErrUnavailable
+				}
+			}
+			if ctx.Err() != nil {
+				return ErrUnavailable
+			}
+		}
+		if err := checkpoint(); err != nil {
+			return err
+		}
+		for _, service := range services(e.backends) {
+			if f := e.backends[service].Close; f != nil {
+				f()
+			}
+		}
+		e.adaptersClosed = true
+	}
+	if err := checkpoint(); err != nil {
+		return err
+	}
+	if action != nil {
+		if err := action(ctx, copySnapshot(e.snapshot)); err != nil {
+			return err
 		}
 	}
+	if err := checkpoint(); err != nil {
+		return err
+	}
+	success = true
 	return nil
 }

@@ -1,4 +1,6 @@
-# Java changes for Maps integration — review required
+# Java changes for Maps integration — detailed handoff to the Java agent
+
+**Current ownership, 30 October 2026:** Java implementation is assigned to another agent. This Maps agent must never modify Java source, configuration, libraries or running services. The detailed numbered handoff below controls; earlier approval language is retained as history.
 
 28 October 2026. **No Java source, configuration or running service has been
 changed by this Maps continuation.** The user will review Java change requests
@@ -44,3 +46,253 @@ Inspected source roots:
 The owning plan is `docs/implementation-plan/15-JAVA-IDENTITY-GATEWAY-REUSE.md`.
 The user's latest instruction controls: report proposed Java changes here and
 let the user check them; do not implement them in Java.
+
+## Ownership and delivery instruction — 30 October 2026
+
+The user has assigned Java implementation to **another agent**. This Maps agent
+must never edit Java source/configuration/shared libraries or start, reconfigure
+or change Java services. This file is the implementation handoff. Earlier text
+about asking this Maps agent to implement Java is superseded. Read-only source
+inspection and requirements maintenance are permitted. This does not activate
+shared Food Delivery accounts, production services or deployment.
+
+The Java agent must follow its own repository instructions, inspect current
+source and existing test bodies, and preserve default Food Delivery behavior.
+The earlier inspected files are evidence of observed gaps, not permission to
+replace working identity/session/entitlement code.
+
+## 1. Components to reuse and authority boundary
+
+| Component | Required ownership |
+| --- | --- |
+| Existing IdentityService | User UUIDs, OTP/challenges, sign-in, token signing, refresh, person sessions, logout/revocation and account status |
+| Existing ApiGateway | External routing, trusted client identity checks, sanitising identity headers and authenticated downstream transport |
+| Existing IdentitySigning / applicable CommonLibrary | Shared cryptographic/session contracts within their existing owners; no copied fork |
+| Go Maps APIs | Current editor/publisher approval, per-resource grants, tenant/actor isolation, operation limits and transactional mutation audit |
+| TypeScript Maps browser | Maps entry/session status, opaque-cookie requests, CSRF, clean return URLs and private-state clearing |
+
+Do not create a second account database, OTP delivery implementation, identity
+issuer, session/revocation registry or general gateway. A Food Delivery role,
+including ADMIN, and phone/email equality cannot confer a Maps grant. The stable
+principal is an agreed authority namespace plus immutable user UUID. Document
+how existing Maps grants map to that principal; never infer a migration by name.
+
+## 2. JAVA-MAPS-01 — freeze one identity verification contract
+
+Deliver a versioned, documented Java-to-Go contract. Two acceptable approaches
+are scoped signed credentials or an authenticated current-session validation
+endpoint backed by the existing Java authority. The endpoint approach is the
+current recommendation; its exact wire schema is **proposed until agreed**.
+Do not implement both paths unnecessarily or silently choose a third issuer.
+
+Required invariants for either approach:
+
+- Bind the exact Maps application audience, authority/issuer namespace, stable
+  user UUID, person-session identity, issuance/expiry and verification key or
+  authenticated service identity. Reject unscoped/cross-application credentials.
+- Verify an explicit algorithm allowlist, signature, issuer, audience, key ID,
+  expiry and allowed clock skew. Unknown/revoked/retired keys fail closed. Do
+  not choose an algorithm from untrusted input or accept unsigned credentials.
+- Define the configured key set, overlap window and revocation behavior. A
+  missing or corrupt key configuration denies private operations without
+  disabling independent public maps. Pin test clock boundaries at before,
+  equality and after expiry/rotation; retain exact expected semantics.
+- The inspected AuthService token builder currently uses RS256 and emits
+  subject, phone, roles, sessionId, entitlement version and times, but lacks the
+  agreed Maps issuer/audience/key-ID claims. Add a narrowly scoped profile or
+  another reviewed existing-authority validation mechanism. Preserve the
+  default token contract with compatibility tests.
+- Phone, arbitrary role strings and entitlement details should not be forwarded
+  to Maps unless the agreed contract actually requires them. They are not Maps
+  resource-authorisation claims.
+
+Required return artifact: contract version, JSON schema/OpenAPI, verified claim
+semantics, key/authority configuration schema, time rules, issuer/audience examples
+without credentials, errors and compatibility/migration notes.
+
+## 3. JAVA-MAPS-02 — current validation and downstream trust
+
+For the recommended validation endpoint, propose and freeze a bounded internal
+POST endpoint (suggested namespace `/internal/maps/v1/session/validate`). It must
+be inaccessible to external clients and authenticated as the actual Go adapter,
+for example by mutual TLS with separately scoped service certificates. A
+literal header, loopback address or network location alone is not authentication.
+The token remains server-held and must never appear in a URL.
+
+Proposed request fields are `version`, a one-operation random `nonce`, and
+`audience`; the server-held credential is carried in the agreed protected
+transport header. Proposed success fields are `version`, the echoed `nonce`,
+`active`, `authority`, `audience`, `subject`, `session_id`, `issued_at`,
+`expires_at`, `checked_at`, and explicit authentication-strength information.
+These names are a handoff proposal, not an already implemented API. The final
+contract must reject missing, duplicate, unknown and mistyped security fields,
+limit request/response sizes, and refuse redirects. Do not include roles or
+phone in the default result.
+
+A Java success must represent the current token, current person session, current
+account status and required entitlement/revocation checks. Return typed inactive
+versus dependency-unavailable failures without leaking whether an arbitrary
+external account exists. Go must verify the configured server identity, nonce,
+authority/audience, response schema and time context. It must not accept a
+browser-provided validation response or persist a reusable positive response.
+The proposed Java-call deadline is two seconds, further bounded by the existing
+Maps operation deadline; confirm the bound with actual measured tests.
+
+For a signed downstream assertion alternative, provide the equivalent issuer,
+audience, method/path context, expiry/freshness, nonce/replay and key-rotation
+rules, including distributed replay storage/ownership. The existing legacy
+`userId|roles|phone|sessionId|issuedAt` HMAC is insufficient for the Maps path.
+Do not silently reuse its service-to-service bypass for Maps requests.
+
+Gateway requirements:
+
+- Strip all externally supplied identity/principal/signature/session/fingerprint
+  headers before deciding public or protected routing; list the final reserved
+  headers and duplicate/case handling in the contract.
+- Reject credential-bearing query strings on Maps routes. The gateway's existing
+  query-token fallback and legacy internal-signature shortcut must not establish
+  Maps authority. Keep legacy behavior for other apps unless separately owned.
+- Reject direct or spoofed access to Go protected listeners, including clients
+  with a copied identity header. Authenticate the gateway-to-Go transport and
+  keep protected backend listeners internal.
+- Define the authoritative place for client IP/correlation forwarding and strip
+  untrusted forwarded values. Do not let public user input choose an upstream,
+  issuer, tenant, validation endpoint, key set or callback.
+
+## 4. JAVA-MAPS-03 — reuse actual session/account lifecycle
+
+Reuse existing SessionRegistry and PersonSessionVerifier behavior and existing
+Redis blacklist/entitlement checks. Inspect their current tests before extending
+them. Document what happens for deleted/expired/revoked sessions, disabled or
+suspended accounts, stale entitlement versions, logout, refresh, restart and
+unavailable Redis/database/identity dependencies.
+
+No negative revocation cache or stale positive account response may open private
+access after a current denial. If any positive-session cache is retained, freeze
+and justify its exact maximum staleness and test the revocation boundary through
+Go; do not claim immediate revocation from token expiry alone. The recommended
+Maps path performs a current validation for each protected operation.
+
+The same person-session identifier must bind login, refresh, logout and protected
+requests. Refresh may not extend the existing absolute session lifetime, revive
+a revoked/disabled session, transfer to another actor or self-grant Maps access.
+Preserve existing transactional session limits and replay protections.
+
+Maps currently clears private state in a visible responsive tab within eight
+seconds (five-second poll plus three-second request deadline); hidden/offline
+hooks clear immediately. The Java contract must support that bound. Suspended
+browsers and bytes already delivered have explicit limitations. An identity
+outage must deny private operations while public maps remain independently
+available. Do not reconnect a public map to the identity dependency implicitly.
+
+## 5. JAVA-MAPS-04 — privileged authentication strength
+
+Inspect the existing identity challenge capabilities. Return an explicit,
+verifiable authentication-strength/step-up result with semantics and freshness;
+ADMIN purpose or an administrator role alone is not proof of MFA. Ordinary
+editor tests may proceed with current Maps grants while publisher/operator
+activation stays denied until its required challenge exists and passes.
+
+If an additional challenge is required, implement it in the existing identity
+owner. Deliver tests for absent/stale/insufficient step-up, actor/session swap,
+challenge replay and current-grant revocation. Go continues to decide Maps
+publisher/operator permission separately. Do not mark all P05 complete from the
+ordinary two-editor integration.
+
+## 6. JAVA-MAPS-05 — routing and browser adapter contract
+
+Freeze an exact route matrix before mounting. The suggested distinct Maps
+browser-session namespace is `/api/v1/maps-session/` beneath the public base
+path, while the existing Java identity API remains `/api/v1/auth/*` on its
+internal route. Maps currently has historical Go auth routes in that latter
+namespace, so the collision must be explicitly resolved. The final agreed
+namespace must be returned to the Maps agent; do not silently move its API.
+
+Cover site root and `/maps-service/`, exact trailing-slash/canonical-path rules,
+public assets, map APIs, protected APIs, browser session API and internal identity
+operations. Define gateway route priority and encoded/duplicate path handling.
+An unknown path or verb cannot fall through to a less protected route.
+
+Browser requirements:
+
+- Reuse Java OTP/login/refresh/logout through the server-side Maps adapter. The
+  browser receives an opaque session cookie, not a durable JWT or refresh token.
+  Define Secure, HttpOnly, SameSite, path, host and lifetime/rotation behavior.
+- Keep all identity credentials server-side. No token in view links, redirects,
+  Referer, localStorage, sessionStorage, browser error text or ordinary telemetry.
+- Reuse existing exact-origin and CSRF checks. Define every state-changing verb,
+  accepted origin, CSRF header and session binding; test absence, mismatch,
+  hostile origin and another session's token. No credentialed wildcard CORS.
+- Return locations are fixed/allowlisted local paths. Reject external or encoded
+  redirect targets and preserve the selected public hosting base path.
+- Logout/account swap/revocation clears private requests, selected overlays,
+  private cached results and drafts according to the existing recovery contract.
+  Late responses cannot restore old-actor content. Do not promise recovery of
+  memory-only drafts across a full reload.
+- Preserve independent public transport: omitted credentials, CORS, MIME,
+  compression, ranges, conditional requests, immutable resource identity, release
+  pins, safe correlation, wire limits and operation deadlines.
+
+## 7. JAVA-MAPS-06 — required evidence and regression matrix
+
+Map new assertions to existing Java test bodies and extend them where possible.
+Keep distinct faults and isolation boundaries independent. Retain first failed
+runs, numbered retries, exact source/build/toolchain/configuration hashes and
+safe command receipts. A unit mock is not combined Java/Go/browser acceptance.
+
+| Test boundary | Required actual observations |
+| --- | --- |
+| Identity contract | Correct credential accepted; wrong/missing issuer, audience, key ID, algorithm, signature, subject/session and time rejected |
+| Gateway trust | Spoofed/duplicate identity headers, legacy signature, URL token, direct backend and cross-app credential refused; no unauthorised domain effects |
+| Java lifecycle | Real current sessions and account state; refresh/logout/revoke/disable/stale entitlement; Redis/database outage; restart and key rotation |
+| Go resource grants | Anonymous, editor A, editor B and explicit grantee matrices; role claims cannot self-grant; current denial survives retry/replay |
+| Browser root/subpath | Real Java sign-in, opaque cookie, CSRF/return paths, logout, swap, expired/revoked session, outage and late-response/private-state fences |
+| Public independence | Map/asset/PIN/public search/routing behavior remains usable during identity failure within its declared provider dependencies |
+| Privacy and controls | Actual logs/traces/metrics/errors omit tokens, phone, coordinates and private metadata; payload/rate/concurrency boundaries remain effective |
+| Food Delivery compatibility | Existing default auth/session/entitlement/header/gateway routes keep their declared behavior; no live shared service modified for a test |
+
+Use separately owned isolated instances of the existing Java services, ephemeral
+test keys/certificates, disposable accounts and bounded Redis/database namespaces.
+Before heavy runs, record fixture resource budget, available host resources,
+selected tests and expected runtime. Stop owned services on success, failure and
+normal cancellation. Preserve evidence and failed outputs; remove only verified
+successful disposable scratch. No global Docker prune or unrelated service stop.
+
+## 8. Original procedure dependencies and Maps-side work
+
+| Original ID | Java dependency supplied by other agent | Remaining Maps-side acceptance |
+| --- | --- | --- |
+| P06-T017 | Real protected-actor/session connection | Terrain admission/display/attribution and independent client variants; source gate separate |
+| P06-T018 | Two actual actors and current grant identity | State/PIN/custom/POI/highway filtering versus decoded allowed IDs; no ACL bypass |
+| P06-T033 | Current actor/session isolation | Dense protected viewport queue/cancel/memory/frame measurements and declared browser budgets |
+| P09-T029 | Verified editor ingress with current session | Editor/anonymous routing quotas and actual safe log/trace/metric assertions |
+| P11-T007 | Allowed actor identity on custom boundaries | Postal/custom search/reverse/click ambiguity without arbitrary first-row certainty |
+| P12-T002 | Current identity/grants on all private types | PIN/area/road metadata/POI/saved-route identity through style/reload; terrain gate separate |
+| P12-T003 | Authorised edit/read boundary | Decoded state/highway/POI/PIN/custom filters through edit mode and return |
+| P12-T004 | Anonymous/other-editor destination identity | Links from every selection exclude private data and destination re-authorises |
+
+P11-T001/T004 require actual source/index admission, and P11-T010 requires the
+independent English corpus. Java changes do not satisfy those requirements.
+The 78 Maps, 61 Java/combined and three parked-language obligations in the wider
+remaining projection are acceptance counts, not an estimate of Java coding tasks.
+
+## 9. Required return package for the Maps agent
+
+1. Final chosen versioned contract and route matrix, with machine-readable
+   schemas/OpenAPI, typed example envelopes, bounded errors and exact time rules.
+2. Java repository commit/diff and changed-file inventory, source/build hashes,
+   Java/Maven/library/runtime versions, and default/Maps-profile compatibility.
+3. Configuration schemas/examples with environment-variable names and key/cert
+   file roles only; no credentials, cookies, real tokens, OTPs or DSN values.
+4. Reusable commands for isolated startup, readiness, controlled faults and
+   teardown; ownership labels, host/resource bounds and non-secret endpoint roles.
+5. First failures and passing Java evidence, exact assertion mapping and known
+   limits; distinguish Java-only tests from actual combined Java/Go/browser runs.
+6. Scope of supported editor and privileged authentication, current-session/
+   account semantics, revocation maximum and unresolved choices.
+7. Explicit outstanding requirements. A green CI summary does not declare the
+   original eight procedures, all P05, source admission or production complete.
+
+Until this package exists, this Maps agent continues independent Go/TypeScript
+and source engineering. It must not implement a substitute Java authority or
+mark the combined procedures passed.

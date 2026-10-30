@@ -1,5 +1,14 @@
 # Maps service implementation
 
+## Java ownership — direct user instruction, 30 October 2026
+
+Java changes belong to another agent. This Maps agent must never modify Java
+source, Java configuration, shared Java libraries or Java running services.
+Maintain the detailed handoff in `docs/integration/JAVA-CHANGE-REQUIREMENTS.md`
+and continue authorised Go/TypeScript Maps work. Read-only Java inspection may
+inform requirements; it does not authorise implementation. Keep combined Java
+acceptance pending until the other agent supplies the actual contract and proof.
+
 The user authorised implementing the main plan phase by phase on 2026-10-19.
 Follow `phased-plan/README.md`, `PROGRESS.md` and the exact dependencies in
 `docs/implementation-plan/PLAN-TRACKER.json`. The research supplemental plan is
@@ -127,3 +136,41 @@ point when they can share implementation and verification.
   repeat completed work. Batch size never weakens unique assertions, first-failure
   retention, evidence integrity, dependencies or source/identity/operator/resource
   and production gates. Count only the scope actually verified.
+
+
+## Acceptance procedure delivery batches — 29 October 2026
+
+The user required correcting batches that stop at engineering prerequisites
+while original scoped acceptance stays unchanged. This strengthens the fastest
+reliable workflow above; it does not relax original procedures or their gates.
+
+- Choose dependency-ready original scenario IDs as delivery targets. Before
+  implementation, record the complete original preconditions, steps and pass
+  assertions, exact dependencies, existing evidence and every missing check in
+  `execution/CURRENT-BATCH.json`. Internal work-item counts are flexible.
+- Include all related ready implementation needed to finish those procedures,
+  across owning folders where necessary. Component passes, green CI, runtime
+  measurements and engineering receipts are internal checkpoints. Continue the
+  authorised ready work through original acceptance; do not end a delivery at
+  one of those checkpoints just because its tests pass.
+- Identify actual blockers against the original criteria. A source, Java,
+  physical-device or deployment requirement blocks only the variants that need
+  it. Continue independent ready targets. Never invent a blocker, require global
+  production readiness for a procedure that permits local fixtures, weaken a
+  procedure, or promote partial work to make the count increase.
+- Group related source changes before one shared heavy verification cycle and
+  shared CI run. Use affected tests during implementation and exact-current
+  fixture/input reuse. Retain every required distinct assertion and first failure.
+- Run `python3 scripts/testing/acceptance_batch.py` at preflight. The Maps93
+  campaign now requires this delivery contract unless an explicit
+  `--engineering-only REASON` names a bounded investigation/selective retry.
+  Engineering-only execution cannot complete a delivery batch.
+- Run `python3 scripts/testing/acceptance_batch.py --finish` at the delivery
+  boundary. Exit2 means work remains (including evidenced blockers); exit1 means
+  invalid evidence. Continue ready work. A genuine blocker, user interruption or
+  execution limit gets an unfinished checkpoint with exact next steps, never a
+  completed delivery claim. A required input/approval is not inferred from time.
+- Reconcile the existing delivery row, owning checklist, current remaining-work
+  projection, execution/checkpoint and progress together. Retain historical bytes
+  and frozen queues. Report original scenario IDs closed and the acceptance-count
+  delta, plus exact remaining assertions/blockers. No new pass means say why.

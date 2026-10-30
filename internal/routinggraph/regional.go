@@ -20,8 +20,20 @@ type RegionalDevelopment struct {
 }
 
 func NewRegionalDevelopment(ctx context.Context, engine, graph string, smoke Profile, access map[string]map[string]string, verify func(context.Context) error) (*RegionalDevelopment, error) {
+	return newSourceDevelopment(ctx, engine, graph, smoke, access, nil, verify)
+}
+
+// NewSourceDevelopment keeps per-edge original-source access guards for a disk-backed index.
+// It does not admit a country or certify complete profile legality.
+func NewSourceDevelopment(ctx context.Context, engine, graph string, smoke Profile, policy func(context.Context, string, string) (string, bool), verify func(context.Context) error) (*RegionalDevelopment, error) {
+	if policy == nil {
+		return nil, ErrInvalid
+	}
+	return newSourceDevelopment(ctx, engine, graph, smoke, nil, policy, verify)
+}
+func newSourceDevelopment(ctx context.Context, engine, graph string, smoke Profile, access map[string]map[string]string, policy func(context.Context, string, string) (string, bool), verify func(context.Context) error) (*RegionalDevelopment, error) {
 	u, e := url.Parse(engine)
-	if e != nil || u.Scheme != "http" || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || u.Path != "" || !strings.HasPrefix(graph, "sha256:") || !digestPattern.MatchString(strings.TrimPrefix(graph, "sha256:")) || len(access) == 0 || len(access) > 500000 || verify == nil {
+	if e != nil || u.Scheme != "http" || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || u.Path != "" || !strings.HasPrefix(graph, "sha256:") || !digestPattern.MatchString(strings.TrimPrefix(graph, "sha256:")) || (policy == nil && len(access) == 0) || len(access) > 500000 || verify == nil {
 		return nil, ErrInvalid
 	}
 	raw, _ := json.Marshal(smoke)
@@ -35,6 +47,12 @@ func NewRegionalDevelopment(ctx context.Context, engine, graph string, smoke Pro
 	transport.MaxIdleConnsPerHost = 1
 	transport.ResponseHeaderTimeout = 3 * time.Second
 	p := &Pool{manifest: Manifest{Release: graph, ProfileSHA: hex.EncodeToString(h[:])}, profile: smoke, base: engine, client: &http.Client{Transport: transport, Timeout: 4 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}, gate: make(chan struct{}, 1), regionalVerify: verify, regionalAccess: access}
+	p.sourcePolicy = policy
+	if policy != nil {
+		p.countryBudget = true
+		transport.ResponseHeaderTimeout = 12 * time.Second
+		p.client.Timeout = 18 * time.Second
+	}
 	l, _ := p.Pin("")
 	if _, e = l.Check(ctx); e != nil {
 		p.Close()

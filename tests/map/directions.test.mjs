@@ -1,8 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
-registerHooks({resolve(specifier,context,nextResolve){return nextResolve(specifier==='./model'&&context.parentURL?.endsWith('/directions.ts')?'./model.ts':specifier,context);}});
-const {checkDirections,checkRouteCapabilities,routeRequest}=await import('../../apps/web/src/map/directions.ts');
+registerHooks({resolve(specifier,context,nextResolve){return nextResolve(['./model','./release'].includes(specifier)&&context.parentURL?.endsWith('/directions.ts')?specifier+'.ts':specifier,context);}});
+const {checkDirections,checkRouteCapabilities,routeRequest,directionRequest}=await import('../../apps/web/src/map/directions.ts');
+const {ReleaseClient}=await import('../../apps/web/src/map/release.ts');
 const hash=c=>'sha256:'+c.repeat(64);
 const caps={graph_release:hash('1'),coverage_snapshot:hash('2'),profile_gate:hash('3'),production_admitted:false,eta_model:'static_model',live_traffic:false,departure_time:false,ferry_exclusion:true,modes:['car','truck','bicycle','pedestrian'].map(profile=>({profile,available:true,reason:'SYNTHETIC_CORPUS_ONLY'}))};
 const q=routeRequest([['77','12'],['77.001','12']],'car',caps,false,[]);
@@ -61,8 +62,36 @@ test('only explicit validated static modes can be offered',()=>{
 
 test('regional primary-route capability is explicit and preserves every path check',()=>{
  const regional={...caps,scope:'regional_development',alternatives_supported:false};
+ const country={...regional,scope:'country_development'};checkRouteCapabilities(country);assert.equal(routeRequest([['77','12'],['77.001','12']],'car',country,false,[]).alternatives,false);assert.throws(()=>checkRouteCapabilities({...country,alternatives_supported:true}));
  checkRouteCapabilities(regional);const request=routeRequest([['77','12'],['77.001','12']],'car',regional,false,[]);assert.equal(request.alternatives,false);
+ assert.equal(routeRequest([['77','12'],['77.001','12']],'car',country,false,[]).routing_scope,'country_development');
  const response={...result(),alternatives_supported:false};assert.equal(checkDirections(response,request).routes.length,1);
  assert.throws(()=>checkDirections(response,q));assert.throws(()=>checkDirections({...response,alternatives_supported:true},request));assert.throws(()=>checkRouteCapabilities({...regional,alternatives_supported:true}));
  const corrupt=structuredClone(response);corrupt.routes[0].edge_walks[0][0].end_shape_index=0;assert.throws(()=>checkDirections(corrupt,request));
+});
+
+test('release failures have readable routing recovery without changing the pin or cancellation',async()=>{
+ const original=globalThis.fetch,base='https://maps.example/api/v1/release/',release='a'.repeat(64);
+ const context={contract:1,release,synthetic:true,expires_at_utc:new Date(Date.now()+60000).toISOString(),services:Object.fromEntries(['graph','tiles','search'].map(s=>[s,base+`v1/sets/${release}/${s}/`]))};
+ const headers={'Content-Type':'application/json','X-Maps-Release':release,'X-Maps-Contract':'1'};
+ let response=new Response(JSON.stringify(context),{headers}),requests=0;
+ globalThis.fetch=async()=>{requests++;return response;};
+ try{
+  const client=new ReleaseClient(base);await client.connect();
+  const unavailable='Map services are temporarily unavailable. Wait a moment, then calculate again.';
+  for(const status of [429,503]){
+   response=new Response('{}',{status,headers});
+   await assert.rejects(directionRequest('directions',new AbortController().signal,q,client),{message:unavailable});assert.equal(client.pin.release,release);
+  }
+  for(const status of [409,426]){
+   response=new Response('{}',{status,headers});
+   await assert.rejects(directionRequest('directions',new AbortController().signal,q,client),{message:'This map release has expired or changed. Reload the current map, then calculate again.'});assert.equal(client.pin.release,release);
+  }
+  response=new Response('{}',{headers:{...headers,'X-Maps-Release':'b'.repeat(64)}});
+  await assert.rejects(directionRequest('directions',new AbortController().signal,q,client),{message:'The map response could not be verified. Reload the current map, then calculate again.'});
+  let recovered=0;client.onRecovery=()=>recovered++;response=new Response('{"ok":true}',{headers});
+  assert.deepEqual(await directionRequest('directions',new AbortController().signal,q,client),{ok:true});assert.equal(recovered,1);assert.equal(client.pin.release,release);assert.equal(requests,7);
+  const abort=new AbortController();globalThis.fetch=async()=>{abort.abort();throw new DOMException('Request cancelled','AbortError');};
+  await assert.rejects(directionRequest('directions',abort.signal,q,client),{name:'AbortError'});
+ }finally{globalThis.fetch=original;}
 });

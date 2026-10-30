@@ -4,6 +4,15 @@ import {ReleaseClient,publicJSON,publicStartup} from '../../apps/web/src/map/rel
 const base='https://maps.example/maps-service/';
 function context(c='a'){const release=c.repeat(64);return {contract:1,release,synthetic:true,expires_at_utc:new Date(Date.now()+60000).toISOString(),services:Object.fromEntries(['graph','tiles','search'].map(s=>[s,base+`v1/sets/${release}/${s}/`]))};}
 const json=(body,status=200,release='a'.repeat(64))=>new Response(JSON.stringify(body),{status,headers:{'X-Maps-Release':release,'X-Maps-Contract':'1'}});
+test('context upgrade refusals retain reload classification without replacing a pin',async()=>{
+ const original=globalThis.fetch;let calls=0;
+ try{for(const status of [409,426]){globalThis.fetch=async()=>{calls++;return json({code:'CLIENT_UPGRADE_REQUIRED'},status);};const client=new ReleaseClient(base);await assert.rejects(client.connect(),/RELEASE_RELOAD_REQUIRED/);assert.equal(client.pin,undefined);}assert.equal(calls,2);}finally{globalThis.fetch=original;}
+});
+test('explicit compiled candidate contract pins versioned context and response identity',async()=>{
+ const original=globalThis.fetch,rows=[],p=context();p.contract=2;for(const k of Object.keys(p.services))p.services[k]=p.services[k].replace('/v1/','/v2/');
+ globalThis.fetch=async(url,init)=>{rows.push(String(url));return rows.length===1?json(p):new Response('{}',{headers:{'X-Maps-Release':p.release,'X-Maps-Contract':'2'}});};
+ try{const c=new ReleaseClient(base,2);assert.equal((await c.connect()).contract,2);await c.fetch('graph','units');assert.ok(rows[0].endsWith('/v2/context'));assert.ok(rows[1].includes('/v2/sets/'));assert.throws(()=>new ReleaseClient(base,3),/INVALID_RELEASE_BASE/);}finally{globalThis.fetch=original;}
+});
 test('release base URL constructor validates protocol, credentials, query, fragment and trailing slash',()=>{
  assert.ok(new ReleaseClient(base));
  for(const bad of ['ftp://maps.example/maps-service/','https://user:pass@maps.example/maps-service/','https://maps.example/maps-service/?query=1','https://maps.example/maps-service/#frag','https://maps.example/maps-service'])

@@ -249,3 +249,37 @@ P01-T003/004/005 negative-procedure receipts now record actual observations, not
 source admission. OpenCity remains reference-only/held. Full source, India,
 quality, exact terms and production gates remain open. Evidence:
 `evidence/acceptance/session/20261027T093122.960964Z/source-negative-114034/report.json`.
+
+
+## 30 October 2026 — bounded actual search-source consistency review
+
+Read owner plan/checklist/validation, existing metadata/terms/receipt/quality and
+OG01 lessons. CP-002/006/018/023/037 apply. No raw input, source manifest, active
+release or admission status was changed. Read-only original PBF/dump/read-model
+hashes and retained extraction/import proof are bound in
+`evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z/source-review/report.json`.
+
+All362,317typed feature identities and declared available geometry/footprints
+were checked;48,045covered point rows independently matched original PBF point,
+name/name-language and address tags. There are6,209source records with house and
+street tags;32deterministically selected structured-address candidates are
+prepared for review. The source/last-good native dump remain unchanged. Runtime
+10.738seconds, measured peak149,602,304bytes under256MiB.
+
+This is consistency review, not surveyed accuracy, source admission or independent
+search-quality judgment. Existing three native forward/lookup canaries do not
+prove all structured-address selection. Cross-state ambiguity, complete source
+quality/terms/authority review and reviewer admission remain exact. No additional
+source download, import, account, upload or production activation occurred.
+
+
+### Native address observations — 30 October 2026
+
+The read-only existing local native index answered64source-derived requests in
+6.630seconds.32exact house/street requests retained22expectedsourceIDs and10empty
+responses;32street-only queries did not return the particular addressID. These
+are unjudged observations, not a recall score or permission to replace an ID.
+The native search source/dump were rehashed after queries and remain unchanged.
+No source/index publication, actual admission, Java operation or original
+procedure closure occurred. Exact responses and expectedIDs:
+`evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z/source-review/native-addresses/report.json`.

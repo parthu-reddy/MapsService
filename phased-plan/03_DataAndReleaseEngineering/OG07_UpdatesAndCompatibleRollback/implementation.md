@@ -2423,3 +2423,453 @@ No source is reparsed, native binary executed by inspection, completion rewritte
 or file removed. Worker locking does not prove runtime-reader drain. Complete
 serving-bundle ownership/shared references/atomic retirement and deployed reserve
 remain open; P13-T026 is not passed. CP006/018/023/033/036/041 apply.
+
+
+## 28 October 2026 — grouped 93-row implementation and test preflight
+
+The exact 93 Maps-side rows are frozen in `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z/maps93-baseline.json`. Implementation is grouped before test extension and one serial shared campaign. CP-001/002/006/008/013/014/018/023/024/036/041 apply; assertion-to-existing-test mapping, selected commands, runtime budget and source/staging limits are in `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z/coverage-runtime-preflight.json`. Existing fixture helpers and exact pinned native outputs are reused. New retirement-action concurrency and source-stream faults have distinct failure boundaries; current source-ID/filter/restore assertions are extended in place. No original acceptance is promoted by source changes or this preflight. Results follow after the shared campaign.
+
+## 28 October 2026 — current grouped engineering results
+
+The exact93queue and assertion-to-existing-suite review remain at `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z`.
+`engineering-summary.json` independently verifies3,828current source/artifact hashes
+with zero drift:100workflow browser cells,20private-overlay cells,26model methods,
+18release native inventories with database/process restart, the existing native
+G1/G2 pool chain and all13CI gates. Campaign
+`evidence/acceptance/maps93/20261028T073833.958572Z/report.json` passes in one serial
+shared verification/fix cycle; the release-only exact-closure refresh is
+`evidence/acceptance/maps93/20261028T075254.344635Z/report.json` (22.060s).
+Pinned browser discovery now freezes complete case identities before execution
+and requires exactly-once passed results with zero retries;3distinct foundation
+regressions pass within shared CI. First failures and corrected fixture attempts
+remain retained. Earlier selective public-map80cells are supporting evidence at
+their original source hashes, not a fresh full current map-suite result.
+
+No original scenario is promoted by these engineering checks:350/507scoped core
+passes,157unfinished; all93Maps rows still need their complete original procedure
+and prerequisites. Java services/config/runtime are unchanged. FullIndia is the
+user's first local objective; source/terrain, explicit national worker resource
+policy and adequate current-disk capacity remain prerequisites. Staging absence
+does not block independent local implementation. See
+`docs/data/LOCAL-INDIA-BUILD.md` for the concrete current-disk candidate, preserved
+source identities and remaining source/resource work. Production-ready staysfalse.
+No whole-unit completion or completion-only lessons file is asserted.
+
+## 29 October 2026 — India inside the feature workspace
+
+User requested India in the existing feature workspace, not only its separate preview. Read owning plans/checklists/validation, W02/W03 prerequisite scope, OG01lessons and CP001/002/006/007/010/012/013/014/018/023/026/033/039. Preflight/assertion mapping: `evidence/P13/country-workspace/20261028T160000.460869Z/preflight.json`. Grouped implementation adds a separately pinned loopback-only country adapter to configured regional startup, explicit public options and safe correlated invalid-request logs. Country default/India-Bengaluru control, full-country camera/coordinates, source-qualified inspection and public-link coverage operands reuse the common workspace. Existing17asset cap, region/native input caps, source admissions and Java remain unchanged. Country canonical detail is explicitly unavailable until its matching index exists; regional service/route/search pins are never represented as country-wide. The country visible-feature list shows first200with total/narrowing disclosure; geometry/tiles remain unchanged.
+
+Extend existing public link, startup config and regional workflow tests; add a distinct country namespace/coverage isolation journey. The first TypeScript filter declaration mismatch is retained; the typed retry passes web/models/affectedGo race. First browser `20261028T162837.030505Z` completed4cases but finalJSONpackaging hit Invalidstringlength. Its parent stays failed, JUnit/screenshots retained. Shared recorder now stores every network JSON by file, preserving bodies/headers/assertions and avoiding inline report duplication. Current `evidence/P13/regional-functional/20261028T163353.962334Z/report.json` passes all8root/subpath Chromium/Firefox journeys with zero skip/flaky/retry. Every observed country tile body matches the independently sealed sorted archive index. Current `evidence/P03/ci-runs/20261028T163913.420950Z/report.json` passes all13gates.
+
+Exact case identities are reconciled in `evidence/P13/country-workspace/20261028T160000.460869Z/case-inventory-reconciliation.json` at unchanged test-source hashes; discovery occurred after this run, so no before-run claim is made. The reusable runner now discovers/verifies the exact inventory before future runs using existing browser_inventory helpers; Python syntax and the same helper/discovery/report mapping are verified without replaying the8unchanged journeys. Current coverage/model/runtime receipts and safe logs are retained.
+
+The single historical preservation `evidence/P13/regional-history/20261028T163339.791683Z/report.json` passes414canonical proofs and rebinds207to exact retained oldbytes in590.128s (592.968s supervisor). This is metadata preservation, not a product replay; do not repeat it for small edits. Source-only reload preserves prior executable/web snapshots and running native graph/search containers. Both8830and8810restored after app closure; primaryworkspace8810is India-enabled, standalone link now reads Featureworkspace. No original procedure/unit is promoted:350/507scoped passes; all93Maps original scenarios/fullnational services remain unfinished. Final integrity and live resource pins are in `evidence/P13/country-workspace/20261028T160000.460869Z/final-checks.json` when present. No completion-only lessons file is due.
+
+
+## 29 October 2026 — local India routing workspace integration
+
+The user directly requested finishing the next priority: connect the already built country graph to the local workspace. This authorizes the local development provider/composition only, without production publication or a new graph build. Read OG14/OG07/OG09 owning plans, checklists, validation and OG01 observed prerequisite lessons; apply CP001/002/006/007/013/018/023/027/028/033/040/041. Existing national graph, basemap/archive, source corpus and Bengaluru/search/postal data remain. Current preflight/source/proof snapshots: `evidence/P09/country-workspace/20261029T034527.204772Z/preflight.json`.
+
+All30,101,478original OSM ways stream to a fixed-width sorted access-policy index (361,217,808bytes; SHA2569a0f10fe3e2aa88a1e48610d4c47f0c2a83b39ab0ff2c5c0c0ea16b8dd4c7382) in419.475s, peak130,383,872bytes. One worker,600second/512MiBoutput limits hold. SourceSHA is verified before/after. NativeTag callback first used the wrong property and a retained tiny fixture failed; corrected owning field k and independent binary mode/precedence/refusal tests pass. Completed-index receipt preservation is now explicit on repeated failed no-clobber attempts. This index is not a geography or road-law admission.
+
+The Go country provider verifies every completed graph byte/manifest, source index ordering, original-source/QA/corpus bindings and serving configuration before startup; live checks retain file/directory identities. Each returned directed edge must exist in the original source index and pass the existing mode/private/conditional/destination guard. Current graph/profile/access pins identify a new immutable development set; regional data/search/postal pinning remains separate. Geographic bounds are an extract envelope and source-way membership, not complete reachable-country coverage. Native directions preserve existing geometry/metrics/walk/cancellation and source controls.
+
+A separate768MiB/oneCPU/read-only loopback native provider runs at8832. First startup correctly refused because the build recipe has service_limits.status.allow_verbose=false; native tiles were present but the required has_tiles status was omitted. A separate serving configuration changes only that status field totrue, and Go requires semantic equality to the original recipe apart from that one flag. Original graph/recipe bytes remain. The retained first lifecycle/candidate failures are separate from the corrected native/candidate passes. No graph rebuild occurred.
+
+The candidate at18810passed all16exact original four-city/four-profile route bounds and wayIDs plus six malformed/stale/unsupported/outside-extract contracts, and regional search. Live8810was then reloaded to that verified composition; Bengaluru native graph remains available for recovery. UI labels now distinguish India development routing from Bengaluru-only search/postal, with static ETA/no timezone/live traffic/complete legality acceptance.
+
+Existing grouped focused Go race, directions/country models, web build and16source model checks pass. Canonical temporary-path refusal was retained and corrected only in the fixture. The first rendered journey retained an old1.29km regional golden while the country graph/recipe selected1.58km; do not promote that old-golden failure or copy the new observed total into it. For the country graph, check independently summed geodesic geometry under the declared local journey envelope and exact graph pin, while retaining the unchanged regional golden and16exact original four-cityway/metric oracles. Exact root browser failures and the native source comparison remain retained. A later country map reconstruction exceeded the generic7secondexpectation without network errors (all33recordedresponses200); use the existing45secondcountry-map readiness budget, preserving route/product deadlines. The initial selective CLI mistakenly let variadic --project consume the filename; corrected --project=chromium-desktop remains a separate pre-browser retry. Final browser/recovery/shared proof gates are recorded below when verified.
+
+Coverage/reuse: extend the existing directions guard/capability and country/regional browser journeys; add only distinct binary-index/hash/path-identity checks. Reuse the exact completed graph/native QA, country archive/full decode and original corpus. No repeated source scan, graph build or unrelated native/browser suite. Full original93 and complete India legality/long-distance/island/quality/admin/timezone/production gates remain open; Java and automatic cleanup startup remain untouched/deferred.
+
+
+The final source/index model inventory passes16methods including receipt-preserving no-clobber. The original country index remains bound to its exact executed producer snapshot, while newer parser-version/no-clobber guards are tiny-fixture verified without rescanning the source. The country Chromium selective journey passes32.402s. The first full matrix then found that the new wording “No live traffic or timezone database.” no longer met the existing truthful disclosure contract “No live traffic.”. Restore that exact sentence and separately disclose the missing timezone database; do not weaken its assertion. This is retained at `evidence/P13/regional-functional/20261029T040355.202226Z`. The combined release now names its India-routing/Bengaluru-data scope. Current full root matrix passes4/4 withzero skips/flakes; final subpath/native recovery/shared checks follow.
+
+
+Final rendered matrix `evidence/P13/regional-functional/20261029T040627.554620Z/report.json` passes8/8cases (4root+4subpath,Chromium+Firefox), zero skips/flakes/automaticretries, in202.992seconds including subpath build/start. It includes actual India tiles, source-backed Mumbai39m route, country/regional display changes, style reconstruction, Bengaliuru search/postal/source details, ordinary route editing/stops, cancellation, failure/retry and exact immutable context.
+
+Actual native country stop/recreate/start passes in12.024s (`evidence/P09/country-workspace/20261029T034527.204772Z/native-recovery/report.json`): no fresh context or route during the outage and no regional routing fallback; existing pinned search remains available; the same country pin, distance and directed walk recover without app reload or graph rebuild. Serving config writes now preserve identical bytes/mtime, so a native restart does not invalidate the sealed input identity. Native peak before stop426,078,208bytes (406.34MiB), all memory max/OOM counters zero under768MiB. Temporary18810verification app is retired; live8810andstandalone8830remain. Shared CI and final recorded-evidence preservation follow; full country legality/coverage and original93acceptance remain open.
+
+
+## 29 October 2026 — user-observed Delhi–Bengaluru gap addressed
+
+During integration the user correctly noted that PIN/place search and intercity routing did not yet match Bengaluru. Answered that search/postal stay regional and inspected their actual route failure. The composed route failed at the regional3-secondnativeheader/64KiBpayload/1000vertex limits. Direct native route is2148.085km,119,298bytes and16,788vertices. The first long-route probe then caused a confirmed768MiBOOM(exit137); preserve its Docker/native diagnostics and restore the owned provider. First local smoke/browser passes did not establish this long-route envelope and are not promoted.
+
+Country-only limits now allow32,000vertices,2MiBnative/coordinator/client responses and18secondroute budget (12secondheader,22secondUI). Existing regional limits and coordinator2MiBmaximum remain unchanged. Long traces are verified in continuous100km/2000vertex chunks, with boundary-edge fragments merged before whole-leg source checks. Native re-clipping produced an observed one-microdegree/0.111metre endpoint rounding difference in two chunks. Permit at most one1e-6degreequantum and0.16m only at country chunk endpoints; every interior remains exact, and the original route geometry is unchanged. Independent boundary/overflow/default-regional/protobuf hard-rule tests pass. Source-denied edges may be retried under native hard exclusions at most3times/64edges; every returned path still passes the original-source postcondition. An unresolved/unknown/denied path never becomes a display route.
+
+The earlier country index copied the regional any-conditional rule and incorrectly made hgv/motorcycle-only conditionals veto cars. Refine only all452flaggedways from the same originalPBF using nativeIDfilters; preserve the originalv1index and exactproducer. The source-backed mode relevance/override fixture preserves genericaccess:conditional and private/destination denial, adds relevant one-way and truck-size conditionals, and leaves unrelated motorbike/truck restrictions out of car decisions.408recordschange, in11.014s, output361,217,808bytes/SHAeae9fb58f789b8bcf805e41fd26efed795d0d471249f47bd8f31473ea9c3c23e. This is a source-policy correction, not acceptance of unknown time conditions or countryroadlaw.17source/indexmodels pass.
+
+A separate serving-only memory correction lowers four reserved-label capacities to100,000 and enables clear_reserved_memory. Exact semantic comparison permits only those memory fields and verbose status; every graph/build/cost/access input remains unchanged. Runtime cap1536MiB/oneCPU, read-onlygraph, within the existing8GiBDockerVM. Source/access/long-route-budget semantics now identify a distinct profile gate.
+
+The exact public-source Delhi stop(77.21561026,28.62951652) to Bengaluru road stop(77.5857517,12.9235041) passes the composed candidate:2,172,322metres,17,303geometryvertices,4,160source-checkededges,1.086s warm. The initially requested city-center coordinates still refuse rather than traversing source-denied roads; no route is forced. Native/current metadata and controls remain bounded. PIN/place search still has no national index and remains the next separate priority. The final existing browser journey now fills these stops through ordinary controls and requires the route summary plus visible route pixels; current root4/4passes with no skips/flakes. Final subpath/shared/evidence gates follow.
+
+First sharedCI `evidence/P03/ci-runs/20261029T041051.540379Z` passed12of13commands but the unchanged areas abuse vertex/length=false request hit its5secondclientdeadline during the parallel all-package race run. Keep that failure; do not relax its request deadline or assertion. The final fresh CI usesGOMAXPROCS=2 to bound compiler/package concurrency after native/browser work, with the same gates/assertions. No unrelated feature source is changed.
+
+
+Final current integration gates pass:13sharedCIcommands at `evidence/P03/ci-runs/20261029T044258.589079Z/report.json`; all8rendered root/subpathChromium/Firefoxcases at `evidence/P13/regional-functional/20261029T043748.723842Z/report.json` including an independently asserted visible2,172.32kmDelhi–Bengaluru route. Final liveAPI verifies16exactfour-citysourcecases, sixnegativecontracts andinterstate17,303vertices/4,160edges/2,295independently source-allowedways with geometric length consistency. Current memory-correctednative stop/recreate/start recovers the samepin/route withoutappreload; regional search remains available duringtheoutage. Exact currentresult `evidence/P09/country-workspace/20261029T034527.204772Z/result.json`. Historical source/proof preservation andfinalmetadata integrity follow onceafterallgroupedcodechanges. Original93/statuscounts/productionacceptance remain unchanged.
+
+
+## 29 October 2026 — remaining native collector source review
+
+Read owning plan/checklist/validation, exact P13-W06 dependencies, OG01 lessons and CP-006/017/018/023/033/036/041. Current implementation boundaries and exact source hashes are recorded at `evidence/acceptance/maps93/inspector-gap-20261029T120527.231480Z/native-gc-source-review.json`. Local drain/retirement and scoped saved-reference inventory are implemented; external engine URLs still have independently managed lifecycle, so adapter close cannot establish physical engine shutdown. Complete managed ownership/durable native reader leases, full physical reference accounting and effective storage/partial-removal handling remain agent implementation work. The payload-cache collector and inspection-only CLI cannot safely substitute for this work. No deletion or new GC acceptance is claimed, and no additional human approval is requested for the inspection.
+
+
+## 29 October 2026 — configured regional roles and actual operator-private inputs
+
+Read owner plan/checklist/validation, exact P13-W06 dependencies, OG01 lessons and CP-001/002/006/007/017/018/023/033/036/041. Coverage/reuse/runtime preflight: `evidence/P13/native-retention-config/20261029T123447.102595Z/preflight.json`. Reuse existing walker/shared-path/private/capacity fixtures; a separate regional-configuration method isolates the distinct optional component contract, and a separate CLI private-input method verifies the distinct actual operator connection boundary. No browser code or application route changes; no repeated browser matrix.
+
+The inventory now represents every configured regional/country/places/postal file role, retaining strict single-file source roles and shared references. The actual operator DSN can differ from the serving DSN; source review found it was absent from the previous private-file exclusions. The exact previous main/retention call-path overlay fails the new owned-listener preflight contract. Corrected overlap refuses at native_private_files before native hashing and before any connection, with safe structured operation/stage/run/duration/class fields. No actual live credential hashing/exposure is observed or claimed. Explicit/ambient indirect service settings also refuse, with current assertions.
+
+Focused race checks pass; all18native release inventories and database/process restart pass in25.50seconds.14sharedCIgates pass. The later service-file test assertions require only current CLI race/vet/integration compile; retained old test bytes and unchanged production/native CLI byte equality justify unaffected reuse. All current source/artifact hashes are independently checked at `evidence/P13/native-retention-config/20261029T123447.102595Z/bound-current-proof.json`. Full actual country config remains an observed capacity refusal after39,304,783bytes, under unchanged4096file/256MiB/6second limits; no cap is raised and no complete country inventory or P13-T026 pass is claimed.
+
+An attempted help query supplied --help to the existing release runner, which has no argument parser and ignored the token. Its already planned18case gate ran successfully once; retain the exact command and do not replay it merely to relabel the flag. CP-018 prevention is updated. All owned native resources are removed by their runner; only the active maps/providers and proof-needed inputs remain. The duplicate current CLI comparison binary was removed after verified byte equality.
+
+
+## Cooperating physical readers and owned foreground-child drain — 29 October 2026
+
+Applicable pitfalls: CP-001/002/006/007/013/017/018/023/033/036/041. Read the owning plan, validation, checklist, exact P13-W03/W06 dependencies, prior configured inventory/retirement/saved-reference records and OG01 completed lessons before changes. Full W06/source/operator/deployed prerequisites remain open. Coverage/runtime mapping and original source hashes: `evidence/P13/native-reader-leases/20261029T135111.547950Z/preflight.json`. Existing retirement tests are extended for failed/cancelled drain, retry and once-only Close; distinct filesystem/process contracts live in nativelease tests. No browser assertion changes.
+
+Implemented an unmounted nativelease boundary: canonical single physical file shared flocks, strict separate private control marker/permissions, durable pre-action fence and permanent successful-retirement tombstone. Same physical path shares a fence across Store/process handles; hardlinks/symlinks/corrupt or empty state refuse. A duplicated descriptor remains locked after parent Lease.Close, without explicit LOCK_UN. An actual parent kill leaves its surviving child lease busy; actual action-process kill leaves the synced fence and explicit retry succeeds. No payload is removed. Trusted immutable inputs/local flock/cooperating reader obligations are explicit.
+
+Trusted fixed foreground-child Start holds at most64file leases and passes duplicated fd3up descriptors. Stop sends TERM only to its exact os.Process, waits for reap and retains leases until Wait; context expiry (maximum30seconds) kills that child and refuses success. Uncooperative/daemonized/container engines and arbitrary external URLs remain unowned. No PID adoption, discovery or process-group signalling. Safe finite logs classify start/exit/drain/action/context/integrity failures without file paths/arguments/native errors. The pool's optional Backend.Drain must succeed before Close and retirement action. A failed/cancelled drain retains the local warm tombstone; explicit retry re-drains, and legacy Close runs once only after all drains.
+
+First focused run failed in2.462s: strict canonical command guard refused the owned Go test executable through macOS's temporary alias. Retain focused-first/report.json and exact failed sources; canonicalize only that owned fixture executable. Selective affected retry passes in3.571s. Actual tiny G1/G2/shared-file subprocess integration proves G1drain before action, G2/shared readers remain busy and all bytes unchanged. A deliberate drain-disabled overlay fails the owning contract; drain-control-verification.json verifies the expected first diagnostic rather than labelling the failed test as a product pass.
+
+All14sharedCIgates pass at evidence/P03/ci-runs/20261029T135843.289078Z/report.json (107.662s). A later test-only teardown improvement explicitly reaps a readiness/assertion-failed helper. Current nativelease race3.156s, vet0.167s and integration compile0.883s pass; ci-current-binding.json rehashes the unchangedCIclosure and retains the exact pre-teardown source. No unchanged browser/native engine suite repeated. Actual engine compatibility and configured host activation remain to implement/verify. Current public serving/externally launched engines are unchanged.
+
+P13-T026 remains partial; counts stay351/507scoped,12/168deliverycomplete and92Maps unfinished. Complete physical/source/shared/saved/session references, actual engine supervision, effective host/container reserve and policy-fenced physical collector remain open. No new human input, deletion authority, national budget change, whole-unit lessons or production readiness is inferred. Current queue and next action are in `evidence/P13/native-reader-leases/20261029T135111.547950Z/HANDOFF.md`.
+
+
+### Actual pinned foreground-engine follow-up —29October2026
+
+After the user requested continuation, inspected existing native.py/actual tinyG1/G2fixture and current routinggraph/native source. `actual-native-preflight.json` maps the distinct actual-engine gap to inherited descriptors, real source route and exact child/lister shutdown. Added one integration test plus --reader-leases selection in the existing runner; no existing graph-chain assertion removed or repeated. Reuse original8tinyG1files and pinned Valhalla image, unchanged hashes/config. One512MiB/oneCPU/no-network/read-only container suffices.
+
+First actual run142711fails after all8descriptor/route checks because an unrelated5sfixtureStopdeadline conflicts with original28sdrain+1sshutdown. Failure/compiledbinary/logs retained, exact owned container cleaned and7preexistingIDs unchanged. Correction documented before retry at native-drain-budget-correction.json: use existing30sAPIcap under40stest/45sprocess/55srunner bounds. No product/native recipe change. Actual retry142807passes in31.313swrapper/28.28stest, with8actual inheritedFds/1,735mroute/28.129sTERM→reap, listener absent, exclusive post-drain fences and all original bytes unchanged. Successful disposable compiled binary removed after exact hash comparison; no graph/evidence/source removal.
+
+Current proof evidence/P13/native-engine-readers/20261029T142807.489305Z/report.json. Tagged nativeleasevet3.356s/integrationcompile2.656s and optional runnerhelp/unknown no-side-effect checks pass. Existing14CIgates and exact-current nativelease race remain bound in ci-current-binding.json; all normal product sources unchanged since thatCIrun. Other native engines, host/container ownership/adoption, configured8810activation/full references/collector/reserve/deployed gates remain unfinished. P13-T026counts unchanged.
+
+
+## 29 October 2026 — bounded operator drain and live publication guard (in progress)
+
+Read OG07 plan/checklist/validation, exact P13-W03 prerequisites, OG01 completed lessons, automation preflight and relevant CP-001/002/005/006/007/017/018/023/033/036 source/evidence. Preflight and before-edit snapshots: `evidence/P13/operator-drain/20261029T145255.724040Z/preflight.json`. Existing pool tests own cancellation/failed actions/physical readers/Warm races; existing retention fixture owns the durable journal and publication lock. Extend them for independent operator deadlines, guard-context propagation, synchronous post-drain checks, final-guard failure tombstones, a 28-second live callback, actual publisher blocking beyond 20seconds and exact owned connection termination. A separate guard helper is needed for live transaction health; no browser assertions change.
+
+Planned serial checks: focused release/pool/nativelease race (~5seconds), existing18-inventory release/restart fixture with one28-second callback (~65–100seconds),14shared CI gates (~108seconds), exact-byte history and metadata/contracts/environment checks. Retain first failures and selective retries; unchanged rendered/actual Valhalla proofs keep their original scope. No source/production/whole-unit or P13-T026 promotion, provider adoption, import or deletion.
+
+### Native verification and implementation
+
+`WhileRetirableGuard` uses a separate40-second operator bound,6-second eligibility acquisition, one unchanged publication-lock transaction,100msheartbeat and serialized1secondconnection checkpoints. The callback receives the live cancellation context and checkpoint. Pool retirement keeps public sync/request deadlines unchanged; it checks the fence after reader drain, before adapter close/action and after action, and keeps the local running/tombstone fence until final durable guard success. Failed final checks require explicit retry. Checkpoints do not make filesystem effects atomic with lock loss; complete physical/reference/policy fences remain prerequisite to collection. Legacy short `WhileRetirable` compatibility callers stay separate. No endpoint, scheduler, configured engine adoption or physical collector is added.
+
+Focused release/pool/nativelease race passes in6.080seconds at focused-first/report.json beside this work. The pre-change pool overlay fails with the expected independent deadline diagnostic in1.464seconds; old-pool-control/report.json labels it as a negative control. Existing native procedure passes18required inventories plus its existing extra admitted-lookup case and real database/process restart: `evidence/P13/releases-native/20261029T145843.949781Z/report.json`, total47.380seconds. A28.003secondcallback retains the exact connection's publisher row lock beyond20seconds; actual termination cancels the callback in0.106seconds, synchronous checkpoint denies effects, the parent remains usable and a fresh explicit transaction retries. Active/cancelled refusal and exact eight-field redacted diagnostics pass. All7preexistingcontainers survive; creating runner removes both exact-hash successful executables after owned teardown and preserves failed outputs.
+
+First attempts remain:145634compile helper assumed Config on access.Beginner, corrected using the existing DSN helper;145726passed behavior before its telemetry oracle incorrectly required a ninth field copied from a collector. Correct the oracle to eight explicit allowed keys; retain both failures in retained-failures.json. No product deadline or diagnostic privacy requirement was weakened. SharedCI and final metadata checks follow separately.
+
+All14shared CI gates pass: `evidence/P03/ci-runs/20261029T145954.132049Z/report.json` in63.447seconds. Current CI/native input closures match every declared byte after the run. No unchanged browser or actual native-engine workload repeated. Completion summary `evidence/P13/operator-drain/20261029T145255.724040Z/completion-summary.json` binds the current source/native/CI results and retained failures. The next unit is explicit configured host ownership; full physical/reference/collector/reserve and deployed gates remain open. Counts stay351/507scoped,12/168deliverycomplete,156unfinished=92Maps+61Java+3parkedlanguage.
+
+### Final cleanup order and historical integrity
+
+Historical exact-byte preservation passes415canonical proofs with69updated paths at evidence/P13/regional-history/20261029T150156.871764Z/report.json. Prior runs measured~491secondsacross~582kfiles; the initial preflight undercounted this history cost. runtime-preflight-correction.json records the corrected estimate; native47.380seconds/CI63.447secondswere already complete.
+
+An isolated old-finalizer control found successful scratch cleanup preceded final input-closure validation. Move closure validation before cleanup, retain partial removal receipts and finite correlated duration/stage/cause. Current three-case isolated finalizer checks pass: success removes both exact-hash executables; changed input or binary preserves both; safe cleanup diagnostics pass. No native suite repeats for this runner-only continuation. runner-continuation-binding.json binds the exact original native runner snapshot, unchanged current Go/native/product inputs and all currentCIinputs to current runner-cleanup-verification.json. The full native/restart result belongs to its recorded runner bytes.
+
+Final integrity first attempt: coverage and plan pass; execution validator exceeds the240secondharness bound and is retained as exit124 in final-checks/report.json. The final print also attempted relative_to on an already-relative report path after writing the failure receipt; correction affects only the evidence harness. Retry only execution with900secondallowance and run unexecuted contracts/environment/whitespace independently. Do not repeat native/browser/CI/coverage/plan. The timeout is an incomplete integrity check, not a product failure or pass.
+
+Final integrity now passes at `evidence/P13/operator-drain/20261029T145255.724040Z/final-integrity.json`: initial coverage/plan retained, execution-only retry207.775secondspasses after the first240secondtimeout, contracts16/16, doctor/repository/whitespace pass. Current execution reports689613hashrequests/129484unique versions. No accepted work/scenario status or original document changed. Next-host read-only preflight preserves the tested same-Linux-process/filesystem boundary; cross-VM/external-container FD ownership remains unverified. All full host/reference/collector/reserve and P13-T026 gates remain open.
+
+
+## P13-W03 explicit managed graph host —29October2026
+
+Preflight: `evidence/P13/managed-native-host/20261029T153010.853571Z/preflight.json`. Before edits, reviewed OG07 plan/checklist/validation, exact P13-W03 dependencies, the current handoff, nativelease process/reader tests, startup configuration/inventory tests and existing external-provider composition tests. No complete OG06/OG07 prerequisite lessons file exists; no whole-unit lesson is created. Applicable CP-006/007/018/023/028/033/036/041. Existing raw-reader and external-provider product proofs retain their scopes. New distinct assertions are explicit managed config/pins, exact Linux child socket ownership and configured host lifecycle; strict config tests and existing native-reader runner are extended, with a separately selected native test. No browser contract/assets change, so no new rendered run is planned.
+
+Implementation: optional engineering-only managed_graph v1 selects one fixed foreground Valhalla argv on sealed /data. It refuses retained sets, analysis workers, regional/production mode and external endpoints. Exact release-set/graph/executable pins, complete bounded graph files with native leases, second graph verification under guards, no inherited arbitrary environment, live native canary and exact Linux socket inode/child-FD ownership precede use. Host shutdown fences new requests, waits for exact child reap before close, reports failure and preserves handles for explicit retry. The compiled maps-release drains HTTP before bounded native shutdown and exits nonzero on drain failure. The graph backend receives the same drain callback; no collector or external provider adoption is activated.
+
+Verification preflight: focused three-package race selection about30s, one512MiB/oneCPU/pids128 owned no-network Linux fixture about100s, shared14-gate CI about70s. One historical byte preservation about470s and final execution up to240s are required because startup/native dependency sources occur in canonical proofs. All first failures, input/toolchain/artifact hashes and exact commands are retained. Broader native database/browser suites are reused only in their original scopes, never as new managed product acceptance.
+
+First native attempt `evidence/P13/managed-engine-host/20261029T154224.592360Z/report.json` failed before readiness with native child exit. Independent pinned-image ldd checks in the current preflight directory observe libprime_server.so.0 missing from the isolated environment, and zero missing libraries with fixed LD_LIBRARY_PATH=/usr/local/lib. The recipe adds only this pinned library path. Original first-failure bytes remain; no image/toolchain/source-resource limit changes. Selective native retry follows.
+
+The selective native retry passes in28.62s: `evidence/P13/managed-engine-host/20261029T154333.859992Z/report.json`. All8physical files stay busy while native runs;1735mroute and owned socket pass, normal native drain28.098s, exact same-config restart and cancelled-drain refusal/explicit reap retry pass. Zero input bytes change; owner-checked container teardown and verified successful binary retirement complete. Separate structured-log check validates every failure operation/stage/generated correlation/duration/cause and absence of paths/release IDs/raw native errors. First focused race selection passed before final guard/library/log wiring; required shared CI verifies final ordinary sources. Full composed managed-host late-abort/publication acceptance remains explicitly unfinished; no new original scenario or production pass.
+
+Final ordinary sources pass all14sharedCIgates at `evidence/P03/ci-runs/20261029T154527.556295Z/report.json` in104.131s;590input versions are checked against current files. Native285input versions are also exact-current; no passing native application test is replayed just for metadata. Current summary: `evidence/P13/managed-native-host/20261029T153010.853571Z/completion-summary.json`. Canonical preservation/final metadata follow once after the grouped edits.
+
+Live ownership review found a CP-027 recurrence before final acceptance: the first configured graph passed the URL-based lease.Check directly to releasegraph after a startup-only child-socket check. No external listener takeover is claimed observed. `live-guard-preflight.json` beside the current summary records the source review and affected selection. The final guard checks the exact live child socket before and after every typed native proof; existing releasegraph buffering/final proof keeps successful data withheld on child exit. The same native lifecycle test stops/reaps the real child inside a successful proof callback and verifies a later successful callback is refused without invocation. Only that affected native selection and the current14sharedCIgates rerun; earlier passes/first library failure remain separate.
+
+Initial historical preservation passes at `evidence/P13/regional-history/20261029T154814.831842Z/report.json`:415canonicalproofs/137changed references, actual measured runtime in that report. The subsequent live-guard delta touches sources already removed from historical current-path closures; final execution validation verifies the full closure instead of repeating unchanged history/application tests.
+
+The second shared run `evidence/P03/ci-runs/20261029T155732.914758Z/report.json` retains one existing operator-deadline subcase failure: after_close observed public context remaining -1.313ms. Source review shows its deadline was created correctly but caller scheduling outlived the20msfixture. The existing test now compares the absolute deadline against measured Acquire entry/return plus the unchanged20ms; production deadlines,60msdrain, all fault/retry assertions and40secondoperator bounds are unchanged. CP-008 is extended. Shutdown-fenced HTTP requests also emit generated response/log correlation, fixed stage/cause and duration, verified in the existing host failure test.
+
+A narrow late-source preservation scan snapshots415canonical manifests and finds zero direct edges to the changed retirement fixture; earlier startup/config/owner edges already resolve original retained snapshots. It preserves the exact before-test bytes and reports scope explicitly at `late-source-preservation/report.json` beside the current summary. Required final full execution hashing remains mandatory; no assertion or input hashing is dropped. Actual same-native selection after the final log/test changes passes at `evidence/P13/managed-engine-host/20261029T160136.890370Z/report.json`.
+
+Final native selection `evidence/P13/managed-engine-host/20261029T160136.890370Z/report.json` passes all lifecycle/live-child assertions; drain 28.104s. Final current shared CI `evidence/P03/ci-runs/20261029T160254.494569Z/report.json` passes all14gates in 123.49s. All285native and590CIinput versions match current files. Shutdown refusal diagnostics are separately checked for correlation/stage/cause/privacy. Current summary and next composed-host topology review remain beside the handoff. Final full metadata/contract/environment validation follows; scenario/package statuses and original sources remain unchanged.
+
+
+## P13-W03 composed managed host —29October2026
+
+Preflight: `evidence/P13/managed-composed-host/20261029T163959.306952Z/preflight.json`. Read OG07 plan/checklist/validation, phased-plan ownership, exact tracker dependencies P13-W01/P09-W01/P06-W06, OG01 observed lessons, automation preflight, current managed-host handoff and source. Applicable CP-001/002/006/007/017/018/023/028/033/036/041. No complete OG06/OG07 unit lesson exists. Existing native composition owns actual certificate/map/search/postal setup; existing startup owns durable synthetic registration/review/publication and external-provider browser/restart coverage. Share durable publication setup and add a distinct selected compiled-process managed lifetime helper. No browser assertion or product source changes are planned.
+
+The Valhalla image will own maps-release and its child, sharing only a labelled owned PostgreSQL socket volume and the owned search network namespace. This preserves fixed loopback search/Unix DB contracts without remote DSN exposure, extra privileges or adopting an external process. The isolated root search-probe role inherits existing www-data read grants; application DB uses www-data. Existing source snapshots/images/corpus are verified and reused; no native source import/build. Selection: one `python3 scripts/releasecomposition/probe.py --managed-startup` (~200seconds plus compile/setup), all14sharedCIgates (~125seconds), one exact historical preservation (~470seconds), final execution (~200seconds)/plan/contracts/doctor. Preserve first compile-cache environment refusal and helper extraction compile failures separately; no global cache permission change. Every actual28second native drain keeps its original recipe. Full P13-T026/reference/reserve/collector/retained/multi-engine/production and scenario counts stay open.
+
+First runner preflight `evidence/P13/release-composition-runs/20261029T164247.985132Z/report.json` refused before native setup because the old successful disposable maps-graph executable had already been retired. Rebuild only the current pinned Go supervisor for the selected managed run and record its full source/artifact identity; immutable retained graph/corpus/search/tile inputs remain hash checked and are not rebuilt/imported. No old runtime hash is relabelled current.
+
+First native composition `evidence/P13/release-composition-runs/20261029T164324.105880Z/report.json` retains actual passing late-web and signal-cancel aborts (33.769/33.595seconds), each with released physical leases/unchanged publication, then a process-oracle failure. The Go child was attached to another OS thread: `/proc/<pid>/task/<main>/children` alone cannot enumerate all process children. Aggregate all task children, require one exact executable, and now independently capture/reap that child on both aborts as well. Tighten structured-log value types and add complete compiled command source closure/preexisting-container preservation and success-only exact executable cleanup before the next grouped native run. Full composed rerun is justified by the new abort child identities and changed shared lifecycle oracle; failed outputs remain.
+
+Current native full composition passes in 170.649 seconds: `evidence/P13/release-composition-runs/20261029T164706.998205Z/report.json`. Four compiled-process lifetimes cover late-web refusal (35.007seconds), SIGTERM at the actual map-readiness barrier (33.693seconds), normal serving/drain and exact same-config restart (28.933/28.980second shutdowns). All 12 G4 physical files are independently exclusive-locked only after exact child reap; every hash and durable publication stays identical. Current source closure includes both compiled commands; all322inputs match. Actual graph/profile certificate, tile/assets, restored native search and postal adapters warm; product context/capability/search/geometry reads pass after both starts. The web fixture is intentionally minimal static HTML; no new rendered journey is claimed. Seven pre-existing containers preserved; all 4 owned containers, network and socket volume removed; three successful hash-verified executables retired after full input validation. Three isolated cleanup cases preserve failed/changed builds. Current 14-gate sharedCI follows; full retained/multi-engine/reference/reserve/collector/P13-T026 gates remain open.
+
+All14sharedCIgates pass at `evidence/P03/ci-runs/20261029T165056.870372Z/report.json` in110.418seconds; all591CIinputs are exact-current. Final preservation uses the prior successful full integrity checkpoint plus exact before-edit snapshots to update only changed logical source/canonical-parent edges. One full final execution SHA/stability validation remains mandatory; an additional identical prospective full hash walk would duplicate that work (~470seconds). No unique input hash/assertion/status/original/acceptance gate is dropped.
+
+Final integrity passes at `evidence/P13/managed-composed-host/20261029T163959.306952Z/final-checks/report.json`: plan/coverage,16contract tests, doctor/repository/whitespace and the full execution SHA/stability audit (145.561seconds). Narrow exact preservation scanned415canonical proofs and updated171changed logical-source/parent closures in4.246seconds before the full audit. All75package/354recordedscenario statuses and both original documents are exact. Current native322/CI591input closures remain exact after closure; current8810liveness is recorded separately, without a new product claim. Next-source topology constraints are `evidence/P13/managed-composed-host/20261029T163959.306952Z/next-extension-preflight.json`; fixed sealed /data/tiles/port8002 cannot simply be duplicated for retained engines. Full collector/reference/reserve/source/deployed/Java gates and351/507counts remain unchanged.
+
+
+## Retained managed runtime isolation preflight — 29 October 2026
+
+Read owning OG07 plan/checklist/validation/current implementation, exact P13-W03 dependencies, current handoff/topology preflight, OG01 observed lessons, automation and telemetry. Applicable CP-001/002/006/007/017/018/023/028/033/036/041. Assertion-to-existing coverage and bounded run selection are frozen at `evidence/P13/managed-retained-host/20261029T170326.823641Z/preflight.json`. Add explicit v2 runtime-file pins and allow only graph-path/listener/IPC relocation of the sealed recipe; retain v1 refusals and original graph hashes. Retained entries share the physical lease store, have distinct bounded ports and independently bind release identities. Concurrent host drain must retain the existing 40 second bound. Separate native G1/G2 process-isolation selection is justified because existing external-engine pool and single-child tests cannot observe this ownership topology. No source import/build, external provider adoption, analysis management, deletion, Java or original scenario promotion.
+
+First focused compile rejected an int passed to the uint16 listener contract; no product test executed at that failed compile. Corrected bounded conversion; releasestartup race passes, and unchanged nativelease/releasepool races also passed separately. First distinct G1/G2 native proof passes at `evidence/P13/managed-retained-engine-host/20261029T170741.035775Z/report.json`: 19 physical files, independent source routes, old-only drain 28.108s, simultaneous drain 28.091s, same-runtime restart and immutable bytes. Later review found the v2 primary would otherwise be skipped after selecting a retained active bundle; add explicit primary warming and refuse a shadowing retained primary key. Expanded the existing compiled composition to two children, unpublished-candidate refusal, durable publication switch, old/current graph reads and reconstruction from the same config. Expected ~180s, same fixture budgets and prior assertions; no browser replay. Earlier G1/G2 proof remains at its exact original input hashes until final current refresh.
+
+Compiled current two-engine composition passes: `evidence/P13/release-composition-runs/20261029T171117.499006Z/report.json` in192.664seconds (native165.122s). Real DB/map/assets/search/postal providers warm before the two-child late-web abort; signal cancellation at the tile barrier reaps the first child. A prewarmed candidate refuses before publication; durable switch permits both exact prior/current URLs, and the same configuration reconstructs both engines after restart through the explicit primary identity. Both15file physical/executable/runtime closures and unchanged post-operation publication are independently checked after all lifetimes. Normal concurrent drains28.126/28.128s; exact all-thread child inventory/reap and endpoint absence pass. Seven pre-existing containers preserved; owned fixture resources and three verified successful executables cleaned. Minimal static HTML remains native integration only. No source/admission/original scenario or deletion acceptance is promoted.
+
+Final exact-current distinct G1/G2 native refresh passes in60.353s at `evidence/P13/managed-retained-engine-host/20261029T171449.172513Z/report.json`:19physical files, isolated28.074s/parallel28.107sdrain and no automatic retries. Current v1 regression passes in31.499s at `evidence/P13/managed-engine-host/20261029T171549.693758Z/report.json`, retaining8graph files and28.101snormal drain, cancellation refusal/reap retry and dead-child denial. Both owned containers and verified executables removed. Current composed324/distinct296/v1 288source inputs match; all7pre-existing containers remain. Shared14gateCI and final integrity follow.
+
+All14current sharedCIgates pass at `evidence/P03/ci-runs/20261029T171639.299496Z/report.json` (112.787scommand time). Exact-current input/artifact binding is retained in `evidence/P13/managed-retained-host/20261029T170326.823641Z/current-proof-binding.json`. The idle cleanup audit initially refused process inventory inside the sandbox and deleted nothing; retain that refusal separately from the process-authorized read-only retry. No indiscriminate warm-cache removal is requested. Final closure preserves only changed historical source/parent edges from exact before-edit snapshots before one mandatory complete execution SHA/stability audit.
+
+Final plan/coverage/contracts/doctor/repository/whitespace and complete execution SHA/stability validation pass at `evidence/P13/managed-retained-host/20261029T170326.823641Z/final-checks/report.json`; full execution audit147.151s,129,972unique file versions/690,589hash requests. All75package/354recorded scenario statuses and both original documents are preserved. The415canonical proofs needed no further old-edge moves because earlier continuations already bound their source snapshots; first compile command/diagnostics remain with an explicit missing transient full-source-snapshot limitation. The separate idle process-authorized read-only audit passes in85.760s; no Docker proposals and no deletion; retain warm caches and optional dependency proposals. Current free-space observation50,827,128,832bytes. Final checkpoint `evidence/P13/managed-retained-host/20261029T170326.823641Z/HANDOFF.md`; counts351/507,12/168delivery complete and156unfinished remain unchanged. No physical collector/deletion, new original scenario, Java, national import/build, whole-unit lesson or production claim.
+
+The final supporting-receipt helper initially refused a relative cleanup path against the absolute workspace; the refusal is retained in `evidence/P13/managed-retained-host/20261029T170326.823641Z/receipt-helper-first-failure.json`. Resolve that receipt against the workspace and independently verify all7supporting hashes. This metadata repair changes no product code or executed test scope; CP-006 records the prevention rule.
+
+
+## Acceptance-status reconciliation —29October2026
+
+User asked why scoped acceptance stays351/507. Reviewed the original P13-T026 procedure and current owner/checklist/ledger/native summary. CP-006/007/018/037 apply. The latest checkpoint pointer had been updated without reconciling the existing P13-T026 row and an older unchecked prerequisite: they still listed composed managed startup and retained engines as unfinished. Correct the row/component record and checklist from the verified tiny-native evidence; retain the old ledger/checklist bytes and historical queue. Current remaining projection: `evidence/acceptance/maps93/acceptance-status-review/20261029T173037.030381Z/remaining-92-actions.json`. P13-T026 still lacks the original combined dry-run/actual collector cutoff/rollback procedure, complete references and effective capacity; keep its status partial and every acceptance count unchanged. This is metadata reconciliation: no new product tests/assertions or runtime rerun is justified. Receipt: `evidence/acceptance/maps93/acceptance-status-review/20261029T173037.030381Z/report.json`. Future batches should name original acceptance rows and their closure conditions, with completed components and actual blockers shown separately.
+
+
+## User-required acceptance batch correction —29October2026
+
+The user instructed fixing batching that ended at prerequisite engineering checkpoints. Read the owning OG07 plan/checklist/validation/original P13-T026 and latest source/progress receipts, shared pitfalls and automation; CP-006/007/018/037 apply. Coverage/runtime review is retained at `evidence/planning/acceptance-batching/20261029T173816.474225Z/preflight.json`. Persist original-procedure delivery rules in root AGENTS.md and automation, add a read-only acceptance preflight/finish guard reusing the existing canonical manifest auditor, and wire delivery intent into the existing Maps93 runner. The runner now requires an explicit affected suite selection or a justified full campaign, preserving existing frozen93row engineering scope and all owner-suite boundaries. Nine distinct foundation cases cover lost criteria/dependencies, false CI/component completion, inconsistent counts, missing/corrupt evidence, actual manifest completion, blocked/unfinished state and explicit runner scope. No product/native/browser behavior or acceptance definition is changed.
+
+`execution/CURRENT-BATCH.json` keeps the complete P13-T026 procedure active: physical/source/shared/saved/session/in-flight references, effective host/container capacity, policy-bound collector, and the combined original dry-run/actual cutoff/rollback/data-protection/capacity procedure. It binds the exact original procedure and dependency edges to the frozen delivery ledger. Green component gates cannot finish it. No original count/status is promoted by this workflow fix. Verification is the targeted/new and complete lightweight foundation suite, current preflight, expected exit2 on unfinished completion, affected canonical evidence closure and plan/contracts/repository checks; no unchanged heavy suite is rerun.
+
+
+## P13-T026 full-procedure collector batch —30October2026
+
+The active batch remains the complete original retention/GC procedure. Read owners/dependencies/prerequisite lessons/shared pitfalls/automation and current physical/ref/retirement source. CP-001/002/006/007/017/018/023/024/033/036/037/041 apply. Exact source/coverage/risk/runtime preflight: `evidence/P13/physical-collector/20261029T211824.486562Z/preflight.json`. Durable publication-lock checkpoints alone cannot make deletion atomic with connection loss: reserve permanent retirement in the database before physical effects, refuse re-publication and future references to the retired native graph, and keep physical fences through deletion/retry. Add a forward schema migration; retain prior migrations/bytes. Implement all remaining reference, effective-capacity and policy-bound collector pieces before one shared native/CI verification. Tiny owned copies only; no current map/source/Java/deployment activation or deletion authority is inferred.
+
+Grouped physical-collector implementation adds forward migration30: immutable native set/graph retirement, publication/readmission/new-saved-reference denial, and a one-connection operator projection of all release/saved/native identities before durable commit. Physical effects follow committed retirement under whole-selection durable file fences; no new source/runtime activates. Owned catalog verifies actual sealed graph IDs, complete graph file lists and runtime graph-directory ownership, retains generic/source objects, and rejects unknown root content/links/mounts. Capacity uses the explicit minimum of fresh host/container/filesystem observations. An optional recent as-of decision can only be at/before database time (at most5minutes old), conservatively delaying eligibility for exact cutoff tests; ordinary public retention time is unchanged. Focused race/compile checks pass during grouping; no acceptance pass yet.
+
+The next existing release-native selection is `python3 scripts/releases/probe.py --native-collector`: original18release inventories/restart plus one distinct complete collector procedure. It uses the already verified immutable G1/G1p/G2/G4 native inputs (~90KB total graph-content bytes) and an additional512MiB/1CPU/128PID/32MiBtmpfs client after the original client finishes. No native build/import or country cap changes. It covers actual three foreground readers, four physical graph copies, exact cutoff -1ns/equality/+1ns via conservative as-of, saved/shared/session retention, capacity refusal, durable denial, actual deletion and rollback/recovery. All labels, owned client cleanup, original hashes and failed receipts remain. This material scope is required by the original procedure and introduced durable-retirement boundary; shared CI remains once after source changes settle.
+
+First grouped native `evidence/P13/releases-native/20261029T214556.858480Z/report.json` retains all original18required inventories/admitted lookup passing, then the new actual physical collector reaches cutoff/busy/session/capacity/deletion boundaries and refuses the rollback stage. The fixture reused a fixed as-of earlier than the new rollback publication, so the journal correctly rejected its future event relative to that decision. Correct the rollback fixture to current DB time and add a distinct finite decision_clock_invalid refusal; save observation receipts incrementally. Seven pre-existing containers are independently preserved; owned clients/stack cleaned, failed executables/logs retained. CP-001/023/036 apply. Full original procedure remains unfinished until the grouped retry completes.
+
+The first complete collector retry `evidence/P13/releases-native/20261029T214945.665528Z/report.json` passed the full physical procedure (four real pinned graph copies, nine files/21,516bytes collected, exact cutoff, saved/shared/session/capacity/rollback and persistent physical recovery). Subsequent grouped guards bind reviewed policy bytes and the configured lease namespace, reject reassigned active paths/unknown files/domain roles, preserve all manifest/artifact/user projections and add actual database/process retirement restart. Focused four-package race passes at `evidence/P13/physical-collector/20261029T211824.486562Z/focused-race.json`.
+
+The current-source physical procedure passes in66.46seconds at `evidence/P13/releases-native/20261029T220537.182791Z/report.json`, but the newly extended recovery client refuses its final evidence write because `/proof` was not mounted. All recovery assertions before that write passed; the report remains failed. Mount the same owned evidence directory in the restarted client. No Go/SQL product change is needed. `restart-receipt-failure-review.json` records why the already cleaned disposable DB must be recreated for a real restart retry; preserve every prior pass/failure and caps. CP-006/018/023/033 apply.
+
+Final source-pinned native physical procedure/restart passes at `evidence/P13/releases-native/20261029T220954.500131Z/report.json`: all18mandatory release inventories plus existing admitted lookup, four real tiny graphs, nine expired files/21,509bytes deleted, exact cutoff/rollback/data-preservation/capacity and both actual database/process recovery cases. New migration30 native database gate passes all six cases at `evidence/P03/database-runs/20261029T221325.889467Z/report.json`; its two successful scratch executables are removed with a separate receipt.
+
+Compiled-host first selection `evidence/P13/release-composition-runs/20261029T221442.160121Z/report.json` refuses in existing race fixture prerequisites before native services launch:10/20ms Warm budgets expired. Preserve it and both old test sources. Warm with the ordinary fixture budget, then target a250ms public operation; explicitly observe real DeadlineExceeded before blocked close/late-output assertions, and let operator drain run300ms while retaining the40s cap and all five guard faults/retries. Five focused repetitions pass12.299s. Product Go/timeouts are unchanged. Native integration executable recompiles byte-identically to the one that passed collection, so dependency-test-only changes do not replay the physical suite; exact before hashes/snapshots and `native-current-binary-binding.json` retain the broader source inventory honestly. Current compiled-host retry and one sharedCI are required. CP-001/006/018/023 apply.
+
+Current compiled managed composition passes at `evidence/P13/release-composition-runs/20261029T221725.417454Z/report.json` in231.763seconds (native177.871s): full tiny DB/map/search/postal host, both runtime-pinned engines, abort/cancellation, durable switch, prior/current reads and same-config restart, exact child reap/physical locks. All7pre-existing containers are preserved; three verified successful compiled scratch files and owned fixtures are removed. The increase from the193s estimate includes current compile/setup and measured native completion; no browser/input/deadline/assertion reduction or automatic retry. All14sharedCIgates run once after this grouped source/test correction, then canonical P13-T026review/ledger and one final complete SHA/stability audit.
+
+All14sharedCIgates pass at `evidence/P03/ci-runs/20261029T222200.692376Z/report.json`. Full original P13-T026was reviewed precondition/step/assertion by assertion against669current-or-exact-snapshotted inputs and985retained artifacts, then the existing scenario recorder passed both read-only and apply checks (1,657unique files). Canonical receipt: `evidence/P13/scenarios/P13-T026/manifest.json`. This adds exactly one scoped original procedure:352/507activecore passed,13/168deliverycomplete,155unfinished=91Maps+61deferredJava+3parkedlanguage. Parent work packages/unit, deployed/country/external/analysis/source/privateJava/production gates remain unfinished. The full acceptance batch stays anchored to its original immutable definition and frozen baseline; complete status is allowed only because all original criteria have verified canonical evidence. One grouped final history/metadata SHA/stability audit follows; no whole-unit lessons are created.
+
+Final closeout passes at `evidence/P13/physical-collector/20261029T211824.486562Z/final-checks/report.json`: acceptance finish guard, plan/contracts/doctor/repository/whitespace and full execution SHA/stability audit227.120s,694,047hashrequests/131,423unique versions. Exact historical preservation scans416canonical proofs, moves204source/parent closures and preserves all original outcomes; only P13-T026status is added. Final metadata does not change the validated work/scenario/human-responsibility projection or any canonical manifest/referenced source. Regenerate coverage after the final STATE metadata hash and recheck plan once; do not repeat the unchanged full audit. Seven pre-existing containers remain,8810returnsHTTP200and48.74GBfilesystem space is available. Successful owned native/database/composed scratch is removed, failed evidence retained, no broad cleanup warranted. `next-batch-candidates.json` pools17original implementation/procedure/browser rows for actual dependency/precondition review; it is not a readiness or acceptance claim.
+
+
+## P13-T023 complete-procedure delivery — 30 October 2026 (in progress)
+
+Selected the exact original unsafe-downgrade procedure after reviewing all16 candidates and90Maps obligations. P06-T018 needs stable administrative IDs/geometry and full filter composition; private overlays need deferred original Java/session integration; time-dependent routing lacks its engine fixture. P13-W05 exact dependencies remain P13-W01/P03-W04; read their current owner records and OG01 completion lessons. Existing two-process SQL rehearsal and migrator checksum/future-history denial do not establish actual serving-startup safety.
+
+Applicable CP-001/002/005/006/007/009/013/015/018/023/033/037. Full original criteria and assertion mapping: `execution/CURRENT-BATCH.json`; coverage/reuse/risk/runtime decision: `/Users/parthureddy/Documents/MapsService.nosync/evidence/P13/schema-downgrade/20261030T020808.175839Z/preflight.json`. Extend existing database native foundation and domain rollback/restart fixtures; a distinct compiled application experiment is required because fixture consumers cannot demonstrate the actual startup boundary. One derived confined candidate renames the real publication revision column and updates actual application SQL; it is an incompatible test application, not a historical release. Retain original sources/migrations and all candidate source snapshots.
+
+Implement a read-only exact embedded catalogue check, a least-privilege migration-identity view and normal configured serving-startup check before publication/native effects. Unknown/pending/checksum-changed schemas refuse; no auto-migration or inferred compatibility ranges. CLI `maps-db schema-check` is independently available. Operators must drain before incompatible DDL; this does not implement rolling migrations or retroactively protect previously built unguarded binaries.
+
+Run affected native schema identity/privilege/cancellation, compiled baseline/candidate application and operator checks, actual domain state and DB/process restart, required configured native startup smoke and one14gateCI after grouped changes. No UI change/browser expansion is needed for this server-startup boundary. Heavy verification remains serial; preflight estimates1–3minutes for upgrade/native work, about2minutes for configured startup and2minutes forCI; historical audit is separate. Source/Java/deployed/large-backfill/full W05/whole-unit/production gates remain open until their own procedures pass.
+
+
+### P13-T023 verified complete declared procedure
+
+Canonical `evidence/P13/P13-T023/manifest.json` and
+`evidence/P13/schema-downgrade/20261030T020808.175839Z/unsafe-downgrade-report.json`
+retain every original criterion, actual command, input/artifact hash and review.
+Seven current native foundation groups pass at
+`evidence/P13/upgrade-native/20261030T021426.005899Z/report.json`; candidate actual
+domain stores preserve56user tables, grants/revocations, history, selected paths,
+receipts/outbox and publication/ledger through baseline refusal and real DB restart.
+The baseline direct-reader negative control confirms the candidate schema cannot
+be interpreted. Compatible candidate compiled application/operator checks pass.
+
+Full native restoration and the rendered Chromium journey pass at
+`evidence/P13/release-composition-runs/20261030T022708.001083Z/report.json`
+in47.119s, with one12.590s browser cell and zero retries/skips/failures. Actual
+compatible process restart serves graph, tiles, search and postal under the same
+pin; normalized complete spatial/routing/platform state hashes are unchanged.
+The schema-specific fixture branches after initial native startup rather than
+replaying unrelated retained-release expiry/switch drills; ordinary default
+assertions are intact. All14sharedCIgates pass in77.278s at
+`evidence/P03/ci-runs/20261030T022848.274839Z/report.json`.
+
+First failures are preserved in preflight: wrong missing-descriptor cause oracle,
+retired supervisor reference, earlier unrelated graph-stage refusal of unconfirmed
+cause, isolated compile errors, sandboxed Chromium launch, and stale friendly
+message/error-envelope expectations. The final browser retains exact friendly
+messages plus independent503/top-level-code/no-store assertions. No product
+error contract or case timeout was relaxed.
+
+The normal composition now cleans its3verified successful executables. Current
+upgrade cleanup removes559verified owned files (8executables and551copied source
+files), retaining inert candidate/source evidence and all failed attempts.
+`evidence/P13/upgrade-cleanup/20261030T022848.090277Z/report.json` records
+156,997,326logical bytes retired; current13method cleanup tests include distinct
+source-inventory refusal and two-stage retained-candidate disposal. Native
+fixtures are removed and all7pre-existing containers are preserved. No broad
+cleanup, live8810restart, national retry, Java change or production activation
+was performed.
+
+P13-T023 adds one original scenario:354/507scoped active-core passes;15/168delivery
+complete;153unfinished=89Maps+61deferredJava+3parkedlanguage. W05/OG07 remain
+unfinished: exact startup identity checks do not establish compatible rolling
+ranges, distributed consumer drain or actual active-user expansion/large backfill.
+Continue exact P13-T014/T020/T021 readiness and implementation review using the
+complete original criteria, without inventing source/global production blockers
+for local independent variants. No whole-unit lessons file is due.
+
+Final metadata-only guard caught stale coverage after completion-reference/timestamp bookkeeping. The original failure and correction are retained at `evidence/P13/schema-downgrade/20261030T020808.175839Z/metadata-order-first-failure.json`; CP-007 now explicitly requires coverage generation after the final state write. Original status/count/canonical SHA results remain unchanged; regenerate/revalidate only the affected derived index.
+
+## P13-T021 active-user backfill delivery — 30 October 2026 (in progress)
+
+Read the owner plan/checklist/validation, current P13-W01/P03-W04 evidence and source, OG01 completion lessons, shared automation and CP-001/002/005/006/007/009/013/015/018/023/024/033/037. The complete original procedure and exact dependencies are frozen in execution/CURRENT-BATCH.json. Coverage/reuse/workload/runtime preflight: `evidence/P13/active-backfill/20261030T024926.829231Z/preflight.json`. Existing five-row SQL consumers remain unchanged; the separate native test is justified by actual area-schema scale, independent full-row checks and concurrent writes through the real area Repository. Reuse existing isolated compose/roles/bootstrap, domain rollback and restart helpers. No browser behavior changes or rendered journey is part of this database recovery procedure.
+
+Adopted local fixture: tiny eight-row seed first, then 65,536 area heads and immutable revision rows; real principal/grant/revoke and editor operations; integration-only additive revision representation/index/insert-update trigger. The 256-row worker commits its UUID checkpoint with data; lock/statement budgets are 250ms/1s. Actual kill occurs after one committed batch and during a second transaction; fresh worker resumes, independently verifies every derived value against authority revision, and no-effect replay preserves original revision/ACL hashes. Read-lock refusal must leave expansion absent and actual store reads usable. A row-held worker refusal must keep its checkpoint and allow independent editing. These budgets/workload establish local recovery semantics, not deployed capacity or old/new product overlap.
+
+Command: `python3 scripts/dbupgrade/probe.py --active-backfill`. Required seven foundation groups, distinct active-user backfill groups, real domain rollback and database/process restart share one owned fixture. Expected native runtime1–3minutes; one shared14gateCI follows grouped source changes, then historical hash integrity and original acceptance review. Heavy suites remain serial. Successful owned outputs are retired by existing receipt-bound cleanup; failed evidence and all original uploads/providers are retained. P13-T014/T020, Java, source, distributed/large deployment/whole-unit/production gates stay open. No staging requirement is invented for P13-T021, whose original text specifies none.
+
+
+### P13-T021 verified closure — 30 October 2026
+
+The complete original procedure passes: `evidence/P13/P13-T021/manifest.json`;
+criterion-by-criterion review: `evidence/P13/active-backfill/20261030T024926.829231Z/reviews/P13-T021.json`.
+Native proof: `evidence/P13/upgrade-native/20261030T025056.384381Z/report.json`.
+The distinct active-user backfill takes 46.37 seconds on 65,537 initial rows
+(including the real draft), with 257 committed batches and 56,295,424 bytes in
+the area tables. A killed worker's second batch and cursor both roll back; a
+fresh process completes the remaining 65,281 rows. Actual area archive takes
+3 ms while another batch holds rows. PostgreSQL per-lock timeout is 250 ms;
+complete expansion/backfill refusals take 255/479 ms within the separately
+adopted 2-second observation bound. The 1-second statement limit is retained.
+Every new value matches independently joined authority revision, original
+immutable revisions and ACL hashes remain exact, replay adds no user effect,
+future inserts/edits retain the new value and current revoked reads stay denied.
+Real DB/process restart repeats full value/checkpoint checks; actual-domain
+release rollback/restart preserves every one of the 56 user-table hashes.
+
+All seven foundation groups and three new backfill groups pass, as does one
+shared 14-gate CI in 87.885 seconds:
+`evidence/P03/ci-runs/20261030T025241.504495Z/report.json`.
+The shared CI input closure now hashes every internal SQL embed, including
+integration-only fixture SQL outside database/sql. Compilation, module/vet,
+ordinary race, model, web/HTTP/contract and source guards remain intact. No
+browser flow changed or was repeated. No native failure/retry was necessary;
+the completed previous batch's initial preflight refusal is recorded in the new
+preflight before replacement. Existing receipt-bound cleanup removed exactly
+three successful executables (53,330,590 bytes); its owned database/container
+fixtures were removed, and all seven pre-existing containers remain.
+
+Only P13-T021 changes original acceptance: +1 to 355/507 scoped passes,
+16/168 delivery complete, 152 unfinished = 88 Maps + 61 deferred Java + 3 parked
+language variants. P13-W05 and OG07 remain unfinished. Installed migration files,
+normal application behavior, active providers and original sources are unchanged.
+The additive schema/worker is an integration-only recovery contract, with fixed
+native principals and scale seeding; it proves no historical product version,
+Java identity, UI journey, deployed rated capacity, source or production gate.
+
+After the user's batching question, prepared a connected 18-item next-batch plan
+across exact P13-T014/T020/T022, with the complete originals and dependency graph:
+`evidence/P13/active-backfill/20261030T024926.829231Z/next-batch-18-items.json`.
+It groups application ranges, live consumers/drain, active-user expansion,
+actual client/API matrix and compatible application rollback before shared gates.
+These are planning items, not 18 new passes. Start the next continuation with
+exact current preflight, preserve genuine blockers and keep heavy suites serial.
+
+## Connected 18-item application/schema batch — 30 October 2026 (in progress)
+
+The user resumed after limits reset. P13-T021 final integrity passed at `evidence/P13/active-backfill/20261030T024926.829231Z/final-checks/report.json` before new implementation. The prepared18item plan is now active across exact original P13-T014/T020/T022. The current delivery contract freezes every original precondition/step/assertion and dependency in execution/CURRENT-BATCH.json; one work-item ledger is `evidence/P13/rolling-applications/20261030T031737.016596Z/work-items.json`. Current preflight, coverage mapping, serial resource/run estimates and source baselines are beside it.
+
+Re-read common pitfalls, OG07 owning plan/checklist/validation/current implementation and source, P03-W04 foundation source/evidence, actual area/metadata/saved-route HTTP handlers and public release manager/client, P13 exact dependencies, OG01 completed lessons, identity reuse/scope amendments and human-responsibility distinctions. CP-001/002/005/006/007/009/013/015/017/018/023/024/033/037 apply. A global staging/India/Java gate is not invented for these local version/recovery procedures; real deployment, Java sign-in/private user journeys, source admission and the whole W02/W06 drill retain their separate gates.
+
+Related implementation: compiled schema_window.json defaults conservatively to the exact installed catalogue. Reviewed future identities permit only bounded, checksum-pinned additive overlap. Every actual configured spatial pool connection acquires its own shared session consumer lock before checking schema; loss aborts that connection's SQL and every reconnect rechecks. The operator migration transaction serializes on the existing migration lock, then tries exclusive locks for incompatible consumer levels before contract SQL. A connection heartbeat/TTL cannot represent another connection's in-flight work. Existing unguarded binaries or operator DDL outside this runner are not retroactively protected. Runtime and operator failures emit finite stage/cause/run/elapsed diagnostics without SQL/DSNs/private payloads. No installed migration changes.
+
+The confined fixture compiles baseline, expanded and contracted actual domain application artifacts with schema31/32/33windows; actual area-store SQL changes for new representation reads/writes, then contract. Actual original/after-update areas, metadata, saved routes, grant/revoke and immutable histories use existing stores/HTTP adapters under fixed trusted native principals. Public typed prior/current ReleaseClient builds use real Go coordinator HTTP through an owned byte bridge; synthetic dimensional backend responses isolate field/unit/error semantics, not native geography. Clients pin old releases through data activation and new contexts select current. Existing native engine/source validation retains its original scope. A current client now preserves409/426upgrade classification during context creation; the existing Node suite adds that distinct regression. No client path/response/token/ACL contract is relaxed.
+
+Extend the existing upgrade runner/cleanup mechanism, reusing capped PostGIS/roles/bootstrap, actual domain rollback and current-prerequisite helpers. Distinct native actual-connection fence covers two independent SQL connections, exact backend termination, exclusive-contract startup refusal, cancellation and restoration. Actual-app procedure isolates live-consumer and incomplete-backfill refusals, exercises old/new HTTP writes during bounded four-row actual-user backfill, rolls app/data back with full user-table hashes, then drains/kills exact incompatible app processes, contracts and verifies compatible current serving/restart plus old refusal. The earlier65kactual-user backfill kill/checkpoint/lock procedure remains separate; it is not relabeled as an application matrix.
+
+Preflight selects affected unit/model checks during edits; one owned actual-app/native/TypeScript matrix and restart;14sharedCIgates after grouped fixes; current configured-native startup smoke for the changed pool boundary; final historical preservation/acceptance/batch checks. Expected native3–6minutes, CI~2minutes, historical/execution~6minutes. Heavy concurrency1. New internal JSON embed hashes join the existing full Go/SQL CI input closure. New cleanup safety case checks all three source trees before removing any outputs; existing13safety cases remain. First compile/helper-scope and actual fixture oracle/URL errors are retained with exact failed source/run evidence in the preflight; they close no original procedure and are not product permission failures.
+
+
+### Connected18item verified closure — 30 October 2026
+
+Complete original procedures P13-T014/T020/T022 pass in the stated local scope;
+reviews/canonical receipts are linked by
+`evidence/P13/rolling-applications/20261030T031737.016596Z/completion-summary.json`.
+All18work items have evidence in the delivery ledger beside that summary. Final
+native application proof: `evidence/P13/upgrade-native/20261030T034040.700510Z/report.json`.
+It compiles actual baseline/expanded/contracted applications with31/32/33schema
+windows and changed real area-store SQL. Candidate/current public contracts1/2
+are admitted only in copied derived builds; current product defaults remain1.
+Actual TypeScript prior/current clients pass5supportedAPIcells and3unsupported
+variants over real native HTTP bytes. Their independent field/unit/null/false,
+strict version/header/URL and immutable release-pin checks all pass. A separate
+retained-request review verifies omit/no-store/no-redirect for every actualv1/v2
+SDK request, including the unsupported priorAPI2request.
+
+Actual old and new services read/write during3boundedcheckpointbatches; independent
+current-head/authority revision joins show no lost writes. Exact valid stale412
+and denied404commands preserve full user-table hashes. Live old connections block
+contract; after exact old process SIGKILL/reap, expanded connections still block;
+normal expanded service drain permits contract only after full backfill. An
+isolated drained-but-incomplete backfill refuses with unchanged schema/history.
+Actual consumer native tests additionally prove two independent connections,
+exact backend loss, exclusive-fence startup denial, cancelled startup, restored
+reconnect and previous-hook execution only after its actual shared lease exists.
+After incompatible contract, unsupported app processes refuse before listeners;
+compatible current reads/edits and real DB/process restart pass. New candidate
+areas/metadata/savedroutes/grants/history survive compatible application/data
+rollback and every one of56actual user-table hashes remains exact.
+
+Current normal configured product/native/browser proof:
+`evidence/P13/release-composition-runs/20261030T034136.779038Z/report.json`,
+75.49seconds including one12.675secondChromiumroot journey, actual native map,
+search, route, source/postal, style/Retry and revocation with no public credential
+ingress. The current screenshot was inspected: synthetic map/labels/boundaries,
+ready status, controls and explicit synthetic attribution remain visible.
+One final14gateCI passes in79.614seconds:
+`evidence/P03/ci-runs/20261030T034314.944221Z/report.json`.
+All14cleanup safety methods pass; actual successful upgrade retirement verifies
+1686files (9executables and1677copied tree files), plus3current native fixture
+executables. Owned services are cleaned and all7preexistingcontainers preserved.
+Failed outputs, sources, original uploads and active8810providers remain.
+
+Retained first native attempts:032716expectedthe original area's`future`key
+rather than its actual`new_field`;032831omittedmetadata`records/`URLsegment;
+032920passedan emptyBufferbody to Node Response for204. Fixes only correct fixture
+oracles/transport. Successful033030and033445checkpoints remain separate. A source
+review moved priorAfterConnecthooks after schema protection and added a real
+pg_locks hook-order assertion. A final original-criteria review expanded the
+initialprotocol1-onlymatrix to actualcandidateprotocol2and strengthened valid
+stale/denied effects before acceptance. Earlierpasses are not relabeled current.
+All commands/hashes/failures and runtime/reuse decisions are in the preflight.
+
+Only these3originalstatuses advance:358/507scopedpasses,19/168deliverycomplete,
+149unfinished=85Maps+61deferredJava+3parkedlanguagevariants. Installed migrations,
+original documents and active product/provider state stay unchanged. Derived
+builds are not historical shipped releases; public dimensional fixtures are not
+native geographic/protocol2/source/deployed admission. Fixed Go private-domain
+HTTP is not Java authentication or a rendered private user journey. P13-W05,
+full W02/W06/deployed/source/Java/whole-unit/production gates remain open. No unit
+completion lessons are due. Next select another dependency-ready connected group
+from the exact85remaining projection, sharing its gates across related items.
+
+Final historical preservation: `evidence/P13/regional-history/20261030T035149.526466Z/report.json`; 422canonicalproofs/368affectedrecords, 315.897seconds. First audit034756refused an omitted prior cleanup-test snapshot before any metadata apply. Exact old13methodsource was reconstructed only after SHA256matched the existing canonical P13-T023input, then retained in the baseline; recovery receipt is beside the handoff. The corrected audit changes no historical commands/statuses. CP-006 now explicitly includes changed tests/helpers/runner files in pre-edit baselines. Current native/browser/CI was not rerun for this metadata-only recovery. Final plan/count/batch/hash results: `evidence/P13/rolling-applications/20261030T031737.016596Z/final-checks/report.json`.
+
+
+## Original 18 acceptance reconciliation — 30 October 2026
+
+Shared current object/outage/index-recovery proof passes; original procedures are owned by OG15/OG30. Exact current Linux arm64 rolling application fixture binary equals the previously executed proof, retaining its 56-table acknowledged user-state and actual restart assertions. Existing retention/journal-clock proof is reused only by exact unchanged compiled product identity; the new corrupt-object drill runs after the original retention drill by default. No P13 whole-unit or production gate is promoted.
+
+Commands, independent criteria reviews, input/artifact hashes and all first failures: `evidence/acceptance/next18/20261030T040914.109098Z/current-acceptance-summary.json`. Current search report `evidence/P11/quality-runs/20261030T042559.381846Z/report.json`; current composed object/outage/candidate proof `evidence/P13/release-composition-runs/20261030T052731.379584Z/report.json`; actual candidate report `evidence/P11/active-index-recovery/20261030T052928.805582Z/report.json`; actual rolling proof `evidence/P13/upgrade-native/20261030T051415.199313Z/report.json`; current shared CI `evidence/P03/ci-runs/20261030T053030.495824Z/report.json` passes 14/14. Canonical receipts snapshot mutable Markdown before these notes; historical input closures are rebound to exact old bytes. CP-001/002/005/006/007/009/018/020/023/033/037 apply. Heavy suites remained serial; existing fixtures/helpers/case inventories were extended or reused. The initial host-pressure interruption and later failures remain retained separately from successful retries. Subsequent current bounded runs passed without changing product limits; no host action is outstanding. Batch counts: +5 originals, 363/507 scoped, 24/168 delivered, 13 of this original 18 remain. No whole-unit completion or completion-only lessons file is due.

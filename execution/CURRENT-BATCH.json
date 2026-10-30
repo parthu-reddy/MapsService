@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "batch_id": "non-java-accounting-20261030T124615.273406Z",
+  "status": "in_progress",
+  "ledger_path": "evidence/acceptance/session/20261027T205003.194144Z/ledger.json",
+  "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
+  "baseline_ledger": {
+    "path": "evidence/acceptance/non-java-accounting/20261030T124615.273406Z/before/evidence/acceptance/session/20261027T205003.194144Z/ledger.json",
+    "sha256": "45b91341756b6b8f8dc3d0c03f698d15b95765b515fae95229c0b1db0fb36d85"
+  },
+  "baseline_counts": {
+    "current_passed": 365,
+    "new_passed": 26,
+    "remaining": 142
+  },
+  "targets": [
+    {
+      "scenario_id": "P14-T002",
+      "owner": "OG28",
+      "original_procedure": {
+        "id": "P14-T002",
+        "phase_id": "P14",
+        "title": "Logical tiles HTTP requests and range reads counted separately",
+        "category": "data_quality",
+        "requirement_ids": [
+          "R04",
+          "R22",
+          "R33"
+        ],
+        "requested_feature_ids": [
+          "U05",
+          "U44"
+        ],
+        "work_package_ids": [
+          "P14-W01",
+          "P14-W02"
+        ],
+        "preconditions": [
+          "PMTiles fixture causes multiple ranges per logical tile and browser cache can remove requests."
+        ],
+        "steps": [
+          "Run the same viewport with cold/warm browser/edge caches; compare all counters."
+        ],
+        "expected": [
+          "Logical tiles, actual HTTP/range requests, origin reads and bytes are independently reported.",
+          "Throughput cannot be inflated by labelling one logical tile as one origin request."
+        ],
+        "evidence": [
+          "Planned: evidence/P14/P14-T002/manifest.json",
+          "Planned: evidence/P14/P14-T002/tile-range-accounting.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "66bea2547c5d34d3b3d29f700d5a38cd362f51fcf447d089a28045fcf17338cb",
+      "dependencies": {
+        "P14-W01": [
+          "P12-W06",
+          "P13-W06"
+        ],
+        "P14-W02": [
+          "P14-W01"
+        ]
+      },
+      "implementation_scope": "Complete original local diagnostic procedure; no Java, real-source, rated capacity or full work-package acceptance. Exact dependencies retained; fixture tooling can be validated independently of rated-workload deployment.",
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "existing_coverage": [
+            "internal/publicmaps/hosting_test.go::TestPublicSnapshotGuards",
+            "internal/publicmaps/hosting_test.go::TestPublicLiveBoundary",
+            "tests/e2e/independent/client.spec.ts::independent complete HTTPS chain, styles and public presentation filters",
+            "tests/e2e/independent/client.spec.ts::UI zoom zero through 22, native overzoom and ordinary controls",
+            "tests/e2e/independent/client.spec.ts::empty viewport and invalid coordinates remain usable",
+            "tests/e2e/independent/client.spec.ts::dense source renders every one of 128 mandatory boundary references",
+            "tests/e2e/independent/client.spec.ts::missing style is diagnosed and recovers through rendered Retry"
+          ],
+          "remaining_checks": [
+            "PMTiles fixture causes multiple ranges per logical tile and browser cache can remove requests."
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": [
+            "internal/publicmaps/hosting_test.go::TestPublicSnapshotGuards",
+            "internal/publicmaps/hosting_test.go::TestPublicLiveBoundary",
+            "tests/e2e/independent/client.spec.ts::independent complete HTTPS chain, styles and public presentation filters",
+            "tests/e2e/independent/client.spec.ts::UI zoom zero through 22, native overzoom and ordinary controls",
+            "tests/e2e/independent/client.spec.ts::empty viewport and invalid coordinates remain usable",
+            "tests/e2e/independent/client.spec.ts::dense source renders every one of 128 mandatory boundary references",
+            "tests/e2e/independent/client.spec.ts::missing style is diagnosed and recovers through rendered Retry"
+          ],
+          "remaining_checks": [
+            "Run the same viewport with cold/warm browser/edge caches; compare all counters."
+          ]
+        },
+        "expected:0": {
+          "existing_coverage": [
+            "internal/publicmaps/hosting_test.go::TestPublicSnapshotGuards",
+            "internal/publicmaps/hosting_test.go::TestPublicLiveBoundary",
+            "tests/e2e/independent/client.spec.ts::independent complete HTTPS chain, styles and public presentation filters",
+            "tests/e2e/independent/client.spec.ts::UI zoom zero through 22, native overzoom and ordinary controls",
+            "tests/e2e/independent/client.spec.ts::empty viewport and invalid coordinates remain usable",
+            "tests/e2e/independent/client.spec.ts::dense source renders every one of 128 mandatory boundary references",
+            "tests/e2e/independent/client.spec.ts::missing style is diagnosed and recovers through rendered Retry"
+          ],
+          "remaining_checks": [
+            "Logical tiles, actual HTTP/range requests, origin reads and bytes are independently reported."
+          ]
+        },
+        "expected:1": {
+          "existing_coverage": [
+            "internal/publicmaps/hosting_test.go::TestPublicSnapshotGuards",
+            "internal/publicmaps/hosting_test.go::TestPublicLiveBoundary",
+            "tests/e2e/independent/client.spec.ts::independent complete HTTPS chain, styles and public presentation filters",
+            "tests/e2e/independent/client.spec.ts::UI zoom zero through 22, native overzoom and ordinary controls",
+            "tests/e2e/independent/client.spec.ts::empty viewport and invalid coordinates remain usable",
+            "tests/e2e/independent/client.spec.ts::dense source renders every one of 128 mandatory boundary references",
+            "tests/e2e/independent/client.spec.ts::missing style is diagnosed and recovers through rendered Retry"
+          ],
+          "remaining_checks": [
+            "Throughput cannot be inflated by labelling one logical tile as one origin request."
+          ]
+        }
+      },
+      "remaining_work": [
+        "PMTiles fixture causes multiple ranges per logical tile and browser cache can remove requests.",
+        "Run the same viewport with cold/warm browser/edge caches; compare all counters.",
+        "Logical tiles, actual HTTP/range requests, origin reads and bytes are independently reported.",
+        "Throughput cannot be inflated by labelling one logical tile as one origin request."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P14-T008",
+      "owner": "OG28",
+      "original_procedure": {
+        "id": "P14-T008",
+        "phase_id": "P14",
+        "title": "Avoid coordinated omission and hidden dropped iterations",
+        "category": "data_quality",
+        "requirement_ids": [
+          "R22",
+          "R25"
+        ],
+        "requested_feature_ids": [
+          "U44",
+          "U45",
+          "U47"
+        ],
+        "work_package_ids": [
+          "P14-W01",
+          "P14-W03"
+        ],
+        "preconditions": [
+          "Load generator supports open arrival rate and records attempted/unsent work."
+        ],
+        "steps": [
+          "Inject a known server stall; compare offered versus completed work/histograms."
+        ],
+        "expected": [
+          "Stall tail latency, queue delay and dropped/unsent iterations are visible.",
+          "Reported success does not exclude slow failures, late requests or client generation limits."
+        ],
+        "evidence": [
+          "Planned: evidence/P14/P14-T008/manifest.json",
+          "Planned: evidence/P14/P14-T008/load-generator-validation.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "8d9efcd5aa10c4294795756437b69cbacf69c68a22f9fe6fed291f50e85c7cee",
+      "dependencies": {
+        "P14-W01": [
+          "P12-W06",
+          "P13-W06"
+        ],
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ]
+      },
+      "implementation_scope": "Complete original local diagnostic procedure; no Java, real-source, rated capacity or full work-package acceptance. Exact dependencies retained; fixture tooling can be validated independently of rated-workload deployment.",
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "existing_coverage": [],
+          "remaining_checks": [
+            "Load generator supports open arrival rate and records attempted/unsent work."
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": [],
+          "remaining_checks": [
+            "Inject a known server stall; compare offered versus completed work/histograms."
+          ]
+        },
+        "expected:0": {
+          "existing_coverage": [],
+          "remaining_checks": [
+            "Stall tail latency, queue delay and dropped/unsent iterations are visible."
+          ]
+        },
+        "expected:1": {
+          "existing_coverage": [],
+          "remaining_checks": [
+            "Reported success does not exclude slow failures, late requests or client generation limits."
+          ]
+        }
+      },
+      "remaining_work": [
+        "Load generator supports open arrival rate and records attempted/unsent work.",
+        "Inject a known server stall; compare offered versus completed work/histograms.",
+        "Stall tail latency, queue delay and dropped/unsent iterations are visible.",
+        "Reported success does not exclude slow failures, late requests or client generation limits."
+      ],
+      "supporting_reports": []
+    }
+  ],
+  "verification": {
+    "heavy_concurrency": 1,
+    "shared_gates": "once_after_related_changes",
+    "strategy": "Add distinct accounting and generator-fault contracts; reuse immutable native archive and pinned MapLibre/browser/Go tools. Do not rerun unchanged whole public-map matrix.",
+    "runtime": {
+      "load_generator": 15,
+      "single_browser_plus_owned_native_setup": 100,
+      "shared_ci": 100
+    }
+  },
+  "policy_record": "evidence/acceptance/non-java-accounting/20261030T124615.273406Z/preflight.json",
+  "batch_exit_policy": "Complete both original diagnostic procedures or checkpoint exact missing assertions. No partial engineering pass counts as delivery.",
+  "previous_unfinished_batch": "evidence/acceptance/non-java-accounting/20261030T124615.273406Z/before/execution/CURRENT-BATCH.json"
+}

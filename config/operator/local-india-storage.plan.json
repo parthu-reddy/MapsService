@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "scope": "full_stack",
+  "source_sha256": "ac4a79b54db8f4b1e8fe61ba04b5f176d4067f6ef648fea4bed17121f09b6c06",
+  "source_bytes": 1711013503,
+  "system_reserve_bytes": 8589934592,
+  "proposed_preparation_target_bytes": 32212254720,
+  "additional_source_copy_bytes": 1711013503,
+  "retained_previous_bytes": null,
+  "stages": [
+    {
+      "name": "input_preparation",
+      "output_bytes": null,
+      "peak_scratch_bytes": null
+    },
+    {
+      "name": "basemap",
+      "output_bytes": 3347718144,
+      "peak_scratch_bytes": null
+    },
+    {
+      "name": "routing",
+      "output_bytes": null,
+      "peak_scratch_bytes": null
+    },
+    {
+      "name": "search",
+      "output_bytes": null,
+      "peak_scratch_bytes": null
+    },
+    {
+      "name": "canonical",
+      "output_bytes": null,
+      "peak_scratch_bytes": null
+    },
+    {
+      "name": "terrain",
+      "output_bytes": null,
+      "peak_scratch_bytes": null
+    }
+  ]
+}

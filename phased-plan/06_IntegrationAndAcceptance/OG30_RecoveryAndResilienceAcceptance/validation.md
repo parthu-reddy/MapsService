@@ -263,7 +263,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p15-t018"></a>
 ### P15-T018 — Engine and search outage preserve independent map service
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P15. **Work:** P15-W03. **Coverage:** R16, R23, R24, R28, U01, U32, U46.
+**Status:** passed within the complete declared local procedure; [reviewed evidence](../../../evidence/P15/scenarios/P15-T018/manifest.json). **Category:** recovery. **Stable milestone:** P15. **Work:** P15-W03. **Coverage:** R16, R23, R24, R28, U01, U32, U46.
 
 **Preconditions**
 
@@ -286,7 +286,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p15-t019"></a>
 ### P15-T019 — Object storage graph or archive corruption uses verified rollback
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P15. **Work:** P15-W03. **Coverage:** R04, R16, R24, R32, U01, U05, U32, U48.
+**Status:** passed within the complete declared local procedure; [reviewed evidence](../../../evidence/P15/scenarios/P15-T019/manifest.json). **Category:** recovery. **Stable milestone:** P15. **Work:** P15-W03. **Coverage:** R04, R16, R24, R32, U01, U05, U32, U48.
 
 **Preconditions**
 
@@ -564,7 +564,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="xc-t009"></a>
 ### XC-T009 — Source rollback during acknowledged user write
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P15. **Work:** P10-W04, P13-W05, P15-W02. **Coverage:** R17, R20, R24, R32, U26, U36, U48.
+**Status:** passed within the complete declared local procedure; [reviewed evidence](../../../evidence/P15/scenarios/XC-T009/manifest.json). **Category:** recovery. **Stable milestone:** P15. **Work:** P10-W04, P13-W05, P15-W02. **Coverage:** R17, R20, R24, R32, U26, U36, U48.
 
 **Preconditions**
 
@@ -768,3 +768,11 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 ## Exit decision
 
 Every applicable primary assertion, participating contract and work-package gate needs current real evidence. Keep unrelated optional capabilities unactivated. Planning consistency and diagram syntax checks do not execute these scenarios or establish production readiness.
+
+
+## Original18 checkpoint — 30 October 2026
+
+P15-T018, P15-T019, XC-T009 remain unfinished. Current scoped verification, first failures and exact remaining assertions are in `evidence/acceptance/next18/20261030T040914.109098Z/checkpoint-summary.json` and `reviews/`. A passing component is not a complete original procedure.
+
+
+Current original-18 reconciliation: P15-T018, P15-T019 and XC-T009 now pass their complete declared local procedures. Two exact-inventory rendered Chromium cases verify graph/search/both outages and actual restart/readiness recovery. Actual current PMTiles corruption prevents compiled readiness without changing publication; a separately stored prior compatible set restores useful native services and rendered directions while all 55 user-table hashes survive. XC-T009 reuses the actual three-app/DB/domain/client proof only after exact current Linux arm64 owning binary equality; all 56 user-table hashes survive the acknowledged-write rollback and real database restart. Deployed, Java, source and production gates remain separate. See [implementation record](implementation.md) and the exact current summary above. Batch remains unfinished; five original passes are recorded once.

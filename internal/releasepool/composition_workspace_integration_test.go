@@ -27,6 +27,20 @@ func serveCompositionWorkspace(t *testing.T, public http.Handler, registry *comp
 		uiBase = os.Getenv("MAPS_POOL_UI_BASE")
 	}
 	mux := http.NewServeMux()
+	if os.Getenv("MAPS_SEARCH_SKEW") == "owned-disposable" {
+		mux.HandleFunc("/_fixture/skew", public.ServeHTTP)
+		mux.HandleFunc("/_fixture/skew-review", public.ServeHTTP)
+	}
+	if os.Getenv("MAPS_SEARCH_RECOVERY") == "owned-disposable" {
+		mux.HandleFunc("GET /_fixture/user-state", func(w http.ResponseWriter, r *http.Request) {
+			if compositionRecoveryState == nil {
+				w.WriteHeader(503)
+				return
+			}
+			w.Header().Set("Cache-Control", "no-store")
+			_ = json.NewEncoder(w).Encode(compositionRecoveryState())
+		})
+	}
 	mux.HandleFunc("POST /_fixture/admission", func(w http.ResponseWriter, r *http.Request) {
 		registry.mu.Lock()
 		registry.denied[release] = r.URL.Query().Get("deny") == "1"

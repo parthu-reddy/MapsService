@@ -12,7 +12,6 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
-	"strings"
 	"syscall"
 	"time"
 )
@@ -39,6 +38,7 @@ type InventoryLimits struct {
 	MaxFiles     int
 	MaxBytes     int64
 	ReserveBytes uint64
+	PrivateFiles []string
 }
 
 type FileReference struct {
@@ -94,59 +94,13 @@ func InspectNativeFiles(parent context.Context, c Config, limits InventoryLimits
 		}
 		log.Error("native_inventory_failed", "operation", "release_native_inventory", "stage", stage, "run_id", hex.EncodeToString(entropy[:]), "duration_seconds", time.Since(started).Seconds(), "error_kind", cause)
 	}()
-	if c.validate() != nil || c.Mode != "engineering" || limits.MaxFiles < 1 || limits.MaxFiles > 4096 || limits.MaxBytes < 1 || limits.MaxBytes > 256<<20 || limits.ReserveBytes < 1<<20 || limits.ReserveBytes > MaxNativeReserveBytes {
+	if limits.MaxFiles < 1 || limits.MaxFiles > 4096 || limits.MaxBytes < 1 || limits.MaxBytes > 256<<20 || limits.ReserveBytes < 1<<20 || limits.ReserveBytes > MaxNativeReserveBytes {
 		return out, ErrConfiguration
 	}
 	out = NativeInventory{Scope: "configured_files_all_protected_not_deletion_eligibility", Files: []NativeFile{}, Storage: []NativeStorage{}, UnverifiedReferences: []string{"unconfigured_files_and_exclusive_ownership", "external_engine_storage", "saved_and_user_references", "sessions_and_inflight_work", "atomic_runtime_drain_and_file_retirement", "effective_host_and_container_storage_limits"}}
-	type target struct {
-		directory  bool
-		references []FileReference
-	}
-	targets := map[string]*target{}
-	secrets := map[string]bool{}
-	bundles := map[string]Config{"primary_configuration": c}
-	for hash, previous := range c.Retained {
-		bundles[hash] = previous
-	}
-	for bundle, v := range bundles {
-		secrets[v.DatabaseFile], secrets[v.CursorKeyFile] = true, true
-		if v.Controls != nil {
-			secrets[v.Controls.DatabaseFile] = true
-		}
-		paths := map[string]string{"web": v.WebDirectory, "descriptors": v.DescriptorsDirectory, "graph": v.GraphDirectory, "map": v.MapDirectory, "assets": v.AssetsDirectory, "search": v.SearchDirectory, "profile_corpus": v.ProfileCorpusFile}
-		if v.Controls != nil {
-			paths["control_catalogue"], paths["control_legality"] = v.Controls.CatalogueFile, v.Controls.LegalityFile
-		}
-		for role, name := range paths {
-			directory := role != "profile_corpus" && role != "control_catalogue" && role != "control_legality"
-			if directory && name == string(os.PathSeparator) {
-				return out, ErrConfiguration
-			}
-			x := targets[name]
-			if x == nil {
-				x = &target{directory: directory}
-				targets[name] = x
-			}
-			if x.directory != directory {
-				return out, ErrConfiguration
-			}
-			x.references = append(x.references, FileReference{bundle, role})
-		}
-	}
-	// Refuse secret overlap before opening any configured input. Checking lexical
-	// and resolved names prevents secret contents from entering even a hash.
-	for secret := range secrets {
-		resolved, e := filepath.EvalSymlinks(secret)
-		if e != nil && !errors.Is(e, os.ErrNotExist) {
-			return out, ErrConfiguration
-		}
-		for name, target := range targets {
-			for _, private := range []string{secret, resolved} {
-				if private != "" && (private == name || target.directory && strings.HasPrefix(private, name+string(os.PathSeparator))) {
-					return out, ErrConfiguration
-				}
-			}
-		}
+	targets, e := inventoryTargets(c, limits.PrivateFiles)
+	if e != nil {
+		return out, e
 	}
 	names := make([]string, 0, len(targets))
 	for name := range targets {

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bounded real PostGIS/Valhalla proof of inactive routing coverage."""
 from pathlib import Path
-import datetime as dt,hashlib,io,json,os,secrets,shutil,subprocess,sys,time
+import argparse,datetime as dt,hashlib,io,json,os,secrets,shutil,subprocess,sys,time
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'scripts/dev'))
 from owned_process import run as owned_run, install_cancellation
@@ -12,7 +12,20 @@ from source_intake import ingest
 from fixtures import make
 
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def retire_successful_builds(report,runtime):
+ # Failed/changed builds remain diagnostic artifacts; successful executables
+ # have no role in the immutable graph/corpus reuse key.
+ if report.get('status')!='passed' or report.get('errors'):return
+ names=['maps-graph','maps-graph-host','routing.test'];removed=[]
+ for name in names:
+  p=runtime/name
+  if p.is_symlink() or not p.is_file() or p.stat().st_nlink!=1 or sha(p)!=report['binary_sha256'][name]:raise ValueError('successful_build_identity_changed')
+ for name in names:
+  (runtime/name).unlink();removed.append(dict(path=str((runtime/name).relative_to(ROOT)),sha256=report['binary_sha256'][name]))
+ report['successful_scratch_cleanup']=dict(operation='profile_fixture_cleanup',stage='verified_executables',error_kind='none',removed=removed)
+
 def main():
+ ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--temporal',action='store_true',help='include tiny authored timezone/conditional boundary and public static-only contract');options=ap.parse_args()
  stamp=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run=ROOT/'evidence/P09/profile-runs'/stamp;runtime=ROOT/'.tools/P09/profiles'/stamp
  run.mkdir(parents=True);runtime.mkdir(parents=True);results=run/'results';results.mkdir();private=runtime/'private';private.mkdir(mode=0o700)
  prefix='maps-profiles-'+secrets.token_hex(5);label='mapsservice.profiles.run='+stamp;network=prefix+'-net';owned=[]
@@ -25,6 +38,7 @@ def main():
   paths.extend(p for p in (ROOT/folder).rglob('*') if p.suffix in {'.go','.sql'})
  paths.extend((ROOT/'tests/fixtures/ingestion/postal').glob('*.json'))
  paths += [ROOT/'scripts/roadnative/enumerate.py',ROOT/'tools/native-road-inventory/main.cc',ROOT/'evidence/P10/native-sdk-build/20261026T113052.826930Z/report.json']
+ if options.temporal:paths.append(ROOT/'scripts/routingprofiles/temporal.py')
  paths=sorted(set(paths+project_inputs(ROOT,go,env,['./internal/routing','./cmd/maps-graph'])))
  report=dict(status='in_progress',started_at_utc=dt.datetime.now(dt.timezone.utc).isoformat(),commands=[],errors=[],cases_passed=[],inputs_sha256={str(p.relative_to(ROOT)):sha(p) for p in paths},engine_image=image,database_image=dbimage,scope='Fresh owned inactive four-mode legality corpus, guarded native directed walks, actual P04/PostGIS product coverage and first-party HTTPS candidate API on self-authored OSM. It additionally exercises the unmounted P13 release-graph adapter against the same live graph/coverage/profile certificate. No actual-source, mounted product, browser or production acceptance.',production_ready=False)
  def call(name,argv,timeout=120,required=True,custom=None):
@@ -66,7 +80,11 @@ def main():
   # Separate new acquisition and graph. Previous W01 snapshots are never edited.
   acquired=runtime/'acquired';acquired.mkdir();graph=runtime/'g4';graph.mkdir()
   preference_oracles=[]
-  xml,corpus=make(preference_oracles);(runtime/'preferences.json').write_text(json.dumps(preference_oracles,indent=2)+'\n');(runtime/'corpus.json').write_text(json.dumps(corpus,indent=2)+'\n')
+  xml,corpus=make(preference_oracles)
+  if options.temporal:
+   from temporal import extend
+   xml=extend(xml)
+  (runtime/'preferences.json').write_text(json.dumps(preference_oracles,indent=2)+'\n');(runtime/'corpus.json').write_text(json.dumps(corpus,indent=2)+'\n')
   _,manifest_path=ingest(acquired,dict(source_id='synthetic-profile-legality',synthetic=True,crs_declared='EPSG:4326'),io.BytesIO(xml))
   (acquired/'full-source-manifest.json').write_bytes(manifest_path.read_bytes())
   full=json.loads(manifest_path.read_text());minimal={k:full[k] for k in ['schema_version','source_id','record_kind','sha256','bytes','original_object_uri','crs_declared','synthetic','acquisition_status','availability_gate']}
@@ -82,9 +100,16 @@ def main():
   # The tiny authored components intentionally lack the large connectivity
   # colour grid. Let actual pathfinding establish disconnection (native 442).
   cfg['loki']['use_connectivity']=False
+  if options.temporal:
+   zones=runtime/'zones';zones.mkdir()
+   call('synthetic-timezone',common(prefix+'-timezone',memory='256m')+['--mount','type=bind,src='+str(zones)+',dst=/zones','--mount','type=bind,src='+str(ROOT/'scripts/routingprofiles/temporal.py')+',dst=/temporal.py,readonly',image,'python3','/temporal.py','/zones/timezones.sqlite'])
+   cfg['mjolnir']['timezone']='/zones/timezones.sqlite'
   (graph/'valhalla.json').write_text(json.dumps(cfg,sort_keys=True,indent=2)+'\n')
   build="import subprocess,pathlib,json,sys;code=subprocess.call(['valhalla_build_tiles','-c','/data/valhalla.json','/data/network.osm.pbf']);print(json.dumps({'build_cgroup_peak_bytes':int(pathlib.Path('/sys/fs/cgroup/memory.peak').read_text()),'cap_bytes':805306368}));sys.exit(code)"
-  call('build',common(prefix+'-build',memory='768m')+['--mount','type=bind,src='+str(graph)+',dst=/data',image,'python3','-c',build],timeout=150)
+  call('build',common(prefix+'-build',memory='768m')+['--mount','type=bind,src='+str(graph)+',dst=/data',*(['--mount','type=bind,src='+str(zones)+',dst=/zones,readonly'] if options.temporal else []),image,'python3','-c',build],timeout=150)
+  if options.temporal:
+   shutil.copyfile(graph/'valhalla.json',runtime/'valhalla-build.json')
+   cfg['mjolnir']['timezone']='';(graph/'valhalla.json').write_text(json.dumps(cfg,sort_keys=True,indent=2)+'\n')
   call('seal',[str(runtime/'maps-graph-host'),'seal','--root',str(graph)])
   call('verify',[str(runtime/'maps-graph-host'),'verify','--root',str(graph)])
   coverage=runtime/'coverage';coverage.mkdir()
@@ -107,10 +132,13 @@ def main():
   for n in ['inventory.json','seal.json']:shutil.copyfile(enum_report.parent/n,inventory/n)
   report['native_inventory_report']=str(enum_report.relative_to(ROOT))
   call('database',dbargs+['--detach','--mount','type=volume,src='+prefix+'-data,dst=/var/lib/postgresql','--tmpfs','/var/run/postgresql:rw,size=8m','--env','POSTGRES_DB=maps','--env','POSTGRES_USER=maps_bootstrap','--env','POSTGRES_PASSWORD_FILE=/run/secrets/database_password','--mount','type=bind,src='+str(private/'database_password')+',dst=/run/secrets/database_password,readonly',dbimage])
-  call('serve',common(prefix+'-g4',network)+['--detach','--mount','type=bind,src='+str(graph)+',dst=/data,readonly','--mount','type=bind,src='+str(runtime/'maps-graph')+',dst=/maps-graph,readonly',image,'/maps-graph','serve','--root','/data','--listen','0.0.0.0:8792'])
+  call('serve',common(prefix+'-g4',network)+['--detach','--env','TZ=UTC','--mount','type=bind,src='+str(graph)+',dst=/data,readonly','--mount','type=bind,src='+str(runtime/'maps-graph')+',dst=/maps-graph,readonly',image,'/maps-graph','serve','--root','/data','--listen','0.0.0.0:8792'])
   wait="import urllib.request,time,socket,sys;\nfor i in range(60):\n try:\n  urllib.request.urlopen('http://'+sys.argv[1]+':8792/readyz',timeout=3).close();s=socket.create_connection((sys.argv[2],5432),timeout=2);s.close();break\n except OSError:time.sleep(.3)\nelse:raise RuntimeError('owned dependencies not ready')"
   call('wait',['docker','run','--rm','--network',network,'--memory','128m',image,'python3','-c',wait,prefix+'-g4',prefix+'-db'])
-  args=common(prefix+'-test',network,'256m')+['--env','MAPS_PROFILE_FIXTURE=owned-disposable','--env','MAPS_ROUTE_PREFIX='+prefix,'--mount','type=bind,src='+str(runtime)+',dst=/fixtures,readonly','--mount','type=bind,src='+str(private)+',dst=/secrets,readonly','--mount','type=bind,src='+str(results)+',dst=/results','--mount','type=bind,src='+str(runtime/'routing.test')+',dst=/routing.test,readonly',image,'/routing.test','-test.v','-test.run','^TestNativeProfileLegality$','-test.timeout','100s']
+  if options.temporal:
+   call('serve-temporal-other-zone',common(prefix+'-time',network)+['--detach','--env','TZ=Pacific/Honolulu','--mount','type=bind,src='+str(graph)+',dst=/data,readonly','--mount','type=bind,src='+str(runtime/'maps-graph')+',dst=/maps-graph,readonly',image,'/maps-graph','serve','--root','/data','--listen','0.0.0.0:8792'])
+   call('wait-temporal-other-zone',['docker','run','--rm','--network',network,'--memory','128m',image,'python3','-c',wait,prefix+'-time',prefix+'-db'])
+  args=common(prefix+'-test',network,'256m')+(['--env','MAPS_TEMPORAL_FIXTURE=owned-disposable'] if options.temporal else [])+['--env','MAPS_PROFILE_FIXTURE=owned-disposable','--env','MAPS_ROUTE_PREFIX='+prefix,'--mount','type=bind,src='+str(runtime)+',dst=/fixtures,readonly','--mount','type=bind,src='+str(private)+',dst=/secrets,readonly','--mount','type=bind,src='+str(results)+',dst=/results','--mount','type=bind,src='+str(runtime/'routing.test')+',dst=/routing.test,readonly',image,'/routing.test','-test.v','-test.run','^TestNativeProfileLegality$','-test.timeout','100s']
   raw,_=call('native-https',args,timeout=115)
   proof=json.loads((results/'legality.json').read_text())
   if not proof['passed'] or len(proof['observations'])<40:raise ValueError('native legality incomplete')
@@ -120,12 +148,17 @@ def main():
   report['profile_gate']=proof['profile_gate'];report['corpus_cases']=len(proof['observations'])
   if '--- PASS: TestNativeProfileLegality/StrongestPreferencesRespectNativeSourceLegality' not in native_log:raise ValueError('native hard-versus-soft policy incomplete')
   report['release_graph_adapter']=dict(result='passed',test='TestNativeProfileLegality/P13ReleaseGraphAdapterBindsLiveCandidate',scope='Actual Valhalla/PostGIS/profile-corpus candidate handler through the bounded graph adapter. It is not tile/search/browser/product composition.')
+  if options.temporal:
+   report['temporal']=json.loads((results/'temporal.json').read_text())
+   if report['temporal']['status']!='passed':raise ValueError('temporal assertions incomplete')
   schema=runtime/'schema';schema.mkdir()
   for name in ['package.json','package-lock.json']:shutil.copyfile(ROOT/'apps/web'/name,schema/name)
   call('schema-locked-dependencies',['npm','--prefix',str(schema),'ci','--ignore-scripts','--no-audit','--no-fund','--cache',str(ROOT/'.tools/npm-cache')],timeout=120)
   call('schema',['node','scripts/routingprofiles/check-schema.mjs',str(results/'http.jsonl'),str(schema/'package.json')])
   report['https_observations']=len((results/'http.jsonl').read_text().splitlines())
   report['candidate_files_sha256']={str(p.relative_to(runtime)):sha(p) for p in [*graph.rglob('*'),runtime/'corpus.json',runtime/'preferences.json',*inventory.rglob('*'),*acquired.rglob('*'),*coverage.rglob('*'),schema/'package.json',schema/'package-lock.json'] if p.is_file()}
+  if options.temporal:
+   report['candidate_files_sha256'].update({str(p.relative_to(runtime)):sha(p) for p in [runtime/'valhalla-build.json',runtime/'zones/timezones.sqlite']})
   report['runtime_directory']=str(runtime.relative_to(ROOT));report['binary_sha256']={n:sha(runtime/n) for n in ['maps-graph','maps-graph-host','routing.test']};report['status']='passed'
  except Exception as e:report['errors'].append(type(e).__name__+': '+str(e));report['status']='failed'
  finally:
@@ -140,6 +173,9 @@ def main():
    if current!={n for n in report['inputs_sha256'] if n.startswith(folder+'/') and n.endswith('.go')}:report['errors'].append('compiled input inventory changed '+folder)
   if report['inputs_sha256']!={str(p.relative_to(ROOT)):sha(p) for p in paths}:report['errors'].append('inputs changed during run')
   if report['errors']:report['status']='failed'
+  if report['status']=='passed':
+   try:retire_successful_builds(report,runtime)
+   except ValueError:report['status']='failed';report['errors'].append('successful_build_identity_changed')
   report['finished_at_utc']=dt.datetime.now(dt.timezone.utc).isoformat();report['artifacts_sha256']={str(p.relative_to(run)):sha(p) for p in run.rglob('*') if p.is_file()};(run/'report.json').write_text(json.dumps(report,indent=2)+'\n')
  print(json.dumps(dict(status=report['status'],evidence=str((run/'report.json').relative_to(ROOT)),errors=report['errors']),indent=2));return bool(report['errors'])
 if __name__=='__main__':sys.exit(main())

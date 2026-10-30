@@ -14,3 +14,12 @@ linked from OG05 implementation.md. No credentials are recorded here.
 
 - [x] Agent prepared separate Java change requirements and recorded inspected source hashes; no Java edits or runtime changes.
 - [ ] User review/implementation of needed Java changes and agreed assertion/route/session/MFA contract remains pending. This blocks Java combined acceptance; it does not block independent Maps work.
+
+
+- [x] 30 October: explicit other-agent Java ownership and this Maps agent's no-Java-change instruction received.
+- [x] Detailed JAVA-MAPS-01–06 handoff provided in docs/integration/JAVA-CHANGE-REQUIREMENTS.md.
+- [ ] Other Java agent's actual versioned contract, implementation/configuration/build pins and isolated test evidence received.
+- [ ] Returned Java artifacts validated and applicable Maps combined original procedures executed.
+
+No resource upload/copy occurred for this instruction; this is a text assignment,
+not a Java implementation or acceptance receipt.

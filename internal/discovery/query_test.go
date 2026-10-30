@@ -178,3 +178,28 @@ func TestHandlerCapacityCancellationRecovers(t *testing.T) {
 		t.Fatal(r.Code, r.Body.String())
 	}
 }
+
+// Distinct native protocol fault: recognized non-OSM reference fallback is not
+// an owned feature; malformed/missing typed identities must still be refused.
+func TestNativeReferenceFallbackNeverInventsIdentity(t *testing.T) {
+	for _, c := range []struct {
+		raw         string
+		reverse, ok bool
+		count       int
+	}{
+		{`{"osm_type":"node","osm_id":101}`, true, true, 1},
+		{`{"category":"place","type":"country","place_rank":4}`, true, true, 0},
+		{`{"category":"place","type":"country","place_rank":4}`, false, false, 0},
+		{`{"category":"place","type":"city","place_rank":4}`, true, false, 0},
+		{`{"category":"place","type":"country","place_rank":8}`, true, false, 0},
+		{`{"osm_type":"unknown","osm_id":101}`, true, false, 0},
+		{`{}`, true, false, 0},
+		{`{"error":"Unable to geocode"}`, true, true, 0},
+		{`[{"osm_type":"node","osm_id":101},{"osm_type":"node","osm_id":101}]`, false, false, 0},
+	} {
+		ids, e := nativeIdentities([]byte(c.raw), c.reverse, 1)
+		if (e == nil) != c.ok || e == nil && len(ids) != c.count {
+			t.Fatalf("native identity classification: %+v %v %v", c, ids, e)
+		}
+	}
+}

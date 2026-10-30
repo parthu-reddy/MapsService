@@ -232,3 +232,29 @@ Approved analysis policy failures reuse the correlated diagnostic sink.
 proof failure, with safe dependency/context classification and elapsed time.
 The correlated HTTP record retains its finite response code. No native text,
 policy/resource identity, geometry, request options or source tags are logged.
+
+## Public discovery and retention inventory continuation — 28 October 2026
+
+Browser `public_search` failures report only operation, finite request/response/decode stage, code-owned cause, elapsed_ms and validated X-Request-ID correlation (or null). Cancellation/timeouts, service rejection and invalid response are distinct; no query, location, response bytes, URL or exception text is logged. Streams stop at10s/1MiB and cancel/unlock on failure.
+
+Saved-reference acquisition uses the existing `release_retention_inventory` record with `stage=saved_references`; finite dependency/context/reference-limit causes retain run correlation/duration. RetireWith uses `release_retention` retirement_action diagnostics and existing bounded context/busy classification. No SQL arguments, private references, paths, metadata or raw driver text enters those failures.
+
+
+The database-backed configured host has a `schema_compatibility` startup stage
+and finite `schema_unsupported` refusal before publication/native setup. The
+independent operator check emits `application_schema` / `compatibility`, generated
+run ID, duration and the same safe classification. It does not emit ledger SQL,
+DSNs, schema values or private content. Native compiled baseline/candidate
+fixtures verify exact allowed log fields and no serving listener after refusal.
+This class means the build cannot admit the observed schema; it does not claim
+a lower-level connectivity cause when schema verification is unavailable.
+
+Schema consumer connections emit `application_schema` records for compiled-window,
+consumer-fence, catalogue and previous-hook refusals, with generated run identity,
+elapsed seconds and finite safe causes. The operator records a contract-fence
+refusal without driver text, SQL, role/DSN, migration bytes or user values.
+Existing HTTP dependency boundaries retain response/request correlation for the
+failed serving operation; schema setup has its own connection/run correlation.
+
+
+30 October2026 public-error correction: after the final live admission check, an empty503from a direct adapter becomes the existing public RELEASE_UNAVAILABLE JSON envelope. Its release/contract/request headers and no-store policy remain; safe release_transport/projection/backend_unavailable telemetry contains no native text or payload. Direct adapter refusal and populated owning error envelopes remain unchanged. Existing transport regression covers correlation/privacy. Current original18checkpoint retains the complete failure and verification limits.

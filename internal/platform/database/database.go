@@ -124,6 +124,10 @@ func checkHistory(ctx context.Context, tx pgx.Tx, migrations []migration) (int, 
 }
 
 func apply(ctx context.Context, conn *pgx.Conn, migrations []migration) (Result, error) {
+	return applyWithContracts(ctx, conn, migrations, nil)
+}
+
+func applyWithContracts(ctx context.Context, conn *pgx.Conn, migrations []migration, contracts []schemaContract) (Result, error) {
 	result := Result{Action: "migrate", Applied: []int{}}
 	err := transaction(ctx, conn, true, func(tx pgx.Tx) error {
 		if _, err := tx.Exec(ctx, `CREATE TABLE IF NOT EXISTS maps_migrations.versions (version integer PRIMARY KEY CHECK(version>0), name text NOT NULL UNIQUE, sha256 text NOT NULL CHECK(sha256 ~ '^[0-9a-f]{64}$'), applied_at timestamptz NOT NULL DEFAULT clock_timestamp())`); err != nil {
@@ -134,6 +138,13 @@ func apply(ctx context.Context, conn *pgx.Conn, migrations []migration) (Result,
 			return err
 		}
 		for _, m := range migrations[count:] {
+			for _, rule := range contracts {
+				if rule.Migration == m.version {
+					if err = fenceContract(ctx, tx, rule.MinimumConsumer); err != nil {
+						return err
+					}
+				}
+			}
 			if _, err = tx.Exec(ctx, m.sql); err != nil {
 				return fmt.Errorf("migration %04d: %w", m.version, err)
 			}
@@ -156,7 +167,13 @@ func Migrate(ctx context.Context, conn *pgx.Conn) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
-	return apply(ctx, conn, migrations)
+	window, _, err := compiledWindow()
+	if err != nil {
+		return Result{}, err
+	}
+	// Contract rules belong to this compiled migration catalogue. The existing
+	// apply helper remains usable by integration-only fixture catalogues.
+	return applyWithContracts(ctx, conn, migrations, window.Contracts)
 }
 
 // The frozen fixture projection excludes unrelated rows and uses WKT solely

@@ -100,3 +100,18 @@ This missing target blocks the applicable deployed load/soak/capacity, full
 version/backfill/rollback and backup/PITR/failure-drill acceptance. It does not
 block independent local Maps engineering, and does not turn fixture results into
 deployed acceptance. Receipt, validation and admission stay separate.
+
+
+## Local compiled version matrix prepared — 30 October 2026
+
+Agents completed the local original P13-T014/T020/T022 compatibility/recovery
+procedures with an18itemdelivery; exact derived application/client/schema identities
+and windows are in `docs/development/remaining-168/application-version-matrix.local-native.json`
+(workspace-relative). Source snapshots/native/client/API/rollback/restart evidence
+is under `evidence/P13/rolling-applications/20261030T031737.016596Z/`.
+This supplies agent-generated technical evidence, not a new human upload or
+approval request. The default product admits schema31/publiccontract1; derived
+protocol2/future-schema fixtures are not deployed artifacts or source admission.
+The existing missing staging target, operator deployed matrix/workload adoption,
+Java integration and production gates remain separate; the user need not
+reconstruct hashes or repeat these completed local procedures.

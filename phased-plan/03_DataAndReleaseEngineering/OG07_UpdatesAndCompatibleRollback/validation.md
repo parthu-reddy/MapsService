@@ -500,7 +500,7 @@ browser/product/source and all original procedures below remain open.
 <a id="p13-t014"></a>
 ### P13-T014 — Client and API compatibility window is enforced
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P13. **Work:** P13-W03, P13-W05. **Coverage:** R23, R32, R33, U46, U48.
+**Status:** passed in the declared local compiled application/client/native fixture; see current review below. **Category:** compatibility. **Stable milestone:** P13. **Work:** P13-W03, P13-W05. **Coverage:** R23, R32, R33, U46, U48.
 
 **Preconditions**
 
@@ -638,7 +638,7 @@ browser/product/source and all original procedures below remain open.
 <a id="p13-t020"></a>
 ### P13-T020 — Expand migrate contract preserves rolling overlap
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P13. **Work:** P13-W05. **Coverage:** R23, R32, U46, U48.
+**Status:** passed in the declared local compiled application/client/native fixture; see current review below. **Category:** compatibility. **Stable milestone:** P13. **Work:** P13-W05. **Coverage:** R23, R32, U46, U48.
 
 **Preconditions**
 
@@ -661,7 +661,7 @@ browser/product/source and all original procedures below remain open.
 <a id="p13-t021"></a>
 ### P13-T021 — Backfill interruption and lock budget
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P13. **Work:** P13-W05. **Coverage:** R22, R24, R32, U44, U46, U48.
+**Status:** passed in the declared actual-user-schema local scale fixture; see current review below. **Category:** recovery. **Stable milestone:** P13. **Work:** P13-W05. **Coverage:** R22, R24, R32, U44, U46, U48.
 
 **Preconditions**
 
@@ -684,7 +684,7 @@ browser/product/source and all original procedures below remain open.
 <a id="p13-t022"></a>
 ### P13-T022 — Application rollback retains new user content
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P13. **Work:** P13-W05, P13-W06. **Coverage:** R17, R20, R24, R32, U26, U36, U48, U50.
+**Status:** passed in the declared local compiled application/client/native fixture; see current review below. **Category:** recovery. **Stable milestone:** P13. **Work:** P13-W05, P13-W06. **Coverage:** R17, R20, R24, R32, U26, U36, U48, U50.
 
 **Preconditions**
 
@@ -707,7 +707,7 @@ browser/product/source and all original procedures below remain open.
 <a id="p13-t023"></a>
 ### P13-T023 — New schema incompatibility blocks unsafe downgrade
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P13. **Work:** P13-W05. **Coverage:** R23, R24, R32, U46, U48.
+**Status:** passed within the declared compiled/native fixture procedure; [reviewed evidence](../../../evidence/P13/P13-T023/manifest.json). **Category:** negative. **Stable milestone:** P13. **Work:** P13-W05. **Coverage:** R23, R24, R32, U46, U48.
 
 **Preconditions**
 
@@ -777,7 +777,7 @@ browser/product/source and all original procedures below remain open.
 <a id="p13-t026"></a>
 ### P13-T026 — Release retention and garbage collection protect references
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P13. **Work:** P13-W06. **Coverage:** R24, R32, R33, U48.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P13/scenarios/P13-T026/manifest.json). **Category:** boundary. **Stable milestone:** P13. **Work:** P13-W06. **Coverage:** R24, R32, R33, U48.
 
 **Preconditions**
 
@@ -961,3 +961,101 @@ and production acceptance remain open.
 
 
 28October2026 configured-file supporting verification: evidence/P13/releases-native/20261028T042300.894055Z/report.json (18mandatory inventories, actual CLI and database/process restart) and evidence/P03/ci-runs/20261028T042342.731871Z/report.json (13gates) pass. The optional inventory retains every configured file, does not decode or admit new native bundles, and does not authorize deletion. The first capacity-oracle failure041942 is retained. P13-T026, effective deployed capacity and full W06/whole-unit acceptance remain unfinished.
+
+
+## 29 October 2026 — additional configured-file engineering
+
+Current native inventory protection covers regional/country/new selected-source roles and the actual separate operator private inputs. Focused race,18native/restart cases and14sharedCIgates pass with the exact test-only refresh and native/current CLI byte correspondence at `evidence/P13/native-retention-config/20261029T123447.102595Z/bound-current-proof.json`. The current India configuration explicitly refuses the unchanged256MiB inventory cap after39,304,783bytes; no completed country inventory, deletion or full P13-T026 acceptance is inferred. Application serving and its previously verified public component bytes are unchanged.
+
+
+## 29 October 2026 — scoped physical-reader/drain verification
+
+Existing releasepool retirement cases now require failed/cancelled Drain to fence Close/action and allow explicit retry. Distinct nativelease tests exercise actual separate-process flock contention, inherited descriptor survival after parent kill, durable action-crash fences, strict private control/input roles, finite safe logs and owned child TERM/cancel/Wait. Tiny G1/G2/shared-file integration preserves the other reader and all payload bytes; these are synthetic foreground Go children, not actual Valhalla/Martin/Nominatim compatibility. Deliberate drain bypass fails the contract, with expected-failure verification retained.
+
+14CIgates and narrow exact-current test-only refresh pass at `evidence/P13/native-reader-leases/20261029T135111.547950Z/ci-current-binding.json`. First canonical-executable fixture failure and selective retry remain. Full P13-T026 original dry-run/actual physical collection/cutoff/rollback procedure and deployed/whole-unit acceptance are still unfinished. No public serving or source/India/production acceptance is added.
+
+
+Actual pinned tinyValhalla inheritance/drain follow-up passes at evidence/P13/native-engine-readers/20261029T142807.489305Z/report.json. All8physical descriptors are independently compared through /proc after real readiness/1,735mroute. Original28sdrain under30sAPIcap reaps exact child and removes listener; file bytes unchanged and unrelated7containers preserved. Initial5sfixture failure retained. This is actual engine supervision evidence, still separate from configured host activation/full physical collector/deployed P13-T026.
+
+
+## Operator lifecycle guard supporting validation —29October2026
+
+Focused pool/release/nativelease race and the retained old-pool deadline negative control pass. Current native evidence `evidence/P13/releases-native/20261029T145843.949781Z/report.json` passes the18required inventories, existing extra admitted lookup and actual restart. Its `native/retirement-guard.json` records28.003secondpublisher fence,0.106secondconnection-loss cancellation, zero effects and explicit fresh-transaction retry. Native diagnostics assert exact safe fields and observed lost-fence classification. Both initial helper/oracle failures remain separately retained. SharedCI/final exact-byte integrity are recorded in the current work's completion summary. This verifies the bounded unmounted guard and does not complete P13-T026/host/collector/deployed acceptance.
+
+All14sharedCIgates pass at `evidence/P03/ci-runs/20261029T145954.132049Z/report.json` in63.447seconds, with exact current CI/native input hashes verified. Current complete scope/limits and final integrity receipt: `evidence/P13/operator-drain/20261029T145255.724040Z/completion-summary.json`.
+
+Runner-only finalizer continuation: runner-continuation-binding.json beside the current completion summary binds original successful native bytes to current three-case isolated cleanup/telemetry verification. Product/native Go and all CI inputs remain exact; no native reexecution is claimed.
+
+
+## Managed host supporting validation —29October2026
+
+Extend strict startup config tests for explicit pins/fixed recipe and unsupported modes/commands. Distinct existing-runner selection `python3 scripts/releasepool/native.py --managed-host` validates actual tiny same-Linux foreground Valhalla lifecycle; reference `evidence/P13/managed-engine-host/20261029T154333.859992Z/report.json`. Existing composed external-provider startup remains a separate prerequisite, not managed full-product acceptance. Keep late-abort/composed managed startup, retained/native multi-engine ownership, full references/reserve/collector and P13-T026 unfinished.
+
+
+## Composed managed host supporting verification —29October2026
+
+Selected same-Linux compiled maps-release/Valhalla host now passes full tiny durable DB/map/assets/search/postal startup, late-web abort, signal cancellation after native readiness, normal drain and exact restart. Evidence: `evidence/P13/release-composition-runs/20261029T164706.998205Z/report.json`. All 12 physical file hashes and publication stay unchanged; actual child reap/free locks/listener absence are independent. Existing external-provider/browser tests retain their scopes; minimal static HTML is not rendered acceptance. Owned resources/successful executables are cleaned; seven pre-existing containers preserved. Retained/multi-engine ownership, full source/shared/saved/session/in-flight references, reserve/collector/deployed acceptance and P13-T026 stay unfinished.
+
+
+## Managed retained startup and native isolation —29October2026
+
+The existing composed selection now owns two separately pinned foreground engines over deliberately shared sealed G4 bytes. Current native proof: `evidence/P13/release-composition-runs/20261029T171117.499006Z/report.json`. All prior abort/cancel/provider/reap/lock/hash assertions remain; added unpublished-candidate refusal, durable publication switch, prior/current URLs and same-config restart. Normal concurrent drains28.126/28.128s under the unchanged40soperator bound. The distinct G1/G2 geography/native selector is `python3 scripts/releasepool/native.py --managed-retained`; v1 lifecycle remains `--managed-host`. Full current shared/source integrity closure is recorded under `evidence/P13/managed-retained-host/20261029T170326.823641Z`. Physical references/effective reserve/collector, other-provider/analysis ownership, deployed/source/India/Java/device/whole-unit/P13-T026 and production acceptance remain open.
+
+
+## P13-T023 current scoped acceptance — 30 October 2026
+
+The exact original unsafe-downgrade procedure passes on two compiled actual Go
+applications and owned native fixtures. The candidate is a derived current
+build with a real publication-column rename and matching SQL, not a historical
+shipped version. Baseline serving startup/operator checks refuse; compatible
+application recovery serves all four providers and survives restart, while
+actual acknowledged user/grant/history hashes survive real DB/process restart.
+The current rendered journey and14sharedCIgates pass. Current review and retained
+failures: `evidence/P13/schema-downgrade/20261030T020808.175839Z/reviews/P13-T023.json`.
+
+This closes only P13-T023. Schema-range negotiation/online migration, active-user
+expansion and large backfill, original P13-T014/T020/T021/T022, Java/private-product
+combined paths, deployed/full W05/whole-unit and production gates remain open.
+
+
+## P13-T021 current scoped acceptance — 30 October 2026
+
+The complete original backfill procedure passes on 65,536 actual area-schema
+scale records plus store-created drafts, with bounded 256-row checkpoint batches,
+actual process kill/fresh resume, real concurrent area-store edits, all-row
+independent revision/value/ACL checks, no-effect replay and real DB/process
+restart. Seven native foundation groups, three distinct backfill groups, actual
+56-table rollback/restart preservation and all 14 shared CI gates pass.
+Review: `evidence/P13/active-backfill/20261030T024926.829231Z/reviews/P13-T021.json`.
+Canonical: `evidence/P13/P13-T021/manifest.json`.
+
+The additive representation/index/trigger and worker are integration-only. This
+closes P13-T021's local recovery procedure, with the original preconditions,
+steps and assertions intact. It does not close P13-T014/T020/T022 application
+versions/consumer drain/rollback, deployed capacity, Java/source/whole-unit or
+production gates. No installed migration or active application behavior changed.
+
+
+## P13-T014/T020/T022 current scoped acceptance — 30 October 2026
+
+All three complete original procedures pass in their declared local scopes.
+Canonical receipts: `evidence/P13/P13-T014/manifest.json`,
+`evidence/P13/P13-T020/manifest.json`, `evidence/P13/P13-T022/manifest.json`.
+Criterion reviews: `evidence/P13/rolling-applications/20261030T031737.016596Z/reviews/`.
+The shared report records18verifiedworkitems,3compiledactualdomainapplications,
+31/32/33schema windows,1/2compiledAPIcontracts,5supportedtypedclient/APIcells,
+3unsupportedvariants, actual private-domain ACL/revision/unknown-field semantics,
+complete-backfill/live-SQL-consumer contract gates, exact process drain/reap and
+56table acknowledged user-content retention across application/data rollback and
+real DB/process restart. Current configured native/provider/browser and14CIgates
+pass; first failures/checkpoints remain separate.
+
+Default product schema/publiccontract admission stays exact31/1. Derived builds
+are not historical shipped releases; synthetic dimensional public payloads do
+not admit protocol2for general native assets/geography/deployment. Fixed Go
+principals/native private HTTP do not prove Java authentication or a rendered
+private journey. P13-W05, full deployed/source/W02/W06/whole-unit and production
+acceptance remain open. Original procedure text and catalogue bytes are preserved.
+
+
+Current original-18 reconciliation: Shared current object/outage/index-recovery proof passes; original procedures are owned by OG15/OG30. Exact current Linux arm64 rolling application fixture binary equals the previously executed proof, retaining its 56-table acknowledged user-state and actual restart assertions. Existing retention/journal-clock proof is reused only by exact unchanged compiled product identity; the new corrupt-object drill runs after the original retention drill by default. No P13 whole-unit or production gate is promoted. See [implementation record](implementation.md) and the exact current summary above. Batch remains unfinished; five original passes are recorded once.

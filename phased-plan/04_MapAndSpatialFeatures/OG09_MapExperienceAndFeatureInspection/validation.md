@@ -55,7 +55,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t019"></a>
 ### P06-T019 — Malformed filter and injection values never become SQL
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P06. **Work:** P06-W04. **Coverage:** R06, R14, U08, U09, U30.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P06/scenarios/P06-T019/manifest.json). **Category:** security. **Stable milestone:** P06. **Work:** P06-W04. **Coverage:** R06, R14, U08, U09, U30.
 
 **Preconditions**
 
@@ -79,7 +79,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t021"></a>
 ### P06-T021 — Feature inspector distinguishes types releases and missing attributes
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P06. **Work:** P06-W04. **Coverage:** R35.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P06/scenarios/P06-T021/manifest.json). **Category:** data_quality. **Stable milestone:** P06. **Work:** P06-W04. **Coverage:** R35.
 
 **Preconditions**
 
@@ -326,3 +326,8 @@ startup, recorder and pointer/idle timing failures are retained separately.
 Source snapshots, runtime restoration and final receipt: `evidence/P13/runtime-restoration/20261026T162153.935039Z/closeout.json`.
 This is scoped browser engineering; physical Safari/GPS/VoiceOver, national/source,
 private identity, operator, full original scenarios and production remain open.
+
+
+## Original18 checkpoint — 30 October 2026
+
+P06-T018 remain unfinished. Current scoped verification, first failures and exact remaining assertions are in `evidence/acceptance/next18/20261030T040914.109098Z/checkpoint-summary.json` and `reviews/`. A passing component is not a complete original procedure.

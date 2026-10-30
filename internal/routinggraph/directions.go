@@ -50,7 +50,7 @@ func (l Lease) directionsConfigured(parent context.Context, points []Point, opt 
 			return nil, ErrLocationsTooClose
 		}
 	}
-	ctx, cancel := context.WithTimeout(parent, 4*time.Second)
+	ctx, cancel := context.WithTimeout(parent, l.operationTimeout(4*time.Second))
 	defer cancel()
 	if _, e = l.Check(ctx); e != nil {
 		return nil, e
@@ -72,6 +72,13 @@ func (l Lease) directionsConfigured(parent context.Context, points []Point, opt 
 		}
 		media = "application/x-protobuf"
 	}
+	if len(opt.sourceAvoid) > 0 {
+		body, e = sourceAvoidRequest(points, opt)
+		if e != nil {
+			return nil, e
+		}
+		media = "application/x-protobuf"
+	}
 	var raw []byte
 	select {
 	case l.pool.gate <- struct{}{}:
@@ -81,6 +88,12 @@ func (l Lease) directionsConfigured(parent context.Context, points []Point, opt 
 		return nil, ErrBusy
 	}
 	if e != nil {
+		// Once trusted source policy rejected a native path, a failed search
+		// without those edges is an access refusal. Preserve that cause for
+		// callers instead of reporting ordinary disconnected coverage.
+		if len(opt.sourceAvoid) > 0 && errors.Is(e, ErrNoRoute) {
+			return nil, ErrRouteAccess
+		}
 		return nil, e
 	}
 	var doc struct {
@@ -95,7 +108,7 @@ func (l Lease) directionsConfigured(parent context.Context, points []Point, opt 
 	out := make([]Direction, 0, len(candidates))
 	seen := map[string]bool{}
 	for _, candidate := range candidates {
-		route, ferry, modes, err := parseProfileCandidate(candidate, points, mode, kind)
+		route, ferry, modes, err := parseProfileCandidateLimit(candidate, points, mode, kind, l.vertexLimit())
 		if err != nil {
 			return nil, err
 		}
@@ -104,6 +117,26 @@ func (l Lease) directionsConfigured(parent context.Context, points []Point, opt 
 		}
 		walks, err := l.directionAccess(ctx, route, opt)
 		if err != nil {
+			var denied *sourceAccessError
+			if l.pool.countryBudget && opt.sourceAttempts < 3 && errors.As(err, &denied) {
+				added := false
+				for _, id := range denied.edges {
+					found := false
+					for _, old := range opt.sourceAvoid {
+						if id == old {
+							found = true
+						}
+					}
+					if !found {
+						opt.sourceAvoid = append(opt.sourceAvoid, id)
+						added = true
+					}
+				}
+				if added && len(opt.sourceAvoid) <= 64 {
+					opt.sourceAttempts++
+					return l.directionsConfigured(ctx, points, opt, false)
+				}
+			}
 			return nil, err
 		}
 		// Duplicated native paths are protocol errors, not extra choices.
@@ -129,7 +162,9 @@ func (l Lease) directionsConfigured(parent context.Context, points []Point, opt 
 // endpoints and unsupported conditional access. Native penalties are preferences.
 func (l Lease) directionAccess(ctx context.Context, route Route, opt ProfileOptions) ([][]ProfileEdge, error) {
 	policy := map[string]string{}
-	if l.pool.regionalAccess != nil {
+	if l.pool.sourcePolicy != nil {
+		// Disk-backed original-source policies are read for every returned edge.
+	} else if l.pool.regionalAccess != nil {
 		for id, tags := range l.pool.regionalAccess {
 			policy[id] = sourceAccess(tags, opt.Profile)
 		}
@@ -180,6 +215,7 @@ func (l Lease) directionAccess(ctx context.Context, route Route, opt ProfileOpti
 
 	}
 	out := make([][]ProfileEdge, len(route.Legs))
+	var deniedAcrossLegs []uint64
 	for i, leg := range route.Legs {
 		edges, e := l.InspectProfilePath(ctx, leg, opt)
 		if errors.Is(e, ErrResponse) {
@@ -188,14 +224,29 @@ func (l Lease) directionAccess(ctx context.Context, route Route, opt ProfileOpti
 		if e != nil {
 			return nil, e
 		}
+		var denied []uint64
 		for j, edge := range edges {
 			v, ok := policy[edge.Way]
+			if l.pool.sourcePolicy != nil {
+				v, ok = l.pool.sourcePolicy(ctx, edge.Way, opt.Profile)
+			}
 			if !ok {
 				return nil, ErrResponse
 			}
 			if v == "no" || v == "private" || v == "unsupported_conditional" || v == "destination" && j != 0 && j != len(edges)-1 {
+				if l.pool.countryBudget {
+					denied = append(denied, deniedEdgeID(edge))
+					continue
+				}
 				return nil, ErrRouteAccess
 			}
+		}
+		if len(denied) > 0 {
+			// A multi-stop retry must avoid denied edges from every leg at
+			// once. Returning on the first leg spends the bounded retry budget
+			// rediscovering other legs' restrictions on successive attempts.
+			deniedAcrossLegs = append(deniedAcrossLegs, denied...)
+			continue
 		}
 		// InspectProfilePath indexes the compact walk. Publish indexes into
 		// this original leg, keeping its duplicate vertices and instructions.
@@ -213,6 +264,9 @@ func (l Lease) directionAccess(ctx context.Context, route Route, opt ProfileOpti
 			edges[j].End = original[edges[j].End]
 		}
 		out[i] = edges
+	}
+	if len(deniedAcrossLegs) > 0 {
+		return nil, &sourceAccessError{edges: deniedAcrossLegs}
 	}
 	return out, nil
 }

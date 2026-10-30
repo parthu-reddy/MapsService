@@ -275,3 +275,65 @@ acceptance checkboxes and dependencies remain unchanged. Reuse/selection, exact
 commands, source/artifact hashes and first failures are in OG07 implementation.md
 and `evidence/P13/regional-functional/20261026T081129.396771Z/report.json`.
 Source/private/India/device/operator/production and whole-unit acceptance remain open.
+
+## 28 October 2026 — national disk preparation
+
+- [x] Implement hash-bound read-only Go disk planner with nullable estimates, explicit serial scratch/output/source-copy/prior/reserve accounting and no launch authority.
+- [x] Six new arithmetic/CLI methods, existing review contracts, effective13CI gates and an actual tiny preflight pass; first source-size failure and focused retry retained at `evidence/P04/national-disk-preflight/20261028T113214.314571Z`.
+- [ ] Complete all national resource measurements, source/coverage/terrain admission, separate worker policy/recovery and final operator review before any country-size job.
+- [ ] Full India build/load and original acceptance remain unfinished; this planner changes no source/engine budgets or scenario result.
+
+## 28 October 2026 — bounded local basemap scope
+
+- [x] Separate hash-bound national basemap worker and tiny native success/cancellation/quota/geometry/cache controls verified; no regional cap changes.
+- [x] Original local basemap and recorded-omission retry decisions provided; exact single15minute encode-only confirmation retained. Final archive built within its approved caps.
+- [x] Complete decoded archive/omission lineage and15independent source position/name canaries verified; full proof `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T121553.451160Z/national-country-archive-qa.json`.
+- [x] Local India viewer and three-city/theme/home browser journey pass; originals, failures and Bengaluru preview remain.
+- [ ] Complete geographic/cartographic/coastline/source review, all matching national engines/data and applicable original/full-unit acceptance. The earlier mixed full-India/planner boxes remain open for this larger scope.
+
+
+## National worker engineering checkpoint — 29 October 2026
+
+- [x] Separate local country routing policy, native resource supervisor, fresh graph manifest and tiny four-profile/quota/cancel/no-clobber engineering implemented.
+- [x] Execute the single human-approved first country attempt; preserve actual nativeenhancement139failure and all failed data. This is not a successful country graph.
+- [x] Reusable read-only graph/corpus verifier and exact failedgraph/node/reference diagnostics implemented and tiny/model checked.
+- [x] Experimental fresh process-separated oneCPUrouting recipe matches ordinary tiny graph bytes and native route oracles; concrete retry proposal prepared.
+- [ ] Separate human decision for country retry and actual successful national routing build/QA/serving remain missing.
+- [ ] Complete original-source country corpus remains unprovided: node-limit and wall-time attempts retained; bounded progress/earlystop tooling is tiny verified only.
+- [x] Separate search worker import/snapshot/quota/cancel/no-clobber and readonly fresh-cluster restore/source-query/query-role checks verified on tiny independent data.
+- [x] Actual parentSIGTERM cleanup preserves everypreexistingcontainer and leavesnonewfixtures.
+- [ ] Country search resource/source approval/build/restore/relevance/serving and national postal/admin/terrain composition remain unfinished. Original93procedures and production remain open.
+
+
+### Approved country routing trial — 29 October 2026
+
+- [x] One fresh split-process country graph build completes within its approved limits; exact artifact and failure history retained.
+- [x] All 5,595 graph-file identities and 16 short original-source four-city/four-profile route samples pass read-only QA.
+- [x] Existing workspace pin/269 m regional route and both map roots remain available; owned trial containers retired.
+- [ ] Compatible national serving integration, complete reviewed India legality/coverage/profile corpus and original/full/production acceptance remain open.
+
+
+### 29 October2026: country search readiness
+
+- [x] Read-only exact-source/resource preflight and separate source-point native QA tooling implemented;19models/affected Go race/13sharedCI pass. Evidence: `evidence/P04/national-search/20261029T050741.556393Z/result.json`.
+- [x] Original source and current-disk19GiB/8GiBreserve candidate measured, with exact policy/source/worker hashes and concrete pending import command. This is preparation only.
+- [x] The prior19GiB/32GiBnative-search decisions were provided and used; both quota failures remain documented. This grants no further Nominatim retry.
+- [ ] Actual India import, independent country restore, reviewed source/relevance/PIN coverage and8810search/feature/postal integration; Bengaluru remains the active search dataset.
+
+
+29 October 2026 bounded continuation: inactive source-pinned country serving adapter/configuration/OSM-postcode-observation models and web build pass (`evidence/P04/national-search/20261029T050741.556393Z/serving-models-contract-retry.json`). Actual32GiBcountry import failed at quota before an index; no native country search/restore/activation or whole-unit acceptance is checked complete. Required rendered route-feedback/shared CI/final closure follows the recorded preflight.
+
+- [x]29October2026 bounded implementation verification:8current rendered root/subpath cases and13sharedCIgates pass (`evidence/P13/regional-functional/20261029T070724.067619Z/report.json`, `evidence/P03/ci-runs/20261029T071011.437916Z/report.json`). This is engineering proof; complete-country search/whole-unit/original93acceptance remains unchecked.
+
+
+### Approved compact place/PIN engineering — 29 October 2026
+
+- [x] Exact approved named-settlement derivative retains311,001original nodes/38,113,875bytes and matches the read-only inventory. `evidence/acceptance/maps93/20261029T102726.387626Z/compact-preparation/report.json`.
+- [x] Reuse the selected acquired office layout/parser for165,627rows/19,586PINs, retaining230invalid coordinate pairs as unavailable and all service statuses unknown.
+- [x] Source identity/name/point QA20cases,22national models, focused Go/startup tests,30existing browser models and14sharedCI gates pass.
+- [x] Isolated full12Chromium/Firefox root/subpath cases pass with no skips/retries; first launch and scope-banner failures retained.
+- [x] Final readable PIN-card four-cell retry, source-identical local activation and20city/independent directory/negative/live-pin HTTP checks pass.
+- [ ] Original full search/source/relevance/lifecycle acceptance and all93Maps procedure obligations remain separate and unfinished.
+
+- [x] Approved selected original PIN range index and optional local lookup verified/active: all19,312prior hashes,9runtime source canaries,8rendered cells and live source/office/release checks pass. `evidence/P07/postal-geometry/20261029T111556.295407Z/completion-summary.json`.
+- [ ] Actual national topological quality/adjacency/stable administrative data, source admission and complete P07-T030/whole-unit acceptance remain unfinished.

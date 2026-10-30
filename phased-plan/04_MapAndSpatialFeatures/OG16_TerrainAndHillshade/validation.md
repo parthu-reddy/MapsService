@@ -1,6 +1,6 @@
 # OG16 — Detailed validation
 
-**Execution status:** P12-T008 passes within its declared procedure. Only unavailable-satellite capability acceptance has started. DEM-derived terrain/hillshade implementation and P12-W02 acceptance remain unstarted/source-gated.
+**Execution status:** P12-T008 passes within its declared procedure. Only unavailable-satellite capability acceptance has started. Unmounted DEM raster/encoding/hillshade engineering is verified; admitted application terrain and P12-W02 acceptance remain source/dependency-gated.
 
 ## Shared fixture and evidence requirements
 
@@ -99,3 +99,26 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 ## Exit decision
 
 Every applicable primary assertion, participating contract and work-package gate needs current real evidence. Keep unrelated optional capabilities unactivated. Planning consistency and diagram syntax checks do not execute these scenarios or establish production readiness.
+
+
+## 30 October 2026 — supporting current terrain integration
+
+Go renderer/HTTP current admission, footprint/void/overzoom, concurrency, response
+fences and safe transport checks support the optional main-workspace controls.
+Two fresh exact browser cases pass: Firefox root `evidence/P06/map-runs/20261030T115105.305453Z/report.json`
+and Chromiumsubpath `evidence/P06/map-runs/20261030T115150.641456Z/report.json`.
+Actual analytic source-generated pixels, metadata,3Dterrain/hillshade, style
+restoration,z22native14cap, automaticwithdrawal and Streets recovery are observed.
+The source is explicitly synthetic and fixture-only admitted; the real DEM is
+not mounted. Original procedure and package states above remain unchanged.
+Scope/first failures/source QA and Java handoff: `evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z`.
+
+
+### Final current-source cycle — 30 October 2026
+
+Source review corrected the unconfigured-elevation status reset; old successes
+remain historical. Final Firefoxroot1case17.325s: `evidence/P06/map-runs/20261030T120050.942778Z/report.json`. Final Chromium
+subpath1case48.917s: `evidence/P06/map-runs/20261030T120142.024480Z/report.json`. SameactualHTTP/pixels/style/nativezoom/
+withdrawal/recovery assertions pass; no skips/retries/flakes. Shared14gateCI
+passes at `evidence/P03/ci-runs/20261030T120248.359747Z/report.json`. No actual DEM admission or Java activation.
+Historical canonical evidence is preserved at `evidence/P13/regional-history/20261030T115728.968725Z/report.json`.

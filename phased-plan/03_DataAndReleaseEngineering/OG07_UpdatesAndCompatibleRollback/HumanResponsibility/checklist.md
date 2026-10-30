@@ -25,3 +25,10 @@ resources/releases are preserved. No credentials belong in this folder.
 
 - [x] 28 October 2026 user reply recorded: no staging environment is available yet. No upload/copy; SHA-256 not applicable.
 - [ ] `resources/staging-target.md`: missing; deployed load/recovery/version-matrix acceptance remains open. Agent preparation and local Maps checks continue.
+
+
+## 30 October 2026 — local technical preparation
+
+- [x] Agent prepared actual local compiled app/client/schema identity matrix and complete P13-T014/T020/T022 procedure evidence; see docs/development/remaining-168/application-version-matrix.local-native.json and evidence/P13/rolling-applications/20261030T031737.016596Z.
+- [x] Receipt is agent-generated evidence; no new human upload/copy or credentials are recorded.
+- [ ] Existing staging/deployed operator matrix/workload/source/Java/production adoption remains separate and unprovided/unadmitted as previously recorded.

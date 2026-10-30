@@ -144,3 +144,17 @@ Receipt and research are separate from admission. No actual production source is
 - [ ] Broader country/coverage/political depiction review remains deferred by the existing user decision. Receipt does not close that gate.
 
 The current board reads source-device-status.v1.json and explicitly separates received information, agent validation, user/reviewer decisions and deferred scope. Earlier receipts and canonical source bytes are retained by the source-phone-board historical-preservation record.
+
+
+## Original-18 responsibility clarification — 30 October 2026
+
+- [x] Existing OSM/postal receipts and supplied publisher/distributor information inspected; no new upload or copy, so no new SHA-256 is applicable.
+- [ ] Agent: complete exact applicability, age/fill/NoData/coverage and source-use review of the existing 28 October DEM candidate. Candidate received by agent acquisition; not admitted. No new human output is requested yet.
+- [ ] Reviewer: evaluate a concrete source/DEM-use proposal when ready. This remains separate from receipt and technical quality validation.
+
+- [x] Existing DEM source rehashed to a58736cc901e3baca38721d0dd4b1048bf2a67328592e93420c7413d5012ae02; conversion and 262,144 output-pixel evidence rechecked. No new data copy or download. Current primary-document capture and all exact paths/hashes are in evidence/acceptance/next18/20261030T040914.109098Z/dem-source-review/review.json. Technical/source admission remains unchecked.
+
+
+- [x] 30 October agent consistency review of existing regional PBF/index/read-model: `evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z/source-review/report.json`; no new upload/copy.
+- [x]32existing-source structured-address candidates prepared with exact source/dump/geometry hashes, explicitly unreviewed.
+- [ ] Responsible source reviewer authority/permission/technical-quality decision for exact bounded use; consistency results do not supply that decision.

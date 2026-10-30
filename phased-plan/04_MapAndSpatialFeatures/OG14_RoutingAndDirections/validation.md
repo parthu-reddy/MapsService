@@ -658,7 +658,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t027"></a>
 ### P09-T027 — Departure time is explicit and versioned
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P09. **Work:** P09-W02, P09-W04. **Coverage:** R16, R37, U32, U39.
+**Status:** passed within its complete declared local procedure; [reviewed evidence](../../../evidence/P09/P09-T027/manifest.json). **Category:** boundary. **Stable milestone:** P09. **Work:** P09-W02, P09-W04. **Coverage:** R16, R37, U32, U39.
 
 **Preconditions**
 
@@ -827,3 +827,8 @@ acceptance checkboxes and dependencies remain unchanged. Reuse/selection, exact
 commands, source/artifact hashes and first failures are in OG07 implementation.md
 and `evidence/P13/regional-functional/20261026T081129.396771Z/report.json`.
 Source/private/India/device/operator/production and whole-unit acceptance remain open.
+
+
+## Original18 checkpoint — 30 October 2026
+
+P09-T027, P09-T029 remain unfinished. Current scoped verification, first failures and exact remaining assertions are in `evidence/acceptance/next18/20261030T040914.109098Z/checkpoint-summary.json` and `reviews/`. A passing component is not a complete original procedure.

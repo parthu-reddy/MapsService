@@ -102,3 +102,21 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 ## Exit decision
 
 Every applicable primary assertion, participating contract and work-package gate needs current real evidence. Keep unrelated optional capabilities unactivated. Planning consistency and diagram syntax checks do not execute these scenarios or establish production readiness.
+
+
+## Original18 checkpoint — 30 October 2026
+
+P06-T033 remain unfinished. Current scoped verification, first failures and exact remaining assertions are in `evidence/acceptance/next18/20261030T040914.109098Z/checkpoint-summary.json` and `reviews/`. A passing component is not a complete original procedure.
+
+
+## 30 October 2026 — public viewport measurement support
+
+The existing dense stress case passes2currentChromium desktop/emulatedAndroid
+cells with all128requiredIDs and unchanged30s/256request/32pendingbounds. Actual
+10rendererheap samples percell and framepercentiles are retained at
+`evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z/viewport-observations.json` and
+`evidence/P06/independent-runs/20261030T115303.185145Z/report.json`.
+Desktopframep95~83.4ms andAndroidemulated~116.7ms do not meet33msreference in
+this headlesssoftware workload. Native/GPUmemory and the separate adopted
+network/CPUworkload remain unmeasured. P06-T033staysunchecked: twoactualactors/
+protectedcomposition, adoptedfullperformance and otheroriginalgates remain.

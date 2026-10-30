@@ -1,6 +1,6 @@
 # OG16 — TerrainAndHillshade
 
-**Type:** feature. **Scope:** core. **Status:** in progress for scoped acceptance review. Only unavailable-satellite capability acceptance has started. DEM-derived terrain/hillshade implementation and P12-W02 acceptance remain unstarted/source-gated. **Milestones:** P12.
+**Type:** feature. **Scope:** core. **Status:** in progress for scoped acceptance review. Only unavailable-satellite capability acceptance has started. Unmounted DEM raster/encoding/hillshade engineering is verified; admitted application terrain and P12-W02 acceptance remain source/dependency-gated. **Milestones:** P12.
 
 ## Outcome and ownership
 

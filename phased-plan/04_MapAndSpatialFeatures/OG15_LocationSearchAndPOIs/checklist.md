@@ -64,7 +64,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P11-T002` — Exact coordinate parsing is deterministic; execute all variants.
 - [x] `P11-T003` — PIN dispatch preserves leading zeros and known missing geometry; execute all variants.
 - [ ] `P11-T004` — Public place and address search selects source-backed result; execute all variants.
-- [ ] `P11-T005` — Reverse lookup does not promise verified address; execute all variants.
+- [x] `P11-T005` — Reverse lookup does not promise verified address; execute all variants.
 - [x] `P11-T006` — Search and reverse coverage apply to result geometry; execute all variants.
 - [ ] `P11-T007` — Boundary ambiguity in area and address lookup; execute all variants.
 - [ ] `P11-T008` — Multilingual corpus quality is stratified; execute all variants.
@@ -82,9 +82,9 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P11-T020` — Selected result preserves route endpoint identity; execute all variants.
 - [x] `P11-T021` — Advanced autocomplete remains independently gated; execute all variants.
 - [x] `P11-T022` — Geocoder outage degrades truthfully; execute all variants.
-- [ ] `P11-T023` — Index build interruption preserves serving release; execute all variants.
+- [x] `P11-T023` — Index build interruption preserves serving release; execute all variants.
 - [x] `P11-T024` — Concurrent search quotas preserve bounded resources; execute all variants.
-- [ ] `P11-T025` — Search release skew and stale feature selection; execute all variants.
+- [x] `P11-T025` — Search release skew and stale feature selection; execute all variants.
 - [x] `P11-T026` — Denied location permission does not block manual discovery; execute all variants.
 
 ## Participating scenarios
@@ -114,3 +114,48 @@ acceptance checkboxes and dependencies remain unchanged. Reuse/selection, exact
 commands, source/artifact hashes and first failures are in OG07 implementation.md
 and `evidence/P13/regional-functional/20261026T081129.396771Z/report.json`.
 Source/private/India/device/operator/production and whole-unit acceptance remain open.
+
+
+## National worker engineering checkpoint — 29 October 2026
+
+- [x] Separate local country routing policy, native resource supervisor, fresh graph manifest and tiny four-profile/quota/cancel/no-clobber engineering implemented.
+- [x] Execute the single human-approved first country attempt; preserve actual nativeenhancement139failure and all failed data. This is not a successful country graph.
+- [x] Reusable read-only graph/corpus verifier and exact failedgraph/node/reference diagnostics implemented and tiny/model checked.
+- [x] Experimental fresh process-separated oneCPUrouting recipe matches ordinary tiny graph bytes and native route oracles; concrete retry proposal prepared.
+- [ ] Separate human decision for country retry and actual successful national routing build/QA/serving remain missing.
+- [ ] Complete original-source country corpus remains unprovided: node-limit and wall-time attempts retained; bounded progress/earlystop tooling is tiny verified only.
+- [x] Separate search worker import/snapshot/quota/cancel/no-clobber and readonly fresh-cluster restore/source-query/query-role checks verified on tiny independent data.
+- [x] Actual parentSIGTERM cleanup preserves everypreexistingcontainer and leavesnonewfixtures.
+- [ ] Country search resource/source approval/build/restore/relevance/serving and national postal/admin/terrain composition remain unfinished. Original93procedures and production remain open.
+
+
+### 29 October2026: country search readiness
+
+- [x] Read-only exact-source/resource preflight and separate source-point native QA tooling implemented;19models/affected Go race/13sharedCI pass. Evidence: `evidence/P04/national-search/20261029T050741.556393Z/result.json`.
+- [x] Original source and current-disk19GiB/8GiBreserve candidate measured, with exact policy/source/worker hashes and concrete pending import command. This is preparation only.
+- [x] The prior19GiB/32GiBnative-search decisions were provided and used; both quota failures remain documented. This grants no further Nominatim retry.
+- [ ] Actual India import, independent country restore, reviewed source/relevance/PIN coverage and8810search/feature/postal integration; Bengaluru remains the active search dataset.
+
+
+29 October 2026 bounded continuation: inactive source-pinned country serving adapter/configuration/OSM-postcode-observation models and web build pass (`evidence/P04/national-search/20261029T050741.556393Z/serving-models-contract-retry.json`). Actual32GiBcountry import failed at quota before an index; no native country search/restore/activation or whole-unit acceptance is checked complete. Required rendered route-feedback/shared CI/final closure follows the recorded preflight.
+
+- [x]29October2026 bounded implementation verification:8current rendered root/subpath cases and13sharedCIgates pass (`evidence/P13/regional-functional/20261029T070724.067619Z/report.json`, `evidence/P03/ci-runs/20261029T071011.437916Z/report.json`). This is engineering proof; complete-country search/whole-unit/original93acceptance remains unchecked.
+
+
+### Approved compact place/PIN engineering — 29 October 2026
+
+- [x] Exact approved named-settlement derivative retains311,001original nodes/38,113,875bytes and matches the read-only inventory. `evidence/acceptance/maps93/20261029T102726.387626Z/compact-preparation/report.json`.
+- [x] Reuse the selected acquired office layout/parser for165,627rows/19,586PINs, retaining230invalid coordinate pairs as unavailable and all service statuses unknown.
+- [x] Source identity/name/point QA20cases,22national models, focused Go/startup tests,30existing browser models and14sharedCI gates pass.
+- [x] Isolated full12Chromium/Firefox root/subpath cases pass with no skips/retries; first launch and scope-banner failures retained.
+- [x] Final readable PIN-card four-cell retry, source-identical local activation and20city/independent directory/negative/live-pin HTTP checks pass.
+- [ ] Original full search/source/relevance/lifecycle acceptance and all93Maps procedure obligations remain separate and unfinished.
+
+
+## Original18 checkpoint — 30 October 2026
+
+- [x] Review original criteria and existing coverage for P11-T001, P11-T004, P11-T005, P11-T007, P11-T010, P11-T023, P11-T025; retain scoped source/testing fixes and evidence in `evidence/acceptance/next18/20261030T040914.109098Z`.
+- [ ] Complete each original procedure and current required gates; no original checkbox is promoted by this checkpoint.
+
+
+Current original-18 reconciliation: P11-T005 and P11-T023 now pass their complete declared local procedures. Actual reverse source fixtures preserve unknown-address/confidence/provenance semantics. The compiled last-good native index serves 63 unchanged queries during an observed candidate import kill, fresh attempt 2 and actual bounded ENOSPC; all 55 user-table hashes remain unchanged. P11-T001/T004 source admission, T007 protected composition, T010 independently judged admitted-source English corpus and T025 full skew chain remain unfinished. No synthetic quality or source admission is claimed. See [implementation record](implementation.md) and the exact current summary above. Batch remains unfinished; five original passes are recorded once.

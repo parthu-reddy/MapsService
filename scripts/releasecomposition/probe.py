@@ -12,6 +12,7 @@ import subprocess
 import socket
 import sys
 import time
+import threading
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -44,14 +45,65 @@ def require_report(path):
     return doc
 
 
+def retire_managed_executables(report, runtime):
+    """Only verified successful owned builds; validate all identities first."""
+    if report.get('status') != 'passed' or report.get('errors'):
+        return
+    started = time.monotonic()
+    removed = []
+    cause = 'none'
+    try:
+        targets = [(runtime / 'composition.test', report['binary_sha256'])]
+        for name,key in [('maps-release','product_binary_sha256'),('maps-graph','graph_supervisor_binary_sha256')]:
+            if key in report:targets.append((runtime/name,report[key]))
+        for name,digest in report.get('skew_build_binary_sha256',{}).items():
+            if name not in ['index-host','index']:raise ValueError('unexpected_skew_build_role')
+            targets.append((runtime/name,digest))
+        for target, digest in targets:
+            info = target.lstat()
+            if target.is_symlink() or not target.is_file() or info.st_nlink != 1 or sha(target) != digest:
+                raise ValueError('owned_build_identity_changed')
+        for target, digest in targets:
+            target.unlink()
+            removed.append(dict(path=str(target), sha256=digest))
+    except Exception:
+        cause = 'scratch_identity_or_removal_refused'
+        report['errors'].append(cause)
+        report['status'] = 'failed'
+    report['successful_scratch_cleanup'] = dict(operation='release_fixture_cleanup', stage='verified_executables',
+        run_id=report['run_id'], duration_seconds=time.monotonic()-started, error_kind=cause, removed=removed)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--reuse-skew-inputs',type=Path,help='reuse exact sealed S1/S2 and acquired bytes from a retained skew application failure')
+    parser.add_argument('--search-skew',action='store_true',help='two real separately owned search indexes; explicit allowed skew, changed/deleted details and rendered endpoint selection; requires --workspace')
+    parser.add_argument('--managed-startup', action='store_true', help='select same-Linux managed host with full native providers, late abort/cancel and restart; no browser replay')
+    parser.add_argument('--recovery-only',action='store_true',help='omit the separately verified retention clock/fence drill; require --object-rollback and an exact current compiled host from retained startup report')
+    parser.add_argument('--search-recovery',action='store_true',help='candidate import kill/retry and actual scratch ENOSPC while last-good search serves; requires --startup')
+    parser.add_argument('--object-rollback',action='store_true',help='actual owned PMTiles corruption, refusal and compatible prior native rollback; requires --startup')
+    parser.add_argument('--outages', action='store_true', help='actual owned graph/search stop and recovery with rendered independent map/PIN checks; requires --startup')
     parser.add_argument('--workspace', action='store_true')
     parser.add_argument('--startup', action='store_true', help='exercise normal maps-release startup and runtime browser discovery')
     parser.add_argument('--analyses', action='store_true', help='include separately supervised release-pinned analysis workers and prior/current product overlap')
+    parser.add_argument('--schema-candidate-report', type=Path, help='reuse exact compiled incompatible candidate from the owned schema downgrade proof')
     parser.add_argument('--base', choices=['/', '/maps-service/'], default='/')
     parser.add_argument('--project', action='append', choices=['chromium-desktop', 'firefox-desktop'])
     args = parser.parse_args()
+    if args.reuse_skew_inputs and not args.search_skew:parser.error('--reuse-skew-inputs requires --search-skew')
+    if args.search_skew and (not args.workspace or args.startup or args.managed_startup or args.analyses):parser.error('--search-skew requires ordinary --workspace')
+    if args.recovery_only and (not args.object_rollback or not args.startup):
+        parser.error('--recovery-only requires --startup --object-rollback')
+    if args.search_recovery and (not args.startup or args.analyses or args.managed_startup or args.schema_candidate_report):
+        parser.error('--search-recovery requires ordinary --startup')
+    if args.object_rollback and (not args.startup or args.analyses or args.managed_startup or args.schema_candidate_report):
+        parser.error('--object-rollback requires ordinary --startup')
+    if args.outages and (not args.startup or args.analyses or args.managed_startup or args.schema_candidate_report):
+        parser.error('--outages requires ordinary --startup')
+    if args.schema_candidate_report and (not args.startup or args.analyses or args.managed_startup):
+        parser.error('--schema-candidate-report requires ordinary --startup without analysis/managed variants')
+    if args.managed_startup and (args.workspace or args.startup or args.analyses or args.project or args.base != '/'):
+        parser.error('--managed-startup is a distinct native root selection')
     if args.analyses and not args.startup:
         parser.error('--analyses requires --startup')
     if args.startup:
@@ -88,9 +140,14 @@ def main():
         "scope": "One unmounted release-pool pin through actual retained Valhalla/profile-corpus/PostGIS, Martin/PMTiles/assets and restored Nominatim/PostGIS search. The complete manifest is synthetic and non-adapter descriptors are inert fixture records; this is neither source admission/cross-source compatibility nor product/browser/India/operator/device/distributed/production acceptance.",
         "selection": {"native": "one whole release context plus actual tile/search/directions projection and all-service admission revocation", "ordinary_race": ["releasepool", "releasegraph"], "browser_executions": 0, "automatic_retries": 0},
     }
+    prefix = "maps-release-composition-" + secrets.token_hex(5)
+    label = "mapsservice.release.composition.run=" + stamp
     owned = []
     workspace_child = None
     workspace_log = None
+    outage_controller = None
+    skew_peer = None
+    skew_log = None
     started = time.monotonic()
 
     def call(name, argv, timeout=120, required=True, custom=None):
@@ -135,9 +192,39 @@ def main():
                 raise ValueError("retained fixture drift " + str(path.relative_to(ROOT)))
 
     try:
-        for item in [Path(__file__), ROOT / "scripts/dev/owned_process.py", ROOT / "scripts/implementation/fixture_diagnostics.py", go, ROOT / "go.mod", ROOT / "go.sum", ROOT / "AGENTS.md", ROOT / "docs/testing/AUTOMATION.md", ROOT / "scripts/searchindex/native.sh", ROOT / "scripts/discovery/native.py"]:
+        for item in [Path(__file__), ROOT / "scripts/dev/owned_process.py", ROOT / "scripts/implementation/fixture_diagnostics.py", go, ROOT / "go.mod", ROOT / "go.sum", ROOT / "AGENTS.md", ROOT / "docs/testing/AUTOMATION.md", ROOT / "scripts/searchindex/native.sh", ROOT / "scripts/discovery/native.py", ROOT / "scripts/releasecomposition/outages.py", ROOT / "scripts/testing/browser_inventory.py", ROOT / "scripts/releasecomposition/search_recovery.py"]:
             observe(item)
-        raw, _ = call("dependency-closure", [go, "list", "-tags", "integration", "-deps", "-test", "-json", "./internal/releasepool"])
+        if args.search_skew:
+            observe(ROOT/'scripts/releasecomposition/skew_inputs.py');observe(ROOT/'tests/fixtures/basemap/region.osm')
+        if args.schema_candidate_report:
+            candidate_report = args.schema_candidate_report.resolve()
+            candidate_doc = json.loads(candidate_report.read_text())
+            if candidate_doc.get('errors') or candidate_doc.get('outcome') != 'passed_database_upgrade_rehearsal' or not candidate_doc.get('schema_downgrade_restart_passed'):
+                raise ValueError('candidate schema proof is not complete')
+            candidate_runtime = ROOT / candidate_doc['runtime_directory']
+            # Test bodies and runner orchestration changed for this additional
+            # native proof. Every actual baseline/candidate production source,
+            # embed and module input remains exact; do not call this a fresh build.
+            for name, digest in candidate_doc['inputs_sha256'].items():
+                if name in ['go.mod','go.sum'] or name.startswith(('internal/','cmd/')) and not name.endswith('_test.go'):
+                    if sha(ROOT/name)!=digest:raise ValueError('candidate application production source drift '+name)
+                    observe(ROOT/name)
+            for name,digest in candidate_doc['candidate_recipe']['source_sha256'].items():
+                if name in ['go.mod','go.sum'] or name.startswith(('internal/','cmd/')) and not name.endswith('_test.go'):
+                    snapshot=candidate_report.parent/'candidate-source'/(name+'.snapshot')
+                    if sha(snapshot)!=digest:raise ValueError('candidate derived source drift')
+                    observe(snapshot)
+            candidate_product=candidate_runtime/'candidate-maps-release'
+            candidate_cli=candidate_runtime/'candidate-maps-db'
+            for path in [candidate_product,candidate_cli]:
+                if sha(path)!=candidate_doc['candidate_binaries_sha256'][path.name]:raise ValueError('candidate executable drift')
+                observe(path)
+            observe(candidate_report)
+            (out/'schema-proof').mkdir(mode=0o777)
+            (out/'schema-proof').chmod(0o777)
+            report['schema_candidate_reuse']={'report':str(candidate_report.relative_to(ROOT)),'binary_sha256':{p.name:sha(p) for p in [candidate_product,candidate_cli]},'production_sources_exact':True,'scope':'Exact production source/module/embed and derived candidate source/executable bytes reused; changed test/runner sources are freshly executed by this native composition.'}
+        packages = ['./internal/releasepool'] + (['./cmd/maps-release', './cmd/maps-graph'] if args.managed_startup else [])
+        raw, _ = call("dependency-closure", [go, "list", "-tags", "integration", "-deps", "-test", "-json", *packages])
         decoder = json.JSONDecoder()
         while raw.strip():
             doc, end = decoder.raw_decode(raw.lstrip())
@@ -151,6 +238,10 @@ def main():
         for folder in ["internal/releasepool", "internal/releasegraph", "internal/releasetiles", "internal/releasesearch", "internal/releases", "internal/routing", "internal/routinggraph", "internal/discovery", "internal/searchindex", "internal/ingestion", "internal/publicmaps", "internal/mapassets", "internal/platform/database"]:
             for path in (ROOT / folder).rglob("*.go"):
                 observe(path)
+
+        if args.managed_startup:
+            report['scope'] = 'Compiled maps-release owns two independently runtime-pinned foreground Valhalla children in one Linux host. Actual durable synthetic DB, Martin/assets, restored Nominatim and postal warm before late web abort, signal cancellation, durable switch, prior/current set reads and restart/concurrent drain. Explicit owned socket volume and search network namespace preserve fixed search protocols; other providers remain external. No browser, full reference/collector, source/India or production acceptance.'
+            report['selection'].update(managed_startup=True, managed_engines=2, browser_executions=0)
 
         if args.workspace:
             report['scope'] = 'Opt-in React workspace rendering actual tiny Martin MVT/glyph/sprite/assets, live restored Nominatim/PostGIS search and Valhalla/profile-certified directions through one release-pool pin. Synthetic complete manifest/source fixture; no source admission, cross-source compatibility, default activation, postal/private/identity, India/distributed/operator/device/production or whole-unit acceptance.'
@@ -196,8 +287,18 @@ def main():
             call('pinned-browser-install', ['node', cli, 'install', *sorted({p.split('-')[0] for p in projects})], timeout=240)
 
         checked_files(profile_runtime, profile["candidate_files_sha256"], ["g4/manifest.json", "g4/profile.json", "g4/valhalla.json", "corpus.json", "coverage/directory-manifest.json", "coverage/boundaries-manifest.json", "coverage/coverage-manifest.json"])
-        if sha(profile_runtime / "maps-graph") != profile["binary_sha256"]["maps-graph"]:
-            raise ValueError("retained graph host binary drift")
+        graph_host = profile_runtime / 'maps-graph'
+        if args.managed_startup or not graph_host.is_file():
+            # Old successful disposable executables may already be retired.
+            # Recompile only the supervisor against current pinned source; the
+            # verified retained native graph/corpus bytes are never rebuilt.
+            for source in (ROOT / 'cmd/maps-graph').glob('*.go'):
+                observe(source)
+            graph_host = runtime / 'maps-graph'
+            call('build-graph-supervisor', [go, 'build', '-o', graph_host, './cmd/maps-graph'], timeout=105, custom=native_env)
+            report['graph_supervisor_binary_sha256'] = sha(graph_host)
+        elif sha(graph_host) != profile['binary_sha256']['maps-graph']:
+            raise ValueError('retained graph host binary drift')
         checked_files(TILE_REPORT.parent, tiles["artifacts_sha256"], ["fixtures/snapshot/manifest.json", "fixtures/snapshot/schema.json", "fixtures/snapshot/basemap.mbtiles", "fixtures/snapshot/basemap.pmtiles", "fixtures/assets/manifest.json", "fixtures/assets/schema.json", "fixtures/assets/styles/streets.json"])
         checked_files(search_runtime, search["fixtures_sha256"], ["candidate/manifest.json", "candidate/index.dump", "candidate/source.osm", "acquired/source-manifest.json", "acquired/osm-config.json"])
         for source in [PROFILE_REPORT, TILE_REPORT, SEARCH_REPORT]:
@@ -215,7 +316,7 @@ def main():
         binary = runtime / "composition.test"
         call("build-native-test", [go, "test", "-tags", "integration", "-c", "-o", binary, "./internal/releasepool"], timeout=105, custom=native_env)
         report["binary_sha256"] = sha(binary)
-        if args.startup:
+        if args.startup or args.managed_startup:
             product = runtime / 'maps-release'
             call('build-product', [go, 'build', '-o', product, './cmd/maps-release'], timeout=105, custom=native_env)
             report['product_binary_sha256'] = sha(product)
@@ -239,17 +340,52 @@ def main():
                     observe(prior_assets/n)
                 report['prior_workspace_build_sha256']=prior_doc['workspace_build_sha256']
 
+        if args.search_skew:
+            sys.path.insert(0,str(ROOT/'scripts/releasecomposition'))
+            from skew_inputs import prepare
+            if args.reuse_skew_inputs:
+                previous=args.reuse_skew_inputs.resolve();prior=json.loads(previous.read_text());observed=prior['inputs_sha256'];skew_paths={};source_hashes=prior['search_skew_inputs']['source_hashes']
+                # Exact full candidate/acquisition closure, no reseal or mutated
+                # native DB reuse. Each current serving namespace restores fresh.
+                for name in ['s1','s2']:
+                    original_root=ROOT/'.tools/P13/release-composition'/prior['run_id']/name
+                    target=runtime/name
+                    selected={n:h for n,h in observed.items() if (ROOT/n).is_relative_to(original_root)}
+                    actual={str(p.relative_to(ROOT)) for p in original_root.rglob('*') if p.is_file()}
+                    if not selected or actual!=set(selected):raise ValueError('skew_reuse_file_inventory_mismatch')
+                    for n,h in selected.items():
+                        p=ROOT/n
+                        if p.is_symlink() or sha(p)!=h:raise ValueError('skew_reuse_hash_mismatch')
+                        observe(p)
+                    shutil.copytree(original_root,target)
+                    skew_paths[name]=target
+                if source_hashes['s2']!=sha(ROOT/'tests/fixtures/basemap/region.osm'):raise ValueError('skew_reuse_T2_source_mismatch')
+                observe(previous)
+                report['skew_input_reuse']=dict(report=str(previous.relative_to(ROOT)),scope='Exact sealed S1/S2/acquisition bytes only; native DB/read models/adapters/browser rebuilt fresh.')
+            else:
+                skew_paths,source_hashes=prepare(ROOT,runtime,out,call,go,native_env,owned,label,stamp)
+                report['skew_build_binary_sha256']={name:sha(runtime/name) for name in ['index-host','index']}
+            archive_doc=require_report(ROOT/'evidence/P06/archive-runs/20261020T044240.680458Z/build-a/report.json')
+            if archive_doc['bundle_inputs_sha256']['source.osm']!=source_hashes['s2']:raise ValueError('T2_actual_source_lineage_mismatch')
+            search_runtime=skew_paths['s1']
+            review=out/'skew-review.json';review.write_text(json.dumps(dict(scope='Self-authored local permitted S1search/T2tiles skew only',s1_source_sha256=source_hashes['s1'],s2_source_sha256=source_hashes['s2'],map_source_time='2026-10-26T00:00:00Z',s1_source_time='2026-10-25T00:00:00Z',max_skew_seconds=86400,changed=dict(id='osm:node:2',old_name='Earlier Synthetic Cafe',old_point=[77.597,12.975],new_name='Synthetic Cafe',new_point=[77.5965,12.9745]),deleted=dict(id='osm:node:9102',old_point=[77.598,12.976],present_in_s2=False),tile_archive_sha256=tiles['artifacts_sha256']['fixtures/snapshot/basemap.pmtiles'],archive_source_report='evidence/P06/archive-runs/20261020T044240.680458Z/build-a/report.json',policy='Keep retained S1 result/detail/endpoint geometry on original pin; current S2 changed/deleted identity cannot silently replace it',source_admitted=False),indent=2)+'\n')
+            observe(review)
+            report['search_skew_inputs']=dict(source_hashes=source_hashes,review=str(review.relative_to(ROOT)))
+            for root in skew_paths.values():
+                for p in root.rglob('*'):
+                    if p.is_file():observe(p)
+
         endpoint, _ = call("local-docker", ["docker", "context", "inspect", "--format", "{{.Endpoints.docker.Host}}"])
         if not endpoint.strip().startswith("unix://") or os.environ.get("DOCKER_HOST") or os.environ.get("DOCKER_CONTEXT"):
             raise ValueError("local Unix Docker context required")
-        prefix = "maps-release-composition-" + secrets.token_hex(5)
-        label = "mapsservice.release.composition.run=" + stamp
+        preexisting, _ = call('preexisting-containers', ['docker', 'ps', '--all', '--quiet', '--no-trunc'])
+        report['preexisting_container_ids'] = preexisting.splitlines()
         network = prefix + "-net"
         call("network", ["docker", "network", "create", "--internal", "--label", label, network])
         owned.append(("network", network))
         graph_name, martin_name, search_name = prefix + "-graph", prefix + "-martin", prefix + "-search"
         graph_image, martin_image, search_image = profile["engine_image"], tiles["martin_image"], search["engine_image"]
-        graph_args = ["docker", "run", "--detach", "--name", graph_name, "--label", label, "--network", network, "--platform", "linux/arm64", "--pull", "never", "--read-only", "--memory", "512m", "--memory-swap", "512m", "--cpus", "1", "--pids-limit", "128", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true", "--tmpfs", "/tmp:rw,size=32m", "--mount", "type=bind,src=" + str(profile_runtime / "g4") + ",dst=/data,readonly", "--mount", "type=bind,src=" + str(profile_runtime / "maps-graph") + ",dst=/maps-graph,readonly", graph_image, "/maps-graph", "serve", "--root", "/data", "--listen", "0.0.0.0:8792"]
+        graph_args = ["docker", "run", "--detach", "--name", graph_name, "--label", label, "--network", network, "--platform", "linux/arm64", "--pull", "never", "--read-only", "--memory", "512m", "--memory-swap", "512m", "--cpus", "1", "--pids-limit", "128", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true", "--tmpfs", "/tmp:rw,size=32m", "--mount", "type=bind,src=" + str(profile_runtime / "g4") + ",dst=/data,readonly", "--mount", "type=bind,src=" + str(graph_host) + ",dst=/maps-graph,readonly", graph_image, "/maps-graph", "serve", "--root", "/data", "--listen", "0.0.0.0:8792"]
         call("start-graph", graph_args)
         owned.append(("container", graph_name))
         if args.analyses:
@@ -275,7 +411,12 @@ def main():
         if recipe.count(original) != 1:
             raise ValueError("unreviewed native search recipe")
         native_script = runtime / "native.sh"
-        native_script.write_text(recipe.replace(original, "exec runuser -u nominatim -- python3 /native.py"))
+        native_command = "exec runuser -u nominatim -- python3 /native.py"
+        if args.outages:
+            # Keep the owned SQL/database namespace alive when the actual native
+            # HTTP child is terminated; the controller restarts only that child.
+            native_command = "runuser -u nominatim -- python3 /native.py &\napi_pid=$!\nwait \"$api_pid\" || true\nexec sleep infinity"
+        native_script.write_text(recipe.replace(original, native_command))
         search_args = ["docker", "run", "--detach", "--name", search_name, "--label", label, "--network", network, "--platform", "linux/arm64", "--pull", "never", "--memory", "2g", "--memory-swap", "2g", "--cpus", "1", "--pids-limit", "256", "--shm-size", "128m", "--security-opt", "no-new-privileges", "--env", "MAPS_SEARCH_FIXTURE=owned-disposable", "--env", "MAPS_DISCOVERY_FIXTURE=owned-disposable", "--env", "MAPS_RELEASE_SEARCH_FIXTURE=owned-disposable", "--env", "MAPS_RELEASE_COMPOSITION_FIXTURE=owned-disposable", "--env", "MAPS_RELEASE_COMPOSITION_GRAPH=http://" + graph_name + ":8002", "--env", "MAPS_RELEASE_COMPOSITION_MARTIN=http://" + martin_name + ":3000", "--mount", "type=bind,src=" + str(search_runtime / "candidate") + ",dst=/candidate,readonly", "--mount", "type=bind,src=" + str(search_runtime / "acquired") + ",dst=/acquired,readonly", "--mount", "type=bind,src=" + str(profile_runtime / "g4") + ",dst=/graphs/g4,readonly", "--mount", "type=bind,src=" + str(profile_runtime / "corpus.json") + ",dst=/graphs/corpus.json,readonly", "--mount", "type=bind,src=" + str(profile_runtime / "coverage") + ",dst=/coverage,readonly", "--mount", "type=bind,src=" + str(tile_fixture / "snapshot") + ",dst=/tiles/snapshot,readonly", "--mount", "type=bind,src=" + str(tile_fixture / "assets") + ",dst=/tiles/assets,readonly", "--mount", "type=bind,src=" + str(binary) + ",dst=/composition.test,readonly", "--mount", "type=bind,src=" + str(native_script) + ",dst=/native.sh,readonly", "--mount", "type=bind,src=" + str(ROOT / "scripts/discovery/native.py") + ",dst=/native.py,readonly", "--entrypoint", "/bin/bash", search_image, "/native.sh", "restore"]
         if args.workspace:
             ingress = prefix + '-ingress'
@@ -283,12 +424,43 @@ def main():
             owned.append(('network', ingress))
             search_args[search_args.index('--network') + 1] = ingress
             search_args[2:2] = ['--publish', '127.0.0.1:' + str(browser_port) + ':8781', '--env', 'MAPS_RELEASE_WORKSPACE=owned-disposable', '--env', 'MAPS_RELEASE_WORKSPACE_ORIGIN=' + origin, '--env', 'MAPS_POOL_BASE=' + args.base, '--env', 'MAPS_RELEASE_WORKSPACE_ASSETS=/workspace-assets', '--mount', 'type=bind,src=' + str(assets) + ',dst=/workspace-assets,readonly']
+            if args.search_recovery:
+                search_args[2:2]=['--env','MAPS_SEARCH_RECOVERY=owned-disposable']
+            if args.recovery_only:
+                current=json.loads((ROOT/'evidence/P13/release-composition-runs/20261030T051136.828052Z/report.json').read_text())
+                if current['status']!='passed' or sha(product)!=current['product_binary_sha256']:
+                    raise ValueError('exact_current_host_retention_reuse_failed')
+                report['retention_reuse']=dict(report='evidence/P13/release-composition-runs/20261030T051136.828052Z/report.json',product_binary_sha256=sha(product),reason='unchanged compiled product/native archive inputs; prior complete retention drill passed, current distinct object/outage/search recovery executes fresh')
+                search_args[2:2]=['--env','MAPS_RECOVERY_ONLY=owned-disposable']
+            if args.object_rollback:
+                (out/'object-proof').mkdir(mode=0o777)
+                search_args[2:2]=['--env','MAPS_OBJECT_ROLLBACK=owned-disposable','--mount','type=bind,src='+str(out/'object-proof')+',dst=/object-proof']
             if args.startup:
                 offset = search_args.index('MAPS_POOL_BASE='+args.base)
                 search_args[offset] = 'MAPS_POOL_BASE='+args.base+'api/v1/release/'
                 search_args[2:2] = ['--env', 'MAPS_RELEASE_STARTUP=owned-disposable', '--env', 'MAPS_POOL_UI_BASE='+args.base, '--mount', 'type=bind,src='+str(product)+',dst=/maps-release,readonly']
+                if args.schema_candidate_report:
+                    search_args[2:2] = ['--env','MAPS_SCHEMA_CANDIDATE=owned-disposable','--mount','type=bind,src='+str(candidate_product)+',dst=/maps-release-candidate,readonly','--mount','type=bind,src='+str(candidate_cli)+',dst=/maps-db-candidate,readonly','--mount','type=bind,src='+str(out/'schema-proof')+',dst=/schema-proof']
                 if args.analyses:
                     search_args[2:2] = ['--env', 'MAPS_RELEASE_ANALYSIS_PREFIX='+prefix, '--mount', 'type=bind,src='+str(prior_product)+',dst=/maps-release-prior,readonly', '--mount','type=bind,src='+str(prior_assets)+',dst=/prior-workspace-assets,readonly']
+        if args.managed_startup:
+            socket_volume = prefix + '-socket'
+            call('socket-volume', ['docker', 'volume', 'create', '--label', label, socket_volume])
+            owned.insert(1, ('volume', socket_volume))
+            search_args[2:2] = ['--mount', 'type=volume,src=' + socket_volume + ',dst=/var/run/postgresql']
+        if args.search_skew:
+            results=out/'results';results.mkdir(mode=0o777);results.chmod(0o777)
+            search_args[2:2]=['--mount','type=bind,src='+str(results)+',dst=/results']
+            search_args[2:2]=['--env','MAPS_SEARCH_SKEW=owned-disposable','--env','MAPS_SKEW_PEER=http://'+prefix+'-skew-peer:8782','--mount','type=bind,src='+str(review)+',dst=/skew-review.json,readonly']
+            peer_args=list(search_args)
+            peer_args[peer_args.index('--name')+1]=prefix+'-skew-peer'
+            # Peer is internal only, has its own PostgreSQL/loopback native
+            # namespace and candidate root. No second published browser port.
+            if '--publish' in peer_args:
+                at=peer_args.index('--publish');del peer_args[at:at+2]
+            for at,value in enumerate(peer_args):
+                if isinstance(value,str):peer_args[at]=value.replace(str(skew_paths['s1']),str(skew_paths['s2']))
+            call('start-skew-peer',peer_args,timeout=45);owned.append(('container',prefix+'-skew-peer'))
         call("start-search", search_args, timeout=45)
         owned.append(("container", search_name))
         if args.workspace:
@@ -303,6 +475,30 @@ def main():
         call("create-app-db", ["docker", "exec", "--user", "nominatim", search_name, "createdb", "maps"])
         call("probe-graph-supervisor-from-search", ["docker", "exec", "--user", "nominatim", search_name, "python3", "-c", "import os,urllib.request;u=os.environ['MAPS_RELEASE_COMPOSITION_GRAPH'].replace(':8002', ':8792')+'/readyz';r=urllib.request.urlopen(u,timeout=3);assert r.status==200"], timeout=10)
         call("probe-graph-engine-from-search", ["docker", "exec", "--user", "nominatim", search_name, "python3", "-c", "import os,json,urllib.request;u=os.environ['MAPS_RELEASE_COMPOSITION_GRAPH']+'/status';r=urllib.request.urlopen(urllib.request.Request(u,data=b'{\\\"verbose\\\":true}',headers={'Content-Type':'application/json'}),timeout=3);v=json.load(r);assert r.status==200 and v.get('version')=='3.9.1' and v.get('has_tiles') is True"], timeout=10)
+        if args.search_skew:
+            peer_name=prefix+'-skew-peer'
+            call('wait-skew-peer-native',['docker','exec',peer_name,'python3','-c',search_wait],timeout=65)
+            call('skew-peer-local-auth',['docker','exec',peer_name,'python3','-c',"from pathlib import Path;Path('/etc/postgresql/16/main/pg_hba.conf').write_text('local all all trust\\n')"])
+            call('skew-peer-reload-auth',['docker','exec',peer_name,'pg_ctlcluster','16','main','reload'])
+            call('skew-peer-app-db',['docker','exec','--user','nominatim',peer_name,'createdb','maps'])
+            skew_log=(out/'skew-peer.stdout').open('w')
+            skew_peer=subprocess.Popen(['docker','exec','--user','nominatim',peer_name,'/composition.test','-test.v','-test.run','^TestNativeSearchSkewPeer$','-test.timeout','5m'],cwd=ROOT,env=env,text=True,stdout=skew_log,stderr=subprocess.STDOUT)
+            wait="import urllib.request,time\nfor _ in range(120):\n try: urllib.request.urlopen('http://127.0.0.1:8782/binding',timeout=2).read();break\n except OSError:time.sleep(.25)\nelse:raise RuntimeError('owned_successor_adapter_not_ready')"
+            call('wait-skew-peer',['docker','exec',peer_name,'python3','-c',wait],timeout=40)
+        native_container, native_user = search_name, 'nominatim'
+        if args.managed_startup:
+            # Only the disposable fixture role is added. Product maps DB still
+            # uses www-data; root's native probe inherits its existing read grants.
+            call('owned-search-reader-role', ['docker', 'exec', '--user', 'nominatim', search_name, 'psql', '-v', 'ON_ERROR_STOP=1', 'nominatim', '-c', 'CREATE ROLE root LOGIN IN ROLE "www-data"'])
+            host_name = prefix + '-managed-host'
+            mounts = [(search_runtime / 'candidate', '/candidate'), (search_runtime / 'acquired', '/acquired'), (profile_runtime / 'g4', '/graphs/g4'), (profile_runtime / 'g4', '/data'), (profile_runtime / 'corpus.json', '/graphs/corpus.json'), (profile_runtime / 'coverage', '/coverage'), (tile_fixture / 'snapshot', '/tiles/snapshot'), (tile_fixture / 'assets', '/tiles/assets'), (binary, '/composition.test'), (product, '/maps-release')]
+            host_args = ['docker', 'run', '--detach', '--name', host_name, '--label', label, '--network', 'container:' + search_name, '--platform', 'linux/arm64', '--pull', 'never', '--read-only', '--memory', '512m', '--memory-swap', '512m', '--cpus', '1', '--pids-limit', '128', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges:true', '--tmpfs', '/tmp:rw,size=32m', '--mount', 'type=volume,src=' + socket_volume + ',dst=/var/run/postgresql,readonly', '--env', 'MAPS_RELEASE_COMPOSITION_FIXTURE=owned-disposable', '--env', 'MAPS_RELEASE_MANAGED_STARTUP=owned-disposable', '--env', 'MAPS_RELEASE_COMPOSITION_GRAPH=http://' + graph_name + ':8002', '--env', 'MAPS_RELEASE_COMPOSITION_MARTIN=http://' + martin_name + ':3000']
+            for source, destination in mounts:
+                host_args += ['--mount', 'type=bind,src=' + str(source) + ',dst=' + destination + ',readonly']
+            host_args += ['--entrypoint', '/bin/sleep', graph_image, 'infinity']
+            call('start-managed-host', host_args)
+            owned.append(('container', host_name))
+            native_container, native_user = host_name, 'root'
         if args.workspace:
             native_argv = ['docker', 'exec', '--user', 'nominatim', search_name, '/composition.test', '-test.v', '-test.run', '^TestNativeReleaseComposition$', '-test.timeout', '9m']
             workspace_log = (out / 'native-composition.stdout').open('w')
@@ -327,10 +523,25 @@ def main():
             argv = ['node', cli, 'test', '--config', e2e / 'release-workspace-live.config.ts']
             for project in projects:
                 argv += ['--project', project]
+            if args.outages:
+                from outages import OutageController
+                outage_controller = OutageController(out / 'outages', graph_name, search_name, stamp)
+                outage_controller.start()
+                env.update(MAPS_POOL_OUTAGE_DIRECTORY=str(out / 'outages'))
+            if args.search_skew:
+                argv+=['--grep','search release skew'];env['MAPS_SEARCH_SKEW']='owned-disposable'
+            else:argv+=['--grep-invert','search release skew']
+            listed,_=call('browser-inventory',argv+['--list','--reporter=json'],timeout=30)
+            sys.path.insert(0,str(ROOT/'scripts/testing'))
+            from browser_inventory import cases,verify
+            planned_browser=json.loads(listed)
+            report['planned_browser_cases']=len(cases(planned_browser))
+            report['planned_browser_inventory_sha256']=sha(out/'browser-inventory.stdout')
             call('workspace-browser', argv, timeout=270)
+            report['verified_browser_cases']=verify(planned_browser,json.loads((out/'playwright.json').read_text()))
             stats = json.loads((out / 'playwright.json').read_text())['stats']
             report['stats'] = stats
-            if stats['expected'] != len(projects) or any(stats.get(k) for k in ['unexpected', 'skipped', 'flaky']):
+            if stats['expected'] != report['planned_browser_cases'] or any(stats.get(k) for k in ['unexpected', 'skipped', 'flaky']):
                 raise ValueError('incomplete live browser inventory')
             if args.analyses:
                 urllib.request.urlopen(urllib.request.Request(origin+'/_fixture/application?version=prior',method='POST'),timeout=3).close()
@@ -342,8 +553,16 @@ def main():
                 report['prior_stats']=prior_stats
                 report['selection']['browser_executions']=len(projects)*2
                 urllib.request.urlopen(urllib.request.Request(origin+'/_fixture/application?version=current',method='POST'),timeout=3).close()
+            if args.search_recovery:
+                call('candidate-search-recovery',['python3','scripts/releasecomposition/search_recovery.py','--origin',origin,'--base',args.base+'api/v1/release/'],timeout=240)
+                report['candidate_search_recovery']=json.loads((out/'candidate-search-recovery.stdout').read_text())
             urllib.request.urlopen(urllib.request.Request(origin + '/_fixture/stop', method='POST'), timeout=3).close()
             workspace_child.wait(timeout=10)
+            if args.search_skew:
+                call('stop-skew-peer',['docker','exec',prefix+'-skew-peer','python3','-c',"import urllib.request;urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8782/_fixture/stop',method='POST'),timeout=2).read()"])
+                skew_peer.wait(timeout=10);skew_log.flush()
+                if skew_peer.returncode or '--- PASS: TestNativeSearchSkewPeer' not in (out/'skew-peer.stdout').read_text():raise ValueError('native_skew_peer_incomplete')
+                report['search_skew_manifests']=str((results/'search-skew-manifests.json').relative_to(out))
             workspace_log.close()
             if workspace_child.returncode:
                 raise ValueError('native workspace inventory failed')
@@ -353,7 +572,7 @@ def main():
                 raise ValueError('live server ingress credential inventory failed')
             report['raw_ingress_credential_check'] = dict(public_requests=len(public), public_credentials=0, client_canary_seen=True)
         else:
-            call("native-composition", ["docker", "exec", "--user", "nominatim", search_name, "/composition.test", "-test.v", "-test.run", "^TestNativeReleaseComposition$", "-test.timeout", "90s"], timeout=105)
+            call("native-composition", ["docker", "exec", "--user", native_user, native_container, "/composition.test", "-test.v", "-test.run", "^TestNativeReleaseComposition$", "-test.timeout", "5m" if args.managed_startup else "90s"], timeout=310 if args.managed_startup else 105)
         native_stdout = (out / "native-composition.stdout").read_text()
         if "--- PASS: TestNativeReleaseComposition (" not in native_stdout or "--- FAIL:" in native_stdout or "--- SKIP:" in native_stdout:
             raise ValueError("incomplete native composition inventory")
@@ -362,6 +581,12 @@ def main():
     except Exception as exc:
         report["errors"].append(type(exc).__name__ + ": " + str(exc))
     finally:
+        if outage_controller is not None:
+            try:
+                report['outage_controller'] = outage_controller.close()
+            except Exception:
+                report['errors'].append('owned_outage_controller_cleanup_failed')
+                report['status'] = 'failed'
         if workspace_child is not None and workspace_child.poll() is None:
             try:
                 urllib.request.urlopen(urllib.request.Request(origin + '/_fixture/stop', method='POST'), timeout=3).close()
@@ -386,14 +611,24 @@ def main():
             except subprocess.TimeoutExpired:
                 report['errors'].append('owned docker exec did not exit after container cleanup')
             report['commands'].append(dict(name='native-workspace-exit', exit_code=workspace_child.poll()))
+        if skew_peer is not None:
+            try:skew_peer.wait(timeout=10)
+            except subprocess.TimeoutExpired:report['errors'].append('owned_skew_peer_did_not_exit')
+        if skew_log is not None:skew_log.close()
         if workspace_log is not None:
             workspace_log.close()
+        if 'preexisting_container_ids' in report:
+            after, code = call('preexisting-containers-after', ['docker', 'ps', '--all', '--quiet', '--no-trunc'], required=False)
+            report['preexisting_containers_preserved'] = code == 0 and set(report['preexisting_container_ids']) <= set(after.splitlines())
+            if not report['preexisting_containers_preserved']:
+                report['errors'].append('preexisting_container_missing')
         for name, digest in report["inputs_sha256"].items():
             path = ROOT / name
             if not path.is_file() or sha(path) != digest:
                 report["errors"].append("input drift " + name)
         if report["errors"]:
             report["status"] = "failed"
+        retire_managed_executables(report, runtime)
         report["finished_at_utc"] = now()
         report["elapsed_seconds"] = round(time.monotonic() - started, 3)
         report["artifacts_sha256"] = {str(path.relative_to(out)): sha(path) for path in out.rglob("*") if path.is_file()}

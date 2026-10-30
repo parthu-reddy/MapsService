@@ -10,7 +10,10 @@ export const test=base.extend<{audit:any[];settleAudit:()=>Promise<void>}>({audi
  const forwardResponse=async(req:any)=>{
   expect(new URL(req.url()).origin).toBe(origin);
   const headers=await req.allHeaders();expect(headers.cookie).toBeUndefined();expect(headers.authorization).toBeUndefined();
-  const response=await forward.fetch(req.url(),{method:req.method(),headers,data:req.postDataBuffer()??undefined,maxRedirects:0});
+  // The forwarding recorder must outlive the country's existing 22s UI
+  // deadline; Playwright's inherited 6s action limit is not its API budget.
+  const timeout=process.env.MAPS_COUNTRY_ROUTING==='1'&&new URL(req.url()).pathname.endsWith('/graph/directions')?25000:6000;
+  const response=await forward.fetch(req.url(),{method:req.method(),headers,data:req.postDataBuffer()??undefined,maxRedirects:0,timeout});
   const body=await response.body();expect(body.length).toBeLessThanOrEqual(2097152);
   rows.push({url:req.url(),status:response.status(),headers:response.headers(),body:body.toString('utf8'),body_base64:body.toString('base64'),bytes:body.length,sha256:createHash('sha256').update(body).digest('hex'),capture:'forwarded_actual_response'});
   return {response,body};
@@ -34,7 +37,7 @@ export const test=base.extend<{audit:any[];settleAudit:()=>Promise<void>}>({audi
   const {response,body}=await forwardResponse(req);await route.fulfill({response,body});
  });
  (rows as any).settle=async()=>{await Promise.all(pending);};
- await use(rows);await Promise.allSettled(pending);if(direct){const file=info.outputPath('workspace-network.json');await writeFile(file,JSON.stringify({rows,errors,consoleRows},null,2));await info.attach('workspace-network',{path:file,contentType:'application/json'});}else await info.attach('workspace-network',{body:JSON.stringify({rows,errors,consoleRows},null,2),contentType:'application/json'});await forward.dispose();expect(errors).toEqual([]);
+ await use(rows);await Promise.allSettled(pending);{const file=info.outputPath('workspace-network.json');await writeFile(file,JSON.stringify({rows,errors,consoleRows},null,2));await info.attach('workspace-network',{path:file,contentType:'application/json'});}await forward.dispose();expect(errors).toEqual([]);
 }, {auto:true}],settleAudit:async({audit},use)=>{await use(async()=>{await (audit as any).settle();});}});
 export const state=(page:Page)=>page.getByRole('status',{name:'Map status',exact:true});
 export async function open(page:Page){await page.goto(origin+(process.env.MAPS_POOL_UI_BASE??prefix)+'?lon=77.6&lat=12.97&z=12');await expect(state(page)).toHaveText('Streets map ready.',{timeout:25000});}

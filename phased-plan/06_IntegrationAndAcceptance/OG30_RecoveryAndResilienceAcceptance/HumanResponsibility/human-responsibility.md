@@ -18,3 +18,15 @@ This missing target blocks the applicable deployed load/soak/capacity, full
 version/backfill/rollback and backup/PITR/failure-drill acceptance. It does not
 block independent local Maps engineering, and does not turn fixture results into
 deployed acceptance. Receipt, validation and admission stay separate.
+
+
+## 30 October 2026 — local host execution capacity
+
+The agent observed16GiBphysicalRAM, about13GiBswapuse and loadaverages above150 while current native readiness refused; the exact earlier failure cause remains unknown. Evidence: `evidence/acceptance/next18/20261030T040914.109098Z/host-resource-pressure.json`. Agent-owned test fixtures were cancelled/removed; existing Maps providers and unrelated applications were preserved. No new machine, paid provisioning or upload is requested.
+
+When resuming, make a suitable local test window available by closing only workloads you choose to stop, or provide an already-authorized local host. Agents must rerun read-only host measurements and the existing bounded fixture; low load alone does not establish acceptance. Required outputs are a fresh resource receipt and successful current native/browser/actual-application/CI reports under unchanged limits. This currently blocks heavy acceptance verification in the original18batch; it does not convert source/Java requirements into host-only gates. No host-capacity action or resource has yet been provided by a human.
+
+
+### Local capacity resolved by subsequent agent verification — 30 October 2026
+
+The earlier pressure receipt is historical. Subsequent current serial native/browser/three-application/CI runs succeeded under their unchanged limits; exact reports are listed in the original-18 summary. No human host output was supplied or is now requested. This clears only the temporary local execution restriction. The missing staging target and its deployed acceptance gates remain separate.

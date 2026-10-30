@@ -132,6 +132,9 @@ func (s nativeSummary) valid() bool {
 	return s.Length != nil && s.Time != nil && finite(*s.Length*1000) && finite(*s.Time) && *s.Length >= 0 && *s.Time >= 0
 }
 func parseRoute(raw []byte, requested []Point) (Route, error) {
+	return parseRouteLimit(raw, requested, RouteVertexLimit)
+}
+func parseRouteLimit(raw []byte, requested []Point, vertexLimit int) (Route, error) {
 	var native struct {
 		Trip struct {
 			Status    *int          `json:"status"`
@@ -173,9 +176,9 @@ func parseRoute(raw []byte, requested []Point) (Route, error) {
 	out := Route{Distance: *t.Summary.Length * 1000, Duration: *t.Summary.Time, Legs: make([]Leg, 0, len(t.Legs))}
 	vertices, distance, duration := 0, 0.0, 0.0
 	for i, leg := range t.Legs {
-		shape, err := routeShape(leg.Shape)
+		shape, err := routeShapeLimit(leg.Shape, vertexLimit)
 		vertices += len(shape)
-		if err != nil || vertices > RouteVertexLimit || !leg.Summary.valid() || len(leg.Maneuvers) < 1 || !nearMetres(shape[0], requested[i], 51) || !nearMetres(shape[len(shape)-1], requested[i+1], 51) {
+		if err != nil || vertices > vertexLimit || !leg.Summary.valid() || len(leg.Maneuvers) < 1 || !nearMetres(shape[0], requested[i], 51) || !nearMetres(shape[len(shape)-1], requested[i+1], 51) {
 			return Route{}, ErrResponse
 		}
 		v := Leg{Index: i, Geometry: shape, Distance: *leg.Summary.Length * 1000, Duration: *leg.Summary.Time, Maneuvers: make([]Maneuver, 0, len(leg.Maneuvers))}
@@ -208,8 +211,9 @@ func nearMetres(p [2]float64, q Point, limit float64) bool {
 	h := math.Sin(a/2)*math.Sin(a/2) + math.Cos(p[1]*rad)*math.Cos(q.Lat*rad)*math.Sin(b/2)*math.Sin(b/2)
 	return h >= 0 && h <= 1 && 2*6371008.8*math.Asin(math.Sqrt(h)) <= limit
 }
-func routeShape(s string) ([][2]float64, error) {
-	if len(s) == 0 || len(s) > MetadataLimit {
+func routeShape(s string) ([][2]float64, error) { return routeShapeLimit(s, RouteVertexLimit) }
+func routeShapeLimit(s string, vertexLimit int) ([][2]float64, error) {
+	if len(s) == 0 || len(s) > max(MetadataLimit, vertexLimit*12) {
 		return nil, ErrResponse
 	}
 	offset, lat, lon := 0, int64(0), int64(0)
@@ -250,7 +254,7 @@ func routeShape(s string) ([][2]float64, error) {
 		lat += a
 		lon += b
 		p := [2]float64{float64(lon) / 1e6, float64(lat) / 1e6}
-		if math.Abs(p[0]) > 180 || math.Abs(p[1]) > 90 || len(out) >= RouteVertexLimit {
+		if math.Abs(p[0]) > 180 || math.Abs(p[1]) > 90 || len(out) >= vertexLimit {
 			return nil, ErrResponse
 		}
 		out = append(out, p)

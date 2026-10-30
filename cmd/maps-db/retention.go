@@ -52,6 +52,7 @@ type nativeInspection struct {
 	config  releasestartup.Config
 	sha     string
 	reserve uint64
+	private []string
 }
 
 func inspectRetention(ctx context.Context, config *pgx.ConnConfig, rules releases.RetentionRules, native *nativeInspection) (releases.RetentionInventory, *releasestartup.NativeInventory, error) {
@@ -71,10 +72,15 @@ func inspectRetention(ctx context.Context, config *pgx.ConnConfig, rules release
 	defer db.Close()
 	var result releases.RetentionInventory
 	var files *releasestartup.NativeInventory
-	err = (releases.Store{DB: db, Engineering: true}).InspectRetention(ctx, rules, func(ctx context.Context, out releases.RetentionInventory) error {
+	store := releases.Store{DB: db, Engineering: true}
+	inspect := store.InspectRetention
+	if native != nil {
+		inspect = store.InspectRetentionWithSavedReferences
+	}
+	err = inspect(ctx, rules, func(ctx context.Context, out releases.RetentionInventory) error {
 		result = out
 		if native != nil {
-			inventory, e := releasestartup.InspectNativeFiles(ctx, native.config, releasestartup.InventoryLimits{MaxFiles: 4096, MaxBytes: 256 << 20, ReserveBytes: native.reserve})
+			inventory, e := releasestartup.InspectNativeFiles(ctx, native.config, releasestartup.InventoryLimits{MaxFiles: 4096, MaxBytes: 256 << 20, ReserveBytes: native.reserve, PrivateFiles: native.private})
 			if e != nil {
 				return e
 			}

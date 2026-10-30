@@ -25,3 +25,13 @@ OG03 and later P12 compatibility acceptance.
 
 Screenshot receipt and preservation are recorded once in
 [OG03's checklist](../../../01_PlanningAndFeasibility/OG03_TechnologyProofAndVersionLock/HumanResponsibility/checklist.md).
+
+
+## 29 October 2026 — macOS permission for build-completion cleanup
+
+The user approved automated cleanup. Code,39existing/extendedmaintenancechecks and real native event-to-retirement/cancellation pass. Background login startup is separately waiting on an actual macOS Documents-folder prompt for maps-build-watch (tccd AUTHREQ_PROMPTING, kTCCServiceSystemPolicyDocumentsFolder). This is an OS permission, not another project build approval.
+
+Action: click Allow in the macOS prompt for maps-build-watch accessing Documents, then tell the agent it was allowed. If no prompt is visible, report that fact; do not disable protections or grant broad Full Disk Access. Required output: user confirmation and a fresh running watcher heartbeat, followed by an exact owned child audit receipt. Agent will verify these before marking activation complete. This blocks only unattended cleanup startup, not the live map or authorized manual cleanup. Exact sample/log classification and failed install: `evidence/maintenance/unused-data-cleanup/20261029T024944.135340Z/os-startup-gate.json`. Status: user automation authorization provided; OS access/activation still missing.
+
+
+**Resolved by operator choice — 29 October 2026:** The user chose “Leave automatic startup disabled”. No Documents-folder permission action is currently required. The job and its startup plist were removed and no watcher process remains. This closes the pending human startup decision by keeping automation disabled, without claiming OS access was granted or unattended activation passed. Manual cleanup remains authorized and available. Receipt: `evidence/maintenance/build-watch-disable/20261029T031922.831675Z/report.json`.

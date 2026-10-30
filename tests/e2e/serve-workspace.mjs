@@ -8,7 +8,7 @@ const config=JSON.parse(await readFile(configPath,'utf8')),root=resolve(director
 const replay=config.workflowReplay?JSON.parse(await readFile(config.workflowReplay,'utf8')).responses:null;
 const tls={cert:await readFile(cert),key:await readFile(key)};
 const maps=https.createServer(tls,(req,res)=>{
-  const route=req.url.startsWith('/maps/assets/')?config.assets:req.url.startsWith('/maps/public/')?config.tiles:null;
+  const route=config.inspector&&req.url.startsWith('/inspector/')?config.inspector:req.url.startsWith('/maps/assets/')?config.assets:req.url.startsWith('/maps/public/')?config.tiles:null;
   if(!route){res.writeHead(404);res.end();return;}
   const target=http.request(route+req.url,{method:req.method,headers:{...req.headers,host:new URL(route).host}},up=>{res.writeHead(up.statusCode,up.headers);up.pipe(res);});
   target.setTimeout(10000,()=>target.destroy());target.on('error',()=>{res.writeHead(502);res.end();});req.pipe(target);
@@ -17,6 +17,16 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'t
 const client=https.createServer(tls,async(req,res)=>{
   try{
     const pathname=new URL(req.url,'https://fixture.invalid').pathname;
+    // The release coordinator uses the product's same-origin ingress contract.
+    // Public asset CORS remains covered independently by the native map fixture.
+    if(config.inspector&&pathname.startsWith('/inspector/')){
+      const target=http.request(config.inspector+req.url,{method:req.method,headers:{...req.headers,host:new URL(config.inspector).host}},up=>{res.writeHead(up.statusCode,up.headers);up.pipe(res);});
+      res.on('close',()=>{if(!res.writableEnded)target.destroy();});target.setTimeout(10000,()=>target.destroy());target.on('error',()=>{res.writeHead(502);res.end();});req.pipe(target);return;
+    }
+    if(config.terrain&&pathname.startsWith(config.base+'api/v1/terrain/')){
+      const target=http.request(config.terrain+req.url,{method:req.method,headers:{...req.headers,host:new URL(config.terrain).host}},up=>{res.writeHead(up.statusCode,up.headers);up.pipe(res);});
+      res.on('close',()=>{if(!res.writableEnded)target.destroy();});target.setTimeout(5000,()=>target.destroy());target.on('error',()=>{if(!res.headersSent)res.writeHead(502);res.end();});req.pipe(target);return;
+    }
     if(pathname.startsWith(config.base+'api/')){
       if(replay&&req.method==='GET'){
        const u=new URL(req.url,'https://fixture.invalid'),q=u.searchParams;let k='/'+pathname.slice(config.base.length);
@@ -24,7 +34,7 @@ const client=https.createServer(tls,async(req,res)=>{
        else if(k.endsWith('/neighbors'))k+='?include_corners='+(q.get('include_corners')??'false');
        if(replay[k]){res.writeHead(replay[k].status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(replay[k].body));return;}
       }
-      const upstream=config.area&&((config.privateOverlays&&pathname.startsWith(config.base+'api/v1/auth/'))||pathname.startsWith(config.base+'api/v1/road-metadata/')||pathname.startsWith(config.base+'api/v1/roads/')||pathname.startsWith(config.base+'api/v1/area-editor/')||pathname.startsWith(config.base+'api/v1/areas')||pathname.startsWith(config.base+'api/v1/metadata/')||pathname.startsWith(config.base+'api/v1/inspection/')||pathname.startsWith(config.base+'api/v1/saved-routes/')||pathname===config.base+'api/fixture-workflow'||pathname===config.base+'api/fixture-status')?config.area:config.postal&&pathname.startsWith(config.base+'api/v1/countries/IN/postal-codes/')?config.postal:config.edge;
+      const upstream=config.area&&(((config.privateOverlays||config.workflowReplay)&&pathname.startsWith(config.base+'api/v1/auth/'))||pathname.startsWith(config.base+'api/v1/road-metadata/')||pathname.startsWith(config.base+'api/v1/roads/')||pathname.startsWith(config.base+'api/v1/area-editor/')||pathname.startsWith(config.base+'api/v1/areas')||pathname.startsWith(config.base+'api/v1/metadata/')||pathname.startsWith(config.base+'api/v1/inspection/')||pathname.startsWith(config.base+'api/v1/saved-routes/')||pathname===config.base+'api/fixture-workflow'||pathname===config.base+'api/fixture-status')?config.area:config.postal&&pathname.startsWith(config.base+'api/v1/countries/IN/postal-codes/')?config.postal:config.edge;
       const target=http.request(upstream+(pathname===config.base+'api/fixture-status'?'/fixture-status':'/'+req.url.slice(config.base.length)),{method:req.method,headers:{...req.headers,host:new URL(upstream).host}},up=>{res.writeHead(up.statusCode,up.headers);up.pipe(res);});
       res.on('close',()=>{if(!res.writableEnded)target.destroy();});target.setTimeout(5000,()=>target.destroy());target.on('error',()=>{res.writeHead(502);res.end();});req.pipe(target);return;
     }

@@ -53,18 +53,25 @@ test('dense source renders every one of 128 mandatory boundary references',async
  await page.goto(process.env.MAPS_ASSET_CLIENT!);await ready(page);await page.getByRole('button',{name:'Dense boundaries',exact:true}).click();await ready(page,true);const r=await rows(page);const expected=Array.from({length:128},(_,i)=>'osm:way:'+(600+i)).sort();expect(r.boundaries).toEqual(expected);
  await info.attach('dense-membership',{body:Buffer.from(JSON.stringify({expected,observed:r.boundaries})),contentType:'application/json'});await page.screenshot({path:info.outputPath('dense.png'),fullPage:true});
 });
-test('bounded viewport stress converges after delayed and cancelled tile work',async({page,context,audit},info)=>{
+test('bounded viewport stress converges after delayed and cancelled tile work',async({page,context,browserName,audit},info)=>{
  await context.route('**/tiles/**',async route=>{await new Promise(r=>setTimeout(r,120));try{await route.fallback();}catch{ /* Superseded native requests may already be cancelled. */ }});
  await page.goto(process.env.MAPS_ASSET_CLIENT!);await ready(page);await page.getByRole('button',{name:'Dense boundaries',exact:true}).click();await ready(page,true);
  await page.evaluate(()=>{const w=window as any;w.frameSamples=[];w.frameRunning=true;let last=performance.now();const tick=(at:number)=>{w.frameSamples.push(at-last);last=at;if(w.frameRunning)requestAnimationFrame(tick);};requestAnimationFrame(tick);});
- const start=Date.now(),offset=audit.requests.length;
- for(let i=0;i<8;i++)await view(page,i%2?'77.605':'77.587','12.975',String(12+i%5));
+ const memorySamples:{stage:string;used_js_heap_bytes:number;total_js_heap_bytes:number;nodes:number;documents:number}[]=[];
+ const cdp=browserName==='chromium'?await context.newCDPSession(page):null;if(cdp)await cdp.send('Performance.enable');
+ const sample=async(stage:string)=>{if(!cdp)return;const {metrics}=await cdp.send('Performance.getMetrics');const values=Object.fromEntries(metrics.map((m:{name:string;value:number})=>[m.name,m.value]));memorySamples.push({stage,used_js_heap_bytes:values.JSHeapUsedSize,total_js_heap_bytes:values.JSHeapTotalSize,nodes:values.Nodes,documents:values.Documents});};
+ const start=Date.now(),offset=audit.requests.length;await sample('dense_start');
+ for(let i=0;i<8;i++){await view(page,i%2?'77.605':'77.587','12.975',String(12+i%5));await sample('pan_'+i);}
  await view(page,'77.596','12.974','14');await ready(page,true);expect((await rows(page)).boundaries).toEqual(Array.from({length:128},(_,i)=>'osm:way:'+(600+i)).sort());
  await page.getByRole('button',{name:'Fixture view',exact:true}).click();await ready(page);expect((await rows(page)).roads).toContain('osm:way:1');
  await expect.poll(()=>audit.pending,{timeout:10000}).toBe(0);
  const telemetry=await page.evaluate(()=>{const w=window as any;w.frameRunning=false;const samples=w.frameSamples as number[];return {frame_ms:samples,memory:(performance as any).memory?{usedJSHeapSize:(performance as any).memory.usedJSHeapSize}:null};});
- const requests=audit.requests.slice(offset),ordered=[...telemetry.frame_ms].sort((a,b)=>a-b),p95=ordered[Math.floor(ordered.length*.95)]??null;
- const measured={duration_ms:Date.now()-start,requests:requests.length,cancelled:requests.filter((r:any)=>r.failure).length,peak_requests:audit.peak,frame_p95_ms:p95,...telemetry,fixture_budgets:{duration_ms:30000,requests:256,peak_requests:32},physical_mobile_budget_ms:33,physical_mobile_budget_status:'not_executed',scope:'Local software/headless rendering and emulation; frame timings are observations, not adopted physical-device performance acceptance.'};
+ await sample('converged');if(cdp)await cdp.detach();
+ const requests=audit.requests.slice(offset),ordered=[...telemetry.frame_ms].sort((a,b)=>a-b),percentile=(p:number)=>ordered[Math.min(ordered.length-1,Math.ceil(ordered.length*p)-1)]??null,p95=percentile(.95);
+ const frameDistribution={count:ordered.length,p50_ms:percentile(.5),p75_ms:percentile(.75),p95_ms:p95,p99_ms:percentile(.99),maximum_ms:ordered.at(-1)??null};
+ const heapDistribution=memorySamples.length?{status:'observed_renderer_JS_heap_only',samples:memorySamples,peak_used_bytes:Math.max(...memorySamples.map(s=>s.used_js_heap_bytes)),start_used_bytes:memorySamples[0].used_js_heap_bytes,end_used_bytes:memorySamples.at(-1)!.used_js_heap_bytes,native_GPU_process_memory:'not_measured',declared_heap_acceptance_budget_bytes:null}:{status:'unavailable_on_this_browser',samples:[],native_GPU_process_memory:'not_measured',declared_heap_acceptance_budget_bytes:null};
+ if(cdp){expect(memorySamples).toHaveLength(10);for(const m of memorySamples){expect(Number.isFinite(m.used_js_heap_bytes)).toBe(true);expect(m.used_js_heap_bytes).toBeGreaterThan(0);expect(m.total_js_heap_bytes).toBeGreaterThanOrEqual(m.used_js_heap_bytes);}}
+ const measured={duration_ms:Date.now()-start,requests:requests.length,cancelled:requests.filter((r:any)=>r.failure).length,peak_requests:audit.peak,frame_p95_ms:p95,frame_distribution:frameDistribution,heap_distribution:heapDistribution,...telemetry,fixture_budgets:{duration_ms:30000,requests:256,peak_requests:32},physical_mobile_budget_ms:33,physical_mobile_budget_status:'not_executed',scope:'Local software/headless rendering and emulation; frame timings are observations, not adopted physical-device performance acceptance.'};
  await info.attach('viewport-measurements',{body:Buffer.from(JSON.stringify(measured,null,2)),contentType:'application/json'});expect(measured.duration_ms).toBeLessThan(30000);expect(measured.requests).toBeLessThanOrEqual(256);expect(measured.peak_requests).toBeLessThanOrEqual(32);expect(telemetry.frame_ms.length).toBeGreaterThan(5);
 });
 test('missing style is diagnosed and recovers through rendered Retry',async({page,context})=>{

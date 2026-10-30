@@ -2,7 +2,8 @@ import {createContext,useContext,useEffect,useState,useSyncExternalStore,type Re
 import type {components} from './api-schema';
 type Session=components['schemas']['BrowserSession'];
 type Snapshot={session:Session|null;message:string;checking:boolean;generation:number};
-type Scope={validate:(signal:AbortSignal)=>Promise<void>;clear:()=>void};
+export type PrivateClearReason='inactive'|'offline'|'authority_changed'|'authority_unavailable'|'signed_out';
+type Scope={validate:(signal:AbortSignal)=>Promise<void>;clear:(reason:PrivateClearReason)=>void};
 const endpoint=import.meta.env.BASE_URL+'api/v1/auth/';
 export const REFRESH_MS=5000;
 export const CHECK_TIMEOUT_MS=3000;
@@ -18,9 +19,9 @@ export class SessionController {
  subscribe=(listener:()=>void)=>{this.listeners.add(listener);return ()=>{this.listeners.delete(listener);};};
  getSnapshot=()=>this.snapshot;
  private publish(next:Partial<Snapshot>){this.snapshot={...this.snapshot,...next};for(const listener of this.listeners)listener();}
- clear(message:string){
+ clear(message:string,reason:PrivateClearReason='authority_unavailable'){
   for(const controller of this.pending)controller.abort();this.pending.clear();
-  for(const scope of this.scopes)scope.clear();
+  for(const scope of this.scopes)scope.clear(reason);
   this.publish({generation:this.snapshot.generation+1,message});
  }
  register(scope:Scope){this.scopes.add(scope);return ()=>{this.scopes.delete(scope);};}
@@ -37,7 +38,7 @@ export class SessionController {
    const s=value as Session;
    if(typeof s.available!=='boolean'||typeof s.authenticated!=='boolean'||typeof s.mfa!=='boolean'||s.authenticated&&(!s.available||typeof s.subject!=='string'||!s.subject||typeof s.csrf!=='string'||!s.csrf||!Number.isFinite(Date.parse(s.expires_at??''))||Date.parse(s.expires_at!)<=Date.now()))throw Error('invalid');
    if(id!==this.refreshID)return;
-   if(before?.authenticated&&(!s.authenticated||before.subject!==s.subject))this.clear('Your session ended or changed. Sign in again to continue. Signing in again reloads this page and discards unsaved work.');
+   if(before?.authenticated&&(!s.authenticated||before.subject!==s.subject))this.clear('Your session ended or changed. Sign in again to continue. Signing in again reloads this page and discards unsaved work.','authority_changed');
    verified=s;this.publish({session:s,checking:false});
    if(!s.authenticated&&!before?.authenticated)this.publish({message:''});
    if(s.authenticated){
@@ -51,7 +52,7 @@ export class SessionController {
  // Owning adapters must read all private representations here and register a
  // current-resource probe plus synchronous map/search/form cleanup callback.
  async privateRead<T>(read:(signal:AbortSignal)=>Promise<T>):Promise<T>{
-  if(document.visibilityState!=='visible'||!navigator.onLine){this.clear('Private content is hidden while this tab is inactive or offline.');throw Error('Private read requires an active online tab');}
+  if(document.visibilityState!=='visible'||!navigator.onLine){this.clear('Private content is hidden while this tab is inactive or offline.',!navigator.onLine?'offline':'inactive');throw Error('Private read requires an active online tab');}
   if(!this.snapshot.session?.authenticated)throw Error('Sign in required');
   const generation=this.snapshot.generation,controller=new AbortController();this.pending.add(controller);
   const timer=setTimeout(()=>controller.abort(),CHECK_TIMEOUT_MS);
@@ -64,7 +65,7 @@ export class SessionController {
  }
  async logout(){
   const csrf=this.snapshot.session?.csrf??'';
-  ++this.refreshID;this.refreshController?.abort();this.clear('Signed out. Private content is hidden; unsaved work is held only in this tab.');this.publish({session:null,checking:false});
+  ++this.refreshID;this.refreshController?.abort();this.clear('Signed out. Private content is hidden; unsaved work is held only in this tab.','signed_out');this.publish({session:null,checking:false});
   try{
    const response=await fetch(endpoint+'logout',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'X-CSRF-Token':csrf},signal:AbortSignal.timeout(CHECK_TIMEOUT_MS)});
    if(!response.ok)throw Error('logout unavailable');
@@ -73,8 +74,8 @@ export class SessionController {
  }
  start(){
   void this.refresh();const interval=setInterval(()=>{if(document.visibilityState==='visible')void this.refresh();},REFRESH_MS);
-  const visibility=()=>{if(document.visibilityState==='hidden'){++this.refreshID;this.refreshController?.abort();this.clear('Private content is hidden while this tab is inactive. Check access to reopen it.');}else void this.refresh();};
-  const offline=()=>{++this.refreshID;this.refreshController?.abort();this.clear('Private content is hidden while offline. Unsaved work is held only in this tab.');this.publish({session:null,checking:false});};
+  const visibility=()=>{if(document.visibilityState==='hidden'){++this.refreshID;this.refreshController?.abort();this.clear('Private content is hidden while this tab is inactive. Check access to reopen it.','inactive');}else void this.refresh();};
+  const offline=()=>{++this.refreshID;this.refreshController?.abort();this.clear('Private content is hidden while offline. Unsaved work is held only in this tab.','offline');this.publish({session:null,checking:false});};
   const online=()=>void this.refresh();
   document.addEventListener('visibilitychange',visibility);window.addEventListener('offline',offline);window.addEventListener('online',online);window.addEventListener('pageshow',online);
   return ()=>{clearInterval(interval);++this.refreshID;this.refreshController?.abort();for(const c of this.pending)c.abort();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('offline',offline);window.removeEventListener('online',online);window.removeEventListener('pageshow',online);};

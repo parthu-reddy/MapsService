@@ -129,3 +129,104 @@ Identity browser inventory: `python3 scripts/e2e/identity.py`, including the
 `--base /maps-service/` variant. It reuses the pinned browser package and an
 owned real Keycloak/BFF fixture; native protocol faults use `make identity-test`.
 See [identity validation scope](../development/IDENTITY.md).
+
+
+## 29 October 2026 — browser models are a shared CI gate
+
+The shared local/hosted `python3 scripts/dev/ci.py` command now selects all existing
+`tests/map/*.test.mjs` files serially as a required gate and hashes their inputs.
+It previously ran those models only through regional/Maps93 commands. The shared
+CI inventory is now14gates; a historical13-gate pass remains historical. The hosted
+workflow already calls this same command on push and pull request.
+
+Actual country browser journeys remain the reusable local command
+`python3 scripts/regional/verify.py --stage browser-root --stage browser-subpath`.
+It derives country-routing expectations from the exact running configuration,
+records the hash and refuses configuration drift; no hidden shell flag is needed.
+This suite uses existing local development assets and source guards;
+its HTTP503 injection tests rendered error/retry presentation, while actual
+provider interruption/restart stays in the native recovery suite. Local native
+data/E2E results are separate from hosted CI and full geographic acceptance.
+
+For each reported bug, retain a reproducing failure, extend the owning reusable
+test and run affected regressions before describing it as fixed. The current
+route-recovery mapping/selection and retained failures are in
+`evidence/P09/route-recovery-automation/20261029T093428.015249Z/`.
+
+Selective regional retries accept `--grep` and repeated `--project` arguments.
+The exact same selection is passed to discovery and execution; the recorded
+planned/actual case identities must agree. Preserve already passing cells only
+when their product/test/fixture closure is unchanged and record explicit reuse;
+never describe a failed parent as a passed full run.
+
+The main serial Maps93 local campaign also includes the existing
+`country-workspace` suite in its default inventory, invoking the real-data root
+and subpath command above. Its existing exact archive/data/resource prerequisites
+remain required; local country results are not relabelled hosted CI results.
+Run affected suites for incremental changes and retain the required complete
+campaign at its owning acceptance gate.
+
+
+## Acceptance batch preflight and completion —29October2026
+
+`execution/CURRENT-BATCH.json` names complete original acceptance procedures and
+maps every precondition, step and expected assertion to existing coverage and
+remaining checks. Select related dependency-ready work through these procedures,
+then share the owning fixtures and expensive gates once after source changes.
+Passing a component or a CI suite alone is an internal checkpoint.
+
+```sh
+python3 scripts/testing/acceptance_batch.py
+# Run affected owning suites / the declared Maps93 selection, then reconcile
+# canonical procedure evidence, ledger statuses/counts and owning checklists.
+python3 scripts/testing/acceptance_batch.py --finish
+```
+
+Preflight binds the complete original procedure and exact dependency edges to a
+frozen before-ledger. Completion checks the actual current scenario status and
+reuses the existing canonical manifest validator for every input/artifact hash.
+It also checks ledger counts against original scenario statuses. The command is
+read-only and grants no source admission or deletion authority. Exit0 is a valid
+preflight or a fully evidenced completed batch; exit2 explicitly means unfinished,
+including evidenced blockers; exit1 means invalid control/evidence. Preflight
+success is not delivery completion. Runtime tests are not invoked by this guard.
+
+`scripts/testing/maps93.py` now requires the current batch by default, or an
+explicit `--engineering-only REASON` for a bounded investigation/selective retry.
+Execution requires explicit affected `--suite` values, or `--all-suites REASON`
+for a required full campaign; it no longer defaults to an unchanged full rerun.
+Its existing result remains an engineering verification report and records
+`batch_complete:false`; the separate finish check follows canonical acceptance
+review. This prevents a local suite result from becoming an implicit delivery
+claim. Its frozen93row cohort remains historical; current remaining projections
+and original acceptance counts are separate. Nine foundation contract cases
+cover refusal/unfinished/complete states and the existing manifest hash audit.
+
+
+## Native dependency stops — 30 October 2026
+
+`python3 scripts/releasecomposition/probe.py --startup --outages --project chromium-desktop` adds one distinct rendered dependency-fault case to the existing native workspace fixture. It uses run-labelled owned graph pause and exact native-search PID/start-time stop with actual listener failure verification; map pixels/PINcontrols and exact fetched tile/geometry bytes must remain available while route/search are stopped separately/together, followed by real probes/recovery. The control path is test infrastructure, not an application endpoint or user-state injection. Three foundation fault-controller tests verify lost acknowledgement/probe failure cleanup and owner/command refusal. Current full run remains unfinished under observed host resource pressure. Follow the existing macOS host launch instructions; preserve all first failures and never infer typed failures from a paused PID alone.
+
+
+## Original temporal and search-skew procedures — 30 October 2026
+
+`python3 scripts/routingprofiles/probe.py --temporal` extends the existing90case profile fixture with an actual tiny authored timezone/conditional-road native boundary and frozen static-only public time contract. Source/build/zone hashes,12native observations across2engineTZs and3GoTZ public contexts are retained. It does not activate public departure-time capability. Successful owned executables are retired only after exact hash/link validation; failures remain.
+
+`python3 scripts/releasecomposition/probe.py --workspace --search-skew --project chromium-desktop` imports/seals two separate real owned Nominatim/PostGIS snapshots, binds actual S2source bytes to the retained T2archive and documents allowed skew by manifest/review SHA. It runs one pinned-discovery rendered source/detail/endpoint journey while the real registry active set switches. `--reuse-skew-inputs <retained-report.json>` permits exact complete sealed candidate/acquisition reuse after an application/fixture failure; read models, native DB namespaces, adapters and browser execute fresh. Failed/extra/missing/skipped/retried browser cases cannot pass. Default live composition explicitly excludes this opt-in case, avoiding a skipped gated test in its completed inventory. Full original criteria and scope reviews: `evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T061912.386118Z/reviews/`. Heavy execution remains serial. No actual source, Java, deployed or production acceptance follows from these synthetic fixtures.
+
+
+## 30 October 2026 — optional elevation transport and rendered controls
+
+Reuse `python3 scripts/mapexperience/probe.py --terrain --project firefox-desktop`
+and the distinct `--base /maps-service/ --project chromium-desktop` selection,
+with explicit current `--archive-report evidence/P06/archive-runs/20261027T075945.870167Z/build-a/report.json`.
+The owning Go renderer emits actual synthetic height tiles through its admission
+callback/HTTP fence. The ordinary main workspace renders hillshade/3Dterrain,
+restores styles, overzooms without new source precision and removes unavailable
+elevation while Streets remains usable. Exact browser inventory, source/build/
+network/pixel/visual evidence and owned cleanup are retained.
+See `docs/development/TERRAIN-TRANSPORT.md` for wire/capacity/privacy/activation
+contracts. Default product sources and the existing actual DEM remain unmounted.
+These cases are independent Maps engineering and cannot complete source/Java
+original variants. Reuse original raster/COG pixel proof without repeating its
+unchanged conversion.

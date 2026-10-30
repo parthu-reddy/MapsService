@@ -59,36 +59,51 @@ func (n Native) query(parent context.Context, q string, center *[2]float64, limi
 	if e != nil || len(b) > ResponseBytes {
 		return nil, proof, problem(503, "SEARCH_UNAVAILABLE")
 	}
+	ids, e := nativeIdentities(b, center != nil, limit)
+	return ids, proof, e
+}
+
+func nativeIdentities(b []byte, reverse bool, limit int) ([]string, error) {
 	type row struct {
-		Type  string `json:"osm_type"`
-		ID    int64  `json:"osm_id"`
-		Error string `json:"error"`
+		Type     string `json:"osm_type"`
+		ID       int64  `json:"osm_id"`
+		Error    string `json:"error"`
+		Category string `json:"category"`
+		Kind     string `json:"type"`
+		Rank     int    `json:"place_rank"`
 	}
 	var rows []row
-	if center != nil {
+	if reverse {
 		var r row
 		if json.Unmarshal(b, &r) != nil {
-			return nil, proof, problem(503, "SEARCH_UNAVAILABLE")
+			return nil, problem(503, "SEARCH_UNAVAILABLE")
 		}
 		if r.Error == "" {
 			rows = append(rows, r)
 		}
 	} else if json.Unmarshal(b, &rows) != nil || len(rows) > limit {
-		return nil, proof, problem(503, "SEARCH_UNAVAILABLE")
+		return nil, problem(503, "SEARCH_UNAVAILABLE")
 	}
 	ids := []string{}
 	seen := map[string]bool{}
 	for _, r := range rows {
+		// Native country reference data can provide a reverse fallback without
+		// an OSM identity. It is not part of the owned source projection and must
+		// never become an invented address/feature. Recognize only this exact
+		// documented native class; malformed/other missing IDs still fail closed.
+		if reverse && r.Type == "" && r.ID == 0 && r.Category == "place" && r.Kind == "country" && r.Rank == 4 {
+			continue
+		}
 		id := "osm:" + r.Type + ":" + strconv.FormatInt(r.ID, 10)
 		if !featureID.MatchString(id) {
-			return nil, proof, problem(503, "SEARCH_UNAVAILABLE")
+			return nil, problem(503, "SEARCH_UNAVAILABLE")
 		}
 		if !seen[id] {
 			ids = append(ids, id)
 			seen[id] = true
 		}
 	}
-	return ids, proof, nil
+	return ids, nil
 }
 func (s *Store) geocode(ctx context.Context, n Native, q string, p *[2]float64, limit int) (any, error) {
 	if s == nil {

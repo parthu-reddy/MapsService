@@ -435,3 +435,23 @@ Postal cache191739 passes the prior inventory plus20 open arrivals at10ms over t
 
 ### 28October2026 — exact intermediate wrapper recovery
 CP-006 recurrence: final historical audit194725 refused the older postal wrapper source98463133. Recover its exact bytes from current commitfb4b2288, retaining full SHA-256 comparison and immutable version snapshot. Preflight other changed logical sources before retry. First failed audit and exact recovery records remain under `evidence/acceptance/session/20261027T093122.960964Z`; native/runtime results and acceptance scopes are unchanged.
+
+
+## 29 October 2026 — selected national office lookup with regional canonical geometry
+
+Cross-owner continuation with OG06/OG15: `evidence/acceptance/maps93/20261029T102726.387626Z/preflight.json` and `completion-summary.json`. The P07-W01 states and exact P04-W02/P04-W06 source gates remain; OG01 completed lessons and shared CP-001/002/006/007/018/023/033/041 apply. Existing postal state/geometry/native suites and the selected CSV adapter were reviewed/reused; no topology, canonical polygon parse, cache or new neighbour algorithm is added. The local regional adapter optionally reads the selected full office directory under its exact SHA, retaining165,627source rows/19,586PINs, unknown status and230unavailable invalid coordinate pairs. Country directory membership stays distinct from the existing regional polygon sample. Actual source-row oracle/HTTP verifies110001known without geometry,560001with exact prior canonical geometry, unknown000000, source/release checks and422missing/incomplete relations; current source/PIN rendered root/subpath Chromium/Firefox tests pass. Original P07-T030 actual national polygon/quality/admission and whole-unit acceptance remain open. No completion-only lessons file is created.
+
+Process correction: the participating postal-owner plan/checklist/validation review was completed during closeout rather than before the local adapter edit. Exact existing source-role/state contracts were reused and source/topology gates were preserved. Include participating owner documents in the initial preflight read, not just its owner ID, before the next cross-owner change.
+
+
+## 29 October 2026 — selected original boundary range index preflight
+
+Read this owner plan/checklist/validation, selected-source registry/reuse rules and completed OG01 lessons before edits. Coverage mapping: `evidence/P07/postal-geometry/20261029T111556.295407Z/preflight.json`; CP-001/002/006/007/018/023/033/041 apply. Reuse full19,312PIN source inventory and exact geometry hashes; new bounded streaming offset metadata is needed only because the retained index has no random-read offsets. Tiny independent point/ring/duplicate/CRS/cancellation/source-change checks precede any actual source inventory. No held source, alternate parse, topology repair, country index preparation, admission or serving change is yet authorized by the compact place decision.
+
+
+## Selected original geometry locally active — 29 October 2026
+
+Exact source/decision/results: `evidence/P07/postal-geometry/20261029T111556.295407Z/completion-summary.json`. The approved5,594,865-byte range index matches all19,312prior geometry hashes and all3,340,177coordinates; runtime direct reads pass9independent geographic source PINs. Source-original bytes are not copied, repaired, simplified or admitted. Current8rendered Chromium/Firefox root/subpath postal/common-pin journeys pass exact110001geometry hash, visible boundary pixels/style reconstruction, office/source roles and ordinary regional search/route/recovery. Native source/CLI/range/release/read-failure tests and14sharedCIpass, with focused standalone cancellation/native-test updates recorded separately. The active binary and every referenced web asset match the verified isolated candidate exactly; liveHTTP20cityqueries plus110001/560001original geometry/office oracles and stable pin pass. Point lookup is still regional; adjacency is incomplete; >20,000vertices/1MiB refusal stays. No full original scenario is promoted by this component; current351/507scoped counts/92Maps remain after separate P06-T019 closure.
+
+
+Documentation-only final guard correction: the75-check plan rejected an unrelated security-scenario ID in this owner’s progress note. Replace only that cross-owner ID with the descriptive malformed-filter procedure label; original owned procedures/counts/results remain unchanged. Exact first failure/source snapshots and selective metadata retry: `evidence/acceptance/maps93/inspector-gap-20261029T120527.231480Z/final-checks`. CP-007 prevention is updated; no product/browser/native rerun is needed for this wording correction.

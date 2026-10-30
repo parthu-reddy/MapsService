@@ -237,3 +237,46 @@ application scenario, phase, source admission or production gate advances.
 ## 27 October 2026 — public controls and unavailable capability review
 
 Inspect/reuse the existing two public coordinate/view-link journeys and model/native-asset prerequisites. Extend only missing rendered malformed URL variants, known-centre coordinate oracle, latitude scale and style persistence. Ten expected cases across five profiles at root; expected 2–4 minutes, one worker. CP-001/002/006/009/018/023/033 apply. `evidence/acceptance/session/20261027T053759.450866Z/public-controls-preflight.json` records per-row scope. Terrain/imagery/Java/private/whole-unit gates remain; no lessons file is due.
+
+
+## 28 October 2026 — grouped 93-row implementation and test preflight
+
+The exact 93 Maps-side rows are frozen in `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z/maps93-baseline.json`. Implementation is grouped before test extension and one serial shared campaign. CP-001/002/006/008/013/014/018/023/024/036/041 apply; assertion-to-existing-test mapping, selected commands, runtime budget and source/staging limits are in `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z/coverage-runtime-preflight.json`. Existing fixture helpers and exact pinned native outputs are reused. New retirement-action concurrency and source-stream faults have distinct failure boundaries; current source-ID/filter/restore assertions are extended in place. No original acceptance is promoted by source changes or this preflight. Results follow after the shared campaign.
+
+## 28 October 2026 — current grouped engineering results
+
+The exact93queue and assertion-to-existing-suite review remain at `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z`.
+`engineering-summary.json` independently verifies3,828current source/artifact hashes
+with zero drift:100workflow browser cells,20private-overlay cells,26model methods,
+18release native inventories with database/process restart, the existing native
+G1/G2 pool chain and all13CI gates. Campaign
+`evidence/acceptance/maps93/20261028T073833.958572Z/report.json` passes in one serial
+shared verification/fix cycle; the release-only exact-closure refresh is
+`evidence/acceptance/maps93/20261028T075254.344635Z/report.json` (22.060s).
+Pinned browser discovery now freezes complete case identities before execution
+and requires exactly-once passed results with zero retries;3distinct foundation
+regressions pass within shared CI. First failures and corrected fixture attempts
+remain retained. Earlier selective public-map80cells are supporting evidence at
+their original source hashes, not a fresh full current map-suite result.
+
+No original scenario is promoted by these engineering checks:350/507scoped core
+passes,157unfinished; all93Maps rows still need their complete original procedure
+and prerequisites. Java services/config/runtime are unchanged. FullIndia is the
+user's first local objective; source/terrain, explicit national worker resource
+policy and adequate current-disk capacity remain prerequisites. Staging absence
+does not block independent local implementation. See
+`docs/data/LOCAL-INDIA-BUILD.md` for the concrete current-disk candidate, preserved
+source identities and remaining source/resource work. Production-ready staysfalse.
+No whole-unit completion or completion-only lessons file is asserted.
+
+
+## Original18 procedure checkpoint — 30 October 2026
+
+Targets owned here: **P12-T002, P12-T003, P12-T004**. Reviewed full original preconditions/steps/assertions and exact dependencies against current source and existing suites. Complete PIN/custom-area/road-metadata/POI/saved-route style/reload journey needs protected Java/product composition, and admitted terrain for the terrain variant. Current public/fixed-principal isolated workflows are retained.; Complete decoded state/highway/POI/PIN/custom-border filters through protected edit mode requires scheduled Java/product mount; public filter assertions alone cannot close the original.; Anonymous and another real editor must open links from every public/private selection and re-authorize destination resources through scheduled Java/product integration. Existing safe-link model/public workflows remain scoped.
+
+Applicable shared pitfalls: CP-001/002/005/006/007/009/018/023/033/037; source roles and original procedures stay unchanged. Coverage/runtime preflight, first failures, exact commands/hashes, host resource snapshot and remaining criteria are retained in `evidence/acceptance/next18/20261030T040914.109098Z`. Heavy suites remain serial. Current measured host pressure (load above150 and approximately13GiBswap at the first snapshot;16GiBphysicalRAM) stopped further heavy execution; it is an environment observation, not proven causation for the earlier native readiness refusal. The cancelled fixture removed only exact owned resources and preserved all7pre-existingcontainers. No new original acceptance pass, whole-unit completion or lessons file is claimed.
+
+
+## 30 October 2026 — same original18 continuation reconciliation
+
+Independent P09-T027/P11-T025 complete local originals now pass; current365/507scoped,26/168deliverycomplete,142unfinished=78Maps+61Java+3language. This unit's selected original procedures remain unfinished with exact Java/protected workflow/terrain-present criteria; no public/fixed-principal proof substitutes for them. Existing OSM/postal/DEM resources are received, not automatically admitted. Review and exact affected criteria: `evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T061912.386118Z/remaining-original-criteria.json`; current handoff: `evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T061912.386118Z/HANDOFF.md`. No unit closure, Java activation or source/production admission.

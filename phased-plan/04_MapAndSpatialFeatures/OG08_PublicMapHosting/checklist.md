@@ -71,3 +71,15 @@ Remaining login/session development and product integration are deferred to the 
 - [x] Implement and verify P06-W01–W03 in their recorded synthetic public archive/hosting/asset scope; all original/source/private/device/operator gates below remain open. [Recorded proof](../../../evidence/P06/P06-W03/manifest.json).
 
 Eight native archive inventories, ten public-hosting inventories, forty fresh asset browser cells and four asset native Go methods pass. Full primary scenario checkboxes remain pending their integrated preconditions. Next: OG09 P06-W04.
+
+## 28 October 2026 — separate country basemap preview
+
+- [x] Stream the exact country archive through bounded hash-checked disk-index/Go/native transport; localfonts/assets only and no private catalogue.
+- [x] Verify native glyph priority, tile burst handling, actualOSM attribution, fullextent and three-city/theme/home rendered journey; `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T121553.451160Z/country-browser-final/report.json`.
+- [ ] Complete country cartographic/source/political quality and complete national feature/whole-unit acceptance; no original scenario is promoted by this preview.
+
+
+## Original18 checkpoint — 30 October 2026
+
+- [x] Review original criteria and existing coverage for P06-T017; retain scoped source/testing fixes and evidence in `evidence/acceptance/next18/20261030T040914.109098Z`.
+- [ ] Complete each original procedure and current required gates; no original checkbox is promoted by this checkpoint.
