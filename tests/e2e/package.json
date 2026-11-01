@@ -4,8 +4,19 @@
   "private": true,
   "type": "module",
   "description": "Isolated repeatable browser acceptance for owned tiny map/editor fixtures",
-  "scripts": {"test": "playwright test", "list": "playwright test --list"},
-  "devDependencies": {"@playwright/test": "1.64.1", "pngjs":"7.0.0"},
-  "engines": {"node": ">=24 <25", "npm": ">=11.13.0 <12"},
+  "scripts": {
+    "test": "playwright test",
+    "list": "playwright test --list"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1",
+    "@types/node": "24.10.1",
+    "pngjs": "7.0.0",
+    "typescript": "7.0.2"
+  },
+  "engines": {
+    "node": ">=24 <25",
+    "npm": ">=11.13.0 <12"
+  },
   "packageManager": "npm@11.13.0"
 }
