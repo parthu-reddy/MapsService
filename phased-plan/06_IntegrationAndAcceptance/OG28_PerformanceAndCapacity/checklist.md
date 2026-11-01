@@ -5,9 +5,9 @@
 Checked entries describe only the work and proof scope explicitly stated. Original unchecked scenario rows still require their complete variants. The [entry-by-entry reconciliation](../../../evidence/planning/checklist-reconciliation/20261026T171641.420963Z/decisions.json) retains every prior unchecked entry and its decision; historical scope notes link to the original acceptance gates that remain open.
 
 
-**State:** in progress for scoped acceptance review. Only the benchmark-contract procedure has passed. Rated load, tuning, soak, device/network performance and capacity/operator work remain unstarted.
+**State:** in progress for scoped acceptance review. Benchmark-contract, tile/range accounting and open-arrival generator validation procedures pass in their declared diagnostic scopes. Representative rated load, tuning, soak and capacity/operator work remain open.
 
-- [ ] Read the current folder, contracts, tracker and available completed-predecessor lessons.
+- [x] Read the current folder, contracts, tracker and available completed-predecessor lessons for the independent diagnostic batch; full work-package prerequisites remain open.
 - [ ] Before implementation, resolve the exact original contract/source/permission/environment prerequisites and owned fixtures. Rated-load/step-stress/recovery/eight-hour soak, agreed actual device/network benchmarks, final tuned release capacity and regional cost/operator budgets are not started; tiny synthetic timings do not establish them.
 
 ## Work packages
@@ -34,13 +34,13 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 ## Primary scenario execution
 
 - [x] `P14-T001` — Benchmark contract retains original and adopted targets; execute all variants.
-- [ ] `P14-T002` — Logical tiles HTTP requests and range reads counted separately; execute all variants.
+- [x] `P14-T002` — Logical tiles HTTP requests and range reads counted separately; execute all variants.
 - [ ] `P14-T003` — Cold warm and hotspot workloads retain correctness; execute all variants.
 - [ ] `P14-T004` — Original five-hundred-rps mixed smoke; execute all variants.
 - [ ] `P14-T005` — Thirty-minute rated mixed load; execute all variants.
 - [ ] `P14-T006` — Step stress saturation backpressure and recovery; execute all variants.
 - [ ] `P14-T007` — Eight-hour soak detects growth and recurring failures; execute all variants.
-- [ ] `P14-T008` — Avoid coordinated omission and hidden dropped iterations; execute all variants.
+- [x] `P14-T008` — Avoid coordinated omission and hidden dropped iterations; execute all variants.
 - [ ] `P14-T009` — Mixed public and private actors test cache isolation under load; execute all variants.
 - [ ] `P14-T010` — Database pool locks and expensive geometry remain bounded; execute all variants.
 - [ ] `P14-T011` — Optimisation preserves independent geographic assertions; execute all variants.
@@ -54,7 +54,7 @@ Physical-only `P14-T015` is outside active acceptance by the 27 October user ins
 - [ ] `P14-T019` — Per-endpoint heavy quotas cannot be bypassed; execute all variants.
 - [ ] `P14-T020` — Scaling loss and autoscale oscillation preserve invariants; execute all variants.
 - [ ] `P14-T021` — Measured capacity and cost envelope is explicit; execute all variants.
-- [ ] `P14-T022` — Performance report preserves failures and reproducible inputs; execute all variants.
+- [x] `P14-T022` — Performance report preserves failures and reproducible inputs; execute all variants.
 - [ ] `P14-T023` — Post-tuning load result cannot reuse old binary/config proof; execute all variants.
 - [ ] `P14-T024` — Client and server proof both match the final release; execute all variants.
 
@@ -70,3 +70,7 @@ Coordinate the linked procedures in validation.md with their primary owners. Do 
 - [ ] Preserve failures and record pass/fail/blocked truthfully.
 - [ ] Update implementation progress and source milestone acceptance references.
 - [ ] After actual whole-unit completion, record observed mistakes and improvements.
+
+## Bounded continuation checkpoint — 31 October 2026
+
+- [x] Review P14-T022 original criteria, exact dependencies and existing load/proof coverage; preserve the missing checks and reuse plan in `../../../evidence/acceptance/benchmark-readiness/20261031T051852.970531Z/review.json`. Review only; P14-T022 above stays unchecked.

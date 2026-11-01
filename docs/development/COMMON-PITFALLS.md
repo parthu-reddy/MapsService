@@ -1,6 +1,6 @@
 # Common pitfalls
 
-Last updated: 30 October 2026. This rolling index shares observed mistakes across
+Last updated: 1 November 2026. This rolling index shares observed mistakes across
 implementation units and sessions. It is not a unit-completion or acceptance claim.
 
 ## Read and maintain this index
@@ -279,6 +279,8 @@ independent. The correction preserves no-store checks rather than skipping the
 injected response.
 
 ## CP-002: Use independent test expectations
+
+**Source-semantics audit, 1 November 2026:** comparing every source_stretch_ms entry with a four-item list incorrectly rejected the existing additional100ms neighbour-highlight target. Check the four explicitly named original goals independently; retain additional targets and all unrated/source/operator gates. The first failure and hash-matching original helper snapshot remain in `evidence/acceptance/benchmark-evidence/20261101T042243.776207Z/source-review-1`; the corrected final four-topic review passes at `evidence/acceptance/benchmark-evidence/20261101T042243.776207Z/source-review-3/report.json`. Emit finite stage/cause diagnostics so a failed review identifies the exact guard.
 
 **Rolling application fixture recurrence, OG07, 30 October 2026:** first actual
 area read correctly returned200 but its fixture expected `future` where the
@@ -922,6 +924,19 @@ values. Receipt: `evidence/P03/dashboard-checklist-reconciliation/20261026T16250
 
 ## CP-008: Measure tooling within its real deadline
 
+**Recovery timing boundary review, OG30, 30 October 2026:** an initial supporting
+drill timed only database start/replay/domain verification, excluding prior
+staging/extraction/backup verification, and labelled acknowledgement-to-checkpoint
+lag as RPO. Before acceptance, measure the full restore attempt and the separate
+incident-to-data-verified window. Measure incident-to-latest-recovered
+acknowledgement as local RPO, retaining request/ack brackets, lost writes and
+acknowledgement lag separately. Full environment/security recovery remains open.
+The exact review and corrected native measurements are retained in
+`evidence/acceptance/backup-recovery/20261030T142928.537559Z/timing-and-readiness-review.json`
+and `native-3/report.json`. No synthetic zero-loss or production RTO follows.
+
+**Open-arrival timer recurrence, OG28, 30 October 2026:** a fractional Node timer delay rounded down and dispatched before the scheduled monotonic due time. The independent offered-latency versus wire-latency assertion failed in two of four initial development cases. Recheck the monotonic deadline after a ceiling-rounded wait; never advance an offered arrival or hide generator-late/unsent work. Persist raw observations before assertions. The corrected four real HTTP stall, generation-delay, timeout/failure and cancellation cases pass; first-failure limits and exact observations are retained in `evidence/acceptance/non-java-accounting/20261030T124615.273406Z/first-load-development-failure.json` and `probe-1/load/`. No rated workload is inferred.
+
 **Operator context recurrence,29October2026:** a20ms public context was correctly expired by1.313ms when the race-suite caller inspected it; the first shared run retains `evidence/P03/ci-runs/20261029T155732.914758Z/report.json`. Compare the absolute context deadline to the measured Acquire entry/return interval plus the unchanged20ms limit. Caller scheduling delay is not a changed product deadline. Preserve the60ms native-drain-vs20ms public distinction,40s operator bound, every fault case and explicit retry. Current fixture source and final results: `evidence/P13/managed-native-host/20261029T153010.853571Z/completion-summary.json`.
 
 **Country source sampling recurrence,29October2026:** per-object Python callbacks exceeded600seconds beforeways, after240,434,517nodes, while the task needed boundedoriginal-ID samples. Retain node-limit/240s/600sfailures at `evidence/P04/national-routing/20261029T003143.088100Z/`. Use pinned nativeIdFilters for knownboundedIDs and independently verify alloriginalwaytags/nodes/positions/sourcehashes. Current96candidateway/789node/16casepreparation completes19.546s; two newindependentXMLfilter/denialtests pass. Displaytiles may selectcandidateIDs only: do not derive expectedgeometry oractualroutingfromthem, and keep samplingbias/completeness limitations explicit. Reuse15earlier originalsearchpointcanaries at exact16inputhashes instead of another nationalparse. Current evidence `indexed-source-samples/` and `evidence/P04/national-search/20261029T010225.531074Z/reused-public-source-canaries/`.
@@ -1546,6 +1561,8 @@ Earlier failures remain retained. This establishes the stated fixture/client
 correction, not a repository-wide audit, physical-device or full product acceptance.
 
 ## CP-013: Inspect pinned dependency lifecycle before duplicating it
+
+**Versioned worker URL recurrence, OG28, 30 October 2026:** the new accounting fixture read raw `req.url` as a filename, so the pinned renderer's `maplibre-gl-worker.mjs?v=6.15.0` returned 404. The existing independent fixture already parses `URL.pathname`. Reuse that URL rule while retaining the worker version query and locally bundled worker/shared bytes. First native-browser failure, screenshot, console/network trace and corrected retry are retained under `evidence/acceptance/non-java-accounting/20261030T124615.273406Z/worker-first-failure.json`. Do not diagnose this as an engine or source-data failure.
 
 ### 30 October 2026 — CP-013 terrain renderer recurrence
 
@@ -2236,6 +2253,16 @@ current final/shared acceptance and its limits belong to the OG07 record.
 
 ## CP-028: Distinguish supervisor and engine endpoints
 
+**Physical-backup readiness recurrence, OG30, 30 October 2026:** the database
+image's temporary initialization server accepted a Unix-socket readiness probe
+before its actual TCP listener and database/PostGIS initialization were ready.
+The domain client correctly refused connection. Probe the same TCP endpoint used
+by the independent client. Restore drills also set `hot_standby=off`, so a merely
+consistent partial replay cannot accept read-only connections before its explicit
+target. Preserve `evidence/acceptance/backup-recovery/20261030T142928.537559Z/native-1/`
+and `first-readiness-failure.json`; corrected fresh restore/fallback and actual
+missing-WAL refusal pass in `native-3/report.json` beside them.
+
 **CP-028 actual-region pin-owner recurrence, 26 October 2026:** the first actual pilot completed native tiles/routing but its host harness looked for a Nominatim image in P02's graph/tile image inventory. That owner has no such entry; the first run retains `KeyError` at `evidence/P04/actual-region-runs/20261025T184642.157225Z/report.json`. Read the existing `config/searchindex/candidate-v1.json` pin. The next report verifies completed source/output/native-state hashes before reusing only the passing build stages; search executes fresh. No source gate or worker policy changes.
 
 **OG07 browser-ingress recurrence, 25 October 2026:** the first live workspace
@@ -2431,6 +2458,8 @@ resource is removed, and no broader scratch deletion follows.
 
 
 ## CP-031: Treat resource filenames as literal paths
+
+**Go HTTP evidence path recurrence, OG30, 30 October 2026:** a selective CI continuation supplied a workspace-relative MAPS_HTTP_EVIDENCE path, but Go test binaries run in their package directory. The HTTP fixture could not create its evidence file; the dependent schema gate then correctly refused the missing file. Use an absolute owned evidence path. Retain the first continuation and retry only the affected HTTP package/schema gate after exact-current source checks. The passing retry and full92-package reconciliation are in `evidence/acceptance/backup-recovery/20261030T142928.537559Z/ci-http-retry/report.json` and `shared-checks.json`. This is a runner failure, not a transport/product failure.
 
 **Observed, OG02, 26 October 2026:** a supplemental preservation selection used `rglob(filename)` for the uploaded PDF name containing `[Dataset Metadata]`. Glob bracket syntax omitted the literal upload, although its immutable original copy was checked. The receipt's exact `upload_path` includes that file; a literal-path recheck verifies it and expands the supplemental receipt from four to five paths. The independent owned-name control in `evidence/P13/public-composition-development/20261025T183550.941477Z/literal-filename-control.json` observes zero glob matches and a present literal path.
 

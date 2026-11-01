@@ -74,7 +74,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p15-t029"></a>
 ### P15-T029 — Audit source semantics and unmet performance promises explicitly
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P15. **Work:** P15-W07. **Coverage:** R08, R09, R22, R25, R37, U16, U17, U18, U19, U39, U44, U47.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P15/scenarios/P15-T029/manifest.json). **Category:** data_quality. **Stable milestone:** P15. **Work:** P15-W07. **Coverage:** R08, R09, R22, R25, R37, U16, U17, U18, U19, U39, U44, U47.
 
 **Preconditions**
 

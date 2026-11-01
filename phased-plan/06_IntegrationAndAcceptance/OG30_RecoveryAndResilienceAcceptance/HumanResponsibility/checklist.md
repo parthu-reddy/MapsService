@@ -8,3 +8,6 @@ Provided is separate from validated or admitted.
 - [x] Agent-generated local resource evidence inspected: `evidence/acceptance/next18/20261030T040914.109098Z/host-resource-pressure.json`; no human upload/copy, receipt distinct from admission.
 - [x] Subsequent agent-observed local run window supported the bounded current native/browser/actual-application/CI runs. No human upload/output received or required.
 - [x] Existing bounded native/browser/current-application/CI limits passed; current reports and hashes are recorded in the original-18 summary. Deployed staging acceptance remains open.
+
+- [x] Agent-owned local encrypted-backup, WAL/PITR and corruption/fallback resources inspected in `evidence/acceptance/backup-recovery/20261030T142928.537559Z/native-3/report.json`; no human input/upload or credential received. Native receipt is separate from deployment/production admission.
+- [ ] Full deployed backup/key-custody/environment/security recovery: still missing the applicable admitted environment and current authority evidence. Existing `resources/staging-target.md` request stays pending; no duplicate upload is requested.

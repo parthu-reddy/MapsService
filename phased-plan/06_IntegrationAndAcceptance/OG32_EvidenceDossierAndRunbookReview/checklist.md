@@ -23,7 +23,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 
 - [ ] `P15-T001` — Every core requirement and requested feature has evidence; execute all variants.
 - [ ] `P15-T026` — Incident owner executes runbook from evidence; execute all variants.
-- [ ] `P15-T029` — Audit source semantics and unmet performance promises explicitly; execute all variants.
+- [x] `P15-T029` — Audit source semantics and unmet performance promises explicitly; execute all variants.
 - [x] `XC-T023` — Final gate catches omitted core validation; execute all variants.
 - [x] `XC-T024` — Lessons cannot be fabricated during planning; execute all variants.
 
@@ -43,3 +43,5 @@ Coordinate the linked procedures in validation.md with their primary owners. Do 
 ## Supporting audit — 27 October 2026
 
 The user-authorized [429-row core coverage audit](../../../docs/testing/acceptance-audit/2026-10-27/summary.md) is complete as preparation. It records exact expected assertions, current source/test locators, scoped proof, gaps and next actions. No original checkbox or full P15 acceptance is promoted; the designated-operator rehearsal and complete passing dossier still require their original prerequisites. See implementation.md for preflight, retained failures and verification.
+
+Current original review: P15-T029 passes its complete four-topic audit. The source/rights/geographic, unsupported routing-control, original performance/rated-capacity, Java and full final dossier obligations identified by that audit remain open. See the current implementation record.

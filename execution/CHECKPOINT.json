@@ -14,7 +14,7 @@
     "G-DATA-RIGHTS"
   ],
   "active_release": null,
-  "next_safe_action": "Continue same original18batch from evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T061912.386118Z/HANDOFF.md:7complete,11unfinished;365/507scoped,26/168deliverycomplete. Eight require scheduledJava/product composition, two admitted actualsource/index and one parked independentEnglishcorpus; terrain-present variants stay gated. Do not rerun completed originals or infer source/Java approval.",
+  "next_safe_action": "Select the next complete dependency-ready Maps procedure from evidence/acceptance/benchmark-evidence/20261101T042243.776207Z/remaining-71-actions.json. P14-T022 and P15-T029 are complete; do not repeat them. Review P14-T013 long-path route/enrichment actual native timer/query/pagination criteria and P13-T008 freshness dashboard/scheduled-failure implementation. Keep rated/soak, source, current Java ingress/authority and deployed failure gates open where their actual original criteria require them. Never modify Java.",
   "active_resources": [
     {
       "kind": "local_engineering_preview",
@@ -190,7 +190,7 @@
   },
   "foundation_readiness_recovery_evidence": "evidence/P03/readiness-recovery/20261019T163956.993791Z/report.json",
   "foundation_infrastructure_acceptance": "evidence/P03/P03-W03/manifest.json",
-  "updated_at_utc": "2026-10-30T07:14:47.064057+00:00",
+  "updated_at_utc": "2026-11-01T04:34:18.048495+00:00",
   "foundation_database_evidence": "evidence/P03/database-runs/20261020T050443.572077Z/report.json",
   "foundation_lifecycle_evidence": "evidence/P03/lifecycle-commands/20261020T040400.249481Z/report.json",
   "foundation_final_integrity_evidence": "evidence/P03/foundation-final/20261019T170334.931937Z/report.json",
@@ -1376,9 +1376,9 @@
     "status": "in_progress",
     "target": 168,
     "initial_passed_core_scenarios": 339,
-    "current_passed_core_scenarios": 365,
-    "passed_this_delivery": 26,
-    "remaining_core_scenarios": 142,
+    "current_passed_core_scenarios": 372,
+    "passed_this_delivery": 33,
+    "remaining_core_scenarios": 135,
     "plan_path": "docs/development/REMAINING-168-PLAN.md",
     "evidence_directory": "evidence/acceptance/session/20261027T205003.194144Z",
     "ledger_path": "evidence/acceptance/session/20261027T205003.194144Z/ledger.json",
@@ -1409,17 +1409,24 @@
       "P13-T022",
       "P13-T023",
       "P13-T026",
+      "P14-T002",
+      "P14-T008",
+      "P14-T022",
+      "P15-T009",
+      "P15-T010",
+      "P15-T013",
       "P15-T018",
       "P15-T019",
+      "P15-T029",
       "XC-T009",
       "XC-T028"
     ],
-    "current_checkpoint": "Continue same original18batch from evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T061912.386118Z/HANDOFF.md:7complete,11unfinished;365/507scoped,26/168deliverycomplete. Eight require scheduledJava/product composition, two admitted actualsource/index and one parked independentEnglishcorpus; terrain-present variants stay gated. Do not rerun completed originals or infer source/Java approval.",
-    "ci_report": "evidence/P03/ci-runs/20261030T070120.534035Z/report.json",
-    "final_checks_path": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T061912.386118Z/final-checks/report.json",
-    "handoff_path": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T061912.386118Z/HANDOFF.md",
+    "current_checkpoint": "Select the next complete dependency-ready Maps procedure from evidence/acceptance/benchmark-evidence/20261101T042243.776207Z/remaining-71-actions.json. P14-T022 and P15-T029 are complete; do not repeat them. Review P14-T013 long-path route/enrichment actual native timer/query/pagination criteria and P13-T008 freshness dashboard/scheduled-failure implementation. Keep rated/soak, source, current Java ingress/authority and deployed failure gates open where their actual original criteria require them. Never modify Java.",
+    "ci_report": "evidence/acceptance/benchmark-evidence/20261101T042243.776207Z/shared-checks.json",
+    "final_checks_path": "evidence/acceptance/benchmark-evidence/20261101T042243.776207Z/final-checks/report.json",
+    "handoff_path": "evidence/acceptance/benchmark-evidence/20261101T042243.776207Z/HANDOFF.md",
     "schema_upgrade_report": "evidence/P13/upgrade-native/20261030T034040.700510Z/report.json",
-    "last_verified_at_utc": "2026-10-30T07:03:38.981683+00:00",
+    "last_verified_at_utc": "2026-11-01T04:34:21.044071+00:00",
     "sequence_decision": "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T014029.882602Z/sequence-decision.json",
     "java_changes_authorized": false,
     "java_requirements_path": "docs/integration/JAVA-CHANGE-REQUIREMENTS.md",
@@ -1432,7 +1439,7 @@
       "P11-T009",
       "XC-T026"
     ],
-    "current_maps_effort_rows": 78,
+    "current_maps_effort_rows": 71,
     "scope_decision_path": "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T044913.887822Z/scope-decision.json",
     "staging_environment_available": false,
     "staging_decision_path": "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T044913.887822Z/scope-decision.json",
@@ -1708,7 +1715,7 @@
     "completion_summary": "evidence/acceptance/maps93/inspector-gap-20261029T120527.231480Z/completion-summary.json",
     "active_http_report": "evidence/acceptance/maps93/20261029T102726.387626Z/active-http-20261029T121035.588702Z/report.json"
   },
-  "maps_current_completion_summary": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T061912.386118Z/completion-summary.json",
+  "maps_current_completion_summary": "evidence/acceptance/benchmark-evidence/20261101T042243.776207Z/completion-summary.json",
   "native_inventory_extension": {
     "status": "engineering_verified",
     "recorded_at_utc": "2026-10-29T13:00:16.567984+00:00",
@@ -1843,13 +1850,13 @@
   "acceptance_delivery_batch": {
     "plan_path": "execution/CURRENT-BATCH.json",
     "target_ids": [
-      "P13-T014",
-      "P13-T020",
-      "P13-T022"
+      "P14-T022",
+      "P15-T029"
     ],
     "status": "complete",
-    "completion_summary": "evidence/P13/rolling-applications/20261030T031737.016596Z/completion-summary.json",
-    "final_integrity": "evidence/P13/rolling-applications/20261030T031737.016596Z/final-checks/report.json"
+    "completion_summary": "evidence/acceptance/benchmark-evidence/20261101T042243.776207Z/completion-summary.json",
+    "finish_report": "evidence/acceptance/benchmark-evidence/20261101T042243.776207Z/acceptance-finish.json",
+    "final_integrity": "evidence/acceptance/benchmark-evidence/20261101T042243.776207Z/final-checks/report.json"
   },
   "native_physical_collector": {
     "status": "complete",
@@ -2061,5 +2068,88 @@
     "final_integrity_report": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z/final-checks/report.json",
     "historical_integrity_report": "evidence/P13/regional-history/20261030T115728.968725Z/report.json",
     "final_source_status_fix": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z/final-unconfigured-message-fix.json"
+  },
+  "current_checkpoint": "evidence/acceptance/benchmark-evidence/20261101T042243.776207Z/HANDOFF.md",
+  "non_java_accounting_acceptance": {
+    "status": "verified_original_procedures",
+    "scenario_ids_closed": [
+      "P14-T002",
+      "P14-T008"
+    ],
+    "acceptance_count_delta": 2,
+    "passed_core": 367,
+    "total_active_core": 507,
+    "delivery_complete": 28,
+    "delivery_target": 168,
+    "unfinished": 140,
+    "remaining_maps": 76,
+    "deferred_java_combined": 61,
+    "parked_language": 3,
+    "java_changes": false,
+    "production_ready": false,
+    "evidence_directory": "evidence/acceptance/non-java-accounting/20261030T124615.273406Z",
+    "current_probe": "evidence/acceptance/non-java-accounting/20261030T124615.273406Z/probe-4/report.json",
+    "shared_checks": "evidence/acceptance/non-java-accounting/20261030T124615.273406Z/shared-checks.json",
+    "previous_batch": "Original18retained7passed/11unfinished; not rerun or discarded.",
+    "remaining_assertions_for_selected_targets": [],
+    "full_unit_remaining": "Full P14 package prerequisites, representative/ratedload,tuning,30min/8h,performance budgets and deployment/source/operator acceptance remain open.",
+    "history_integrity_report": "evidence/P13/regional-history/20261030T133702.352872Z/report.json",
+    "final_integrity_report": "evidence/acceptance/non-java-accounting/20261030T124615.273406Z/final-checks/report.json"
+  },
+  "physical_backup_acceptance": {
+    "status": "verified_original_procedures",
+    "scenario_ids_closed": [
+      "P15-T009",
+      "P15-T010",
+      "P15-T013"
+    ],
+    "acceptance_count_delta": 3,
+    "passed_core": 370,
+    "total_active_core": 507,
+    "delivery_complete": 31,
+    "delivery_target": 168,
+    "unfinished": 137,
+    "remaining_maps": 73,
+    "deferred_java_combined": 61,
+    "parked_language": 3,
+    "evidence_directory": "evidence/acceptance/backup-recovery/20261030T142928.537559Z",
+    "native_report": "evidence/acceptance/backup-recovery/20261030T142928.537559Z/native-3/report.json",
+    "shared_checks": "evidence/acceptance/backup-recovery/20261030T142928.537559Z/shared-checks.json",
+    "java_changes": false,
+    "production_ready": false,
+    "remaining_assertions_for_selected_targets": [],
+    "full_unit_remaining": "Full P15-W02/P13-W06, complete environment/identity/security-history recovery, failover, source and deployment/operator acceptance remain open.",
+    "final_integrity_report": "evidence/acceptance/backup-recovery/20261030T142928.537559Z/final-checks/report.json"
+  },
+  "benchmark_evidence_readiness_review": {
+    "status": "review_complete_acceptance_pending",
+    "report": "evidence/acceptance/benchmark-readiness/20261031T051852.970531Z/review.json",
+    "handoff": "evidence/acceptance/benchmark-readiness/20261031T051852.970531Z/HANDOFF.md",
+    "acceptance_delta": 0,
+    "next_original": "P14-T022",
+    "java_changes": false
+  },
+  "benchmark_source_acceptance": {
+    "status": "complete",
+    "original_scenario_ids_closed": [
+      "P14-T022",
+      "P15-T029"
+    ],
+    "acceptance_count_delta": 2,
+    "current_passed": 372,
+    "active_total": 507,
+    "delivery_complete": 33,
+    "delivery_total": 168,
+    "unfinished": 135,
+    "maps_remaining": 71,
+    "java_combined": 61,
+    "parked_language": 3,
+    "benchmark_report": "evidence/acceptance/benchmark-evidence/20261101T042243.776207Z/probe-1/report.json",
+    "source_review": "evidence/acceptance/benchmark-evidence/20261101T042243.776207Z/source-review-3/report.json",
+    "shared_report": "evidence/acceptance/benchmark-evidence/20261101T042243.776207Z/shared-checks.json",
+    "remaining_projection": "evidence/acceptance/benchmark-evidence/20261101T042243.776207Z/remaining-71-actions.json",
+    "handoff": "evidence/acceptance/benchmark-evidence/20261101T042243.776207Z/HANDOFF.md",
+    "production_ready": false,
+    "final_integrity_report": "evidence/acceptance/benchmark-evidence/20261101T042243.776207Z/final-checks/report.json"
   }
 }

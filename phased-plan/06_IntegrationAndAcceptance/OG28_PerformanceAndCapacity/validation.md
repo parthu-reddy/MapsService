@@ -1,6 +1,6 @@
 # OG28 — Detailed validation
 
-**Execution status:** P14-T001 passes within its declared procedure. Only the benchmark-contract procedure has passed. Rated load, tuning, soak, device/network performance and capacity/operator work remain unstarted.
+**Execution status:** P14-T001, P14-T002 and P14-T008 pass within their declared diagnostic procedures. Benchmark-contract, tile/range accounting and open-arrival generator validation procedures pass in their declared diagnostic scopes. Representative rated load, tuning, soak and capacity/operator work remain open.
 
 ## Shared fixture and evidence requirements
 
@@ -74,7 +74,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p14-t002"></a>
 ### P14-T002 — Logical tiles HTTP requests and range reads counted separately
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P14. **Work:** P14-W01, P14-W02. **Coverage:** R04, R22, R33, U05, U44.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P14/scenarios/P14-T002/manifest.json). **Category:** data_quality. **Stable milestone:** P14. **Work:** P14-W01, P14-W02. **Coverage:** R04, R22, R33, U05, U44.
 
 **Preconditions**
 
@@ -212,7 +212,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p14-t008"></a>
 ### P14-T008 — Avoid coordinated omission and hidden dropped iterations
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P14. **Work:** P14-W01, P14-W03. **Coverage:** R22, R25, U44, U45, U47.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P14/scenarios/P14-T008/manifest.json). **Category:** data_quality. **Stable milestone:** P14. **Work:** P14-W01, P14-W03. **Coverage:** R22, R25, U44, U45, U47.
 
 **Preconditions**
 
@@ -516,7 +516,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p14-t022"></a>
 ### P14-T022 — Performance report preserves failures and reproducible inputs
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P14. **Work:** P14-W01, P14-W06. **Coverage:** R22, R25, U44, U45, U47.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P14/scenarios/P14-T022/manifest.json). **Category:** compatibility. **Stable milestone:** P14. **Work:** P14-W01, P14-W06. **Coverage:** R22, R25, U44, U45, U47.
 
 **Preconditions**
 

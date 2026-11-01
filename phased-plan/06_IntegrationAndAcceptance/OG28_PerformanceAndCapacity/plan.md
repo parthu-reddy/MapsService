@@ -1,6 +1,6 @@
 # OG28 — PerformanceAndCapacity
 
-**Type:** work_type. **Scope:** core. **Status:** in progress for scoped acceptance review. Only the benchmark-contract procedure has passed. Rated load, tuning, soak, device/network performance and capacity/operator work remain unstarted. **Milestones:** P14.
+**Type:** work_type. **Scope:** core. **Status:** in progress for scoped acceptance review. Benchmark-contract, tile/range accounting, open-arrival generator validation and reproducible evidence/failure-veto procedures pass in their declared diagnostic scopes. Representative rated load, tuning, soak and capacity/operator work remain open. **Milestones:** P14.
 
 ## Outcome and ownership
 

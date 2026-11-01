@@ -1,6 +1,7 @@
 // Bounded open-arrival HTTP diagnostic. This does not establish a capacity rating.
 import {performance} from 'node:perf_hooks';
 import {setTimeout as delay} from 'node:timers/promises';
+import {randomUUID} from 'node:crypto';
 
 export function histogram(values) {
   const sorted = [...values].sort((a, b) => a - b);
@@ -44,9 +45,11 @@ export async function runLoad({url, rate, durationMs, maxInFlight, timeoutMs,
   }
   for (let id = 0; id < count; id++) {
     const scheduled = id * 1000 / rate;
-    const remaining = start + scheduled - performance.now();
-    if (remaining > 0 && !signal?.aborted) {
-      try {await delay(remaining, undefined, {signal});} catch { /* every cancelled offer is still recorded */ }
+    let remaining = start + scheduled - performance.now();
+    while (remaining > 0 && !signal?.aborted) {
+      // Timer delays are rounded by the runtime; recheck the monotonic deadline.
+      try {await delay(Math.ceil(remaining), undefined, {signal});} catch { /* every cancelled offer is still recorded */ }
+      remaining = start + scheduled - performance.now();
     }
     onOffer(id);
     const observed = performance.now() - start;
@@ -64,7 +67,7 @@ export async function runLoad({url, rate, durationMs, maxInFlight, timeoutMs,
   const dispatched = rows.filter(r => r.started_ms !== undefined);
   const unsent = rows.filter(r => r.started_ms === undefined);
   const failures = dispatched.filter(r => r.outcome !== 'success');
-  return {operation: 'load_generator', stage: 'complete', duration_ms: performance.now() - start,
+  return {operation: 'load_generator', stage: 'complete', run_id:randomUUID(), duration_ms: performance.now() - start,
     error_kind: failures.length || unsent.length ? 'incomplete_offered_work' : 'none',
     budget: {rate, duration_ms: durationMs, max_in_flight: maxInFlight, timeout_ms: timeoutMs, max_start_lag_ms: maxStartLagMs},
     offered: count, dispatched: dispatched.length, completed: dispatched.length, successful: dispatched.length - failures.length,

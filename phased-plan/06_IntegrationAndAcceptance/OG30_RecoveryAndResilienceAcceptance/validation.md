@@ -1,5 +1,7 @@
 # OG30 — Detailed validation
 
+Current local physical recovery: P15-T009, P15-T010 and P15-T013 pass their complete declared isolated procedures. Full environment, current security-history, Java and work-package recovery remain open; see the canonical receipts and implementation record.
+
 **27 October2026 scoped continuation:** XC-T018 isolated required-control dependency assertion passes. Backup/PITR and deployed recovery work packages remain planned with exact original dependencies; no full recovery gate has started or passed.
 
 **Execution status:** not run. All outcomes are expected future assertions.
@@ -54,7 +56,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p15-t009"></a>
 ### P15-T009 — Encrypted backup is restorable from actual stored objects
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P15. **Work:** P15-W02. **Coverage:** R17, R20, R24, U26, U36, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P15/scenarios/P15-T009/manifest.json). **Category:** recovery. **Stable milestone:** P15. **Work:** P15-W02. **Coverage:** R17, R20, R24, U26, U36, U50.
 
 **Preconditions**
 
@@ -77,7 +79,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p15-t010"></a>
 ### P15-T010 — Point-in-time restore measures acknowledged-write RPO
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P15. **Work:** P15-W02. **Coverage:** R20, R24, U26, U36, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P15/scenarios/P15-T010/manifest.json). **Category:** recovery. **Stable milestone:** P15. **Work:** P15-W02. **Coverage:** R20, R24, U26, U36, U50.
 
 **Preconditions**
 
@@ -148,7 +150,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p15-t013"></a>
 ### P15-T013 — Corrupted backup and missing WAL segment detected
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P15. **Work:** P15-W02. **Coverage:** R23, R24, U46.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P15/scenarios/P15-T013/manifest.json). **Category:** negative. **Stable milestone:** P15. **Work:** P15-W02. **Coverage:** R23, R24, U46.
 
 **Preconditions**
 

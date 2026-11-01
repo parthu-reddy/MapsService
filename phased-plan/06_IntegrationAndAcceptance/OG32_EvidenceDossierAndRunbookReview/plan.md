@@ -1,6 +1,6 @@
 # OG32 — EvidenceDossierAndRunbookReview
 
-**Type:** work_type. **Scope:** core. **Status:** in progress; isolated planner guard verification only; full dossier/runbook acceptance remains open. **Milestones:** P15.
+**Type:** work_type. **Scope:** core. **Status:** in progress; isolated planner guards and the original four-topic source-semantics review pass. Full dossier/runbook, underlying feature and work-package acceptance remain open. **Milestones:** P15.
 
 ## Outcome and ownership
 

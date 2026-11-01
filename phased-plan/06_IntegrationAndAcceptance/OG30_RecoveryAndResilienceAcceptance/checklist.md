@@ -2,15 +2,17 @@
 
 **27 October2026 scoped continuation:** XC-T018 isolated required-control dependency assertion passes. Backup/PITR and deployed recovery work packages remain planned with exact original dependencies; no full recovery gate has started or passed.
 
-**Current remaining work — reconciled 26 October 2026:** Actual encrypted backup/PITR/environment-region restore with RPO/RTO and full dependency/node/storage/identity/cache/engine/DNS/TLS failure drills are not started; follow the original release/capacity prerequisites.
+**Historical remaining-work reconciliation — 26 October 2026:** Actual encrypted backup/PITR/environment-region restore with RPO/RTO and full dependency/node/storage/identity/cache/engine/DNS/TLS failure drills are not started; follow the original release/capacity prerequisites.
 
 Checked entries describe only the work and proof scope explicitly stated. Original unchecked scenario rows still require their complete variants. The [entry-by-entry reconciliation](../../../evidence/planning/checklist-reconciliation/20261026T171641.420963Z/decisions.json) retains every prior unchecked entry and its decision; historical scope notes link to the original acceptance gates that remain open.
 
 
-**State:** isolated supporting native engineering assertions reviewed; full original work packages and final acceptance remain planned.
+**State:** local original encrypted-backup/PITR/corruption-fallback procedures pass. Full work packages, protected security-history reconciliation, full environment and deployed recovery remain open.
 
-- [ ] Read the current folder, contracts, tracker and available completed-predecessor lessons.
+- [x] Read the current folder, contracts, tracker and actual completed-predecessor lessons for the physical backup batch; full work-package prerequisites remain open.
 - [ ] Before implementation, resolve the exact original contract/source/permission/environment prerequisites and owned fixtures. Actual encrypted backup/PITR/environment-region restore with RPO/RTO and full dependency/node/storage/identity/cache/engine/DNS/TLS failure drills are not started; follow the original release/capacity prerequisites.
+
+Current local result: P15-T009, P15-T010 and P15-T013 pass their complete declared isolated procedures. Actual55-table/domain recovery, explicit RPO/lost writes and complete data-recovery timing are retained in the current implementation record. These passes do not close full work-package or environment/Java recovery.
 
 ## Work packages
 
@@ -23,11 +25,11 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 
 ## Primary scenario execution
 
-- [ ] `P15-T009` — Encrypted backup is restorable from actual stored objects; execute all variants.
-- [ ] `P15-T010` — Point-in-time restore measures acknowledged-write RPO; execute all variants.
+- [x] `P15-T009` — Encrypted backup is restorable from actual stored objects; execute all variants.
+- [x] `P15-T010` — Point-in-time restore measures acknowledged-write RPO; execute all variants.
 - [ ] `P15-T011` — Full environment restore measures RTO; execute all variants.
 - [ ] `P15-T012` — Restore rechecks ACL and graph metadata binding; execute all variants.
-- [ ] `P15-T013` — Corrupted backup and missing WAL segment detected; execute all variants.
+- [x] `P15-T013` — Corrupted backup and missing WAL segment detected; execute all variants.
 - [ ] `P15-T014` — Primary database failover and transaction ambiguity; execute all variants.
 - [ ] `P15-T015` — Node loss drains work without losing acknowledged state; execute all variants.
 - [ ] `P15-T016` — Identity outage never disables authorisation; execute all variants.

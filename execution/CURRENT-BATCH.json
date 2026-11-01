@@ -1,142 +1,27 @@
 {
   "schema_version": 1,
-  "batch_id": "non-java-accounting-20261030T124615.273406Z",
-  "status": "in_progress",
+  "batch_id": "benchmark-evidence-20261101T042243.776207Z",
+  "status": "complete",
   "ledger_path": "evidence/acceptance/session/20261027T205003.194144Z/ledger.json",
   "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
   "baseline_ledger": {
-    "path": "evidence/acceptance/non-java-accounting/20261030T124615.273406Z/before/evidence/acceptance/session/20261027T205003.194144Z/ledger.json",
-    "sha256": "45b91341756b6b8f8dc3d0c03f698d15b95765b515fae95229c0b1db0fb36d85"
+    "path": "evidence/acceptance/benchmark-evidence/20261101T042243.776207Z/before/evidence/acceptance/session/20261027T205003.194144Z/ledger.json",
+    "sha256": "e3ee8fc1069a2044c5cd2dae6b7e132c246a51c6c06bcdb7ad7c6cf64502710e"
   },
   "baseline_counts": {
-    "current_passed": 365,
-    "new_passed": 26,
-    "remaining": 142
+    "current_passed": 370,
+    "new_passed": 31,
+    "remaining": 137
   },
   "targets": [
     {
-      "scenario_id": "P14-T002",
+      "scenario_id": "P14-T022",
       "owner": "OG28",
       "original_procedure": {
-        "id": "P14-T002",
+        "id": "P14-T022",
         "phase_id": "P14",
-        "title": "Logical tiles HTTP requests and range reads counted separately",
-        "category": "data_quality",
-        "requirement_ids": [
-          "R04",
-          "R22",
-          "R33"
-        ],
-        "requested_feature_ids": [
-          "U05",
-          "U44"
-        ],
-        "work_package_ids": [
-          "P14-W01",
-          "P14-W02"
-        ],
-        "preconditions": [
-          "PMTiles fixture causes multiple ranges per logical tile and browser cache can remove requests."
-        ],
-        "steps": [
-          "Run the same viewport with cold/warm browser/edge caches; compare all counters."
-        ],
-        "expected": [
-          "Logical tiles, actual HTTP/range requests, origin reads and bytes are independently reported.",
-          "Throughput cannot be inflated by labelling one logical tile as one origin request."
-        ],
-        "evidence": [
-          "Planned: evidence/P14/P14-T002/manifest.json",
-          "Planned: evidence/P14/P14-T002/tile-range-accounting.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "66bea2547c5d34d3b3d29f700d5a38cd362f51fcf447d089a28045fcf17338cb",
-      "dependencies": {
-        "P14-W01": [
-          "P12-W06",
-          "P13-W06"
-        ],
-        "P14-W02": [
-          "P14-W01"
-        ]
-      },
-      "implementation_scope": "Complete original local diagnostic procedure; no Java, real-source, rated capacity or full work-package acceptance. Exact dependencies retained; fixture tooling can be validated independently of rated-workload deployment.",
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "existing_coverage": [
-            "internal/publicmaps/hosting_test.go::TestPublicSnapshotGuards",
-            "internal/publicmaps/hosting_test.go::TestPublicLiveBoundary",
-            "tests/e2e/independent/client.spec.ts::independent complete HTTPS chain, styles and public presentation filters",
-            "tests/e2e/independent/client.spec.ts::UI zoom zero through 22, native overzoom and ordinary controls",
-            "tests/e2e/independent/client.spec.ts::empty viewport and invalid coordinates remain usable",
-            "tests/e2e/independent/client.spec.ts::dense source renders every one of 128 mandatory boundary references",
-            "tests/e2e/independent/client.spec.ts::missing style is diagnosed and recovers through rendered Retry"
-          ],
-          "remaining_checks": [
-            "PMTiles fixture causes multiple ranges per logical tile and browser cache can remove requests."
-          ]
-        },
-        "steps:0": {
-          "existing_coverage": [
-            "internal/publicmaps/hosting_test.go::TestPublicSnapshotGuards",
-            "internal/publicmaps/hosting_test.go::TestPublicLiveBoundary",
-            "tests/e2e/independent/client.spec.ts::independent complete HTTPS chain, styles and public presentation filters",
-            "tests/e2e/independent/client.spec.ts::UI zoom zero through 22, native overzoom and ordinary controls",
-            "tests/e2e/independent/client.spec.ts::empty viewport and invalid coordinates remain usable",
-            "tests/e2e/independent/client.spec.ts::dense source renders every one of 128 mandatory boundary references",
-            "tests/e2e/independent/client.spec.ts::missing style is diagnosed and recovers through rendered Retry"
-          ],
-          "remaining_checks": [
-            "Run the same viewport with cold/warm browser/edge caches; compare all counters."
-          ]
-        },
-        "expected:0": {
-          "existing_coverage": [
-            "internal/publicmaps/hosting_test.go::TestPublicSnapshotGuards",
-            "internal/publicmaps/hosting_test.go::TestPublicLiveBoundary",
-            "tests/e2e/independent/client.spec.ts::independent complete HTTPS chain, styles and public presentation filters",
-            "tests/e2e/independent/client.spec.ts::UI zoom zero through 22, native overzoom and ordinary controls",
-            "tests/e2e/independent/client.spec.ts::empty viewport and invalid coordinates remain usable",
-            "tests/e2e/independent/client.spec.ts::dense source renders every one of 128 mandatory boundary references",
-            "tests/e2e/independent/client.spec.ts::missing style is diagnosed and recovers through rendered Retry"
-          ],
-          "remaining_checks": [
-            "Logical tiles, actual HTTP/range requests, origin reads and bytes are independently reported."
-          ]
-        },
-        "expected:1": {
-          "existing_coverage": [
-            "internal/publicmaps/hosting_test.go::TestPublicSnapshotGuards",
-            "internal/publicmaps/hosting_test.go::TestPublicLiveBoundary",
-            "tests/e2e/independent/client.spec.ts::independent complete HTTPS chain, styles and public presentation filters",
-            "tests/e2e/independent/client.spec.ts::UI zoom zero through 22, native overzoom and ordinary controls",
-            "tests/e2e/independent/client.spec.ts::empty viewport and invalid coordinates remain usable",
-            "tests/e2e/independent/client.spec.ts::dense source renders every one of 128 mandatory boundary references",
-            "tests/e2e/independent/client.spec.ts::missing style is diagnosed and recovers through rendered Retry"
-          ],
-          "remaining_checks": [
-            "Throughput cannot be inflated by labelling one logical tile as one origin request."
-          ]
-        }
-      },
-      "remaining_work": [
-        "PMTiles fixture causes multiple ranges per logical tile and browser cache can remove requests.",
-        "Run the same viewport with cold/warm browser/edge caches; compare all counters.",
-        "Logical tiles, actual HTTP/range requests, origin reads and bytes are independently reported.",
-        "Throughput cannot be inflated by labelling one logical tile as one origin request."
-      ],
-      "supporting_reports": []
-    },
-    {
-      "scenario_id": "P14-T008",
-      "owner": "OG28",
-      "original_procedure": {
-        "id": "P14-T008",
-        "phase_id": "P14",
-        "title": "Avoid coordinated omission and hidden dropped iterations",
-        "category": "data_quality",
+        "title": "Performance report preserves failures and reproducible inputs",
+        "category": "compatibility",
         "requirement_ids": [
           "R22",
           "R25"
@@ -148,83 +33,186 @@
         ],
         "work_package_ids": [
           "P14-W01",
-          "P14-W03"
+          "P14-W06"
         ],
         "preconditions": [
-          "Load generator supports open arrival rate and records attempted/unsent work."
+          "All benchmark runs have raw outputs and immutable commit/config/data digests."
         ],
         "steps": [
-          "Inject a known server stall; compare offered versus completed work/histograms."
+          "Reproduce a selected workload on same environment and compare runs after a controlled change."
         ],
         "expected": [
-          "Stall tail latency, queue delay and dropped/unsent iterations are visible.",
-          "Reported success does not exclude slow failures, late requests or client generation limits."
+          "Evidence retains exact commands, seed, clock window, client/host limits, raw histograms and both failed/passing runs.",
+          "Missing evidence prevents rating; summary percentile cannot override recorded correctness/security failure."
         ],
         "evidence": [
-          "Planned: evidence/P14/P14-T008/manifest.json",
-          "Planned: evidence/P14/P14-T008/load-generator-validation.json"
+          "Planned: evidence/P14/P14-T022/manifest.json",
+          "Planned: evidence/P14/P14-T022/benchmark-evidence-index.json"
         ],
         "status": "planned",
         "applicability": "core"
       },
-      "original_procedure_sha256": "8d9efcd5aa10c4294795756437b69cbacf69c68a22f9fe6fed291f50e85c7cee",
+      "original_procedure_sha256": "ff7d108a6e4827379653b35ed036a15accacd01489195ff454800f1899559ef7",
       "dependencies": {
         "P14-W01": [
           "P12-W06",
           "P13-W06"
         ],
-        "P14-W03": [
-          "P14-W02",
-          "P14-W04"
+        "P14-W06": [
+          "P14-W03",
+          "P14-W04",
+          "P14-W05"
         ]
       },
-      "implementation_scope": "Complete original local diagnostic procedure; no Java, real-source, rated capacity or full work-package acceptance. Exact dependencies retained; fixture tooling can be validated independently of rated-workload deployment.",
+      "implementation_scope": "Complete original reproducible evidence/failure-veto procedure with bounded actual local HTTP workload. No Maps capacity rating, real-source/deployment/Java/full work-package acceptance.",
       "acceptance_mapping": {
         "preconditions:0": {
-          "existing_coverage": [],
+          "existing_coverage": [
+            "evidence/acceptance/benchmark-readiness/20261031T051852.970531Z/review.json"
+          ],
           "remaining_checks": [
-            "Load generator supports open arrival rate and records attempted/unsent work."
+            "All benchmark runs have raw outputs and immutable commit/config/data digests."
           ]
         },
         "steps:0": {
-          "existing_coverage": [],
+          "existing_coverage": [
+            "evidence/acceptance/benchmark-readiness/20261031T051852.970531Z/review.json"
+          ],
           "remaining_checks": [
-            "Inject a known server stall; compare offered versus completed work/histograms."
+            "Reproduce a selected workload on same environment and compare runs after a controlled change."
           ]
         },
         "expected:0": {
-          "existing_coverage": [],
+          "existing_coverage": [
+            "evidence/acceptance/benchmark-readiness/20261031T051852.970531Z/review.json"
+          ],
           "remaining_checks": [
-            "Stall tail latency, queue delay and dropped/unsent iterations are visible."
+            "Evidence retains exact commands, seed, clock window, client/host limits, raw histograms and both failed/passing runs."
           ]
         },
         "expected:1": {
-          "existing_coverage": [],
+          "existing_coverage": [
+            "evidence/acceptance/benchmark-readiness/20261031T051852.970531Z/review.json"
+          ],
           "remaining_checks": [
-            "Reported success does not exclude slow failures, late requests or client generation limits."
+            "Missing evidence prevents rating; summary percentile cannot override recorded correctness/security failure."
           ]
         }
       },
       "remaining_work": [
-        "Load generator supports open arrival rate and records attempted/unsent work.",
-        "Inject a known server stall; compare offered versus completed work/histograms.",
-        "Stall tail latency, queue delay and dropped/unsent iterations are visible.",
-        "Reported success does not exclude slow failures, late requests or client generation limits."
-      ],
-      "supporting_reports": []
+        "No selected original assertions remain; full work-package obligations stay separate."
+      ]
+    },
+    {
+      "scenario_id": "P15-T029",
+      "owner": "OG32",
+      "original_procedure": {
+        "id": "P15-T029",
+        "phase_id": "P15",
+        "title": "Audit source semantics and unmet performance promises explicitly",
+        "category": "data_quality",
+        "requirement_ids": [
+          "R08",
+          "R09",
+          "R22",
+          "R25",
+          "R37"
+        ],
+        "requested_feature_ids": [
+          "U16",
+          "U17",
+          "U18",
+          "U19",
+          "U39",
+          "U44",
+          "U47"
+        ],
+        "work_package_ids": [
+          "P15-W07"
+        ],
+        "preconditions": [
+          "Original semantics/target conflicts and feasibility decisions have named owners."
+        ],
+        "steps": [
+          "Review exact adjacency vs proximity, partial routing controls, original performance goals and dataset counts against actual results."
+        ],
+        "expected": [
+          "No proposed semantic/target amendment silently replaces the original request as a pass.",
+          "Unmet must-have feature remains failed/blocked or has explicit accepted scope decision; future source-dependent activation is visible."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T029/manifest.json",
+          "Planned: evidence/P15/P15-T029/source-contract-closeout.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "2013809a5f20caf804e9d917abc583390ae45272b38cfae893b5143aa6e4261e",
+      "dependencies": {
+        "P15-W07": [
+          "P15-W05",
+          "P10-W07",
+          "P11-W05"
+        ]
+      },
+      "implementation_scope": "Complete original four-topic source semantics review against actual source and current results. Review may pass while identified must-have/source/performance implementation remains unfinished; no full final feature audit or production acceptance.",
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "existing_coverage": [
+            "docs/implementation-plan/09-REQUESTED-FEATURE-CHECKLIST.md",
+            "config/contracts/workloads.v1.json"
+          ],
+          "remaining_checks": [
+            "Original semantics/target conflicts and feasibility decisions have named owners."
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": [
+            "docs/implementation-plan/09-REQUESTED-FEATURE-CHECKLIST.md",
+            "config/contracts/workloads.v1.json"
+          ],
+          "remaining_checks": [
+            "Review exact adjacency vs proximity, partial routing controls, original performance goals and dataset counts against actual results."
+          ]
+        },
+        "expected:0": {
+          "existing_coverage": [
+            "docs/implementation-plan/09-REQUESTED-FEATURE-CHECKLIST.md",
+            "config/contracts/workloads.v1.json"
+          ],
+          "remaining_checks": [
+            "No proposed semantic/target amendment silently replaces the original request as a pass."
+          ]
+        },
+        "expected:1": {
+          "existing_coverage": [
+            "docs/implementation-plan/09-REQUESTED-FEATURE-CHECKLIST.md",
+            "config/contracts/workloads.v1.json"
+          ],
+          "remaining_checks": [
+            "Unmet must-have feature remains failed/blocked or has explicit accepted scope decision; future source-dependent activation is visible."
+          ]
+        }
+      },
+      "remaining_work": [
+        "No selected original assertions remain; full work-package obligations stay separate."
+      ]
     }
   ],
   "verification": {
     "heavy_concurrency": 1,
     "shared_gates": "once_after_related_changes",
-    "strategy": "Add distinct accounting and generator-fault contracts; reuse immutable native archive and pinned MapLibre/browser/Go tools. Do not rerun unchanged whole public-map matrix.",
+    "strategy": "Existing histogram function and unchanged open-arrival fault coverage. Preserve current Go/TypeScript composite CI if every input/artifact remains exact; only new evidence tools need fresh tests. No source or browser change.",
     "runtime": {
-      "load_generator": 15,
-      "single_browser_plus_owned_native_setup": 100,
-      "shared_ci": 100
+      "development": 10,
+      "full_comparison": 20,
+      "shared_reuse_audit": 30
     }
   },
-  "policy_record": "evidence/acceptance/non-java-accounting/20261030T124615.273406Z/preflight.json",
-  "batch_exit_policy": "Complete both original diagnostic procedures or checkpoint exact missing assertions. No partial engineering pass counts as delivery.",
-  "previous_unfinished_batch": "evidence/acceptance/non-java-accounting/20261030T124615.273406Z/before/execution/CURRENT-BATCH.json"
+  "previous_completed_batch": "evidence/acceptance/benchmark-evidence/20261101T042243.776207Z/before/execution/CURRENT-BATCH.json",
+  "preflight": "evidence/acceptance/benchmark-evidence/20261101T042243.776207Z/preflight.json",
+  "completion_summary": "evidence/acceptance/benchmark-evidence/20261101T042243.776207Z/completion-summary.json",
+  "current_remaining_projection": "evidence/acceptance/benchmark-evidence/20261101T042243.776207Z/remaining-71-actions.json",
+  "finish_report": "evidence/acceptance/benchmark-evidence/20261101T042243.776207Z/acceptance-finish.json",
+  "final_integrity_report": "evidence/acceptance/benchmark-evidence/20261101T042243.776207Z/final-checks/report.json"
 }

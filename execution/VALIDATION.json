@@ -1,13 +1,42 @@
 {
   "passed": true,
   "errors": [],
-  "scope": "Actual recorded main-plan evidence integrity and dependency/state consistency. It does not establish source rights or production approval.",
-  "hashing": {
-    "requests": 746650,
-    "unique_file_versions_hashed": 148949
+  "canonical_proofs": 436,
+  "new_proofs_fully_audited": [
+    "P14-T022",
+    "P15-T029"
+  ],
+  "affected_historical_refs": [
+    {
+      "canonical": "evidence/P14/scenarios/P14-T002/manifest.json",
+      "path": "scripts/performance/open-arrival.mjs",
+      "sha256": "acb912379f6182ff17340ed8a6749c2888fadb014430f23c7a98bc5fd14d0823"
+    },
+    {
+      "canonical": "evidence/P14/scenarios/P14-T002/manifest.json",
+      "path": "tests/performance/load.test.mjs",
+      "sha256": "465af3fb9b25f92afbbbf48dea2735d635501c543993f1b0478fb518101b0f25"
+    },
+    {
+      "canonical": "evidence/P14/scenarios/P14-T008/manifest.json",
+      "path": "scripts/performance/open-arrival.mjs",
+      "sha256": "acb912379f6182ff17340ed8a6749c2888fadb014430f23c7a98bc5fd14d0823"
+    },
+    {
+      "canonical": "evidence/P14/scenarios/P14-T008/manifest.json",
+      "path": "tests/performance/load.test.mjs",
+      "sha256": "465af3fb9b25f92afbbbf48dea2735d635501c543993f1b0478fb518101b0f25"
+    },
+    {
+      "canonical": "evidence/P14/scenarios/P14-T022/manifest.json",
+      "path": "scripts/performance/open-arrival.mjs",
+      "sha256": "acb912379f6182ff17340ed8a6749c2888fadb014430f23c7a98bc5fd14d0823"
+    }
+  ],
+  "previous_identity_report": {
+    "path": "evidence/acceptance/backup-recovery/20261030T142928.537559Z/final-checks/execution-reuse.json",
+    "sha256": "ad9f2b70336f48d8825d98245c161418bce08425c9baf0fccd10289b8e2ede83"
   },
-  "verified_work_packages": 30,
-  "passed_contract_scenarios": 16,
-  "application_service_tests_executed": 107,
+  "scope": "Full current input/artifact closure audit of2neworiginals and selected5topology/control prerequisites. Prior434canonical identities unchanged; affected live references checked. Reuse prior historical fullbyteaudit chain; no new full436artifactwalk claimed.",
   "production_ready": false
 }

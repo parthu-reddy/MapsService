@@ -94,6 +94,52 @@ or that runtime savings have been measured.
 
 ## Current reusable suites
 
+### Reproducible benchmark evidence and source review — 1 November 2026
+
+Run `python3 scripts/performance/probe_benchmark.py --output evidence/P14/benchmark-runs/UNIQUE-RUN` for same-environment reproduction, a declared controlled change and actual correctness/security evidence vetoes. The [procedure](../development/BENCHMARK-EVIDENCE.md) records raw failed/passing runs, exact executed inputs and explicit diagnostic-only eligibility. Use the affected client/verifier tests there; unchanged arrival-generator/native/browser suites can be reused only by exact input/artifact hashes. The same page documents the bounded four-topic source-semantics review; a review pass does not complete its unmet features or final dossier.
+
+### Physical backup, PITR and fallback — 30 October 2026
+
+Use `python3 scripts/recovery/probe.py --output evidence/P15/backup-runs/UNIQUE-RUN`.
+The [owning recovery procedure](../development/BACKUP-RECOVERY.md) records the
+bounded encrypted-object format, private key handling, exact current prerequisite
+reuse, actual domain checkpoints, PostgreSQL base/manifest/WAL verification,
+fenced target readiness, corruption/missing-WAL refusal and older verified
+fallback. All involved databases are owned local fixtures; no existing database,
+Java service or public provider is stopped or modified. Preserve first failures
+and all independently hashed checkpoint states. Run shared CI after these native
+fixtures finish. Retain every120second command limit. If the full race inventory
+cannot finish under a serial execution budget, retain its partial results and
+reuse only terminal passing package identities after exact-current source/artifact
+checks; execute unfinished packages and unexecuted gates in separately bounded
+continuations. Do not increase deadlines or call a composite result a fresh full pass.
+
+### Independent performance diagnostics — 30 October 2026
+
+`node --test --test-concurrency=1 tests/performance/load.test.mjs` validates the
+bounded open-arrival generator against actual isolated HTTP stalls, generator
+delay, HTTP failures/timeouts and cancellation. Set `MAPS_PERFORMANCE_EVIDENCE`
+to a new evidence directory to retain every offered/dispatched/unsent row and
+all latency populations before assertions. These are generator correctness
+checks; they do not rate Maps capacity.
+
+`python3 scripts/performance/probe.py --output evidence/P14/diagnostic-runs/UNIQUE-RUN`
+runs those checks and one pinned Chromium case on an owned native public snapshot
+and a real rendered PMTiles viewport. Use an unused output basename. The same
+viewport runs with all four cold/warm browser-reader and edge-cache combinations.
+Logical tile requests, browser HTTP ranges/body bytes, edge hits and origin HTTP
+reads/body bytes are reported separately. Browser response-body observations
+independently reconcile the edge counters. The browser cache is the explicit
+tile-reader memory cache; no browser HTTP-cache or physical disk-cache claim is
+made. The origin serves its verified in-memory public snapshot.
+
+`--reuse-prerequisites <prior-report.json>` reuses only completed load/native/build
+children after current child-source, tool/version, artifact and binary checks.
+The browser, edge cache, counters and native hosting services execute fresh.
+First failures, renderer traces/screenshots and raw range diagnostics remain;
+successful owned runtime scratch and services are removed. This fixture cannot
+establish rated load, full P14 dependencies, source/Java or deployment acceptance.
+
 Editor/map browser suite under `tests/e2e/`:
 
 ```sh

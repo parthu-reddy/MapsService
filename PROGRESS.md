@@ -1,3 +1,31 @@
+# Current continuation — benchmark evidence and source audit accepted (1 November 2026)
+
+**372/507 scoped passes; 33/168 delivery complete; 135 unfinished = 71 Maps + 61 Java/combined + 3 parked language variants.** Closed original **P14-T022 and P15-T029**, acceptance delta **+2**. Actual same-environment HTTP reproduction and controlled40mschange retain raw samples, hashes, limits and failed/passing runs; missing evidence and actual correctness/security failures veto diagnostic eligibility. The complete four-topic source-semantics audit preserves original requests and explicitly keeps source, unsupported control, original performance and national acceptance obligations open.
+
+Handoff: `evidence/acceptance/benchmark-evidence/20261101T042243.776207Z/HANDOFF.md`; current queue: `remaining-71-actions.json` beside it. Shared14gates are reused after fresh exact-current source/artifact hashes, and affected benchmark client/verifier checks pass. No fresh full heavy CI run is claimed. First source-review guard failure and its exact original source bytes remain retained. Java source/configuration/libraries/services and original source documents are unchanged. Full P14/P15 work packages, source/operator/final capacity and production gates remain open.
+
+# Small continuation — benchmark evidence review (31 October 2026)
+
+**Counts unchanged: 370/507 scoped passes; 31/168 delivery complete; 73 Maps procedures remain.** Completed a bounded P14-T022 readiness review: four retained raw load artifacts hash-match and reconcile; exact original criteria, dependencies, existing coverage and missing reproduction/rating checks are recorded. No new acceptance pass, benchmark execution or Java change. Next: implement the reproducible evidence index and missing-evidence/correctness/security rating veto, then finish the original controlled-change procedure.
+
+Review and next steps: `evidence/acceptance/benchmark-readiness/20261031T051852.970531Z/HANDOFF.md`. The completed backup batch and historical evidence remain intact.
+
+# Current continuation — physical backup and recovery accepted (30 October 2026)
+
+**370/507 scoped passes; 31/168 delivery complete; 137 unfinished = 73 Maps + 61 Java/combined + 3 parked language variants.** Closed original **P15-T009, P15-T010 and P15-T013**, acceptance delta **+3**. Actual encrypted physical backup/WAL restore matches all 55 Maps user tables plus saved-path/metadata/ACL reads. Local PITR RPO of 2.36 s and older-fallback RPO of 6.62 s pass the explicit adopted 900 s engineering bound; lost acknowledged writes remain named. Corrupt objects and missing required WAL are refused; full data-recovery/incident timings and native failure logs are retained. No protected product or Java serving is mounted.
+
+Final native proof: `evidence/acceptance/backup-recovery/20261030T142928.537559Z/native-3/report.json`. Shared checks retain the initial command-timeout plus exact-current selective continuation; no fresh fully passing CI run is claimed. Full environment/identity/current-security recovery, actual deployment/source/operator and production gates stay open. The selected acceptance finish check passes; final integrity results are recorded beside the handoff.
+
+Handoff and next priority queue: `evidence/acceptance/backup-recovery/20261030T142928.537559Z/HANDOFF.md` and `remaining-73-actions.json` beside it. Java source, configuration, libraries and services were untouched. Historical entries below retain their states.
+
+# Current continuation — two independent Maps diagnostics accepted (30 October 2026)
+
+**367/507 scoped passes; 28/168 delivery complete; 140 unfinished = 76 Maps + 61 Java/combined + 3 parked language variants.** Closed original **P14-T002 and P14-T008**, acceptance delta **+2**. Complete four-state rendered tile/range/browser/edge/origin accounting and actual open-arrival stall/generator/failure/timeout/cancellation validation pass. The prior original18batch remains7passed/11unfinished and is preserved. Java source, configuration, shared libraries and services were untouched.
+
+Final local probe and exact reviews: `evidence/acceptance/non-java-accounting/20261030T124615.273406Z/probe-4/report.json`. Shared checks retain the initial13/14CIrun plus a passing exact-current serial retry of only3failedracepackages; no fresh full14pass is claimed. Tiny diagnostic fixtures establish no production capacity or source admission. P14whole-unit/ratedload, Java/product, source/corpus and deployment gates remain open;production_ready=false.
+
+Handoff and current wider76Mapsprojection: `evidence/acceptance/non-java-accounting/20261030T124615.273406Z/HANDOFF.md` and `remaining-76-actions.json` beside it. The acceptance finish control passes. Historical evidence and final integrity receipts are retained beside the handoff. Historical entries below retain their states.
+
 # Current continuation — Java handoff and remaining Maps work (30 October 2026)
 
 Java implementation belongs to another agent. **This Maps agent must never change Java source, configuration, libraries or running services.** Detailed handoff: [JAVA-CHANGE-REQUIREMENTS.md](docs/integration/JAVA-CHANGE-REQUIREMENTS.md), with trust/session/route/strength contracts, compatibility/negative tests and required return artifacts. No Java change or runtime operation was performed.

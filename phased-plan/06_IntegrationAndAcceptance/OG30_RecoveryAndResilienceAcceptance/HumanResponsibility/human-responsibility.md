@@ -30,3 +30,8 @@ When resuming, make a suitable local test window available by closing only workl
 ### Local capacity resolved by subsequent agent verification — 30 October 2026
 
 The earlier pressure receipt is historical. Subsequent current serial native/browser/three-application/CI runs succeeded under their unchanged limits; exact reports are listed in the original-18 summary. No human host output was supplied or is now requested. This clears only the temporary local execution restriction. The missing staging target and its deployed acceptance gates remain separate.
+
+
+## 30 October 2026 — independent local physical recovery
+
+The agent completed the isolated physical encrypted-backup/PITR/corruption/fallback drill using only owned local databases and ephemeral fixture keys. Native proof: `evidence/acceptance/backup-recovery/20261030T142928.537559Z/native-3/report.json`. This needs no human upload or key. Receipt and technical validation do not admit deployed recovery, real key custody or source/Java serving. The missing staging target blocks only the applicable deployed and full environment variants; it does not block the three original local procedures selected here. Full security-history reconciliation and complete environment/identity recovery remain pending independently. Do not place real backup keys in these resources or documents.
