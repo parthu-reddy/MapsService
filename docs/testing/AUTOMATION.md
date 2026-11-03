@@ -94,6 +94,35 @@ or that runtime savings have been measured.
 
 ## Current reusable suites
 
+### Boundary lookup and real-map cleanup before identity integration — 3 November 2026
+
+Use `python3 scripts/e2e/private_projections.py`, then the distinct
+`--base /maps-service/` variant. Optional `--project chromium-desktop` and
+`--grep REGEX` select a bounded retry; retain it separately from a full matrix.
+The runner reuses pinned Playwright/browsers, the existing static-server/inventory
+helpers and the project's guarded MapLibre worker/build transform. The current
+14 contracts exercise actual React components with a real MapLibre reference
+canvas and explicitly mocked API transport. Earlier eight-contract receipts used
+null map arguments and remain historical at that narrower scope. The current
+pixel/source assertions prove overlay rendering, style reconstruction and
+revocation cleanup on the reference canvas. They do not authenticate through
+Java or establish an actual native API/browser/identity composition. Existing
+native/rendered product suites remain required at integration.
+
+The original eight contracts cover current-resource denial, account changes,
+withdrawn inspection results, delayed-response fencing, exact tab-memory draft
+recovery and malformed authority-response refusal. Three additional boundary
+contracts use the existing `/api/v1/areas/at-point` API through coordinate search,
+reverse lookup and real pointer clicks. They retain every permitted match via
+bounded pagination, declare ambiguity, enforce private/no-store and reject
+malformed summaries. Three renderer contracts inspect actual source features and
+PNG pixels for saved-area, route and road overlays before/after style reloads and
+revocation. Validate current resources before redisplaying drafts; a valid
+session or a bare HTTP200 is insufficient.
+Snapshots, planned/observed inventories, first failures, browser traces and safe
+diagnostics are retained under `evidence/P12/private-projections/`. Successful
+owned static exports and servers are removed; failed exports remain for diagnosis.
+
 ### Reproducible benchmark evidence and source review — 1 November 2026
 
 Run `python3 scripts/performance/probe_benchmark.py --output evidence/P14/benchmark-runs/UNIQUE-RUN` for same-environment reproduction, a declared controlled change and actual correctness/security evidence vetoes. The [procedure](../development/BENCHMARK-EVIDENCE.md) records raw failed/passing runs, exact executed inputs and explicit diagnostic-only eligibility. Use the affected client/verifier tests there; unchanged arrival-generator/native/browser suites can be reused only by exact input/artifact hashes. The same page documents the bounded four-topic source-semantics review; a review pass does not complete its unmet features or final dossier.
@@ -350,3 +379,27 @@ These are owned fixtures, not Java identity, actual-source or production claims.
 `python3 scripts/releasecomposition/probe.py --startup --failed-import` selectsoneownednativefixturewiththecurrentcompiledGo host andGo acquired-GeoJSONjobcommand. SameimmutablemalformedBexercisesactualdedicatedtmpfsENOSPC,nativeSQLrollback,retry,SQLblockedSIGTERM and8attemptquota whilepublicApostal/detail/geometry/adjacency/MVTanswers and55usertablehashes remaincanonical. No Java/sourceadmission/deployment/browserjourney is claimed. Fixtures/sourcehashes/firstfailures are retained; the existingownedprocess supervisor boundscommands andparentcleanup preservespreexistingcontainers.
 
 `python3 scripts/testing/review_failed_import.py --parent evidence/P13/release-composition-runs/20261101T153322.281589Z/report.json --output evidence/acceptance/UNIQUE-REVIEW` independentlyauditsalloriginalruntimewitnesses. The retained firstparent/child failedonlyafterrequiredobservations onoptionalreason/exportmetadata. Everyoriginalassertion isstillchecked, all20nativeevents/sourcealreadyretained, andall22candidatefilebytes MUSTmatch their recordednativeSHA256beforeacceptance. Unknownruntimefailuresneverwaived; a greenstatusorHTTP200cannotreplacebody/authority/version/statechecks. Failedreceiptsstayfailed; no unexecuted correctedcontroller rerun isclaimed. Nineauditmethods livein tests/foundation/test_failed_import_review.py.
+
+
+## Route save and Maps admission checks — 3 November 2026
+
+The existing private-projection runner now includes three distinct rendered
+route-save contracts: delayed acknowledgement after account change, uncertain
+same-account retry across offline loss, and clearing on sign-out/offline account
+change. They reuse actual SaveSelection and Session components with explicitly
+mocked API transport. Run just these checks with
+`python3 scripts/e2e/private_projections.py --grep 'route save'`; the full runner
+covers all 17 contracts in three pinned desktop browsers, with root and subpath
+runs kept distinct. Existing 14 map/projection contracts still use the real
+MapLibre reference canvas; save-form checks do not need a canvas. No actual Java
+login, integrated native save, fleet quota or full acceptance is claimed.
+
+The Maps admission boundary uses its existing Controls primitive. The new
+`internal/mapadmission` test package adds operation/alias budgets, explicit
+anonymous versus trusted namespaces, canonical request refusals, authority
+failure privacy, resolver capacity/deadline recovery, slot release before engine
+work, network/cardinality bounds and invalid-policy/public independence checks.
+Actual owned HTTP-server checks remain separate from trusted fixture principals.
+The exact-current shared HTTP/routing packages are reused after the isolated
+ForceQuery fix, with first failures and selective retry retained in
+`evidence/acceptance/save-admission/20261103T135708.239102Z/native-checks.json`.

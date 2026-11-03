@@ -946,3 +946,35 @@ Exact source/approval/commands/artifact identities and complete original reviews
 successful runner removed its owned copied bundle/index/web/binary scratch and
 all native fixtures; failures/source uploads/index originals/evidence remain.
 No whole-unit lessons or global source/production admission are created.
+
+
+## Boundary consumer and real-map cleanup — 3 November 2026
+
+Completed the independent Maps boundary lookup consumer using the existing
+permission-aware areas/at-point API. Coordinate search, reverse lookup and actual
+map clicks supply explicit points; repeated identical points get new request
+epochs. All permitted matches remain separate, bounded pagination is explicit
+and no first row is presented as a unique address. Names are loaded only after
+explicit selection and current-resource checks; the existing summary API still
+omits private documents/names/geometry. Private results are cleared on query,
+account or authority changes; cancelled/stale responses cannot restore them.
+The consumer checks strict string IDs/revisions/continuations, a64KiB response
+budget and private/no-store. Public URL/view state is unchanged.
+
+Extended the existing owned browser fixture with a real pinned MapLibre canvas
+and the existing guarded worker transform, retaining mocked API transport.
+Source-feature and independent PNG pixel assertions cover area/route/road
+overlays before/after repeated style reconstruction and revocation; private
+sources cannot reappear on another style load. Earlier null-map results remain
+historical. See `evidence/acceptance/boundary-map-workflows/20261103T123840.865864Z/CURRENT-RUN.json` for current root/subpath browser inventory,
+affected67distinctclientmodels, backend race/contract checks and visual review.
+The native at-point/ACL proof is reused only at its explicitly verified owning
+source/artifact scope; later diagnostics changes have separate current checks.
+
+Read owner plans/checklists/validation, OG01 actual boundary/oracle lessons and
+CP-001/002/006/007/012/014/018/023/033/037/042/044 before implementation. Coverage
+selection and exact dependencies are preserved in the delivery preflight. Both
+requested Maps items are completed only after their final verification; actual
+Java-derived ingress/native-browser composition and full original P11-T007,
+P12-T002 and XC-T022 assertions remain pending. No whole-unit closeout,
+completion-only lessons, source admission or production readiness is claimed.

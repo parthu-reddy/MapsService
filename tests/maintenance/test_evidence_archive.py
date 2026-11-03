@@ -91,7 +91,9 @@ class EvidenceArchiveTests(unittest.TestCase):
 
     def test_path_traversal_and_source_symlinks_are_refused(self):
         p = self.file()
-        for name in ['../secret', '/etc/passwd', 'config/source.json', 'evidence/../../secret']:
+        for name in ['../secret', '/etc/passwd', 'config/source.json', 'evidence/../../secret',
+                     '.tools/evidence-archive/index.sqlite', '.tools/go/bin/go',
+                     '.tools/regional/live.db', 'data/originals/source.pbf']:
             with self.assertRaises(ValueError):
                 self.store.resolve(name)
         link = p.parent / 'link.bin'
@@ -99,6 +101,19 @@ class EvidenceArchiveTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.store.archive(str(link.relative_to(self.root)), archive.fingerprint(link))
         self.assertTrue(p.exists())
+
+    def test_cold_build_restore_keeps_executable_without_rebuilding(self):
+        p = self.file('.tools/P13/old-run/maps-release', b'original compiled runtime')
+        before = p.stat()
+        name = str(p.relative_to(self.root))
+        expected = archive.digest(p)
+        self.store.archive(name, archive.fingerprint(p))
+        self.assertFalse(p.exists())
+        self.assertEqual(archive.digest(self.store.resolve(name)), expected)
+        self.store.restore(name)
+        self.assertEqual(archive.digest(p), expected)
+        self.assertEqual(p.stat().st_mode, before.st_mode)
+        self.assertEqual(p.stat().st_mtime_ns, before.st_mtime_ns)
 
     def test_external_mirror_symlink_is_not_followed(self):
         p = self.file()

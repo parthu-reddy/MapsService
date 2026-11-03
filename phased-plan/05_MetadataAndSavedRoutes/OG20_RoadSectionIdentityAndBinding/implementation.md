@@ -735,3 +735,25 @@ retained. No native noisy-matcher capability or Java integration is implied.
 First attempt `evidence/P10/road-runs/20261028T025530.854531Z/report.json` retained: the new auxiliary count query incorrectly used spatial-style metadata_objects in routing. PostgreSQL42P01 identifies the actual cause; routing owns metadata_records. Correct only that count oracle, retaining target ErrReview/private provenance/public projection and all original inventories. No application data or authority schema was changed.
 
 Final ambiguous parallel proof `evidence/P10/road-runs/20261028T025559.644704Z/report.json` passes26 required road inventories and actual database/process restart in19.341s. P10-T019 recorded with exact observed source edges/shared anchors/private candidate bytes and both public negative paths. Scope is explicit noisy-candidate review, not native matcher quality or automatic/human approval. Original source/operator/Java/private/whole-unit/production gates remain open;348/507 scoped passes,159unfinished.
+
+
+## Private projection preintegration implementation — 3 November 2026
+
+Road-section read rechecks, private selector/source cleanup and late-response fencing.
+
+Read owner plan/checklist/validation, existing source/suites and the completed
+OG01 boundary/oracle lessons. Prerequisite units without completion-only lessons
+remain unfinished. CP-001/002/006/018/023/033/037/042/044 apply.
+Coverage/runtime preflight, exact source hashes, baseline source snapshots and
+retained first failures are at `evidence/acceptance/maps-preintegration/20261103T120349.931197Z/`. Reuse the existing SessionController,
+resource APIs, response byte limits and browser inventory helpers; no new
+authentication service or Java service/configuration change.
+
+The eight rendered component contracts use mocked transport and no map renderer.
+Actual root/subpath Chromium/Firefox/WebKit results and affected shared checks
+are recorded in that run's `CURRENT-RUN.json` and `HANDOFF.md`. Historical first
+failures and selective retries remain separate. These checks establish only
+the stated Maps component behavior; actual Java-derived authority, protected
+product mounting, visible map reconstruction and complete original procedures
+remain unfinished. No scenario checkbox, whole-unit completion, production
+readiness or completion-only lessons file follows from this implementation.

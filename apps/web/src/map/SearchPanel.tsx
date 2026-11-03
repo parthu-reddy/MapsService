@@ -5,14 +5,14 @@ import {type PublicSelection,RequestEpoch} from './model';
 import {checkCode,type PostalCode} from './postal';
 import {checkCountryPostcodeObservation,checkSearchPage,coordinateEndpoint,discoveryRequest,featureEndpoint,manualPoint,sameFeature,searchText,type Endpoint,type EndpointChoice,type SearchFeature,type SearchPage} from './discovery';
 
-export function SearchPanel({map,picking,onPick,onEndpoint,onSelection,restore,onPIN,release,countrySearch=false}:{countrySearch?:boolean;release?:ReleaseClient;map:MapGL|null;picking:boolean;onPick:(active:boolean)=>void;onEndpoint:(choice:EndpointChoice)=>void;onSelection?:(value:PublicSelection['search'])=>void;restore?:PublicSelection['search'];onPIN?:(code:string)=>void}){
+export function SearchPanel({map,picking,onPick,onEndpoint,onSelection,restore,onPIN,onLookupPoint,release,countrySearch=false}:{onLookupPoint?:(point:[number,number]|null)=>void;countrySearch?:boolean;release?:ReleaseClient;map:MapGL|null;picking:boolean;onPick:(active:boolean)=>void;onEndpoint:(choice:EndpointChoice)=>void;onSelection?:(value:PublicSelection['search'])=>void;restore?:PublicSelection['search'];onPIN?:(code:string)=>void}){
  const [query,setQuery]=useState(''),[message,setMessage]=useState('Submit a place, address, six-digit PIN or explicit coordinate.'),[busy,setBusy]=useState(false);
  const [page,setPage]=useState<SearchPage|null>(null),[selected,setSelected]=useState<SearchFeature|null>(null),[endpoint,setEndpoint]=useState<Endpoint|null>(null),[pin,setPin]=useState<PostalCode|null>(null);
  const [observedPIN,setObservedPIN]=useState<string|null>(null);
  const [lon,setLon]=useState(''),[lat,setLat]=useState(''),[category,setCategory]=useState('amenity:cafe');
  const epoch=useRef(new RequestEpoch()),abort=useRef<AbortController|null>(null),timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),choice=useRef(0),draw=useRef(selected),fit=useRef(false),clickAction=useRef((_:number,__:number)=>{});
  draw.current=selected;
- function clear(text:string){onSelection?.(undefined);epoch.current.next();abort.current?.abort();clearTimeout(timer.current);setBusy(false);setPage(null);setSelected(null);setEndpoint(null);setPin(null);setObservedPIN(null);setMessage(text);}
+ function clear(text:string){onLookupPoint?.(null);onSelection?.(undefined);epoch.current.next();abort.current?.abort();clearTimeout(timer.current);setBusy(false);setPage(null);setSelected(null);setEndpoint(null);setPin(null);setObservedPIN(null);setMessage(text);}
  async function run(work:(signal:AbortSignal,token:number)=>Promise<void>){clear('Searching…');onPick(false);const c=new AbortController();abort.current=c;const token=epoch.current.next();setBusy(true);timer.current=setTimeout(()=>{if(epoch.current.current(token))clear('Search timed out. Try again.');},8000);
   try{await work(c.signal,token);}catch(e){if(epoch.current.current(token))setMessage(e instanceof Error?e.message:'Search is unavailable. Try again.');}finally{if(epoch.current.current(token)){clearTimeout(timer.current);setBusy(false);}}
  }
@@ -22,10 +22,10 @@ export function SearchPanel({map,picking,onPick,onEndpoint,onSelection,restore,o
   const v=await discoveryRequest<any>('search',new URLSearchParams({q,limit:'10',lang:'en'}),signal,release);if(!active(token))return;
   if(v.kind==='postcode_observation'){setObservedPIN(checkCountryPostcodeObservation(v,q.trim().replace(/^pin:/i,'').trim(),countrySearch));setMessage('This PIN is observed in the OSM index. Official directory coverage and postal boundaries are not established.');}
   else if(v.kind==='pin'){const code=q.trim().replace(/^pin:/i,'').trim();const p=checkCode(v.postal,code);setPin(p);setMessage(p.geometry_available?'PIN found. Use the postal explorer to inspect its boundary; choose an explicit point for routing.':'PIN is known in the selected directory, but its boundary is unavailable. Office locations do not define its boundary.');}
-  else if(v.kind==='coordinate'){const e=coordinateEndpoint(q,v,countrySearch);setEndpoint(e);map?.jumpTo({center:e.point});setMessage('Exact coordinate selected. Postal boundaries may be ambiguous.');}
+  else if(v.kind==='coordinate'){const e=coordinateEndpoint(q,v,countrySearch);setEndpoint(e);onLookupPoint?.(e.point);map?.jumpTo({center:e.point});setMessage('Exact coordinate selected. Postal boundaries may be ambiguous.');}
   else accept(v);
  });}
- async function reverse(x=lon,y=lat){let p;try{p=manualPoint(x,y);}catch(e){clear((e as Error).message);return;}setLon(String(p[0]));setLat(String(p[1]));await run(async(signal,token)=>{const v=await discoveryRequest<SearchPage>('reverse',new URLSearchParams({lon:String(p[0]),lat:String(p[1]),lang:'en'}),signal,release);if(active(token))accept(v);});}
+ async function reverse(x=lon,y=lat){let p;try{p=manualPoint(x,y);}catch(e){clear((e as Error).message);return;}setLon(String(p[0]));setLat(String(p[1]));await run(async(signal,token)=>{onLookupPoint?.(p);const v=await discoveryRequest<SearchPage>('reverse',new URLSearchParams({lon:String(p[0]),lat:String(p[1]),lang:'en'}),signal,release);if(active(token))accept(v);});}
  async function pois(){let p;try{p=manualPoint(lon,lat);}catch(e){clear((e as Error).message);return;}await run(async(signal,token)=>{const v=await discoveryRequest<SearchPage>('pois',new URLSearchParams({category,lon:String(p[0]),lat:String(p[1]),radius_m:'1000',limit:'10',lang:'en'}),signal,release);if(active(token))accept(v);});}
  async function select(f:SearchFeature){if(!page)return;const r=page.release;await run(async(signal,token)=>{
   const detail=checkSearchPage(await discoveryRequest<SearchPage>('features/'+f.id,new URLSearchParams({lang:'en'}),signal,release),r);

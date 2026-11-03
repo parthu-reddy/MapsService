@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import {Inspector} from './Inspector';
+import {usePrivateScope} from '../Session';
 import {StudioResources} from '../areas/resources';
 import {document,Failure,fit,members,object,page,request as metadataRequest,setField,snapshot,uuid,type Definition,type Field,type Operation,type Snapshot} from './client';
 
@@ -15,15 +16,38 @@ export function useMetadata({area,open,locked,kind='custom_area'}:{area:Subject|
  const [fieldKey,setFieldKey]=useState(''),[fieldType,setFieldType]=useState('text'),[fieldLabel,setFieldLabel]=useState(''),[fieldUnit,setFieldUnit]=useState(''),[enumValues,setEnumValues]=useState('new,review'),[required,setRequired]=useState(false),[nullable,setNullable]=useState(false);
  const generation=useRef(0),version=useRef(0),pending=useRef<Operation|null>(null),work=useRef(new StudioResources()),running=useRef(false),latest=useRef({area,locked});latest.current={area,locked};
  const lastArea=useRef(subjectKey),recordTarget=useRef<{id:string;etag:string}|null>(null);
+ const [privateHidden,setPrivateHidden]=useState(false),draftOwner=useRef<string|null>(null);
+ const sessionController=usePrivateScope({clear:reason=>{
+  generation.current++;work.current.cancelRequest();running.current=false;setBusy(false);clearProtected();setPrivateHidden(true);
+  draftOwner.current??=sessionController.getSnapshot().session?.subject??null;
+  if(reason==='authority_changed'||reason==='signed_out'){
+   pending.current=null;recordTarget.current=null;draftOwner.current=null;setUncertain(false);setSubject(null);setSelected('');setAttributes('{}');setFrom('');setTo('');setSources('[]');setReason('');setTemplate(null);setTemplateChoice('');setUseTemplate(false);setSchema('{"schema_version":1,"name":"Inspection","additional_fields":true,"fields":{}}');setFieldEdits(new Map());setFieldKey('');setFieldType('text');setFieldLabel('');setFieldUnit('');setEnumValues('new,review');setRequired(false);setNullable(false);version.current++;
+  }
+  setMessage('Private metadata is hidden. Check access before reopening the editor.');
+ },validate:async signal=>{if(!privateHidden&&open&&subject){await checkDraftAccess(signal);}}},'metadata_editor');
+ async function checkDraftAccess(signal:AbortSignal){
+  // This is a resource check through the existing Maps API, not a new session
+  // authority. Keep exact draft bytes in tab memory during transient failures.
+  if(subject)page(await request(collection+'/'+subject.id,signal));
+  const target=recordTarget.current;
+  if(target){const value=await snapshot(await request('records/'+target.id,signal));if(value.id!==target.id)throw Error('Metadata identity mismatch.');}
+  if(template){const value=await request(`templates/${template.id}/${template.revision}`,signal);if(value?.id!==template.id||value?.revision!==template.revision||value.etag!==`"metadata:${template.id}:${template.revision}"`||typeof value.document_json!=='string'||!fit(value.document_json))throw Error('Invalid template.');members(value.document_json);}
+ }
+ async function reopen(){
+  const token=++generation.current,owner=sessionController.getSnapshot().session?.subject,started=performance.now(),run=crypto.randomUUID();
+  if(!owner||draftOwner.current&&draftOwner.current!==owner)return;
+  try{await sessionController.privateRead(checkDraftAccess);if(token!==generation.current)return;setPrivateHidden(false);setMessage(subject?'Metadata draft reopened after checking current access.':'Select a saved subject, then start a metadata record.');}
+  catch{console.info(JSON.stringify({operation:'private_projection',stage:'reopen',projection:'metadata_editor',run_id:run,elapsed_ms:Math.max(0,Math.round(performance.now()-started)),error_kind:'access_unavailable'}));if(token===generation.current)setMessage('Metadata access could not be verified. The editor remains hidden.');}
+ }
  function stop(){generation.current++;running.current=false;work.current.cancelRequest();setBusy(false);if(pending.current){setUncertain(true);setMessage('Metadata outcome unknown. Retry the same operation. Draft retained.');}}
  useEffect(()=>{if(!open)stop();return()=>{generation.current++;work.current.dispose();};},[open]);
  useEffect(()=>{if(lastArea.current!==subjectKey){stop();lastArea.current=subjectKey;setRecords({items:[]});setComparison(null);setHistory({items:[]});setHistorical(null);setHead(null);setSelected('');}},[subjectKey]);
- function edit(update:()=>void){version.current++;update();}
+ function edit(update:()=>void){draftOwner.current=sessionController.getSnapshot().session?.subject??null;version.current++;update();}
  function bounded(value:string,put:(v:string)=>void,limit=65536){if(fit(value,limit))edit(()=>put(value));else setMessage('PAYLOAD_TOO_LARGE · Draft retained.');}
  function load(value:Snapshot){setFieldEdits(new Map());const m=members(value.document_json),d=JSON.parse(value.document_json);setSubject({id:d.subject_id,revision:Number(d.subject_revision),kind:d.subject_kind});setAttributes(m.get('attributes')!);setFrom(d.valid_from??'');setTo(d.valid_to??'');setSources(m.get('sources')??'[]');setUseTemplate(!!d.template);if(d.template&&value.template_json)setTemplate({...d.template,etag:`"metadata:${d.template.id}:${d.template.revision}"`,document_json:value.template_json});else setTemplate(null);version.current++;}
  function clearProtected(){setHead(null);setComparison(null);setHistory({items:[]});setHistorical(null);setRecords({items:[]});setTemplates({items:[]});}
  async function run(kind:string,more=false){
-  if(running.current||latest.current.locked)return;const token=++generation.current,started=version.current;const lease=work.current.request();running.current=true;setBusy(true);setMessage('Checking metadata…');
+   if(privateHidden||running.current||latest.current.locked)return;draftOwner.current=sessionController.getSnapshot().session?.subject??null;const token=++generation.current,started=version.current;const lease=work.current.request();running.current=true;setBusy(true);setMessage('Checking metadata…');
   const current=()=>token===generation.current;
   try{
    if(kind==='records'){if(!area)throw Error(road?'Select a saved road section.':'Select a saved area.');const p=page(await request(collection+'/'+area.id+(more?'?after='+records.next_after:''),lease.signal));if(current()){setRecords(p);setMessage('Choose a metadata record. Loading replaces the metadata draft.');}return;}
@@ -57,6 +81,7 @@ export function useMetadata({area,open,locked,kind='custom_area'}:{area:Subject|
  let definition:Definition|null=null;try{if(useTemplate&&template)definition=JSON.parse(template.document_json);}catch{/* server owns validation */}
  let values=new Map<string,string>();try{values=members(attributes);}catch{/* retain invalid raw editing */}
  const disabled=locked||busy||uncertain;
+ if(privateHidden)return <section aria-label="Metadata editor"><h3>Metadata</h3><p role="status" aria-label="Metadata status">{message}</p><p>Any retained unsaved draft stays only in this tab and can reopen only for the same account after its resource access is checked.</p><button disabled={!sessionController.getSnapshot().session?.authenticated||busy} onClick={()=>void reopen()}>Check metadata access</button></section>;
  const changeField=(key:string,value:string|undefined)=>{setFieldEdits(previous=>{const next=new Map(previous);next.delete(key);return next;});try{edit(()=>setAttributes(setField(attributes,key,value)));}catch(e){setMessage(String(e));}};
  return <section aria-label="Metadata editor"><h3>Metadata</h3>{!road&&<Inspector target={area?`areas/${area.id}/${area.revision}`:null} locked={locked||!open}/>}<p>Private notes with any JSON fields. Publish applies to the saved revision; unsaved edits stay in your draft. Sources are optional and unverified. Publication exposes the complete record, its subject reference and pinned template; keep sensitive data in a separate private record.</p>
  <button disabled={disabled||!area} onClick={()=>{edit(()=>{setSubject(area?{...area,kind}:null);setHead(null);recordTarget.current=null;setSelected('');setAttributes('{}');setFieldEdits(new Map());setFrom('');setTo('');setSources('[]');setComparison(null);setHistory({items:[]});setHistorical(null);});setMessage('New private metadata draft.');}}>New metadata record</button>

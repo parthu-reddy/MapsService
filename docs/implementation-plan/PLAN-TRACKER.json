@@ -2491,7 +2491,7 @@
       "phase_id": "P09",
       "deliverable": "Run reviewed India route corpus and short/long/dense/unreachable measurements",
       "acceptance": "Mandatory legality failures zero; engine errors distinguished from genuine no-route",
-      "status": "planned",
+      "status": "in_progress",
       "dependencies": [
         "P09-W05",
         "P04-W06"
@@ -2502,7 +2502,7 @@
       ],
       "evidence_target": "evidence/P09/P09-W06/manifest.json",
       "source_document": "04-DELIVERY-PHASES.md",
-      "execution_note": "Planned output and expected evidence only; no implementation result is claimed.",
+      "execution_note": "P09-T030 completed in bounded actual dated-source local corpus scope:240reviewedcases,6strata,4profiles,4workloads; actual Go admission queue/resource limits verified. Broader source/public/production dependencies remain open.",
       "requirement_ids": [
         "R16",
         "R21",
@@ -2510,7 +2510,13 @@
       ],
       "requirement_mapping_note": "Phase-level mapping; scenario catalogue supplies assertion-level links.",
       "phase_plan_path": "phased-plan/04_MapAndSpatialFeatures/OG14_RoutingAndDirections/plan.md",
-      "implementation_unit_id": "OG14"
+      "implementation_unit_id": "OG14",
+      "maps_implementation": {
+        "status": "verified",
+        "scope": "P09-T030 local corpus/resource envelope; full production dependencies unchanged.",
+        "evidence_path": "evidence/P09/P09-T030/manifest.json",
+        "verified_at_utc": "2026-11-03T11:41:07.035840+00:00"
+      }
     },
     {
       "id": "P10-W01",

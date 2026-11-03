@@ -1,5 +1,17 @@
 # Existing Maps input and decision records
 
+## Maps completion before identity/gateway integration — 3 November 2026
+
+The user requested finishing all other work while they complete identity/gateway,
+then performing the required integration after they report readiness. Continue
+independent Maps implementation and verification; retain combined assertions as
+pending. Permission to work does not supply external DNS/TLS, funded capacity,
+adopted policy or independent-operator execution evidence. The concrete work
+order and completion distinctions are in
+[the preintegration completion plan](../implementation-plan/19-MAPS-PREINTEGRATION-COMPLETION.md).
+The baseline is 36 Maps procedures remaining; no new acceptance pass is recorded
+by this scheduling decision. Existing input/source decisions remain applicable.
+
 ## Current postal source decision — closed 3 November 2026
 
 The user supplied a research document and ramSeraph archive reference, then
@@ -63,6 +75,14 @@ regenerating evidence, check `.tools/evidence-archive/index.sqlite` and
 [the archive guide](EVIDENCE-ARCHIVE.md). The archive retains original paths
 under `/Volumes/Parthu/MapsService-Archives/MapsService.nosync/evidence/`.
 Storage migration does not change source admission or original procedure status.
+
+The user further authorised relocating unnecessary workspace bulk to the same
+connected drive, then explicitly required avoiding Docker rebuilds or Maps
+runtime slowdown. Keep active datasets/mounts/databases, compiled current runtimes,
+toolchains, working caches and browsers on the internal SSD. Only reviewed cold
+historical generated outputs move; retain their compiled bytes for explicit
+restore without a rebuild. Current plan/receipts:
+`evidence/maintenance/external-workspace/20261103T120441.693863Z/`.
 
 ## P13-T011 validation authorisation — 3 November 2026
 
@@ -155,3 +175,19 @@ publisher question is resolved by the authorised bounded review. No new question
 repeateddatarequest,backgroundsearch or another retry is due. Research is now
 stopped pending user direction. Originaldelta0;405/507scoped,66/168delivery,
 38Mapsremaining. P13timing remains deferred; identity/gateway untouched.
+
+
+## P09-T030 local corpus review completed — 3 November2026
+
+The dated Geofabrik source checksum/header and retained OSM/Geofabrik terms,
+independent source expectations and240native observations now have a completed
+agent review for **named local corpus QA only**. No new upload, external research,
+source download, user-authored route examples or human/account grant was needed.
+`evidence/P09/routing-acceptance/20261103T111836.249238Z/local-corpus-source-manifest.json`
+passes the existing four-gate intake for that narrow scope; the broad original
+production-candidate manifest remains unchanged. OriginalP09-T030 now passes in
+bounded scope. Current receipt:`evidence/P09/P09-T030/manifest.json`.
+Historical claims that P09-T030 still needs certified current road law or internal
+engine-stage queue measurements are superseded: those are not the original
+procedure requirements. Actual dated-source legality/path checks and declared
+application admission/resource measurements are retained without broader claims.

@@ -138,3 +138,11 @@ Coordinate the linked procedures in validation.md with their primary owners. Do 
 - [x] Preserve failed attempts and accurate pass/fail/blocked records for engineering verified to date; keep unexecuted full acceptance explicit. [Recorded proof](../../../evidence/P10/P10-W01/manifest.json). [Recorded proof](../../../evidence/P10/P10-W03/manifest.json).
 - [x] Update implementation/progress and acceptance references for the verified engineering to date; retain all original open package/scenario/unit gates. [Recorded proof](../../../evidence/P10/P10-W01/manifest.json). [Recorded proof](../../../evidence/P10/P10-W03/manifest.json).
 - [ ] After actual whole-unit completion, record observed mistakes and improvements.
+
+
+## Private projection preintegration checks — 3 November 2026
+
+- [x] Implement this owner's independent cleanup/current-resource behavior and retain its coverage/source review at `evidence/acceptance/maps-preintegration/20261103T120349.931197Z/implementation-review.json`.
+- [ ] Complete actual identity-backed product composition and the remaining original procedures; component checks do not close them.
+
+Current component and affected-regression outcomes: `evidence/acceptance/maps-preintegration/20261103T120349.931197Z/CURRENT-RUN.json`.

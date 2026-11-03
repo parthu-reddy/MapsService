@@ -101,3 +101,11 @@ Coordinate the linked procedures in validation.md with their primary owners. Do 
 - [ ] National/large/all-source-topology, reviewed source/geographic legality,
   operator deployment, private identity/device and full original/whole-unit
   acceptance remain separate. No completion-only lessons file is due.
+
+
+## Private projection preintegration checks — 3 November 2026
+
+- [x] Implement this owner's independent cleanup/current-resource behavior and retain its coverage/source review at `evidence/acceptance/maps-preintegration/20261103T120349.931197Z/implementation-review.json`.
+- [ ] Complete actual identity-backed product composition and the remaining original procedures; component checks do not close them.
+
+Current component and affected-regression outcomes: `evidence/acceptance/maps-preintegration/20261103T120349.931197Z/CURRENT-RUN.json`.

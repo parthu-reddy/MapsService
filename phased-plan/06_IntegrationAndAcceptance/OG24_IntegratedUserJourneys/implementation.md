@@ -295,3 +295,79 @@ Exact commands/input/artifact hashes: `evidence/acceptance/application-ready/202
 Official-source research paused by user; new external information/search needs
 user choice first. Full original/private/source/deployment acceptance remains
 open, no original count changes or completion-only lessons.
+
+
+## Private projection preintegration implementation — 3 November 2026
+
+Group independent private-projection repairs before combined identity-backed style/reload/link acceptance.
+
+Read owner plan/checklist/validation, existing source/suites and the completed
+OG01 boundary/oracle lessons. Prerequisite units without completion-only lessons
+remain unfinished. CP-001/002/006/018/023/033/037/042/044 apply.
+Coverage/runtime preflight, exact source hashes, baseline source snapshots and
+retained first failures are at `evidence/acceptance/maps-preintegration/20261103T120349.931197Z/`. Reuse the existing SessionController,
+resource APIs, response byte limits and browser inventory helpers; no new
+authentication service or Java service/configuration change.
+
+The eight rendered component contracts use mocked transport and no map renderer.
+Actual root/subpath Chromium/Firefox/WebKit results and affected shared checks
+are recorded in that run's `CURRENT-RUN.json` and `HANDOFF.md`. Historical first
+failures and selective retries remain separate. These checks establish only
+the stated Maps component behavior; actual Java-derived authority, protected
+product mounting, visible map reconstruction and complete original procedures
+remain unfinished. No scenario checkbox, whole-unit completion, production
+readiness or completion-only lessons file follows from this implementation.
+
+
+## Boundary consumer and real-map cleanup — 3 November 2026
+
+Completed the independent Maps boundary lookup consumer using the existing
+permission-aware areas/at-point API. Coordinate search, reverse lookup and actual
+map clicks supply explicit points; repeated identical points get new request
+epochs. All permitted matches remain separate, bounded pagination is explicit
+and no first row is presented as a unique address. Names are loaded only after
+explicit selection and current-resource checks; the existing summary API still
+omits private documents/names/geometry. Private results are cleared on query,
+account or authority changes; cancelled/stale responses cannot restore them.
+The consumer checks strict string IDs/revisions/continuations, a64KiB response
+budget and private/no-store. Public URL/view state is unchanged.
+
+Extended the existing owned browser fixture with a real pinned MapLibre canvas
+and the existing guarded worker transform, retaining mocked API transport.
+Source-feature and independent PNG pixel assertions cover area/route/road
+overlays before/after repeated style reconstruction and revocation; private
+sources cannot reappear on another style load. Earlier null-map results remain
+historical. See `evidence/acceptance/boundary-map-workflows/20261103T123840.865864Z/CURRENT-RUN.json` for current root/subpath browser inventory,
+affected67distinctclientmodels, backend race/contract checks and visual review.
+The native at-point/ACL proof is reused only at its explicitly verified owning
+source/artifact scope; later diagnostics changes have separate current checks.
+
+Read owner plans/checklists/validation, OG01 actual boundary/oracle lessons and
+CP-001/002/006/007/012/014/018/023/033/037/042/044 before implementation. Coverage
+selection and exact dependencies are preserved in the delivery preflight. Both
+requested Maps items are completed only after their final verification; actual
+Java-derived ingress/native-browser composition and full original P11-T007,
+P12-T002 and XC-T022 assertions remain pending. No whole-unit closeout,
+completion-only lessons, source admission or production readiness is claimed.
+
+
+## Route-save/admission Maps slice — 3 November 2026
+
+SaveSelection now participates in private-scope cleanup. Transient access loss hides an uncertain exact command/key for the same account; switch/sign-out discards it. Validation also detects an actor change after offline erased the previous session snapshot. Delayed acknowledgements are fenced. A fresh valid session is required before reopening; unsaved creations have no persisted resource probe, and the create handler retains current create permission/receipt authority. Tests use actual components with explicit mock transport; normal Java/native save-and-open and complete original style/reload composition remain pending.
+
+Read owning plan/checklist/validation and actual retained prerequisite records;
+CP-001/002/006/007/017/018/022/023/033/037/042/044 apply. Coverage/runtime selection
+and reuse review: `evidence/acceptance/save-admission/20261103T135708.239102Z/coverage-runtime-preflight.json`. Existing control,
+worker, domain and receipt assertions are reused rather than replaced. The new
+admission test boundary and pending-write transition cases are distinct. One
+heavy browser fixture ran at a time; no full load, country build or P13 timing
+retry was launched.
+
+Final checks:102 browser cells (17 contracts,3 pinned browsers,2 paths),68 Go
+race methods (8 admission,51 HTTP,9 routing),67 client models and shared short
+gates pass. Initial empty-query guard failure and premature-release browser
+fixture failure remain separate from selective/current passes. Exact source
+hashes, inert snapshots, cleanups and remaining original assertions are in
+`evidence/acceptance/save-admission/20261103T135708.239102Z/HANDOFF.md`. Originaldelta0;407/507scoped,68/168delivery,36Mapsremain.
+Original procedures and whole-unit status remain unfinished. No completion-only
+lessons file, new human input request, production rating or Java change is due.

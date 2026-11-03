@@ -114,3 +114,11 @@ Coordinate the linked procedures in validation.md with their primary owners. Do 
 - [x] Record current scoped canonical evidence.
 - [x] Complete final integrity/product-mount checks.
 - Historical scope limit: Full original/authenticated/source/India/operator/device/production acceptance remains open. Current remaining acceptance is tracked in the [final unit review](#remaining-unit-acceptance); this note is not another unfinished task.
+
+
+## Private projection preintegration checks — 3 November 2026
+
+- [x] Implement this owner's independent cleanup/current-resource behavior and retain its coverage/source review at `evidence/acceptance/maps-preintegration/20261103T120349.931197Z/implementation-review.json`.
+- [ ] Complete actual identity-backed product composition and the remaining original procedures; component checks do not close them.
+
+Current component and affected-regression outcomes: `evidence/acceptance/maps-preintegration/20261103T120349.931197Z/CURRENT-RUN.json`.

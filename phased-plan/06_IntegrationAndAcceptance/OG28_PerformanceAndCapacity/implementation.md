@@ -341,3 +341,25 @@ Reusable validation:`python3 scripts/performance/production_policy.py --output e
 Original targets: P14-T018, P14-T021, P14-T023. No original closed;405/507scoped,66/168delivery,38Maps remain. User explicitly selected Preserve the final-validation order on3November2026. No full load/stress/soak/capacity retry launched. Supplied4CPU/24GB/200GB and adopted workload remain provided and unrated; no funded budget or production-size fit invented.
 
 Evidence: `evidence/acceptance/independent-nine/20261103T025055.538024Z/HANDOFF.md`, per-original `reviews/`, `requirement-feature-audit.json`, `publisher-recheck.json` and `user-order-decision.json`. Before-record snapshots retain exact previous bytes. CP-001/002/006/007/009/018/023/033/037 apply. Coverage review reuses existing source/native/browser/contract suites; no new test or repeated heavy fixture is justified for this record-only work. Current short checks are in `final-checks.json`. IdentityService/ApiGateway/shared-auth code/config/services, source uploads, active releases and original procedures remain unchanged. Whole-unit acceptance and completion-only lessons remain pending.
+
+
+## Route-save/admission Maps slice — 3 November 2026
+
+Implemented Maps-only heavy-operation admission using trusted in-process access.Identity and existing Controls. Canonical route aliases share budgets; seven operations remain independent. Network checks precede authority resolution; anonymous and issuer/subject namespaces remain separate. Resolver concurrency/deadline handling, no error-to-anonymous fallback, bounded buckets and privacy-safe diagnostics are verified. Existing body/current ACL/native worker gates remain authoritative. Actual Java mounting, adopted ingress policy and full native/scoped quota acceptance remain pending.
+
+Read owning plan/checklist/validation and actual retained prerequisite records;
+CP-001/002/006/007/017/018/022/023/033/037/042/044 apply. Coverage/runtime selection
+and reuse review: `evidence/acceptance/save-admission/20261103T135708.239102Z/coverage-runtime-preflight.json`. Existing control,
+worker, domain and receipt assertions are reused rather than replaced. The new
+admission test boundary and pending-write transition cases are distinct. One
+heavy browser fixture ran at a time; no full load, country build or P13 timing
+retry was launched.
+
+Final checks:102 browser cells (17 contracts,3 pinned browsers,2 paths),68 Go
+race methods (8 admission,51 HTTP,9 routing),67 client models and shared short
+gates pass. Initial empty-query guard failure and premature-release browser
+fixture failure remain separate from selective/current passes. Exact source
+hashes, inert snapshots, cleanups and remaining original assertions are in
+`evidence/acceptance/save-admission/20261103T135708.239102Z/HANDOFF.md`. Originaldelta0;407/507scoped,68/168delivery,36Mapsremain.
+Original procedures and whole-unit status remain unfinished. No completion-only
+lessons file, new human input request, production rating or Java change is due.

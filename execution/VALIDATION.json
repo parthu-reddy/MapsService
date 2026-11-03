@@ -14,12 +14,8 @@
   "actual_validator": "tools/validate_execution.py",
   "duration_seconds": 270.37041104199307,
   "current_scoped_reconciliation": {
-    "path": "evidence/acceptance/source-rights/20261102T233645.795471Z/approved/20261103T000645.569427Z/state-reconciliation.json",
-    "sha256": "f9b653085530693e98df0a06e15f609cce741dd6a8d17efa59200a63e0628838",
-    "all_original_byte_closures_retraversed": false,
-    "new_originals_fully_audited": [
-      "P01-T013",
-      "P15-T022"
-    ]
-  }
+    "path": "evidence/P09/routing-acceptance/20261103T111836.249238Z/final-checks.json",
+    "sha256": "8b76eb36ce6403e6e68cb39390e38165bee2920120ce7c805cbc37b52d9db8b3"
+  },
+  "current_scope_note": "Historical full validation retained; latest P09-T030 changed closure/unchanged execution records and current plan validated separately."
 }

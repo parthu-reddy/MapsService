@@ -14,6 +14,7 @@ import (
 
 func TestPoolProtocolFailuresCancellationAndPinnedContext(t *testing.T) {
 	var mode atomic.Int32
+	entered, unblock := make(chan struct{}, 1), make(chan struct{})
 	engine := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.Copy(io.Discard, r.Body)
 		switch mode.Load() {
@@ -32,6 +33,16 @@ func TestPoolProtocolFailuresCancellationAndPinnedContext(t *testing.T) {
 			case <-time.After(time.Second):
 			}
 			return
+		case 5:
+			select {
+			case entered <- struct{}{}:
+			default:
+			}
+			select {
+			case <-unblock:
+			case <-r.Context().Done():
+				return
+			}
 		}
 		if r.URL.Path == "/status" {
 			_, _ = w.Write([]byte(`{"version":"3.9.1","has_tiles":true}`))
@@ -78,6 +89,47 @@ func TestPoolProtocolFailuresCancellationAndPinnedContext(t *testing.T) {
 	if proof, e := lease.Check(context.Background()); e != nil || proof.GraphRelease != lease.GraphRelease {
 		t.Fatal(proof, e)
 	}
+	t.Run("MeasuredAdmissionQueueCancellationAndRecovery", func(t *testing.T) {
+		mode.Store(5)
+		active := make(chan error, 1)
+		go func() { _, e := lease.Check(context.Background()); active <- e }()
+		select {
+		case <-entered:
+		case <-time.After(time.Second):
+			t.Fatal("active request did not enter engine")
+		}
+		before := p.QueueSnapshot()
+		if before.Capacity != 1 || before.InFlight != 1 || before.PendingChecks != 0 {
+			t.Fatal(before)
+		}
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		queued := make(chan error, 1)
+		go func() { _, e := lease.Check(ctx); queued <- e }()
+		deadline := time.Now().Add(time.Second)
+		for p.QueueSnapshot().PendingChecks != 1 && time.Now().Before(deadline) {
+			time.Sleep(time.Millisecond)
+		}
+		pending := p.QueueSnapshot()
+		if pending.InFlight != 1 || pending.PendingChecks != 1 {
+			t.Fatal(pending)
+		}
+		cancel()
+		if e := <-queued; e != ErrUnavailable {
+			t.Fatal(e)
+		}
+		if after := p.QueueSnapshot(); after.PendingChecks != 0 || after.InFlight != 1 {
+			t.Fatal("cancelled waiter leaked", after)
+		}
+		mode.Store(0)
+		close(unblock)
+		if e := <-active; e != nil {
+			t.Fatal(e)
+		}
+		if after := p.QueueSnapshot(); after.PendingChecks != 0 || after.InFlight != 0 {
+			t.Fatal("admission did not drain", after)
+		}
+	})
 	_ = b.WriteFile("tiles/2/000/592/870.gph", []byte("tampered"), 0600)
 	if _, e = lease.Check(context.Background()); e == nil {
 		t.Fatal("cached success hid corrupt graph")

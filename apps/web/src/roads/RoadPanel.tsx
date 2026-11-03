@@ -4,9 +4,21 @@ import {catalog,clipped,clickedFraction,Failure,fraction,percent,request,roadPag
 import './roads.css';
 import {useMetadata} from '../metadata/useMetadata';
 import {Inspector} from '../metadata/Inspector';
+import {usePrivateScope} from '../Session';
 export function RoadPanel({map,onPointPick}:{map:MapGL|null;onPointPick?:()=>void}){
  const [open,setOpen]=useState(false),[roads,setRoads]=useState<ReturnType<typeof roadPage>>({items:[]}),[road,setRoad]=useState(''),[current,setCurrent]=useState<Catalog|null>(null),[edgeID,setEdge]=useState(''),[scope,setScope]=useState('interval'),[direction,setDirection]=useState('selected'),[from,setFrom]=useState('0'),[to,setTo]=useState('100'),[spans,setSpans]=useState<Span[]>([]),[value,setValue]=useState<Snapshot|null>(null),[reference,setReference]=useState(''),[message,setMessage]=useState('Choose a road from the current catalogue. Each selection keeps its direction and exact extent.'),[busy,setBusy]=useState(false),[uncertain,setUncertain]=useState(false);
  const epoch=useRef(0),controller=useRef<AbortController|null>(null),pending=useRef<{body:string;key:string}|null>(null),running=useRef(false),fit=useRef(false),latest=useRef({open,value});latest.current={open,value};
+ const privateVisible=useRef(open);privateVisible.current=open;
+ function clearPrivate(){
+  privateVisible.current=false;latest.current={open:false,value:null};epoch.current++;controller.current?.abort();pending.current=null;running.current=false;fit.current=false;
+  for(const source of ['road-section-selection','loaded-road-feature'])try{(map?.getSource(source) as GeoJSONSource|undefined)?.setData({type:'FeatureCollection',features:[]});}catch{/* Removed maps cannot show private sources. */}
+  setOpen(false);setPicking(false);setBusy(false);setUncertain(false);setRoads({items:[]});setRoad('');setCurrent(null);setEdge('');setSpans([]);setValue(null);setReference('');setMessage('Private road section cleared after access changed.');
+ }
+ usePrivateScope({clear:clearPrivate,validate:async signal=>{
+  const selected=latest.current.value,token=epoch.current;if(!selected?.id)return;
+  try{const checked=await snapshot(await request('sections/'+selected.id,signal),true);if(token===epoch.current&&latest.current.value===selected&&!signal.aborted&&(checked.id!==selected.id||checked.revision!==selected.revision))clearPrivate();}
+  catch{if(token===epoch.current&&latest.current.value===selected)throw Error('Road section access unavailable');}
+ }},'road_section');
  function stop(){setPicking(false);epoch.current++;controller.current?.abort();running.current=false;setBusy(false);setMessage('Road request cancelled. Draft retained.');if(pending.current){setUncertain(true);setMessage('Save outcome unknown. Retry the same save to check it safely.');}}
  function clear(){setValue(null);}
  function edit(f:()=>void){stop();clear();f();setMessage('Selection changed. Preview it before saving.');}
@@ -40,7 +52,7 @@ export function RoadPanel({map,onPointPick}:{map:MapGL|null;onPointPick?:()=>voi
   if(!map||!open||!current)return;
   const selected=current.edges.find(e=>e.edge_id===edgeID);if(!selected)return;
   const source='loaded-road-feature',layer=source+'-line';
-  const install=()=>{if(!map.isStyleLoaded())return;const data:GeoJSON.Feature={type:'Feature',properties:{edge_id:selected.edge_id,road_id:current.road_id,catalog_sha256:current.catalog_sha256},geometry:{type:'LineString',coordinates:selected.shape??selected.geometry}};const old=map.getSource(source) as GeoJSONSource|undefined;if(old)old.setData(data);else{map.addSource(source,{type:'geojson',data});map.addLayer({id:layer,type:'line',source,paint:{'line-color':'#166a98','line-width':12,'line-opacity':.8}});}
+  const install=()=>{if(!map.isStyleLoaded()||!privateVisible.current)return;const data:GeoJSON.Feature={type:'Feature',properties:{edge_id:selected.edge_id,road_id:current.road_id,catalog_sha256:current.catalog_sha256},geometry:{type:'LineString',coordinates:selected.shape??selected.geometry}};const old=map.getSource(source) as GeoJSONSource|undefined;if(old)old.setData(data);else{map.addSource(source,{type:'geojson',data});map.addLayer({id:layer,type:'line',source,paint:{'line-color':'#166a98','line-width':12,'line-opacity':.8}});}
    if(fitRoad.current){fitRoad.current=false;const p=selected.shape??selected.geometry;map.fitBounds([[Math.min(...p.map(x=>x[0])),Math.min(...p.map(x=>x[1]))],[Math.max(...p.map(x=>x[0])),Math.max(...p.map(x=>x[1]))]],{padding:60,maxZoom:16,duration:0});}
   };
   const pick=(event:{point:{x:number;y:number};lngLat:{lng:number;lat:number}})=>{

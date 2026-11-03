@@ -106,3 +106,21 @@ Coordinate the linked procedures in validation.md with their primary owners. Do 
 - [x] Preserve failed attempts and accurate pass/fail/blocked records for engineering verified to date; keep unexecuted full acceptance explicit. [Recorded proof](../../../evidence/P08/P08-W01/manifest.json). [Recorded proof](../../../evidence/P08/P08-W02/manifest.json).
 - [x] Update implementation/progress and acceptance references for the verified engineering to date; retain all original open package/scenario/unit gates. [Recorded proof](../../../evidence/P08/P08-W01/manifest.json). [Recorded proof](../../../evidence/P08/P08-W02/manifest.json).
 - [ ] After actual whole-unit completion, record observed mistakes and improvements.
+
+
+## Private projection preintegration checks — 3 November 2026
+
+- [x] Implement this owner's independent cleanup/current-resource behavior and retain its coverage/source review at `evidence/acceptance/maps-preintegration/20261103T120349.931197Z/implementation-review.json`.
+- [ ] Complete actual identity-backed product composition and the remaining original procedures; component checks do not close them.
+
+Current component and affected-regression outcomes: `evidence/acceptance/maps-preintegration/20261103T120349.931197Z/CURRENT-RUN.json`.
+
+
+## Boundary and real-map delivery — 3 November 2026
+
+- [x] Implement the Maps at-point consumer and explicit search/reverse/click wiring with permission/cancellation/ambiguity controls.
+- [x] Verify the requested real MapLibre cleanup/style reconstruction scope using source and pixel oracles; results at `evidence/acceptance/boundary-map-workflows/20261103T123840.865864Z/CURRENT-RUN.json`.
+- [ ] Complete actual Java-derived/native-browser product integration and the full remaining original procedures.
+
+The two checked items are independent delivery scope, not whole-unit or original
+procedure passes. Detailed tests/first failures/reuse are in that run's handoff.

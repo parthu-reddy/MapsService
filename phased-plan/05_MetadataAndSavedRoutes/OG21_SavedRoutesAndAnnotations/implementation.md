@@ -544,3 +544,47 @@ Read current common pitfalls/owning plans and existing native tests; see `eviden
 
 ### Remaining-item wave result — 28 October2026
 Saved-route161532 passes all original native groups and actual database/process restart. A TLS socket closes after committed rename; inactive authority receives404 for identical and changed retries, restored authority gets409 changed-body conflict and exact original receipt200. Domain revision/audit/outbox counts stay unchanged. Existing projection barriers now compare actual authority epochs before/after committed revocation; no note or road callback can project the revoked snapshot, while the immutable path hash remains exact. Fixed principals and synthetic pinned paths remain distinct from Java product acceptance.
+
+
+## Private projection preintegration implementation — 3 November 2026
+
+Saved-route current-resource rechecks, identity/path-note/reference cleanup and late-response fencing.
+
+Read owner plan/checklist/validation, existing source/suites and the completed
+OG01 boundary/oracle lessons. Prerequisite units without completion-only lessons
+remain unfinished. CP-001/002/006/018/023/033/037/042/044 apply.
+Coverage/runtime preflight, exact source hashes, baseline source snapshots and
+retained first failures are at `evidence/acceptance/maps-preintegration/20261103T120349.931197Z/`. Reuse the existing SessionController,
+resource APIs, response byte limits and browser inventory helpers; no new
+authentication service or Java service/configuration change.
+
+The eight rendered component contracts use mocked transport and no map renderer.
+Actual root/subpath Chromium/Firefox/WebKit results and affected shared checks
+are recorded in that run's `CURRENT-RUN.json` and `HANDOFF.md`. Historical first
+failures and selective retries remain separate. These checks establish only
+the stated Maps component behavior; actual Java-derived authority, protected
+product mounting, visible map reconstruction and complete original procedures
+remain unfinished. No scenario checkbox, whole-unit completion, production
+readiness or completion-only lessons file follows from this implementation.
+
+
+## Route-save/admission Maps slice — 3 November 2026
+
+SaveSelection now participates in private-scope cleanup. Transient access loss hides an uncertain exact command/key for the same account; switch/sign-out discards it. Validation also detects an actor change after offline erased the previous session snapshot. Delayed acknowledgements are fenced. A fresh valid session is required before reopening; unsaved creations have no persisted resource probe, and the create handler retains current create permission/receipt authority. Tests use actual components with explicit mock transport; normal Java/native save-and-open and complete original style/reload composition remain pending.
+
+Read owning plan/checklist/validation and actual retained prerequisite records;
+CP-001/002/006/007/017/018/022/023/033/037/042/044 apply. Coverage/runtime selection
+and reuse review: `evidence/acceptance/save-admission/20261103T135708.239102Z/coverage-runtime-preflight.json`. Existing control,
+worker, domain and receipt assertions are reused rather than replaced. The new
+admission test boundary and pending-write transition cases are distinct. One
+heavy browser fixture ran at a time; no full load, country build or P13 timing
+retry was launched.
+
+Final checks:102 browser cells (17 contracts,3 pinned browsers,2 paths),68 Go
+race methods (8 admission,51 HTTP,9 routing),67 client models and shared short
+gates pass. Initial empty-query guard failure and premature-release browser
+fixture failure remain separate from selective/current passes. Exact source
+hashes, inert snapshots, cleanups and remaining original assertions are in
+`evidence/acceptance/save-admission/20261103T135708.239102Z/HANDOFF.md`. Originaldelta0;407/507scoped,68/168delivery,36Mapsremain.
+Original procedures and whole-unit status remain unfinished. No completion-only
+lessons file, new human input request, production rating or Java change is due.

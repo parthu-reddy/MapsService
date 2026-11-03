@@ -1,3 +1,35 @@
+## P09-T030 completed — 3 November 2026
+
+Original **P09-T030 passes in its bounded actual dated-source corpus scope**.
+240 distinct cases:216short+8long+8dense+8unreachable,60perprofile,all6strata.
+Zero reviewed source-legality/path-coverage failures. Retained original geometry,
+access/direction, dimensional/conditional/barrier/turn-restriction guards and
+source-complete negative components support the judgments. No current-world-law,
+optimal-route or whole-India coverage certificate is asserted.
+
+The dated Geofabrik publisher checksum/header and retained OSM/Geofabrik terms
+support a new **local corpus-only source admission**. The broad original source
+manifest and all serving/production gates remain unchanged. All prior engineering
+reports and their narrower flags/failures remain immutable; this later review
+composes exact unchanged observations, rather than relabelling their old status.
+
+A real Go application admission queue exercise against the existing native graph
+passes24requests:oneactive,up to7pending,zero failures,complete drain. The existing
+pool protocol test now checks waiting cancellation and recovery under race checking.
+This measures application admission, not internal Valhalla stages. Historical route
+engine queue depths remain unknown. Native memory peak456900608bytes is below the
+unchanged512MiB cap; every case/run is within the existing local10s/180s QA limits.
+All latency/error populations are retained, including dense initial804.754ms and
+four initial engine154distance-guard failures excluded from the accepted240.
+Staging SLOs and national/rated capacity are not certified by native observations.
+
+Canonical evidence: `evidence/P09/P09-T030/manifest.json` and
+`evidence/P09/P09-T030/india-corpus-and-histograms.json`.
+Owning run: `evidence/P09/routing-acceptance/20261103T111836.249238Z/CURRENT-RUN.json`.
+Original accounting:407/507scoped,68/168delivery,36Mapsremain;delta+1.
+Whole OG14 and broader production dependencies remain unfinished; no completion-only
+unit lessons are due. P13 timing stays deferred; Java identity/gateway is untouched.
+
 # Human responsibilities
 
 ## Current provision and ownership — reconciled 3 November 2026

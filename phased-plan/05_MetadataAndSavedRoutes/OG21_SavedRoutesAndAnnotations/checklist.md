@@ -68,3 +68,17 @@ Coordinate the linked procedures in validation.md with their primary owners. Do 
 - [x] Repair transitive Go compilation input declarations (CP-006); use full per-package closure hashes plus explicit fixtures/schemas/migrations/binaries. Reuse only unchanged database and permission reports; refresh the remaining selected native/workflow/CI gates.
 - [x] Finish resumed current lifecycle-owned CI/packaging, canonical scoped recording and final plan/contracts/execution/default-product refusal checks. Idle cleanup audit is recorded separately in the implementation record.
 - [ ] Full original/authenticated/source/India/device/operator/production acceptance; independent note ACLs/templates/publication and cross-navigation pending-mutation recovery remain open. No whole-unit lessons file is due.
+
+
+## Private projection preintegration checks — 3 November 2026
+
+- [x] Implement this owner's independent cleanup/current-resource behavior and retain its coverage/source review at `evidence/acceptance/maps-preintegration/20261103T120349.931197Z/implementation-review.json`.
+- [ ] Complete actual identity-backed product composition and the remaining original procedures; component checks do not close them.
+
+Current component and affected-regression outcomes: `evidence/acceptance/maps-preintegration/20261103T120349.931197Z/CURRENT-RUN.json`.
+
+
+## Independent route-save/admission slice — 3 November 2026
+
+- [x] Account-bound pending route-save cleanup and exact uncertain retry implemented and independently verified; scope and first failures: `evidence/acceptance/save-admission/20261103T135708.239102Z/HANDOFF.md`.
+- [ ] Complete actual Java-derived/native product acceptance and every remaining original criterion. Component passes above do not change original checkboxes or whole-unit status.

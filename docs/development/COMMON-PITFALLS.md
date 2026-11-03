@@ -1,6 +1,6 @@
 # Common pitfalls
 
-Last updated: 2 November 2026. This rolling index shares observed mistakes across
+Last updated: 3 November 2026. This rolling index shares observed mistakes across
 implementation units and sessions. It is not a unit-completion or acceptance claim.
 
 ## Read and maintain this index
@@ -74,7 +74,17 @@ from prevention that still depends on following the instructions.
 
 | [CP-043](#cp-043-advertise-complete-terrain-tiles-and-retain-the-source-halo) | Actual terrain bounds | Advertise complete tiles; keep raw halo coverage separate from display bounds. |
 
+| [CP-044](#cp-044-recheck-and-clear-every-private-representation) | Private browser projections | Register every representation for cleanup and current-resource checks; fence delayed work and revalidate before redisplaying drafts. |
+
 ## CP-001: Isolate the boundary being tested
+
+**Private-projection fixture namespace recurrence, 3 November2026:** a suffix
+match for `/areas/{id}` intercepted `/api/v1/metadata/areas/{id}` and returned
+the saved-area document during a metadata-access check. The strengthened product
+parser correctly refused that malformed page. Match the complete API namespace
+in the fixture; retain the strict schema/identity checks. First failure and
+selective three-browser retry are recorded in
+`evidence/acceptance/maps-preintegration/20261103T120349.931197Z/CURRENT-RUN.json`.
 
 
 **Cancellation-aware fixture notification,OG07,3November2026:** the bounded
@@ -313,6 +323,13 @@ independent. The correction preserves no-store checks rather than skipping the
 injected response.
 
 ## CP-002: Use independent test expectations
+
+**Map click oracle, 3 November2026:** a real pointer click differed from the
+camera centre because browser layout/coordinate rounding moved the dispatched
+pixel. Preserve the failed comparison. Observe the actual canvas pointer pixel
+and independently unproject it for the expected geographic coordinate; retain
+the original five-decimal assertion rather than loosening it. Boundary workflow
+first failures and corrected tests: `evidence/acceptance/boundary-map-workflows/20261103T123840.865864Z/review-and-failures.json`.
 
 **3November2026 — reverse topology matrices:** real source overlap comparisons
 exposed a reference-checker assumption that a symmetric relation name made its
@@ -1997,6 +2014,14 @@ process termination or allow callbacks to ignore their context indefinitely.
 
 ## CP-018: Review existing coverage and runtime before expanding tests
 
+**Imported browser-model inventory recurrence, 3 November2026:** the selected
+road client suite already imported its two response-recorder tests, while a
+broad CLI glob also selected that recorder file directly. The run has67passing
+invocations covering65distinctnamedchecks. Retain the original output and report
+the unique count honestly; omit the directly imported path in future selections
+rather than repeating passing work to alter the count. Reconciliation:
+`evidence/acceptance/maps-preintegration/20261103T120349.931197Z/model-count-reconciliation.json`.
+
 **Stop unproductive diagnosis, OG07, 3 November 2026:** multiple controls and full retries isolated a generator dispatch failure but did not identify its root cause or close the original. The user rejected prolonged investigation without a confirmed issue. Before another experiment, state the hypothesis, discriminating observation, bounded cost and stop condition. Stop when the result cannot justify a concrete next change; retain unknowns and move independent ready work. A normal-pacing improvement is not a fix when full acceptance still fails. Revert an expensive experimental scheduler with no established complete benefit. See `evidence/acceptance/p13-timing-diagnosis/20261103T072921.385101Z/`.
 
 
@@ -2778,6 +2803,18 @@ The unchanged native assertions remain mandatory in the final separate rerun.
 
 ## CP-033: Release completed test resources and scratch
 
+**External cold-build storage, 3 November 2026:** the user requires moving bulky
+historical data without causing Docker rebuilds or moving application runtime
+I/O to the external drive. Preserve actual Docker mounts, current serving-config
+paths, open files, canonical proof references, latest owner builds, toolchains,
+working caches and browser runtimes on SSD. Archive only reviewed inactive run
+payloads, with checksums and committed catalogue entries before local removal.
+Restore historical compiled bytes explicitly instead of rebuilding a missing
+old run. Never move the entire `.tools/` tree or Docker storage as a shortcut.
+Plan/receipts: `evidence/maintenance/external-workspace/20261103T120441.693863Z/`;
+ten focused archive safety methods pass, including executable restore without
+compilation. Storage work adds no original acceptance pass.
+
 **Owned export identities, OG07,2November2026:** all-capability-dropped root cannot chown an owned volume or traverse a UID501-only results directory. Retain the first seed/readback failures. Give CAP_CHOWN only to the no-network seed; use the same unprivileged UID/GID for generator and export readers. The actual seed/write/readback/cleanup smoke and four corruption/unsafe-path/size/unexported-retirement faults pass. Verify Linux/host SHA and byte offsets before removing disposable exports; preserve an unexported failed volume for recovery. A setup retry mistakenly launched before its prerequisite smoke was inspected was explicitly cancelled; inspect every result before dependent mutation.
 
 **Calibration UID recurrence, OG07, 3 November 2026:** copying an older diagnostic command reused the image default UID against the current mapped-UID results directory. Retain the EACCES setup failure; use the canonical generator's UID/GID command, including diagnostic helpers. Do not infer transport or timing results from setup failure. Corrected controls then reproduced real scheduling failures and remain failed; see `evidence/acceptance/p13-timing-diagnosis/20261103T072921.385101Z/`.
@@ -3475,3 +3512,58 @@ context/unknowncodes incomplete. Geometry sequencehash mismatch can be only
 ring/component order: check normalized exact coordinates at zerotolerance and
 geographic equality before claiming changed area. Evidence:`evidence/P07/india-postal-acceptance/20261103T105226.014165Z/original-assertions.json`
 and `archive-comparison-summary.json`.
+
+
+### CP-028 recurrence — 3 November2026 queue QA serving configuration
+
+The first two actual Go/native queue attempts failed readiness because the build
+recipe disables verbose status; the application serving config already enables it.
+Observed successful canary plus missing has_tiles isolated fixture configuration,
+not a different engine protocol. Align the fixture with the actual serving setting;
+keep the original readiness fields and resource limits. Preserve both failures and
+wrapper snapshots; final24request queue proof passes and owned fixture is removed.
+Evidence:`evidence/P09/routing-acceptance/20261103T111836.249238Z/queue-first-failure-review.json`
+and `queue-native-final/report.json`. Do not loosen readiness validation to fit
+an incorrectly composed fixture, or describe application admission as internal
+engine-stage queue visibility.
+
+
+## CP-044: Recheck and clear every private representation
+
+**Pending creation commands, 3 November 2026:** SaveSelection was outside private
+scope cleanup, so a pending route name/command could survive an account change.
+Register creation forms as well as loaded resources. Fence late acknowledgements;
+keep an uncertain command/key hidden only for the same account during transient
+loss, and discard it on sign-out or actor change. Recheck the retained command's
+owner during validation even when an offline interval erased the controller's
+previous session snapshot. Unsaved creations have no persisted resource to probe:
+require a fresh session before reopening and current create permission in the
+actual mutation handler. The first browser test released a held reply before
+refresh finished; wait for observable cleanup before testing a late reply.
+Final component/native evidence and first failures:
+`evidence/acceptance/save-admission/20261103T135708.239102Z/HANDOFF.md`.
+
+
+**Observed, 3 November2026:** saved-route, metadata inspection/editor and road
+selection components did not consistently register with SessionController's
+existing clear/validation lifecycle. Saved areas registered cleanup but left
+the selected-resource validation callback empty. An authenticated session alone
+does not prove that a displayed resource remains permitted. Source review found
+these gaps; no pre-fix runtime reproduction is claimed.
+
+Reuse one stable scope registration with current callbacks. Clear private DOM,
+references, pending mutations and visible map sources when access changes; fence
+late results using the owning selection generation. Re-read currently displayed
+resources through their existing authoritative APIs and retain their schema,
+identity and byte bounds. Do not reopen retained drafts on a bare HTTP200 or
+under another account. Transient failures may retain exact hidden draft bytes in
+tab memory; account changes/sign-out discard their previous mutation target and
+private fields. Emit only finite projection/stage/cause fields and opaque
+correlation, never private values.
+
+The reusable component runner covers all five owning projections through eight
+fault contracts at root/subpath with pinned desktop browsers. It uses mocked
+transport and no map renderer, so actual Java authority, map pixels and full
+combined recovery remain separate obligations. Coverage review, implementation
+hashes, commands, first failures and current results are at
+`evidence/acceptance/maps-preintegration/20261103T120349.931197Z/`.

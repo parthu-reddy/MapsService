@@ -62,6 +62,7 @@ func newSourceDevelopment(ctx context.Context, engine, graph string, smoke Profi
 }
 func (r *RegionalDevelopment) Close()                          { r.pool.Close() }
 func (r *RegionalDevelopment) Check(ctx context.Context) error { _, e := r.lease.Check(ctx); return e }
+func (r *RegionalDevelopment) QueueSnapshot() QueueSnapshot    { return r.pool.QueueSnapshot() }
 func (r *RegionalDevelopment) Directions(ctx context.Context, points []Point, opt ProfileOptions) ([]Direction, error) {
 	return r.lease.directionsConfigured(ctx, points, opt, false)
 }

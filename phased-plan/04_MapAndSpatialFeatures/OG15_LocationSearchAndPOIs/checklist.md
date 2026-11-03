@@ -159,3 +159,13 @@ Source/private/India/device/operator/production and whole-unit acceptance remain
 
 
 Current original-18 reconciliation: P11-T005 and P11-T023 now pass their complete declared local procedures. Actual reverse source fixtures preserve unknown-address/confidence/provenance semantics. The compiled last-good native index serves 63 unchanged queries during an observed candidate import kill, fresh attempt 2 and actual bounded ENOSPC; all 55 user-table hashes remain unchanged. P11-T001/T004 source admission, T007 protected composition, T010 independently judged admitted-source English corpus and T025 full skew chain remain unfinished. No synthetic quality or source admission is claimed. See [implementation record](implementation.md) and the exact current summary above. Batch remains unfinished; five original passes are recorded once.
+
+
+## Boundary and real-map delivery — 3 November 2026
+
+- [x] Implement the Maps at-point consumer and explicit search/reverse/click wiring with permission/cancellation/ambiguity controls.
+- [x] Verify the requested real MapLibre cleanup/style reconstruction scope using source and pixel oracles; results at `evidence/acceptance/boundary-map-workflows/20261103T123840.865864Z/CURRENT-RUN.json`.
+- [ ] Complete actual Java-derived/native-browser product integration and the full remaining original procedures.
+
+The two checked items are independent delivery scope, not whole-unit or original
+procedure passes. Detailed tests/first failures/reuse are in that run's handoff.

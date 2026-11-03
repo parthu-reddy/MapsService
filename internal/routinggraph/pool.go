@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"sync/atomic"
 	"time"
 )
 
@@ -27,7 +28,25 @@ type Pool struct {
 	regionalAccess map[string]map[string]string
 	countryBudget  bool
 	sourcePolicy   func(context.Context, string, string) (string, bool)
+	checkWaiters   atomic.Int64
 }
+
+// QueueSnapshot measures the process-owned admission boundary. Pending checks
+// are waiting for the one engine slot; other route operations reject a busy
+// slot rather than enqueue. It does not describe Valhalla's internal stages.
+type QueueSnapshot struct {
+	Capacity      int   `json:"capacity"`
+	InFlight      int   `json:"in_flight"`
+	PendingChecks int64 `json:"pending_checks"`
+}
+
+func (p *Pool) QueueSnapshot() QueueSnapshot {
+	if p == nil {
+		return QueueSnapshot{}
+	}
+	return QueueSnapshot{Capacity: cap(p.gate), InFlight: len(p.gate), PendingChecks: p.checkWaiters.Load()}
+}
+
 type Lease struct {
 	pool           *Pool
 	GraphRelease   string `json:"graph_release"`
@@ -116,11 +135,21 @@ func (l Lease) Check(parent context.Context) (proof Proof, err error) {
 	}
 	ctx, cancel := context.WithTimeout(parent, 2*time.Second)
 	defer cancel()
+	// Try the slot before registering a pending check. This keeps ordinary
+	// uncontended calls out of the queue count. Existing deadlines are unchanged.
 	select {
 	case p.gate <- struct{}{}:
 		defer func() { <-p.gate }()
-	case <-ctx.Done():
-		return Proof{}, ErrUnavailable
+	default:
+		p.checkWaiters.Add(1)
+		select {
+		case p.gate <- struct{}{}:
+			p.checkWaiters.Add(-1)
+			defer func() { <-p.gate }()
+		case <-ctx.Done():
+			p.checkWaiters.Add(-1)
+			return Proof{}, ErrUnavailable
+		}
 	}
 	stage = "artifact_integrity"
 	m, err := p.verify(ctx)

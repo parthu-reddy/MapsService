@@ -87,3 +87,9 @@ Coordinate the linked procedures in validation.md with their primary owners. Do 
 
 - [x] Original criteria/dependencies and prior receipts reviewed for P14-T018, P14-T021, P14-T023; complete provided/agent/user-only/unavailable distinctions retained at `evidence/acceptance/independent-nine/20261103T025055.538024Z/reviews/`.
 - [ ] Complete the unchanged original acceptance for P14-T018, P14-T021, P14-T023; current prerequisites/deferrals remain in `evidence/acceptance/independent-nine/20261103T025055.538024Z/HANDOFF.md`. No pass or whole-unit completion inferred.
+
+
+## Independent route-save/admission slice — 3 November 2026
+
+- [x] Maps current-principal heavy-operation admission implemented and independently verified; scope and first failures: `evidence/acceptance/save-admission/20261103T135708.239102Z/HANDOFF.md`.
+- [ ] Complete actual Java-derived/native product acceptance and every remaining original criterion. Component passes above do not change original checkboxes or whole-unit status.

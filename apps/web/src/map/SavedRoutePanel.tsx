@@ -4,11 +4,17 @@ import {loadSavedRoute,mutateSavedRoute,renameSavedRoute,replaceSavedRoute,putPa
 import {readPrivateReference,rememberPrivateReference} from './view-state';
 import {routeDistance,routeTime,type DirectionSet} from './directions';
 import {Inspector} from '../metadata/Inspector';
+import {usePrivateScope} from '../Session';
 export function SavedRoutePanel({map,requested,calculation}:{calculation?:{set:DirectionSet;alternative:number}|null;map:MapGL|null;requested?:{id:string;sequence:number}|null}){
  const [id,setID]=useState(()=>readPrivateReference('route')??''),[value,setValue]=useState<SavedRoute|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('Load a saved route by its reference. Access is checked each time.');
  const [name,setName]=useState(''),[pending,setPending]=useState(false),[historical,setHistorical]=useState(false),[history,setHistory]=useState('1');const rename=useRef<RouteMutation|null>(null);
  const epoch=useRef(0),work=useRef<AbortController|null>(null),fit=useRef(false),latest=useRef(value);latest.current=value;
- function clear(text:string){epoch.current++;work.current?.abort();setBusy(false);setValue(null);rename.current=null;setPending(false);setMessage(text);}
+ function clear(text:string){epoch.current++;work.current?.abort();latest.current=null;fit.current=false;try{(map?.getSource('saved-route-selection') as GeoJSONSource|undefined)?.setData({type:'FeatureCollection',features:[]});}catch{/* A removed map cannot retain a visible private source. */}setBusy(false);setValue(null);rename.current=null;setPending(false);setMessage(text);}
+ usePrivateScope({clear:reason=>{clear('Private saved route cleared after access changed.');setID('');setName('');setHistory('1');setHistorical(false);if(reason!=='inactive')rememberPrivateReference('route',null);},validate:async signal=>{
+  const selected=latest.current,token=epoch.current;if(!selected)return;
+  try{const checked=await loadSavedRoute(selected.id,signal,historical?selected.revision:0);if(token===epoch.current&&latest.current===selected&&!signal.aborted&&(checked.revision!==selected.revision||checked.state!==selected.state))clear('Saved route changed. Load it again to check its current state.');}
+  catch{if(token===epoch.current&&latest.current===selected)throw Error('Saved route access unavailable');}
+ }},'saved_route');
  async function load(ref=id,focus=true,revision=0){clear('Checking saved route access…');const token=++epoch.current,controller=new AbortController();work.current=controller;const timer=setTimeout(()=>controller.abort(),6000);setBusy(true);
   try{const current=await loadSavedRoute(ref,controller.signal,revision);if(token!==epoch.current)return;rememberPrivateReference('route',current.id);fit.current=focus;setValue(current);setHistorical(revision>0);setName(current.name);setMessage(current.state==='active'?'Saved path loaded without recalculation.':'This saved route is archived; its overlay is hidden.');}
   catch(e){if(token===epoch.current){rememberPrivateReference('route',null);setMessage(controller.signal.aborted?'Saved route request cancelled or timed out.':e instanceof Error?e.message:'Saved route unavailable.');}}

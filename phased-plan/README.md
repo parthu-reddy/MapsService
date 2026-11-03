@@ -1,3 +1,83 @@
+## Route-save and heavy-operation protection verified — 3 November 2026
+
+Completed two independent Maps implementation targets. SaveSelection now hides
+uncertain saves during access loss, retries their exact command/key only for the
+same account, clears old private fields/commands on switch or sign-out and fences
+late acknowledgements. The opt-in Maps admission adapter reuses trusted
+access.Identity and existing Controls for seven operation budgets, canonical
+aliases, bounded authority resolution and safe failures. It remains unmounted
+until the actual Java principal contract returns; test budgets are not a rating.
+
+**102/102 browser cells** pass (17 contracts ×3 pinned browsers ×root/subpath),
+including14 real MapLibre projection contracts and3 rendered save-form contracts
+with explicit mock transport. **68 distinct Go race tests**, **67 client model
+checks**, current web build/E2E typecheck, contracts-test/check and doctor pass.
+First failures and selective retries are preserved. Final owned browser servers
+and successful disposable exports are cleaned.
+
+[Proof and remaining assertions](../evidence/acceptance/save-admission/20261103T135708.239102Z/HANDOFF.md). No original procedure closed:
+407/507 scoped passes,68/168 delivery complete and36 Maps originals remain.
+P09-T029/P14-T019 still need adopted actual ingress/client policy and Java-derived
+native quota/privacy acceptance; P12-T002 still needs every complete integrated
+selection/style/reload variant. Java-owned components, source decisions, active
+releases, production and deferred P13 timing remain unchanged. Independent Maps
+work elsewhere is not inferred complete.
+
+## Boundary lookup and real-map verification completed — 3 November 2026
+
+Both requested independent Maps items are complete: shared product boundary
+search/reverse/click composition over the existing at-point API, and actual
+MapLibre cleanup/style/source/pixel verification.84browsercells and67distinct
+modelchecks pass with current build/type/race/contract checks. API transport in
+the browser remains explicitly mocked; native point/ACL proof is retained at its
+own scope. [Completed handoff](../evidence/acceptance/boundary-map-workflows/20261103T123840.865864Z/HANDOFF.md).
+P11-T007/P12-T002/XC-T022 full integration stays pending; originaldelta0,
+407/507scoped,68/168delivery,36Mapsremaining. Whole units/production remain open.
+
+## Independent private projections verified — 3 November 2026
+
+Metadata inspection/drafts, saved routes, saved areas and road sections now use
+existing private cleanup/current-resource checks and delayed-response fences.
+48renderedcomponentcells and65distinctmodelchecks pass in their declared mocked
+transport scope; no map renderer or Java authentication acceptance is claimed.
+The current [handoff](../evidence/acceptance/maps-preintegration/20261103T120349.931197Z/HANDOFF.md)
+preserves exact proof, first failures, cleanup, remaining original assertions
+and next work. P12-T002/P12-T004/XC-T022 remain unfinished; originaldelta0,
+407/507scoped,68/168delivery and36Mapsremaining. Whole units and production stay
+unfinished. Do not repeat these checks unchanged or infer other Maps work done.
+
+## P09-T030 completed — 3 November 2026
+
+Original **P09-T030 passes in its bounded actual dated-source corpus scope**.
+240 distinct cases:216short+8long+8dense+8unreachable,60perprofile,all6strata.
+Zero reviewed source-legality/path-coverage failures. Retained original geometry,
+access/direction, dimensional/conditional/barrier/turn-restriction guards and
+source-complete negative components support the judgments. No current-world-law,
+optimal-route or whole-India coverage certificate is asserted.
+
+The dated Geofabrik publisher checksum/header and retained OSM/Geofabrik terms
+support a new **local corpus-only source admission**. The broad original source
+manifest and all serving/production gates remain unchanged. All prior engineering
+reports and their narrower flags/failures remain immutable; this later review
+composes exact unchanged observations, rather than relabelling their old status.
+
+A real Go application admission queue exercise against the existing native graph
+passes24requests:oneactive,up to7pending,zero failures,complete drain. The existing
+pool protocol test now checks waiting cancellation and recovery under race checking.
+This measures application admission, not internal Valhalla stages. Historical route
+engine queue depths remain unknown. Native memory peak456900608bytes is below the
+unchanged512MiB cap; every case/run is within the existing local10s/180s QA limits.
+All latency/error populations are retained, including dense initial804.754ms and
+four initial engine154distance-guard failures excluded from the accepted240.
+Staging SLOs and national/rated capacity are not certified by native observations.
+
+Canonical evidence: `evidence/P09/P09-T030/manifest.json` and
+`evidence/P09/P09-T030/india-corpus-and-histograms.json`.
+Owning run: `evidence/P09/routing-acceptance/20261103T111836.249238Z/CURRENT-RUN.json`.
+Original accounting:407/507scoped,68/168delivery,36Mapsremain;delta+1.
+Whole OG14 and broader production dependencies remain unfinished; no completion-only
+unit lessons are due. P13 timing stays deferred; Java identity/gateway is untouched.
+
 # Original implementation plan — feature and work folders
 
 **Ownership update — 2 November 2026:** [Identity/gateway-only Java boundary](../docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md). The user explicitly authorises this Maps agent to fix/test unrelated Java map-building code. Earlier blanket Java restrictions and the Java-owner-only disposition of JAVA-COUNTRY-01 are superseded. IdentityService/ApiGateway and shared authentication code/services remain with their owner at the end; source reviews and long validation retain their separate deferrals.

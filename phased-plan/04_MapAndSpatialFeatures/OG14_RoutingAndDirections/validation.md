@@ -727,7 +727,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t030"></a>
 ### P09-T030 — Reviewed India corpus and long-route resource envelope
 
-**Status:** planned / not run. **Category:** performance. **Stable milestone:** P09. **Work:** P09-W06. **Coverage:** R02, R16, R22, U02, U32, U44.
+**Status:** passed within the bounded actual dated-source corpus/resource procedure; [canonical evidence](../../../evidence/P09/P09-T030/manifest.json). **Category:** performance. **Stable milestone:** P09. **Work:** P09-W06. **Coverage:** R02, R16, R22, U02, U32, U44.
 
 **Preconditions**
 

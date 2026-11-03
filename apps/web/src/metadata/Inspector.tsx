@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {boundedResponse} from '../areas/response';
 import {fit,members,uuid} from './client';
+import {usePrivateScope} from '../Session';
 type Item={id:string;revision:number;document_json:string;template_json?:string;matches:unknown[]};
 type Result={target:string;effective_at:string;items:Item[];next_after?:string;truncated:boolean};
 export function inspection(v:any,target:string):Result{
@@ -12,10 +13,20 @@ function displayValue(raw:string){return raw.startsWith('"')?JSON.parse(raw) as 
 export function Inspector({target,locked=false,label='Metadata inspection',heading='Inspect metadata'}:{target:string|null;locked?:boolean;label?:string;heading?:string}){
  const [data,setData]=useState<Result|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('Inspect metadata for the selected feature.');
  const epoch=useRef(0),work=useRef<AbortController|null>(null),latest=useRef({target,locked});latest.current={target,locked};
- function clear(text='Metadata cleared.'){epoch.current++;work.current?.abort();setBusy(false);setData(null);setMessage(text);}
+ const shown=useRef<{target:string;cursor?:string}|null>(null);
+ function clear(text='Metadata cleared.'){epoch.current++;work.current?.abort();shown.current=null;setBusy(false);setData(null);setMessage(text);}
+ async function read(ref:string,cursor:string|undefined,signal:AbortSignal){
+  const response=await fetch(new URL('api/v1/inspection/'+ref+(cursor?'?cursor='+encodeURIComponent(cursor):''),new URL(import.meta.env.BASE_URL,location.origin)),{signal,credentials:'same-origin',cache:'no-store'});
+  const raw=await boundedResponse(response,signal,262144);if(!response.ok)throw Error('Metadata unavailable for this selection.');return inspection(JSON.parse(raw),ref);
+ }
+ usePrivateScope({clear:()=>clear('Private metadata cleared after access changed.'),validate:async signal=>{
+  const page=shown.current,token=epoch.current;if(!page||latest.current.locked||page.target!==latest.current.target)return;
+  try{const value=await read(page.target,page.cursor,signal);if(token===epoch.current&&shown.current===page&&!signal.aborted&&!latest.current.locked){setData(value);}}
+  catch{if(token===epoch.current&&shown.current===page)throw Error('Metadata access unavailable');}
+ }});
  useEffect(()=>{clear('Inspect metadata for the selected feature.');return()=>{epoch.current++;work.current?.abort();};},[target,locked]);
- async function load(next=false){if(!target||locked)return;const token=++epoch.current;work.current?.abort();const controller=new AbortController();work.current=controller;const cursor=next?data?.next_after:undefined;setBusy(true);setData(null);setMessage('Checking permitted metadata…');const timer=setTimeout(()=>controller.abort(),6000);
-  try{const response=await fetch(new URL('api/v1/inspection/'+target+(cursor?'?cursor='+encodeURIComponent(cursor):''),new URL(import.meta.env.BASE_URL,location.origin)),{signal:controller.signal,credentials:'same-origin',cache:'no-store'});const raw=await boundedResponse(response,controller.signal,262144);if(!response.ok)throw Error('Metadata unavailable for this selection.');const value=inspection(JSON.parse(raw),target);if(token===epoch.current&&latest.current.target===target&&!latest.current.locked){setData(value);setMessage(value.items.length?'Permitted metadata. Independent records may disagree.':'No permitted metadata for this selection.');}}
+ async function load(next=false){if(!target||locked)return;const token=++epoch.current;work.current?.abort();const controller=new AbortController();work.current=controller;const cursor=next?data?.next_after:undefined;shown.current=null;setBusy(true);setData(null);setMessage('Checking permitted metadata…');const timer=setTimeout(()=>controller.abort(),6000);
+  try{const value=await read(target,cursor,controller.signal);if(token===epoch.current&&!controller.signal.aborted&&latest.current.target===target&&!latest.current.locked){shown.current={target,cursor};setData(value);setMessage(value.items.length?'Permitted metadata. Independent records may disagree.':'No permitted metadata for this selection.');}}
   catch(e){if(token===epoch.current){setData(null);setMessage(controller.signal.aborted?'Metadata request cancelled or timed out.':e instanceof Error?e.message:'Metadata unavailable.');}}
   finally{clearTimeout(timer);if(token===epoch.current)setBusy(false);}
  }

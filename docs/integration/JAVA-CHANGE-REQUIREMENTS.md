@@ -1,5 +1,38 @@
 # Java changes for Maps integration — detailed handoff to the Java agent
 
+## Boundary and renderer return checkpoint — 3 November 2026
+
+The two further Maps targets are complete: one shared product BoundarySearch
+consumer for the existing permission-aware area-at-point API, and real MapLibre
+cleanup/style/pixel verification. Current scope passes84browsercells at
+root/subpath and67distinctmodels. Browser API transport is explicitly mocked;
+native point/ACL proof remains separate. No new Java wire contract or deployment
+was selected. Current result and exact remaining combined assertions:
+`evidence/acceptance/boundary-map-workflows/20261103T123840.865864Z/HANDOFF.md`.
+Actual principal/session/ingress composition and complete originals remain
+pending the user's readiness message. Do not repeat the contract request now or
+promote mocked transport to identity authentication evidence.
+
+## Maps preintegration return checkpoint — 3 November 2026
+
+The user is completing identity/gateway and will report when it is ready.
+Independent Maps private-projection cleanup/current-resource checks now have
+48 passing rendered component cells at root/subpath across pinned desktop
+Chromium/Firefox/WebKit. Those use the existing BrowserSession fixture schema,
+mock transport and null maps. They do not freeze a new Java wire contract,
+authenticate a real user or complete any combined original procedure.
+Exact changes, scope and remaining integration assertions:
+`evidence/acceptance/maps-preintegration/20261103T120349.931197Z/HANDOFF.md`.
+
+On the user's readiness message, inspect the returned versioned authority/
+principal/session/ingress contract and proof, then wire the actual Go/browser
+composition and execute current/revoked/other-actor journeys and failure checks.
+Reuse these Maps component results only at their exact source/artifact scope;
+they cannot substitute for actual identity freshness, audience/header rejection,
+session invalidation, private projection, map renderer or recovery evidence.
+No IdentityService/ApiGateway/shared-signing source, configuration or service
+was changed by this Maps delivery. No repeated contract question is due now.
+
 **Ownership update — 2 November 2026:** [Identity/gateway-only Java boundary](../implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md). The user explicitly authorises this Maps agent to fix/test unrelated Java map-building code. Earlier blanket Java restrictions and the Java-owner-only disposition of JAVA-COUNTRY-01 are superseded. IdentityService/ApiGateway and shared authentication code/services remain with their owner at the end; source reviews and long validation retain their separate deferrals.
 
 **Current ownership, clarified 2 November 2026:** IdentityService, ApiGateway and their shared authentication/signing code, configuration and services are assigned to the other agent. This Maps agent may modify unrelated Java map-building code and tests. The numbered identity/gateway handoff remains applicable; the earlier blanket Java restriction is superseded.
@@ -364,3 +397,32 @@ selected as identity-independent original closures. No new identity component
 change or repeated user input is requested. Ownership and the numbered handoff
 remain unchanged; source/routing/TLSpublicvariantsretain their separate gates.
 Evidence:`evidence/acceptance/independent-nine/20261103T034933.394320Z/selection-correction.json`.
+
+
+## Maps admission and pending route saves — 3 November 2026
+
+Maps now provides the opt-in `internal/mapadmission.New(next, policy, resolve)`
+adapter. It consumes the existing trusted `access.Identity`; it introduces no
+credentials, token format, Java protocol or account service. Actual mounting
+waits for the owning identity/gateway contract and proof. Supply the trusted
+current actor/issuer and requested-operation scope through the resolver; errors
+must remain errors, while `(nil,nil)` explicitly permits anonymous work. Honor
+the callback deadline. Keep original Maps domain ACL/body/native-worker checks.
+See `internal/mapadmission/README.md` for canonical routes, failure behavior,
+process-local budget limits and composition requirements. Explicit policy values
+must be reviewed with the actual ingress/client contract; test budgets are not
+production commitments. Final quota acceptance needs actual Java-derived
+clients and the native operation path together.
+
+The shared route-save component now hides uncertain writes during transient
+loss of access, retries the same command/key only for the same account, discards
+old account fields/commands on switch or sign-out, and fences delayed replies.
+An unsaved creation has no persisted resource to read for revalidation: reopening
+requires a fresh valid session; the actual create handler remains responsible
+for current create permission and receipt authority. Browser tests use explicit
+mock transport and do not establish Java/session integration. The final product
+return must also check the normal save-and-open composition with actual actors.
+
+Current Maps proof and remaining assertions:
+`evidence/acceptance/save-admission/20261103T135708.239102Z/HANDOFF.md`.
+Identity/gateway code, configuration and running services were not changed.

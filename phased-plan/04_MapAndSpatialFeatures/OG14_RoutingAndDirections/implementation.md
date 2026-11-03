@@ -1,3 +1,61 @@
+## P09-T030 completed — 3 November 2026
+
+Original **P09-T030 passes in its bounded actual dated-source corpus scope**.
+240 distinct cases:216short+8long+8dense+8unreachable,60perprofile,all6strata.
+Zero reviewed source-legality/path-coverage failures. Retained original geometry,
+access/direction, dimensional/conditional/barrier/turn-restriction guards and
+source-complete negative components support the judgments. No current-world-law,
+optimal-route or whole-India coverage certificate is asserted.
+
+The dated Geofabrik publisher checksum/header and retained OSM/Geofabrik terms
+support a new **local corpus-only source admission**. The broad original source
+manifest and all serving/production gates remain unchanged. All prior engineering
+reports and their narrower flags/failures remain immutable; this later review
+composes exact unchanged observations, rather than relabelling their old status.
+
+A real Go application admission queue exercise against the existing native graph
+passes24requests:oneactive,up to7pending,zero failures,complete drain. The existing
+pool protocol test now checks waiting cancellation and recovery under race checking.
+This measures application admission, not internal Valhalla stages. Historical route
+engine queue depths remain unknown. Native memory peak456900608bytes is below the
+unchanged512MiB cap; every case/run is within the existing local10s/180s QA limits.
+All latency/error populations are retained, including dense initial804.754ms and
+four initial engine154distance-guard failures excluded from the accepted240.
+Staging SLOs and national/rated capacity are not certified by native observations.
+
+Canonical evidence: `evidence/P09/P09-T030/manifest.json` and
+`evidence/P09/P09-T030/india-corpus-and-histograms.json`.
+Owning run: `evidence/P09/routing-acceptance/20261103T111836.249238Z/CURRENT-RUN.json`.
+Original accounting:407/507scoped,68/168delivery,36Mapsremain;delta+1.
+Whole OG14 and broader production dependencies remain unfinished; no completion-only
+unit lessons are due. P13 timing stays deferred; Java identity/gateway is untouched.
+
+### Coverage, reuse and observed fixture correction
+
+CP-001/002/006/008/018/023/028/033/037 apply. Existing reviewed-route/corridor and
+complete-component receipts supply240exact native observations. Only source/path
+predicate review and their byte closure were recalculated; no240case/browser/long
+load rerun or graph build/import. Extend existing
+`TestPoolProtocolFailuresCancellationAndPinnedContext` for the distinct actual
+admission-count/cancel/drain assertions; no duplicate route harness. Affected
+`go test -race -count=1 ./internal/routinggraph ./internal/routing ./scripts/national/queueprobe`
+and matching `go vet` pass. New read-only queue probe uses the real Go pool/native
+engine, one CPU/512MiB/networknone/readonly and owner-checked teardown.
+
+The first two queue attempts failed readiness because the sealed build configuration
+has verbose status disabled, omitting has_tiles. The existing application serving
+configuration enables it. The fixture now matches that one setting; readiness
+validation, graph/costing data and resource limits are unchanged. First logs and
+both executed wrapper snapshots remain in the run; final fixture was removed.
+This is a fixture configuration finding, not a changed engine protocol.
+
+The consolidated source-path corpus supports alternative legal source paths;
+`scripts/national/reviewed_routes.py` exact-way-word intake remains unchanged and
+was not falsely claimed to consume the new resource. The retained deterministic
+`review_retained.py --output NEW_JSON` checks240identities, source expectations,
+whole-path predicates, existing executed hashes and measured caps. Review took22.2s;
+new queue wrapper32.7s including exact graph integrity. Go race packages4.7s/1.6s.
+
 # P09-W01 — Inactive routing graph candidates
 
 The OG14 plan/checklist/W01 validation procedures, P09 milestone guidance,
@@ -1123,3 +1181,44 @@ current legality/coverage and original engine-queue/resource acceptance. No
 source admission, build/import, serving release or identity/gateway change.
 P13-T011 remains deferred as MAPS-VAL-001; no controls/retries or limit change.
 Whole-unit acceptance and completion-only lessons remain pending.
+
+
+## Targeted E2E coverage review — 3 November2026
+
+User requested verifying existing E2E and adding only necessary cases. Read actual
+Directions, regional/country, workflow and live release browser bodies/configs,
+shared fixtures and CP-018/AUTOMATION before selecting checks. TypeScript check
+passes; actual Playwright discovery succeeds:12directions journeys/60projectcells,
+2default regional journeys/4cells,13workflow journeys/65cells and2default live
+release journeys/10registered cells. Registration is not execution or a pass;
+source/outage/skew variants retain their explicit fixture/skip conditions.
+
+P09-T030 added no browser E2E. Its new queue assertions extend the existing Go
+protocol/cancellation test and use an actual engine probe. The240source checks
+remain source/native evidence. Existing rendered calculation/alternative/stop/
+cancel/stale/error/recovery journeys already cover the relevant user behavior;
+no distinct browser gap was found for this change and no duplicate test added.
+No browser fixtures,240case rerun or acceptance-count change. Current audited
+inventory, behavior mapping, input hashes and limitations: `evidence/P09/e2e-coverage-review/20261103T114817.243213Z/report.json`.
+
+
+## Route-save/admission Maps slice — 3 November 2026
+
+Implemented Maps-only heavy-operation admission using trusted in-process access.Identity and existing Controls. Canonical route aliases share budgets; seven operations remain independent. Network checks precede authority resolution; anonymous and issuer/subject namespaces remain separate. Resolver concurrency/deadline handling, no error-to-anonymous fallback, bounded buckets and privacy-safe diagnostics are verified. Existing body/current ACL/native worker gates remain authoritative. Actual Java mounting, adopted ingress policy and full native/scoped quota acceptance remain pending.
+
+Read owning plan/checklist/validation and actual retained prerequisite records;
+CP-001/002/006/007/017/018/022/023/033/037/042/044 apply. Coverage/runtime selection
+and reuse review: `evidence/acceptance/save-admission/20261103T135708.239102Z/coverage-runtime-preflight.json`. Existing control,
+worker, domain and receipt assertions are reused rather than replaced. The new
+admission test boundary and pending-write transition cases are distinct. One
+heavy browser fixture ran at a time; no full load, country build or P13 timing
+retry was launched.
+
+Final checks:102 browser cells (17 contracts,3 pinned browsers,2 paths),68 Go
+race methods (8 admission,51 HTTP,9 routing),67 client models and shared short
+gates pass. Initial empty-query guard failure and premature-release browser
+fixture failure remain separate from selective/current passes. Exact source
+hashes, inert snapshots, cleanups and remaining original assertions are in
+`evidence/acceptance/save-admission/20261103T135708.239102Z/HANDOFF.md`. Originaldelta0;407/507scoped,68/168delivery,36Mapsremain.
+Original procedures and whole-unit status remain unfinished. No completion-only
+lessons file, new human input request, production rating or Java change is due.

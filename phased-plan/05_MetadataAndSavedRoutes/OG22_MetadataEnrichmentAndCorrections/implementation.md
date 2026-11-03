@@ -1000,3 +1000,25 @@ Grouped continuation verified: native directions parent `evidence/P09/directions
 
 ### Remaining-item wave result — 28 October2026
 Directions191914 uses exact verified retained native graph bytes and passes all90 legality prerequisites, native selection/isolation and restart. A real private spatial area/metadata record overlaps native public-road routes; owner reads succeed while anonymous/B deny. Fresh native route paths/metrics/narratives/context remain identical except fresh timestamps/staging token; exact road enrichment contains no area ID/record/private values. First191525 stopped before fixture execution because --reuse-graph received a report path instead of its documented owned g4 directory; failed evidence remains.
+
+
+## Private projection preintegration implementation — 3 November 2026
+
+Inspection pages refresh permitted content after withdrawal and clear on unavailable current authority.
+
+Read owner plan/checklist/validation, existing source/suites and the completed
+OG01 boundary/oracle lessons. Prerequisite units without completion-only lessons
+remain unfinished. CP-001/002/006/018/023/033/037/042/044 apply.
+Coverage/runtime preflight, exact source hashes, baseline source snapshots and
+retained first failures are at `evidence/acceptance/maps-preintegration/20261103T120349.931197Z/`. Reuse the existing SessionController,
+resource APIs, response byte limits and browser inventory helpers; no new
+authentication service or Java service/configuration change.
+
+The eight rendered component contracts use mocked transport and no map renderer.
+Actual root/subpath Chromium/Firefox/WebKit results and affected shared checks
+are recorded in that run's `CURRENT-RUN.json` and `HANDOFF.md`. Historical first
+failures and selective retries remain separate. These checks establish only
+the stated Maps component behavior; actual Java-derived authority, protected
+product mounting, visible map reconstruction and complete original procedures
+remain unfinished. No scenario checkbox, whole-unit completion, production
+readiness or completion-only lessons file follows from this implementation.

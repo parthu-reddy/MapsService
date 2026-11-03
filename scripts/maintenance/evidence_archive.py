@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verified local evidence archiving; explicit restore, no source or runtime moves."""
+"""Verified cold evidence/build archiving; explicit restore, no active runtime moves."""
 from pathlib import Path
 import argparse
 import base64
@@ -18,6 +18,10 @@ import time
 import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
+COLD_BUILD_ROOTS = {'P%02d' % n for n in range(1, 14)} | {
+    'dev', 'mapexperience', 'directions-browser', 'mapassets',
+    'independentmaps', 'national', 'security',
+}
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import reclaim_builds
 
@@ -71,7 +75,9 @@ def fingerprint(path):
 
 def relative(name):
     p = Path(name)
-    if not isinstance(name, str) or p.is_absolute() or '..' in p.parts or len(p.parts) < 2 or p.parts[0] != 'evidence':
+    allowed = (len(p.parts) >= 2 and p.parts[0] == 'evidence') or (
+        len(p.parts) >= 3 and p.parts[0] == '.tools' and p.parts[1] in COLD_BUILD_ROOTS)
+    if not isinstance(name, str) or p.is_absolute() or '..' in p.parts or not allowed:
         raise ValueError('invalid_evidence_path')
     return p
 

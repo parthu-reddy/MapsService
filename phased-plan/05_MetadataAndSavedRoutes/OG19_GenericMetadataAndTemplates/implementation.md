@@ -1989,3 +1989,25 @@ Metadata161848 passes native/restart. An acknowledged record survives failed del
 The current nine-original batch extends the existing real metadata native/lifecycle suite with `OutboxWorkerCrashReverseDeliveryAndCurrentWithdrawal`. The earlier failed-sink check remains unchanged; it did not prove an actual worker kill or reversed create/update/withdraw delivery. The added owned child runs real `access.Dispatch`; the parent kills it after a separately committed fixture subscriber effect and before source acknowledgement. Native create/edit/publish/withdraw, reverse duplicate deliveries, visible failed attempt and pending backlog, current-state tombstone convergence and fresh-process/database recovery pass in `evidence/P10/contract-runs/20261101T080505.221825Z/report.json`. The subscriber is explicitly isolated fixture projection infrastructure, not a mounted production/private-search consumer. No migration, Java or application service changed. CP-001/002/006/018/023 apply; existing store/receipt/lifecycle assertions and setup are reused, ~0.06s added native time. Full owner/product/source/Java and production acceptance remain open; no whole-unit lessons are due.
 
 The final additional independent equality check records exact authority head/epoch/visibility/publication, domain revision count, audit count and receipt count before and after every reverse/duplicate delivery. Final native/restart continuation is `evidence/P10/contract-runs/20261101T081825.625264Z/report.json`; it passes without a duplicate source mutation. The original passing run remains retained. Only the shared integration-compile gate is refreshed after this integration-only helper change; ordinary test/build applicability is proved by the pinned Go package inventory excluding the helper.
+
+
+## Private projection preintegration implementation — 3 November 2026
+
+Hidden metadata drafts retain exact bytes only for same-account, schema-checked resource recovery; account changes/sign-out discard the prior mutation target and private fields.
+
+Read owner plan/checklist/validation, existing source/suites and the completed
+OG01 boundary/oracle lessons. Prerequisite units without completion-only lessons
+remain unfinished. CP-001/002/006/018/023/033/037/042/044 apply.
+Coverage/runtime preflight, exact source hashes, baseline source snapshots and
+retained first failures are at `evidence/acceptance/maps-preintegration/20261103T120349.931197Z/`. Reuse the existing SessionController,
+resource APIs, response byte limits and browser inventory helpers; no new
+authentication service or Java service/configuration change.
+
+The eight rendered component contracts use mocked transport and no map renderer.
+Actual root/subpath Chromium/Firefox/WebKit results and affected shared checks
+are recorded in that run's `CURRENT-RUN.json` and `HANDOFF.md`. Historical first
+failures and selective retries remain separate. These checks establish only
+the stated Maps component behavior; actual Java-derived authority, protected
+product mounting, visible map reconstruction and complete original procedures
+remain unfinished. No scenario checkbox, whole-unit completion, production
+readiness or completion-only lessons file follows from this implementation.

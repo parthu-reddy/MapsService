@@ -1,4 +1,4 @@
-import {useSession,type PrivateClearReason} from '../Session';
+import {usePrivateScope,type PrivateClearReason} from '../Session';
 import {useEffect,useRef,useState} from 'react';
 import {readPrivateReference,rememberPrivateReference} from '../map/view-state';
 import {useMetadata} from '../metadata/useMetadata';
@@ -14,9 +14,14 @@ export function useSavedAreas({open,version,getDraft,getRepair,loadDraft,map,loc
  const [publicPreview,setPublicPreview]=useState<string|null>(null);
  const head=useRef<SavedArea|null>(null),running=useRef(false);
  const overlayArea=current??restored;
+ const liveArea=useRef(overlayArea);liveArea.current=overlayArea;
  const metadataControls=useMetadata({area:current,open,locked});
- const {controller:sessionController}=useSession(),clearPrivate=useRef<((reason:PrivateClearReason)=>void)>(()=>{});clearPrivate.current=reason=>{interaction.current++;epoch.current++;resources.current.cancelRequest();running.current=false;pending.current=null;head.current=null;setCurrent(null);setRestored(null);setPage({items:[]});setSelected('');setCompare(null);setPublicPreview(null);setBusy(false);setUncertain(false);if(reason!=='inactive')rememberPrivateReference('area',null);onPrivateClear?.();setMessage('Private saved areas cleared after access changed.');};
- useEffect(()=>sessionController.register({clear:reason=>clearPrivate.current(reason),validate:async()=>{}}),[sessionController]);
+ const clearPrivate=useRef<((reason:PrivateClearReason)=>void)>(()=>{});clearPrivate.current=reason=>{interaction.current++;epoch.current++;resources.current.cancelRequest();running.current=false;pending.current=null;head.current=null;liveArea.current=null;try{(map?.getSource('saved-area') as GeoJSONSource|undefined)?.setData({type:'FeatureCollection',features:[]});}catch{/* Removed maps have no visible private source. */}setCurrent(null);setRestored(null);setPage({items:[]});setSelected('');setCompare(null);setPublicPreview(null);setBusy(false);setUncertain(false);if(reason!=='inactive')rememberPrivateReference('area',null);onPrivateClear?.();setMessage('Private saved areas cleared after access changed.');};
+ usePrivateScope({clear:reason=>clearPrivate.current(reason),validate:async signal=>{
+  const selected=liveArea.current,token=interaction.current;if(!selected)return;
+  try{const checked=await savedSnapshot(await areaRequest('/'+selected.id,signal));if(token===interaction.current&&liveArea.current===selected&&!signal.aborted&&(checked.id!==selected.id||checked.revision!==selected.revision||checked.lifecycle!==selected.lifecycle))clearPrivate.current('authority_changed');}
+  catch{if(token===interaction.current&&liveArea.current===selected)throw Error('Saved area access unavailable');}
+ }},'saved_area');
  function display(value:SavedArea){setPublicPreview(null);rememberPrivateReference('area',value.id);if(head.current?.id===value.id&&head.current.revision>value.revision)return;head.current=value;setRestored(null);setCurrent(value);setSelected(value.id);}
  function stop(){running.current=false;epoch.current++;resources.current.cancelRequest();setBusy(false);if(pending.current){setUncertain(true);setMessage('Save outcome unknown. Retry the same save to recover its committed result. Draft retained.');}}
  useEffect(()=>{const id=readPrivateReference('area');if(!id)return;const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),6000);let disposed=false;const generation=interaction.current;
@@ -26,7 +31,7 @@ export function useSavedAreas({open,version,getDraft,getRepair,loadDraft,map,loc
  useEffect(()=>{if(!open)stop();return()=>{epoch.current++;resources.current.dispose();};},[open]);
  useEffect(()=>{
   if(!map||!overlayArea||overlayArea.lifecycle==='archived'){setOverlayStatus(overlayArea?.lifecycle==='archived'?'Saved area archived; no active overlay.':'No saved area selected.');return;}const id='saved-area';setOverlayStatus('Rendering saved area…');
-  const render=()=>{if(!map.isStyleLoaded())return;const data:GeoJSON.FeatureCollection={type:'FeatureCollection',features:overlayArea?.lifecycle==='active'?[{type:'Feature',id:overlayArea.id,properties:{revision:overlayArea.revision},geometry:overlayArea.document.geometry}]:[]};const source=map.getSource(id) as GeoJSONSource|undefined;if(source)source.setData(data);else{map.addSource(id,{type:'geojson',data});map.addLayer({id:id+'-fill',source:id,type:'fill',paint:{'fill-color':'#1a8079','fill-opacity':.28}});map.addLayer({id:id+'-line',source:id,type:'line',paint:{'line-color':'#125a55','line-width':3}});}};
+  const render=()=>{if(!map.isStyleLoaded())return;const data:GeoJSON.FeatureCollection={type:'FeatureCollection',features:liveArea.current===overlayArea&&overlayArea?.lifecycle==='active'?[{type:'Feature',id:overlayArea.id,properties:{revision:overlayArea.revision},geometry:overlayArea.document.geometry}]:[]};const source=map.getSource(id) as GeoJSONSource|undefined;if(source)source.setData(data);else{map.addSource(id,{type:'geojson',data});map.addLayer({id:id+'-fill',source:id,type:'fill',paint:{'fill-color':'#1a8079','fill-opacity':.28}});map.addLayer({id:id+'-line',source:id,type:'line',paint:{'line-color':'#125a55','line-width':3}});}};
   const ensure=()=>{if(!map.isStyleLoaded())return;if(!map.getSource(id))render();const source=map.getSource(id) as GeoJSONSource|undefined;const data=source?.serialize().data;if(source?.loaded()&&typeof data==='object'&&data.type==='FeatureCollection'&&data.features.length===1&&data.features[0].id===overlayArea.id&&data.features[0].properties?.revision===overlayArea.revision&&map.getLayer(id+'-fill')&&map.getLayer(id+'-line'))setOverlayStatus('Saved area shown · revision '+overlayArea.revision+'.');};
   render();map.on('style.load',render);map.on('load',render);map.on('idle',ensure);return()=>{map.off('style.load',render);map.off('load',render);map.off('idle',ensure);if(map.getLayer(id+'-fill'))map.removeLayer(id+'-fill');if(map.getLayer(id+'-line'))map.removeLayer(id+'-line');if(map.getSource(id))map.removeSource(id);};
  },[map,overlayArea]);

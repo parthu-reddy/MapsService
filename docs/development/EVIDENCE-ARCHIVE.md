@@ -19,7 +19,31 @@ layout. `objects/` stores checksummed content once; named evidence files are
 hard links to it, so the directory structure does not duplicate payload storage.
 Small local reports, current canonical manifests, recent runs, active runtime
 inputs and selected prerequisite runs remain on the SSD. Original source uploads
-and active .tools datasets/builds are outside the evidence transfer plan.
+and active .tools datasets/builds remain local.
+
+The subsequent user-authorised cold-build transfer also archives old generated
+payloads under selected `.tools/` run folders. Current canonical proof references,
+actual Docker mounts, open files, serving-config references and the latest owner
+generation are protected. Toolchains, working caches, browser installations,
+current databases and the regional runtime stay on the SSD. Do not replace these
+active directories with external-drive links or move Docker storage. The user
+explicitly requires avoiding rebuilds and application/runtime slowdown.
+
+Cold build files retain their original `.tools/phase/owner/run/file` names in the
+same catalogue/archive. Small local run metadata remains. Before reusing an old
+run, restore its missing compiled files from the archive instead of compiling or
+downloading again. The existing restore command also accepts catalogued cold
+build paths and preserves executable mode, bytes and timestamps:
+
+```sh
+python3 scripts/maintenance/evidence_archive.py restore '.tools/P13/OWNER/RUN/BINARY'
+```
+
+This is explicit retrieval of a historical run, not part of normal application
+startup. Current canonical proof inputs/artifacts remain local; only evidence
+paths have automatic archive resolution in the shared canonical verifier.
+The reviewed cold-build plan and per-file durable transfer receipts are under
+`evidence/maintenance/external-workspace/20261103T120441.693863Z/`.
 
 Phase guide: P01sources; P03foundation; P04ingestion/builds; P06map/assets;
 P07postal; P08areas; P09routing; P10metadata; P11search; P12workflows/terrain;
