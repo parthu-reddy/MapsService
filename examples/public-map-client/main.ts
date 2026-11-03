@@ -1,5 +1,6 @@
-// Standalone consumer: only MapLibre and documented public HTTP URLs. No app API,
-// session, resource loader, generated types or internal application state.
+// Standalone MapLibre consumer; no app imports or internal application state.
+// An optional owned fixture supplies documented private GeoJSON with its own
+// trusted actor setup. It is not an identity/login implementation.
 import {Map as PublicMap,NavigationControl,ScaleControl,AttributionControl} from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
@@ -10,14 +11,46 @@ const status=document.querySelector<HTMLElement>('[aria-label="Map status"]')!;
 const message=document.querySelector<HTMLElement>('[aria-label="Input status"]')!;
 let map:PublicMap|undefined, generation=0, dense=false, abort:AbortController|undefined;
 let view={center:[77.596,12.974] as [number,number],zoom:14,bearing:0,pitch:0};
+const privateControls=document.createElement('section');privateControls.hidden=true;
+privateControls.innerHTML='<button id="private-refresh">Refresh private overlay</button><output aria-label="Private overlay state" id="private-state">Unavailable</output><output aria-label="Rendered private feature IDs" id="private-rendered">[]</output>';
+document.querySelector('aside')!.append(privateControls);
+let privateURL:URL|undefined,privateSequence=0,privateRequest:AbortController|undefined;
+async function refreshPrivate(){
+ if(!privateURL||!map)return;const current=map,token=generation,sequence=++privateSequence;
+ privateRequest?.abort();const request=new AbortController();privateRequest=request;
+ const started=performance.now(),run=crypto.randomUUID(),deadline=setTimeout(()=>request.abort(),6000);
+ $('private-state').textContent='Loading';
+ (current.getSource('private-overlay') as import('maplibre-gl').GeoJSONSource|undefined)?.setData({type:'FeatureCollection',features:[]});$('private-rendered').textContent='[]';
+ try{
+  const response=await fetch(privateURL,{signal:request.signal,credentials:'same-origin',cache:'no-store',redirect:'error'});
+  if(!response.ok||response.headers.get('cache-control')!=='private, no-store')throw Error('Private overlay unavailable');
+  if(!response.body)throw Error('Missing private overlay');
+  const reader=response.body.getReader();let raw='',bytes=0;const decoder=new TextDecoder('utf-8',{fatal:true});
+  try{for(;;){const part=await reader.read();if(part.done)break;bytes+=part.value.byteLength;if(bytes>1<<20)throw Error('Private overlay limit');raw+=decoder.decode(part.value,{stream:true});}raw+=decoder.decode();}catch(error){await reader.cancel();throw error;}finally{reader.releaseLock();}
+  const data=JSON.parse(raw);if(data.type!=='FeatureCollection'||!Array.isArray(data.features)||data.features.length>2000)throw Error('Invalid private overlay');
+  if(token!==generation||sequence!==privateSequence||map!==current||request.signal.aborted)return;
+  const source=current.getSource('private-overlay') as import('maplibre-gl').GeoJSONSource|undefined;
+  if(source)source.setData(data);else{current.addSource('private-overlay',{type:'geojson',data,promoteId:'id'});current.addLayer({id:'private-overlay',type:'fill',source:'private-overlay',paint:{'fill-color':'#bd3268','fill-opacity':.35}});}
+  $('private-state').textContent=JSON.stringify(data.features.map((f:{id:string})=>f.id).sort());
+ }catch{if(token===generation&&sequence===privateSequence){$('private-state').textContent='Unavailable';console.warn(JSON.stringify({operation:'independent_private_overlay',stage:'read',run_id:run,elapsed_ms:performance.now()-started,error_kind:request.signal.aborted?'cancelled_or_deadline':'unavailable_or_invalid'}));}}
+ finally{clearTimeout(deadline);}
+}
+$('private-refresh').onclick=()=>void refreshPrivate();
 function camera(){if(map){const c=map.getCenter();view={center:[c.wrap().lng,c.lat],zoom:map.getZoom(),bearing:map.getBearing(),pitch:map.getPitch()};}}
 function filters(){if(!map)return;for(const id of ['roads','road-labels'])if(map.getLayer(id))map.setLayoutProperty(id,'visibility',$<HTMLInputElement>('roads').checked?'visible':'none');if(map.getLayer('pois'))map.setLayoutProperty('pois','visibility',$<HTMLInputElement>('pois').checked?'visible':'none');}
 async function render(){
- const token=++generation;abort?.abort();const request=new AbortController();abort=request;map?.remove();map=undefined;$('map').replaceChildren();status.textContent='Loading public style…';$('features').textContent='';$('geometry').textContent='';
+ const token=++generation;abort?.abort();privateRequest?.abort();++privateSequence;const request=new AbortController();abort=request;map?.remove();map=undefined;$('map').replaceChildren();status.textContent='Loading public style…';$('features').textContent='';$('geometry').textContent='';$('private-rendered').textContent='[]';$('private-state').textContent='Unavailable';
  const deadline=setTimeout(()=>request.abort(),15000);
  try{
   const response=await fetch(new URL('config.json',location.href),{signal:request.signal,credentials:'omit',redirect:'error'});if(!response.ok)throw Error('Public map configuration unavailable.');
   const config=await response.json();if(token!==generation)return;
+  privateURL=undefined;privateControls.hidden=true;
+  if(config.private_overlay_url!==undefined){
+   const url=new URL(config.private_overlay_url,location.href);
+   if(url.origin!==location.origin||url.pathname!=='/api/v1/areas/overlay/0/0/0'||url.search||url.hash||url.username||url.password)throw Error('Invalid private overlay URL');
+   privateURL=url;privateControls.hidden=false;
+  }
+  document.querySelector('header p:last-child')!.textContent=privateURL?'Self-authored synthetic region with an owned private overlay fixture.':'Self-authored synthetic region. Public data only.';
   const style=new URL(config.styles[$<HTMLSelectElement>('style').value]);
   const tilejson=new URL(dense?config.dense_tilejson:config.tilejson);
   if(style.protocol!=='https:'||tilejson.protocol!=='https:'||style.origin!==tilejson.origin||[style,tilejson].some(u=>u.username||u.password||u.search||u.hash))throw Error('Use trusted public HTTPS URLs.');
@@ -31,12 +64,13 @@ async function render(){
   map=current;current.addControl(new NavigationControl({visualizePitch:true}));current.addControl(new ScaleControl());current.addControl(new AttributionControl({compact:false}));
   let lost=false,failed=false;
   current.on('style.load',filters);
+  if(privateURL)current.once('load',()=>void refreshPrivate());
   current.on('error',()=>{if(token===generation){failed=true;status.textContent='A public map resource failed. Check the connection and retry map.';}});
   current.on('webglcontextlost',()=>{if(token===generation){lost=true;$('features').textContent='';$('geometry').textContent='';status.textContent='Map graphics were interrupted. Retry map to restore this view. Coordinate inputs are preserved.';}});
   current.on('webglcontextrestored',()=>{if(token===generation){lost=false;status.textContent='Restoring public map…';}});
   current.on('movestart',()=>{if(token===generation&&!lost&&!failed){status.textContent='Updating public view…';$('features').textContent='';$('geometry').textContent='';}});
   current.on('moveend',()=>{if(token===generation){camera();$('view').textContent=JSON.stringify(view);}});
-  current.on('idle',()=>{if(token!==generation||lost||failed||!current.isStyleLoaded())return;camera();$('view').textContent=JSON.stringify(view);const visible=current.queryRenderedFeatures(),geometry=visible.map(f=>({id:f.id,layer:f.layer.id,source_layer:f.sourceLayer,properties:f.properties,geometry:f.geometry,screen:f.geometry.type==='Point'?current.project(f.geometry.coordinates as [number,number]):undefined}));$('geometry').textContent=JSON.stringify(geometry);const rows:Record<string,string[]>={};for(const f of visible){const ref=f.properties.feature_ref;if(typeof ref==='string'){const layer=f.sourceLayer??'';(rows[layer]??=[]).push(ref);}}for(const k of Object.keys(rows))rows[k]=[...new Set(rows[k])].sort();$('features').textContent=JSON.stringify(rows,null,2);status.textContent=dense?'Dense map ready.':'Public map ready.';});
+  current.on('idle',()=>{if(token!==generation||lost||failed||!current.isStyleLoaded())return;camera();$('view').textContent=JSON.stringify(view);const rendered=current.queryRenderedFeatures();$('private-rendered').textContent=JSON.stringify([...new Set(rendered.filter(f=>f.layer.id==='private-overlay').map(f=>f.id))].sort());const visible=rendered.filter(f=>f.source==='basemap'),geometry=visible.map(f=>({id:f.id,layer:f.layer.id,source_layer:f.sourceLayer,properties:f.properties,geometry:f.geometry,screen:f.geometry.type==='Point'?current.project(f.geometry.coordinates as [number,number]):undefined}));$('geometry').textContent=JSON.stringify(geometry);const rows:Record<string,string[]>={};for(const f of visible){const ref=f.properties.feature_ref;if(typeof ref==='string'){const layer=f.sourceLayer??'';(rows[layer]??=[]).push(ref);}}for(const k of Object.keys(rows))rows[k]=[...new Set(rows[k])].sort();$('features').textContent=JSON.stringify(rows,null,2);status.textContent=dense?'Dense map ready.':'Public map ready.';});
  }catch{if(token===generation)status.textContent='Map unavailable. WebGL graphics and public HTTPS resources are required. Check browser graphics support or use another supported browser, then retry map. Coordinate inputs are preserved.';}
  finally{clearTimeout(deadline);}
 }

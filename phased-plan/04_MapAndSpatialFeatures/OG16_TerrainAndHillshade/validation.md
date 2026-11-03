@@ -25,7 +25,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t006"></a>
 ### P12-T006 — Terrain hillshade requires admitted DEM
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P12. **Work:** P12-W02, P12-W06. **Coverage:** R03, R05, R27, U10, U13.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T006/manifest.json). **Category:** data_quality. **Stable milestone:** P12. **Work:** P12-W02, P12-W06. **Coverage:** R03, R05, R27, U10, U13.
 
 **Preconditions**
 
@@ -48,7 +48,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t007"></a>
 ### P12-T007 — DEM encoding seams voids and zoom behaviour
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P12. **Work:** P12-W02. **Coverage:** R05, R27, U10, U13.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T007/manifest.json). **Category:** boundary. **Stable milestone:** P12. **Work:** P12-W02. **Coverage:** R05, R27, U10, U13.
 
 **Preconditions**
 

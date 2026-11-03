@@ -119,7 +119,7 @@ func TestNativeDirections(t *testing.T) {
 			w.WriteHeader(503)
 			return
 		}
-		timing, _ := json.Marshal(map[string]any{"elapsed_ms": time.Since(at).Milliseconds(), "status": resp.StatusCode})
+		timing, _ := json.Marshal(map[string]any{"elapsed_ms": float64(time.Since(at)) / float64(time.Millisecond), "status": resp.StatusCode})
 		capture(fmt.Sprintf("%04d-%s.timing.json", n, r.URL.Path[1:]), timing)
 		w.WriteHeader(resp.StatusCode)
 		_, _ = w.Write(raw)
@@ -286,6 +286,32 @@ func TestNativeDirections(t *testing.T) {
 		var out DirectionSet
 		_ = json.Unmarshal(raw, &out)
 		return out
+	}
+	if os.Getenv("MAPS_ROUTE_METADATA_PROFILE") == "owned" {
+		t.Run("NativeRepeatedRouteDenseMetadataProfile", func(t *testing.T) {
+			enrichment.profileRepeatedRoute(t, ctx, func(points []routinggraph.Point) DirectionSet {
+				return request(t, points, "car", 200)
+			}, func() int32 { return sequence.Load() }, func() []json.RawMessage {
+				captureLock.Lock()
+				defer captureLock.Unlock()
+				out := []json.RawMessage{}
+				for _, artifact := range captured {
+					if strings.HasSuffix(artifact.name, ".timing.json") {
+						raw, _ := json.Marshal(map[string]any{"artifact": artifact.name, "timing": json.RawMessage(artifact.data)})
+						out = append(out, raw)
+					}
+				}
+				return out
+			})
+		})
+		data, _ = json.MarshalIndent(rows, "", "  ")
+		if err := os.WriteFile("/results/directions.json", data, 0600); err != nil {
+			t.Fatal(err)
+		}
+		if !t.Failed() {
+			_ = os.WriteFile("/results/ready.json", []byte(`{"ready":true}`), 0600)
+		}
+		return
 	}
 	// An independent authored turn network has a direct path and a legal detour.
 	t.Run("NativeAlternativesAndPathNarratives", func(t *testing.T) {

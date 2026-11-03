@@ -8,6 +8,8 @@ import (
 	"net/http"
 	"os"
 	"time"
+
+	"mapsservice.local/maps/internal/releases"
 )
 
 var transportLog = slog.New(slog.NewJSONHandler(os.Stderr, nil))
@@ -22,7 +24,8 @@ func RequestCorrelation(ctx context.Context) string {
 }
 
 func transportContext(ctx context.Context, w http.ResponseWriter) context.Context {
-	return context.WithValue(ctx, transportCorrelationKey{}, w.Header().Get("X-Request-ID"))
+	id := w.Header().Get("X-Request-ID")
+	return releases.WithReadCorrelation(context.WithValue(ctx, transportCorrelationKey{}, id), id)
 }
 
 // Reuse an enclosing server's response correlation, never a caller header.
@@ -52,4 +55,15 @@ func retentionFailure(ctx context.Context, started time.Time, stage, cause strin
 		}
 	}
 	transportLog.Error("public_release_failure", "operation", "release_retention", "stage", stage, "request_id", id, "duration_seconds", time.Since(started).Seconds(), "error_kind", cause)
+}
+
+func admissionFailure(ctx context.Context, started time.Time, stage, cause string) {
+	id := RequestCorrelation(ctx)
+	if id == "" {
+		var entropy [16]byte
+		if _, err := rand.Read(entropy[:]); err == nil {
+			id = hex.EncodeToString(entropy[:])
+		}
+	}
+	transportLog.Error("public_release_failure", "operation", "release_admission", "stage", stage, "request_id", id, "duration_seconds", time.Since(started).Seconds(), "error_kind", cause)
 }

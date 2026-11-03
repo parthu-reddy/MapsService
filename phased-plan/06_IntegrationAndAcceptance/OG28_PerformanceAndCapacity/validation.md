@@ -97,7 +97,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p14-t003"></a>
 ### P14-T003 — Cold warm and hotspot workloads retain correctness
 
-**Status:** planned / not run. **Category:** performance. **Stable milestone:** P14. **Work:** P14-W02. **Coverage:** R09, R22, U20, U44.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P14/scenarios/P14-T003/manifest.json). **Category:** performance. **Stable milestone:** P14. **Work:** P14-W02. **Coverage:** R09, R22, U20, U44.
 
 **Preconditions**
 
@@ -235,7 +235,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p14-t009"></a>
 ### P14-T009 — Mixed public and private actors test cache isolation under load
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P14. **Work:** P14-W03, P14-W04. **Coverage:** R14, R19, R22, U29, U30, U38, U44, U49.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P14/scenarios/P14-T009/manifest.json). **Category:** security. **Stable milestone:** P14. **Work:** P14-W03, P14-W04. **Coverage:** R14, R19, R22, U29, U30, U38, U44, U49.
 
 **Preconditions**
 
@@ -258,7 +258,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p14-t010"></a>
 ### P14-T010 — Database pool locks and expensive geometry remain bounded
 
-**Status:** planned / not run. **Category:** performance. **Stable milestone:** P14. **Work:** P14-W02, P14-W04. **Coverage:** R13, R22, R23, U24, U25, U44.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P14/scenarios/P14-T010/manifest.json). **Category:** performance. **Stable milestone:** P14. **Work:** P14-W02, P14-W04. **Coverage:** R13, R22, R23, U24, U25, U44.
 
 **Preconditions**
 
@@ -281,7 +281,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p14-t011"></a>
 ### P14-T011 — Optimisation preserves independent geographic assertions
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P14. **Work:** P14-W04. **Coverage:** R08, R09, R13, R16, R18, R19, R22, U16, U18, U25, U32, U37, U38, U44.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P14/scenarios/P14-T011/manifest.json). **Category:** data_quality. **Stable milestone:** P14. **Work:** P14-W04. **Coverage:** R08, R09, R13, R16, R18, R19, R22, U16, U18, U25, U32, U37, U38, U44.
 
 **Preconditions**
 
@@ -304,7 +304,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p14-t012"></a>
 ### P14-T012 — Dense tiles and overzoom have measured payload behaviour
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P14. **Work:** P14-W02, P14-W04, P14-W05. **Coverage:** R04, R22, R34, U06, U11, U44.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P14/scenarios/P14-T012/manifest.json). **Category:** boundary. **Stable milestone:** P14. **Work:** P14-W02, P14-W04, P14-W05. **Coverage:** R04, R22, R34, U06, U11, U44.
 
 **Preconditions**
 
@@ -327,7 +327,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p14-t013"></a>
 ### P14-T013 — Long route with heavy metadata avoids per-edge fan-out
 
-**Status:** planned / not run. **Category:** performance. **Stable milestone:** P14. **Work:** P14-W02, P14-W04. **Coverage:** R16, R19, R22, U32, U38, U44, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P14/scenarios/P14-T013/manifest.json). **Category:** performance. **Stable milestone:** P14. **Work:** P14-W02, P14-W04. **Coverage:** R16, R19, R22, U32, U38, U44, U50.
 
 **Preconditions**
 
@@ -350,7 +350,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p14-t014"></a>
 ### P14-T014 — Browser usable viewport under agreed network CPU profile
 
-**Status:** planned / not run. **Category:** performance. **Stable milestone:** P14. **Work:** P14-W05. **Coverage:** R22, R30, R34, U11, U44.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P14/scenarios/P14-T014/manifest.json). **Category:** performance. **Stable milestone:** P14. **Work:** P14-W05. **Coverage:** R22, R30, R34, U11, U44.
 
 **Preconditions**
 
@@ -378,7 +378,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p14-t016"></a>
 ### P14-T016 — Browser session does not leak layers listeners or GPU memory
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P14. **Work:** P14-W05. **Coverage:** R22, R30, R34, U11, U44.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P14/scenarios/P14-T016/manifest.json). **Category:** recovery. **Stable milestone:** P14. **Work:** P14-W05. **Coverage:** R22, R30, R34, U11, U44.
 
 **Preconditions**
 
@@ -563,7 +563,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p14-t024"></a>
 ### P14-T024 — Client and server proof both match the final release
 
-**Status:** planned / not run. **Category:** performance. **Stable milestone:** P14. **Work:** P14-W05, P14-W06. **Coverage:** R22, R25, U44, U45, U47.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P14/scenarios/P14-T024/manifest.json). **Category:** performance. **Stable milestone:** P14. **Work:** P14-W05, P14-W06. **Coverage:** R22, R25, U44, U45, U47.
 
 **Preconditions**
 

@@ -495,6 +495,10 @@ func TestNativeReleases(t *testing.T) {
 		if current().Manifest != nil {
 			t.Fatal("rejected active not withdrawn")
 		}
+		empty, e := s.AcquireSnapshot(ctx, "", time.Hour)
+		if e != nil || empty.Current.Manifest != nil || empty.Selected.Manifest != nil || empty.Remaining != 0 {
+			t.Fatal("atomic empty publication exposed an admitted context", e)
+		}
 		r = admit(r)
 		if current().Manifest != nil {
 			t.Fatal("readmission resurrected")

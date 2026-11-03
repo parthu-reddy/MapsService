@@ -167,7 +167,7 @@ def main(argv=None):
                GOCACHE=str(ROOT / '.tools/go-cache'), GOPATH=str(ROOT / '.tools/go-path'),
                npm_config_cache=str(ROOT / '.tools/npm-cache'),
                PLAYWRIGHT_BROWSERS_PATH=str(ROOT / '.tools/playwright-browsers'))
-    go = shutil.which('go') or str(ROOT / '.tools/go/go1.27.2-darwin-arm64/go/bin/go')
+    go = shutil.which('go') or str(ROOT / '.tools/go/go1.27.3-darwin-arm64/go/bin/go')
     tasks = commands(args, go)
     report = dict(started_at_utc=now(), selection=vars(args), commands=[], errors=[],
                   kind='development_feedback', acceptance=False, automatic_retries=0,

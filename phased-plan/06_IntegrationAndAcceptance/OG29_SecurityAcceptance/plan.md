@@ -2,7 +2,7 @@
 
 **Java reuse amendment — 27 October 2026:** the [shared identity/gateway integration plan](../../../docs/implementation-plan/15-JAVA-IDENTITY-GATEWAY-REUSE.md) controls authentication and ingress. Reuse Java-owned account/session/gateway capabilities; this owner retains its Maps-specific hosting, security or recovery assertions. New integration evidence is required; historical scoped passes remain historical.
 
-**Type:** work_type. **Scope:** core. **Status:** planned; implementation not started. **Milestones:** P15.
+**Type:** work_type. **Scope:** core. **Status:** in progress for scoped local input-security/body-admission acceptance; final threat/dependency/Java/deployment gates remain open. **Milestones:** P15.
 
 ## Outcome and ownership
 

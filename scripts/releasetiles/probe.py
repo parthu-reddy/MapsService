@@ -61,7 +61,7 @@ def main():
     runtime = ROOT / '.tools/P13/tile-adapter' / stamp
     out.mkdir(parents=True)
     runtime.mkdir(parents=True)
-    go = ROOT / '.tools/go/go1.27.2-darwin-arm64/go/bin/go'
+    go = ROOT / '.tools/go/go1.27.3-darwin-arm64/go/bin/go'
     env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off', GOFLAGS='-mod=readonly',
                GOPATH=str(ROOT / '.tools/go-path'), GOCACHE=str(ROOT / '.tools/go-cache'))
     started = time.monotonic()

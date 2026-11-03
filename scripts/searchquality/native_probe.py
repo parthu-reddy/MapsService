@@ -42,7 +42,7 @@ def main():
     fixture=ROOT/'tests/fixtures/discovery/quality.osm'
     name = 'maps-discovery-'+secrets.token_hex(5)
     env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off', GOFLAGS='-mod=readonly -p=2', GOMAXPROCS='2', GOPATH=str(ROOT/'.tools/go-path'), GOCACHE=str(ROOT/'.tools/go-cache'))
-    go = str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go')
+    go = str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go')
     paths = [Path(__file__), ROOT/'scripts/dev/owned_process.py', ROOT/'scripts/discovery/bbox_oracle.py', ROOT/'scripts/discovery/native.py', ROOT/'scripts/discovery/check-schema.mjs', ROOT/'contracts/openapi/discovery-candidate-v1.json', ROOT/'scripts/searchindex/native.sh', fixture, ROOT/'config/searchindex/candidate-v1.json', ROOT/'tests/fixtures/osm/config.json', ROOT/'go.mod', ROOT/'go.sum']
     paths.extend([*sorted((ROOT/'scripts/searchquality').glob('*.py')), ROOT/'scripts/searchquality/check-schema.mjs', ROOT/'tests/fixtures/discovery/english-corpus.json', ROOT/'tests/testing/test_searchquality.py'])
     for folder in ['internal/discovery', 'internal/searchindex', 'cmd/maps-search-index', 'internal/ingestion', 'internal/postal', 'internal/platform/database', 'internal/platform/httpapi']:

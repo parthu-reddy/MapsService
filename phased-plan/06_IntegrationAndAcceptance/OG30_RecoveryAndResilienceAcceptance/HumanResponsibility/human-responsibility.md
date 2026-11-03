@@ -35,3 +35,10 @@ The earlier pressure receipt is historical. Subsequent current serial native/bro
 ## 30 October 2026 — independent local physical recovery
 
 The agent completed the isolated physical encrypted-backup/PITR/corruption/fallback drill using only owned local databases and ephemeral fixture keys. Native proof: `evidence/acceptance/backup-recovery/20261030T142928.537559Z/native-3/report.json`. This needs no human upload or key. Receipt and technical validation do not admit deployed recovery, real key custody or source/Java serving. The missing staging target blocks only the applicable deployed and full environment variants; it does not block the three original local procedures selected here. Full security-history reconciliation and complete environment/identity recovery remain pending independently. Do not place real backup keys in these resources or documents.
+
+
+## Next-nine combined-contract dependency — 1 November 2026
+
+No new upload, physical device, paid host or production activation is requested. The Java implementation is assigned to the other agent. Supply the actual reviewed versioned principal/scoped-client/current-session contract and isolated combined root/subpath evidence listed in [the detailed Java handoff](../../../../docs/integration/JAVA-CHANGE-REQUIREMENTS.md#next-nine-acceptance-return-requirements--1-november-2026). Required outputs: non-secret source/config/tool hashes, exact commands, audience/key/header/session negatives, expiry/revocation and dependency-denial observations, actual route ownership and proof locations. Never place credentials here.
+
+Maps inspects the returned contract/proof before wiring its Go/TypeScript adapters, then executes original variants in `evidence/acceptance/maps-next-nine/20261101T073038.306428Z/remaining-four.json`. Received historical Java source locations do not count as supplied current contract/proof. This blocks only those four original combined variants; independent Maps verification continues.

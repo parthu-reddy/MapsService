@@ -11,3 +11,13 @@ Provided is separate from validated or admitted.
 
 - [x] Agent-owned local encrypted-backup, WAL/PITR and corruption/fallback resources inspected in `evidence/acceptance/backup-recovery/20261030T142928.537559Z/native-3/report.json`; no human input/upload or credential received. Native receipt is separate from deployment/production admission.
 - [ ] Full deployed backup/key-custody/environment/security recovery: still missing the applicable admitted environment and current authority evidence. Existing `resources/staging-target.md` request stays pending; no duplicate upload is requested.
+
+
+## Next-nine return receipt — 1 November 2026
+
+- [x] Existing Java source ownership and handoff locations received; no duplicate resource request.
+- [ ] Actual reviewed scoped-client/principal/current-session contract: missing in the current Maps handoff.
+- [ ] Isolated combined Java ingress negative/current-authority proof: missing; not inferred from native fixed principals.
+- [ ] Maps verification/admission after receipt: pending, separately from resource receipt.
+
+No credentials belong in these documents; see the detailed handoff for exact outputs and affected original IDs.

@@ -245,6 +245,27 @@ class SourceIntakeTests(unittest.TestCase):
         findings=feasibility_findings(declared_crs=['EPSG:4326'],coordinates=[],coverage_roles=[],dem={'theme':'green'})
         self.assertIn('DEM_UNRESOLVED:vertical_datum',findings);self.assertIn('DEM_UNRESOLVED:nodata_value',findings)
         self.assertIn('DEM_UNRESOLVED:derivative_rights',findings)
+        # Complete, independently documented engineering fixture. No actual
+        # source/admission is manufactured by describing its seven fields.
+        dem={'vertical_datum':'owned arbitrary metre reference; not EGM2008',
+             'resolution_m':30,'nodata_value':-32768,
+             'coverage':{'bounds':[77,12.75,77.25,13],
+                         'uncovered_point':[77.3,13],
+                         'north_first_grid':[[0,-32768],[300,500]]},
+             'derivative_rights':'owned generated fixture, development only',
+             'encoding':'north-first little-endian Float32 point samples',
+             'cost':{'licence':0,'storage_bytes':16,'production_cost':'unrated'}}
+        check=lambda candidate:feasibility_findings(declared_crs=['EPSG:4326'],coordinates=[],coverage_roles=[],dem=candidate)
+        self.assertEqual(check(dem),[])
+        missing={}
+        for field in dem:
+            candidate=copy.deepcopy(dem);candidate[field]=None
+            missing[field]=check(candidate)
+            self.assertEqual(missing[field],['DEM_UNRESOLVED:'+field])
+        self.assertEqual(check({'theme':'green'}),sorted('DEM_UNRESOLVED:'+field for field in dem))
+        self.observe('P01-T015',{'documented_dem':dem,'missing_each_required_field':missing,
+                     'palette_only_findings':findings,'terrain_available_from_palette':False,
+                     'source_admission':'none; documented engineering fixture only'})
 
     def test_16_optional_external_sources_do_not_constrain_editor_fields(self):
         bundle=load_contracts(ROOT)
@@ -261,6 +282,13 @@ class SourceIntakeTests(unittest.TestCase):
     def test_17_unsampled_geography_and_unknown_costs_stay_explicit(self):
         findings=feasibility_findings(declared_crs=['EPSG:4326'],coordinates=[],coverage_roles=[],claimed_strata=['metro','rural','mountain','coast','island'],sampled_strata=['metro','rural','mountain','coast'])
         self.assertIn('UNSAMPLED_STRATUM:island',findings)
+        # A second omitted stratum proves the five-stratum contract is not
+        # hard-coded to the original island-negative fixture.
+        actual_selection=['metro','mountain','coast','island']
+        omitted=feasibility_findings(declared_crs=['EPSG:4326'],coordinates=[],coverage_roles=[],claimed_strata=['metro','rural','mountain','coast','island'],sampled_strata=actual_selection)
+        self.assertEqual(omitted,['UNSAMPLED_STRATUM:rural'])
+        self.assertEqual(feasibility_findings(declared_crs=['EPSG:4326'],coordinates=[],coverage_roles=[],claimed_strata=['metro','rural','mountain','coast','island'],sampled_strata=actual_selection+['rural']),[])
+        self.observe('P01-T017',{'claimed_strata':['metro','rural','mountain','coast','island'],'sampled_strata':actual_selection,'omitted_stratum_findings':omitted,'national_completeness_from_fixture':False})
         manifest,_=self.ingest(spec={**self.spec,'source_effective_at':None})
         self.assertIn('missing source_effective_at',admission_errors(self.root,manifest))
 

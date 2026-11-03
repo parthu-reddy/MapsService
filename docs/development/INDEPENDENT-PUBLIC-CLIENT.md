@@ -23,12 +23,14 @@ Each revision is the exact 64-character identifier emitted by the existing Go
 server. The example is an engineering consumer with explicit standard/density
 fixture controls. It is not a release activation UI. The isolated runner writes
 this file to its own output directory and serves the client on a separate HTTPS
-origin. Runtime credentials are omitted. The fixture HTML sets a harmless HttpOnly
+origin. Public resource requests omit credentials. The fixture HTML sets a harmless HttpOnly
 canary cookie through normal navigation; the tests verify it reaches client
 assets but never accompanies public map requests. Raw owned HTTPS ingress logs
 are the independent header oracle: WebKit hides cookies from browser request
 instrumentation even through the complete-header API. Public CORS does not grant
-private access; no private endpoint is mounted or called by the example.
+private access. By default no private endpoint is mounted or called. The explicit
+owned viewport fixture described below can enable a same-origin private GeoJSON
+read; it supplies no login/session implementation.
 
 The renderer loads the style, TileJSON, MVT, PBF glyphs, font-face files and
 sprites directly through the public contract. Presentation controls preserve
@@ -53,7 +55,7 @@ uploads, source archives and release pointers intact. TLS uses a one-day local
 fixture certificate and an explicit browser certificate exception; trusted
 production ingress is not established by this suite.
 
-Eight tests per browser project cover the independent asset chain and filters,
+The selected tests cover the independent asset chain and filters,
 zoom/native overzoom/controls, empty and invalid coordinate views, exact dense
 membership, delayed viewport work/convergence, resource outage/Retry,
 unsupported WebGL, and native graphics context loss/Retry. Test instrumentation
@@ -71,19 +73,43 @@ All 128 type-qualified references must remain rendered; no feature removal is
 used to obtain a resource pass. The independent HTTP empty MVT check and the
 rendered empty viewport are separate observations.
 
-Local stress has explicit execution ceilings: 30 seconds, 256 requests and 32
-simultaneously outstanding page requests. Raw requestAnimationFrame scheduling
-intervals/p95, cancellation, duration and optional JS heap observations are
-retained for each browser, including initialization samples. These are not GPU
-frame-time measurements. A browser can finish superseded work without reporting
-a cancelled request; its observed cancellation count remains zero in that cell.
-These ceilings bound the automation; they are not the adopted mobile target.
-The original physical mid-tier mobile p95 ≤33 ms and viewport/network workloads
-remain required. Missing memory APIs are reported as unavailable. Software
-rendering/emulation cannot pass physical-device, GPU memory, national capacity,
-source rights/coverage/admission, private overlay or production gates.
+Local viewport measurement has execution ceilings of 30 seconds, 256 requests
+and 32 simultaneously outstanding page requests. It retains eight rapid UI pans,
+all 128 mandatory public references, sparse-map recovery, ten JS heap samples,
+request cancellation/drain and full requestAnimationFrame distributions. Frames
+measure browser scheduling, not GPU render time. Numerical performance reference
+misses remain visible; a completed measurement is not target attainment.
 
-Full P06-W06 and OG27 scenarios remain open until deferred private actors,
-protected overlays, source/release integration and actual device workloads pass.
-Their original assertions and scenario statuses must be preserved. No whole-unit
-lessons file is due for this public slice.
+For the original P06-T033 two-actor procedure, compose the existing owned native
+PostGIS overlay fixture with this independent client:
+
+```sh
+python3 scripts/areasaved/probe.py --private-overlays --independent-viewport \
+  --archive-report evidence/P06/archive-runs/20261102T105251.030234Z/build-a/report.json \
+  --project chromium-desktop --project chromium-android-emulated
+# Repeat with --base /maps-service/ for the distinct hosting-path variant.
+```
+
+The private fixture supplies trusted actors A/B at setup and actual current Go/
+PostGIS authority for overlay reads. Actor setup is not authentication evidence.
+The example imports no application code. Its optional same-origin configuration
+accepts only `/api/v1/areas/overlay/0/0/0`, bounds bytes/features/deadlines, requires
+actual native `private, no-store` headers, clears stale content on refresh, and
+promotes the full resource-ID property for rendered identity. It exposes only
+rendered private IDs in its fixture readout, excluding private geometry from the
+public diagnostic readout. The fixture proxy is enabled only with an explicit
+loopback origin; public resource requests still omit all credentials.
+
+The two adopted Chromium profiles record 10 Mbps download, 2 Mbps upload, 80 ms
+latency and 4x CPU slowdown from `config/contracts/workloads.v1.json`. Each of the
+ten memory samples retains JS heap/DOM observations and RSS for renderer/GPU
+processes belonging to that owned browser, using CDP process IDs and PID-scoped
+host observations. RSS is not physical GPU VRAM. No standalone memory SLO is
+invented: raw distributions and peaks are reported. The 33 ms frame reference
+is compared explicitly without changing the target. Physical-device variants
+are outside active acceptance under amendment16.
+
+Full P06-W06 and OG27 completion still requires its other original/participating
+procedures and applicable protected deployment/source/release gates. Isolated
+fixture actors do not close Java identity integration. No whole-unit lessons
+file is due until whole-unit acceptance completes.

@@ -23,6 +23,7 @@ def sha(path):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--performance',action='store_true',help='three additional owned native load/tuning/freshness diagnostics; no rated/Java claim')
     parser.add_argument('--native-bridge',type=Path)
     parser.add_argument('--archive-report',type=Path,help='Explicit hash-checked existing archive passed to the owned browser fixture')
     parser.add_argument('--closed-loop',action='store_true',help='isolated self-authored single closed-edge browser variant; not native geometry proof')
@@ -64,7 +65,7 @@ def main():
                GOPATH=str(ROOT/'.tools/go-path'), GOCACHE=str(ROOT/'.tools/go-cache'),
                CGO_ENABLED='0', GOOS='linux', GOARCH='arm64', GOMAXPROCS='2', GOFLAGS='-mod=readonly -p=2')
     env['MAPS_ROAD_CLOSED_EDGE']='owned' if args.closed_loop else ''
-    go = str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go')
+    go = str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go')
     commands, errors = [], []
     started = client_started = recovery_started = False
     recovery = client+'-recovery'
@@ -188,15 +189,16 @@ def main():
         report['client_image_pin']=client_image
         client_started=True
         bridge_mount=(['--env','MAPS_NATIVE_ROAD_RESULTS=/native-road','--mount','type=bind,src='+str(bridge)+',dst=/native-road,readonly'] if bridge else [])
-        results_mount=['--env','MAPS_ROAD_CROSSING_RESULTS=/results','--mount','type=bind,src='+str(results)+',dst=/results']
+        results_mount=(['--env','MAPS_NINE_PERFORMANCE=owned'] if args.performance else [])+['--env','MAPS_ROAD_CROSSING_RESULTS=/results','--mount','type=bind,src='+str(results)+',dst=/results']
         browser_mount=(['--publish',f'127.0.0.1:{browser_port}:8080','--env','MAPS_ROAD_SELECTION_HOLD=owned','--env','MAPS_ROAD_SELECTION_RESULTS=/results'] if args.browser else [])
         if args.closed_loop:browser_mount += ['--env','MAPS_ROAD_SELECTION_CLOSED=owned']
-        _,code=call('native-integration',['docker','run',*bridge_mount,*browser_mount,*results_mount,'--name',client,'--label',label,'--network',project+'_data','--platform','linux/arm64','--memory','256m','--cpus','1','--pids-limit','96','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--env','MAPS_DATABASE_FIXTURE=owned-disposable','--mount','type=bind,src='+str(runtime/'roads.test')+',dst=/roads.test,readonly','--mount','type=bind,src='+str(runtime/'maps-db')+',dst=/maps-db,readonly','--mount','type=bind,src='+str(private)+',dst=/secrets,readonly',client_image,'/bin/sh','-c','/roads.test -test.v -test.run ^TestNativeRoads$ -test.timeout '+('1250s' if args.browser else '125s')],required=False,timeout=1350 if args.browser else 385)
+        _,code=call('native-integration',['docker','run',*bridge_mount,*browser_mount,*results_mount,'--name',client,'--label',label,'--network',project+'_data','--platform','linux/arm64','--memory','256m','--cpus','1','--pids-limit','96','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--env','MAPS_DATABASE_FIXTURE=owned-disposable','--mount','type=bind,src='+str(runtime/'roads.test')+',dst=/roads.test,readonly','--mount','type=bind,src='+str(runtime/'maps-db')+',dst=/maps-db,readonly','--mount','type=bind,src='+str(private)+',dst=/secrets,readonly',client_image,'/bin/sh','-c','/roads.test -test.v -test.run ^TestNativeRoads$ -test.timeout '+('1250s' if args.browser else '215s' if args.performance else '125s')],required=False,timeout=1350 if args.browser else 385)
         call('client-bounds-and-exit',['docker','inspect','--format','{{json .State}} memory={{.HostConfig.Memory}} cpus={{.HostConfig.NanoCpus}} pids={{.HostConfig.PidsLimit}}',client],required=False)
         if code:
             raise RuntimeError('Native integration failed; first attempt retained')
         expected=['CanonicalSelectionIdentityAndAtomicAudit','ConcurrentRetriesBodyActorAndOperationScopes','ScopeMatchingDirectionPointAndRepeatedPaths','CurrentAuthorityGrantsRevocationAndReplay','PreconditionsConcurrentEditsAndImmutableHistory','GraphSwitchAndReviewRequiredHistoricalSelection','ImmutableSQLDomainAndPublicationIsolation','RollbackCancellationOutboxAndRecovery','DurableSeedAndPoolRelease','EnrichmentPublicationConflictProvenanceAndBatchPagination','EnrichmentWithdrawalCorrectionAndCurrentPublisher','EnrichmentCancellationRecoveryAndSQLDomainIsolation','EnrichmentLongPathMeasuredBudgetAndExplicitContinuation','EnrichmentHTTPCurrentPublicationAfterPinnedPathBarrier','EnrichmentExactPartialPointDirectionAndDisagreement','CorrectionReviewedGraph_split','CorrectionReviewedGraph_merge','CorrectionReviewedGraph_deleted','CorrectionReviewedGraph_realigned','CorrectionReviewedGraph_reused','CorrectionTransferIdempotencyAuthorityAndMalformed','CorrectionReviewConcurrencyRollbackCancellationAndSQLIsolation','CorrectionEnrichmentRechecksHeadBeforeProjection']
         expected.extend(['SelectionHTTPAuthorityPinsExactScopeAndStrictWire','RoutingTemplatesOwnershipAdmissionAndRecovery','CorrectionTemplateTransferAndAdmission'])
+        if args.performance:expected.extend(['MixedActorConcurrencyRevocationAndDensePool','BeforeAfterIndexPreservesIndependentOracles','FreshnessActualScheduledSuccessFailure'])
         if args.browser:expected.append('RenderedNativeRoadSelectionFixture')
         if bridge: expected.extend(['NativeCurvedCatalogPersistenceAndExactPathMatch','NativeCurvedBindingCorrectionAndRecovery'])
         if bridge and (bridge/'breadth.json').is_file(): expected.append('NativeBreadthCatalogPersistenceAndExactPathMatch')

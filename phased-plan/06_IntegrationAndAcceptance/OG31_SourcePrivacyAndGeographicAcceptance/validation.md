@@ -34,7 +34,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p15-t022"></a>
 ### P15-T022 — Source rights geographic and attribution acceptance
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P15. **Work:** P15-W04. **Coverage:** R02, R03, R05, R27, U01, U02, U06, U10, U12, U14.
+**Status:** passed within the declared source/operator review; [reviewed evidence](../../../evidence/P15/scenarios/P15-T022/manifest.json). **Category:** data_quality. **Stable milestone:** P15. **Work:** P15-W04. **Coverage:** R02, R03, R05, R27, U01, U02, U06, U10, U12, U14.
 
 **Preconditions**
 
@@ -128,7 +128,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="xc-t015"></a>
 ### XC-T015 — Geocoder country hint versus official product coverage
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P15. **Work:** P11-W03, P11-W04, P15-W04. **Coverage:** R02, R28, R35, U02.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P15/scenarios/XC-T015/manifest.json). **Category:** data_quality. **Stable milestone:** P15. **Work:** P11-W03, P11-W04, P15-W04. **Coverage:** R02, R28, R35, U02.
 
 **Preconditions**
 
@@ -178,7 +178,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="xc-t017"></a>
 ### XC-T017 — Elevation void mistaken for zero or bridge road grade
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P15. **Work:** P12-W02, P12-W03, P15-W04. **Coverage:** R05, R21, U13, U51.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P15/scenarios/XC-T017/manifest.json). **Category:** data_quality. **Stable milestone:** P15. **Work:** P12-W02, P12-W03, P15-W04. **Coverage:** R05, R21, U13, U51.
 
 **Preconditions**
 

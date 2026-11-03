@@ -5,7 +5,7 @@ import argparse, datetime as dt, json, os, re, secrets, shutil, signal, subproce
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNTIME = ROOT / '.tools/work-dashboard'
-GO = ROOT / '.tools/go/go1.27.2-darwin-arm64/go/bin/go'
+GO = ROOT / '.tools/go/go1.27.3-darwin-arm64/go/bin/go'
 sys.path.insert(0, str(ROOT / 'scripts/dev'))
 from owned_process import run as owned_run, install_cancellation
 sys.path.insert(0, str(ROOT / 'scripts/implementation'))

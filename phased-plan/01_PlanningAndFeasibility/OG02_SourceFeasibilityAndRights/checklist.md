@@ -52,11 +52,11 @@ parked by user. See [the findings](HumanResponsibility/directory-metadata-review
 - [x] `P01-T010` — Tokens and access URLs stay out of committed manifests; execute all variants.
 - [x] `P01-T011` — Directory offices are not equated with PIN polygons; execute all variants.
 - [x] `P01-T012` — Mixed CRS and reversed coordinates remain feasibility findings; execute all variants.
-- [ ] `P01-T013` — Coverage product and political display roles are independent; execute all variants.
+- [x] `P01-T013` — Coverage product and political display roles are independent; execute all variants.
 - [x] `P01-T014` — OSM extract requires complete dependencies; execute all variants.
-- [ ] `P01-T015` — DEM feasibility distinguishes colour theme from terrain; execute all variants.
+- [x] `P01-T015` — DEM feasibility distinguishes colour theme from terrain; execute all variants.
 - [x] `P01-T016` — Optional metadata source never restricts editor fields to construction; execute all variants.
-- [ ] `P01-T017` — Feasibility dossier reconciles source age and representative geography; execute all variants.
+- [x] `P01-T017` — Feasibility dossier reconciles source age and representative geography; execute all variants.
 - [x] `P01-T018` — Source admission requires four independent gates; execute all variants.
 
 ## Participating scenarios
@@ -111,3 +111,22 @@ Six Downloads counterparts match supplied bytes and retain WhereFroms. Directory
 - [x] Supplied Department of Posts metadata PDF, directory data.gov.in resource identity and human Kaggle origin rechecked; exact distributor version-1 bytes match the preserved upload.
 - [x] Human receipt records corrected so supplied publisher/origin information is not requested again; source selection/original uploads preserved.
 - [ ] Remaining applicability/date/datum/quality and reviewer admission stay open separately; broader coverage/political review remains deferred.
+
+
+## 3 November2026 — approved original political/operator reviews completed
+
+Direct user reply **Approve internal references and blocked-launch review** is
+retained with exact proposal/review/product hashes in OG02/OG31 resources and
+`evidence/acceptance/source-rights/20261102T233645.795471Z/approved/20261103T000645.569427Z/operator-decision.json`. Original **P01-T013 and P15-T022 passed**;
+canonical receipts retain every original precondition/step/assertion. Delta+2:
+404/507scoped,65/168delivery,39Maps remaining. The nine-target batch stays
+unfinished at7passed/2missing-input originals.
+
+P01-T013 uses approved actual official internal political references and the
+separate smaller approved local search footprint. Display, service admission,
+completeness and national network reachability remain independent. P15-T022 uses
+its explicitly allowed blocked-launch branch: eight actual products/terms/dates/
+geography/publication obligations are reviewed and every unresolved source/rights/
+quality/operator requirement visibly blocks production. General gates, parent work
+packages/dependencies and whole units remain unfinished; no political map runtime
+integration, redistribution or commercial permission is inferred.

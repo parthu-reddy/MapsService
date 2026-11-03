@@ -23,6 +23,7 @@ import (
 var ErrConfiguration = errors.New("INVALID_PUBLIC_STARTUP_CONFIGURATION")
 
 type Config struct {
+	DatabasePoolConnections int `json:"database_pool_connections,omitempty"`
 	// Up to three complete previous bundles; private host fields must match the
 	// current host. Nested retention and browser-supplied bundle selection refuse.
 	Retained             map[string]Config   `json:"retained,omitempty"`
@@ -151,13 +152,23 @@ func decode(raw []byte) (Config, error) {
 	return c, nil
 }
 
+func (c Config) databaseConnections() int32 {
+	if c.DatabasePoolConnections == 0 {
+		return 4
+	}
+	return int32(c.DatabasePoolConnections)
+}
+
 func (c Config) validate() error {
+	if c.DatabasePoolConnections < 0 || c.DatabasePoolConnections > 8 || (c.Regional != nil || c.Country != nil) && c.DatabasePoolConnections != 0 {
+		return ErrConfiguration
+	}
 	if len(c.Retained) >= releasepool.MaxSets {
 		return ErrConfiguration
 	}
 	for hash, previous := range c.Retained {
 		decoded, err := hex.DecodeString(hash)
-		if err != nil || len(decoded) != 32 || strings.ToLower(hash) != hash || previous.Retained != nil || previous.Mode != "engineering" || previous.DatabaseFile != c.DatabaseFile || previous.CursorKeyFile != c.CursorKeyFile || previous.PublicURL != c.PublicURL || previous.Listen != c.Listen || previous.WebDirectory != c.WebDirectory || previous.validate() != nil {
+		if err != nil || len(decoded) != 32 || strings.ToLower(hash) != hash || previous.Retained != nil || previous.Mode != "engineering" || previous.DatabaseFile != c.DatabaseFile || previous.databaseConnections() != c.databaseConnections() || previous.CursorKeyFile != c.CursorKeyFile || previous.PublicURL != c.PublicURL || previous.Listen != c.Listen || previous.WebDirectory != c.WebDirectory || previous.validate() != nil {
 			return ErrConfiguration
 		}
 	}

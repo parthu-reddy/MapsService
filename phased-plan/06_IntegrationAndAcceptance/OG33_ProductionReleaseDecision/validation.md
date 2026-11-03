@@ -1,6 +1,6 @@
 # OG33 — Detailed validation
 
-**Execution status:** not run. All outcomes are expected future assertions.
+**Execution status:** P15-T027 passes its expressly permitted blocked-launch review; P15-T028 passes its declared local canary/rollback procedure. Full work-package/staging/production acceptance remains open.
 
 ## Shared fixture and evidence requirements
 
@@ -24,7 +24,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p15-t027"></a>
 ### P15-T027 — Staging readiness and production canary remain distinct
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P15. **Work:** P15-W06. **Coverage:** R23, R24, R25, U45, U46, U47.
+**Status:** passed in the original absent-authority blocked-launch review branch; [reviewed evidence](../../../evidence/P15/scenarios/P15-T027/manifest.json). **Category:** data_quality. **Stable milestone:** P15. **Work:** P15-W06. **Coverage:** R23, R24, R25, U45, U46, U47.
 
 **Preconditions**
 
@@ -47,7 +47,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p15-t028"></a>
 ### P15-T028 — Canary detects ACL correctness and rollback beyond latency
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P15. **Work:** P15-W06. **Coverage:** R14, R19, R23, R24, R32, U30, U38, U45, U48.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P15/scenarios/P15-T028/manifest.json). **Category:** recovery. **Stable milestone:** P15. **Work:** P15-W06. **Coverage:** R14, R19, R23, R24, R32, U30, U38, U45, U48.
 
 **Preconditions**
 

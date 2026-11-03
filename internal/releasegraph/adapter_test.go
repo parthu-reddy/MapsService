@@ -475,3 +475,144 @@ func (r diagnosticRegistry) Lookup(ctx context.Context, hash string) (releases.S
 	}
 	return releases.Snapshot(r), ctx.Err()
 }
+
+// Keep a queued request behind the full public calculation plus final proof.
+// Cancellation/close must prevent its handler from running or publishing bytes.
+func TestQueuedOrdinaryRequestCannotOutliveCancellationOrClose(t *testing.T) {
+	for _, variant := range []string{"cancel", "close"} {
+		t.Run(variant, func(t *testing.T) {
+			cfg, _ := fixture(t)
+			owner := cfg.Handler
+			entered, release := make(chan struct{}), make(chan struct{})
+			var calls atomic.Int32
+			cfg.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.URL.Path == "/api/v1/routes/directions" {
+					if calls.Add(1) == 1 {
+						close(entered)
+						<-release
+					}
+				}
+				owner.ServeHTTP(w, r)
+			})
+			a, e := New(context.Background(), cfg)
+			if e != nil {
+				t.Fatal(e)
+			}
+			backend := a.Backend()
+			first := httptest.NewRecorder()
+			firstDone := make(chan struct{})
+			go func() {
+				defer close(firstDone)
+				backend.Handler.ServeHTTP(first, httptest.NewRequest("POST", "/directions", nil))
+			}()
+			<-entered
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			second := httptest.NewRecorder()
+			secondDone := make(chan struct{})
+			go func() {
+				defer close(secondDone)
+				backend.Handler.ServeHTTP(second, httptest.NewRequest("POST", "/directions", nil).WithContext(ctx))
+			}()
+			until := time.Now().Add(time.Second)
+			for len(a.ordinary.admitted) != 2 && time.Now().Before(until) {
+				time.Sleep(time.Millisecond)
+			}
+			if len(a.ordinary.admitted) != 2 {
+				t.Fatal("request did not wait at ordinary boundary")
+			}
+			if variant == "cancel" {
+				cancel()
+				<-secondDone
+				close(release)
+			} else {
+				backend.Close()
+				close(release)
+				<-secondDone
+			}
+			<-firstDone
+			if second.Code != 503 || second.Body.Len() != 0 || calls.Load() != 1 {
+				t.Fatal("queued stale/extra execution", second.Code, second.Body.String(), calls.Load())
+			}
+			if variant == "cancel" && first.Code != 200 {
+				t.Fatal("independent first request changed", first.Code)
+			}
+			if variant == "close" && (first.Code != 503 || first.Body.Len() != 0) {
+				t.Fatal("closed active response escaped", first.Code)
+			}
+		})
+	}
+}
+
+// Distinct normal-arrival contract: a sole waiter must survive short scheduler
+// jitter, while a third request is still shed without executing the handler.
+func TestOrdinaryWaitersSurviveBoundedArrivalJitter(t *testing.T) {
+	cfg, _ := fixture(t)
+	owner := cfg.Handler
+	entered, release := make(chan struct{}), make(chan struct{})
+	var calls atomic.Int32
+	cfg.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/v1/routes/directions" && calls.Add(1) == 1 {
+			close(entered)
+			<-release
+		}
+		owner.ServeHTTP(w, r)
+	})
+	a, err := New(context.Background(), cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	backend := a.Backend()
+	outputs := make([]*httptest.ResponseRecorder, 5)
+	done := make([]chan struct{}, 5)
+	released := false
+	for i := range outputs {
+		outputs[i] = httptest.NewRecorder()
+		done[i] = make(chan struct{})
+	}
+	defer func() {
+		if !released {
+			close(release)
+		}
+		for _, d := range done {
+			<-d
+		}
+	}()
+	for i := range outputs {
+		go func(i int) {
+			defer close(done[i])
+			backend.Handler.ServeHTTP(outputs[i], httptest.NewRequest("POST", "/directions", nil))
+		}(i)
+		if i == 0 {
+			<-entered
+		}
+	}
+	until := time.Now().Add(time.Second)
+	for len(a.ordinary.admitted) != 5 && time.Now().Before(until) {
+		time.Sleep(time.Millisecond)
+	}
+	if len(a.ordinary.admitted) != 5 {
+		t.Fatal("bounded four waiters missing")
+	}
+	sixth := httptest.NewRecorder()
+	backend.Handler.ServeHTTP(sixth, httptest.NewRequest("POST", "/directions", nil))
+	if sixth.Code != 429 || calls.Load() != 1 {
+		t.Fatal("overflow expanded native execution", sixth.Code, calls.Load())
+	}
+	select {
+	case <-done[1]:
+		t.Fatal("sub-deadline jitter refused waiter", outputs[1].Code)
+	case <-time.After(300 * time.Millisecond):
+	}
+	close(release)
+	released = true
+	for i, d := range done {
+		<-d
+		if outputs[i].Code != 200 {
+			t.Fatal("bounded queued request lost", i, outputs[i].Code)
+		}
+	}
+	if calls.Load() != 5 {
+		t.Fatal("native operations missing or duplicated", calls.Load())
+	}
+}

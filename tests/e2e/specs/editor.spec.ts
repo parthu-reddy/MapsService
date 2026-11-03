@@ -106,6 +106,6 @@ test('P02-T007 responsive touch-target alternatives work without horizontal over
   const add=page.getByRole('button',{name:'Insert midpoint after vertex'}),remove=page.getByRole('button',{name:'Remove selected vertex'});
   if(isMobile)await add.tap();else await add.click();const inserted=await read(page);expect(inserted.feature.geometry.coordinates[1][0]).toHaveLength(6);
   await page.getByLabel('Vertex',{exact:true}).selectOption({label:'Vertex 2'});if(isMobile)await remove.tap();else await remove.click();expect(withoutRevision(await read(page))).toEqual(withoutRevision(before));
-  const metrics=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,map:document.querySelector('#map')!.getBoundingClientRect().toJSON(),buttons:[...document.querySelectorAll('aside button')].filter(b=>!b.hidden).map(b=>b.getBoundingClientRect().height)}));
+  const metrics=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,map:document.querySelector('#map')!.getBoundingClientRect().toJSON(),buttons:[...document.querySelectorAll('aside button')].filter(b=>!(b as HTMLElement).hidden).map(b=>b.getBoundingClientRect().height)}));
   expect(metrics.document).toBeLessThanOrEqual(metrics.viewport);expect(metrics.map.width).toBeGreaterThanOrEqual(isMobile?300:500);expect(metrics.map.height).toBeGreaterThanOrEqual(280);expect(metrics.buttons.every(h=>h>=44)).toBe(true);
 });

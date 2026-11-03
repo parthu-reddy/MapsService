@@ -2,6 +2,8 @@ package releases
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"time"
@@ -42,19 +44,52 @@ type command struct {
 	Body              *Manifest
 }
 
-func (s Store) resolve(ctx context.Context, tx pgx.Tx, m Manifest) error {
+func (s Store) resolve(ctx context.Context, tx pgx.Tx, m Manifest) (err error) {
+	started := time.Now()
+	stage := "manifest"
+	defer func() {
+		if err == nil {
+			return
+		}
+		cause := "dependency_unavailable"
+		switch {
+		case ctx.Err() != nil:
+			cause = "context_unavailable"
+		case errors.Is(err, ErrGate):
+			cause = "admission_gate"
+		case errors.Is(err, ErrCompatibility):
+			cause = "artifact_incompatible"
+		case errors.Is(err, ErrInput):
+			cause = "invalid_manifest"
+		case errors.Is(err, ErrNativeRetired):
+			cause = "native_retired"
+		}
+		var id [16]byte
+		_, _ = rand.Read(id[:])
+		retirementLog.Error("release_admission_failed", "operation", "release_admission", "stage", stage, "run_id", hex.EncodeToString(id[:]), "duration_seconds", time.Since(started).Seconds(), "error_kind", cause)
+	}()
 	if m.Validate() != nil {
 		return ErrInput
 	}
 	resolved := make(map[string]Artifact, len(m.Components))
-	// Shared row locks hold all checked immutable bytes/admission through commit.
-	// Sorted order is required when independent hosts inspect the same artifacts.
-	for _, kind := range kinds() {
+	// Send the same bounded reads in one protocol batch. Every descriptor,
+	// payload, eligibility bit and synthetic fence is still checked afresh under
+	// the same sorted shared row locks, in this transaction; nothing is cached.
+	order := kinds()
+	batch := &pgx.Batch{}
+	for _, kind := range order {
+		batch.Queue(`SELECT document,payload,payload_sha256,eligible,synthetic FROM platform.release_artifacts WHERE sha256=$1 FOR SHARE`, m.Components[kind].SHA256)
+	}
+	stage = "component_batch"
+	results := tx.SendBatch(ctx, batch)
+	defer results.Close()
+	nativeGraph := ""
+	for _, kind := range order {
 		ref := m.Components[kind]
 		var raw, payload []byte
 		var payloadHash string
 		var eligible, synthetic bool
-		e := tx.QueryRow(ctx, `SELECT document,payload,payload_sha256,eligible,synthetic FROM platform.release_artifacts WHERE sha256=$1 FOR SHARE`, ref.SHA256).Scan(&raw, &payload, &payloadHash, &eligible, &synthetic)
+		e := results.QueryRow().Scan(&raw, &payload, &payloadHash, &eligible, &synthetic)
 		if errors.Is(e, pgx.ErrNoRows) {
 			return ErrGate
 		}
@@ -73,13 +108,7 @@ func (s Store) resolve(ctx context.Context, tx pgx.Tx, m Manifest) error {
 				if nativePayload(payload, &native) != nil {
 					return ErrCompatibility
 				}
-				var retired bool
-				if tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM platform.release_native_retirements WHERE graph_release=$1)`, native.GraphRelease).Scan(&retired) != nil {
-					return access.ErrUnavailable
-				}
-				if retired {
-					return ErrNativeRetired
-				}
+				nativeGraph = native.GraphRelease
 			}
 		}
 		if !eligible || synthetic != s.Engineering {
@@ -87,6 +116,21 @@ func (s Store) resolve(ctx context.Context, tx pgx.Tx, m Manifest) error {
 		}
 		resolved[kind] = a
 	}
+	// Drain/close before using this same connection for native retirement.
+	if results.Close() != nil {
+		return access.ErrUnavailable
+	}
+	if nativeGraph != "" {
+		stage = "native_retirement"
+		var retired bool
+		if tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM platform.release_native_retirements WHERE graph_release=$1)`, nativeGraph).Scan(&retired) != nil {
+			return access.ErrUnavailable
+		}
+		if retired {
+			return ErrNativeRetired
+		}
+	}
+	stage = "compatibility"
 	return Compatible(m, resolved)
 }
 func load(ctx context.Context, tx pgx.Tx, h string, lock bool) (candidate, error) {
@@ -315,7 +359,7 @@ func (s Store) Current(ctx context.Context) (Snapshot, error) {
 		return Snapshot{}, access.ErrUnavailable
 	}
 	defer rollback(tx)
-	if _, e = tx.Exec(ctx, `SET LOCAL lock_timeout='2s'; SET LOCAL statement_timeout='4s'`); e != nil {
+	if _, e = tx.Exec(ctx, `SET LOCAL lock_timeout='2s'; SET LOCAL statement_timeout='4s'; SET LOCAL synchronous_commit=off`); e != nil {
 		return Snapshot{}, access.ErrUnavailable
 	}
 	var out Snapshot

@@ -191,6 +191,38 @@ func TestRejectionLedgerIsBoundedExactAndNeverImplicit(t *testing.T) {
 		t.Fatal("strict mode tolerated dropped geometry")
 	}
 	p.GeometryPolicy = "quarantine"
+	partial := []byte("{\"schema_version\":2,\"feature_ref\":\"osm:way:9002\",\"cause\":\"UNSUPPORTED_DISPLAY_GEOMETRY\",\"rejected_layers\":[\"buildings\"],\"preserved_layers\":[\"boundaries\"]}\n")
+	r.WriteFile("geometry-rejections.ndjson", partial, 0600)
+	if count, hash, e := geometryRejections(r, p); e != nil || count != 1 || hash != sum(partial) {
+		t.Fatal("explicit per-layer omission rejected", count, hash, e)
+	}
+	for _, change := range []struct{ before, after string }{
+		{`"schema_version":2`, `"schema_version":3`},
+		{`"schema_version":2`, `"schema_version":null`},
+		{`["boundaries"]`, `null`},
+		{`["boundaries"]`, `["buildings"]`},
+		{`["boundaries"]`, `["private"]`},
+		{`["buildings"]`, `[]`},
+		{`["buildings"]`, `["roads"]`},
+		{`["buildings"]`, `["water","buildings"]`},
+		{`["buildings"]`, `["buildings","buildings"]`},
+		{`"schema_version":2`, `"schema_version":2,"schema_version":2`},
+	} {
+		r.WriteFile("geometry-rejections.ndjson", []byte(strings.Replace(string(partial), change.before, change.after, 1)), 0600)
+		if _, _, e := geometryRejections(r, p); e == nil {
+			t.Fatal("ambiguous layer evidence accepted", change)
+		}
+	}
+	r.WriteFile("geometry-rejections.ndjson", append(append([]byte{}, partial...), partial...), 0600)
+	if _, _, e := geometryRejections(r, p); e == nil {
+		t.Fatal("duplicate source omission accepted")
+	}
+	p.GeometryPolicy = "reject"
+	r.WriteFile("geometry-rejections.ndjson", partial, 0600)
+	if _, _, e := geometryRejections(r, p); e == nil {
+		t.Fatal("strict mode tolerated partial omission")
+	}
+	p.GeometryPolicy = "quarantine"
 	for _, bad := range [][]byte{[]byte("{\"feature_ref\":\"osm:way:9223372036854775808\",\"cause\":\"UNSUPPORTED_POLYGON_GEOMETRY\"}\n"), []byte("{\"feature_ref\":\"osm:way:1\",\"cause\":\"raw-error-text\"}\n"), []byte(strings.Repeat("x", 1025))} {
 		r.WriteFile("geometry-rejections.ndjson", bad, 0600)
 		if _, _, e := geometryRejections(r, p); e == nil {

@@ -1,3 +1,31 @@
+## Correlated debugging verification — 2 November 2026
+
+- [x] Trusted request correlation and fixed bounded slow/failure phase records; no raw SQL/geometry/credentials/exception text.
+- [x] First generator failure, event-loop/CPU/writer diagnostics and actual CLI output-failure privacy;9actualLinuxmethods and4Go racepackages pass.
+- [x] Fresh14gateCI, actual native release authority/restart proof and current logged runtime diagnostics verified.
+- [ ] P13-T011 original remains unfinished: latest readiness generator arrival250.622ms exceeds250ms. Full baseline/build quota/interference/recovery assertions have not passed; cause unresolved.
+
+## Current original acceptance — 2 November 2026
+
+- [x] Current bounded Go implementation and native/shared/scoped verification retained with every first failure.
+- [x] Generator/Linux-volume raw export verifies SHA256/byte offsets before owned scratch retirement; unexported failures remain recoverable.
+- [ ] P13-T011 remains unfinished: full rated baseline and loaded candidate quota/interference/recovery assertions have not passed. See CURRENT-RUN.json under the rated-build-isolation acceptance checkpoint.
+- [ ] Test-window/host-context clarification pending; root cause unresolved, no extra Java/source prerequisite inferred.
+
+## 2 November checkpoint: rated isolation remains unfinished
+
+Counts remain **396/507 scoped passes; 57/168 delivery procedures complete; 111 unfinished (47 Maps, 61 Java/combined, 3 parked language variants)**. P01-T015, P01-T017 and XC-T007 are complete from this continuation. P13-T011 is still open; no failed load is counted as a pass.
+
+The current Go implementation combines initial publication, retention and selected admission in one fresh locked transaction. It retains all descriptor/payload/admission/native-retirement checks, separate publication/candidate revisions, acknowledged read commits and the unconditional final live Lookup. A queued request performs another fresh Lookup before execution. No result is cached between requests. The real native suite verifies one connection, one initial transaction/descriptor batch for the active set, both batches for a distinct retained set, withdrawal/readmission, corruption, cancellation, commit failure and restart. Four database connections are now explicitly warmed and schema-fenced before readiness; actual four-connection startup logs and the full rated run still need verification.
+
+Execution caps remain four DB connections, 32 active release leases and one active native route. Waiting is bounded to 32 release requests/250 ms and four native routes/500 ms. The generator has 512 bounded pending slots to cover its unchanged two-second deadline at 205 requests/s. All earlier 64-slot policies and failed responses remain retained. Rates, all 412,050 required requests, five windows, absolute latency targets and the 20% interference bound are unchanged.
+
+The exact 53,020-byte graph is copied into an owned read-only Linux volume, with all 12 original hashes checked. Only copy permissions change to readable files/directories; host originals remain unchanged. This reduced observed startup probe times, but did not complete load acceptance. Slow-operation timing identifies DB acquisition pressure; the latest readiness failed before a complete baseline. Do not infer success from a stale progress file.
+
+Fresh current Store-native validation: `evidence/P13/releases-native/20261102T022233.119476Z/report.json`. The four affected race-tested packages pass. Shared CI is running; the next action is to inspect its terminal report, then execute the complete current load procedure. The failed executable-reuse attempt is retained: the Store test stayed identical but maps-db changed, so native verification was rerun. Earlier CI's test-message copy-lock error was corrected with selective vet/atomic/tagged checks; raw failed reports remain failed.
+
+Current implementation/evidence decisions: `evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/implementation-record.json`. Java is untouched. Source admission, actual India/DEM/reference corpora, Java composition, deployment capacity, independent operator and production gates remain open. No unit-completion lessons file is created.
+
 # OG07 — Implementation checklist
 
 **Current scoped acceptance —30October2026:** P13-T026complete on tiny explicitly owned generated graph/runtime copies and disposable registry/user records; see `evidence/P13/scenarios/P13-T026/manifest.json`. Full deployed/country/analysis/external-reader/source/Java/whole-unit/production obligations remain open. Historical entries below retain their dates and narrower scopes.
@@ -213,7 +241,7 @@ Canonical/final status: execution `native_graph_upgrade` /
 - [x] `P13-T005` — Atomic active pointer never exposes partial release; execute all variants.
 - [x] `P13-T006` — Concurrent publisher uses compare-and-swap; execute all variants.
 - [x] `P13-T007` — Malformed changed upstream source remains quarantined; execute all variants.
-- [ ] `P13-T008` — Freshness clocks source acquired and active time differ; execute all variants.
+- [x] `P13-T008` — Freshness clocks source acquired and active time differ; execute all variants.
 - [x] `P13-T009` — Source count and geographic changes require explanation; execute all variants.
 - [x] `P13-T010` — Interrupted build resumes only its inactive staging; execute all variants.
 - [ ] `P13-T011` — Build disk memory and worker limits protect serving; execute all variants.
@@ -477,3 +505,17 @@ Current complete procedure and all89remaining Maps obligations: `evidence/P13/sc
 
 
 Current original-18 reconciliation: Shared current object/outage/index-recovery proof passes; original procedures are owned by OG15/OG30. Exact current Linux arm64 rolling application fixture binary equals the previously executed proof, retaining its 56-table acknowledged user-state and actual restart assertions. Existing retention/journal-clock proof is reused only by exact unchanged compiled product identity; the new corrupt-object drill runs after the original retention drill by default. No P13 whole-unit or production gate is promoted. See [implementation record](implementation.md) and the exact current summary above. Batch remains unfinished; five original passes are recorded once.
+
+
+## P13-T011 local build/serving diagnostic — 1 November 2026
+
+- [x] Reuse exact prepared/native inputs and existing fixture helpers; record coverage/runtime preflight and CP-001/002/005/006/007/009/018/023/033.
+- [x] Verify400current real public reads during healthy/exhausted connected-grid candidate builds; retain native failures/retry, cgroup/disk measurements, unchanged55tables/release and exact cleanup. [Diagnostic review](../../../evidence/acceptance/build-isolation/20261101T110324.734768Z/review-current/report.json).
+- [ ] Original rated browsing/routing and adopted interference bound remain missing. Existing P13-T011 original row stays unchecked; no acceptance pass, source/Java/production or whole-unit completion.
+
+
+## 2 November 2026 — scoped controller correction, acceptance deferred
+
+- [x] Reproduce and correct the builder CPU5/CPU3 post-inspection mismatch; actual command/guard regression and43foundationchecks pass. See `evidence/acceptance/non-java-nine/20261102T072249.346252Z/controller-checks.json` and `foundation-checks.json` in that directory.
+
+P13-T011 is still unfinished: fresh readiness passed, the1800sbaseline failed after365.222s on362.498mslateoffer. No build/exhaustion/recovery pass is claimed. Further long runs are explicitly deferred by the user under amendment17. Java owner integration and combined acceptance remain at the end. Existing unchecked original rows and unit status stay unchanged.

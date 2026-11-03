@@ -889,3 +889,132 @@ User requested continuing and finishing the same13unfinished originals. Read own
 ## Original18 complete procedure review — 30 October 2026
 
 P09-T027 now passes: Complete declared local departure-time boundary under the frozen static-only public contract: actual selected Valhalla3.9.1 conditional through-road fixture with real embedded synthetic Asia/Kolkata timezone, six before/at/after start/end source-derived geometry oracles under UTC/Honolulu engine hosts. Actual first-party HTTPS rejects every supplied explicit/ambiguous/invalid/native time field before native work under three Go timezones, omitted departure stays static and exposes graph/profile/computation UTC context. Exact current owning Linuxarm64 test executable matches the executed proof;90existinglegality/192HTTPS and14CIgates pass. Public time-dependent routing remains unavailable, as original expected assertion permits; no source/India/Java/deployed/production claim. Exact criteria/hash review: `evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T061912.386118Z/reviews/P09-T027.json`; canonical: `evidence/P09/P09-T027/manifest.json`. All first failures remain retained; no unique assertion, public time/capability/source/production gate was weakened. SharedCI14/14: `evidence/P03/ci-runs/20261030T070120.534035Z/report.json`. Current count365/507scoped,26/168deliverycomplete,142unfinished=78Maps+61Java+3language. The original18batch has7complete/11unfinished. CP-001/002/005/006/007/009/016/018/023/029/033/037/040; no whole-unit completion or completion-only lessons file is due.
+
+
+## Resumed source review / actual bounded DEM — 2 November2026
+
+Targets owned here: P09-T030. User explicitly resumed source reviews;
+identity/gateway work and long validation remain deferred. Current source-role
+selection, original data and first failures are retained.
+
+Still unfinished: P09-T030 — At least200independently reviewed actual India legality/coverage cases across the original strata and admitted source/graph context are absent. Existing90synthetic profile cases and sparse country canaries cannot substitute..
+
+Actual source/quality review, exact commands/tool/input/artifact hashes and
+complete criterion reviews: `evidence/planning/next-nine-source/20261102T112700.692927Z/resumed/20261102T130429.659603Z`. CP-001/002/005/006/007/009/012/018/023/033/040/042/043 apply. Existing fixture/oracles were
+extended, not weakened; no alternate postal parse, duplicate upload, national
+build or source-manifest production promotion occurred. Shared14CIgates are an
+exact-current composite:73passingracepackages before the retained120stimeout,
+only unfinishedreleasepool rerun, then four remaininggates.74testpackages and
+20no-default-testpackages accounted. All first failures remain distinct.
+
+Full work-package/unit/dependency/source/operator/identity/production gates stay
+open. Do not create completion-only lessons before full unit acceptance.
+
+
+## 3 November2026 — actual India corpus and tooling inventory
+
+Read the current plan/checklist, source corpus generator and native checker.
+Retained country sample corpus has16profile cases over4simple metro corridors;
+independently reviewed India acceptance cases remain0. The checker explicitly
+accepts4..16public_source_samples, so it is not a200case legality/resource harness.
+Preserve that engineering scope; adapt the proper original-product workload path
+when admitted source/graph, reviewer/source-backed expectations and adopted budget
+inputs exist. Missing inputs are recorded at `evidence/acceptance/source-rights/20261102T233645.795471Z/missing-original-evidence.json`.
+No200case or native/resource pass is claimed. Existing90synthetic legality cases
+and country canaries are reused with their exact limitations; no fresh source
+parse/build or redundant native run. CP-002/006/018/023/033/037 apply. P09-T030 and
+all original short/long/dense/unreachable measurements remain unfinished; the
+separate user-deferred long rated/load/soak stage stays at the end.
+
+
+## 3 November2026 — guarded reviewed-corpus path implemented; originals unfinished
+
+`scripts/national/reviewed_routes.py` now accepts a separate200–400case reviewed
+corpus with exact source/graph/review/reference/budget pins, all6strata,4profiles
+and4workloads. The P00 actual-source admission contract is retained; production
+activation is never required or performed. The legacy4–16canary contract remains
+unchanged. Safe native diagnostics distinguish HTTP400/integer442 from other
+errors, retain timing/error populations and expose engine queue depth as unknown.
+No source/display/whole-path coverage or legal oracle is inferred from way IDs.
+Usage and exact input fields: `docs/testing/REVIEWED-INDIA-ROUTES.md`.
+
+Seven distinct reviewed-input/response/cleanup contract tests and five existing
+routing-QA regressions pass. One real four-profile Chennai source-canary execution
+passes with the existing pinned graph/image, network none, readonly input,
+1CPU/512MiB: native elapsed0.460s, cgroup peak200,937,472bytes; complete host review
+19.98s. Its owned container was removed. Exact native program/data/image/graph
+are reused after host-only diagnostic/cleanup refinements; exact executed host
+bytes are archived and current pure guards verified. Proof: `evidence/acceptance/postal-routing/20261103T002038.928207Z/engineering-review.json`.
+
+Coverage/reuse preflight: existing source/graph identity and16case QA methods were
+read before creating the distinct reviewed-input contract. No graph build/import,
+postal reparse, native/browser suite expansion or deferred long workload occurred.
+Initial test discovery unintentionally included imported18source-intake methods;
+all24passed, then the helper import was made a module to restore the intended
+selection. First selection/tail and corrected runs remain. CP-002/006/018/023/033/
+037 apply. No completion-only lessons file is created.
+
+**P09-T030 remains unfinished.** The planned actual independent corpus/source
+admission is absent; this tool cannot create reviewer judgments or certify full
+first-party coverage/server queues. Missing corpus and attempted legacy promotion
+are refused before native execution. Original workload/hardware/resource gates
+stay explicit. No additional original passed:404/507scoped,65/168delivery,39Maps
+remaining; original nine-target batch remains7passed/2unfinished.
+
+
+## 3 November2026 — eight new agent-created source routing examples verified
+
+User requested a few agent-created examples. `create_source_route_examples.py`
+freezes8new source-derived cases before native execution, using retained original
+way/node/tag excerpts and GeographicLib WGS84 expectations, without reading
+candidate routing results. Four source corridors (Chennai/Delhi/Kolkata/Mumbai)
+cover car/truck/bicycle/pedestrian with reverse-direction and shorter interior
+segments. Native paths retain every expected source way and both endpoints;
+maximum coordinate-relative endpoint discrepancy0.082742m. This is not a ground
+accuracy or current road-law claim; absent source restriction tags do not certify
+real-world access. These are8starter examples, not a200case/full-strata review.
+
+Fresh8case native run passes under readonly/network-none/1CPU/512MiB using the
+existing pinned graph/image; peak459,489,280bytes, native0.454seconds/whole host
+13.996seconds. Owned engine removed. The reusable client now emits safe endpoint
+error distances, so reverse cases cannot pass merely because swapped endpoints
+are both within a coarse50m radius; the source-example review independently
+requires<=2m. Seven current contract tests pass. No new graph/import, repeated
+source parse, browser/long run, Java identity/gateway change or publication.
+
+Resource: `HumanResponsibility/resources/source-derived-route-examples-2026-11-03.json`.
+Evidence `evidence/acceptance/source-reference-math/20261103T005959.348378Z/route-example-review.json` and readable `evidence/acceptance/source-reference-math/20261103T005959.348378Z/RESULTS.md`.
+CP-002/006/018/023/033/037 apply. P09-T030 remains unfinished: expand/review actual
+cases over all original strata/legality/coverage outcomes to at least200 and
+complete admitted-source/product coverage/queue/workload/resource assertions.
+Agent owns case preparation; the user is not required to invent route examples.
+
+
+## Six-stratum source-reference campaign — 3 November 2026
+
+Prepared216distinct short route/profile cases across54original roads in metro,
+rural, mountain, coast, island and border observation windows. Display data
+selected IDs only;333original ways and4633original nodes supplied tags,
+geometry and independent WGS84 expectations before engine execution. Every
+case passed the existing native calculation/way walk; maximum endpoint error
+0.109404mrelative to source coordinates, routep50/p95/p99=1.683/9.934/46.693ms.
+Native peak455696384bytes under512MiB, one CPU/networknone; native2.136s,
+full read-only run31.157s. Owned fixture removed. Source filtering took56.624s
+and peak824016896bytes on the host, distinct from native serving memory.
+
+These are dated-source/default-profile consistency references, not certified
+current road law, source admission, complete India coverage or capacity. All
+cases are short; original long/dense/unreachable workloads, actual source/
+legality/coverage and engine/server queue acceptance remain open. P09-T030
+therefore stays unfinished. The source-only mode cannot become strict reviewed
+acceptance; unchanged legacy16case/shard cap and strict200–400case admitted
+intake stay intact. Nine affected intake guards pass. User examples are not
+required; the agent resource `HumanResponsibility/resources/stratified-source-route-references-2026-11-03.json`
+now points to the exact reference/native review.
+
+First selection had too few80msegments in dense source data. Preserve its code
+and failure. The30mreference selection changes no product requirement; original
+records are now retained before selection so future changes can reuse them.
+ApplicableCP-001/002/005/006/018/033/037/040. Full preflight, source hashes,
+source/native commands/results and failures: `evidence/acceptance/pending-maps/20261103T014753.566120Z`. No long test, graph
+build/import, identity/gateway mutation or new source permission occurred.

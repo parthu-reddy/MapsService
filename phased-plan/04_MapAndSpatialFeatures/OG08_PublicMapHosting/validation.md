@@ -434,7 +434,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t017"></a>
 ### P06-T017 — Terrain and imagery capability state is truthful
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P06. **Work:** P06-W03, P06-W04. **Coverage:** R05, R27, U10, U12, U13.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P06/scenarios/P06-T017/manifest.json). **Category:** negative. **Stable milestone:** P06. **Work:** P06-W03, P06-W04. **Coverage:** R05, R27, U10, U12, U13.
 
 **Preconditions**
 

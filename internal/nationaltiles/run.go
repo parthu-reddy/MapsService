@@ -183,13 +183,42 @@ func geometryRejections(root *os.Root, p Policy) (int, string, error) {
 	scanner := bufio.NewScanner(io.TeeReader(io.LimitReader(f, (32<<20)+1), h))
 	scanner.Buffer(make([]byte, 1024), 1024)
 	count := 0
+	seen := map[string]bool{}
 	for scanner.Scan() {
 		var row struct {
-			Feature string `json:"feature_ref"`
-			Cause   string `json:"cause"`
+			Version   *int     `json:"schema_version"`
+			Feature   string   `json:"feature_ref"`
+			Cause     string   `json:"cause"`
+			Rejected  []string `json:"rejected_layers"`
+			Preserved []string `json:"preserved_layers"`
 		}
-		if decode(scanner.Bytes(), &row) != nil || row.Cause != "UNSUPPORTED_POLYGON_GEOMETRY" || !geometryReference.MatchString(row.Feature) {
+		if decode(scanner.Bytes(), &row) != nil || !geometryReference.MatchString(row.Feature) || seen[row.Feature] {
 			return 0, "", fault("GEOMETRY_REJECTION_REPORT_INVALID")
+		}
+		seen[row.Feature] = true
+		var fields map[string]json.RawMessage
+		if json.Unmarshal(scanner.Bytes(), &fields) != nil {
+			return 0, "", fault("GEOMETRY_REJECTION_REPORT_INVALID")
+		}
+		if row.Version == nil {
+			if len(fields) != 2 || row.Cause != "UNSUPPORTED_POLYGON_GEOMETRY" {
+				return 0, "", fault("GEOMETRY_REJECTION_REPORT_INVALID")
+			}
+		} else {
+			if *row.Version != 2 || len(fields) != 5 || row.Cause != "UNSUPPORTED_DISPLAY_GEOMETRY" || len(row.Rejected) == 0 || row.Preserved == nil {
+				return 0, "", fault("GEOMETRY_REJECTION_REPORT_INVALID")
+			}
+			layers := map[string]bool{}
+			for index, list := range [][]string{row.Rejected, row.Preserved} {
+				previous := ""
+				for _, layer := range list {
+					allowed := layer == "boundaries" || layer == "buildings" || layer == "land" || layer == "pois" || layer == "water" || (index == 1 && (layer == "roads" || layer == "labels"))
+					if !allowed || layer <= previous || layers[layer] {
+						return 0, "", fault("GEOMETRY_REJECTION_REPORT_INVALID")
+					}
+					previous, layers[layer] = layer, true
+				}
+			}
 		}
 		if _, e := strconv.ParseInt(row.Feature[strings.LastIndex(row.Feature, ":")+1:], 10, 64); e != nil {
 			return 0, "", fault("GEOMETRY_REJECTION_REPORT_INVALID")

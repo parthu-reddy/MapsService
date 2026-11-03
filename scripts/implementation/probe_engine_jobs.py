@@ -38,7 +38,7 @@ def main():
     fresh = runtime / 'fresh'; fresh.mkdir()
     faults = runtime / 'faults'; faults.mkdir()
     metrics = out / 'metrics'; metrics.mkdir()
-    go = str(ROOT / '.tools/go/go1.27.2-darwin-arm64/go/bin/go')
+    go = str(ROOT / '.tools/go/go1.27.3-darwin-arm64/go/bin/go')
     env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off', GOFLAGS='-mod=readonly', GOPATH=str(ROOT / '.tools/go-path'), GOCACHE=str(ROOT / '.tools/go-cache'))
     image = json.loads((ROOT / 'config/technology/P02-candidates.json').read_text())['images']['planetiler' if tiles else 'valhalla']['platforms']['linux/arm64']
     release = '00000000-0000-4000-8000-000000000461'

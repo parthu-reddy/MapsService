@@ -45,6 +45,9 @@ func requireOwned(t *testing.T) {
 func TestNativeRoads(t *testing.T) {
 	requireOwned(t)
 	budget := 110 * time.Second
+	if os.Getenv("MAPS_NINE_PERFORMANCE") == "owned" {
+		budget += 90 * time.Second
+	}
 	if os.Getenv("MAPS_ROAD_SELECTION_HOLD") == "owned" {
 		budget = 1200 * time.Second
 	}
@@ -405,6 +408,10 @@ func TestNativeRoads(t *testing.T) {
 		}
 	})
 	runEnrichment(t, ctx, s, admin, pool, a, b)
+	if os.Getenv("MAPS_NINE_PERFORMANCE") == "owned" {
+		runNinePerformance(t, ctx, admin, pool, s, a, b)
+	}
+
 	runCorrections(t, ctx, admin, pool, a, b)
 	runNativeBridgePersistence(t, ctx, admin, pool, a)
 	runSelectionHTTP(t, ctx, admin, pool, a, b, c)

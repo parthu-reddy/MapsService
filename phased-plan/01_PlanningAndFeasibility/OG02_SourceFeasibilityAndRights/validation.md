@@ -332,7 +332,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p01-t013"></a>
 ### P01-T013 — Coverage product and political display roles are independent
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P01. **Work:** P01-W03. **Coverage:** R02, R03, U02, U09.
+**Status:** passed within the declared source/operator review; [reviewed evidence](../../../evidence/P01/scenarios/P01-T013/manifest.json). **Category:** data_quality. **Stable milestone:** P01. **Work:** P01-W03. **Coverage:** R02, R03, U02, U09.
 
 **Preconditions**
 
@@ -380,7 +380,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p01-t015"></a>
 ### P01-T015 — DEM feasibility distinguishes colour theme from terrain
 
-**Status:** planned / not run. **Category:** negative. **Stable milestone:** P01. **Work:** P01-W04. **Coverage:** R03, R05, U10, U13.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P01/scenarios/P01-T015/manifest.json). **Category:** negative. **Stable milestone:** P01. **Work:** P01-W04. **Coverage:** R03, R05, U10, U13.
 
 **Preconditions**
 
@@ -428,7 +428,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p01-t017"></a>
 ### P01-T017 — Feasibility dossier reconciles source age and representative geography
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P01. **Work:** P01-W05. **Coverage:** R02, R03, U02, U14.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P01/scenarios/P01-T017/manifest.json). **Category:** data_quality. **Stable milestone:** P01. **Work:** P01-W05. **Coverage:** R02, R03, U02, U14.
 
 **Preconditions**
 

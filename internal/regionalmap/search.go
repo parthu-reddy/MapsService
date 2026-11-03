@@ -124,7 +124,7 @@ func (s *server) page(ids []string) map[string]any {
 			features = append(features, f)
 		}
 	}
-	return map[string]any{"release": map[string]any{"release_id": SearchID, "index_release": "sha256:" + s.componentHash("search/"), "source_id": "osm-bengaluru-2026-10-18-local-region", "source_sha256": s.m.SourceSHA, "prepared_sha256": s.m.Files["source/features.ndjson"], "coverage_release_id": CoverageID, "source_effective_at": nil, "production_admitted": false}, "features": features, "next_cursor": nil, "exhaustive": false, "interpretation": map[string]any{"confidence": "unassessed", "address_verified": false, "ambiguity": "not_resolved", "coverage_rule": "full_canonical_geometry"}}
+	return map[string]any{"release": map[string]any{"release_id": SearchID, "index_release": "sha256:" + s.componentHash("search/"), "source_id": "osm-bengaluru-2026-10-18-local-region", "source_sha256": s.m.SourceSHA, "prepared_sha256": s.m.Files["source/features.ndjson"], "coverage_release_id": CoverageID, "source_effective_at": s.m.SourceEffectiveAt, "production_admitted": false}, "features": features, "next_cursor": nil, "exhaustive": false, "interpretation": map[string]any{"confidence": "unassessed", "address_verified": false, "ambiguity": "not_resolved", "coverage_rule": "full_canonical_geometry"}}
 }
 func (s *server) search(w http.ResponseWriter, r *http.Request) {
 	if r.Method != "GET" {

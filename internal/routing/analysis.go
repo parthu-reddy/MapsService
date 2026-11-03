@@ -225,6 +225,7 @@ func (s *analysisService) handle(w http.ResponseWriter, r *http.Request, name st
 	failureStarted := time.Now()
 	setStage := func(stage httpapi.DiagnosticStage) { failureStage = &stage; failureStarted = time.Now() }
 	if name == "elevation" {
+		setStage(httpapi.RoutingAnalysisElevation)
 		// The graph pin identifies the caller's immutable path context. No route
 		// ownership or DEM admission is inferred from possession of this hash.
 		if q.GraphRelease != s.profiles.Graph() {

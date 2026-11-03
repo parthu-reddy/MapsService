@@ -22,9 +22,12 @@ import (
 type HTTPConfig struct {
 	PublicURL string
 	Bounds    [4]float64
-	MinZoom   int
-	Check     func(context.Context) error
-	Logger    *slog.Logger
+	// SampleBounds may include the halo outside advertised complete-tile bounds.
+	// It is a trusted source footprint, never supplied by a client request.
+	SampleBounds *[4]float64
+	MinZoom      int
+	Check        func(context.Context) error
+	Logger       *slog.Logger
 }
 
 type Capabilities struct {
@@ -74,6 +77,14 @@ func NewHTTP(source Source, c HTTPConfig) (*HTTPServer, error) {
 	b := c.Bounds
 	if !valid(m) || c.MinZoom < 0 || c.MinZoom > m.MaxZoom || !finite(b[0]) || !finite(b[1]) || !finite(b[2]) || !finite(b[3]) || b[0] < -180 || b[2] > 180 || b[1] < -85.051129 || b[3] > 85.051129 || b[0] >= b[2] || b[1] >= b[3] {
 		return nil, ErrInput
+	}
+	if c.SampleBounds != nil {
+		s := *c.SampleBounds
+		if !finite(s[0]) || !finite(s[1]) || !finite(s[2]) || !finite(s[3]) || s[0] < -180 || s[2] > 180 || s[1] < -85.051129 || s[3] > 85.051129 || s[0] > b[0] || s[1] > b[1] || s[2] < b[2] || s[3] < b[3] {
+			return nil, ErrInput
+		}
+		copyBounds := s
+		c.SampleBounds = &copyBounds
 	}
 	if c.Logger == nil {
 		c.Logger = slog.Default()
@@ -190,7 +201,11 @@ func (h *HTTPServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			fail(503, "queued_admission", "TERRAIN_UNAVAILABLE")
 			return
 		}
-		tile, err := Render(ctx, footprintSource{h.source, h.cfg.Bounds}, h.meta.Release, kind, z, x, y)
+		bounds := h.cfg.Bounds
+		if h.cfg.SampleBounds != nil {
+			bounds = *h.cfg.SampleBounds
+		}
+		tile, err := Render(ctx, footprintSource{h.source, bounds}, h.meta.Release, kind, z, x, y)
 		if err != nil {
 			stage := "render"
 			if errors.Is(err, ErrCancelled) {

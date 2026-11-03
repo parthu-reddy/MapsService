@@ -228,3 +228,5 @@ and [current record](implementation.md).
 - [x]29October: execute only the explicitly approved failed32search work exception, retaining original source/diagnostics and restoring the same seven containers after one Docker restart. No new import or automatic startup.
 
 - [x]29October: add the existing30browser-model methods as a serial sharedCI gate, retain their source/import hashes, and verify all14gates/14foundation methods. This does not dispatch hostedCI or complete whole-unit acceptance.
+
+- [x] Supporting cleanup lookup correction, warm compiler-cache retention and 42 maintenance methods; audited filesystem-only cleanup retains proof/active services. Evidence: `evidence/acceptance/supply-chain/20261101T115457.815110Z/cleanup-lookup/`. No original acceptance status changes.

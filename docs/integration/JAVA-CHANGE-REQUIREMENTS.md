@@ -1,6 +1,8 @@
 # Java changes for Maps integration — detailed handoff to the Java agent
 
-**Current ownership, 30 October 2026:** Java implementation is assigned to another agent. This Maps agent must never modify Java source, configuration, libraries or running services. The detailed numbered handoff below controls; earlier approval language is retained as history.
+**Ownership update — 2 November 2026:** [Identity/gateway-only Java boundary](../implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md). The user explicitly authorises this Maps agent to fix/test unrelated Java map-building code. Earlier blanket Java restrictions and the Java-owner-only disposition of JAVA-COUNTRY-01 are superseded. IdentityService/ApiGateway and shared authentication code/services remain with their owner at the end; source reviews and long validation retain their separate deferrals.
+
+**Current ownership, clarified 2 November 2026:** IdentityService, ApiGateway and their shared authentication/signing code, configuration and services are assigned to the other agent. This Maps agent may modify unrelated Java map-building code and tests. The numbered identity/gateway handoff remains applicable; the earlier blanket Java restriction is superseded.
 
 28 October 2026. **No Java source, configuration or running service has been
 changed by this Maps continuation.** The user will review Java change requests
@@ -34,7 +36,7 @@ proposed integration environment; no live Food Delivery instance is authorized.
 
 The Maps agent can prepare Go/TypeScript adapters, exact source/build inventories
 and isolated test fixtures after the contract is agreed. These do not authorize
-Java edits or production deployment. Source/India, operator/deployment, the full
+identity/gateway Java edits or production deployment. Source/India, operator/deployment, the full
 private version matrix and production acceptance remain open.
 
 Inspected source roots:
@@ -49,12 +51,13 @@ let the user check them; do not implement them in Java.
 
 ## Ownership and delivery instruction — 30 October 2026
 
-The user has assigned Java implementation to **another agent**. This Maps agent
-must never edit Java source/configuration/shared libraries or start, reconfigure
-or change Java services. This file is the implementation handoff. Earlier text
-about asking this Maps agent to implement Java is superseded. Read-only source
-inspection and requirements maintenance are permitted. This does not activate
-shared Food Delivery accounts, production services or deployment.
+The user assigned Java identity/gateway implementation to **another agent**.
+Under the 2 November clarification, this restriction applies to IdentityService,
+ApiGateway and their shared authentication/signing source/configuration/libraries
+and running services. Unrelated Java map-building code and tests are authorised
+for this Maps agent. This file remains the identity/gateway implementation handoff.
+Read-only identity inspection and requirements maintenance are permitted. This
+does not activate shared Food Delivery accounts, production services or deployment.
 
 The Java agent must follow its own repository instructions, inspect current
 source and existing test bodies, and preserve default Food Delivery behavior.
@@ -296,3 +299,55 @@ remaining projection are acceptance counts, not an estimate of Java coding tasks
 Until this package exists, this Maps agent continues independent Go/TypeScript
 and source engineering. It must not implement a substitute Java authority or
 mark the combined procedures passed.
+
+## Next-nine acceptance return requirements — 1 November 2026
+
+The current Maps batch is `maps-next-nine-20261101T073038.306428Z`.
+The independent local search, body-admission, cache/current-grant and outbox
+fixtures are not combined Java acceptance. Four original procedures still need
+this handoff's actual returned trust/composition evidence:
+
+| Original | Required return and subsequent Maps work |
+| --- | --- |
+| P14-T019 | Versioned verified scoped-client identity/authority contract, exact ingress routing for route/matrix/trace/isochrone/export, and current session/key/account failure semantics. Maps then wires the actual trusted adapter and tests all original identity/options/path/connection budget bypass variants. |
+| XC-T022 | Actual root/subpath current-principal composition and actor/revocation proof. Maps then finishes every private map-popup, route-panel, search, export and independent-client projection with the same literal payloads and independent ACL oracles. |
+| P15-T015 | Actual protected ingress/service configuration and contract required to compose multiple owned Maps API/worker processes for concurrent route/read/keyed-write/job termination. The later drill can use bounded local fixtures; no staging purchase or national build is requested. |
+| P15-T021 | Actual identity/session endpoint and approved per-hop deadline/failure/retry semantics, so the original DB/engine/identity partition drill exercises the real transport and never defaults to broad authorisation. |
+
+Return non-secret source/config hashes, versioned contract fields/issuer/audience/
+key roles, exact commands, expected/observed negative results and immutable proof
+locations. Keep keys/tokens/passwords/DSNs out of documents. A signed-header
+example alone is not current-authority proof. No Java work or service operation
+is authorised to this Maps agent. No duplicate source upload, paid provisioning,
+production activation or physical-device work is requested by this batch.
+
+## Read-only Planetiler dependency security return — 1 November 2026
+
+No Java implementation/runtime/library change was made by this Maps agent.
+Pinned Planetiler0.10.2 ARM64 image `sha256:ca32bd564cba1f1a35aee35b786f56375cd48b56016017ee14c9731283d8ddb3`
+now has a full static279package inventory and Grype0.121.0/databasev6.1.10 scan.
+The scan contains49high advisory/package/version tuples, including OpenJDK23.0.2+7,
+Jackson core/databind2.19.2/2.21.2, lz4-java1.8.0, aircompressor2.0.2,
+snappy-java1.1.10.8 and Guava33.5.0-jre, alongside OS packages. These are scanner
+version matches, not demonstrated exploitability. Supply-chain launch stays
+blocked; no waiver or Java upgrade has been applied. The assigned Java agent
+must provide compatible supported runtime/JAR fixes or exact applicability
+proof, immutable candidate hashes/SBOM and affected native tile-build regression
+results. Preserve existing providers and both failed Scout inventories.
+Exact raw matches/fix metadata and full inventories:
+`evidence/acceptance/supply-chain/20261101T115457.815110Z/planetiler-syft/`.
+The complete native/source composite is `completed-inventory/report.json` beside
+it. Final Java IdentityService/ApiGateway SBOM and current trust contract remain
+a separate required return; this static tile-builder inventory does not provide them.
+
+
+## JAVA-COUNTRY-01 — map display omissions, 2 November 2026
+
+This is a separate cartographic Java profile issue, not identity/gateway implementation. The Maps agent performed read-only inspection and retained-data reconciliation only. Current ownership rule still applies: Java implementation remains with the Java owner unless the user explicitly changes that boundary. No Java source/configuration/service or country build is changed.
+
+Exact repair/reproducer/return requirements: [India omission handoff](../../evidence/P04/india-omission-investigation/20261102T080019.585396Z/REPAIR-HANDOFF.md). The current national profile validates filled polygon geometry for boundary-only features before trying line emission, and catches that failure around the entire feature. The1816omissions include1274administrativeboundaries;1264totalomittedfeaturesare administrative/postalboundary-only candidates by current tags. Native line availability and actual recovery remain unverified. Do not promise all1816can be repaired or silently fill incomplete source geometries. The handoff includes three tiny fixtures, legacy whole-feature omission semantics, required versioned partial-layer evidence, regression reuse and exact profile/source hashes. Source admission stays parked; long acceptance and Java scheduling remain governed by amendment17.
+
+
+## JAVA-COUNTRY-01 ownership resolved and implementation verified — 2 November 2026
+
+The user explicitly narrowed the other Java agent's ownership to identity/gateway/shared authentication code and services. JAVA-COUNTRY-01 is therefore implemented by this Maps agent under amendment18. Profile5and Go/JS omission guards pass14tiny-nativevariants and9completearchiveQAchecks; existing country archive is not rebuilt. Current proof: `evidence/P04/india-display-repair/20261102T082046.173078Z/native-report.json`; identity/gateway code/configuration/services remain untouched. The earlier Java-owner-only disposition of this map-profile handoff is historical and superseded; it must not block unrelated Maps procedures.

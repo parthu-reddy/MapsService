@@ -139,3 +139,29 @@ teardown while preserving pre-existing containers.
 Required directions control compilation failures return503 `CONTROL_POLICY_UNAVAILABLE` while retaining operation/stage/correlation diagnostics; they cannot fall back to uncontrolled native pathfinding. The capabilities reason `CONTROL_POLICY_UNSUPPORTED` remains a separate availability value.
 
 27Octoberowned-elevationfixturebudget:5000sampleprofile<=8MiB Goallocations and<=2s inexistingmodeltest; actualHTTP retains2sdeadline/100km/1000vertices/10–10000mspacing. Controlledmid-loopcontextcancellationreturnsno partialprofile. SyntheticD1/D2handleractivation/pinnedrequestsandreverseendpointoracles do notadmitactualDEM or implyproductionterrain.
+
+
+## Bounded actual raster profiles — 2 November2026
+
+`routinganalysis.NewRasterGrid` reuses OG16's hash-verified north-first Float32
+loader and a caller-owned current source-use guard. It returns nearest original
+cells under the existing interpolation:none contract, never bilinear display
+values. Missing coverage and covered voids remain distinct; zero stays a valid
+height. Admission and immutable raster identity are checked before sampling and
+before a complete result escapes. Source/graph/DEM identities, m/ft, ordered
+chainage/endpoints, precision and existing cancellation/sample/byte limits remain.
+The original synthetic Grid is unchanged for its existing fixtures. No product
+route or production DEM is mounted by this constructor.
+
+The approved local Bengaluru original and existing converted grid are retained.
+108actual samples across four forward/reverse m/ft profiles match independently
+read original TIFF cells, with independent spherical chainage checks. Those are
+source-reference checks, not surveyed accuracy or road/bridge-deck evidence.
+Exact source-use decision and command/results: `evidence/planning/next-nine-source/20261102T112700.692927Z/resumed/20261102T130429.659603Z/`.
+
+Terrain serving distinguishes raw sample footprint from advertised fully covered
+coarsest-zoom tiles. `Raster.CoveredTileBounds` reserves the shading halo inside
+the data; `HTTPConfig.SampleBounds` is an optional trusted raw footprint covering
+the advertised bounds. The server copies that configuration and continues
+refusing void/outside samples without partial PNG or invented zero/fill. Existing
+callers without the optional field retain their previous footprint semantics.

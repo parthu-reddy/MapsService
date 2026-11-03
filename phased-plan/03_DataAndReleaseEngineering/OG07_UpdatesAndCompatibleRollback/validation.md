@@ -361,7 +361,7 @@ browser/product/source and all original procedures below remain open.
 <a id="p13-t008"></a>
 ### P13-T008 — Freshness clocks source acquired and active time differ
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P13. **Work:** P13-W02. **Coverage:** R03, R24, R32, U14, U48.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P13/scenarios/P13-T008/manifest.json). **Category:** data_quality. **Stable milestone:** P13. **Work:** P13-W02. **Coverage:** R03, R24, R32, U14, U48.
 
 **Preconditions**
 
@@ -431,6 +431,8 @@ browser/product/source and all original procedures below remain open.
 ### P13-T011 — Build disk memory and worker limits protect serving
 
 **Status:** planned / not run. **Category:** performance. **Stable milestone:** P13. **Work:** P13-W02. **Coverage:** R22, R23, R24, R32, U44, U46, U48.
+
+**Local engineering continuation, 1 November 2026:** actual candidate scratch exhaustion and400native-host map/route reads pass, with all55user tables and active release unchanged. [Diagnostic criteria review](../../../evidence/acceptance/build-isolation/20261101T110324.734768Z/review-current/report.json) explicitly leaves original rated-traffic/adopted-interference assertions unfinished. Full original status above is unchanged; no local diagnostic is promoted to acceptance.
 
 **Preconditions**
 
@@ -1059,3 +1061,8 @@ acceptance remain open. Original procedure text and catalogue bytes are preserve
 
 
 Current original-18 reconciliation: Shared current object/outage/index-recovery proof passes; original procedures are owned by OG15/OG30. Exact current Linux arm64 rolling application fixture binary equals the previously executed proof, retaining its 56-table acknowledged user-state and actual restart assertions. Existing retention/journal-clock proof is reused only by exact unchanged compiled product identity; the new corrupt-object drill runs after the original retention drill by default. No P13 whole-unit or production gate is promoted. See [implementation record](implementation.md) and the exact current summary above. Batch remains unfinished; five original passes are recorded once.
+
+
+## 2 November 2026 — original load failure retained; scheduling amended
+
+P13-T011 remains unfinished. The6150requestreadinesspassed; the fresh full attempt stopped365.222s into baseline after a362.498mslateoffer against250ms. All74761correctbaselineanswers,18cancellationoutcomes,unsentoffer and rawresource/log evidence are retained in `evidence/P13/build-isolation-runs/20261102T073124.268456Z/`. Original build/exhaustion/recovery and complete1800sbaseline remain unexecuted in this attempt. User deferred further long-running validation until the other Maps work is ready, with Java integration/combined acceptance at the end; follow `docs/implementation-plan/17-DEFERRED-LONG-RUNS-AND-JAVA.md`. A controller CPU guard fix and43foundationpasses do not close this procedure. No acceptance status/count change.

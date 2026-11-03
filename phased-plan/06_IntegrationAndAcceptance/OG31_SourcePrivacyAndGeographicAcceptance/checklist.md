@@ -9,7 +9,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 
 **State:** isolated supporting native engineering assertions reviewed; full original work packages and final acceptance remain planned.
 
-- [ ] Read the current folder, contracts, tracker and available completed-predecessor lessons.
+- [x] Read the current folder, contracts, tracker and available completed-predecessor lessons for XC-T017; source/operator/full-unit prerequisites remain open.
 - [ ] Before implementation, resolve the exact original contract/source/permission/environment prerequisites and owned fixtures. Operator-specific source/licence, privacy/publication and geographic acceptance remains unstarted after the original source/corpus/correction prerequisites; bounded engineering source labels are not admission.
 
 ## Work packages
@@ -20,13 +20,13 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 
 ## Primary scenario execution
 
-- [ ] `P15-T022` — Source rights geographic and attribution acceptance; execute all variants.
+- [x] `P15-T022` — Source rights geographic and attribution acceptance; execute all variants.
 - [ ] `P15-T023` — User metadata publication moderation correction and retention; execute all variants.
 - [ ] `P15-T025` — Cross-browser language accessibility final gate; execute all variants.
 - [x] `XC-T006` — Reused edge number points to a different road; execute all variants.
-- [ ] `XC-T015` — Geocoder country hint versus official product coverage; execute all variants.
+- [x] `XC-T015` — Geocoder country hint versus official product coverage; execute all variants.
 - [x] `XC-T016` — Inside matrix endpoints with outside connecting path; execute all variants.
-- [ ] `XC-T017` — Elevation void mistaken for zero or bridge road grade; execute all variants.
+- [x] `XC-T017` — Elevation void mistaken for zero or bridge road grade; execute all variants.
 - [ ] `XC-T026` — Locale change during search editing and style reload; execute all variants.
 - [x] `XC-T027` — Three-metre diagnostic cannot rewrite exact graph; execute all variants.
 - [x] `XC-T028` — Unadmitted extension stays unavailable in core client; execute all variants.
@@ -43,3 +43,22 @@ Coordinate the linked procedures in validation.md with their primary owners. Do 
 - [ ] Preserve failures and record pass/fail/blocked truthfully.
 - [ ] Update implementation progress and source milestone acceptance references.
 - [ ] After actual whole-unit completion, record observed mistakes and improvements.
+
+
+## 3 November2026 — approved original political/operator reviews completed
+
+Direct user reply **Approve internal references and blocked-launch review** is
+retained with exact proposal/review/product hashes in OG02/OG31 resources and
+`evidence/acceptance/source-rights/20261102T233645.795471Z/approved/20261103T000645.569427Z/operator-decision.json`. Original **P01-T013 and P15-T022 passed**;
+canonical receipts retain every original precondition/step/assertion. Delta+2:
+404/507scoped,65/168delivery,39Maps remaining. The nine-target batch stays
+unfinished at7passed/2missing-input originals.
+
+P01-T013 uses approved actual official internal political references and the
+separate smaller approved local search footprint. Display, service admission,
+completeness and national network reachability remain independent. P15-T022 uses
+its explicitly allowed blocked-launch branch: eight actual products/terms/dates/
+geography/publication obligations are reviewed and every unresolved source/rights/
+quality/operator requirement visibly blocks production. General gates, parent work
+packages/dependencies and whole units remain unfinished; no political map runtime
+integration, redistribution or commercial permission is inferred.

@@ -33,7 +33,7 @@ def main():
              GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
     for k in list(env):
         if k.startswith(('MAPS_','COMPOSE_')):env.pop(k)
-    go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go')
+    go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go')
     report=dict(started_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),commands=[],errors=[],
                 scope='Actual Go public postal API over HTTPS and real PostGIS with P04 intake/staging of tiny self-authored sources. Browser journeys use actual postal handler/store with authored synthetic graph, no graph generation/admission/India/production claim.',production_ready=False)
     paths=[Path(__file__),ROOT/'scripts/dev/owned_process.py',ROOT/'scripts/postal/update_contract.py',ROOT/'scripts/mapexperience/probe.py',ROOT/'tests/e2e/serve-workspace.mjs',ROOT/'tests/e2e/postalexplorer.config.ts',*list((ROOT/'tests/e2e/postalexplorer').glob('*.ts')),*[p for p in (ROOT/'apps/web/src').rglob('*') if p.is_file()],ROOT/'Makefile',ROOT/'deploy/Caddyfile.production.example',ROOT/'tools/source_intake.py',ROOT/'contracts/schemas/source-manifest.schema.json',ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json']

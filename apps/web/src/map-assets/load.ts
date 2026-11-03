@@ -9,20 +9,42 @@ async function bounded(response: Response): Promise<ArrayBuffer> {
   const bytes=new Uint8Array(length);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}return bytes.buffer;
 }
 export async function verifyAssets(releaseURL: string, signal: AbortSignal, read?: (url:string, signal:AbortSignal)=>Promise<Response>): Promise<AssetRelease> {
+  const started=performance.now(),runID=crypto.randomUUID();
+  const diagnostic=(stage:string,cause:string)=>console.info(JSON.stringify({operation:'map_asset_verification',stage,run_id:runID,elapsed_ms:Math.max(0,Math.round(performance.now()-started)),cause}));
   const deadline=AbortSignal.any([signal,AbortSignal.timeout(20000)]);
   const index = await (read?read(releaseURL,deadline):fetch(releaseURL,{signal:deadline,credentials:'omit',cache:'reload',redirect:'error'}));
   if (!index.ok) throw Error('Map asset index unavailable. Restore local resources and retry.');
   const release = JSON.parse(new TextDecoder().decode(await bounded(index))) as AssetRelease;
   const base = new URL(release.asset_url);
   if (release.version !== 1 || base.origin !== new URL(releaseURL).origin || !/^[a-f0-9]{64}$/.test(release.revision) || !releaseURL.endsWith('/assets/'+release.revision+'/release.json') || Object.keys(release.files).length !== 17) throw Error('Invalid map asset release.');
-  // Serial reads bound transient memory and stop at the first diagnosed failure.
-  for (const [name, expected] of Object.entries(release.files)) {
-    if (!/^[A-Za-z0-9_@.\/-]+$/.test(name) || name.split('/').some(p => p==='..'||p==='')) throw Error('Invalid map asset path.');
-    const response = await (read?read(base.href+'/'+name,deadline):fetch(base.href+'/'+name,{signal:deadline,credentials:'omit',cache:'reload',redirect:'error'}));
+  const entries=Object.entries(release.files);
+  // Validate the complete index before any resource request. Two workers retain
+  // the per-response 1 MiB bound while avoiding seventeen serial network RTTs.
+  for (const [name] of entries) {
+    if (!/^[A-Za-z0-9_@.\/-]+$/.test(name) || name.split('/').some(p => p==='..'||p==='')) {diagnostic('index_paths','invalid_path');throw Error('Invalid map asset path.');}
+  }
+  const failure=new AbortController(),resourceSignal=AbortSignal.any([deadline,failure.signal]);
+  let next=0,firstFailure:unknown;
+  const worker=async()=>{
+   let stage='resource_transport';
+   try {for(;;){
+    if(resourceSignal.aborted)throw resourceSignal.reason;
+    const index=next++;if(index>=entries.length)return;
+    const [name,expected]=entries[index];
+    stage='resource_transport';
+    const response = await (read?read(base.href+'/'+name,resourceSignal):fetch(base.href+'/'+name,{signal:resourceSignal,credentials:'omit',cache:'reload',redirect:'error'}));
     if (!response.ok) throw Error('Map asset unavailable: '+name+'. Restore local resources and retry.');
+    stage='bounded_body';
     const body = await bounded(response);
+    stage='integrity';
     const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256',body))].map(b=>b.toString(16).padStart(2,'0')).join('');
     if (digest!==expected.sha256 || response.headers.get('content-type')!==expected.content_type) throw Error('Map asset integrity failed: '+name+'. Restore the verified release and retry.');
-  }
+   }}catch(error){if(firstFailure===undefined){firstFailure=error;diagnostic(stage,deadline.aborted?'cancelled_or_deadline':'resource_rejected');}failure.abort();}
+  };
+  // Always settle the peer before returning; a failed release must leave no
+  // background fetch/hash work or partly verified release visible to callers.
+  await Promise.all([worker(),worker()]);
+  if(firstFailure!==undefined)throw firstFailure;
+  if(resourceSignal.aborted)throw resourceSignal.reason;
   return release;
 }

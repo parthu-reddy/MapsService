@@ -1,9 +1,10 @@
 import {PrivateAreas} from './PrivateAreas';
+import {observeMapResources} from './resource-observer';
 import {publicJSON} from './release';
 import type {ReleaseClient} from './release';
 import type {DirectionSet} from './directions';
 import {useEffect,useRef,useState} from 'react';
-import {Map as MapGL,NavigationControl,ScaleControl,AttributionControl,Marker,type MapGeoJSONFeature,type RequestParameters} from 'maplibre-gl';
+import {Map as MapGL,LngLat,NavigationControl,ScaleControl,AttributionControl,Marker,type MapGeoJSONFeature,type RequestParameters} from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {verifyAssets} from '../map-assets/load';
 import {coordinate,DEFAULT_FILTERS,DEFAULT_VIEW,HIGHWAYS,parseView,publicReference,RequestEpoch,validateFilters,viewLink,type Filters,type Theme,type View} from './model';
@@ -101,11 +102,16 @@ export function Workspace({releaseURL,release,countryURL,countryRouting=false,co
     if(isCountry){const response=await fetch(style,{signal:abort.signal,credentials:'omit',redirect:'error'});if(!response.ok)throw Error('India map style unavailable. Retry map.');style=countryStyle(await publicJSON(response,1048576));}
     if(!epoch.current.current(token))return;
     baseRoadFilters.current.clear();
+    // A regional source limits supported centre coordinates. Requiring the
+    // entire viewport to fit its footprint shifts valid edge selections away
+    // from their own source geometry, even when fitBounds requests its centre.
+    const centerBounds=!isCountry&&release?.pin?.synthetic===false?regionalBounds:undefined;
     try{m=new MapGL({container:container.current!,trackResize:true,style,center:[v.lon,v.lat],zoom:v.zoom,bearing:v.bearing,pitch:v.pitch,minZoom:regionalBounds?8:0,maxZoom:22,maxBounds:regionalBounds,maxPitch:60,attributionControl:false,localIdeographFontFamily:false,
+     transformConstrain:centerBounds?(p,z)=>({center:new LngLat(Math.max(centerBounds[0][0],Math.min(centerBounds[1][0],p.lng)),Math.max(centerBounds[0][1],Math.min(centerBounds[1][1],p.lat))),zoom:Math.max(8,Math.min(22,z))}):undefined,
      // MapLibre 6.15's declaration omits Fetch's valid "omit" value. Keep it
      // at runtime so same-origin public maps also send no account cookies.
      transformRequest:raw=>{const elevation=elevationPrefix&&new URL(raw,location.href).href.startsWith(elevationPrefix);const url=new URL(release&&!isCountry&&!elevation?release.resource(raw):raw,location.href);if(url.username||url.password||url.search||url.hash||![tilePrefix,assetPrefix,...(elevationPrefix?[elevationPrefix]:[])].some(prefix=>url.href.startsWith(prefix)))throw Error('Unapproved public map resource.');return {url:url.href,credentials:'omit'} as unknown as RequestParameters;}});}catch{throw Error('Map graphics are unavailable. Search, directions and coordinate forms remain available. Retry map after graphics support returns.');}
-    map.current=m;setPostalMap(m);m.addControl(new NavigationControl({visualizePitch:true}));m.addControl(new ScaleControl({unit:'metric'}));m.addControl(new AttributionControl({compact:false}));
+    observeMapResources(m,'workspace');map.current=m;setPostalMap(m);m.addControl(new NavigationControl({visualizePitch:true}));m.addControl(new ScaleControl({unit:'metric'}));m.addControl(new AttributionControl({compact:false}));
     m.getCanvas().setAttribute('aria-label','Interactive public map');m.getCanvas().setAttribute('aria-describedby','map-keyboard-help');
     const current=m;
     if(isCountry&&fitCountry.current){fitCountry.current=false;current.once('load',()=>{if(epoch.current.current(token))current.fitBounds([[67,5],[99,38]],{padding:35,duration:0});});}

@@ -35,20 +35,20 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 
 - [x] `P14-T001` — Benchmark contract retains original and adopted targets; execute all variants.
 - [x] `P14-T002` — Logical tiles HTTP requests and range reads counted separately; execute all variants.
-- [ ] `P14-T003` — Cold warm and hotspot workloads retain correctness; execute all variants.
+- [x] `P14-T003` — Cold warm and hotspot workloads retain correctness; execute all variants.
 - [ ] `P14-T004` — Original five-hundred-rps mixed smoke; execute all variants.
 - [ ] `P14-T005` — Thirty-minute rated mixed load; execute all variants.
 - [ ] `P14-T006` — Step stress saturation backpressure and recovery; execute all variants.
 - [ ] `P14-T007` — Eight-hour soak detects growth and recurring failures; execute all variants.
 - [x] `P14-T008` — Avoid coordinated omission and hidden dropped iterations; execute all variants.
-- [ ] `P14-T009` — Mixed public and private actors test cache isolation under load; execute all variants.
-- [ ] `P14-T010` — Database pool locks and expensive geometry remain bounded; execute all variants.
-- [ ] `P14-T011` — Optimisation preserves independent geographic assertions; execute all variants.
-- [ ] `P14-T012` — Dense tiles and overzoom have measured payload behaviour; execute all variants.
-- [ ] `P14-T013` — Long route with heavy metadata avoids per-edge fan-out; execute all variants.
-- [ ] `P14-T014` — Browser usable viewport under agreed network CPU profile; execute all variants.
+- [x] `P14-T009` — Mixed public and private actors test cache isolation under load; execute all variants.
+- [x] `P14-T010` — Database pool locks and expensive geometry remain bounded; execute all variants.
+- [x] `P14-T011` — Optimisation preserves independent geographic assertions; execute all variants.
+- [x] `P14-T012` — Dense tiles and overzoom have measured payload behaviour; execute all variants.
+- [x] `P14-T013` — Long route with heavy metadata avoids per-edge fan-out; execute all variants.
+- [x] `P14-T014` — Browser usable viewport under agreed network CPU profile; execute all variants.
 Physical-only `P14-T015` is outside active acceptance by the 27 October user instruction. It is retained in the immutable original catalogue, with separate final device instructions. No passing result is claimed.
-- [ ] `P14-T016` — Browser session does not leak layers listeners or GPU memory; execute all variants.
+- [x] `P14-T016` — Browser session does not leak layers listeners or GPU memory; execute all variants.
 - [ ] `P14-T017` — Cache failure and stampede do not overwhelm database; execute all variants.
 - [ ] `P14-T018` — Builders and ingestion cannot consume serving capacity invisibly; execute all variants.
 - [ ] `P14-T019` — Per-endpoint heavy quotas cannot be bypassed; execute all variants.
@@ -56,7 +56,7 @@ Physical-only `P14-T015` is outside active acceptance by the 27 October user ins
 - [ ] `P14-T021` — Measured capacity and cost envelope is explicit; execute all variants.
 - [x] `P14-T022` — Performance report preserves failures and reproducible inputs; execute all variants.
 - [ ] `P14-T023` — Post-tuning load result cannot reuse old binary/config proof; execute all variants.
-- [ ] `P14-T024` — Client and server proof both match the final release; execute all variants.
+- [x] `P14-T024` — Client and server proof both match the final release; execute all variants.
 
 ## Participating scenarios
 
@@ -74,3 +74,10 @@ Coordinate the linked procedures in validation.md with their primary owners. Do 
 ## Bounded continuation checkpoint — 31 October 2026
 
 - [x] Review P14-T022 original criteria, exact dependencies and existing load/proof coverage; preserve the missing checks and reuse plan in `../../../evidence/acceptance/benchmark-readiness/20261031T051852.970531Z/review.json`. Review only; P14-T022 above stays unchecked.
+
+
+## Delegated production workload — 1 November 2026
+
+- [x] Workload/interference choice supplied by user delegation and recorded in `config/operator/production-workload.v1.json`; target adoption remains distinct from actual capacity.
+- [x] Existing coverage reviewed; distinct policy/boundary tests added, with original mixture, absolute limits, smoke/30minute/8hour gates retained.
+- [ ] Actual admitted-data/current-Java/target-environment load, build isolation, stress/soak and final capacity acceptance remain unfinished.

@@ -7,6 +7,8 @@ import (
 	"encoding/json"
 	"errors"
 	"math"
+
+	"mapsservice.local/maps/internal/terrain"
 )
 
 var ErrDEM = errors.New("DEM_UNAVAILABLE")
@@ -21,13 +23,28 @@ type DEMMetadata struct {
 	Synthetic  bool    `json:"synthetic"`
 }
 
-// Grid is immutable after construction. Only tiny owned synthetic rasters are
-// supported here; actual DEM admission and native raster loading belong to OG16.
+// Grid is immutable after construction. Actual rasters reuse OG16's loader and
+// require a current source-use guard; constructing a grid grants no admission.
 type Grid struct {
 	meta              DEMMetadata
 	west, south, step float64
 	rows, cols        int
 	values            []*float64
+	raster            *terrain.Raster
+	guard             func(context.Context) error
+}
+
+// NewRasterGrid binds a verified raster to its caller-owned source-use fence.
+// The fence is checked before sampling and again before any result escapes.
+func NewRasterGrid(raster *terrain.Raster, guard func(context.Context) error) (*Grid, error) {
+	if raster == nil || guard == nil {
+		return nil, ErrDEM
+	}
+	m := raster.Metadata()
+	if m.Release == "" || m.Synthetic {
+		return nil, ErrDEM
+	}
+	return &Grid{meta: DEMMetadata{Source: m.Source, Date: m.Date, Resolution: m.ResolutionMetres, Datum: m.VerticalDatum, Release: m.Release, Synthetic: false}, raster: raster, guard: guard}, nil
 }
 
 func NewSyntheticGrid(meta DEMMetadata, west, south, step float64, rows, cols int, values []*float64) (*Grid, error) {
@@ -48,10 +65,13 @@ func NewSyntheticGrid(meta DEMMetadata, west, south, step float64, rows, cols in
 	raw, _ := json.Marshal([]any{"synthetic-dem-grid-v1", meta, west, south, step, rows, cols, copyValues})
 	sum := sha256.Sum256(raw)
 	meta.Release = "sha256:" + hex.EncodeToString(sum[:])
-	return &Grid{meta, west, south, step, rows, cols, copyValues}, nil
+	return &Grid{meta: meta, west: west, south: south, step: step, rows: rows, cols: cols, values: copyValues}, nil
 }
 func (g *Grid) Metadata() DEMMetadata {
 	if g == nil {
+		return DEMMetadata{}
+	}
+	if g.raster != nil && g.raster.Metadata().Release != g.meta.Release {
 		return DEMMetadata{}
 	}
 	return g.meta
@@ -151,6 +171,14 @@ func (g *Grid) Profile(ctx context.Context, q ElevationRequest) (ElevationProfil
 	if g == nil {
 		return ElevationProfile{}, ErrDEM
 	}
+	if g.raster != nil {
+		if ctx.Err() != nil {
+			return ElevationProfile{}, ctx.Err()
+		}
+		if g.Metadata().Release == "" || g.guard(ctx) != nil {
+			return ElevationProfile{}, ErrDEM
+		}
+	}
 	if q.DEMRelease != "" && q.DEMRelease != g.meta.Release || q.Spacing < g.meta.Resolution {
 		return ElevationProfile{}, ErrInput
 	}
@@ -182,8 +210,25 @@ func (g *Grid) Profile(ctx context.Context, q ElevationRequest) (ElevationProfil
 			p = q.Geometry[len(q.Geometry)-1]
 		}
 		s := ElevationSample{Position: p, Chainage: d, Status: "outside_dem"}
-		x, y := (p[0]-g.west)/g.step, (p[1]-g.south)/g.step
-		if x >= 0 && y >= 0 && x <= float64(g.cols-1) && y <= float64(g.rows-1) {
+		if g.raster != nil {
+			v, known, inside, err := g.raster.SampleNearest(ctx, p[0], p[1])
+			if err != nil {
+				if ctx.Err() != nil {
+					return ElevationProfile{}, ctx.Err()
+				}
+				return ElevationProfile{}, ErrDEM
+			}
+			if inside {
+				s.Status = "no_data"
+			}
+			if known {
+				if q.Unit == "ft" {
+					v /= 0.3048
+				}
+				s.Elevation = &v
+				s.Status = "sampled_nearest"
+			}
+		} else if x, y := (p[0]-g.west)/g.step, (p[1]-g.south)/g.step; x >= 0 && y >= 0 && x <= float64(g.cols-1) && y <= float64(g.rows-1) {
 			s.Status = "no_data"
 			v := g.values[int(math.Round(y))*g.cols+int(math.Round(x))]
 			if v != nil {
@@ -210,6 +255,12 @@ func (g *Grid) Profile(ctx context.Context, q ElevationRequest) (ElevationProfil
 	if !missing {
 		out.Ascent = &ascent
 		out.Descent = &descent
+	}
+	if ctx.Err() != nil {
+		return ElevationProfile{}, ctx.Err()
+	}
+	if g.raster != nil && (g.guard(ctx) != nil || g.Metadata().Release != g.meta.Release) {
+		return ElevationProfile{}, ErrDEM
 	}
 	raw, _ := json.Marshal([]any{"elevation-profile-v1", q, out})
 	sum := sha256.Sum256(raw)

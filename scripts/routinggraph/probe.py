@@ -10,7 +10,7 @@ def main():
  install_cancellation()
  stamp=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run=ROOT/'evidence/P09/graph-runs'/stamp;runtime=ROOT/'.tools/P09'/stamp
  run.mkdir(parents=True);runtime.mkdir(parents=True);results=run/'results';results.mkdir();prefix='maps-graph-'+secrets.token_hex(5);label='mapsservice.p09.run='+stamp;network=prefix+'-net';owned=[]
- go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
+ go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
  image=json.loads((ROOT/'config/technology/P02-candidates.json').read_text())['images']['valhalla']['platforms']['linux/arm64']
  paths=[Path(__file__),ROOT/'scripts/dev/owned_process.py',ROOT/'go.mod',ROOT/'go.sum',ROOT/'config/technology/P02-candidates.json',ROOT/'tests/fixtures/osm/config.json',ROOT/'experiments/P02/routing/fixtures/network.osm',ROOT/'experiments/P02/requirements-tools-darwin-arm64.lock']
  for folder in ['internal/routinggraph','cmd/maps-graph','internal/ingestion']:

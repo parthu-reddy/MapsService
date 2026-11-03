@@ -1,6 +1,7 @@
 import {test as base,expect,type Page,type Locator} from '@playwright/test';
 import fs from 'node:fs/promises';
 import {PNG} from 'pngjs';
+import {mapPoint,projection} from '../areas/drawing';
 const url=process.env.MAPS_ASSET_CLIENT!,origin=process.env.MAPS_ASSET_ORIGIN!;
 const paths=JSON.parse(await fs.readFile(new URL('../../fixtures/savedroutes/native-directions.json',import.meta.url),'utf8'));
 const recorded=paths.find((p:any)=>p.status===200&&p.request.profile==='car'&&p.request.locations.length===2);
@@ -38,10 +39,46 @@ test('keyboard public selection PIN route validation save export and determinist
  const download=page.waitForEvent('download');await activate(page,dialog.getByRole('button',{name:'Download area JSON',exact:true}));expect((await download).suggestedFilename()).toBe('area.json');await activate(page,dialog.getByRole('button',{name:'Close area studio',exact:true}));await expect(button(page,'Open area studio')).toBeFocused();
 });
 
-test('high DPR viewport orientation resize and style preserve selection and unsaved draft',async({page},info)=>{
- await open(page);const dialog=await importArea(page);await dialog.getByLabel('Area name',{exact:true}).fill('Unsaved rotated draft');const draft=await dialog.getByLabel('Area draft',{exact:true}).textContent();
+test.describe('high DPR touch and layout',()=>{
+test.use({deviceScaleFactor:2,hasTouch:true});
+test('high DPR viewport orientation resize and style preserve selection and unsaved draft',async({page,context,browserName},info)=>{
+ await open(page);await route(page);const routeSummary=await page.getByLabel('Selected route summary',{exact:true}).textContent();
+ const gestures:any[]=[];
+ if(browserName==='chromium'){
+  const cdp=await context.newCDPSession(page),canvas=page.locator('.map-canvas canvas');await canvas.scrollIntoViewIfNeeded();const box=(await canvas.boundingBox())!,x=box.x+box.width/2,y=box.y+box.height/2;
+  const before=await page.getByLabel('Map view').textContent(),scroll=await page.evaluate(()=>scrollY);
+  await cdp.send('Input.synthesizeScrollGesture',{x,y,xDistance:60,yDistance:0,gestureSourceType:'touch'});await expect(page.getByLabel('Map view')).not.toHaveText(before!);
+  const panned=await page.getByLabel('Map view').textContent();await cdp.send('Input.synthesizePinchGesture',{x,y,scaleFactor:1.4,gestureSourceType:'touch'});await expect(page.getByLabel('Map view')).not.toHaveText(panned!);
+  expect(await page.evaluate(()=>scrollY)).toBe(scroll);expect(await page.evaluate(()=>visualViewport!.scale)).toBe(1);await expect(page.getByLabel('Selected route summary',{exact:true})).toHaveText(routeSummary!);
+  gestures.push({kind:'native_touch_pan_and_pinch',before,after:await page.getByLabel('Map view').textContent(),page_scroll:scroll,page_scale:1});await cdp.detach();
+ }else{
+  // The active plan accepts browser touch emulation. Playwright's documented
+  // legacy TouchEvent input path exercises WebKit's real MapLibre handlers;
+  // it never writes map/application state or changes an isTrusted guard.
+  // OS-native iPhone page gestures remain in the separate physical checklist.
+  const canvas=page.locator('.map-canvas canvas');await canvas.scrollIntoViewIfNeeded();const box=(await canvas.boundingBox())!,x=box.x+box.width/2,y=box.y+box.height/2,scroll=await page.evaluate(()=>scrollY);
+  const before=await page.getByLabel('Map view').textContent();
+  const points=(offsets:number[])=>offsets.map((dx,identifier)=>({identifier,clientX:x+dx,clientY:y,pageX:x+dx,pageY:y+scroll,screenX:x+dx,screenY:y}));
+  const send=async(kind:string,offsets:number[])=>{const touches=points(offsets);await canvas.dispatchEvent(kind,{touches,changedTouches:touches,targetTouches:touches,bubbles:true,cancelable:true});await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>resolve())));};
+  await send('touchstart',[0]);for(let i=1;i<=8;i++)await send('touchmove',[i*8]);await send('touchend',[]);await expect(page.getByLabel('Map view')).not.toHaveText(before!);
+  const panned=await page.getByLabel('Map view').textContent();await send('touchstart',[-20,20]);for(let i=1;i<=8;i++)await send('touchmove',[-20-i*5,20+i*5]);await send('touchend',[]);await expect(page.getByLabel('Map view')).not.toHaveText(panned!);
+  expect(await page.evaluate(()=>scrollY)).toBe(scroll);expect(await page.evaluate(()=>visualViewport!.scale)).toBe(1);await expect(page.getByLabel('Selected route summary',{exact:true})).toHaveText(routeSummary!);
+  gestures.push({kind:'documented_legacy_touch_input_emulation',before,after:await page.getByLabel('Map view').textContent(),steps_per_gesture:8,unique_finger_identifiers:[0,1],page_scroll:scroll,page_scale:1,is_trusted:false,application_state_injection:false,guide:'https://playwright.dev/docs/touch-events',scope:'WebKit application touch-handler emulation; physical OS gestures remain separate.'});
+ }
+ const dialog=await importArea(page);await dialog.getByLabel('Area name',{exact:true}).fill('Unsaved rotated draft');let draft=await dialog.getByLabel('Area draft',{exact:true}).textContent();
  const samples:any[]=[];for(const size of [{width:844,height:390},{width:390,height:844},{width:1440,height:1000}]){await page.setViewportSize(size);await expect.poll(async()=>{const sample=await dialog.locator('canvas').evaluate((c:HTMLCanvasElement)=>{const box=c.getBoundingClientRect(),container=c.closest('.area-map')!.getBoundingClientRect();return {container:[container.width,container.height],view:[Math.round(innerWidth),Math.round(innerHeight)],backing:[c.width,c.height],box:[box.x,box.y,box.width,box.height],dpr:devicePixelRatio};});samples.push({requested:size,...sample});await fs.writeFile(info.outputPath('viewport-samples.json'),JSON.stringify(samples,null,2));return sample.view[0]===size.width&&sample.view[1]===size.height&&Math.abs(sample.box[2]-sample.container[0])<1&&Math.abs(sample.box[3]-sample.container[1])<1&&Math.abs(sample.container[0]*sample.dpr-sample.backing[0])<3&&Math.abs(sample.container[1]*sample.dpr-sample.backing[1])<3;}).toBe(true);await expect(dialog.getByLabel('Area name',{exact:true})).toHaveValue('Unsaved rotated draft');await expect(dialog.getByLabel('Area draft',{exact:true})).toHaveText(draft!);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
- await expect.poll(async()=>(await areaPixels(page)).canonical,{timeout:15000}).toBeGreaterThan(20);await dialog.getByRole('button',{name:'Switch area style',exact:true}).click();await expect(dialog.getByLabel('Area draft',{exact:true})).toHaveText(draft!);await expect.poll(async()=>{const pixels=await areaPixels(page);return pixels.canonical>20&&pixels.dark>10000;},{timeout:15000}).toBe(true);await page.screenshot({path:info.outputPath('resized-draft.png'),fullPage:true,scale:'css',animations:'disabled'});await dialog.getByRole('button',{name:'Close area studio',exact:true}).click();await expect.poll(()=>page.locator('.map-canvas canvas').evaluate(c=>Math.abs(c.getBoundingClientRect().width*devicePixelRatio-c.width))).toBeLessThan(3);
+ // Independent CSS-pixel Mercator oracle after all resizes, with DPR=2. The
+ // renderer's projection is not used to manufacture expected coordinates.
+ await dialog.getByRole('button',{name:'Draw new part',exact:true}).click();const shell=[[100,-110],[200,-110],[200,-10],[100,-10],[100,-110]];
+ for(const point of shell)await mapPoint(page,point,true);
+ await expect(dialog.getByRole('status',{name:'Area status'})).toContainText('Drawing added');
+ const drawn=JSON.parse((await dialog.getByLabel('Area draft',{exact:true}).textContent())!);await fs.writeFile(info.outputPath('drawn-dpr-diagnosis.json'),JSON.stringify({drawn,expected:shell.slice(0,-1).map(projection),samples},null,2));expect(drawn.parts).toHaveLength(2);expect(drawn.feature.geometry.coordinates[0]).toEqual(area.document.geometry.coordinates);
+ for(const expected of shell.slice(0,-1).map(projection))expect(drawn.feature.geometry.coordinates[1][0].some((actual:number[])=>Math.abs(actual[0]-expected[0])<.00005&&Math.abs(actual[1]-expected[1])<.00005)).toBe(true);
+ await dialog.getByLabel('Area ring',{exact:true}).selectOption({label:'Part 2 · outer 0'});await dialog.getByLabel('Area longitude',{exact:true}).fill('77.6072');await dialog.getByLabel('Area latitude',{exact:true}).fill('12.9788');await dialog.getByRole('button',{name:'Apply area coordinate',exact:true}).click();
+ const edited=JSON.parse((await dialog.getByLabel('Area draft',{exact:true}).textContent())!);expect(edited.feature.geometry.coordinates[1][0][0]).toEqual([77.6072,12.9788]);expect(edited.feature.geometry.coordinates[1][0].at(-1)).toEqual([77.6072,12.9788]);expect(edited.feature.geometry.coordinates[0]).toEqual(area.document.geometry.coordinates);draft=await dialog.getByLabel('Area draft',{exact:true}).textContent();
+ await expect.poll(async()=>(await areaPixels(page)).canonical,{timeout:15000}).toBeGreaterThan(20);await dialog.getByRole('button',{name:'Switch area style',exact:true}).click();await expect(dialog.getByLabel('Area draft',{exact:true})).toHaveText(draft!);await expect.poll(async()=>{const pixels=await areaPixels(page);return pixels.canonical>20&&pixels.dark>10000;},{timeout:15000}).toBe(true);await page.screenshot({path:info.outputPath('resized-draft.png'),fullPage:true,scale:'css',animations:'disabled'});await dialog.getByRole('button',{name:'Close area studio',exact:true}).click();await expect.poll(()=>page.locator('.map-canvas canvas').evaluate(c=>Math.abs(c.getBoundingClientRect().width*devicePixelRatio-(c as HTMLCanvasElement).width))).toBeLessThan(3);await expect(page.getByLabel('Selected route summary',{exact:true})).toHaveText(routeSummary!);
+ await fs.writeFile(info.outputPath('touch-dpr-oracles.json'),JSON.stringify({gestures,samples,route_preserved:true,drawn,edited,expected_dpr:2,native_multitouch_complete:browserName==='chromium',browser_touch_emulation_complete:true,scope:'Owned browser emulation, actual controls and independent geometry; Chromium native protocol gestures and explicitly labelled WebKit legacy TouchEvent input. No application state injection, physical-device or Java claim.'},null,2));
+});
 });
 
 for(const fault of ['stale','future','inaccurate','invalid'])test('location '+fault+' fix is rejected with manual continuation',async({page})=>{

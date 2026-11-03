@@ -127,6 +127,9 @@ func strict(raw []byte, target any) error {
 	return nil
 }
 func Decode(raw []byte) (Manifest, error) {
+	return parsedManifests.decode(raw, decodeManifest, cloneManifest)
+}
+func decodeManifest(raw []byte) (Manifest, error) {
 	var m Manifest
 	if strict(raw, &m) != nil || m.Validate() != nil {
 		return Manifest{}, ErrInput
@@ -145,6 +148,9 @@ func (m Manifest) Validate() error {
 	return nil
 }
 func DecodeArtifact(raw []byte) (Artifact, error) {
+	return parsedArtifacts.decode(raw, decodeArtifact, cloneArtifact)
+}
+func decodeArtifact(raw []byte) (Artifact, error) {
 	var a Artifact
 	if strict(raw, &a) != nil || a.Version != 1 || !token.MatchString(a.Release) || !hashPattern.MatchString(a.PayloadSHA256) {
 		return Artifact{}, ErrInput

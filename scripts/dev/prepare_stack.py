@@ -11,7 +11,7 @@ def main():
   check=disk_check(path,MIN_DISK)
   if not check['ok']:raise ValueError('Insufficient disk for '+label+': '+str(check['available_bytes'])+' available bytes; '+str(MIN_DISK)+' required bytes. Preserve partial work and data; free space on this filesystem, then retry.')
  runtime.mkdir(parents=True,exist_ok=True,mode=0o700);cfg=runtime/'private';cfg.mkdir(exist_ok=True,mode=0o700)
- pins=json.loads((ROOT/'config/toolchain/stack-images.json').read_text());go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',CGO_ENABLED='0',GOOS='linux',GOARCH='arm64',GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),GOFLAGS='-mod=readonly')
+ pins=json.loads((ROOT/'config/toolchain/stack-images.json').read_text());go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',CGO_ENABLED='0',GOOS='linux',GOARCH='arm64',GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),GOFLAGS='-mod=readonly')
  build=runtime/'image';build.mkdir(exist_ok=True)
  for kind in ['edge','spatial','routing','probe']:subprocess.run([go,'build','-trimpath','-buildvcs=false','-o',str(build/('maps-'+kind)),'./cmd/maps-'+kind],cwd=ROOT,env=env,check=True)
  shutil.copyfile(ROOT/'deploy/Dockerfile.app',build/'Dockerfile');digest=hashlib.sha256(b''.join((build/p).read_bytes() for p in ['Dockerfile','maps-edge','maps-spatial','maps-routing','maps-probe'])).hexdigest();image='mapsservice-foundation:'+digest[:24]

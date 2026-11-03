@@ -106,3 +106,30 @@ Source/private/India/device/operator/production and whole-unit acceptance remain
 
 - [x] Approved selected original PIN range index and optional local lookup verified/active: all19,312prior hashes,9runtime source canaries,8rendered cells and live source/office/release checks pass. `evidence/P07/postal-geometry/20261029T111556.295407Z/completion-summary.json`.
 - [ ] Actual national topological quality/adjacency/stable administrative data, source admission and complete P07-T030/whole-unit acceptance remain unfinished.
+
+
+## 3 November2026 — mathematical regional references provided
+
+- [x] Agent-derived five regional source-pair references plus disjoint control, original feature identity and independent exact-decimal/WGS84 checks: `evidence/acceptance/source-reference-math/20261103T005959.348378Z/postal-first/report.json`.
+- [x] Mathematical review resource now exists; no user-supplied neighbour/length examples required.
+- [ ] P07-T030 actual official/canonical source admission and applicable product postal/adjacency release comparisons completed. Source-relative math does not certify upstream rights or surveyed accuracy.
+
+
+## Actual source references compared with product SQL — 3 November 2026
+
+Six existing mathematical source pairs now match the actual unchanged
+`spatial.postal_relation_v1` in both directions:12observations, maximum shared
+length difference7.87e-9metres. The comparison used10retained source features,
+read-only queries and one owned network-isolated PostGIS under256MiB/one CPU;
+cleanup removed the fixture. No source was relabelled synthetic, admitted,
+repaired or seeded into an accepted release. P07-T030 remains open for official
+canonical admission and the applicable admitted postal/adjacency release pair.
+Prior source origin/version/metadata confirmation and mathematical references are
+provided; no duplicate upload or user-authored answers are requested.
+
+Coverage/reuse, commands, exact hashes and failures: `evidence/acceptance/pending-maps/20261103T014753.566120Z/preflight.json`,
+`postal-product-first`, `postal-product-retry`, `postal-product-final/report.json`
+and `reference-review.json`. First bootstrap SQL connection terminated; next
+setup exited137. Exact host cause remains unknown. Waiting for the final TCP
+listener rather than the temporary bootstrap Unix socket passed. No product
+criteria or source gate changed. ApplicableCP-001/002/006/018/020/033/037.

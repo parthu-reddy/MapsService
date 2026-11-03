@@ -176,7 +176,7 @@ first failures and explicit limits.
 <a id="p11-t001"></a>
 ### P11-T001 — Local search release has owned inputs and independent lifecycle
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P11. **Work:** P11-W01. **Coverage:** R03, R28, R32, U01, U46.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P11/scenarios/P11-T001/manifest.json). **Category:** data_quality. **Stable milestone:** P11. **Work:** P11-W01. **Coverage:** R03, R28, R32, U01, U46.
 
 **Preconditions**
 
@@ -245,7 +245,7 @@ first failures and explicit limits.
 <a id="p11-t004"></a>
 ### P11-T004 — Public place and address search selects source-backed result
 
-**Status:** planned / not run. **Category:** happy_path. **Stable milestone:** P11. **Work:** P11-W02, P11-W03, P11-W05. **Coverage:** R28, U34.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P11/scenarios/P11-T004/manifest.json). **Category:** happy_path. **Stable milestone:** P11. **Work:** P11-W02, P11-W03, P11-W05. **Coverage:** R28, U34.
 
 **Preconditions**
 
@@ -383,7 +383,7 @@ first failures and explicit limits.
 <a id="p11-t010"></a>
 ### P11-T010 — Typos and same-name ambiguity avoid silent certainty
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P11. **Work:** P11-W03, P11-W04. **Coverage:** R28, U34.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P11/scenarios/P11-T010/manifest.json). **Category:** data_quality. **Stable milestone:** P11. **Work:** P11-W03, P11-W04. **Coverage:** R28, U34.
 
 **Preconditions**
 

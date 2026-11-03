@@ -1,5 +1,9 @@
 # Maps first; login and sessions last
 
+**Current ownership clarification — 2 November 2026:** [Amendment18](18-IDENTITY-ONLY-JAVA-BOUNDARY.md) restricts only IdentityService/ApiGateway and their shared authentication code/configuration/services to the other agent. Independent Java map-building tools/profiles and their tests are authorised here. Language alone is not a procedure blocker. Source-review and long-validation deferrals remain separate; identity/gateway integration remains at the end.
+
+**Execution order update — 2 November 2026:** [Maps work first; long runs and Java at the end](17-DEFERRED-LONG-RUNS-AND-JAVA.md). Finish independent non-Java Maps implementation and affected short checks first. Record observed delays; defer full load/stress/soak/capacity runs to final validation. Java integration and combined acceptance remain at the end with the Java owner. Deferred original assertions stay unfinished; no acceptance count or production gate changes.
+
 **Current acceptance amendment — 27 October 2026:** [browser/mobile scope, deployment target and final Java ordering](16-ACCEPTANCE-SCOPE-AND-DEPLOYMENT.md). Physical-device testing is outside active plan/acceptance.
 
 **Architecture amendment — 27 October 2026:** the [Java reuse plan](15-JAVA-IDENTITY-GATEWAY-REUSE.md) replaces new provider/account/gateway work with integration of the existing Java services. The stage key `identity_and_sessions` now means shared identity/gateway integration and Maps protected adapters. Planning is updated now; runtime work remains after the recorded maps completion review. Historical checkpoints below retain their original scope.

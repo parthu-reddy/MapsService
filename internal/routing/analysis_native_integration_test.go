@@ -644,6 +644,11 @@ func TestNativeBoundedAnalyses(t *testing.T) {
 		body["endpoint_policy"] = "unfixed_endpoints"
 		request(t, s, "/api/v1/routes/optimise", body, 422, "TOO_COMPLEX")
 	})
+	run("NativeBridgeFlatRampVoidProfileAndTerrainSemantics", func(t *testing.T) {
+		bridgeElevation(t, ctx, root, admin, observed, func(grid *routinganalysis.Grid, body any) json.RawMessage {
+			return request(t, start(coverage, grid), "/api/v1/routes/elevation", body, 200, "")
+		})
+	})
 	run("ElevationAbsentDEMSyntheticUnitsVoidsAndStaleRelease", func(t *testing.T) {
 		body := map[string]any{"geometry": [][2]float64{{77.65, 12.95}, {77.655, 12.95}}, "spacing_m": 100, "elevation_unit": "m", "interpolation": "none", "graph_release": lease.GraphRelease}
 		request(t, s, "/api/v1/routes/elevation", body, 503, "DEM_UNAVAILABLE")

@@ -17,7 +17,7 @@ def main():
  run.mkdir(parents=True);runtime.mkdir(parents=True);results=run/'results';results.mkdir();private=runtime/'private';private.mkdir(mode=0o700)
  prefix='maps-analyses-'+secrets.token_hex(5);label='mapsservice.analyses.run='+stamp;network=prefix+'-net';owned=[]
  passwords={n:secrets.token_hex(32) for n in ['operator','spatial']}
- go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS='2',GOFLAGS='-mod=readonly -p=2',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
+ go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS='2',GOFLAGS='-mod=readonly -p=2',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
  native=dict(env,CGO_ENABLED='0',GOOS='linux',GOARCH='arm64')
  image=json.loads((ROOT/'config/technology/P02-candidates.json').read_text())['images']['valhalla']['platforms']['linux/arm64'];dbimage=json.loads((ROOT/'config/toolchain/stack-images.json').read_text())['postgis']
  paths=[Path(__file__),ROOT/'scripts/routingprofiles/fixtures.py',ROOT/'scripts/routingprofiles/probe.py',ROOT/'scripts/analyses/check-schema.mjs',ROOT/'scripts/dev/owned_process.py',ROOT/'contracts/openapi/routing-analysis-candidate-v1.json',ROOT/'contracts/openapi/routing-directions-candidate-v1.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'go.mod',ROOT/'go.sum',ROOT/'apps/web/package.json',ROOT/'apps/web/package-lock.json',ROOT/'tools/source_intake.py',ROOT/'tests/fixtures/osm/config.json',ROOT/'experiments/P02/routing/fixtures/network.osm']
@@ -27,7 +27,13 @@ def main():
  if options.public_canary:
   regional=json.load(open(ROOT/'.tools/regional/functional-map/state.json'));paths += [ROOT/'.tools/regional/bengaluru/v1/manifest.json',Path(regional['binary'])]
   paths += [p for folder in ['internal/regionalmap','internal/releasepool','internal/releasegraph','cmd/maps-release'] for p in (ROOT/folder).rglob('*') if p.suffix in {'.go','.sql'}]
+ sys.path.insert(0,str(ROOT/'scripts/testing'))
+ from go_closure import project_inputs
+ closure={}
+ paths+=project_inputs(ROOT,go,env,['./internal/routing','./cmd/maps-graph'],closure)
  report=dict(status='in_progress',started_at_utc=dt.datetime.now(dt.timezone.utc).isoformat(),commands=[],errors=[],cases_passed=[],inputs_sha256={str(p.relative_to(ROOT)):sha(p) for p in paths},engine_image=image,database_image=dbimage,scope='Owned isolated bounded analysis HTTP/native fixtures, pinned 90-case profile gate, every successful path/traversal coverage, five separate capped engine processes and explicit synthetic/absent DEM. No actual source/India/DEM admission, rendered analysis UI, product mount or production acceptance.',production_ready=False)
+ report['commands']+=closure.get('commands',[])
+ report['project_go_closure']=closure.get('project_go_closure',[])
  def public_canaries(phase):
   if not options.public_canary:return
   origin='http://127.0.0.1:8810';rows=[];budget=3000

@@ -37,6 +37,14 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 
 **Status:** planned / not run. **Category:** security. **Stable milestone:** P15. **Work:** P15-W01. **Coverage:** R23, U46.
 
+**Independent continuation, 1 November 2026:** non-Java dependency/SDK fixes,
+current advisory inventories, eight unchanged input-surface boundaries and the
+fail-closed launch gate are verified. The complete original remains unfinished:
+seventh image SBOM, native-image critical/high remediation/applicability and final
+licence/support/architecture/combined Java trust proof are pending. Evidence:
+`evidence/acceptance/supply-chain/20261101T115457.815110Z/original-criteria-review.json`.
+No acceptance-count increase is claimed.
+
 **Preconditions**
 
 - Pinned images/toolchains/dependency SBOM and exposed data-flow inventory exist.
@@ -127,7 +135,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p15-t006"></a>
 ### P15-T006 — Injection stored content archive and URL import attacks
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P15. **Work:** P15-W01. **Coverage:** R14, R20, R23, U28, U29, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P15/scenarios/P15-T006/manifest.json). **Category:** security. **Stable milestone:** P15. **Work:** P15-W01. **Coverage:** R14, R20, R23, U28, U29, U50.
 
 **Preconditions**
 
@@ -244,7 +252,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="xc-t011"></a>
 ### XC-T011 — Compressed request crosses uncompressed limit
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P15. **Work:** P05-W04, P08-W06, P15-W01. **Coverage:** R13, R14, R22, U25, U28, U44.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P15/scenarios/XC-T011/manifest.json). **Category:** security. **Stable milestone:** P15. **Work:** P05-W04, P08-W06, P15-W01. **Coverage:** R13, R14, R22, U25, U28, U44.
 
 **Preconditions**
 
@@ -347,3 +355,5 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 ## Exit decision
 
 Every applicable primary assertion, participating contract and work-package gate needs current real evidence. Keep unrelated optional capabilities unactivated. Planning consistency and diagram syntax checks do not execute these scenarios or establish production readiness.
+
+**Selective inventory completion,1November2026:** default Syft catalogue completes exact Planetiler OCI in4.286s/279packages; freshGrype scan records49highmatches. All12subjects now complete under explicit exact-current composite. Launch remainsblocked; original final licence/support/architecture and Java review unfinished. See completed-inventory/report.json in current supply-chain evidence.

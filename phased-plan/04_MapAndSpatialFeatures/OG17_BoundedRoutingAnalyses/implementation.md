@@ -221,3 +221,29 @@ CP-002/005/006/013/040 applied. Extended existing native groups; no duplicate su
 Inprogress. Mandatorypreflight `evidence/acceptance/session/20261027T093122.960964Z/wave-13-analysis-preflight.json` reusesexisting90legality/19nativegroups, exactelevationreference/boundsunitmethods andpublicregionalcanaries whileactualtraceheld/cancelled. Extendexistingnativeelevationgroup with independentm/ft/datum/void/outside/nointerpolation andcontrolledinflightD1→D2/reverseidentity; extendexistingboundstestwith5000samples8MiB/2s andactualcontextcancelafter15samples/zeroescapedpartialprofile,1000vertices/100kmcap. Syntheticimmutablegridsremainexplicit; realDEM/P12-T032staysopen.OwningelevationHTTPdeadline remains2s; no runtimepolicychange. Expected~180seconds, sourcefrozenbeforefreshnativeverificationfollowinghttpapiepoch. CP001/002/005/006/008/013/018/019/023/040. Fullsource/Java/productiongateunchanged.
 
 Groupedelevation/cancellationpassed `evidence/P12/analysis-runs/20261027T145645.473554Z/report.json`: all19nativegroups/90legalitycases/currentunitrace; actualsyntheticDEMm/ft/datum/void/outside/unsupportedinterpolation,D1retainedduringD2activation andreverseD2identity.5000sampleunitallocations~3.98MB,36ms; controlledrealcontextcancelafter15samplesreturnzeropartial; limits1000vertices/100km/5000samplesretained. Actualtracecancel11ms/local3sbound; publicmap/postal/ordinarydirectionscanariesallwithin3s. P12-T033/034/035/036andXC-T025 scopedreceipts. Firstnative145504failureincorrectnew400expectationretained; existingsemantic422TOO_COMPLEXverifiedandonlytestexpectationcorrected. ActualDEM/P12-T032/source/Java/product/productionremainopen.
+
+
+## Resumed source review / actual bounded DEM — 2 November2026
+
+Targets owned here: P12-T032. User explicitly resumed source reviews;
+identity/gateway work and long validation remain deferred. Current source-role
+selection, original data and first failures are retained.
+
+Original procedures completed: P12-T032. Exact user-approved local
+Bengaluru DSM, current Go loader/guard/profile/HTTP, original-TIFF references and
+8finalroot/subpathdesktop/Androidcells pass. Four actual m/ft forward/reverse
+profiles/108samples match independent original-TIFF values and spherical
+chainage/endpoints. Native source-use fences retain zero/no-data/outside/revoked
+semantics. This is accepted local fixture/source-reference scope, not general
+production/India/surveyed road-deck accuracy or Java login acceptance.
+
+Actual source/quality review, exact commands/tool/input/artifact hashes and
+complete criterion reviews: `evidence/planning/next-nine-source/20261102T112700.692927Z/resumed/20261102T130429.659603Z`. CP-001/002/005/006/007/009/012/018/023/033/040/042/043 apply. Existing fixture/oracles were
+extended, not weakened; no alternate postal parse, duplicate upload, national
+build or source-manifest production promotion occurred. Shared14CIgates are an
+exact-current composite:73passingracepackages before the retained120stimeout,
+only unfinishedreleasepool rerun, then four remaininggates.74testpackages and
+20no-default-testpackages accounted. All first failures remain distinct.
+
+Full work-package/unit/dependency/source/operator/identity/production gates stay
+open. Do not create completion-only lessons before full unit acceptance.

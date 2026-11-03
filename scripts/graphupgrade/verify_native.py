@@ -13,7 +13,7 @@ def now(): return dt.datetime.now(dt.timezone.utc).isoformat()
 def main():
  ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--native',action='store_true');ap.add_argument('--shared',action='store_true');a=ap.parse_args()
  rid=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');out=ROOT/'evidence/P13/native-upgrade-verification'/rid;out.mkdir(parents=True)
- go=ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go'
+ go=ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go'
  env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'),GOMAXPROCS='2')
  files=[Path(__file__),go,ROOT/'go.mod',ROOT/'go.sum',ROOT/'AGENTS.md',ROOT/'docs/testing/AUTOMATION.md',ROOT/'scripts/dev/owned_process.py',ROOT/'scripts/implementation/fixture_diagnostics.py',ROOT/'scripts/graphupgrade/probe.py',ROOT/'scripts/graphupgrade/native_fixture.py',ROOT/'scripts/graphupgrade/regress.py']
  files += [p for folder in ['internal','cmd','apps/web/src'] for p in (ROOT/folder).rglob('*') if p.is_file() and p.suffix in {'.go','.sql','.ts','.tsx','.css'}]

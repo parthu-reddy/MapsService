@@ -111,3 +111,13 @@ Record exact code/tool/data/config/workload/release identifiers, actor/context, 
 Follow the applicable milestone recovery and rollback guidance before deployment. Preserve immutable revisions, grants, compatible active releases and failed evidence. Record external limitations instead of inventing successful recovery.
 
 Only after this implementation unit is actually implemented and its required validation is complete, create `mistakes_and_improvements.md` in this folder. Record observed mistakes/near misses, causes, impact, fixes, verification, prevention and evidence. If none occurred, state that honestly after completion. Do not pre-create speculative lessons. Milestone context pages do not get separate lessons files.
+
+
+## Current viewport disposition — 2 November 2026
+
+P06-T033 completed its short fixture measurement/correctness procedure with two
+actual native fixed-principal actors and desktop/Android emulation at both paths.
+See implementation.md and its canonical receipt. Numerical frame-reference misses
+remain visible. Older blanket Java/device checkpoint statements above are
+historical; identity/gateway-only ownership and amendment16 control current work.
+P06-W06 and OG27 remain unfinished pending their other original gates.

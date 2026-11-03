@@ -3,7 +3,7 @@
 **Active scope clarification — 27 October 2026:** physical Android/iPhone/GPU/native assistive observations below are historical pending work moved to the separate final checklist by amendment16. Active browser/mobile and keyboard/focus procedures use the stated pinned profiles; product/Java/source/operator gates remain. Current reviewed scenario receipts are in validation.md; this note does not close any work package.
 
 
-**Current remaining work — reconciled 26 October 2026:** Actual Android/iPhone/Safari/GPS, touch and assistive-technology observations and the deferred private/area product journeys remain open. Desktop and emulated public-map/location checks do not complete physical-device acceptance.
+**Current remaining work — 1 November 2026:** P12-T029 complete protected product/Java browser compatibility and whole-unit requirements remain open. P12-T025 effective high-DPR/touch/orientation browser emulation passes; physical hardware/OS/assistive observations live in the separate final checklist under amendment16. The earlier reconciliation remains preserved in its linked evidence.
 
 Checked entries describe only the work and proof scope explicitly stated. Original unchecked scenario rows still require their complete variants. The [entry-by-entry reconciliation](../../../evidence/planning/checklist-reconciliation/20261026T171641.420963Z/decisions.json) retains every prior unchecked entry and its decision; historical scope notes link to the original acceptance gates that remain open.
 
@@ -11,19 +11,19 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 **State:** in progress; verified English maps engineering evidence is retained in implementation.md. Full package/scenario acceptance remains open.
 
 - [x] Read the current folder, contracts, tracker and available completed-predecessor lessons.
-- [ ] Resolve remaining full-acceptance prerequisites/gates: Actual Android/iPhone/Safari/GPS, touch and assistive-technology observations and the deferred private/area product journeys remain open. Desktop and emulated public-map/location checks do not complete physical-device acceptance.
+- [ ] Resolve remaining full-acceptance prerequisites/gates: complete P12-T029 through the current protected product/Java composition and retain deferred language scope. Physical hardware/native assistive testing remains the separate final checklist; current touch/browser emulation is verified.
 
 ## Work packages
 
 - [ ] **P12-W05 — Finish mobile/keyboard/languages, map controls and Chromium/Firefox/WebKit/real-mobile compatibility**
-  Remaining for P12-W05: Physical Android/iPhone, assistive technology and affected deferred product journeys.
+  Remaining for P12-W05: Full protected product/Java compatibility and applicable deferred language/whole-unit assertions. Physical hardware/native assistive checks are outside active acceptance under amendment16.
   - [ ] Acceptance: Textual/non-colour feedback; permission-denied location, high-DPR, resize/orientation and context-loss recovery tested.
   - [x] Retain actual commands, versions, hashes, failures and results for the recorded P12-W05 engineering scope; full package acceptance remains unchecked. [Recorded proof](../../../evidence/P12/P12-W05/manifest.json).
 
 ## Primary scenario execution
 
 - [x] `P12-T024` — Keyboard user completes map and editing workflows; execute all variants.
-- [ ] `P12-T025` — Real mobile touch high-DPR resize and orientation; execute all variants.
+- [x] `P12-T025` — Real mobile touch high-DPR resize and orientation; execute all variants.
 - [x] `P12-T026` — Current location consent denied timeout and stale location; execute all variants.
 - [x] `P12-T027` — Map controls and coordinate pick stay consistent; execute all variants.
 - [x] `P12-T028` — WebGL context loss and unsupported GPU recovery; execute all variants.
@@ -68,7 +68,7 @@ and `evidence/P13/regional-functional/20261026T081129.396771Z/report.json`.
 Source/private/India/device/operator/production and whole-unit acceptance remain open.
 
 - [x] Distinguish browser phone/tablet emulation from physical Safari/GPS/VoiceOver; provide a Safari web testing guide and temporary HTTPS preview workflow.
-- [ ] Physical-device/assistive-technology results remain missing until observed and validated; deferred private/area workflows remain outside the public regional preview.
+- [ ] Complete deferred private/area product workflows through the current Java/session composition. Physical-device/assistive-technology results remain recorded separately in the final device checklist.
 
 - [x] Current temporary HTTPS public map passes Chromium/Firefox and Android/iPhone/tablet emulated journeys, with strict asset/pin checks and retained failures.
 - [x] Reproduce and fix the measured iPhone banner overflow without hiding overflow or relaxing the width assertion.

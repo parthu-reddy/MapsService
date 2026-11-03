@@ -18,8 +18,8 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 
 ## Primary scenario execution
 
-- [ ] `P12-T006` — Terrain hillshade requires admitted DEM; execute all variants.
-- [ ] `P12-T007` — DEM encoding seams voids and zoom behaviour; execute all variants.
+- [x] `P12-T006` — Terrain hillshade requires admitted DEM; execute all variants.
+- [x] `P12-T007` — DEM encoding seams voids and zoom behaviour; execute all variants.
 - [x] `P12-T008` — Satellite unavailable state is stable and informative; execute all variants.
 
 ## Participating scenarios
@@ -53,3 +53,6 @@ Coordinate the linked procedures in validation.md with their primary owners. Do 
 - [ ] Admit actual DEM/source and execute all complete P12-W02/P06-T017/P12-T002original variants; Java actors are supplied by the separate agent.
 
 Current continuation: `evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z`. No whole-unit completion is claimed.
+
+
+- [x] 2November2026: P12-T006 original bounded local criteria reviewed and accepted; source/production/whole-unit limits remain. See `evidence/planning/next-nine-source/20261102T112700.692927Z/resumed/20261102T130429.659603Z/terrain-runtime-review.json`.

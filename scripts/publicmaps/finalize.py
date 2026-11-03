@@ -27,7 +27,7 @@ def main():
     coverage['execution_summary'].update(application_service_tests_executed=state['application_service_tests_executed'])
     coveragepath.write_text(json.dumps(coverage,indent=2,ensure_ascii=False)+'\n')
     if preserved!={k:v for k,v in json.loads(coveragepath.read_text()).items() if k not in ['source_sha256','execution_summary']}:errors.append('derived coverage changed beyond hashes/current method count')
-    gofmt=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/gofmt')
+    gofmt=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/gofmt')
     sequence=[('plan',[sys.executable,'phased-plan/tools/validate_plan.py']),('contracts',['make','contracts-check']),('contract-tests',['make','contracts-test']),
         ('execution',[sys.executable,'tools/validate_execution.py','--write-report']),('repository',[sys.executable,'scripts/dev/repository_guard.py']),
         ('format',[gofmt,'-l','internal/publicmaps','cmd/maps-public','internal/platform/database/database_test.go','internal/platform/database/native_integration_test.go']),('staged',['git','diff','--cached','--name-only']),('doctor',['make','doctor'])]

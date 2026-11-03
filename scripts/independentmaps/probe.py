@@ -16,15 +16,20 @@ def port():
 def now():return dt.datetime.now(dt.timezone.utc).isoformat()
 PROJECTS=['chromium-desktop','firefox-desktop','webkit-desktop','chromium-android-emulated','webkit-ios-emulated']
 def main():
-    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--project',action='append',choices=PROJECTS);ap.add_argument('--base',choices=['/','/maps-service/'],default='/');ap.add_argument('--grep');ap.add_argument('--archive-report',type=Path);a=ap.parse_args()
+    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--project',action='append',choices=PROJECTS);ap.add_argument('--base',choices=['/','/maps-service/'],default='/');ap.add_argument('--grep');ap.add_argument('--private-overlay-url');ap.add_argument('--archive-report',type=Path);a=ap.parse_args()
+    if a.private_overlay_url:
+        import urllib.parse
+        u=urllib.parse.urlsplit(a.private_overlay_url)
+        if u.scheme!='http' or u.hostname!='127.0.0.1' or not u.port or u.path or u.query or u.fragment or u.username or u.password:raise ValueError('owned_private_fixture_origin_required')
     stamp=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run=ROOT/'evidence/P06/independent-runs'/stamp;run.mkdir(parents=True);runtime=ROOT/'.tools/independentmaps'/stamp;runtime.mkdir(parents=True)
-    pkg=ROOT/'tests/e2e';go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go');children=[];owned_containers=[];name='maps-independent-'+secrets.token_hex(5);commands=[]
+    pkg=ROOT/'tests/e2e';go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go');children=[];owned_containers=[];name='maps-independent-'+secrets.token_hex(5);commands=[]
     env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS='2',GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),GOFLAGS='-mod=readonly -p=2',PLAYWRIGHT_BROWSERS_PATH=str(ROOT/'.tools/playwright-browsers'),npm_config_cache=str(ROOT/'.tools/npm-cache'),MAPS_E2E_RUN_DIR=str(run),MAPS_PUBLIC_BASE=a.base)
     inputs=[Path(__file__),ROOT/'scripts/mapassets/build.py',ROOT/'scripts/publicmaps/pack.py',ROOT/'scripts/dev/maplibre-assets.mjs',ROOT/'go.mod',ROOT/'go.sum',ROOT/'config/technology/P02-candidates.json',ROOT/'pipelines/basemap/schema.v1.json',pkg/'playwright.config.ts',pkg/'independent.config.ts',pkg/'independent-vite.config.ts',pkg/'serve-independent.mjs',pkg/'package.json',pkg/'package-lock.json',ROOT/'apps/web/package.json',ROOT/'apps/web/package-lock.json']
     inputs += [*[p for p in (ROOT/'examples/public-map-client').rglob('*') if p.is_file()],*list((pkg/'independent').glob('*.ts')),*list((ROOT/'experiments/P02/cartographic/fonts').glob('*'))]
     inputs += [*[p for folder in ['internal/mapassets','internal/publicmaps','cmd/maps-assets','cmd/maps-public'] for p in (ROOT/folder).glob('*.go')],*[ROOT/'apps/web/node_modules/maplibre-gl/dist'/n for n in ['maplibre-gl.mjs','maplibre-gl-worker.mjs','maplibre-gl-shared.mjs']]]
-    inputs += [ROOT/'scripts/dev/owned_process.py',ROOT/'scripts/basemap/seams.py']
+    inputs += [ROOT/'scripts/dev/owned_process.py',ROOT/'scripts/basemap/seams.py',ROOT/'config/contracts/workloads.v1.json']
     report=dict(status='running',started_at_utc=now(),errors=[],commands=commands,cases_passed=[],http=[],inputs_sha256={str(p.relative_to(ROOT)):sha(p) for p in inputs},selection=dict(projects=a.project or PROJECTS,base=a.base,grep=a.grep,kind='selective' if a.project or a.grep else 'fresh_current_inventory'),scope='Independent MapLibre consumer with no app imports/API, public root/subpath and separate-origin HTTPS, standard and 128-boundary synthetic archives. Local fixture TLS certificate exception is not production TLS acceptance. No identity/private-overlay/full-scenario/physical-device/source/India/production claim.',production_ready=False)
+    if a.private_overlay_url:report['scope']='Independent MapLibre viewport with optional actual fixed-principal native GeoJSON fixture, two actors, adopted emulated profiles and scoped renderer/GPU-process memory. No Java authentication, physical hardware, rated capacity, actual-source or production claim.'
     def call(key,argv,timeout=90,required=True):
         at=now();started=time.monotonic();row=dict(name=key,argv=[str(x) for x in argv],run_id=stamp,operation='independent_fixture',stage=key,started_at_utc=at,exit_code=None);commands.append(row)
         with (run/(key+'.stdout')).open('w') as out,(run/(key+'.stderr')).open('w') as err:
@@ -125,8 +130,9 @@ def main():
         call('client-typecheck',['node',ROOT/'apps/web/node_modules/typescript/bin/tsc','--project',ROOT/'examples/public-map-client/tsconfig.json'])
         call('client-build',['node',ROOT/'apps/web/node_modules/vite/bin/vite.js','build','--config',pkg/'independent-vite.config.ts','--outDir',runtime/'web'])
         client_config=dict(styles={t:mapsurl+'assets/'+assetrev+'/styles/'+t+'.json' for t in ['streets','dark']},tilejson=tilejson,dense_tilejson=mapsurl+'public/'+dense_revision+'/basemap.json')
+        if a.private_overlay_url:client_config['private_overlay_url']='/api/v1/areas/overlay/0/0/0'
         (runtime/'web/config.json').write_text(json.dumps(client_config));(run/'client-config.json').write_text(json.dumps(client_config))
-        ingress=dict(assets=f'http://127.0.0.1:{ap}',tiles=f'http://127.0.0.1:{pp}',dense=f'http://127.0.0.1:{dp}',denseRevision=dense_revision,auditFile=str(run/'ingress-observations.jsonl'),mapsPort=httpsp,clientPort=cp,base=a.base);(runtime/'ingress.json').write_text(json.dumps(ingress))
+        ingress=dict(assets=f'http://127.0.0.1:{ap}',tiles=f'http://127.0.0.1:{pp}',dense=f'http://127.0.0.1:{dp}',denseRevision=dense_revision,auditFile=str(run/'ingress-observations.jsonl'),mapsPort=httpsp,clientPort=cp,base=a.base,privateOverlayOrigin=a.private_overlay_url);(runtime/'ingress.json').write_text(json.dumps(ingress))
         proxy=start('ingress',['node',pkg/'serve-independent.mjs',runtime/'web',runtime/'ingress.json',runtime/'ready.json',runtime/'server.crt',runtime/'server.key']);ready(release,proxy)
         context=ssl.create_default_context(cafile=str(runtime/'server.crt'))
         def get(key,path,headers=None,method='GET',expected=200):
@@ -166,7 +172,7 @@ def main():
             style=json.loads(path.read_text());known=json.loads((ROOT/'pipelines/basemap/schema.v1.json').read_text())['layers']
             if {l['source-layer'] for l in style['layers'] if 'source-layer'in l}!=set(known):raise ValueError('style/schema disagreement')
         report['cases_passed'].append('LockedStyleSchemaAndLocalDependencyAgreement')
-        env.update(MAPS_ASSET_CLIENT=f'https://127.0.0.1:{cp}'+a.base,MAPS_ASSET_ORIGIN=f'https://127.0.0.1:{httpsp}')
+        env.update(MAPS_ASSET_CLIENT=f'https://127.0.0.1:{cp}'+a.base,MAPS_ASSET_ORIGIN=f'https://127.0.0.1:{httpsp}',MAPS_VIEWPORT_ACTORS='owned' if a.private_overlay_url else '')
         cli=pkg/'node_modules/@playwright/test/cli.js';argv=['node',cli,'test','--config',pkg/'independent.config.ts']
         for p in a.project or []:argv+=['--project',p]
         if a.grep:argv+=['--grep',a.grep]
@@ -178,7 +184,7 @@ def main():
         if any(r['cookie'] or r['authorization'] for r in public_observed):raise ValueError('public request sent credentials')
         if not any(r['surface']=='client' and 'public_client_canary=owned_fixture' in (r['cookie'] or '') for r in observed):raise ValueError('normal-navigation cookie canary not exercised')
         report['credential_observations']=dict(public_requests=len(public_observed),public_credential_requests=0,client_cookie_canary_observed=True,oracle='Raw owned HTTPS ingress request headers, independent of browser header visibility')
-        report['browser_revisions']=json.loads((pkg/'node_modules/playwright-core/browsers.json').read_text());report['cases_passed'].append('IndependentPublicChainControlsEmptyDenseViewportAndGraphicsRecovery')
+        report['browser_revisions']=json.loads((pkg/'node_modules/playwright-core/browsers.json').read_text());report['cases_passed'].append(('IndependentTwoActorViewportBudget' if a.private_overlay_url else 'IndependentPublicChainControlsEmptyDenseViewportAndGraphicsRecovery'))
         report.update(asset_revision=assetrev,tile_revision=revision,dense_tile_revision=dense_revision,release_url=release,bundle_manifest_sha256=sha(bundle/'manifest.json'),bundle_files_sha256={str(p.relative_to(bundle)):sha(p) for p in bundle.rglob('*') if p.is_file()},build_sha256={str(p.relative_to(ROOT)):sha(p) for p in [runtime/'maps-assets',runtime/'maps-public',*[p for p in (runtime/'web').rglob('*') if p.is_file()]]})
         shutil.copytree(bundle,run/'bundle');shutil.copyfile(runtime/'server.crt',run/'fixture-certificate.crt')
     except Exception as e:report['errors'].append(type(e).__name__+': '+str(e))

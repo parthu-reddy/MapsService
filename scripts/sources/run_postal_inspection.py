@@ -8,7 +8,7 @@ def main():
  ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--pins',default='');args=ap.parse_args()
  run=ROOT/'evidence/P01/postal-inspection'/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run.mkdir(parents=True)
  receipt=ROOT/'evidence/P01/resource-receipts/20261019T084822.369267Z/receipt.json';files=[f for f in json.loads(receipt.read_text())['files'] if f['name'].endswith('.geojson')]
- env=dict(os.environ,GOCACHE=str(ROOT/'.tools/go-cache'));go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go');commands=[]
+ env=dict(os.environ,GOCACHE=str(ROOT/'.tools/go-cache'));go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go');commands=[]
  report={'scope':'Bounded read-only inventory of supplied candidates; no national import/build or admission','at_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'selected_sample_pins':args.pins,'commands':commands,'errors':[],'production_admitted':False}
  try:
   sequence=[([go,'test','-v','./...'],ROOT/'tools/postal-inspect'),([go,'build','-o',str(ROOT/'.tools/postal-inspect'),'.'],ROOT/'tools/postal-inspect')]

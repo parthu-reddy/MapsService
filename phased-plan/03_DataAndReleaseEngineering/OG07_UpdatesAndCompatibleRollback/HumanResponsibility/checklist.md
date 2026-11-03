@@ -32,3 +32,17 @@ resources/releases are preserved. No credentials belong in this folder.
 - [x] Agent prepared actual local compiled app/client/schema identity matrix and complete P13-T014/T020/T022 procedure evidence; see docs/development/remaining-168/application-version-matrix.local-native.json and evidence/P13/rolling-applications/20261030T031737.016596Z.
 - [x] Receipt is agent-generated evidence; no new human upload/copy or credentials are recorded.
 - [ ] Existing staging/deployed operator matrix/workload/source/Java/production adoption remains separate and unprovided/unadmitted as previously recorded.
+
+
+## 1 November 2026 — build/serving workload
+
+- [x] Agent-prepared native build/serving diagnostic, exact source/binary/artifact hashes and measured local bounds retained under `evidence/acceptance/build-isolation/20261101T110324.734768Z/`; diagnostic only.
+- [x] `resources/build-serving-workload.json`: **provided by explicit chat delegation**, recorded by the agent; no human file upload or copy. Receipt SHA-256 `d6eccd0a3145693f936b80c8c8a1f348b8bc7c34e4afb381b92e5d57c9100535`; adopted policy `config/operator/production-workload.v1.json` SHA-256 `2ec1c4fcb6e5ad3532312ce2cb680af7f3be107635f6ce507309a64a2b161b1e`. Target adoption only; measured capacity/admission remain unverified.
+- [ ] Original P13-T011 actual rated-traffic and production-target interference proof remain unaccepted. The20percent bound is now adopted; local diagnostic success adds no acceptance pass.
+
+
+## Rated test-window information — 2 November 2026
+
+- [x] Retain actual failedload/arrival/resource/latency results and exact current implementation/prerequisite proofs.
+- [ ] Test-window/host availability reply is missing; do not infer permission or quiet conditions. Exact non-secret output: [request](rated-load-test-window-2026-11-02.md), `resources/rated-load-environment.json`.
+- [ ] Agent: resolve timing cause, prepare any required host adaptation, then complete all current original baseline/build/recovery assertions; a supplied host does not mark this validated.

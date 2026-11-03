@@ -25,7 +25,7 @@ func (s Store) Retention(parent context.Context, hash string, window time.Durati
 		return 0, access.ErrUnavailable
 	}
 	defer rollback(tx)
-	if _, err = tx.Exec(ctx, `SET LOCAL lock_timeout='2s'; SET LOCAL statement_timeout='4s'`); err != nil {
+	if _, err = tx.Exec(ctx, `SET LOCAL lock_timeout='2s'; SET LOCAL statement_timeout='4s'; SET LOCAL synchronous_commit=off`); err != nil {
 		return 0, access.ErrUnavailable
 	}
 	remaining, err := s.retention(ctx, tx, hash, window)
@@ -86,6 +86,12 @@ func (s Store) retention(ctx context.Context, tx pgx.Tx, hash string, window tim
 	if err != nil {
 		return 0, err
 	}
+	return retentionFromJournal(ctx, tx, hash, window, active, revision, v)
+}
+
+// The caller holds the same publication and candidate shared locks. Reusing
+// their already verified values inside this transaction never caches authority.
+func retentionFromJournal(ctx context.Context, tx pgx.Tx, hash string, window time.Duration, active *string, revision int64, v candidate) (time.Duration, error) {
 	journal, err := readPublicationJournal(ctx, tx, active, revision)
 	if err != nil {
 		return 0, err

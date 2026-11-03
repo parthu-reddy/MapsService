@@ -115,3 +115,57 @@ protocol2/future-schema fixtures are not deployed artifacts or source admission.
 The existing missing staging target, operator deployed matrix/workload adoption,
 Java integration and production gates remain separate; the user need not
 reconstruct hashes or repeat these completed local procedures.
+
+
+## 1 November 2026 — earlier workload request (superseded by delegation below)
+
+The agent has prepared a reproducible local diagnostic using the actual compiled
+Go public host, retained native graph/map/search dependencies and a separately
+capped connected-grid builder. The concrete measurements and workload proposal
+are in `evidence/acceptance/build-isolation/20261101T110324.734768Z/`. No further
+upload is needed to repeat this diagnostic. It cannot substitute for the rated
+traffic required by the original build-isolation acceptance procedure.
+
+Provide the intended rated map/routing workload, test scope and adopted serving
+interference/error/latency limits in `resources/build-serving-workload.json`. Name
+the chosen local or deployed environment, intended request mixture/rate and
+concurrency, permitted build CPU/RAM/scratch limits and run window, reviewer and
+UTC decision. Review the agent-produced measurement and proposed diagnostic
+configuration rather than reconstructing technical hashes. Keep credentials and
+private user data out of this file. A local public variant does not inherently
+require a paid host, Java integration or national-source admission; any wider
+rating retains its own prerequisites.
+
+Receipt is currently **missing**; no human file was received, copied or admitted.
+Once provided, agents retain the upload, record its SHA-256/copy destination and
+validation separately, freeze the applicable workload, and run the full original
+procedure. Until then its rated-traffic step and adopted-interference assertion
+remain unfinished. Existing source-review deferrals, uploads and Java ownership
+are preserved.
+
+
+## 1 November 2026 — workload choice provided by explicit delegation
+
+The user replied “take the best decison for production ready application”.
+This supplies authority to choose the workload and interference targets; no
+further numerical choice is requested from the user. Agent-recorded receipt:
+`resources/build-serving-workload.json`, explicitly not a human file upload.
+Adopted policy: `config/operator/production-workload.v1.json`. It selects the
+existing small-pilot target of200logicaltiles/second plus20mixeddynamic/second,
+25interactive sessions on4CPU/24GB/200GB. API rates are6postal/5route/4search/
+3area-metadata/1authenticated-write/1bounded-advanced persecond. Build interference
+is at most20percent p95 increase AND every original endpoint p95/p99 objective.
+Zero correctness/ACL errors or acknowledged-write loss is allowed. The original
+500RPSsmoke,30minute rated run and8hour soak remain required distinct gates.
+
+This supersedes the earlier missing-workload-input status. It does not supply
+admitted representative sources/corpus, actual measured capacity, current Java
+protected workflows, a funded topology or paid provisioning/deployment authority.
+Those remain actual execution/engineering gates, not a request to invent more
+operator numbers. The agent will not relabel the earlier5RPSdiagnostic as rated.
+The current exact receipt/policy SHA256 is recorded in the adjacent checklist.
+
+
+## Rated test-window information — 2 November 2026
+
+See [the exact request and output](rated-load-test-window-2026-11-02.md). A test-window/host-context question is pending; no quiet state or permission to stop other work is inferred. The current failure cause is unresolved. This is a resource-availability clarification for the actual local P13-T011 run, not an additional Java/source/production gate. The agent must still prepare any host adaptation and complete every original assertion. No credentials, purchase or duplicate source upload is requested.

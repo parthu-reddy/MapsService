@@ -315,7 +315,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t032"></a>
 ### P12-T032 — Elevation samples align to requested path geometry
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R05, R21, U13, U51.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T032/manifest.json). **Category:** data_quality. **Stable milestone:** P12. **Work:** P12-W03. **Coverage:** R05, R21, U13, U51.
 
 **Preconditions**
 

@@ -29,7 +29,7 @@ def main():
              GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
     for k in list(env):
         if k.startswith(('MAPS_','COMPOSE_')):env.pop(k)
-    go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go')
+    go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go')
     report=dict(started_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),commands=[],errors=[],
                 scope='Actual candidate TLS POST and Go relation domain with trusted fixed-principal fixtures, a dedicated restricted runtime login and capped native PostGIS. Explicit geometries and finite release-pinned public postal IDs only. Product route unmounted. No Java authenticated journey, private adapters, source admission, coverage or production acceptance.',production_ready=False)
     paths=[Path(__file__),ROOT/'scripts/postalgraph/fixtures.py',ROOT/'config/contracts/geospatial.v1.json',ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json']

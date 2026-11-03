@@ -1495,3 +1495,35 @@ current/name/hash/pending/future/cancellation schema checks and least privilege.
 Current proof is `evidence/P13/upgrade-native/20261030T021426.005899Z/report.json`;
 all14sharedCIgates also pass. No source/Java/deployed/whole-unit/production
 acceptance is inferred; OG04 remains in progress.
+
+## Scoped cleanup lookup correction — 1 November 2026
+
+Applicable pitfalls: CP-006, CP-008, CP-018 and CP-033. The idle dry run
+20261101T122859.398630Z was interrupted after 421.77 seconds while repeatedly
+scanning the complete proof-reference set. Extend the existing reference/symlink
+test with 10,000 unrelated proof references: the original implementation fails
+its deterministic one-pass bound (3 iterations); filter cache references once.
+The next read-only Docker audit passes in 34.34 seconds, with unchanged deletion
+allowlist, proof/mount/process/symlink fences and no Docker removal.
+
+A retention-only `--keep-cache-since` option preserves files modified at or after
+a timezone-qualified boundary plus their parents. The existing cache test now
+covers old/equal/new timestamps, canonical protection and default behavior. Warm
+cache retention exposed a second repeated descendant scan; retain the interrupted
+102.86-second apply receipt, which removed only the three approved schema installs.
+Index protected ancestors once. A concurrent scanner-install activity correctly
+refuses a separate apply before mutation. The final idle filesystem-only apply
+20261101T124546.249992Z passes in 68.64 seconds, removes 287,972 older unreferenced
+cache entries and keeps the cache from the new SDK installation boundary.
+Observed free space increases by 4,972,302,336 bytes in that final apply; the three
+schema installations were retired separately (385,044,480 allocated bytes).
+These filesystem observations do not establish guaranteed APFS physical savings.
+
+All 42 maintenance methods pass after the final source change. No Go/product/UI
+source changed in this cleanup unit, so the exact-current shared CI remains
+reusable; full Go/native/browser runs add no distinct risk coverage here. All
+failed/interrupted receipts, Grype partial databases, Planetiler failed OCI,
+original uploads, pinned tools and active/Java/provider services remain retained.
+No Docker deletion, original scenario pass or whole-unit completion is claimed.
+Exact preflight, source before-bytes, failed/passing tests, final receipts and
+historical preservation: `evidence/acceptance/supply-chain/20261101T115457.815110Z/cleanup-lookup/`.

@@ -1,6 +1,6 @@
 # OG33 — ProductionReleaseDecision
 
-**Type:** work_type. **Scope:** core. **Status:** planned; implementation not started. **Milestones:** P15.
+**Type:** work_type. **Scope:** core. **Status:** in progress for isolated canary correctness/rollback acceptance review. Production release authority and the full work package remain planned and gated. **Milestones:** P15.
 
 ## Outcome and ownership
 

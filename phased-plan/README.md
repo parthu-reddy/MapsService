@@ -1,5 +1,9 @@
 # Original implementation plan — feature and work folders
 
+**Ownership update — 2 November 2026:** [Identity/gateway-only Java boundary](../docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md). The user explicitly authorises this Maps agent to fix/test unrelated Java map-building code. Earlier blanket Java restrictions and the Java-owner-only disposition of JAVA-COUNTRY-01 are superseded. IdentityService/ApiGateway and shared authentication code/services remain with their owner at the end; source reviews and long validation retain their separate deferrals.
+
+**Execution order update — 2 November 2026:** [Maps work first; long runs and Java at the end](../docs/implementation-plan/17-DEFERRED-LONG-RUNS-AND-JAVA.md). Finish independent non-Java Maps implementation and affected short checks first. Record observed delays; defer full load/stress/soak/capacity runs to final validation. Java integration and combined acceptance remain at the end with the Java owner. Deferred original assertions stay unfinished; no acceptance count or production gate changes.
+
 **Current acceptance amendment — 27 October 2026:** [browser/mobile scope, deployment target and final Java ordering](../docs/implementation-plan/16-ACCEPTANCE-SCOPE-AND-DEPLOYMENT.md). Physical-device testing is outside active plan/acceptance.
 
 **Current architecture amendment — 27 October 2026:** [Reuse existing Java IdentityService and ApiGateway](../docs/implementation-plan/15-JAVA-IDENTITY-GATEWAY-REUSE.md). Duplicate account/provider/token/gateway construction is removed; remaining identity work is integration plus Maps permissions and combined acceptance. Historical evidence is retained. The maps-first runtime schedule and separate supplemental scope remain unchanged.

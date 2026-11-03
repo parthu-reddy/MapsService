@@ -20,7 +20,7 @@ def main():
     paths=[Path(__file__),ROOT/'scripts/liveenrichment/record.py',ROOT/'execution/STATE.json',ROOT/'execution/CHECKPOINT.json',ROOT/'docs/implementation-plan/PLAN-TRACKER.json',ROOT/'PROGRESS.md',ROOT/'phased-plan/README.md',ROOT/'docs/development/METADATA-ENRICHMENT.md',ROOT/'docs/development/COMMON-PITFALLS.md',*list((ROOT/'phased-plan/05_MetadataAndSavedRoutes/OG22_MetadataEnrichmentAndCorrections').glob('*.md')),*[p for f in ['internal','cmd','apps/web/src'] for p in (ROOT/f).rglob('*') if p.is_file() and p.suffix in {'.go','.sql','.tsx','.ts','.css'}]]
     d=dict(status='running',started_at_utc=dt.datetime.now(dt.timezone.utc).isoformat(),commands=[],errors=[],inputs_sha256={str(p.relative_to(ROOT)):sha(p) for p in paths},scope='Scoped explicit map-section and calculated/persisted native-path public-road metadata with separate current private-note inspection final proof, actual default mount refusals and documentation/source/resource preservation. No full original/authenticated/source/India/device/operator/production acceptance.',production_ready=False)
     env={k:v for k,v in os.environ.items() if not k.startswith('MAPS_')};env.update(GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
-    go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go')
+    go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go')
     def call(name,argv,timeout=300):
         at=time.monotonic()
         try: p=subprocess.run(argv,cwd=ROOT,env=env,text=True,capture_output=True,timeout=timeout);stdout,stderr,code=p.stdout,p.stderr,p.returncode

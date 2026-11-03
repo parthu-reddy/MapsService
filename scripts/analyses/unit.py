@@ -8,7 +8,7 @@ def main():
  run=ROOT/'evidence/P12/analysis-unit'/dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run.mkdir(parents=True)
  paths=[Path(__file__),ROOT/'go.mod',ROOT/'go.sum',*[p for f in ['internal/routing','internal/routinggraph','internal/routinganalysis','internal/platform/httpapi'] for p in (ROOT/f).glob('*.go')]]
  report=dict(status='running',commands=[],errors=[],inputs_sha256={str(p.relative_to(ROOT)):sha(p) for p in paths})
- go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
+ go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
  for name,argv in [('race',[go,'test','-race','-count=1','-timeout=60s','-json','./internal/routinganalysis','./internal/routing','./internal/routinggraph','./internal/platform/httpapi']),('vet',[go,'vet','-tags','integration','./internal/routinganalysis','./internal/routing','./internal/routinggraph'])]:
   try:p=subprocess.run(argv,cwd=ROOT,env=env,text=True,capture_output=True,timeout=90);out,err,code=p.stdout,p.stderr,p.returncode
   except subprocess.TimeoutExpired:out,err,code='','bounded timeout',124

@@ -140,6 +140,65 @@ func (r *Raster) Metadata() Metadata {
 	return r.meta
 }
 
+// CoveredTileBounds advertises only complete tiles whose one-pixel shading halo
+// is inside this raster at the coarsest served zoom. The raw sample footprint
+// is returned separately; clipping that halo to display bounds would lose data.
+func (r *Raster) CoveredTileBounds(z int) (display, samples [4]float64, err error) {
+	if r == nil || r.Metadata().Release == "" || z < 0 || z > r.meta.MaxZoom {
+		return display, samples, ErrInput
+	}
+	samples = [4]float64{r.m.West, r.m.North - float64(r.m.Rows-1)*r.m.Step, r.m.West + float64(r.m.Columns-1)*r.m.Step, r.m.North}
+	const limit = 85.0511287798066
+	if samples[1] < -limit || samples[3] > limit {
+		return display, samples, ErrInput
+	}
+	n := math.Exp2(float64(z))
+	merc := func(lat float64) float64 { return (1 - math.Asinh(math.Tan(lat*math.Pi/180))/math.Pi) / 2 }
+	x0 := math.Ceil((samples[0]+180)/360*n + .5/Size)
+	x1 := math.Floor((samples[2]+180)/360*n - 1 - .5/Size)
+	y0 := math.Ceil(merc(samples[3])*n + .5/Size)
+	y1 := math.Floor(merc(samples[1])*n - 1 - .5/Size)
+	if x0 > x1 || y0 > y1 {
+		return display, samples, ErrUnavailable
+	}
+	latitude := func(y float64) float64 { return math.Atan(math.Sinh(math.Pi*(1-2*y/n))) * 180 / math.Pi }
+	// Inset a submillimetre-scale angular margin to avoid requesting an adjacent
+	// unsupported tile through floating-point floor rounding at exact edges.
+	const epsilon = 1e-9
+	display = [4]float64{x0/n*360 - 180 + epsilon, latitude(y1+1) + epsilon, (x1+1)/n*360 - 180 - epsilon, latitude(y0) - epsilon}
+	return display, samples, nil
+}
+
+// SampleNearest reads one original grid cell for a surface profile. The two
+// booleans distinguish a known value from a covered void and from no coverage.
+// It never interpolates, fills a void, or grants source-use permission.
+func (r *Raster) SampleNearest(ctx context.Context, lon, lat float64) (height float64, known, inside bool, err error) {
+	if ctx.Err() != nil {
+		return 0, false, false, ctx.Err()
+	}
+	if !finite(lon) || !finite(lat) {
+		return 0, false, false, ErrInput
+	}
+	if r == nil || r.Metadata().Release == "" {
+		return 0, false, false, ErrUnavailable
+	}
+	x, y := (lon-r.m.West)/r.m.Step, (r.m.North-lat)/r.m.Step
+	if x < -1e-9 || y < -1e-9 || x > float64(r.m.Columns-1)+1e-9 || y > float64(r.m.Rows-1)+1e-9 {
+		return 0, false, false, nil
+	}
+	x = math.Max(0, math.Min(float64(r.m.Columns-1), x))
+	y = math.Max(0, math.Min(float64(r.m.Rows-1), y))
+	var b [4]byte
+	if _, err = r.file.ReadAt(b[:], int64(int(math.Round(y))*r.m.Columns+int(math.Round(x)))*4); err != nil {
+		return 0, false, true, ErrUnavailable
+	}
+	height = float64(math.Float32frombits(binary.LittleEndian.Uint32(b[:])))
+	if !finite(height) || height < -10000 || height > 10000 {
+		return 0, false, true, nil
+	}
+	return height, true, true, nil
+}
+
 // Bilinear sampling never fills a void from adjacent heights. Exactly aligned
 // samples use only nonzero-weight neighbours, including grid-edge samples.
 func (r *Raster) Sample(ctx context.Context, lon, lat float64) (float64, bool, error) {

@@ -1,5 +1,7 @@
 # Reuse the existing Java identity and API gateway
 
+**Current ownership clarification — 2 November 2026:** [Amendment18](18-IDENTITY-ONLY-JAVA-BOUNDARY.md) restricts only IdentityService/ApiGateway and their shared authentication code/configuration/services to the other agent. Independent Java map-building tools/profiles and their tests are authorised here. Language alone is not a procedure blocker. Source-review and long-validation deferrals remain separate; identity/gateway integration remains at the end.
+
 **Decision:** direct user instruction, 27 October 2026. This amendment controls
 identity and gateway implementation scope in the main plan. It does not change
 the separate research supplemental plan or activate protected functionality.

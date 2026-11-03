@@ -4,6 +4,48 @@ import {readFileSync} from 'node:fs';
 const canaries=JSON.parse(readFileSync(new URL('../../../evidence/P04/actual-region-runs/20261025T184845.955377Z/oracle.json',import.meta.url),'utf8')).canaries;
 import {test,state,color} from '../releasepool/workspace-fixture';
 const origin=process.env.MAPS_POOL_BROWSER_ORIGIN!,base=process.env.MAPS_POOL_UI_BASE!;
+// The existing synthetic selection tests cover stale/detail/ACL faults. This
+// distinct source-gated journey uses the user-reviewed actual source records.
+if(process.env.MAPS_ACTUAL_SEARCH_REVIEW)test('approved actual local place and structured address selection preserves source geometry',async({page,audit,settleAudit},info)=>{
+ const review=JSON.parse(readFileSync(process.env.MAPS_ACTUAL_SEARCH_REVIEW!,'utf8'));
+ const records=JSON.parse(readFileSync(process.env.MAPS_ACTUAL_SEARCH_RECORDS!,'utf8')).records;
+ expect(review.cases).toHaveLength(4);
+ await page.goto(origin+base+'?map_scope=regional&lon=77.62&lat=12.94&z=14');
+ await expect(state(page)).toHaveText('Streets map ready.',{timeout:25000});
+ await page.getByLabel('Longitude',{exact:true}).fill('78');await page.getByLabel('Latitude',{exact:true}).fill('12.94');
+ await page.getByRole('button',{name:'Show coordinate',exact:true}).click();
+ await expect.poll(async()=>Number((await page.getByLabel('Map view',{exact:true}).innerText()).split(',')[0])).toBeLessThanOrEqual(77.66);
+ for(const row of review.cases){
+  const source=records.find((r:any)=>r.id===row.expected_source_id);expect(source).toBeTruthy();
+  await page.getByLabel('Longitude',{exact:true}).fill('77.56');await page.getByLabel('Latitude',{exact:true}).fill('12.93');
+  await page.getByRole('button',{name:'Show coordinate',exact:true}).click();
+  await page.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill(row.query);
+  const response=page.waitForResponse(r=>r.url().includes('/search/search?')&&new URL(r.url()).searchParams.get('q')===row.query);
+  await page.getByRole('button',{name:'Search places',exact:true}).click();
+  expect((await response).status()).toBe(200);await settleAudit();
+  const captured=audit.filter(r=>r.url.includes('/search/search?')&&new URL(r.url).searchParams.get('q')===row.query&&r.status===200).at(-1);
+  expect(captured).toBeTruthy();const found=JSON.parse(captured.body);
+  expect(found.release.source_sha256).toBe(review.source_sha256);expect(found.release.source_effective_at).toBe('2026-10-18T20:25:06Z');
+  expect(found.release.production_admitted).toBe(false);expect(found.exhaustive).toBe(false);
+  const expected=found.features.find((f:any)=>f.id===row.expected_source_id);expect(expected).toBeTruthy();
+  expect(expected.geometry).toEqual(source.geometry);expect(expected.label.text).toBe(row.expected_label);
+  await expect(page.getByLabel('Selected search detail')).toHaveCount(0);
+  await page.getByRole('button',{name:'Select '+row.expected_source_id,exact:true}).click();
+  await expect(page.getByLabel('Selected search detail')).toContainText(row.expected_source_id);
+  await expect(page.getByLabel('Selected search detail')).toContainText(row.expected_label);
+  await expect(page.getByRole('region',{name:'Location search',exact:true})).toContainText('Effective date: 2026-10-18T20:25:06Z');
+  const points:number[][]=[];const walk=(v:any):void=>{if(typeof v[0]==='number')points.push(v);else v.forEach(walk);};walk(source.geometry.coordinates);
+  const lon=(Math.min(...points.map(p=>p[0]))+Math.max(...points.map(p=>p[0])))/2;
+  const minLat=Math.min(...points.map(p=>p[1])),maxLat=Math.max(...points.map(p=>p[1]));
+  const mercator=(lat:number)=>Math.log(Math.tan(Math.PI/4+lat*Math.PI/360));
+  const lat=(2*Math.atan(Math.exp((mercator(minLat)+mercator(maxLat))/2))-Math.PI/2)*180/Math.PI;
+  await expect.poll(async()=>{const value=await page.getByLabel('Map view',{exact:true}).innerText();const coords=value.split('·')[0].split(',').map(Number);return Math.max(Math.abs(coords[0]-lon),Math.abs(coords[1]-lat));}).toBeLessThan(.00015);
+  await expect(state(page)).toHaveText('Streets map ready.',{timeout:25000});
+  await expect(page.getByLabel('Selected search detail')).toContainText(row.expected_source_id);
+  await page.screenshot({path:info.outputPath(row.case_id+'.png'),animations:'disabled'});
+ }
+ await settleAudit();expect(audit.some(r=>r.url.includes('/search/features/osm:way:72548230')&&r.status===200)).toBe(true);
+});
 test('real regional map search directions source and postal remain usable through recreation and retry',async({page,audit,settleAudit},info)=>{
  const secure=process.env.MAPS_PHONE_PREVIEW==='owned-development';const insecure:string[]=[];page.on('request',r=>{if(secure&&/^https?:/.test(r.url())&&new URL(r.url()).origin!==origin)insecure.push(r.url());});
  await page.goto(origin+base+'?map_scope=regional&lon=77.6285&lat=12.94&z=15');

@@ -54,7 +54,7 @@ def retire_managed_executables(report, runtime):
     cause = 'none'
     try:
         targets = [(runtime / 'composition.test', report['binary_sha256'])]
-        for name,key in [('maps-release','product_binary_sha256'),('maps-graph','graph_supervisor_binary_sha256')]:
+        for name,key in [('maps-release','product_binary_sha256'),('maps-graph','graph_supervisor_binary_sha256'),('maps-jobs','import_worker_binary_sha256')]:
             if key in report:targets.append((runtime/name,report[key]))
         for name,digest in report.get('skew_build_binary_sha256',{}).items():
             if name not in ['index-host','index']:raise ValueError('unexpected_skew_build_role')
@@ -76,6 +76,9 @@ def retire_managed_executables(report, runtime):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--failed-import', action='store_true', help='same immutable malformed candidate: actual ENOSPC, native SQL rollback, bounded retry and SIGTERM during normal public postal/MVT reads; requires --startup')
+    parser.add_argument('--rated-build-isolation', type=Path, help='distinct30minute public-load isolation acceptance policy; requires --startup --build-isolation')
+    parser.add_argument('--build-isolation', action='store_true', help='measure actual connected candidate exhaustion alongside compiled public host reads; requires --startup')
     parser.add_argument('--reuse-skew-inputs',type=Path,help='reuse exact sealed S1/S2 and acquired bytes from a retained skew application failure')
     parser.add_argument('--search-skew',action='store_true',help='two real separately owned search indexes; explicit allowed skew, changed/deleted details and rendered endpoint selection; requires --workspace')
     parser.add_argument('--managed-startup', action='store_true', help='select same-Linux managed host with full native providers, late abort/cancel and restart; no browser replay')
@@ -90,6 +93,12 @@ def main():
     parser.add_argument('--base', choices=['/', '/maps-service/'], default='/')
     parser.add_argument('--project', action='append', choices=['chromium-desktop', 'firefox-desktop'])
     args = parser.parse_args()
+    if args.failed_import and (not args.startup or args.build_isolation or args.analyses or args.managed_startup or args.outages or args.search_skew or args.object_rollback or args.search_recovery or args.schema_candidate_report):
+        parser.error('--failed-import requires ordinary --startup alone')
+    if args.rated_build_isolation and not args.build_isolation:
+        parser.error('--rated-build-isolation requires --build-isolation')
+    if args.build_isolation and (not args.startup or args.analyses or args.managed_startup or args.outages or args.search_skew or args.object_rollback or args.search_recovery or args.schema_candidate_report):
+        parser.error('--build-isolation requires ordinary --startup alone')
     if args.reuse_skew_inputs and not args.search_skew:parser.error('--reuse-skew-inputs requires --search-skew')
     if args.search_skew and (not args.workspace or args.startup or args.managed_startup or args.analyses):parser.error('--search-skew requires ordinary --workspace')
     if args.recovery_only and (not args.object_rollback or not args.startup):
@@ -116,7 +125,7 @@ def main():
     out.mkdir(parents=True)
     runtime.mkdir(parents=True)
     install_cancellation()
-    go = ROOT / ".tools/go/go1.27.2-darwin-arm64/go/bin/go"
+    go = ROOT / ".tools/go/go1.27.3-darwin-arm64/go/bin/go"
     env = dict(os.environ, GOTOOLCHAIN="local", GOTELEMETRY="off", GOFLAGS="-mod=readonly",
                GOPATH=str(ROOT / ".tools/go-path"), GOCACHE=str(ROOT / ".tools/go-cache"), GOMAXPROCS="2")
     native_env = dict(env, CGO_ENABLED="0", GOOS="linux", GOARCH="arm64")
@@ -194,6 +203,19 @@ def main():
     try:
         for item in [Path(__file__), ROOT / "scripts/dev/owned_process.py", ROOT / "scripts/implementation/fixture_diagnostics.py", go, ROOT / "go.mod", ROOT / "go.sum", ROOT / "AGENTS.md", ROOT / "docs/testing/AUTOMATION.md", ROOT / "scripts/searchindex/native.sh", ROOT / "scripts/discovery/native.py", ROOT / "scripts/releasecomposition/outages.py", ROOT / "scripts/testing/browser_inventory.py", ROOT / "scripts/releasecomposition/search_recovery.py"]:
             observe(item)
+        if args.build_isolation:
+            observe(ROOT/'scripts/releasecomposition/build_isolation.py')
+        if args.failed_import:
+            observe(ROOT/'scripts/releasecomposition/failed_import.py'); observe(ROOT/'tools/source_intake.py')
+            from failed_import import prepare
+            prepare(runtime/'import-fixtures')
+            for item in (runtime/'import-fixtures').rglob('*'):
+                if item.is_file(): observe(item)
+            sys.path.insert(0,str(ROOT/'scripts/testing'))
+            from go_closure import project_inputs
+            for item in project_inputs(ROOT,str(go),native_env,['./cmd/maps-jobs'],report): observe(item)
+        if args.rated_build_isolation:
+            observe(args.rated_build_isolation); observe(ROOT/'config/operator/production-workload.v1.json')
         if args.search_skew:
             observe(ROOT/'scripts/releasecomposition/skew_inputs.py');observe(ROOT/'tests/fixtures/basemap/region.osm')
         if args.schema_candidate_report:
@@ -252,7 +274,7 @@ def main():
                         observe(path)
             for name in ['apps/web/package.json', 'apps/web/package-lock.json', 'apps/web/vite.config.ts', 'apps/web/tsconfig.json', 'apps/web/index.html', 'scripts/dev/maplibre-assets.mjs', 'tests/e2e/package.json', 'tests/e2e/package-lock.json', 'tests/e2e/playwright.config.ts', 'tests/e2e/release-workspace-live.config.ts']:
                 observe(ROOT / name)
-            for name, argv, expected in [('go-version', [go, 'version'], 'go1.27.2'), ('node-version', ['node', '--version'], 'v24.16.0'), ('npm-version', ['npm', '--version'], '11.13.0')]:
+            for name, argv, expected in [('go-version', [go, 'version'], 'go1.27.3'), ('node-version', ['node', '--version'], 'v24.16.0'), ('npm-version', ['npm', '--version'], '11.13.0')]:
                 stdout, _ = call(name, argv)
                 if expected not in stdout:
                     raise ValueError('pinned tool mismatch ' + name)
@@ -340,6 +362,10 @@ def main():
                     observe(prior_assets/n)
                 report['prior_workspace_build_sha256']=prior_doc['workspace_build_sha256']
 
+        if args.failed_import:
+            call('build-import-worker', [go,'build','-o',runtime/'maps-jobs','./cmd/maps-jobs'], custom=native_env)
+            report['import_worker_binary_sha256']=sha(runtime/'maps-jobs')
+
         if args.search_skew:
             sys.path.insert(0,str(ROOT/'scripts/releasecomposition'))
             from skew_inputs import prepare
@@ -378,6 +404,12 @@ def main():
         endpoint, _ = call("local-docker", ["docker", "context", "inspect", "--format", "{{.Endpoints.docker.Host}}"])
         if not endpoint.strip().startswith("unix://") or os.environ.get("DOCKER_HOST") or os.environ.get("DOCKER_CONTEXT"):
             raise ValueError("local Unix Docker context required")
+        if args.rated_build_isolation:
+            cpu_policy=json.loads(args.rated_build_isolation.read_text())
+            if cpu_policy.get('cpu_placement')!={'serving':'0,1,2,3','graph_and_tiles':'4','candidate':'5','generator':'6'} or cpu_policy.get('minimum_fixture_host_cpus')!=7:raise ValueError('rated_cpu_placement_mismatch')
+            available,_=call('rated-host-cpus',['docker','info','--format','{{.NCPU}}'])
+            if int(available)<7:raise ValueError('rated_cpu_placement_unavailable')
+            report['cpu_placement']=dict(host_available_cpus=int(available),fixture=cpu_policy['cpu_placement'],total_fixture_core_ids=[0,1,2,3,4,5,6],scope='Ownedfixtureplacementonly;nohostconfigurationchange orproductionrating.')
         preexisting, _ = call('preexisting-containers', ['docker', 'ps', '--all', '--quiet', '--no-trunc'])
         report['preexisting_container_ids'] = preexisting.splitlines()
         network = prefix + "-net"
@@ -385,7 +417,33 @@ def main():
         owned.append(("network", network))
         graph_name, martin_name, search_name = prefix + "-graph", prefix + "-martin", prefix + "-search"
         graph_image, martin_image, search_image = profile["engine_image"], tiles["martin_image"], search["engine_image"]
+        local_graph_volume = None
+        if args.rated_build_isolation:
+            graph_source = profile_runtime / 'g4'
+            copied = {}
+            total_bytes = 0
+            for source in sorted(graph_source.rglob('*')):
+                if source.is_symlink():raise ValueError('graph_copy_symlink_refused')
+                if source.is_file():
+                    relative=str(source.relative_to(graph_source))
+                    if any(c.isspace() for c in relative) or relative.startswith('-'):raise ValueError('graph_copy_unsafe_path')
+                    copied[relative]=sha(source);total_bytes+=source.stat().st_size
+            if not copied or len(copied)>256 or total_bytes>16<<20:raise ValueError('bounded_graph_copy_resource_gate')
+            expected=out/'linux-graph-copy.sha256'
+            expected.write_text(''.join(digest+'  '+name+'\n' for name,digest in copied.items()))
+            local_graph_volume=prefix+'-graph-data'
+            call('linux-graph-volume',['docker','volume','create','--label',label,local_graph_volume]);owned.append(('volume',local_graph_volume))
+            seed=prefix+'-graph-seed'
+            call('create-linux-graph-seed',['docker','create','--name',seed,'--label',label,'--platform','linux/arm64','--pull','never','--user','0:0','--network','none','--read-only','--memory','128m','--memory-swap','128m','--cpus','1','--pids-limit','32','--cap-drop','ALL','--security-opt','no-new-privileges:true','--mount','type=bind,src='+str(graph_source)+',dst=/source,readonly','--mount','type=bind,src='+str(expected)+',dst=/expected.sha256,readonly','--mount','type=volume,src='+local_graph_volume+',dst=/data','--entrypoint','/bin/sh',graph_image,'-c','cp -a /source/. /data/ && find /data -type d -exec chmod 0555 {} + && find /data -type f -exec chmod 0444 {} + && cd /data && sha256sum -c /expected.sha256'])
+            owned.append(('container',seed))
+            raw,_=call('seed-linux-graph',['docker','start','--attach',seed],timeout=30)
+            if raw.splitlines()!=[name+': OK' for name in copied]:raise ValueError('linux_graph_copy_hash_inventory_mismatch')
+            call('remove-linux-graph-seed',['docker','container','rm',seed]);owned.remove(('container',seed))
+            report['native_graph_storage']=dict(kind='owned_linux_volume_readonly_consumers',volume=local_graph_volume,source=str(graph_source.relative_to(ROOT)),files_sha256=copied,total_bytes=total_bytes,full_live_verification_unchanged=True,source_admitted=False)
         graph_args = ["docker", "run", "--detach", "--name", graph_name, "--label", label, "--network", network, "--platform", "linux/arm64", "--pull", "never", "--read-only", "--memory", "512m", "--memory-swap", "512m", "--cpus", "1", "--pids-limit", "128", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true", "--tmpfs", "/tmp:rw,size=32m", "--mount", "type=bind,src=" + str(profile_runtime / "g4") + ",dst=/data,readonly", "--mount", "type=bind,src=" + str(graph_host) + ",dst=/maps-graph,readonly", graph_image, "/maps-graph", "serve", "--root", "/data", "--listen", "0.0.0.0:8792"]
+        if args.rated_build_isolation:
+            graph_args[2:2]=['--cpuset-cpus','4']
+            graph_args[graph_args.index('type=bind,src='+str(profile_runtime/'g4')+',dst=/data,readonly')]='type=volume,src='+local_graph_volume+',dst=/data,readonly'
         call("start-graph", graph_args)
         owned.append(("container", graph_name))
         if args.analyses:
@@ -401,6 +459,7 @@ def main():
                 ready = "import sys,time,urllib.request\nfor _ in range(80):\n try: urllib.request.urlopen('http://'+sys.argv[1]+':8792/readyz',timeout=2).read();break\n except OSError: time.sleep(.25)\nelse: raise RuntimeError('analysis worker unavailable')"
                 call('wait-' + worker, ['docker', 'run', '--rm', '--network', network, '--platform', 'linux/arm64', '--memory', '128m', graph_image, 'python3', '-c', ready, name], timeout=30)
         martin_args = ["docker", "run", "--detach", "--name", martin_name, "--label", label, "--network", network, "--platform", "linux/arm64", "--pull", "never", "--read-only", "--memory", "256m", "--memory-swap", "256m", "--cpus", "1", "--pids-limit", "96", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true", "--mount", "type=bind,src=" + str(tile_fixture / "snapshot") + ",dst=/snapshot,readonly", martin_image, "--workers", "2", "--cache-size", "16", "/snapshot/basemap.mbtiles"]
+        if args.rated_build_isolation:martin_args[2:2]=['--cpuset-cpus','4']
         call("start-martin", martin_args)
         owned.append(("container", martin_name))
         waiter = "import sys,time,urllib.request\nfor _ in range(80):\n try:\n  urllib.request.urlopen('http://'+sys.argv[1]+':8792/readyz',timeout=2).read();urllib.request.urlopen('http://'+sys.argv[2]+':3000/catalog',timeout=2).read();break\n except OSError: time.sleep(.25)\nelse: raise RuntimeError('graph or martin unavailable')"
@@ -418,13 +477,24 @@ def main():
             native_command = "runuser -u nominatim -- python3 /native.py &\napi_pid=$!\nwait \"$api_pid\" || true\nexec sleep infinity"
         native_script.write_text(recipe.replace(original, native_command))
         search_args = ["docker", "run", "--detach", "--name", search_name, "--label", label, "--network", network, "--platform", "linux/arm64", "--pull", "never", "--memory", "2g", "--memory-swap", "2g", "--cpus", "1", "--pids-limit", "256", "--shm-size", "128m", "--security-opt", "no-new-privileges", "--env", "MAPS_SEARCH_FIXTURE=owned-disposable", "--env", "MAPS_DISCOVERY_FIXTURE=owned-disposable", "--env", "MAPS_RELEASE_SEARCH_FIXTURE=owned-disposable", "--env", "MAPS_RELEASE_COMPOSITION_FIXTURE=owned-disposable", "--env", "MAPS_RELEASE_COMPOSITION_GRAPH=http://" + graph_name + ":8002", "--env", "MAPS_RELEASE_COMPOSITION_MARTIN=http://" + martin_name + ":3000", "--mount", "type=bind,src=" + str(search_runtime / "candidate") + ",dst=/candidate,readonly", "--mount", "type=bind,src=" + str(search_runtime / "acquired") + ",dst=/acquired,readonly", "--mount", "type=bind,src=" + str(profile_runtime / "g4") + ",dst=/graphs/g4,readonly", "--mount", "type=bind,src=" + str(profile_runtime / "corpus.json") + ",dst=/graphs/corpus.json,readonly", "--mount", "type=bind,src=" + str(profile_runtime / "coverage") + ",dst=/coverage,readonly", "--mount", "type=bind,src=" + str(tile_fixture / "snapshot") + ",dst=/tiles/snapshot,readonly", "--mount", "type=bind,src=" + str(tile_fixture / "assets") + ",dst=/tiles/assets,readonly", "--mount", "type=bind,src=" + str(binary) + ",dst=/composition.test,readonly", "--mount", "type=bind,src=" + str(native_script) + ",dst=/native.sh,readonly", "--mount", "type=bind,src=" + str(ROOT / "scripts/discovery/native.py") + ",dst=/native.py,readonly", "--entrypoint", "/bin/bash", search_image, "/native.sh", "restore"]
+        search_args[2:2]=['--env','MAPS_RELEASE_COMPOSITION_RUN='+stamp]
+        if args.failed_import:
+            search_args[2:2]=['--tmpfs','/scratch-full:rw,size=16m','--mount','type=bind,src='+str(runtime/'maps-jobs')+',dst=/maps-jobs,readonly','--mount','type=bind,src='+str(runtime/'import-fixtures')+',dst=/import-fixtures,readonly']
+        if args.rated_build_isolation:
+            search_args[2:2]=['--env','MAPS_BUILD_ISOLATION_RATED=owned-disposable','--cpuset-cpus','0,1,2,3']
+            search_args[search_args.index('type=bind,src='+str(profile_runtime/'g4')+',dst=/graphs/g4,readonly')]='type=volume,src='+local_graph_volume+',dst=/graphs/g4,readonly'
+            # Separate explicit serving budget for the sustained load selection.
+            load_policy=json.loads(args.rated_build_isolation.read_text())
+            if load_policy.get('serving_application_database_cpus')!=4:raise ValueError('serving_load_budget_mismatch')
+            search_args[search_args.index('--cpus')+1]='4'
+            report['serving_load_budget']=dict(application_database_cpus=4,graph_cpus=1,builder_cpus=1,db_connections=8,scope='Measured development isolation envelope; no complete-stack production rating.')
         if args.workspace:
             ingress = prefix + '-ingress'
             call('workspace-ingress-network', ['docker', 'network', 'create', '--label', label, ingress])
             owned.append(('network', ingress))
             search_args[search_args.index('--network') + 1] = ingress
             search_args[2:2] = ['--publish', '127.0.0.1:' + str(browser_port) + ':8781', '--env', 'MAPS_RELEASE_WORKSPACE=owned-disposable', '--env', 'MAPS_RELEASE_WORKSPACE_ORIGIN=' + origin, '--env', 'MAPS_POOL_BASE=' + args.base, '--env', 'MAPS_RELEASE_WORKSPACE_ASSETS=/workspace-assets', '--mount', 'type=bind,src=' + str(assets) + ',dst=/workspace-assets,readonly']
-            if args.search_recovery:
+            if args.search_recovery or args.build_isolation or args.failed_import:
                 search_args[2:2]=['--env','MAPS_SEARCH_RECOVERY=owned-disposable']
             if args.recovery_only:
                 current=json.loads((ROOT/'evidence/P13/release-composition-runs/20261030T051136.828052Z/report.json').read_text())
@@ -500,7 +570,7 @@ def main():
             owned.append(('container', host_name))
             native_container, native_user = host_name, 'root'
         if args.workspace:
-            native_argv = ['docker', 'exec', '--user', 'nominatim', search_name, '/composition.test', '-test.v', '-test.run', '^TestNativeReleaseComposition$', '-test.timeout', '9m']
+            native_argv = ['docker', 'exec', '--user', 'nominatim', search_name, '/composition.test', '-test.v', '-test.run', '^TestNativeReleaseComposition$', '-test.timeout', '40m' if args.rated_build_isolation else '9m']
             workspace_log = (out / 'native-composition.stdout').open('w')
             workspace_child = subprocess.Popen(native_argv, cwd=ROOT, env=env, stdout=workspace_log, stderr=workspace_log, start_new_session=True)
             report['commands'].append(dict(name='owned-live-workspace', argv=native_argv, owned_pid=workspace_child.pid))
@@ -520,39 +590,50 @@ def main():
                 stage_event(out, stamp, 'workspace_readiness', 'completed', operation='release_composition_fixture', elapsed_seconds=time.monotonic()-readiness, error_kind='deadline_exceeded')
                 raise ValueError('native workspace readiness deadline')
             stage_event(out, stamp, 'workspace_readiness', 'completed', operation='release_composition_fixture', elapsed_seconds=time.monotonic()-readiness, error_kind='none')
-            argv = ['node', cli, 'test', '--config', e2e / 'release-workspace-live.config.ts']
-            for project in projects:
-                argv += ['--project', project]
-            if args.outages:
-                from outages import OutageController
-                outage_controller = OutageController(out / 'outages', graph_name, search_name, stamp)
-                outage_controller.start()
-                env.update(MAPS_POOL_OUTAGE_DIRECTORY=str(out / 'outages'))
-            if args.search_skew:
-                argv+=['--grep','search release skew'];env['MAPS_SEARCH_SKEW']='owned-disposable'
-            else:argv+=['--grep-invert','search release skew']
-            listed,_=call('browser-inventory',argv+['--list','--reporter=json'],timeout=30)
-            sys.path.insert(0,str(ROOT/'scripts/testing'))
-            from browser_inventory import cases,verify
-            planned_browser=json.loads(listed)
-            report['planned_browser_cases']=len(cases(planned_browser))
-            report['planned_browser_inventory_sha256']=sha(out/'browser-inventory.stdout')
-            call('workspace-browser', argv, timeout=270)
-            report['verified_browser_cases']=verify(planned_browser,json.loads((out/'playwright.json').read_text()))
-            stats = json.loads((out / 'playwright.json').read_text())['stats']
-            report['stats'] = stats
-            if stats['expected'] != report['planned_browser_cases'] or any(stats.get(k) for k in ['unexpected', 'skipped', 'flaky']):
-                raise ValueError('incomplete live browser inventory')
-            if args.analyses:
-                urllib.request.urlopen(urllib.request.Request(origin+'/_fixture/application?version=prior',method='POST'),timeout=3).close()
-                prior_out=out/'prior-browser';prior_out.mkdir()
-                prior_env=dict(env,MAPS_E2E_RUN_DIR=str(prior_out))
-                call('prior-workspace-browser',argv,timeout=270,custom=prior_env)
-                prior_stats=json.loads((prior_out/'playwright.json').read_text())['stats']
-                if prior_stats['expected']!=len(projects) or any(prior_stats.get(k) for k in ['unexpected','skipped','flaky']):raise ValueError('incomplete prior browser inventory')
-                report['prior_stats']=prior_stats
-                report['selection']['browser_executions']=len(projects)*2
-                urllib.request.urlopen(urllib.request.Request(origin+'/_fixture/application?version=current',method='POST'),timeout=3).close()
+            if not args.build_isolation and not args.failed_import:
+                argv = ['node', cli, 'test', '--config', e2e / 'release-workspace-live.config.ts']
+                for project in projects:
+                    argv += ['--project', project]
+                if args.outages:
+                    from outages import OutageController
+                    outage_controller = OutageController(out / 'outages', graph_name, search_name, stamp)
+                    outage_controller.start()
+                    env.update(MAPS_POOL_OUTAGE_DIRECTORY=str(out / 'outages'))
+                if args.search_skew:
+                    argv+=['--grep','search release skew'];env['MAPS_SEARCH_SKEW']='owned-disposable'
+                else:argv+=['--grep-invert','search release skew']
+                listed,_=call('browser-inventory',argv+['--list','--reporter=json'],timeout=30)
+                sys.path.insert(0,str(ROOT/'scripts/testing'))
+                from browser_inventory import cases,verify
+                planned_browser=json.loads(listed)
+                report['planned_browser_cases']=len(cases(planned_browser))
+                report['planned_browser_inventory_sha256']=sha(out/'browser-inventory.stdout')
+                call('workspace-browser', argv, timeout=270)
+                report['verified_browser_cases']=verify(planned_browser,json.loads((out/'playwright.json').read_text()))
+                stats = json.loads((out / 'playwright.json').read_text())['stats']
+                report['stats'] = stats
+                if stats['expected'] != report['planned_browser_cases'] or any(stats.get(k) for k in ['unexpected', 'skipped', 'flaky']):
+                    raise ValueError('incomplete live browser inventory')
+                if args.analyses:
+                    urllib.request.urlopen(urllib.request.Request(origin+'/_fixture/application?version=prior',method='POST'),timeout=3).close()
+                    prior_out=out/'prior-browser';prior_out.mkdir()
+                    prior_env=dict(env,MAPS_E2E_RUN_DIR=str(prior_out))
+                    call('prior-workspace-browser',argv,timeout=270,custom=prior_env)
+                    prior_stats=json.loads((prior_out/'playwright.json').read_text())['stats']
+                    if prior_stats['expected']!=len(projects) or any(prior_stats.get(k) for k in ['unexpected','skipped','flaky']):raise ValueError('incomplete prior browser inventory')
+                    report['prior_stats']=prior_stats
+                    report['selection']['browser_executions']=len(projects)*2
+                    urllib.request.urlopen(urllib.request.Request(origin+'/_fixture/application?version=current',method='POST'),timeout=3).close()
+            if args.failed_import:
+                call('failed-import-live-reads', ['python3','scripts/releasecomposition/failed_import.py','--origin',origin,'--base',args.base+'api/v1/release/','--container',search_name,'--owner-run',stamp],timeout=120)
+                report['failed_import_live_reads']=json.loads((out/'failed-import-live-reads.stdout').read_text().splitlines()[-1])
+                report['selection'].update(browser_executions=0,projects=[],workload='actual_failed_import_public_postal_map_reads')
+            if args.build_isolation:
+                workload_argv=['python3','scripts/releasecomposition/build_isolation.py','--origin',origin,'--base',args.base+'api/v1/release/']
+                if args.rated_build_isolation: workload_argv+=['--rated-policy',args.rated_build_isolation,'--serving-container',search_name]
+                call('candidate-build-isolation', workload_argv,timeout=2150 if args.rated_build_isolation else 330)
+                report['candidate_build_isolation']=json.loads((out/'candidate-build-isolation.stdout').read_text().splitlines()[-1])
+                report['selection'].update(browser_executions=0, projects=[], workload='adopted_nominal_public_load_isolation' if args.rated_build_isolation else 'local_public_build_isolation_unrated')
             if args.search_recovery:
                 call('candidate-search-recovery',['python3','scripts/releasecomposition/search_recovery.py','--origin',origin,'--base',args.base+'api/v1/release/'],timeout=240)
                 report['candidate_search_recovery']=json.loads((out/'candidate-search-recovery.stdout').read_text())
@@ -567,10 +648,15 @@ def main():
             if workspace_child.returncode:
                 raise ValueError('native workspace inventory failed')
             rows = [json.loads(line) for line in (out / 'native-composition.stdout').read_text().splitlines() if line.startswith('{"authorization_present":')]
+            summaries=[json.loads(line) for line in (out/'native-composition.stdout').read_text().splitlines() if line.startswith('{') and '"event":"workspace_ingress_summary"' in line]
+            if len(summaries)!=1:raise ValueError('missing_complete_ingress_recording_summary')
+            summary=summaries[0];count=summary['observations']
+            if summary['error_kind']!='none' or not (count['received']==count['accepted']==count['written']==len(rows)) or count['write_failures']!=0:raise ValueError('incomplete_ingress_recording')
+            report['fixture_ingress_recording']=summary
             public = [row for row in rows if row['public']]
-            if not public or any(row['cookie_present'] or row['authorization_present'] for row in public) or not any(row['script'] and row['cookie_present'] for row in rows):
+            if not public or any(row['cookie_present'] or row['authorization_present'] for row in public) or (not args.build_isolation and not any(row['script'] and row['cookie_present'] for row in rows)):
                 raise ValueError('live server ingress credential inventory failed')
-            report['raw_ingress_credential_check'] = dict(public_requests=len(public), public_credentials=0, client_canary_seen=True)
+            report['raw_ingress_credential_check'] = dict(public_requests=len(public), public_credentials=0, client_canary_seen=any(row['script'] and row['cookie_present'] for row in rows))
         else:
             call("native-composition", ["docker", "exec", "--user", native_user, native_container, "/composition.test", "-test.v", "-test.run", "^TestNativeReleaseComposition$", "-test.timeout", "5m" if args.managed_startup else "90s"], timeout=310 if args.managed_startup else 105)
         native_stdout = (out / "native-composition.stdout").read_text()

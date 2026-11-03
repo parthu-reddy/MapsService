@@ -51,7 +51,7 @@ def main():
     env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off', GOMAXPROCS='2',
                GOFLAGS='-mod=readonly -p=2', GOCACHE=str(ROOT/'.tools/go-cache'),
                GOPATH=str(ROOT/'.tools/go-path'), MAPS_NATIONAL_NATIVE_OUTPUT=str(native))
-    argv = [str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go'), 'test', '-tags', 'integration',
+    argv = [str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go'), 'test', '-tags', 'integration',
             '-race', '-count=1', '-v', '-run', '^TestNativeSearchRecipeAndSharedOwnedCleanup$', './internal/nationaltiles']
     if args.restore_fixture:
         fixture = args.restore_fixture.absolute()

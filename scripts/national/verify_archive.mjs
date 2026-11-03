@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {gunzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
+import {parseOmissions,permittedLayer} from './omission_ledger.mjs';
 const require=createRequire(new URL('../../experiments/P02/package.json',import.meta.url));
 const {VectorTile}=require('@mapbox/vector-tile'),{PbfReader}=require('pbf');
 const [directory,output,oracleFile]=process.argv.slice(2);
@@ -20,11 +21,13 @@ const oracle=oracleFile?JSON.parse(await readFile(oracleFile,'utf8')):null;
 if(oracle?.source_sha256)assert.equal(oracle.source_sha256,result.source_sha256,'independent oracle source binding');
 const expected=new Map((oracle?.features??[]).map(x=>[x.id,x])),observed=new Set(),layers={},zooms={};
 const excluded=new Set(oracle?.excluded??[]);
+let omissions=new Map();
 if(result.geometry_rejections_sha256){
  const ledger=await readFile(directory+'/geometry-rejections.ndjson');assert.ok(ledger.length<=32*2**20);
  assert.equal(createHash('sha256').update(ledger).digest('hex'),result.geometry_rejections_sha256);
- const lines=ledger.toString('utf8').split('\n').filter(Boolean);assert.equal(lines.length,result.rejected_display_geometries);
- for(const line of lines){const r=JSON.parse(line);assert.equal(r.cause,'UNSUPPORTED_POLYGON_GEOMETRY');assert.match(r.feature_ref,/^osm:(node|way|relation):[1-9][0-9]{0,18}$/);excluded.add(r.feature_ref);}
+ omissions=parseOmissions(new TextDecoder('utf-8',{fatal:true}).decode(ledger));
+ assert.equal(omissions.size,result.rejected_display_geometries);
+ for(const [id,row]of omissions)if(row.version===1)excluded.add(id);
 }
 // A sorted fixed44-byte index lets the Go preview verify native tile responses
 // without loading a national archive or millions of hashes into memory.
@@ -55,6 +58,7 @@ try{
     assert.equal(typeof props.osm_id,'string');assert.ok(BigInt(props.osm_id)<=9223372036854775807n);
     assert.equal(typeof props.class,'string');assert.ok(feature.loadGeometry().every(part=>part.length&&part.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=-128&&p.x<=4224&&p.y>=-128&&p.y<=4224)),'geometry/buffer bounds');
     assert.ok(!excluded.has(props.feature_ref),'quarantined source geometry must not enter any display layer');
+    assert.ok(permittedLayer(omissions,props.feature_ref,layerName),'omitted representation or undeclared layer entered display');
     const wanted=expected.get(props.feature_ref);
     if(wanted&&layerName===wanted.layer&&z===wanted.zoom){
      assert.equal(props.name,wanted.name);
@@ -63,6 +67,15 @@ try{
       const [lon,lat]=wanted.location,n=2**z;
       const expectedX=((lon+180)/360*n-x)*4096,expectedY=((1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*n-y)*4096;
       assert.ok(Math.abs(geometry[0][0].x-expectedX)<=1.01&&Math.abs(geometry[0][0].y-expectedY)<=1.01,'independent source point within one MVT grid unit');
+     }
+     if(wanted.line_coordinates){
+      assert.equal(feature.type,2);const geometry=feature.loadGeometry();assert.equal(geometry.length,1);
+      assert.equal(geometry[0].length,wanted.line_coordinates.length);
+      for(let j=0;j<wanted.line_coordinates.length;j++){
+       const [lon,lat]=wanted.line_coordinates[j],n=2**z;
+       const px=((lon+180)/360*n-x)*4096,py=((1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*n-y)*4096;
+       assert.ok(Math.abs(geometry[0][j].x-px)<=1.01&&Math.abs(geometry[0][j].y-py)<=1.01,'ordered original line within one MVT quantum');
+      }
      }
      observed.add(wanted.id);
     }
@@ -75,6 +88,6 @@ try{
  if(oracle){assert.equal(observed.size,expected.size);for(const id of expected.keys())assert.ok(observed.has(id));}
  const after=await stat(archive);assert.equal(after.size,before.size);assert.equal(after.ino,before.ino);assert.equal(after.mtimeMs,before.mtimeMs);
  await flushIndex();await index.sync();
- const report={status:'passed_native_archive_semantics',scope:oracle?(oracle.scope??'Full archive decode and authored independent source-ID/name/layer oracles. Tiny synthetic scope; no India admission.'):'Full archive decode and structural/type/geometry/resource QA only. Does not prove complete India geography, positional quality, canonical data, routing/search, coastline or political boundary acceptance.',archive_sha256:result.archive_sha256,source_sha256:result.source_sha256,rejected_display_geometries:result.rejected_display_geometries??0,geometry_rejections_sha256:result.geometry_rejections_sha256??null,tile_index_sha256:indexHash.digest('hex'),tile_index_bytes:tiles*44,tile_index_format:'zxy-be32-sha256-44-v1',tiles,features,layers,zooms,max_compressed_tile_bytes:maxRaw,max_decoded_tile_bytes:maxDecoded,max_tile_features:maxFeatures,independent_oracles:[...observed],independent_position_oracles:[...expected.values()].filter(x=>x.location).map(x=>x.id),independent_exclusions:oracle?[...excluded]:[],metadata,elapsed_seconds:(performance.now()-started)/1000,production_ready:false,activated:false};
+ const report={status:'passed_native_archive_semantics',scope:oracle?(oracle.scope??'Full archive decode and authored independent source-ID/name/layer oracles. Tiny synthetic scope; no India admission.'):'Full archive decode and structural/type/geometry/resource QA only. Does not prove complete India geography, positional quality, canonical data, routing/search, coastline or political boundary acceptance.',archive_sha256:result.archive_sha256,source_sha256:result.source_sha256,rejected_display_geometries:result.rejected_display_geometries??0,geometry_rejections_sha256:result.geometry_rejections_sha256??null,tile_index_sha256:indexHash.digest('hex'),tile_index_bytes:tiles*44,tile_index_format:'zxy-be32-sha256-44-v1',tiles,features,layers,zooms,max_compressed_tile_bytes:maxRaw,max_decoded_tile_bytes:maxDecoded,max_tile_features:maxFeatures,independent_oracles:[...observed],independent_position_oracles:[...expected.values()].filter(x=>x.location).map(x=>x.id),independent_exclusions:oracle?[...excluded]:[],layer_omissions:[...omissions].filter(([,r])=>r.version===2).map(([id,r])=>({feature_ref:id,rejected_layers:[...r.rejected],preserved_layers:[...r.preserved]})),metadata,elapsed_seconds:(performance.now()-started)/1000,production_ready:false,activated:false};
  await writeFile(output,JSON.stringify(report,null,2)+'\n',{flag:'wx'});process.stdout.write(JSON.stringify({status:report.status,tiles,features,elapsed_seconds:report.elapsed_seconds})+'\n');
 }finally{db.close();await index.close();}

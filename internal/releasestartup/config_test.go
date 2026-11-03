@@ -24,6 +24,30 @@ func TestStartupConfigurationAndPrivateFailure(t *testing.T) {
 	if _, err := decode(raw); err != nil {
 		t.Fatal(err)
 	}
+	for _, budget := range []int{0, 1, 4, 8} {
+		v := c
+		v.DatabasePoolConnections = budget
+		b, _ := json.Marshal(v)
+		parsed, e := decode(b)
+		want := int32(budget)
+		if budget == 0 {
+			want = 4
+		}
+		if e != nil || parsed.databaseConnections() != want {
+			t.Fatal("bounded database budget refused", budget, e)
+		}
+	}
+	for _, budget := range []int{-1, 9, 1000000} {
+		v := c
+		v.DatabasePoolConnections = budget
+		b, _ := json.Marshal(v)
+		if _, e := decode(b); e == nil {
+			t.Fatal("unbounded database budget accepted", budget)
+		}
+	}
+	if _, e := decode(append([]byte(`{"database_pool_connections":1.5,`), raw[1:]...)); e == nil {
+		t.Fatal("fractional database budget accepted")
+	}
 	analysis := &AnalysisConfig{MatrixURL: "http://matrix:8002", IsochroneURL: "http://isochrone:8002", MatchURL: "http://match:8002", OptimiseURL: "http://optimise:8002"}
 	c.Analysis = analysis
 	enabled, _ := json.Marshal(c)
@@ -47,6 +71,11 @@ func TestStartupConfigurationAndPrivateFailure(t *testing.T) {
 	}
 	for _, mutate := range []func(*Config){
 		func(c *Config) { c.Retained["wrong"] = previousBundle },
+		func(c *Config) {
+			p := previousBundle
+			p.DatabasePoolConnections = 8
+			c.Retained[strings.Repeat("a", 64)] = p
+		},
 		func(c *Config) {
 			p := previousBundle
 			p.DatabaseFile = "/different/dsn"

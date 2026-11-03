@@ -22,6 +22,8 @@ test('elevation refuses credentialed foreign and ambiguous configured resource p
  for(const candidate of ['https://other.example/terrain/capabilities.json','https://user:pass@maps.example/terrain/capabilities.json',url+'?token=x',url+'#x',origin+'/capabilities.json',origin+'/terrain/%63apabilities.json','http://maps.example/terrain/capabilities.json'])assert.throws(()=>terrainPrefix(candidate,origin));
 });
 test('untrusted capabilities cannot change source release geometry encoding or authority',()=>{
+ // A streets palette is never an elevation product, even when named terrain.
+ for(const palette of [{theme:'green'},{version:8,name:'Terrain',layers:[{type:'background',paint:{'background-color':'#71945a'}}]}])assert.throws(()=>parseTerrain(palette,url,origin));
  const changes=[c=>c.release='sha256:'+'b'.repeat(64),c=>c.metadata.dem_release='sha256:'+'b'.repeat(64),c=>c.dem='https://other.example/tile',c=>c.hillshade=c.dem,c=>c.bounds=[77,14,78,12],c=>c.maxzoom=22,c=>c.metadata.native_maxzoom=13,c=>c.encoding='terrarium',c=>c.encoding_step_m=.01,c=>c.source_accuracy='surveyed',c=>c.metadata.synthetic=false,c=>c.metadata.resolution_m=0,c=>c.metadata.source='bad\nsource',c=>c.grant='publisher',c=>c.metadata.access='public'];
  for(const change of changes){const c=capabilities();change(c);assert.throws(()=>parseTerrain(c,url,origin));}
 });

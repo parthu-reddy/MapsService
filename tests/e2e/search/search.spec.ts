@@ -33,6 +33,26 @@ async function choose(p:Page,id:string){await p.getByRole('button',{name:'Select
 async function reverseControls(p:Page){await p.getByText('Reverse lookup and nearby places',{exact:true}).click();await p.getByLabel('Search longitude',{exact:true}).fill('77.6');await p.getByLabel('Search latitude',{exact:true}).fill('12.98');}
 async function orange(p:Page){const png=PNG.sync.read(await p.locator('.map-canvas').screenshot());let n=0;for(let i=0;i<png.data.length;i+=4)if(Math.abs(png.data[i]-214)<4&&Math.abs(png.data[i+1]-96)<4&&Math.abs(png.data[i+2]-23)<4)n++;return n;}
 
+test('same-name state context and one-edit typo require explicit selection',async({page,audit},info)=>{
+ await open(page);
+ for(const [query,ids,states] of [
+  ['Shared Fixture Locality',['801','802'],['Southern Fixture State','Northern Fixture State']],
+  ['Shared Fixture Localty',['801','802'],['Southern Fixture State','Northern Fixture State']],
+  ['Shared Fixture Locality, Northern Fixture State',['802'],['Northern Fixture State']],
+  ['Shared Fixture Locality, Southern Fixture State',['801'],['Southern Fixture State']],
+ ] as const){
+  await search(page,query);await expect(results(page).getByRole('button')).toHaveCount(ids.length);
+  for(let i=0;i<ids.length;i++){const row=results(page).getByRole('button').nth(i);await expect(row).toHaveAttribute('aria-label','Select osm:node:'+ids[i]);await expect(row).toContainText(states[i]);}
+  await expect(page.getByLabel('Selected search detail')).toHaveCount(0);await expect(page.getByLabel('Search route endpoint')).toHaveCount(0);
+  await expect(page.getByText('Confidence unassessed · ambiguity unresolved · address unverified.',{exact:true})).toBeVisible();
+  await expect(page.getByRole('region',{name:'Location search'})).toContainText('not admitted for production');
+ }
+ await search(page,'Shared Fixture Localty');await choose(page,'osm:node:802');await expect(page.getByLabel('Selected search detail')).toContainText('Northern Fixture State');
+ await Promise.all(audit.pending);const observations=audit.rows.filter(r=>r.url.includes('/search?'));
+ expect(observations.length).toBeGreaterThanOrEqual(5);
+ for(const row of observations){expect(row.body.ranking_policy).toBe('english-source-one-edit-v1');expect(row.body.interpretation.ambiguity).toBe('not_resolved');expect(row.body.interpretation.confidence).toBe('unassessed');}
+ await fs.writeFile(info.outputPath('same-name-browser.json'),JSON.stringify(observations,null,2));
+});
 test('submit suggestions choose the second same-name point and route preserves its identity',async({page,audit})=>{
  await open(page);await input(page).fill('Twin Stop');await expect(results(page)).toHaveCount(0);await page.getByRole('button',{name:'Search places',exact:true}).click();await expect(results(page).getByRole('button')).toHaveCount(2);await choose(page,'osm:node:9102');await expect(page.getByLabel('Search route endpoint')).toContainText('77.602, 12.97');await page.getByRole('button',{name:'Use as start',exact:true}).click();await expect(page.getByLabel('Stop 1 source',{exact:true})).toContainText('Twin Stop · osm:node:9102');
  await search(page,'lonlat:77.608,12.97');await page.getByRole('button',{name:'Use as destination',exact:true}).click();await page.getByRole('button',{name:'Check routing availability',exact:true}).click();await expect(page.getByRole('status',{name:'Directions status'})).toContainText('Choose stops');await page.getByRole('button',{name:'Calculate directions',exact:true}).click();await expect(page.getByRole('status',{name:'Directions status'})).toContainText('Directions ready');await expect.poll(async()=>{await Promise.all([...audit.pending]);return audit.rows.filter(r=>r.body.routes).length;}).toBe(1);const r=audit.rows.filter(r=>r.body.routes).at(-1).body.routes[0];expect(r.requested_locations).toEqual([{lon:77.602,lat:12.97},{lon:77.608,lat:12.97}]);await expect(page.getByLabel('Route endpoint snapping')).toContainText('requested 77.602, 12.97');
@@ -63,4 +83,15 @@ test('outage empty hostile text and keyboard recovery do not retain old matches'
 });
 test('map reverse picking clear and a share-safe reload keep query data out of URLs and storage',async({page})=>{
  await open(page);await reverseControls(page);await page.getByRole('button',{name:'Reverse on map',exact:true}).click();await expect(status(page)).toContainText('Choose a point');const canvas=page.locator('.map-canvas canvas'),b=(await canvas.boundingBox())!;await canvas.click({position:{x:b.width/2,y:b.height/2}});await expect(status(page)).not.toContainText('Choose a point');await search(page,'Twin Stop');await choose(page,'osm:node:9102');await page.getByRole('button',{name:'Use as start',exact:true}).click();await page.getByRole('button',{name:'Clear search',exact:true}).click();await expect(results(page)).toHaveCount(0);await expect(page.getByLabel('Stop 1 source',{exact:true})).toContainText('osm:node:9102');expect(await page.evaluate(()=>JSON.stringify({...localStorage,...sessionStorage}))).not.toContain('Twin');await expect(page.getByRole('status',{name:'Map status'})).toContainText('map ready.');await page.getByRole('button',{name:'Create public view link',exact:true}).click();const link=await page.getByLabel('Public view link',{exact:true}).inputValue();expect(link).not.toMatch(/Twin|9102|query|endpoint/);await page.goto(link);await expect(input(page)).toHaveValue('');await expect(page.getByLabel('Stop 1 source',{exact:true})).toHaveText('Manual coordinate');expect(page.url()).toBe(link);
+});
+
+test('country membership cannot admit an outside result as a route endpoint',async({page,audit})=>{
+ await open(page);await search(page,'Outside Test Cafe');await expect(results(page).getByRole('button')).toHaveCount(0);await expect(status(page)).toContainText('No');
+ // The public product does not expose a country override; country-scoped native
+ // proof is retained by the same real Nominatim fixture before browser serving.
+ const outside=await page.request.get(new URL('api/v1/features/osm:node:110',url).href);expect(outside.status()).toBe(422);expect((await outside.json()).error.code).toBe('OUT_OF_COVERAGE');
+ await search(page,'Twin Stop');await choose(page,'osm:node:9102');await page.getByRole('button',{name:'Use as start',exact:true}).click();await expect(page.getByLabel('Stop 1 source',{exact:true})).toContainText('osm:node:9102');
+ await search(page,'lonlat:77.608,12.97');await page.getByRole('button',{name:'Use as destination',exact:true}).click();await page.getByRole('button',{name:'Check routing availability',exact:true}).click();await page.getByRole('button',{name:'Calculate directions',exact:true}).click();await expect(page.getByRole('status',{name:'Directions status'})).toContainText('Directions ready');
+ await expect.poll(async()=>{await Promise.all(audit.pending);return audit.rows.filter(r=>r.body.routes).length;}).toBe(1);
+ const route=audit.rows.filter(r=>r.body.routes).at(-1).body.routes[0];expect(route.requested_locations).toEqual([{lon:77.602,lat:12.97},{lon:77.608,lat:12.97}]);
 });

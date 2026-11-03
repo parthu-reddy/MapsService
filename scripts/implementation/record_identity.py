@@ -52,7 +52,7 @@ def main():
     # Verify old Go dependencies and their sums were not upgraded or removed.
     oldmod='''module mapsservice.local/maps
 
-go 1.27.2
+go 1.27.3
 
 require github.com/jackc/pgx/v5 v5.11.0
 

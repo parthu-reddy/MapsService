@@ -1,3 +1,39 @@
+## Current logging verification — 2 November 2026
+
+The user requested better debugging logs. Trusted response correlation now joins initial admission, backend calls and final live database checks. Fixed-size slow/failure records separate queue/snapshot/eligibility/lease/backend/final-admission/projection/response phases. The owned generator records first failure before cancellations, header/body/verification durations, event-loop delay/utilization, CPU deltas and evidence-writer timing/failure counts. No private payloads, URLs, raw SQL, credentials or exception text enter the new fields. The runbook is `docs/development/TELEMETRY.md`.
+
+Fresh14gateCI passed at `evidence/P03/ci-runs/20261102T065925.527497Z/report.json`; native release authority/durability/restart proof passed at `evidence/P13/releases-native/20261102T065750.185406Z/report.json`. Four affectedGo racepackages and all9pinnedLinuxgenerator methods pass. Two diagnostic first failures remain retained: final-stall histogram sampling and a single final timer occasionally ending below the declared duration. The bounded post-window drain is excluded from workload/latency, and the original complete window is now enforced by the monotonic clock.
+
+Actual current logged load still failed readiness: 592offers,591completed,515correct responses before cancellation, first unsent offer250.622ms late against250ms. It records six DB observations,69flow observations and matching request IDs across those layers; zero evidence-writer failures, actualevent-loop max349.962ms. Admission waits and slow final database checks are observed, but the underlying timing cause remains unresolved. This is a logging-verification pass, not original acceptance. Retained runtime review: `evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/correlated-diagnostics-runtime-review.json`.
+
+No new original procedure closed: totals remain396/507scoped passes,57/168delivery complete,111unfinished including47Maps. P13-T011 remains unfinished. P01-T015/P01-T017/XC-T007 were closed earlier in this continuation. The current47-row dependency projection and checkpoint remain linked in CURRENT-RUN.json. Java source/configuration/libraries/services and unrelated providers remain untouched; owned fixtures cleaned and failed evidence retained. Production-ready remainsfalse. No whole-unit completion or lessons file follows.
+
+## Current non-Java checkpoint — 2 November 2026
+
+**No additional original procedure passed in this resumption.** Current totals remain396/507scoped passes and57/168deliveryprocedures complete, with111unfinished:47Maps,61Java/combined and3parkedlanguagevariants. P01-T015,P01-T017 andXC-T007 were already closed in this continuation; P13-T011 is still unfinished.
+
+The current Go changes have native authority/durability/retirement/restart proof and shared CI support; later fixture/Python/JS refinements have explicit current selective checks and verified unchanged executable/source reuse. Bounded initial DB admission keeps final live checks independent; immutable metadata parsing is bounded and isolated from fresh admission/payload checks. Current full load still fails timing criteria. Both backpressure and generator stalls occurred across distinct runs; cause remains unresolved. No failure was promoted and no timing, correctness or interference threshold was relaxed.
+
+A test-window/host-availability question is pending. No quiet state, deployment authority, paid provisioning or permission to stop other services is inferred. Further unchanged retries are stopped while awaiting that context or new diagnostic evidence. The exact failure, next steps and current47-row projection are in `evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/CURRENT-RUN.json`. P14-T023 was reclassified against its actual rated-A/changed-B criteria: an applicable passed A run is missing; a generic Java/staging blocker is not added.
+
+The exact existing DEM sample now has a bounded local-use proposal at OG02HumanResponsibility/dem-use-proposal-2026-11-02.md. Its original SHA was rechecked without another parse/download/copy. Technical unknowns, independent reference evidence and source-use decision remain open; no terrain activation/admission/count change.
+
+Java source/configuration/libraries/services, original uploads, unrelated providers and production activation remain untouched. Production-ready staysfalse. Completion-only unit lessons remain uncreated because the whole units are not finished.
+
+## 2 November checkpoint: rated isolation remains unfinished
+
+Counts remain **396/507 scoped passes; 57/168 delivery procedures complete; 111 unfinished (47 Maps, 61 Java/combined, 3 parked language variants)**. P01-T015, P01-T017 and XC-T007 are complete from this continuation. P13-T011 is still open; no failed load is counted as a pass.
+
+The current Go implementation combines initial publication, retention and selected admission in one fresh locked transaction. It retains all descriptor/payload/admission/native-retirement checks, separate publication/candidate revisions, acknowledged read commits and the unconditional final live Lookup. A queued request performs another fresh Lookup before execution. No result is cached between requests. The real native suite verifies one connection, one initial transaction/descriptor batch for the active set, both batches for a distinct retained set, withdrawal/readmission, corruption, cancellation, commit failure and restart. Four database connections are now explicitly warmed and schema-fenced before readiness; actual four-connection startup logs and the full rated run still need verification.
+
+Execution caps remain four DB connections, 32 active release leases and one active native route. Waiting is bounded to 32 release requests/250 ms and four native routes/500 ms. The generator has 512 bounded pending slots to cover its unchanged two-second deadline at 205 requests/s. All earlier 64-slot policies and failed responses remain retained. Rates, all 412,050 required requests, five windows, absolute latency targets and the 20% interference bound are unchanged.
+
+The exact 53,020-byte graph is copied into an owned read-only Linux volume, with all 12 original hashes checked. Only copy permissions change to readable files/directories; host originals remain unchanged. This reduced observed startup probe times, but did not complete load acceptance. Slow-operation timing identifies DB acquisition pressure; the latest readiness failed before a complete baseline. Do not infer success from a stale progress file.
+
+Fresh current Store-native validation: `evidence/P13/releases-native/20261102T022233.119476Z/report.json`. The four affected race-tested packages pass. Shared CI is running; the next action is to inspect its terminal report, then execute the complete current load procedure. The failed executable-reuse attempt is retained: the Store test stayed identical but maps-db changed, so native verification was rerun. Earlier CI's test-message copy-lock error was corrected with selective vet/atomic/tagged checks; raw failed reports remain failed.
+
+Current implementation/evidence decisions: `evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/implementation-record.json`. Java is untouched. Source admission, actual India/DEM/reference corpora, Java composition, deployment capacity, independent operator and production gates remain open. No unit-completion lessons file is created.
+
 # OG07 implementation record
 
 ## P13-W04 native graph-upgrade integration preflight — 25 October 2026
@@ -2873,3 +2909,224 @@ Final historical preservation: `evidence/P13/regional-history/20261030T035149.52
 Shared current object/outage/index-recovery proof passes; original procedures are owned by OG15/OG30. Exact current Linux arm64 rolling application fixture binary equals the previously executed proof, retaining its 56-table acknowledged user-state and actual restart assertions. Existing retention/journal-clock proof is reused only by exact unchanged compiled product identity; the new corrupt-object drill runs after the original retention drill by default. No P13 whole-unit or production gate is promoted.
 
 Commands, independent criteria reviews, input/artifact hashes and all first failures: `evidence/acceptance/next18/20261030T040914.109098Z/current-acceptance-summary.json`. Current search report `evidence/P11/quality-runs/20261030T042559.381846Z/report.json`; current composed object/outage/candidate proof `evidence/P13/release-composition-runs/20261030T052731.379584Z/report.json`; actual candidate report `evidence/P11/active-index-recovery/20261030T052928.805582Z/report.json`; actual rolling proof `evidence/P13/upgrade-native/20261030T051415.199313Z/report.json`; current shared CI `evidence/P03/ci-runs/20261030T053030.495824Z/report.json` passes 14/14. Canonical receipts snapshot mutable Markdown before these notes; historical input closures are rebound to exact old bytes. CP-001/002/005/006/007/009/018/020/023/033/037 apply. Heavy suites remained serial; existing fixtures/helpers/case inventories were extended or reused. The initial host-pressure interruption and later failures remain retained separately from successful retries. Subsequent current bounded runs passed without changing product limits; no host action is outstanding. Batch counts: +5 originals, 363/507 scoped, 24/168 delivered, 13 of this original 18 remain. No whole-unit completion or completion-only lessons file is due.
+
+## Nine original Maps acceptance procedures — 1 November 2026
+
+The user explicitly requires nine original procedures per delivery, superseding
+the earlier flexible single-item delivery boundary. Current targets, complete
+original preconditions/steps/assertions, exact dependency edges, before-ledger,
+coverage gaps and runtime strategy are frozen in execution/CURRENT-BATCH.json.
+Batch record: `evidence/acceptance/maps-nine/20261101T062328.772647Z/preflight.json`.
+No count changes at this internal checkpoint. Original Java/source/operator/
+deployment variants retain their actual gates, not blanket labels. Java is owned
+by another agent; no Java source/configuration/library/service changes occur.
+
+Read the relevant owner plan/checklist/original validation and current source,
+OG01 actual completed lessons, shared automation/telemetry and applicable
+CP-001/002/005/006/007/008/009/012/014/018/023/024/025/026/027/033/037/040.
+Extend existing fixtures/test families; every added case covers a distinct missing
+original assertion. Heavy native/browser suites stay serial. Group changes before
+one current shared CI/native/browser verification cycle and one historical
+preservation audit. All code/helper/test before copies are inert `.snapshot`.
+
+The existing road native fixture now shares one new load/geometry/pool/revocation
+case, one before/after actual test-only index comparison, and real scheduled
+job success/failure clocks. Its standard enrichment/matching/template/authority
+assertions and DB/process restart stay intact. The first attempt observes a
+transient acquired pool connection during cancellation release; preserve it at
+`evidence/P10/road-runs/20261101T063738.608897Z/report.json`. Wait up to1s for exact
+zero acquired connections while retaining the four-connection maximum. The
+complete retry `20261101T063816.671891Z/report.json` passes, including restart.
+Freshness uses existing durable checkpoints rather than a duplicate scheduler.
+
+Freshness browser preparation correctly refuses a changed external test-source
+inventory. Fresh compiling the actual native roads binary yields the exact
+executed SHAe78d71b3d82c0c14c6fc67dc0ce4753916e2fd97d3cab208d599e1c781472940;
+only a non-owning release-pool test changed. Historical source snapshots and all
+artifact checks remain intact. Restricted Chromium launch then fails before the
+journey; normal macOS host launch passes one exact rendered freshness case.
+These retries are separate from source/test failures and original acceptance.
+
+Remaining internal checks cover independent client sparse/dense/style A/B
+measurements and stale-context refusal; analytic DEM adjacent-pixel/void/native
+zoom and actual rendered controls; real Nominatim country-code/product-polygon
+disagreement with permitted endpoint selection; three real HTTP200canary faults
+against native directions plus compatible rollback retaining acknowledged user
+state. These do not admit actual sources, rate capacity or close whole units.
+
+## Verified nine-procedure delivery — 1 November 2026
+
+This owner's selected original procedures pass their complete declared local
+criteria in the shared nine-procedure delivery. Canonical recording and full
+criterion observations are at
+`evidence/acceptance/maps-nine/20261101T062328.772647Z/reviews/`; raw/current
+reports are named by `proof-registry.json`. Fresh current sharedCIpasses14gates
+without retries. No component/test count is counted as an original procedure.
+
+Final road proof `evidence/P10/road-runs/20261101T065823.041223Z/report.json`
+adds actual private-document projection and25simultaneous revoke/read/write
+clients, alongside24initial clients and dense4097vertex SQL work. Independent
+GEOarea/cover, exact repeated MATCHoccurrences, complete metadata values/pages,
+current owner/other/anonymous authority and unchanged canonical path/graph-error
+oracles are frozen before the real test-only index and compared after it.
+The standard road fixture and actual DB/process restart remain intact.
+
+Country native disagreement, root/subpath endpoint journeys and all required
+shared native strata pass in `evidence/P11/ui-runs/20261101T065610.245769Z/report.json`.
+The first current-quality/UI source mismatch and subsequent wrong subpath test
+URL remain failed, with original fixture/test bytes. Source nodes/way absent in
+the older UI fixture are reused from existing authored quality fixtures, sorted
+by typed entity ID, not substituted by weakening assertions or source admission.
+
+Two exact terrain browser cases pass with all131,072adjacent pixel oracles,
+void/no-partialPNG503, nativez15refusal, visible sourceprecision and rendered
+terrain/hillshade/style/withdrawal recovery. The cancelled expensive per-pixel
+reporting attempt and exact-label failure remain separate. Sparse/dense actual
+client A/Band four-tile seam cases pass; measured wire22123bytes and decoded
+76159bytes retain separate meanings. Old client proof is refused after actual
+style/data changes; capacity_rated remainsfalse.
+
+Three native-direction HTTP200faults are all vetoed; useful compatible native
+rollback takes6000.461ms and preserves55actual user-table hashes/grants.
+An older host hash correctly refused selective retention reuse, so the full
+current native startup/retention/browser/object rollback ran. Later unrelated
+road-test inventory changed: newly compiled Linux routing and composition test
+executables exactly match those actually executed. Exact historical source
+snapshots and both identity receipts are retained; no heavy execution is invented.
+
+All437prior canonical closures pass with178historical path rebindings in435.456s
+and607,654unique file hashes. Preserve that exact full audit and audit the nine
+new canonical receipts plus changed metadata afterward; no unchanged full scan
+or runtime rerun is needed. Full unit/work-package/source/operator/Java/rated/
+soak/deployment/production gates stay open. No completion-only lessons file is
+created. Java source/configuration/libraries/services remain untouched.
+
+
+## P13-T011 independent build/serving investigation — 1 November 2026
+
+**Original acceptance remains unfinished; delta0.** Read the owning plan/checklist/validation, exact P13-W02 dependency graph, current shared CP-001/002/005/006/007/009/018/023/033 rules, existing native engine-job quota/cancellation/disk tests and the public release-composition fixture. Prerequisite units remain incomplete and have no completion-only lessons files. The ten exact prepared inputs and retained native profile/tile/search artifacts are reused by hashes; no original source/upload is reparsed, modified or admitted.
+
+Coverage/runtime decision: extend the existing owned compiled-host fixture with `--build-isolation`; reuse its current real Valhalla/Martin/Nominatim/PostGIS setup and user-state hash helper. A distinct helper is needed to measure simultaneous native candidate exhaustion and public open-arrival reads. Existing browser journeys and their assertions are unchanged. This native mode executes zero browsers; the first Chromium launch abort and the prepared-layout setup error are retained separately in `evidence/acceptance/build-isolation/20261101T110324.734768Z/first-failures.json`. Actual retained source is side300/269400elements, not the uninspected default224 named in the initial planning note.
+
+Command: `python3 scripts/releasecomposition/probe.py --startup --build-isolation`. Final current parent: `evidence/P13/release-composition-runs/20261101T111252.035889Z/report.json`; child: `evidence/P13/build-isolation-runs/20261101T111349.152035Z/report.json`. Both pass. The diagnostic offers5requests/second(1native route+4PMTiles ranges), 20seconds each for baseline/healthy/exhausted/recovery, with8in-flight maximum,2sHTTPdeadline and no automatic retry. All400responses(80route/320map), canonical answer/release checks, independent straight-path coordinates and PMTilesmagic pass. Raw per-response JSONL is flushed before later assertions, preserving first-failure evidence. baseline: routep95=96.73ms,mapp95=32.83ms; healthy: routep95=104.96ms,mapp95=35.05ms; exhausted: routep95=98.75ms,mapp95=33.69ms; recovery: routep95=97.82ms,mapp95=34.12ms. The1000ms p95increase/2000ms absolute limits are explicitly local diagnostics, not adopted rated capacity.
+
+Healthy candidate uses1CPU/768MiB, measuredpeak355328000bytes; exhausted candidate peak151838720bytes. Actual16MiBtmpfs reaches0freebytes. Native attempt1 visibly refuses ENGINE_CHECKPOINT_FAILED because the full scratch cannot persist another checkpoint. A separate explicit retry refuses at checkpoint_verify in<1s and never enters native_execution. The first native logs/full-disk measurement and failed archive remain retained; no automatic second attempt or partial candidate publication occurs. All55user-table hashes and the active release remain identical. Successful owned candidate/build scratch is removed after hashes and healthy build manifest are retained; failed outputs and unrelated/pre-existing containers remain.
+
+Original criteria review: `evidence/acceptance/build-isolation/20261101T110324.734768Z/review-current/report.json` passes the diagnostic audit while explicitly returning acceptance_status=unfinished. Originalstep0 requires **rated** concurrent browsing/routing, and expected1 requires the **adopted** interference bound. `config/contracts/workloads.v1.json` is explicitly not_rated and has no local_fixture traffic rates. A5rps diagnostic cannot supply those missing assertions. Exact next input and prepared proposal are in the adjacent human-responsibility records and `evidence/acceptance/build-isolation/20261101T110324.734768Z/build-serving-workload.proposal.json`. This is a workload gate; a local public variant is not blanket-blocked by staging, Java or national source admission.
+
+No original is marked passed and no canonical acceptance receipt is created. Shared14CIgates are reused only after exact complete input/artifact audit at `evidence/acceptance/build-isolation/20261101T110324.734768Z/shared-ci-reuse.json`; fresh focused race/compile/vet/build/native checks pass in the parent. One affected historical canonical proof retains exact old runner bytes and historical commands/results; unchanged proofs are identified rather than fully rerun. No Java source/config/libraries/services, active providers, national build, paid provisioning, full-unit lessons or production admission.
+
+
+## Delegated production workload decision — 1 November 2026
+
+The user delegated the best production-ready decision after the build-isolation checkpoint. Read owning plans/checklists/validation, exact original criteria, workload/target contracts, shared CP-001/002/006/007/018/023/033 prevention and retained native diagnostic evidence. Existing phase0 operand/source-stretch/capacity-claim tests and benchmark-evidence tests already cover their respective boundaries. A distinct4method policy suite covers target adoption versus rating/provisioning, preserved mixture/environment/reserves, simultaneous relative+absolute latency conditions, and absent/zero/nonfinite populations; these assertions were not in the prior suites. No existing assertions are removed.
+
+Policy:`config/operator/production-workload.v1.json`. Use the existing small-pilot200logicaltileRPS+20mixedAPI RPS target,25sessions,4CPU/24GB/200GB; route5/postal6/search4/area-metadata3/write1/advanced1API RPS. Adopt20percent maximum build-inducedp95increase, with all existing absolutep95/p99targets/error budgets and correctness/ACL/acknowledgement invariants retained. Prefer separate build workers; any same-host job needs measured source/rollback fit,1CPU/4GiB/20GiBmax builder caps,20percent free disk and serving utilization<=70percent. These are eligibility limits, not a claim that actual national builds fit. No funded HA/provisioning is implied.
+
+Rationale: start with the existing planned launch tier, retain endpoint costs and accounting boundaries, measure resource headroom, and avoid a one-second allowance that can overwhelm a300msrouteobjective. External primary rationale is linked inside the policy; the selected20percent threshold is engineering judgment under user delegation, not an external standard. Full representative rated/stress/soak and cold/browser/correctness/Java/source acceptance remain required. Workload-design input is nowprovided; actualcapacity remainsnot_rated. Earlier400request evidence remains a historical localdiagnostic.
+
+Reusable validation:`python3 scripts/performance/production_policy.py --output evidence/UNIQUE/policy.json`; affected tests:`python3 -m unittest discover -s tests/contract -p test_production_policy.py -v`. Shared phase0 and benchmark-evidence regressions reuse their current test ownership. Preflight/results:`evidence/acceptance/production-workload/20261101T112634.372133Z`. No Go/TypeScript/native-runtime change requires another heavy fixture or unchanged fullCIrun; record source/artifact identity and current metadata checks. Original acceptance delta0 until actual rated criteria pass; no completed-unit lessons or production claim.
+
+## Prescribed public-load resource-isolation acceptance — 1 November 2026
+
+User resumed after limits reset. P01-T015was fully accepted separately; current
+original targets P13-T011andP01-T017 are frozen before their implementation in
+execution/CURRENT-BATCH.json. Applicable CP-001/002/005/006/007/008/009/018/023/
+024/026/027/033. Existing tiny native build, quota, actual16MiBENOSPC, explicit
+retry refusal,55user-table hashes and active-release invariance are retained.
+Extend the existing public-host build-isolation runner to the adopted nominal
+public subset:200actual immutable MVT/s+5native route/s,25logical actors,
+30minute baseline,60shealthy/60sexhaustion/60srecovery.29knownMVT hashes are
+checked independently; every offered response/lag/status/release/bodyhash is
+retained. No PMTiles header range is counted as a logical tile. Corrected
+immutable-hit latency populations use25/75ms p95/p99; route300/800ms and20percent
+relative interference stay unchanged. No rendered browser or full mixed/private/
+8hoursoak/country capacity or production rating is inferred.
+
+First native load fails in readiness with64inflight/11bad of129retained responses.
+Each live admission resolved21component rows as separate roundtrips. A distinct
+wire-budget/freshness regression first fails0batches/21serialreads; protocol batch
+passes while keeping every same live shared-lock/byte/admission check. Complete
+native release/domain/roles/payload/admission/restart acceptance passes. The next
+4392responses include345fixture429s: existing browser ingress caps4096total and
+8minutes. Correct the explicitly selected owned load mode to500000requests/
+40minutes, leaving ordinarybrowser4096/8min and all product deadlines intact.
+Both failed runs remain evidence, not discarded setup.
+
+Uncapped readiness completes6150responses with one routing429; an ordinary
+calculation's final capability probe can overlap the next owner calculation.
+Serialize the full ordinary operation plus its final proof with one active and
+one bounded100mswaiting slot in the releasegraph adapter; native worker itself
+stays1active. Independent analysis work is not serialized; its final ordinary
+capability check acquires the same bounded gate. No retry is added. Queue
+saturation/cancel/deadline/idempotent-release and queuedHTTPcancel/close/noextra
+execution tests pass under race. Fourth readiness6150/6150correct,0refusals,
+map p95=30.630msmisses strict25ms, route140.265ms. Preserve that failed result.
+
+Replace21statement batch execution with one ordered component query via
+unnestWITHORDINALITY and the same kind-sorted shared-row-lock order; no cache,
+TTL, eligibility, byte/hash, synthetic or native-retirement check is omitted.
+A single-query freshness/drain/error regression and all affected race tests
+pass; full native release domain again passes including independent lookup/
+payload/roles/recovery. Fifth prescribed native run is separate and ongoing.
+Unknown causes remain unknown; observed failures are not production incidents.
+
+Exact commands, before-byte snapshots, policies, first failures and current
+native outcomes are retained at
+`evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/`.
+Heavy native suites remain serial; source dossier preparation is lightweight
+and its raw hash/selected test ran at an idle boundary before the next load.
+No Java source/configuration/library/runtime/service or protected provider is
+changed; all native containers are uniquely owned and cleaned by label.
+
+### Retained load candidates and generator correction
+
+Single orderedSQLcandidate failed subsequentload runs and is reverted to the
+correct ordered21queryprotocolbatch. Fullcandidatebytes/tests are retained in
+rejected-single-query/. No exact query-planner or host causalclaim is made.
+An explicit2CPUapp/database envelope retains4DBconnections,graph1CPU,builder1CPU,
+1nativeoperation and1bounded100msordinarywaiter. The batch2CPUreadiness6150/6150
+passes(immutabletilep95=21.977ms,route76.715ms). Its baseline subsequently fails
+at77,262totalrows: Python generatorlag417.705ms createscatchupburst/31HTTP429s.
+Wait snapshot shows1activeprobe/8idleClientRead and no observedlockbacklog;
+CPU/memory counters remain retained. GC/scheduling/memorycause is notestablished.
+
+Replace the trafficloop with prescribed205RPSasyncNode mixedgenerator. Reuse
+existing open-arrival histogram/monotonic conventions;64pendingbound, streaming
+allrawrows and numericlatencyarrays avoid retaininghundredsofthousands ofPython
+dictionaries. Late/capacity/cancelled offers areexplicitunsent and neverinvent
+response latency. Preserve actualHTTP200wrongbody asfailure,29tilehashes,
+5routePOST/s,200actualMVT/s,25actors,credentialomission/2MiB/2s/250msbound.
+Two distinct mixed-network/corruption/overload tests plus4existing generator
+methods pass; tests/performance/mixed-public-load.test.mjs ownsnewassertions.
+No offeredrate,deadline,quota,latencytarget or20percentbound isloosened.
+FreshsharedCI14gates pass withoutretry at
+`evidence/P03/ci-runs/20261101T144438.720771Z/report.json`.
+The eighth serialnativeattempt uses the newgenerator; allpriorfailures remain.
+
+
+### 1 November2026 continuation: preserve live admission without read commits
+
+OriginalP13-T011 remainsunfinished. Node attempt144853 retained real429backpressure despite ontimeearlydispatch; lateroffers fail/unsent, neverexcluded. SIGINT stopped onlyexactownedparent93420; failedparent144758preservespreexistingcontainers. Resource/wait/SLRU/checkpointdiagnostics at evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/live-baseline-diagnostics. Rowlockcommitflush isinvestigated, not assertedastheonlycause. Same freshreadlocks/identity/admissionchecks nowendCurrent/Lookup/RetentionthroughacknowledgedRollback, avoidingunnecessarydurablecommit of noapplicationwrites. Mutationcommitsemanticsunchanged. ExistingnativeLookuptestextendedinsharedfixture toobserve3realrollbacks/0commits,faultacknowledgementandcapacityrecovery. Test-first150532fails;150710nativecasepasses. FollowCP-006/009/015/018/023/024/033; exactpreflight in ratedevidenceimplementation-record.json. No browser/assertion/rowlock/deadline/sourcegate relaxed. SharedCIandfulloriginalratedrunstillrequired.
+
+
+### 1 November2026 — prescribed-load checkpoint and independent XC-T007
+
+P13-T011 remainsunfinished after realbackpressure/lateoffers. ReadRollbackcandidate native150710/CI150834 passedcorrectnessbut parent151823/child152001readiness regressed(62failed,19unsent); rejectedandrevertedallfourfiles exactlytobatch/currentcommitimplementation. Parent151140 failed40sgraphstartupbeforeload. FourCPUboundNodeworkersobservedthenended; noattributionofcause. No product/request/startupdeadline orbudgetwasincreased. Failedoutput/commands/sourcebytes remainin rated-build-isolation20261101T132723.322819Z.
+
+OriginalXC-T007 meanwhilecompletedallactualfault/readcriteria; its22candidatefilesrecoveredbyte-exact fromalreadyretained20eventJSON/source/nativeSHA witnesses afterauxiliaryrecorderfailure. Originalcontrollerstatusesstayfailed. Currentledger396/507,57/168,47Mapsremaining; source15/17plusXC007arethreeoriginalsclosedinthiscontinuation. Java untouched.
+
+Nextboundedcandidate changesonlyread-onlyCurrent/Lookup/Retention to SETLOCALsynchronous_commit=off whilekeepingtransactioncommitack,allfresh21reads/sortedFORSHARE/native/revisiongates. No applicationwrites occurinthesemethods; all publisher/userwrite/retirementtransactionsretain theirdefaultdurability. ExtendexistingnativeLookupfixture to observeactualservermodeat3readcommits,normalpublisherbegin/commitmodeon,poolresetandreadcommitfailure/refusal/recovery. Benefitunprovenuntilfullsame205RPSbaseline/build/exhaustion/recoverypasses; revertedcandidateevidenceisnotcurrentproof. Preflight/coverage/runtime/PitfallIDs in implementation-record.json:async_read_preflight. One native/domain/restart suite, onefullCI atGOMAXPROCS2, thenoneheavyload; no browserduplicate.
+
+
+### 2 November 2026 — controller CPU guard and deferred long validation
+
+User-directed scheduling now follows amendment17: independent non-Java Maps implementation and short affected checks first, long load/stress/soak/capacity runs at final validation, Java owner integration and combined acceptance at the end. P13-T011 remains unfinished and further full retries are deferred now.
+
+Coverage/reuse preflight and exact evidence: `evidence/acceptance/non-java-nine/20261102T072249.346252Z/`. Reused the existing BuildIsolationDiagnostics controller suite; its distinct regression executes the actual healthy/exhausted worker command and actual post-inspection guards against independently pinned CPU5, rejecting CPU3/4/6/unpinned and invalid memory/CPU quotas. First test failed because the existing guard expectedCPU3 although worker/policy/verifier selectCPU5. Changed only that guard toCPU5. Focused4tests and complete43foundationtests pass; all699other declared shared inputs remain exact-current. The two changed paths are explicitly identified, not represented as a freshfullCI. No Go/TypeScript product or Java changes.
+
+New30second controlledHTTPcalibration of the unchanged pinned Linux generator completed6150offers/6000tile-shaped+150route-shaped responses/25actors with zeroerrors/lateoffers. It is not native Maps acceptance. The first diagnostic setup omitted the existing helper import path, then used the image default user against the current mapped-UID output directory. Preserve both failures and the retry; use the same owned UID/GID as the production fixture helper. Verified exports and owned volumes removed; no preexisting containers touched.
+
+One fresh original attempt was justified by this new diagnostic evidence, fixed latent guard and observed empty running-container set. Readiness6150/6150passes, map/routep95=7.816/28.395ms. Baseline stops365.222s at sequence74779:362.498ms dispatchlag>250ms,74761correctanswers plus18cancelledresponses and1unsentoffer. No candidate build was reached; no actual source/Java/production acceptance follows. Raw log/response/resource populations and failed parent remain retained. Rootcauseunknown: no writerfailure/OOM; selected slow-operation logs and the later465.830mseventloop maximum do not identify DB/host/GC cause. Original rates,durations,deadlines,latency,correctness,resource and20percentinterference criteria stay unchanged.
+
+Applicable prevention: CP-001/006/009/018/023/033. Receipt and setup/runtime failures stay distinct. Actual totals stay396/507scopedpasses,57/168deliverycomplete,47Mapsremaining,acceptancedelta0. No whole-unit completion or completion-only lessons file. Exact checkpoint: `evidence/acceptance/non-java-nine/20261102T072249.346252Z/CURRENT-RUN.json`.

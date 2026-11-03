@@ -276,3 +276,77 @@ contracts. Default product sources and the existing actual DEM remain unmounted.
 These cases are independent Maps engineering and cannot complete source/Java
 original variants. Reuse original raster/COG pixel proof without repeating its
 unchanged conversion.
+
+## Native long-route metadata profile — 1 November 2026
+
+`python3 scripts/directions/probe.py --native-only --metadata-profile --reuse-graph .tools/P09/directions/20261028T025259.685803Z/g4`
+reuses the existing owned Valhalla/PostGIS setup and exact verified sealed graph.
+The opt-in selection executes the native legality prerequisite plus a16stop
+repeated route, dense approved interval metadata, separately retained native
+transport/calculation/trace/enrichment timing, actual bounded driver-call counts,
+and complete signed HTTP pagination with exact record/occurrence/value oracles.
+It does not run or relabel the ordinary directions/browser/recovery inventory.
+No rated capacity or Java/source/deployed acceptance is inferred. Retain failures,
+all input/artifact hashes and the per-run owned cleanup receipts.
+
+For a retained profile that passed native assertions but failed only the ordinary
+schema inventory, `python3 scripts/performance/verify_route_metadata.py
+--native-report <report.json> --schema-baseline <exact-pre-schema-source-folder>
+--output <new-evidence-directory>` verifies every native input/artifact/graph/
+binary, independently recomputes allowed interval occurrences and native timing,
+then selectively executes the two-response schema contract and six negative
+controls. The parent stays failed; explicit prior source snapshots are required
+for the two schema-selection tooling changes. This path cannot reuse failed
+native assertions or drifted product/test inputs.
+
+## Nine-procedure Maps delivery batch — 1 November 2026
+
+The current user instruction requires nine original acceptance procedures per
+batch, preserving full criteria, exact dependency edges and honest blockers.
+Internal source/test checkpoints cannot complete that delivery. Current IDs and
+preflight are recorded in `execution/CURRENT-BATCH.json`.
+
+`python3 scripts/implementation/probe_roads.py --performance` extends the existing
+owned PostGIS/road suite with24concurrent actor/read/write/dense-geometry work,
+explicit four-connection saturation and bounded cancellation recovery, an actual
+covering-index/ANALYZE comparison against frozen GEO/ROUTE/MATCH/META/AUTHZ oracles,
+and real timer-scheduled job success/parser-failure clocks. The default inventory
+and full DB/process restart remain mandatory. Extra diagnostic time is a distinct
+90second test budget, not a relaxed product deadline or capacity rating.
+
+`python3 scripts/freshness/probe.py --roads-report <report> --output <new-dir>`
+checks exact retained source/artifact/checkpoint bytes and renders the ordinary
+read-only dashboard. A changed non-owning Go test may be retained only with its
+exact inert prior bytes plus a fresh Linux test binary byte-identical to the one
+that actually executed; changed owning code/binaries require a new native run.
+
+`python3 scripts/independentmaps/probe.py --project chromium-desktop --grep
+'dense sparse zoom|decoded four-tile corner' --archive-report <exact-report>`
+shares the existing sparse/dense immutable archives and native Martin/HTTPS
+fixture. It preserves four-tile seam pixels/IDs and records actual sparse/streets
+and dense/dark A/Bbody/network-byte/zoom/usable-time/renderer-heap measurements.
+`python3 scripts/performance/review_client.py --report <report> --output <new-dir>`
+checks raw identity and every context dimension; earlier client evidence is
+refused after the real style/data change. Current evidence is only eligible for
+review; capacity remains unapproved without full original prerequisites.
+
+The terrain suite's distinct second case checks every131,072pixel in adjoining
+height tiles, derived from independent analytic source coordinates, plus actual
+void503/no-partial-PNG and native overzoom404 alongside rendered controls.
+Aggregate mismatches instead of creating a Playwright assertion event per pixel;
+this preserves every pixel while bounding reporting work.
+
+The search suite adds actual country-hinted native Nominatim versus independent
+product-footprint assertions and a rendered permitted route-endpoint journey.
+The native release object-rollback fixture adds three separate HTTP200canary
+faults against actual directions: changed path coordinate, inserted private field
+and stale release. Mandatory exact correctness probes veto promotion despite
+healthy status; compatible native rollback preserves acknowledged user tables.
+These are owned fixtures, not Java identity, actual-source or production claims.
+
+
+### Failed import during normal public postal/MVT reads — 1 November2026
+
+`python3 scripts/releasecomposition/probe.py --startup --failed-import` selectsoneownednativefixturewiththecurrentcompiledGo host andGo acquired-GeoJSONjobcommand. SameimmutablemalformedBexercisesactualdedicatedtmpfsENOSPC,nativeSQLrollback,retry,SQLblockedSIGTERM and8attemptquota whilepublicApostal/detail/geometry/adjacency/MVTanswers and55usertablehashes remaincanonical. No Java/sourceadmission/deployment/browserjourney is claimed. Fixtures/sourcehashes/firstfailures are retained; the existingownedprocess supervisor boundscommands andparentcleanup preservespreexistingcontainers.
+
+`python3 scripts/testing/review_failed_import.py --parent evidence/P13/release-composition-runs/20261101T153322.281589Z/report.json --output evidence/acceptance/UNIQUE-REVIEW` independentlyauditsalloriginalruntimewitnesses. The retained firstparent/child failedonlyafterrequiredobservations onoptionalreason/exportmetadata. Everyoriginalassertion isstillchecked, all20nativeevents/sourcealreadyretained, andall22candidatefilebytes MUSTmatch their recordednativeSHA256beforeacceptance. Unknownruntimefailuresneverwaived; a greenstatusorHTTP200cannotreplacebody/authority/version/statechecks. Failedreceiptsstayfailed; no unexecuted correctedcontroller rerun isclaimed. Nineauditmethods livein tests/foundation/test_failed_import_review.py.

@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "id": "maps-initial-production-workload-v1",
+  "status": "adopted_target_unrated",
+  "authority": {
+    "date": "2026-11-01",
+    "user_instruction": "take the best decison for production ready application",
+    "decision_owner": "Codex under explicit user delegation",
+    "scope": "Choose workload and interference acceptance targets; no paid provisioning, source admission, Java work or production activation authorized."
+  },
+  "references": {
+    "config/contracts/workloads.v1.json": "d5a373f3a85c7a80f487b23e004e615d1b177ba826825f650b249e4459f0994b",
+    "config/acceptance-deployment-target.json": "9e1dc2d3aff797e3e440b7b858c61a9397d0b36816c287b998f2d9d95bfb66b4"
+  },
+  "environment": {
+    "cpu_cores": 4,
+    "ram_gb": 24,
+    "disk_gb": 200,
+    "location": "later deployment target; validate current development machine first",
+    "funded_high_availability": false
+  },
+  "workload": {
+    "tier": "small_pilot",
+    "logical_tile_rps": 200,
+    "dynamic_rps": 20,
+    "concurrent_interactive_sessions": 25,
+    "dynamic_mix_percent": {
+      "postal": 30,
+      "routes": 25,
+      "search_geocode_poi": 20,
+      "area_metadata_reads": 15,
+      "authenticated_writes": 5,
+      "bounded_spatial_advanced": 5
+    },
+    "dynamic_operation_rps": {
+      "postal": 6,
+      "routes": 5,
+      "search_geocode_poi": 4,
+      "area_metadata_reads": 3,
+      "authenticated_writes": 1,
+      "bounded_spatial_advanced": 1
+    },
+    "accounting": "Logical tiles, browser HTTP requests, PMTiles ranges, cache hits and origin reads are distinct populations; never equate their rates."
+  },
+  "build_isolation": {
+    "p95_increase_fraction_max": 0.2,
+    "absolute_latency_targets": "Every existing per-endpoint p95/p99 target remains mandatory at its recorded boundary; both relative and absolute conditions must pass.",
+    "correctness_acl_errors_max": 0,
+    "acknowledged_writes_lost_max": 0,
+    "normal_traffic_429_max": 0,
+    "unexpected_5xx_timeout_fraction_max_exclusive": 0.005,
+    "automatic_candidate_retries": 0,
+    "default_placement": "separate build worker; same-host builds only after measured serving headroom/isolation acceptance",
+    "same_host_eligibility": {
+      "builder_cpu_max": 1,
+      "builder_memory_gib_max": 4,
+      "builder_scratch_gib_max": 20,
+      "free_disk_fraction_min": 0.2,
+      "serving_resource_utilization_fraction_max": 0.7,
+      "rule": "Actual complete source-build plus retained rollback storage must fit all measured limits. Otherwise queue, pause or use a separate provisioned worker; never relax caps or infer fit from synthetic fixtures."
+    }
+  },
+  "validation": {
+    "rated_minutes": 30,
+    "soak_hours": 8,
+    "required": [
+      "admitted representative regional/India release and frozen relevance/legality corpus",
+      "complete current public and Java-linked protected workflows",
+      "recorded warmup plus cold/warm/hotspot and open-arrival dropped/unsent accounting",
+      "current final binary/config/data/client identity",
+      "rated-load, build exhaustion, stress/recovery and full eight-hour soak",
+      "zero geography/ACL correctness failures and adopted endpoint/error budgets",
+      "measured source-build/rollback storage and serving CPU/RAM/connection headroom"
+    ],
+    "source_500_rps_smoke": {
+      "tiles": 425,
+      "postal": 50,
+      "routes": 20,
+      "writes": 5
+    },
+    "capacity_rated": false,
+    "production_ready": false
+  },
+  "provisioning_authorized": false,
+  "budget_approved": false,
+  "external_basis": [
+    {
+      "title": "Google SRE \u2014 Handling Overload",
+      "url": "https://sre.google/sre-book/handling-overload/",
+      "use": "Measure resource costs and preserve bounded overload behavior; does not prescribe the chosen20percent threshold."
+    },
+    {
+      "title": "Google SRE \u2014 Production Services Best Practices",
+      "url": "https://sre.google/sre-book/service-best-practices/",
+      "use": "Load testing establishes capacity; targets and short diagnostics do not."
+    }
+  ]
+}

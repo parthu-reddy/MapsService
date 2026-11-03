@@ -12,7 +12,7 @@ def sha(p):
 def main():
  ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--inventory',type=Path,required=True);a=ap.parse_args();install_cancellation();rid=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');out=ROOT/'evidence/P10/native-enumeration-checks'/rid;runtime=ROOT/'.tools/P10/native-enumeration'/rid;out.mkdir(parents=True);runtime.mkdir(parents=True);prefix='maps-road-inventory-'+secrets.token_hex(5);label='mapsservice.road_inventory.run';owned=[];at=time.monotonic()
  report=dict(status='running',commands=[],errors=[],production_ready=False,scope='Complete bounded SDK inventory and explicit grouping/path checks on the existing tiny self-authored graph; no source/national/production/legality admission.')
- go=ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go';env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'),GOMAXPROCS='2')
+ go=ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go';env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'),GOMAXPROCS='2')
  def save(): (out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
  def call(stage,argv,timeout=90,custom=None,required=True):
   print(json.dumps(dict(operation='road_inventory_verify',stage=stage,run_id=rid,event='started')),flush=True);clock=time.monotonic()

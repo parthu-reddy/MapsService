@@ -11,7 +11,7 @@
     "phase_structure": "One folder per phase with plan.md, checklist.md and validation.md; mistakes_and_improvements.md created only after phase implementation is complete.",
     "intended_use": "Business/commercial and daily public users, confirmed 2026-10-19",
     "dataset_terms_reviewer_role": "MapsDataApprover (Maps Data Approver); source-specific review, no implicit role assignment or upstream rights",
-    "political_coverage_acquisition": "Deferred for now by user on 2026-10-19; no source gate closed or requirement permanently removed",
+    "political_coverage_acquisition": "Source reviews resumed2November2026; exact acquired Survey of India outline and2026political map approved3November2026 for inactive internal references only, with operator review preserving unresolved commercial/publication/national source gates. Historical deferral superseded only within this scope.",
     "implementation_priority": "2026-10-20: complete core maps implementation first; defer further login/session development and product identity integration to the end, before final acceptance/release.",
     "english_search_scope": {
       "scope": "English only; further non-English work parked",
@@ -52,15 +52,15 @@
     {
       "id": "R01",
       "description": "Operator-controlled map/routing runtime and local assets",
-      "source_priority": "Core, lines 5–14",
-      "phase_mapping": "P02–P06, P15",
+      "source_priority": "Core, lines 5\u201314",
+      "phase_mapping": "P02\u2013P06, P15",
       "acceptance_suite": "Offline-runtime network audit, reproducible environment"
     },
     {
       "id": "R02",
       "description": "India-first supported geography with reusable country model",
-      "source_priority": "Core, 28–32",
-      "phase_mapping": "P00–P04, P16",
+      "source_priority": "Core, 28\u201332",
+      "phase_mapping": "P00\u2013P04, P16",
       "acceptance_suite": "COV suite and second-country contract fixture"
     },
     {
@@ -73,42 +73,42 @@
     {
       "id": "R04",
       "description": "Static basemap and dynamic MVT delivery through Martin",
-      "source_priority": "Core, 33–38",
+      "source_priority": "Core, 33\u201338",
       "phase_mapping": "P02, P06",
       "acceptance_suite": "TILE suite, decoder checks, cache headers"
     },
     {
       "id": "R05",
       "description": "Streets, dark and terrain views; satellite extension contract",
-      "source_priority": "Core, 469–480",
+      "source_priority": "Core, 469\u2013480",
       "phase_mapping": "P06, P12, P17",
       "acceptance_suite": "STYLE visual suite and capability discovery"
     },
     {
       "id": "R06",
       "description": "Layer, POI, highway and state filtering",
-      "source_priority": "Core, 180–184, 473",
+      "source_priority": "Core, 180\u2013184, 473",
       "phase_mapping": "P06, P12",
       "acceptance_suite": "FILTER decoded-content and browser tests"
     },
     {
       "id": "R07",
       "description": "PIN lookup and polygon display",
-      "source_priority": "Core, 39–46",
+      "source_priority": "Core, 39\u201346",
       "phase_mapping": "P04, P07",
       "acceptance_suite": "POSTAL states, source counts and display fixtures"
     },
     {
       "id": "R08",
       "description": "Direct shared-edge neighbours and separate corner classification",
-      "source_priority": "Core, 292–296",
+      "source_priority": "Core, 292\u2013296",
       "phase_mapping": "P00, P04, P07",
       "acceptance_suite": "GEO exact-topology suite"
     },
     {
       "id": "R09",
       "description": "Shared-border lengths, precomputation and cache-backed reads",
-      "source_priority": "Core, 303–336",
+      "source_priority": "Core, 303\u2013336",
       "phase_mapping": "P07, P14",
       "acceptance_suite": "GEO symmetry/length; PERF warm/cold"
     },
@@ -122,14 +122,14 @@
     {
       "id": "R11",
       "description": "Custom Polygon/MultiPolygon drawing, holes and vertex edits",
-      "source_priority": "Core, 47–49, 472",
+      "source_priority": "Core, 47\u201349, 472",
       "phase_mapping": "P02, P08",
       "acceptance_suite": "EDITOR suite, canonical round-trip"
     },
     {
       "id": "R12",
       "description": "Area names, structured addresses, categories and JSON attributes",
-      "source_priority": "Core, 434–448",
+      "source_priority": "Core, 434\u2013448",
       "phase_mapping": "P08",
       "acceptance_suite": "AREA schema/CRUD/search/validation"
     },
@@ -143,9 +143,9 @@
     {
       "id": "R14",
       "description": "Resource-level authorisation and protected writes",
-      "source_priority": "Core, 411–455",
+      "source_priority": "Core, 411\u2013455",
       "phase_mapping": "P05, P08, P10",
-      "acceptance_suite": "AUTHZ actor×operation×visibility matrix"
+      "acceptance_suite": "AUTHZ actor\u00d7operation\u00d7visibility matrix"
     },
     {
       "id": "R15",
@@ -157,14 +157,14 @@
     {
       "id": "R16",
       "description": "Route calculation and turn instructions for selected modes",
-      "source_priority": "Core, 348–405",
+      "source_priority": "Core, 348\u2013405",
       "phase_mapping": "P02, P09",
       "acceptance_suite": "ROUTE legality/profile/coverage corpus"
     },
     {
       "id": "R17",
       "description": "Persistent routes with exact selected path and metadata",
-      "source_priority": "Core, 365–394",
+      "source_priority": "Core, 365\u2013394",
       "phase_mapping": "P10",
       "acceptance_suite": "SAVED path identity, replay and mutation suite"
     },
@@ -199,7 +199,7 @@
     {
       "id": "R22",
       "description": "Measured tile/API/browser performance under concurrency",
-      "source_priority": "Core, 91–95, 286, 493",
+      "source_priority": "Core, 91\u201395, 286, 493",
       "phase_mapping": "P14",
       "acceptance_suite": "PERF reports with versions/hardware/workload"
     },
@@ -214,20 +214,20 @@
       "id": "R24",
       "description": "Monitoring, backup, restore and operational runbooks",
       "source_priority": "Necessary production foundation",
-      "phase_mapping": "P03, P13–P15",
+      "phase_mapping": "P03, P13\u2013P15",
       "acceptance_suite": "OPS drills, PITR restore, on-call simulation"
     },
     {
       "id": "R25",
       "description": "Resumable evidence-backed development records",
-      "source_priority": "Core harness intent, 63–105",
+      "source_priority": "Core harness intent, 63\u2013105",
       "phase_mapping": "P00, P03 and all",
       "acceptance_suite": "Valid task graph and evidence manifests"
     },
     {
       "id": "R26",
       "description": "Global-country expansion without rewriting core domains",
-      "source_priority": "Core future, 495–497",
+      "source_priority": "Core future, 495\u2013497",
       "phase_mapping": "P16",
       "acceptance_suite": "Country contract, antimeridian and compatibility proof"
     },
@@ -304,7 +304,7 @@
     {
       "id": "R37",
       "description": "Explicit authorised routing customisation: vehicle/profile limits, polygon exclusions and validated road preference/cost controls",
-      "source_priority": "Original file, lines 19, 50, 393–394; separate from arbitrary descriptive fields",
+      "source_priority": "Original file, lines 19, 50, 393\u2013394; separate from arbitrary descriptive fields",
       "phase_mapping": "P02, P09, P10, P15",
       "acceptance_suite": "POLICY pre-pathfinding two-corridor, restriction, ACL and graph-release tests"
     }
@@ -658,7 +658,7 @@
       "id": "P00-W01",
       "phase_id": "P00",
       "deliverable": "Freeze requirement manifest with original-feature checklist, hosting additions and core/future classifications",
-      "acceptance": "Every R01–R37 has an owner phase and acceptance suite; original requests remain distinguishable from recommendations",
+      "acceptance": "Every R01\u2013R37 has an owner phase and acceptance suite; original requests remain distinguishable from recommendations",
       "status": "locally_verified",
       "dependencies": [],
       "external_gates": [],
@@ -680,7 +680,7 @@
       "id": "P00-W02",
       "phase_id": "P00",
       "deliverable": "Record public map + approved editors; define publisher/editor/owner permissions",
-      "acceptance": "Actor×operation matrix covers create, view, edit, export, publish and revoke",
+      "acceptance": "Actor\u00d7operation matrix covers create, view, edit, export, publish and revoke",
       "status": "locally_verified",
       "dependencies": [
         "P00-W01"
@@ -1930,7 +1930,7 @@
     {
       "id": "P06-W06",
       "phase_id": "P06",
-      "deliverable": "Verify independent MapLibre client integration, viewport, UI z0–22/overzoom, headers/assets, empty/dense tiles and WebGL fallback",
+      "deliverable": "Verify independent MapLibre client integration, viewport, UI z0\u201322/overzoom, headers/assets, empty/dense tiles and WebGL fallback",
       "acceptance": "HOST/TILE/STYLE/FILTER/MAPCTRL suites pass; authorised second-origin integration uses no app-internal assumptions",
       "status": "in_progress",
       "dependencies": [
@@ -1957,7 +1957,7 @@
       "implementation_unit_id": "OG27",
       "maps_implementation": {
         "status": "verified",
-        "scope": "Verified independent public-client maps slice: separate-origin direct public asset chain, styles/filters, UI z0–22/native overzoom/controls/resize, empty views, exact 128 dense references, bounded viewport observations and graphics/resource recovery. Full work-package/scenario acceptance remains pending.",
+        "scope": "Verified independent public-client maps slice: separate-origin direct public asset chain, styles/filters, UI z0\u201322/native overzoom/controls/resize, empty views, exact 128 dense references, bounded viewport observations and graphics/resource recovery. Full work-package/scenario acceptance remains pending.",
         "evidence_path": "evidence/P06/P06-W06/manifest.json",
         "verified_at_utc": "2026-10-20T09:00:37.610609+00:00"
       }
@@ -3275,7 +3275,7 @@
       "phase_id": "P13",
       "deliverable": "Automate candidate builds, QA, freshness checks and source-change reports",
       "acceptance": "Failed/new malformed source never replaces known-good data",
-      "status": "planned",
+      "status": "in_progress",
       "dependencies": [
         "P13-W01",
         "P04-W06"
@@ -3679,7 +3679,7 @@
       "phase_id": "P15",
       "deliverable": "Complete threat model, dependency review and API/upload/cache penetration scenarios",
       "acceptance": "No unresolved mandatory critical/high security issue; exceptions explicitly owned",
-      "status": "planned",
+      "status": "in_progress",
       "dependencies": [
         "P12-W06"
       ],
@@ -3953,7 +3953,7 @@
       "id": "P16-W04",
       "phase_id": "P16",
       "deliverable": "Produce real-country onboarding and planetary capacity plan",
-      "acceptance": "Source rights and measurements precede real expansion; no “bbox-only” scalability claim",
+      "acceptance": "Source rights and measurements precede real expansion; no \u201cbbox-only\u201d scalability claim",
       "status": "planned",
       "dependencies": [
         "P16-W03"
@@ -4076,31 +4076,31 @@
     {
       "id": "U01",
       "feature": "Self-hosted mapping/routing with operator-controlled runtime data/assets",
-      "source": "Lines 5–14, 65",
-      "work_mapping": "R01; P03-W03, P06-W01–W06",
+      "source": "Lines 5\u201314, 65",
+      "work_mapping": "R01; P03-W03, P06-W01\u2013W06",
       "acceptance": "Independent client renders; no production dependency on public third-party map/font/geocoder services",
       "status": "planned"
     },
     {
       "id": "U02",
       "feature": "India-first initial deployment and validated Indian data",
-      "source": "28–30, 65, 133",
-      "work_mapping": "R02/R03; P01-W02–W05, P04-W06, P15-W04",
+      "source": "28\u201330, 65, 133",
+      "work_mapping": "R02/R03; P01-W02\u2013W05, P04-W06, P15-W04",
       "acceptance": "Actual admitted source coverage and India acceptance, not synthetic fixtures counted as national data",
       "status": "planned"
     },
     {
       "id": "U03",
       "feature": "Architecture extensible to other countries/global coverage",
-      "source": "30, 495–497",
-      "work_mapping": "R02/R26; P16-W01–W04",
+      "source": "30, 495\u2013497",
+      "work_mapping": "R02/R26; P16-W01\u2013W04",
       "acceptance": "Second-country/code/coverage and antimeridian tests; real expansion gated by data/rights/capacity",
       "status": "planned"
     },
     {
       "id": "U04",
       "feature": "WGS84 canonical geometry and Web Mercator tile derivatives",
-      "source": "30, 132, 153–159",
+      "source": "30, 132, 153\u2013159",
       "work_mapping": "R02/R04/R13; P04-W02/W03, P06-W01",
       "acceptance": "Correct CRS/order/metric calculations; display derivatives do not replace canonical shapes",
       "status": "planned"
@@ -4108,7 +4108,7 @@
     {
       "id": "U05",
       "feature": "Martin/PostGIS plus MBTiles/PMTiles serving",
-      "source": "9, 20, 179–184",
+      "source": "9, 20, 179\u2013184",
       "work_mapping": "R04; P02-W01/W02, P06-W01/W02",
       "acceptance": "Supported locked versions, actual archive/dynamic sources and decoded tiles",
       "status": "planned"
@@ -4124,7 +4124,7 @@
     {
       "id": "U07",
       "feature": "Static basemap combined with live/dynamic overlays",
-      "source": "33–38, 480",
+      "source": "33\u201338, 480",
       "work_mapping": "R04/R15; P06-W02/W05",
       "acceptance": "Immutable basemap independent of user edits; committed overlays refresh correctly",
       "status": "planned"
@@ -4155,7 +4155,7 @@
     },
     {
       "id": "U11",
-      "feature": "Map interaction across UI zoom 0–22",
+      "feature": "Map interaction across UI zoom 0\u201322",
       "source": "35 and embedded zoom expressions",
       "work_mapping": "R04/R22/R34; P06-W06, P14-W05",
       "acceptance": "Usable declared detail/overzoom throughout range; no claim that every level has native source precision",
@@ -4165,7 +4165,7 @@
       "id": "U12",
       "feature": "Satellite view extensibility and toggle",
       "source": "37, 183, 480",
-      "work_mapping": "R05/R27; P12-W02, P17-W01–W04",
+      "work_mapping": "R05/R27; P12-W02, P17-W01\u2013W04",
       "acceptance": "Honest unavailable state first; licensed raster activation and visual acceptance later",
       "status": "planned"
     },
@@ -4196,7 +4196,7 @@
     {
       "id": "U16",
       "feature": "Identify directly connecting border neighbours",
-      "source": "39–45, 292–294",
+      "source": "39\u201345, 292\u2013294",
       "work_mapping": "R08/R09; P07-W02/W05",
       "acceptance": "Exact shared-edge fixtures and reviewed India pairs pass",
       "status": "planned"
@@ -4220,7 +4220,7 @@
     {
       "id": "U19",
       "feature": "Detect and handle survey gaps/slivers/overlaps",
-      "source": "45, 293, 329–330",
+      "source": "45, 293, 329\u2013330",
       "work_mapping": "R03/R08; P04-W03, P07-W02",
       "acceptance": "Invalidity and metre-based near-contact findings retained; proposed separation from exact neighbours documented",
       "status": "planned"
@@ -4237,7 +4237,7 @@
       "id": "U21",
       "feature": "JSON/GeoJSON neighbour results with geometry option",
       "source": "296, 336",
-      "work_mapping": "R07–R10; P07-W01/W03/W06",
+      "work_mapping": "R07\u2013R10; P07-W01/W03/W06",
       "acceptance": "Actual bounded inline geometry/FeatureCollection when requested; links additional, not silent substitutes; typed complexity/pagination/release tests",
       "status": "planned"
     },
@@ -4276,15 +4276,15 @@
     {
       "id": "U26",
       "feature": "Custom-area create/read/edit/delete and persistence",
-      "source": "413, 434–448",
-      "work_mapping": "R11/R14/R15; P08-W01/W04–W06",
+      "source": "413, 434\u2013448",
+      "work_mapping": "R11/R14/R15; P08-W01/W04\u2013W06",
       "acceptance": "Restart/reload, stale edit, deletion/archive and authorised retrieval pass",
       "status": "planned"
     },
     {
       "id": "U27",
       "feature": "Custom area name, structured/formatted address and category",
-      "source": "434–448, 475",
+      "source": "434\u2013448, 475",
       "work_mapping": "R12; P08-W01/W03",
       "acceptance": "Typed common fields plus canonical record retrieval/export",
       "status": "planned"
@@ -4292,7 +4292,7 @@
     {
       "id": "U28",
       "feature": "Arbitrary JSON/custom attributes",
-      "source": "373, 438, 440, 475–476; user clarification",
+      "source": "373, 438, 440, 475\u2013476; user clarification",
       "work_mapping": "R20; P08-W01, P10-W01/W03",
       "acceptance": "Template-free unrelated fields work without code or DB migration; limits explicit",
       "status": "planned"
@@ -4300,8 +4300,8 @@
     {
       "id": "U29",
       "feature": "Public map plus approved editors/admin roles and protected mutations",
-      "source": "411–455; user confirmation",
-      "work_mapping": "R14/R29; P05-W01–W05",
+      "source": "411\u2013455; user confirmation",
+      "work_mapping": "R14/R29; P05-W01\u2013W05",
       "acceptance": "Anonymous/viewer/editor A/editor B/publisher matrix passes",
       "status": "planned"
     },
@@ -4356,7 +4356,7 @@
     {
       "id": "U36",
       "feature": "Persist metadata for a particular origin-to-destination route",
-      "source": "355, 365–394",
+      "source": "355, 365\u2013394",
       "work_mapping": "R17/R20; P10-W01/W04",
       "acceptance": "Stable route ID, exact selected path revision and metadata survive reload",
       "status": "planned"
@@ -4364,7 +4364,7 @@
     {
       "id": "U37",
       "feature": "Bind route metadata to traversed directed graph edges",
-      "source": "356, 383–393",
+      "source": "356, 383\u2013393",
       "work_mapping": "R18/R19; P02-W05, P10-W02/W06",
       "acceptance": "Directed ordered fractions, graph release and reviewed rebinding; no bare ID reuse",
       "status": "planned"
@@ -4380,7 +4380,7 @@
     {
       "id": "U39",
       "feature": "Explicit supported route customisation/constraints",
-      "source": "19, 50, 393–394",
+      "source": "19, 50, 393\u2013394",
       "work_mapping": "R37; P02-W08, P09-W04, P10-W07",
       "acceptance": "Native vehicle/profile/exclusion/cost controls tested before pathfinding; no arbitrary-field auto-execution",
       "status": "planned"
@@ -4420,15 +4420,15 @@
     {
       "id": "U44",
       "feature": "Low-latency tiles/queries/routing and smooth map interaction",
-      "source": "5, 91–95, 286, 346, 405, 489",
-      "work_mapping": "R22; P14-W01–W06",
+      "source": "5, 91\u201395, 286, 346, 405, 489",
+      "work_mapping": "R22; P14-W01\u2013W06",
       "acceptance": "Source goals retained; precise workload/boundary measured; missing numeric operands not invented",
       "status": "planned"
     },
     {
       "id": "U45",
       "feature": "End-to-end browser validation and 500-rps mixed-load check",
-      "source": "485–493",
+      "source": "485\u2013493",
       "work_mapping": "R22/R25; P12-W06, P14-W03, P15-W07",
       "acceptance": "Real dependency journeys; declared 500-rps mixture plus stress/soak/correctness/security checks",
       "status": "planned"
@@ -4436,15 +4436,15 @@
     {
       "id": "U46",
       "feature": "Containers, health checks, separated domains and clean interfaces",
-      "source": "65, 69–84, 107–121",
-      "work_mapping": "R23/R25; P03-W01–W06",
+      "source": "65, 69\u201384, 107\u2013121",
+      "work_mapping": "R23/R25; P03-W01\u2013W06",
       "acceptance": "Minimal isolated services, dependency interfaces, migration and CI evidence",
       "status": "planned"
     },
     {
       "id": "U47",
       "feature": "Persistent task/progress/decision/test records",
-      "source": "66–105",
+      "source": "66\u2013105",
       "work_mapping": "R25; P00-W05, P03-W01/W05, P15-W07",
       "acceptance": "Stable IDs, resumable state and evidence; document directives do not authorise implementation automatically",
       "status": "planned"
@@ -4452,7 +4452,7 @@
     {
       "id": "U48",
       "feature": "Global postal/country and archive expansion path",
-      "source": "138, 495–497",
+      "source": "138, 495\u2013497",
       "work_mapping": "R26/R32; P13/P16/P17",
       "acceptance": "Country-qualified identity, release contracts and format/capacity tests",
       "status": "planned"
@@ -4469,7 +4469,7 @@
       "id": "U50",
       "feature": "Any metadata; construction is just an example",
       "source": "Direct user correction",
-      "work_mapping": "R20; P10-W01/W03, META-01–META-03",
+      "work_mapping": "R20; P10-W01/W03, META-01\u2013META-03",
       "acceptance": "No contractor-only schema; distinct arbitrary templates/plain records on correct subjects",
       "status": "planned"
     },
@@ -4496,7 +4496,7 @@
     "SCENARIOS-CROSSCUTTING.json"
   ],
   "flow_catalogue": "FLOW-DIAGRAMS.json",
-  "organisation_rule": "35 implementation units own execution; 18 stable P00–P17 phases remain delivery milestones. Folder/category order never overrides work-package dependencies. The supplemental plan retains its own tracker.",
+  "organisation_rule": "35 implementation units own execution; 18 stable P00\u2013P17 phases remain delivery milestones. Folder/category order never overrides work-package dependencies. The supplemental plan retains its own tracker.",
   "implementation_units": [
     {
       "id": "OG01",
@@ -5160,7 +5160,7 @@
         "P15-W01"
       ],
       "boundary_note": "Final verification complements early P00/P05 design and permission work; security design does not wait until the final phase.",
-      "status": "planned",
+      "status": "in_progress",
       "directory": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance",
       "source_milestone_ids": [
         "P15"
@@ -5246,7 +5246,7 @@
         "P15-W06"
       ],
       "boundary_note": "Final decision/canary authority; not a prerequisite for implementing supplemental infrastructure/signing/logging.",
-      "status": "planned",
+      "status": "in_progress",
       "directory": "phased-plan/06_IntegrationAndAcceptance/OG33_ProductionReleaseDecision",
       "source_milestone_ids": [
         "P15"
@@ -5444,7 +5444,7 @@
         "P06-W05"
       ],
       "scope": "Integrate existing Java IdentityService and ApiGateway using one trusted Maps principal/browser adapter; reuse Maps grants, protected product adapters and combined recovery/security checks. Do not build another account system, token issuer or generic gateway. OIDC is conditional; preserve historical Go/Keycloak proof.",
-      "schedule_confirmation": "2026-10-27: integrate at the end after independent maps acceptance, before separate final device testing."
+      "schedule_confirmation": "2026-11-02: Java owner work/integration remains at the end after independent Maps implementation; combined acceptance follows supplied contract and proof."
     },
     "final_acceptance": {
       "status": "pending",
@@ -5466,11 +5466,36 @@
         "P15-W07"
       ],
       "scope": "Complete full work-package and scenario acceptance, independent hosting with private overlays, capacity/security/recovery/source/privacy and launch gates. Existing completion graph and external gates remain mandatory.",
-      "independent_checks": "Run non-Java browser/domain/source/operator checks now where prerequisites permit. Combined identity/private acceptance follows Java at the end. Physical-device testing is separate."
+      "independent_checks": "Short affected non-Java checks run with implementation. Defer long load/stress/soak/capacity/build-interference runs to final validation under amendment17. Combined Java checks follow Java integration at the end."
     },
     "preserve_existing_identity_evidence": true,
     "private_operations_rule": "Retain existing controls or leave private routes unmounted; no anonymous private writes or authentication bypass. Fixed-principal/local domain fixtures are engineering evidence, not authenticated journeys.",
-    "supplemental_plan_activated": false
+    "supplemental_plan_activated": false,
+    "final_stage_scheduling_20261102": {
+      "authority": "Direct user: note delays in the plan; defer long-running tasks until remaining Maps work is ready; Java work at the end.",
+      "plan_path": "docs/implementation-plan/17-DEFERRED-LONG-RUNS-AND-JAVA.md",
+      "active_priority": "independent_non_java_maps_implementation_and_affected_short_checks",
+      "deferred_long_runs": "Resume at final validation on final applicable inputs; no fullP13loadretry now.",
+      "java": "Only identity/gateway/shared-auth owner work and combined protected acceptance at end; unrelated Java Maps engineering authorised now.",
+      "acceptance_status_rule": "Deferred originals remain unfinished; no dependency/source/latency/correctness waiver and no count change.",
+      "production_ready": false,
+      "source_reviews": "parked_by_explicit_user_reply_20261102",
+      "readiness_review": "evidence/planning/next-nine-readiness/20261102T075317.171609Z/report.json",
+      "next_nine_status": "no_dependency_ready_nine_procedure_batch"
+    },
+    "identity_only_java_boundary_20261102": {
+      "authority": "Direct user clarification in current chat",
+      "plan_path": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "restricted": [
+        "IdentityService",
+        "ApiGateway",
+        "shared authentication/signing libraries/configuration/services"
+      ],
+      "authorised": "Unrelated Java map-building tools/profiles and their tests",
+      "blocker_rule": "Require actual identity/gateway dependency; Java language alone is not a blocker.",
+      "source_reviews": "parked_by_user",
+      "long_validation": "deferred_by_user"
+    }
   },
   "identity_gateway_reuse": {
     "schema_version": 1,
@@ -5533,5 +5558,35 @@
       "P06-T033": "Recorded desktop/mobile browser stress; actual-device performance excluded"
     },
     "native_assistive_testing": "VoiceOver/TalkBack on physical devices moved to separate final checklist; browser semantics/keyboard/focus remain acceptance"
+  },
+  "source_review_resumption": {
+    "status": "authorised_in_progress",
+    "plan_path": "docs/implementation-plan/19-SOURCE-REVIEW-RESUMPTION.md",
+    "authorisation": "evidence/planning/next-nine-source/20261102T112700.692927Z/resumed/20261102T130429.659603Z/authorisation.json",
+    "source_reviews_parked": false,
+    "bounded_dem_use_decision": "phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/resources/dem-source-use-decision-2026-11-02.json",
+    "production_admission_inferred": false,
+    "long_validation_deferred": true,
+    "bounded_local_osm_search": {
+      "source_use_decision": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/HumanResponsibility/resources/local-search-source-use-decision-2026-11-02.json",
+      "separate_four_case_decision": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/HumanResponsibility/resources/local-search-case-review-decision-2026-11-02.json",
+      "originals_closed": [
+        "P11-T001",
+        "P11-T004"
+      ],
+      "proof": "evidence/acceptance/local-search-source/20261102T144042.512580Z/local-search-acceptance.json",
+      "global_source_or_production_admitted": false
+    },
+    "bounded_political_operator_review": {
+      "decision": "phased-plan/06_IntegrationAndAcceptance/OG31_SourcePrivacyAndGeographicAcceptance/HumanResponsibility/resources/operator-source-rights-geography-review.json",
+      "originals_closed": [
+        "P01-T013",
+        "P15-T022"
+      ],
+      "proof": "evidence/acceptance/source-rights/20261102T233645.795471Z/approved/20261103T000645.569427Z/source-role-acceptance.json",
+      "commercial_publication_admitted": false,
+      "national_service_admitted": false,
+      "production_admitted": false
+    }
   }
 }

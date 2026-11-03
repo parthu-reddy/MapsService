@@ -111,6 +111,9 @@ func TestNativeAreaRevisions(t *testing.T) {
 	counts := func() string {
 		return scalar(`SELECT (SELECT count(*) FROM spatial.resource_authorities)||'|'||(SELECT count(*) FROM spatial.area_records)||'|'||(SELECT count(*) FROM spatial.area_revisions)||'|'||(SELECT count(*) FROM spatial.permission_events)||'|'||(SELECT count(*) FROM spatial.mutation_outbox)||'|'||(SELECT count(*) FROM spatial.mutation_receipts)`)
 	}
+	t.Run("CompressedIngressAndDirectServiceBeforeIdentitySQL", func(t *testing.T) {
+		testCompressedNative(t, ctx, admin, pool, validationPool, repo)
+	})
 	t.Run("CanonicalSaveSnapshotMetricsAndAtomicEffects", func(t *testing.T) {
 		first, e = repo.Create(ctx, a, "revision-create-key-0001", doc)
 		if e != nil {

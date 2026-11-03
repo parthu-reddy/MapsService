@@ -94,3 +94,13 @@ Direct human answers “Approve cleanup and one bounded retry” and “Approve 
 
 - [x] Selected original source/all19,312prior PINgeometry hashes reverified read-only; measured5,594,865-byte range index proposal ready. `evidence/P07/postal-geometry/20261029T111556.295407Z/PROPOSAL.md`.
 - [x] Separate exact local range-index build/optional-use decision provided: direct reply “Approve this boundary index”. National topology/rights/coverage/production admission stays separate.
+
+
+## Repaired display profile: future country rebuild — 2 November 2026
+
+The agent fixed and tiny-native verified the independent Java map profile; identity/gateway services remain with their owner. No duplicate source upload or immediate approval is requested. The existing country archive is unchanged. [The concrete deferred rebuild packet](national-display-repair-rebuild-2026-11-02.md) retains the exact source/newprofile/candidatepolicy hashes and old-cache non-reuse rule. Resource eligibility under the conservative existing envelope needs40GiBfree versus13.85GiBobserved when prepared; remeasure before any build. Preserve uploads, active archive, failed imports and rollback artifacts. No country rebuild or resource expansion is authorised by this packet, and source review stays parked.
+
+- [x] Agent: profile5 repair and14tiny-native/9decodedarchive checks completed; exact evidence is in the linked packet.
+- [x] Agent: prepared a candidate inactive rebuild policy and measured its current disk shortfall; candidate does not admit source or alter active policy.
+- [ ] Later operator: provide the measured eligible resource/filesystem decision and applicable exact source/use/build decision before executing the deferred rebuild. This blocks full-country regeneration/restored-content verification only.
+- [ ] Agent, after that decision: fresh profile5 preparation/encoding, full archive/source/omission QA and separate serving-switch review. Existing country cache remains bound to profile4.

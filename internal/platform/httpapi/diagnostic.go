@@ -58,6 +58,7 @@ const (
 	AreaRepairConsentWrite
 	AreaPublicationWrite
 	AreaPublicationProjectionRead
+	RoutingAnalysisElevation
 )
 
 var diagnosticStages = [...]string{"validation_configuration", "validation_context", "validation_begin", "validation_settings", "coverage_context", "coverage_inventory", "coverage_union", "geometry_topology", "geometry_measurement", "geometry_encoding", "geometry_round_trip", "geometry_repair", "authority_page_begin", "authority_page_subject", "authority_page_guard", "authority_page_query", "authority_page_scan", "authority_page_recheck", "authority_page_projection", "authority_page_commit", "routing_template_operation", "routing_template_authority", "routing_template_read", "routing_template_insert", "routing_template_head", "routing_template_integrity", "road_metadata_export", "road_metadata_import", "road_metadata_correction", "road_metadata_read", "road_metadata_review", "road_metadata_integrity", "routing_control_compile", "routing_analysis_match", "routing_analysis_isochrone"}
@@ -129,8 +130,11 @@ func DependencyFailure(ctx context.Context, stage DiagnosticStage, started time.
 	if stage == RoutingControlCompile {
 		operation = "routing_control"
 	}
-	if stage == RoutingAnalysisMatch || stage == RoutingAnalysisIsochrone {
+	if stage == RoutingAnalysisMatch || stage == RoutingAnalysisIsochrone || stage == RoutingAnalysisElevation {
 		operation = "routing_analysis"
+	}
+	if stage == RoutingAnalysisElevation {
+		name = "routing_analysis_elevation"
 	}
 	if stage == RoutingControlMutation {
 		operation, name = "routing_control", "routing_control_mutation"

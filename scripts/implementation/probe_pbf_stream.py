@@ -24,7 +24,7 @@ def sha(p):
 def main():
     rid=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run=ROOT/'evidence/P04/pbf-stream-runs'/rid;run.mkdir(parents=True)
     runtime=ROOT/'.tools/P04/pbf-stream'/rid;runtime.mkdir(parents=True);state=runtime/'state';state.mkdir();metrics=run/'metrics';metrics.mkdir()
-    projection=runtime/'projection';projection.mkdir();fixture=run/'fixtures';fixture.mkdir();go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go')
+    projection=runtime/'projection';projection.mkdir();fixture=run/'fixtures';fixture.mkdir();go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go')
     env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
     inputs=[Path(__file__),ROOT/'scripts/implementation/pbf_stream_fixtures.py',ROOT/'scripts/implementation/fixture_diagnostics.py',ROOT/'config/osm-regional-budget.json',ROOT/'tests/fixtures/osm/config.json',ROOT/'docs/development/OSM-STREAMING.md',ROOT/'config/toolchain/stack-images.json',ROOT/'go.mod',ROOT/'go.sum',ROOT/'experiments/P02/requirements-tools-darwin-arm64.lock',ROOT/'.tools/P01/20261019T090525.437721Z/fixture.osm.pbf']
     inputs += [p for d in ['internal/ingestion','internal/nativeosm','cmd/maps-osm-stream','cmd/maps-osm-prepare'] for p in (ROOT/d).rglob('*') if p.is_file()]

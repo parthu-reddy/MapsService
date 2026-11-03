@@ -41,7 +41,7 @@ def main():
     network=name+'-net'
     with socket.socket() as sock:sock.bind(('127.0.0.1',0));fixture_port=sock.getsockname()[1]
     env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off', GOMAXPROCS='2',GOFLAGS='-mod=readonly -p=2', GOPATH=str(ROOT/'.tools/go-path'), GOCACHE=str(ROOT/'.tools/go-cache'))
-    go = str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go')
+    go = str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go')
     paths = [ROOT/'scripts/discovery/bbox_oracle.py',Path(__file__), ROOT/'scripts/discovery/native.py', ROOT/'scripts/discovery/check-schema.mjs', ROOT/'contracts/openapi/discovery-candidate-v1.json', ROOT/'scripts/searchindex/native.sh', fixture, ROOT/'config/searchindex/candidate-v1.json', ROOT/'tests/fixtures/osm/config.json', ROOT/'go.mod', ROOT/'go.sum']
     paths.extend([*sorted((ROOT/'scripts/searchui').glob('*.py')), ROOT/'scripts/directions/probe.py', ROOT/'scripts/directions/browser.py', ROOT/'tests/e2e/serve-directions.mjs', *sorted((ROOT/'scripts/searchquality').glob('*.py')), ROOT/'scripts/searchquality/check-schema.mjs', ROOT/'tests/fixtures/discovery/english-corpus.json', ROOT/'tests/testing/test_searchquality.py'])
     for folder in ['internal/discovery', 'internal/searchindex', 'cmd/maps-search-index', 'internal/ingestion', 'internal/postal', 'internal/platform/database', 'internal/platform/httpapi']:
@@ -163,9 +163,9 @@ def main():
         cases = ['AcquiredProjectionSnapshotContextNoClobber','ExactDispatchPostalStatesAndOutageIndependence','NativeForwardReverseAndOwnedFeatureIntersection','StableTypedDetailsMissingOptionalFields','BoundedCategoryPaginationCursorReleaseIsolation','MetricRadiusIndependentGeodesicAndCoverageFiltering','NativeReadonlyCancellationAndRecovery','HTTPSControlsPrivacyAndUnavailableStates']
         assert all('--- PASS: TestNativeDiscovery/'+c+' (' in out for c in cases), 'native inventory incomplete'
         if policy:
-            cases += ['PolicyLanguageFallbackAndStableIdentity','PolicyCoverageHolesGapsWholeGeometryAndBorders','PolicyReverseCandidateOutsideCoverageAndHonestSemantics','PolicySecondLatitudeMetricAndLanguageCursor']
+            cases += ['CountryHintNeverExpandsProductFootprint','PolicyLanguageFallbackAndStableIdentity','PolicyCoverageHolesGapsWholeGeometryAndBorders','PolicyReverseCandidateOutsideCoverageAndHonestSemantics','PolicySecondLatitudeMetricAndLanguageCursor']
             assert all('--- PASS: TestNativeDiscovery/'+c+' (' in out for c in cases),'policy inventory incomplete'
-        cases += ['EnglishCorpusCapture-native','EnglishCorpusCapture-english','EnglishSourceContextCoverageAndNoNativeBypass']
+        cases += ['EnglishCorpusCapture-native','EnglishCorpusCapture-english','EnglishSameNameStateAndTypoUncertainty','ReverseAddressRuralWaterSourceTruth','EnglishSourceContextCoverageAndNoNativeBypass']
         assert all('--- PASS: TestNativeDiscovery/'+c+' (' in out for c in cases), 'English inventory incomplete'
         report['cases_passed'] = cases
         observations = json.loads((results/'http.json').read_text())

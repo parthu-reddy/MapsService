@@ -52,8 +52,12 @@ func (l *Lease) Serve(w http.ResponseWriter, r *http.Request, service string) {
 
 func (l *Lease) serveContract(w http.ResponseWriter, r *http.Request, service string, contract int) {
 	started := beginTransport(w)
+	ctx := transportContext(l.ctx, w)
+	observation := newFlowObservation("release_response")
+	defer func() { observation.finish(ctx, nil) }()
 	l.operations.RLock()
 	defer l.operations.RUnlock()
+	observation.next(1)
 	if l.closed.Load() || l.ctx.Err() != nil {
 		transportFailure(w, "context", started, "context_unavailable")
 		fail(w, ErrUnavailable)
@@ -68,7 +72,7 @@ func (l *Lease) serveContract(w http.ResponseWriter, r *http.Request, service st
 		w.WriteHeader(405)
 		return
 	}
-	req := r.Clone(transportContext(l.ctx, w))
+	req := r.Clone(ctx)
 	req.Header = r.Header.Clone()
 	for k := range req.Header {
 		publicTileHeader := service == "tiles" && (strings.EqualFold(k, "Accept-Encoding") || r.Method == "OPTIONS" && (strings.EqualFold(k, "Access-Control-Request-Method") || strings.EqualFold(k, "Access-Control-Request-Headers")))
@@ -80,8 +84,11 @@ func (l *Lease) serveContract(w http.ResponseWriter, r *http.Request, service st
 		req.Method = "GET"
 	}
 	out := &response{header: make(http.Header)}
+	observation.next(2)
 	b.Handler.ServeHTTP(out, req)
-	s, err := l.manager.registry.Lookup(l.ctx, l.entry.snapshot.SHA256)
+	observation.next(3)
+	s, err := l.manager.registry.Lookup(ctx, l.entry.snapshot.SHA256)
+	observation.next(4)
 	if err != nil || !same(l.entry.snapshot, s) || l.ctx.Err() != nil || l.closed.Load() || out.overflow || (out.status >= 300 && out.status < 400) {
 		cause := "admission_unavailable"
 		if out.overflow {
@@ -166,6 +173,7 @@ func (l *Lease) serveContract(w http.ResponseWriter, r *http.Request, service st
 					ranged.Header.Add(name, value)
 				}
 			}
+			observation.next(5)
 			http.ServeContent(w, ranged, "", time.Time{}, bytes.NewReader(out.body.Bytes()))
 			return
 		}
@@ -178,6 +186,7 @@ func (l *Lease) serveContract(w http.ResponseWriter, r *http.Request, service st
 		transportFailure(w, "backend", started, "backend_rejected")
 	}
 	w.Header().Set("Content-Length", strconv.Itoa(out.body.Len()))
+	observation.next(5)
 	w.WriteHeader(status)
 	if r.Method != "HEAD" {
 		_, _ = w.Write(out.body.Bytes())

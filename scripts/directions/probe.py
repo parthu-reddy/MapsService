@@ -14,12 +14,13 @@ from go_closure import project_inputs
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
  import argparse
- parser=argparse.ArgumentParser();parser.add_argument("--native-only",action="store_true");parser.add_argument('--saved-selection',action='store_true');parser.add_argument("--project",action="append");parser.add_argument("--grep");parser.add_argument("--reuse-graph",type=Path);parser.add_argument("--discovery-url");parser.add_argument('--archive-report',type=Path);a=parser.parse_args()
+ parser=argparse.ArgumentParser();parser.add_argument("--metadata-profile",action="store_true");parser.add_argument("--native-only",action="store_true");parser.add_argument('--saved-selection',action='store_true');parser.add_argument("--project",action="append");parser.add_argument("--grep");parser.add_argument("--reuse-graph",type=Path);parser.add_argument("--discovery-url");parser.add_argument('--archive-report',type=Path);a=parser.parse_args()
+ if a.metadata_profile and (not a.native_only or a.saved_selection):parser.error('--metadata-profile requires --native-only and no saved recovery')
  stamp=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run=ROOT/'evidence/P09/directions-runs'/stamp;runtime=ROOT/'.tools/P09/directions'/stamp
  run.mkdir(parents=True);runtime.mkdir(parents=True);results=run/'results';results.mkdir();private=runtime/'private';private.mkdir(mode=0o700)
  prefix='maps-directions-'+secrets.token_hex(5);label='mapsservice.directions.run='+stamp;network=prefix+'-net';owned=[]
  passwords={n:secrets.token_hex(32) for n in ['operator','spatial','routing']}
- go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS='2',GOFLAGS='-mod=readonly -p=2',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
+ go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS='2',GOFLAGS='-mod=readonly -p=2',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
  native=dict(env,CGO_ENABLED='0',GOOS='linux',GOARCH='arm64')
  image=json.loads((ROOT/'config/technology/P02-candidates.json').read_text())['images']['valhalla']['platforms']['linux/arm64'];dbimage=json.loads((ROOT/'config/toolchain/stack-images.json').read_text())['postgis']
  paths=[ROOT/'scripts/dev/owned_process.py',Path(__file__),ROOT/'scripts/directions/browser.py',ROOT/'scripts/directions/check-schema.mjs',ROOT/'contracts/openapi/routing-directions-candidate-v1.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'go.mod',ROOT/'go.sum',ROOT/'apps/web/package.json',ROOT/'apps/web/package-lock.json',ROOT/'tools/source_intake.py',ROOT/'tests/fixtures/osm/config.json',ROOT/'experiments/P02/routing/fixtures/network.osm']
@@ -130,7 +131,7 @@ def main():
   call('wait',['docker','run','--rm','--network',network,'--memory','128m',image,'python3','-c',wait,prefix+'-g4',prefix+'-db'])
   import socket
   with socket.socket() as sock:sock.bind(('127.0.0.1',0));fixture_port=sock.getsockname()[1]
-  args=common(prefix+'-test',network,'384m')+['--publish','127.0.0.1:'+str(fixture_port)+':8793','--env','MAPS_DIRECTIONS_FIXTURE=owned-disposable','--env','MAPS_ROUTE_PREFIX='+prefix,'--mount','type=bind,src='+str(runtime)+',dst=/fixtures,readonly','--mount','type=bind,src='+str(private)+',dst=/secrets,readonly','--mount','type=bind,src='+str(results)+',dst=/results','--mount','type=bind,src='+str(runtime/'routing.test')+',dst=/routing.test,readonly',image,'/routing.test','-test.v','-test.run','^TestNativeDirections$','-test.timeout','3000s']
+  args=common(prefix+'-test',network,'384m')+['--publish','127.0.0.1:'+str(fixture_port)+':8793','--env','MAPS_DIRECTIONS_FIXTURE=owned-disposable','--env','MAPS_ROUTE_PREFIX='+prefix,'--env','MAPS_ROUTE_METADATA_PROFILE='+('owned' if a.metadata_profile else ''),'--mount','type=bind,src='+str(runtime)+',dst=/fixtures,readonly','--mount','type=bind,src='+str(private)+',dst=/secrets,readonly','--mount','type=bind,src='+str(results)+',dst=/results','--mount','type=bind,src='+str(runtime/'routing.test')+',dst=/routing.test,readonly',image,'/routing.test','-test.v','-test.run','^TestNativeDirections$','-test.timeout','3000s']
   log=(run/'native.stdout').open('w');err=(run/'native.stderr').open('w');process=subprocess.Popen(args,cwd=ROOT,env=env,stdout=log,stderr=err);report['commands'].append(dict(name='native-fixture',argv=args))
   try:
    controlled=set()
@@ -147,7 +148,7 @@ def main():
     time.sleep(.1)
    else:raise ValueError('native fixture readiness timeout')
    report['engine_controls']=sorted(controlled)
-   if controlled!={'engine-down','engine-up'}:raise ValueError('incomplete native engine lifecycle control')
+   if not a.metadata_profile and controlled!={'engine-down','engine-up'}:raise ValueError('incomplete native engine lifecycle control')
    if not a.native_only:
     for base in ['/','/maps-service/']:
      argv=[sys.executable,'scripts/directions/browser.py','--routing-url','http://127.0.0.1:'+str(fixture_port),'--base',base]
@@ -177,11 +178,15 @@ def main():
   proof=json.loads((results/'legality.json').read_text());rows=json.loads((results/'directions.json').read_text())
   if not proof['passed'] or len(proof['observations'])!=90:raise ValueError('current profile gate failed')
   report['cases_passed']=['NativeAlternativesAndPathNarratives','OrderedRepeatedStopsAndEveryValidatedMode','DistinctFailuresAndShortRoutes','NativeTimeoutEngineStopAndRecovery','LiveNativeSelectionSaveHTTPAndNameOnlyEdit'];report['native_observations']=len(rows);report['profile_corpus_cases']=90
+  if a.metadata_profile:
+   profile=json.loads((results/'metadata-route-profile.json').read_text())
+   if profile.get('status')!='passed' or profile.get('errors'):raise ValueError('metadata profile incomplete')
+   report['metadata_profile']=profile;report['cases_passed']=['NativeRepeatedRouteDenseMetadataProfile'];report['scope']='Complete original local native repeated-route dense-metadata diagnostic only; exact Valhalla graph, PostGIS, SQL counts, incremental timing and signed HTTP pagination. No rated load, source admission, Java, deployed capacity or whole-unit acceptance.'
   report['candidate_files_sha256']={str(p.relative_to(runtime)):sha(p) for p in [*graph.rglob('*'),runtime/'corpus.json',*(runtime/'coverage').rglob('*')] if p.is_file()}
   schema=runtime/'schema';schema.mkdir()
   for n in ['package.json','package-lock.json']:shutil.copyfile(ROOT/'apps/web'/n,schema/n)
   call('schema-locked-dependencies',['npm','--prefix',str(schema),'ci','--ignore-scripts','--no-audit','--no-fund','--cache',str(ROOT/'.tools/npm-cache')],timeout=120)
-  call('schema',['node','scripts/directions/check-schema.mjs',str(results/'directions.json'),str(schema/'package.json')])
+  call('schema',['node','scripts/directions/check-schema.mjs',str(results/'directions.json'),str(schema/'package.json')]+(['--metadata-profile'] if a.metadata_profile else []))
   report['runtime_directory']=str(runtime.relative_to(ROOT));report['binary_sha256']={n:sha(runtime/n) for n in ['maps-graph','maps-graph-host','routing.test']};report['status']='passed'
  except Exception as e:report['errors'].append(type(e).__name__+': '+str(e));report['status']='failed'
  finally:

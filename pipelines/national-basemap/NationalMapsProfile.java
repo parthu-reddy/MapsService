@@ -12,6 +12,8 @@ import java.nio.file.StandardOpenOption;
 import java.io.BufferedWriter;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Local development display profile. Canonical geometry and routing are never derived from these tiles. */
@@ -20,6 +22,8 @@ public class NationalMapsProfile implements Profile {
   private boolean quarantine = false;
   private BufferedWriter rejected;
   private int rejectionCount;
+  private final String runId = java.util.UUID.randomUUID().toString();
+  private final long startedNanos = System.nanoTime();
   private boolean prepareOnly = false;
   static class UnsupportedPolygon extends RuntimeException {}
   // The pinned engine saves both dictionaries and the sorted chunk manifest
@@ -96,14 +100,20 @@ public class NationalMapsProfile implements Profile {
 
   @Override public void processFeature(SourceFeature s, FeatureCollector f) {
     try { process(s, f); }
-    catch (UnsupportedPolygon e) {
-      if (!quarantine) { failed.set(true); throw e; }
-      reject(s);
+    catch (Exception e) {
+      failed.set(true);
+      diagnostic("source_feature", e instanceof UnsupportedPolygon ? "unsupported_display_geometry" : "unexpected_failure", 0, 0);
+      throw new IllegalArgumentException("Invalid cartographic source feature");
     }
-    catch (Exception e) { failed.set(true); throw new IllegalArgumentException("Invalid cartographic source feature", e); }
   }
 
-  private synchronized void reject(SourceFeature s) {
+  private void diagnostic(String stage, String cause, int omitted, int retained) {
+    System.err.println("{\"operation\":\"national_display\",\"stage\":\"" + stage +
+      "\",\"run_id\":\"" + runId + "\",\"elapsed_seconds\":" + ((System.nanoTime() - startedNanos) / 1e9) +
+      ",\"error_kind\":\"" + cause + "\",\"rejected_layer_count\":" + omitted + ",\"preserved_layer_count\":" + retained + "}");
+  }
+
+  private synchronized void reject(SourceFeature s, Set<String> rejectedLayers, Set<String> preservedLayers) {
     try {
       if (++rejectionCount > 100000 || !(s instanceof OsmSourceFeature<?> osm)) throw new IllegalArgumentException("Geometry rejection budget exceeded");
       String kind = switch (osm.originalElement()) {
@@ -112,8 +122,19 @@ public class NationalMapsProfile implements Profile {
         case OsmElement.Relation r -> "relation";
         default -> throw new IllegalArgumentException("Unsupported element");
       };
-      rejected.write("{\"feature_ref\":\"osm:" + kind + ":" + s.id() + "\",\"cause\":\"UNSUPPORTED_POLYGON_GEOMETRY\"}\n");
+      // Legacy whole-feature omissions retain their exact format. Partial
+      // omissions explicitly restrict output to the independently built layers.
+      if (preservedLayers.isEmpty() && !rejectedLayers.contains("boundaries")) {
+        rejected.write("{\"feature_ref\":\"osm:" + kind + ":" + s.id() + "\",\"cause\":\"UNSUPPORTED_POLYGON_GEOMETRY\"}\n");
+      } else {
+        String denied = "[\"" + String.join("\",\"", rejectedLayers) + "\"]";
+        String retained = preservedLayers.isEmpty() ? "[]" : "[\"" + String.join("\",\"", preservedLayers) + "\"]";
+        rejected.write("{\"schema_version\":2,\"feature_ref\":\"osm:" + kind + ":" + s.id() +
+          "\",\"cause\":\"UNSUPPORTED_DISPLAY_GEOMETRY\",\"rejected_layers\":" + denied +
+          ",\"preserved_layers\":" + retained + "}\n");
+      }
       rejected.flush();
+      diagnostic("geometry", "unsupported_display_geometry", rejectedLayers.size(), preservedLayers.size());
     } catch (Exception e) {
       failed.set(true);
       throw new IllegalArgumentException("Geometry rejection recording failed");
@@ -126,17 +147,25 @@ public class NationalMapsProfile implements Profile {
     boolean water = s.hasTag("natural", "water") || s.hasTag("waterway", "riverbank");
     boolean building = s.hasTag("building") && !s.hasTag("building", "no");
     boolean poi = s.hasTag("amenity") || s.hasTag("shop") || s.hasTag("tourism") || s.hasTag("leisure");
-    boolean isBoundary = s.hasTag("boundary", "administrative", "postal_code");
-    // Do not interpret unrelated closed ways as polygons. Reject only geometry
-    // required by an actually selected display feature, before emitting it.
-    if (s.canBePolygon() && (land || water || building || poi || isBoundary)) {
+    Set<String> rejectedLayers = new TreeSet<>();
+    boolean polygonAvailable = s.canBePolygon() && (land || water || building || poi);
+    // A line boundary does not consume filled-area topology. Validate only
+    // selected polygon/area-derived representations, before emitting them.
+    if (polygonAvailable) {
       try {
-        if (!s.polygon().isValid() || s.polygon().isEmpty()) throw new UnsupportedPolygon();
+        polygonAvailable = s.polygon().isValid() && !s.polygon().isEmpty();
       } catch (com.onthegomap.planetiler.geo.GeometryException e) {
-        // Broken/empty multipolygon assembly is the same explicitly approved
-        // unusable-polygon case. No raw exception or geometry enters the ledger.
-        throw new UnsupportedPolygon();
+        polygonAvailable = false;
       }
+      if (!polygonAvailable) {
+        if (!quarantine) throw new UnsupportedPolygon();
+        if (land) rejectedLayers.add("land");
+        if (water) rejectedLayers.add("water");
+        if (building) rejectedLayers.add("buildings");
+        if (poi && !s.isPoint()) rejectedLayers.add("pois");
+      }
+    }
+    if (polygonAvailable) {
       if (s.hasTag("landuse") || s.hasTag("natural", "wood", "grassland", "scrub", "sand", "heath"))
         common(s, f.polygon("land"), s.hasTag("landuse") ? "landuse:" + s.getString("landuse") : "natural:" + s.getString("natural"), 0);
       if (s.hasTag("natural", "water") || s.hasTag("waterway", "riverbank"))
@@ -150,33 +179,40 @@ public class NationalMapsProfile implements Profile {
         if (s.hasTag(key)) road.setAttr(key, s.getString(key));
     }
     if (s.hasTag("boundary", "administrative", "postal_code")) {
-      FeatureCollector.Feature boundary = null;
-      if (s.canBeLine()) boundary = f.line("boundaries");
-      else if (s.canBePolygon()) {
-        try { boundary = f.geometry("boundaries", s.polygon().getBoundary()); }
-        catch (com.onthegomap.planetiler.geo.GeometryException e) { throw new IllegalArgumentException(e); }
-      }
-      if (boundary != null) {
-        // Boundaries are mandatory at their declared zooms: no area threshold,
-        // point-grid or count cap. Dense tile budgets reject the candidate.
-        common(s, boundary, s.getString("boundary"), 0).setMinPixelSizeAtAllZooms(0).setPixelToleranceAtAllZooms(0.1);
+      try {
+        org.locationtech.jts.geom.Geometry geometry = s.canBeLine() ? s.line() :
+          s.canBePolygon() ? s.polygon().getBoundary() : null;
+        if (geometry == null || geometry.isEmpty() || !geometry.isValid() || geometry.getDimension() != 1)
+          throw new UnsupportedPolygon();
+        // Explicit geometry avoids the collector's error-swallowing line
+        // helper. No closing, snapping, buffering or make-valid is performed.
+        var boundary = common(s, f.geometry("boundaries", geometry), s.getString("boundary"), 0)
+          .setMinPixelSizeAtAllZooms(0).setPixelToleranceAtAllZooms(0.1);
         if (s.hasTag("admin_level")) boundary.setAttr("admin_level", s.getString("admin_level"));
+      } catch (com.onthegomap.planetiler.geo.GeometryException | UnsupportedPolygon e) {
+        if (!quarantine) throw new UnsupportedPolygon();
+        rejectedLayers.add("boundaries");
       }
     }
     if (s.isPoint() && s.hasTag("place") && PLACES.containsKey(s.getString("place")) && s.hasTag("name"))
       common(s, f.point("labels"), s.getString("place"), PLACES.get(s.getString("place"))).setMinPixelSizeAtAllZooms(0);
     for (String key : List.of("amenity", "shop", "tourism", "leisure")) {
-      if (s.hasTag(key) && (s.isPoint() || s.canBePolygon())) {
+      if (s.hasTag(key) && (s.isPoint() || polygonAvailable)) {
         common(s, s.isPoint() ? f.point("pois") : f.pointOnSurface("pois"), key + ":" + s.getString(key), 12)
           .setMinPixelSizeAtAllZooms(0);
         break;
       }
     }
+    if (!rejectedLayers.isEmpty()) {
+      Set<String> preservedLayers = new TreeSet<>();
+      for (var item : f) if (!item.getGeometry().isEmpty()) preservedLayers.add(item.getLayer());
+      reject(s, rejectedLayers, preservedLayers);
+    }
   }
 
   @Override public String name() { return "maps-national-development-v1"; }
   @Override public String description() { return "Dated OSM local development candidate; rejected display geometry is explicitly recorded; coverage and borders are not approved"; }
-  @Override public String version() { return "4"; }
+  @Override public String version() { return "5"; }
   @Override public String attribution() { return "© OpenStreetMap contributors · https://www.openstreetmap.org/copyright · ODbL1.0"; }
   @Override public boolean isOverlay() { return false; }
   public static void main(String[] args) throws Exception {

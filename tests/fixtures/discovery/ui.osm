@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <osm version="0.6" generator="MapsService-owned-synthetic-fixture">
   <node id="100" version="1" timestamp="2026-10-01T00:00:00Z" lat="12.98" lon="77.6">
     <tag k="place" v="town" />
@@ -55,8 +55,28 @@
     <tag k="name" v="Shared Test Cafe" />
     <tag k="addr:state" v="Northern Fixture State" />
   </node>
-<node id="9101" version="1" lat="12.97" lon="77.594"><tag k="place" v="hamlet"/><tag k="name" v="Twin Stop"/></node>
-<node id="9102" version="1" lat="12.97" lon="77.602"><tag k="place" v="hamlet"/><tag k="name" v="Twin Stop"/></node>
+  <node id="701" version="1" lat="28.615" lon="77.615" />
+  <node id="702" version="1" lat="28.615" lon="77.619" />
+  <node id="703" version="1" lat="28.619" lon="77.619" />
+  <node id="704" version="1" lat="28.619" lon="77.615" />
+  <node id="801" version="1" lat="12.987" lon="77.607">
+    <tag k="place" v="town" />
+    <tag k="name" v="Shared Fixture Locality" />
+    <tag k="addr:state" v="Southern Fixture State" />
+  </node>
+  <node id="802" version="1" lat="28.607" lon="77.607">
+    <tag k="place" v="town" />
+    <tag k="name" v="Shared Fixture Locality" />
+    <tag k="addr:state" v="Northern Fixture State" />
+  </node>
+  <node id="9101" version="1" lat="12.97" lon="77.594">
+    <tag k="place" v="hamlet" />
+    <tag k="name" v="Twin Stop" />
+  </node>
+  <node id="9102" version="1" lat="12.97" lon="77.602">
+    <tag k="place" v="hamlet" />
+    <tag k="name" v="Twin Stop" />
+  </node>
   <way id="101" version="1">
     <nd ref="401" />
     <nd ref="402" />
@@ -71,6 +91,17 @@
     <nd ref="202" />
     <tag k="highway" v="residential" />
     <tag k="name" v="Meridian Test Road" />
+  </way>
+  <way id="701" version="1">
+    <nd ref="701" />
+    <nd ref="702" />
+    <nd ref="703" />
+    <nd ref="704" />
+    <nd ref="701" />
+    <tag k="natural" v="water" />
+    <tag k="water" v="pond" />
+    <tag k="area" v="yes" />
+    <tag k="name" v="Northern Fixture Pond" />
   </way>
   <relation id="101" version="1">
     <member type="way" ref="101" role="outer" />

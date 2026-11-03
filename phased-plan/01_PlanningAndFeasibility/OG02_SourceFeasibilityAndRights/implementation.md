@@ -1,3 +1,7 @@
+## Bounded DEM-use proposal — 2 November 2026
+
+Prepared `HumanResponsibility/dem-use-proposal-2026-11-02.md` from the retained exact TIFF,1November complete negative feasibility review and full-terms receipts. The original rehash matches a58736cc901e3baca38721d0dd4b1048bf2a67328592e93420c7413d5012ae02; no duplicate parse, copy or download. Measured conversion/pixel proof is reused, with DSM/no-data/fill/localepoch/datum/independentaccuracy limitations unchanged. Intended next scope is one-tile inactive local visual hillshade/surface inspection; no source admission, public production use, routing/deck/clearance precision or national claim. Exact reviewer/agent outputs and blockers are in the packet. Pitfalls CP-002/006/009/018/023/037 apply: received data, technical review, independent decision and original acceptance remain distinct. Documentation/receipt-only work; no added tests or completion-only lessons. No acceptance-count change.
+
 # OG02 — Actual implementation progress
 
 **State:** in progress; W01 locally verified. The complete source-feasibility
@@ -283,3 +287,169 @@ The native search source/dump were rehashed after queries and remain unchanged.
 No source/index publication, actual admission, Java operation or original
 procedure closure occurred. Exact responses and expectedIDs:
 `evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z/source-review/native-addresses/report.json`.
+
+## Original DEM negative feasibility acceptance — 1 November 2026
+
+Target P01-T015 follows P01-W04/P01-W01 without changing their dependencies.
+Applicable pitfalls CP-001/002/006/007/009/018/023 apply. Before expansion, inspect
+source-intake test15 (three missing-field assertions), existing test18 (four-gate
+admission), Go terrain raster/HTTP fixtures and browser capability-parser tests.
+Extend test15 in place to document a2x2north-firstFloat32 synthetic grid with an
+owned arbitrary metre reference, -32768no-data, valid zero, uncovered location,
+development rights and16bytecost; check all seven absent fields independently.
+Extend the existing client untrusted-capability test with green/theme-only and
+terrain-named background styles; do not add another browser journey or admit
+synthetic data. No application behavior change is needed.
+
+Review the retained41,962,096byteCopernicus Bengaluru source by exacthash without
+another DEM download/parse. Reuse all12,960,000converted-pixel checks and262,144
+independent original-TIFF output-pixel oracles. Current licence, mirror and AWS
+registry bytes match the retained capture; the product HTML bytes changed and
+are retained separately with current metadata. Review encoding, exact sample
+centre footprint,1arcsecondnative spacing, product-declaredEGM2008/DSM, unknown
+local epoch/fill/no-data, conditional derivative-use obligations and source costs.
+The two local binary objects total93,802,096bytes; conversion measured4.622s and
+122,798,080bytepeakRSS. No national/cloud cost is inferred. The actual source
+stays unadmitted and unavailable; no source-use approval is requested or inferred.
+
+Fresh source-intake suite passes18methods in106.764s (longer than the preflight
+estimate; cause not established). Focused Go race passes32cases including
+known zero/void/uncovered, current admission and no-partialPNG HTTP503 fences.
+Five client model methods pass, including explicit palette refusal. Reusable
+review command and complete original-criterion mapping:
+`python3 scripts/terrain/review_feasibility.py --review REVIEW --source-tests MANIFEST --output NEW_EVIDENCE_DIRECTORY`.
+Exact run: `evidence/acceptance/dem-feasibility/20261101T131144.668711Z/`.
+
+P01-T015 is negative feasibility acceptance; it does not require granting DEM
+admission to demonstrate that missing data/evidence prevents terrain. All
+terrain-present actual-source, surveyed accuracy, P01-W04/unit/source/production
+and Java acceptance remain separate. Canonical original recording and current
+shared gates are referenced in the run handoff after reconciliation. Preserve
+historical test/doc bytes before changing their canonical references.
+
+## Original stratified source feasibility acceptance preparation — 1 November 2026
+
+Target P01-T017 is a negative feasibility dossier, following exact P01-W05
+prerequisites with admission gates visibly open. It does not require granting
+source admission to disclose missing geography/currentness/production costs.
+Applicable CP-002/006/007/009/018/037; before changes inspect existing source
+test17, actual PBF upload/manifest/header, country original-source15canary oracle,
+complete archive869854tile QA and measured build/storage receipts. No postal
+reparse, national source parse/import/build or political acquisition is repeated.
+
+Four frozen actual original typed-ID/name/coordinate samples cover selected
+metro(Bengaluru), mountain-region(Srinagar), coast(Chennai) and island(PortBlair)
+points. Deliberately omit rural; these are sparse sampling points, not whole
+stratum geometry/quality acceptance. Source PBF effective date is the actual
+2026-10-18T20:25:06Z replication header and exact1,711,013,503byteSHAac4a79b54...;
+acquisition/build/QA dates are separate. All four snapshot/individual-feature
+freshness limitations and1816display-geometry omissions remain explicit. Current
+publisher latest status and per-feature edit age are unverified, not fabricated.
+
+Review measured raw PBF1,711,013,503/archive3,347,718,144/sealedcache8,240,109,955
+bytes, final native-stage259.461s/4GiB cgroup peak, and six unmeasured cost/HA/
+fullscratch/retention/throughput operands. These historical observations are not
+fullstack or currentfree-space estimates, monthlytariffs or fundedHA promises.
+The existing source-test17 retains island omission/unknown-source-date checks
+and adds rural omission plus exact five-stratum completion controls. Only that
+changed method runs fresh(0.005s); full prior source suite18methods remains
+historical and is not relabelled current after a test change.
+
+Reusable full review: `python3 scripts/sources/review_feasibility_dossier.py --dossier DOSSIER --output NEW_EVIDENCE_DIRECTORY`.
+Current exact source/document/canary/cost/hash observations and all original
+criteria: `evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/report.json`.
+Actual original raw PBF hash is rechecked; no raw parse/build/admission, external
+publisher call or Java operation. Dossier says national_completefalse and all
+actual source gates remain open. Canonical acceptance follows full current
+shared-gate/recording/integrity reconciliation; no whole-unit lessons file.
+
+
+## Resumed source review / actual bounded DEM — 2 November2026
+
+Targets owned here: P01-T013. User explicitly resumed source reviews;
+identity/gateway work and long validation remain deferred. Current source-role
+selection, original data and first failures are retained.
+
+Still unfinished: P01-T013 — Approved political-display product/version/terms and distinct smaller supported footprint are not provided; extract boxes/postal unions do not establish this original precondition..
+
+Actual source/quality review, exact commands/tool/input/artifact hashes and
+complete criterion reviews: `evidence/planning/next-nine-source/20261102T112700.692927Z/resumed/20261102T130429.659603Z`. CP-001/002/005/006/007/009/012/018/023/033/040/042/043 apply. Existing fixture/oracles were
+extended, not weakened; no alternate postal parse, duplicate upload, national
+build or source-manifest production promotion occurred. Shared14CIgates are an
+exact-current composite:73passingracepackages before the retained120stimeout,
+only unfinishedreleasepool rerun, then four remaininggates.74testpackages and
+20no-default-testpackages accounted. All first failures remain distinct.
+
+Full work-package/unit/dependency/source/operator/identity/production gates stay
+open. Do not create completion-only lessons before full unit acceptance.
+
+
+## 3 November2026 — actual political references acquired; exact decision pending
+
+The resumed source review acquired the official Survey of India outlineZIP and
+English politicalPDF13th2026 with full primary notices/copyright/DST2021guidelines.
+Immutable acquisition, hash binding and independent role declarations are recorded
+at `evidence/acceptance/source-rights/20261102T233645.795471Z`. Source/version presence is now **provided**, separately from approval.
+The outline is LCC_WGS84 projected metres;1,151rings/629,724points pass structural
+checks. No WGS84 relabelling, transformation, map integration or production use.
+Page/notice scale1:16million/1:15million and source-epoch uncertainty stay explicit.
+Later DST policy and older restrictive notice are both retained; exact commercial
+applicability is unresolved rather than declared a blanket ban or permission.
+
+The concrete `political-operator-review-2026-11-03.md` and JSON proposal request
+internal reference use and an operator review preserving named launch blockers.
+This is required by original P01-T013/P15-T022; approval is not inferred from the
+instruction to finish. Existing approved local DEM/search decisions stay valid.
+Five existing distinct source contract checks pass; exact actual source hashes and
+production admission refusals pass a fresh2.94sreview. No native/browser/load run,
+postal reparse, duplicate dataset or Java identity/gateway change occurred.
+Applicable pitfalls: CP-002/006/018/023/033/037. The first review helper assumed
+matching DEM/search approval schemas and failed with KeyError; exact existing
+schema-specific fields now checked, first helper/report preserved. No application
+or source decision was changed to make a check pass.
+
+Original acceptance delta **0** pending exact political/operator decision and the
+independent official-postal/200case-routing evidence. Whole units and production
+remain unfinished. Human decisions/resources are listed in the owning records.
+
+
+## 3 November2026 — approved original political/operator reviews completed
+
+Direct user reply **Approve internal references and blocked-launch review** is
+retained with exact proposal/review/product hashes in OG02/OG31 resources and
+`evidence/acceptance/source-rights/20261102T233645.795471Z/approved/20261103T000645.569427Z/operator-decision.json`. Original **P01-T013 and P15-T022 passed**;
+canonical receipts retain every original precondition/step/assertion. Delta+2:
+404/507scoped,65/168delivery,39Maps remaining. The nine-target batch stays
+unfinished at7passed/2missing-input originals.
+
+P01-T013 uses approved actual official internal political references and the
+separate smaller approved local search footprint. Display, service admission,
+completeness and national network reachability remain independent. P15-T022 uses
+its explicitly allowed blocked-launch branch: eight actual products/terms/dates/
+geography/publication obligations are reviewed and every unresolved source/rights/
+quality/operator requirement visibly blocks production. General gates, parent work
+packages/dependencies and whole units remain unfinished; no political map runtime
+integration, redistribution or commercial permission is inferred.
+
+Fresh1.88sexact-current54input/10artifact review rehashes the prior complete
+source/terms/container/visual checks and five existing unique source contract
+checks; no unchanged native/browser suite was repeated. Exact decision and
+original acceptance assertions were reviewed fresh. Prior initial failures remain
+unchanged. Applicable pitfalls CP-002/006/007/018/023/037. No source/application
+code, national build, identity/gateway service, long validation or source promotion.
+P07-T030/P09-T030 retain their independent original source/reviewer/workload gaps.
+
+
+## 3 November2026 — prior source confirmation reconciled after user correction
+
+The user correctly noted prior source confirmation was supplied. Read the actual
+26October Kaggle-origin and exact-version-byte confirmation records and the
+19October directory/Department-of-Posts metadata review/receipt. These are
+**provided**, not missing human input. Exact selected90,323,809byte SHA and remote
+version1 match remain recorded; original uploads are unchanged. The agent's
+question conflated supplied provenance with remaining upstream authority/terms/
+effective-date/quality validation. That wording/ownership is corrected. No repeat
+origin confirmation, duplicate upload or user-authored route/geometry example is
+required now. Reconciliation: `evidence/acceptance/source-reference-math/20261103T005959.348378Z/prior-confirmation-reconciliation.json`.
+General source/production admission remains a separate agent validation/reviewer
+gate; no upstream right or official-byte authentication is invented.

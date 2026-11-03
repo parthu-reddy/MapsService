@@ -10,6 +10,7 @@ import {canonicalExport,documentJSON,metadataJSON,editorRequest,IMPORT_BYTES,NAM
 import './studio.css';
 import {approximateAreaM2} from './preview';
 import {useSavedAreas} from './useSavedAreas';
+import {observeMapResources} from '../map/resource-observer';
 import type {RepairConsent} from './saved';
 import {StudioResources,repairHistory as retainRepair,type RepairRecord} from './resources';
 const preserve:TransformStyleFunction=(previous,next)=>{
@@ -60,7 +61,7 @@ export function AreaStudio({releaseURL,workspaceMap}:{releaseURL:string;workspac
    const release=await verifyAssets(releaseURL,controller.signal);if(disposed)return;assets.current=release.asset_url+'/styles/';
    const prefixes=[release.asset_url+'/',release.tilejson.slice(0,release.tilejson.lastIndexOf('/')+1)];
    m=new MapGL({container:element.current!,trackResize:true,style:assets.current+'streets.json',center:[77.603,12.977],zoom:14,maxZoom:22,attributionControl:{compact:true},localIdeographFontFamily:false,transformRequest:raw=>{const u=new URL(raw,location.href);if(u.search||u.hash||u.username||!prefixes.some(p=>u.href.startsWith(p)))throw Error('Unapproved map resource');return {url:u.href,credentials:'omit'} as unknown as RequestParameters;}});
-   map.current=m;m.addControl(new NavigationControl());const current=m;
+   observeMapResources(m,'editor');map.current=m;m.addControl(new NavigationControl());const current=m;
    m.getCanvas().setAttribute('aria-label','Interactive area map');
    // Stop the adapter before MapLibre's target-phase context-loss listener
    // removes its sources. Its queued animation-frame render then sees an

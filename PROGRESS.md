@@ -1,3 +1,412 @@
+## Pending Maps continuation: P15-T027 closed;216source routes verified — 3 November 2026
+
+**Closed P15-T027: +1original. Current405/507scoped passes,66/168delivery
+complete,102unfinished including38Maps.** Its original explicitly allowed
+blocked-launch review is complete; no staging acceptance or production activation
+is claimed. The ten-target continued batch is8passed/2unfinished.
+
+Six postal source-reference pairs match the actual product SQL in both directions
+(12observations; maxlength error7.87e-9m).216source-derived short routing cases
+on54roads, six geographic windows and four profiles all pass the readonly native
+engine; endpoint discrepancy<=0.109404mrelative to source test coordinates.
+Source expectations were fixed before execution. Native memory455696384bytes,
+1CPU/networknone; fixture removed. Four launch-state and9route-intake guards pass.
+
+P07-T030 remains open for official/canonical admission and admitted postal/
+adjacency release acceptance. P09-T030 still needs actual admission/legality/
+coverage, long/dense/unreachable workloads and server-queue/resource acceptance.
+Provided confirmations/reference work are no longer missing-user-input claims.
+Source reviews remain active; identity/gateway ownership and deferred long tests
+stay unchanged. Production and whole units remain unfinished.
+
+Mandatory question prevention is now explicit inAGENTS.mdand indexed at
+[existing input decisions](docs/development/INPUT-DECISIONS.md). Current evidence,
+first failures, exact hashes, remaining queue and next steps:
+[evidence/acceptance/pending-maps/20261103T014753.566120Z](evidence/acceptance/pending-maps/20261103T014753.566120Z/HANDOFF.md).
+
+## Existing confirmations reconciled; postal math and agent route examples verified — 3 November2026
+
+Your earlier source confirmations were already supplied: Kaggle origin, exact
+version1 byte equality, Department-of-Posts metadata PDF and separate directory.
+The agent question confused remaining validation with missing user input. Those
+records are provided; no repeat confirmation/upload or user-authored cases are
+required. [Reconciliation](evidence/acceptance/source-reference-math/20261103T005959.348378Z/prior-confirmation-reconciliation.json).
+
+Computed5actual regional postal pairs plus a disjoint control from10unchanged
+source features. GEOS topology, exact decimal-grid boundary intersections and
+GeographicLib WGS84 lengths agree; all5regional pairs share an edge. Mathematical
+reference resource is now provided by the agent. Created8new source-backed route
+examples covering4profiles/reverse/interior segments, fixed expectations before
+native execution, and verified every path/end coordinate. These are starter
+engineering cases, not the complete200case India legality/coverage corpus.
+[Readable results](evidence/acceptance/source-reference-math/20261103T005959.348378Z/RESULTS.md).
+
+Seven math fixtures and7routing guards pass; the8case readonly native run passes
+within1CPU/512MiB with owned cleanup. No original source changed, national build,
+held-source parse, identity/gateway modification or long validation occurred.
+**Original acceptance delta0:404/507scoped,65/168delivery,39Maps remain.**
+P07-T030 still needs source admission/product-release acceptance; P09-T030 still
+needs the full200case admitted corpus and original coverage/resource workloads.
+Reference preparation is agent-owned; source/production admission is not inferred
+from deterministic calculations. Earlier bounded political/DEM/search decisions
+stay valid. Whole units and production remain unfinished.
+
+## Reviewed routing tooling advanced; two source originals still unfinished — 3 November2026
+
+Added a separate guarded200–400case corpus intake/native engineering path;
+the old16case checker remains unchanged. Seven new input/classification/cleanup
+contracts, five legacy QA checks and four real source canaries pass. Native peak
+200,937,472bytes, one CPU, network none; the owned engine was removed. Exact
+native-program/graph/source reuse and later host-only guards are retained at
+[`evidence/acceptance/postal-routing/20261103T002038.928207Z/engineering-review.json`](evidence/acceptance/postal-routing/20261103T002038.928207Z/engineering-review.json).
+
+Official postal download documentation was investigated: the public download
+handler redirects to sign-in, with no exact source file/version hash acquired.
+No access bypass, duplicate dataset download or postal polygon reparse occurred.
+The user asked for clarification of missing reference records; this is not a
+missing-upload or permission claim.
+
+**Original acceptance delta0:404/507scoped,65/168delivery,39Maps remain.**
+P07-T030 still needs official source/version/terms linkage and reviewed regional
+pair expectations. P09-T030 still needs actual admitted200case source-backed
+review, full coverage/server-queue and original workload evidence. Native/tool
+engineering cannot supply those judgments. The batch remains7/9, productionfalse,
+and identity/gateway plus long validation stay deferred. Political/operator
+P01-T013/P15-T022 remain closed under their already approved bounded scope.
+
+## Political-reference and operator reviews completed — 3 November2026
+
+**Closed P01-T013 and P15-T022: +2 original procedures. Current404/507scoped
+passes,65/168delivery complete,103unfinished including39Maps.**
+[Current checkpoint](evidence/acceptance/source-rights/20261102T233645.795471Z/approved/20261103T000645.569427Z/CURRENT-RUN.json),
+[39remaining originals](evidence/acceptance/source-rights/20261102T233645.795471Z/approved/20261103T000645.569427Z/remaining-39-actions.json) and
+[handoff](evidence/acceptance/source-rights/20261102T233645.795471Z/approved/20261103T000645.569427Z/HANDOFF.md) retain exact scope and remaining gates.
+
+User approved the exact official political products as inactive internal references
+and adopted the source/rights/geography review keeping launch blocked. All original
+role-review assertions pass; P15-T022 completes its explicit blocked-launch branch.
+This approves no commercial/publication rights, map integration, national service
+coverage, general source/quality gate or production release. Existing local DEM/
+search decisions remain unchanged. Exact current source/artifact rehash reuses
+five passing contract checks; no redundant native/browser/load run was needed.
+
+The original nine-target delivery remains unfinished at7passes/2missing-input
+originals: P07-T030 needs official postal byte/version linkage and independently
+reviewed regional pairs; P09-T030 needs admitted source/graph,200independent India
+routing cases and original workload evidence. Identity/gateway and long tests stay
+at the end. Parent work packages, full units and production remain unfinished.
+
+## Official political references reviewed; four source originals still unfinished — 3 November2026
+
+Acquired the official Survey of India outline and English political map13th2026,
+retained exact originals/terms and completed structural/visual review. The outline
+is projected LCC_WGS84, with unresolved1:16million/1:15million scale and observation
+age limitations. Current DST guidelines and the older restrictive notice are both
+retained; exact commercial applicability remains pending. The concrete internal-
+reference/operator blocked-launch proposal is ready in OG02 HumanResponsibility.
+
+[Current review](evidence/acceptance/source-rights/20261102T233645.795471Z/source-review-corrected/report.json)
+and [exact missing original evidence](evidence/acceptance/source-rights/20261102T233645.795471Z/missing-original-evidence.json)
+retain current source hashes, admission refusals and five passing existing contract
+checks. The first helper failure is preserved. P01-T013/P15-T022 await the exact
+political/operator decision; P07-T030 still needs official postal byte lineage and
+independent regional pairs; P09-T030 needs admitted context and200independently
+reviewed India cases plus original workloads. Existing canary checker caps16cases;
+it cannot be relabelled the original India acceptance harness.
+
+**No original closed in this continuation: counts remain402/507scoped,
+63/168delivery complete,41Maps remaining.** The original nine-target delivery is
+unfinished at5passes/4missing-input originals. Source reviews remain active;
+existing DEM/search approvals stay valid, and identity/gateway plus long tests
+remain deferred. Production and whole-unit completion remain false.
+
+## Two actual local search procedures completed — 2 November2026
+
+**Closed P11-T001 and P11-T004: +2 originals. Current totals402/507scoped passes,
+63/168delivery complete,105unfinished including41Maps.**
+[Current checkpoint](evidence/acceptance/local-search-source/20261102T144042.512580Z/CURRENT-RUN.json),
+[41remaining originals](evidence/acceptance/local-search-source/20261102T144042.512580Z/remaining-41-actions.json) and
+[handoff](evidence/acceptance/local-search-source/20261102T144042.512580Z/HANDOFF.md) retain exact scope/dependencies/next steps.
+
+User separately approved the retained local OSM/search use and four frozen
+source-backed place/address expectations. Actual12MBcandidate import completed
+130.17s/1.313GBpeak; a real invalid candidate failed without changing last-good
+index identity/source answers. Owned native services had network none, readonly
+inputs and disjoint writable storage. Compiled Go source/index/coverage/date
+metadata and both root/subpath browser journeys pass all four approved cases.
+This is bounded local functional acceptance, not surveyed accuracy, full relevance
+or national/production admission. Original source/index uploads remain unchanged.
+
+Fixed a startup cleanup panic and actual regional edge-selection camera shift;
+source lineage dates and real footprint are now explicit.27affected Go race
+methods, all map models, actual importer compilation/vet and shared14gate
+composite pass. Initial failures and selective reuse are retained. Successful
+owned scratch/services were removed by the runner; failure evidence remains.
+
+All six requested source originals were included: these two are complete;
+P01-T013/P15-T022 still need approved political/source products and exact usage
+decisions, P07-T030 needs admitted official postal lineage and reviewed regional
+relations, and P09-T030 needs200independently reviewed India routing cases plus
+its admitted context/resource acceptance. The nine-target delivery remains
+unfinished at5passes/4actual-input blockers. Source reviews stay active; Java
+identity/gateway/shared-auth and long load/soak/capacity stay deferred at the end.
+Full units and production-ready remain unfinished.
+
+## Three actual DEM procedures completed; nine-target batch unfinished — 2 November2026
+
+**Closed P06-T017, P12-T006 and P12-T032: +3 original procedures. Current totals:
+400/507scoped passes,61/168delivery complete,107unfinished including43Maps.**
+[Current checkpoint](evidence/planning/next-nine-source/20261102T112700.692927Z/resumed/20261102T130429.659603Z/CURRENT-RUN.json) and
+[43remaining originals](evidence/planning/next-nine-source/20261102T112700.692927Z/resumed/20261102T130429.659603Z/remaining-43-actions.json) retain full criteria/dependencies.
+
+User resumed source/data-quality reviews and explicitly approved the exact bounded
+local Bengaluru DEM use. Original41,962,096byte TIFF and existing51,840,000byte grid
+were rehashed/reused. Eight final desktop/Androidroot/subpath terrain browser cells
+pass real native rendering, source notices/precision, styles, withdrawal/void503,
+nativez15refusal and131072original-TIFF pixel comparisons per two-tile group.
+Four m/ft forward/reverse source profiles/108samples match independent original
+TIFF references and spherical chainage/endpoints. This is actual local DSM/source-
+reference acceptance; no surveyed ground/road-deck/national/production claim.
+
+The real-source run exposed a genuine edge-coverage error: raw source bounds
+advertised incomplete tiles. Complete coarsest-zoom coverage now preserves the raw
+shading halo separately, without zero fill, extrapolation, partialPNG or basemap
+feature loss. First503run, typecheck/label corrections and earlier passes remain;
+the correctly labelled final matrix is distinct. Fresh actor and independent
+MapLibre prerequisites pass. Shared14CIgates pass as an exact-current composite
+following a retained120stimeout; no failed assertion was promoted.
+
+Source review refreshed current primary documents and reused selected postal/
+directory inventories without a polygon reparse. Original source manifests remain
+unadmitted for production. GODL Gazette is retained; successful generic catalogue
+pages do not prove exact resource/version rights. The six other requested originals
+remain blocked by actual approved products/source-use decisions and independent
+India corpus/reference evidence, detailed in owner HumanResponsibility files.
+Nine-target delivery is **unfinished**, not nine completions. Source reviews are
+active; identity/gateway and longvalidation stay deferred. Full units/production
+remain unfinished; no completion-only lessons file is created.
+
+## Next nine prepared; source-review scope pending — 2 November 2026
+
+The requested nine original targets are P01-T013, P06-T017, P07-T030,
+P09-T030, P11-T001, P11-T004, P12-T006, P12-T032 and P15-T022. Full original
+criteria/dependencies and baseline ledger are frozen in
+[`evidence/planning/next-nine-source/20261102T112700.692927Z/BATCH.md`](evidence/planning/next-nine-source/20261102T112700.692927Z/BATCH.md).
+The batch preflight is valid; finish reports all9blocked/unfinished because the
+user explicitly kept source/data-quality reviews parked. Reopening review alone
+would not supply absent approved products, independent corpus/reference evidence
+or source-use decisions. No source parsing, download, review, admission, national
+build, long test or identity/gateway change was started. No new original passes:
+**397/507scoped passes;58/168delivery complete;46Maps remain**.
+
+A narrow receipt correction removes OG17's stale missing-DEM statement: the
+existing41,962,096byte candidate and its exact SHA-256 were verified at the shared
+retained path, without copying or parsing it. Source approval/quality/reference
+heights remain open. No duplicate upload is requested. The explicit question
+whether to resume parked source reviews is pending; elapsed time grants nothing.
+
+## Viewport procedure completed — 2 November 2026
+
+**P06-T033 closed: +1 original acceptance procedure. Current totals are397/507
+scoped passes and58/168delivery procedures complete, with110unfinished including
+46Maps.** [Reviewed viewport evidence](evidence/P06/scenarios/P06-T033/manifest.json)
+and [current46-row queue](evidence/acceptance/viewport-budget/20261102T104614.849820Z/remaining-46-actions.json)
+retain original criteria, dependencies and actual remaining blockers.
+
+Four root/subpath desktop/Android-emulated viewport cells and four separate
+public-default regression cells pass. Actual native two-actor overlays remain
+isolated, full UUIDs are preserved, all128public boundaryIDs remain visible,
+superseded tiles are cancelled and queues drain.10samples percell record JS,
+renderer and GPU-process RSS with full frame distributions under adopted
+10Mbps/2Mbps/80ms/4xCPU. Unchanged workload bounds are30s/256requests/32pending;
+observed workloads4.487–5.023s,36–50requests,5–9peak. Desktop framep95=66.6/83.3ms
+misses33msreference and remains performance work; emulatedAndroid observes16.7ms.
+Measurement completion is not target attainment, physical performance or capacity.
+
+The first archive guard, restricted browser launch and rendered UUID assertion
+failures are preserved. Only two tiny synthetic archives were rebuilt. Shared14CI
+gates were reused after all673inputhashes matched; changed browser/client/native
+fixture boundaries received fresh checks. No identity/gateway service, source
+review, long load run or country archive was changed by this procedure.
+
+Source reviews remain parked; long validation and its observed delays remain at
+the final stage. Only identity/gateway/shared-auth Java work is reserved. Current
+46remaining Maps procedures group as29identity-dependent,9parkedsource,
+4longvalidation and4operator/deployment/finalacceptance; their independent ready
+subwork remains eligible. India-profile repair is verified on tiny fixtures, but
+the national rebuild still requires the measured resource/operator gate.
+Production-ready remainsfalse; fullOG27 completion and lessons remain open.
+
+## Verified India map-profile fix and identity-only Java boundary — 2 November 2026
+
+The user authorised unrelated Java Maps/building work and restricted only IdentityService/ApiGateway/shared authentication code/services to the other agent. [Amendment18](docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md), AGENTS.md and the active47-row dependency projection now reflect that rule. Terrain-capability P06-T017 and viewport P06-T033 no longer have blanket identity blockers; actual source/fixture/measurement requirements remain. Source reviews stay parked; long validation stays deferred.
+
+Profile5fixes whole-feature loss from polygon validation of boundary lines. Go and archiveQA accept explicit per-layer omission evidence, preserve legacy whole-feature exclusions, and reject ambiguous/undeclared layers. Actual test-first boundary-only failure is retained; all14tiny-nativevariants,9decodedarchives,2actual-archive refusal mutations and Go/JS ledger checks pass. Shared14gates are an explicit exact-source composite after a retained120sracecompile/test timeout and no-test-inventory recorder correction:74terminalpassingtestpackages,20default-tagno-testpackages. Identity/gateway source/configuration/services untouched.
+
+Existing India archive still contains1816recordedomissions;1264boundary-only tagged candidates are not a verified restored count. A separately measured inactive rebuild/QA remains necessary and the prior32GiBwork+8GiBreserve does not fit current~15GiBfree. No source admission/country rebuild/production switch/original procedure promotion. Counts stay396/507scopedpasses;57/168deliverycomplete;47Mapsunfinished. Exact evidence: [evidence/P04/india-display-repair/20261102T082046.173078Z](evidence/P04/india-display-repair/20261102T082046.173078Z/implementation-record.json). All44affectedcanonicalproofclosurespass exactbytesaudit as40+4composite;421othermanifestbytesmatchbefore. Fullrecursiveaudit hit120scap and isnotclaimedpassed. Fiveolderidentityreceiptsretainpreexistingdrifts; attemptedmetadatarebindwasrejectedandtheiroriginalbytesrestored. Independentmaprepair/sourceownershipproofremainscurrent.
+
+## India display repair investigation — 2 November 2026
+
+The user identified unfinished country-build/skipped-content engineering beyond the current acceptance queue. All1816omittedIDs reconcile to exact retained archive/source-tag evidence.1264are boundary-only candidates by current profiletags; the Java map profile's early polygonvalidation/wholefeaturecatch can suppress independent boundaryline output. This is a concrete repair hypothesis with three tiny independent fixtures; native recoverability/repaired rendering remain unverified. [Repair handoff](evidence/P04/india-omission-investigation/20261102T080019.585396Z/REPAIR-HANDOFF.md) and JAVA-COUNTRY-01 name the exact Java-owner implementation and Maps QA return requirements. No Java change, source-admission review, country rebuild or long test was performed. Prior basemapOOM and routingcrash have successful workaround receipts; national search32GiBquota failure is separate. Acceptance delta0;47Mapsproceduresremainunfinished;production_ready=false.
+
+## Current next-batch decision — 2 November 2026
+
+The user requested the next9procedures and explicitly kept source reviews parked. Java integration stays at the end and long validation stays deferred. The current47-row review identifies30Java/protected rows,8source-dependent rows,4non-Java long-validation rows and5final gates with missing prerequisites. No dependency-ready nine-procedure batch can be selected under that scope; no source review, Java work or long run was started, and no original was promoted. Counts stay396/507scopedpasses,57/168deliverycomplete,47Mapsremaining.
+
+Follow [amendment17](docs/implementation-plan/17-DEFERRED-LONG-RUNS-AND-JAVA.md) and the [exact readiness review](evidence/planning/next-nine-readiness/20261102T075317.171609Z/report.json). Existing uploads, source selection, failed evidence, source/reviewer and operator gates remain retained. Independent preparatory work must remain separately labelled from original acceptance.
+
+## Current execution order — 2 November 2026
+
+The user directed recording the load delays in the plan and postponing long-running tasks until the other Maps work is ready, with Java work also at the end. Follow [amendment17](docs/implementation-plan/17-DEFERRED-LONG-RUNS-AND-JAVA.md): independent non-Java implementation and affected short checks first; deferred long load/stress/soak/capacity/build-interference validation at the final stage; Java owner integration and combined acceptance at the end. Do not launch another full load retry now. Deferred acceptance stays unfinished, without altering dependency/source/identity/operator gates or counts.
+
+This nine-target session closed no original procedure:396/507scopedpasses,57/168deliverycomplete,111unfinishedincluding47Maps. The fresh P13-T011 readiness passed6150requests; baseline failed at365.222s on a362.498ms late generator offer against250ms, with74761correctbaselineanswers before18cancellations. Rootcauseunknown; no candidate build was reached. CPU5/CPU3controller mismatch fixed with a test-first regression;43foundationchecks and contracts/doctor/guard pass. Standalone6150requestcalibrationpasses but is not Maps capacity. Seven selected actual-source/reviewer/reference-dependent originals and P14-T023 remain unfinished. Exact evidence, raw failures, cleanup and next actions: [checkpoint](evidence/acceptance/non-java-nine/20261102T072249.346252Z/CURRENT-RUN.json). Java untouched;production_ready=false.
+
+## Current logging verification — 2 November 2026
+
+The user requested better debugging logs. Trusted response correlation now joins initial admission, backend calls and final live database checks. Fixed-size slow/failure records separate queue/snapshot/eligibility/lease/backend/final-admission/projection/response phases. The owned generator records first failure before cancellations, header/body/verification durations, event-loop delay/utilization, CPU deltas and evidence-writer timing/failure counts. No private payloads, URLs, raw SQL, credentials or exception text enter the new fields. The runbook is `docs/development/TELEMETRY.md`.
+
+Fresh14gateCI passed at `evidence/P03/ci-runs/20261102T065925.527497Z/report.json`; native release authority/durability/restart proof passed at `evidence/P13/releases-native/20261102T065750.185406Z/report.json`. Four affectedGo racepackages and all9pinnedLinuxgenerator methods pass. Two diagnostic first failures remain retained: final-stall histogram sampling and a single final timer occasionally ending below the declared duration. The bounded post-window drain is excluded from workload/latency, and the original complete window is now enforced by the monotonic clock.
+
+Actual current logged load still failed readiness: 592offers,591completed,515correct responses before cancellation, first unsent offer250.622ms late against250ms. It records six DB observations,69flow observations and matching request IDs across those layers; zero evidence-writer failures, actualevent-loop max349.962ms. Admission waits and slow final database checks are observed, but the underlying timing cause remains unresolved. This is a logging-verification pass, not original acceptance. Retained runtime review: `evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/correlated-diagnostics-runtime-review.json`.
+
+No new original procedure closed: totals remain396/507scoped passes,57/168delivery complete,111unfinished including47Maps. P13-T011 remains unfinished. P01-T015/P01-T017/XC-T007 were closed earlier in this continuation. The current47-row dependency projection and checkpoint remain linked in CURRENT-RUN.json. Java source/configuration/libraries/services and unrelated providers remain untouched; owned fixtures cleaned and failed evidence retained. Production-ready remainsfalse. No whole-unit completion or lessons file follows.
+
+## Current non-Java checkpoint — 2 November 2026
+
+**No additional original procedure passed in this resumption.** Current totals remain396/507scoped passes and57/168deliveryprocedures complete, with111unfinished:47Maps,61Java/combined and3parkedlanguagevariants. P01-T015,P01-T017 andXC-T007 were already closed in this continuation; P13-T011 is still unfinished.
+
+The current Go changes have native authority/durability/retirement/restart proof and shared CI support; later fixture/Python/JS refinements have explicit current selective checks and verified unchanged executable/source reuse. Bounded initial DB admission keeps final live checks independent; immutable metadata parsing is bounded and isolated from fresh admission/payload checks. Current full load still fails timing criteria. Both backpressure and generator stalls occurred across distinct runs; cause remains unresolved. No failure was promoted and no timing, correctness or interference threshold was relaxed.
+
+A test-window/host-availability question is pending. No quiet state, deployment authority, paid provisioning or permission to stop other services is inferred. Further unchanged retries are stopped while awaiting that context or new diagnostic evidence. The exact failure, next steps and current47-row projection are in `evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/CURRENT-RUN.json`. P14-T023 was reclassified against its actual rated-A/changed-B criteria: an applicable passed A run is missing; a generic Java/staging blocker is not added.
+
+The exact existing DEM sample now has a bounded local-use proposal at OG02HumanResponsibility/dem-use-proposal-2026-11-02.md. Its original SHA was rechecked without another parse/download/copy. Technical unknowns, independent reference evidence and source-use decision remain open; no terrain activation/admission/count change.
+
+Java source/configuration/libraries/services, original uploads, unrelated providers and production activation remain untouched. Production-ready staysfalse. Completion-only unit lessons remain uncreated because the whole units are not finished.
+
+## 2 November checkpoint: rated isolation remains unfinished
+
+Counts remain **396/507 scoped passes; 57/168 delivery procedures complete; 111 unfinished (47 Maps, 61 Java/combined, 3 parked language variants)**. P01-T015, P01-T017 and XC-T007 are complete from this continuation. P13-T011 is still open; no failed load is counted as a pass.
+
+The current Go implementation combines initial publication, retention and selected admission in one fresh locked transaction. It retains all descriptor/payload/admission/native-retirement checks, separate publication/candidate revisions, acknowledged read commits and the unconditional final live Lookup. A queued request performs another fresh Lookup before execution. No result is cached between requests. The real native suite verifies one connection, one initial transaction/descriptor batch for the active set, both batches for a distinct retained set, withdrawal/readmission, corruption, cancellation, commit failure and restart. Four database connections are now explicitly warmed and schema-fenced before readiness; actual four-connection startup logs and the full rated run still need verification.
+
+Execution caps remain four DB connections, 32 active release leases and one active native route. Waiting is bounded to 32 release requests/250 ms and four native routes/500 ms. The generator has 512 bounded pending slots to cover its unchanged two-second deadline at 205 requests/s. All earlier 64-slot policies and failed responses remain retained. Rates, all 412,050 required requests, five windows, absolute latency targets and the 20% interference bound are unchanged.
+
+The exact 53,020-byte graph is copied into an owned read-only Linux volume, with all 12 original hashes checked. Only copy permissions change to readable files/directories; host originals remain unchanged. This reduced observed startup probe times, but did not complete load acceptance. Slow-operation timing identifies DB acquisition pressure; the latest readiness failed before a complete baseline. Do not infer success from a stale progress file.
+
+Fresh current Store-native validation: `evidence/P13/releases-native/20261102T022233.119476Z/report.json`. The four affected race-tested packages pass. Shared CI is running; the next action is to inspect its terminal report, then execute the complete current load procedure. The failed executable-reuse attempt is retained: the Store test stayed identical but maps-db changed, so native verification was rerun. Earlier CI's test-message copy-lock error was corrected with selective vet/atomic/tagged checks; raw failed reports remain failed.
+
+Current implementation/evidence decisions: `evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/implementation-record.json`. Java is untouched. Source admission, actual India/DEM/reference corpora, Java composition, deployment capacity, independent operator and production gates remain open. No unit-completion lessons file is created.
+
+# Current continuation — three original Maps procedures completed (1 November 2026)
+
+**Closed P01-T015, P01-T017 and XC-T007. Current counts:396/507 scoped passes;57/168 deliverycomplete;111unfinished=47Maps+61Java/combined+3parkedlanguagevariants.** Current batch closesP01-T017andXC-T007 (+2); P01-T015 closed in the preceding batch (+1).
+
+XC-T007 exercised one immutable malformed candidate through actual tmpfsENOSPC, nativePostGISgeometryrollback, explicitretry, SQLblockedSIGTERM and the eightattempt limit. All102 normalcompiledpublicpostal/MVTanswers remainedcanonical,55user-tablehashes/activecontext identical,zeroBrows/orphanSQL. Independent review recoveredall22candidatefiles to their original nativeSHA256 after auxiliarymetadata/export failures; failedharnessstatusesremainfailed. SharedCIisexplicitcomposite:13gatespassfirst,twofailedracepackagespassserialsame-source;9distinctauditmethods pass. No freshfullCI/native rerun is invented.
+
+P13-T011 remainsunfinished: prescribed205RPS serving has realbackpressure/lateoffers. SingleSQL and readrollback speculativecandidates were rejected and restored; original freshadmissionchecks,quotas andlatencytargets stayintact. This isnot a Java/source blocker. Actualsourceadmission, source-requiredterrain/search/India and Java/operator/deployed/fullcapacity/production gates remainopen. Java untouched. Continuefrom `evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/remaining-47-actions.json`; detailsat `evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/HANDOFF.md`.
+
+# Current continuation — second original source feasibility procedure accepted (1 November 2026)
+
+**Closed P01-T017; two original procedures closed across this continuation (P01-T015/P01-T017). Counts395/507scopedpasses;56/168deliverycomplete;112unfinished=48Maps+61Java/combined+3parkedlanguagevariants.** Actual dated source/PBF/header and four independent point canaries support the original negative feasibility dossier. Deliberately omitted rural, incomplete area/feature accuracy/currentness,1816display omissions and unmeasured production cost/HA/scratch operands stay explicit. No source admission, national completion or new national parse/build follows.
+
+Current delivery also targets P13-T011: prescribed200actualMVT+5nativeroutes/s,30minute baseline and builder resource exhaustion. Six failed readiness/tuning attempts remain retained; correct21query protocol batching and boundedordinaryroutingqueue stay, singleSQLcandidate reverted after observed load regressions. The ongoing two-CPUapplication/database run is separate from deployment/production rating. No Java/provider service is modified. Current original receipts/projection and exact nextsteps: `evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/HANDOFF.md`; delivery remains unfinished until P13-T011passes or is recorded at a genuine execution limit. Production_ready=false.
+
+# Current continuation — original DEM feasibility procedure accepted (1 November 2026)
+
+**Closed P01-T015; acceptance delta +1. Counts:394/507scoped passes;55/168deliverycomplete;113unfinished=49Maps+61Java/combined+3parkedlanguagevariants.** Complete original negative DEM feasibility review covers exact retained Bengaluru TIFF encoding/coverage/native resolution/conditional derivative-use obligations and measured conversion/storage costs. All18source methods,32Go terrain race cases,5client model methods and fresh14sharedCIgates pass without retries.
+
+Missing metadata, no-data holes, uncovered cells and palette-only styles cannot enable terrain. Actual DEM admission, terrain-present accuracy/coverage, full owning-unit and production acceptance remain open. Existing source and primary-document bytes/pixel oracles are retained; no new DEM download or Java/provider service operation. Full mapping and canonical receipt: `evidence/acceptance/dem-feasibility/20261101T131144.668711Z/HANDOFF.md`. Continue from the49row remaining-original projection beside it; production_ready=false.
+
+# Current continuation — dependency security fixes verified; final security gate remains open (1 November 2026)
+
+Updated the pinned Go SDK to **1.27.3**, go-jose to **4.1.6**, x/text to **0.41.0**
+(with required x/sync **0.22.0**) and the web build's fast-uri to **3.1.9**. Current
+advisory queries and actual executable Go import closure report no known matches
+for imported application modules/stdlib on those versions. Four supply-chain gate
+test methods pass; all 14 shared CI gates pass as an explicit composite after a
+retained cold-SDK race timeout and selective unfinished-package retry. No fresh
+full 14-gate or browser/native-provider pass is claimed.
+
+The dependency review now retains four npm inventories and seven image SBOM/CVE
+reports from a checksum-verified current public vulnerability database. Five
+pinned native images have critical/high scanner findings. A full alternative
+Syft catalogue completes the tile-builder inventory in4.3s after two retained
+bounded Scout failures;279packages and49high matches are recorded. Unknown and mandatory
+findings block launch. Moderate generator and unimported module-graph findings
+remain visible. Java files/services and active providers are untouched.
+
+**Counts unchanged: 393/507 scoped passes; 54/168 delivery complete; 50 Maps
+procedures remain. P15-T002 is unfinished; acceptance delta 0.** The exact
+remaining supply-chain/composed criteria, original ledger, historical source
+preservation and next actions are at
+`evidence/acceptance/supply-chain/20261101T115457.815110Z/HANDOFF.md`.
+No production/source admission, national build, paid provisioning or whole-unit
+completion; `production_ready=false`.
+
+# Current continuation — production workload chosen by delegation (1 November 2026)
+
+The user delegated the best production-ready workload decision. Adopted `config/operator/production-workload.v1.json`:200logicaltileRPS+20mixedAPI RPS,25sessions on the4CPU/24GB/200GBtarget; candidate build p95increase<=20percent while every existing absolute endpoint latency/error/correctness/ACL target still passes. Source500RPSsmoke,30minute rated load,8hoursoak and measured resource/rollback headroom remain distinct requirements.
+
+**Workload-choice input is now provided. No further numerical choice is requested. Capacity remains unmeasured/not_rated and production_ready=false.** P13-T011 still needs actual representative rated-workload/build-isolation proof; earlier5RPSdiagnostics are not relabelled. Counts unchanged393/507;54/168deliverycomplete;50Mapsremaining;delta0. Java is untouched. Decision/verification/nextsteps:`evidence/acceptance/production-workload/20261101T112634.372133Z/HANDOFF.md`.
+
+# Current continuation — build isolation verified; original rated-workload gate open (1 November 2026)
+
+**Counts unchanged:393/507 scoped passes;54/168 delivery complete;114unfinished=50Maps+61Java/combined+3parked language variants. No original procedure closed; acceptance delta0.** Added reusable build/serving isolation automation on the actual compiled Go/native host:400/400publicmap/routing reads pass alongside the269400element candidate build and actual16MiBscratch exhaustion. All55user-table hashes and the active release remain identical; explicit retry refuses before native work. Exact per-response/native/cgroup/disk evidence, first failures and owned cleanup are retained.
+
+**P13-T011 remains unfinished:** its exact original requires rated traffic and adopted interference bounds; the current workload contract remainsnot_rated. The local5rps diagnostic cannot substitute. A concrete workload proposal and exact remaining original assertions are prepared; source/Java/operator obligations remain separate. All14sharedCIgates are reused after a complete exact-current input/artifact audit; fresh affected native/race/compile/vet checks pass. No new browser pass or fullCIexecution is claimed.
+
+Handoff:`evidence/acceptance/build-isolation/20261101T110324.734768Z/HANDOFF.md`; reviewed queue:`evidence/acceptance/build-isolation/20261101T110324.734768Z/remaining-50-actions.json`. Java source/configuration/libraries/services, original source documents, uploads, active providers and failed evidence are preserved. No national build, source admission, paid deployment, whole-unit completion or production acceptance;production_ready=false.
+
+# Current continuation — four non-Java procedures accepted (1 November 2026)
+
+**393/507 scoped passes;54/168 delivery complete;114 unfinished=50Maps+61Java/combined+3parked language variants.** Closed original **P12-T025, P14-T014, P15-T014 and XC-T017**; acceptance delta **+4**. The four-target delivery is complete; the broader Maps plan remains unfinished.
+
+Three pinned high-DPRdesktop/Android/iPhone browser profiles pass touch/drawing/edit/orientation/route/draft assertions; WebKit legacyTouchEvent input is explicitly emulated, with no application-state injection. Physical OS/hardware tests remain separate. Real synchronous PostgreSQL primarySIGKILL and standby promotion preserve all55prior-table hashes, zeroacknowledgedloss, and exactlyone record/revision/audit/outbox/receipt for each of three keyed outcomes; measured incident-to-verified is2.099s. Native source-tagged flyover profiles and flat/ramp/void terrain pass20analysisfamilies plus90profilecases, with nullvoiddistinctfromvalidzero and no bridge-deck/slope/safety inference.
+
+The browser now verifies all17assets with two bounded workers, retaining1MiBresponse limits,20soverall deadline, exact hashes/MIME and peer cancellation/settlement. Twelve existing rendered asset/recovery cases pass. Root/subpath measurements retain32cold/warm samples and12journeys at10/2Mbps,80ms,4xCPU. **P14-T014 passes complete measurement/comparison; numerical objectives are not all met:** root coldp75/p95=6828.8/8282.3ms,warm4009.4/4495.7ms; subpath cold5869.6/6447.6ms,warm3242.7/3285.9ms. Warm p95meets5s; p75andcoldobjectivesmiss. No rated/soak/worldwide/physical capacity claim.
+
+Fresh sharedCI14gates pass; all453previous canonical proofs pass the complete historical input/artifact audit with exact older bytes retained. Current-area executable identity permits exact reuse after an unrelated routing-test addition. First failures and selective retries remain separate. Handoff: `evidence/acceptance/non-java-browser/20261101T094107.391428Z/HANDOFF.md`; remaining originals: `evidence/acceptance/non-java-browser/20261101T094107.391428Z/remaining-50-actions.json`. Java source/configuration/libraries/services and original source documents are untouched. Actual source/India, combined protected product, rated/soak/operator/deployment, whole-unit and production gates remain open;production_ready=false.
+
+# Current continuation — two independent non-Java procedures accepted (1 November 2026)
+
+**389/507 scoped passes;50/168 delivery complete;118unfinished =54Maps +61Java/combined +3parked language variants.** Closed original **P14-T003 and P14-T016**, acceptance delta **+2**. The independent two-target delivery is complete. The previous nine-target batch remains5passed/4Java-contract blocked; its history and exact obligations are preserved.
+
+All288cold/warm/hotspot native requests retain correctness, latency and hit/miss distributions. Root/subpath Chromium each pass24style/editor/remount cycles with three actual graphics losses, saved-state/pixel checks, bounded heap/DOM/native GPU-process RSS and unchanged source/layer/listener counts. Four repeated route selections at each base produce exactly one native read per explicit load and no accumulating resources/actions. A real renderer context-destruction RTL-listener retention bug is fixed through the tracked version/hash-guarded build plugin; installed dependency bytes stay unchanged. First failures remain separate. Default product build exposes no diagnostic observer.
+
+Fresh14shared CI gates pass; their complete source/artifact closure remains exact-current after a final E2E-only coverage addition. All451prior canonical proofs pass historical integrity, with exact earlier bytes retained; two new receipts complete original criterion review. Handoff: `evidence/acceptance/non-java-cache-session/20261101T084429.018310Z/HANDOFF.md`; current queue: `remaining-54-actions.json` beside it. Java source/configuration/libraries/services are untouched. Full source/India, rated/soak/operator/deployment, physical VRAM/device, whole-unit and production gates remain open;production_ready=false.
+
+# Current continuation — next-nine checkpoint unfinished (1 November 2026)
+
+**387/507 scoped passes;48/168 delivery complete;120unfinished =56Maps +61Java/combined +3parked language variants.** Closed original **P11-T010, P15-T006, P15-T017, XC-T004 and XC-T011**, acceptance delta **+5**. The selected nine-target batch remains **5passed/4blocked**, not complete.
+
+Actual root/subpath Chromium ambiguity/typo journeys,48compressed ingress/direct-service refusals with six-table/heap/no-work checks, live Valkey outage/revocation with148public reads and32post-revoke denials, and real outbox worker kill before acknowledgement with reverse/duplicate current-withdrawal convergence pass. The enabled local Maps attack-surface inventory and existing inert-content save/reload/public-projection journey pass. These are declared owned local procedures, not Java identity/private-product, actual-source/India or rated production acceptance.
+
+P14-T019, XC-T022, P15-T015 and P15-T021 retain specific current scoped-client/private-projection/protected-node/identity-partition requirements. The other Java agent’s actual contract and combined proof are absent; fixed fixture principals cannot replace them. No blanket staging, physical-device or source blocker is inferred for these local variants. Java source/configuration/libraries/services were untouched; exact return requirements are in `docs/integration/JAVA-CHANGE-REQUIREMENTS.md`.
+
+All446earlier canonical proofs pass the preserved-history audit. Shared14gates pass as an explicitly scoped composite after a late integration-only assertion expansion:13unchanged applicable gates plus one fresh integration compile; the earlier full14pass remains historical. First failures, selective retries and exact non-owning binary identities are retained. Handoff: `evidence/acceptance/maps-next-nine/20261101T073038.306428Z/HANDOFF.md`; current queue: `remaining-56-actions.json` beside it. Whole-unit/source/operator/deployment and production gates remain open;production_ready=false.
+
+# Current continuation — nine Maps procedures accepted (1 November 2026)
+
+**382/507 scoped passes; 43/168 delivery complete; 125 unfinished: 61 Maps, 61 Java/combined and 3 parked language variants.** Closed original **P13-T008, P14-T009, P14-T010, P14-T011, P14-T012, P14-T024, P15-T028, XC-T015 and P12-T007**, acceptance delta **+9**. The complete nine-procedure delivery check passes.
+
+Verified durable scheduled-update freshness, concurrent private-document work and revocation, bounded database pool/cancellation, before/after query-tuning correctness, current sparse/dense client measurements, adjoining terrain pixels and rendered recovery, country/product-footprint disagreement, and correctness-vetoed canary rollback. These are declared local acceptance scopes; first failures and exact historical evidence remain retained. Fresh shared CI passes all 14 gates without retries. Historical preservation verifies all 437 previous canonical proofs; nine new canonical receipts pass their complete criterion review and delivery check.
+
+Handoff: `evidence/acceptance/maps-nine/20261101T062328.772647Z/HANDOFF.md`; current queue: `remaining-61-actions.json` beside it. Continue with nine original Maps procedures after reviewing actual dependencies and criteria. Java remains another agent's ownership. Source/admission, full product/Java, rated/soak/operator/deployment/whole-unit and production gates remain open; `production_ready=false`.
+
+# Current continuation — native route/metadata diagnostic accepted (1 November 2026)
+
+**373/507 scoped passes; 34/168 delivery complete; 134 unfinished =70 Maps +61 Java/combined +3 parked language variants.** Closed original **P14-T013**, acceptance delta **+1**. A real16stop/15leg Valhalla route has45directed spans and39repeated traversals. Actual dense PostGIS metadata returns all88allowed records across five signed pages, with three database driver calls for both3span and45span paths. Native HTTP/calculation, trace verification and incremental enrichment times remain separate; no rated capacity or latency target is claimed.
+
+The native parent retains its ordinary-inventory schema failure; exact native source/artifact/graph/binary checks plus a selective two-response/six-negative schema continuation pass. Shared13gates plus the one successful compile retry cover all14gates; the raw evidence Go copy is now inert. No fresh fully passed parent or full14gate run is claimed. All436prior canonical proofs pass historical integrity;61retain exact earlier source/artifact bytes. First failures, new helper versions and owned cleanup remain retained.
+
+Handoff: `evidence/acceptance/route-metadata/20261101T053943.288854Z/HANDOFF.md`; current queue: `remaining-70-actions.json` beside it. P13-T008 is the next local implementation target: distinct freshness clocks/dashboard and actual failed scheduled-update proof. Its original stale-upstream fixture does not require a blanket source-admission hold. Java source/configuration/libraries/services and original source documents are unchanged; full source/operator/rated/soak/deployment/whole-unit and production gates remain open.
+
+# Maintenance — browser-test editor errors fixed (1 November 2026)
+
+The six accounting-test diagnostics came from missing Node type declarations and no E2E TypeScript project. Pinned compiler/Node/PNG declarations, explicit noEmit config and automatic npm test/list typechecks now pass. Neighbouring static annotations/DOM types are repaired without changing assertions; actual Playwright executable-AST equivalence and one-case accounting discovery pass. First failures and exact historical source/proof bytes remain retained.
+
+Evidence: `evidence/P14/accounting-typecheck/20261101T045122.139774Z/HANDOFF.md`. Acceptance delta0: **372/507 scoped passes,71Mapsremaining**. No Java or runtime dependency entry changed; no browser/native rerun or production readiness claimed.
+
 # Current continuation — benchmark evidence and source audit accepted (1 November 2026)
 
 **372/507 scoped passes; 33/168 delivery complete; 135 unfinished = 71 Maps + 61 Java/combined + 3 parked language variants.** Closed original **P14-T022 and P15-T029**, acceptance delta **+2**. Actual same-environment HTTP reproduction and controlled40mschange retain raw samples, hashes, limits and failed/passing runs; missing evidence and actual correctness/security failures veto diagnostic eligibility. The complete four-topic source-semantics audit preserves original requests and explicitly keeps source, unsupported control, original performance and national acceptance obligations open.

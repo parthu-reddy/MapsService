@@ -18,6 +18,12 @@ const maps=https.createServer(tls,(req,res)=>{
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json'};
 const client=https.createServer(tls,async(req,res)=>{
   observe('client',req);
+  if(config.privateOverlayOrigin&&['/api/v1/areas/overlay/0/0/0','/api/v1/areas/_overlay-fixture'].includes(new URL(req.url,'https://fixture.invalid').pathname)){
+    const method=req.url.startsWith('/api/v1/areas/_overlay-fixture')?'POST':'GET';
+    if(req.method!==method){res.writeHead(405,{'Cache-Control':'private, no-store'});res.end();return;}
+    const target=http.request(config.privateOverlayOrigin+req.url,{method:req.method,headers:{'Content-Type':'application/json'}},up=>{res.writeHead(up.statusCode,up.headers);up.pipe(res);});
+    target.setTimeout(6000,()=>target.destroy());target.on('error',()=>{if(!res.headersSent)res.writeHead(503,{'Cache-Control':'private, no-store'});res.end();});req.pipe(target);return;
+  }
   try{
     if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405);res.end();return;}
     let path=new URL(req.url,'https://fixture.invalid').pathname;

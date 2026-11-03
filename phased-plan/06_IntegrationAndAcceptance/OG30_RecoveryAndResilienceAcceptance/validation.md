@@ -173,7 +173,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p15-t014"></a>
 ### P15-T014 — Primary database failover and transaction ambiguity
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P15. **Work:** P15-W03. **Coverage:** R14, R20, R23, R24, U26, U29, U36, U46, U50.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P15/scenarios/P15-T014/manifest.json). **Category:** recovery. **Stable milestone:** P15. **Work:** P15-W03. **Coverage:** R14, R20, R23, R24, U26, U29, U36, U46, U50.
 
 **Preconditions**
 
@@ -242,7 +242,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p15-t017"></a>
 ### P15-T017 — Cache outage keeps semantics and avoids stampede
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P15. **Work:** P15-W03. **Coverage:** R09, R14, R24, U20, U30, U44.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P15/scenarios/P15-T017/manifest.json). **Category:** recovery. **Stable milestone:** P15. **Work:** P15-W03. **Coverage:** R09, R14, R24, U20, U30, U44.
 
 **Preconditions**
 
@@ -466,7 +466,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="xc-t004"></a>
 ### XC-T004 — Duplicate and reordered outbox delivery
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P15. **Work:** P08-W05, P10-W06, P13-W06, P15-W03. **Coverage:** R15, R19, R32, U31, U38.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P15/scenarios/XC-T004/manifest.json). **Category:** recovery. **Stable milestone:** P15. **Work:** P08-W05, P10-W06, P13-W06, P15-W03. **Coverage:** R15, R19, R32, U31, U38.
 
 **Preconditions**
 
@@ -516,7 +516,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="xc-t007"></a>
 ### XC-T007 — Failed import under live request load
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P15. **Work:** P04-W06, P07-W03, P13-W02, P15-W03. **Coverage:** R03, R07, R24, R32, U14, U20, U45.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P15/scenarios/XC-T007/manifest.json). **Category:** recovery. **Stable milestone:** P15. **Work:** P04-W06, P07-W03, P13-W02, P15-W03. **Coverage:** R03, R07, R24, R32, U14, U20, U45.
 
 **Preconditions**
 

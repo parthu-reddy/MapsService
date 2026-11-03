@@ -519,6 +519,9 @@ func TestNativeMetadata(t *testing.T) {
 		}
 	})
 	runLifecycle(t, ctx, s, admin, pool, a, b, free)
+	t.Run("OutboxWorkerCrashReverseDeliveryAndCurrentWithdrawal", func(t *testing.T) {
+		runOutboxCrash(t, ctx, s, admin, a, free)
+	})
 }
 
 func TestNativeMetadataRecovery(t *testing.T) {

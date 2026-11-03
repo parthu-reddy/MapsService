@@ -15,7 +15,7 @@ def main():
  paths=[ROOT/n for n in ['execution/STATE.json','execution/CHECKPOINT.json','docs/implementation-plan/PLAN-TRACKER.json','PROGRESS.md','phased-plan/README.md','AGENTS.md','docs/development/COMMON-PITFALLS.md','docs/development/SAVED-ROUTES.md','docs/development/SAVED-SELECTION.md']]
  paths+=list((ROOT/'scripts/savedselection').glob('*.py'))+list((ROOT/'phased-plan/05_MetadataAndSavedRoutes/OG21_SavedRoutesAndAnnotations').glob('*.md'))
  d=dict(status='running',started_at_utc=dt.datetime.now(dt.timezone.utc).isoformat(),commands=[],errors=[],inputs_sha256={str(p.relative_to(ROOT)):sha(p) for p in paths},scope='Current scoped saved-selection proof integrity, actual default edge/spatial/routing HTTP refusal, plan/contracts/execution and preservation checks. No full original/authenticated/source/India/device/production acceptance.',production_ready=False);write(out/'report.json',d)
- go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go');env={k:v for k,v in os.environ.items() if not k.startswith('MAPS_')};env.update(GOTOOLCHAIN='local',GOTELEMETRY='off',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'),GOFLAGS='-mod=readonly');observations=[]
+ go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go');env={k:v for k,v in os.environ.items() if not k.startswith('MAPS_')};env.update(GOTOOLCHAIN='local',GOTELEMETRY='off',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'),GOFLAGS='-mod=readonly');observations=[]
  def call(name,argv,timeout=600):
   at=time.monotonic()
   try:p=subprocess.run(argv,cwd=ROOT,env=env,text=True,capture_output=True,timeout=timeout);stdout,stderr,code=p.stdout,p.stderr,p.returncode

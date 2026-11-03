@@ -1,5 +1,9 @@
 # Current acceptance scope — 27 October 2026
 
+**Current ownership clarification — 2 November 2026:** [Amendment18](18-IDENTITY-ONLY-JAVA-BOUNDARY.md) restricts only IdentityService/ApiGateway and their shared authentication code/configuration/services to the other agent. Independent Java map-building tools/profiles and their tests are authorised here. Language alone is not a procedure blocker. Source-review and long-validation deferrals remain separate; identity/gateway integration remains at the end.
+
+**Execution order update — 2 November 2026:** [Maps work first; long runs and Java at the end](17-DEFERRED-LONG-RUNS-AND-JAVA.md). Finish independent non-Java Maps implementation and affected short checks first. Record observed delays; defer full load/stress/soak/capacity runs to final validation. Java integration and combined acceptance remain at the end with the Java owner. Deferred original assertions stay unfinished; no acceptance count or production gate changes.
+
 Direct user instruction supersedes physical-device requirements in the earlier
 plan. Functional acceptance uses supported desktop browsers and Android/iPhone
 browser profiles, including touch, DPR, orientation, keyboard, permission and

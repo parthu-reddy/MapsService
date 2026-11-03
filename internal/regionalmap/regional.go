@@ -53,19 +53,28 @@ type Config struct {
 	SearchURL       string                  `json:"search_url"`
 }
 type Manifest struct {
-	Version       int                    `json:"version"`
-	Mode          string                 `json:"mode"`
-	SourceSHA     string                 `json:"source_sha256"`
-	Bounds        []float64              `json:"bounds"`
-	Files         map[string]string      `json:"files_sha256"`
-	Smoke         routinggraph.Profile   `json:"smoke"`
-	Canaries      []routinggraph.Profile `json:"route_canaries"`
-	POIs          []string               `json:"poi_canaries"`
-	PostalParents map[string]string      `json:"postal_parents_sha256"`
+	Version           int                    `json:"version"`
+	Mode              string                 `json:"mode"`
+	SourceSHA         string                 `json:"source_sha256"`
+	SourceEffectiveAt *time.Time             `json:"source_effective_at,omitempty"`
+	Bounds            []float64              `json:"bounds"`
+	Files             map[string]string      `json:"files_sha256"`
+	Smoke             routinggraph.Profile   `json:"smoke"`
+	Canaries          []routinggraph.Profile `json:"route_canaries"`
+	POIs              []string               `json:"poi_canaries"`
+	PostalParents     map[string]string      `json:"postal_parents_sha256"`
 }
 type Host struct {
 	http.Handler
 	close func()
+}
+
+func validSourceDate(value *time.Time) bool {
+	if value == nil {
+		return true
+	}
+	_, offset := value.Zone()
+	return !value.IsZero() && offset == 0
 }
 
 func (h *Host) Close() { h.close() }
@@ -198,7 +207,7 @@ func Start(ctx context.Context, c Config, webDir, publicURL string) (host *Host,
 	}()
 	stage = "manifest"
 	s.raw, e = read(root, "manifest.json", 1<<20)
-	if e != nil || hash(s.raw) != c.ManifestSHA256 || strict(s.raw, &s.m) != nil || s.m.Version != 1 || s.m.Mode != "regional_development" || !digest.MatchString(s.m.SourceSHA) || len(s.m.Bounds) != 4 || len(s.m.Files) < 30 || len(s.m.Files) > 4096 || len(s.m.Canaries) != 3 || len(s.m.POIs) != 3 {
+	if e != nil || hash(s.raw) != c.ManifestSHA256 || strict(s.raw, &s.m) != nil || !validSourceDate(s.m.SourceEffectiveAt) || s.m.Version != 1 || s.m.Mode != "regional_development" || !digest.MatchString(s.m.SourceSHA) || len(s.m.Bounds) != 4 || len(s.m.Files) < 30 || len(s.m.Files) > 4096 || len(s.m.Canaries) != 3 || len(s.m.POIs) != 3 {
 		return nil, ErrInvalid
 	}
 	b := s.m.Bounds
@@ -236,7 +245,11 @@ func Start(ctx context.Context, c Config, webDir, publicURL string) (host *Host,
 			s.graph = s.countryGraph
 		}
 	} else {
-		s.graph, e = routinggraph.NewRegionalDevelopment(ctx, c.GraphURL, "sha256:"+graphHash, s.m.Smoke, access, func(ctx context.Context) error { return s.verifyFiles(ctx, "graph/") })
+		var graph *routinggraph.RegionalDevelopment
+		graph, e = routinggraph.NewRegionalDevelopment(ctx, c.GraphURL, "sha256:"+graphHash, s.m.Smoke, access, func(ctx context.Context) error { return s.verifyFiles(ctx, "graph/") })
+		if e == nil {
+			s.graph = graph
+		}
 	}
 	if e != nil {
 		return nil, e
@@ -426,7 +439,11 @@ func Start(ctx context.Context, c Config, webDir, publicURL string) (host *Host,
 		if s.geometry != nil {
 			boundaries = "selected_original_source_development"
 		}
-		reply(w, map[string]any{"version": 1, "scope": scope, "search_kind": kind, "postal_directory": directory, "production_admitted": false, "postal_boundaries": boundaries, "postal_point_lookup": "regional_development", "postal_neighbors": "unavailable"})
+		options := map[string]any{"version": 1, "scope": scope, "search_kind": kind, "postal_directory": directory, "production_admitted": false, "postal_boundaries": boundaries, "postal_point_lookup": "regional_development", "postal_neighbors": "unavailable"}
+		if s.countrySearch == nil && s.places == nil {
+			options["search_source"] = map[string]any{"source_sha256": s.m.SourceSHA, "index_release": "sha256:" + s.componentHash("search/"), "source_effective_at": s.m.SourceEffectiveAt, "bounds": s.m.Bounds, "production_admitted": false}
+		}
+		reply(w, options)
 	})
 	mux.HandleFunc(s.base+"map-options.json", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "GET" || r.URL.RawQuery != "" || r.URL.ForceQuery {

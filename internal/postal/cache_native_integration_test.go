@@ -103,6 +103,9 @@ func runCacheNative(t *testing.T, ctx context.Context, admin *pgx.Conn, pool *pg
 	// The graph is a test-only precomputed read fixture; topology construction is
 	// independently exercised by P07-W02. W03 never mutates it.
 	must(`INSERT INTO spatial.postal_relationships VALUES($1,'123456','567890','POINT_CONTACT',0)`, a)
+	t.Run("SeededColdWarmHotspotGeographicDistributions", func(t *testing.T) {
+		cacheVariantDistributions(t, ctx, measured, redis, request, base)
+	})
 	t.Run("W03WarmColdCacheDownAndPoisonFallback", func(t *testing.T) {
 		cold := request(base+"123456/neighbors?include_corners=true", 200, "")
 		before := measured.hits.Load()
@@ -116,7 +119,9 @@ func runCacheNative(t *testing.T, ctx context.Context, admin *pgx.Conn, pool *pg
 		if digest(cold) != digest(poison) {
 			t.Fatal("poisoned data accepted")
 		}
+		duringOutage, afterRefill := prepareCacheSecurity(t, ctx, admin, pool, srv, base+"123456/neighbors?include_corners=true")
 		control(t, "cache-down")
+		duringOutage()
 		down := request(base+"123456/neighbors?include_corners=true", 200, "")
 		if digest(cold) != digest(down) {
 			t.Fatal("cache-down changed response")
@@ -126,6 +131,7 @@ func runCacheNative(t *testing.T, ctx context.Context, admin *pgx.Conn, pool *pg
 		if digest(cold) != digest(restored) {
 			t.Fatal("cache recovery drift")
 		}
+		afterRefill()
 	})
 	t.Run("W03ColdBurstReducedDatabaseCapacityAndRecovery", func(t *testing.T) {
 		cfg := pool.Config()

@@ -104,7 +104,7 @@ def main():
    if sha(runtime_config)!=runtime_hash:raise ValueError('browser_runtime_config_changed')
    if extra:extra.terminate();extra.wait(timeout=25);extra=None
   if 'models' in selected:
-   command('models',['node','--test',*[str(p.relative_to(ROOT)) for p in (ROOT/'tests/map').glob('*.test.mjs')]],120);command('focused-race',[ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go','test','-race','-count=1','./internal/regionalmap','./internal/releasestartup','./internal/routinggraph'],120);report['cases_passed'].append('current_models_and_focused_race')
+   command('models',['node','--test',*[str(p.relative_to(ROOT)) for p in (ROOT/'tests/map').glob('*.test.mjs')]],120);command('focused-race',[ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go','test','-race','-count=1','./internal/regionalmap','./internal/releasestartup','./internal/routinggraph'],120);report['cases_passed'].append('current_models_and_focused_race')
   if any(sha(ROOT/n)!=h for n,h in inputs.items()):raise ValueError('current_source_drift')
   report['status']='passed'
  except BaseException as error:report.update(status='failed');report['errors'].append(str(error) if isinstance(error,ValueError) else type(error).__name__)

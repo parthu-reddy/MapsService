@@ -68,6 +68,14 @@ The cleanup runner still rechecks idle processes, ownership, canonical reference
 mounts and its fixed allowlist before removal. A format failure occurs before
 mutation and must remain a separate failed receipt.
 
+To retain a newly warmed compiler cache while removing older disposable entries,
+add `--keep-cache-since` with a timezone-qualified ISO timestamp. Files modified
+at or after that boundary and their parents receive additional protection;
+canonical proof references remain protected regardless of age. The option only
+restricts removal and does not expand the allowlist. Cache references and their
+ancestors are indexed once, avoiding repeated scans of the full proof inventory.
+Omit `--docker` when the reviewed proposal authorizes filesystem cleanup only.
+
 Every attempt retains exact commands, removed/skipped paths, sizes, failures and
 before/after free-space observations under `evidence/maintenance/cleanup-runs/`.
 Free-space changes can include concurrent writes and APFS shared extents; they

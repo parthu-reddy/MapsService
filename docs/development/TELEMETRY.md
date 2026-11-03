@@ -258,3 +258,84 @@ failed serving operation; schema setup has its own connection/run correlation.
 
 
 30 October2026 public-error correction: after the final live admission check, an empty503from a direct adapter becomes the existing public RELEASE_UNAVAILABLE JSON envelope. Its release/contract/request headers and no-store policy remain; safe release_transport/projection/backend_unavailable telemetry contains no native text or payload. Direct adapter refusal and populated owning error envelopes remain unchanged. Existing transport regression covers correlation/privacy. Current original18checkpoint retains the complete failure and verification limits.
+
+The optional read-only source-freshness projection emits `source_freshness`
+operation, finite durable-checkpoint stage, generated request correlation,
+elapsed seconds and `source_unavailable`. Job reasons, workspace paths, DSNs,
+source geometry and arbitrary exceptions are not logged or returned. Dashboard
+and capabilities label source age independently from acquisition/activation and
+failed update attempts. The owned regression verifies private-error canaries
+and exact request/log correlation; source admission remains separate.
+
+
+## Bounded asset verification failures — 1 November 2026
+
+The browser asset verifier emits one map_asset_verification diagnostic for the first resource failure, with a locally generated run_id, finite index_paths/resource_transport/bounded_body/integrity stage, elapsed_ms and invalid_path/resource_rejected/cancelled_or_deadline cause. No URLs, resource names, response text, tokens or arbitrary exceptions enter that record. Both capped verification workers settle before rejection; peer cancellation creates no duplicate failure log. Existing error presentation retains its safe local asset diagnosis. tests/map/assets.test.mjs checks correlation, field allowlist, single failure and absence of URL/body canaries.
+
+Release component admission now emits safe `release_admission` operation records
+with generated run ID, finite manifest/component-query/native-retirement/
+compatibility stages, elapsed time and code-owned input/gate/integrity/context/
+dependency causes. SQL/arguments/descriptors/payloads are excluded. Ordinary
+public graph admission records correlated capacity refusals while preserving
+one active worker, the current bounded queue, cancellation and current-close fences.
+
+## Correlated public-load diagnosis — 2 November 2026
+
+The public release coordinator carries its trusted response `X-Request-ID` through
+initial acquisition, backend calls and the final live database check. Release
+read observations keep their separate generated operation `run_id` and also carry
+this request ID; direct native calls leave request ID empty. Only32lowercase
+hexadecimal characters cross the private read-context setter. Incoming request
+headers never set this context. This is in-process correlation; distributed trace
+propagation and a remote collector are not implemented by this change.
+
+`public_release_observation` uses operation `release_acquire` or
+`release_response`, fixed stage names, numeric phase seconds, total seconds,
+context state and a finite cause. Acquisition distinguishes preflight queue,
+initial fresh snapshot, eligibility, lease queue and selected check. Response
+work distinguishes lease lock, validation, backend, final admission, projection
+and response write. Failed acquisitions are recorded; successful operations
+below100ms remain quiet. At most one fixed-size detail record is created per
+such operation, with no asynchronous queue or per-request metric labels. The
+existing specific failure record keeps its safe refusal cause. Existing container
+log rotation applies. Diagnostic thresholds do not waive acceptance latency limits.
+
+The owned Node24.16.0 load generator retains UTC window start plus monotonic
+scheduling and header/body/verification durations. Bounded aggregates record
+event-loop delay p95/p99/max, active/idle/utilization, CPU user/system deltas, and
+evidence-writer rows/total/max/failure counts. Progress snapshots occur every30s;
+the first failure is captured before pending work is cancelled. Its record keeps
+only operation/stage/run/request correlation, sequence, kind, finite cause, lag,
+pending count and numeric diagnostics. Arbitrary response-ID text is excluded.
+No URLs, payloads, coordinates, SQL, tokens or raw exception text enter these new
+diagnostics. Full owned fixture raw response rows remain retained separately.
+
+A20ms post-window drain lets the event-loop histogram observe a final stall
+before disposal. It is excluded from workload duration and request latency; the
+required window itself uses the monotonic clock because a timer can wake early.
+Monitoring is disabled in `finally`. Writer failure aborts further offers, drains
+bounded pending work and returns a failed evidence result. The CLI emits a safe
+classified failure if execution/output cannot finish; it cannot report clean capacity.
+
+Investigate retained runs in this order:
+
+1. Read `first_failure` before interpreting the cancellation cascade. A late
+   generator offer and an incorrect/failed HTTP response are different observations.
+2. Join its trusted request ID with `public_release_observation`,
+   `release_read_observation` and existing graph/transport failures. Unsent work
+   has no server ID. UTC window start plus monotonic offsets align samples;
+   do not assume host clocks identical.
+3. Compare phase durations with owned database waits and cgroup samples. A
+   transaction-begin duration includes connection acquisition; it alone cannot
+   establish slow SQL execution or locking.
+4. Compare event-loop delay/utilization, CPU delta and writer timing. Event-loop
+   utilization is not CPU use. A delay alone cannot identify GC, host load,
+   Docker scheduling, storage or a database as its cause. Keep unknowns explicit.
+5. Preserve the failed run, exact inputs and selective retry separately. All
+   original rate/deadline/correctness/latency/isolation assertions still apply.
+
+Coverage extends `internal/releases/read_observation_test.go` and
+`tests/performance/mixed-public-load.test.mjs`. Distinct delayed initial/backend/
+final HTTP phases and finite causes use existing helpers in
+`internal/releasepool/observation_test.go`. API reference:
+[pinned Node24.16.0 performance hooks](https://nodejs.org/download/release/v24.16.0/docs/api/perf_hooks.html).

@@ -1,0 +1,11 @@
+# Deferred country rebuild after display repair
+
+Status: candidate only; no build/approval/source admission or immediate upload request. Profile5is verified on14tiny-nativecases and9decodedarchives. The existing country archive still contains1816legacyomissions; actual restored counts remain unmeasured. Source reviews remain parked and long validation stays deferred.
+
+Candidate: `national-display-repair-rebuild-2026-11-02.policy.candidate.json`, SHA256`57f69051ec0cc5f9dbfb2c85385b57700394bf17760556173be0f5f3b81bda1a`. It binds the existing source`ac4a79b54db8f4b1e8fe61ba04b5f176d4067f6ef648fea4bed17121f09b6c06` and repaired profile`178642f7d2b47795cedbd839624c4ff16f93cab11853256b37aa9ad3cf2ef738`. It keeps the previous split policy's4GiBmemory/1536MiBheap/1CPU/32GiBwork/8GiBreserve/1749sdeadline/maxzoom14; this is a conservative starting envelope, not proof the changed full preparation will fit or finish. Do not use the old encode-only cache: profile identity changed. No current approved policy, archive or release is overwritten.
+
+Observed available disk:14868480000bytes. Existing work+reserve eligibility requires42949672960bytes; shortfall28081192960bytes. A later operator must supply a measured resource/filesystem decision that preserves original uploads, active archives, retained failed work and required rollback space. Do not delete failed search/routing outputs or expand quotas automatically.
+
+When resuming after other Maps work: remeasure free space and engine memory; freeze actual source/profile/recipe/policy/output identifiers; obtain the applicable exact inactive-engineering/source/operator decision; prepare a new cache rather than altering old cache metadata; execute owned serial bounded native work, retain first failures, fully decode the new archive and preserve all independent source/coordinate canaries. Compare old/new omissions per representation, and verify targeted original source geometries independently before claiming restored content. Incomplete/malformed source geometry stays explicit; no snapping, make-valid, invented closure or official geography inference. Review a serving switch separately; tiny tests/candidate generation do not authorise production publication.
+
+Exact current evidence:evidence/P04/india-display-repair/20261102T082046.173078Z/implementation-record.json and country-rebuild-candidate.json.

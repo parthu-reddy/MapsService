@@ -455,3 +455,102 @@ Exact source/decision/results: `evidence/P07/postal-geometry/20261029T111556.295
 
 
 Documentation-only final guard correction: the75-check plan rejected an unrelated security-scenario ID in this owner’s progress note. Replace only that cross-owner ID with the descriptive malformed-filter procedure label; original owned procedures/counts/results remain unchanged. Exact first failure/source snapshots and selective metadata retry: `evidence/acceptance/maps93/inspector-gap-20261029T120527.231480Z/final-checks`. CP-007 prevention is updated; no product/browser/native rerun is needed for this wording correction.
+
+
+## Resumed source review / actual bounded DEM — 2 November2026
+
+Targets owned here: P07-T030. User explicitly resumed source reviews;
+identity/gateway work and long validation remain deferred. Current source-role
+selection, original data and first failures are retained.
+
+Still unfinished: P07-T030 — Exact official/admitted postal source lineage/version and independently reviewed metro/rural/mountain/coast/island pair oracles remain absent. Supplied geometry and distributor-byte matching are retained; no duplicate upload needed..
+
+Actual source/quality review, exact commands/tool/input/artifact hashes and
+complete criterion reviews: `evidence/planning/next-nine-source/20261102T112700.692927Z/resumed/20261102T130429.659603Z`. CP-001/002/005/006/007/009/012/018/023/033/040/042/043 apply. Existing fixture/oracles were
+extended, not weakened; no alternate postal parse, duplicate upload, national
+build or source-manifest production promotion occurred. Shared14CIgates are an
+exact-current composite:73passingracepackages before the retained120stimeout,
+only unfinishedreleasepool rerun, then four remaininggates.74testpackages and
+20no-default-testpackages accounted. All first failures remain distinct.
+
+Full work-package/unit/dependency/source/operator/identity/production gates stay
+open. Do not create completion-only lessons before full unit acceptance.
+
+
+## 3 November2026 — official postal lineage follow-up, no duplicate parsing
+
+Fresh official PIB announcement and AIKosh metadata confirm the dataset's stated
+Department of Posts origin and OGLIndia label, but do not bind the selected exact
+polygon bytes/version. AIKosh's public metadata gives an external OGD resource;
+fileDownloadableUrl/filePath are null. The CDN image is not data. Current OGD HTML
+is a generic testing shell. Receipts: `evidence/acceptance/source-rights/20261102T233645.795471Z/primary/`; exact remaining original
+preconditions: `evidence/acceptance/source-rights/20261102T233645.795471Z/missing-original-evidence.json`. Existing selected original,
+normalization and inventory are reused; no held input reparse or duplicate upload.
+The independently reviewed five-stratum pair resource remains absent. P07-T030
+stays unfinished; no acceptance delta, official lineage or accuracy claim.
+CP-002/006/018/023/037 apply; no new tests or native services were needed.
+
+
+## 3 November2026 — official download boundary investigated
+
+Public official AIKosh application documents were retained by exact URL/hash. The
+public dataset Download handler redirects to account/login; no authenticated
+file/version record was acquired. The metadata still has no bound file hash or
+download path. A current official state-catalogue fetch timed out. CUA browser
+access is disabled in Work settings; no UI/account/access-control bypass or
+agreement acceptance was attempted. Evidence: `evidence/acceptance/postal-routing/20261103T002038.928207Z/source-findings.json` and
+public-document receipts. Existing selected postal source/index and prior full
+inventories were reused; no held dataset, duplicate download or polygon reparse.
+P07-T030 still needs exact official-version/terms linkage and independent five-
+stratum pair expectations. Public publisher metadata does not bind exact bytes.
+No original acceptance change; CP-002/006/018/023/037 apply.
+
+
+## 3 November2026 — agent calculated and reviewed actual regional postal pairs
+
+User explicitly requested mathematical calculation from existing data. Used the
+selected source and existing5.59MBbyte-range index, reading10features/55,883bytes;
+no full-source polygon reparse, held input or source repair. Source CRS84 header,
+original90,323,809byte identity, exact feature hashes and before/after identity
+are verified. Five regional pairs (Delhi110001/110003, rural-area Rajasthan303008/
+303009, Manali175131/175143, Kochi682001/682002, Andaman744101/744102) all have
+EDGE_NEIGHBOUR in the supplied data; Delhi110001/Andaman744101 is DISJOINT.
+Shared borders are2442.754,19834.305,12328.668,4573.954 and1169.993metres.
+
+GEOS3.13.1/Shapely2.1.2 DE9IM classification is cross-checked with exact original-
+decimal segment intersections and independent GeographicLib2.1 WGS84 lengths;
+all6pairs agree exactly and both directions match. Shared GEOS ancestry with
+PostGIS is explicit; the rational-grid boundary check does not call GEOS.
+Seven tiny fixtures cover edges, corners, disjoint, containment/identity/overlap,
+holes, split collinear segments, multipart and invalid/no-repair geometry.
+First fixture exposed an unnecessary12decimal-place reference limit;18places
+now supports normal IEEE-coordinate serialization without rounding original
+coordinates. First failure/source snapshots and corrected checks are retained.
+
+The actual source-relative pair reference is now **provided by the agent** at
+`HumanResponsibility/resources/india-postal-pair-review.json`; no user pair list
+is requested. Source-relative geometry truth is separate from surveyed accuracy,
+upstream authority/terms and admitted postal/adjacency release comparison, so
+P07-T030 remains unfinished. Reference proof: `evidence/acceptance/source-reference-math/20261103T005959.348378Z/postal-first/report.json`;
+readable results: `evidence/acceptance/source-reference-math/20261103T005959.348378Z/RESULTS.md`. Applicable CP-002/006/018/023/031/037;
+no production/source/whole-unit acceptance or completion-only lessons.
+
+
+## Actual source references compared with product SQL — 3 November 2026
+
+Six existing mathematical source pairs now match the actual unchanged
+`spatial.postal_relation_v1` in both directions:12observations, maximum shared
+length difference7.87e-9metres. The comparison used10retained source features,
+read-only queries and one owned network-isolated PostGIS under256MiB/one CPU;
+cleanup removed the fixture. No source was relabelled synthetic, admitted,
+repaired or seeded into an accepted release. P07-T030 remains open for official
+canonical admission and the applicable admitted postal/adjacency release pair.
+Prior source origin/version/metadata confirmation and mathematical references are
+provided; no duplicate upload or user-authored answers are requested.
+
+Coverage/reuse, commands, exact hashes and failures: `evidence/acceptance/pending-maps/20261103T014753.566120Z/preflight.json`,
+`postal-product-first`, `postal-product-retry`, `postal-product-final/report.json`
+and `reference-review.json`. First bootstrap SQL connection terminated; next
+setup exited137. Exact host cause remains unknown. Waiting for the final TCP
+listener rather than the temporary bootstrap Unix socket passed. No product
+criteria or source gate changed. ApplicableCP-001/002/006/018/020/033/037.

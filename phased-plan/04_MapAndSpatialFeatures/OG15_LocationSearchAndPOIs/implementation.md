@@ -832,3 +832,117 @@ The native search source/dump were rehashed after queries and remain unchanged.
 No source/index publication, actual admission, Java operation or original
 procedure closure occurred. Exact responses and expectedIDs:
 `evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z/source-review/native-addresses/report.json`.
+
+
+## Next nine readiness and coverage review — 1 November 2026
+
+Batch: `evidence/acceptance/maps-next-nine/20261101T073038.306428Z/batch-preflight-plan.json`. Full original procedures and exact dependency edges are frozen in `execution/CURRENT-BATCH.json`; preflight passed. CP-001/002/006/007/009/018/023 apply. Existing search native same-name/state/one-edit cases already cover ordering, identity, caller-bias refusal and uncertainty. The new single rendered case covers the distinct missing no-auto-selection journey and displayed source/state context; reuses existing search helpers and native fixture, one Chromium project only. Existing body/area abuse tests cover byte boundaries and compression; extend the native area suite only for actual ingress/direct-service, complete persisted-state invariance, pre-identity/pre-SQL refusal and retained heap observations. Preserve source snapshots before edits. Native suites remain serial, expected 2–8 minutes each; one shared CI after grouped edits. No rated/soak, current Java authority or operator deployment pass follows. Other selected originals require criterion-specific readiness review before execution; structural preflight is not proof that prerequisites are satisfied.
+
+
+## Next-nine criterion checkpoint — 1 November 2026
+
+Five original passes are recorded: P11-T010/P15-T006/P15-T017/XC-T004/XC-T011. The nine-target delivery is still unfinished: P14-T019/XC-T022/P15-T015/P15-T021 require the actual other-agent Java contract and protected composition, as specifically evidenced in `evidence/acceptance/maps-next-nine/20261101T073038.306428Z/remaining-four.json`. There is no blanket actual-source/staging/physical-device hold on the verified local procedures. Complete per-criterion review, current source/artifact/native/browser identities, all first failures, selective compile and historical preservation are in `evidence/acceptance/maps-next-nine/20261101T073038.306428Z/HANDOFF.md`. Counts387/507,48/168delivery,56Mapsremaining; no whole-unit or production acceptance. Shared gates use one exact scoped integration-compile refresh after the final integration-only assertion, not an unchanged full rerun. No unit lessons file is due.
+
+
+## Resumed source review / actual bounded DEM — 2 November2026
+
+Targets owned here: P11-T001, P11-T004. User explicitly resumed source reviews;
+identity/gateway work and long validation remain deferred. Current source-role
+selection, original data and first failures are retained.
+
+Still unfinished: P11-T001 — Existing actual Bengaluru12MB source/index receipts are supplied, but exact OSM/search source-use/admission decision remains missing. This local original does not require a new national import. Actual current lifecycle validation remains after that source gate.; P11-T004 — Admitted local search source and independent case-specific place/structured-address expectations are absent. Three actual place canaries do not close full exact/partial structured-address selection. No extra1000-query/national requirement is invented for this original..
+
+Actual source/quality review, exact commands/tool/input/artifact hashes and
+complete criterion reviews: `evidence/planning/next-nine-source/20261102T112700.692927Z/resumed/20261102T130429.659603Z`. CP-001/002/005/006/007/009/012/018/023/033/040/042/043 apply. Existing fixture/oracles were
+extended, not weakened; no alternate postal parse, duplicate upload, national
+build or source-manifest production promotion occurred. Shared14CIgates are an
+exact-current composite:73passingracepackages before the retained120stimeout,
+only unfinishedreleasepool rerun, then four remaininggates.74testpackages and
+20no-default-testpackages accounted. All first failures remain distinct.
+
+Full work-package/unit/dependency/source/operator/identity/production gates stay
+open. Do not create completion-only lessons before full unit acceptance.
+
+
+## 2 November2026 — approved actual local search continuation
+
+All six remaining source originals remain in scope: P01-T013/P15-T022, P07-T030,
+P09-T030 and P11-T001/P11-T004. This unit is currently executing the two local
+search originals. The exact user replies separately approve the retained local
+OSM/index use and the four frozen source-backed place/address expectations.
+Decisions are in HumanResponsibility/resources/local-search-source-use-decision-2026-11-02.json
+and local-search-case-review-decision-2026-11-02.json; no application role/grant,
+national/production admission or separate1000-query quality acceptance follows.
+
+Complete original criteria/dependencies, existing test/assertion mapping, source
+and resource identities, failed attempts and current affected verification:
+`evidence/acceptance/local-search-source/20261102T144042.512580Z/implementation-preflight.json`.
+CP-001/002/006/007/018/020/023/028/033/037 apply. Existing synthetic index gates
+and native engine helpers remain unchanged. One source-gated actual-case journey
+extends the existing regional E2E suite at root/subpath, reusing its recorder.
+
+Observed real startup cleanup panic: a failed *RegionalDevelopment constructor
+was assigned into a non-nil interface. Preserve native-first/application.log;
+only assign the interface after success. The actual negative startup check now
+returns the structured native_graph failure without a panic. Current local
+source metadata also carries its reviewed lineage date and real coverage bounds;
+old manifests retain an explicitly unknown date.
+
+The read-only graph answered inside its isolated network while host publishing
+was unreachable. The diagnostic is retained. The new local transport bridge
+forwards actual native GET/POST body bytes; all native engines use network none.
+Broad bank-name searches also exposed an invalid harness assumption about a
+particular branch staying in every50-result cutoff. Preserve the failed response;
+last-good invariance now uses three exact source IDs/native DB identity, with
+forward-name canaries separately source-centred. No relevance score is invented.
+
+Execution remains in progress here; no new original or whole-unit pass is claimed
+until the original procedure review and required shared checks finish.
+
+
+## Original local search acceptance completed — 2 November2026
+
+**P11-T001 and P11-T004 passed: +2 originals,402/507scoped passes,63/168delivery
+originals complete;105unfinished including41Maps.** Canonical records are
+`evidence/P11/scenarios/P11-T001/manifest.json` and `P11-T004/manifest.json`.
+The four other requested source originals remain visibly unfinished in
+`evidence/acceptance/local-search-source/20261102T144042.512580Z/CURRENT-RUN.json`.
+
+Fresh12MBcandidate import completed130.17s under2GiB/1CPU; observed peak1,312,563,200
+bytes. The separately truncated32byte owned candidate failed natively, while
+last-good native system ID/placex observations and three pinned typed source
+records stayed unchanged. Readonly inputs, disjoint native writable storage and
+network-none/default-route absence are evidenced. Actual Go capabilities expose
+owned index/source identities, real local footprint and18October2026lineage date.
+
+Four separately user-reviewed cases pass via ordinary rendered controls at root
+and/maps-service/Chromium: two complete browser journeys, eight path/case
+assertion groups, zero skips/flakes/unexpected failures. Exact source geometries,
+labels/date, explicit selection and displayed camera centres are checked. The
+first same-name hospital is deliberately not silently selected. A real camera
+clamp bug shifted its valid southern-edge location by~0.006116degrees: the
+actual-regional camera now clamps centre coordinates, preserving its supported
+footprint and keeping synthetic/national constraints unchanged. Out-of-coverage
+centre rejection also passes. CP-039 applies alongside prior pitfall IDs.
+
+Shared14gates are a source-verified composite: fresh all-map model tests,27race
+methods across4actual default importers,5integration-tag package compilation,
+vet, HTTP contracts, locked types/web build, E2E compiler, repository guard and
+doctor; unchanged foundation/module/other terminal package proof is reused by
+hashes. The first integration-only vet-selection refusal is retained separately;
+test imports now affect their tests without propagating as production changes.
+
+First startup panic, internal-network host reachability, bank-name cutoff,
+zero-test filter, response-body recorder failure, intermittent native transport
+and edge-centering failure all remain distinct with source snapshots. The
+completed actual native lifecycle is reused after exact data/native/Go hash
+checks; controller/transport/browser versions are explicitly archived and
+refreshed. No failed enclosing run is called wholly passed. Existing recorder
+bodies are reused instead of late browser response reads (CP-014).
+
+Exact source/approval/commands/artifact identities and complete original reviews:
+`evidence/acceptance/local-search-source/20261102T144042.512580Z/local-search-acceptance.json`, `reviews/`,
+`shared-current/shared-checks.json` and `edge-selection-fix/report.json`. The
+successful runner removed its owned copied bundle/index/web/binary scratch and
+all native fixtures; failures/source uploads/index originals/evidence remain.
+No whole-unit lessons or global source/production admission are created.

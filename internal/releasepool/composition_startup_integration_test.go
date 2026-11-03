@@ -36,7 +36,13 @@ func (p startupPrincipal) Authority() (string, string, bool, time.Time) {
 // durable synthetic release; the browser then uses the normal compiled process.
 func compositionProduct(t *testing.T, admin *pgx.Conn, db *pgxpool.Pool, m releases.Manifest, descriptors, payloads map[string][]byte) (http.Handler, func(bool)) {
 	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
+	fixtureLifetime := 3 * time.Minute
+	// The explicit public-load acceptance is a distinct bounded30minute case.
+	// Ordinary fixture and all product operation deadlines remain unchanged.
+	if os.Getenv("MAPS_BUILD_ISOLATION_RATED") == "owned-disposable" {
+		fixtureLifetime = 40 * time.Minute
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), fixtureLifetime)
 	defer cancel()
 	dir := t.TempDir()
 	descriptorDir := filepath.Join(dir, "descriptors")
@@ -54,6 +60,9 @@ func compositionProduct(t *testing.T, admin *pgx.Conn, db *pgxpool.Pool, m relea
 	write(keyFile, bytes.Repeat([]byte{47}, 32))
 	uiBase := os.Getenv("MAPS_POOL_UI_BASE")
 	c := releasestartup.Config{Version: 1, Mode: "engineering", Listen: "127.0.0.1:8780", PublicURL: os.Getenv("MAPS_RELEASE_WORKSPACE_ORIGIN") + uiBase, WebDirectory: "/workspace-assets", DatabaseFile: dsnFile, CursorKeyFile: keyFile, DescriptorsDirectory: descriptorDir, GraphDirectory: "/graphs/g4", GraphEngineURL: os.Getenv("MAPS_RELEASE_COMPOSITION_GRAPH"), ProfileCorpusFile: "/graphs/corpus.json", CoverageRelease: compositionReleaseID, PostalRelease: compositionReleaseID, MapDirectory: "/tiles/snapshot", AssetsDirectory: "/tiles/assets", MartinURL: os.Getenv("MAPS_RELEASE_COMPOSITION_MARTIN"), SearchDirectory: "/candidate", DiscoveryRelease: compositionReleaseID}
+	if os.Getenv("MAPS_BUILD_ISOLATION_RATED") == "owned-disposable" {
+		c.DatabasePoolConnections = 8
+	}
 	if prefix := os.Getenv("MAPS_RELEASE_ANALYSIS_PREFIX"); prefix != "" {
 		c.Analysis = &releasestartup.AnalysisConfig{MatrixURL: "http://" + prefix + "-matrix:8002", IsochroneURL: "http://" + prefix + "-isochrones:8002", MatchURL: "http://" + prefix + "-match:8002", OptimiseURL: "http://" + prefix + "-optimise:8002"}
 	}
@@ -292,7 +301,7 @@ func compositionProduct(t *testing.T, admin *pgx.Conn, db *pgxpool.Pool, m relea
 		}
 		t.Log("compiled compatible candidate restored graph/tiles/search/postal through native warm, full process restart and unchanged user/authority/history/publication hashes")
 		target, _ := url.Parse("http://127.0.0.1:8780")
-		return httputil.NewSingleHostReverseProxy(target), func(deny bool) {
+		return compositionProxy(t, target), func(deny bool) {
 			call, done := context.WithTimeout(context.Background(), 3*time.Second)
 			defer done()
 			if _, err := admin.Exec(call, `UPDATE platform.release_artifacts SET eligible=$1 WHERE sha256=$2`, !deny, m.Components["graph"].SHA256); err != nil {
@@ -559,6 +568,8 @@ func compositionProduct(t *testing.T, admin *pgx.Conn, db *pgxpool.Pool, m relea
 		start()
 		hashes := seedRecoveryUser(t, ctx, admin)
 		before := hashes()
+		canaryProof := compositionCanary(t, client, "http://127.0.0.1:8780"+uiBase+"api/v1/release/v1/sets/"+newer.SHA256+"/graph/capabilities", newer.SHA256)
+		canaryRollbackStart := time.Now()
 		archive := filepath.Join(candidate.MapDirectory, "basemap.pmtiles")
 		original, e := os.ReadFile(archive)
 		if e != nil {
@@ -602,6 +613,12 @@ func compositionProduct(t *testing.T, admin *pgx.Conn, db *pgxpool.Pool, m relea
 		proof := map[string]any{"status": "passed", "active_corruption_sha256": compositionDigest(corrupt), "prior_archive_sha256": compositionDigest(original), "separate_physical_roots": true, "corrupt_startup_refused": true, "failed_startup_publication_unchanged": true, "compatible_runbook_rollback": true, "useful_services": []string{"graph", "tiles", "search", "postal"}, "user_tables_sha256": before, "no_user_snapshot_restore": true, "current": newer.SHA256, "prior": reverted.SHA256}
 		proofRaw, _ := json.MarshalIndent(proof, "", "  ")
 		write("/object-proof/rollback.json", proofRaw)
+		canaryProof["compatible_native_rollback_ms"] = float64(time.Since(canaryRollbackStart)) / float64(time.Millisecond)
+		canaryProof["current_user_tables_preserved"] = before
+		canaryProof["rollback_release"] = reverted.SHA256
+		canaryProof["useful_services"] = []string{"graph", "tiles", "search", "postal"}
+		canaryRaw, _ := json.MarshalIndent(canaryProof, "", "  ")
+		write("/object-proof/canary.json", canaryRaw)
 		// Restore only this disposable archive for unrelated existing retention
 		// assertions. Rollback itself succeeded while the corrupt bytes persisted.
 		write(archive, original)
@@ -701,11 +718,11 @@ func compositionProduct(t *testing.T, admin *pgx.Conn, db *pgxpool.Pool, m relea
 	}
 
 	target, _ := url.Parse("http://127.0.0.1:8780")
-	currentProxy := httputil.NewSingleHostReverseProxy(target)
+	currentProxy := compositionProxy(t, target)
 	var proxy http.Handler = currentProxy
 	if c.Analysis != nil {
 		previousURL, _ := url.Parse("http://127.0.0.1:8782")
-		previousProxy := httputil.NewSingleHostReverseProxy(previousURL)
+		previousProxy := compositionProxy(t, previousURL)
 		var prior atomic.Bool
 		router := http.NewServeMux()
 		router.HandleFunc("POST /_fixture/application", func(w http.ResponseWriter, r *http.Request) {
@@ -783,4 +800,20 @@ func prepareCompositionPublication(t *testing.T, ctx context.Context, admin *pgx
 		t.Fatal("publish", err)
 	}
 	return published, reviewed
+}
+
+// The owned HTTP forwarder must retain a pool matching bounded public
+// concurrency. DefaultTransport retains only two idle connections per host.
+// This changes no product configuration, authority, request deadline or body.
+func compositionProxy(t *testing.T, target *url.URL) *httputil.ReverseProxy {
+	t.Helper()
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	transport.Proxy = nil
+	transport.MaxConnsPerHost = 64
+	transport.MaxIdleConns = 64
+	transport.MaxIdleConnsPerHost = 64
+	proxy := httputil.NewSingleHostReverseProxy(target)
+	proxy.Transport = transport
+	t.Cleanup(transport.CloseIdleConnections)
+	return proxy
 }

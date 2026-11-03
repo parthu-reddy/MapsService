@@ -59,7 +59,7 @@ def main():
   user_before,_=get('/_fixture/user-state')
   if len(user_before)<50:raise ValueError('full_user_table_oracle_missing')
   report.update(active_release=pin['release'],search_provenance=baseline['release'],user_tables_sha256=user_before)
-  go=ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go';native=dict(env,GOOS='linux',GOARCH='arm64',CGO_ENABLED='0')
+  go=ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go';native=dict(env,GOOS='linux',GOARCH='arm64',CGO_ENABLED='0')
   sys.path.insert(0,str(ROOT/'scripts/testing'));from go_closure import project_inputs
   paths=[Path(__file__),ROOT/'scripts/dev/owned_process.py',ROOT/'scripts/implementation/scale_job_fixtures.py',ROOT/'scripts/searchindex/job-native.sh',ROOT/'scripts/searchindex/job-check.py',ROOT/'config/osm-regional-budget.json']+project_inputs(ROOT,str(go),env,['./cmd/maps-engine-build','./cmd/maps-osm-stream'],report)
   for p in set(paths):

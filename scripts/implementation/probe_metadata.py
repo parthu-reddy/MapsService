@@ -32,7 +32,7 @@ def main():
     env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off',
                GOPATH=str(ROOT/'.tools/go-path'), GOCACHE=str(ROOT/'.tools/go-cache'),
                CGO_ENABLED='0', GOOS='linux', GOARCH='arm64', GOFLAGS='-mod=readonly')
-    go = str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go')
+    go = str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go')
     commands, errors = [], []
     started = client_started = False
     report = dict(run_id=rid, started_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
@@ -107,11 +107,14 @@ def main():
         call('client-bounds-and-exit',['docker','inspect','--format','{{json .State}} memory={{.HostConfig.Memory}} cpus={{.HostConfig.NanoCpus}} pids={{.HostConfig.PidsLimit}}',client],required=False)
         if code:
             raise RuntimeError('Native integration failed; first attempt retained')
-        expected=['UntemplatedCanonicalAreaSubjectAndAtomicEffects','TypedTemplateSnapshotAndPinnedEvolution','ConcurrentIdempotencyAndBodyActorOperationScopes','TemplatePreconditionsConcurrencyAndRetirement','CurrentAuthoritySubjectGrantAndReplayDenials','ImmutableSQLDomainIsolationAndHeadGuards','RejectedInputsRollbackAndCancellation','OutboxFailureDoesNotEraseAcknowledgedRecord','DurableSeedAndPoolRelease']
+        expected=['UntemplatedCanonicalAreaSubjectAndAtomicEffects','TypedTemplateSnapshotAndPinnedEvolution','ConcurrentIdempotencyAndBodyActorOperationScopes','TemplatePreconditionsConcurrencyAndRetirement','CurrentAuthoritySubjectGrantAndReplayDenials','ImmutableSQLDomainIsolationAndHeadGuards','RejectedInputsRollbackAndCancellation','OutboxFailureDoesNotEraseAcknowledgedRecord','OutboxWorkerCrashReverseDeliveryAndCurrentWithdrawal','DurableSeedAndPoolRelease']
         output=(run/'native-integration.stdout').read_text()
         if any('--- PASS: TestNativeMetadata/'+name+' (' not in output for name in expected):
             raise ValueError('Missing required metadata native inventory')
         report['integration_cases_passed']=expected
+        crash_rows=[line.split('OUTBOX_CRASH_JSON=',1)[1] for line in output.splitlines() if 'OUTBOX_CRASH_JSON=' in line]
+        if len(crash_rows)!=1:raise ValueError('Missing actual crash/reverse-delivery observations')
+        (run/'outbox-crash.json').write_text(json.dumps(json.loads(crash_rows[0]),indent=2)+'\n')
         call('database-stop',base+['stop','database'])
         call('database-restart',base+['up','--detach','--wait','--wait-timeout','70'],timeout=100)
         recovery=client+'-recovery'

@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "status": "proposed_not_approved",
+  "source_sha256": "a58736cc901e3baca38721d0dd4b1048bf2a67328592e93420c7413d5012ae02",
+  "source_path": "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T121553.451160Z/terrain-source-candidate/original.tif",
+  "source_bytes": 41962096,
+  "converted_manifest_sha256": "a2c1b7dec55dbd5a0f2bb3779d2c99bc39ebc1b62254e59b207e8e576021dae5",
+  "converted_data_sha256": "1306827957bb87a458400d223b0a5575bbb59b398515ff01538b35382021c6cf",
+  "licence_sha256": "9cd37d37ea654bbcaf0a2e059e6a3a5b5f76072824d8dd860ccf274ada8951bd",
+  "primary_documents_receipt": "evidence/planning/next-nine-source/20261102T112700.692927Z/resumed/20261102T130429.659603Z/primary/receipt.json",
+  "intended_use": "bounded_local_engineering_terrain_hillshade_and_reference_surface_profile",
+  "bounds_sample_centres": [
+    77,
+    12.000277777777777,
+    77.99972222222222,
+    13
+  ],
+  "resolution": "1arcsecond native sample spacing; nominal30m; not accuracy",
+  "height_model": "DSM including vegetation/buildings; not ground/road-deck/survey heights",
+  "vertical_reference": "EGM2008 metres, product declaration; original TIFF lacks independent vertical GeoKey",
+  "epoch": "Public2021 mirror revision; local acquisition/fill epochs unknown; download/build dates never replace source epoch",
+  "nodata_policy": {
+    "original_tag": "not_declared",
+    "existing_complete_conversion_nonfinite_samples": 0,
+    "observed_range_m": [
+      235.5,
+      1514.2628173828125
+    ],
+    "zero": "No zero-to-void or ocean-height substitution. Zero is data if actually present and finite.",
+    "missing_or_outside": "Typed unavailable; no extrapolation, invented ocean zero or fill from neighbours. A missing interpolant with nonzero weight makes sample unavailable.",
+    "fill_history": "Unknown. Finite/full coverage is not proof of original unfilled valid observations. No historical fill or editing mask received with this mirror tile.",
+    "quality_masks": "Publisher documents filling/editing/water/height-error layers; absent local layers remain absent, no per-pixel quality or survey confidence inferred."
+  },
+  "allowed_only_if_approved": [
+    "Loopback-only bounded inactive engineering fixture over this exact tile",
+    "Real source-derived hillshade and terrain presentation, labelled DSM and unverified local accuracy",
+    "Read-only reference surface profiles with original TIFF oracles; no claim of independent survey validation"
+  ],
+  "excluded_uses": [
+    "National terrain coverage or source-completeness claims",
+    "Production publication or public redistribution/activation",
+    "Road-deck/bridge clearance/ground heights or route safety/legality/construction",
+    "Turning on missing-DEM areas or mask/epoch/accuracy guarantees"
+  ],
+  "required_before_use": [
+    "Non-secret decision identifying the reviewer, exact hash, decision/date, bounded scope and acceptance/refusal of explicit limitations",
+    "Full applicable licence and required original/modified source notices and downstream disclaimer accessible in the fixture; no provider endorsement",
+    "Current source/admission fence checked before and after responses; reject revoked/missing decision"
+  ],
+  "source_admitted": false,
+  "production_ready": false
+}

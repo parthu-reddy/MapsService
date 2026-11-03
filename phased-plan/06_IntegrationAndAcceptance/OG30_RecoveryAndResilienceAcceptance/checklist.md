@@ -30,10 +30,10 @@ Current local result: P15-T009, P15-T010 and P15-T013 pass their complete declar
 - [ ] `P15-T011` — Full environment restore measures RTO; execute all variants.
 - [ ] `P15-T012` — Restore rechecks ACL and graph metadata binding; execute all variants.
 - [x] `P15-T013` — Corrupted backup and missing WAL segment detected; execute all variants.
-- [ ] `P15-T014` — Primary database failover and transaction ambiguity; execute all variants.
+- [x] `P15-T014` — Primary database failover and transaction ambiguity; execute all variants.
 - [ ] `P15-T015` — Node loss drains work without losing acknowledged state; execute all variants.
 - [ ] `P15-T016` — Identity outage never disables authorisation; execute all variants.
-- [ ] `P15-T017` — Cache outage keeps semantics and avoids stampede; execute all variants.
+- [x] `P15-T017` — Cache outage keeps semantics and avoids stampede; execute all variants.
 - [x] `P15-T018` — Engine and search outage preserve independent map service; execute all variants.
 - [x] `P15-T019` — Object storage graph or archive corruption uses verified rollback; execute all variants.
 - [ ] `P15-T020` — DNS TLS proxy base path and certificate renewal; execute all variants.
@@ -42,9 +42,9 @@ Current local result: P15-T009, P15-T010 and P15-T013 pass their complete declar
 - [ ] `P15-T031` — PITR lost security updates keep protected serving fenced; execute all variants.
 - [ ] `XC-T002` — Metadata withdrawal across route search and export; execute all variants.
 - [x] `XC-T003` — Lost mutation response followed by revoked replay; execute all variants.
-- [ ] `XC-T004` — Duplicate and reordered outbox delivery; execute all variants.
+- [x] `XC-T004` — Duplicate and reordered outbox delivery; execute all variants.
 - [x] `XC-T005` — Graph switch between calculation and edge binding; execute all variants.
-- [ ] `XC-T007` — Failed import under live request load; execute all variants.
+- [x] `XC-T007` — Failed import under live request load; execute all variants.
 - [x] `XC-T008` — Competing publishers switch one active manifest; execute all variants.
 - [x] `XC-T009` — Source rollback during acknowledged user write; execute all variants.
 - [ ] `XC-T010` — Identity key rotation with independent public reads; execute all variants.

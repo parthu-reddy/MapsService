@@ -32,7 +32,7 @@ def main():
              GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
     for k in list(env):
         if k.startswith(('MAPS_','COMPOSE_')):env.pop(k)
-    go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go')
+    go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go')
     report=dict(started_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),commands=[],errors=[],
                 scope='Actual Go public postal API over HTTPS and real PostGIS with P04 intake/staging of tiny self-authored sources. Actual authenticated Valkey cache, signed cursor, bounded inline pages, cache/database stop/restart and serving-snapshot switch. No rendered journey, actual India admission, rights, active publication or production capacity.',production_ready=False)
     paths=[Path(__file__),ROOT/'scripts/dev/owned_process.py',ROOT/'scripts/postalcache/update_contract.py',ROOT/'Makefile',ROOT/'deploy/Caddyfile.production.example',ROOT/'tools/source_intake.py',ROOT/'contracts/schemas/source-manifest.schema.json',ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json']
@@ -124,7 +124,7 @@ def main():
         for src,dst in [(runtime/'postal.test','/postal.test'),(private,'/secrets'),(fixtures,'/fixtures')]:args+=['--mount','type=bind,src='+str(src)+',dst='+dst+',readonly']
         args+=['--mount','type=bind,src='+str(results)+',dst=/results']
         call('native-integration',args+[image,'/postal.test','-test.v','-test.run','^TestNativePostalAPI$','-test.timeout','180s'],timeout=200)
-        cases=['W03ColdBurstReducedDatabaseCapacityAndRecovery','W03WarmColdCacheDownAndPoisonFallback','W03InlinePagesCornersAndSummaryBudget','W03CursorValidationAndReleaseMismatchOnWarmCache','W03ConditionalCanonicalGeometry','W03PageCountVertexAndOutputLimits','W03DatabaseFailureIsNotCachedEmptyAndRecovery','W03ConcurrentServingSwitchPinsCompletePair']
+        cases=['SeededColdWarmHotspotGeographicDistributions','W03ColdBurstReducedDatabaseCapacityAndRecovery','W03WarmColdCacheDownAndPoisonFallback','W03InlinePagesCornersAndSummaryBudget','W03CursorValidationAndReleaseMismatchOnWarmCache','W03ConditionalCanonicalGeometry','W03PageCountVertexAndOutputLimits','W03DatabaseFailureIsNotCachedEmptyAndRecovery','W03ConcurrentServingSwitchPinsCompletePair']
         prior_cases=['KnownCodeOfficesAndProvenance','MalformedVersusUnknownAndDirectoryCompleteness','MissingIncompleteAndCompleteEmptyAreDistinct','CanonicalPartsHolesAndPrecision','PointInteriorSharedEdgeHoleIslandAndCoverage','ReleaseGatesAndDependenciesFailClosed','ReadRoleCannotWritePublishOrReadPrivateSources','InclusiveOfficeLimitAndCancellation','PinnedReadSnapshotAndCandidatePreservation']
         output=(run/'native-integration.stdout').read_text()
         if any('--- PASS: TestNativePostalAPI/'+c+' (' not in output for c in cases+prior_cases):raise ValueError('incomplete native cases')

@@ -39,7 +39,7 @@ def main():
     env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off',
                GOPATH=str(ROOT/'.tools/go-path'), GOCACHE=str(ROOT/'.tools/go-cache'),
                CGO_ENABLED='0', GOOS='linux', GOARCH='arm64', GOMAXPROCS='2', GOFLAGS='-mod=readonly -p=2')
-    go = str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go')
+    go = str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go')
     commands, errors = [], []
     started = client_started = False
     report = dict(run_id=rid, started_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
@@ -128,7 +128,7 @@ def main():
         if any('--- PASS: TestNativeAreaGeometry/'+name+' (' not in output for name in geometry_cases):
             raise ValueError('Missing required geometry case')
         report['integration_cases_passed']=geometry_cases
-        revision_cases=['CanonicalSaveSnapshotMetricsAndAtomicEffects','LostReceiptReplayBodyConflictOperationAndActorScopes','MissingStaleETagAndExplicitTypedReplacement','ConcurrentDifferentEditsOneCommit','ArchiveRestoreHistoryAndCurrentDiscovery','CoversBoundaryHoleInteriorIslandAndAmbiguousMatches','CurrentGrantsControlHistoryExportAndReplay','ValidationFailureCancelledWriteAndRollback','SavedCoverageCorpusAtomicRejectionAndOrientation','RevocationSerializesBeforeAndAfterSaveAndReplay','ImmutableSQLHeadsOriginalDraftsAndRoleIsolation','OriginalDraftLifecycleNeverBecomesValidated','DurableRecoverySeedAndPoolRelease']
+        revision_cases=['CompressedIngressAndDirectServiceBeforeIdentitySQL','InertMetadataDoesNotFetchURLsOrChangeAccess','CanonicalSaveSnapshotMetricsAndAtomicEffects','LostReceiptReplayBodyConflictOperationAndActorScopes','MissingStaleETagAndExplicitTypedReplacement','ConcurrentDifferentEditsOneCommit','ArchiveRestoreHistoryAndCurrentDiscovery','CoversBoundaryHoleInteriorIslandAndAmbiguousMatches','CurrentGrantsControlHistoryExportAndReplay','ValidationFailureCancelledWriteAndRollback','SavedCoverageCorpusAtomicRejectionAndOrientation','RevocationSerializesBeforeAndAfterSaveAndReplay','ImmutableSQLHeadsOriginalDraftsAndRoleIsolation','OriginalDraftLifecycleNeverBecomesValidated','DurableRecoverySeedAndPoolRelease']
         if any('--- PASS: TestNativeAreaRevisions/'+name+' (' not in output for name in revision_cases):
             raise ValueError('Missing required saved revision case')
         report['revision_cases_passed']=revision_cases

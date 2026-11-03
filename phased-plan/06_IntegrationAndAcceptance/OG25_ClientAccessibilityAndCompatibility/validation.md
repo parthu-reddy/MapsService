@@ -1,6 +1,6 @@
 # OG25 — Detailed validation
 
-**Execution status:** bounded English maps engineering verified with 920 current browser checks and all 16 required native/browser/foundation/lifecycle/packaging gates. All six complete original scenario outcomes remain planned/open; physical devices, assistive technology, full product/source/India and production acceptance are not inferred.
+**Execution status:** P12-T024/T025/T026/T027/T028 pass their declared effective browser procedures; P12-T029 full protected product/Java compatibility remains open. Historical920browser/16gateengineering evidence stays historical. Physical hardware/OS/assistive testing is separate under amendment16; full source/India/work-package/whole-unit/production acceptance is not inferred.
 
 ## Shared fixture and evidence requirements
 
@@ -51,7 +51,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t025"></a>
 ### P12-T025 — Real mobile touch high-DPR resize and orientation
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P12. **Work:** P12-W05, P12-W06. **Coverage:** R11, R30, R34, U11, U23, U24, U34.
+**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P12/scenarios/P12-T025/manifest.json). **Category:** compatibility. **Stable milestone:** P12. **Work:** P12-W05, P12-W06. **Coverage:** R11, R30, R34, U11, U23, U24, U34.
 
 **Preconditions**
 

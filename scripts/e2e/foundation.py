@@ -48,9 +48,9 @@ def main():
         children.append((p,log));commands.append(dict(name=name,argv=[str(x) for x in argv],owned_pid=p.pid))
         return p
     try:
-        go=ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go'
+        go=ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go'
         call('go-version',[go,'version']);call('node-version',['node','--version']);call('npm-version',['npm','--version'])
-        expected={'go-version':'go1.27.2','node-version':'v24.16.0','npm-version':'11.13.0'}
+        expected={'go-version':'go1.27.3','node-version':'v24.16.0','npm-version':'11.13.0'}
         if any(v not in (run/(k+'.stdout')).read_text().split() for k,v in expected.items()):raise ValueError('Toolchain differs from foundation pins')
         declared=json.loads((pkg/'package.json').read_text())['devDependencies']['@playwright/test']
         installed=pkg/'node_modules/@playwright/test/package.json'

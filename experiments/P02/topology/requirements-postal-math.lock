@@ -1,0 +1,4 @@
+# Bounded postal reference mathematics only; Python3.12 macOS arm64 wheels.
+shapely==2.1.2 --hash=sha256:ba4d1333cc0bc94381d6d4308d2e4e008e0bd128bdcff5573199742ee3634359
+geographiclib==2.1 --hash=sha256:e2a873b9b9e7fc38721ad73d5f4e6c9ed140d428a339970f505c07056997d40b
+numpy==2.2.6 --hash=sha256:894b3a42502226a1cac872f840030665f33326fc3dac8e57c607905773cdcde3

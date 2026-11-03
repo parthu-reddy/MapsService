@@ -200,7 +200,13 @@ func TestNativeReleaseComposition(t *testing.T) {
 	if os.Getenv("MAPS_RELEASE_COMPOSITION_FIXTURE") != "owned-disposable" {
 		t.Skip("use python3 scripts/releasecomposition/probe.py")
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
+	fixtureLifetime := 90 * time.Second
+	// The explicit public-load acceptance is a distinct bounded30minute case.
+	// Ordinary fixture and all product operation deadlines remain unchanged.
+	if os.Getenv("MAPS_BUILD_ISOLATION_RATED") == "owned-disposable" {
+		fixtureLifetime = 40 * time.Minute
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), fixtureLifetime)
 	defer cancel()
 	admin, err := pgx.Connect(ctx, "host=/var/run/postgresql user=nominatim dbname=maps sslmode=disable")
 	if err != nil {

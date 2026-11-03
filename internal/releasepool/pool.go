@@ -26,12 +26,21 @@ var (
 
 const MaxSets = 4
 const MaxInflight = 32
+const MaxQueued = 32
+const MaxQueueWait = 250 * time.Millisecond
 
 // Registry is an admission and publication authority, not a caller-supplied pin.
 // Current uses the active CAS revision; Lookup uses the candidate review revision.
 type Registry interface {
 	Current(context.Context) (releases.Snapshot, error)
 	Lookup(context.Context, string) (releases.Snapshot, error)
+}
+
+// AtomicAdmissionRegistry supplies one fresh transaction for initial publication,
+// selected-set admission and durable retention. Final serving fences stay live.
+type AtomicAdmissionRegistry interface {
+	DurableRegistry
+	AcquireSnapshot(context.Context, string, time.Duration) (releases.ReadContext, error)
 }
 
 // DurableRegistry reconstructs publication eligibility and the remaining session
@@ -84,6 +93,8 @@ type entry struct {
 	seen                     bool
 	until                    time.Time
 	inflight                 int
+	waiting                  int
+	capacity                 chan struct{}
 	retirementActionRequired bool
 	adaptersClosed           bool
 }
@@ -91,6 +102,7 @@ type entry struct {
 type Manager struct {
 	mu                   sync.Mutex
 	registry             Registry
+	preflight            *preflightGate
 	window, requestLimit time.Duration
 	clock                func() time.Time
 	sets                 map[string]*entry
@@ -106,7 +118,7 @@ func New(reg Registry, window, requestLimit time.Duration) (*Manager, error) {
 	if reg == nil || window < time.Second || window > 24*time.Hour || requestLimit < time.Millisecond || requestLimit > 30*time.Second {
 		return nil, ErrContext
 	}
-	return &Manager{registry: reg, window: window, requestLimit: requestLimit, clock: time.Now, sets: map[string]*entry{}, retiring: map[string]*entry{}, retirementRunning: map[string]bool{}}, nil
+	return &Manager{registry: reg, preflight: newPreflightGate(), window: window, requestLimit: requestLimit, clock: time.Now, sets: map[string]*entry{}, retiring: map[string]*entry{}, retirementRunning: map[string]bool{}}, nil
 }
 
 func copySnapshot(s releases.Snapshot) releases.Snapshot {
@@ -198,6 +210,9 @@ func (m *Manager) sync(ctx context.Context) error {
 	if err != nil {
 		return ErrUnavailable
 	}
+	return m.observePublication(s)
+}
+func (m *Manager) observePublication(s releases.Snapshot) error {
 	if s.SHA256 != "" && !valid(s) {
 		return ErrContext
 	}
@@ -245,17 +260,59 @@ func (l *Lease) Close() {
 		defer l.operations.Unlock()
 		l.manager.mu.Lock()
 		l.entry.inflight--
+		if l.entry.capacity != nil {
+			close(l.entry.capacity)
+			l.entry.capacity = nil
+		}
 		l.manager.mu.Unlock()
 	})
 }
 
-func (m *Manager) Acquire(parent context.Context, hash string) (*Lease, error) {
+func (m *Manager) Acquire(parent context.Context, hash string) (lease *Lease, resultErr error) {
+	observation := newFlowObservation("release_acquire")
+	defer func() { observation.finish(parent, resultErr) }()
 	explicit := hash != ""
 	ctx, cancel := context.WithTimeout(parent, m.requestLimit)
-	if err := m.sync(ctx); err != nil {
-		cancel()
-		return nil, err
+	atomic, combined := m.registry.(AtomicAdmissionRegistry)
+	var initial releases.ReadContext
+	beganAdmission := m.clock()
+	if combined {
+		queuedAt := time.Now()
+		release, ok := m.preflight.acquire(ctx)
+		if !ok {
+			admissionFailure(ctx, queuedAt, "preflight_queue", "bounded_capacity_unavailable")
+			err := ErrBusy
+			if ctx.Err() != nil {
+				err = ErrUnavailable
+			}
+			cancel()
+			return nil, err
+		}
+		var err error
+		observation.next(1)
+		// Retention's local countdown starts after waiting, immediately before
+		// the actual fresh transaction; queue time never extends its result.
+		beganAdmission = m.clock()
+		initial, err = atomic.AcquireSnapshot(ctx, hash, m.window)
+		release()
+		observation.next(2)
+		if err != nil || ctx.Err() != nil {
+			cancel()
+			return nil, ErrUnavailable
+		}
+		if err = m.observePublication(initial.Current); err != nil {
+			cancel()
+			return nil, err
+		}
+	} else {
+		observation.next(1)
+		if err := m.sync(ctx); err != nil {
+			cancel()
+			return nil, err
+		}
+		observation.next(2)
 	}
+	waited := false
 	m.mu.Lock()
 	if hash == "" {
 		hash = m.active
@@ -275,7 +332,14 @@ func (m *Manager) Acquire(parent context.Context, hash string) (*Lease, error) {
 		m.mu.Unlock()
 		began := m.clock()
 		started := time.Now()
-		remaining, err := durable.Retention(ctx, hash, m.window)
+		var remaining time.Duration
+		var err error
+		if combined {
+			began = beganAdmission
+			remaining = initial.Remaining
+		} else {
+			remaining, err = durable.Retention(ctx, hash, m.window)
+		}
 		if err != nil || ctx.Err() != nil {
 			cause := "journal_unavailable"
 			if ctx.Err() != nil {
@@ -314,18 +378,66 @@ func (m *Manager) Acquire(parent context.Context, hash string) (*Lease, error) {
 		return nil, ErrReload
 	}
 	if e.inflight >= MaxInflight {
-		m.mu.Unlock()
-		cancel()
-		return nil, ErrBusy
+		observation.next(3)
+		if e.waiting >= MaxQueued {
+			m.mu.Unlock()
+			cancel()
+			return nil, ErrBusy
+		}
+		waited = true
+		e.waiting++
+		deadline := time.Now().Add(MaxQueueWait)
+		timer := time.NewTimer(MaxQueueWait)
+		for e.inflight >= MaxInflight {
+			if e.capacity == nil {
+				e.capacity = make(chan struct{})
+			}
+			wake := e.capacity
+			m.mu.Unlock()
+			timedOut := false
+			select {
+			case <-wake:
+			case <-ctx.Done():
+			case <-timer.C:
+				timedOut = true
+			}
+			m.mu.Lock()
+			if timedOut || !time.Now().Before(deadline) || ctx.Err() != nil || m.sets[hash] != e {
+				e.waiting--
+				timer.Stop()
+				cause := ErrBusy
+				if ctx.Err() != nil || m.sets[hash] != e {
+					cause = ErrUnavailable
+				}
+				m.mu.Unlock()
+				cancel()
+				return nil, cause
+			}
+		}
+		e.waiting--
+		timer.Stop()
+		// Waiting owns no backend lease. Recheck current local eligibility and
+		// then the original fresh authority lookup before executing anything.
+		if !e.seen || (hash != m.active && !m.clock().Before(e.until)) {
+			m.mu.Unlock()
+			cancel()
+			return nil, ErrReload
+		}
 	}
 	e.inflight++
 	m.mu.Unlock()
+	observation.next(4)
 	l := &Lease{manager: m, entry: e, ctx: ctx, cancel: cancel}
-	s, err := m.registry.Lookup(ctx, hash)
+	s := initial.Selected
+	var err error
+	if !combined || waited {
+		s, err = m.registry.Lookup(ctx, hash)
+	}
 	if err != nil || !same(e.snapshot, s) || ctx.Err() != nil {
 		l.Close()
 		return nil, ErrUnavailable
 	}
+	observation.next(5)
 	return l, nil
 }
 

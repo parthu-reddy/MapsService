@@ -25,7 +25,13 @@ if [ ! -f /nominatim/owned-initialized ]; then
   pg_createcluster --locale C.UTF-8 16 main
   touch /nominatim/owned-initialized
 fi
-pg_ctlcluster 16 main start -o '-c listen_addresses= -c shared_buffers=64MB -c maintenance_work_mem=64MB -c work_mem=8MB -c max_connections=20 -c max_locks_per_transaction=512 -c max_parallel_workers_per_gather=0'
+startup_options='-c listen_addresses= -c shared_buffers=64MB -c maintenance_work_mem=64MB -c work_mem=8MB -c max_connections=20 -c max_locks_per_transaction=512 -c max_parallel_workers_per_gather=0'
+if [ "${MAPS_BUILD_ISOLATION_RATED:-}" = owned-disposable ]; then
+  # Explicit bounded rated fixture: 16MiB WAL buffer fits inside the same2GiB
+  # serving cap. Retain fsync/full-page writes and ordinary write durability.
+  startup_options+=' -c wal_buffers=16MB -c synchronous_commit=on -c track_io_timing=on -c track_wal_io_timing=on'
+fi
+pg_ctlcluster 16 main start -o "$startup_options"
 if [ ! -f /nominatim/roles-ready ]; then
   runuser -u postgres -- psql -v ON_ERROR_STOP=1 -c "CREATE ROLE nominatim SUPERUSER LOGIN"
   runuser -u postgres -- psql -v ON_ERROR_STOP=1 -c 'CREATE ROLE "www-data" LOGIN'

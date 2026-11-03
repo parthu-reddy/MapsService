@@ -114,3 +114,87 @@ The user asked whether the group described as “10 source/DEM” needs action. 
 The existing 28 October Copernicus Bengaluru DEM candidate is present and hash-verified; it has not been admitted. Agent next steps are to complete its exact source/terms/quality review, using the retained conversion and pixel evidence and the current publisher/mirror/licence snapshots. The candidate is 41,962,096 bytes, SHA-256 a58736cc901e3baca38721d0dd4b1048bf2a67328592e93420c7413d5012ae02. Exact local epoch/fill provenance and the sample's absent NoData declaration remain explicit; publisher/product dates are not substituted for them. A later human decision, if required, will name that concrete candidate and its scope. No DEM purchase, large download or approval is requested now. Without a separately reviewed sample the terrain-present variant of P06-T017 and terrain variant of P12-T002 stay unfinished; independently ready work continues. This does not reopen the parked corpus or political/coverage work.
 
 Current actionable source/DEM split and exact inspected evidence: [review packet](../../../../evidence/acceptance/next18/20261030T040914.109098Z/dem-source-review/ACTIONS.md). No additional upload is requested.
+
+**1November negative DEM feasibility:** the agent completed the concrete exact-source engineering review and negative terrain-gate checks at `evidence/acceptance/dem-feasibility/20261101T131144.668711Z/`. Receipt, negative feasibility acceptance and actual-source admission are separate. The existing sample stays unadmitted; no new upload/purchase or blanket source approval is requested.
+
+
+## Concrete DEM proposal now prepared — 2 November 2026
+
+The [bounded one-tile proposal](dem-use-proposal-2026-11-02.md) names the retained source SHA, local inactive preview use, technical unknowns, full-terms references, resource bounds and exact review output. Follow its final steps for an eventual source-use decision; no blanket approval or duplicate upload is requested. Agent no-data/quality/reference work remains separate. No reviewer decision is present, so actual admission and dependent terrain variants stay unfinished. Independent Maps work continues.
+
+
+## Source review and bounded DEM decision — 2 November 2026
+
+Source/data-quality reviews are resumed by the user's explicit instruction.
+The user also explicitly approved `dem-bounded-review-2026-11-02.md` for local
+Bengaluru terrain/hillshade tests and read-only surface profiles, accepting the
+listed unknown fill history and local accuracy. Exact decision:
+`resources/dem-source-use-decision-2026-11-02.json`. This is a non-secret text
+decision; no account/role grant, new raster upload or production permission.
+
+- [x] Existing original/converted DEM exact hashes rechecked; conversion reused.
+- [x] Bounded local-use decision received and recorded, separate from source receipt.
+- [x] Current Copernicus licence/product/mirror and full GODL Gazette captured;
+  data.gov successful generic pages do not bind exact resource/version rights.
+- [ ] General actual-source/production admission, political-display product,
+  reviewed India postal/route corpus and applicable independent reference gates.
+
+Source review: `evidence/planning/next-nine-source/20261102T112700.692927Z/resumed/20261102T130429.659603Z/source-review-report.json`.
+No alternate postal source was parsed and original uploads remain retained.
+
+
+## 2 November2026 resumed source review — Political/display role and exact source-use decisions
+
+P01-T013 and P15-T022 need an approved political-display product/version/terms bound to actual bytes and a separately declared smaller service footprint. Existing OSM extract boxes, postal unions and catalogue labels are not an approved depiction. For selected postal bytes, bind any official source/version/effective-date and applicable rights evidence to exact hashes; existing Kaggle origin/version and directory metadata remain provided. Do not request a duplicate GeoJSON/CSV or call missing approval a missing upload.
+
+Required non-secret output: `resources/source-role-use-decisions-2026-11-02.json`. Include actual source hashes, decision/evidence references, reviewer identity/role/date and accepted scope/limitations. No credentials. A missing review remains unfinished; approval is never inferred from an empty template or silence. Current technical review: `evidence/planning/next-nine-source/20261102T112700.692927Z/resumed/20261102T130429.659603Z/source-review-report.json`.
+
+
+## 2 November2026 — additional exact bounded OSM/search decision
+
+Provided: direct user reply **Approve bounded local OSM/search use**, retained by
+OG15 in resources/local-search-source-use-decision-2026-11-02.json with exact
+source301c12cf…/index2c2862ed…/proposal hashes, ODbL attribution and limitations.
+Only the existing Bengaluru local search/index checks are approved. Original
+source manifests/production authority and political/postal/India source gates
+are not promoted. Separate four-case functional expectations were also reviewed
+by User under OG15; source-use and technical runtime acceptance remain distinct.
+
+
+## 3 November2026 — exact political/operator decision prepared
+
+The official reference products are now provided directly from Survey of India;
+do not request another upload. Review `political-operator-review-2026-11-03.md`:
+it identifies exact hashes, original projected CRS, edition/scale/date uncertainty,
+terms conflicts and the smaller approved local search footprint. Required action:
+approve or decline exact inactive internal-reference use and the operator dossier
+keeping unresolved commercial/source/quality/publication gates blocked. A direct
+reply is sufficient; the agent will record the exact non-secret decision with
+proposal/review hashes and reviewer/date. Silence is not approval. This decision
+blocks P01-T013/P15-T022 original review only; it cannot supply missing publisher
+rights, official postal lineage, independent reference cases or production gates.
+
+
+## 3 November2026 — exact political/operator decision provided
+
+- [x] Direct reply **Approve internal references and blocked-launch review** received and bound to exact product/proposal/review hashes; no repeat confirmation required within this scope.
+- [x] P01-T013/P15-T022 original source/operator reviews completed at `evidence/acceptance/source-rights/20261102T233645.795471Z/approved/20261103T000645.569427Z/source-role-acceptance.json`.
+- [ ] General political commercial/publication rights, national source/quality and operator compliance gates resolved; this bounded decision does not supply those rights.
+
+OG02 decision: `resources/political-reference-use-decision-2026-11-03.json`.
+OG31 decision: `resources/operator-source-rights-geography-review.json`.
+Existing bounded DEM/search approvals stay unchanged. Other missing source and
+independent-review inputs remain in their owners' records; no duplicate upload.
+
+
+## 3 November2026 — source confirmation already provided; current ownership
+
+- [x] Kaggle origin supplied by user, exact distributor version1 remote byte match recorded26October2026.
+- [x] Department of Posts/Ministry of Communications metadata PDF and separate office directory already supplied19October2026.
+- [x] Agent revisited those records after the user's correction; no repeat confirmation/upload is requested.
+- [ ] Upstream authority/terms/effective-date/full-quality admission complete; this is separate agent review work, not a missing-upload claim.
+
+Current receipt: `evidence/acceptance/source-reference-math/20261103T005959.348378Z/prior-confirmation-reconciliation.json`. User requested
+agent mathematical postal comparisons and a few agent-created routing examples;
+those are now prepared/verified in the owning OG11/OG14 resources. Existing DEM,
+OSM/search and political/operator bounded approvals remain valid and unchanged.

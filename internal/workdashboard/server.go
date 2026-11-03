@@ -21,6 +21,7 @@ import (
 
 type Server struct {
 	Root, Web string
+	Freshness http.Handler
 	mu        sync.Mutex
 	snapshot  *Snapshot
 	stamp     string
@@ -83,6 +84,10 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	fail := func(stage string) {
 		slog.Error("dashboard_failed", "operation", "work_dashboard", "stage", stage, "request_id", id, "elapsed_seconds", time.Since(started).Seconds(), "error_kind", "source_unavailable")
 		http.Error(w, "Dashboard source unavailable. See correlated local log.", 503)
+	}
+	if (r.URL.Path == "/freshness" || r.URL.Path == "/api/freshness") && s.Freshness != nil {
+		s.Freshness.ServeHTTP(w, r)
+		return
 	}
 	switch r.URL.Path {
 	case "/favicon.ico":

@@ -107,7 +107,7 @@ def main():
         # Build a real current Go application artifact, then exercise a late
         # disk shortage while staging those bytes through a supervised child.
         binary = runtime/'maps-edge'
-        go = str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go')
+        go = str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go')
         call('actual-go-build', [go,'build','-trimpath','-buildvcs=false','-o',str(binary),'./cmd/maps-edge'],
              env=dict(runner.env,CGO_ENABLED='0',GOOS='linux',GOARCH='arm64'), timeout=90)
         if binary.stat().st_size <= 8*1024*1024:

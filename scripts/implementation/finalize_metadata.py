@@ -31,7 +31,7 @@ def main():
     run=ROOT/'evidence/P10/contract-final-checks'/rid;run.mkdir(parents=True)
     runtime=ROOT/'.tools/P10/final'/rid;runtime.mkdir(parents=True)
     commands,errors,observations=[],[],[]
-    go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go')
+    go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go')
     env={k:v for k,v in os.environ.items() if not k.startswith('MAPS_')}
     env.update(GOTOOLCHAIN='local',GOTELEMETRY='off',GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),GOFLAGS='-mod=readonly')
     install_cancellation()

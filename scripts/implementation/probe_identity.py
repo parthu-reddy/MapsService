@@ -11,7 +11,7 @@ def main():
     rid=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run=ROOT/'evidence/P05/identity-runs'/rid;run.mkdir(parents=True)
     runtime=ROOT/'.tools/P05/identity'/rid;ip,bp=port(),port();origin=f'https://127.0.0.1:{bp}'
     material=create(runtime,ip,origin);name='maps-oidc-'+secrets.token_hex(5);label='mapsservice.p05.run='+rid
-    go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'),MAPS_IDENTITY_FIXTURE=str(runtime/'fixture.json'))
+    go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'),MAPS_IDENTITY_FIXTURE=str(runtime/'fixture.json'))
     files=[Path(__file__),ROOT/'scripts/implementation/identity_fixture.py',ROOT/'go.mod',ROOT/'go.sum',ROOT/'config/identity/toolchain.json',*list((ROOT/'internal/identity').glob('*.go')),*list((ROOT/'internal/platform/httpapi').glob('*.go'))]
     report=dict(started_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),commands=[],errors=[],inputs_sha256={str(p.relative_to(ROOT)):sha(p) for p in files},scope='Real digest-pinned Keycloak, pinned go-oidc/oauth2 and HTTPS BFF native protocol integration. Controlled server pending-state barriers are labelled native tests, not rendered journeys. No source admission, production IdP or resource authorisation.',production_ready=False)
     started=False

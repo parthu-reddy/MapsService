@@ -6,6 +6,7 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"math"
 	"os"
 	"path/filepath"
@@ -54,6 +55,15 @@ func TestRasterIndependentPointGridAndBilinearEdges(t *testing.T) {
 	}
 	if _, known, e := r.Sample(context.Background(), 77.3, 13); known || e != nil {
 		t.Fatal("outside extrapolated")
+	}
+	for _, at := range [][3]float64{{77, 13, 100}, {77.25, 13, 200}, {77, 12.75, 300}, {77.25, 12.75, 500}, {77.1, 12.9, 100}, {77.15, 12.85, 500}} {
+		h, known, inside, err := r.SampleNearest(context.Background(), at[0], at[1])
+		if err != nil || !inside || !known || h != at[2] {
+			t.Fatal("nearest cell must not use display interpolation", at, h, known, inside, err)
+		}
+	}
+	if _, known, inside, err := r.SampleNearest(context.Background(), 77.3, 13); err != nil || known || inside {
+		t.Fatal("outside nearest sample", known, inside, err)
 	}
 }
 
@@ -126,5 +136,44 @@ func TestRasterStrictHashManifestMutationCancellationAndReplacement(t *testing.T
 	root.WriteFile("raster.f32", make([]byte, 16), 0600)
 	if r.Metadata().Release != "" {
 		t.Fatal("replaced source retained readiness")
+	}
+}
+
+func TestRasterAdvertisesCompleteTilesWithoutClippingShadingHalo(t *testing.T) {
+	root, raw, hash := rasterFixture(t, []float32{100, 200, 300, 500})
+	r, err := OpenRaster(context.Background(), root, raw, hash)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	display, samples, err := r.CoveredTileBounds(12)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if display[0] <= samples[0] || display[1] <= samples[1] || display[2] >= samples[2] || display[3] >= samples[3] {
+		t.Fatal("unsafe complete-tile footprint", display, samples)
+	}
+	// Independent concrete XYZ tile at the top of this source footprint. Its
+	// display edge is below13N, while its one-pixel halo remains inside the data.
+	const z, x, y = 12, 2925, 1899
+	if lon, lat, _ := PixelPosition(z, x, y, -1, -1); lon < samples[0] || lat > samples[3] {
+		t.Fatal("halo outside raw footprint", lon, lat)
+	}
+	if _, _, err := r.CoveredTileBounds(0); !errors.Is(err, ErrUnavailable) {
+		t.Fatal("unrenderable coarse coverage", err)
+	}
+	bounds := samples
+	h, err := NewHTTP(r, HTTPConfig{PublicURL: "http://127.0.0.1/api/v1/terrain/", Bounds: display, SampleBounds: &bounds, MinZoom: 12, Check: func(context.Context) error { return nil }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := httpRead(h, "GET", "/api/v1/terrain/"+hash+"/hillshade/12/2925/1899.png", "")
+	if w.Code != 200 {
+		t.Fatal("halo incorrectly clipped", w.Code, w.Body.String())
+	}
+	// Source footprint is captured immutably, never expanded by caller mutation.
+	bounds = [4]float64{-180, -85, 180, 85}
+	if h.cfg.SampleBounds[0] != samples[0] {
+		t.Fatal("mutable source footprint")
 	}
 }

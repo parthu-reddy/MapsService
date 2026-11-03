@@ -130,7 +130,7 @@ def disk_check(path, minimum):
 
 def doctor(runner, min_disk=MIN_DISK, min_memory=MIN_MEMORY, runtime=None):
     pins = json.loads((ROOT/'config/toolchain/foundation.json').read_text())
-    sdk = ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go'
+    sdk = ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go'
     go = shutil.which('go') or str(sdk)
     checks = {}
     for name, argv, expected, remediation in [

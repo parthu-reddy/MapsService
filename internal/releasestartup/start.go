@@ -204,8 +204,8 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 	if err != nil {
 		return nil, ErrConfiguration
 	}
-	pc.MaxConns = 4
-	pc.MinConns = 0
+	pc.MaxConns = c.databaseConnections()
+	pc.MinConns = pc.MaxConns
 	pc.ConnConfig.ConnectTimeout = 3 * time.Second
 	database.ProtectPool(pc)
 	db, err := pgxpool.NewWithConfig(ctx, pc)
@@ -213,6 +213,31 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 		return nil, err
 	}
 	cleanups = append(cleanups, db.Close)
+	stage = "database_pool"
+	// Readiness includes the entire existing connection budget. Acquire all at
+	// once so every connection completes its own schema fence; release before
+	// any subsequent database call to preserve single-pool composition.
+	if err = func() error {
+		held := make([]*pgxpool.Conn, 0, pc.MaxConns)
+		defer func() {
+			for _, connection := range held {
+				connection.Release()
+			}
+		}()
+		for i := int32(0); i < pc.MaxConns; i++ {
+			connection, e := db.Acquire(ctx)
+			if e != nil {
+				return releasepool.ErrUnavailable
+			}
+			held = append(held, connection)
+			if connection.Ping(ctx) != nil {
+				return releasepool.ErrUnavailable
+			}
+		}
+		return nil
+	}(); err != nil {
+		return nil, err
+	}
 	stage = "schema_compatibility"
 	if _, err = database.CheckSchema(ctx, db); err != nil {
 		return nil, err
@@ -569,6 +594,6 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 	if ctx.Err() != nil {
 		return nil, releasepool.ErrUnavailable
 	}
-	log.Info("public_startup_ready", "operation", "public_startup", "stage", "ready", "run_id", run, "duration_seconds", time.Since(started).Seconds(), "mode", "engineering")
+	log.Info("public_startup_ready", "operation", "public_startup", "stage", "ready", "run_id", run, "duration_seconds", time.Since(started).Seconds(), "mode", "engineering", "database_pool_connections", db.Stat().TotalConns(), "database_pool_minimum", pc.MinConns, "database_pool_maximum", pc.MaxConns)
 	return &Host{Handler: mux, close: closeAll, drain: drainAll}, nil
 }

@@ -17,7 +17,7 @@ import (
 	pb "mapsservice.local/maps/internal/nativeosm/pb"
 )
 
-func nativePBF(t *testing.T, invalid, relation bool) []byte {
+func nativePBF(t *testing.T, invalid, relation bool, boundary ...string) []byte {
 	t.Helper()
 	frame := func(kind string, message proto.Message) []byte {
 		raw, e := proto.Marshal(message)
@@ -49,6 +49,25 @@ func nativePBF(t *testing.T, invalid, relation bool) []byte {
 		block.Primitivegroup[0].Ways = append(block.Primitivegroup[0].Ways, &pb.Way{Id: proto.Int64(9002), Refs: []int64{1, 1}})
 		block.Primitivegroup[0].Relations = []*pb.Relation{{Id: proto.Int64(30001), Keys: []uint32{8, 10}, Vals: []uint32{9, 11}, RolesSid: []int32{12}, Memids: []int64{9002}, Types: []pb.Relation_MemberType{pb.Relation_WAY}}}
 	}
+	if len(boundary) > 0 {
+		add := func(value string) uint32 {
+			index := uint32(len(block.Stringtable.S))
+			block.Stringtable.S = append(block.Stringtable.S, value)
+			return index
+		}
+		keys := []uint32{add("boundary"), add("admin_level"), add("name")}
+		values := []uint32{add("administrative"), add("8"), add("Synthetic boundary regression")}
+		if relation {
+			r := block.Primitivegroup[0].Relations[0]
+			r.Keys, r.Vals = append(r.Keys, keys...), append(r.Vals, values...)
+		} else {
+			w := block.Primitivegroup[0].Ways[1]
+			if boundary[0] == "only" {
+				w.Keys, w.Vals = nil, nil
+			}
+			w.Keys, w.Vals = append(w.Keys, keys...), append(w.Vals, values...)
+		}
+	}
 	return append(header, frame("OSMData", block)...)
 }
 
@@ -69,10 +88,18 @@ func TestNativeLocalCountryRecipeAndOwnedCleanup(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	for _, variant := range []string{"success", "cancel", "quota", "reject_geometry", "quarantine_geometry", "reject_relation", "quarantine_relation", "split_success", "split_quarantine_relation"} {
+	for _, variant := range []string{"success", "cancel", "quota", "reject_geometry", "quarantine_geometry", "reject_relation", "quarantine_relation", "split_success", "split_quarantine_relation", "boundary_only", "reject_boundary_building", "quarantine_boundary_building", "quarantine_boundary_relation", "split_quarantine_boundary_building"} {
 		t.Run(variant, func(t *testing.T) {
 			source := filepath.Join(base, "owned-"+variant+".osm.pbf")
-			raw := nativePBF(t, variant == "reject_geometry" || variant == "quarantine_geometry", strings.Contains(variant, "relation"))
+			invalid := variant == "reject_geometry" || variant == "quarantine_geometry" || strings.Contains(variant, "boundary_building") || variant == "boundary_only"
+			var boundary []string
+			if strings.Contains(variant, "boundary") {
+				boundary = []string{"mixed"}
+				if variant == "boundary_only" {
+					boundary[0] = "only"
+				}
+			}
+			raw := nativePBF(t, invalid, strings.Contains(variant, "relation"), boundary...)
 			if e := os.WriteFile(source, raw, 0600); e != nil {
 				t.Fatal(e)
 			}
@@ -109,14 +136,14 @@ func TestNativeLocalCountryRecipeAndOwnedCleanup(t *testing.T) {
 				}()
 			}
 			result, e := Run(ctx, c)
-			if variant == "success" || strings.Contains(variant, "quarantine") || p.SplitEncode {
+			if variant == "success" || variant == "boundary_only" || strings.Contains(variant, "quarantine") || p.SplitEncode {
 				if e != nil || result == nil || result.ArchiveBytes < 16 || result.MemoryPeakBytes <= 0 || result.MemoryPeakBytes > p.MemoryBytes || result.Activated || result.ProductionAdmitted {
 					t.Fatal("native recipe", result, e)
 				}
 				if strings.Contains(variant, "quarantine") && (result.RejectedGeometries != 1 || result.RejectionSHA == "") {
 					t.Fatal("explicit exact geometry rejection missing", result)
 				}
-				if strings.Contains(variant, "quarantine_relation") {
+				if variant == "quarantine_relation" || variant == "split_quarantine_relation" {
 					ledger, _ := os.ReadFile(filepath.Join(c.Output, "geometry-rejections.ndjson"))
 					if string(ledger) != "{\"feature_ref\":\"osm:relation:30001\",\"cause\":\"UNSUPPORTED_POLYGON_GEOMETRY\"}\n" {
 						t.Fatal("relation exception was not recorded exactly")

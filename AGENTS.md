@@ -1,18 +1,42 @@
 # Maps service implementation
 
-## Java ownership — direct user instruction, 30 October 2026
+## Java identity/gateway ownership — clarified by user, 2 November 2026
 
-Java changes belong to another agent. This Maps agent must never modify Java
-source, Java configuration, shared Java libraries or Java running services.
-Maintain the detailed handoff in `docs/integration/JAVA-CHANGE-REQUIREMENTS.md`
-and continue authorised Go/TypeScript Maps work. Read-only Java inspection may
-inform requirements; it does not authorise implementation. Keep combined Java
-acceptance pending until the other agent supplies the actual contract and proof.
+Only Java IdentityService, ApiGateway and their shared authentication/signing
+libraries, configuration and running services belong to the other Java agent.
+This Maps agent must not change those components. Maintain their handoff in
+`docs/integration/JAVA-CHANGE-REQUIREMENTS.md`; keep their integration and
+combined acceptance pending until the owning agent supplies contract and proof.
+
+The user explicitly authorised fixing Java map-building code that is unrelated
+to identity/gateway services, including the Planetiler map profile and its tests.
+Do not block a Maps procedure merely because an unrelated tool uses Java.
+Inspect actual dependencies: only an actual identity/gateway requirement is an
+identity/gateway blocker. Source, operator and resource gates remain independent.
+Source/data-quality reviews resumed by explicit user reply on2November2026.
+The user separately approved the exact bounded local Bengaluru DEM use recorded
+in OG02 HumanResponsibility. These decisions do not grant general source/production
+admission. Long-running validation stays deferred; short affected regression
+checks belong with implementation.
 
 The user authorised implementing the main plan phase by phase on 2026-10-19.
 Follow `phased-plan/README.md`, `PROGRESS.md` and the exact dependencies in
 `docs/implementation-plan/PLAN-TRACKER.json`. The research supplemental plan is
 separate; do not merge its tracker or activate its optional features.
+
+## Before asking for project inputs — user correction, 3 November 2026
+
+Apply COMMON-PITFALLS CP-037 before every input or approval question. Check prior
+chat decisions and the actual owning receipts, not only a stale blocker summary
+or a missing planned filename. Start with `docs/development/INPUT-DECISIONS.md`.
+Separate provided information, agent verification/
+calculation, user-only decisions/access and unavailable third-party facts. Reuse
+valid decisions for the same scope; do authorised research and calculations first.
+Postal neighbour/reference preparation and routing-example creation are agent work
+when derivable from retained data. Any necessary question must name the exact
+remaining unknown, evidence already checked and why only the user can resolve it.
+Never request the already recorded postal origin/version/metadata confirmation,
+duplicate uploads or user-authored example lists merely because review is pending.
 
 - Read the owning folder's plan, checklist, validation and actual prerequisite
   lessons before work. Stable P IDs are milestones; OG folders own execution.

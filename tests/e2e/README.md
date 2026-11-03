@@ -1,5 +1,20 @@
 # Maps browser E2E
 
+Run the separate TypeScript check before browser fixtures:
+
+```sh
+npm --prefix tests/e2e run typecheck
+```
+
+The E2E project pins TypeScript, Node.js declarations and PNG declarations in its
+own lockfile. Its `tsconfig.json` covers browser tests/configuration and their
+imported helpers, with no output and dependency declaration checking enabled.
+`npm test` and `npm run list` run this check automatically. Direct fixture runners
+that call the Playwright CLI should run this check once before their browser
+selection. Playwright transpilation executes TypeScript without checking types;
+a browser pass and a compiler pass are separate results.
+
+
 Run from the workspace root:
 
 ```sh

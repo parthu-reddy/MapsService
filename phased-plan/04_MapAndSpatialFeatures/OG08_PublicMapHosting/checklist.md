@@ -47,7 +47,7 @@ is claimed by this scheduling amendment.
 - [x] `P06-T014` — Public Martin catalogue exposes no private sources or credentials; execute all variants.
 - [x] `P06-T015` — Styles and required Indian scripts render from local assets; execute all variants.
 - [x] `P06-T016` — Missing glyph or sprite shows explicit recoverable failure; execute all variants.
-- [ ] `P06-T017` — Terrain and imagery capability state is truthful; execute all variants.
+- [x] `P06-T017` — Terrain and imagery capability state is truthful; execute all variants.
 - [ ] `P06-T020` — Equivalent filter order produces equivalent cache identity; execute all variants.
 - [x] `P06-T032` — Archive outage and corrupt candidate do not mutate active bytes; execute all variants.
 
@@ -83,3 +83,6 @@ Eight native archive inventories, ten public-hosting inventories, forty fresh as
 
 - [x] Review original criteria and existing coverage for P06-T017; retain scoped source/testing fixes and evidence in `evidence/acceptance/next18/20261030T040914.109098Z`.
 - [ ] Complete each original procedure and current required gates; no original checkbox is promoted by this checkpoint.
+
+
+- [x] 2November2026: P06-T017 original bounded local criteria reviewed and accepted; source/production/whole-unit limits remain. See `evidence/planning/next-nine-source/20261102T112700.692927Z/resumed/20261102T130429.659603Z/terrain-runtime-review.json`.

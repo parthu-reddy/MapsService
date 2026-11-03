@@ -16,6 +16,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"mapsservice.local/maps/internal/platform/httpapi"
 	"mapsservice.local/maps/internal/releasepool"
 	"mapsservice.local/maps/internal/releases"
 	"mapsservice.local/maps/internal/routinggraph"
@@ -57,6 +58,7 @@ type Adapter struct {
 	probe    func(context.Context) (routinggraph.Proof, error)
 	hash     string
 	closed   atomic.Bool
+	ordinary *operationGate
 }
 
 func digest(raw []byte) string {
@@ -136,6 +138,12 @@ func (a *Adapter) check(ctx context.Context) error {
 	if id == "" {
 		id = correlation()
 	}
+	release, ok := a.ordinary.acquire(ctx)
+	if !ok {
+		graphFailure(ctx, id, "ordinary_admission", time.Now(), "ordinary_capacity_unavailable")
+		return releasepool.ErrUnavailable
+	}
+	defer release()
 	return a.checkWithID(ctx, id)
 }
 
@@ -239,7 +247,9 @@ func New(parent context.Context, c Config) (*Adapter, error) {
 		}
 		refs[kind] = ref
 	}
-	a := &Adapter{refs: refs, context: c.Context, handler: c.Handler, analysis: c.Analysis, probe: c.Probe, hash: digest(raw)}
+	// One bounded waiter may span brief scheduler jitter; native execution
+	// remains single-operation and parent/endpoint deadlines are unchanged.
+	a := &Adapter{refs: refs, context: c.Context, handler: c.Handler, analysis: c.Analysis, probe: c.Probe, hash: digest(raw), ordinary: newOperationGate(500*time.Millisecond, 5)}
 	if err := a.check(ctx); err != nil {
 		return nil, err
 	}
@@ -293,6 +303,23 @@ func (a *Adapter) Backend() releasepool.Backend {
 		url := *r.URL
 		url.Path = "/api/v1/routes" + r.URL.Path
 		req.URL = &url
+		if !analysis {
+			release, ok := a.ordinary.acquire(r.Context())
+			if !ok {
+				graphFailure(r.Context(), id, "ordinary_admission", started, "ordinary_capacity_unavailable")
+				if r.Context().Err() != nil {
+					w.WriteHeader(http.StatusServiceUnavailable)
+				} else {
+					httpapi.Fail(w, r, http.StatusTooManyRequests, "ROUTING_BUSY", "The routing worker is busy. Retry later.")
+				}
+				return
+			}
+			defer release()
+			if a.closed.Load() || r.Context().Err() != nil {
+				unavailable("projection", "context_unavailable")
+				return
+			}
+		}
 		// Let the owner validate once. Retain every byte until successful data
 		// passes the full live proof; an outage must not mask grammar errors.
 		out := &buffer{header: make(http.Header), limit: releasepool.MaxResponseBytes}
@@ -306,7 +333,13 @@ func (a *Adapter) Backend() releasepool.Backend {
 				unavailable("analysis_capabilities", "analysis_context_unavailable")
 				return
 			}
-			if a.checkWithID(r.Context(), id) != nil {
+			var checkError error
+			if analysis {
+				checkError = a.check(r.Context())
+			} else {
+				checkError = a.checkWithID(r.Context(), id)
+			}
+			if checkError != nil {
 				w.WriteHeader(http.StatusServiceUnavailable)
 				return
 			}

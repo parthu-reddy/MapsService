@@ -784,3 +784,5 @@ Local scheduled runs require the Mac and app to remain available, as confirmed
 by official scheduling documentation. Current receipts, source hashes, automation
 configuration, protected manifest/original checks and service checks:
 `evidence/maintenance/low-space-review/20261026T172000Z/report.json`.
+
+**Scoped cleanup continuation, 1 November 2026:** 42 maintenance methods pass after one-pass cache/ancestor lookup and retention-only timestamp protection. Read-only audit34.34s; final filesystem-only cleanup68.64s; first interrupted/refused attempts retained. See implementation record and `evidence/acceptance/supply-chain/20261101T115457.815110Z/cleanup-lookup/`. Existing whole-unit/original acceptance stays unchanged.

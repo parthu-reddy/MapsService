@@ -147,3 +147,45 @@ Source/private/India/device/operator/production and whole-unit acceptance remain
 
 - [x] Review original criteria and existing coverage for P09-T027, P09-T029; retain scoped source/testing fixes and evidence in `evidence/acceptance/next18/20261030T040914.109098Z`.
 - [ ] Complete each original procedure and current required gates; no original checkbox is promoted by this checkpoint.
+
+
+## 3 November2026 — bounded reviewed-corpus supporting implementation
+
+- [x] Separate guarded200–400case intake/native engineering path and safe per-case metrics implemented; exact-current7contract/5legacy/four native source-canary proof at `evidence/acceptance/postal-routing/20261103T002038.928207Z/engineering-review.json`.
+- [ ] P09-T030 actual admitted source/graph,200independently reviewed cases and every original profile/coverage/workload/resource assertion completed. Generated contract data and four source canaries cannot close this row.
+
+
+## 3 November2026 — actual source starter cases prepared by agent
+
+- [x] Eight new actual-source route examples, original-source expectations fixed before native run, all4profiles, reverse/interior source geometry checked; `evidence/acceptance/source-reference-math/20261103T005959.348378Z/route-example-review.json`.
+- [ ] P09-T030 complete200case independently source-reviewed India corpus over every original stratum/legality/coverage/workload requirement with admitted source and full resource evidence. Eight starter examples do not satisfy this original.
+
+
+## Six-stratum source-reference campaign — 3 November 2026
+
+Prepared216distinct short route/profile cases across54original roads in metro,
+rural, mountain, coast, island and border observation windows. Display data
+selected IDs only;333original ways and4633original nodes supplied tags,
+geometry and independent WGS84 expectations before engine execution. Every
+case passed the existing native calculation/way walk; maximum endpoint error
+0.109404mrelative to source coordinates, routep50/p95/p99=1.683/9.934/46.693ms.
+Native peak455696384bytes under512MiB, one CPU/networknone; native2.136s,
+full read-only run31.157s. Owned fixture removed. Source filtering took56.624s
+and peak824016896bytes on the host, distinct from native serving memory.
+
+These are dated-source/default-profile consistency references, not certified
+current road law, source admission, complete India coverage or capacity. All
+cases are short; original long/dense/unreachable workloads, actual source/
+legality/coverage and engine/server queue acceptance remain open. P09-T030
+therefore stays unfinished. The source-only mode cannot become strict reviewed
+acceptance; unchanged legacy16case/shard cap and strict200–400case admitted
+intake stay intact. Nine affected intake guards pass. User examples are not
+required; the agent resource `HumanResponsibility/resources/stratified-source-route-references-2026-11-03.json`
+now points to the exact reference/native review.
+
+First selection had too few80msegments in dense source data. Preserve its code
+and failure. The30mreference selection changes no product requirement; original
+records are now retained before selection so future changes can reuse them.
+ApplicableCP-001/002/005/006/018/033/037/040. Full preflight, source hashes,
+source/native commands/results and failures: `evidence/acceptance/pending-maps/20261103T014753.566120Z`. No long test, graph
+build/import, identity/gateway mutation or new source permission occurred.

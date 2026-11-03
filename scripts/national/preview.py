@@ -156,7 +156,7 @@ def main():
             else:
                 raise ValueError("NATIVE_CATALOG_DEADLINE")
             binary = runtime / "maps-country-preview"
-            call("compile_go_preview",[ROOT/".tools/go/go1.27.2-darwin-arm64/go/bin/go","build","-o",binary,"./cmd/maps-country-preview"])
+            call("compile_go_preview",[ROOT/".tools/go/go1.27.3-darwin-arm64/go/bin/go","build","-o",binary,"./cmd/maps-country-preview"])
             web = runtime / "web"
             call("compile_browser_preview",["node",ROOT/"apps/web/node_modules/vite/bin/vite.js","build","--config","vite.country.config.ts","--outDir",web],cwd=ROOT/"apps/web")
             config = {"preview":{"directory":str(build),"qa_file":str(qa),"qa_sha256":sha(qa),"assets_directory":str(ROOT/".tools/P13/tile-adapter/20261025T004609.421120Z/assets"),"martin_url":f"http://127.0.0.1:{args.port+1}","public_url":state["url"]},"web_directory":str(web)}

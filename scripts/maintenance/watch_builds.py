@@ -32,7 +32,7 @@ def main():
             if destination.is_symlink() or existing.get('Label')!=LABEL or existing.get('ProgramArguments',[None])[0]!=str(binary):raise ValueError('FOREIGN_LAUNCH_AGENT')
         env=dict(os.environ,GOCACHE=str(ROOT/'.tools/go-cache'))
         next_binary=runtime/'maps-build-watch.next'
-        command('compile',[str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go'),'build','-o',str(next_binary),'./cmd/maps-build-watch'],env=env)
+        command('compile',[str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go'),'build','-o',str(next_binary),'./cmd/maps-build-watch'],env=env)
         plist={'Label':LABEL,'ProgramArguments':[str(binary),'--root',str(ROOT),'--python',str(Path(sys.executable).resolve())],'WorkingDirectory':str(ROOT),'RunAtLoad':True,'KeepAlive':True,'ThrottleInterval':30,'ProcessType':'Background','EnvironmentVariables':{'PATH':os.pathsep.join(dict.fromkeys([str(Path(shutil.which('docker') or '/usr/local/bin/docker').parent),str(Path(sys.executable).resolve().parent),'/usr/bin','/bin','/usr/sbin','/sbin']))},'StandardOutPath':str(runtime/'launchd.stdout'),'StandardErrorPath':str(runtime/'launchd.stderr')}
         source=out/(LABEL+'.plist');source.write_bytes(plistlib.dumps(plist))
         if destination.exists():command('stop-previous',['launchctl','bootout',domain,str(destination)],False,timeout=30)

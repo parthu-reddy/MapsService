@@ -166,18 +166,34 @@ def references(root):
     return refs
 
 
-def cache_candidates(root, rel, refs):
+def cache_candidates(root, rel, refs, keep_since=None):
     """Keep proof files and their parents without pinning an entire cache forever."""
     if rel not in CACHES or not allowed(root, rel, set()):
         raise ValueError('Unsafe cache root')
     if rel in refs:
         return []
+    # A descendant of this cache can only be protected by a reference under
+    # the same cache prefix. Filter once, preserving exact slash boundaries.
+    cache_refs = {name for name in refs if name.startswith(rel + '/')}
+    if keep_since is not None:
+        # This only adds protection. Keep recent compiler work and its parents
+        # while retiring older disposable entries under the same fixed allowlist.
+        cache_refs.update(str(p.relative_to(root)) for p in (root / rel).rglob('*')
+                          if not p.is_symlink() and p.is_file() and p.stat().st_mtime >= keep_since)
+    # Index ancestors once: a retained warm compiler cache can contain many
+    # thousands of files. Per-candidate prefix scans would multiply that work.
+    protected_parents = set()
+    for name in cache_refs:
+        parent = Path(name).parent
+        while str(parent) != rel and str(parent) != '.':
+            protected_parents.add(str(parent))
+            parent = parent.parent
     result = []
     def visit(path):
         name = str(path.relative_to(root))
-        if path.is_symlink() or name in refs:
+        if path.is_symlink() or name in cache_refs:
             return
-        children = any(n.startswith(name + '/') for n in refs)
+        children = name in protected_parents
         if not children:
             result.append(path)
         elif path.is_dir():
@@ -303,10 +319,20 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--apply', action='store_true')
     ap.add_argument('--approved-report', type=Path, help='Restrict filesystem cleanup to a reviewed exact path list')
+    ap.add_argument('--keep-cache-since', help='Retain cache files modified at/after this timezone-qualified ISO timestamp and their parents')
     ap.add_argument('--docker', action='store_true', help='Include unreferenced old MapsService disposable Docker resources')
     ap.add_argument('--completed-scratch', action='store_true', help='Include exact-hash exports from successful old hygiene tests')
     ap.add_argument('--min-age-hours', type=float, default=24)
     a = ap.parse_args()
+    keep_since = None
+    if a.keep_cache_since:
+        try:
+            cutoff = dt.datetime.fromisoformat(a.keep_cache_since)
+            if cutoff.tzinfo is None:
+                raise ValueError('timezone_required')
+            keep_since = cutoff.timestamp()
+        except ValueError:
+            ap.error('--keep-cache-since requires a timezone-qualified ISO timestamp')
     if a.min_age_hours < 24:
         ap.error('Docker resource retention is at least 24 hours')
     stamp = dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
@@ -354,10 +380,10 @@ def main():
                 continue
             if rel in CACHES and allowed(ROOT, rel, set()):
                 fresh_refs = references(ROOT)
-                paths = cache_candidates(ROOT, rel, fresh_refs)
+                paths = cache_candidates(ROOT, rel, fresh_refs, keep_since=keep_since)
                 item = dict(path=rel,allocated_bytes=sum(allocated_bytes(q) for q in paths),action='proposed',
                             retained_references=sorted(n for n in fresh_refs if n == rel or n.startswith(rel + '/')),
-                            disposable_entries=len(paths))
+                            disposable_entries=len(paths), keep_cache_since=a.keep_cache_since)
                 # Apply the same mount fence as whole-directory cleanup.
                 if any(Path(m['Source']) == p or Path(m['Source']) in p.parents or p in Path(m['Source']).parents for m in mounts if m.get('Source')):
                     report['skipped'].append(dict(path=rel,reason='Docker mount in existing container'))

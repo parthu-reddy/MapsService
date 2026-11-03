@@ -132,3 +132,13 @@ Record exact code/tool/data/config/workload/release identifiers, actor/context, 
 Follow the applicable milestone recovery and rollback guidance before deployment. Preserve immutable revisions, grants, compatible active releases and failed evidence. Record external limitations instead of inventing successful recovery.
 
 Only after this implementation unit is actually implemented and its required validation is complete, create `mistakes_and_improvements.md` in this folder. Record observed mistakes/near misses, causes, impact, fixes, verification, prevention and evidence. If none occurred, state that honestly after completion. Do not pre-create speculative lessons. Milestone context pages do not get separate lessons files.
+
+
+## 2 November2026 — actual local search acceptance
+
+P11-T001 and P11-T004 passed their complete bounded local originals after separate
+user approval of the exact retained OSM/search use and four frozen functional
+expectations. Source date/coverage, actual candidate/failed-import isolation and
+rendered root/subpath source selection are verified at `evidence/acceptance/local-search-source/20261102T144042.512580Z/local-search-acceptance.json`.
+General source/relevance/India/production and full unit/dependency gates stay open;
+these local originals do not require a national import or1000-query quality waiver.

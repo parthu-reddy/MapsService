@@ -14,12 +14,28 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // Distinct regional contracts: local-only configuration, exact postal contacts,
 // and range-hashed canonical source reads. Existing native parsers retain their
 // own response/path/profile coverage.
 func TestRegionalConfigurationAndSourceIntegrity(t *testing.T) {
+	// Optional source dates come from the pinned manifest. An absent date stays
+	// unknown; neither build time nor a non-UTC/zero timestamp is substituted.
+	date := time.Date(2026, 10, 18, 20, 25, 6, 0, time.UTC)
+	zero := time.Time{}
+	local := date.In(time.FixedZone("offset", 3600))
+	if !validSourceDate(nil) || !validSourceDate(&date) || validSourceDate(&zero) || validSourceDate(&local) {
+		t.Fatal("source date contract")
+	}
+	for _, value := range []*time.Time{nil, &date} {
+		s := server{m: Manifest{SourceEffectiveAt: value}}
+		raw, err := json.Marshal(s.page(nil))
+		if err != nil || value == nil && !strings.Contains(string(raw), `"source_effective_at":null`) || value != nil && !strings.Contains(string(raw), `"source_effective_at":"2026-10-18T20:25:06Z"`) {
+			t.Fatal("pinned source date projection", err)
+		}
+	}
 	for _, raw := range []string{"http://127.0.0.1:8810/", "http://127.0.0.1:8810/maps-service/", "https://owned-preview.trycloudflare.com/", "https://maps.example:443/maps-service/"} {
 		if !ValidPublicURL(raw) {
 			t.Fatalf("configured public origin refused: %s", raw)

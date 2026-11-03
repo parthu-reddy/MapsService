@@ -206,3 +206,37 @@ These observed p95values do not meet33msreference; no frameSLO or unmeasured
 GPU/native-memory acceptance is claimed. No forcedGC, feature removal, changed
 archive or threshold weakening. FullP06-T033remains unfinished. Exactselection,
 source/tool/artifacthashes and all observations: `evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z/viewport-observations.json`.
+
+
+## 2 November 2026 — P06-T033 short viewport procedure completed
+
+P06-T033 is complete within its original measurement/correctness scope using the
+existing actual native Go/PostGIS fixed-principal overlay actors and independent
+MapLibre client. The latest identity-only Java boundary allows this fixture work;
+actor selection is setup, not Java login evidence. Amendment16 moves physical
+hardware variants outside active acceptance. Full P06-W06/OG27 completion and
+its P06-W05 dependency remain open for their other original procedures.
+
+All four root/subpath Chromium desktop/Android-emulated cells pass: eight rapid
+UI pans, exact128mandatoryboundaryreferences, exact actorA/B rendered UUIDs,
+sparse-road recovery, actual cancelled tile requests, queue drained to0, unchanged
+30s/256request/32pending ceilings,10JSheap/DOM+renderer/GPU-processRSS samples,
+and frame/memory distributions. Profiles record10Mbps/2Mbps/80ms/4xCPU from the
+adopted contract. Desktop framep95=66.6/83.3ms misses33msreference; Android
+emulation observes16.7ms. These are measured results, not target/capacity or
+physical-GPU guarantees. No absolute memory SLO is invented.
+
+The independent optional GeoJSON source promotes its full UUID property after
+an observed numeric-ID truncation failure; public diagnostics exclude private
+geometry. Four separate default-public-client regression cells pass, with zero
+private requests/credentials on public map resources. Failed archive guard,
+restricted browser startup and full-ID assertion attempts remain retained.
+Two tiny archives were freshly built after an old tooling hash was refused;
+no historical archive guard was weakened or country archive changed.
+
+Coverage/preflight, commands, input/artifact hashes, all observations and exact
+original review: `evidence/acceptance/viewport-budget/20261102T104614.849820Z/`.
+Applicable pitfalls: CP-001/002/005/006/009/010/012/018/023/033/042. Reused all14
+sharedCI gates only after checking all673recorded input hashes unchanged; fresh
+E2E/standalone compilation and native/browser checks cover changed boundaries.
+No whole-unit lessons file or production readiness claim follows.

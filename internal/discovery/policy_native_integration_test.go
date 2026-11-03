@@ -7,11 +7,15 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
+	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"os"
 	"reflect"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -27,6 +31,55 @@ func testNativePolicy(t *testing.T, ctx context.Context, admin *pgx.Conn, pool *
 			t.Error(e)
 		}
 	}()
+
+	t.Run("CountryHintNeverExpandsProductFootprint", func(t *testing.T) {
+		endpoint := "http://127.0.0.1:8080/search?format=jsonv2&addressdetails=1&countrycodes=in&limit=5&q=Outside+Test+Cafe"
+		req, _ := http.NewRequestWithContext(ctx, "GET", endpoint, nil)
+		response, e := (&http.Client{Timeout: 3 * time.Second}).Do(req)
+		if e != nil {
+			t.Fatal(e)
+		}
+		raw, e := io.ReadAll(io.LimitReader(response.Body, 1<<20))
+		response.Body.Close()
+		if e != nil || response.StatusCode != 200 {
+			t.Fatal("native country hint", e)
+		}
+		var native []struct {
+			ID      int64             `json:"osm_id"`
+			Type    string            `json:"osm_type"`
+			Address map[string]string `json:"address"`
+		}
+		if json.Unmarshal(raw, &native) != nil {
+			t.Fatal("native country JSON")
+		}
+		found := false
+		for _, row := range native {
+			if row.ID == 110 && row.Type == "node" && row.Address["country_code"] == "in" {
+				found = true
+			}
+		}
+		if !found {
+			t.Fatal("native hinted outside fixture absent", string(raw))
+		}
+		// Country membership is an engine hint. The independent service polygon
+		// excludes77.8/13.2 even though the native country's assignment is India.
+		forward := request(t, "/api/v1/search?q=Outside+Test+Cafe", 200, "")
+		if len(forward["features"].([]any)) != 0 {
+			t.Fatal("country admitted outside source")
+		}
+		request(t, "/api/v1/reverse?lon=77.8&lat=13.2", 422, "OUT_OF_COVERAGE")
+		request(t, "/api/v1/features/osm:node:110", 422, "OUT_OF_COVERAGE")
+		request(t, "/api/v1/search?q=Outside+Test+Cafe&countrycodes=in", 400, "MALFORMED_REQUEST")
+		inside := request(t, "/api/v1/features/osm:node:103", 200, "")
+		f := inside["features"].([]any)[0].(map[string]any)
+		if f["name"] != nil || len(f["address"].(map[string]any)) != 0 {
+			t.Fatal("invented missing address")
+		}
+		if !strings.Contains(fmt.Sprint(inside["interpretation"]), "unassessed") {
+			t.Fatal("certainty omitted")
+		}
+		evidence["country_product_disagreement"] = map[string]any{"native_country_hint_response": json.RawMessage(raw), "native_country": "in", "excluded_source_id": "osm:node:110", "outside_point": []float64{77.8, 13.2}, "product_supported_bounds": []float64{77.59, 12.97, 77.62, 12.99}, "forward": forward, "inside_missing_fields": inside, "country_query_override_refused": true}
+	})
 	t.Run("PolicyLanguageFallbackAndStableIdentity", func(t *testing.T) {
 		base := request(t, "/api/v1/features/osm:node:101", 200, "")
 		var variants []any

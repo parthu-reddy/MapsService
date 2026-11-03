@@ -35,7 +35,7 @@ def main():
     md=md.replace('| Application service tests executed | '+str(old_summary['application_service_tests_executed'])+' |','| Application service tests executed | '+str(new_summary['application_service_tests_executed'])+' |')
     coverage_md.write_text(md)
     started=datetime.datetime.now(datetime.timezone.utc).isoformat();commands=[];errors=[]
-    checks=[[sys.executable,'tools/validate_execution.py','--write-report'],['make','contracts-check'],[sys.executable,'phased-plan/tools/validate_plan.py'],[sys.executable,'scripts/dev/repository_guard.py'],['git','diff','--cached','--name-only'],[str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/gofmt'),'-l','cmd','internal']]
+    checks=[[sys.executable,'tools/validate_execution.py','--write-report'],['make','contracts-check'],[sys.executable,'phased-plan/tools/validate_plan.py'],[sys.executable,'scripts/dev/repository_guard.py'],['git','diff','--cached','--name-only'],[str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/gofmt'),'-l','cmd','internal']]
     for i,argv in enumerate(checks):
         at=datetime.datetime.now(datetime.timezone.utc).isoformat()
         try:p=subprocess.run(argv,cwd=ROOT,text=True,capture_output=True,timeout=180);out,err,code=p.stdout,p.stderr,p.returncode

@@ -337,3 +337,13 @@ Source/private/India/device/operator/production and whole-unit acceptance remain
 
 - [x] Approved selected original PIN range index and optional local lookup verified/active: all19,312prior hashes,9runtime source canaries,8rendered cells and live source/office/release checks pass. `evidence/P07/postal-geometry/20261029T111556.295407Z/completion-summary.json`.
 - [ ] Actual national topological quality/adjacency/stable administrative data, source admission and complete P07-T030/whole-unit acceptance remain unfinished.
+
+
+## 2 November 2026 — independent Java map builder repair
+
+- [x] Reproduce whole-feature rejection of a valid boundary representation in the actual pinned native build; retain failing profile4 run.
+- [x] Implement representation-specific validation and versioned per-layer omissions with legacy whole-feature exclusion intact.
+- [x] Verify14nativevariants,9decodedarchives, independent ordered geometry and2actual-archive metadata refusals; retain strict/quota/cancel/split assertions.
+- [x] Verify Go/JS ledger guards and explicit composite sharedCI with74terminalrace-testpackages/20no-default-testpackages; preserve timeout/recorder failures.
+
+Current evidence: `evidence/P04/india-display-repair/20261102T082046.173078Z/native-report.json`, `shared-checks.json`, `archive-negative-checks.json`. The current India archive is not rebuilt. Source admission, national restored-content QA, full original procedures and whole-unit acceptance remain unfinished. Identity/gateway alone retains the other Java owner's boundary under amendment18.

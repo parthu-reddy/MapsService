@@ -40,6 +40,30 @@ class CleanupSafety(unittest.TestCase):
             self.assertEqual(cleanup.cache_candidates(root,'.tools/go-cache',{'.tools/go-cache'}),[])
             with self.assertRaises(ValueError):cleanup.cache_candidates(root,'.tools/npm-cache',set())
             self.assertEqual(keep.read_bytes(),b'proof')
+            # The global proof ledger may be large; unrelated references must
+            # not be rescanned for every file while preserving the same allowlist.
+            class ObservedReferences(set):
+                iterations = 0
+                def __iter__(self):
+                    self.iterations += 1
+                    return super().__iter__()
+            observed = ObservedReferences(refs | {
+                'evidence/retained/' + str(i) + '/proof.json' for i in range(10000)
+            } | {'.tools/go-cache-other/not-this-cache'})
+            self.assertEqual(set(cleanup.cache_candidates(root,'.tools/go-cache',observed)),{spare,other})
+            self.assertEqual(observed.iterations,1)
+
+    def test_cache_cutoff_only_adds_protection_at_inclusive_boundary(self):
+        with tempfile.TemporaryDirectory(dir='/private/tmp') as folder:
+            root=Path(folder);cache=root/'.tools/go-cache';cache.mkdir(parents=True)
+            old=cache/'aa/old';boundary=cache/'aa/new';future=cache/'bb/future'
+            for path,stamp in [(old,99),(boundary,100),(future,101)]:
+                path.parent.mkdir(exist_ok=True);path.write_bytes(b'owned fixture')
+                os.utime(path,(stamp,stamp))
+            self.assertEqual(set(cleanup.cache_candidates(root,'.tools/go-cache',set(),keep_since=100)),{old})
+            self.assertEqual(cleanup.cache_candidates(root,'.tools/go-cache',{str(old.relative_to(root))},keep_since=100),[])
+            self.assertEqual(set(cleanup.cache_candidates(root,'.tools/go-cache',set())),{old.parent,future.parent})
+            self.assertEqual(boundary.read_bytes(),b'owned fixture')
 
     def test_schema_install_requires_both_retained_package_files(self):
         with tempfile.TemporaryDirectory(dir='/private/tmp') as folder:

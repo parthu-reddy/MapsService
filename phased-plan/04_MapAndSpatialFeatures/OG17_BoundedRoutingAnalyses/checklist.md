@@ -31,7 +31,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P12-T018` — Stop ordering limits and unsupported fleet features; execute all variants.
 - [x] `P12-T019` — Advanced feature timeout and per-feature load isolation; execute all variants.
 - [x] `P12-T031` — Traffic and transit remain data-specific future gates; execute all variants.
-- [ ] `P12-T032` — Elevation samples align to requested path geometry; execute all variants.
+- [x] `P12-T032` — Elevation samples align to requested path geometry; execute all variants.
 - [x] `P12-T033` — Elevation units and vertical datum are explicit; execute all variants.
 - [x] `P12-T034` — Elevation void and missing DEM samples remain unknown; execute all variants.
 - [x] `P12-T035` — Elevation sample count and path limits; execute all variants.
@@ -101,3 +101,6 @@ Native aggregate: `evidence/P13/combined-integration-runs/20261026T042849.422181
 - [x] Final proof/source/history integrity for this continuation is recorded in the linked final receipt.
 
 Current native proof: `evidence/P12/analysis-runs/20261027T004203.058267Z/report.json` (19 inventories, 90 prerequisite cases, 141 TLS observations). Actual cancellation proof: `evidence/P12/analysis-cancellation/20261027T004033.382258Z/report.json`. Final receipt: `evidence/P12/analysis-controls-final/20261027T004903.410789Z/report.json`. All original full-scenario/package/unit/source/DEM/device/identity/operator/production gates remain separate.
+
+
+- [x] 2November2026: P12-T032 original bounded local criteria reviewed and accepted; source/production/whole-unit limits remain. See `evidence/planning/next-nine-source/20261102T112700.692927Z/resumed/20261102T130429.659603Z/terrain-runtime-review.json`.

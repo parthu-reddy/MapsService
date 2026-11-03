@@ -1,0 +1,20 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {repairContextCleanup,maplibreAssets} from '../../scripts/dev/maplibre-assets.mjs';
+const path=new URL('../../apps/web/node_modules/maplibre-gl/dist/maplibre-gl.mjs',import.meta.url),original=readFileSync(path,'utf8');
+test('pinned context destroy releases its RTL listener while retaining exactly one existing cleanup flow',()=>{
+ const patched=repairContextCleanup(original,'6.15.0');
+ const start=patched.indexOf('destroy(){TE().off(SE,this._rtlPluginLoaded);'),end=patched.indexOf('};const Wk=',start);
+ assert.ok(start>0&&end>start);
+ const calls=[],listener=()=>{},dispatcher={unregisterMessageHandler:n=>calls.push(n),remove:force=>calls.push(['dispatcher',force])};
+ const Style=Function('TE','SE','return class {'+patched.slice(start,end)+'}')(()=>({off:(name,fn)=>{assert.equal(name,'rtl');assert.equal(fn,listener);calls.push('off');}}),'rtl');
+ const style=new Style();Object.assign(style,{_rtlPluginLoaded:listener,tileManagers:{one:{setEventedParent:v=>assert.equal(v,null),onRemove:()=>calls.push('source')}},_layers:{one:{setEventedParent:v=>assert.equal(v,null),onRemove:()=>calls.push('layer')}},dispatcher,_setInitialValues:()=>calls.push('reset'),setEventedParent:v=>assert.equal(v,null)});
+ style.destroy();assert.deepEqual(calls,['off','source','layer','reset','GG','GI','GDA',['dispatcher',true]]);assert.deepEqual(style._listeners,{});assert.deepEqual(style._oneTimeListeners,{});
+});
+test('version or package drift refuses the compatibility fix and unrelated modules remain unchanged',()=>{
+ for(const [code,version] of [[original,'6.16.0'],[original+'\n','6.15.0'],[repairContextCleanup(original,'6.15.0'),'6.15.0']])assert.throws(()=>repairContextCleanup(code,version),{message:'MAPLIBRE_CONTEXT_CLEANUP_PIN_MISMATCH'});
+ assert.equal(maplibreAssets().transform('unrelated','/other/module.mjs'),null);
+ const result=maplibreAssets().transform(original,path.pathname);assert.equal(result.code,repairContextCleanup(original,'6.15.0'));assert.equal(result.map,null);
+ assert.equal(readFileSync(path,'utf8'),original);
+});

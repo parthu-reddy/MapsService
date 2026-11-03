@@ -23,7 +23,8 @@ def sha(path):
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--base',default='/',choices=['/','/maps-service/']);parser.add_argument('--project',action='append');parser.add_argument('--grep');parser.add_argument('--native-only',action='store_true');parser.add_argument('--private-overlays',action='store_true');parser.add_argument('--editor-grep');parser.add_argument('--archive-report',type=Path);args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--base',default='/',choices=['/','/maps-service/']);parser.add_argument('--project',action='append');parser.add_argument('--grep');parser.add_argument('--native-only',action='store_true');parser.add_argument('--private-overlays',action='store_true');parser.add_argument('--independent-viewport',action='store_true');parser.add_argument('--editor-grep');parser.add_argument('--archive-report',type=Path);args=parser.parse_args()
+    if args.independent_viewport and (not args.private_overlays or args.native_only):raise ValueError('viewport_requires_native_overlays_and_browser')
     with socket.socket() as sock:sock.bind(('127.0.0.1',0));editor_port=sock.getsockname()[1]
     rid = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
     run = ROOT/'evidence/P08/saved-runs'/rid
@@ -38,13 +39,14 @@ def main():
     env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off',
                GOPATH=str(ROOT/'.tools/go-path'), GOCACHE=str(ROOT/'.tools/go-cache'),
                CGO_ENABLED='0', GOOS='linux', GOARCH='arm64', GOMAXPROCS='2', GOFLAGS='-mod=readonly -p=2')
-    go = str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go')
+    go = str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go')
     commands, errors = [], []
     started = client_started = False
     report = dict(run_id=rid, started_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
                   commands=commands, errors=errors, compose_project=project,
                   scope='Fixture-only fixed-principal saved maps transport and rendered product studio using pinned public-map assets and synthetic coverage, native arm64 Go and emulated amd64 PostGIS. Explicit import/repair consent, canonical export, precise edits and draft history. No authenticated private-overlay or product mutation integration, actual India coverage, source admission or production acceptance.',
                   production_ready=False)
+    if args.independent_viewport:report['scope']='Actual native saved-area/PostGIS authority reused for two fixed-principal private overlay actors in an independent MapLibre viewport measurement. Actor selection is fixture setup, not Java login. No identity/gateway, actual India data, rated capacity or production acceptance.'
     results=run/'results';results.mkdir()
     originals = {p:sha(ROOT/p) for p in ['Self-Hosted Maps Server Prompt.md','maps-deep-research-report.md']}
     inputs=[Path(__file__),ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'cmd/maps-db/main.go',ROOT/'cmd/maps-db/main_test.go']
@@ -58,6 +60,7 @@ def main():
     from go_closure import project_inputs
     inputs += project_inputs(ROOT,go,env,['./internal/areas','./cmd/maps-db'],report)
     inputs += [ROOT/'tests/fixtures/areas/preview-metrics.json',ROOT/'tests/fixtures/areas/repair-consent.json',ROOT/'scripts/areageometry/repair_fixture.py',ROOT/'contracts/openapi/area-repair-candidate-v1.json',ROOT/'scripts/areasaved/check-repair-schema.mjs']
+    if args.independent_viewport:inputs += [ROOT/'scripts/independentmaps/probe.py',ROOT/'tests/e2e/serve-independent.mjs',ROOT/'tests/e2e/independent/client.spec.ts',ROOT/'examples/public-map-client/main.ts']
     if args.private_overlays:inputs += [ROOT/'tests/e2e/privateareas.config.ts',*list((ROOT/'tests/e2e/privateareas').glob('*.ts'))]
     inputs_before={str(p.relative_to(ROOT)):sha(p) for p in inputs}
 
@@ -82,7 +85,14 @@ def main():
                         if process.poll() is not None:break
                         time.sleep(.1)
                     if not ready:raise RuntimeError('native editor fixture did not become ready')
-                    if not args.native_only:
+                    if args.independent_viewport:
+                        if not args.private_overlays:raise ValueError('viewport_requires_native_overlay_fixture')
+                        browser=['python3','scripts/independentmaps/probe.py','--private-overlay-url',f'http://127.0.0.1:{editor_port}','--base',args.base,'--grep','bounded viewport']
+                        if args.archive_report:browser+=['--archive-report',str(args.archive_report)]
+                        for project_name in args.project or []:browser+=['--project',project_name]
+                        browser_out,_=call('independent-viewport-browser',browser,timeout=900,host=True)
+                        report['viewport_browser_report']=json.loads(browser_out)['evidence']
+                    elif not args.native_only:
                         if args.editor_grep:
                             editor=['python3','scripts/mapexperience/probe.py','--area-url',f'http://127.0.0.1:{editor_port}','--base',args.base,'--grep',args.editor_grep]
                             if args.archive_report:editor+=['--archive-report',str(args.archive_report)]

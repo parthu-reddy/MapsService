@@ -11,7 +11,7 @@ def main():
  rid=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');out=ROOT/'evidence/P10/native-road-runs'/rid;work=ROOT/'.tools/P10/native-roads'/rid
  out.mkdir(parents=True);work.mkdir(parents=True);results=out/'results';results.mkdir();owned=[];prefix='maps-native-roads-'+secrets.token_hex(5);label='mapsservice.roadnative.run='+rid;network=prefix+'-net'
  env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly -p=2',GOMAXPROCS='2',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
- go=str(ROOT/'.tools/go/go1.27.2-darwin-arm64/go/bin/go');image=json.loads((ROOT/'config/technology/P02-candidates.json').read_text())['images']['valhalla']['platforms']['linux/arm64']
+ go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go');image=json.loads((ROOT/'config/technology/P02-candidates.json').read_text())['images']['valhalla']['platforms']['linux/arm64']
  paths=[Path(__file__),ROOT/'scripts/dev/owned_process.py',ROOT/'go.mod',ROOT/'go.sum',ROOT/'config/technology/P02-candidates.json',ROOT/'tests/fixtures/osm/config.json',ROOT/'experiments/P02/routing/fixtures/network.osm',ROOT/'internal/nativevalhalla/proto-lock.json',ROOT/'internal/nativevalhalla/COPYING']
  paths += [p for f in ['internal','cmd/maps-graph'] for p in (ROOT/f).rglob('*') if p.suffix in {'.go','.sql'}]
  d=dict(status='running',run_id=rid,started_at_utc=dt.datetime.now(dt.timezone.utc).isoformat(),commands=[],errors=[],inputs_sha256={str(p.relative_to(ROOT)):sha(p) for p in paths},engine_image=image,scope='Owned synthetic curved native catalogue, locked protobuf partial/reverse fractions and exact graph/profile bridge. No mounted product, browser selection, source/India/device/production acceptance.',production_ready=False)

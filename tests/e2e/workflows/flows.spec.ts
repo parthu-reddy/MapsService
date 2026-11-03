@@ -1,6 +1,8 @@
 import {test as base,expect,type Page} from '@playwright/test';
 import fs from 'node:fs/promises';
 import {PNG} from 'pngjs';
+import {observeResources,resourceCounts} from '../areas/resources';
+import {execFileSync} from 'node:child_process';
 const url=process.env.MAPS_ASSET_CLIENT!,origin=process.env.MAPS_ASSET_ORIGIN!;
 const test=base.extend<{audit:void}>({audit:[async({page,context,browser},use,info)=>{
  const errors:string[]=[],network:any[]=[],console:any[]=[],pending:Promise<void>[]=[];
@@ -16,6 +18,48 @@ async function select(p:Page){await p.getByLabel('Place, address, PIN or coordin
 async function share(p:Page){await expect(p.getByRole('button',{name:'Create public view link',exact:true})).toBeEnabled();await p.getByRole('button',{name:'Create public view link',exact:true}).click();return p.getByLabel('Public view link',{exact:true}).inputValue();}
 async function purple(p:Page){const png=PNG.sync.read(await p.locator('.map-canvas').screenshot());let n=0;for(let i=0;i<png.data.length;i+=4)if(Math.abs(png.data[i]-161)<4&&Math.abs(png.data[i+1]-63)<4&&Math.abs(png.data[i+2]-130)<4)n++;return n;}
 
+test('long session retains saved route and draft through style remount and native context recovery',async({page,context,browser,browserName},info)=>{
+ test.setTimeout(300000);expect(browserName).toBe('chromium');await observeResources(page);await open(page);
+ const cdp=await context.newCDPSession(page),browserCDP=await browser.newBrowserCDPSession();await cdp.send('HeapProfiler.enable');await cdp.send('Performance.enable');
+ const fixture=await(await context.request.get(new URL('api/fixture-workflow',url).href)).json();
+ await page.getByLabel('Saved route reference',{exact:true}).fill(fixture.route_id);await page.getByRole('button',{name:'Load saved route',exact:true}).click();await expect(page.getByLabel('Saved route identity')).toContainText(fixture.route_id);await expect.poll(()=>purple(page)).toBeGreaterThan(20);
+ await page.getByRole('button',{name:'Open area studio',exact:true}).click();const dialog=page.getByRole('dialog',{name:'Area studio'});
+ await dialog.getByText('Import area',{exact:true}).click();await dialog.getByLabel('Area import JSON',{exact:true}).fill(JSON.stringify({format:'maps-area-v1',crs:'EPSG:4326',document:{name:'Long session retained draft',attributes:{literal:'<script>inert</script>',zero:0},geometry:{type:'Polygon',coordinates:[[[77.6,12.974],[77.606,12.974],[77.606,12.98],[77.6,12.98],[77.6,12.974]]]}}}));
+ await dialog.getByRole('button',{name:'Preview import',exact:true}).click();await dialog.getByRole('button',{name:'Use imported draft',exact:true}).click();await dialog.getByRole('button',{name:'Close area studio',exact:true}).click();
+ const samples:any[]=[],requests:{cycle:number;url:string;method:string}[]=[];let cycle=-1;page.on('request',r=>{if(/\/api\/v1\//.test(r.url()))requests.push({cycle,url:r.url(),method:r.method()});});
+ const snapshot=async()=>{
+  await cdp.send('HeapProfiler.collectGarbage');const {metrics}=await cdp.send('Performance.getMetrics');const heap=metrics.find((m:{name:string})=>m.name==='JSHeapUsedSize')!.value,dom=await cdp.send('Memory.getDOMCounters'),resources=await resourceCounts(page),maps=await page.evaluate(()=>(window as any).__mapsResourceSnapshot?.());
+  const gpuProcesses=(await browserCDP.send('SystemInfo.getProcessInfo')).processInfo.filter((p:{type:string})=>p.type.toLowerCase().includes('gpu'));expect(gpuProcesses.length).toBeGreaterThan(0);
+  const gpuRSS=gpuProcesses.map((p:{id:number})=>{expect(Number.isSafeInteger(p.id)&&p.id>0).toBe(true);const rss=Number(execFileSync('/bin/ps',['-p',String(p.id),'-o','rss='],{encoding:'utf8',timeout:3000}).trim());expect(rss).toBeGreaterThan(0);return {pid:p.id,rss_bytes:rss*1024};});
+  expect(maps).toHaveLength(1);expect(maps[0].role).toBe('workspace');expect(resources.webgl).toBe(1);expect(resources.canvases).toBe(1);return {cycle,heap,dom,...resources,maps,gpu_processes:gpuRSS,gpu_process_rss_bytes:gpuRSS.reduce((n:number,row:{rss_bytes:number})=>n+row.rss_bytes,0)};
+ };
+ const started=Date.now();let complete=false;
+ try{
+  for(cycle=0;cycle<24;cycle++){
+   await page.getByRole('button',{name:'Open area studio',exact:true}).click();await expect(dialog.getByRole('button',{name:'Draw new part',exact:true})).toBeEnabled({timeout:25000});await expect(dialog.getByLabel('Area name',{exact:true})).toHaveValue('Long session retained draft');
+   await page.getByRole('button',{name:'Switch area style',exact:true}).click();await dialog.getByRole('button',{name:'Close area studio',exact:true}).click();
+   const theme=cycle%2===0?'Dark':'Streets';await page.getByRole('button',{name:theme,exact:true}).click();await ready(page,theme);
+   await expect(page.getByLabel('Saved route identity')).toContainText(fixture.route_id);await expect.poll(()=>purple(page)).toBeGreaterThan(20);
+   await page.getByRole('button',{name:'Retry map',exact:true}).click();await ready(page,theme);await expect.poll(()=>purple(page)).toBeGreaterThan(20);
+   if(cycle===5||cycle===13||cycle===21){
+    const loss=await page.locator('.map-canvas canvas').evaluate(canvas=>{const gl=(canvas as HTMLCanvasElement).getContext('webgl2')??(canvas as HTMLCanvasElement).getContext('webgl'),extension=gl?.getExtension('WEBGL_lose_context');if(!extension)return false;extension.loseContext();setTimeout(()=>extension.restoreContext(),1000);return true;});expect(loss).toBe(true);await expect(page.getByRole('status',{name:'Map status'})).toContainText('graphics were interrupted');await ready(page,theme);await expect.poll(()=>purple(page)).toBeGreaterThan(20);
+   }
+   if(cycle>=3&&cycle%4===3)samples.push(await snapshot());
+  }
+  const baseline=samples[0],last=samples.at(-1);expect(samples).toHaveLength(6);
+  for(const row of samples){expect(row.workers).toBe(baseline.workers);expect(row.keydown).toBe(baseline.keydown);expect(row.blobURLs).toBe(baseline.blobURLs);expect(row.maps[0].sources).toBe(baseline.maps[0].sources);expect(row.maps[0].layers).toBe(baseline.maps[0].layers);expect(row.maps[0].listeners).toBeLessThanOrEqual(baseline.maps[0].listeners+4);expect(row.heap).toBeLessThanOrEqual(baseline.heap+12*1024*1024);expect(row.dom.jsEventListeners).toBeLessThanOrEqual(baseline.dom.jsEventListeners+20);expect(row.dom.nodes).toBeLessThanOrEqual(baseline.dom.nodes+100);expect(row.gpu_process_rss_bytes).toBeLessThanOrEqual(baseline.gpu_process_rss_bytes+64*1024*1024);for(const kind of ['Buffer','Texture','Program'] as const)expect(row.gpu[kind]).toBeLessThanOrEqual(baseline.gpu[kind]+8);}
+  // No save was requested: renderer/editor cycling must create no mutation.
+  expect(requests.filter(r=>['POST','PUT','PATCH','DELETE'].includes(r.method)&&!r.url.includes('/area-editor/import'))).toEqual([]);
+  for(let i=0;i<24;i++)expect(requests.filter(r=>r.cycle===i&&r.url.includes('/api/v1/saved-routes/'))).toHaveLength(0);
+  await expect(page.getByLabel('Saved route identity')).toContainText(fixture.route_id);expect(last.maps[0].sources).toBeGreaterThan(1);complete=true;
+ }finally{
+  if(!complete){
+   const detached=await cdp.send('DOM.getDetachedDomNodes');await fs.writeFile(info.outputPath('detached-dom.json'),JSON.stringify(detached,null,2));
+   const chunks:string[]=[];cdp.on('HeapProfiler.addHeapSnapshotChunk',(event:{chunk:string})=>chunks.push(event.chunk));await cdp.send('HeapProfiler.takeHeapSnapshot',{reportProgress:false});await fs.writeFile(info.outputPath('failure.heapsnapshot'),chunks.join(''));
+  }
+  await fs.writeFile(info.outputPath('long-session-resources.json'),JSON.stringify({cycles:24,native_context_losses:3,elapsed_ms:Date.now()-started,samples,requests,budgets:{retained_heap_growth_bytes:12*1024*1024,dom_listener_growth:20,dom_node_growth:100,map_listener_growth:4,gpu_object_growth_per_kind:8,browser_gpu_process_rss_growth_bytes:64*1024*1024},scope:'Actual UI style/editor/map remount and native WebGL context loss; weak observers, Chromium retained heap/DOM/GL object counts and CDP-owned browser GPU-process RSS. No physical VRAM, eight-hour soak or Java identity claim.'},null,2));await cdp.detach();await browserCDP.detach();
+ }
+});
 test('public selection filters and release pins roundtrip through style retry reload and another browser context',async({page,browser})=>{
  await open(page);await select(page);await page.getByLabel('Roads',{exact:true}).uncheck();await page.getByRole('button',{name:'Use as start',exact:true}).click();await expect(page.getByLabel('Stop 1 source',{exact:true})).toContainText('9102');await page.getByRole('button',{name:'Dark',exact:true}).click();await ready(page,'Dark');await expect(page.getByLabel('Selected search detail')).toContainText('9102');await page.reload();await ready(page,'Dark');await expect(page.getByLabel('Selected search detail')).toContainText('9102');await expect(page.getByLabel('Roads',{exact:true})).not.toBeChecked();await expect(page.getByLabel('Stop 1 source',{exact:true})).toHaveText('Manual coordinate');
  const link=await share(page);const q=new URL(link).searchParams;expect(q.get('feature')).toBe('osm:node:9102');expect(q.get('search_release')).toMatch(/^[a-f0-9-]{36}$/);expect(q.get('index')).toMatch(/^sha256:[a-f0-9]{64}$/);expect(link).not.toMatch(/Twin|cookie|token|attributes|geometry|locations|endpoint/);
