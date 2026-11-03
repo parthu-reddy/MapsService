@@ -1,10 +1,13 @@
 package routing
 
 import (
+	"bytes"
 	"encoding/json"
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"mapsservice.local/maps/internal/platform/httpapi"
 )
 
 func TestProfileRequestStrictTypedControls(t *testing.T) {
@@ -22,7 +25,8 @@ func TestProfileRequestStrictTypedControls(t *testing.T) {
 	}
 }
 func TestProfileCapabilitiesFailClosedWithoutCertificate(t *testing.T) {
-	h := ProfileCandidateHandler(nil, nil, nil)
+	var logs bytes.Buffer
+	h := httpapi.NewTelemetry("routing", &logs).Wrap(ProfileCandidateHandler(nil, nil, nil))
 	w := httptest.NewRecorder()
 	r := httptest.NewRequest("GET", "/api/v1/routes/capabilities", nil)
 	h.ServeHTTP(w, r)
@@ -34,6 +38,10 @@ func TestProfileCapabilitiesFailClosedWithoutCertificate(t *testing.T) {
 		if m.Available {
 			t.Fatal("unvalidated mode", m)
 		}
+	}
+	var diagnostic map[string]any
+	if json.Unmarshal([]byte(strings.Split(logs.String(), "\n")[0]), &diagnostic) != nil || diagnostic["operation"] != "routing_profile" || diagnostic["stage"] != "native_readiness" || diagnostic["error_kind"] != "dependency_error" || diagnostic["request_id"] != w.Header().Get("X-Request-ID") {
+		t.Fatal("missing correlated readiness cause", logs.String())
 	}
 }
 

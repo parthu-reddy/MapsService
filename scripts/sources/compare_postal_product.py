@@ -25,6 +25,14 @@ def sha(path):
         return hashlib.file_digest(f, 'sha256').hexdigest()
 
 
+def oriented_de9im(matrix, reverse=False):
+    # I/B/E intersections form a3x3matrix. Swapping the two geometries transposes
+    # it; a symmetric relation name does not make every matrix entry symmetric.
+    if not isinstance(matrix,str) or not re.fullmatch(r'[F012]{9}',matrix):
+        raise ValueError('INVALID_REFERENCE_TOPOLOGY')
+    return ''.join(matrix[col*3+row]for row in range(3)for col in range(3)) if reverse else matrix
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--reference', type=Path, required=True)
@@ -111,10 +119,12 @@ def main():
                       '-v','ON_ERROR_STOP=1','-U','postgres','-f','/qa/queries.sql'], timeout=30)
         rows = [json.loads(line) for line in actual.stdout.splitlines() if line.startswith('{')]
         assert len(rows) == 2*len(cases), 'INCOMPLETE_OBSERVATIONS'
-        for row, case in zip(rows, [c for c in cases for _ in range(2)]):
+        for number,(row, case) in enumerate(zip(rows, [c for c in cases for _ in range(2)])):
             value = row['actual']
             assert value['relation'] == case['relation'], 'PRODUCT_RELATION_MISMATCH'
-            assert value['de9im'] == case['de9im'], 'PRODUCT_TOPOLOGY_MISMATCH'
+            expected_topology=oriented_de9im(case['de9im'],reverse=number%2==1)
+            assert value['de9im'] == expected_topology, 'PRODUCT_TOPOLOGY_MISMATCH'
+            row['reference_de9im']=expected_topology
             error = abs(value['shared_border_m']-case['shared_boundary_m'])
             row['reference_shared_border_m'] = case['shared_boundary_m']
             row['length_error_m'] = error

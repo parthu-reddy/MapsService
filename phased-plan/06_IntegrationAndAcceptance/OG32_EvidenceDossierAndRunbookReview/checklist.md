@@ -45,3 +45,9 @@ Coordinate the linked procedures in validation.md with their primary owners. Do 
 The user-authorized [429-row core coverage audit](../../../docs/testing/acceptance-audit/2026-10-27/summary.md) is complete as preparation. It records exact expected assertions, current source/test locators, scoped proof, gaps and next actions. No original checkbox or full P15 acceptance is promoted; the designated-operator rehearsal and complete passing dossier still require their original prerequisites. See implementation.md for preflight, retained failures and verification.
 
 Current original review: P15-T029 passes its complete four-topic audit. The source/rights/geographic, unsupported routing-control, original performance/rated-capacity, Java and full final dossier obligations identified by that audit remain open. See the current implementation record.
+
+
+## 3 November2026 — current independent procedure checkpoint
+
+- [x] Original criteria/dependencies and prior receipts reviewed for P15-T001, P15-T026; complete provided/agent/user-only/unavailable distinctions retained at `evidence/acceptance/independent-nine/20261103T025055.538024Z/reviews/`.
+- [ ] Complete the unchanged original acceptance for P15-T001, P15-T026; current prerequisites/deferrals remain in `evidence/acceptance/independent-nine/20261103T025055.538024Z/HANDOFF.md`. No pass or whole-unit completion inferred.

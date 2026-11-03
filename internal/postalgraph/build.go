@@ -1,4 +1,4 @@
-// Package postalgraph builds bounded, immutable synthetic postal snapshots.
+// Package postalgraph builds bounded, immutable postal snapshots.
 // Source admission and active release publication are deliberately separate.
 package postalgraph
 
@@ -37,19 +37,20 @@ type Pair struct {
 	DE9IM         string   `json:"de9im"`
 }
 type Report struct {
-	Release         string `json:"release_id"`
-	Boundary        string `json:"boundary_release_id"`
-	Adjacency       string `json:"adjacency_release_id"`
-	Algorithm       string `json:"algorithm_version"`
-	Engine          string `json:"engine_version"`
-	CanonicalSHA256 string `json:"canonical_sha256"`
-	ResultSHA256    string `json:"result_sha256"`
-	Status          string `json:"status"`
-	Codes           int    `json:"codes"`
-	Vertices        int    `json:"vertices"`
-	CandidatePairs  int    `json:"candidate_pairs"`
-	Relationships   []Pair `json:"relationships"`
-	Diagnostics     []Pair `json:"diagnostics"`
+	Release                string `json:"release_id"`
+	Boundary               string `json:"boundary_release_id"`
+	Adjacency              string `json:"adjacency_release_id"`
+	Algorithm              string `json:"algorithm_version"`
+	Engine                 string `json:"engine_version"`
+	CanonicalSHA256        string `json:"canonical_sha256"`
+	ResultSHA256           string `json:"result_sha256"`
+	Status                 string `json:"status"`
+	Codes                  int    `json:"codes"`
+	Vertices               int    `json:"vertices"`
+	CandidatePairs         int    `json:"candidate_pairs"`
+	Relationships          []Pair `json:"relationships"`
+	Diagnostics            []Pair `json:"diagnostics"`
+	SourceAcceptanceSHA256 string `json:"source_acceptance_sha256,omitempty"`
 }
 
 func digest(v []byte) string { h := sha256.Sum256(v); return hex.EncodeToString(h[:]) }
@@ -64,6 +65,20 @@ func budget(codes, vertices, pairs int) error {
 // synthetic snapshot. It never promotes candidates, repairs data or activates
 // a release. A quality rejection is retained atomically without a public graph.
 func Build(parent context.Context, conn *pgx.Conn, release string) (Report, error) {
+	return build(parent, conn, release, nil)
+}
+
+// BuildAccepted uses an operator's explicit, release-bound source decision.
+// It retains the same geometry, transaction, role and resource limits as Build.
+// It does not publish a release or independently authenticate that decision.
+func BuildAccepted(parent context.Context, conn *pgx.Conn, release string, acceptance SourceAcceptance) (Report, error) {
+	if !acceptance.valid(release) {
+		return Report{}, Issue("SOURCE_ACCEPTANCE_INVALID")
+	}
+	return build(parent, conn, release, &acceptance)
+}
+
+func build(parent context.Context, conn *pgx.Conn, release string, acceptance *SourceAcceptance) (Report, error) {
 	r := Report{Release: release, Algorithm: Algorithm, Relationships: []Pair{}, Diagnostics: []Pair{}}
 	if conn == nil || !releaseID.MatchString(release) {
 		return r, Issue("INVALID_ARGUMENT")
@@ -100,7 +115,7 @@ func Build(parent context.Context, conn *pgx.Conn, release string) (Report, erro
 	if err != nil {
 		return r, err
 	}
-	if kind != "synthetic" {
+	if acceptance == nil && kind != "synthetic" || acceptance != nil && kind != "admitted" {
 		return r, Issue("SOURCE_ADMISSION_REQUIRED")
 	}
 	var sourceCount int
@@ -109,6 +124,17 @@ func Build(parent context.Context, conn *pgx.Conn, release string) (Report, erro
 	}
 	if sourceCount != 3 {
 		return r, Issue("SOURCE_METADATA_UNAVAILABLE")
+	}
+	if acceptance != nil {
+		var matches bool
+		if err = tx.QueryRow(ctx, `SELECT count(*)=3 AND bool_and(source_sha256=CASE role WHEN 'boundaries' THEN $2 WHEN 'directory' THEN $3 WHEN 'coverage' THEN $4 END) FROM spatial.postal_sources WHERE release_id=$1`, release, acceptance.BoundarySHA256, acceptance.DirectorySHA256, acceptance.CoverageSHA256).Scan(&matches); err != nil {
+			return r, err
+		}
+		if !matches {
+			return r, Issue("SOURCE_ACCEPTANCE_MISMATCH")
+		}
+		encoded, _ := json.Marshal(acceptance)
+		r.SourceAcceptanceSHA256 = digest(encoded)
 	}
 	if err = tx.QueryRow(ctx, `SELECT count(*),coalesce(sum(public.ST_NPoints(canonical)),0) FROM spatial.postal_boundaries WHERE release_id=$1`, release).Scan(&r.Codes, &r.Vertices); err != nil {
 		return r, err
@@ -131,6 +157,9 @@ func Build(parent context.Context, conn *pgx.Conn, release string) (Report, erro
 	}
 	h := sha256.New()
 	_, _ = fmt.Fprintf(h, "%s\n%s\n%s\n", Algorithm, r.Engine, metadata)
+	if acceptance != nil {
+		_, _ = fmt.Fprintf(h, "accepted-source:%s\n", r.SourceAcceptanceSHA256)
+	}
 	rows, err := tx.Query(ctx, `SELECT postal_code,source_feature_ids,public.ST_AsEWKB(canonical) FROM spatial.postal_boundaries WHERE release_id=$1 ORDER BY postal_code`, release)
 	if err != nil {
 		return r, err

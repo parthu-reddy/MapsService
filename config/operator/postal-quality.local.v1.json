@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "selected-postal-quality-quarantine-v1",
+  "scope": "inactive_local_candidate_only",
+  "action": "quarantine_entire_affected_pin",
+  "source_path": "phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/resources/All_India_pincode_Boundary-19312.geojson",
+  "source_sha256": "fda259ea5e9a44ad992080f9edb9b21d81e4dc64d27a1812436943d956661947",
+  "index": {
+    "path": ".tools/national/postal-geometry/20261029T111556.295407Z/index.json",
+    "sha256": "c23b24c6eb70905ef6b444aac3c72e6ad14713b2063a96ec49c20475c2df7f69"
+  },
+  "quality_review": {
+    "path": "evidence/acceptance/independent-nine/20261103T034933.394320Z/postal-cross-features/report.json",
+    "sha256": "4057bd976ca1ea0186b31d0a1dfa271d47f0323aec7ff3532b08bc0d894bacfe"
+  },
+  "overlaps": {
+    "path": "evidence/acceptance/independent-nine/20261103T034933.394320Z/postal-cross-features/overlaps.json",
+    "sha256": "729c0b014096e3789dbf0d25ad8e4d04edbf0e5c726adba611084ee3103dc7b1"
+  },
+  "quarantined_codes": [
+    "509129",
+    "584133",
+    "584140",
+    "786182",
+    "792120",
+    "792130"
+  ],
+  "geometry_repair": false,
+  "source_admitted": false,
+  "coverage_complete": false,
+  "production_ready": false,
+  "reason": "Confirmed interior overlaps: exclude every whole affected PIN in an inactive candidate; preserve all originals, directory identities and raw defect evidence. No snapping, repair or fabricated neighbour/completeness claims."
+}

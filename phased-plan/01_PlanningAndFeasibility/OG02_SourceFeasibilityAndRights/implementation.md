@@ -453,3 +453,123 @@ origin confirmation, duplicate upload or user-authored route/geometry example is
 required now. Reconciliation: `evidence/acceptance/source-reference-math/20261103T005959.348378Z/prior-confirmation-reconciliation.json`.
 General source/production admission remains a separate agent validation/reviewer
 gate; no upstream right or official-byte authentication is invented.
+
+
+## 3 November2026 — full selected-source validity and cross-feature review
+
+The previous session stopped after sample/reference component checks although
+full-source validity was still agent-owned and ready. Completed the distinct
+read-only indexed review:19312/19312valid original polygons;56901intersecting
+pairs;5smallinterioroverlappairs across6codes. All five witnesses are strictly
+inside both original decimal polygons under an independent exact rational test.
+ReferenceWGS84areas4.26–5.24m²; pairwise areas are not disjoint physical totals.
+PeakRSS176750592bytes; fullquality4.505s. No geometry/index/source repair or
+regeneration, held input parse, import, publication or admission occurred.
+
+All10actualproductSQLdirections correctly returnOVERLAP_DEFECT/zerodefaultshared
+border. Initial comparison failed because its reverse expectation incorrectly
+reused the forwardDE9IMmatrix. Swapping geometries transposes the matrix; the
+corrected strict full-matrix/class/length comparison passes. First failure and
+source bytes retained.14existing/extended postal-math/quality methods pass.
+Native fixture was1CPU/256MiB/networknone/readonlysource and removed.
+
+Preflight, inputs, commands, exact checks and scope:`evidence/acceptance/independent-nine/20261103T034933.394320Z/preflight.json`,
+`cross-feature-preflight.json`, `product-overlap-preflight.json` and
+`source-quality-review.json`. CP-001/002/006/007/009/018/023/031/033/037apply.
+Reuse the selected90MBoriginal/index; no duplicate source dataset was parsed.
+
+Whole-source canonical quality needs explicit treatment of509129/584133/584140/
+786182/792120/792130. The original five-stratum source sample pairs are not
+affected, so these defects are not a blanket blocker for independent regional
+variants. Exact official source/terms/effective-date applicability and an admitted
+postal/adjacency release remain separate P07-T030requirements. Origin/version/
+metadata/math are provided; no repeat confirmation/upload/example request.
+No original closed:405/507scoped,66/168delivery,38Maps remain. Whole-unit and
+completion-only lessons remain pending.
+
+Current review-only source metadata now reuses the provided exactKaggleversion1receipt, assigns the verified distributor identity/resource and retains the original content-addressed object/acquisition time. FullCC0text was fetched from its official plain-text link after the HTML request was unavailable; this supplies text only, not upstream applicability. Current authority/permission assessments and quality artifact are bound to exact source/licence hashes; canonical admission remains refused for specific real unknowns. No oldmanifest/source/productionstatechanged. One helper mixed relative and absolute proof paths and failed before manifest update; corrected normalization and retained first failure are in `evidence/acceptance/independent-nine/20261103T034933.394320Z/assessment-first-failure.json`.
+
+
+## 3 November 2026 — user-supplied mirror research reviewed
+
+The user reported the official source unavailable during maintenance and supplied
+Bharatlas/Kaggle as interim metadata references. Review of these two pages is
+now authorised; this does not resume unrelated external searches or downloads.
+Retained page snapshots and extracted publisher metadata: `evidence/acceptance/postal-mirror-review/20261103T103044.585134Z/report.json`.
+
+Bharatlas labels 19,312 polygons as data.gov.in/GODL-India, with a May2025 source
+period and mirror retrieval2026-05-21. It names `yashveeeeeeer/india-geodata` as
+publisher, links the government homepage rather than an exact resource, and
+lists GeoJSON90,323,643bytes. Retained Kaggleversion1is90,323,809bytes with
+SHA256fda259ea5e9a44ad992080f9edb9b21d81e4dc64d27a1812436943d956661947.
+The166byte declared-size difference rules out assuming identical current files
+from count/name alone. No new dataset was downloaded, parsed or selected.
+Prior Kaggle exact-version receipt is reused; its CC0label remains separate from
+the new mirror GODLlabel. Mirror dates are recorded as claims, not invented
+source-effective timestamps. The page also describes Voronoi approximations;
+this attributed limitation is retained without claiming independent survey proof.
+
+This advances corroborating provenance/format/licence metadata. It does not yet
+establish exact government-byte/version/terms applicability or admit a source.
+The six-PIN inactive quality candidate, original file/index/release and prior
+mathematical/native results remain unchanged. No repeat source confirmation,
+upload or user-authored examples are required. An optional scoped request to
+inspect the named publisher provenance is pending; no third-site research was
+performed without a reply. ApplicableCP-002/006/007/018/023/033/037. Existing
+coverage is reused; no new code/test/native run is needed for metadata records.
+Original accounting remains405/507scoped,66/168delivery,38Maps remaining,delta0.
+
+
+## 3 November2026 — bounded publisher provenance follow-up finished
+
+The user authorised the necessary follow-up with a strict ten-minute ceiling.
+Started10:33:06UTC,deadline10:43:06UTC; research stopped early. Inspected pinned
+repositorycommite4d776828a8fc08ef1204f5ba8f4c5ca53077eda,postalREADME/metadata,
+releaseAPIassetchecksums,postal catalogue and repositoryOGLnote. No dataset
+payload was downloaded, no source reparse/native rerun or release/admission.
+
+The source chain still does not provide the exact governmentresource/version/
+checksum or an independently verifiable transformation tying the retained raw
+KaggleGeoJSONto that original. Bharatlas saysGODL-India; publisherREADMElabels
+releasefilesCC0; postal-groupmetadata/catalogue saysCC0/CC-BY4. The repository
+OGLnote explicitly applies toPMGSYroads,not postal boundaries. Generic2024group
+metadata does not establish the mirror'sMay2025claim or exact source-effective
+date. TransformedParquet/PMTiles/GeoJSONL7zchecksums are provided but are not
+checksums of the retainedrawGeoJSON. Findings are recorded without assuming
+that differing byte lengths mean differing geometry or that any label is illegal.
+
+**Why originalP07-T030cannot complete:** admitted actual officialsource is an
+explicit originalprecondition; these records corroborate the product but do not
+establish exact upstream admission. Originaladmittedpostal/adjacencyrelease
+acceptance also remains. Exact missing evidence is a dataset-specific preserved
+or authoritativegovernmentpublication/metadata record binding product/version to
+the retainedbytes or documenting a verifiabletransformation, and its applicable
+licence/effective-date basis. ExistingmetadataPDF,Kagglebyteproof,quality and
+mathematicalresults remain provided within their actual scopes.
+
+Evidence:`evidence/acceptance/postal-mirror-review/20261103T103044.585134Z/report.json` and `evidence/acceptance/postal-mirror-review/20261103T103044.585134Z/HANDOFF.md`. The earlier pending optional
+publisher question is resolved by the authorised bounded review. No new question,
+repeateddatarequest,backgroundsearch or another retry is due. Research is now
+stopped pending user direction. Originaldelta0;405/507scoped,66/168delivery,
+38Mapsremaining. P13timing remains deferred; identity/gateway untouched.
+
+
+## 3 November 2026 — postal source follow-up closed by user decision
+
+Reviewed the supplied research document and named ramSeraph release entry. The
+entry directly linksDatagov_Pincode_Boundaries.geojsonl.7zto the government
+catalogue andGODL, separately from legacyPincodeBoundaries. Exact asset metadata
+and documentSHA256are retained at `evidence/acceptance/postal-user-decision/20261103T104010.663346Z/review.json`. No dataset download or
+source reparse. The document's embedded repair/snap/buffer/KNN/reimplementation
+suggestions were not executed; existing exact topology/quality behavior remains.
+
+The user explicitly directs assuming the selected source valid and closing this
+follow-up without repeating it. Decision:`phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/resources/postal-source-validity-decision-2026-11-03.json`. This supersedes earlier
+current source-validity/authority follow-up blockers for the accepted postal
+baseline. Treat it as a user decision,not a fabricated independent authentication
+result. No further input/research/download on this issue; do not mention it in
+later user updates unless explicitly requested. Continue only remaining actual
+postal product/release/acceptance assertions. Historical receipts/source bytes,
+selected index and active releases remain unchanged. CP-001/002/006/007/018/037.
+No new tests are needed for an input decision; existing source math/quality and
+native evidence are reused. No original procedure relabelled as a passed run.

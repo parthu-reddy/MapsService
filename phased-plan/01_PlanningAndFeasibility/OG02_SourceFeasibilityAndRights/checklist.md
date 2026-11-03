@@ -130,3 +130,30 @@ geography/publication obligations are reviewed and every unresolved source/right
 quality/operator requirement visibly blocks production. General gates, parent work
 packages/dependencies and whole units remain unfinished; no political map runtime
 integration, redistribution or commercial permission is inferred.
+
+
+## 3 November2026 — actual full-source geometric review
+
+- [x] Full19312featurevalidity and56901intersectingpair review;5tinyoverlaps independently confirmed without repair. See `evidence/acceptance/independent-nine/20261103T034933.394320Z/source-quality-review.json`.
+- [x] Corrected reverse-topology expectation;14postalmethods/10actualproductdirections pass; retained first failure and owned cleanup.
+- [ ] Whole-source canonical quality/quarantine treatment, actual official applicability/date/terms and admitted postal/adjacency release remain; no missing-user-confirmation claim.
+
+
+## User-supplied mirror references — 3 November2026
+
+- [x] Bharatlas/Kaggle metadata inspected; original distributor byte receipt reused; no dataset redownload.
+- [x]19,312count/GODLmirror assertion and different declared GeoJSON size recorded separately from KaggleCC0and exactversion1bytes.
+- [ ] Exact upstream government-version/byte/terms applicability and original source admission remain unverified.
+
+Evidence:`evidence/acceptance/postal-mirror-review/20261103T103044.585134Z/report.json`. User report of maintenance is retained as reported, not independently checked. No repeated input request is due. Publisher-provenance inspection is optional and pending the scoped response.
+
+
+- [x] User-authorised publisher-provenance follow-up completed inside10min; research stopped, pending-question wording above superseded.
+- [ ] Original official-source admission/release acceptance remains unresolved for the exact reasons in `evidence/acceptance/postal-mirror-review/20261103T103044.585134Z/report.json`. No repeat upload/download or unchanged research is due.
+
+
+## Current accepted postal baseline — 3 November2026
+
+- [x] Supplieddocument andramSeraphDatagovreference reviewed; exactcopy/hash retained.
+- [x] Postal source-validity follow-up closed under the explicituserdecision in `phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/resources/postal-source-validity-decision-2026-11-03.json`. This supersedes historical missing-input wording; do not repeat it in user updates or re-request/research it.
+- [ ] Remaining actual postal product/release/acceptance assertions continue using the accepted existing source. Source-original/topology/active-release behavior unchanged.

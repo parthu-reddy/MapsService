@@ -76,6 +76,18 @@ from prevention that still depends on following the instructions.
 
 ## CP-001: Isolate the boundary being tested
 
+
+**Cancellation-aware fixture notification,OG07,3November2026:** the bounded
+preflight test hung during cleanup because `blockedInitialRegistry` sent to a full
+notification channel before observing cancellation. An8secondfocusedtimeout
+retained the exact blocked goroutine; no product starvation cause is inferred.
+Select on request cancellation while sending the fixture notification. The
+original256pending/twoactive/promptoverflow/finalfence/zero-leak assertions stay
+intact; three targeted race repetitions and the full affected race package pass.
+Historical test bytes and dependent canonical metadata are preserved at
+`evidence/acceptance/pending-maps/20261103T014753.566120Z/historical-source-binding.json`. Do not
+repeat whole shared runs for a hanging test before taking a short timeout stack.
+
 **Actual search last-good identity, OG15, 2 November2026:** preserve `native-and-browser/http-13.json`: a named bank branch disappears from one broad50-result cutoff although prior calls included it. Do not equate unspecified broad ranking with index mutation. Freeze typed-ID responses, native database/source/index identity and exact source geometry for invariance; keep all three named/point canaries as separate explicit source-centred native queries. Retain broad observations without manufacturing relevance judgments.
 
 
@@ -302,6 +314,24 @@ injected response.
 
 ## CP-002: Use independent test expectations
 
+**3November2026 — reverse topology matrices:** real source overlap comparisons
+exposed a reference-checker assumption that a symmetric relation name made its
+fullDE9IMmatrix symmetric. Reversing geometries transposes all nine entries.
+Keep the complete matrix assertion and authored asymmetric/involution controls;
+never change the product result or drop matrix checks to satisfy the fixture.
+14postal methods and10actual defect directions pass after the correction; first
+failure retained at`evidence/acceptance/independent-nine/20261103T034933.394320Z/overlap-product/report.json`.
+
+
+**3November2026 — source-route interiors:** way-ID/distance/endpoint agreement
+did not check the candidate's interior geometry. Extend the existing source QA
+with pinned original directed intervals and bounded every-vertex/segment and
+backtrack checks; require finite observed metrics for every native child row.
+Authored detours/reversals/nonfinite inputs fail; all216actual short cases pass
+within0.110m of source, without inferring legality/admission/national coverage.
+Evidence and test-first failures: `evidence/acceptance/independent-nine/20261103T031832.046807Z/source-interior-review.json`.
+
+
 **Decimal reference precision, OG11, 3 November2026:** the first new postal
 reference helper imposed a12decimal-place grid budget. Ordinary IEEE arithmetic
 in a tiny hole fixture produced1.7999999999999998 and was incorrectly refused.
@@ -476,6 +506,18 @@ does not establish authenticated product mounting or operator deployment.
 
 ## CP-005: Keep source snapshots inert
 
+
+**Local Go evidence boundary,3November2026:** a retained historical discovery
+snapshot still contained active `.go` files under `evidence/P11/policy-baseline`.
+Root Go commands traversed the growing evidence tree and discovered that obsolete
+package. Preserve all historical bytes and add the local `evidence/go.mod` module
+boundary; root `go list ./...` then exactly matches93active source packages in
+0.527s. New source snapshots still require inert `.snapshot` suffixes. Retain
+both120sregression timeouts and reuse only complete exact-current package passes;
+never count partial methods or an obsolete copied package as current product
+coverage. See `evidence/acceptance/pending-maps/20261103T014753.566120Z/go-package-selection.json` and the selective shared
+verification receipts. No production source/module dependency was changed.
+
 **Before-copy recurrence, OG28, 1 November 2026:** the route-profile preflight
 created an inert source copy but also left a raw Go test under `before/internal`.
 The shared integration compile gate discovered it as a package and failed.
@@ -500,6 +542,13 @@ Recursive Go checks exposed this occurrence. There is no dedicated automatic
 repository-wide rule enforcing snapshot suffixes; the naming rule requires care.
 
 ## CP-006: Separate current inputs from historical artifacts
+
+**3November2026 — preservation candidate recurrence:** including every owner
+Markdownfileinthetouchedsetreportedfivefalsecanonicaloverlapswithunchanged
+plans. Derive changed files from exact before/current hashes before checking
+canonical references; do not rebind old proofs for an untouched file. The guard
+failed before mutation. Receipt: `evidence/acceptance/independent-nine/20261103T034933.394320Z/preservation-first-failure.json`.
+
 
 **Native copy permissions, OG07, 2 November 2026:** copying the exact graph into an owned Linux volume matched all 12 SHA-256 values, yet the actual non-root reader refused the inherited owner-only files before load. Retain `evidence/P13/release-composition-runs/20261102T014537.754641Z/`. Normalise only the owned copy to files0444/directories0555 and keep both consumer mounts read-only. The next native run validated the copy; source bytes/modes were unchanged. Byte equality does not establish runtime readability.
 
@@ -991,6 +1040,9 @@ responsibility/checklist change**, then validate; the first failure and correcte
 checks are retained in `evidence/planning/next-nine-source/20261102T112700.692927Z/`.
 
 ## CP-008: Measure tooling within its real deadline
+
+**Measurement-threshold provenance, OG07, 3 November 2026:** the250msgenerator dispatch guard was an agent-selected default; no formula/calibration or direct user selection established that exact number. Record its origin and distinguish invalid offered-load measurement from an observed product failure. At205RPS it spans51.25arrivalintervals. Do not imply it is a response-time SLO or independently justified solely because it was frozen. Preserve failed runs; assess changes prospectively without retroactively converting failures. Current guard remains unchanged. `evidence/acceptance/p13-timing-diagnosis/20261103T072921.385101Z/` retains the controls.
+
 
 **Final-stall observation, OG07,2November2026:** the controlled350ms recorder stall correctly failed the250ms scheduling gate, but its immediate histogram snapshot had not yet sampled that stall. Preserve `correlated-diagnostics-node.stdout` and first source snapshots in the rated-build-isolation checkpoint. Drain the histogram for20ms after measured traffic, excluding that drain from workload duration/latency. This exposed the existing single final timer occasionally ending below its declared1second window; preserve `correlated-diagnostics-node-retry.stdout` and use the monotonic clock until the full duration elapses. Do not weaken duration or latency assertions. All8Linuxgenerator checks pass in `correlated-diagnostics-node-monotonic-retry.stdout`; the two first failures remain distinct.
 
@@ -1945,6 +1997,18 @@ process termination or allow callbacks to ignore their context indefinitely.
 
 ## CP-018: Review existing coverage and runtime before expanding tests
 
+**Stop unproductive diagnosis, OG07, 3 November 2026:** multiple controls and full retries isolated a generator dispatch failure but did not identify its root cause or close the original. The user rejected prolonged investigation without a confirmed issue. Before another experiment, state the hypothesis, discriminating observation, bounded cost and stop condition. Stop when the result cannot justify a concrete next change; retain unknowns and move independent ready work. A normal-pacing improvement is not a fix when full acceptance still fails. Revert an expensive experimental scheduler with no established complete benefit. See `evidence/acceptance/p13-timing-diagnosis/20261103T072921.385101Z/`.
+
+
+**3November2026 — repeated audit inventories:** inlining the same canonical
+raw-artifact arrays across405scenario rows produced a108,811,211byte generated
+audit. Replace repeated arrays with exact receipt/JSON-pointer locators, entry
+counts and inventory commitments; keep every original artifact/path check.
+The corrected6,365,241byte inventory still traverses507core scenarios,37requirements
+and52features; no raw/source/canonical/failure evidence is removed. This is
+output normalization, not a measured runtime speedup or acceptance promotion.
+Receipt: `evidence/acceptance/independent-nine/20261103T025055.538024Z/audit-compaction.json`.
+
 **Imported test-class discovery, OG14, 3 November2026:** the first reviewed-route
 test module directly imported the existing SourceIntakeTests class as a helper.
 Unittest discovery collected its18methods as well as the6intended new methods;
@@ -2716,6 +2780,8 @@ The unchanged native assertions remain mandatory in the final separate rerun.
 
 **Owned export identities, OG07,2November2026:** all-capability-dropped root cannot chown an owned volume or traverse a UID501-only results directory. Retain the first seed/readback failures. Give CAP_CHOWN only to the no-network seed; use the same unprivileged UID/GID for generator and export readers. The actual seed/write/readback/cleanup smoke and four corruption/unsafe-path/size/unexported-retirement faults pass. Verify Linux/host SHA and byte offsets before removing disposable exports; preserve an unexported failed volume for recovery. A setup retry mistakenly launched before its prerequisite smoke was inspected was explicitly cancelled; inspect every result before dependent mutation.
 
+**Calibration UID recurrence, OG07, 3 November 2026:** copying an older diagnostic command reused the image default UID against the current mapped-UID results directory. Retain the EACCES setup failure; use the canonical generator's UID/GID command, including diagnostic helpers. Do not infer transport or timing results from setup failure. Corrected controls then reproduced real scheduling failures and remain failed; see `evidence/acceptance/p13-timing-diagnosis/20261103T072921.385101Z/`.
+
 
 **Cache lookup recurrence, OG04, 1 November 2026:** a full proof-prefix scan per cache directory kept an idle audit running421.77s. Filter exact cache-prefix references once and index protected ancestors once, including warm-cache timestamp protection. Extend existing reference/symlink and old/equal/new boundary checks;42maintenance methods pass. Retain interrupted102.86sapply and concurrent-installer refusal; final68.64sfilesystem-only apply preserves newcompiler cache/failedSBOM/partialDBs and all services. Evidence:`evidence/acceptance/supply-chain/20261101T115457.815110Z/cleanup-lookup/`.
 
@@ -2905,6 +2971,26 @@ source-review correction; no unobserved production failure is asserted. Current
 native/browser/shared evidence is named by the final ready-35 session receipt.
 
 ## CP-037: Separate prerequisite readiness from remaining work
+
+**Stale implementation notes,3November2026:** three current private-overlay rows
+still said 'not started' although their owning OG10 record and current adapter
+show implemented isolated native/browser behavior. Correct the current projection
+from the owning code/receipts; preserve frozen history and original private
+acceptance. Missing actual Java principal/product mounting is an integration
+gap, not permission to rebuild the existing adapter or repeat passing suites.
+Evidence: `evidence/acceptance/pending-procedure-resumption/20261103T054837.329526Z/implementation-note-correction.json`. The38remaining
+procedures are acceptance outcomes, not38dependency-readycodingtasks.
+
+**3November2026 — unready nine selection:** the agent selected all nine without
+direct identity calls even though four long runs were explicitly deferred and
+final dossier/operator procedures had indirect identity completion dependencies.
+It then stopped at supporting QA/audit checks. This did not deliver the requested
+originals. Before committing to a delivery, distinguish executable original
+criteria from independent preparation, prove actual blockers and complete ready
+agent work. Full19312polygon/56901pair review found5concrete source overlaps;
+no new original acceptance was invented. Corrected selection and exact evidence:
+`evidence/acceptance/independent-nine/20261103T034933.394320Z/selection-correction.json`.
+
 
 **Provided source versus agent verification, OG02/OG11/OG14, 3 November2026:**
 the user had already provided the postal download origin, exact distributor
@@ -3332,3 +3418,60 @@ the mandatory E2E typecheck and an inherited synthetic-source diagnostic label.
 Keep source-mode discriminators distinct from per-pixel values, and describe the
 actual mounted source in diagnostics. Original failures/prior passes remain; the
 correctly labelled affected matrix was refreshed without weakening assertions.
+
+
+### 3 November 2026 — source-reference recurrences (CP-001/002/008/018/023/033/037)
+
+A CAS file named `original` needs explicit PBF format; extension guessing fails.
+Native parser queue bounds do not bound retained-node cardinality: broad node
+extraction exceeded 1 GiB; narrow the already retained original way selection and
+keep the same cap. Geographical extrema may be disconnected source corridors;
+select independently connected source components before deriving a long witness.
+Closed directed ways have arbitrary origins: preserve forward origin wrapping
+while retaining reverse-motion refusal, tested separately. Per-reference Python
+callbacks timed out on all-way incidence; bounded streaming packed/unpacked PBF
+references reused the existing protobuf definitions and completed all30,101,478ways.
+A source window is not a no-path oracle unless every escaping component is
+excluded, including connections through non-roads. Negative native references
+require positive source-aligned controls at both endpoints. Engine154/distance
+refusal is not disconnected442: select a nearer independently proven component
+pair for the unexecuted profile, without changing engine limits or rerunning
+passed profiles. Retain exact first failures and byte-identical positive native
+responses for valid offline source supplementation. Do not repeat completed
+source work because the original admission gate is still open. Evidence and
+current tests: `evidence/acceptance/source-agent-work/20261103T090439.174268Z/CURRENT-RUN.json`.
+
+
+**CP-002/007/037 mirror provenance recurrence,3November2026:** a matching
+19,312count,descriptivefilename and genericgovernmenthomepage do not identify
+exact officialbytes. Different declaredrawfilelengths166bytesapart do not prove
+differentgeometry either. Preserve both mirrorlicence assertions separately;
+repositoryOGLtext explicitly aboutPMGSYcannot approvepostaluse. Pin community
+releaseassetdigests only to those transformedassets. Bound research by the user's
+10minuteceiling,retain the exact unknown and stop once the provenance chain
+provides no governmentresource/version/checksum. Reuse supplied metadata and
+exactdistributorbyteproof; do not ask for them again. Evidence:`evidence/acceptance/postal-mirror-review/20261103T103044.585134Z/report.json`.
+
+
+**CP-037 user-assumption closure,3November2026:** when the user explicitly
+accepts the selected postal source as valid and closes follow-up, preserve that
+authority in the currentdecision record and remove it from active blocker/
+question queues. Do not turn a user assumption into a fabricated independent
+verification,or let historical missing-input notes reopen the closed discussion.
+Retain document instructions as research only; do not execute unsolicited
+geometryrepair/snap/buffer/KNN or replace product contracts. Decision:`phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/resources/postal-source-validity-decision-2026-11-03.json`.
+
+
+**CP-001/002/018 postal source acceptance recurrence,3November2026:** strict
+source-preservation tests must account for the documented canonicalPolygon-to-
+MultiPolygon wrapper,then retain ST_OrderingEquals on all original coordinates.
+The first newsource test failed only that expectedtype; original8syntheticgroups
+passed. Preserve failedparent,exact executed source and the corrected selective
+newsubtest. A reused case dict already containsleft/right: overwrite namedkeys
+aftercopy instead of passing duplicate keyword arguments to the recorder.
+Complete neighbour claims require all full-source envelopecontact candidates
+for each target; arbitrary selectedpairs are insufficient. Mark surrounding
+context/unknowncodes incomplete. Geometry sequencehash mismatch can be only
+ring/component order: check normalized exact coordinates at zerotolerance and
+geographic equality before claiming changed area. Evidence:`evidence/P07/india-postal-acceptance/20261103T105226.014165Z/original-assertions.json`
+and `archive-comparison-summary.json`.

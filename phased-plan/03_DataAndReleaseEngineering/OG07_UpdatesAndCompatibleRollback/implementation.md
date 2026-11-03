@@ -3130,3 +3130,96 @@ New30second controlledHTTPcalibration of the unchanged pinned Linux generator co
 One fresh original attempt was justified by this new diagnostic evidence, fixed latent guard and observed empty running-container set. Readiness6150/6150passes, map/routep95=7.816/28.395ms. Baseline stops365.222s at sequence74779:362.498ms dispatchlag>250ms,74761correctanswers plus18cancelledresponses and1unsentoffer. No candidate build was reached; no actual source/Java/production acceptance follows. Raw log/response/resource populations and failed parent remain retained. Rootcauseunknown: no writerfailure/OOM; selected slow-operation logs and the later465.830mseventloop maximum do not identify DB/host/GC cause. Original rates,durations,deadlines,latency,correctness,resource and20percentinterference criteria stay unchanged.
 
 Applicable prevention: CP-001/006/009/018/023/033. Receipt and setup/runtime failures stay distinct. Actual totals stay396/507scopedpasses,57/168deliverycomplete,47Mapsremaining,acceptancedelta0. No whole-unit completion or completion-only lessons file. Exact checkpoint: `evidence/acceptance/non-java-nine/20261102T072249.346252Z/CURRENT-RUN.json`.
+
+
+## Shared regression fixture cancellation fix — 3 November 2026
+
+The shared regression exposed a test-only deadlock: blockedInitialRegistry wrote
+its notification to a full channel before observing request cancellation. The
+8-second focused stack identifies the exact send; no production resource/queue
+limit changed. The notification now selects on cancellation. Three targeted
+race repetitions and the full releasepool race package pass, retaining every
+original saturation/final-fence/cancellation assertion. First shared timeouts
+and the diagnostic stack remain separate from corrected execution. Historical
+proofs retain exact old fixture bytes; canonical bindings changed metadata only.
+Evidence: `evidence/acceptance/pending-maps/20261103T014753.566120Z/preflight-hang.stdout`,
+`preflight-fixed.stdout`, `releasepool-current.stdout`,
+`historical-source-binding.json` and `shared-complete/report.json`.
+Applicable CP-001/005/006/018/033/037. No rated-load acceptance or capacity claim;
+long validation stays deferred and no Java identity/gateway change occurred.
+
+
+## 3 November2026 — independent nine prerequisite review
+
+Original targets: P13-T011. No original closed;405/507scoped,66/168delivery,38Maps remain. User explicitly selected Preserve the final-validation order on3November2026. No full load/stress/soak/capacity retry launched. Supplied4CPU/24GB/200GB and adopted workload remain provided and unrated; no funded budget or production-size fit invented.
+
+Evidence: `evidence/acceptance/independent-nine/20261103T025055.538024Z/HANDOFF.md`, per-original `reviews/`, `requirement-feature-audit.json`, `publisher-recheck.json` and `user-order-decision.json`. Before-record snapshots retain exact previous bytes. CP-001/002/006/007/009/018/023/033/037 apply. Coverage review reuses existing source/native/browser/contract suites; no new test or repeated heavy fixture is justified for this record-only work. Current short checks are in `final-checks.json`. IdentityService/ApiGateway/shared-auth code/config/services, source uploads, active releases and original procedures remain unchanged. Whole-unit acceptance and completion-only lessons remain pending.
+
+
+## 3 November 2026 — authorised final validation and storage continuation
+
+Applicable CP-001/006/009/018/023/033/037. User subsequently authorised the seven independent originals, superseding the earlier long-validation deferral. First startup failure is retained. Safe native/coverage readiness diagnostics extend existing privacy/correlation checks; four affected Go race packages pass. After verified external archival, a manual original retry passed startup/readiness (6,150 operations) but baseline stopped at 139.820 seconds: one unsent generator offer was 302.937 ms late (>250 ms), cancelling 12 pending responses. No candidate build was reached. Writer failure/OOM were not observed; scheduling cause remains unproven. Original policy/assertions unchanged, preexisting resources preserved, owned fixtures cleaned, no automatic retry. Counts remain 405/507 scoped, 66/168 delivery, 38 Maps originals open. See `evidence/acceptance/independent-final/20261103T061658.799916Z/retry-result.json`. Storage organization/restore completed separately; use the archive catalogue before repeating evidence work. No whole-unit completion or completion-only lessons file.
+
+
+## 3 November 2026 — control isolates the scheduling failure
+
+CP-001/006/009/018/023/033/037. Before further native acceptance, reused the
+existing controlled HTTP responder and exact pinned generator for a bounded
+180-second diagnostic with numeric GC observations. The first setup copied an
+old command with the wrong image UID; corrected to the canonical mapped UID/GID
+and retained the setup error. The control stopped at 89.212 seconds on 481.907 ms
+generator lateness, without Maps or PostgreSQL. GC maximum 12.789 ms and writer
+maximum 9.760 ms do not explain that pause. A diagnostic node:http prototype
+also failed (393.565 ms at 20.338 seconds); it is not adopted or presented as an
+improvement. Canonical generator/product/policy inputs remain unchanged. The
+Mac showed active memory compression/swapping; paired host/idle-guest timer
+observation is the next bounded diagnostic. User was asked only to close unused
+apps themselves for a quiet window; no other application was stopped. Results
+and exact commands: `evidence/acceptance/p13-timing-diagnosis/20261103T072921.385101Z/`.
+No original closure or full-run retry follows from either failed control.
+
+
+## 3 November 2026 — monotonic polling scheduler verification
+
+CP-001/002/006/008/009/018/023/033/037. User closed unused apps; memory pressure
+improved and unchanged control passed36,900requests/180s, but full native
+readiness still failed at324.051mslate. No unchanged retry is justified. A
+diagnostic HTTP-client substitution failed and was rejected. The dedicated
+generator now polls its monotonic next due time with setImmediate, yielding
+for response I/O while staying runnable on the existing1CPU. It never advances
+offers, changes rates/250msguard/2sdeadline/512pending, or hides failures. CPU
+usage rises towards its existing cap; serving/build quotas remain separate.
+The180spollingcontrol passes36,900/36,900, zero failures/unsent, all25actors;
+maxeventloop127.730ms. All5mixedpublic and4openarrival existing Linux checks
+pass, including deliberately injected350msstall, writer failures, corruption,
+saturation, subdeadline stalls, timeout and cancellation. No new test added;
+existing cases cover the changed scheduler. Test-report finalizer used a missing
+filename after the5passedchecks; actual load.test.mjs selection corrected and
+only4omittedchecks rerun. Raw error/cleanup retained.469historicalmanifests
+reviewed;0requiredrebinding. Full current original validation is required next
+(~35–40minutes, heavyconcurrency1); no component result closes the original.
+
+Threshold provenance:250mswas an agent-selected engineering measurement guard
+under workload delegation; no documented numerical calibration or direct user
+selection was found.205RPS means4.878msarrival spacing and250msspans51.25offers.
+A guard breach invalidates rated-load proof; it alone is not a Maps functional
+failure. User was told this explicitly. The guard is unchanged for this attempt.
+Evidence: `evidence/acceptance/p13-timing-diagnosis/20261103T072921.385101Z/`.
+
+
+## 3 November 2026 — timeboxed diagnosis ends without a confirmed fix
+
+The polling full original failed baseline after194.490s:2362.772mslateoffer,
+39,385correctdispatchedresponses, no prior failedresponse; candidate not reached.
+IndependentPGobservergap1.294s overlaps the failure, but does not identify cause.
+Polling generator recorded1.271saggregateCPUthrottling and no memory-limit/OOM
+event; no causal attribution established. User explicitly rejected prolonged
+unknown-cause investigations. No more unchanged full retries/controls. The
+polling change is reverted to exact prior bytes because it consumed nearly1CPU
+and did not establish complete original acceptance. Its executed source,9checks,
+control and failedoriginalremainretained; those checks are historical scoped
+proof. No original closes:405/507scoped,66/168delivery,38Mapsremain. Next attempt
+requires a concrete supported change or suitable demonstrably different measured
+environment and a written stop condition. No threshold increase or product-failure
+claim from invalid generator load. Final bounded idle multiCPU timer result will
+be retained; it is not permission for further indefinite diagnosis.

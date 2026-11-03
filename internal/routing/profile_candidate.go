@@ -132,24 +132,32 @@ func ProfileCandidateHandler(pool *routinggraph.Pool, coverage *Coverage, profil
 		}
 	}
 	ready := func(ctx context.Context) bool {
+		started := time.Now()
 		if pool == nil || coverage == nil || profiles == nil || profiles.Graph() != coverage.graph {
+			httpapi.DependencyFailure(ctx, httpapi.RoutingProfileGraph, started, errors.New("profile_configuration_unavailable"))
 			return false
 		}
 		lease, e := pool.Pin(profiles.Graph())
 		if e != nil {
+			httpapi.DependencyFailure(ctx, httpapi.RoutingProfileGraph, started, e)
 			return false
 		}
 		_, e = lease.Check(ctx)
 		if e != nil {
+			httpapi.DependencyFailure(ctx, httpapi.RoutingProfileGraph, started, e)
 			return false
 		}
 		tx, e := coverageTx(ctx, coverage.db)
 		if e != nil {
+			httpapi.DependencyFailure(ctx, httpapi.RoutingProfileCoverage, started, e)
 			return false
 		}
 		defer rollbackCoverage(tx)
 		var valid bool
 		e = tx.QueryRow(ctx, `SELECT public.ST_IsValid(public.ST_GeomFromEWKB($1))`, coverage.ewkb).Scan(&valid)
+		if e != nil || !valid {
+			httpapi.DependencyFailure(ctx, httpapi.RoutingProfileCoverage, started, e)
+		}
 		return e == nil && valid
 	}
 	mux.HandleFunc("/api/v1/routes/capabilities", func(w http.ResponseWriter, r *http.Request) {

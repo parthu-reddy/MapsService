@@ -76,3 +76,9 @@ Coordinate the linked procedures in validation.md with their primary owners. Do 
 
 
 Current original-18 reconciliation: P15-T018, P15-T019 and XC-T009 now pass their complete declared local procedures. Two exact-inventory rendered Chromium cases verify graph/search/both outages and actual restart/readiness recovery. Actual current PMTiles corruption prevents compiled readiness without changing publication; a separately stored prior compatible set restores useful native services and rendered directions while all 55 user-table hashes survive. XC-T009 reuses the actual three-app/DB/domain/client proof only after exact current Linux arm64 owning binary equality; all 56 user-table hashes survive the acknowledged-write rollback and real database restart. Deployed, Java, source and production gates remain separate. See [implementation record](implementation.md) and the exact current summary above. Batch remains unfinished; five original passes are recorded once.
+
+
+## 3 November2026 — current independent procedure checkpoint
+
+- [x] Original criteria/dependencies and prior receipts reviewed for P15-T020; complete provided/agent/user-only/unavailable distinctions retained at `evidence/acceptance/independent-nine/20261103T025055.538024Z/reviews/`.
+- [ ] Complete the unchanged original acceptance for P15-T020; current prerequisites/deferrals remain in `evidence/acceptance/independent-nine/20261103T025055.538024Z/HANDOFF.md`. No pass or whole-unit completion inferred.

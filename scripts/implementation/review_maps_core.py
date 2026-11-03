@@ -71,10 +71,24 @@ class Files:
     def __init__(self, root):
         self.root = root.resolve()
         self.cache = {}
+        self.archive = None
 
     def path(self, name):
         path = (self.root / name).resolve()
         path.relative_to(self.root)
+        if not path.is_file() and Path(name).parts and Path(name).parts[0] == 'evidence':
+            # Only explicitly catalogued evidence may live on the user's
+            # registered external archive. Arbitrary symlinks still fail the
+            # confinement check above; callers verify original SHA-256 values.
+            if self.archive is None:
+                import importlib.util
+                spec = importlib.util.spec_from_file_location('maps_evidence_archive', Path(__file__).resolve().parents[1] / 'maintenance/evidence_archive.py')
+                module = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(module)
+                self.archive = module.Catalogue(self.root)
+            archived = self.archive.resolve(name)
+            if archived is not None:
+                return archived
         if not path.is_file():
             raise ValueError("Missing file: " + str(name))
         return path

@@ -1018,3 +1018,108 @@ records are now retained before selection so future changes can reuse them.
 ApplicableCP-001/002/005/006/018/033/037/040. Full preflight, source hashes,
 source/native commands/results and failures: `evidence/acceptance/pending-maps/20261103T014753.566120Z`. No long test, graph
 build/import, identity/gateway mutation or new source permission occurred.
+
+
+## 3 November2026 — independent nine prerequisite review
+
+Original targets: P09-T030. No original closed;405/507scoped,66/168delivery,38Maps remain. Reuse216short source-reference requests on54roads/sixwindows/fourprofiles. Full admitted-source/legality/coverage and long/dense/unreachable/engine-queue acceptance remain. No user-authored examples requested and no unchanged native run repeated.
+
+Evidence: `evidence/acceptance/independent-nine/20261103T025055.538024Z/HANDOFF.md`, per-original `reviews/`, `requirement-feature-audit.json`, `publisher-recheck.json` and `user-order-decision.json`. Before-record snapshots retain exact previous bytes. CP-001/002/006/007/009/018/023/033/037 apply. Coverage review reuses existing source/native/browser/contract suites; no new test or repeated heavy fixture is justified for this record-only work. Current short checks are in `final-checks.json`. IdentityService/ApiGateway/shared-auth code/config/services, source uploads, active releases and original procedures remain unchanged. Whole-unit acceptance and completion-only lessons remain pending.
+
+
+## 3 November2026 — complete source-segment geometry verification
+
+Review of the existing reviewed-route/native code found that same-way IDs, total
+length and correct endpoints did not check an interior excursion or reversal.
+Extended the existing source-reference loader/client and test class rather than
+adding a service, duplicate corpus or fixture. Source segments/node IDs/fractions
+are now pinned before native execution. Full decoded geometry, directed progress
+and endpoints use a fixed2mshort-interval projection tolerance; every child row
+must include finite bounded source metrics before the parent accepts it. New
+failures retain safe operation/stage/run/case/elapsed/error classification only.
+
+Test-first missing-hook failures are retained, followed by12passing reviewed-route
+and5legacy methods. Distinct negative controls cover a same-way interior detour,
+backtrack, interval escape, moved endpoint, nonfinite/boolean/malformed geometry,
+unpinned/changed source references and omitted/invalid child metrics. Two actual
+216case native runs pass; the first preceded the parent metrics requirement and
+remains separate. Final worst source/endpoint displacement is 0.109403505m;
+backtrack 0.053190794m; native peak456900608bytes
+under512MiB/1CPU/networknone. Owned fixtures are removed. Exact first-run source
+was recovered only after byte-for-byte SHA256agreement with its recorded input.
+
+Preflight/coverage/reuse and full commands: `evidence/acceptance/independent-nine/20261103T031832.046807Z/preflight.json`,
+`native-final-command.json`, `source-interior-review.json` and `shared-reuse.json`.
+All675inputs/26artifacts of the retained14shared gates remain exact-current;
+unchanged Go/browser/shared suites were not rerun. Existing source records and
+graph are reused, with no country PBF reparse/build. CP-001/002/005/006/018/023/028/030/033/037apply.
+
+Original P09-T030 remains unfinished for source admission, independent full
+legality/coverage, long/dense/unreachable workloads, engine/server queue and
+original resource acceptance. Long validation stays deferred by the user's
+current reply. No original closed;405/507scoped,66/168delivery,38Maps remain.
+No identity/gateway, release, source admission or production change; whole unit
+and completion-only lessons remain pending.
+
+
+## 3 November 2026 — long, dense and unreachable source checks completed
+
+Added 24 passing dated-source consistency checks: eight long (63–67 km), eight
+source-dense Delhi cases and eight independently unreachable cases. All four
+profiles are represented. Reuse the unchanged 216 short source-interior checks;
+these 240 engineering cases are not a promoted admitted/legal corpus.
+
+Long positive references come from independent source connectivity witnesses.
+Dense cases require at least ten observed original ways and three degree-three
+junctions within 500 m. Every native edge and whole connecting segment is checked
+against unchanged original geometry within 2 m, with directed-way progress,
+trace continuity and bounded geographic endpoints. An original pedestrian
+crossing exposed a missing reviewed class: footway/pedestrian/steps are now allowed
+only for the declared pedestrian default, retaining explicit denial/conditional
+refusal. General paths and motor access are not inferred. Closed-way forward
+wrapping is distinguished from an actual reversal; its initial failure is retained.
+
+The source-complete negative review inspected 261,587,745 original nodes and all
+30,101,478 ways, overapproximating connectivity in both directions even for
+non-roads. Any component with a way leaving the review window is excluded.
+Five closed road components were found in 31.08 s at 79,872,000 bytes peak RSS.
+No cut-window or incomplete-graph absence was called unreachable. Both native
+endpoints first pass a local original-segment route/way/geometry control, with
+1 m search/radius and minimum reachability zero. Only HTTP400/integer engine442
+passes as disconnected. Car/truck mainland checks passed; initial bicycle/walking
+requests hit engine154 (recorded distance guards: 500 km/250 km), not no-route.
+The closest independently disconnected components are 20.47 km apart; four
+selective cycling/walking checks pass there. Their original failures remain.
+
+Original source lookups for missing native-observed road IDs add source records
+only; native output never supplies expected source geometry/access/connectivity.
+Frozen requests are unchanged. Positive long/dense responses were revalidated
+without another native run only after exact requests, graph/build/policy, native
+observer code and raw-response hashes matched. Native fixtures ran serially,
+1 CPU/512 MiB/read-only/network none; all owned fixtures were removed. Host is
+Mac16,12, 16 GiB RAM, ten logical CPUs. Long route p50/p95/p99:
+9.375/222.740/222.740 ms; dense: 1.209/804.754/804.754 ms. These are observations,
+not a performance objective or national capacity pass. Native peaks are about
+135 MiB long and 233 MiB dense. Client queue is zero; engine queue is unknown.
+
+Coverage review reused existing helpers/classifiers and extended the corridor
+suite for access/direction, independent witnesses, barriers/restrictions, complete
+geometry, immutable observation reuse, closed-way wrap, density and conservative
+negative references/endpoint controls (eight methods). Six postal-policy and
+three actual tiny-PBF source methods pass; the standalone source scanner passes
+five Go methods under race checking and vet. No new application/Java/browser
+source changed in this source task; unchanged 216 cases and browser/full CI were
+not repeated. This is not a fresh full14gate proof. Source scans were capped at
+90 s/1 GiB observed RSS and native runs at 180 s. Broad node extraction exceeded
+memory; bounded regional selection passed without raising limits. Per-reference
+Python incidence timed out; streaming packed PBF references in the standalone
+Go source tool completed full-way review. All first failures remain retained.
+
+Exact commands, input/artifact hashes, snapshots, reuse and scope:
+`evidence/acceptance/source-agent-work/20261103T090439.174268Z/CURRENT-RUN.json`, `COMMANDS.md`, and `HANDOFF.md`.
+CP-001/002/006/008/009/018/023/028/030/033/037/040 apply.
+P09-T030 remains unfinished for actual source/graph admission, independent full
+current legality/coverage and original engine-queue/resource acceptance. No
+source admission, build/import, serving release or identity/gateway change.
+P13-T011 remains deferred as MAPS-VAL-001; no controls/retries or limit change.
+Whole-unit acceptance and completion-only lessons remain pending.

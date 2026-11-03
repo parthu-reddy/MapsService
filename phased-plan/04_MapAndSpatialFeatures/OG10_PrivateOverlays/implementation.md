@@ -49,3 +49,15 @@ both archives retain exact hash/size/mtime. Public seam/link procedures close
 only their declared fixture scope. Full P06-W05/original private scenarios remain
 open. Shared CI20261028T061436.152528Z passes13gates. No Java/runtime mounting,
 native retirement, source/DEM, staging/deployed or production claim.
+
+
+## Current remaining-work note correction — 3 November 2026
+
+Read owner plan/checklist/current source and original procedures. CP-006/018/037
+apply. The current38rowprojection incorrectly retained pre-implementation notes
+for P06-T027/T028/T029. Maps adapter implementation and the retained isolated
+proof above already exist; no equivalent code or test was rerun. Correct only
+the current projection and keep the immutable history. Actual agreed Java
+principal/session transport, normal protected product mounting and complete
+postal/filter/private composition remain required; original statuses unchanged.
+Exact correction: `evidence/acceptance/pending-procedure-resumption/20261103T054837.329526Z/implementation-note-correction.json`.

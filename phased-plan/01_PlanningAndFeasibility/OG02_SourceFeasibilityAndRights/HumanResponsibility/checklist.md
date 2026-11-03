@@ -1,5 +1,29 @@
 # OG02 — Human input and resource receipt checklist
 
+## Current provision and ownership — reconciled 3 November 2026
+
+This block supersedes missing-input wording in the dated notes below. Those
+notes retain their historical context; they must not trigger repeated questions.
+
+- Postal origin, exact distributor version/bytes, official dataset metadata and
+  separate office directory are **provided**. Upstream exact-source applicability,
+  terms/effective-date/quality admission remains **agent verification**.
+- The exact bounded DEM, local OSM/search, four search expectations and internal
+  political/operator decisions are **provided** within their recorded scope.
+- Six mathematical postal pairs and12product-calculation directions are
+  **agent-prepared and verified**.216short routing source cases on54roads across
+  six windows/four profiles are **agent-prepared and verified**. User-authored
+  neighbour answers or routing examples are not requested.
+- Remaining postal release/admission and routing legality/coverage/full workload
+  acceptance are **agent work**. Actual identity/gateway integration and long
+  validation retain their separately recorded dependencies/deferrals.
+- **No immediate user input required.** Before any later question, follow
+  AGENTS.md, CP-037 and docs/development/INPUT-DECISIONS.md; reuse exact prior
+  decisions and identify only the unresolved user-only decision/access, if any.
+
+Current evidence: `evidence/acceptance/pending-maps/20261103T014753.566120Z/CURRENT-RUN.json` and `reference-review.json`.
+
+
 The agent maintains this checklist. `[x]` means **provided**, `[ ]` means
 **not provided or incomplete**. Receipt, source verification and production
 admission are separate. See [human-responsibility.md](human-responsibility.md).
@@ -224,7 +248,7 @@ Acquisition/verification: `evidence/acceptance/source-rights/20261102T233645.795
 
 - [x] Official exact original products and full primary terms acquired; CAS byte identity and source-intake gates checked.
 - [x] CRS/version/scale/source-epoch limitations and distinct service/completeness/reachability roles documented.
-- [ ] Exact internal-reference/source-role and operator blocked-launch decision received. Concrete proposal ready; awaiting direct reply.
+- [x] Exact bounded internal-reference/source-role and operator blocked-launch decision received on3November2026; see the exact recorded approval below. General publication/production admission remains separate.
 - [ ] Commercial/publication/general political source admission and quality resolved; internal review does not close these gates.
 
 
@@ -251,3 +275,32 @@ Current receipt: `evidence/acceptance/source-reference-math/20261103T005959.3483
 agent mathematical postal comparisons and a few agent-created routing examples;
 those are now prepared/verified in the owning OG11/OG14 resources. Existing DEM,
 OSM/search and political/operator bounded approvals remain valid and unchanged.
+
+
+## 3 November2026 — agent review provision reconciled
+
+- [x] Full19,312polygonvalidity/56,901pair review,5exactoverlapwitnesses,14postalmethodsand10actualproductdirectionsprovidedbytheagent: `evidence/acceptance/independent-nine/20261103T034933.394320Z/source-quality-review.json`.
+- [x] Current review-only manifest retains already confirmed distributor origin/version/bytes and fullCC0text; authority/permission assessments are complete as reviews, without positive official admission: `evidence/acceptance/independent-nine/20261103T034933.394320Z/source-metadata-reconciliation.json`.
+- [ ] Actual official upstream byte/version/terms/effective-date applicability and admitted postal/adjacency release remain unresolved; source_effective_at is unknown, not replaced by a catalogue/download date. Six affected codes need explicit whole-source quality treatment; independent unaffected regional cases are not automatically blocked by those defects.
+
+No immediate repeated source confirmation, duplicate upload, licence-text upload or user-authored neighbour list is requested.
+
+
+## User-supplied mirror references — 3 November2026
+
+- [x] Bharatlas/Kaggle metadata inspected; original distributor byte receipt reused; no dataset redownload.
+- [x]19,312count/GODLmirror assertion and different declared GeoJSON size recorded separately from KaggleCC0and exactversion1bytes.
+- [ ] Exact upstream government-version/byte/terms applicability and original source admission remain unverified.
+
+Evidence:`evidence/acceptance/postal-mirror-review/20261103T103044.585134Z/report.json`. User report of maintenance is retained as reported, not independently checked. No repeated input request is due. Publisher-provenance inspection is optional and pending the scoped response.
+
+
+- [x] User-authorised publisher-provenance follow-up completed inside10min; research stopped, pending-question wording above superseded.
+- [ ] Original official-source admission/release acceptance remains unresolved for the exact reasons in `evidence/acceptance/postal-mirror-review/20261103T103044.585134Z/report.json`. No repeat upload/download or unchanged research is due.
+
+
+## Current accepted postal baseline — 3 November2026
+
+- [x] Supplieddocument andramSeraphDatagovreference reviewed; exactcopy/hash retained.
+- [x] Postal source-validity follow-up closed under the explicituserdecision in `phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/resources/postal-source-validity-decision-2026-11-03.json`. This supersedes historical missing-input wording; do not repeat it in user updates or re-request/research it.
+- [ ] Remaining actual postal product/release/acceptance assertions continue using the accepted existing source. Source-original/topology/active-release behavior unchanged.

@@ -1,3 +1,14 @@
+## User-directed deferral — 3 November 2026
+
+- [x] Record unresolved P13-T011 timing issue asMAPS-VAL-001 with exact failures, rejected experiments and restored generator bytes.
+- [ ] Revisit after other Maps procedure work; complete the full original before marking passed. No more active timing investigation now.
+
+## Latest independent validation — 3 November 2026
+
+- [x] User authorised independent final validation; native startup and 6,150 readiness operations pass on the current diagnostic implementation.
+- [x] Verified archival/lookup/restore is available; retain all first failures and cleanup receipts.
+- [ ] P13-T011 remains open: baseline generator dispatch lag 302.937 ms exceeds 250 ms after 139.820 seconds; build/exhaustion/recovery not reached. Cause investigation must precede another unchanged full retry. Exact checkpoint: `evidence/acceptance/independent-final/20261103T061658.799916Z/HANDOFF.md`.
+
 ## Correlated debugging verification — 2 November 2026
 
 - [x] Trusted request correlation and fixed bounded slow/failure phase records; no raw SQL/geometry/credentials/exception text.
@@ -519,3 +530,9 @@ Current original-18 reconciliation: Shared current object/outage/index-recovery 
 - [x] Reproduce and correct the builder CPU5/CPU3 post-inspection mismatch; actual command/guard regression and43foundationchecks pass. See `evidence/acceptance/non-java-nine/20261102T072249.346252Z/controller-checks.json` and `foundation-checks.json` in that directory.
 
 P13-T011 is still unfinished: fresh readiness passed, the1800sbaseline failed after365.222s on362.498mslateoffer. No build/exhaustion/recovery pass is claimed. Further long runs are explicitly deferred by the user under amendment17. Java owner integration and combined acceptance remain at the end. Existing unchecked original rows and unit status stay unchanged.
+
+
+## 3 November2026 — current independent procedure checkpoint
+
+- [x] Original criteria/dependencies and prior receipts reviewed for P13-T011; complete provided/agent/user-only/unavailable distinctions retained at `evidence/acceptance/independent-nine/20261103T025055.538024Z/reviews/`.
+- [ ] Complete the unchanged original acceptance for P13-T011; current prerequisites/deferrals remain in `evidence/acceptance/independent-nine/20261103T025055.538024Z/HANDOFF.md`. No pass or whole-unit completion inferred.

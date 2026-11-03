@@ -1,0 +1,64 @@
+# Evidence storage and retrieval
+
+The user requested external archival, removal of unwanted disposable data and
+clear organization on3November2026. This preserves proof bytes and results;
+no historical test is rerun or accepted again because its files were moved.
+
+## Locations
+
+- Active workspace: `/Users/parthureddy/Documents/MapsService.nosync`.
+- Registered external volume: `/Volumes/Parthu`, HFS+, UUID
+  `721A2766-2199-3234-8998-980CDEA21479`.
+- Archive: `/Volumes/Parthu/MapsService-Archives/MapsService.nosync`.
+- Local searchable catalogue: `.tools/evidence-archive/index.sqlite`.
+- External catalogue: `index.sqlite` and append-only `catalogue.jsonl` in the
+  archive. `ARCHIVE-IDENTITY.json` binds this project to this archive.
+
+Inside the archive, `evidence/` retains the original phase/category/run/file
+layout. `objects/` stores checksummed content once; named evidence files are
+hard links to it, so the directory structure does not duplicate payload storage.
+Small local reports, current canonical manifests, recent runs, active runtime
+inputs and selected prerequisite runs remain on the SSD. Original source uploads
+and active .tools datasets/builds are outside the evidence transfer plan.
+
+Phase guide: P01sources; P03foundation; P04ingestion/builds; P06map/assets;
+P07postal; P08areas; P09routing; P10metadata; P11search; P12workflows/terrain;
+P13release/recovery; P14performance; P15security/acceptance. `acceptance/` holds
+cross-phase campaigns and `maintenance/` holds storage/cleanup receipts.
+
+## Reuse before rerunning
+
+1. Check the owning receipt and the local catalogue before declaring evidence
+   missing or asking for it again. Connect the registered drive when needed.
+2. The shared canonical byte verifier resolves registered archived evidence and
+   still checks the original SHA-256. Arbitrary outside paths and symlinks are
+   refused; unknown/missing/corrupt archives never become passing evidence.
+3. Open a named archived file directly from the external evidence tree for
+   inspection. If an older native tool needs its exact workspace path, restore
+   that file explicitly, then reuse its original receipt where inputs match.
+
+```sh
+python3 scripts/maintenance/evidence_archive.py status
+python3 scripts/maintenance/evidence_archive.py restore 'evidence/P13/category/RUN/file'
+```
+
+Restore verifies SHA-256, mode/timestamps and saved extended metadata; a different
+existing local file is preserved. It refuses an operation that would exhaust
+the SSD. Do not restore the whole archive or rerun an old campaign just to read
+one file. No credentials, accounts or network lookup are needed.
+
+## Integrity and cleanup
+
+The reviewed transfer plan pins every source device/inode/size/time fingerprint.
+Source hashes, verified external objects, durable external journal and committed
+local index all precede SSD removal. Changed source, corruption, archive/path
+collision or a wrong/disconnected archive refuses the operation. External
+objects and existing evidence are never overwritten to force a match.
+
+The user also requested deletion of unwanted data. Use the existing cleanup and
+build-retirement allowlists at an idle boundary; preserve active/pinned data,
+original uploads and retained failures. Raw evidence is archived, not casually
+deleted. Keep each audit/apply/transfer receipt.
+
+Current transfer plan, tests, exact source snapshots and receipts:
+`evidence/maintenance/external-archive/20261103T063300.309386Z/`.

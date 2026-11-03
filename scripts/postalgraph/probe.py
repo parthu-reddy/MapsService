@@ -2,6 +2,8 @@
 """Bounded synthetic postal graph builder against isolated native PostGIS."""
 from pathlib import Path
 import datetime
+import argparse
+import shutil
 import hashlib
 import io
 import json
@@ -17,6 +19,8 @@ from owned_process import install_cancellation,run as owned_run
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 
 def main():
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument("--india-reference",type=Path);parser.add_argument("--accepted-only",action="store_true");options=parser.parse_args()
+    if options.accepted_only and not options.india_reference:parser.error("--accepted-only requires --india-reference")
     install_cancellation()
     stamp=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
     run=ROOT/'evidence/P07/graph-runs'/stamp
@@ -37,6 +41,16 @@ def main():
         paths += [p for p in (ROOT/d).rglob('*') if p.suffix in {'.go','.sql'}]
     paths += [ROOT/'experiments/P02/topology/fixtures.json',ROOT/'experiments/P02/topology/requirements-oracle.lock']
     report['inputs_sha256']={str(p.relative_to(ROOT)):sha(p) for p in paths}
+    if options.india_reference:
+        reference=options.india_reference.resolve();proof=json.loads((reference/'report.json').read_text())
+        if proof['status']!='passed' or any(sha(ROOT/name)!=expected for name,expected in proof['inputs_sha256'].items()):raise ValueError('source reference identity changed')
+        for name in ['india.json','acceptance.json']:
+            if sha(reference/name)!=proof['artifacts_sha256'][name]:raise ValueError('source reference changed')
+            shutil.copyfile(reference/name,fixtures/name)
+        report['india_reference']={'path':str(reference.relative_to(ROOT)),'sha256':sha(reference/'report.json')}
+        report['scope']='Actual bounded user-accepted India postal source release/adjacency builder and Go HTTP handler against fullsource-envelope neighbour candidates for10targets, with original synthetic topology/independent metric controls. No national coverage, active release switch, Java or production acceptance.'
+        paths += [reference/'report.json',reference/'india.json',reference/'acceptance.json']
+        report['inputs_sha256']={str(p.relative_to(ROOT)):sha(p) for p in paths}
     sources={p:sha(ROOT/p) for p in ['Self-Hosted Maps Server Prompt.md','maps-deep-research-report.md']}
     started=client_started=False
     def call(name,args,required=True,timeout=120,custom_env=None):
@@ -82,10 +96,13 @@ def main():
         report['database_image_pin']=pins['postgis'];report['worker_image_pin']=image
         client_started=True
         args=['docker','run','--name',client,'--label','mapsservice.p07.run='+stamp,'--platform','linux/arm64','--pull','never','--network',project+'_data','--memory','256m','--memory-swap','256m','--cpus','1','--pids-limit','64','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--tmpfs','/tmp:rw,size=32m','--env','MAPS_POSTAL_FIXTURE=owned-disposable']
+        if options.india_reference:args+=['--env','MAPS_POSTAL_INDIA_REFERENCE=pinned-source-sample']
         for src,dst in [(runtime/'maps-postal-graph','/maps-postal-graph'),(runtime/'postal.test','/postal.test'),(private,'/secrets'),(fixtures,'/fixtures')]:args+=['--mount','type=bind,src='+str(src)+',dst='+dst+',readonly']
         args+=['--mount','type=bind,src='+str(results)+',dst=/results']
-        call('native-integration',args+[image,'/postal.test','-test.v','-test.run','^TestNativePostalGraph$','-test.timeout','140s'],timeout=155)
+        call('native-integration',args+[image,'/postal.test','-test.v','-test.run','^TestNativePostalGraph$/^AcceptedIndiaSourceReleaseAndHTTP$' if options.accepted_only else '^TestNativePostalGraph$','-test.timeout','190s'],timeout=205)
         cases=['FrozenTopologyAndIndependentMetreOracles','InvalidCanonicalAdmissionAndSeparateFindings','SnapshotGuardsAndImmutableRetry','InclusiveGeometryAndCandidateBudgets','AtomicFailureAndCancelledBuild','ActualOperatorCLI','ConcurrentBuildersAndReadIsolation','RuntimeRolesCannotBuildAndFixturesPreserved']
+        if options.india_reference:cases+=['AcceptedIndiaSourceReleaseAndHTTP']
+        if options.accepted_only:cases=['AcceptedIndiaSourceReleaseAndHTTP']
         output=(run/'native-integration.stdout').read_text()
         if any('--- PASS: TestNativePostalGraph/'+c+' (' not in output for c in cases):raise ValueError('incomplete native cases')
         report['cases_passed']=cases
@@ -112,7 +129,6 @@ def main():
         report.update(finished_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),original_source_sha256=sources)
         if report['errors']:report['status']='failed'
         if report['status']=='passed':
-            import shutil
             shutil.rmtree(runtime)
             report['successful_owned_runtime_removed']=True
         report['artifacts_sha256']={str(p.relative_to(run)):sha(p) for p in run.rglob('*') if p.is_file()}

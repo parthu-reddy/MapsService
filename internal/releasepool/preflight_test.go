@@ -17,7 +17,14 @@ type blockedInitialRegistry struct {
 
 func (r *blockedInitialRegistry) AcquireSnapshot(ctx context.Context, h string, window time.Duration) (releases.ReadContext, error) {
 	if r.block != nil {
-		r.entered <- struct{}{}
+		// A waiter can receive the released capacity just before cancellation.
+		// Its test notification must honour that cancellation too; otherwise
+		// a full notification channel strands wg.Wait during fixture cleanup.
+		select {
+		case r.entered <- struct{}{}:
+		case <-ctx.Done():
+			return releases.ReadContext{}, ctx.Err()
+		}
 		select {
 		case <-r.block:
 		case <-ctx.Done():

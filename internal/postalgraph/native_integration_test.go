@@ -9,6 +9,8 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
 	"strings"
@@ -26,7 +28,7 @@ func TestNativePostalGraph(t *testing.T) {
 	if os.Getenv("MAPS_POSTAL_FIXTURE") != "owned-disposable" {
 		t.Fatal("use python3 scripts/postalgraph/probe.py")
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 130*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 180*time.Second)
 	defer cancel()
 	raw, err := os.ReadFile("/secrets/operator_dsn")
 	if err != nil {
@@ -458,4 +460,173 @@ func TestNativePostalGraph(t *testing.T) {
 			t.Fatal("shared fixtures mutated")
 		}
 	})
+	if os.Getenv("MAPS_POSTAL_INDIA_REFERENCE") == "pinned-source-sample" {
+		t.Run("AcceptedIndiaSourceReleaseAndHTTP", func(t *testing.T) {
+			raw, e := os.ReadFile("/fixtures/india.json")
+			if e != nil {
+				t.Fatal("source reference")
+			}
+			var input struct {
+				Acceptance SourceAcceptance `json:"acceptance"`
+				Targets    []string         `json:"target_codes"`
+				Features   []struct {
+					Code    string `json:"postal_code"`
+					Feature struct {
+						Geometry json.RawMessage `json:"geometry"`
+					} `json:"feature"`
+					Receipt struct {
+						SHA string `json:"feature_sha256"`
+					} `json:"receipt"`
+					Offices []json.RawMessage `json:"offices"`
+				} `json:"features"`
+				Expected      map[string][]postal.Neighbor `json:"expected_neighbors"`
+				DirectoryOnly struct {
+					Code string `json:"postal_code"`
+				} `json:"directory_only"`
+			}
+			if json.Unmarshal(raw, &input) != nil || len(input.Targets) != 10 || len(input.Features) < 10 {
+				t.Fatal("reference inventory")
+			}
+			a := input.Acceptance
+			release := a.Release
+			// Completeness is per reviewed target in this bounded snapshot. Context
+			// rows and unknown codes cannot claim complete national coverage.
+			must(t, `INSERT INTO spatial.postal_releases VALUES($1,'IN','admitted',$1,$1,$1,false,true)`, release)
+			for role, hash := range map[string]string{"boundaries": a.BoundarySHA256, "directory": a.DirectorySHA256, "coverage": a.CoverageSHA256} {
+				must(t, `INSERT INTO spatial.postal_sources VALUES($1,$2,$3,$4,NULL,NULL)`, release, role, "accepted-bounded-source-"+role, hash)
+			}
+			targets := map[string]bool{}
+			for _, code := range input.Targets {
+				targets[code] = true
+			}
+			for _, feature := range input.Features {
+				must(t, `INSERT INTO spatial.postal_codes VALUES($1,$2,'unknown',$3,$4)`, release, feature.Code, len(feature.Offices) > 0, targets[feature.Code])
+				must(t, `INSERT INTO spatial.postal_boundaries VALUES($1,$2,ARRAY[$3],public.ST_Multi(public.ST_SetSRID(public.ST_GeomFromGeoJSON($4),4326)))`, release, feature.Code, feature.Receipt.SHA, string(feature.Feature.Geometry))
+				for _, office := range feature.Offices {
+					var entry map[string]any
+					if json.Unmarshal(office, &entry) != nil {
+						t.Fatal("directory row")
+					}
+					must(t, `INSERT INTO spatial.postal_offices VALUES($1,$2,$3,$4::jsonb)`, release, feature.Code, entry["source_office_id"], string(office))
+				}
+			}
+			must(t, `INSERT INTO spatial.postal_codes VALUES($1,$2,'unknown',true,false)`, release, input.DirectoryOnly.Code)
+			unchanged := scalar(t, `SELECT string_agg(encode(public.ST_AsEWKB(canonical),'hex'),',' ORDER BY postal_code) FROM spatial.postal_boundaries WHERE release_id=$1`, release)
+			if _, e = Build(ctx, admin, release); e != Issue("SOURCE_ADMISSION_REQUIRED") {
+				t.Fatal("implicit accepted-source bypass", e)
+			}
+			bad := a
+			bad.BoundarySHA256 = strings.Repeat("f", 64)
+			if _, e = BuildAccepted(ctx, admin, release, bad); e != Issue("SOURCE_ACCEPTANCE_MISMATCH") {
+				t.Fatal("changed source accepted", e)
+			}
+			if scalar(t, `SELECT count(*)::text FROM spatial.postal_graph_builds WHERE release_id=$1`, release) != "0" {
+				t.Fatal("failed acceptance wrote graph")
+			}
+			// Execute the operator CLI, not a seeded answer or copied graph row.
+			command := exec.CommandContext(ctx, "/maps-postal-graph", "--release", release, "--dsn-file", "/secrets/operator_dsn", "--source-acceptance-file", "/fixtures/acceptance.json", "--local-insecure")
+			output, e := command.CombinedOutput()
+			if e != nil {
+				t.Fatal("accepted source CLI failed", string(output))
+			}
+			var result Report
+			if json.Unmarshal(output, &result) != nil || result.Status != "built" || result.SourceAcceptanceSHA256 == "" || result.Release != release || result.Boundary != release || result.Adjacency == release {
+				t.Fatal("unpinned accepted graph")
+			}
+			reports = append(reports, result)
+			again, e := BuildAccepted(ctx, admin, release, a)
+			if e != nil || again.ResultSHA256 != result.ResultSHA256 || again.Adjacency != result.Adjacency {
+				t.Fatal("accepted immutable retry", e)
+			}
+			bad = a
+			bad.DecisionSHA256 = strings.Repeat("e", 64)
+			if _, e = BuildAccepted(ctx, admin, release, bad); e != Issue("GRAPH_IMMUTABLE") {
+				t.Fatal("changed decision reused graph", e)
+			}
+			store, e := postal.New(pool, release, false)
+			if e != nil {
+				t.Fatal(e)
+			}
+			handler := postal.Handler(store)
+			request := func(code, kind, query string, want int) []byte {
+				t.Helper()
+				req := httptest.NewRequest(http.MethodGet, "/api/v1/countries/IN/postal-codes/"+code+kind+"?release_id="+release+query, nil)
+				response := httptest.NewRecorder()
+				handler.ServeHTTP(response, req)
+				if response.Code != want {
+					t.Fatalf("%s%s want%d got%d %s", code, kind, want, response.Code, response.Body.String())
+				}
+				return response.Body.Bytes()
+			}
+			observations := []map[string]any{}
+			for _, code := range input.Targets {
+				for _, corners := range []bool{false, true} {
+					body := request(code, "/neighbors", fmt.Sprintf("&include_corners=%t", corners), 200)
+					var actual postal.Neighborhood
+					if json.Unmarshal(body, &actual) != nil || !actual.Complete || actual.Target.Release.Kind != "admitted" || actual.AdjacencyRelease != result.Adjacency || actual.Target.Release.Boundary != result.Boundary {
+						t.Fatal("release context")
+					}
+					expected := []postal.Neighbor{}
+					for _, n := range input.Expected[code] {
+						if corners || n.Relation == "EDGE_NEIGHBOUR" {
+							expected = append(expected, n)
+						}
+					}
+					if len(actual.Neighbors) != len(expected) {
+						t.Fatalf("%s neighbor inventory %d/%d", code, len(actual.Neighbors), len(expected))
+					}
+					for i, n := range actual.Neighbors {
+						w := expected[i]
+						if n.Code != w.Code || n.Relation != w.Relation || math.Abs(n.SharedBorderM-w.SharedBorderM) > .001 {
+							t.Fatal("source neighborhood mismatch", code, n, w)
+						}
+					}
+					observations = append(observations, map[string]any{"postal_code": code, "include_corners": corners, "neighbors": actual.Neighbors, "adjacency_release_id": actual.AdjacencyRelease, "boundary_release_id": actual.Target.Release.Boundary})
+				}
+				body := request(code, "/geometry", "", 200)
+				var actual struct {
+					Geometry json.RawMessage `json:"geometry"`
+				}
+				_ = json.Unmarshal(body, &actual)
+				var original json.RawMessage
+				for _, f := range input.Features {
+					if f.Code == code {
+						original = f.Feature.Geometry
+					}
+				}
+				var same bool
+				if e = admin.QueryRow(ctx, `SELECT public.ST_OrderingEquals(public.ST_Multi(public.ST_GeomFromGeoJSON($1)),public.ST_GeomFromGeoJSON($2))`, string(original), string(actual.Geometry)).Scan(&same); e != nil || !same {
+					t.Fatal("source geometry changed", e)
+				}
+			}
+			request(input.DirectoryOnly.Code, "", "", 200)
+			request(input.DirectoryOnly.Code, "/geometry", "", 404)
+			request(input.DirectoryOnly.Code, "/neighbors", "", 409)
+			request("000000", "", "", 409)
+			for _, feature := range input.Features {
+				if !targets[feature.Code] {
+					request(feature.Code, "/neighbors", "", 409)
+					break
+				}
+			}
+			must(t, `UPDATE spatial.postal_graphs SET boundary_release_id='70303000-0000-4000-8000-000000000002' WHERE release_id=$1`, release)
+			request(input.Targets[0], "/neighbors", "", 409)
+			must(t, `UPDATE spatial.postal_graphs SET boundary_release_id=$1 WHERE release_id=$1`, release)
+			if unchanged != scalar(t, `SELECT string_agg(encode(public.ST_AsEWKB(canonical),'hex'),',' ORDER BY postal_code) FROM spatial.postal_boundaries WHERE release_id=$1`, release) {
+				t.Fatal("canonical input mutated")
+			}
+			if e = os.WriteFile("/results/india-postal-http.json", mustJSON(t, map[string]any{"observations": observations, "graph": result, "source_geometry_unchanged": true, "target_count": len(input.Targets), "context_and_target_features": len(input.Features), "complete_country_coverage": false}), 0600); e != nil {
+				t.Fatal(e)
+			}
+		})
+	}
+}
+
+func mustJSON(t *testing.T, v any) []byte {
+	t.Helper()
+	raw, e := json.MarshalIndent(v, "", "  ")
+	if e != nil {
+		t.Fatal(e)
+	}
+	return raw
 }

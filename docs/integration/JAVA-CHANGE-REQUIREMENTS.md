@@ -351,3 +351,16 @@ Exact repair/reproducer/return requirements: [India omission handoff](../../evid
 ## JAVA-COUNTRY-01 ownership resolved and implementation verified — 2 November 2026
 
 The user explicitly narrowed the other Java agent's ownership to identity/gateway/shared authentication code and services. JAVA-COUNTRY-01 is therefore implemented by this Maps agent under amendment18. Profile5and Go/JS omission guards pass14tiny-nativevariants and9completearchiveQAchecks; existing country archive is not rebuilt. Current proof: `evidence/P04/india-display-repair/20261102T082046.173078Z/native-report.json`; identity/gateway code/configuration/services remain untouched. The earlier Java-owner-only disposition of this map-profile handoff is historical and superseded; it must not block unrelated Maps procedures.
+
+
+## 3 November2026 — final acceptance dependency correction
+
+P15-T001fullfinalrequired-outcome acceptance includes the still-required
+identity/private workflow results. P15-T026fulloperatorrehearsal includes actual
+public/editor journeys and current editor authority. Their document/packet
+preparation is independent; their full original completion is not ready before
+the existing identity contract/combined proof returns. They should not have been
+selected as identity-independent original closures. No new identity component
+change or repeated user input is requested. Ownership and the numbered handoff
+remain unchanged; source/routing/TLSpublicvariantsretain their separate gates.
+Evidence:`evidence/acceptance/independent-nine/20261103T034933.394320Z/selection-correction.json`.

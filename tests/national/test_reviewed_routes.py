@@ -135,6 +135,12 @@ class ReviewedRoutes(unittest.TestCase):
                  for row in self.data['cases']]
         for row in cases:
             row.update(expected_way_ids=['9001'],min_metres=100,max_metres=120)
+        excerpts = {}
+        for i,row in enumerate(cases):
+            way = str(9001+i); row['expected_way_ids'] = [way]
+            excerpts[way] = dict(region=sorted(qa.STRATA)[i%6],node_ids=[str(2*i+1),str(2*i+2)],
+                                 segment=[[p['lon'],p['lat']] for p in row['locations']])
+        self.write(self.root/'source-excerpts.json',excerpts)
         shards=[]
         for i in range(0,len(cases),16):
             path=self.root/('shard-'+str(i)+'.json')
@@ -144,13 +150,17 @@ class ReviewedRoutes(unittest.TestCase):
         expectations=dict(status='source_expectations_fixed_before_native_run',
             source_sha256=self.source,source_admitted=False,current_road_law_certified=False,
             full_workload_coverage=False,reviewed_at_utc='2026-01-01T00:00:00Z',
-            cases=[dict(case=case,stratum=sorted(qa.STRATA)[i%6]) for i,case in enumerate(cases)])
+            cases=[dict(case=case,stratum=sorted(qa.STRATA)[i%6],source_way_id=case['expected_way_ids'][0],
+                        source_node_ids=excerpts[case['expected_way_ids'][0]]['node_ids'],
+                        segment_fractions=[0,1],expected_source_direction='forward')
+                   for i,case in enumerate(cases)])
         self.write(self.root/'source-expectations.json',expectations)
         report=dict(status='passed_stratified_source_reference_preparation',
             source_sha256=self.source,source_admitted=False,original_P09_T030_complete=False,
             inputs_sha256={str(self.source_path.relative_to(self.root)):qa.legacy.sha(self.source_path)},
             artifacts_sha256={p.name:qa.legacy.sha(p) for p in [
-                self.root/'source-expectations.json',*[self.root/r['path'] for r in shards]]})
+                self.root/'source-expectations.json',self.root/'source-excerpts.json',
+                *[self.root/r['path'] for r in shards]]})
         self.write(self.root/'preparation.json',report)
         path=self.root/'source-index.json'
         self.write(path,dict(schema_version=1,scope='stratified_source_reference_engineering',
@@ -177,6 +187,65 @@ class ReviewedRoutes(unittest.TestCase):
         (self.root/'source-expectations.json').write_text('candidate answers changed')
         with self.assertRaisesRegex(qa.legacy.Refusal,'REFERENCE_CHANGED'):
             qa.load_source_references(self.root,path,qa.legacy.sha(path),self.source)
+
+    def test_source_segment_checks_interior_direction_and_finite_geometry(self):
+        # Equatorial coordinates give an independent, easily checked metre scale.
+        segment = [[0, 0], [.01, 0]]
+        points = [{'lon': .002, 'lat': 0}, {'lon': .008, 'lat': 0}]
+        for geometry, requested in [([ [.002, 0], [.005, 0], [.008, 0] ], points),
+                                    ([ [.008, 0], [.005, 0], [.002, 0] ], points[::-1])]:
+            result = qa.source_alignment(geometry, segment, requested)
+            self.assertLess(result['max_source_error_m'], .000001)
+            self.assertLess(result['max_backtrack_m'], .000001)
+        # The endpoints and way IDs can be right while the interior is wrong.
+        for geometry in [[[.002, 0], [.005, .0001], [.008, 0]],
+                         [[.002, 0], [.007, 0], [.003, 0], [.008, 0]],
+                         [[.002, 0], [.001, 0], [.008, 0]],
+                         [[.0021, 0], [.008, 0]]]:
+            with self.assertRaisesRegex(RuntimeError, 'SOURCE_PATH_MISMATCH'):
+                qa.source_alignment(geometry, segment, points)
+        for geometry in [[[.002, 0], [float('nan'), 0], [.008, 0]],
+                         [[.002, 0], [False, 0], [.008, 0]],
+                         [[.002, 0]], [[.002, 0], [.008]]]:
+            with self.assertRaisesRegex(RuntimeError, 'SOURCE_PATH_INVALID'):
+                qa.source_alignment(geometry, segment, points)
+        with self.assertRaisesRegex(RuntimeError, 'SOURCE_PATH_INVALID'):
+            qa.source_alignment([[0, 0], [.001, 0]], [[0, 0], [0, 0]], points)
+
+    def test_source_reference_alignment_pins_original_segments_before_execution(self):
+        path = self.source_reference_fixture()
+        data, closure = qa.load_source_references(self.root,path,qa.legacy.sha(path),self.source)
+        self.assertEqual(len(data['source_segments']), 200)
+        self.assertEqual(data['source_segments'][data['cases'][0]['id']],
+                         [[77, 13], [77, 13.001]])
+        self.assertIn(str(self.root/'source-excerpts.json'), closure)
+        report_path = self.root/'preparation.json'
+        report = json.loads(report_path.read_text())
+        del report['artifacts_sha256']['source-excerpts.json']
+        self.write(report_path, report)
+        with self.assertRaisesRegex(qa.legacy.Refusal, 'SOURCE_EXPECTATIONS_REQUIRED'):
+            qa.load_source_references(self.root,path,qa.legacy.sha(path),self.source)
+        path = self.source_reference_fixture()
+        excerpts = json.loads((self.root/'source-excerpts.json').read_text())
+        excerpts['9001']['segment'][1][0] += .001
+        self.write(self.root/'source-excerpts.json', excerpts)
+        report = json.loads(report_path.read_text())
+        report['artifacts_sha256']['source-excerpts.json'] = qa.legacy.sha(self.root/'source-excerpts.json')
+        self.write(report_path, report)
+        with self.assertRaisesRegex(qa.legacy.Refusal, 'SOURCE_EXPECTATIONS_REQUIRED'):
+            qa.load_source_references(self.root,path,qa.legacy.sha(path),self.source)
+
+    def test_parent_requires_bounded_native_source_alignment_evidence(self):
+        metric = dict(max_source_error_m=.25,max_backtrack_m=0,max_endpoint_error_m=.1)
+        self.assertEqual(qa.alignment_summary([dict(source_alignment=metric)]),
+                         dict(cases_checked=1,**metric))
+        for metrics in [None, {}, dict(metric, max_source_error_m=float('nan')),
+                        dict(metric, max_source_error_m=True), dict(metric, max_backtrack_m=-1),
+                        dict(metric, max_endpoint_error_m=2.01), dict(metric, unknown=0)]:
+            with self.assertRaisesRegex(qa.legacy.Refusal, 'SOURCE_PATH_EVIDENCE_REQUIRED'):
+                qa.alignment_summary([dict(source_alignment=metric), dict(source_alignment=metrics)])
+        with self.assertRaisesRegex(qa.legacy.Refusal, 'SOURCE_PATH_EVIDENCE_REQUIRED'):
+            qa.alignment_summary([])
 
     def test_cleanup_requires_current_owner_or_proven_absence_and_never_hides_daemon_failure(self):
         name = 'maps-routing-qa-authored'

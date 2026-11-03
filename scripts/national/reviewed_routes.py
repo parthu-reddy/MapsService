@@ -174,6 +174,8 @@ def load_source_references(root, path, expected, source):
             and report.get('source_admitted') is False
             and report.get('original_P09_T030_complete') is False,
             'SOURCE_PREPARATION_REQUIRED')
+    require({'source-expectations.json','source-excerpts.json'} <= set(report['artifacts_sha256']),
+            'SOURCE_EXPECTATIONS_REQUIRED')
     paths = {str(path):legacy.sha(path), str(report_path):legacy.sha(report_path)}
     for name,want in report['inputs_sha256'].items():
         resolved = artifact(root,dict(path=name,sha256=want)); paths[str(resolved)]=want
@@ -202,9 +204,91 @@ def load_source_references(root, path, expected, source):
             and {row['stratum'] for row in expectations['cases']}==STRATA,
             'SOURCE_EXPECTATIONS_REQUIRED')
     utc(expectations.get('reviewed_at_utc'))
+    excerpts = legacy.document(report_path.parent/'source-excerpts.json', MAX_DOCUMENT)
+    require(isinstance(excerpts, dict), 'SOURCE_EXPECTATIONS_REQUIRED')
+    # These original segments were frozen before the native candidate run.
+    # A matching road ID cannot prove that the candidate followed its interior.
+    segments = {}
+    for row in expectations['cases']:
+        case = row['case']; ways = case['expected_way_ids']
+        require(len(ways) == 1 and row.get('source_way_id') == ways[0]
+                and ways[0] in excerpts, 'SOURCE_EXPECTATIONS_REQUIRED')
+        excerpt = excerpts[ways[0]]
+        require(isinstance(excerpt, dict) and excerpt.get('region') == row['stratum']
+                and row.get('source_node_ids') == excerpt.get('node_ids')
+                and isinstance(row.get('source_node_ids'), list)
+                and len(row['source_node_ids']) == 2
+                and all(isinstance(n, str) and re.fullmatch(r'[1-9][0-9]{0,18}', n)
+                        for n in row['source_node_ids']), 'SOURCE_EXPECTATIONS_REQUIRED')
+        segment = excerpt.get('segment'); fractions = row.get('segment_fractions')
+        require(isinstance(fractions, list) and len(fractions) == 2
+                and all(type(t) in (int, float) and math.isfinite(t) and 0 <= t <= 1
+                        for t in fractions) and fractions[0] != fractions[1], 'SOURCE_EXPECTATIONS_REQUIRED')
+        points = case['locations']
+        try:
+            source_alignment([[p['lon'], p['lat']] for p in points], segment, points)
+        except RuntimeError:
+            raise legacy.Refusal('SOURCE_EXPECTATIONS_REQUIRED') from None
+        require(all(abs(segment[0][i]+t*(segment[1][i]-segment[0][i])-point[key]) <= 1e-10
+                    for t,point in zip(fractions, points) for i,key in enumerate(['lon','lat']))
+                and row.get('expected_source_direction') == ('forward' if fractions[1]>fractions[0] else 'reverse'),
+                'SOURCE_EXPECTATIONS_REQUIRED')
+        segments[case['id']] = segment
     return dict(schema_version=1,scope='stratified_source_reference_engineering',source_sha256=source,
-                cases=cases,budgets={'max_case_ms':10000,'p95_route_ms':10000,
+                cases=cases,source_segments=segments,budgets={'max_case_ms':10000,'p95_route_ms':10000,
                     'max_memory_bytes':536870912,'max_run_seconds':60}),paths
+
+
+def source_alignment(geometry, source_segment, requested):
+    """Check a short directed source interval, including every interior vertex.
+
+    The fixed 2m allowance covers polyline6/snap precision. This local tangent
+    projection applies only to the retained short straight source references;
+    it is not a long-route, surveyed-accuracy or admitted-coverage predicate.
+    Distance to a segment is convex, so bounding each polyline vertex also
+    bounds every connecting straight segment in this projection.
+    """
+    def valid(point):
+        return (isinstance(point, list) and len(point) == 2
+                and all(type(v) in (int, float) and math.isfinite(v) for v in point)
+                and abs(point[0]) <= 180 and abs(point[1]) <= 85)
+    if (not isinstance(geometry, list) or not 2 <= len(geometry) <= 20000
+            or not all(valid(p) for p in geometry)
+            or not isinstance(source_segment, list) or len(source_segment) != 2
+            or not all(valid(p) for p in source_segment)
+            or not isinstance(requested, list) or len(requested) != 2
+            or not all(isinstance(p, dict) and set(p) == {'lon','lat'}
+                       and valid([p['lon'],p['lat']]) for p in requested)):
+        raise RuntimeError('SOURCE_PATH_INVALID')
+    origin, end = source_segment
+    scale_y = 6371008.8*math.pi/180
+    scale_x = scale_y*math.cos(math.radians((origin[1]+end[1])/2))
+    def xy(point):return ((point[0]-origin[0])*scale_x, (point[1]-origin[1])*scale_y)
+    vx,vy = xy(end); length = math.hypot(vx,vy)
+    if not 1 <= length <= 1500 or abs(end[0]-origin[0]) > 1:
+        raise RuntimeError('SOURCE_PATH_INVALID')
+    start, finish = [xy([p['lon'],p['lat']]) for p in requested]
+    # Requested endpoints must themselves lie on the original source segment.
+    for x,y in [start,finish]:
+        along = (x*vx+y*vy)/length
+        if abs(x*vy-y*vx)/length > .01 or not -.01 <= along <= length+.01:
+            raise RuntimeError('SOURCE_PATH_INVALID')
+    dx,dy = finish[0]-start[0],finish[1]-start[1]
+    span = math.hypot(dx,dy)
+    if span < 1:
+        raise RuntimeError('SOURCE_PATH_INVALID')
+    projected = [xy(p) for p in geometry]
+    maximum = backtrack = frontier = 0.0
+    for x,y in projected:
+        along = ((x-start[0])*dx+(y-start[1])*dy)/span
+        bounded = max(0.0,min(span,along))
+        maximum = max(maximum,math.hypot(x-start[0]-bounded*dx/span,
+                                       y-start[1]-bounded*dy/span))
+        backtrack = max(backtrack,frontier-along);frontier=max(frontier,along)
+    endpoint = max(math.dist(projected[0],start),math.dist(projected[-1],finish))
+    if max(maximum,backtrack,endpoint) > 2:
+        raise RuntimeError('SOURCE_PATH_MISMATCH')
+    return dict(max_source_error_m=maximum,max_backtrack_m=backtrack,max_endpoint_error_m=endpoint)
 
 
 def classify(status, body):
@@ -220,6 +304,18 @@ def percentiles(values):
     values = sorted(values)
     return {str(p): values[max(0, math.ceil(len(values) * p / 100) - 1)] if values else None
             for p in [50, 95, 99]}
+
+
+def alignment_summary(rows):
+    """Require actual bounded observations, not merely a successful child exit."""
+    keys = {'max_source_error_m','max_backtrack_m','max_endpoint_error_m'}
+    require(bool(rows), 'SOURCE_PATH_EVIDENCE_REQUIRED')
+    for row in rows:
+        metrics = row.get('source_alignment')
+        require(isinstance(metrics, dict) and set(metrics) == keys
+                and all(type(v) in (int, float) and math.isfinite(v) and 0 <= v <= 2
+                        for v in metrics.values()), 'SOURCE_PATH_EVIDENCE_REQUIRED')
+    return dict(cases_checked=len(rows), **{k:max(r['source_alignment'][k] for r in rows) for k in sorted(keys)})
 
 
 def cleanup_owned(name, call=run):
@@ -239,7 +335,8 @@ def cleanup_owned(name, call=run):
 # Reuse the exact pinned legacy HTTP/polyline/distance helpers, not a second decoder.
 # Fail closed if that well-defined embedded helper boundary changes.
 require(legacy.NATIVE.count('engine=subprocess.Popen') == 1, 'NATIVE_HELPER_BOUNDARY_CHANGED')
-NATIVE = legacy.NATIVE.split('engine=subprocess.Popen', 1)[0] + '\n' + inspect.getsource(classify) + '''
+NATIVE = (legacy.NATIVE.split('engine=subprocess.Popen', 1)[0] + '\n'
+          + inspect.getsource(source_alignment) + '\n' + inspect.getsource(classify)) + '''
 import os,urllib.error
 RUN=os.environ['MAPS_QA_RUN_ID']
 def response(body):
@@ -275,6 +372,8 @@ try:
     trip=body['trip'];legs=trip['legs'];metres=trip['summary']['length']*1000
     if trip['units']!='kilometers' or len(legs)!=1 or not math.isfinite(metres) or not case['min_metres']<=metres<=case['max_metres']:raise RuntimeError('DISTANCE_OR_LEG_MISMATCH')
     geometry=shape(legs[0]['shape'])
+    if 'source_segments' in data:
+     row['source_alignment']=source_alignment(geometry,data['source_segments'][case['id']],case['locations'])
     endpoint_errors=[distance(actual,[point['lon'],point['lat']]) for actual,point in zip([geometry[0],geometry[-1]],case['locations'])]
     row['endpoint_errors_m']=endpoint_errors
     if any(error>50 for error in endpoint_errors):raise RuntimeError('ENDPOINT_MISMATCH')
@@ -288,7 +387,7 @@ try:
    if row['route_ms']>budget['max_case_ms']:raise RuntimeError('CASE_LATENCY_EXCEEDED')
    row.update(status='passed',error_kind='none',stage='complete')
   except Exception as error:
-   allowed={'RESPONSE_LIMIT','INVALID_SHAPE','ENGINE_ERROR','EXPECTED_NO_ROUTE','UNEXPECTED_NO_ROUTE','DISTANCE_OR_LEG_MISMATCH','ENDPOINT_MISMATCH','SOURCE_WAY_MISMATCH','CASE_LATENCY_EXCEEDED'}
+   allowed={'RESPONSE_LIMIT','INVALID_SHAPE','ENGINE_ERROR','EXPECTED_NO_ROUTE','UNEXPECTED_NO_ROUTE','DISTANCE_OR_LEG_MISMATCH','ENDPOINT_MISMATCH','SOURCE_WAY_MISMATCH','CASE_LATENCY_EXCEEDED','SOURCE_PATH_INVALID','SOURCE_PATH_MISMATCH'}
    cause=str(error) if isinstance(error,RuntimeError) and str(error) in allowed else 'NATIVE_RESPONSE_UNAVAILABLE'
    row['error_kind']=cause;failed=True
   row['elapsed_ms']=(time.monotonic()-at)*1000;rows.append(row);print(json.dumps(row),flush=True)
@@ -386,6 +485,8 @@ def main():
         require(len(summaries) == 1 and summaries[0]['status'] == 'passed_native_cases'
                 and [r['case_id'] for r in rows] == [c['id'] for c in data['cases']]
                 and all(r['run_id'] == rid and r['status'] == 'passed' for r in rows), 'REVIEWED_CASE_FAILED')
+        if 'source_segments' in data:
+            report['source_alignment_summary'] = alignment_summary(rows)
         summary = summaries[0]; latency = percentiles([r['route_ms'] for r in rows])
         require(summary['memory_peak_bytes'] <= data['budgets']['max_memory_bytes']
                 and latency['95'] <= data['budgets']['p95_route_ms'], 'ADOPTED_RESOURCE_BUDGET_EXCEEDED')

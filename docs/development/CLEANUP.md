@@ -338,3 +338,16 @@ were independently checked. Report actual filesystem recovery separately from
 logical totals. Receipts and fresh39maintenance/19national model checks:
 `evidence/maintenance/disk-and-tests-review/20261029T090829.778026Z/`.
 Automatic cleanup startup remains disabled; no new import or retry was started.
+
+
+## User-authorised external evidence archive — 3 November2026
+
+The user explicitly requested archival of evidence not needed on the Mac, deletion
+of unwanted disposable data and organization for easy reuse. The verified cold
+archive preserves source hashes/metadata, original phase/run names and a local/
+external searchable catalogue. Exact bytes are available to canonical verification
+without restoring bulk toSSD; native tools can restore individual files explicitly.
+See [EVIDENCE-ARCHIVE.md](EVIDENCE-ARCHIVE.md) and `evidence/maintenance/external-archive/20261103T063300.309386Z/HANDOFF.md`.
+Original uploads, active datasets/runtime builds, local canonical reports and
+current selected prerequisite runs remain preserved. Existing cleanup/retirement
+allowlists still apply to deletion; archival does not waive any acceptance gate.

@@ -62,7 +62,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P07-T027` — Explorer list IDs and lengths match highlighted polygons; execute all variants.
 - [x] `P07-T028` — Rapid PIN selection ignores older responses; execute all variants.
 - [x] `P07-T029` — Postal explorer supports keyboard and clear missing states; execute all variants.
-- [ ] `P07-T030` — India sample acceptance requires reviewed actual boundaries; execute all variants.
+- [x] `P07-T030` — five-stratum sample/release acceptance passed; `evidence/P07/scenarios/P07-T030/manifest.json`.
 - [x] `P07-T031` — Postal database failure is unavailable rather than no neighbours; execute all variants.
 
 ## Participating scenarios
@@ -133,3 +133,55 @@ and `reference-review.json`. First bootstrap SQL connection terminated; next
 setup exited137. Exact host cause remains unknown. Waiting for the final TCP
 listener rather than the temporary bootstrap Unix socket passed. No product
 criteria or source gate changed. ApplicableCP-001/002/006/018/020/033/037.
+
+
+## 3 November2026 — current independent procedure checkpoint
+
+- [x] Original criteria/dependencies and prior receipts reviewed for P07-T030; complete provided/agent/user-only/unavailable distinctions retained at `evidence/acceptance/independent-nine/20261103T025055.538024Z/reviews/`.
+- [ ] Complete the unchanged original acceptance for P07-T030; current prerequisites/deferrals remain in `evidence/acceptance/independent-nine/20261103T025055.538024Z/HANDOFF.md`. No pass or whole-unit completion inferred.
+
+
+## 3 November2026 — actual full-source geometric review
+
+- [x] Full19312featurevalidity and56901intersectingpair review;5tinyoverlaps independently confirmed without repair. See `evidence/acceptance/independent-nine/20261103T034933.394320Z/source-quality-review.json`.
+- [x] Corrected reverse-topology expectation;14postalmethods/10actualproductdirections pass; retained first failure and owned cleanup.
+- [ ] Whole-source canonical quality/quarantine treatment, actual official applicability/date/terms and admitted postal/adjacency release remain; no missing-user-confirmation claim.
+
+
+## Current agent source work — 3 November 2026
+
+- [x] Completed and verified retained-source engineering described in `evidence/acceptance/source-agent-work/20261103T090439.174268Z/CURRENT-RUN.json`; failures and hashes retained.
+- [x] Reused prior source provision and exact-current checks; no duplicate download/upload or example request.
+- [ ] Original P07-T030 admitted postal/release acceptance remains unfinished.
+- [ ] Whole-unit completion; no completion-only lessons created.
+
+Official research is paused; Java identity/gateway belongs to its owner. P13 timing diagnosis stays deferred. No immediate user input is required for the completed engineering work.
+
+
+## User-supplied mirror references — 3 November2026
+
+- [x] Bharatlas/Kaggle metadata inspected; original distributor byte receipt reused; no dataset redownload.
+- [x]19,312count/GODLmirror assertion and different declared GeoJSON size recorded separately from KaggleCC0and exactversion1bytes.
+- [ ] Exact upstream government-version/byte/terms applicability and original source admission remain unverified.
+
+Evidence:`evidence/acceptance/postal-mirror-review/20261103T103044.585134Z/report.json`. User report of maintenance is retained as reported, not independently checked. No repeated input request is due. Publisher-provenance inspection is optional and pending the scoped response.
+
+
+- [x] User-authorised publisher-provenance follow-up completed inside10min; research stopped, pending-question wording above superseded.
+- [ ] Original official-source admission/release acceptance remains unresolved for the exact reasons in `evidence/acceptance/postal-mirror-review/20261103T103044.585134Z/report.json`. No repeat upload/download or unchanged research is due.
+
+
+## Current accepted postal baseline — 3 November2026
+
+- [x] Supplieddocument andramSeraphDatagovreference reviewed; exactcopy/hash retained.
+- [x] Postal source-validity follow-up closed under the explicituserdecision in `phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/resources/postal-source-validity-decision-2026-11-03.json`. This supersedes historical missing-input wording; do not repeat it in user updates or re-request/research it.
+- [ ] Remaining actual postal product/release/acceptance assertions continue using the accepted existing source. Source-original/topology/active-release behavior unchanged.
+
+
+## Current P07-T030 acceptance — 3 November2026
+
+- [x] Original sample procedure completed; exact receipt:`evidence/P07/scenarios/P07-T030/manifest.json`. Supersedes older P07-T030 incomplete rows above.
+- [x] Ten targets/59features/74pairoracles;20neighborhood APIresults,10geometryreads and directory-only/incomplete/mismatch guards pass.
+- [x] Actual operatorbuilder,source-role/decision binding and immutable release pair pass; prior failures retained.
+- [x] Original synthetic groups reused by exact executedsource; corrected newsubtest separately passes; affectedrace/vet pass.
+- [ ] Whole OG11/P07-W05 production rollout and original cross-phase dependencies; no global completion claim.

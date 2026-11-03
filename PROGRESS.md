@@ -1,3 +1,195 @@
+## P07-T030 postal sample acceptance completed — 3 November2026
+
+Closed one original procedure: **406/507 scoped,67/168delivery,37Maps remain**.
+Actual graphbuilder/CLI and postalHTTP results pass for10targets acrossmetro,
+rural,mountain,coast/islands using59unchanged sourcefeatures,74independentpair
+checks and a pinned boundary/adjacencyreleasepair. Directory-only/incomplete/
+wrong-release/sourcebinding/immutable-retry checks pass. Original8syntheticgroups
+and affectedrace/vet pass; firstnewsourcewrapper failure and selective retry stay
+separate. [Canonical proof](evidence/P07/scenarios/P07-T030/manifest.json).
+
+The requestedarchivecomparison finds all19312PINattributes and geometries equal
+under explicit coordinateordering normalization;509129is the one reordered
+geometry. RawGeoJSON/JSONLbytes differ. Existing data/quarantine/decisions stay
+unchanged. [Comparison](evidence/P07/india-postal-acceptance/20261103T105226.014165Z/archive-comparison-summary.json).
+Whole-unit/production rollout stays open; no active release or Java change.
+
+## Postal baseline accepted and follow-up closed — 3 November 2026
+
+Reviewed the supplied research document andramSeraphDatagovrelease reference.
+Recorded the user's decision to treat the existing postal source as valid and
+close further source-validity follow-up. Continue remaining postal product/release
+validation with the existing data; no new download or topology changes.
+[Decision](phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/resources/postal-source-validity-decision-2026-11-03.json); [review](evidence/acceptance/postal-user-decision/20261103T104010.663346Z/review.json). Do not reopen or repeat this
+closed input issue in subsequent user-facing updates. Original test history is
+preserved; user-assumption closure is not relabelled as a new test pass.
+
+## Bounded postal provenance review finished — 3 November2026
+
+Followed Bharatlas's named publisher inside the user's10minceiling; no dataset
+redownload. Product provenance is corroborated, but exact officialfile/version/
+terms linkage remains absent. Bharatlas'sGODLlabel and publisherreleaseCC0/
+postalgroupCC0-CC-BYlabels are recorded separately. OriginalP07-T030cannot
+close its admittedofficialsourceprecondition or admittedreleaseacceptance from
+these records. Research stopped with the exact evidence needed; no further
+unchanged searches. [Findings and handoff](evidence/acceptance/postal-mirror-review/20261103T103044.585134Z/HANDOFF.md).
+Originaldelta0:405/507scoped,66/168delivery,38Mapsremain.
+
+## Postal mirror metadata review — 3 November2026
+
+Reviewed the user's Bharatlas/Kaggle references without another dataset download.
+Bharatlas corroborates19,312features/data.gov.in/GODL-India, but identifies a
+community publisher and declares a GeoJSON166bytes smaller than retained Kaggle
+version1. Exact upstream file/terms/version applicability remains unverified;
+provided origin/bytes/metadata and completed quality/route checks remain reusable.
+Only these supplied-page inspections are resumed; broader research stays scoped
+to actual authorisation. [Review](evidence/acceptance/postal-mirror-review/20261103T103044.585134Z/report.json). Original acceptance delta0;
+405/507scoped,66/168delivery,38Maps remain.
+
+## Agent-owned postal/routing source engineering — 3 November 2026
+
+Completed an inactive postal-quality candidate:19,306 unchanged feature ranges,
+six whole-PIN quarantines; source/index/active release unchanged. Added24passing
+source-consistency route checks:8long/8dense/8unreachable across four profiles,
+reusing216short checks. Independent complete-way review found five closed road
+components; unreachable tests require source-aligned local routes at both ends.
+Seventeen affected Python methods and five Go race methods/vet pass. First
+failures and selective fixes remain retained. No duplicate download, admission,
+identity/gateway change or P13 timing retry.
+
+Originals P07-T030/P09-T030 remain unfinished for actual admitted source/release,
+full independent current legality/coverage and engine-queue/resource criteria.
+Official research remains paused. **Acceptance delta0:405/507scoped,
+66/168delivery,38Maps originals remain.** [Current source handoff](evidence/acceptance/source-agent-work/20261103T090439.174268Z/HANDOFF.md)
+contains the exact completed work and remaining assertions. Do not repeat these
+source runs or ask for already supplied data/examples.
+
+## Unresolved timing issue deferred; remaining Maps queue — 3 November 2026
+
+User directed recording unresolved issues and returning to them after remaining
+procedure work. P13-T011 is deferred asMAPS-VAL-001; no more timingexperiments
+or unchanged retries. Its original remains open.
+[Deferred issue and remaining queue](evidence/acceptance/maps-pending-queue/20261103T084924.498885Z/HANDOFF.md).
+Nooriginalclosure:405/507scoped,66/168delivery,38Mapsremain.
+
+## P13 timing investigation checkpoint — 3 November 2026
+
+No original closed:405/507scoped,66/168delivery,38Mapsremain. Controlled
+responder reproduces late generator offers without Maps. Closing unused apps
+improved memory and passed one control, but full native readiness still failed.
+Polling improved normal pacing and passed9existingchecks, then failed original
+baseline194.490s on2362.772mslateoffer; a PGobserveralso paused1.294s. Cause
+remainsunresolved. Experimental polling is reverted byte-for-byte because it
+didnotresolveacceptance and increasedmeasurementCPU. User rejected prolonged
+unknown-cause diagnosis; no more unchanged retries.
+[Checkpoint](evidence/acceptance/p13-timing-diagnosis/20261103T072921.385101Z/HANDOFF.md).
+
+## Evidence archived and organized; SSD space restored — 3 November2026
+
+Moved17,929verifiedhistoricalbulkfiles(86.36GiBlogical)to the registered Parthu
+archive. Exact duplicate payloads share8,020objects(37.43GiB); original named
+phase/run paths remain. SSD free space is about60.7GiB. Active/current data and
+reports staylocal. All12,126affectedcanonicalhashreferences match the catalogue;
+real external restore and app health/readiness204 pass. Nine safety methods pass.
+Cleanup retained warmed/referenced caches; no old unreferenced binary qualified
+for retirement. [Archive guide](docs/development/EVIDENCE-ARCHIVE.md) and
+[current handoff](evidence/maintenance/external-archive/20261103T063300.309386Z/HANDOFF.md) cover lookup/restore and receipts.
+
+Maps acceptance unchanged:405/507scoped,66/168delivery,38Mapsremain. Seven
+independent procedures are authorised to continue. The P13-T011 retry passed
+startup and 6,150 readiness operations, then failed at baseline 139.820 seconds:
+302.937 ms generator lateness exceeds the unchanged 250 ms limit. The first
+startup failure and all retry evidence are retained; four affected Go race
+packages pass. No build/exhaustion/recovery window was reached. Cause remains
+unresolved. [Current checkpoint](evidence/acceptance/independent-final/20261103T061658.799916Z/HANDOFF.md).
+Archive migration is complete and is not an application acceptance result.
+
+## Pending procedure dependencies clarified — 3 November 2026
+
+No original closed;405/507scoped,66/168delivery,38Maps remain. The30minute
+validation is not immediately required and has not started; official-data lookup
+remains paused. Three private-overlay rows had stale 'not started' notes despite
+existing Maps/native/browser implementation; corrected only those notes in the
+current projection. Do not redo the adapter or existing tests. Full Java-derived
+private product integration remains due. The user has been asked only for the
+Java owner's actual agreed Maps contract/proof location, if delivered.
+
+[Current checkpoint](evidence/acceptance/pending-procedure-resumption/20261103T054837.329526Z/HANDOFF.md) retains unchanged original criteria,
+38remainingprocedures, ready/deferred distinctions and exact next action.
+
+## Application running; official-data lookup paused — 3 November 2026
+
+Restored the retained local map/routing/search stack and rebuilt current Go and
+browser assets. Local app: http://127.0.0.1:8810/. Readiness204 and two existing
+Chromium public workflows pass. First process/browser permission failures are
+retained separately; no application assertion was weakened. Existing data/builds
+reused; no boundary download, reparse, country rebuild or long validation.
+
+User priority: application first; official-source research paused. Before new
+external information/search, state the exact gap and wait for user approval or
+provided information. Reuse prior decisions and exact-current proof.
+
+No original closure:405/507scoped,66/168delivery,38Maps remain; productionfalse.
+[Current handoff](evidence/acceptance/application-ready/20261103T052652.347141Z/HANDOFF.md) records runtime, proof and remaining limits.
+
+## Full postal source geometry reviewed; five tiny overlap pairs confirmed — 3 November2026
+
+All19312originalpolygons are valid. Reviewed56901intersectingpairs and found
+5interioroverlaps across6PINs; independent exact decimal witnesses confirm them,
+with source-reference areas4.26–5.24m². All10productSQLdirections correctly mark
+OVERLAP_DEFECT/zero default border. Fixed the comparison tool's reverseDE9IM
+expectation by transposing the matrix; retained first failure.14postal methods
+pass. Full review4.505s/176750592bytepeak; native fixture removed. Originals,
+active data and admission unchanged.
+
+Prepared16long-route endpoint/geodesic-bound candidates (295–647kmstraightline);
+these still need independent connectivity/legality/coverage oracles and are not
+accepted routes. Corrected the shortlist: P15-T001/T026fullcompletionindirectly
+needs identity results; only7remainingoriginalsareidentity-independent,4ofwhich
+areexplicitlylong-validationdeferred. No ready nine-original delivery exists
+under the current gates.
+
+**No original closed:405/507scoped,66/168delivery,38Maps remain.**
+[Current handoff](evidence/acceptance/independent-nine/20261103T034933.394320Z/HANDOFF.md), [quality review](evidence/acceptance/independent-nine/20261103T034933.394320Z/source-quality-review.json)
+and [selection correction](evidence/acceptance/independent-nine/20261103T034933.394320Z/selection-correction.json).
+
+## Directed source-route geometry verified — 3 November2026
+
+Added missing interior/direction assertions to the existing routing QA. All216
+retained source cases pass full short-segment geometry; maximum deviation0.110m
+under the fixed2mQAallowance.12reviewed-route and5legacy methods pass. Exact
+675shared-input/26artifact hashes permit reuse of the14shared gates. No source
+reparse/graph rebuild or unchanged Go/browser suite rerun. Both native runs and
+test-first failures remain; owned native fixtures removed.
+
+The actual official IndiaPost portal/public documents were retrieved, but exact
+postal source/version/terms binding remains unresolved. No challenge/account
+bypass, dataset download or repeated input request.
+
+**No original closed:405/507scoped,66/168delivery,38Maps remain.** P07/P09source
+and full workloads, four deferred long/capacity procedures and final audit/TLS/
+independent-operator gates remain. User's final-validation order persists.
+[Current handoff](evidence/acceptance/independent-nine/20261103T031832.046807Z/HANDOFF.md) and [source review](evidence/acceptance/independent-nine/20261103T031832.046807Z/source-interior-review.json).
+
+## Nine independent candidates reviewed; final-validation order preserved — 3 November2026
+
+**No original closed:405/507scoped passes,66/168delivery complete,38Maps remain.**
+All nine candidates are recorded with unchanged original criteria/dependencies.
+User explicitly preserved final-validation order; four performance/capacity
+procedures stay deferred. Postal/routing source and full-workload gates, external
+TLSrenewal/alert environment, final required outcomes and independent operator
+execution remain. No duplicate source confirmation/upload/examples requested.
+
+Current audit traverses37requirements/52features/507core scenarios and405recorded
+scoped receipts/raw-artifact paths without missing inventory paths. This is not
+a full historical byte revalidation or P15-T001acceptance. Official postal pages
+were recaptured; exact official supplied-byte/version linkage remains unresolved.
+Operator/TLS packets are prepared; no independent operator or external deployment
+was fabricated. Identity/gateway and long tests were untouched.
+
+[Current handoff](evidence/acceptance/independent-nine/20261103T025055.538024Z/HANDOFF.md), [nine delivery targets](execution/CURRENT-BATCH.json)
+and [38 remaining originals](evidence/acceptance/independent-nine/20261103T025055.538024Z/remaining-38-actions.json) retain exact gaps.
+
 ## Pending Maps continuation: P15-T027 closed;216source routes verified — 3 November 2026
 
 **Closed P15-T027: +1original. Current405/507scoped passes,66/168delivery

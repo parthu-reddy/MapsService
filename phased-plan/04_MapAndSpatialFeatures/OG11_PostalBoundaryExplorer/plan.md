@@ -2,7 +2,7 @@
 
 **Type:** feature. **Scope:** core. **Status:** in progress; P07-W01/W02/W03 locally verified; W04 public maps implementation verified. Full W04 acceptance waits on the original P06-W04 dependency and all original gates. **Milestones:** P07.
 
-See [actual W01 implementation and evidence](implementation.md). P07-W04 now has 80 fresh root/subpath explorer cells, 120 map and 70 foundation regressions, current CI and scoped native proof. W05 actual India review waits on P04-W06/source admission; full original scenarios and production remain open. Continue independent P07-W06 / OG12 maps engineering under the maps-first schedule.
+See [actual W01 implementation and evidence](implementation.md). P07-W04 now has 80 fresh root/subpath explorer cells, 120 map and 70 foundation regressions, current CI and scoped native proof. P07-T030 five-stratum actual-source sample acceptance now passes under the recorded baseline. Full W05 rollout/cross-phase dependencies and production remain open. Continue independent P07-W06 / OG12 maps engineering under the maps-first schedule.
 
 ## Outcome and ownership
 

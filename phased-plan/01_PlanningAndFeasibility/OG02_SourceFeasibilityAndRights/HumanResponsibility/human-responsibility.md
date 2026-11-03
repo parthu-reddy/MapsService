@@ -1,5 +1,29 @@
 # OG02 — Human responsibility: source metadata and remaining access
 
+## Current provision and ownership — reconciled 3 November 2026
+
+This block supersedes missing-input wording in the dated notes below. Those
+notes retain their historical context; they must not trigger repeated questions.
+
+- Postal origin, exact distributor version/bytes, official dataset metadata and
+  separate office directory are **provided**. Upstream exact-source applicability,
+  terms/effective-date/quality admission remains **agent verification**.
+- The exact bounded DEM, local OSM/search, four search expectations and internal
+  political/operator decisions are **provided** within their recorded scope.
+- Six mathematical postal pairs and12product-calculation directions are
+  **agent-prepared and verified**.216short routing source cases on54roads across
+  six windows/four profiles are **agent-prepared and verified**. User-authored
+  neighbour answers or routing examples are not requested.
+- Remaining postal release/admission and routing legality/coverage/full workload
+  acceptance are **agent work**. Actual identity/gateway integration and long
+  validation retain their separately recorded dependencies/deferrals.
+- **No immediate user input required.** Before any later question, follow
+  AGENTS.md, CP-037 and docs/development/INPUT-DECISIONS.md; reuse exact prior
+  decisions and identify only the unresolved user-only decision/access, if any.
+
+Current evidence: `evidence/acceptance/pending-maps/20261103T014753.566120Z/CURRENT-RUN.json` and `reference-review.json`.
+
+
 **Updated 26 October 2026:** postal data and publisher/distributor information are already provided. The Department of Posts metadata PDF, data.gov.in directory resource identity, supplied Kaggle origin and independent exact version-1 byte match are recorded. Do not request those uploads or origin explanations again. OSM PBFs and administrative boundary candidates are also received. Broader country/political coverage review remains deferred; no additional PBF is currently requested.
 
 Remaining source applicability/effective-date/datum and quality questions belong to agent validation followed by an explicit reviewer decision. Public catalogue dates and distributor licence claims remain distinct from complete source approval. These open checks do not mean the user failed to provide publisher information. Source admission and production publication remain open.
@@ -198,3 +222,88 @@ Current receipt: `evidence/acceptance/source-reference-math/20261103T005959.3483
 agent mathematical postal comparisons and a few agent-created routing examples;
 those are now prepared/verified in the owning OG11/OG14 resources. Existing DEM,
 OSM/search and political/operator bounded approvals remain valid and unchanged.
+
+
+## 3 November 2026 — user-supplied mirror research reviewed
+
+The user reported the official source unavailable during maintenance and supplied
+Bharatlas/Kaggle as interim metadata references. Review of these two pages is
+now authorised; this does not resume unrelated external searches or downloads.
+Retained page snapshots and extracted publisher metadata: `evidence/acceptance/postal-mirror-review/20261103T103044.585134Z/report.json`.
+
+Bharatlas labels 19,312 polygons as data.gov.in/GODL-India, with a May2025 source
+period and mirror retrieval2026-05-21. It names `yashveeeeeeer/india-geodata` as
+publisher, links the government homepage rather than an exact resource, and
+lists GeoJSON90,323,643bytes. Retained Kaggleversion1is90,323,809bytes with
+SHA256fda259ea5e9a44ad992080f9edb9b21d81e4dc64d27a1812436943d956661947.
+The166byte declared-size difference rules out assuming identical current files
+from count/name alone. No new dataset was downloaded, parsed or selected.
+Prior Kaggle exact-version receipt is reused; its CC0label remains separate from
+the new mirror GODLlabel. Mirror dates are recorded as claims, not invented
+source-effective timestamps. The page also describes Voronoi approximations;
+this attributed limitation is retained without claiming independent survey proof.
+
+This advances corroborating provenance/format/licence metadata. It does not yet
+establish exact government-byte/version/terms applicability or admit a source.
+The six-PIN inactive quality candidate, original file/index/release and prior
+mathematical/native results remain unchanged. No repeat source confirmation,
+upload or user-authored examples are required. An optional scoped request to
+inspect the named publisher provenance is pending; no third-site research was
+performed without a reply. ApplicableCP-002/006/007/018/023/033/037. Existing
+coverage is reused; no new code/test/native run is needed for metadata records.
+Original accounting remains405/507scoped,66/168delivery,38Maps remaining,delta0.
+
+
+## 3 November2026 — bounded publisher provenance follow-up finished
+
+The user authorised the necessary follow-up with a strict ten-minute ceiling.
+Started10:33:06UTC,deadline10:43:06UTC; research stopped early. Inspected pinned
+repositorycommite4d776828a8fc08ef1204f5ba8f4c5ca53077eda,postalREADME/metadata,
+releaseAPIassetchecksums,postal catalogue and repositoryOGLnote. No dataset
+payload was downloaded, no source reparse/native rerun or release/admission.
+
+The source chain still does not provide the exact governmentresource/version/
+checksum or an independently verifiable transformation tying the retained raw
+KaggleGeoJSONto that original. Bharatlas saysGODL-India; publisherREADMElabels
+releasefilesCC0; postal-groupmetadata/catalogue saysCC0/CC-BY4. The repository
+OGLnote explicitly applies toPMGSYroads,not postal boundaries. Generic2024group
+metadata does not establish the mirror'sMay2025claim or exact source-effective
+date. TransformedParquet/PMTiles/GeoJSONL7zchecksums are provided but are not
+checksums of the retainedrawGeoJSON. Findings are recorded without assuming
+that differing byte lengths mean differing geometry or that any label is illegal.
+
+**Why originalP07-T030cannot complete:** admitted actual officialsource is an
+explicit originalprecondition; these records corroborate the product but do not
+establish exact upstream admission. Originaladmittedpostal/adjacencyrelease
+acceptance also remains. Exact missing evidence is a dataset-specific preserved
+or authoritativegovernmentpublication/metadata record binding product/version to
+the retainedbytes or documenting a verifiabletransformation, and its applicable
+licence/effective-date basis. ExistingmetadataPDF,Kagglebyteproof,quality and
+mathematicalresults remain provided within their actual scopes.
+
+Evidence:`evidence/acceptance/postal-mirror-review/20261103T103044.585134Z/report.json` and `evidence/acceptance/postal-mirror-review/20261103T103044.585134Z/HANDOFF.md`. The earlier pending optional
+publisher question is resolved by the authorised bounded review. No new question,
+repeateddatarequest,backgroundsearch or another retry is due. Research is now
+stopped pending user direction. Originaldelta0;405/507scoped,66/168delivery,
+38Mapsremaining. P13timing remains deferred; identity/gateway untouched.
+
+
+## 3 November 2026 — postal source follow-up closed by user decision
+
+Reviewed the supplied research document and named ramSeraph release entry. The
+entry directly linksDatagov_Pincode_Boundaries.geojsonl.7zto the government
+catalogue andGODL, separately from legacyPincodeBoundaries. Exact asset metadata
+and documentSHA256are retained at `evidence/acceptance/postal-user-decision/20261103T104010.663346Z/review.json`. No dataset download or
+source reparse. The document's embedded repair/snap/buffer/KNN/reimplementation
+suggestions were not executed; existing exact topology/quality behavior remains.
+
+The user explicitly directs assuming the selected source valid and closing this
+follow-up without repeating it. Decision:`phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/resources/postal-source-validity-decision-2026-11-03.json`. This supersedes earlier
+current source-validity/authority follow-up blockers for the accepted postal
+baseline. Treat it as a user decision,not a fabricated independent authentication
+result. No further input/research/download on this issue; do not mention it in
+later user updates unless explicitly requested. Continue only remaining actual
+postal product/release/acceptance assertions. Historical receipts/source bytes,
+selected index and active releases remain unchanged. CP-001/002/006/007/018/037.
+No new tests are needed for an input decision; existing source math/quality and
+native evidence are reused. No original procedure relabelled as a passed run.

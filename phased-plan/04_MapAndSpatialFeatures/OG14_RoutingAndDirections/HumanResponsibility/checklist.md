@@ -1,5 +1,29 @@
 # Human responsibilities
 
+## Current provision and ownership — reconciled 3 November 2026
+
+This block supersedes missing-input wording in the dated notes below. Those
+notes retain their historical context; they must not trigger repeated questions.
+
+- Postal origin, exact distributor version/bytes, official dataset metadata and
+  separate office directory are **provided**. Upstream exact-source applicability,
+  terms/effective-date/quality admission remains **agent verification**.
+- The exact bounded DEM, local OSM/search, four search expectations and internal
+  political/operator decisions are **provided** within their recorded scope.
+- Six mathematical postal pairs and12product-calculation directions are
+  **agent-prepared and verified**.216short routing source cases on54roads across
+  six windows/four profiles are **agent-prepared and verified**. User-authored
+  neighbour answers or routing examples are not requested.
+- Remaining postal release/admission and routing legality/coverage/full workload
+  acceptance are **agent work**. Actual identity/gateway integration and long
+  validation retain their separately recorded dependencies/deferrals.
+- **No immediate user input required.** Before any later question, follow
+  AGENTS.md, CP-037 and docs/development/INPUT-DECISIONS.md; reuse exact prior
+  decisions and identify only the unresolved user-only decision/access, if any.
+
+Current evidence: `evidence/acceptance/pending-maps/20261103T014753.566120Z/CURRENT-RUN.json` and `reference-review.json`.
+
+
 
 ## 2 November2026 resumed source review — Independent 200-case India route corpus
 
@@ -59,3 +83,13 @@ source/native commands/results and failures: `evidence/acceptance/pending-maps/2
 build/import, identity/gateway mutation or new source permission occurred.
 
 No immediate user input requested. Existing decisions remain valid within their recorded scope.
+
+
+## Current agent source work — 3 November 2026
+
+- [x] Completed and verified retained-source engineering described in `evidence/acceptance/source-agent-work/20261103T090439.174268Z/CURRENT-RUN.json`; failures and hashes retained.
+- [x] Reused prior source provision and exact-current checks; no duplicate download/upload or example request.
+- [ ] Original P09-T030 admitted corpus/current legality/queue/resource acceptance remains unfinished.
+- [ ] Whole-unit completion; no completion-only lessons created.
+
+Official research is paused; Java identity/gateway belongs to its owner. P13 timing diagnosis stays deferred. No immediate user input is required for the completed engineering work.

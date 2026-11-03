@@ -189,3 +189,26 @@ records are now retained before selection so future changes can reuse them.
 ApplicableCP-001/002/005/006/018/033/037/040. Full preflight, source hashes,
 source/native commands/results and failures: `evidence/acceptance/pending-maps/20261103T014753.566120Z`. No long test, graph
 build/import, identity/gateway mutation or new source permission occurred.
+
+
+## 3 November2026 — current independent procedure checkpoint
+
+- [x] Original criteria/dependencies and prior receipts reviewed for P09-T030; complete provided/agent/user-only/unavailable distinctions retained at `evidence/acceptance/independent-nine/20261103T025055.538024Z/reviews/`.
+- [ ] Complete the unchanged original acceptance for P09-T030; current prerequisites/deferrals remain in `evidence/acceptance/independent-nine/20261103T025055.538024Z/HANDOFF.md`. No pass or whole-unit completion inferred.
+
+
+## 3 November2026 — source-interior continuation
+
+- [x] Extend existing pinned source/native checks to every short-route interior, directed interval and finite child metric;12reviewed/5legacy methods and216native cases pass at `evidence/acceptance/independent-nine/20261103T031832.046807Z/source-interior-review.json`.
+- [x] Reuse retained source records/graph and exact-current14shared gates; retain first failures and both native runs; owned services removed.
+- [ ] P09-T030original: admitted source/full legality/coverage and long/dense/unreachable/engine-queue/resource acceptance remain. Full long validation is deferred; no acceptance count change.
+
+
+## Current agent source work — 3 November 2026
+
+- [x] Completed and verified retained-source engineering described in `evidence/acceptance/source-agent-work/20261103T090439.174268Z/CURRENT-RUN.json`; failures and hashes retained.
+- [x] Reused prior source provision and exact-current checks; no duplicate download/upload or example request.
+- [ ] Original P09-T030 admitted corpus/current legality/queue/resource acceptance remains unfinished.
+- [ ] Whole-unit completion; no completion-only lessons created.
+
+Official research is paused; Java identity/gateway belongs to its owner. P13 timing diagnosis stays deferred. No immediate user input is required for the completed engineering work.

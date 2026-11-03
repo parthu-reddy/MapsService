@@ -1,5 +1,18 @@
 # Existing Maps input and decision records
 
+## Current postal source decision — closed 3 November 2026
+
+The user supplied a research document and ramSeraph archive reference, then
+explicitly instructed treating the selected data as valid and closing further
+source-validity discussion. **Resolved by user decision:** use the existing
+Kaggleversion1postal sourceSHAfda259ea5e9a44ad992080f9edb9b21d81e4dc64d27a1812436943d956661947. Do not reopen research, repeat this
+question or mention this closed issue in later progress/blocker summaries unless
+the user explicitly asks. The [recorded decision](../../phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/resources/postal-source-validity-decision-2026-11-03.json) and
+[review](../../evidence/acceptance/postal-user-decision/20261103T104010.663346Z/review.json) supersede historical postal-validity blocker
+wording below. Assumption-based acceptance is recorded honestly; remaining
+product/topology/release tests retain their actual evidence requirements.
+
+
 Check these receipts and the current owning records before asking for the same
 information or scope decision. This index records provision/decisions, not general
 source or production admission. CP-037 and AGENTS.md require checking the exact
@@ -21,3 +34,124 @@ remain with the other owner. Unrelated Java Maps work is authorised. Source
 reviews are active; long-running tests remain deferred. These boundaries are
 recorded in AGENTS.md and execution/CURRENT-BATCH.json, not inferred anew from
 an old summary or a programming language.
+
+
+Current full postal source review: `evidence/acceptance/independent-nine/20261103T034933.394320Z/source-quality-review.json` checks all19,312original features and56,901intersectingpairs;5tinyoverlapsareindependentlyconfirmedandcorrectlyclassifiedbyproductSQL. Reuse this exact-source/index/tool evidence rather than repeating the full parse. Current review-only manifest and full distributorCC0text are at `evidence/acceptance/independent-nine/20261103T034933.394320Z/current-source-manifest.json` and `source-metadata-reconciliation.json`. Exact distributor origin/version/bytes, sourceCRSdeclaration, licence-text provision and geometric review are provided. Official upstream binding/effective date/rights applicability and canonical quality treatment remain separate admission facts, not requests for repeated user confirmation/uploads.
+
+
+## Application-first continuation — 3 November 2026
+
+The user paused official-data research and requested application readiness first.
+Reuse the supplied Kaggle postal original and retained map/routing/search builds;
+do not repeat downloads, parsing or already verified work without a changed input
+or a specific unresolved assertion. Before seeking new external information,
+state the exact gap and wait for the user to approve a search or supply it.
+Existing recorded decisions/evidence may be inspected and reused. Long validation
+remains deferred; identity/gateway ownership and original acceptance gates persist.
+The missing official-source evidence is parked, not waived or marked complete.
+
+Official-source access was supplied on3November; no repeat sign-in is due.
+Research was then paused by the user. Retain the access/metadata observation
+without redoing downloads: `evidence/acceptance/application-ready/20261103T052652.347141Z/official-review-checkpoint.json`.
+
+## Evidence storage — 3 November 2026
+
+The user supplied/formatted the external Parthu drive and authorised moving
+locally unnecessary evidence there, deleting unwanted disposable data and
+organizing retained data for reuse. Before requesting an old resource or
+regenerating evidence, check `.tools/evidence-archive/index.sqlite` and
+[the archive guide](EVIDENCE-ARCHIVE.md). The archive retains original paths
+under `/Volumes/Parthu/MapsService-Archives/MapsService.nosync/evidence/`.
+Storage migration does not change source admission or original procedure status.
+
+## P13-T011 validation authorisation — 3 November 2026
+
+The user subsequently authorised the seven independent final procedures and
+explicitly requested completing P13-T011 again after storage migration. Its
+long validation is authorised; earlier deferral paragraphs above are historical.
+Official-source research remains paused and the Java-owner contract remains
+unavailable. No further permission question is needed for this same local
+P13 scope. Host memory-pressure mitigation is being coordinated with the user;
+other applications must not be closed by the agent.
+
+## Unresolved issue deferral — 3 November 2026
+
+The user directed that unidentified issues be recorded and revisited after the
+remaining Maps procedure work. P13-T011 timing investigation is deferred as
+MAPS-VAL-001; no more unchanged attempts. This supersedes its active diagnostic
+priority, not its original acceptance criteria. Current queue: `evidence/acceptance/maps-pending-queue/20261103T084924.498885Z/HANDOFF.md`.
+
+
+## Retained-source engineering completed — 3 November 2026
+
+The agent completed an inactive six-PIN quality exclusion candidate and24new
+long/dense/unreachable source-consistency checks, reusing216short checks.
+`evidence/acceptance/source-agent-work/20261103T090439.174268Z/CURRENT-RUN.json` is current. Provided origin/version/bytes/metadata,
+source-math pairs and the original uploads remain provided. No repeat input is
+due. Actual official/source admission is distinct and research remains paused.
+Original P07/P09 acceptance and engine/server-queue/resource gates remain open;
+source-relative defaults do not certify current road law. P13 timing is deferred.
+
+
+## 3 November 2026 — user-supplied mirror research reviewed
+
+The user reported the official source unavailable during maintenance and supplied
+Bharatlas/Kaggle as interim metadata references. Review of these two pages is
+now authorised; this does not resume unrelated external searches or downloads.
+Retained page snapshots and extracted publisher metadata: `evidence/acceptance/postal-mirror-review/20261103T103044.585134Z/report.json`.
+
+Bharatlas labels 19,312 polygons as data.gov.in/GODL-India, with a May2025 source
+period and mirror retrieval2026-05-21. It names `yashveeeeeeer/india-geodata` as
+publisher, links the government homepage rather than an exact resource, and
+lists GeoJSON90,323,643bytes. Retained Kaggleversion1is90,323,809bytes with
+SHA256fda259ea5e9a44ad992080f9edb9b21d81e4dc64d27a1812436943d956661947.
+The166byte declared-size difference rules out assuming identical current files
+from count/name alone. No new dataset was downloaded, parsed or selected.
+Prior Kaggle exact-version receipt is reused; its CC0label remains separate from
+the new mirror GODLlabel. Mirror dates are recorded as claims, not invented
+source-effective timestamps. The page also describes Voronoi approximations;
+this attributed limitation is retained without claiming independent survey proof.
+
+This advances corroborating provenance/format/licence metadata. It does not yet
+establish exact government-byte/version/terms applicability or admit a source.
+The six-PIN inactive quality candidate, original file/index/release and prior
+mathematical/native results remain unchanged. No repeat source confirmation,
+upload or user-authored examples are required. An optional scoped request to
+inspect the named publisher provenance is pending; no third-site research was
+performed without a reply. ApplicableCP-002/006/007/018/023/033/037. Existing
+coverage is reused; no new code/test/native run is needed for metadata records.
+Original accounting remains405/507scoped,66/168delivery,38Maps remaining,delta0.
+
+
+## 3 November2026 — bounded publisher provenance follow-up finished
+
+The user authorised the necessary follow-up with a strict ten-minute ceiling.
+Started10:33:06UTC,deadline10:43:06UTC; research stopped early. Inspected pinned
+repositorycommite4d776828a8fc08ef1204f5ba8f4c5ca53077eda,postalREADME/metadata,
+releaseAPIassetchecksums,postal catalogue and repositoryOGLnote. No dataset
+payload was downloaded, no source reparse/native rerun or release/admission.
+
+The source chain still does not provide the exact governmentresource/version/
+checksum or an independently verifiable transformation tying the retained raw
+KaggleGeoJSONto that original. Bharatlas saysGODL-India; publisherREADMElabels
+releasefilesCC0; postal-groupmetadata/catalogue saysCC0/CC-BY4. The repository
+OGLnote explicitly applies toPMGSYroads,not postal boundaries. Generic2024group
+metadata does not establish the mirror'sMay2025claim or exact source-effective
+date. TransformedParquet/PMTiles/GeoJSONL7zchecksums are provided but are not
+checksums of the retainedrawGeoJSON. Findings are recorded without assuming
+that differing byte lengths mean differing geometry or that any label is illegal.
+
+**Why originalP07-T030cannot complete:** admitted actual officialsource is an
+explicit originalprecondition; these records corroborate the product but do not
+establish exact upstream admission. Originaladmittedpostal/adjacencyrelease
+acceptance also remains. Exact missing evidence is a dataset-specific preserved
+or authoritativegovernmentpublication/metadata record binding product/version to
+the retainedbytes or documenting a verifiabletransformation, and its applicable
+licence/effective-date basis. ExistingmetadataPDF,Kagglebyteproof,quality and
+mathematicalresults remain provided within their actual scopes.
+
+Evidence:`evidence/acceptance/postal-mirror-review/20261103T103044.585134Z/report.json` and `evidence/acceptance/postal-mirror-review/20261103T103044.585134Z/HANDOFF.md`. The earlier pending optional
+publisher question is resolved by the authorised bounded review. No new question,
+repeateddatarequest,backgroundsearch or another retry is due. Research is now
+stopped pending user direction. Originaldelta0;405/507scoped,66/168delivery,
+38Mapsremaining. P13timing remains deferred; identity/gateway untouched.

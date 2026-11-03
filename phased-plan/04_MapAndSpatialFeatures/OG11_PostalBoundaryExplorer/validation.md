@@ -753,7 +753,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t030"></a>
 ### P07-T030 — India sample acceptance requires reviewed actual boundaries
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P07. **Work:** P07-W05. **Coverage:** R02, R03, R07, R08, U02, U14, U16, U19.
+**Status:** passed within the declared accepted-source sample procedure; [canonical evidence](../../../evidence/P07/scenarios/P07-T030/manifest.json). **Category:** data_quality. **Stable milestone:** P07. **Work:** P07-W05. **Coverage:** R02, R03, R07, R08, U02, U14, U16, U19.
 
 **Preconditions**
 
@@ -952,3 +952,11 @@ Source/private/India/device/operator/production and whole-unit acceptance remain
 ## Selected original geometry locally active — 29 October 2026
 
 Exact source/decision/results: `evidence/P07/postal-geometry/20261029T111556.295407Z/completion-summary.json`. The approved5,594,865-byte range index matches all19,312prior geometry hashes and all3,340,177coordinates; runtime direct reads pass9independent geographic source PINs. Source-original bytes are not copied, repaired, simplified or admitted. Current8rendered Chromium/Firefox root/subpath postal/common-pin journeys pass exact110001geometry hash, visible boundary pixels/style reconstruction, office/source roles and ordinary regional search/route/recovery. Native source/CLI/range/release/read-failure tests and14sharedCIpass, with focused standalone cancellation/native-test updates recorded separately. The active binary and every referenced web asset match the verified isolated candidate exactly; liveHTTP20cityqueries plus110001/560001original geometry/office oracles and stable pin pass. Point lookup is still regional; adjacency is incomplete; >20,000vertices/1MiB refusal stays. No full original scenario is promoted by this component; current351/507scoped counts/92Maps remain after the separately owned malformed-filter procedure closure.
+
+
+## P07-T030 actual source sample completion — 3 November2026
+
+Ten targets cover metro/rural/mountain/coast/island, with59original context
+features and full-index envelope closure. Source-math/API/geometry/release-state
+assertions pass; exact scope/failures/reuse are in `evidence/P07/scenarios/P07-T030/manifest.json`.
+No national completeness or active release publication follows from this sample.

@@ -79,3 +79,12 @@ Source/private/India/device/operator/production and whole-unit acceptance remain
 
 - [x] Review original criteria and existing coverage for P12-T002, P12-T003, P12-T004; retain scoped source/testing fixes and evidence in `evidence/acceptance/next18/20261030T040914.109098Z`.
 - [ ] Complete each original procedure and current required gates; no original checkbox is promoted by this checkpoint.
+
+
+## Application-first runtime restoration — 3 November 2026
+
+- [x] Restore retained local development stack and current Go/browser build.
+- [x] Existing two Chromium public source/PIN/regional workflow checks pass; retain initial environment failures separately.
+- [x] Preserve original acceptance and user research/long-validation/identity boundaries.
+
+Evidence: `evidence/acceptance/application-ready/20261103T052652.347141Z/result.json`; full unit acceptance remains open.

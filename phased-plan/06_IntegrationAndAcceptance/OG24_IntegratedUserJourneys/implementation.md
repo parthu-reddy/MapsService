@@ -280,3 +280,18 @@ Applicable shared pitfalls: CP-001/002/005/006/007/009/018/023/033/037; source r
 ## 30 October 2026 — same original18 continuation reconciliation
 
 Independent P09-T027/P11-T025 complete local originals now pass; current365/507scoped,26/168deliverycomplete,142unfinished=78Maps+61Java+3language. This unit's selected original procedures remain unfinished with exact Java/protected workflow/terrain-present criteria; no public/fixed-principal proof substitutes for them. Existing OSM/postal/DEM resources are received, not automatically admitted. Review and exact affected criteria: `evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T061912.386118Z/remaining-original-criteria.json`; current handoff: `evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T061912.386118Z/HANDOFF.md`. No unit closure, Java activation or source/production admission.
+
+
+## Application-first runtime restoration — 3 November 2026
+
+Read owning plan/checklist/validation and existing coverage. CP-006/009/018/023/033/037
+apply. Four existing labelled native containers restored, current Go/browser
+built, readiness204 and two existing Chromium root journeys pass. No new test
+or source parse/build; product cases previously passed are rerun specifically
+because the retained application was stopped. Shared CI and unaffected native/
+browser matrices are not repeated. First process/browser permission failures
+remain environment failures, distinct from later passing product assertions.
+Exact commands/input/artifact hashes: `evidence/acceptance/application-ready/20261103T052652.347141Z/result.json`.
+Official-source research paused by user; new external information/search needs
+user choice first. Full original/private/source/deployment acceptance remains
+open, no original count changes or completion-only lessons.
