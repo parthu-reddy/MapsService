@@ -44,6 +44,7 @@ type JavaClient struct {
 	base, authority, audience string
 	http                      *http.Client
 	now                       func() time.Time
+	inflight                  chan struct{}
 }
 
 type JavaClientConfig struct {
@@ -94,8 +95,8 @@ func NewJavaClient(c JavaClientConfig) (*JavaClient, error) {
 		MaxConnsPerHost: 16, MaxIdleConnsPerHost: 16, MaxIdleConns: 16, IdleConnTimeout: time.Minute,
 		DisableCompression: true,
 	}
-	return &JavaClient{c.URL, c.Authority, c.Audience, &http.Client{Transport: transport, Timeout: javaCallLimit,
-		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}, time.Now}, nil
+	return &JavaClient{base: c.URL, authority: c.Authority, audience: c.Audience, http: &http.Client{Transport: transport, Timeout: javaCallLimit,
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}, now: time.Now, inflight: make(chan struct{}, 16)}, nil
 }
 
 func (c *JavaClient) Close() { c.http.CloseIdleConnections() }
@@ -133,6 +134,14 @@ type javaDecision struct {
 }
 
 func (c *JavaClient) call(ctx context.Context, operation string, fields map[string]any, output any) (string, time.Time, error) {
+	// MaxConnsPerHost alone allows an unbounded queue of waiting requests. Reject
+	// before transport acquisition instead, and count through body/decode completion.
+	select {
+	case c.inflight <- struct{}{}:
+		defer func() { <-c.inflight }()
+	default:
+		return "", time.Time{}, ErrIdentityOverload
+	}
 	ctx, cancel := context.WithTimeout(ctx, javaCallLimit)
 	defer cancel()
 	nonce, err := wireRandom()

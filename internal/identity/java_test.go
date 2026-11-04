@@ -242,6 +242,94 @@ func TestJavaResolveRequiresAnOwnedRequestBoundary(t *testing.T) {
 	}
 }
 
+func TestJavaRelayDatabaseSelectionCannotFallBackToAmbientDefaults(t *testing.T) {
+	t.Setenv("PGHOST", "ambient-do-not-use.invalid")
+	t.Setenv("PGUSER", "ambient")
+	t.Setenv("PGDATABASE", "ambient")
+	for _, input := range []string{"", " ", "host=localhost dbname=maps", "postgres://localhost/maps", "postgres://runtime@localhost", "postgres://runtime@localhost/", "https://runtime@database/maps", "postgres://runtime@database/maps#fragment"} {
+		if _, err := parseRelayDatabaseConfig([]byte(input)); !errors.Is(err, access.ErrUnavailable) {
+			t.Fatal("implicit/ambiguous database target admitted")
+		}
+	}
+	config, err := parseRelayDatabaseConfig([]byte("postgres://runtime@127.0.0.1/maps?sslmode=disable"))
+	if err != nil || config.ConnConfig.Host != "127.0.0.1" || config.ConnConfig.User != "runtime" || config.ConnConfig.Database != "maps" {
+		t.Fatal("explicit target changed")
+	}
+	if verifiedRelayDatabaseHost("database.test", nil) || verifiedRelayDatabaseHost("database.test", &tls.Config{InsecureSkipVerify: true}) || !verifiedRelayDatabaseHost("database.test", &tls.Config{ServerName: "database.test"}) {
+		t.Fatal("network database verification boundary")
+	}
+}
+
+func TestJavaClientAdmissionHasNoHiddenTransportQueue(t *testing.T) {
+	f, _ := javaTLS(t)
+	f.held = make(chan struct{}, 16)
+	f.release = make(chan struct{})
+	var group sync.WaitGroup
+	for i := 0; i < 16; i++ {
+		group.Add(1)
+		go func() { defer group.Done(); _, _ = f.client.validate(context.Background(), "held") }()
+	}
+	for i := 0; i < 16; i++ {
+		select {
+		case <-f.held:
+		case <-time.After(time.Second):
+			close(f.release)
+			group.Wait()
+			t.Fatal("bounded calls did not enter actual TLS authority")
+		}
+	}
+	started := time.Now()
+	_, err := f.client.validate(context.Background(), "actor-a")
+	if !errors.Is(err, ErrIdentityOverload) || time.Since(started) > 200*time.Millisecond || f.calls.Load() != 16 {
+		close(f.release)
+		group.Wait()
+		t.Fatal("excess validation queued or reached authority")
+	}
+	close(f.release)
+	group.Wait()
+}
+
+func TestJavaRequestAdmissionCountsCancelledHandlersUntilTheyExit(t *testing.T) {
+	f, a, _, _, _ := adapterFixture(t)
+	entered := make(chan struct{}, 64)
+	release := make(chan struct{})
+	var group sync.WaitGroup
+	handler := a.Wrap(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { entered <- struct{}{}; <-release }))
+	parent, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	for i := 0; i < 64; i++ {
+		group.Add(1)
+		go func() {
+			defer group.Done()
+			handler.ServeHTTP(httptest.NewRecorder(), peerRequest(f, a, "GET", "/api/v1/resources", "").WithContext(parent))
+		}()
+	}
+	for i := 0; i < 64; i++ {
+		select {
+		case <-entered:
+		case <-time.After(time.Second):
+			close(release)
+			group.Wait()
+			t.Fatal("bounded request admission")
+		}
+	}
+	cancel()
+	response := httptest.NewRecorder()
+	done := make(chan struct{})
+	go func() { handler.ServeHTTP(response, peerRequest(f, a, "GET", "/api/v1/resources", "")); close(done) }()
+	select {
+	case <-done:
+		if response.Code != 429 {
+			t.Error("capacity was released before callback exit")
+		}
+	case <-time.After(time.Second):
+		t.Error("excess request queued")
+	}
+	close(release)
+	group.Wait()
+	<-done
+}
+
 func TestJavaClientStrictCurrentDecision(t *testing.T) {
 	f, _ := javaTLS(t)
 	d, err := f.client.validate(context.Background(), "actor-a")

@@ -78,6 +78,7 @@ type JavaAdapter struct {
 	cookieName, loginCookieName        string
 	intentCookieName, logoutCookieName string
 	now                                func() time.Time
+	admitted                           chan struct{}
 }
 
 func LoadJavaConfig(path string) (JavaAdapterConfig, error) {
@@ -112,6 +113,19 @@ func verifiedRelayDatabaseHost(host string, transport *tls.Config) bool {
 	return transport != nil && !transport.InsecureSkipVerify && transport.ServerName != ""
 }
 
+func parseRelayDatabaseConfig(data []byte) (*pgxpool.Config, error) {
+	text := strings.TrimSpace(string(data))
+	target, err := url.Parse(text)
+	if err != nil || (target.Scheme != "postgres" && target.Scheme != "postgresql") || target.Host == "" || target.User == nil || target.User.Username() == "" || target.Path == "" || target.Path == "/" || target.Fragment != "" {
+		return nil, access.ErrUnavailable
+	}
+	config, err := pgxpool.ParseConfig(text)
+	if err != nil {
+		return nil, access.ErrUnavailable
+	}
+	return config, nil
+}
+
 func NewJavaAdapter(ctx context.Context, c JavaAdapterConfig) (*JavaAdapter, error) {
 	ctx, cancel := context.WithTimeout(ctx, javaCallLimit)
 	defer cancel()
@@ -127,7 +141,7 @@ func NewJavaAdapter(ctx context.Context, c JavaAdapterConfig) (*JavaAdapter, err
 		client.Close()
 		return nil, err
 	}
-	pc, err := pgxpool.ParseConfig(strings.TrimSpace(string(dsn)))
+	pc, err := parseRelayDatabaseConfig(dsn)
 	for i := range dsn {
 		dsn[i] = 0
 	}
@@ -188,7 +202,7 @@ func newJavaAdapter(c JavaAdapterConfig, client *JavaClient, store RelayStore) *
 	suffix := sha256.Sum256([]byte(c.BasePath))
 	name := hex.EncodeToString(suffix[:4])
 	return &JavaAdapter{config: c, client: client, store: store, cookieName: "__Host-maps-" + name,
-		loginCookieName: "__Host-maps-login-" + name, intentCookieName: "__Host-maps-signout-" + name, logoutCookieName: "__Host-maps-logout-" + name, now: time.Now}
+		loginCookieName: "__Host-maps-login-" + name, intentCookieName: "__Host-maps-signout-" + name, logoutCookieName: "__Host-maps-logout-" + name, now: time.Now, admitted: make(chan struct{}, 64)}
 }
 func (a *JavaAdapter) Close() {
 	a.client.Close()
@@ -244,6 +258,13 @@ func (a *JavaAdapter) Wrap(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !a.peer(r) {
 			deny(w, 403)
+			return
+		}
+		select {
+		case a.admitted <- struct{}{}:
+			defer func() { <-a.admitted }()
+		default:
+			a.fail(w, ErrIdentityOverload)
 			return
 		}
 		ctx, cancel := context.WithTimeout(r.Context(), javaCallLimit)
