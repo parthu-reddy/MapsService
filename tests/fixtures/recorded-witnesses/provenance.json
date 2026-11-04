@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "scope": "Portable projections of retained historical synthetic runtime witnesses for unit regression only. Not a fresh native run, source admission, acceptance receipt or production proof.",
+  "sources": [
+    {
+      "fixture": "failed-import-report.json",
+      "source_path": "evidence/P15/failed-import-runs/20261101T153524.301525Z/report.json",
+      "source_sha256": "49c050959f6147639a13cb51e3b708bc0316816f91533ee9be405c1232a9ba82",
+      "retained_fields": [
+        "status",
+        "errors",
+        "user_tables_before",
+        "user_tables_after",
+        "active_release_unchanged",
+        "candidate_rows",
+        "no_orphan_worker_sql",
+        "cancel_elapsed_seconds",
+        "worker_serving_write_privileges",
+        "fixture_resources",
+        "scratch_fill",
+        "candidate_attempts",
+        "candidate_oracle",
+        "candidate_history",
+        "active_release",
+        "baseline_answers"
+      ]
+    },
+    {
+      "fixture": "failed-import-responses.jsonl",
+      "source_path": "evidence/P15/failed-import-runs/20261101T153524.301525Z/responses.jsonl",
+      "source_sha256": "d270dbed21f5991fbbe8ac139d75a3846ae0540dee398e03bffc68517632ca41",
+      "retained_fields": "all response witness fields; no response bodies or credentials"
+    },
+    {
+      "fixture": "failed-import-parent.json",
+      "source_path": "evidence/P13/release-composition-runs/20261101T153322.281589Z/report.json",
+      "source_sha256": "c5f0c52c9f402ed68157a2ec1eebb3a6254c6163cf0953a8201c6396085e47b0",
+      "retained_fields": [
+        "status",
+        "errors",
+        "preexisting_containers_preserved",
+        "commands.name",
+        "commands.exit_code"
+      ]
+    },
+    {
+      "fixture": "candidate-manifest.json",
+      "source_path": ".tools/P13/release-composition/20261101T153322.281589Z/import-fixtures/candidate-manifest.json",
+      "source_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+      "retained_fields": "all exact manifest bytes"
+    },
+    {
+      "fixture": "candidate.geojson.gz.snapshot",
+      "source_path": ".tools/P13/release-composition/20261101T153322.281589Z/import-fixtures/data/originals/sha256/02/027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e/original",
+      "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+      "retained_fields": "exact original bytes, gzip compressed with mtime=0"
+    },
+    {
+      "fixture": "rated-build-policy.json",
+      "source_path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/policy.json",
+      "source_sha256": "c8cd0e49dc84ac9619fe6f0503fff7b619a706ee55d1e469b1c9f71193113827",
+      "retained_fields": "all exact policy bytes; command inspection only, no rated load run"
+    }
+  ],
+  "files": {
+    "failed-import-report.json": "793e04b0db8a2163d3e809b3cea24577c7fc13a3f81542d80f226abea1cd4371",
+    "failed-import-responses.jsonl": "d270dbed21f5991fbbe8ac139d75a3846ae0540dee398e03bffc68517632ca41",
+    "failed-import-parent.json": "18fddfad975b8161fbbbf7054fa7a1f5722452a2576b90fe9a2e6265ed72873d",
+    "candidate-manifest.json": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+    "candidate.geojson.gz.snapshot": "8762cb8962055c7ef487b44dca8a83f510e390852253b8b15238bb31f1ff7409",
+    "rated-build-policy.json": "c8cd0e49dc84ac9619fe6f0503fff7b619a706ee55d1e469b1c9f71193113827"
+  }
+}

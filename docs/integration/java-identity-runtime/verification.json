@@ -140,5 +140,247 @@
   },
   "broad_checks": "All-package race/workdashboard and ten foundation history-dependent cases require ignored historical evidence; not claimed green. All integration-tagged Go packages compile.",
   "full_evidence": "https://github.com/parthu-reddy/RandomDocuments/pull/6",
-  "production_ready": false
+  "production_ready": false,
+  "ready_work_continuation": {
+    "local_ci": {
+      "version": 1,
+      "operation": "foundation_ci",
+      "complete": true,
+      "passed": true,
+      "production_ready": false,
+      "commands": [
+        {
+          "index": 0,
+          "stage": "go-version",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "elapsed_seconds": 0.035401292028836906
+        },
+        {
+          "index": 1,
+          "stage": "node-version",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "elapsed_seconds": 0.07073687500087544
+        },
+        {
+          "index": 2,
+          "stage": "npm-version",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "elapsed_seconds": 0.18516529200132936
+        },
+        {
+          "index": 3,
+          "stage": "repository-guard",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "elapsed_seconds": 0.47938854194944724
+        },
+        {
+          "index": 4,
+          "stage": "foundation",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "elapsed_seconds": 1.733847166004125
+        },
+        {
+          "index": 5,
+          "stage": "map-contracts",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "elapsed_seconds": 1.6733119579730555
+        },
+        {
+          "index": 6,
+          "stage": "browser-scopes",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "elapsed_seconds": 0.16948158299783245
+        },
+        {
+          "index": 7,
+          "stage": "go-modules",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "elapsed_seconds": 0.4490323750069365
+        },
+        {
+          "index": 8,
+          "stage": "go-vet",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 300,
+          "elapsed_seconds": 1.1835297080106102
+        },
+        {
+          "index": 9,
+          "stage": "integration-compile",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 300,
+          "elapsed_seconds": 1.0148829579702578
+        },
+        {
+          "index": 10,
+          "stage": "go-race",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 300,
+          "elapsed_seconds": 83.67830529098865
+        },
+        {
+          "index": 11,
+          "stage": "http-contract",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "elapsed_seconds": 0.29379916697507724
+        },
+        {
+          "index": 12,
+          "stage": "api-types",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "elapsed_seconds": 0.6004935420351103
+        },
+        {
+          "index": 13,
+          "stage": "web-build",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "elapsed_seconds": 1.7491709999740124
+        },
+        {
+          "index": 14,
+          "stage": "contracts-check",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "elapsed_seconds": 0.13918975001433864
+        }
+      ],
+      "error_codes": []
+    },
+    "local_ci_report_sha256": "cbabee7a8b259526cb3cabe942642f922e1f08a41d82ca3119b3e48d2db1cf02",
+    "go_all_race": {
+      "passed_top_level": 395,
+      "passed_including_subtests": 989,
+      "skipped": [
+        {
+          "package": "mapsservice.local/maps/internal/identity",
+          "test": "TestJavaProducerContract"
+        },
+        {
+          "package": "mapsservice.local/maps/internal/identity",
+          "test": "TestJavaRelayPostgres"
+        },
+        {
+          "package": "mapsservice.local/maps/internal/metadata",
+          "test": "TestMetadataSchemaObservations"
+        },
+        {
+          "package": "mapsservice.local/maps/internal/routinganalysis",
+          "test": "TestActualRasterProfileOriginalTIFFReferences"
+        }
+      ]
+    },
+    "relay_key_rotation": {
+      "status": "passed",
+      "image": "mapsservice/postgis:18.6-3.6.4-arm64@sha256:0795fed364c3e293ece17ed8d4ff05884407f43a14a29068fd5afb98b7f0abdf",
+      "commands": [
+        {
+          "name": "build-cli",
+          "exit_code": 0
+        },
+        {
+          "name": "build-key-cli",
+          "exit_code": 0
+        },
+        {
+          "name": "start",
+          "exit_code": 0
+        },
+        {
+          "name": "ready",
+          "exit_code": 2
+        },
+        {
+          "name": "ready",
+          "exit_code": 2
+        },
+        {
+          "name": "ready",
+          "exit_code": 2
+        },
+        {
+          "name": "ready",
+          "exit_code": 2
+        },
+        {
+          "name": "ready",
+          "exit_code": 2
+        },
+        {
+          "name": "ready",
+          "exit_code": 2
+        },
+        {
+          "name": "ready",
+          "exit_code": 2
+        },
+        {
+          "name": "ready",
+          "exit_code": 2
+        },
+        {
+          "name": "ready",
+          "exit_code": 2
+        },
+        {
+          "name": "ready",
+          "exit_code": 0
+        },
+        {
+          "name": "bootstrap",
+          "exit_code": 0
+        },
+        {
+          "name": "migrate",
+          "exit_code": 0
+        },
+        {
+          "name": "runtime-role",
+          "exit_code": 0
+        },
+        {
+          "name": "postgres",
+          "exit_code": 0
+        },
+        {
+          "name": "database-log",
+          "exit_code": 0
+        },
+        {
+          "name": "cleanup",
+          "exit_code": 0
+        }
+      ],
+      "scope": "Disposable native PostGIS proof for encrypted Maps relay/CAS/quota persistence.",
+      "production_ready": false
+    },
+    "fixture_scope": "Historical regression projections only; never canonical operational evidence.",
+    "hosted_ci": "pending new branch push",
+    "artifact_upload": "GitHub OAuth refused workflow updates without workflow scope; exact optional patch retained as inert .snapshot; named stages still printed."
+  }
 }

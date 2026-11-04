@@ -25,14 +25,15 @@ import (
 )
 
 type JavaAdapterConfig struct {
-	Identity       JavaClientConfig   `json:"identity"`
-	PublicOrigin   string             `json:"public_origin"`
-	BasePath       string             `json:"base_path"`
-	GatewayPeerURI string             `json:"gateway_peer_uri"`
-	RelayDSNFile   string             `json:"relay_dsn_file"`
-	RelayKeyFile   string             `json:"relay_key_file"`
-	Capacity       int                `json:"capacity"`
-	Listener       JavaListenerConfig `json:"listener"`
+	Identity         JavaClientConfig   `json:"identity"`
+	PublicOrigin     string             `json:"public_origin"`
+	BasePath         string             `json:"base_path"`
+	GatewayPeerURI   string             `json:"gateway_peer_uri"`
+	RelayDSNFile     string             `json:"relay_dsn_file"`
+	RelayKeyringFile string             `json:"relay_keyring_file,omitempty"`
+	RelayKeyFile     string             `json:"relay_key_file,omitempty"`
+	Capacity         int                `json:"capacity"`
+	Listener         JavaListenerConfig `json:"listener"`
 }
 
 type JavaListenerConfig struct {
@@ -100,7 +101,7 @@ func (c JavaAdapterConfig) validate() error {
 	peer, pe := url.Parse(c.GatewayPeerURI)
 	if err != nil || pe != nil || origin.Scheme != "https" || origin.Host == "" || origin.User != nil || origin.Path != "" || origin.RawQuery != "" || origin.Fragment != "" ||
 		(c.BasePath != "/" && c.BasePath != "/maps-service/") || !peer.IsAbs() || peer.Fragment != "" || peer.RawQuery != "" || len(c.GatewayPeerURI) > 256 ||
-		c.RelayDSNFile == "" || c.RelayKeyFile == "" || c.Capacity < 1 || c.Capacity > 10000 {
+		c.RelayDSNFile == "" || (c.RelayKeyFile == "") == (c.RelayKeyringFile == "") || c.Capacity < 1 || c.Capacity > 10000 {
 		return access.ErrUnavailable
 	}
 	return nil
@@ -187,7 +188,12 @@ func NewJavaAdapter(ctx context.Context, c JavaAdapterConfig) (*JavaAdapter, err
 		pool.Close()
 		return nil, access.ErrUnavailable
 	}
-	store, err := NewPostgresRelayStore(pool, c.RelayKeyFile, c.Capacity)
+	var store *PostgresRelayStore
+	if c.RelayKeyringFile != "" {
+		store, err = NewPostgresRelayStoreWithKeyring(pool, c.RelayKeyringFile, c.Capacity)
+	} else {
+		store, err = NewPostgresRelayStore(pool, c.RelayKeyFile, c.Capacity)
+	}
 	if err != nil {
 		client.Close()
 		pool.Close()

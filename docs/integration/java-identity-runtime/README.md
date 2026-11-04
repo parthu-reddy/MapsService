@@ -68,7 +68,9 @@ release or privileged capability was activated by these changes.
 
 Phone OTP is not MFA. Publisher/operator, independent bearer and machine ingress
 remain unavailable in this contract. There is no independent anti-rollback
-security-history/reapproval implementation or live AES overlap ring here. After
+security-history/reapproval implementation. Relay storage-key overlap, explicit writer
+switch, bounded re-encryption and retirement are covered in
+[KEY-ROTATION.md](KEY-ROTATION.md); actual operator rollout remains a gate. After
 restoring identity/Redis/relay/authorization state, keep affected private scopes
 closed until the owning recovery protocol proves current history. Deployment,
 certificate rotation/failover, clock offset, rated capacity, privacy/accessibility
@@ -88,3 +90,11 @@ pre-encoded gateway test URL construction, browser launch restriction, disposabl
 Postgres temporary-socket readiness, and missing historical evidence in the clean
 clone. Their fixes/limits are in the companion validation record. This is an
 implementation record, not a completion-only unit lessons claim.
+
+The clean-checkout CI regression inputs are now committed as small provenance-bound
+historical test fixtures. They remain isolated from canonical operational evidence
+and keep the original corruption/native-hash assertions. All 15 local CI stages
+passed after retaining a cold-compilation timeout and giving only compilation
+stages a finite 300-second budget. Hosted logs print safe named stage outcomes. An upload-only-safe-summary workflow
+patch is retained beside this document; the GitHub login refused workflow updates
+without the workflow permission. Raw private subprocess logs are not uploaded.

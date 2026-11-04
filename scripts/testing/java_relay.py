@@ -22,6 +22,7 @@ def main():
   (private/'spatial').write_text(f'postgres://relay_runtime:{runtime_password}@127.0.0.1:{port}/maps?sslmode=disable');(private/'spatial').chmod(0o600)
   try:
    call('build-cli',[args.go,'build','-o',private/'maps-db','./cmd/maps-db'])
+   call('build-key-cli',[args.go,'build','-o',private/'maps-relay-keys','./cmd/maps-relay-keys'])
    started=True;call('start',['docker','run','--detach','--name',name,'--label','mapsservice.java-relay.owned='+name,'--pull','never','--platform','linux/arm64','--memory','384m','--memory-swap','384m','--cpus','1','--pids-limit','128','--publish',f'127.0.0.1:{port}:5432','--env','POSTGRES_USER=maps_bootstrap','--env','POSTGRES_DB=maps','--env','POSTGRES_PASSWORD_FILE=/run/secrets/password','--mount',f'type=bind,src={private}/password,dst=/run/secrets/password,readonly',image])
    deadline=time.monotonic()+30
    while call('ready',['docker','exec',name,'pg_isready','-h','127.0.0.1','-U','maps_bootstrap','-d','maps'],required=False).returncode:
@@ -31,7 +32,7 @@ def main():
    sql=f"CREATE ROLE relay_runtime LOGIN NOINHERIT PASSWORD '{runtime_password}'; GRANT maps_spatial TO relay_runtime; GRANT CONNECT ON DATABASE maps TO relay_runtime;"
    call('runtime-role',['docker','exec','--interactive',name,'psql','-X','-v','ON_ERROR_STOP=1','-U','maps_bootstrap','-d','maps'],input=sql)
    # Explicit runtime SET ROLE happens in a dedicated pool hook in the test.
-   call('postgres',[args.go,'test','-race','-count=1','-run','^TestJavaRelayPostgres$','-v','./internal/identity'],{'MAPS_JAVA_RELAY_TEST_DSN':str(private/'spatial')})
+   call('postgres',[args.go,'test','-race','-count=1','-run','^TestJavaRelayPostgres$','-v','./internal/identity'],{'MAPS_JAVA_RELAY_TEST_DSN':str(private/'spatial'),'MAPS_RELAY_KEY_CLI':str(private/'maps-relay-keys')})
    status='passed'
   finally:
    if started:call('database-log',['docker','logs',name],required=False)

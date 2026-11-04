@@ -2,10 +2,7 @@ package identity
 
 import (
 	"context"
-	"crypto/aes"
 	"crypto/cipher"
-	"crypto/rand"
-	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"io"
@@ -46,9 +43,12 @@ type RelayStore interface {
 }
 
 type PostgresRelayStore struct {
-	pool     *pgxpool.Pool
-	cipher   cipher.AEAD
-	capacity int
+	pool        *pgxpool.Pool
+	cipher      cipher.AEAD
+	capacity    int
+	keyID       string
+	keys        map[string]cipher.AEAD
+	writeLegacy bool
 }
 
 func protectedFile(path string, max int64) ([]byte, error) {
@@ -91,31 +91,11 @@ func NewPostgresRelayStore(pool *pgxpool.Pool, keyFile string, capacity int) (*P
 	if pool == nil || capacity < 1 || capacity > 10000 {
 		return nil, access.ErrUnavailable
 	}
-	key, err := protectedFile(keyFile, 64)
+	key, err := relayCipher(keyFile)
 	if err != nil {
 		return nil, err
 	}
-	defer func() {
-		for i := range key {
-			key[i] = 0
-		}
-	}()
-	decoded, err := base64.RawURLEncoding.DecodeString(string(key))
-	if err != nil || len(decoded) != 32 {
-		return nil, access.ErrUnavailable
-	}
-	block, err := aes.NewCipher(decoded)
-	for i := range decoded {
-		decoded[i] = 0
-	}
-	if err != nil {
-		return nil, access.ErrUnavailable
-	}
-	sealed, err := cipher.NewGCM(block)
-	if err != nil {
-		return nil, access.ErrUnavailable
-	}
-	return &PostgresRelayStore{pool, sealed, capacity}, nil
+	return &PostgresRelayStore{pool: pool, cipher: key, capacity: capacity}, nil
 }
 
 func (s *PostgresRelayStore) seal(id string, state RelayState) ([]byte, error) {
@@ -123,19 +103,22 @@ func (s *PostgresRelayStore) seal(id string, state RelayState) ([]byte, error) {
 	if err != nil || len(plain) > 8192 {
 		return nil, access.ErrUnavailable
 	}
-	nonce := make([]byte, s.cipher.NonceSize())
-	if _, err = rand.Read(nonce); err != nil {
-		return nil, access.ErrUnavailable
-	}
-	return s.cipher.Seal(nonce, nonce, plain, []byte("maps-relay-v1:"+id)), nil
+	defer func() {
+		for i := range plain {
+			plain[i] = 0
+		}
+	}()
+	return s.encrypt(id, plain)
 }
+
 func (s *PostgresRelayStore) open(id, generation string, sealed []byte) (RelayState, error) {
 	var state RelayState
-	n := s.cipher.NonceSize()
-	if len(sealed) <= n || len(sealed) > 16384 {
-		return state, access.ErrUnavailable
-	}
-	plain, err := s.cipher.Open(nil, sealed[:n], sealed[n:], []byte("maps-relay-v1:"+id))
+	plain, err := s.decrypt(id, sealed)
+	defer func() {
+		for i := range plain {
+			plain[i] = 0
+		}
+	}()
 	if err != nil || httpapi.StrictObject(plain, &state) != nil || state.Generation != generation ||
 		state.Generation == "" || (state.Credential == "" && !state.UpstreamRevoked) || (state.UpstreamRevoked && !state.PendingLogout) || len(state.Credential) > 4096 || !canonicalUUID.MatchString(state.Subject) || !canonicalUUID.MatchString(state.SessionID) ||
 		len(state.CSRF) != 43 || state.Created.IsZero() || !state.CredentialExpires.After(state.Created) || !state.Expires.After(state.Created) || state.Expires.After(state.Created.Add(15*time.Minute)) || state.LastActivity.Before(state.Created) || state.LastActivity.After(state.Expires) {
