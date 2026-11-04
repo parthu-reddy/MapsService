@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the hosted/local CI gates with retained commands and failure evidence."""
 from pathlib import Path
-import datetime,hashlib,json,os,shutil,subprocess,sys,time
+import datetime,hashlib,json,os,shutil,subprocess,sys,time,re
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'scripts/dev'))
 from owned_process import run as owned_run,install_cancellation
@@ -11,11 +11,28 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 STAGES=('go-version','node-version','npm-version','repository-guard','foundation',
         'map-contracts','browser-scopes','go-modules','go-vet','integration-compile',
         'go-race','http-contract','api-types','web-build','contracts-check')
+def safe_go_failures(output):
+ # A Go test may name a subtest with private fixture data. Emit only identifiers
+ # that actually name a declared top-level test, never Output or subtest text.
+ names={match for p in (ROOT/'internal').rglob('*_test.go') for match in re.findall(r'func\s+(Test[A-Za-z0-9_]+)\s*\(',p.read_text())}
+ names.update(match for p in (ROOT/'cmd').rglob('*_test.go') for match in re.findall(r'func\s+(Test[A-Za-z0-9_]+)\s*\(',p.read_text()))
+ failures=set()
+ for line in output.splitlines():
+  try:record=json.loads(line)
+  except (ValueError,TypeError):continue
+  if not isinstance(record,dict) or record.get('Action')!='fail':continue
+  package=record.get('Package','');value=record.get('Test','')
+  if not isinstance(value,str):continue
+  test=value.split('/')[0]
+  if not isinstance(package,str) or not re.fullmatch(r'mapsservice\.local/maps/(?:internal|cmd)/[A-Za-z0-9_/]+',package):continue
+  if test and test not in names:continue
+  failures.add((package,test))
+ return [{'package':package,'test':test} for package,test in sorted(failures)]
 def public_summary(commands, errors, complete):
  return {'version':1,'operation':'foundation_ci','complete':complete,
          'passed':complete and not errors,'production_ready':False,
          'commands':[{'index':i,'stage':STAGES[i],'exit_code':c['exit_code'],
-                      'timed_out':c['timed_out'],'timeout_seconds':c['timeout_seconds'],'elapsed_seconds':c['elapsed_seconds']}
+                      'timed_out':c['timed_out'],'timeout_seconds':c['timeout_seconds'],'elapsed_seconds':c['elapsed_seconds'],'failed_tests':c.get('failed_tests',[])}
                      for i,c in enumerate(commands)],
          'error_codes':sorted(set(errors))}
 def main():
@@ -40,6 +57,9 @@ def main():
   except OSError:
    out,err,code='','CI executable unavailable',127
   (run/f'{i}.stdout').write_text(out);(run/f'{i}.stderr').write_text(err);commands.append({'argv':argv,'exit_code':code,'timed_out':timed_out,'timeout_seconds':budget,'elapsed_seconds':time.monotonic()-started})
+  if i==10 and code:
+   commands[-1]['failed_tests']=safe_go_failures(out)
+   print(json.dumps({'operation':'foundation_ci','stage':'go-race','failed_tests':commands[-1]['failed_tests']}),flush=True)
   if code:
    errors.append('CI gate failed: '+STAGES[i]+'; logs retained for command '+str(i));public_errors.append('GATE_FAILED')
   print(json.dumps({'operation':'foundation_ci','stage':STAGES[i],'index':i,'exit_code':code,'timed_out':timed_out}),flush=True)

@@ -18,7 +18,7 @@ Applicable pitfalls: CP-001/002/005/006/009/016/017/018/023/033/037/044.
   workflow-file changes without workflow scope. Exact patch retained for review.
 - [x] Implement/test bounded relay encryption-key overlap and retirement where
   current code permits it; preserve the legacy single-key format and refusal.
-- [ ] Inspect and finish remaining locally reproducible Java/Go/gateway/runtime
+- [x] Inspect and finish ready locally reproducible Java/Go/gateway/runtime
   composition and security scenarios. Reuse current native/browser prerequisites.
 - [ ] Reconcile all ready phase checklists, artifacts and PR descriptions after
   verification; retain initial red CI/failures and actual remaining blockers.
@@ -49,3 +49,33 @@ cold full-race compilation exceeded the old 120-second shell budget; first run
 retained and only native compilation stage budgets raised to 300 seconds.
 The initial native relay continuation attempt used the restricted ambient Go
 cache; explicit writable cache/module paths resolved it before database work.
+
+Extend the same owned Java/PostgreSQL/Redis fixture with the actual Go browser
+relay lifecycle (OTP/login/passive/refresh/sign-out plus replica reload), reusing
+its database container with a separate migrated Maps database and least-privilege
+login. Go invokes existing production request handlers through the owned trusted
+peer test boundary; this is not a running ApiGateway or rendered-browser claim.
+Unique risk: cross-language OTP-to-relay composition, not only decoding a seeded
+credential. Use the existing compiled contract probe and helper, and keep the
+actual Java storage/mTLS and native relay assertions in their existing tests.
+
+Actual Java/PostgreSQL/Redis/Go relay composition passed in the owned native
+harness, including OTP, current active/version, passive non-renewal, replay,
+corruption/unavailable refusal, refresh/revoke ordering and cross-adapter persisted
+relay/logout. The explicit native variant reuses production Flyway/JPA/Redis code;
+notifications and unused entitlement/audit ports remain test doubles. A final
+clean Java gate additionally uses a non-superuser identity role with explicit
+users/roles grants, and proves schema/migration mutation is denied.
+
+All 15 shared local CI gates passed again on the new probe/diagnostics source.
+Hosted push run 41859451134 passed; PR run 41859437973 failed only in the Go race
+stage. The retained log does not identify the individual test; do not infer the
+cause or erase that failure. New CI diagnostics expose only declared top-level
+test symbols and fixed package names, never arbitrary subtest/Output values;
+privacy regressions cover that redaction. Follow the final hosted head to closure.
+
+Remaining code/product exits: actual domain projections/mounting and corresponding
+resource-grant/representation/editor product journeys; independently durable
+security history/recovery and privileged/client contracts; packaged gateway/browser
+composition, exact original procedures and source/device/operator/load gates.
+These remain explicit unfinished phase obligations, not component-pass promotions.
