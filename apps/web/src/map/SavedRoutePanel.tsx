@@ -10,7 +10,7 @@ export function SavedRoutePanel({map,requested,calculation}:{calculation?:{set:D
  const [name,setName]=useState(''),[pending,setPending]=useState(false),[historical,setHistorical]=useState(false),[history,setHistory]=useState('1');const rename=useRef<RouteMutation|null>(null);
  const epoch=useRef(0),work=useRef<AbortController|null>(null),fit=useRef(false),latest=useRef(value);latest.current=value;
  function clear(text:string){epoch.current++;work.current?.abort();latest.current=null;fit.current=false;try{(map?.getSource('saved-route-selection') as GeoJSONSource|undefined)?.setData({type:'FeatureCollection',features:[]});}catch{/* A removed map cannot retain a visible private source. */}setBusy(false);setValue(null);rename.current=null;setPending(false);setMessage(text);}
- usePrivateScope({clear:reason=>{clear('Private saved route cleared after access changed.');setID('');setName('');setHistory('1');setHistorical(false);if(reason!=='inactive')rememberPrivateReference('route',null);},validate:async signal=>{
+ const session=usePrivateScope({clear:reason=>{clear('Private saved route cleared after access changed.');setID('');setName('');setHistory('1');setHistorical(false);if(reason!=='inactive')rememberPrivateReference('route',null);},validate:async signal=>{
   const selected=latest.current,token=epoch.current;if(!selected)return;
   try{const checked=await loadSavedRoute(selected.id,signal,historical?selected.revision:0);if(token===epoch.current&&latest.current===selected&&!signal.aborted&&(checked.revision!==selected.revision||checked.state!==selected.state))clear('Saved route changed. Load it again to check its current state.');}
   catch{if(token===epoch.current&&latest.current===selected)throw Error('Saved route access unavailable');}
@@ -23,7 +23,7 @@ export function SavedRoutePanel({map,requested,calculation}:{calculation?:{set:D
  async function commit(make:()=>RouteMutation){
   try{rename.current??=make();setPending(true);}catch(e){setMessage((e as Error).message);return;}
   work.current?.abort();const token=++epoch.current,controller=new AbortController();work.current=controller;setBusy(true);setMessage('Saving explicit route edit…');const timer=setTimeout(()=>controller.abort(),6500);
-  try{const ref=await mutateSavedRoute(rename.current!,controller.signal);if(token!==epoch.current)return;rename.current=null;setPending(false);await load(ref,false);}
+  try{const ref=await mutateSavedRoute(rename.current!,controller.signal,session.mutationProof());if(token!==epoch.current)return;rename.current=null;setPending(false);await load(ref,false);}
   catch(e){if(token===epoch.current){const text=controller.signal.aborted?'Edit interrupted. Retry the same edit to recover its result.':(e as Error).message;if(text.includes('access changed'))clear(text);else setMessage(text);}}
   finally{clearTimeout(timer);if(token===epoch.current)setBusy(false);}
  }

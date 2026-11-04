@@ -1,0 +1,870 @@
+package identity
+
+import (
+	"context"
+	"crypto/sha256"
+	"crypto/tls"
+	"crypto/x509"
+	"encoding/base64"
+	"encoding/hex"
+	"errors"
+	"io"
+	"net"
+	"net/http"
+	"net/url"
+	"os"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/database"
+	"mapsservice.local/maps/internal/platform/httpapi"
+)
+
+type JavaAdapterConfig struct {
+	Identity       JavaClientConfig   `json:"identity"`
+	PublicOrigin   string             `json:"public_origin"`
+	BasePath       string             `json:"base_path"`
+	GatewayPeerURI string             `json:"gateway_peer_uri"`
+	RelayDSNFile   string             `json:"relay_dsn_file"`
+	RelayKeyFile   string             `json:"relay_key_file"`
+	Capacity       int                `json:"capacity"`
+	Listener       JavaListenerConfig `json:"listener"`
+}
+
+type JavaListenerConfig struct {
+	CertificateFile string `json:"certificate_file"`
+	KeyFile         string `json:"key_file"`
+	ClientCAFile    string `json:"client_ca_file"`
+}
+
+func (c JavaAdapterConfig) ListenerTLS() (*tls.Config, error) {
+	key, err := protectedFile(c.Listener.KeyFile, 16384)
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		for i := range key {
+			key[i] = 0
+		}
+	}()
+	cert, err := publicCertificateFile(c.Listener.CertificateFile)
+	if err != nil || len(cert) > 65536 {
+		return nil, access.ErrUnavailable
+	}
+	pair, err := tls.X509KeyPair(cert, key)
+	if err != nil {
+		return nil, access.ErrUnavailable
+	}
+	ca, err := publicCertificateFile(c.Listener.ClientCAFile)
+	if err != nil || len(ca) > 65536 {
+		return nil, access.ErrUnavailable
+	}
+	roots := x509.NewCertPool()
+	if !roots.AppendCertsFromPEM(ca) {
+		return nil, access.ErrUnavailable
+	}
+	return &tls.Config{MinVersion: tls.VersionTLS12, Certificates: []tls.Certificate{pair}, ClientAuth: tls.RequireAndVerifyClientCert, ClientCAs: roots}, nil
+}
+
+type JavaAdapter struct {
+	config                             JavaAdapterConfig
+	client                             *JavaClient
+	store                              RelayStore
+	pool                               *pgxpool.Pool
+	cookieName, loginCookieName        string
+	intentCookieName, logoutCookieName string
+	now                                func() time.Time
+}
+
+func LoadJavaConfig(path string) (JavaAdapterConfig, error) {
+	var c JavaAdapterConfig
+	file, err := os.Open(path)
+	if err != nil {
+		return c, access.ErrUnavailable
+	}
+	defer file.Close()
+	data, err := io.ReadAll(io.LimitReader(file, 65537))
+	if err != nil || len(data) > 65536 || httpapi.StrictObject(data, &c) != nil {
+		return c, access.ErrUnavailable
+	}
+	return c, c.validate()
+}
+
+func (c JavaAdapterConfig) validate() error {
+	origin, err := url.Parse(c.PublicOrigin)
+	peer, pe := url.Parse(c.GatewayPeerURI)
+	if err != nil || pe != nil || origin.Scheme != "https" || origin.Host == "" || origin.User != nil || origin.Path != "" || origin.RawQuery != "" || origin.Fragment != "" ||
+		(c.BasePath != "/" && c.BasePath != "/maps-service/") || !peer.IsAbs() || peer.Fragment != "" || peer.RawQuery != "" || len(c.GatewayPeerURI) > 256 ||
+		c.RelayDSNFile == "" || c.RelayKeyFile == "" || c.Capacity < 1 || c.Capacity > 10000 {
+		return access.ErrUnavailable
+	}
+	return nil
+}
+
+func verifiedRelayDatabaseHost(host string, transport *tls.Config) bool {
+	if strings.HasPrefix(host, "/") || net.ParseIP(host).IsLoopback() {
+		return true
+	}
+	return transport != nil && !transport.InsecureSkipVerify && transport.ServerName != ""
+}
+
+func NewJavaAdapter(ctx context.Context, c JavaAdapterConfig) (*JavaAdapter, error) {
+	ctx, cancel := context.WithTimeout(ctx, javaCallLimit)
+	defer cancel()
+	if err := c.validate(); err != nil {
+		return nil, err
+	}
+	client, err := NewJavaClient(c.Identity)
+	if err != nil {
+		return nil, err
+	}
+	dsn, err := protectedFile(c.RelayDSNFile, 8192)
+	if err != nil {
+		client.Close()
+		return nil, err
+	}
+	pc, err := pgxpool.ParseConfig(strings.TrimSpace(string(dsn)))
+	for i := range dsn {
+		dsn[i] = 0
+	}
+	if err != nil {
+		client.Close()
+		return nil, access.ErrUnavailable
+	}
+	// Network DB transport is authenticated TLS. Local Unix sockets/loopback may
+	// use the host's protected boundary; arbitrary private network plaintext is refused.
+	if !verifiedRelayDatabaseHost(pc.ConnConfig.Host, pc.ConnConfig.TLSConfig) {
+		client.Close()
+		return nil, access.ErrUnavailable
+	}
+	for _, fallback := range pc.ConnConfig.Fallbacks {
+		if !verifiedRelayDatabaseHost(fallback.Host, fallback.TLSConfig) {
+			client.Close()
+			return nil, access.ErrUnavailable
+		}
+	}
+	pc.MaxConns, pc.MinConns = 4, 0
+	pc.ConnConfig.ConnectTimeout = 300 * time.Millisecond
+	if pc.ConnConfig.RuntimeParams == nil {
+		pc.ConnConfig.RuntimeParams = make(map[string]string)
+	}
+	pc.ConnConfig.RuntimeParams["statement_timeout"] = "500"
+	pc.ConnConfig.RuntimeParams["lock_timeout"] = "250"
+	pc.ConnConfig.RuntimeParams["role"] = "maps_spatial"
+	pc.AfterConnect = func(ctx context.Context, c *pgx.Conn) error {
+		var primary bool
+		if c.QueryRow(ctx, `SELECT NOT pg_catalog.pg_is_in_recovery()`).Scan(&primary) != nil || !primary {
+			return access.ErrUnavailable
+		}
+		return nil
+	}
+	database.ProtectPool(pc)
+	pool, err := pgxpool.NewWithConfig(ctx, pc)
+	if err != nil {
+		client.Close()
+		return nil, access.ErrUnavailable
+	}
+	if _, err = database.CheckSchema(ctx, pool); err != nil {
+		client.Close()
+		pool.Close()
+		return nil, access.ErrUnavailable
+	}
+	store, err := NewPostgresRelayStore(pool, c.RelayKeyFile, c.Capacity)
+	if err != nil {
+		client.Close()
+		pool.Close()
+		return nil, err
+	}
+	adapter := newJavaAdapter(c, client, store)
+	adapter.pool = pool
+	return adapter, nil
+}
+
+func newJavaAdapter(c JavaAdapterConfig, client *JavaClient, store RelayStore) *JavaAdapter {
+	suffix := sha256.Sum256([]byte(c.BasePath))
+	name := hex.EncodeToString(suffix[:4])
+	return &JavaAdapter{config: c, client: client, store: store, cookieName: "__Host-maps-" + name,
+		loginCookieName: "__Host-maps-login-" + name, intentCookieName: "__Host-maps-signout-" + name, logoutCookieName: "__Host-maps-logout-" + name, now: time.Now}
+}
+func (a *JavaAdapter) Close() {
+	a.client.Close()
+	if a.pool != nil {
+		a.pool.Close()
+	}
+}
+
+func (a *JavaAdapter) peer(r *http.Request) bool {
+	if r.TLS == nil || len(r.TLS.VerifiedChains) == 0 || len(r.TLS.PeerCertificates) == 0 {
+		return false
+	}
+	leaf := r.TLS.PeerCertificates[0]
+	now := a.now()
+	if now.Before(leaf.NotBefore) || !now.Before(leaf.NotAfter) {
+		return false
+	}
+	for _, h := range []string{"Authorization", "X-User-Id", "X-User-Roles", "X-User-Phone", "X-Session-Id", "X-Identity-Signature", "X-Issued-At", "X-Forwarded-Client-Cert"} {
+		if len(r.Header.Values(h)) != 0 {
+			return false
+		}
+	}
+	query, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return false
+	}
+	for name := range query {
+		switch strings.ToLower(name) {
+		case "token", "access_token", "id_token", "credential", "authorization":
+			return false
+		}
+	}
+	for _, uri := range r.TLS.PeerCertificates[0].URIs {
+		if uri.String() == a.config.GatewayPeerURI {
+			return true
+		}
+	}
+	return false
+}
+
+type javaRequestKey struct{}
+type javaRequestState struct {
+	once      sync.Once
+	principal Principal
+	relay     RelayState
+	id        string
+	err       error
+}
+
+// Wrap creates a fresh unexported context for every request. The same once-bound
+// decision is reused by Resolve/CSRF; another request or retry gets its own check.
+func (a *JavaAdapter) Wrap(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !a.peer(r) {
+			deny(w, 403)
+			return
+		}
+		ctx, cancel := context.WithTimeout(r.Context(), javaCallLimit)
+		defer cancel()
+		_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(javaCallLimit))
+		r = r.WithContext(context.WithValue(ctx, javaRequestKey{}, &javaRequestState{}))
+		next.ServeHTTP(w, r)
+	})
+}
+
+// Guard binds a trusted in-process domain adapter to one current request
+// decision. It does not grant a Maps role or replace domain transaction checks.
+// Explicit construction is required; the identity-only binary admits no editor
+// or data release merely because a browser has signed in.
+func (a *JavaAdapter) Guard(next http.Handler) http.Handler {
+	return a.Wrap(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "private, no-store")
+		p, err := a.Resolve(r)
+		if err != nil {
+			a.fail(w, err)
+			return
+		}
+		if p.subject == "" {
+			a.fail(w, access.ErrUnauthenticated)
+			return
+		}
+		if r.Method != "GET" && r.Method != "HEAD" && !a.AuthorizeMutation(r) {
+			deny(w, 403)
+			return
+		}
+		next.ServeHTTP(w, r)
+	}))
+}
+
+func (a *JavaAdapter) requestState(r *http.Request) *javaRequestState {
+	if state, ok := r.Context().Value(javaRequestKey{}).(*javaRequestState); ok {
+		return state
+	}
+	return nil
+}
+
+func strictCookie(r *http.Request, name string) (string, error) {
+	value, count := "", 0
+	for _, line := range r.Header.Values("Cookie") {
+		if len(line) > 16384 {
+			return "", access.ErrUnauthenticated
+		}
+		for _, pair := range strings.Split(line, ";") {
+			key, text, ok := strings.Cut(strings.TrimSpace(pair), "=")
+			if strings.TrimSpace(key) == name {
+				count++
+				if !ok || strings.TrimSpace(key) != key {
+					return "", access.ErrUnauthenticated
+				}
+				value = text
+			}
+		}
+	}
+	if count == 0 {
+		return "", nil
+	}
+	decoded, err := base64.RawURLEncoding.DecodeString(value)
+	if count != 1 || err != nil || len(decoded) != 32 || base64.RawURLEncoding.EncodeToString(decoded) != value {
+		return "", access.ErrUnauthenticated
+	}
+	return value, nil
+}
+
+func (a *JavaAdapter) Resolve(r *http.Request) (Principal, error) {
+	state := a.requestState(r)
+	if state == nil {
+		return Principal{}, access.ErrUnavailable
+	}
+	state.once.Do(func() {
+		if !a.peer(r) {
+			state.err = access.ErrUnauthenticated
+			return
+		}
+		if a.signOutIntent(r) {
+			state.err = access.ErrUnauthenticated
+			return
+		}
+		cookie, err := strictCookie(r, a.cookieName)
+		if err != nil {
+			state.err = err
+			return
+		}
+		if cookie == "" {
+			return
+		}
+		ctx, cancel := context.WithTimeout(r.Context(), javaCallLimit)
+		defer cancel()
+		state.id = digest(cookie)
+		relay, ok, err := a.store.Load(ctx, state.id)
+		if err != nil {
+			state.err = access.ErrUnavailable
+			return
+		}
+		if !ok || relay.PendingLogout || !a.now().Before(relay.Expires) || !a.now().Before(relay.LastActivity.Add(5*time.Minute)) {
+			state.err = access.ErrUnauthenticated
+			return
+		}
+		decision, err := a.client.validate(ctx, relay.Credential)
+		if err != nil {
+			state.err = err
+			return
+		}
+		// No relay lock or DB checkout was held while Java performed its checks.
+		current, exists, err := a.store.Load(ctx, state.id)
+		if err != nil {
+			state.err = access.ErrUnavailable
+			return
+		}
+		if !exists || current.PendingLogout || current.Generation != relay.Generation || current.Subject != relay.Subject || current.SessionID != relay.SessionID ||
+			decision.subject != relay.Subject || decision.sessionID != relay.SessionID || !decision.credentialExpiry.Equal(current.CredentialExpires) || !a.now().Before(current.Expires) || !a.now().Before(current.LastActivity.Add(5*time.Minute)) {
+			state.err = access.ErrUnauthenticated
+			return
+		}
+		expires := decision.expires
+		for _, limit := range []time.Time{current.Expires, current.LastActivity.Add(5 * time.Minute)} {
+			if limit.Before(expires) {
+				expires = limit
+			}
+		}
+		if deadline, ok := r.Context().Deadline(); ok && deadline.Before(expires) {
+			expires = deadline
+		}
+		if !a.now().Before(expires) {
+			state.err = access.ErrUnavailable
+			return
+		}
+		operation, limit := identityQuota(r)
+		actorHash := sha256.Sum256([]byte(a.config.Identity.Authority + "\x00" + relay.Subject))
+		admitted, err := a.store.AdmitActor(ctx, hex.EncodeToString(actorHash[:]), operation, limit)
+		if err != nil {
+			state.err = access.ErrUnavailable
+			return
+		}
+		if !admitted {
+			state.err = ErrIdentityOverload
+			return
+		}
+		if !a.now().Before(expires) {
+			state.err = access.ErrUnavailable
+			return
+		}
+		state.relay = current
+		state.principal = Principal{a.config.Identity.Authority, relay.Subject, false, expires}
+	})
+	return state.principal, state.err
+}
+
+func (a *JavaAdapter) localMutation(r *http.Request, csrf string) bool {
+	return a.peer(r) && len(r.Header.Values("Origin")) == 1 && r.Header.Get("Origin") == a.config.PublicOrigin &&
+		len(r.Header.Values("X-CSRF-Token")) == 1 && equal(csrf, r.Header.Get("X-CSRF-Token"))
+}
+func (a *JavaAdapter) AuthorizeMutation(r *http.Request) bool {
+	principal, err := a.Resolve(r)
+	return err == nil && principal.subject != "" && a.now().Before(principal.expires) && a.localMutation(r, a.requestState(r).relay.CSRF)
+}
+
+func (a *JavaAdapter) setCookie(w http.ResponseWriter, name, value string, age int) {
+	http.SetCookie(w, &http.Cookie{Name: name, Value: value, Path: "/", Secure: true, HttpOnly: true,
+		SameSite: http.SameSiteStrictMode, MaxAge: age})
+}
+func (a *JavaAdapter) fail(w http.ResponseWriter, err error) {
+	var limit *SessionLimitError
+	if errors.As(err, &limit) {
+		httpapi.JSON(w, 409, map[string]any{"code": "SESSION_LIMIT", "sessions": limit.Sessions})
+		return
+	}
+	code := 503
+	if errors.Is(err, access.ErrUnauthenticated) {
+		code = 401
+	}
+	if errors.Is(err, ErrIdentityOverload) {
+		code = 429
+		w.Header().Set("Retry-After", "1")
+	}
+	reason := "AUTHORITY_UNAVAILABLE"
+	if code == 401 {
+		reason = "SIGN_IN_REQUIRED"
+	}
+	if code == 429 {
+		reason = "ADMISSION_EXCEEDED"
+	}
+	httpapi.JSON(w, code, map[string]string{"code": reason})
+}
+
+// ServeHTTP only owns the frozen browser lifecycle namespace. It does not expose
+// the Java credential in a browser body, header, URL or redirect.
+func (a *JavaAdapter) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	a.Wrap(http.HandlerFunc(a.serveHTTP)).ServeHTTP(w, r)
+}
+func (a *JavaAdapter) serveHTTP(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("Referrer-Policy", "no-referrer")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	if r.URL.RawQuery != "" || r.URL.RawPath != "" {
+		deny(w, 400)
+		return
+	}
+	switch r.URL.Path {
+	case "/api/v1/maps-session/session":
+		a.session(w, r)
+	case "/api/v1/maps-session/otp", "/api/v1/maps-session/login":
+		a.login(w, r)
+	case "/api/v1/maps-session/logout-proof":
+		a.logoutProof(w, r)
+	case "/api/v1/maps-session/logout":
+		a.logout(w, r)
+	case "/api/v1/maps-session/logout-status":
+		a.logoutStatus(w, r)
+	case "/api/v1/maps-session/refresh":
+		a.refresh(w, r)
+	case "/api/v1/maps-session/activity":
+		a.activity(w, r)
+	default:
+		deny(w, 404)
+	}
+}
+
+func (a *JavaAdapter) session(w http.ResponseWriter, r *http.Request) {
+	if r.Method != "GET" {
+		deny(w, 405)
+		return
+	}
+	p, err := a.Resolve(r)
+	if err != nil && !errors.Is(err, access.ErrUnauthenticated) {
+		a.fail(w, err)
+		return
+	}
+	view := SessionView{Available: true, Authenticated: p.subject != "", Authority: a.config.Identity.Authority}
+	if view.Authenticated {
+		state := a.requestState(r).relay
+		expiry := state.Expires
+		if state.CredentialExpires.Before(expiry) {
+			expiry = state.CredentialExpires
+		}
+		if idle := state.LastActivity.Add(5 * time.Minute); idle.Before(expiry) {
+			expiry = idle
+		}
+		view.Subject, view.ExpiresAt, view.CSRF = state.Subject, expiry.UTC().Format(time.RFC3339Nano), state.CSRF
+	} else {
+		if !a.signOutIntent(r) {
+			a.setCookie(w, a.cookieName, "", -1)
+		}
+		nonce, err := strictCookie(r, a.loginCookieName)
+		if err != nil || nonce == "" {
+			nonce, err = wireRandom()
+		}
+		if err != nil {
+			a.fail(w, err)
+			return
+		}
+		a.setCookie(w, a.loginCookieName, nonce, 300)
+		view.CSRF = nonce
+	}
+	httpapi.JSON(w, 200, view)
+}
+
+func (a *JavaAdapter) login(w http.ResponseWriter, r *http.Request) {
+	if r.Method != "POST" {
+		deny(w, 405)
+		return
+	}
+	nonce, err := strictCookie(r, a.loginCookieName)
+	if err != nil || nonce == "" || !a.localMutation(r, nonce) {
+		deny(w, 403)
+		return
+	}
+	var input struct {
+		Phone   string `json:"phone_number"`
+		OTP     string `json:"otp,omitempty"`
+		Device  string `json:"device_info,omitempty"`
+		OS      string `json:"os,omitempty"`
+		Browser string `json:"browser,omitempty"`
+		Replace string `json:"replace_session_id,omitempty"`
+	}
+	if !httpapi.DecodeObject(w, r, &input) {
+		return
+	}
+	if len(input.Phone) != 10 || strings.Trim(input.Phone, "0123456789") != "" {
+		deny(w, 400)
+		return
+	}
+	if r.URL.Path == "/api/v1/maps-session/otp" {
+		if input.OTP != "" || input.Replace != "" || input.Device != "" || input.OS != "" || input.Browser != "" {
+			deny(w, 400)
+			return
+		}
+		if err := a.client.lifecycle(r.Context(), "otp", map[string]any{"phone_number": input.Phone}); err != nil {
+			a.fail(w, err)
+			return
+		}
+		httpapi.JSON(w, 200, map[string]bool{"sent": true})
+		return
+	}
+	if len(input.OTP) != 6 || strings.Trim(input.OTP, "0123456789") != "" || len(input.Device) > 200 || len(input.OS) > 80 || len(input.Browser) > 80 ||
+		(input.Replace != "" && !canonicalUUID.MatchString(input.Replace)) {
+		deny(w, 400)
+		return
+	}
+	oldCookie, err := strictCookie(r, a.cookieName)
+	if err != nil {
+		deny(w, 409)
+		return
+	}
+	fields := map[string]any{"phone_number": input.Phone, "otp": input.OTP, "device_info": input.Device, "os": input.OS, "browser": input.Browser}
+	if input.Replace != "" {
+		fields["replace_session_id"] = input.Replace
+	}
+	credential, err := a.client.issue(r.Context(), fields)
+	if err != nil {
+		a.fail(w, err)
+		return
+	}
+	decision, err := a.client.validate(r.Context(), credential)
+	if err != nil {
+		a.fail(w, err)
+		return
+	}
+	if oldCookie != "" {
+		old, exists, err := a.store.Load(r.Context(), digest(oldCookie))
+		if err != nil {
+			a.fail(w, err)
+			return
+		}
+		if exists && !old.PendingLogout {
+			expected := old.Generation
+			old.Generation, err = wireRandom()
+			if err != nil {
+				a.fail(w, err)
+				return
+			}
+			old.PendingLogout = true
+			ok, err := a.store.Replace(r.Context(), digest(oldCookie), expected, old)
+			if err != nil || !ok {
+				a.fail(w, access.ErrUnavailable)
+				return
+			}
+		}
+	}
+	cookie, e1 := wireRandom()
+	csrf, e2 := wireRandom()
+	generation, e3 := wireRandom()
+	if e1 != nil || e2 != nil || e3 != nil {
+		a.fail(w, access.ErrUnavailable)
+		return
+	}
+	now := a.now()
+	expiry := now.Add(15 * time.Minute)
+	if decision.credentialExpiry.Before(expiry) {
+		expiry = decision.credentialExpiry
+	}
+	state := RelayState{Generation: generation, Credential: credential, CredentialExpires: decision.credentialExpiry,
+		Subject: decision.subject, SessionID: decision.sessionID, CSRF: csrf, Created: now, Expires: expiry, LastActivity: now}
+	if err := a.store.Create(r.Context(), digest(cookie), state); err != nil {
+		a.fail(w, err)
+		return
+	}
+	a.setCookie(w, a.cookieName, cookie, int(expiry.Sub(now).Seconds()))
+	a.setCookie(w, a.loginCookieName, "", -1)
+	a.setCookie(w, a.intentCookieName, "", -1)
+	a.setCookie(w, a.logoutCookieName, "", -1)
+	httpapi.JSON(w, 200, map[string]bool{"signed_in": true})
+}
+
+func (a *JavaAdapter) localRelay(r *http.Request) (string, RelayState, error) {
+	value, err := strictCookie(r, a.cookieName)
+	if err != nil || value == "" {
+		return "", RelayState{}, access.ErrUnauthenticated
+	}
+	id := digest(value)
+	state, ok, err := a.store.Load(r.Context(), id)
+	if err != nil {
+		return "", RelayState{}, access.ErrUnavailable
+	}
+	if !ok {
+		return "", RelayState{}, access.ErrUnauthenticated
+	}
+	return id, state, nil
+}
+func (a *JavaAdapter) logoutProof(w http.ResponseWriter, r *http.Request) {
+	if r.Method != "POST" || len(r.Header.Values("Origin")) != 1 || r.Header.Get("Origin") != a.config.PublicOrigin || r.ContentLength != 0 {
+		deny(w, 403)
+		return
+	}
+	_, state, _, err := a.logoutRelay(r)
+	if err != nil {
+		a.fail(w, err)
+		return
+	}
+	httpapi.JSON(w, 200, map[string]string{"csrf": state.CSRF})
+}
+func (a *JavaAdapter) signOutIntent(r *http.Request) bool {
+	for _, c := range r.Cookies() {
+		if c.Name == a.intentCookieName && c.Value == "1" {
+			return true
+		}
+	}
+	return false
+}
+func (a *JavaAdapter) logoutRelay(r *http.Request) (string, RelayState, string, error) {
+	value, err := strictCookie(r, a.cookieName)
+	if err != nil {
+		return "", RelayState{}, "", err
+	}
+	if value == "" {
+		value, err = strictCookie(r, a.logoutCookieName)
+	}
+	if err != nil || value == "" {
+		return "", RelayState{}, "", access.ErrUnauthenticated
+	}
+	state, ok, err := a.store.Load(r.Context(), digest(value))
+	if err != nil {
+		return "", RelayState{}, "", access.ErrUnavailable
+	}
+	if !ok {
+		return "", RelayState{}, "", access.ErrUnauthenticated
+	}
+	return digest(value), state, value, nil
+}
+func (a *JavaAdapter) confirmLogout(ctx context.Context, id string, state RelayState) {
+	expected := state.Generation
+	next, err := wireRandom()
+	if err != nil {
+		return
+	}
+	state.Generation = next
+	state.UpstreamRevoked = true
+	state.Credential = ""
+	_, _ = a.store.Replace(ctx, id, expected, state)
+}
+func (a *JavaAdapter) logoutStatus(w http.ResponseWriter, r *http.Request) {
+	if r.Method != "GET" {
+		deny(w, 405)
+		return
+	}
+	_, state, _, err := a.logoutRelay(r)
+	if err != nil {
+		a.fail(w, err)
+		return
+	}
+	httpapi.JSON(w, 200, map[string]bool{"local_invalidated": state.PendingLogout, "upstream_revoked": state.UpstreamRevoked})
+}
+func (a *JavaAdapter) logout(w http.ResponseWriter, r *http.Request) {
+	if r.Method != "POST" || r.ContentLength != 0 {
+		deny(w, 405)
+		return
+	}
+	id, state, value, err := a.logoutRelay(r)
+	if err != nil {
+		a.fail(w, err)
+		return
+	}
+	if !a.localMutation(r, state.CSRF) {
+		deny(w, 403)
+		return
+	}
+	if !state.PendingLogout {
+		next, err := wireRandom()
+		if err != nil {
+			a.fail(w, err)
+			return
+		}
+		old := state.Generation
+		state.Generation = next
+		state.PendingLogout = true
+		ok, err := a.store.Replace(r.Context(), id, old, state)
+		if err != nil || !ok {
+			a.fail(w, access.ErrUnavailable)
+			return
+		}
+	}
+	a.setCookie(w, a.cookieName, "", -1)
+	a.setCookie(w, a.loginCookieName, "", -1)
+	a.setCookie(w, a.logoutCookieName, value, 3600)
+	confirmed := state.UpstreamRevoked
+	if !confirmed {
+		confirmed = a.client.lifecycle(r.Context(), "logout", map[string]any{"credential": state.Credential}) == nil
+	}
+	if confirmed && !state.UpstreamRevoked {
+		a.confirmLogout(r.Context(), id, state)
+	}
+	httpapi.JSON(w, 200, map[string]bool{"local_invalidated": true, "upstream_revoked": confirmed})
+}
+func identityQuota(r *http.Request) (string, int) {
+	p := strings.TrimPrefix(r.URL.Path, "/maps-service")
+	switch p {
+	case "/api/v1/maps-session/session":
+		return "status", 360
+	case "/api/v1/maps-session/activity":
+		return "activity", 12
+	case "/api/v1/maps-session/refresh":
+		return "refresh", 6
+	}
+	if strings.Contains(p, "/export") {
+		return "export", 60
+	}
+	if strings.Contains(p, "/resource-jobs/") {
+		return "job", 60
+	}
+	if r.Method == "GET" || r.Method == "HEAD" {
+		return "read", 2400
+	}
+	return "write", 60
+}
+
+func (a *JavaAdapter) refresh(w http.ResponseWriter, r *http.Request) {
+	if r.Method != "POST" || r.ContentLength != 0 {
+		deny(w, 405)
+		return
+	}
+	id, current, err := a.localRelay(r)
+	if err != nil {
+		a.fail(w, err)
+		return
+	}
+	if current.PendingLogout || !a.now().Before(current.Expires) || !a.now().Before(current.LastActivity.Add(5*time.Minute)) {
+		a.fail(w, access.ErrUnauthenticated)
+		return
+	}
+	if !a.localMutation(r, current.CSRF) {
+		deny(w, 403)
+		return
+	}
+	credential, err := a.client.credentialOperation(r.Context(), "refresh", map[string]any{"credential": current.Credential})
+	if err != nil {
+		a.fail(w, err)
+		return
+	}
+	decision, err := a.client.validate(r.Context(), credential)
+	if err != nil {
+		a.fail(w, err)
+		return
+	}
+	if decision.subject != current.Subject || decision.sessionID != current.SessionID {
+		a.fail(w, access.ErrUnauthenticated)
+		return
+	}
+	actor := sha256.Sum256([]byte(a.config.Identity.Authority + "\x00" + current.Subject))
+	admitted, err := a.store.AdmitActor(r.Context(), hex.EncodeToString(actor[:]), "refresh", 6)
+	if err != nil {
+		a.fail(w, err)
+		return
+	}
+	if !admitted {
+		a.fail(w, ErrIdentityOverload)
+		return
+	}
+	next := current
+	next.Credential = credential
+	next.CredentialExpires = decision.credentialExpiry
+	next.Generation, err = wireRandom()
+	if err != nil {
+		a.fail(w, err)
+		return
+	}
+	// Refresh changes credentials/generation only; it cannot extend absolute or idle clocks.
+	ok, err := a.store.Replace(r.Context(), id, current.Generation, next)
+	if err != nil || !ok {
+		a.fail(w, access.ErrUnavailable)
+		return
+	}
+	httpapi.JSON(w, 200, map[string]bool{"refreshed": true})
+}
+func (a *JavaAdapter) activity(w http.ResponseWriter, r *http.Request) {
+	if r.Method != "POST" || r.ContentLength != 0 {
+		deny(w, 405)
+		return
+	}
+	p, err := a.Resolve(r)
+	if err != nil {
+		a.fail(w, err)
+		return
+	}
+	if p.subject == "" {
+		a.fail(w, access.ErrUnauthenticated)
+		return
+	}
+	current := a.requestState(r)
+	if !a.localMutation(r, current.relay.CSRF) {
+		deny(w, 403)
+		return
+	}
+	next := current.relay
+	next.LastActivity = a.now()
+	next.Generation, err = wireRandom()
+	if err != nil {
+		a.fail(w, err)
+		return
+	}
+	ok, err := a.store.Replace(r.Context(), current.id, current.relay.Generation, next)
+	if err != nil || !ok {
+		a.fail(w, access.ErrUnavailable)
+		return
+	}
+	httpapi.JSON(w, 200, map[string]bool{"active": true})
+}
+
+// RunReconciler retries only session-specific pending logout, never domain writes.
+// Database leases bound replica amplification; a restart cannot make a pending relay active.
+func (a *JavaAdapter) RunReconciler(ctx context.Context) {
+	ticker := time.NewTicker(5 * time.Second)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			work, cancel := context.WithTimeout(ctx, 9*time.Second)
+			pending, err := a.store.Pending(work, 4)
+			if err == nil {
+				for id, state := range pending {
+					if a.client.lifecycle(work, "logout", map[string]any{"credential": state.Credential}) == nil {
+						a.confirmLogout(work, id, state)
+					}
+				}
+			}
+			cancel()
+		}
+	}
+}

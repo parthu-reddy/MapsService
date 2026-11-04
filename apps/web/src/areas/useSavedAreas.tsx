@@ -17,7 +17,7 @@ export function useSavedAreas({open,version,getDraft,getRepair,loadDraft,map,loc
  const liveArea=useRef(overlayArea);liveArea.current=overlayArea;
  const metadataControls=useMetadata({area:current,open,locked});
  const clearPrivate=useRef<((reason:PrivateClearReason)=>void)>(()=>{});clearPrivate.current=reason=>{interaction.current++;epoch.current++;resources.current.cancelRequest();running.current=false;pending.current=null;head.current=null;liveArea.current=null;try{(map?.getSource('saved-area') as GeoJSONSource|undefined)?.setData({type:'FeatureCollection',features:[]});}catch{/* Removed maps have no visible private source. */}setCurrent(null);setRestored(null);setPage({items:[]});setSelected('');setCompare(null);setPublicPreview(null);setBusy(false);setUncertain(false);if(reason!=='inactive')rememberPrivateReference('area',null);onPrivateClear?.();setMessage('Private saved areas cleared after access changed.');};
- usePrivateScope({clear:reason=>clearPrivate.current(reason),validate:async signal=>{
+ const session=usePrivateScope({clear:reason=>clearPrivate.current(reason),validate:async signal=>{
   const selected=liveArea.current,token=interaction.current;if(!selected)return;
   try{const checked=await savedSnapshot(await areaRequest('/'+selected.id,signal));if(token===interaction.current&&liveArea.current===selected&&!signal.aborted&&(checked.id!==selected.id||checked.revision!==selected.revision||checked.lifecycle!==selected.lifecycle))clearPrivate.current('authority_changed');}
   catch{if(token===interaction.current&&liveArea.current===selected)throw Error('Saved area access unavailable');}
@@ -55,7 +55,7 @@ export function useSavedAreas({open,version,getDraft,getRepair,loadDraft,map,loc
     pending.current=operation;
    }
    if(!operation)throw Error('No pending save.');
-   const value=await savedSnapshot(await areaRequest(operation.path,work.signal,operation));if(token!==epoch.current)return;window.dispatchEvent(new Event('maps-private-areas-changed'));
+   const value=await savedSnapshot(await areaRequest(operation.path,work.signal,operation,session.mutationProof()));if(token!==epoch.current)return;window.dispatchEvent(new Event('maps-private-areas-changed'));
    if(value.committed_revision===undefined||value.operation_key!==operation.key||operation.etag&&(value.id!==operation.path.split('/')[1]||value.committed_revision!==Number(operation.etag.split(':').at(-1)!.slice(0,-1))+1))throw Error('Missing save acknowledgement.');
    pending.current=null;setUncertain(false);display(value);setCompare(null);
    if((operation.method==='PUT'||operation.path===''||operation.repairMatch!==undefined)&&operation.version===latest.current.version&&!latest.current.locked)latest.current.loadDraft(value);

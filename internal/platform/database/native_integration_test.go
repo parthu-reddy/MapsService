@@ -152,11 +152,11 @@ func TestNativeDatabaseFoundation(t *testing.T) {
 		applied := 0
 		for result := range results {
 			applied += len(result.Applied)
-			if result.Versions != 31 {
+			if result.Versions != 32 {
 				t.Fatal("unexpected version")
 			}
 		}
-		if applied != 31 || scalar(t, `SELECT count(*)::text FROM maps_migrations.versions`) != "31" {
+		if applied != 32 || scalar(t, `SELECT count(*)::text FROM maps_migrations.versions`) != "32" {
 			t.Fatal("migration did not apply exactly once")
 		}
 		result, err := cli("migrator", "migrate", false)
@@ -229,7 +229,7 @@ func TestNativeDatabaseFoundation(t *testing.T) {
 			t.Fatal("failure did not reach intentional SQL step")
 		}
 		t.Logf("intentional migration %04d failed with SQLSTATE 22012; raw prior-state assertions follow", len(migrations)+1)
-		if scalar(t, `SELECT count(*)::text FROM maps_migrations.versions`) != "31" || scalar(t, `SELECT (to_regclass('spatial.failed_partial') IS NULL)::text`) != "true" || scalar(t, `SELECT revision::text FROM spatial.engineering_fixtures WHERE id='00000000-0000-4000-8000-000000000101'`) != "1" {
+		if scalar(t, `SELECT count(*)::text FROM maps_migrations.versions`) != "32" || scalar(t, `SELECT (to_regclass('spatial.failed_partial') IS NULL)::text`) != "true" || scalar(t, `SELECT revision::text FROM spatial.engineering_fixtures WHERE id='00000000-0000-4000-8000-000000000101'`) != "1" {
 			t.Fatal("prior schema/state not recovered atomically")
 		}
 		altered := append([]migration{}, migrations...)
@@ -249,7 +249,7 @@ func TestNativeDatabaseFoundation(t *testing.T) {
 	})
 	t.Run("ApplicationSchemaIdentityAndLeastPrivilege", func(t *testing.T) {
 		conn := connect(t, "spatial")
-		if result, err := CheckSchema(ctx, conn); err != nil || result.Versions != 31 {
+		if result, err := CheckSchema(ctx, conn); err != nil || result.Versions != 32 {
 			t.Fatal("current service build denied", err)
 		}
 		for _, sql := range []string{`UPDATE platform.application_schema SET name=name`, `DELETE FROM platform.application_schema`, `SELECT * FROM platform.application_schema FOR UPDATE`} {

@@ -66,8 +66,9 @@ export function renameSavedRoute(value:SavedRoute,name:string):RouteMutation{
  if(!name.trim()||new TextEncoder().encode(name).length>256||name.includes('\0'))throw Error('Enter a route name of at most 256 bytes.');
  return {path:'/'+value.id+'/name',key:crypto.randomUUID(),etag:`"saved-route:${value.id}:${value.revision}"`,body:JSON.stringify({name})};
 }
-export async function mutateSavedRoute(op:RouteMutation,signal:AbortSignal):Promise<string>{
- const response=await fetch(import.meta.env.BASE_URL+'api/v1/saved-routes'+op.path,{method:'POST',signal,credentials:'same-origin',cache:'no-store',referrerPolicy:'no-referrer',headers:{Accept:'application/json','Content-Type':'application/json','Idempotency-Key':op.key,...(op.etag?{'If-Match':op.etag}:{})},body:op.body});
+export async function mutateSavedRoute(op:RouteMutation,signal:AbortSignal,csrf:string):Promise<string>{
+ if(csrf.length!==43)throw Error('Sign in again before saving.');
+ const response=await fetch(import.meta.env.BASE_URL+'api/v1/saved-routes'+op.path,{method:'POST',signal,credentials:'same-origin',cache:'no-store',referrerPolicy:'no-referrer',headers:{Accept:'application/json','Content-Type':'application/json','X-CSRF-Token':csrf,'Idempotency-Key':op.key,...(op.etag?{'If-Match':op.etag}:{})},body:op.body});
  const raw=await boundedResponse(response,signal,4096);let value;try{value=JSON.parse(raw);}catch{throw Error('Save reply unavailable. Retry the same save.');}
  if(!response.ok){const code=value?.error?.code;throw Error(code==='SAVED_SELECTION_EXPIRED'?'The calculation expired. A committed save can still be retried; otherwise calculate again.':code==='STALE_REVISION'||code==='PATH_REVISION_MISMATCH'?'The saved route changed. Reload before editing.':code==='INVALID_SAVED_ROUTE'||code==='MALFORMED_REQUEST'||code==='TOO_COMPLEX'||code==='SAVED_ROUTE_TOO_COMPLEX'||code==='PAYLOAD_TOO_LARGE'?'The annotation or edit was refused. Load the current route before changing it.':response.status===404?'Saved route unavailable or access changed.':'Save reply unavailable. Retry the same save.');}
  if(!routeID.test(value.resource_id)||!routeID.test(value.event_id)||!Number.isSafeInteger(value.revision)||value.revision<1)throw Error('Invalid save reply. Retry the same save.');

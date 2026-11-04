@@ -25,7 +25,7 @@ export function SaveSelection({set,alternative,onSaved}:{set:DirectionSet;altern
   owner.current=current.subject!;
   try{pending.current??=createSavedRoute(set,alternative,name);}catch(e){setMessage((e as Error).message);return;}
   work.current?.abort();const token=++epoch.current,controller=new AbortController(),started=performance.now(),run=crypto.randomUUID();work.current=controller;setBusy(true);setRetry(true);setMessage('Saving selected path…');const timer=setTimeout(()=>controller.abort(),6500);
-  try{const id=await mutateSavedRoute(pending.current,controller.signal);if(token!==epoch.current||controller.signal.aborted||session.getSnapshot().session?.subject!==owner.current)return;pending.current=null;setRetry(false);setSaved(true);setMessage('Selected path saved. Reference: '+id);onSaved(id);}
+  try{const id=await mutateSavedRoute(pending.current,controller.signal,session.mutationProof());if(token!==epoch.current||controller.signal.aborted||session.getSnapshot().session?.subject!==owner.current)return;pending.current=null;setRetry(false);setSaved(true);setMessage('Selected path saved. Reference: '+id);onSaved(id);}
   catch(e){console.info(JSON.stringify({operation:'route_save',stage:'mutation',run_id:run,elapsed_ms:Math.round(performance.now()-started),error_kind:controller.signal.aborted?'cancelled':'save_unavailable'}));if(token===epoch.current)setMessage(controller.signal.aborted?'Save interrupted. Retry the same save to recover its result.':(e as Error).message);}
   finally{clearTimeout(timer);if(token===epoch.current)setBusy(false);}
  }

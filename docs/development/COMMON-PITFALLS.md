@@ -1,6 +1,6 @@
 # Common pitfalls
 
-Last updated: 3 November 2026. This rolling index shares observed mistakes across
+Last updated: 4 November 2026. This rolling index shares observed mistakes across
 implementation units and sessions. It is not a unit-completion or acceptance claim.
 
 ## Read and maintain this index
@@ -3567,3 +3567,28 @@ transport and no map renderer, so actual Java authority, map pixels and full
 combined recovery remain separate obligations. Coverage review, implementation
 hashes, commands, first failures and current results are at
 `evidence/acceptance/maps-preintegration/20261103T120349.931197Z/`.
+
+
+## 4 November 2026 — Java identity continuation recurrence evidence
+
+The [runtime implementation record](../integration/java-identity-runtime/README.md)
+and companion validation PR retain this batch's first failures and scoped retries.
+These observations extend existing prevention rules; they do not close a unit.
+
+- **CP-001 / CP-009:** a pre-encoded URL passed through a test builder was encoded
+  again, and an owned database readiness check initially observed PostgreSQL's
+  temporary initialization socket. Test the raw URI representation deliberately;
+  probe the actual TCP endpoint before running native checks. Browser launch
+  restrictions and absent ignored historical evidence were recorded separately
+  from product assertions. Preserve the first attempt when fixing setup.
+- **CP-017:** aborting a browser validation wait must not release the count of a
+  callback that ignores cancellation. The production scope scheduler now keeps
+  it counted until actual settlement. The Java servlet also uses an owned
+  monotonic timer because the container timeout scanner alone exceeded the bound.
+- **CP-018:** incremental Maven verification omitted 13 generated contract tests
+  even though their generated source files remained. Compare named suites to the
+  expected inventory; use clean verification for the final contract build. Do not
+  label the smaller green run as the complete suite or add old counts to it.
+- **CP-023 / CP-033 / CP-037:** retain finite stage/cause evidence and exact cleanup
+  ownership; do not copy raw credential-bearing Java fixture logs into review or
+  promote the 22 original product procedures from bounded component checks.

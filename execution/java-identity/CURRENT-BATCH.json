@@ -1,0 +1,2036 @@
+{
+  "schema_version": 1,
+  "batch_id": "java-identity-integration-20261104",
+  "status": "implementation_review_original_acceptance_unfinished",
+  "ledger_path": "execution/java-identity/original-ledger.json.snapshot",
+  "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
+  "baseline_ledger": {
+    "path": "execution/java-identity/original-ledger.json.snapshot",
+    "sha256": "c504f2d36784b8d4cf56c89a07166a2be25d78c4d89bcb41d0c3a8f7b385b583"
+  },
+  "baseline_counts": {
+    "current_passed": 407,
+    "new_passed": 68,
+    "remaining": 100
+  },
+  "verification": {
+    "heavy_concurrency": 1,
+    "shared_gates": "once_after_related_changes"
+  },
+  "targets": [
+    {
+      "scenario_id": "P06-T018",
+      "owner": "OG09",
+      "original_procedure": {
+        "id": "P06-T018",
+        "phase_id": "P06",
+        "title": "Filter changes agree with decoded allowed feature sets",
+        "category": "data_quality",
+        "requirement_ids": [
+          "R06"
+        ],
+        "requested_feature_ids": [
+          "U08",
+          "U09"
+        ],
+        "work_package_ids": [
+          "P06-W04"
+        ],
+        "preconditions": [
+          "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client.",
+          "Use known PIN/custom/POI/highway/state fixture IDs and stable administrative IDs.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Toggle each filter and compare API/MVT/visible selected IDs with oracle."
+        ],
+        "expected": [
+          "Only declared presentation subset changes; state IDs are exact and ACL filtering cannot be disabled."
+        ],
+        "evidence": [
+          "evidence/P06/scenarios/P06-T018/manifest.json",
+          "evidence/P06/scenarios/P06-T018/filter-content-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "a5180938bdee3a8e3d2183b10c36da7706aa27935ea65c7db31d41059d8aa748",
+      "dependencies": {
+        "P06-W04": [
+          "P06-W02",
+          "P06-W03"
+        ]
+      },
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client."
+          ],
+          "existing_coverage": []
+        },
+        "preconditions:1": {
+          "remaining_checks": [
+            "Use known PIN/custom/POI/highway/state fixture IDs and stable administrative IDs."
+          ],
+          "existing_coverage": []
+        },
+        "preconditions:2": {
+          "remaining_checks": [
+            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          ],
+          "existing_coverage": []
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Toggle each filter and compare API/MVT/visible selected IDs with oracle."
+          ],
+          "existing_coverage": []
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "Only declared presentation subset changes; state IDs are exact and ACL filtering cannot be disabled."
+          ],
+          "existing_coverage": []
+        }
+      },
+      "remaining_work": [
+        "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+      ],
+      "implementation_scope": [
+        "Java scoped current identity, gateway ingress policy, durable Go browser relay and browser lifecycle. Domain adapter composition, privileged authentication, recovery admission and rated capacity remain separate exits."
+      ]
+    },
+    {
+      "scenario_id": "P06-T027",
+      "owner": "OG10",
+      "original_procedure": {
+        "id": "P06-T027",
+        "phase_id": "P06",
+        "title": "Private overlay cache is separated by actor revision and grants",
+        "category": "security",
+        "requirement_ids": [
+          "R14",
+          "R15"
+        ],
+        "requested_feature_ids": [
+          "U07",
+          "U30",
+          "U31"
+        ],
+        "work_package_ids": [
+          "P06-W05"
+        ],
+        "preconditions": [
+          "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client.",
+          "Prime A\u2019s overlay then request identical XYZ/filter as ungranted B.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Alternate actors and inspect decoded IDs and private cache headers."
+        ],
+        "expected": [
+          "B sees no A-private canary; no shared-cache policy or query-role shortcut leaks the feature."
+        ],
+        "evidence": [
+          "evidence/P06/scenarios/P06-T027/manifest.json",
+          "evidence/P06/scenarios/P06-T027/private-overlay-cache-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "76ddae97cdda5dbc034795fb8427bd1fe77474c55c89c1eaf3c0b7062998a54a",
+      "dependencies": {
+        "P06-W05": [
+          "P06-W04",
+          "P05-W05"
+        ]
+      },
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client."
+          ],
+          "existing_coverage": []
+        },
+        "preconditions:1": {
+          "remaining_checks": [
+            "Prime A\u2019s overlay then request identical XYZ/filter as ungranted B."
+          ],
+          "existing_coverage": []
+        },
+        "preconditions:2": {
+          "remaining_checks": [
+            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          ],
+          "existing_coverage": []
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Alternate actors and inspect decoded IDs and private cache headers."
+          ],
+          "existing_coverage": []
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "B sees no A-private canary; no shared-cache policy or query-role shortcut leaks the feature."
+          ],
+          "existing_coverage": []
+        }
+      },
+      "remaining_work": [
+        "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+      ],
+      "implementation_scope": [
+        "Java scoped current identity, gateway ingress policy, durable Go browser relay and browser lifecycle. Domain adapter composition, privileged authentication, recovery admission and rated capacity remain separate exits."
+      ]
+    },
+    {
+      "scenario_id": "P06-T028",
+      "owner": "OG10",
+      "original_procedure": {
+        "id": "P06-T028",
+        "phase_id": "P06",
+        "title": "Committed edit refreshes live overlay without basemap rebuild",
+        "category": "happy_path",
+        "requirement_ids": [
+          "R15"
+        ],
+        "requested_feature_ids": [
+          "U07",
+          "U31"
+        ],
+        "work_package_ids": [
+          "P06-W05"
+        ],
+        "preconditions": [
+          "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client.",
+          "Record archive hash and area revision; perform an authorised area update.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Read immediately, refresh overlay revision and reload public map."
+        ],
+        "expected": [
+          "Editor reads committed geometry; permitted overlay updates under its new revision and archive bytes/build timestamp remain unchanged."
+        ],
+        "evidence": [
+          "evidence/P06/scenarios/P06-T028/manifest.json",
+          "evidence/P06/scenarios/P06-T028/overlay-refresh-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "1734841d1292702eca05c765bc4135e5b016e0e93ef6d721ddc16be82ccdb956",
+      "dependencies": {
+        "P06-W05": [
+          "P06-W04",
+          "P05-W05"
+        ]
+      },
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client."
+          ],
+          "existing_coverage": []
+        },
+        "preconditions:1": {
+          "remaining_checks": [
+            "Record archive hash and area revision; perform an authorised area update."
+          ],
+          "existing_coverage": []
+        },
+        "preconditions:2": {
+          "remaining_checks": [
+            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          ],
+          "existing_coverage": []
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Read immediately, refresh overlay revision and reload public map."
+          ],
+          "existing_coverage": []
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "Editor reads committed geometry; permitted overlay updates under its new revision and archive bytes/build timestamp remain unchanged."
+          ],
+          "existing_coverage": []
+        }
+      },
+      "remaining_work": [
+        "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+      ],
+      "implementation_scope": [
+        "Java scoped current identity, gateway ingress policy, durable Go browser relay and browser lifecycle. Domain adapter composition, privileged authentication, recovery admission and rated capacity remain separate exits."
+      ]
+    },
+    {
+      "scenario_id": "P06-T029",
+      "owner": "OG10",
+      "original_procedure": {
+        "id": "P06-T029",
+        "phase_id": "P06",
+        "title": "Style switch reconstructs authorised overlays and selection",
+        "category": "recovery",
+        "requirement_ids": [
+          "R05",
+          "R15"
+        ],
+        "requested_feature_ids": [
+          "U07",
+          "U10",
+          "U31"
+        ],
+        "work_package_ids": [
+          "P06-W05"
+        ],
+        "preconditions": [
+          "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client.",
+          "Display selected postal feature, public filter state and private authorised overlay.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Switch streets/dark repeatedly while an overlay response is pending."
+        ],
+        "expected": [
+          "Latest style receives current permitted sources/layers once; filters/selection persist and late responses cannot resurrect revoked/old state."
+        ],
+        "evidence": [
+          "evidence/P06/scenarios/P06-T029/manifest.json",
+          "evidence/P06/scenarios/P06-T029/style-switch-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "0b79946f56d9f6f7a2970ec947c29c3d85895b4607cb1a93931376f83a767859",
+      "dependencies": {
+        "P06-W05": [
+          "P06-W04",
+          "P05-W05"
+        ]
+      },
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client."
+          ],
+          "existing_coverage": []
+        },
+        "preconditions:1": {
+          "remaining_checks": [
+            "Display selected postal feature, public filter state and private authorised overlay."
+          ],
+          "existing_coverage": []
+        },
+        "preconditions:2": {
+          "remaining_checks": [
+            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          ],
+          "existing_coverage": []
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Switch streets/dark repeatedly while an overlay response is pending."
+          ],
+          "existing_coverage": []
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "Latest style receives current permitted sources/layers once; filters/selection persist and late responses cannot resurrect revoked/old state."
+          ],
+          "existing_coverage": []
+        }
+      },
+      "remaining_work": [
+        "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+      ],
+      "implementation_scope": [
+        "Java scoped current identity, gateway ingress policy, durable Go browser relay and browser lifecycle. Domain adapter composition, privileged authentication, recovery admission and rated capacity remain separate exits."
+      ]
+    },
+    {
+      "scenario_id": "P09-T029",
+      "owner": "OG14",
+      "original_procedure": {
+        "id": "P09-T029",
+        "phase_id": "P09",
+        "title": "Routing quotas and sensitive location telemetry",
+        "category": "security",
+        "requirement_ids": [
+          "R14",
+          "R16",
+          "R22",
+          "R24"
+        ],
+        "requested_feature_ids": [
+          "U29",
+          "U34",
+          "U44"
+        ],
+        "work_package_ids": [
+          "P09-W02"
+        ],
+        "preconditions": [
+          "Anonymous/editor quotas and log-redaction policy are frozen."
+        ],
+        "steps": [
+          "Exceed route/concurrency quotas; inspect logs, traces, metrics and errors."
+        ],
+        "expected": [
+          "429/backpressure occurs at documented boundary without bypass via arbitrary options.",
+          "Raw coordinates/traces, tokens and private route metadata do not enter ordinary logs/metric labels."
+        ],
+        "evidence": [
+          "Planned: evidence/P09/P09-T029/manifest.json",
+          "Planned: evidence/P09/P09-T029/quota-and-redaction-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "c181a633ba98b9279672dd559f1fd9f19bb70e9eec625e52fec086c610674614",
+      "dependencies": {
+        "P09-W02": [
+          "P09-W01",
+          "P05-W05"
+        ]
+      },
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Anonymous/editor quotas and log-redaction policy are frozen."
+          ],
+          "existing_coverage": []
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Exceed route/concurrency quotas; inspect logs, traces, metrics and errors."
+          ],
+          "existing_coverage": []
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "429/backpressure occurs at documented boundary without bypass via arbitrary options."
+          ],
+          "existing_coverage": []
+        },
+        "expected:1": {
+          "remaining_checks": [
+            "Raw coordinates/traces, tokens and private route metadata do not enter ordinary logs/metric labels."
+          ],
+          "existing_coverage": []
+        }
+      },
+      "remaining_work": [
+        "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+      ],
+      "implementation_scope": [
+        "Java scoped current identity, gateway ingress policy, durable Go browser relay and browser lifecycle. Domain adapter composition, privileged authentication, recovery admission and rated capacity remain separate exits."
+      ]
+    },
+    {
+      "scenario_id": "P11-T007",
+      "owner": "OG15",
+      "original_procedure": {
+        "id": "P11-T007",
+        "phase_id": "P11",
+        "title": "Boundary ambiguity in area and address lookup",
+        "category": "boundary",
+        "requirement_ids": [
+          "R07",
+          "R12",
+          "R28"
+        ],
+        "requested_feature_ids": [
+          "U22",
+          "U27"
+        ],
+        "work_package_ids": [
+          "P11-W02",
+          "P11-W03"
+        ],
+        "preconditions": [
+          "Point lies exactly on two postal/custom boundaries with different labels."
+        ],
+        "steps": [
+          "Search/reverse/click that point as allowed actors."
+        ],
+        "expected": [
+          "Response exposes all permitted boundary matches or declared ambiguity.",
+          "No arbitrary first row is presented as the unique authoritative address."
+        ],
+        "evidence": [
+          "Planned: evidence/P11/P11-T007/manifest.json",
+          "Planned: evidence/P11/P11-T007/boundary-ambiguity.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "1af44aa3c6fce8e45f1bbad6ab84e67fb9fbe77644d1710f43978a5230d8bf48",
+      "dependencies": {
+        "P11-W02": [
+          "P11-W01",
+          "P07-W01",
+          "P05-W05"
+        ],
+        "P11-W03": [
+          "P11-W02",
+          "P04-W02"
+        ]
+      },
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Point lies exactly on two postal/custom boundaries with different labels."
+          ],
+          "existing_coverage": []
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Search/reverse/click that point as allowed actors."
+          ],
+          "existing_coverage": []
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "Response exposes all permitted boundary matches or declared ambiguity."
+          ],
+          "existing_coverage": []
+        },
+        "expected:1": {
+          "remaining_checks": [
+            "No arbitrary first row is presented as the unique authoritative address."
+          ],
+          "existing_coverage": []
+        }
+      },
+      "remaining_work": [
+        "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+      ],
+      "implementation_scope": [
+        "Java scoped current identity, gateway ingress policy, durable Go browser relay and browser lifecycle. Domain adapter composition, privileged authentication, recovery admission and rated capacity remain separate exits."
+      ]
+    },
+    {
+      "scenario_id": "P12-T002",
+      "owner": "OG24",
+      "original_procedure": {
+        "id": "P12-T002",
+        "phase_id": "P12",
+        "title": "Selection persists across style changes and reload",
+        "category": "happy_path",
+        "requirement_ids": [
+          "R05",
+          "R10",
+          "R15",
+          "R17",
+          "R34"
+        ],
+        "requested_feature_ids": [
+          "U10",
+          "U15",
+          "U26",
+          "U31",
+          "U36"
+        ],
+        "work_package_ids": [
+          "P12-W01",
+          "P12-W06"
+        ],
+        "preconditions": [
+          "PIN, custom area, road metadata, POI and saved-route selections are available."
+        ],
+        "steps": [
+          "Select each type; switch streets/dark/terrain, reload and restore approved view state."
+        ],
+        "expected": [
+          "Selected stable identity and permitted overlay state remain correct where contract promises persistence.",
+          "No duplicate map listeners/layers or stale source IDs accumulate."
+        ],
+        "evidence": [
+          "Planned: evidence/P12/P12-T002/manifest.json",
+          "Planned: evidence/P12/P12-T002/selection-style-roundtrip.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "fe825e67eaa4a6b1fcd63d7e87b439e036d0c67ca251d49c2f3f37200eeec2c0",
+      "dependencies": {
+        "P12-W01": [
+          "P07-W04",
+          "P08-W05",
+          "P09-W05",
+          "P10-W05",
+          "P11-W05"
+        ],
+        "P12-W06": [
+          "P12-W01",
+          "P12-W02",
+          "P12-W03",
+          "P12-W04",
+          "P12-W05",
+          "P10-W07",
+          "P07-W06"
+        ]
+      },
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "PIN, custom area, road metadata, POI and saved-route selections are available."
+          ],
+          "existing_coverage": []
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Select each type; switch streets/dark/terrain, reload and restore approved view state."
+          ],
+          "existing_coverage": []
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "Selected stable identity and permitted overlay state remain correct where contract promises persistence."
+          ],
+          "existing_coverage": []
+        },
+        "expected:1": {
+          "remaining_checks": [
+            "No duplicate map listeners/layers or stale source IDs accumulate."
+          ],
+          "existing_coverage": []
+        }
+      },
+      "remaining_work": [
+        "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+      ],
+      "implementation_scope": [
+        "Java scoped current identity, gateway ingress policy, durable Go browser relay and browser lifecycle. Domain adapter composition, privileged authentication, recovery admission and rated capacity remain separate exits."
+      ]
+    },
+    {
+      "scenario_id": "P12-T003",
+      "owner": "OG24",
+      "original_procedure": {
+        "id": "P12-T003",
+        "phase_id": "P12",
+        "title": "Layer state and public filters survive complete workflows",
+        "category": "compatibility",
+        "requirement_ids": [
+          "R06",
+          "R10",
+          "R35"
+        ],
+        "requested_feature_ids": [
+          "U08",
+          "U09",
+          "U15"
+        ],
+        "work_package_ids": [
+          "P12-W01",
+          "P12-W06"
+        ],
+        "preconditions": [
+          "State/highway/POI/PIN/custom-border filters have decoded-content fixtures."
+        ],
+        "steps": [
+          "Toggle filters in varied order; select a PIN/POI and return from edit mode."
+        ],
+        "expected": [
+          "UI filter state agrees with rendered/decoded source features and selected admin identifiers.",
+          "Presentation filtering never substitutes for private-resource authorisation."
+        ],
+        "evidence": [
+          "Planned: evidence/P12/P12-T003/manifest.json",
+          "Planned: evidence/P12/P12-T003/workflow-filter-state.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "ab67f0d7228b61ccb5688b95a0d58e01121540e847ec3bf9a3edbf5fdf823dfb",
+      "dependencies": {
+        "P12-W01": [
+          "P07-W04",
+          "P08-W05",
+          "P09-W05",
+          "P10-W05",
+          "P11-W05"
+        ],
+        "P12-W06": [
+          "P12-W01",
+          "P12-W02",
+          "P12-W03",
+          "P12-W04",
+          "P12-W05",
+          "P10-W07",
+          "P07-W06"
+        ]
+      },
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "State/highway/POI/PIN/custom-border filters have decoded-content fixtures."
+          ],
+          "existing_coverage": []
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Toggle filters in varied order; select a PIN/POI and return from edit mode."
+          ],
+          "existing_coverage": []
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "UI filter state agrees with rendered/decoded source features and selected admin identifiers."
+          ],
+          "existing_coverage": []
+        },
+        "expected:1": {
+          "remaining_checks": [
+            "Presentation filtering never substitutes for private-resource authorisation."
+          ],
+          "existing_coverage": []
+        }
+      },
+      "remaining_work": [
+        "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+      ],
+      "implementation_scope": [
+        "Java scoped current identity, gateway ingress policy, durable Go browser relay and browser lifecycle. Domain adapter composition, privileged authentication, recovery admission and rated capacity remain separate exits."
+      ]
+    },
+    {
+      "scenario_id": "P12-T004",
+      "owner": "OG24",
+      "original_procedure": {
+        "id": "P12-T004",
+        "phase_id": "P12",
+        "title": "Safe map view links contain approved view state only",
+        "category": "security",
+        "requirement_ids": [
+          "R14",
+          "R17",
+          "R34"
+        ],
+        "requested_feature_ids": [
+          "U30",
+          "U34",
+          "U36"
+        ],
+        "work_package_ids": [
+          "P12-W01"
+        ],
+        "preconditions": [
+          "Public view state and private resource selections exist; URL schema is frozen."
+        ],
+        "steps": [
+          "Create/copy/open view links from each selection as anonymous and another editor."
+        ],
+        "expected": [
+          "Only approved bounds/zoom/style and safe public identifiers are encoded.",
+          "No session token, raw private geometry, personal search history or private metadata leaks; destination re-authorises resources."
+        ],
+        "evidence": [
+          "Planned: evidence/P12/P12-T004/manifest.json",
+          "Planned: evidence/P12/P12-T004/view-link-privacy.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "258298e8e437cb455727e17ca4792c7db68ea54fd19a46c51bec1d608a79cdd7",
+      "dependencies": {
+        "P12-W01": [
+          "P07-W04",
+          "P08-W05",
+          "P09-W05",
+          "P10-W05",
+          "P11-W05"
+        ]
+      },
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Public view state and private resource selections exist; URL schema is frozen."
+          ],
+          "existing_coverage": []
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Create/copy/open view links from each selection as anonymous and another editor."
+          ],
+          "existing_coverage": []
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "Only approved bounds/zoom/style and safe public identifiers are encoded."
+          ],
+          "existing_coverage": []
+        },
+        "expected:1": {
+          "remaining_checks": [
+            "No session token, raw private geometry, personal search history or private metadata leaks; destination re-authorises resources."
+          ],
+          "existing_coverage": []
+        }
+      },
+      "remaining_work": [
+        "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+      ],
+      "implementation_scope": [
+        "Java scoped current identity, gateway ingress policy, durable Go browser relay and browser lifecycle. Domain adapter composition, privileged authentication, recovery admission and rated capacity remain separate exits."
+      ]
+    },
+    {
+      "scenario_id": "P12-T029",
+      "owner": "OG25",
+      "original_procedure": {
+        "id": "P12-T029",
+        "phase_id": "P12",
+        "title": "Chromium Firefox WebKit workflow compatibility",
+        "category": "compatibility",
+        "requirement_ids": [
+          "R30",
+          "R33",
+          "R34"
+        ],
+        "requested_feature_ids": [
+          "U11",
+          "U23",
+          "U34",
+          "U45"
+        ],
+        "work_package_ids": [
+          "P12-W05",
+          "P12-W06"
+        ],
+        "preconditions": [
+          "Pinned browser builds, permitted independent origin and real-dependency staging exist."
+        ],
+        "steps": [
+          "Run full public/editor workflows including downloads, private overlays, styles, copy link and conditional asset loading."
+        ],
+        "expected": [
+          "Each supported browser passes the same data/ACL assertions or a compatibility gate remains open.",
+          "A headless screenshot alone cannot certify real-mobile GPU/performance acceptance."
+        ],
+        "evidence": [
+          "Planned: evidence/P12/P12-T029/manifest.json",
+          "Planned: evidence/P12/P12-T029/cross-browser-e2e-matrix.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "2a4ad950e894b08e17e12b0d29cde6b4ad2b6cae94f17b7adba5beb04f14e27e",
+      "dependencies": {
+        "P12-W05": [
+          "P12-W01"
+        ],
+        "P12-W06": [
+          "P12-W01",
+          "P12-W02",
+          "P12-W03",
+          "P12-W04",
+          "P12-W05",
+          "P10-W07",
+          "P07-W06"
+        ]
+      },
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Pinned browser builds, permitted independent origin and real-dependency staging exist."
+          ],
+          "existing_coverage": []
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Run full public/editor workflows including downloads, private overlays, styles, copy link and conditional asset loading."
+          ],
+          "existing_coverage": []
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "Each supported browser passes the same data/ACL assertions or a compatibility gate remains open."
+          ],
+          "existing_coverage": []
+        },
+        "expected:1": {
+          "remaining_checks": [
+            "A headless screenshot alone cannot certify real-mobile GPU/performance acceptance."
+          ],
+          "existing_coverage": []
+        }
+      },
+      "remaining_work": [
+        "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+      ],
+      "implementation_scope": [
+        "Java scoped current identity, gateway ingress policy, durable Go browser relay and browser lifecycle. Domain adapter composition, privileged authentication, recovery admission and rated capacity remain separate exits."
+      ]
+    },
+    {
+      "scenario_id": "P14-T019",
+      "owner": "OG28",
+      "original_procedure": {
+        "id": "P14-T019",
+        "phase_id": "P14",
+        "title": "Per-endpoint heavy quotas cannot be bypassed",
+        "category": "security",
+        "requirement_ids": [
+          "R21",
+          "R22",
+          "R23"
+        ],
+        "requested_feature_ids": [
+          "U35",
+          "U40",
+          "U41",
+          "U42",
+          "U44"
+        ],
+        "work_package_ids": [
+          "P14-W03",
+          "P14-W06"
+        ],
+        "preconditions": [
+          "Separate route/matrix/trace/isochrone/export limits exist for anonymous and scoped clients."
+        ],
+        "steps": [
+          "Alternate identities/options/path encodings to exceed intended concurrency and work budgets."
+        ],
+        "expected": [
+          "Canonical limit enforcement prevents bypass and responds with documented 429/413/422.",
+          "Clients cannot acquire unbounded work merely by changing query ordering or connection reuse."
+        ],
+        "evidence": [
+          "Planned: evidence/P14/P14-T019/manifest.json",
+          "Planned: evidence/P14/P14-T019/quota-bypass-test.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "cb5505ce2ebd50fbdb161da1c9d28cb906c533d59e1ab8ae5fa7eb0def8fcec6",
+      "dependencies": {
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ],
+        "P14-W06": [
+          "P14-W03",
+          "P14-W04",
+          "P14-W05"
+        ]
+      },
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Separate route/matrix/trace/isochrone/export limits exist for anonymous and scoped clients."
+          ],
+          "existing_coverage": []
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Alternate identities/options/path encodings to exceed intended concurrency and work budgets."
+          ],
+          "existing_coverage": []
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "Canonical limit enforcement prevents bypass and responds with documented 429/413/422."
+          ],
+          "existing_coverage": []
+        },
+        "expected:1": {
+          "remaining_checks": [
+            "Clients cannot acquire unbounded work merely by changing query ordering or connection reuse."
+          ],
+          "existing_coverage": []
+        }
+      },
+      "remaining_work": [
+        "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+      ],
+      "implementation_scope": [
+        "Java scoped current identity, gateway ingress policy, durable Go browser relay and browser lifecycle. Domain adapter composition, privileged authentication, recovery admission and rated capacity remain separate exits."
+      ]
+    },
+    {
+      "scenario_id": "P15-T008",
+      "owner": "OG29",
+      "original_procedure": {
+        "id": "P15-T008",
+        "phase_id": "P15",
+        "title": "Telemetry secrets and location retention audit",
+        "category": "security",
+        "requirement_ids": [
+          "R20",
+          "R24",
+          "R28"
+        ],
+        "requested_feature_ids": [
+          "U28",
+          "U34",
+          "U50"
+        ],
+        "work_package_ids": [
+          "P15-W01",
+          "P15-W04"
+        ],
+        "preconditions": [
+          "Production log/trace/metric retention/access policy is adopted."
+        ],
+        "steps": [
+          "Exercise private routes/addresses/metadata and induced errors; inspect normal telemetry and export."
+        ],
+        "expected": [
+          "Tokens, raw private coordinates/traces, addresses and arbitrary metadata are redacted from ordinary output.",
+          "Metric labels are bounded/non-sensitive; retained diagnostic exceptions follow explicit access/expiry policy."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T008/manifest.json",
+          "Planned: evidence/P15/P15-T008/privacy-telemetry-audit.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "34016207785a1cd35fa2f7fb7178b966ad70827e1e6ec9ff2cc8cb7d7b686cdc",
+      "dependencies": {
+        "P15-W01": [
+          "P12-W06"
+        ],
+        "P15-W04": [
+          "P01-W05",
+          "P07-W05",
+          "P09-W06",
+          "P10-W06",
+          "P11-W04"
+        ]
+      },
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Production log/trace/metric retention/access policy is adopted."
+          ],
+          "existing_coverage": []
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Exercise private routes/addresses/metadata and induced errors; inspect normal telemetry and export."
+          ],
+          "existing_coverage": []
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "Tokens, raw private coordinates/traces, addresses and arbitrary metadata are redacted from ordinary output."
+          ],
+          "existing_coverage": []
+        },
+        "expected:1": {
+          "remaining_checks": [
+            "Metric labels are bounded/non-sensitive; retained diagnostic exceptions follow explicit access/expiry policy."
+          ],
+          "existing_coverage": []
+        }
+      },
+      "remaining_work": [
+        "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+      ],
+      "implementation_scope": [
+        "Java scoped current identity, gateway ingress policy, durable Go browser relay and browser lifecycle. Domain adapter composition, privileged authentication, recovery admission and rated capacity remain separate exits."
+      ]
+    },
+    {
+      "scenario_id": "P15-T011",
+      "owner": "OG30",
+      "original_procedure": {
+        "id": "P15-T011",
+        "phase_id": "P15",
+        "title": "Full environment restore measures RTO",
+        "category": "recovery",
+        "requirement_ids": [
+          "R23",
+          "R24"
+        ],
+        "requested_feature_ids": [
+          "U45",
+          "U46"
+        ],
+        "work_package_ids": [
+          "P15-W02",
+          "P15-W03"
+        ],
+        "preconditions": [
+          "Clean isolated environment, object manifests, DNS/secrets/config/identity backups and recovery access exist."
+        ],
+        "steps": [
+          "Restore dependencies and compatible data/graph/assets; run public/editor critical journeys from declared incident start."
+        ],
+        "expected": [
+          "RTO includes useful service/data/ACL recovery, not just container start; proposed\u22644h or adopted bound is assessed.",
+          "Missing keys/object/identity recovery remains a failed/blocked gate with explicit next action."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T011/manifest.json",
+          "Planned: evidence/P15/P15-T011/environment-rto-timeline.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "5e6d9d8e7cae1b78618bf5d51a9fd51efc1bc512b3afcdca724b8344f7a54098",
+      "dependencies": {
+        "P15-W02": [
+          "P13-W06"
+        ],
+        "P15-W03": [
+          "P15-W02",
+          "P14-W06"
+        ]
+      },
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Clean isolated environment, object manifests, DNS/secrets/config/identity backups and recovery access exist."
+          ],
+          "existing_coverage": []
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Restore dependencies and compatible data/graph/assets; run public/editor critical journeys from declared incident start."
+          ],
+          "existing_coverage": []
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "RTO includes useful service/data/ACL recovery, not just container start; proposed\u22644h or adopted bound is assessed."
+          ],
+          "existing_coverage": []
+        },
+        "expected:1": {
+          "remaining_checks": [
+            "Missing keys/object/identity recovery remains a failed/blocked gate with explicit next action."
+          ],
+          "existing_coverage": []
+        }
+      },
+      "remaining_work": [
+        "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+      ],
+      "implementation_scope": [
+        "Java scoped current identity, gateway ingress policy, durable Go browser relay and browser lifecycle. Domain adapter composition, privileged authentication, recovery admission and rated capacity remain separate exits."
+      ]
+    },
+    {
+      "scenario_id": "P15-T012",
+      "owner": "OG30",
+      "original_procedure": {
+        "id": "P15-T012",
+        "phase_id": "P15",
+        "title": "Restore rechecks ACL and graph metadata binding",
+        "category": "security",
+        "requirement_ids": [
+          "R14",
+          "R18",
+          "R19",
+          "R20",
+          "R24"
+        ],
+        "requested_feature_ids": [
+          "U30",
+          "U37",
+          "U38",
+          "U50"
+        ],
+        "work_package_ids": [
+          "P15-W02"
+        ],
+        "preconditions": [
+          "Backup spans grant revocation, published withdrawal and graph-binding updates."
+        ],
+        "steps": [
+          "Restore selected point; run public/editor map/route/history/export tests and inspect release context.",
+          "Before protected responses resume, apply the recovery security fence and lost-revocation/withdrawal reconciliation in P15-T031; include a restore point predating a lost security update."
+        ],
+        "expected": [
+          "Recovered data is internally consistent and no previously revoked/private record becomes current public data unintentionally.",
+          "Bindings refer to restored compatible graph or explicitly require review; restore is not passed before these checks.",
+          "PITR success/RPO compliance never authorises stale grants: protected serving remains fenced until durable security tombstones/current identity authority and effective withdrawals are reconciled, or administrator reapproval establishes safe resource scope as specified in P15-T031."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T012/manifest.json",
+          "Planned: evidence/P15/P15-T012/restore-acl-binding-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "fad183406bbfc789b7abaade26f22b6457e0f7a540d41369c18f04f04fd57a5e",
+      "dependencies": {
+        "P15-W02": [
+          "P13-W06"
+        ]
+      },
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Backup spans grant revocation, published withdrawal and graph-binding updates."
+          ],
+          "existing_coverage": []
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Restore selected point; run public/editor map/route/history/export tests and inspect release context."
+          ],
+          "existing_coverage": []
+        },
+        "steps:1": {
+          "remaining_checks": [
+            "Before protected responses resume, apply the recovery security fence and lost-revocation/withdrawal reconciliation in P15-T031; include a restore point predating a lost security update."
+          ],
+          "existing_coverage": []
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "Recovered data is internally consistent and no previously revoked/private record becomes current public data unintentionally."
+          ],
+          "existing_coverage": []
+        },
+        "expected:1": {
+          "remaining_checks": [
+            "Bindings refer to restored compatible graph or explicitly require review; restore is not passed before these checks."
+          ],
+          "existing_coverage": []
+        },
+        "expected:2": {
+          "remaining_checks": [
+            "PITR success/RPO compliance never authorises stale grants: protected serving remains fenced until durable security tombstones/current identity authority and effective withdrawals are reconciled, or administrator reapproval establishes safe resource scope as specified in P15-T031."
+          ],
+          "existing_coverage": []
+        }
+      },
+      "remaining_work": [
+        "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+      ],
+      "implementation_scope": [
+        "Java scoped current identity, gateway ingress policy, durable Go browser relay and browser lifecycle. Domain adapter composition, privileged authentication, recovery admission and rated capacity remain separate exits."
+      ]
+    },
+    {
+      "scenario_id": "P15-T015",
+      "owner": "OG30",
+      "original_procedure": {
+        "id": "P15-T015",
+        "phase_id": "P15",
+        "title": "Node loss drains work without losing acknowledged state",
+        "category": "recovery",
+        "requirement_ids": [
+          "R23",
+          "R24"
+        ],
+        "requested_feature_ids": [
+          "U45",
+          "U46"
+        ],
+        "work_package_ids": [
+          "P15-W03"
+        ],
+        "preconditions": [
+          "Multiple API/worker instances and recorded readiness/drain deadlines exist."
+        ],
+        "steps": [
+          "Terminate serving node during route/read/write/job operations."
+        ],
+        "expected": [
+          "Retried safe/idempotent operations converge and acknowledged user state is preserved.",
+          "Unready replacement receives no traffic; bounded in-flight failure is reported truthfully."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T015/manifest.json",
+          "Planned: evidence/P15/P15-T015/node-loss-drill.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "e38c7e491025a0583f4394760d8209cd692ff74340f50b7910bd792db600f279",
+      "dependencies": {
+        "P15-W03": [
+          "P15-W02",
+          "P14-W06"
+        ]
+      },
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Multiple API/worker instances and recorded readiness/drain deadlines exist."
+          ],
+          "existing_coverage": []
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Terminate serving node during route/read/write/job operations."
+          ],
+          "existing_coverage": []
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "Retried safe/idempotent operations converge and acknowledged user state is preserved."
+          ],
+          "existing_coverage": []
+        },
+        "expected:1": {
+          "remaining_checks": [
+            "Unready replacement receives no traffic; bounded in-flight failure is reported truthfully."
+          ],
+          "existing_coverage": []
+        }
+      },
+      "remaining_work": [
+        "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+      ],
+      "implementation_scope": [
+        "Java scoped current identity, gateway ingress policy, durable Go browser relay and browser lifecycle. Domain adapter composition, privileged authentication, recovery admission and rated capacity remain separate exits."
+      ]
+    },
+    {
+      "scenario_id": "P15-T021",
+      "owner": "OG30",
+      "original_procedure": {
+        "id": "P15-T021",
+        "phase_id": "P15",
+        "title": "Network partition deadlines circuit breaker and bounded retries",
+        "category": "recovery",
+        "requirement_ids": [
+          "R23",
+          "R24"
+        ],
+        "requested_feature_ids": [
+          "U45",
+          "U46"
+        ],
+        "work_package_ids": [
+          "P15-W03"
+        ],
+        "preconditions": [
+          "Per-hop deadlines/retry/circuit-breaker policy and partition injection exist."
+        ],
+        "steps": [
+          "Partition API from DB/engine/identity; delay/recover links while requests run."
+        ],
+        "expected": [
+          "Retries are bounded/jittered and writes use idempotency; queues/resources remain bounded.",
+          "Partition never creates successful empty answers, duplicate writes or broad authorisation fallback."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T021/manifest.json",
+          "Planned: evidence/P15/P15-T021/partition-retry-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "f11911236bc65745f574600ea9747d8600d9704821f98e95dba9119f66aabef7",
+      "dependencies": {
+        "P15-W03": [
+          "P15-W02",
+          "P14-W06"
+        ]
+      },
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Per-hop deadlines/retry/circuit-breaker policy and partition injection exist."
+          ],
+          "existing_coverage": []
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Partition API from DB/engine/identity; delay/recover links while requests run."
+          ],
+          "existing_coverage": []
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "Retries are bounded/jittered and writes use idempotency; queues/resources remain bounded."
+          ],
+          "existing_coverage": []
+        },
+        "expected:1": {
+          "remaining_checks": [
+            "Partition never creates successful empty answers, duplicate writes or broad authorisation fallback."
+          ],
+          "existing_coverage": []
+        }
+      },
+      "remaining_work": [
+        "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+      ],
+      "implementation_scope": [
+        "Java scoped current identity, gateway ingress policy, durable Go browser relay and browser lifecycle. Domain adapter composition, privileged authentication, recovery admission and rated capacity remain separate exits."
+      ]
+    },
+    {
+      "scenario_id": "P15-T023",
+      "owner": "OG31",
+      "original_procedure": {
+        "id": "P15-T023",
+        "phase_id": "P15",
+        "title": "User metadata publication moderation correction and retention",
+        "category": "data_quality",
+        "requirement_ids": [
+          "R14",
+          "R20",
+          "R29"
+        ],
+        "requested_feature_ids": [
+          "U28",
+          "U29",
+          "U30",
+          "U49",
+          "U50"
+        ],
+        "work_package_ids": [
+          "P15-W04"
+        ],
+        "preconditions": [
+          "Operator has adopted publication/retention/moderation policy with separate editor/publisher roles."
+        ],
+        "steps": [
+          "Publish/correct/report/withdraw authorised records; test retention/deletion and disputes."
+        ],
+        "expected": [
+          "Policy is implemented consistently across current projections/history/audit/backups under adopted rules.",
+          "Unsourced/editor-entered record is not falsely labelled official or verified; unresolved policy blocks publication gate."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T023/manifest.json",
+          "Planned: evidence/P15/P15-T023/metadata-policy-acceptance.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "608b513e451c93772eabf398185071062f147efbbbcf58550a5632d625fc20d3",
+      "dependencies": {
+        "P15-W04": [
+          "P01-W05",
+          "P07-W05",
+          "P09-W06",
+          "P10-W06",
+          "P11-W04"
+        ]
+      },
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Operator has adopted publication/retention/moderation policy with separate editor/publisher roles."
+          ],
+          "existing_coverage": []
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Publish/correct/report/withdraw authorised records; test retention/deletion and disputes."
+          ],
+          "existing_coverage": []
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "Policy is implemented consistently across current projections/history/audit/backups under adopted rules."
+          ],
+          "existing_coverage": []
+        },
+        "expected:1": {
+          "remaining_checks": [
+            "Unsourced/editor-entered record is not falsely labelled official or verified; unresolved policy blocks publication gate."
+          ],
+          "existing_coverage": []
+        }
+      },
+      "remaining_work": [
+        "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+      ],
+      "implementation_scope": [
+        "Java scoped current identity, gateway ingress policy, durable Go browser relay and browser lifecycle. Domain adapter composition, privileged authentication, recovery admission and rated capacity remain separate exits."
+      ]
+    },
+    {
+      "scenario_id": "P15-T025",
+      "owner": "OG31",
+      "original_procedure": {
+        "id": "P15-T025",
+        "phase_id": "P15",
+        "title": "Cross-browser language accessibility final gate",
+        "category": "compatibility",
+        "requirement_ids": [
+          "R22",
+          "R30",
+          "R34"
+        ],
+        "requested_feature_ids": [
+          "U06",
+          "U11",
+          "U23",
+          "U34",
+          "U45"
+        ],
+        "work_package_ids": [
+          "P15-W04",
+          "P15-W05"
+        ],
+        "preconditions": [
+          "Pinned Chromium/Firefox/WebKit and real mobile supported-language/device matrix exists."
+        ],
+        "steps": [
+          "Repeat public/editor/search/routing/metadata workflows with keyboard, screen-reader checks and weak network."
+        ],
+        "expected": [
+          "Supported matrix passes functional/ACL/readability criteria with actual evidence and recorded limitations.",
+          "No launch acceptance from desktop-only screenshots, colour-only feedback or untested native-script glyph coverage."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T025/manifest.json",
+          "Planned: evidence/P15/P15-T025/browser-accessibility-final.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "8c7c5059466e893e59e3ac43999790d79bb1582fd294ffa06ebf7714a7e82fb1",
+      "dependencies": {
+        "P15-W04": [
+          "P01-W05",
+          "P07-W05",
+          "P09-W06",
+          "P10-W06",
+          "P11-W04"
+        ],
+        "P15-W05": [
+          "P15-W01",
+          "P15-W02",
+          "P15-W03",
+          "P15-W04",
+          "P14-W06",
+          "P02-W07",
+          "P03-W05",
+          "P03-W06",
+          "P08-W06",
+          "P07-W06"
+        ]
+      },
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Pinned Chromium/Firefox/WebKit and real mobile supported-language/device matrix exists."
+          ],
+          "existing_coverage": []
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Repeat public/editor/search/routing/metadata workflows with keyboard, screen-reader checks and weak network."
+          ],
+          "existing_coverage": []
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "Supported matrix passes functional/ACL/readability criteria with actual evidence and recorded limitations."
+          ],
+          "existing_coverage": []
+        },
+        "expected:1": {
+          "remaining_checks": [
+            "No launch acceptance from desktop-only screenshots, colour-only feedback or untested native-script glyph coverage."
+          ],
+          "existing_coverage": []
+        }
+      },
+      "remaining_work": [
+        "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+      ],
+      "implementation_scope": [
+        "Java scoped current identity, gateway ingress policy, durable Go browser relay and browser lifecycle. Domain adapter composition, privileged authentication, recovery admission and rated capacity remain separate exits."
+      ]
+    },
+    {
+      "scenario_id": "P15-T030",
+      "owner": "OG30",
+      "original_procedure": {
+        "id": "P15-T030",
+        "phase_id": "P15",
+        "title": "Final recovery repeats critical journeys with current user edits",
+        "category": "recovery",
+        "requirement_ids": [
+          "R14",
+          "R17",
+          "R20",
+          "R24",
+          "R32"
+        ],
+        "requested_feature_ids": [
+          "U26",
+          "U30",
+          "U36",
+          "U45",
+          "U48",
+          "U50"
+        ],
+        "work_package_ids": [
+          "P15-W02",
+          "P15-W05",
+          "P15-W07"
+        ],
+        "preconditions": [
+          "Latest user edits/grants/withdrawals exist after last data publication; full core predecessor closure is available."
+        ],
+        "steps": [
+          "Run final restore/rollback drill and verify critical public/editor journeys plus requirement evidence closure."
+        ],
+        "expected": [
+          "All acknowledged state and ACL/current-publication invariants meet adopted recovery contract.",
+          "P15 closeout waits for required predecessor work and real lessons; no speculative mistakes file or fabricated pass is created."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T030/manifest.json",
+          "Planned: evidence/P15/P15-T030/final-recovery-and-closure.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "0c6ac0bfc41642964a91ee0302d07aca66dbcecc9a03e41aef72775260a05834",
+      "dependencies": {
+        "P15-W02": [
+          "P13-W06"
+        ],
+        "P15-W05": [
+          "P15-W01",
+          "P15-W02",
+          "P15-W03",
+          "P15-W04",
+          "P14-W06",
+          "P02-W07",
+          "P03-W05",
+          "P03-W06",
+          "P08-W06",
+          "P07-W06"
+        ],
+        "P15-W07": [
+          "P15-W05",
+          "P10-W07",
+          "P11-W05"
+        ]
+      },
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Latest user edits/grants/withdrawals exist after last data publication; full core predecessor closure is available."
+          ],
+          "existing_coverage": []
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Run final restore/rollback drill and verify critical public/editor journeys plus requirement evidence closure."
+          ],
+          "existing_coverage": []
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "All acknowledged state and ACL/current-publication invariants meet adopted recovery contract."
+          ],
+          "existing_coverage": []
+        },
+        "expected:1": {
+          "remaining_checks": [
+            "P15 closeout waits for required predecessor work and real lessons; no speculative mistakes file or fabricated pass is created."
+          ],
+          "existing_coverage": []
+        }
+      },
+      "remaining_work": [
+        "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+      ],
+      "implementation_scope": [
+        "Java scoped current identity, gateway ingress policy, durable Go browser relay and browser lifecycle. Domain adapter composition, privileged authentication, recovery admission and rated capacity remain separate exits."
+      ]
+    },
+    {
+      "scenario_id": "P15-T031",
+      "owner": "OG30",
+      "original_procedure": {
+        "id": "P15-T031",
+        "phase_id": "P15",
+        "title": "PITR lost security updates keep protected serving fenced",
+        "category": "recovery",
+        "requirement_ids": [
+          "R14",
+          "R19",
+          "R20",
+          "R23",
+          "R24",
+          "R32",
+          "R37"
+        ],
+        "requested_feature_ids": [
+          "U29",
+          "U30",
+          "U38",
+          "U39",
+          "U49",
+          "U50"
+        ],
+        "work_package_ids": [
+          "P15-W02",
+          "P15-W03"
+        ],
+        "preconditions": [
+          "An isolated recovery drill has database backup/PITR point T0, an acknowledged grant revocation, publication withdrawal and routing-control withdrawal at T1, then loss at T2. T1 is within the adopted RPO lost-write window, so restoring T0 legitimately omits the security updates.",
+          "Variant A retains an independently durable security tombstone/authorisation journal and current identity-provider authority beyond T0. Variant B deliberately makes all or part of that current history unavailable. Pre-loss browser sessions, scoped machine credentials, warmed private caches and queued projection jobs exist.",
+          "Recovery ingress/domain controls can fence protected and policy-dependent serving while allowing verified public immutable map assets to remain available. Required security history sources, administrator reapproval process and session/key invalidation procedures are defined."
+        ],
+        "steps": [
+          "Seed private records/grants/publications and a known routing-control path, perform and acknowledge the T1 revocation/withdrawals, then restore only the T0 database. Record the missing security updates and the achieved data RPO separately.",
+          "Keep protected API/tile/search/export/history/route-metadata and affected policy-dependent route responses fenced. Replay pre-loss sessions/keys and warm-cache URLs before security reconciliation; probe the independent public immutable map.",
+          "For Variant A, reconcile independently durable revocation/publication/control tombstones and current identity authority against restored resource revisions. Rebuild effective ACL/authorisation epochs, public projections and approved control-withdrawal state; invalidate pre-loss sessions/keys and stale caches/queued results under the recovery policy.",
+          "Repeat authorisation and two-corridor control tests using old and fresh identities. Release the fence only after effective revocations/withdrawals, session/key invalidation and current resource authorisation are independently verified for the affected serving scope.",
+          "For Variant B, withhold a required tombstone/history source or introduce an unprovable gap. Attempt automated fence removal and then perform explicit administrator reapproval of affected resources/scopes using established current authority. Leave unprovable resources fenced."
+        ],
+        "expected": [
+          "A database restore within its permitted RPO is not considered proof of current security state. Until reconciliation completes, pre-loss sessions/keys and recovered stale grants cannot yield protected data or revive withdrawn public metadata/controls; responses are typed unavailable/denied under the documented fence.",
+          "Verified public immutable map assets may continue serving independently. This exception cannot include private overlays, withdrawn metadata, sensitive catalogue entries or a route result that silently uses a stale required control state.",
+          "Variant A applies durable tombstones/current identity authority idempotently and monotonically: revoked grants stay revoked, withdrawn publications stay absent, withdrawn controls are rebuilt/rechecked as withdrawn, and effective authorisation epochs reflect the reconciled state across all instances, caches and queued jobs.",
+          "Pre-loss sessions and affected credentials/keys are invalidated according to the recovery security policy; successful login alone cannot revive a restored stale resource grant. Current grants are checked again before each newly released protected response projection.",
+          "Only independently verified affected scopes can reopen after the fence. Repeating reconciliation produces no duplicate state changes or resurrection, and old cache/queued responses cannot publish data under an earlier authorisation epoch.",
+          "Variant B cannot infer safety from the absence of a revocation in the restored database or from an RPO target. Missing/unprovable security history requires explicit administrator resource/scope reapproval using current authority; all unresolved resources remain fenced and stale grants are never reopened automatically.",
+          "Evidence records the exact lost security updates, recovery point, independent reconciliation authorities/tombstone checksums, session/key invalidation, scope-specific fence timing and denied/allowed probes. Data RPO/RTO and the security-reconciliation delay remain separate measured results; no application pass is claimed during planning."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T031/manifest.json",
+          "Planned: evidence/P15/P15-T031/security-fence-reconciliation-timeline.json",
+          "Planned: evidence/P15/P15-T031/lost-update-and-tombstone-comparison.json",
+          "Planned: evidence/P15/P15-T031/restored-authz-control-probes.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "99a7f3d2aa908960978a47190bcb076e4dac837ee85d717ef9f6bd3852aba86f",
+      "dependencies": {
+        "P15-W02": [
+          "P13-W06"
+        ],
+        "P15-W03": [
+          "P15-W02",
+          "P14-W06"
+        ]
+      },
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "An isolated recovery drill has database backup/PITR point T0, an acknowledged grant revocation, publication withdrawal and routing-control withdrawal at T1, then loss at T2. T1 is within the adopted RPO lost-write window, so restoring T0 legitimately omits the security updates."
+          ],
+          "existing_coverage": []
+        },
+        "preconditions:1": {
+          "remaining_checks": [
+            "Variant A retains an independently durable security tombstone/authorisation journal and current identity-provider authority beyond T0. Variant B deliberately makes all or part of that current history unavailable. Pre-loss browser sessions, scoped machine credentials, warmed private caches and queued projection jobs exist."
+          ],
+          "existing_coverage": []
+        },
+        "preconditions:2": {
+          "remaining_checks": [
+            "Recovery ingress/domain controls can fence protected and policy-dependent serving while allowing verified public immutable map assets to remain available. Required security history sources, administrator reapproval process and session/key invalidation procedures are defined."
+          ],
+          "existing_coverage": []
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Seed private records/grants/publications and a known routing-control path, perform and acknowledge the T1 revocation/withdrawals, then restore only the T0 database. Record the missing security updates and the achieved data RPO separately."
+          ],
+          "existing_coverage": []
+        },
+        "steps:1": {
+          "remaining_checks": [
+            "Keep protected API/tile/search/export/history/route-metadata and affected policy-dependent route responses fenced. Replay pre-loss sessions/keys and warm-cache URLs before security reconciliation; probe the independent public immutable map."
+          ],
+          "existing_coverage": []
+        },
+        "steps:2": {
+          "remaining_checks": [
+            "For Variant A, reconcile independently durable revocation/publication/control tombstones and current identity authority against restored resource revisions. Rebuild effective ACL/authorisation epochs, public projections and approved control-withdrawal state; invalidate pre-loss sessions/keys and stale caches/queued results under the recovery policy."
+          ],
+          "existing_coverage": []
+        },
+        "steps:3": {
+          "remaining_checks": [
+            "Repeat authorisation and two-corridor control tests using old and fresh identities. Release the fence only after effective revocations/withdrawals, session/key invalidation and current resource authorisation are independently verified for the affected serving scope."
+          ],
+          "existing_coverage": []
+        },
+        "steps:4": {
+          "remaining_checks": [
+            "For Variant B, withhold a required tombstone/history source or introduce an unprovable gap. Attempt automated fence removal and then perform explicit administrator reapproval of affected resources/scopes using established current authority. Leave unprovable resources fenced."
+          ],
+          "existing_coverage": []
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "A database restore within its permitted RPO is not considered proof of current security state. Until reconciliation completes, pre-loss sessions/keys and recovered stale grants cannot yield protected data or revive withdrawn public metadata/controls; responses are typed unavailable/denied under the documented fence."
+          ],
+          "existing_coverage": []
+        },
+        "expected:1": {
+          "remaining_checks": [
+            "Verified public immutable map assets may continue serving independently. This exception cannot include private overlays, withdrawn metadata, sensitive catalogue entries or a route result that silently uses a stale required control state."
+          ],
+          "existing_coverage": []
+        },
+        "expected:2": {
+          "remaining_checks": [
+            "Variant A applies durable tombstones/current identity authority idempotently and monotonically: revoked grants stay revoked, withdrawn publications stay absent, withdrawn controls are rebuilt/rechecked as withdrawn, and effective authorisation epochs reflect the reconciled state across all instances, caches and queued jobs."
+          ],
+          "existing_coverage": []
+        },
+        "expected:3": {
+          "remaining_checks": [
+            "Pre-loss sessions and affected credentials/keys are invalidated according to the recovery security policy; successful login alone cannot revive a restored stale resource grant. Current grants are checked again before each newly released protected response projection."
+          ],
+          "existing_coverage": []
+        },
+        "expected:4": {
+          "remaining_checks": [
+            "Only independently verified affected scopes can reopen after the fence. Repeating reconciliation produces no duplicate state changes or resurrection, and old cache/queued responses cannot publish data under an earlier authorisation epoch."
+          ],
+          "existing_coverage": []
+        },
+        "expected:5": {
+          "remaining_checks": [
+            "Variant B cannot infer safety from the absence of a revocation in the restored database or from an RPO target. Missing/unprovable security history requires explicit administrator resource/scope reapproval using current authority; all unresolved resources remain fenced and stale grants are never reopened automatically."
+          ],
+          "existing_coverage": []
+        },
+        "expected:6": {
+          "remaining_checks": [
+            "Evidence records the exact lost security updates, recovery point, independent reconciliation authorities/tombstone checksums, session/key invalidation, scope-specific fence timing and denied/allowed probes. Data RPO/RTO and the security-reconciliation delay remain separate measured results; no application pass is claimed during planning."
+          ],
+          "existing_coverage": []
+        }
+      },
+      "remaining_work": [
+        "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+      ],
+      "implementation_scope": [
+        "Java scoped current identity, gateway ingress policy, durable Go browser relay and browser lifecycle. Domain adapter composition, privileged authentication, recovery admission and rated capacity remain separate exits."
+      ]
+    },
+    {
+      "scenario_id": "XC-T020",
+      "owner": "OG30",
+      "original_procedure": {
+        "id": "XC-T020",
+        "phase_id": "P15",
+        "title": "Restore user state with identity and graph compatibility",
+        "category": "recovery",
+        "requirement_ids": [
+          "R14",
+          "R18",
+          "R24",
+          "R32"
+        ],
+        "requested_feature_ids": [
+          "U30",
+          "U37",
+          "U48"
+        ],
+        "work_package_ids": [
+          "P13-W06",
+          "P15-W02",
+          "P15-W03"
+        ],
+        "preconditions": [
+          "Restore actual backup/PITR, required identity keys and admitted artefact manifests into isolated recovery infrastructure with a fresh closed recovery epoch; include a restore point before a revoke/withdrawal in the RPO loss window.",
+          "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+        ],
+        "steps": [
+          "Attempt protected reads/writes and mutable publication/control serving before security reconciliation; then reconcile current authority and independently durable revocations, or exercise unknown-history reapproval while the fence remains closed.",
+          "Run public/editor/revoked access and saved-road-metadata journeys after restore.",
+          "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+        ],
+        "expected": [
+          "No restored stale grant/withdrawal opens protected access or mutable publication/control serving. Reconcile current security history and rebuild derived projections before reopening; unknown history requires credential invalidation and affected-resource administrator reapproval while unresolved resources stay fenced. Public immutable basemap serving remains independent.",
+          "Measured acknowledged-write loss and recovery time meet the adopted RPO/RTO or the gate fails explicitly."
+        ],
+        "evidence": [
+          "evidence/P15/scenarios/XC-T020/manifest.json",
+          "evidence/P15/scenarios/XC-T020/cross-service-trace.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "d56ba4ffd42b0d6d716151b87015bd650226e3be417a681a3a4caf9f526ebfc3",
+      "dependencies": {
+        "P13-W06": [
+          "P13-W02",
+          "P13-W03",
+          "P13-W04",
+          "P13-W05"
+        ],
+        "P15-W02": [
+          "P13-W06"
+        ],
+        "P15-W03": [
+          "P15-W02",
+          "P14-W06"
+        ]
+      },
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Restore actual backup/PITR, required identity keys and admitted artefact manifests into isolated recovery infrastructure with a fresh closed recovery epoch; include a restore point before a revoke/withdrawal in the RPO loss window."
+          ],
+          "existing_coverage": []
+        },
+        "preconditions:1": {
+          "remaining_checks": [
+            "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+          ],
+          "existing_coverage": []
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Attempt protected reads/writes and mutable publication/control serving before security reconciliation; then reconcile current authority and independently durable revocations, or exercise unknown-history reapproval while the fence remains closed."
+          ],
+          "existing_coverage": []
+        },
+        "steps:1": {
+          "remaining_checks": [
+            "Run public/editor/revoked access and saved-road-metadata journeys after restore."
+          ],
+          "existing_coverage": []
+        },
+        "steps:2": {
+          "remaining_checks": [
+            "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+          ],
+          "existing_coverage": []
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "No restored stale grant/withdrawal opens protected access or mutable publication/control serving. Reconcile current security history and rebuild derived projections before reopening; unknown history requires credential invalidation and affected-resource administrator reapproval while unresolved resources stay fenced. Public immutable basemap serving remains independent."
+          ],
+          "existing_coverage": []
+        },
+        "expected:1": {
+          "remaining_checks": [
+            "Measured acknowledged-write loss and recovery time meet the adopted RPO/RTO or the gate fails explicitly."
+          ],
+          "existing_coverage": []
+        }
+      },
+      "remaining_work": [
+        "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+      ],
+      "implementation_scope": [
+        "Java scoped current identity, gateway ingress policy, durable Go browser relay and browser lifecycle. Domain adapter composition, privileged authentication, recovery admission and rated capacity remain separate exits."
+      ]
+    },
+    {
+      "scenario_id": "XC-T022",
+      "owner": "OG29",
+      "original_procedure": {
+        "id": "XC-T022",
+        "phase_id": "P15",
+        "title": "Malicious custom data across every representation",
+        "category": "security",
+        "requirement_ids": [
+          "R14",
+          "R20",
+          "R28",
+          "R33"
+        ],
+        "requested_feature_ids": [
+          "U28",
+          "U30",
+          "U50"
+        ],
+        "work_package_ids": [
+          "P10-W03",
+          "P10-W05",
+          "P11-W02",
+          "P15-W01"
+        ],
+        "preconditions": [
+          "Save Unicode/prototype-like keys, script/HTML-looking strings and unsafe URL schemes as allowed plain text or rejected typed URLs.",
+          "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+        ],
+        "steps": [
+          "View map popup, route panel, search, export and independent client projections.",
+          "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+        ],
+        "expected": [
+          "Custom content remains inert/escaped and server projections respect ACL; no arbitrary fetch, HTML execution, query injection or engine option forwarding.",
+          "Values are preserved or rejected by declared type rules without covert construction-specific coercion."
+        ],
+        "evidence": [
+          "evidence/P15/scenarios/XC-T022/manifest.json",
+          "evidence/P15/scenarios/XC-T022/cross-service-trace.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "58e57aa294a84553526e439fbc62996ae8847c2c5fecd3e41924db86a60ec116",
+      "dependencies": {
+        "P10-W03": [
+          "P10-W01",
+          "P06-W04"
+        ],
+        "P10-W05": [
+          "P10-W02",
+          "P10-W03",
+          "P10-W04"
+        ],
+        "P11-W02": [
+          "P11-W01",
+          "P07-W01",
+          "P05-W05"
+        ],
+        "P15-W01": [
+          "P12-W06"
+        ]
+      },
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Save Unicode/prototype-like keys, script/HTML-looking strings and unsafe URL schemes as allowed plain text or rejected typed URLs."
+          ],
+          "existing_coverage": []
+        },
+        "preconditions:1": {
+          "remaining_checks": [
+            "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+          ],
+          "existing_coverage": []
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "View map popup, route panel, search, export and independent client projections."
+          ],
+          "existing_coverage": []
+        },
+        "steps:1": {
+          "remaining_checks": [
+            "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+          ],
+          "existing_coverage": []
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "Custom content remains inert/escaped and server projections respect ACL; no arbitrary fetch, HTML execution, query injection or engine option forwarding."
+          ],
+          "existing_coverage": []
+        },
+        "expected:1": {
+          "remaining_checks": [
+            "Values are preserved or rejected by declared type rules without covert construction-specific coercion."
+          ],
+          "existing_coverage": []
+        }
+      },
+      "remaining_work": [
+        "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+      ],
+      "implementation_scope": [
+        "Java scoped current identity, gateway ingress policy, durable Go browser relay and browser lifecycle. Domain adapter composition, privileged authentication, recovery admission and rated capacity remain separate exits."
+      ]
+    }
+  ]
+}

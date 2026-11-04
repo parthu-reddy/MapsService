@@ -1,0 +1,87 @@
+# Java current identity runtime — review supplement
+
+4 November 2026. User-authorized continuation of the supplied revision-5 Java
+identity/gateway plan. This implementation is on `codex/java-maps-current-identity`;
+the original dirty Maps checkout and main branch remain untouched.
+
+Java remains the sole human account/OTP/scoped-token/person-session authority.
+The Go edge adds a strict mTLS consumer, encrypted Postgres browser relay,
+generation fencing and lifecycle endpoints. `JavaAdapter.Guard` provides one
+immutable current decision and CSRF check to a trusted in-process domain adapter.
+It does not create Maps grants or replace resource transaction authorization.
+
+The detailed selected wire/decisions, all 34 capability assessments, phased
+checklists, actual validation and remaining original exits are in
+[the companion documentation PR](https://github.com/parthu-reddy/RandomDocuments/pull/6).
+Java changes are in [IdentityService #2](https://github.com/parthu-reddy/IdentityService/pull/2)
+and [ApiGateway #1](https://github.com/parthu-reddy/ApiGateway/pull/1).
+
+## Runtime configuration
+
+Start the existing `maps-edge` executable with `MAPS_JAVA_IDENTITY_CONFIG` pointing
+to a reviewed external config matching
+[the secret-free example](../../../config/identity/java-adapter.example.json).
+Do not set historical `MAPS_IDENTITY_CONFIG` simultaneously. Choose base `/` or
+`/maps-service/` consistently with the public browser/gateway deployment. Configure
+the same exact authority/audience and the authorized adapter/gateway URI SANs.
+
+The listener requires native verified client TLS; there is no plaintext fallback.
+Private key/DSN/AES files must be protected regular files with no world access or
+group write. Relay AES material is exactly 32 random bytes encoded as unpadded
+base64url with no newline. Keep it outside the repository and database backup.
+Use an existing least-privilege login capable of SET ROLE maps_spatial. Migration
+0032 is an explicit operator migration, never an application-start hook. Network
+Postgres connections and every network fallback require verified server TLS;
+literal loopback/Unix fixtures may use the local boundary. Connections require
+the current schema and a primary server, with bounded pool/acquisition/SQL work.
+
+The edge serves `/api/v1/maps-session/{session,otp,login,logout-proof,logout,
+logout-status,activity,refresh}` only through the authorized gateway. It keeps
+Java credentials server-side. Shared relay rows survive process changes; pending
+logout cannot become active after a replica change. A denial-only browser flag
+preserves sign-out intent across reload/tabs; it cannot supply authentication.
+
+Default public-only edge reports identity unavailable without contacting Java or
+Redis. The historical OIDC browser fixture builds explicitly select
+`VITE_MAPS_AUTH_MODE=oidc-fixture`; the product browser uses Maps lifecycle by default.
+
+## Validation and limits
+
+Run affected Go checks with the pinned toolchain, `-race`, and `-mod=readonly`.
+`scripts/testing/java_relay.py --go /path/to/pinned/go` owns/disposes its native
+PostGIS fixture. `scripts/e2e/maps_session.py` and `--base /maps-service/` run the
+rendered OTP/session-choice/logout lifecycle using controlled HTTP responses.
+`node --experimental-strip-types --test scripts/testing/browser_scopes.mjs`
+checks ignored cancellation/fan-out bounds. Java's TLS test invokes the compiled
+Go `TestJavaProducerContract` executable for real producer/consumer validation.
+See the companion evidence for commands, counts, input hashes and first failures.
+
+The default edge still leaves private domain/editor adapters unmounted. The
+existing area candidate validator explicitly requires synthetic coverage in
+`internal/areas/validation.go`; wiring that as an admitted production validator
+would be incorrect. Current admitted domain composition and complete original
+grant/retry/projection/browser journeys remain open. No source, actor approval,
+release or privileged capability was activated by these changes.
+
+Phone OTP is not MFA. Publisher/operator, independent bearer and machine ingress
+remain unavailable in this contract. There is no independent anti-rollback
+security-history/reapproval implementation or live AES overlap ring here. After
+restoring identity/Redis/relay/authorization state, keep affected private scopes
+closed until the owning recovery protocol proves current history. Deployment,
+certificate rotation/failover, clock offset, rated capacity, privacy/accessibility
+and operator acceptance remain required. `production_ready=false`.
+
+## Original acceptance and observations
+
+`execution/java-identity/CURRENT-BATCH.json` preserves all 22 original target
+procedures, assertions and exact dependency edges with a frozen ledger snapshot.
+Preflight validates; zero acceptance passes were added. The existing execution
+campaign and its status were not overwritten. Component tests are narrower than
+those product procedures.
+
+Applicable pitfalls: CP-001, CP-009, CP-016, CP-017, CP-018, CP-023, CP-033,
+CP-037 and CP-044. First failures were preserved: slow servlet timer enforcement,
+pre-encoded gateway test URL construction, browser launch restriction, disposable
+Postgres temporary-socket readiness, and missing historical evidence in the clean
+clone. Their fixes/limits are in the companion validation record. This is an
+implementation record, not a completion-only unit lessons claim.
