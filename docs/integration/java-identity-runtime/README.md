@@ -9,6 +9,9 @@ The Go edge adds a strict mTLS consumer, encrypted Postgres browser relay,
 generation fencing and lifecycle endpoints. `JavaAdapter.Guard` provides one
 immutable current decision and CSRF check to a trusted in-process domain adapter.
 It does not create Maps grants or replace resource transaction authorization.
+Use Guard or Wrap on the trusted dispatcher; unwrapped Resolve fails closed.
+The adapter bounds executing requests at 64 and upstream calls at 16 with no
+queued transport acquisitions; canceled handlers remain counted until exit.
 
 The detailed selected wire/decisions, all 34 capability assessments, phased
 checklists, actual validation and remaining original exits are in
