@@ -79,3 +79,30 @@ resource-grant/representation/editor product journeys; independently durable
 security history/recovery and privileged/client contracts; packaged gateway/browser
 composition, exact original procedures and source/device/operator/load gates.
 These remain explicit unfinished phase obligations, not component-pass promotions.
+
+## Hosted full-race follow-through
+
+New safe diagnostics identify `terrain.TestHTTPBoundedActiveRenderingAndRecovery`
+in the hosted PR run, while its push run's script stages pass. Source inspection:
+the capacity test races 16 complete PNG renders under the real two-second request
+deadline. It conflates queue/admission recovery with aggregate CPU throughput on
+a busy shared runner. Keep every 16-success/17th-429/recovery assertion and the
+production deadline. Isolate only the renderer dependency in this scheduling test
+with one precomputed actual PNG and a blocked two-worker renderer, adding a peak
+executing-count assertion. Existing actual PNG/pixel/admission/render/cancellation
+suites continue to use the actual renderer. Run affected terrain race cases and
+then one complete shared CI gate; keep hosted first failures and local pre-fix
+probe, never label earlier unknown failures as proved identical.
+
+CI now explicitly matches the passing local two-CPU/two-package compile cap. This
+is bounded runner resource policy, not a claim that memory caused an earlier
+unknown failure. Renderer isolation retains actual pixels in the existing tests,
+all original capacity/recovery assertions and the two-second product deadline.
+The pre-fix single-CPU five-repeat probe passed; preserve that narrower result.
+
+The grouped terrain/CI change passed the full 15-stage local gate in
+`evidence/P03/ci-runs/20261104T162514.469920Z/report.json`; all original assertions
+remain, full race succeeds and production request deadlines are unchanged.
+Environment reset removed prior /private/tmp logs/cache; their safe source-bound
+reports/hashes remain. Newly retained raw logs live in the workspace's private
+.integration-evidence directory. Do not claim unavailable raw logs still exist.

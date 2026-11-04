@@ -3595,3 +3595,14 @@ These observations extend existing prevention rules; they do not close a unit.
 - **CP-023 / CP-033 / CP-037:** retain finite stage/cause evidence and exact cleanup
   ownership; do not copy raw credential-bearing Java fixture logs into review or
   promote the 22 original product procedures from bounded component checks.
+
+- **CP-006 / CP-018 / CP-033, hosted continuation:** safe current CI diagnostics
+  identified the terrain bounded-render/recovery test in a hosted PR failure while
+  the push run passed. That test queued 16 complete PNG renders under the actual
+  two-second serving deadline, coupling capacity assertions to shared CPU speed.
+  The local five-repeat single-CPU pre-fix probe passed; do not label its exact
+  hosted failure message as known. Isolate scheduling with a blocked internal
+  renderer and a precomputed real PNG, preserving all 16 successes, the 17th
+  429/Retry-After and recovery assertions; additionally assert peak executing=2.
+  Actual PNG/pixel/render/cancellation tests retain the real renderer, and the
+  production deadline is unchanged. Retain hosted/local first-run evidence.
