@@ -48,6 +48,9 @@ Default public-only edge reports identity unavailable without contacting Java or
 Redis. The historical OIDC browser fixture builds explicitly select
 `VITE_MAPS_AUTH_MODE=oidc-fixture`; the product browser uses Maps lifecycle by default.
 
+See [the session lifecycle review corrections](REVIEW-FIXES.md) for the subsequent
+concurrency and logout-recovery fixes and their scoped validation.
+
 ## Validation and limits
 
 Run affected Go checks with the pinned toolchain, `-race`, and `-mod=readonly`.

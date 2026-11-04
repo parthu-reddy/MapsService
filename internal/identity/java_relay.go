@@ -384,8 +384,18 @@ func (a *JavaAdapter) Resolve(r *http.Request) (Principal, error) {
 			state.err = access.ErrUnavailable
 			return
 		}
-		if !exists || current.PendingLogout || current.Generation != relay.Generation || current.Subject != relay.Subject || current.SessionID != relay.SessionID ||
-			decision.subject != relay.Subject || decision.sessionID != relay.SessionID || !decision.credentialExpiry.Equal(current.CredentialExpires) || !a.now().Before(current.Expires) || !a.now().Before(current.LastActivity.Add(5*time.Minute)) {
+		if !exists || current.PendingLogout || current.Subject != relay.Subject || current.SessionID != relay.SessionID ||
+			decision.subject != relay.Subject || decision.sessionID != relay.SessionID || !a.now().Before(current.Expires) || !a.now().Before(current.LastActivity.Add(5*time.Minute)) {
+			state.err = access.ErrUnauthenticated
+			return
+		}
+		// A concurrent refresh/activity update invalidates this snapshot, not the
+		// browser session. Fail closed for this request and let a fresh check recover.
+		if current.Generation != relay.Generation {
+			state.err = access.ErrUnavailable
+			return
+		}
+		if !decision.credentialExpiry.Equal(current.CredentialExpires) {
 			state.err = access.ErrUnauthenticated
 			return
 		}
@@ -515,9 +525,8 @@ func (a *JavaAdapter) session(w http.ResponseWriter, r *http.Request) {
 		}
 		view.Subject, view.ExpiresAt, view.CSRF = state.Subject, expiry.UTC().Format(time.RFC3339Nano), state.CSRF
 	} else {
-		if !a.signOutIntent(r) {
-			a.setCookie(w, a.cookieName, "", -1)
-		}
+		// Status is passive: a delayed denial must not delete a cookie installed
+		// by a newer login. Only explicit lifecycle transitions clear that cookie.
 		nonce, err := strictCookie(r, a.loginCookieName)
 		if err != nil || nonce == "" {
 			nonce, err = wireRandom()

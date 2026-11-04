@@ -3530,6 +3530,14 @@ engine-stage queue visibility.
 
 ## CP-044: Recheck and clear every private representation
 
+**Session lifecycle recurrence, 5 November 2026:** A passive status response must
+not delete a cookie installed by a newer lifecycle transition. A changed relay
+generation invalidates the request snapshot, not necessarily the browser login.
+Keep login and retained-session logout CSRF proofs distinct in fixtures as well
+as production. See [review corrections](../integration/java-identity-runtime/REVIEW-FIXES.md)
+for the concurrent activity/status and cancelled-sign-in/logout recovery checks.
+
+
 **Pending creation commands, 3 November 2026:** SaveSelection was outside private
 scope cleanup, so a pending route name/command could survive an account change.
 Register creation forms as well as loaded resources. Fence late acknowledgements;

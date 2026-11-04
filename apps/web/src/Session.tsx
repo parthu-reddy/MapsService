@@ -111,7 +111,8 @@ export class SessionController {
   finally{clearTimeout(timer);this.pending.delete(controller);}
  }
  async logout(){
-  let csrf=this.snapshot.session?.csrf??'';
+  // Anonymous session CSRF belongs to sign-in, not the retained logout relay.
+  let csrf=this.snapshot.session?.authenticated?this.snapshot.session.csrf??'':'';
   if(mapsIdentity)this.signOutIntent=true;
   ++this.refreshID;this.refreshController?.abort();this.clear('Signed out. Private content is hidden; unsaved work is held only in this tab.','signed_out');this.publish({session:null,checking:false});
   try{

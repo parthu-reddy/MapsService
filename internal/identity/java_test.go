@@ -503,6 +503,78 @@ func TestJavaHeldActorDoesNotBlockOtherActorOrLogoutAndLateResultCannotRecreateR
 		t.Fatal("late validation recreated active authority")
 	}
 }
+
+// Exercise the existing TLS/store fixtures; no parallel validation fixture is needed.
+func TestJavaConcurrentActivityDoesNotInvalidateBrowserCookie(t *testing.T) {
+	f, a, store, cookie, state := adapterFixture(t)
+	entered, release := make(chan struct{}), make(chan struct{})
+	var calls atomic.Int32
+	f.mutate = func(_ map[string]any) {
+		if calls.Add(1) == 1 {
+			close(entered)
+			<-release
+		}
+	}
+	poll := httptest.NewRecorder()
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		a.ServeHTTP(poll, peerRequest(f, a, "GET", "/api/v1/maps-session/session", cookie))
+	}()
+	select {
+	case <-entered:
+	case <-time.After(time.Second):
+		close(release)
+		<-done
+		t.Fatal("status did not reach validation")
+	}
+	activity := peerRequest(f, a, "POST", "/api/v1/maps-session/activity", cookie)
+	activity.Header.Set("Origin", a.config.PublicOrigin)
+	activity.Header.Set("X-CSRF-Token", state.CSRF)
+	result := httptest.NewRecorder()
+	a.ServeHTTP(result, activity)
+	close(release)
+	<-done
+	if result.Code != 200 {
+		t.Fatalf("activity status %d", result.Code)
+	}
+	current, exists, err := store.Load(context.Background(), digest(cookie))
+	if err != nil || !exists || current.PendingLogout {
+		t.Fatal("session should remain live")
+	}
+	if poll.Code != 503 {
+		t.Fatalf("stale decision should be unavailable, got %d", poll.Code)
+	}
+	for _, c := range poll.Result().Cookies() {
+		if c.Name == a.cookieName {
+			t.Fatal("passive check modified active cookie")
+		}
+	}
+	fresh := httptest.NewRecorder()
+	a.ServeHTTP(fresh, peerRequest(f, a, "GET", "/api/v1/maps-session/session", cookie))
+	var view SessionView
+	if fresh.Code != 200 || json.Unmarshal(fresh.Body.Bytes(), &view) != nil || !view.Authenticated {
+		t.Fatal("fresh status did not recover")
+	}
+}
+
+func TestJavaDeniedStatusCannotDeleteNewerLoginCookie(t *testing.T) {
+	f, a, store, cookie, state := adapterFixture(t)
+	state.PendingLogout = true
+	store.rows[digest(cookie)] = state
+	response := httptest.NewRecorder()
+	a.ServeHTTP(response, peerRequest(f, a, "GET", "/api/v1/maps-session/session", cookie))
+	var view SessionView
+	if response.Code != 200 || json.Unmarshal(response.Body.Bytes(), &view) != nil || view.Authenticated {
+		t.Fatal("pending logout authorized")
+	}
+	for _, c := range response.Result().Cookies() {
+		if c.Name == a.cookieName {
+			t.Fatal("old denied request could delete a newer login cookie")
+		}
+	}
+}
+
 func TestJavaLogoutDuringAuthorityOutageIsLocallyClosedAndPendingAcrossReplicas(t *testing.T) {
 	f, a, store, cookie, state := adapterFixture(t)
 	f.unavailable.Store(true)
