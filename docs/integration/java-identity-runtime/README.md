@@ -98,3 +98,21 @@ passed after retaining a cold-compilation timeout and giving only compilation
 stages a finite 300-second budget. Hosted logs print safe named stage outcomes. An upload-only-safe-summary workflow
 patch is retained beside this document; the GitHub login refused workflow updates
 without the workflow permission. Raw private subprocess logs are not uploaded.
+
+The explicit native authority variant now drives production Java migrations/JPA/
+transactions/Redis adapters through actual HTTPS, using a restricted runtime role.
+The real Go relay joins it for OTP/login/current/passive/refresh/logout and
+second-adapter persistence. Notifications and unused entitlement/audit ports are
+fixture doubles; the gateway request boundary is in-process. The complete clean
+Java run passed 268 tests with no skips; unchanged Gateway clean verification is
+101 tests. Current validation and exact reuse/source hashes are in the companion
+ready-work evidence. None of this mounts private domain projections or closes
+original product procedures.
+
+Hosted safe diagnostics identified a terrain capacity test that combined 16
+complete PNG renders with its scheduling assertions. Its fixture now uses one
+precomputed actual PNG and a blocked internal renderer, retaining 16 successes,
+the 17th 429/Retry-After and recovery, plus peak executing=2. Actual rendering/
+pixel tests retain the real renderer; the production two-second deadline is
+unchanged. Shared CI explicitly uses two CPUs/two concurrent compilation tasks.
+All 15 local CI stages pass on this source. Earlier hosted failures are retained.

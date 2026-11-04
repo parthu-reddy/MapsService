@@ -1,14 +1,15 @@
 {
-  "recorded_at_utc": "2026-11-04T14:38:56.447360+00:00",
-  "scope": "Exact source and bounded component verification only; original product procedures remain unfinished.",
-  "source_heads": {
-    "IdentityService": "de0494c8fcfbf6ddd7057a7d48c3de2aa93f0b17",
+  "recorded_at_utc": "2026-11-04T16:27:54.926322+00:00",
+  "scope": "Ready-work component and native composition verification; original procedures and production acceptance unfinished.",
+  "production_ready": false,
+  "tested_source_heads": {
+    "IdentityService": "42b78988891422c33c077890881eda3eb38af864",
     "ApiGateway": "97407522b8e71e7081767eebb6fad6bb88db77b1",
-    "MapsService": "e6e885a0477c1cba97354a21d47b2f90eb3aa8eb"
+    "MapsService": "79909cd2e7ab2df114a8a9bb4e6adce2fafd774f"
   },
   "java": {
     "IdentityService": {
-      "tests": 266,
+      "tests": 268,
       "failures": 0,
       "errors": 0,
       "skipped": 0
@@ -20,129 +21,8 @@
       "skipped": 0
     }
   },
-  "go": {
-    "passed_including_subtests": 115,
-    "passed_top_level": 35,
-    "skipped": [
-      {
-        "package": "mapsservice.local/maps/internal/identity",
-        "test": "TestJavaProducerContract"
-      },
-      {
-        "package": "mapsservice.local/maps/internal/identity",
-        "test": "TestJavaRelayPostgres"
-      }
-    ],
-    "failed": []
-  },
-  "browsers": [
-    {
-      "base": "/",
-      "stats": {
-        "startTime": "2026-11-04T13:53:23.797Z",
-        "duration": 20416.322,
-        "expected": 10,
-        "skipped": 0,
-        "unexpected": 0,
-        "flaky": 0
-      },
-      "report_sha256": "b6992f76c01b317ec361f54edda4c61beb7a87f332faf5147e79cb183a5aacc4"
-    },
-    {
-      "base": "/maps-service/",
-      "stats": {
-        "startTime": "2026-11-04T13:54:34.299Z",
-        "duration": 17735.359,
-        "expected": 10,
-        "skipped": 0,
-        "unexpected": 0,
-        "flaky": 0
-      },
-      "report_sha256": "82fde02ac29ac2f6012c8a236b0c341802ba84ec3d88fca031671c6b6ba022a0"
-    }
-  ],
-  "native_postgres": {
-    "run": "20261104T141401.629803Z",
-    "report": {
-      "status": "passed",
-      "image": "mapsservice/postgis:18.6-3.6.4-arm64@sha256:0795fed364c3e293ece17ed8d4ff05884407f43a14a29068fd5afb98b7f0abdf",
-      "commands": [
-        {
-          "name": "build-cli",
-          "exit_code": 0
-        },
-        {
-          "name": "start",
-          "exit_code": 0
-        },
-        {
-          "name": "ready",
-          "exit_code": 2
-        },
-        {
-          "name": "ready",
-          "exit_code": 2
-        },
-        {
-          "name": "ready",
-          "exit_code": 2
-        },
-        {
-          "name": "ready",
-          "exit_code": 2
-        },
-        {
-          "name": "ready",
-          "exit_code": 2
-        },
-        {
-          "name": "ready",
-          "exit_code": 2
-        },
-        {
-          "name": "ready",
-          "exit_code": 0
-        },
-        {
-          "name": "bootstrap",
-          "exit_code": 0
-        },
-        {
-          "name": "migrate",
-          "exit_code": 0
-        },
-        {
-          "name": "runtime-role",
-          "exit_code": 0
-        },
-        {
-          "name": "postgres",
-          "exit_code": 0
-        },
-        {
-          "name": "database-log",
-          "exit_code": 0
-        },
-        {
-          "name": "cleanup",
-          "exit_code": 0
-        }
-      ],
-      "scope": "Disposable native PostGIS proof for encrypted Maps relay/CAS/quota persistence.",
-      "production_ready": false
-    },
-    "report_sha256": "d35ea7a593d9678c0dccff9027bf1ec4687b9b0265a9618ea04ec013b611df1c"
-  },
-  "acceptance": {
-    "preflight": "preflight_valid",
-    "finish": "unfinished",
-    "passes_added": 0
-  },
-  "broad_checks": "All-package race/workdashboard and ten foundation history-dependent cases require ignored historical evidence; not claimed green. All integration-tagged Go packages compile.",
-  "full_evidence": "https://github.com/parthu-reddy/RandomDocuments/pull/6",
-  "production_ready": false,
-  "ready_work_continuation": {
-    "local_ci": {
+  "local_ci": {
+    "summary": {
       "version": 1,
       "operation": "foundation_ci",
       "complete": true,
@@ -155,7 +35,8 @@
           "exit_code": 0,
           "timed_out": false,
           "timeout_seconds": 120,
-          "elapsed_seconds": 0.035401292028836906
+          "elapsed_seconds": 0.05673808299997063,
+          "failed_tests": []
         },
         {
           "index": 1,
@@ -163,7 +44,8 @@
           "exit_code": 0,
           "timed_out": false,
           "timeout_seconds": 120,
-          "elapsed_seconds": 0.07073687500087544
+          "elapsed_seconds": 0.11927145900000369,
+          "failed_tests": []
         },
         {
           "index": 2,
@@ -171,7 +53,8 @@
           "exit_code": 0,
           "timed_out": false,
           "timeout_seconds": 120,
-          "elapsed_seconds": 0.18516529200132936
+          "elapsed_seconds": 0.17805358300000762,
+          "failed_tests": []
         },
         {
           "index": 3,
@@ -179,7 +62,8 @@
           "exit_code": 0,
           "timed_out": false,
           "timeout_seconds": 120,
-          "elapsed_seconds": 0.47938854194944724
+          "elapsed_seconds": 0.5303259579999917,
+          "failed_tests": []
         },
         {
           "index": 4,
@@ -187,7 +71,8 @@
           "exit_code": 0,
           "timed_out": false,
           "timeout_seconds": 120,
-          "elapsed_seconds": 1.733847166004125
+          "elapsed_seconds": 1.7780847089999838,
+          "failed_tests": []
         },
         {
           "index": 5,
@@ -195,7 +80,8 @@
           "exit_code": 0,
           "timed_out": false,
           "timeout_seconds": 120,
-          "elapsed_seconds": 1.6733119579730555
+          "elapsed_seconds": 1.6218561659999864,
+          "failed_tests": []
         },
         {
           "index": 6,
@@ -203,7 +89,8 @@
           "exit_code": 0,
           "timed_out": false,
           "timeout_seconds": 120,
-          "elapsed_seconds": 0.16948158299783245
+          "elapsed_seconds": 0.17376045800000384,
+          "failed_tests": []
         },
         {
           "index": 7,
@@ -211,7 +98,8 @@
           "exit_code": 0,
           "timed_out": false,
           "timeout_seconds": 120,
-          "elapsed_seconds": 0.4490323750069365
+          "elapsed_seconds": 0.4496149580000406,
+          "failed_tests": []
         },
         {
           "index": 8,
@@ -219,7 +107,8 @@
           "exit_code": 0,
           "timed_out": false,
           "timeout_seconds": 300,
-          "elapsed_seconds": 1.1835297080106102
+          "elapsed_seconds": 2.420893540999998,
+          "failed_tests": []
         },
         {
           "index": 9,
@@ -227,7 +116,8 @@
           "exit_code": 0,
           "timed_out": false,
           "timeout_seconds": 300,
-          "elapsed_seconds": 1.0148829579702578
+          "elapsed_seconds": 7.115363042000013,
+          "failed_tests": []
         },
         {
           "index": 10,
@@ -235,7 +125,8 @@
           "exit_code": 0,
           "timed_out": false,
           "timeout_seconds": 300,
-          "elapsed_seconds": 83.67830529098865
+          "elapsed_seconds": 92.92762124999996,
+          "failed_tests": []
         },
         {
           "index": 11,
@@ -243,7 +134,8 @@
           "exit_code": 0,
           "timed_out": false,
           "timeout_seconds": 120,
-          "elapsed_seconds": 0.29379916697507724
+          "elapsed_seconds": 0.29425487500003555,
+          "failed_tests": []
         },
         {
           "index": 12,
@@ -251,7 +143,8 @@
           "exit_code": 0,
           "timed_out": false,
           "timeout_seconds": 120,
-          "elapsed_seconds": 0.6004935420351103
+          "elapsed_seconds": 0.588539375000039,
+          "failed_tests": []
         },
         {
           "index": 13,
@@ -259,7 +152,8 @@
           "exit_code": 0,
           "timed_out": false,
           "timeout_seconds": 120,
-          "elapsed_seconds": 1.7491709999740124
+          "elapsed_seconds": 1.7949927090000415,
+          "failed_tests": []
         },
         {
           "index": 14,
@@ -267,13 +161,14 @@
           "exit_code": 0,
           "timed_out": false,
           "timeout_seconds": 120,
-          "elapsed_seconds": 0.13918975001433864
+          "elapsed_seconds": 0.10841279200002418,
+          "failed_tests": []
         }
       ],
       "error_codes": []
     },
-    "local_ci_report_sha256": "cbabee7a8b259526cb3cabe942642f922e1f08a41d82ca3119b3e48d2db1cf02",
-    "go_all_race": {
+    "report_sha256": "3ca6ab1b92f3f72dde1eed961eca2c830d3f77836777438cfa47cacf2809da29",
+    "go_race": {
       "passed_top_level": 395,
       "passed_including_subtests": 989,
       "skipped": [
@@ -293,9 +188,22 @@
           "package": "mapsservice.local/maps/internal/routinganalysis",
           "test": "TestActualRasterProfileOriginalTIFFReferences"
         }
-      ]
+      ],
+      "failures": []
     },
-    "relay_key_rotation": {
+    "python_foundation": 45,
+    "map_node": 44,
+    "scope_node": 2
+  },
+  "native_authority": {
+    "passed": true,
+    "report_sha256": "038771f73736e44c0a1a9cf5e2c34662fb76e69dfdfa197897473248112350d8",
+    "clean_verify": true,
+    "scope": "Actual Java HTTPS, production JPA/Redis adapters and transactions; notification capture and unused entitlement/audit ports are test doubles. No gateway/domain/browser/rated/deployment acceptance.",
+    "go_relay_composition": "Actual OTP/login/current validation/refresh/logout and cross-adapter persistence. Trusted gateway request boundary is in-process; no running gateway or rendered browser."
+  },
+  "relay_rotation": {
+    "report": {
       "status": "passed",
       "image": "mapsservice/postgis:18.6-3.6.4-arm64@sha256:0795fed364c3e293ece17ed8d4ff05884407f43a14a29068fd5afb98b7f0abdf",
       "commands": [
@@ -379,8 +287,412 @@
       "scope": "Disposable native PostGIS proof for encrypted Maps relay/CAS/quota persistence.",
       "production_ready": false
     },
-    "fixture_scope": "Historical regression projections only; never canonical operational evidence.",
-    "hosted_ci": "pending new branch push",
-    "artifact_upload": "GitHub OAuth refused workflow updates without workflow scope; exact optional patch retained as inert .snapshot; named stages still printed."
-  }
+    "report_sha256": "f8f1b73d43e358cdaed2d45f0496d02cdf79842591ce564cc029dee31ecff99a",
+    "source_commit": "dd328bf3f10180c9c05783946e90a9e4fb23d922",
+    "unchanged_inputs_sha256": {
+      "internal/identity/java_keyring.go": "9fe280d38dc47d06456b511595e0c8210cbdfc5163392dcfb92b2a3dafd1254f",
+      "internal/identity/java_store.go": "14787bfae1d939351c145b9c73bf41b09ddd8ccd65874e3a67d77071b6b311e8",
+      "internal/identity/java_store_native_test.go": "698e37e8aad87644f59b06194d2c6dbe577fca6d59898380ca16265b19fe8b99",
+      "cmd/maps-relay-keys/main.go": "99aaf6ecc3f165842e137aadd976105895b18d2d815fdd3ac2dff800f09086d9",
+      "scripts/testing/java_relay.py": "ac482c5590248001ff4f681667e17c6c96feb51e240c920aad368903d2ac4c47"
+    }
+  },
+  "browser_scope": "20 prior passes; exact unchanged UI hashes verified in companion ready-work evidence. Controlled HTTP responses; no live composed gateway/browser proof.",
+  "original_acceptance": {
+    "preflight": {
+      "status": "preflight_valid",
+      "batch_complete": false,
+      "targets": [
+        {
+          "scenario_id": "P06-T018",
+          "status": "ready_for_implementation",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P06-T027",
+          "status": "ready_for_implementation",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P06-T028",
+          "status": "ready_for_implementation",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P06-T029",
+          "status": "ready_for_implementation",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P09-T029",
+          "status": "ready_for_implementation",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P11-T007",
+          "status": "ready_for_implementation",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P12-T002",
+          "status": "ready_for_implementation",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P12-T003",
+          "status": "ready_for_implementation",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P12-T004",
+          "status": "ready_for_implementation",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P12-T029",
+          "status": "ready_for_implementation",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P14-T019",
+          "status": "ready_for_implementation",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P15-T008",
+          "status": "ready_for_implementation",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P15-T011",
+          "status": "ready_for_implementation",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P15-T012",
+          "status": "ready_for_implementation",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P15-T015",
+          "status": "ready_for_implementation",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P15-T021",
+          "status": "ready_for_implementation",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P15-T023",
+          "status": "ready_for_implementation",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P15-T025",
+          "status": "ready_for_implementation",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P15-T030",
+          "status": "ready_for_implementation",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P15-T031",
+          "status": "ready_for_implementation",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "XC-T020",
+          "status": "ready_for_implementation",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "XC-T022",
+          "status": "ready_for_implementation",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        }
+      ],
+      "acceptance_passes_added": 0,
+      "counts": {
+        "current_passed": 407,
+        "new_passed": 68,
+        "remaining": 100
+      },
+      "net_acceptance_count_change": 0,
+      "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+      "production_ready": false,
+      "operation": "acceptance_batch",
+      "stage": "preflight",
+      "run_id": "c185d625b7737382298c034e0d19d955",
+      "duration_seconds": 0.012735084000041752,
+      "error_kind": "none"
+    },
+    "finish": {
+      "status": "unfinished",
+      "batch_complete": false,
+      "targets": [
+        {
+          "scenario_id": "P06-T018",
+          "status": "unfinished",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P06-T027",
+          "status": "unfinished",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P06-T028",
+          "status": "unfinished",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P06-T029",
+          "status": "unfinished",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P09-T029",
+          "status": "unfinished",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P11-T007",
+          "status": "unfinished",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P12-T002",
+          "status": "unfinished",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P12-T003",
+          "status": "unfinished",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P12-T004",
+          "status": "unfinished",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P12-T029",
+          "status": "unfinished",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P14-T019",
+          "status": "unfinished",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P15-T008",
+          "status": "unfinished",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P15-T011",
+          "status": "unfinished",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P15-T012",
+          "status": "unfinished",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P15-T015",
+          "status": "unfinished",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P15-T021",
+          "status": "unfinished",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P15-T023",
+          "status": "unfinished",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P15-T025",
+          "status": "unfinished",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P15-T030",
+          "status": "unfinished",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "P15-T031",
+          "status": "unfinished",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "XC-T020",
+          "status": "unfinished",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        },
+        {
+          "scenario_id": "XC-T022",
+          "status": "unfinished",
+          "remaining_work": [
+            "Execute this entire original procedure against the composed product with its actual source, operator, data and deployment prerequisites; component authentication checks do not close it."
+          ]
+        }
+      ],
+      "acceptance_passes_added": 0,
+      "counts": {
+        "current_passed": 407,
+        "new_passed": 68,
+        "remaining": 100
+      },
+      "net_acceptance_count_change": 0,
+      "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+      "production_ready": false,
+      "operation": "acceptance_batch",
+      "stage": "finish",
+      "run_id": "977108d8aa93577b9f60ce3cdfa436e6",
+      "duration_seconds": 0.01606916700001193,
+      "error_kind": "original_acceptance_unfinished"
+    }
+  },
+  "hosted_runs": [
+    {
+      "conclusion": "",
+      "databaseId": 41867453043,
+      "headSha": "79909cd2e7ab2df114a8a9bb4e6adce2fafd774f",
+      "status": "queued",
+      "url": "https://github.com/parthu-reddy/MapsService/actions/runs/41867453043"
+    },
+    {
+      "conclusion": "",
+      "databaseId": 41867438524,
+      "headSha": "79909cd2e7ab2df114a8a9bb4e6adce2fafd774f",
+      "status": "in_progress",
+      "url": "https://github.com/parthu-reddy/MapsService/actions/runs/41867438524"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 41861241658,
+      "headSha": "a051ed3948bd9f00c51f39fefc19123c9adaa73e",
+      "status": "completed",
+      "url": "https://github.com/parthu-reddy/MapsService/actions/runs/41861241658"
+    },
+    {
+      "conclusion": "failure",
+      "databaseId": 41861229088,
+      "headSha": "a051ed3948bd9f00c51f39fefc19123c9adaa73e",
+      "status": "completed",
+      "url": "https://github.com/parthu-reddy/MapsService/actions/runs/41861229088"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 41859451134,
+      "headSha": "dd328bf3f10180c9c05783946e90a9e4fb23d922",
+      "status": "completed",
+      "url": "https://github.com/parthu-reddy/MapsService/actions/runs/41859451134"
+    },
+    {
+      "conclusion": "failure",
+      "databaseId": 41859437973,
+      "headSha": "dd328bf3f10180c9c05783946e90a9e4fb23d922",
+      "status": "completed",
+      "url": "https://github.com/parthu-reddy/MapsService/actions/runs/41859437973"
+    }
+  ],
+  "artifact_upload": "GitHub OAuth refused workflow changes without workflow scope; exact optional patch retained as inert snapshot. Named diagnostics are published.",
+  "raw_log_note": "Prior temporary logs/caches disappeared across the environment reset; retained hashes and safe reports are preserved. Unavailable raw logs are listed explicitly; current reruns stay in the workspace evidence folder.",
+  "detailed_evidence": "https://github.com/parthu-reddy/RandomDocuments/blob/codex/maps-identity-authority-foundation/MapsIdentityGateway_2026-11-04/evidence/ready-work.json"
 }

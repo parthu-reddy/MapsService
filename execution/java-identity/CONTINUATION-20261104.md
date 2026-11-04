@@ -20,7 +20,7 @@ Applicable pitfalls: CP-001/002/005/006/009/016/017/018/023/033/037/044.
   current code permits it; preserve the legacy single-key format and refusal.
 - [x] Inspect and finish ready locally reproducible Java/Go/gateway/runtime
   composition and security scenarios. Reuse current native/browser prerequisites.
-- [ ] Reconcile all ready phase checklists, artifacts and PR descriptions after
+- [x] Reconcile ready phase checklists, artifacts and PR descriptions after
   verification; retain initial red CI/failures and actual remaining blockers.
 
 Expected initial CI repair cost: 43 existing Python checks and one dashboard
