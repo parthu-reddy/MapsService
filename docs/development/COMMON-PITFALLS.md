@@ -3585,6 +3585,9 @@ These observations extend existing prevention rules; they do not close a unit.
   callback that ignores cancellation. The production scope scheduler now keeps
   it counted until actual settlement. The Java servlet also uses an owned
   monotonic timer because the container timeout scanner alone exceeded the bound.
+  A later TLS replay exposed an intermittent 500 from competing completion;
+  serialize completion and separate the backup timeout, then repeat the actual
+  partial-upload assertion without loosening its response/deadline requirements.
 - **CP-018:** incremental Maven verification omitted 11 generated contract tests
   even though their generated source files remained. Compare named suites to the
   expected inventory; use clean verification for the final contract build. Do not
