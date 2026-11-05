@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"io"
+	"log/slog"
 	"net"
 	"net/http"
 	"net/url"
@@ -389,9 +390,11 @@ func (a *JavaAdapter) Resolve(r *http.Request) (Principal, error) {
 			state.err = access.ErrUnauthenticated
 			return
 		}
-		// A concurrent refresh/activity update invalidates this snapshot, not the
-		// browser session. Fail closed for this request and let a fresh check recover.
-		if current.Generation != relay.Generation {
+		// Activity moves only the idle clock and generation, so this decision still
+		// covers the current credential. A concurrent credential refresh invalidates
+		// this snapshot, not the browser session: fail closed here and let a fresh
+		// check recover.
+		if current.Credential != relay.Credential {
 			state.err = access.ErrUnavailable
 			return
 		}
@@ -592,41 +595,25 @@ func (a *JavaAdapter) login(w http.ResponseWriter, r *http.Request) {
 	if input.Replace != "" {
 		fields["replace_session_id"] = input.Replace
 	}
+	started := time.Now()
 	credential, err := a.client.issue(r.Context(), fields)
 	if err != nil {
 		a.fail(w, err)
 		return
 	}
+	// From here the OTP is spent and Java holds a live person session. Every exit
+	// that does not deliver a cookie must also release that session.
 	decision, err := a.client.validate(r.Context(), credential)
 	if err != nil {
+		a.abandonLogin(w, r, started, "validate", credential, err)
 		a.fail(w, err)
 		return
-	}
-	if oldCookie != "" {
-		old, exists, err := a.store.Load(r.Context(), digest(oldCookie))
-		if err != nil {
-			a.fail(w, err)
-			return
-		}
-		if exists && !old.PendingLogout {
-			expected := old.Generation
-			old.Generation, err = wireRandom()
-			if err != nil {
-				a.fail(w, err)
-				return
-			}
-			old.PendingLogout = true
-			ok, err := a.store.Replace(r.Context(), digest(oldCookie), expected, old)
-			if err != nil || !ok {
-				a.fail(w, access.ErrUnavailable)
-				return
-			}
-		}
 	}
 	cookie, e1 := wireRandom()
 	csrf, e2 := wireRandom()
 	generation, e3 := wireRandom()
 	if e1 != nil || e2 != nil || e3 != nil {
+		a.abandonLogin(w, r, started, "entropy", credential, access.ErrUnavailable)
 		a.fail(w, access.ErrUnavailable)
 		return
 	}
@@ -638,7 +625,18 @@ func (a *JavaAdapter) login(w http.ResponseWriter, r *http.Request) {
 	state := RelayState{Generation: generation, Credential: credential, CredentialExpires: decision.credentialExpiry,
 		Subject: decision.subject, SessionID: decision.sessionID, CSRF: csrf, Created: now, Expires: expiry, LastActivity: now}
 	if err := a.store.Create(r.Context(), digest(cookie), state); err != nil {
+		a.abandonLogin(w, r, started, "relay_create", credential, err)
 		a.fail(w, err)
+		return
+	}
+	// The replaced relay is retired only once the new one exists, so a failed login
+	// leaves the browser's current session exactly as it was.
+	if err := a.retireReplacedRelay(r.Context(), oldCookie); err != nil {
+		cleanup, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), javaAbandonLimit)
+		_ = a.store.Remove(cleanup, digest(cookie), generation)
+		cancel()
+		a.abandonLogin(w, r, started, "retire_replaced_relay", credential, err)
+		a.fail(w, access.ErrUnavailable)
 		return
 	}
 	a.setCookie(w, a.cookieName, cookie, int(expiry.Sub(now).Seconds()))
@@ -646,6 +644,96 @@ func (a *JavaAdapter) login(w http.ResponseWriter, r *http.Request) {
 	a.setCookie(w, a.intentCookieName, "", -1)
 	a.setCookie(w, a.logoutCookieName, "", -1)
 	httpapi.JSON(w, 200, map[string]bool{"signed_in": true})
+}
+
+const (
+	// javaAbandonLimit bounds releasing an issued session after a failed login.
+	javaAbandonLimit = 500 * time.Millisecond
+	// abandonedRelayIdentity fills the required fields of a revoke-only row, whose
+	// subject may be unknown when Java could not validate the credential.
+	abandonedRelayIdentity = "00000000-0000-4000-8000-000000000000"
+)
+
+// retireReplacedRelay queues the old relay for revoke. Activity in another tab can
+// win the compare-and-swap, so one lost race reloads rather than failing the login.
+func (a *JavaAdapter) retireReplacedRelay(ctx context.Context, cookie string) error {
+	if cookie == "" {
+		return nil
+	}
+	id := digest(cookie)
+	for attempt := 0; attempt < 2; attempt++ {
+		old, exists, err := a.store.Load(ctx, id)
+		if err != nil {
+			return err
+		}
+		if !exists || old.PendingLogout {
+			return nil
+		}
+		expected := old.Generation
+		if old.Generation, err = wireRandom(); err != nil {
+			return err
+		}
+		old.PendingLogout = true
+		ok, err := a.store.Replace(ctx, id, expected, old)
+		if err != nil {
+			return err
+		}
+		if ok {
+			return nil
+		}
+	}
+	return access.ErrUnavailable
+}
+
+// abandonLogin releases a Java session whose cookie will never be delivered, which
+// would otherwise hold one of the person's session slots until it expires. The
+// request deadline may already be spent, so this has its own short budget.
+func (a *JavaAdapter) abandonLogin(w http.ResponseWriter, r *http.Request, started time.Time, stage, credential string, cause error) {
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), javaAbandonLimit)
+	defer cancel()
+	outcome := "revoked"
+	if a.client.lifecycle(ctx, "logout", map[string]any{"credential": credential}) != nil {
+		outcome = "revoke_queued"
+		if a.queueRevoke(ctx, credential) != nil {
+			outcome = "revoke_lost"
+		}
+	}
+	slog.Warn("maps login abandoned", "operation", "java_login", "stage", stage, "outcome", outcome,
+		"request_id", w.Header().Get("X-Request-ID"), "elapsed_ms", time.Since(started).Milliseconds(), "cause", relayCause(cause))
+}
+
+// queueRevoke stores a pending row for RunReconciler. Its key is random and no
+// cookie names it, so it can never authenticate a browser.
+func (a *JavaAdapter) queueRevoke(ctx context.Context, credential string) error {
+	key, e1 := wireRandom()
+	generation, e2 := wireRandom()
+	csrf, e3 := wireRandom()
+	if e1 != nil || e2 != nil || e3 != nil {
+		return access.ErrUnavailable
+	}
+	now := a.now()
+	expiry := now.Add(15 * time.Minute)
+	return a.store.Create(ctx, digest(key), RelayState{Generation: generation, Credential: credential, CredentialExpires: expiry,
+		Subject: abandonedRelayIdentity, SessionID: abandonedRelayIdentity, CSRF: csrf, Created: now, Expires: expiry, LastActivity: now, PendingLogout: true})
+}
+
+func relayCause(err error) string {
+	var limit *SessionLimitError
+	switch {
+	case errors.Is(err, context.DeadlineExceeded):
+		return "deadline"
+	case errors.Is(err, context.Canceled):
+		return "cancelled"
+	case errors.Is(err, ErrIdentityOverload):
+		return "capacity"
+	case errors.As(err, &limit):
+		return "session_limit"
+	case errors.Is(err, access.ErrUnauthenticated):
+		return "unauthenticated"
+	case errors.Is(err, access.ErrUnavailable):
+		return "unavailable"
+	}
+	return "other"
 }
 
 func (a *JavaAdapter) localRelay(r *http.Request) (string, RelayState, error) {
@@ -866,19 +954,40 @@ func (a *JavaAdapter) activity(w http.ResponseWriter, r *http.Request) {
 		deny(w, 403)
 		return
 	}
-	next := current.relay
-	next.LastActivity = a.now()
-	next.Generation, err = wireRandom()
-	if err != nil {
-		a.fail(w, err)
-		return
+	// Another tab's activity can win the compare-and-swap. That is not a failure of
+	// this session, so one lost race reloads and applies this activity to the winner.
+	started := time.Now()
+	next, id, cause := current.relay, current.id, error(access.ErrUnavailable)
+	for attempt := 0; attempt < 2; attempt++ {
+		expected := next.Generation
+		next.LastActivity = a.now()
+		if next.Generation, err = wireRandom(); err != nil {
+			cause = err
+			break
+		}
+		ok, err := a.store.Replace(r.Context(), id, expected, next)
+		if err != nil {
+			cause = err
+			break
+		}
+		if ok {
+			httpapi.JSON(w, 200, map[string]bool{"active": true})
+			return
+		}
+		latest, exists, err := a.store.Load(r.Context(), id)
+		if err != nil {
+			cause = err
+			break
+		}
+		if !exists || latest.PendingLogout || latest.Credential != current.relay.Credential {
+			a.fail(w, access.ErrUnauthenticated)
+			return
+		}
+		next = latest
 	}
-	ok, err := a.store.Replace(r.Context(), current.id, current.relay.Generation, next)
-	if err != nil || !ok {
-		a.fail(w, access.ErrUnavailable)
-		return
-	}
-	httpapi.JSON(w, 200, map[string]bool{"active": true})
+	slog.Warn("maps activity not recorded", "operation", "java_activity", "stage", "relay_replace",
+		"request_id", w.Header().Get("X-Request-ID"), "elapsed_ms", time.Since(started).Milliseconds(), "cause", relayCause(cause))
+	a.fail(w, access.ErrUnavailable)
 }
 
 // RunReconciler retries only session-specific pending logout, never domain writes.

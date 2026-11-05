@@ -72,3 +72,24 @@ and `allHeaders()` for the logout proof header. The original failure is retained
 Both reported review findings are corrected with scoped regression coverage.
 Prior native/Java/full-suite evidence remains tied to its recorded source
 versions; these new results do not relabel it as execution of the new commit.
+
+## Integration review corrections, 5 November 2026
+
+Each defect below was reproduced before its fix. Each regression was then confirmed
+by reintroducing the defect in a scratch copy and watching the named test fail.
+
+| Defect | Correction | Regression |
+| --- | --- | --- |
+| A capabilities flood exhausted the one edge budget, so private session calls got 429. | `server.go` keeps separate capabilities, session and other budgets. | `TestEdgeBudgetsKeepPublicAndResourceFloodsFromSessionWork` |
+| Any activity made a concurrent status/read return 503, and the browser cleared private scopes. | Resolve compares the credential, not the generation. Lost activity races reapply. The browser retries one 503/429 and clears on activity only for 401/403. | `TestJavaConcurrent*`, `TestJavaActivityLosingARaceReappliesToTheWinner`, `tests/map/session-controller.test.mjs` |
+| After a failed sign-out and reload, no message or retry was shown while the relay stayed active. | Intent-held status publishes the unconfirmed message unless the server reports no relay. | `tests/map/session-controller.test.mjs` |
+| Opening sign-in signed out other tabs without revoking anything, and another tab's login did not release a closed tab. | Starting a sign-in stays local. Flag removal makes the tab recheck the server. | `tests/map/session-controller.test.mjs` |
+| A relay write failure after Java issued a credential lost both sessions. | The new relay is created first. Failures revoke or queue a revoke for the issued credential. | `TestJavaLogin*` |
+
+`SessionController` moved to `apps/web/src/session-controller.ts` so `node --test`
+can load it without JSX; `tests/map` already runs in CI. The earlier decision that a
+changed generation invalidates a status snapshot is superseded: only a changed
+credential does.
+
+Earlier browser, native and Java results remain tied to the source versions they
+recorded. They are not relabelled as runs of this change.

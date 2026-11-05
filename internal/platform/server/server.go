@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 )
@@ -53,9 +54,18 @@ func handler(kind string, domain http.Handler, ready Readiness, telemetry *httpa
 	})
 	policy := httpapi.DefaultControlPolicy("")
 	policy.Network = network
-	controls := httpapi.NewControls(policy)
+	// Separate budgets: behind the gateway every request shares one peer address, so
+	// one budget would let public capabilities traffic refuse private session work.
+	controls, public, session := httpapi.NewControls(policy), httpapi.NewControls(policy), httpapi.NewControls(policy)
 	mux.Handle("/api/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if controls.AdmitNetwork(w, r) {
+		admission := controls
+		switch {
+		case r.URL.Path == "/api/v1/capabilities":
+			admission = public
+		case strings.HasPrefix(r.URL.Path, "/api/v1/maps-session/"):
+			admission = session
+		}
+		if admission.AdmitNetwork(w, r) {
 			domain.ServeHTTP(w, r)
 		}
 	}))

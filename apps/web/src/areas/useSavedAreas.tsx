@@ -1,4 +1,5 @@
-import {usePrivateScope,type PrivateClearReason} from '../Session';
+import {usePrivateScope} from '../Session';
+import type {PrivateClearReason} from '../session-controller';
 import {useEffect,useRef,useState} from 'react';
 import {readPrivateReference,rememberPrivateReference} from '../map/view-state';
 import {useMetadata} from '../metadata/useMetadata';
