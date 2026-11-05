@@ -179,3 +179,12 @@ func DependencyFailure(ctx context.Context, stage DiagnosticStage, started time.
 	}
 	logger.ErrorContext(ctx, "dependency_failed", "event", "dependency_failure", "service", service, "operation", operation, "stage", name, "error_kind", kind, "sqlstate", sqlstate, "context_state", contextState, "request_id", id, "trace_id", id, "duration_seconds", duration)
 }
+
+// RequestDiagnostics exposes only the server-owned sink and generated correlation.
+// Request headers never enter this context and callers cannot set its private key.
+func RequestDiagnostics(ctx context.Context) (*slog.Logger, string) {
+	if state, ok := ctx.Value(requestTelemetryKey{}).(*requestTelemetry); ok && state.owner != nil {
+		return state.owner.logger, state.traceID
+	}
+	return nativeDiagnostics, ""
+}

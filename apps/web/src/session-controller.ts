@@ -2,6 +2,7 @@ import type {components} from './api-schema';
 import {boundedResponse} from './areas/response';
 import {mapsIdentity,sessionEndpoint,localIntent,hasSignOutIntent,persistSignOutIntent,listenSignOutIntent} from './auth-lifecycle';
 import {validateScopes} from './scopes';
+import {signInDevice} from './signin-device';
 type Session=components['schemas']['BrowserSession'];
 type Snapshot={session:Session|null;message:string;checking:boolean;generation:number};
 export type PrivateClearReason='inactive'|'offline'|'authority_changed'|'authority_unavailable'|'signed_out';
@@ -47,7 +48,7 @@ export class SessionController {
   const csrf=this.snapshot.session?.csrf;if(!csrf||csrf.length!==43)throw Error('Start sign-in again.');
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),CHECK_TIMEOUT_MS);
   try{const response=await fetch(endpoint+operation,{method:'POST',credentials:'same-origin',cache:'no-store',signal:controller.signal,
-   headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify(body)});
+   headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify(operation==='login'?{...body,...signInDevice(typeof navigator==='undefined'?'':navigator.userAgent??'')}:body)});
    const value=JSON.parse(await boundedResponse(response,controller.signal,16384));
    if(response.status===409&&value.code==='SESSION_LIMIT'&&Array.isArray(value.sessions)&&value.sessions.length<=16)return value as {code:'SESSION_LIMIT';sessions:{id:string;device:string;os:string;browser:string}[]};
    if(!response.ok||operation==='otp'&&value.sent!==true||operation==='login'&&value.signed_in!==true)throw Error(response.status===429?'Too many attempts. Try again later.':'Sign-in could not be confirmed. Request a new code and try again.');

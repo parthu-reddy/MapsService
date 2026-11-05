@@ -4319,3 +4319,15 @@ implementation schedule. Continue independent public map integration, including
 complete gesture/viewport coverage; keep login/session/private overlays at the
 end. No actual India/source-rights/admission, national build, paid provisioning,
 production acceptance or new human action follows from these tiny fixtures.
+
+
+## Maps integration review fixes — 5 November 2026
+
+Prepared isolated review branches for the Maps Java integration, retaining
+original acceptance evidence and adding zero original scenario passes. The
+[review supplement](docs/integration/java-identity-runtime/README.md) records
+relay role/quarantine, separate deadlines, safe correlation and coarse sign-in
+metadata. The companion NewServerAndLocalStack DECISIONS owns exact unit/native/
+mutation results and PR delivery. Real-data policy, graph/runtime composition,
+private features, rendered page and Oracle/operator acceptance remain open.
+No production-ready, deployment or whole-unit completion claim is made.

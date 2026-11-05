@@ -74,7 +74,7 @@ def leaf(ca, name, san):
     """One certificate signed by the throwaway CA, usable for both server and client authentication."""
     key, cert = PRIVATE/f'{name}-key.pem', PRIVATE/f'{name}.pem'
     extensions = PRIVATE/f'{name}.ext'
-    extensions.write_text(f'subjectAltName={san}\nextendedKeyUsage=serverAuth,clientAuth\nkeyUsage=digitalSignature\n')
+    extensions.write_text(f'basicConstraints=critical,CA:FALSE\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid,issuer\nsubjectAltName={san}\nextendedKeyUsage=serverAuth,clientAuth\nkeyUsage=critical,digitalSignature\n')
     run('openssl', 'req', '-new', '-newkey', 'rsa:2048', '-nodes', '-keyout', key, '-subj', f'/CN={name}', '-out', PRIVATE/f'{name}.csr')
     run('openssl', 'x509', '-req', '-in', PRIVATE/f'{name}.csr', '-CA', ca, '-CAkey', PRIVATE/'ca-key.pem', '-CAcreateserial',
         '-days', '30', '-sha256', '-extfile', extensions, '-out', cert)
@@ -84,7 +84,8 @@ def leaf(ca, name, san):
 def certificates(java_home, password):
     ca = PRIVATE/'ca.pem'
     run('openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', PRIVATE/'ca-key.pem', '-subj', '/CN=maps-local-ca',
-        '-days', '30', '-sha256', '-out', ca)
+        '-days', '30', '-sha256', '-addext', 'basicConstraints=critical,CA:TRUE',
+        '-addext', 'keyUsage=critical,keyCertSign,cRLSign', '-addext', 'subjectKeyIdentifier=hash', '-out', ca)
     for name in ('identity-ca', 'gateway-ca', 'edge-ca', 'database-ca'):
         shutil.copyfile(ca, PRIVATE/f'{name}.pem')
     leaf(ca, 'edge-client', 'URI:spiffe://maps.local/edge')
@@ -175,7 +176,7 @@ def relay_database(go, arch, state):
     finally:
         run(*compose, 'exec', '--no-TTY', 'database', 'rm', '-f', '/tmp/maps-db', '/tmp/operator-dsn')
     sql = (f"CREATE ROLE relay_runtime LOGIN NOINHERIT PASSWORD '{state['relay_password']}';"
-           'GRANT maps_spatial TO relay_runtime;GRANT CONNECT ON DATABASE maps TO relay_runtime;')
+           'GRANT maps_relay TO relay_runtime;GRANT CONNECT ON DATABASE maps TO relay_runtime;')
     run(*compose, 'exec', '--no-TTY', 'database', 'psql', '-X', '-v', 'ON_ERROR_STOP=1', '-U', 'maps_bootstrap', '-d', 'maps', input=sql)
 
 

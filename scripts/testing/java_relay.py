@@ -4,8 +4,8 @@ import argparse,datetime,json,os,secrets,socket,subprocess,tempfile,time
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 def main():
- parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--go',type=Path,default=ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go');args=parser.parse_args()
- run=ROOT/'evidence/integration/java-identity/postgres'/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run.mkdir(parents=True)
+ parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--go',type=Path,default=ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go');parser.add_argument('--output',type=Path);args=parser.parse_args()
+ run=args.output or ROOT/'evidence/integration/java-identity/postgres'/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run.mkdir(parents=True,exist_ok=False)
  name='maps-java-relay-'+secrets.token_hex(6);password=secrets.token_hex(32);runtime_password=secrets.token_hex(32);started=False;commands=[];status='failed'
  env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS='2',GOFLAGS='-mod=readonly -p=2')
  def call(tag,argv,extra=None,input=None,required=True):
@@ -29,10 +29,10 @@ def main():
     if time.monotonic()>deadline:raise RuntimeError('database readiness deadline')
     time.sleep(.2)
    for op in ['bootstrap','migrate']:call(op,[private/'maps-db','--dsn-file',private/'operator','--local-insecure',op])
-   sql=f"CREATE ROLE relay_runtime LOGIN NOINHERIT PASSWORD '{runtime_password}'; GRANT maps_spatial TO relay_runtime; GRANT CONNECT ON DATABASE maps TO relay_runtime;"
+   sql=f"CREATE ROLE relay_runtime LOGIN NOINHERIT PASSWORD '{runtime_password}'; GRANT maps_relay TO relay_runtime; GRANT CONNECT ON DATABASE maps TO relay_runtime;"
    call('runtime-role',['docker','exec','--interactive',name,'psql','-X','-v','ON_ERROR_STOP=1','-U','maps_bootstrap','-d','maps'],input=sql)
    # Explicit runtime SET ROLE happens in a dedicated pool hook in the test.
-   call('postgres',[args.go,'test','-race','-count=1','-run','^TestJavaRelayPostgres$','-v','./internal/identity'],{'MAPS_JAVA_RELAY_TEST_DSN':str(private/'spatial'),'MAPS_RELAY_KEY_CLI':str(private/'maps-relay-keys')})
+   call('postgres',[args.go,'test','-race','-count=1','-run','^TestJavaRelayPostgres$','-v','./internal/identity'],{'MAPS_JAVA_RELAY_TEST_DSN':str(private/'spatial'),'MAPS_RELAY_KEY_CLI':str(private/'maps-relay-keys'),'MAPS_JAVA_RELAY_TEST_OPERATOR_DSN':str(private/'operator')})
    status='passed'
   finally:
    if started:call('database-log',['docker','logs',name],required=False)

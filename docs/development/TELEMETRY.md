@@ -10,8 +10,10 @@ preservation; it is removed only after its ownership label is checked.
 Each request starts a fresh random correlation/trace ID. `X-Request-ID` in the
 response and typed error envelope matches the structured request record and its
 child handler span. Client request IDs, traceparent and baggage cannot choose
-correlation. Cross-service propagation is deliberately not implemented until a
-trusted internal transport exists; the current edge does not proxy domain work.
+correlation. The Maps Java adapter propagates that opaque ID over its directly authenticated
+mTLS authority hop. Java retains one valid 32-lowercase-hex ID only after peer
+authorisation; malformed/repeated IDs refuse. Browser IDs remain untrusted.
+Domain work stays in process rather than forwarding a claimed human header.
 Database/engine spans and a remote collector remain later integration work.
 
 ## Dependency failure diagnostics
@@ -339,3 +341,14 @@ Coverage extends `internal/releases/read_observation_test.go` and
 final HTTP phases and finite causes use existing helpers in
 `internal/releasepool/observation_test.go`. API reference:
 [pinned Node24.16.0 performance hooks](https://nodejs.org/download/release/v24.16.0/docs/api/perf_hooks.html).
+
+## Maps Java current-identity diagnostics
+
+The adapter/client/resolver/reconciler emit finite `maps_identity` events with
+operation, stage, cause, generated request/run correlation and elapsed milliseconds.
+They use the owning request sink where present and bounded JSON stderr otherwise.
+No credential, actor/session/relay ID, cookie, CSRF, raw body/error or address is
+logged; correlation never becomes a metric label. Pending-row quarantine logs a
+finite cause and marks the row without claiming upstream revocation. Receipt CAS
+failures remain observable. Direct Java requests preserve IDs only after exact
+peer authorisation; an unrelated certificate cannot choose log correlation.

@@ -108,3 +108,23 @@ test('an explicit sign-out in another tab still closes this tab',async t=>{
  store.set(FLAG,'1');notify();assert.deepEqual(reasons,['signed_out']);
  calls.length=0;server({'logout-status':json(401,{})});await c.refresh();assert.deepEqual(calls,['GET logout-status'],'a closed tab must not check the session again');
 });
+
+
+test('Maps login sends only coarse device labels and preserves explicit replacement',async()=>{
+ const ua='Mozilla/5.0 (Macintosh; Intel Mac OS X 15_0) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36 private-device-canary';
+ Object.defineProperty(navigator,'userAgent',{value:ua,configurable:true});
+ try {
+  const controller=new SessionController();controller.publish({session:anonymous,checking:false});
+  const sent=[];
+  globalThis.fetch=async(_url,options)=>{sent.push(JSON.parse(options.body));return json(409,{code:'SESSION_LIMIT',sessions:[{id:'11111111-1111-4111-8111-111111111111',device:'Existing',os:'macOS',browser:'Chrome'}]});};
+  const input={phone_number:'9000000042',otp:'123456'};
+  await controller.signInOperation('login',input);
+  assert.deepEqual(sent[0],{...input,device_info:'Maps · Chrome on macOS',os:'macOS',browser:'Chrome'});
+  assert.ok(!('replace_session_id' in sent[0]));
+  assert.ok(!JSON.stringify(sent[0]).includes(ua));
+  const choice='11111111-1111-4111-8111-111111111111';
+  await controller.signInOperation('login',{...input,replace_session_id:choice});
+  assert.equal(sent[1].replace_session_id,choice);
+  assert.equal(sent[1].device_info,'Maps · Chrome on macOS');
+ } finally {delete navigator.userAgent;}
+});

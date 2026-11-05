@@ -127,3 +127,30 @@ the 17th 429/Retry-After and recovery, plus peak executing=2. Actual rendering/
 pixel tests retain the real renderer; the production two-second deadline is
 unchanged. Shared CI explicitly uses two CPUs/two concurrent compilation tasks.
 All 15 local CI stages pass on this source. Earlier hosted failures are retained.
+
+## Review-fix delivery, 5 November 2026
+
+The dedicated relay capability is `maps_relay`, never `maps_spatial`. Bootstrap
+and existing migration 0032 are edited in place because this integration is not
+in production. Recreate any earlier integration `maps` relay database and its
+dedicated `relay_runtime` login with only the new capability; preserve all
+IdentityService/Food Delivery databases and unrelated Maps resources.
+
+Undecryptable or invalid pending rows are marked with a finite quarantine cause
+and excluded from active load/reconciliation. Valid rows in the same leased
+batch still progress. Quarantine never claims upstream logout, and fixing keys
+does not automatically reopen that row. The cursor closes before per-row marking
+so a one-connection pool cannot deadlock. Reopening after unknown security history
+remains an independent operator gate.
+
+The Java call retains its two-second deadline. An adapter operation has a separate
+three-second budget, matching the existing gateway budget and clipped by caller
+cancellation; current-decision and domain authority checks are unchanged. Safe
+logs and the authorised Java mTLS hop share a generated correlation. Maps login
+sends only coarse browser/OS/product labels; no raw user agent or persistent
+device ID. Shared session slots and explicit replacement are retained.
+
+Scoped native/race/unit/model checks and mutation results are in the companion
+NewServerAndLocalStack review records. Browser rendering, configured route graphs,
+private domain mounting and Oracle/operator/source acceptance remain unfinished.
+No original acceptance evidence or missing receipt was rewritten.

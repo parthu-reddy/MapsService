@@ -130,7 +130,7 @@ func (s *PostgresRelayStore) open(id, generation string, sealed []byte) (RelaySt
 func (s *PostgresRelayStore) Load(ctx context.Context, id string) (RelayState, bool, error) {
 	var generation string
 	var sealed []byte
-	err := s.pool.QueryRow(ctx, `SELECT generation,sealed FROM platform.browser_identity_relays WHERE lookup_hash=$1`, id).Scan(&generation, &sealed)
+	err := s.pool.QueryRow(ctx, `SELECT generation,sealed FROM platform.browser_identity_relays WHERE lookup_hash=$1 AND quarantine_cause IS NULL`, id).Scan(&generation, &sealed)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return RelayState{}, false, nil
 	}
@@ -203,12 +203,13 @@ func (s *PostgresRelayStore) Remove(ctx context.Context, id, expected string) er
 	return nil
 }
 func (s *PostgresRelayStore) Pending(ctx context.Context, limit int) (map[string]RelayState, error) {
+	ctx = javaContext(ctx)
 	if limit < 1 || limit > 32 {
 		return nil, access.ErrUnavailable
 	}
 	rows, err := s.pool.Query(ctx, `WITH chosen AS (
 SELECT lookup_hash FROM platform.browser_identity_relays
-WHERE pending_logout=true AND upstream_revoked=false AND retain_until>clock_timestamp() AND lease_until<clock_timestamp()
+WHERE pending_logout=true AND upstream_revoked=false AND quarantine_cause IS NULL AND retain_until>clock_timestamp() AND lease_until<clock_timestamp()
 ORDER BY retain_until LIMIT $1 FOR UPDATE SKIP LOCKED)
 UPDATE platform.browser_identity_relays r SET lease_until=clock_timestamp()+($2*interval '1 second')
 FROM chosen WHERE r.lookup_hash=chosen.lookup_hash RETURNING r.lookup_hash,r.generation,r.sealed`, limit, 2*limit+1)
@@ -217,6 +218,8 @@ FROM chosen WHERE r.lookup_hash=chosen.lookup_hash RETURNING r.lookup_hash,r.gen
 	}
 	defer rows.Close()
 	result := map[string]RelayState{}
+	type invalidRow struct{ id, generation, cause string }
+	invalid := []invalidRow{}
 	for rows.Next() {
 		var id, generation string
 		var sealed []byte
@@ -225,12 +228,31 @@ FROM chosen WHERE r.lookup_hash=chosen.lookup_hash RETURNING r.lookup_hash,r.gen
 		}
 		state, err := s.open(id, generation, sealed)
 		if err != nil || !state.PendingLogout {
-			return nil, access.ErrUnavailable
+			cause := "invalid_envelope"
+			if err == nil {
+				cause = "invalid_pending_state"
+			}
+			invalid = append(invalid, invalidRow{id, generation, cause})
+			continue
 		}
 		result[id] = state
 	}
 	if rows.Err() != nil {
 		return nil, access.ErrUnavailable
+	}
+	// Release the cursor's connection before marking. This also works with a
+	// one-connection pool; no SQL checkout is held across per-row work or Java I/O.
+	rows.Close()
+	for _, row := range invalid {
+		started := time.Now()
+		tag, err := s.pool.Exec(ctx, `UPDATE platform.browser_identity_relays SET quarantine_cause=$3 WHERE lookup_hash=$1 AND generation=$2 AND quarantine_cause IS NULL`, row.id, row.generation, row.cause)
+		cause := row.cause
+		if err != nil {
+			cause = "dependency_unavailable"
+		} else if tag.RowsAffected() == 0 {
+			cause = "conflict"
+		}
+		javaDiagnostic(ctx, "reconcile", "quarantine", cause, started)
 	}
 	return result, nil
 }

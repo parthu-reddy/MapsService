@@ -199,6 +199,9 @@ func (s *memoryRelays) Remove(_ context.Context, id, expected string) error {
 func (s *memoryRelays) Pending(_ context.Context, _ int) (map[string]RelayState, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.unavailable {
+		return nil, access.ErrUnavailable
+	}
 	out := map[string]RelayState{}
 	for id, v := range s.rows {
 		if v.PendingLogout && !v.UpstreamRevoked {
@@ -929,5 +932,50 @@ func TestJavaRelayCipherBindsLookupAndGenerationWithoutPlaintextStorage(t *testi
 	sealed[len(sealed)-1] ^= 1
 	if _, err = s.open("lookup-a", state.Generation, sealed); err == nil {
 		t.Fatal("tampered relay accepted")
+	}
+}
+
+// Failure projection is a separate wire contract from a positive current decision.
+// Reuse the actual mTLS fixture; no browser or domain journey is simulated.
+func TestJavaDeclaredOperationFailuresReachBrowser(t *testing.T) {
+	for _, c := range []struct {
+		name, operation, code, hint, replacement string
+		upstream, browser                        int
+	}{
+		{"otp-window", "otp", "OVERLOADED", "600", "", 429, 429},
+		{"otp-day", "otp", "OVERLOADED", "86400", "", 429, 429},
+		{"bad-hint", "otp", "OVERLOADED", "999999", "", 429, 503},
+		{"wrong-pair", "otp", "NOT_FOUND", "600", "", 429, 503},
+		{"stale-choice", "session", "NOT_FOUND", "", "11111111-1111-4111-8111-111111111111", 404, 404},
+		{"unrelated-not-found", "validate", "NOT_FOUND", "", "", 404, 503},
+		{"no-replacement", "session", "NOT_FOUND", "", "", 404, 503},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			f, a, _, _, _ := adapterFixture(t)
+			f.handle = func(w http.ResponseWriter, _ *http.Request, _ map[string]any) bool {
+				if c.hint != "" {
+					w.Header().Set("Retry-After", c.hint)
+				}
+				w.WriteHeader(c.upstream)
+				_ = json.NewEncoder(w).Encode(map[string]any{"version": 1, "active": false, "code": c.code})
+				return true
+			}
+			fields := map[string]any{}
+			if c.replacement != "" {
+				fields["replace_session_id"] = c.replacement
+			}
+			_, _, err := f.client.call(context.Background(), c.operation, fields, &map[string]any{})
+			if err == nil {
+				t.Fatal("failure accepted as success")
+			}
+			w := httptest.NewRecorder()
+			a.fail(w, err)
+			if w.Code != c.browser {
+				t.Fatalf("failure status %d want %d", w.Code, c.browser)
+			}
+			if c.browser == 429 && w.Header().Get("Retry-After") != c.hint {
+				t.Fatal("retry window lost")
+			}
+		})
 	}
 }

@@ -3638,3 +3638,28 @@ inherits `client-auth: need`; and the shared `RateLimitingService` cannot use a 
 deployment file by running it (`scripts/dev/local_identity_stack.py`), then guard what the run taught you with
 `tests/foundation/test_production_deploy.py`. When a mutation changes nothing, the setting is redundant or the test is weak:
 `eureka.client.enabled` was redundant beside `spring.cloud.discovery.enabled`, so it was deleted.
+
+
+**CP-045 recurrence, 5 November 2026 — effective Hikari environment spelling:**
+The integration takeover observed 30000/5/5 from the actual local Identity
+container with the imported Deployment settings. The handoff's underscore-heavy
+Hikari variable names produced defaults 30000/10/10, not the requested override.
+Canonical names CONNECTIONTIMEOUT, MAXIMUMPOOLSIZE and MINIMUMIDLE under
+SPRING_DATASOURCE_HIKARI_ produced the observed 250/8/1. Verify the actual
+HikariConfig startup values; checking only container environment or source YAML
+is insufficient. The disposable-only diagnostics were not a current-server
+change. Details and numeric-only receipts: the companion NewServerAndLocalStack
+DECISIONS T05 and takeover-checks/hikari-canonical-env-observed.json. Three removal
+mutations fail the owning deployment contract; original handoff bytes remain intact.
+
+
+**CP-045 recurrence — isolated Java dependency provenance, 5 November 2026:**
+An installed shared SNAPSHOT included another agent's two uncommitted dining audit
+values; the isolated Identity full suite caught AuditEvent drift. A clean library
+main also lacked 16 values already in Identity main's committed API. The existing
+committed CommonLibrary snapshot 9566b88 matches the API exactly. Build it in a
+task-private Maven cache, pin its source/artifact hashes, and preserve both failed
+input variants. Never overwrite generated API contracts to hide mismatched
+dependency inputs or modify another agent's source/cache. Companion DECISIONS
+T18/T19 records the comparison and full-suite retry. This grants no deployment
+or production acceptance.

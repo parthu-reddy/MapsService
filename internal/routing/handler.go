@@ -12,6 +12,11 @@ type Request struct {
 
 func Handler() http.Handler {
 	mux := http.NewServeMux()
+	// The panel uses the directions contract, including an honest unavailable
+	// capability view until a validated graph/profile/coverage is configured.
+	directions := DirectionsCandidateHandler(nil, nil, nil)
+	mux.Handle("/api/v1/routes/capabilities", directions)
+	mux.Handle("/api/v1/routes/directions", directions)
 	mux.HandleFunc("/api/v1/routes/calculate", func(w http.ResponseWriter, r *http.Request) {
 		httpapi.Observe(r, httpapi.CalculateRoute)
 		if !httpapi.Method(w, r, "POST") || httpapi.RejectQuery(w, r) {

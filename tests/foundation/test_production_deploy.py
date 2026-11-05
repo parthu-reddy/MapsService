@@ -97,6 +97,46 @@ class ComposeTest(unittest.TestCase):
         self.assertEqual(environment['SERVER_PORT'], '8446')
         self.assertEqual(environment['SPRING_PROFILES_ACTIVE'], 'maps')
         self.assertNotIn('DEV_OTP_ENABLED', environment)
+        stack = (ROOT/'scripts/dev/local_identity_stack.py').read_text()
+        self.assertEqual(re.findall(r'GRANT (maps_[a-z_]+) TO relay_runtime', stack), ['maps_relay'])
+
+    def test_local_identity_pool_overrides_imported_settings(self):
+        environment = local['services']['identity']['environment']
+        for key, value in {
+            'SPRING_DATASOURCE_HIKARI_CONNECTIONTIMEOUT': '250',
+            'SPRING_DATASOURCE_HIKARI_MAXIMUMPOOLSIZE': '8',
+            'SPRING_DATASOURCE_HIKARI_MINIMUMIDLE': '1',
+        }.items():
+            with self.subTest(setting=key):
+                self.assertEqual(environment.get(key), value)
+
+
+class LocalCertificateTest(unittest.TestCase):
+    def test_generated_service_chain_passes_strict_verification(self):
+        import importlib.util
+        import subprocess
+        import tempfile
+        from unittest.mock import patch
+        java = Path('/opt/homebrew/opt/openjdk@21')
+        if not (java/'bin/keytool').exists():
+            self.skipTest('requires the local JDK 21 fixture tool')
+        spec = importlib.util.spec_from_file_location('local_identity_stack', ROOT/'scripts/dev/local_identity_stack.py')
+        stack = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(stack)
+        with tempfile.TemporaryDirectory(prefix='maps-certificate-contract-') as temporary:
+            runtime = Path(temporary)
+            private = runtime/'private'
+            private.mkdir(mode=0o700)
+            with patch.object(stack, 'RUNTIME', runtime), patch.object(stack, 'PRIVATE', private):
+                stack.certificates(java, 'disposable-fixture-only')
+            for name, hostname in [('identity-server', 'localhost'), ('edge-server', 'edge'), ('database-server', 'database')]:
+                result = subprocess.run(['openssl', 'verify', '-x509_strict', '-purpose', 'sslserver', '-verify_hostname', hostname,
+                                         '-CAfile', str(private/'ca.pem'), str(private/(name+'.pem'))], capture_output=True)
+                self.assertEqual(result.returncode, 0, 'strict server certificate verification failed: '+name)
+            for name in ['edge-client', 'gateway-client']:
+                result = subprocess.run(['openssl', 'verify', '-x509_strict', '-purpose', 'sslclient',
+                                         '-CAfile', str(private/'ca.pem'), str(private/(name+'.pem'))], capture_output=True)
+                self.assertEqual(result.returncode, 0, 'strict client certificate verification failed: '+name)
 
 
 class ProxyTest(unittest.TestCase):
