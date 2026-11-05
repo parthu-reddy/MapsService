@@ -348,6 +348,7 @@ func (b *BFF) verify(ctx context.Context, raw, nonce string) (session, error) {
 }
 
 type SessionView struct {
+	Authority     string `json:"authority,omitempty"`
 	Available     bool   `json:"available"`
 	Authenticated bool   `json:"authenticated"`
 	Subject       string `json:"subject,omitempty"`

@@ -3,6 +3,7 @@ package server
 
 import (
 	"context"
+	"crypto/tls"
 	"log/slog"
 	"mapsservice.local/maps/internal/platform/httpapi"
 	"mapsservice.local/maps/internal/platform/readiness"
@@ -10,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 )
@@ -27,6 +29,10 @@ func HandlerWithReadiness(kind string, domain http.Handler, ready Readiness) htt
 
 // HandlerWithTelemetry accepts process-owned sinks; requests cannot select them.
 func HandlerWithTelemetry(kind string, domain http.Handler, ready Readiness, telemetry *httpapi.Telemetry) http.Handler {
+	return handler(kind, domain, ready, telemetry, 600)
+}
+
+func handler(kind string, domain http.Handler, ready Readiness, telemetry *httpapi.Telemetry, network int) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
 		httpapi.Observe(r, httpapi.Health)
@@ -46,9 +52,20 @@ func HandlerWithTelemetry(kind string, domain http.Handler, ready Readiness, tel
 		}
 		httpapi.JSON(w, 200, map[string]string{"service": kind, "status": "ready"})
 	})
-	controls := httpapi.NewControls(httpapi.DefaultControlPolicy(""))
+	policy := httpapi.DefaultControlPolicy("")
+	policy.Network = network
+	// Separate budgets: behind the gateway every request shares one peer address, so
+	// one budget would let public capabilities traffic refuse private session work.
+	controls, public, session := httpapi.NewControls(policy), httpapi.NewControls(policy), httpapi.NewControls(policy)
 	mux.Handle("/api/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if controls.AdmitNetwork(w, r) {
+		admission := controls
+		switch {
+		case r.URL.Path == "/api/v1/capabilities":
+			admission = public
+		case strings.HasPrefix(r.URL.Path, "/api/v1/maps-session/"):
+			admission = session
+		}
+		if admission.AdmitNetwork(w, r) {
 			domain.ServeHTTP(w, r)
 		}
 	}))
@@ -58,6 +75,20 @@ func HandlerWithTelemetry(kind string, domain http.Handler, ready Readiness, tel
 	return telemetry.Wrap(mux)
 }
 func Run(kind string, domain http.Handler, defaultAddr string) {
+	run(kind, domain, defaultAddr, nil, nil)
+}
+
+// RunMutualTLS serves the dedicated gateway-only listener. No plaintext listener
+// or forwarded certificate substitute is created. Other services retain Run.
+func RunMutualTLS(kind string, domain http.Handler, defaultAddr string, transport *tls.Config, background func(context.Context)) {
+	if transport == nil || transport.ClientAuth != tls.RequireAndVerifyClientCert || transport.ClientCAs == nil || len(transport.Certificates) == 0 {
+		slog.Error("mutual TLS configuration required")
+		os.Exit(1)
+	}
+	run(kind, domain, defaultAddr, transport, background)
+}
+
+func run(kind string, domain http.Handler, defaultAddr string, transport *tls.Config, background func(context.Context)) {
 	addr := os.Getenv("MAPS_LISTEN_ADDR")
 	if addr == "" {
 		addr = defaultAddr
@@ -69,12 +100,26 @@ func Run(kind string, domain http.Handler, defaultAddr string) {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	if background != nil {
+		stopped := make(chan struct{})
+		go func() { defer close(stopped); background(ctx) }()
+		defer func() { stop(); <-stopped }()
+	}
 	monitor, cleanup := readiness.Configured(kind)
 	defer cleanup()
 	stopped := make(chan struct{})
 	go func() { defer close(stopped); monitor.Run(ctx) }()
 	defer func() { stop(); <-stopped }()
-	srv := &http.Server{Addr: addr, Handler: HandlerWithReadiness(kind, domain, monitor), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 * 1024}
+	network := 600
+	if transport != nil {
+		network = 6000
+	}
+	srv := &http.Server{Addr: addr, TLSConfig: transport, Handler: handler(kind, domain, monitor, httpapi.NewTelemetry(kind, os.Stderr), network), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 * 1024}
+	if transport != nil {
+		srv.ReadHeaderTimeout = 2 * time.Second
+		srv.ReadTimeout = 3 * time.Second
+		srv.WriteTimeout = 4 * time.Second
+	}
 	go func() {
 		<-ctx.Done()
 		shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)
@@ -85,7 +130,12 @@ func Run(kind string, domain http.Handler, defaultAddr string) {
 		}
 	}()
 	slog.Info("service starting", "service", kind, "address", addr)
-	if err = srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+	if transport != nil {
+		err = srv.ListenAndServeTLS("", "")
+	} else {
+		err = srv.ListenAndServe()
+	}
+	if err != nil && err != http.ErrServerClosed {
 		slog.Error("service stopped unexpectedly", "service", kind)
 		os.Exit(1)
 	}

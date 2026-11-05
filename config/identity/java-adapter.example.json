@@ -1,0 +1,21 @@
+{
+  "identity": {
+    "url": "https://identity.internal.example.invalid:8446",
+    "authority": "https://identity.example.invalid/maps",
+    "audience": "maps-editor",
+    "ca_file": "/run/secrets/maps-identity-ca.pem",
+    "certificate_file": "/run/secrets/maps-adapter-client.pem",
+    "key_file": "/run/secrets/maps-adapter-client-key.pem"
+  },
+  "public_origin": "https://maps.example.invalid",
+  "base_path": "/",
+  "gateway_peer_uri": "spiffe://maps.example.invalid/gateway",
+  "relay_dsn_file": "/run/secrets/maps-relay-dsn",
+  "relay_key_file": "/run/secrets/maps-relay-aes-key",
+  "capacity": 1000,
+  "listener": {
+    "certificate_file": "/run/secrets/maps-edge-server.pem",
+    "key_file": "/run/secrets/maps-edge-server-key.pem",
+    "client_ca_file": "/run/secrets/maps-gateway-client-ca.pem"
+  }
+}

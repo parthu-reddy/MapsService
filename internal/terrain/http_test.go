@@ -174,6 +174,27 @@ func TestHTTPBoundedActiveRenderingAndRecovery(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Actual PNG/pixel/render behavior is covered above and in tiles_test.go.
+	// This test owns scheduling/admission: do not require 16 full race-instrumented
+	// PNG renders to fit into the real two-second request budget on a shared CPU.
+	pngTile, err := Render(context.Background(), fixture(100), h.meta.Release, "dem", 12, 2928, 1899)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var active, peak atomic.Int32
+	h.render = func(ctx context.Context, source Source, _, _ string, _, _, _ int) (Tile, error) {
+		n := active.Add(1)
+		defer active.Add(-1)
+		for observed := peak.Load(); n > observed; observed = peak.Load() {
+			if peak.CompareAndSwap(observed, n) {
+				break
+			}
+		}
+		if _, _, err := source.Sample(ctx, 77.6, 13); err != nil {
+			return Tile{}, err
+		}
+		return pngTile, nil
+	}
 	path := h.prefix + h.root + "dem/12/2928/1899.png"
 	done := make(chan int, 16)
 	for i := 0; i < 16; i++ {
@@ -202,6 +223,9 @@ func TestHTTPBoundedActiveRenderingAndRecovery(t *testing.T) {
 	}
 	if w := httpRead(h, "GET", path, ""); w.Code != 200 {
 		t.Fatal("capacity did not recover", w.Code)
+	}
+	if peak.Load() != 2 || active.Load() != 0 {
+		t.Fatal("executing renderer bound", peak.Load(), active.Load())
 	}
 }
 

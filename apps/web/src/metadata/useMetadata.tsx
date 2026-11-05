@@ -7,7 +7,7 @@ import {document,Failure,fit,members,object,page,request as metadataRequest,setF
 type Subject={id:string;revision:number;kind?:'custom_area'|'road_section'};type Template={id:string;revision:number;etag:string;document_json:string};
 export function useMetadata({area,open,locked,kind='custom_area'}:{area:Subject|null;open:boolean;locked:boolean;kind?:'custom_area'|'road_section'}){
  const road=kind==='road_section',collection=road?'sections':'areas',namespace=road?'road-metadata':'metadata';
- const request=(path:string,signal:AbortSignal,op?:Operation)=>metadataRequest(path,signal,op,namespace);
+ const request=(path:string,signal:AbortSignal,op?:Operation)=>metadataRequest(path,signal,op,namespace,op?sessionController.mutationProof():undefined);
  const subjectKey=area?area.id+':'+area.revision:null;
  const [subject,setSubject]=useState<Subject|null>(null),[attributes,setAttributes]=useState('{}'),[from,setFrom]=useState(''),[to,setTo]=useState(''),[sources,setSources]=useState('[]'),[reason,setReason]=useState(''),[message,setMessage]=useState('Select a saved subject, then start a metadata record.');
  const [head,setHead]=useState<Snapshot|null>(null),[comparison,setComparison]=useState<Snapshot|null>(null),[records,setRecords]=useState<ReturnType<typeof page>>({items:[]}),[selected,setSelected]=useState(''),[busy,setBusy]=useState(false),[uncertain,setUncertain]=useState(false),[history,setHistory]=useState<{items:{revision:number;lifecycle:string;recorded_at:string;reason:string}[];next_before?:number}>({items:[]}),[historical,setHistorical]=useState<Snapshot|null>(null);

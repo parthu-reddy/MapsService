@@ -1,0 +1,4 @@
+FROM scratch
+COPY maps-assets /maps-assets
+USER 65532:65532
+ENTRYPOINT ["/maps-assets"]
