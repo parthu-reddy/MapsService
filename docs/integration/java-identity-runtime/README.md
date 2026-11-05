@@ -28,6 +28,14 @@ Do not set historical `MAPS_IDENTITY_CONFIG` simultaneously. Choose base `/` or
 `/maps-service/` consistently with the public browser/gateway deployment. Configure
 the same exact authority/audience and the authorized adapter/gateway URI SANs.
 
+To try all of this on one machine, `python3 scripts/dev/local_identity_stack.py up`
+builds the working trees and starts the real server stack with its own disposable
+IdentityService, PostgreSQL and Redis containers. Generated keys stay in
+`.tools/local-identity`, `otp --phone <number>` prints the current sign-in code
+because nothing delivers SMS locally, and `down` removes everything. Docker must be running. In a checkout without
+`.tools/go`, pass `--go` and set `GOMODCACHE` to a module cache holding the
+dependencies. It is ARM64 only, because the pinned images are.
+
 The listener requires native verified client TLS; there is no plaintext fallback.
 Private key/DSN/AES files must be protected regular files with no world access or
 group write. Relay AES material is exactly 32 random bytes encoded as unpadded

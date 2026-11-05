@@ -1,6 +1,6 @@
 # Common pitfalls
 
-Last updated: 4 November 2026. This rolling index shares observed mistakes across
+Last updated: 5 November 2026. This rolling index shares observed mistakes across
 implementation units and sessions. It is not a unit-completion or acceptance claim.
 
 ## Read and maintain this index
@@ -75,6 +75,7 @@ from prevention that still depends on following the instructions.
 | [CP-043](#cp-043-advertise-complete-terrain-tiles-and-retain-the-source-halo) | Actual terrain bounds | Advertise complete tiles; keep raw halo coverage separate from display bounds. |
 
 | [CP-044](#cp-044-recheck-and-clear-every-private-representation) | Private browser projections | Register every representation for cleanup and current-resource checks; fence delayed work and revalidate before redisplaying drafts. |
+| [CP-045](#cp-045-boot-a-deployment-profile-as-it-will-really-run) | Deployment profiles | Boot it with what the deployment supplies, not what the build gives every test JVM; run the real stack before calling it standalone. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -3530,6 +3531,16 @@ engine-stage queue visibility.
 
 ## CP-044: Recheck and clear every private representation
 
+**Session lifecycle review, 5 November 2026:** A fix that stopped deleting the cookie
+still answered ordinary activity collisions with 503, and the browser treated that as
+loss of access. Compare what the decision depends on (the credential), not a counter
+that unrelated updates move. Do not let a fixture answer differently from production:
+`logout-status` always reporting success hid a failed sign-out after reload. A browser
+test that starts a timer must stop it with `t.after`, or its failure hangs instead of
+reporting. Reintroducing each defect also caught mutations that changed nothing or did
+not compile; require a named red test with no compile error. See the
+[review corrections](../integration/java-identity-runtime/REVIEW-FIXES.md).
+
 **Session lifecycle recurrence, 5 November 2026:** A passive status response must
 not delete a cookie installed by a newer lifecycle transition. A changed relay
 generation invalidates the request snapshot, not necessarily the browser login.
@@ -3614,3 +3625,16 @@ These observations extend existing prevention rules; they do not close a unit.
   429/Retry-After and recovery assertions; additionally assert peak executing=2.
   Actual PNG/pixel/render/cancellation tests retain the real renderer, and the
   production deadline is unchanged. Retain hosted/local first-run evidence.
+
+## CP-045: Boot a deployment profile as it will really run
+
+**Observed, 5 November 2026.** The ApiGateway `maps` profile had no test that loaded it. The first boot test passed, then the
+real container failed to start: the parent POM gives every test JVM `security.identity.hmac-secret`, which no deployment has.
+The real run also found what no unit test could: Docker publishes no port for a container only on `internal` networks; an
+imported settings file outranks the active profile, so IdentityService listened on 8086 and not 8446; the management port
+inherits `client-auth: need`; and the shared `RateLimitingService` cannot use a passworded Redis.
+
+**Prevention:** clear build-injected properties in a profile boot test, and read the parent POM's test configuration. Prove a
+deployment file by running it (`scripts/dev/local_identity_stack.py`), then guard what the run taught you with
+`tests/foundation/test_production_deploy.py`. When a mutation changes nothing, the setting is redundant or the test is weak:
+`eureka.client.enabled` was redundant beside `spring.cloud.discovery.enabled`, so it was deleted.
