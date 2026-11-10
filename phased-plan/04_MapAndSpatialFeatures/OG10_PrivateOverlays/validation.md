@@ -1,6 +1,6 @@
 # OG10 — Detailed validation
 
-**Execution status:** independent fixed-principal Maps engineering passes; original full product procedures remain pending the Java/session prerequisite and complete composition. See implementation.md for exact passing and failed evidence.
+**Execution status,7November2026:** all three primary originals pass in their declared synthetic local fixture scope using actual Java sessions and product composition. See execution/ORIGINAL-OVERLAYS-2026-11-07.md and the canonical scenario receipts. Whole-unit participating/final acceptance remains open.
 
 ## Shared fixture and evidence requirements
 
@@ -25,7 +25,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t027"></a>
 ### P06-T027 — Private overlay cache is separated by actor revision and grants
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P06. **Work:** P06-W05. **Coverage:** R14, R15, U07, U30, U31.
+**Status:** passed in the original pinned synthetic local fixture scope; see the canonical receipt. **Category:** security. **Stable milestone:** P06. **Work:** P06-W05. **Coverage:** R14, R15, U07, U30, U31.
 
 **Preconditions**
 
@@ -49,7 +49,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t028"></a>
 ### P06-T028 — Committed edit refreshes live overlay without basemap rebuild
 
-**Status:** planned / not run. **Category:** happy_path. **Stable milestone:** P06. **Work:** P06-W05. **Coverage:** R15, U07, U31.
+**Status:** passed in the original pinned synthetic local fixture scope; see the canonical receipt. **Category:** happy_path. **Stable milestone:** P06. **Work:** P06-W05. **Coverage:** R15, U07, U31.
 
 **Preconditions**
 
@@ -73,7 +73,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t029"></a>
 ### P06-T029 — Style switch reconstructs authorised overlays and selection
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P06. **Work:** P06-W05. **Coverage:** R05, R15, U07, U10, U31.
+**Status:** passed in the original pinned synthetic local fixture scope; see the canonical receipt. **Category:** recovery. **Stable milestone:** P06. **Work:** P06-W05. **Coverage:** R05, R15, U07, U10, U31.
 
 **Preconditions**
 

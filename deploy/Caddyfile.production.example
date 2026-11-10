@@ -11,7 +11,7 @@
  header X-Content-Type-Options nosniff
  # The web build also emits /assets/<name>, so map data is matched by its 64-hex release identity, not by /assets/.
  @gateway {
-  path_regexp ^/(?:api/|(?:public|assets)/[0-9a-f]{64}/)
+  path_regexp ^/(?:api/|terrain/|(?:public|assets)/[0-9a-f]{64}/)
  }
  handle @gateway {
   reverse_proxy gateway:8080

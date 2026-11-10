@@ -10,7 +10,7 @@ globalThis.localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(
 globalThis.document={cookie:'',visibilityState:'visible',addEventListener(){},removeEventListener(){}};
 globalThis.window={addEventListener(t,f){(listeners[t]??=[]).push(f);},removeEventListener(t,f){listeners[t]=(listeners[t]??[]).filter(v=>v!==f);}};
 Object.defineProperty(globalThis,'navigator',{value:{onLine:true},configurable:true});
-globalThis.location={assign(){}};
+globalThis.location={origin:'https://maps.test',assign(){}};
 const {SessionController}=await import('../../apps/web/src/session-controller.ts');
 const FLAG='maps-signout:/',csrf='c'.repeat(43),nonce='l'.repeat(43);
 const signedIn=()=>({available:true,authenticated:true,mfa:false,subject:'s',authority:'a',csrf,expires_at:new Date(Date.now()+60000).toISOString()});
@@ -127,4 +127,53 @@ test('Maps login sends only coarse device labels and preserves explicit replacem
   assert.equal(sent[1].replace_session_id,choice);
   assert.equal(sent[1].device_info,'Maps · Chrome on macOS');
  } finally {delete navigator.userAgent;}
+});
+
+
+test('a stale explicit session choice reuses its code once and asks for a fresh choice',async t=>{
+ const originalInfo=console.info,logs=[];console.info=value=>logs.push(JSON.parse(value));t.after(()=>{console.info=originalInfo;});
+ const input={phone_number:'9000000042',otp:'123456',replace_session_id:'11111111-1111-4111-8111-111111111111'};
+ const choices={code:'SESSION_LIMIT',sessions:[{id:'22222222-2222-4222-8222-222222222222',device:'Existing',os:'Linux',browser:'Firefox'}]};
+ const controller=new SessionController();controller.publish({session:anonymous,checking:false});
+ const sent=[];
+ globalThis.fetch=async(url,options)=>{assert.ok(String(url).endsWith('/login'));sent.push(JSON.parse(options.body));return sent.length===1?json(404,{code:'SESSION_CHOICE_UNAVAILABLE'}):json(409,choices);};
+ assert.deepEqual(await controller.signInOperation('login',input),choices);
+ assert.equal(sent.length,2);assert.equal(sent[0].replace_session_id,input.replace_session_id);
+ const {replace_session_id,...withoutChoice}=sent[0];assert.deepEqual(sent[1],withoutChoice);
+ assert.equal(logs.length,1);assert.equal(logs[0].error_kind,'stale_choice');assert.equal(logs[0].operation,'sign_in');
+ assert.equal(logs[0].stage,'session_choice');assert.match(logs[0].run_id,/^[0-9a-f-]{36}$/);assert.ok(logs[0].elapsed_ms>=0);
+ assert.deepEqual(Object.keys(logs[0]).sort(),['operation','stage','run_id','elapsed_ms','error_kind'].sort(),'diagnostics contain no request payload fields');
+ assert.ok(!('replace_session_id' in sent[1]));assert.equal(sent[1].otp,input.otp);assert.equal(sent[1].phone_number,input.phone_number);
+ assert.equal(input.replace_session_id,'11111111-1111-4111-8111-111111111111','caller choice must not be mutated');
+ assert.equal(store.has(FLAG),false);
+ for (const [body,code] of [[input,'NOT_FOUND'],[{phone_number:input.phone_number,otp:input.otp},'SESSION_CHOICE_UNAVAILABLE']]) {
+  let count=0;globalThis.fetch=async()=>{count++;return json(404,{code});};
+  await assert.rejects(controller.signInOperation('login',body));assert.equal(count,1,'unrelated refusals must not retry');
+ }
+ let count=0;globalThis.fetch=async()=>{count++;return json(404,{code:'SESSION_CHOICE_UNAVAILABLE'});};
+ await assert.rejects(controller.signInOperation('login',input));assert.equal(count,2,'only one recovery attempt is allowed');
+ let navigated=0;const original=location.assign;
+ try {
+  location.assign=()=>{navigated++;};let requests=0;
+  globalThis.fetch=async()=>++requests===1?json(404,{code:'SESSION_CHOICE_UNAVAILABLE'}):json(200,{signed_in:true});
+  assert.equal(await controller.signInOperation('login',input),null);assert.equal(navigated,1);assert.equal(requests,2);
+ } finally {location.assign=original;}
+});
+
+test('area editor previews require a current Maps CSRF proof and same-origin cookies',async()=>{
+ const {editorRequest}=await import('../../apps/web/src/areas/model.ts');
+ const body='{"format":"maps-area-v1"}', signal=new AbortController().signal;
+ let calls=0;
+ globalThis.fetch=async(url,options)=>{
+  calls++;
+  assert.equal(String(url),'https://maps.test/api/v1/area-editor/import');
+  assert.equal(options.credentials,'same-origin');
+  assert.equal(options.headers['X-CSRF-Token'],csrf);
+  assert.equal(options.body,body);
+  return json(200,{document:{name:'Synthetic',attributes:{},geometry:{type:'Polygon',coordinates:[]}},metadata_json:'{"attributes":{}}'});
+ };
+ await assert.rejects(editorRequest('import',body,signal),/Sign in/);
+ assert.equal(calls,0,'an unauthenticated preview must not send a request');
+ await editorRequest('import',body,signal,csrf);
+ assert.equal(calls,1);
 });

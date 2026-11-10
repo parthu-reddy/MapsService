@@ -1,0 +1,46 @@
+{
+  "scope": "Independent diagnostic using the current Go client transport settings and same owned mTLS peer; invalid diagnostic credential, no person sessions or OTP delivery",
+  "samples": [
+    {
+      "dial_cause": "none",
+      "elapsed_ms": 508,
+      "handshake_cap_ms": 500,
+      "http_headers_written": false,
+      "request_cause": "timeout",
+      "sample": 0,
+      "tls_cause": "timeout",
+      "tls_elapsed_ms": 505,
+      "verified_chains": false,
+      "whole_call_cap_ms": 2000
+    },
+    {
+      "dial_cause": "none",
+      "elapsed_ms": 507,
+      "handshake_cap_ms": 500,
+      "http_headers_written": false,
+      "request_cause": "timeout",
+      "sample": 1,
+      "tls_cause": "timeout",
+      "tls_elapsed_ms": 500,
+      "verified_chains": false,
+      "whole_call_cap_ms": 2000
+    },
+    {
+      "dial_cause": "none",
+      "elapsed_ms": 1054,
+      "handshake_cap_ms": 500,
+      "http_headers_written": true,
+      "http_status": 401,
+      "request_cause": "none",
+      "sample": 2,
+      "tls_cause": "none",
+      "tls_elapsed_ms": 253,
+      "verified_chains": true,
+      "whole_call_cap_ms": 2000,
+      "write_cause": "none"
+    }
+  ],
+  "no_production_settings_changed": true,
+  "source_sha256": "ead2d0e7c6df3608b1edff8d2613809cbf3ab34be4b8a5363d005ced1fefca59",
+  "raw_authentication_retained": false
+}

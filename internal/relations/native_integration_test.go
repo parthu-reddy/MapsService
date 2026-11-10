@@ -19,6 +19,9 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/areas"
+	"mapsservice.local/maps/internal/delivery"
 	"mapsservice.local/maps/internal/platform/database"
 	"mapsservice.local/maps/internal/platform/httpapi"
 	"mapsservice.local/maps/internal/platform/server"
@@ -106,6 +109,7 @@ func TestNativeRelations(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
+	t.Run("CurrentPrincipalScopeAndApprovalWithSingleConnection", func(t *testing.T) { currentAuthorityContract(t, ctx, pc, admin) })
 	actor := Actor{"approved-fixture-A", true}
 	measurements := []any{}
 	defer func() {
@@ -547,4 +551,237 @@ func TestNativeRelations(t *testing.T) {
 			t.Fatal("analysis endpoint exposed", w.Code)
 		}
 	})
+}
+
+type relationPrincipal struct {
+	issuer, subject string
+	expires         time.Time
+}
+
+func (p relationPrincipal) Authority() (string, string, bool, time.Time) {
+	return p.issuer, p.subject, false, p.expires
+}
+
+func currentAuthorityContract(t *testing.T, ctx context.Context, config *pgxpool.Config, admin *pgx.Conn) {
+	t.Helper()
+	config = config.Copy()
+	config.MaxConns = 1
+	pool, err := pgxpool.NewWithConfig(ctx, config)
+	if err != nil {
+		t.Fatal("current authority pool")
+	}
+	defer pool.Close()
+	analyzer, err := New(pool, bytes.Repeat([]byte{9}, 32), true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	principal := relationPrincipal{"https://relations.native.test", "approved-local", time.Now().Add(time.Hour)}
+	_, err = admin.Exec(ctx, `INSERT INTO spatial.actor_authorities(issuer,subject,role,approved,active) VALUES($1,$2,'editor',true,true),('https://other.native.test',$2,'viewer',true,true)`, principal.issuer, principal.subject)
+	if err != nil {
+		t.Fatal(err)
+	}
+	geometry := json.RawMessage(`{"type":"Polygon","coordinates":[[[77.60,12.97],[77.61,12.97],[77.61,12.98],[77.60,12.98],[77.60,12.97]]]}`)
+	q := Request{CRS: "EPSG:4326", Target: Shape{"target", geometry}, Candidates: []Shape{{"first", geometry}, {"second", geometry}}, Limit: 1}
+	page, err := analyzer.AnalyzeIdentity(ctx, principal, q)
+	if err != nil || page.Returned != 1 || page.Results[0].Relation != "IDENTICAL" || page.Next == nil {
+		t.Fatal("Current approved principal could not analyze with a one-connection pool", err)
+	}
+	deny := func(p access.Identity, request Request, status int, label string) {
+		t.Helper()
+		_, err := analyzer.AnalyzeIdentity(ctx, p, request)
+		var issue *Issue
+		if !errors.As(err, &issue) || issue.Status != status {
+			t.Fatal(label, err)
+		}
+	}
+	t.Run("PrivateSavedSelectionRechecksReferencesAndGrants", func(t *testing.T) { privateSelectionContract(t, ctx, config, admin, analyzer, principal) })
+	scoped := q
+	scoped.Cursor = *page.Next
+	other := principal
+	other.issuer = "https://other.native.test"
+	deny(other, scoped, 409, "Relation cursor crossed issuer scope")
+	_, err = admin.Exec(ctx, `UPDATE spatial.actor_authorities SET approved=false WHERE issuer=$1 AND subject=$2`, principal.issuer, principal.subject)
+	if err != nil {
+		t.Fatal(err)
+	}
+	deny(principal, q, 403, "Revoked Maps approval remained usable")
+	deny(nil, q, 401, "Missing principal entered analysis")
+	expired := principal
+	expired.expires = time.Now().Add(-time.Second)
+	deny(expired, q, 401, "Expired principal entered analysis")
+	_, err = analyzer.analyze(ctx, Actor{"expiry-contract", true}, q, nil, func() bool { return false })
+	var issue *Issue
+	if !errors.As(err, &issue) || issue.Status != 401 {
+		t.Fatal("Current principal expiry was not rechecked before commit", err)
+	}
+}
+
+func privateSelectionContract(t *testing.T, ctx context.Context, config *pgxpool.Config, admin *pgx.Conn, analyzer *Analyzer, p relationPrincipal) {
+	t.Helper()
+	must := func(sql string, args ...any) {
+		t.Helper()
+		if _, err := admin.Exec(ctx, sql, args...); err != nil {
+			t.Fatal("private fixture setup", err)
+		}
+	}
+	const release = "91000000-0000-4000-8000-000000000054"
+	must(`INSERT INTO spatial.postal_releases VALUES($1,'IN','synthetic',$1,$1,'92000000-0000-4000-8000-000000000054',false,false)`, release)
+	must(`INSERT INTO spatial.postal_sources VALUES($1,'coverage','owned-relation-area',repeat('b',64))`, release)
+	must(`INSERT INTO spatial.postal_coverage VALUES($1,'relation','product_supported',public.ST_Multi(public.ST_MakeEnvelope(75,10,80,15,4326)))`, release)
+	vc := config.Copy()
+	vc.MaxConns = 2
+	validation, err := pgxpool.NewWithConfig(ctx, vc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer validation.Close()
+	validator, err := areas.NewCandidateValidator(ctx, validation, release)
+	if err != nil {
+		t.Fatal(err)
+	}
+	repo := areas.Repository{Authority: access.Store{DB: analyzer.pool}, Validator: validator}
+	doc, err := areas.Decode(strings.NewReader(`{"name":"Relations fixture","attributes":{},"geometry":{"type":"Polygon","coordinates":[[[77.60,12.97],[77.61,12.97],[77.61,12.98],[77.60,12.98],[77.60,12.97]]]}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	refs := []AreaReference{}
+	for i := 0; i < 3; i++ {
+		receipt, err := repo.Create(ctx, p, fmt.Sprintf("relations-private-key-%04d", i), doc)
+		if err != nil {
+			t.Fatal("private fixture save", err)
+		}
+		refs = append(refs, AreaReference{receipt.ResourceID, 1})
+	}
+	q := Request{CRS: "EPSG:4326", Private: &PrivateSelection{refs[0], refs[1:]}, Limit: 1, Inline: true}
+	page, err := analyzer.AnalyzeIdentity(ctx, p, q)
+	if err != nil || page.Returned != 1 || page.Next == nil || page.Results[0].Relation != "IDENTICAL" {
+		t.Fatal("Current private selection failed with one connection", err)
+	}
+	deny := func(who access.Identity, request Request, label string) {
+		t.Helper()
+		_, err := analyzer.AnalyzeIdentity(ctx, who, request)
+		var issue *Issue
+		if !errors.As(err, &issue) || issue.Status != 404 {
+			t.Fatal(label, err)
+		}
+	}
+	paged := q
+	paged.Cursor = *page.Next
+	must(`CREATE TEMP TABLE relation_target_before AS SELECT * FROM spatial.area_revisions WHERE area_id=$1 AND revision=1`, refs[0].ID)
+	must(`WITH g AS (SELECT public.ST_ForcePolygonCCW(public.ST_MakeEnvelope(77.60,12.97,77.62,12.99,4326)) AS geom), d AS (SELECT g.geom,jsonb_set(v.document,'{geometry}',public.ST_AsGeoJSON(g.geom,17,0)::jsonb) AS doc FROM g,spatial.area_revisions v WHERE v.area_id=$1 AND v.revision=1) UPDATE spatial.area_revisions v SET canonical=d.geom,document=d.doc,canonical_document=convert_to(d.doc::text,'UTF8'),document_sha256=encode(sha256(convert_to(d.doc::text,'UTF8')),'hex'),geometry_summary=jsonb_set(v.geometry_summary,'{shape_sha256}',to_jsonb('sha256:'||encode(sha256(public.ST_AsEWKB(d.geom,'NDR')),'hex'))) FROM d WHERE v.area_id=$1 AND v.revision=1`, refs[0].ID)
+	_, err = analyzer.AnalyzeIdentity(ctx, p, paged)
+	var changed *Issue
+	if !errors.As(err, &changed) || changed.Status != 409 {
+		t.Fatal("Relation cursor ignored changed target bytes", err)
+	}
+	must(`UPDATE spatial.area_revisions v SET canonical=b.canonical,document=b.document,canonical_document=b.canonical_document,document_sha256=b.document_sha256,geometry_summary=b.geometry_summary FROM relation_target_before b WHERE v.area_id=b.area_id AND v.revision=b.revision`)
+	stale := q
+	copySelection := *q.Private
+	copySelection.Candidates = append([]AreaReference(nil), q.Private.Candidates...)
+	copySelection.Candidates[0].Revision = 2
+	stale.Private = &copySelection
+	deny(p, stale, "Stale saved-area revision entered relations")
+	viewer := p
+	viewer.issuer = "https://other.native.test"
+	deny(viewer, q, "Hidden private geometry entered relations")
+	for _, ref := range refs {
+		must(`INSERT INTO spatial.resource_grants(resource_id,issuer,subject,permissions) VALUES($1,$2,$3,ARRAY['read'])`, ref.ID, viewer.issuer, viewer.subject)
+	}
+	if _, err := analyzer.AnalyzeIdentity(ctx, viewer, q); err != nil {
+		t.Fatal("Current read grant refused", err)
+	}
+	must(`DELETE FROM spatial.resource_grants WHERE resource_id=$1 AND issuer=$2 AND subject=$3`, refs[1].ID, viewer.issuer, viewer.subject)
+	deny(viewer, q, "Revoked private geometry entered relations")
+	if _, err := repo.Archive(ctx, p, refs[1].ID, 1, "relations-private-archive"); err != nil {
+		t.Fatal(err)
+	}
+	archived := q
+	copySelection = *q.Private
+	copySelection.Candidates = append([]AreaReference(nil), q.Private.Candidates...)
+	copySelection.Candidates[0].Revision = 2
+	archived.Private = &copySelection
+	deny(p, archived, "Archived private geometry entered relations")
+	t.Run("ExplicitPersonExportsUseFreshAuthority", func(t *testing.T) { personJobContract(t, ctx, admin, analyzer.pool, p, refs[0].ID) })
+}
+
+func personJobContract(t *testing.T, ctx context.Context, admin *pgx.Conn, pool *pgxpool.Pool, p relationPrincipal, resource string) {
+	t.Helper()
+	var current access.Identity = p
+	h, err := delivery.New(access.Store{DB: pool}, areas.PrivateDelivery{}, func(*http.Request) (access.Identity, error) { return current, nil }, "https://relations.native.test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	h.CurrentPersonJobs = true
+	h.AuthorizeMutation = func(*http.Request) bool { return true }
+	request := func(method, path string, want int) []byte {
+		t.Helper()
+		r := httptest.NewRequest(method, path, nil)
+		r.Header.Set("Origin", "https://relations.native.test")
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != want {
+			t.Fatalf("Current-person export %s got %d want %d", path, w.Code, want)
+		}
+		return w.Body.Bytes()
+	}
+	enqueue := func() string {
+		t.Helper()
+		var value struct {
+			ID string `json:"id"`
+		}
+		if json.Unmarshal(request("POST", "/api/v1/resources/"+resource+"/export-jobs", 202), &value) != nil || value.ID == "" {
+			t.Fatal("person job receipt")
+		}
+		return value.ID
+	}
+	job := enqueue()
+	path := "/api/v1/resource-jobs/" + job
+	request("GET", path, 200)
+	request("GET", path+"/download", 404)
+	other := p
+	other.issuer = "https://other.native.test"
+	current = other
+	request("POST", path+"/execute", 404)
+	expired := p
+	expired.expires = time.Now().Add(-time.Second)
+	current = expired
+	request("POST", path+"/execute", 401)
+	current = nil
+	request("POST", path+"/execute", 401)
+	current = p
+	request("POST", path+"/execute", 200)
+	request("POST", path+"/execute", 200)
+	body := request("GET", path+"/download", 200)
+	if !bytes.Contains(body, []byte("Relations fixture")) {
+		t.Fatal("person export lost canonical data")
+	}
+	request("POST", "/api/v1/machine/resource-jobs/"+job+"/execute", 404)
+	must := func(query string, args ...any) {
+		t.Helper()
+		if _, err := admin.Exec(ctx, query, args...); err != nil {
+			t.Fatal("person job fixture update", err)
+		}
+	}
+	// Changing the resource security epoch invalidates its committed artifact.
+	must(`UPDATE spatial.resource_authorities SET epoch=epoch+1 WHERE id=$1`, resource)
+	request("GET", path+"/download", 404)
+	request("POST", path+"/execute", 200)
+	request("GET", path+"/download", 200)
+	// The viewer is a separate creator with a current explicit export grant.
+	viewer := other
+	must(`INSERT INTO spatial.resource_grants(resource_id,issuer,subject,permissions) VALUES($1,$2,$3,ARRAY['read','export']) ON CONFLICT(resource_id,issuer,subject) DO UPDATE SET permissions=EXCLUDED.permissions`, resource, viewer.issuer, viewer.subject)
+	current = viewer
+	viewerJob := enqueue()
+	viewerPath := "/api/v1/resource-jobs/" + viewerJob
+	must(`UPDATE spatial.resource_grants SET permissions=ARRAY['read'] WHERE resource_id=$1 AND issuer=$2 AND subject=$3`, resource, viewer.issuer, viewer.subject)
+	request("POST", viewerPath+"/execute", 404)
+	var artifacts int
+	if err := admin.QueryRow(ctx, `SELECT count(*) FROM spatial.delivery_jobs WHERE id=$1 AND result IS NOT NULL`, viewerJob).Scan(&artifacts); err != nil || artifacts != 0 {
+		t.Fatal("Revoked person job produced an artifact", err)
+	}
+	current = p
+	must(`UPDATE spatial.delivery_jobs SET expires_at=clock_timestamp()-interval '1 second' WHERE id=$1`, job)
+	request("POST", path+"/execute", 404)
+	request("GET", path, 404)
+	request("GET", path+"/download", 404)
 }

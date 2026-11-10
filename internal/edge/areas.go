@@ -1,0 +1,125 @@
+package edge
+
+import (
+	"context"
+	"crypto/rand"
+	"net/http"
+	"strconv"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/areas"
+	"mapsservice.local/maps/internal/delivery"
+	"mapsservice.local/maps/internal/identity"
+	"mapsservice.local/maps/internal/inspection"
+	"mapsservice.local/maps/internal/metadata"
+	"mapsservice.local/maps/internal/relations"
+)
+
+// HandlerWithAreas only mounts explicitly configured private area repositories.
+// The current Java identity boundary owns each read and mutation.
+func HandlerWithAreas(auth *identity.JavaAdapter, repo *areas.Repository, origin string) http.Handler {
+	if auth == nil {
+		return Handler()
+	}
+	if repo == nil {
+		return HandlerWithIdentity(auth)
+	}
+	resolve := func(r *http.Request) access.Identity {
+		p, err := auth.Resolve(r)
+		if err != nil {
+			return nil
+		}
+		return p
+	}
+	guarded := auth.Guard(areas.SavedHandler(*repo, resolve))
+	mux := http.NewServeMux()
+	mux.Handle("/api/v1/areas", guarded)
+	mux.Handle("/api/v1/areas/", guarded)
+	mux.Handle("GET /api/v1/areas/overlay/{z}/{x}/{y}", auth.Guard(areas.OverlayHandler(*repo, resolve)))
+	editor := auth.Guard(areas.EditorHandler(repo.Validator))
+	for _, action := range []string{"import", "validate", "repair"} {
+		mux.Handle("/api/v1/area-editor/"+action, editor)
+	}
+	mountAreaMetadata(mux, auth, metadata.SpatialStore{Authority: repo.Authority}, resolve)
+	mountAreaResources(mux, auth, repo.Authority, origin)
+	var relationKey [32]byte
+	if _, err := rand.Read(relationKey[:]); err == nil {
+		if pool, ok := repo.Authority.DB.(*pgxpool.Pool); ok {
+			if analyzer, err := relations.New(pool, relationKey[:], true); err == nil {
+				mux.Handle("POST /api/v1/spatial/relations", auth.Guard(relations.CurrentHandler(analyzer, resolve)))
+			}
+		}
+	}
+	clear(relationKey[:])
+	mux.Handle("/", HandlerWithIdentity(auth))
+	return mux
+}
+
+func mountAreaMetadata(mux *http.ServeMux, auth *identity.JavaAdapter, store metadata.SpatialStore, resolve func(*http.Request) access.Identity) {
+	notes := auth.Guard(metadata.Handler(store, resolve))
+	for _, route := range []string{
+		"GET /api/v1/metadata/areas/{id}",
+		"POST /api/v1/metadata/records",
+		"GET /api/v1/metadata/records/{id}",
+		"PUT /api/v1/metadata/records/{id}",
+		"GET /api/v1/metadata/records/{id}/{revision}",
+		"GET /api/v1/metadata/templates",
+		"POST /api/v1/metadata/templates",
+		"GET /api/v1/metadata/templates/{id}/{revision}",
+		"PUT /api/v1/metadata/templates/{id}",
+		"POST /api/v1/metadata/templates/{id}/retire",
+	} {
+		mux.Handle(route, notes)
+	}
+
+	// The bounded synthetic runtime issues process-local cursors. A restart
+	// invalidates them and the browser can start a fresh authorized read.
+	var key [32]byte
+	if _, err := rand.Read(key[:]); err != nil {
+		return
+	}
+	handler, err := inspection.Handler(key[:], resolve, map[string]inspection.Reader{
+		"areas": func(ctx context.Context, principal access.Identity, parts []string, at time.Time, after string) (metadata.Enrichment, error) {
+			if len(parts) != 2 {
+				return metadata.Enrichment{}, metadata.ErrEnrichment
+			}
+			revision, err := strconv.ParseInt(parts[1], 10, 64)
+			if err != nil || revision < 1 || strconv.FormatInt(revision, 10) != parts[1] {
+				return metadata.Enrichment{}, metadata.ErrEnrichment
+			}
+			return store.EnrichPrivateArea(ctx, principal, parts[0], revision, at, after)
+		},
+	})
+	clear(key[:])
+	if err == nil {
+		mux.Handle("GET /api/v1/inspection/areas/{id}/{revision}", auth.Guard(handler))
+	}
+}
+
+func mountAreaResources(mux *http.ServeMux, auth *identity.JavaAdapter, store access.Store, origin string) {
+	handler, err := delivery.New(store, areas.PrivateDelivery{}, func(r *http.Request) (access.Identity, error) {
+		return auth.Resolve(r)
+	}, origin)
+	if err != nil {
+		return
+	}
+	handler.CurrentPersonJobs = true
+	handler.AuthorizeMutation = auth.AuthorizeMutation
+	guarded := auth.Guard(handler)
+	for _, route := range []string{
+		"GET /api/v1/resources",
+		"GET /api/v1/search/resources",
+		"GET /api/v1/resources/{id}",
+		"GET /api/v1/resources/{id}/history",
+		"GET /api/v1/resources/{id}/export",
+		"GET /api/v1/resources/{id}/tiles/{z}/{x}/{y}",
+		"POST /api/v1/resources/{id}/export-jobs",
+		"GET /api/v1/resource-jobs/{id}",
+		"GET /api/v1/resource-jobs/{id}/download",
+		"POST /api/v1/resource-jobs/{id}/execute",
+	} {
+		mux.Handle(route, guarded)
+	}
+}

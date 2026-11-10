@@ -36,6 +36,21 @@
       "browser_mobile_acceptance": "Android and iPhone browser profiles; supported browser UI and keyboard assertions remain required",
       "java_schedule": "At the end after independent maps acceptance, before separate physical testing",
       "validation_order": "Current development machine first; adapt the later 4-core/24-GB/200-GB deployment after local behavior works"
+    },
+    "maps_procedures_priority_2026_11_07": {
+      "authority": "Direct user instruction in this chat",
+      "priority": "Original Maps procedures first; deferred integration returns only when an exact procedure assertion requires it",
+      "deferred": [
+        "privileged publication/approval",
+        "independent bearer/machine authority",
+        "recovery-history approval",
+        "independent integration verification and clean provisioning",
+        "PR delivery without fresh commit/push authorization",
+        "Oracle, DNS, secrets and production CA"
+      ],
+      "existing_original_checkout": "read-only",
+      "historical_receipts": "unchanged",
+      "source_admission_decisions": "existing recorded scope only"
     }
   },
   "recommended_scope_interpretation": {

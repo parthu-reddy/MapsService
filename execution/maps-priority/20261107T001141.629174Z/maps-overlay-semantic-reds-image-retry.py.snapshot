@@ -1,0 +1,58 @@
+from pathlib import Path
+import datetime as dt,hashlib,importlib.util,json,os,re,subprocess,time
+root=Path.cwd();runtime=root/'.tools/local-identity';state=Path('/private/tmp/maps-overlay-state.json');control=Path('/private/tmp/maps-overlay-control.json')
+folder=root/'execution/maps-priority/20261107T001141.629174Z/semantic-reds-image-retry';folder.mkdir(exist_ok=False)
+spec=importlib.util.spec_from_file_location('stack',root/'scripts/dev/local_identity_stack.py');stack=importlib.util.module_from_spec(spec);spec.loader.exec_module(stack)
+go=root/'internal/areas/overlay.go';web=root/'apps/web/src/map/PrivateAreas.tsx';go_before=go.read_bytes();web_before=web.read_bytes();envfile=runtime/'compose.env';image_key='MAPS_APP_IMAGE';original_image=re.search('^'+image_key+'=(.*)$',envfile.read_text(),re.M).group(1)
+(folder/'overlay.go.snapshot').write_bytes(go_before);(folder/'PrivateAreas.tsx.snapshot').write_bytes(web_before)
+record={'status':'running','cases':[],'restored':False,'scope':'Owned synthetic stack only; one original-procedure browser selection and one semantic defect at a time'}
+def run(*args,**kw):
+ result=subprocess.run(list(map(str,args)),cwd=root,text=True,capture_output=True,timeout=kw.pop('timeout',150),**kw)
+ assert result.returncode==0,'Owned mutation runtime stage refused'
+ return result.stdout
+def switch(image):
+ value,n=re.subn('^'+image_key+'=.*$',image_key+'='+image,envfile.read_text(),flags=re.M);assert n==1;envfile.write_text(value)
+ run(*stack.compose_command(),'up','--no-deps','--force-recreate','--detach','--wait','--wait-timeout','100','edge',timeout=130)
+ expected=run('docker','image','inspect','--format','{{.Id}}',image).strip();actual=run('docker','inspect','--format','{{.Image}}','maps-local-identity-edge-1').strip();assert actual==expected,'Selected Maps edge image was not actually activated'
+def cycle(action):
+ before=state.read_bytes();assert not control.exists();control.write_text(json.dumps(action))
+ deadline=time.monotonic()+270
+ while time.monotonic()<deadline:
+  try:
+   now=state.read_bytes()
+   if now!=before:return json.loads(now)
+  except (FileNotFoundError,ValueError):pass
+  time.sleep(.2)
+ raise RuntimeError('Owned browser cycle deadline')
+def messages(value):
+ if isinstance(value,list):
+  for row in value:yield from messages(row)
+ elif isinstance(value,dict):
+  if 'message' in value:yield str(value['message'])
+  for key,row in value.items():
+   if key!='attachments':yield from messages(row)
+def red(name,result,named):
+ report=json.loads((root/result['browser']/'playwright.json').read_text());errors='\n'.join(messages(report))
+ assert result['exit_code']!=0 and named in errors and 'browserType.launch' not in errors,name+' did not reach its named semantic failure'
+ record['cases'].append({'defect':name,'status':'named_semantic_red','assertion':named,'browser':result['browser']});(folder/'report.json').write_text(json.dumps(record,indent=2)+'\n');print(name+': named assertion failed',flush=True)
+assert json.loads(state.read_text())['exit_code']==0,'Establish a positive complete procedure cycle first'
+try:
+ text=go_before.decode();text=text.replace('"strings"','"strings"\n\t"sync"',1)
+ marker='func OverlayHandler(repo Repository, resolve func(*http.Request) access.Identity) http.Handler {';assert text.count(marker)==1;text=text.replace(marker,marker+'\n var cacheMu sync.Mutex\n var cached []byte',1)
+ marker='\t\tw.Header().Set("Content-Type", "application/geo+json")';assert text.count(marker)==1;text=text.replace(marker,'\t\tcacheMu.Lock()\n\t\tif cached == nil { cached=append([]byte(nil),raw...) } else { raw=append([]byte(nil),cached...) }\n\t\tcacheMu.Unlock()\n'+marker,1);go.write_text(text)
+ tag='maps-local-identity:procedure-overlay-shared-cache-mutant';stack.maps_image(os.environ['GOROOT']+'/bin/go','arm64',tag);switch(tag)
+ red('cross-actor shared overlay cache',cycle('run'),'P06-T027: ungranted B sees no A private canary')
+ go.write_bytes(go_before);switch(original_image);assert go.read_bytes()==go_before
+ text=web_before.decode();marker="    const choice=result.features.some";assert text.count(marker)==1;text=text.replace(marker,"    if(latest.current.collection.features.length)return;\n"+marker,1);web.write_text(text)
+ red('stale committed private revision',cycle('web-run'),'P06-T028: committed overlay revision refreshes in the live UI')
+ web.write_bytes(web_before);assert web.read_bytes()==web_before
+ text=web_before.decode();marker='   if(!source){map.addSource';assert text.count(marker)==1;text=text.replace(marker,'   if(!source&&value.collection.features.length)return;\n'+marker,1);web.write_text(text)
+ red('missing private reconstruction after style change',cycle('web-run'),'P06-T029: style reconstruction restores the current private geometry')
+ web.write_bytes(web_before);result=cycle('web-run');assert result['exit_code']==0,'Restored original procedure cycle must pass'
+ record['restored_browser']=result['browser'];record['restored']=go.read_bytes()==go_before and web.read_bytes()==web_before;record['status']='passed';print('All source restored; full original procedure group passed.',flush=True)
+finally:
+ dirty_go=go.read_bytes()!=go_before;go.write_bytes(go_before);dirty_web=web.read_bytes()!=web_before;web.write_bytes(web_before)
+ if dirty_go or re.search('^'+image_key+'=(.*)$',envfile.read_text(),re.M).group(1)!=original_image:switch(original_image)
+ if dirty_web:
+  result=cycle('web-run');record['emergency_restored_browser']=result['browser'];record['emergency_restored_passed']=result['exit_code']==0
+ record['source_restored']=go.read_bytes()==go_before and web.read_bytes()==web_before;record['inputs_sha256']={str(go.relative_to(root)):hashlib.sha256(go_before).hexdigest(),str(web.relative_to(root)):hashlib.sha256(web_before).hexdigest()};(folder/'report.json').write_text(json.dumps(record,indent=2)+'\n')

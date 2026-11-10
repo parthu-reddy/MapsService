@@ -1,10 +1,60 @@
 # Maps completion before identity/gateway integration — 3 November 2026
 
+## Current priority — user instruction, 7 November 2026
+
+Maps original procedures are the delivery priority from now on. Resume the
+procedure queue using exact original criteria and dependency edges. Whole
+integration or production readiness is not a prerequisite for an independent
+Maps procedure.
+
+Defer the remaining integration backlog until Maps procedures finish or a
+specific assertion needs that item: privileged publication/approval, independent
+bearer/machine authority, recovery-history approval, clean full-stack provisioning
+and broader integration/browser/load/recovery checks. If a Maps procedure itself
+requires one of those checks, execute only its needed scope, record why, then
+return to procedures. PR commits/pushes, Oracle, DNS, secrets and production CA
+retain the owner's existing authorization rules and stay last where independent.
+
+Reuse the newly verified ordinary Java/Maps local composition and exact-current
+source/fixture/native/browser receipts where the original procedure allows that
+scope. Old claims that all Java/product mounting is missing are historical.
+Preserve real-source, independent-operator, resource and device requirements;
+reuse existing bounded source decisions. The synthetic-only public/assets rule
+still requires the owner's decision before changing it.
+
+Continue in /private/tmp/maps-integration-review-20261105/MapsService. The separate
+/Users/parthureddy/Documents/MapsService.nosync remains read-only. Never overwrite
+historical receipts or the protected session-ledger path. The ledger exists in
+the original checkout; only the integration clone lacked its ignored path. Use
+the byte-identical baseline snapshot and explicitly derived current ledger under
+execution/maps-priority, preserving original bytes. This scheduling change
+records no pass.
+Current selection is tracked in execution/maps-priority/ and CURRENT-BATCH.json.
+The dated sections below retain their history; this priority supersedes their
+scheduling where it conflicts.
+
+
 The user requested completing all other work while they complete identity/gateway,
 then performing the required integration after they report that work ready.
 This is the execution arrangement for the remaining Maps queue. It does not
 transfer identity/gateway implementation to this agent or declare any acceptance
 procedure passed.
+
+## Current procedure delivery
+
+7November2026: P06-T027/T028/T029 complete in original pinned synthetic local scope;
++3 originals,410/507scoped,71/168delivery and33 Maps originals remain. Canonical
+receipts and the current derived ledger are linked by execution/maps-priority/
+LATEST.json. The only integration dependency brought back was the observed
+private Maps gateway cache-header mismatch; full Java suites and actual HTTP/
+browser proof verify that bounded correction. The rest stays parked.
+
+Next review queue: P11-T007 and P12-T002/T003/T004, inspecting exact original
+preconditions and source/permission requirements before selection. Keep the
+unknown prior503 transport cause and general full-test-timeout cleanup gap in the
+deferred integration/test backlog unless a procedure requires them. The observed
+failed fixtures are already retired; no quota/deadline policy or source admission
+was relaxed. Whole-unit and broader acceptance remain separate.
 
 ## Delivery outcome
 

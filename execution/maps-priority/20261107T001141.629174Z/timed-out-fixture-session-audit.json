@@ -1,0 +1,11 @@
+{
+  "actors": [
+    {
+      "session_registry_rows": 1
+    },
+    {
+      "session_registry_rows": 1
+    }
+  ],
+  "raw_sessions_retained": false
+}

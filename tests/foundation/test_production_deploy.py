@@ -1,4 +1,5 @@
 """The Maps server's deploy files: what they expose and how requests must travel. Nothing is started here."""
+import ast
 import json
 from pathlib import Path
 import re
@@ -84,7 +85,12 @@ class ComposeTest(unittest.TestCase):
         self.assertIn('edge_secrets:/run/maps:ro', services['edge']['volumes'])
         # Every file the edge is configured to read, as the local stack writes that configuration.
         stack = (ROOT/'scripts/dev/local_identity_stack.py').read_text()
-        self.assertEqual(set(re.findall(r'/run/maps/([a-z0-9.-]+)', stack))|{'java-adapter.json'}, set(placed('edge')))
+        config = next(node for node in ast.parse(stack).body if isinstance(node, ast.FunctionDef) and node.name=='write_config')
+        configured = set(re.findall(r'/run/maps/([a-z0-9./-]+)', ast.get_source_segment(stack,config)))|{'java-adapter.json'}
+        self.assertEqual(configured, set(placed('edge')), 'Default edge configuration lost an installed dependency')
+        installed = {name for line in re.findall(r'place \d+ /edge (.*)', secrets.replace('\\\n',' ')) for name in line.split()}
+        references = set(re.findall(r'/run/maps/([a-z0-9./-]+)', stack))
+        self.assertLessEqual(references, installed, 'Configured optional dependency is not installed')
         read = set(re.findall(r'/run/tls/([a-z.-]+)', ' '.join(services['database']['command'])))
         self.assertEqual(read, set(placed('database')))
 
@@ -145,7 +151,7 @@ class ProxyTest(unittest.TestCase):
 
     def test_every_gateway_path_reaches_the_gateway(self):
         for path in ('/api/v1/capabilities', '/api/v1/maps-session/session', '/api/v1/routes/calculate', '/api/v1/not-declared',
-                     f'/assets/{HASH}/styles/streets.json', f'/public/{HASH}/basemap.json'):
+                     f'/assets/{HASH}/styles/streets.json', f'/public/{HASH}/basemap.json','/terrain/capabilities.json',f'/terrain/{HASH}/dem/14/11723/7596.png'):
             self.assertRegex(path, self.pattern)
 
     def test_the_web_build_is_not_taken_for_map_data(self):

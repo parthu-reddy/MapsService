@@ -1,0 +1,95 @@
+from pathlib import Path
+import hashlib,importlib.util,json,os,re,shutil,ssl,subprocess,sys,time,urllib.error,urllib.request,urllib.parse
+root=Path.cwd()
+preview=Path(__file__).resolve().parent
+runtime=root/'.tools/local-identity'
+packet=root.parent/'RandomDocuments/MapsIdentityGateway_2026-11-04/NewServerAndLocalStack_2026-11-05/takeover-checks'
+runtime_origin=preview/'tunnel-origin'
+spec=importlib.util.spec_from_file_location('owned_maps_stack',root/'scripts/dev/local_identity_stack.py')
+stack=importlib.util.module_from_spec(spec);spec.loader.exec_module(stack)
+localssl=ssl.create_default_context(cafile=str(preview.parent/'caddy-root.pem'))
+def http(url,context=None,follow_redirects=True):
+ class NoRedirect(urllib.request.HTTPRedirectHandler):
+  def redirect_request(self,*args,**kwargs):return None
+ try:
+  opener=urllib.request.build_opener(urllib.request.HTTPSHandler(context=context), *([] if follow_redirects else [NoRedirect()]))
+  with opener.open(url,timeout=7) as r:
+   return r.status,r.read(250000),r.headers
+ except urllib.error.HTTPError as r:
+  return r.code,r.read(250000),r.headers
+def preparing(origin,path):
+ try:
+  s,b,h=http(origin+path,follow_redirects=False)
+ except OSError:return False
+ return bool(h.get('cf-ray')) and s==503 and b==b'Local Maps preview is being prepared.'
+def call(*cmd,**kwargs):
+ p=subprocess.run(list(map(str,cmd)),capture_output=True,text=True,timeout=kwargs.pop('timeout',120),**kwargs)
+ assert p.returncode==0, 'local preview stage refused: '+str(cmd[0:3])
+ return p.stdout.strip()
+def configure(origin):
+ path=stack.PRIVATE/'java-adapter.json'
+ config=json.loads(path.read_text());config['public_origin']=origin
+ path.write_text(json.dumps(config,indent=2)+'\n')
+ env=runtime/'compose.env'
+ text,n=re.subn(r'^MAPS_PUBLIC_ORIGIN=.*$','MAPS_PUBLIC_ORIGIN='+origin,env.read_text(),flags=re.M)
+ assert n==1
+ orig=Path('/Users/parthureddy/Documents/MapsService.nosync/.tools/mapassets/20261101T101342.954455Z')
+ def copy(kind,folder):
+  dest=runtime/folder;dest.mkdir(exist_ok=True)
+  if (dest/kind).exists():shutil.rmtree(dest/kind)
+  manifest=(orig/kind/'manifest.json').read_bytes()
+  obj=json.loads(manifest)
+  assert obj['synthetic'] and not obj['production_admitted']
+  shutil.copytree(orig/kind,dest/kind)
+  return dest,manifest
+ def sha(b):return hashlib.sha256(b).hexdigest()
+ snap,snap_bytes=copy('snapshot','public-maps')
+ assets,asset_bytes=copy('bundle','map-assets')
+ tile_path='/public/'+sha(snap_bytes)+'/basemap.json'
+ tile_url=origin+tile_path
+ release_path='/assets/'+sha(asset_bytes+('\n'+tile_url+'\n'+origin+'/').encode())+'/release.json'
+ (snap/'public.json').write_text(json.dumps(dict(directory='/data/snapshot',public_url=origin+'/',martin_url='http://martin:3000',live_fixtures=False)))
+ (assets/'assets.json').write_text(json.dumps(dict(directory='/data/bundle',public_url=origin+'/',tilejson=tile_url)))
+ image=json.loads((root/'config/technology/P02-candidates.json').read_text())['images']['martin']['platforms']['linux/arm64']
+ for k,v in {'MAPS_MARTIN_IMAGE':image,'MAPS_PUBLIC_IMAGE':'maps-local-identity-maps-public:current','MAPS_ASSETS_IMAGE':'maps-local-identity-maps-assets:current'}.items():
+  text,n=re.subn(r'^'+k+'=.*$',k+'='+v,text,flags=re.M);assert n==1
+ env.write_text(text)
+ overlay=runtime/'private-preview-fixture.json'
+ overlay.write_text(json.dumps({'services':{'martin':{'command':['--workers','2','--cache-size','16','/snapshot/basemap.mbtiles'],'volumes':[str(snap/'snapshot')+':/snapshot:ro']}}}))
+ compose=stack.compose_command()
+ call(*compose,'up','--no-deps','--force-recreate','--exit-code-from','secrets-init','secrets-init')
+ call(*compose,'up','--no-deps','--force-recreate','--detach','--wait','--wait-timeout','100','edge','gateway')
+ call(*compose,'--file',overlay,'--profile','map-data','up','--detach','--no-deps','--force-recreate','martin','public','assets')
+ call(root/'apps/web/node_modules/.bin/vite','build','--outDir',runtime/'web','--emptyOutDir',cwd=root/'apps/web',
+      env=dict(os.environ,MAPS_PUBLIC_BASE='/',VITE_PUBLIC_MAP_RELEASE=origin+release_path))
+ for stage,p in (('release',release_path),('tilejson',tile_path),('worker','/assets/maplibre-gl-worker.mjs?v=6.15.0'),('session','/api/v1/maps-session/session')):
+  for _ in range(20):
+   try:
+    if http('https://localhost:8443'+p,localssl)[0]==200:break
+   except OSError:pass
+   time.sleep(.4)
+  else:raise RuntimeError('local HTTPS preview unavailable stage='+stage)
+if not runtime_origin.exists():
+ raise SystemExit('Waiting for the ordinary Quick Tunnel to start.')
+origin=runtime_origin.read_text().strip()
+assert re.fullmatch(r'https://[a-z0-9-]+\.trycloudflare\.com',origin)
+for _ in range(32):
+ if preparing(origin,'/') and preparing(origin,'/api/v1/maps-session/session'):break
+ time.sleep(1)
+else:raise SystemExit('Ordinary Quick Tunnel not yet ready. Local preview stayed closed.')
+configure(origin)
+control=preview/'active-origin'
+control.write_text(origin)
+try:
+ shell_status,shell,_=http(origin+'/',follow_redirects=False)
+ session_status,session,_=http(origin+'/api/v1/maps-session/session',follow_redirects=False)
+ private_status,_,_=http(origin+'/api/v1/areas',follow_redirects=False)
+ assert shell_status==200 and b'<html' in shell.lower(),'public preview shell unavailable'
+ view=json.loads(session)
+ assert session_status==200 and view.get('available') is True and view.get('authenticated') is False,'public preview anonymous session unavailable'
+ assert private_status==401,'Maps private authentication boundary changed'
+ (packet/'procedure-overlays-preview-supervised.json').write_text(json.dumps(dict(email_gate=False,shell_status=shell_status,anonymous_session_status=session_status,anonymous_private_status=private_status,caddy_ca_verified=True,origin_configured=True),indent=2)+'\n')
+ print(origin)
+except BaseException:
+ control.unlink(missing_ok=True)
+ raise

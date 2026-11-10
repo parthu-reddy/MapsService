@@ -1,0 +1,24 @@
+{
+  "samples": [
+    {
+      "lon": 77.65,
+      "lat": 12.95
+    },
+    {
+      "lon": 77.655,
+      "lat": 12.95
+    }
+  ],
+  "groups": [
+    {
+      "RoadID": "71000000-0000-4000-8000-000000000001",
+      "Carriageway": "owned-synthetic-main",
+      "Level": 0,
+      "ForwardID": "407396146"
+    }
+  ],
+  "options": {
+    "profile": "car",
+    "exclude_ferries": false
+  }
+}

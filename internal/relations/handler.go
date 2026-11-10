@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"time"
 
+	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/platform/httpapi"
 )
 
@@ -13,6 +14,16 @@ import (
 // current trusted authority; request fields and headers never choose an actor.
 // This handler is not mounted in the product before Java integration.
 func CandidateHandler(analyzer *Analyzer, resolve func(*http.Request) Actor) http.Handler {
+	return handler(analyzer, resolve, nil)
+}
+
+// CurrentHandler accepts only principals supplied by the in-process Java guard.
+// AnalyzeIdentity checks the current Maps approval inside its own transaction.
+func CurrentHandler(analyzer *Analyzer, resolve func(*http.Request) access.Identity) http.Handler {
+	return handler(analyzer, nil, resolve)
+}
+
+func handler(analyzer *Analyzer, resolve func(*http.Request) Actor, current func(*http.Request) access.Identity) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/v1/spatial/relations", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
@@ -24,11 +35,11 @@ func CandidateHandler(analyzer *Analyzer, resolve func(*http.Request) Actor) htt
 		if resolve != nil {
 			actor = resolve(r)
 		}
-		if actor.ID == "" {
+		if actor.ID == "" && current == nil {
 			httpapi.Fail(w, r, 401, "AUTHENTICATION_REQUIRED", "Authentication is required.")
 			return
 		}
-		if !actor.Approved {
+		if !actor.Approved && current == nil {
 			httpapi.Fail(w, r, 403, "FORBIDDEN", "Current approval is required.")
 			return
 		}
@@ -41,7 +52,13 @@ func CandidateHandler(analyzer *Analyzer, resolve func(*http.Request) Actor) htt
 			return
 		}
 		started := time.Now()
-		page, err := analyzer.Analyze(r.Context(), actor, q)
+		var page Page
+		var err error
+		if current != nil {
+			page, err = analyzer.AnalyzeIdentity(r.Context(), current(r), q)
+		} else {
+			page, err = analyzer.Analyze(r.Context(), actor, q)
+		}
 		if err != nil {
 			status, code := 503, "SPATIAL_UNAVAILABLE"
 			var issue *Issue

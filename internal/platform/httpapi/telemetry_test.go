@@ -189,17 +189,17 @@ func TestTelemetryPanicCancellationAndResponseSemantics(t *testing.T) {
 			telemetry.Wrap(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				httpapi.DependencyFailure(r.Context(), httpapi.GeometryMeasurement, time.Now(), fixture.err)
 				httpapi.DependencyFailure(r.Context(), httpapi.DiagnosticStage(255), time.Now().Add(time.Second), fixture.err)
-				for _, stage := range []httpapi.DiagnosticStage{httpapi.AuthorityPageBegin, httpapi.AuthorityPageSubject, httpapi.AuthorityPageGuard, httpapi.AuthorityPageQuery, httpapi.AuthorityPageScan, httpapi.AuthorityPageRecheck, httpapi.AuthorityPageProjection, httpapi.AuthorityPageCommit, httpapi.RoutingTemplateOperation, httpapi.RoutingTemplateAuthority, httpapi.RoutingTemplateRead, httpapi.RoutingTemplateInsert, httpapi.RoutingTemplateHead, httpapi.RoutingTemplateIntegrity, httpapi.RoadMetadataExport, httpapi.RoadMetadataImport, httpapi.RoadMetadataCorrection, httpapi.RoadMetadataRead, httpapi.RoadMetadataReview, httpapi.RoadMetadataIntegrity, httpapi.RoutingControlCompile, httpapi.RoutingAnalysisMatch, httpapi.RoutingAnalysisIsochrone, httpapi.SpatialRelationAnalysis, httpapi.RoutingControlMutation, httpapi.AreaRevisionWrite, httpapi.AreaRevisionRead, httpapi.AreaRepairConsentWrite, httpapi.AreaPublicationWrite, httpapi.AreaPublicationProjectionRead, httpapi.RoutingAnalysisElevation, httpapi.RoutingProfileGraph, httpapi.RoutingProfileCoverage} {
+				for _, stage := range []httpapi.DiagnosticStage{httpapi.AuthorityPageBegin, httpapi.AuthorityPageSubject, httpapi.AuthorityPageGuard, httpapi.AuthorityPageQuery, httpapi.AuthorityPageScan, httpapi.AuthorityPageRecheck, httpapi.AuthorityPageProjection, httpapi.AuthorityPageCommit, httpapi.RoutingTemplateOperation, httpapi.RoutingTemplateAuthority, httpapi.RoutingTemplateRead, httpapi.RoutingTemplateInsert, httpapi.RoutingTemplateHead, httpapi.RoutingTemplateIntegrity, httpapi.RoadMetadataExport, httpapi.RoadMetadataImport, httpapi.RoadMetadataCorrection, httpapi.RoadMetadataRead, httpapi.RoadMetadataReview, httpapi.RoadMetadataIntegrity, httpapi.RoutingControlCompile, httpapi.RoutingAnalysisMatch, httpapi.RoutingAnalysisIsochrone, httpapi.SpatialRelationAnalysis, httpapi.RoutingControlMutation, httpapi.AreaRevisionWrite, httpapi.AreaRevisionRead, httpapi.AreaRepairConsentWrite, httpapi.AreaPublicationWrite, httpapi.AreaPublicationProjectionRead, httpapi.RoutingAnalysisElevation, httpapi.RoutingProfileGraph, httpapi.RoutingProfileCoverage, httpapi.DeliveryJobExecute, httpapi.RoutingAnalysisMatrix, httpapi.RoutingAnalysisOptimise} {
 					httpapi.DependencyFailure(r.Context(), stage, time.Now(), fixture.err)
 				}
 				httpapi.Fail(w, r, 503, "GEOMETRY_UNAVAILABLE", "The request could not be completed.")
 			})).ServeHTTP(w, httptest.NewRequest("GET", "/"+telemetryCanaries[4], nil))
 			noPrivateTelemetry(t, output.String()+telemetry.MetricsText())
 			lines := strings.Split(strings.TrimSpace(output.String()), "\n")
-			if len(lines) != 37 {
+			if len(lines) != 40 {
 				t.Fatal("Missing diagnostic/completion records")
 			}
-			for i, line := range lines[:35] {
+			for i, line := range lines[:38] {
 				var record map[string]any
 				if json.Unmarshal([]byte(line), &record) != nil {
 					t.Fatal("Unstructured diagnostic")
@@ -252,6 +252,15 @@ func TestTelemetryPanicCancellationAndResponseSemantics(t *testing.T) {
 				}
 				if i == 32 {
 					operation, stage = "routing_analysis", "routing_analysis_elevation"
+				}
+				if i == 36 {
+					operation, stage = "routing_analysis", "routing_analysis_matrix"
+				}
+				if i == 37 {
+					operation, stage = "routing_analysis", "routing_analysis_optimise"
+				}
+				if i == 35 {
+					operation, stage = "resource_job", "execute"
 				}
 				if i == 33 || i == 34 {
 					operation = "routing_profile"
@@ -373,5 +382,30 @@ func TestTelemetryConcurrentCardinality(t *testing.T) {
 	}
 	if len(ids) != count || len(spans) != 2*count {
 		t.Fatal("Concurrent correlations missing")
+	}
+}
+
+func TestSelectionDiagnosticsKeepFiniteStagesAndCorrelation(t *testing.T) {
+	for _, fixture := range []struct {
+		stage httpapi.DiagnosticStage
+		name  string
+	}{
+		{httpapi.RoutingSelectionWrite, "selection_write"}, {httpapi.RoutingNativeBinding, "native_binding"},
+	} {
+		var output bytes.Buffer
+		telemetry := httpapi.NewTelemetry("routing", &output)
+		w := httptest.NewRecorder()
+		telemetry.Wrap(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			httpapi.DependencyFailure(r.Context(), fixture.stage, time.Now(), errors.New(telemetryCanaries[0]))
+			w.WriteHeader(204)
+		})).ServeHTTP(w, httptest.NewRequest("GET", "/", nil))
+		noPrivateTelemetry(t, output.String())
+		var record map[string]any
+		if err := json.Unmarshal([]byte(strings.Split(output.String(), "\n")[0]), &record); err != nil {
+			t.Fatal(err)
+		}
+		if record["operation"] != "saved_selection" || record["stage"] != fixture.name || record["request_id"] != w.Header().Get("X-Request-ID") || record["duration_seconds"].(float64) < 0 {
+			t.Fatal("Selection diagnostic lost finite operation, stage or correlation")
+		}
 	}
 }

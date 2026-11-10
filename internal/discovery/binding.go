@@ -30,45 +30,60 @@ const bindingRow = `(to_jsonb(f)-'canonical') || jsonb_build_object('canonical_e
 // projection. Production-size fingerprinting belongs to offline build/sealing.
 func (s *Store) Binding(parent context.Context) (Binding, error) {
 	v, err := s.read(parent, func(ctx context.Context, tx pgx.Tx, r Release) (any, error) {
-		var count, size int64
-		if err := tx.QueryRow(ctx, `SELECT count(*),coalesce(sum(octet_length((`+bindingRow+`)::text)),0)
- FROM (SELECT * FROM spatial.discovery_features WHERE release_id=$1 ORDER BY feature_id LIMIT 1001) f`, r.ID).Scan(&count, &size); err != nil {
-			return nil, problem(503, "SEARCH_UNAVAILABLE")
-		}
-		if count > 1000 || size > ResponseBytes {
-			return nil, problem(422, "TOO_COMPLEX")
-		}
-		var coverage string
-		if err := tx.QueryRow(ctx, `SELECT encode(public.ST_AsEWKB(coverage),'hex') FROM spatial.discovery_releases WHERE id=$1`, r.ID).Scan(&coverage); err != nil || len(coverage) > ResponseBytes {
-			return nil, problem(503, "SEARCH_UNAVAILABLE")
-		}
-		h := sha256.New()
-		raw, _ := json.Marshal(r)
-		// Length-prefix every part so adjacent values cannot be ambiguous.
-		part := func(b []byte) { fmt.Fprintf(h, "%d:", len(b)); _, _ = h.Write(b) }
-		part(raw)
-		part([]byte(coverage))
-		rows, err := tx.Query(ctx, `SELECT (`+bindingRow+`)::text FROM spatial.discovery_features f WHERE release_id=$1 ORDER BY feature_id LIMIT 1001`, r.ID)
-		if err != nil {
-			return nil, problem(503, "SEARCH_UNAVAILABLE")
-		}
-		defer rows.Close()
-		n := 0
-		for rows.Next() {
-			var row string
-			if rows.Scan(&row) != nil {
-				return nil, problem(503, "SEARCH_UNAVAILABLE")
-			}
-			part([]byte(row))
-			n++
-		}
-		if rows.Err() != nil || int64(n) != count {
-			return nil, problem(503, "SEARCH_UNAVAILABLE")
-		}
-		return Binding{Version: 1, Release: r, Rows: n, SHA256: hex.EncodeToString(h.Sum(nil))}, nil
+		return bindingTx(ctx, tx, r)
 	})
 	if err != nil {
 		return Binding{}, err
 	}
 	return v.(Binding), nil
+}
+
+// WithBinding pins a complete bounded model for explicitly configured serving.
+// Every read checks it inside the same snapshot used by the projection.
+func (s *Store) WithBinding(binding Binding) (*Store, error) {
+	if s == nil || binding.Version != 1 || binding.Release.ID != s.release || binding.Release.Index != s.index || binding.Rows < 0 || binding.Rows > 1000 || !digest.MatchString(binding.SHA256) {
+		return nil, problem(503, "SEARCH_UNAVAILABLE")
+	}
+	copy := *s
+	copy.pinned = &binding
+	return &copy, nil
+}
+
+func bindingTx(ctx context.Context, tx pgx.Tx, r Release) (Binding, error) {
+	var count, size int64
+	if err := tx.QueryRow(ctx, `SELECT count(*),coalesce(sum(octet_length((`+bindingRow+`)::text)),0)
+ FROM (SELECT * FROM spatial.discovery_features WHERE release_id=$1 ORDER BY feature_id LIMIT 1001) f`, r.ID).Scan(&count, &size); err != nil {
+		return Binding{}, problem(503, "SEARCH_UNAVAILABLE")
+	}
+	if count > 1000 || size > ResponseBytes {
+		return Binding{}, problem(422, "TOO_COMPLEX")
+	}
+	var coverage string
+	if err := tx.QueryRow(ctx, `SELECT encode(public.ST_AsEWKB(coverage),'hex') FROM spatial.discovery_releases WHERE id=$1`, r.ID).Scan(&coverage); err != nil || len(coverage) > ResponseBytes {
+		return Binding{}, problem(503, "SEARCH_UNAVAILABLE")
+	}
+	h := sha256.New()
+	raw, _ := json.Marshal(r)
+	// Length-prefix every part so adjacent values cannot be ambiguous.
+	part := func(b []byte) { fmt.Fprintf(h, "%d:", len(b)); _, _ = h.Write(b) }
+	part(raw)
+	part([]byte(coverage))
+	rows, err := tx.Query(ctx, `SELECT (`+bindingRow+`)::text FROM spatial.discovery_features f WHERE release_id=$1 ORDER BY feature_id LIMIT 1001`, r.ID)
+	if err != nil {
+		return Binding{}, problem(503, "SEARCH_UNAVAILABLE")
+	}
+	defer rows.Close()
+	n := 0
+	for rows.Next() {
+		var row string
+		if rows.Scan(&row) != nil {
+			return Binding{}, problem(503, "SEARCH_UNAVAILABLE")
+		}
+		part([]byte(row))
+		n++
+	}
+	if rows.Err() != nil || int64(n) != count {
+		return Binding{}, problem(503, "SEARCH_UNAVAILABLE")
+	}
+	return Binding{Version: 1, Release: r, Rows: n, SHA256: hex.EncodeToString(h.Sum(nil))}, nil
 }

@@ -78,3 +78,18 @@ GRANT SELECT,INSERT ON routing.saved_routes,routing.saved_route_revisions,routin
 GRANT UPDATE(current_revision) ON routing.saved_routes TO maps_routing;
 -- No other domain or PUBLIC receives private data; no revision UPDATE/DELETE,
 -- graph catalog mutation, active release pointer or HTTP mounting is introduced.
+
+-- Public native calculation staging, never private authority. Only the native
+-- publisher may write it; the private edge can resolve exact random references.
+CREATE TABLE routing.direction_selections (
+ token_sha256 text PRIMARY KEY CHECK(token_sha256 ~ '^[0-9a-f]{64}$'),
+ canonical_paths bytea NOT NULL CHECK(octet_length(canonical_paths) BETWEEN 2 AND 1572868),
+ paths_sha256 text NOT NULL CHECK(paths_sha256 ~ '^[0-9a-f]{64}$'),
+ created_at timestamptz NOT NULL DEFAULT statement_timestamp(),
+ expires_at timestamptz NOT NULL DEFAULT (statement_timestamp()+interval '30 minutes'),
+ CHECK(encode(sha256(canonical_paths),'hex')=paths_sha256),
+ CHECK(expires_at>created_at AND expires_at<=created_at+interval '30 minutes')
+);
+CREATE INDEX direction_selection_expiry ON routing.direction_selections(expires_at,token_sha256);
+GRANT SELECT,INSERT,DELETE ON routing.direction_selections TO maps_route_results;
+GRANT SELECT ON routing.direction_selections TO maps_routing;

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "country_iso": "IN",
+  "offices": [
+    {
+      "source_office_id": "local-west",
+      "postal_code": "123456",
+      "name": "Synthetic West",
+      "status": "active",
+      "coordinates": [
+        77.605,
+        12.975
+      ]
+    },
+    {
+      "source_office_id": "local-east",
+      "postal_code": "234567",
+      "name": "Synthetic East",
+      "status": "active",
+      "coordinates": [
+        77.625,
+        12.975
+      ]
+    },
+    {
+      "source_office_id": "local-directory-only",
+      "postal_code": "345678",
+      "name": "Synthetic Directory Only",
+      "status": "special"
+    }
+  ]
+}

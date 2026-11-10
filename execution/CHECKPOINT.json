@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_task_id": "P06-W06",
+  "current_task_id": "P06-W05",
   "failed_checks": [
     "P02-W03/T007 actual physical touch remains unexecuted; W07 waits on W03.",
     "Source admission/provenance/rights, directory metadata/quality, DEM and full-source quality remain open; directory bytes received; political acquisition deferred.",
@@ -14,7 +14,7 @@
     "G-DATA-RIGHTS"
   ],
   "active_release": null,
-  "next_safe_action": "Continue dependency-ready original procedures. Reuse source corpus; P13timing issue remains deferred; Java identity/gateway untouched.",
+  "next_safe_action": "Review original P11-T007 and P12-T002/T003/T004 preconditions. Maps procedures first; bring back deferred integration only for an exact dependency.",
   "active_resources": [
     {
       "kind": "local_engineering_preview",
@@ -190,7 +190,7 @@
   },
   "foundation_readiness_recovery_evidence": "evidence/P03/readiness-recovery/20261019T163956.993791Z/report.json",
   "foundation_infrastructure_acceptance": "evidence/P03/P03-W03/manifest.json",
-  "updated_at_utc": "2026-11-03T13:06:14.870609+00:00",
+  "updated_at_utc": "2026-11-07T06:05:02.658209+00:00",
   "foundation_database_evidence": "evidence/P03/database-runs/20261020T050443.572077Z/report.json",
   "foundation_lifecycle_evidence": "evidence/P03/lifecycle-commands/20261020T040400.249481Z/report.json",
   "foundation_final_integrity_evidence": "evidence/P03/foundation-final/20261019T170334.931937Z/report.json",
@@ -2946,5 +2946,18 @@
   "current_maps_preintegration": "evidence/acceptance/maps-preintegration/20261103T120349.931197Z/CURRENT-RUN.json",
   "current_maps_remaining_projection": "evidence/acceptance/save-admission/20261103T135708.239102Z/remaining-36-actions.json",
   "current_boundary_real_map_work": "evidence/acceptance/boundary-map-workflows/20261103T123840.865864Z/CURRENT-RUN.json",
-  "current_maps_save_admission": "evidence/acceptance/save-admission/20261103T135708.239102Z/CURRENT-RUN.json"
+  "current_maps_save_admission": "evidence/acceptance/save-admission/20261103T135708.239102Z/CURRENT-RUN.json",
+  "current_maps_procedure_delivery": {
+    "checkpoint": "execution/maps-priority/20261107T001141.629174Z/CHECKPOINT.json",
+    "closed": [
+      "P06-T027",
+      "P06-T028",
+      "P06-T029"
+    ],
+    "current_passed": 410,
+    "delivery_passed": 71,
+    "maps_remaining": 33,
+    "unit_exit": "participating/final gates remain open",
+    "priority": "Maps procedures first; integration only for exact dependencies"
+  }
 }

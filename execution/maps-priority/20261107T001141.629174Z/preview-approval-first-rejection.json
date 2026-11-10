@@ -1,0 +1,15 @@
+{
+  "status": "approval_review_rejected_before_execution",
+  "action": "Authenticated ordinary Cloudflare browser preview",
+  "reason": "Review treated overlay session traffic as sensitive third-party exposure",
+  "existing_owner_authorization": "Owner explicitly selected ordinary link-accessible preview, authorized agent-run synthetic sign-in, and requested no repeated testing questions.",
+  "observed_isolation": {
+    "identity_url": "https://identity:8446",
+    "authority": "https://identity.local/maps",
+    "docker_project": "maps-local-identity",
+    "fresh_browser_contexts": true,
+    "synthetic_phone_prefix": "9000"
+  },
+  "safer_retry": "Driver verifies isolated local authority/project before starting; preview refuses OTP/login for every non-synthetic phone. No production account or original workspace is used.",
+  "tests_executed": false
+}

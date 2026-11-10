@@ -1,0 +1,16 @@
+{
+  "status": "original_preflight_and_implementation",
+  "selected": [
+    "P11-T007"
+  ],
+  "original_passes_added": 0,
+  "baseline": {
+    "current_passed": 410,
+    "delivery_passed": 71,
+    "maps_remaining": 33
+  },
+  "plan": "execution/CURRENT-BATCH.json",
+  "no_java_changes_planned": true,
+  "original_checkout_read_only": true,
+  "preserve_previously_accepted_inputs": true
+}

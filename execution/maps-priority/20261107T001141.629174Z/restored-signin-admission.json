@@ -1,0 +1,7 @@
+{
+  "status": 429,
+  "code": "ADMISSION_EXCEEDED",
+  "retry_after_seconds": "3600",
+  "gateway_sign_in_client_requests_per_hour": 30,
+  "settings_changed": false
+}

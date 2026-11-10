@@ -6,6 +6,26 @@ place() { owner="$1"; target="$2"; shift 2; for file in "$@"; do install -D -o "
 # 65532: the Maps application image (deploy/Dockerfile.app).
 place 65532 /edge java-adapter.json identity-ca.pem edge-client.pem edge-client-key.pem relay-dsn relay-aes-key \
   edge-server.pem edge-server-key.pem gateway-ca.pem database-ca.pem
+# Optional private-area dependencies are a pair; a partial configuration fails.
+# Remove stale optional files when the operator disables this feature.
+rm -f /edge/areas-config.json /edge/areas-dsn
+if [ -e /source/areas-config.json ] || [ -e /source/areas-dsn ]; then
+  place 65532 /edge areas-config.json areas-dsn
+fi
+# Routing domain config/DSN are a pair. A selected road catalogue also needs its
+# synthetic source manifest; it is never inferred from browser geometry.
+rm -f /edge/routing-config.json /edge/routing-dsn /edge/routing-source-manifest.json
+if [ -e /source/routing-config.json ] || [ -e /source/routing-dsn ]; then
+  place 65532 /edge routing-config.json routing-dsn
+  if [ -e /source/routing-source-manifest.json ]; then
+    place 65532 /edge routing-source-manifest.json
+  fi
+fi
+# Optional immutable synthetic terrain grid, copied only to the edge reader.
+rm -rf /edge/terrain
+if [ -d /source/terrain ]; then
+  place 65532 /edge terrain/config.json terrain/manifest.json terrain/raster.f32
+fi
 # 1000: the spring user created by the ApiGateway and IdentityService Dockerfiles.
 place 1000 /gateway gateway-client.p12 edge-ca.pem
 # 999: the postgres user of the database image.

@@ -64,6 +64,16 @@ class LifecycleTests(unittest.TestCase):
         self.assertNotIn(value,(runner.path/'0.stdout').read_text())
         runner.finish('passed')
 
+    def test_owned_supervision_accepts_private_stdin_without_arguments(self):
+        import inspect
+        sys.path.insert(0,str(ROOT/'scripts/dev'))
+        from owned_process import run
+        self.assertIn('input',inspect.signature(run).parameters,'Owned supervision must accept private stdin')
+        result=run([sys.executable,'-c',"import sys;print(len(sys.stdin.read()))"],cwd=ROOT,timeout=3,input='synthetic fixture input')
+        self.assertEqual(result.returncode,0)
+        self.assertEqual(result.stdout.strip(),'23')
+        self.assertNotIn('synthetic fixture input',str(result.args)+result.stdout+result.stderr)
+
     def test_sigterm_runs_fixture_finally_after_stopping_owned_command(self):
         # Distinct from a command timeout: OS cancellation must reach fixture teardown.
         with tempfile.TemporaryDirectory() as folder:

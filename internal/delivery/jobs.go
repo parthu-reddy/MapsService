@@ -72,6 +72,9 @@ func (h *Handler) enqueue(w http.ResponseWriter, r *http.Request, p access.Ident
 		fail(w, r, access.ErrDenied)
 		return
 	}
+	if h.CurrentPersonJobs {
+		expires = time.Now().Add(15 * time.Minute)
+	}
 	jid, err := randomID()
 	if err != nil {
 		fail(w, r, access.ErrUnavailable)
@@ -88,6 +91,10 @@ func (h *Handler) enqueue(w http.ResponseWriter, r *http.Request, p access.Ident
 	httpapi.JSON(w, 202, map[string]string{"id": jid, "state": "queued"})
 }
 func (h *Handler) job(w http.ResponseWriter, r *http.Request, p access.Identity) {
+	if h.CurrentPersonJobs && strings.HasSuffix(r.URL.Path, "/execute") {
+		h.personExecute(w, r, p)
+		return
+	}
 	if !httpapi.Method(w, r, "GET") || httpapi.RejectQuery(w, r) {
 		return
 	}
@@ -109,12 +116,23 @@ func (h *Handler) job(w http.ResponseWriter, r *http.Request, p access.Identity)
 		fail(w, r, access.ErrNotFound)
 		return
 	}
+	if h.CurrentPersonJobs && !time.Now().Before(j.actor.expires) {
+		fail(w, r, access.ErrNotFound)
+		return
+	}
 	var out Payload
 	err = h.Store.Apply(r.Context(), p, "export", j.resource, 0, func(ctx context.Context, tx pgx.Tx, res access.Resource) error {
 		var epoch *int64
-		e := tx.QueryRow(ctx, `SELECT state,result,COALESCE(result_type,''),result_epoch FROM spatial.delivery_jobs WHERE id=$1 FOR SHARE`, j.id).Scan(&j.state, &j.result, &j.resultType, &epoch)
+		var deadline time.Time
+		e := tx.QueryRow(ctx, `SELECT state,result,COALESCE(result_type,''),result_epoch,expires_at FROM spatial.delivery_jobs WHERE id=$1 AND issuer=$2 AND subject=$3 FOR SHARE`, j.id, issuer, subject).Scan(&j.state, &j.result, &j.resultType, &epoch, &deadline)
+		if errors.Is(e, pgx.ErrNoRows) {
+			return access.ErrNotFound
+		}
 		if e != nil {
 			return access.ErrUnavailable
+		}
+		if h.CurrentPersonJobs && !time.Now().Before(deadline) {
+			return access.ErrNotFound
 		}
 		if len(parts) == 2 {
 			if j.state != "complete" || epoch == nil || *epoch != res.Epoch {

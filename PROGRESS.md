@@ -1,3 +1,67 @@
+## Maps originals delivered — 7 November 2026
+
+Closed **P06-T027, P06-T028 and P06-T029** in their original pinned synthetic local
+fixture scope, with real Java sessions, normal protected product paths, the
+independent MapLibre consumer and named defect/red/restored checks. **+3originals:
+410/507scoped,71/168delivery;33 Maps originals remain.** Original ledger and old
+receipts are unchanged; new accounting is explicitly derived in
+execution/maps-priority/20261107T001141.629174Z. The batch finish validator passes.
+
+Maps procedures stay first. Integration backlog returns only for an exact
+procedure dependency; Oracle/deployment/production CA stay last. The bounded
+Maps-only Gateway cache-header prerequisite has full134/277Java suites; final
+browser,17localAPI assertions,20existinglocalhost checks, six inventory units,
+contracts16/check and doctor pass. Actual failed/timed-out fixtures and sessions
+are retired. Unknown prior503 transport cause and generic automatic full-timeout
+cleanup remain disclosed gaps, not fixes claimed. No whole-unit/production claim.
+
+[Execution and next review](phased-plan/04_MapAndSpatialFeatures/OG10_PrivateOverlays/execution/ORIGINAL-OVERLAYS-2026-11-07.md).
+All changes remain uncommitted in isolated clones; original Maps checkout is
+read-only. No current-server action or deployment; no additional database wipe.
+
+## Earlier procedure-resumption checkpoint — 7 November 2026
+
+Maps procedures now take priority. Remaining integration and deployment work is
+parked unless an exact original procedure needs it. Current delivery selection:
+P06-T027/T028/T029, owned by OG10; see execution/maps-priority/LATEST.json and
+execution/CURRENT-BATCH.json. No original acceptance pass is added yet.
+
+The protected original checkout does contain the historical session ledger.
+The integration clone alone lacks that ignored path. Its read-only SHA-256
+c504f2d36784b8d4cf56c89a07166a2be25d78c4d89bcb41d0c3a8f7b385b583 is frozen in a
+new execution baseline; historical bytes and their original path stay untouched.
+Counts remain407/507 scoped,68/168 delivery and36 unfinished Maps procedures.
+The older absent-ledger statement below describes the clone, not the original.
+
+Observed prerequisite: Maps Gateway appended duplicate cache-control values,
+which the overlay client refused. The bounded Maps-only final-header correction
+has a named reintroduced-defect failure and restored pass; full Gateway134 and
+Identity277 suites pass, including11 generated Identity cases and2 existing
+opt-in skips. The actual localhost HTTP probe passes17assertions with owned
+fixture cleanup. Current-server Food Delivery routes were not changed or run;
+the unrelated-route unit contract and both Java suites pass. Browser originals
+are running after explicit approval for synthetic authenticated preview traffic.
+Oracle, production CA and stronger/machine authority stay deferred.
+
+## Local Java/Maps application checkpoint — 7 November2026
+
+The isolated review clone now composes synthetic public discovery/postal/terrain,
+Java-backed private areas/resources/search/relations/person exports, native
+saved routes/road metadata and all five bounded routing analyses. Current full
+root Chromium proof:20261106T231752.076110Z (2pass). Native analyses:20261106T230600.331615Z
+(20groups/90profiles/176TLS observations). Full Gateway133/Identity277 suites pass
+with two existing Identity opt-in skips and all11 generated cases; affected Go,
+web/E2E/model, contracts16/check/doctor and20localhost checks pass. Named reds and
+first failures are retained. See docs/integration/java-identity-runtime/LOCAL-FEATURES.md
+and OG17 execution/LOCAL-INTEGRATION-2026-11-07.md.
+
+This is local synthetic engineering, not original acceptance or whole integration
+completion. Privileged/machine/recovery authority, real-data admission, cold
+provisioning and full source/device/load/recovery variants remain open. Oracle
+and production CA stay last. The absent historical session ledger remains
+absent; original procedure-count delta0. All fixes are uncommitted in isolated
+review clones; no current-server change/deployment or additional database wipe.
+
 ## Route-save and heavy-operation protection verified — 3 November 2026
 
 Completed two independent Maps implementation targets. SaveSelection now hides

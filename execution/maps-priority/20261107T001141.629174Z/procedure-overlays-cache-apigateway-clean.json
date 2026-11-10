@@ -1,0 +1,185 @@
+{
+  "exit_code": 0,
+  "seconds": 55.87,
+  "totals": {
+    "tests": 134,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "name": "com.fooddelivery.apigateway.config.MapsStandaloneProfileTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "name": "com.fooddelivery.apigateway.OrganisationGatewayRoutesTest",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "name": "com.fooddelivery.apigateway.security.e2e.E2eOtpRunnerAccessFilterTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "name": "com.fooddelivery.apigateway.security.ActuatorAccessFilterTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "name": "com.fooddelivery.apigateway.security.PersonSessionVerifierTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "name": "com.fooddelivery.apigateway.ApiGatewayApplicationStartupTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "name": "com.fooddelivery.apigateway.filter.GlobalJwtAuthFilterRevocationTest",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "name": "com.fooddelivery.apigateway.filter.GlobalJwtAuthFilterEntitlementsTest",
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "name": "com.fooddelivery.apigateway.RbacRulesTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "name": "com.fooddelivery.architecture.ArchitectureEnforcementTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "name": "com.fooddelivery.apigateway.PrometheusScrapeTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "name": "com.fooddelivery.apigateway.config.MapsGatewayConfigurationTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "name": "com.fooddelivery.apigateway.config.IpKeyResolverTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "name": "com.fooddelivery.apigateway.EndpointAuthorizationCoverageTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "name": "com.fooddelivery.apigateway.config.PrincipalKeyResolverTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "name": "com.fooddelivery.apigateway.filter.MapsGatewayFilterTest",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    }
+  ],
+  "inputs_sha256": {
+    "src/main/resources/logback-spring.xml": "307ff07fac4bf1d3426beecc9ac129a69c518c1066949415496bc991c423df18",
+    "src/main/resources/application-dev.yml": "18080c5aa3c57ee68c89e8b5edfc7a4a637ad9fe90e7ef3f868daa568f2e7816",
+    "src/main/resources/application.yml": "c7c25435619c3486c7fecde77aad6abe1ccaccad8a261dd03a29702a7fa4b130",
+    "src/main/resources/application-maps.yml": "8517abc94d8f2edc64d6ee237bfa1c6b39986f3ff243391bcfb560119e8ad1fc",
+    "src/main/java/com/fooddelivery/apigateway/ApiGatewayApplication.java": "4846404e3130550fdcea79c8cd5a45f8582ba4e65e4d42ba52a2b4b34d8b7b02",
+    "src/main/java/com/fooddelivery/apigateway/config/RbacConfig.java": "e1ed470a142b7435aac4ee33aba6ead8495c2fac58e1388ad3a09f818f42cd2d",
+    "src/main/java/com/fooddelivery/apigateway/config/MapsGatewayConfiguration.java": "fe99721a25871e8be396a351e1cf21455eabcdb24654cbeb1b41a9bee89bebe2",
+    "src/main/java/com/fooddelivery/apigateway/config/RateLimiterConfig.java": "6d33eb87d3a85dd922b192f30ee1262e847b1746b3ae1aba6843b83cb02a1077",
+    "src/main/java/com/fooddelivery/apigateway/config/MapsGatewayProperties.java": "6a4c9adb9e04126081cbd4c2efe615dee7c48a5f8dbcf963838b6bf2847a1fd1",
+    "src/main/java/com/fooddelivery/apigateway/security/MapsRoutes.java": "cf8fafd543d58a2e14ee55f68c612c686a1f2e16cc1e2a179f0a6e8340b5e266",
+    "src/main/java/com/fooddelivery/apigateway/security/ActuatorAccessFilter.java": "855be7f6293bfe01fe89bab8bc7282e491ebf63647a1e8f7ec1fc6830d121241",
+    "src/main/java/com/fooddelivery/apigateway/security/PersonSessionVerifier.java": "e4cab22c38649a4f91caea4db762a4184b372d9a100523a2accb3d457e349b93",
+    "src/main/java/com/fooddelivery/apigateway/controller/FrontendLogController.java": "d0c924865c250400124edfd134b7bbfadaeb7c7f65f052e0d1a7023e5c8186e0",
+    "src/main/java/com/fooddelivery/apigateway/controller/IndexController.java": "6a00bcffc0d6176fee20d1d70068cd8c6c4369f30cd4eac592355aa47b37ce34",
+    "src/main/java/com/fooddelivery/apigateway/filter/GlobalJwtAuthFilter.java": "a07bb24ee91b27500653940a0acd22a483f9435642670ed071ed9a6a087423de",
+    "src/main/java/com/fooddelivery/apigateway/filter/MapsCorsFilter.java": "cbac9aed8d683853a5062107a0965cb86fd7c6b028ce1003ffa04f21bdd5a48a",
+    "src/main/java/com/fooddelivery/apigateway/filter/MapsGatewayFilter.java": "ede8603f126f4e401e810afffa4a37a46f6ecd48e1993328f5e01ab73fc0e0af",
+    "src/main/java/com/fooddelivery/apigateway/security/dev/DevOtpAccessFilter.java": "cd7fe508438c674fbb685b43158ba6f2a79252f64b648d16d20b78bdc94cd8df",
+    "src/main/java/com/fooddelivery/apigateway/security/e2e/E2eRunnerSecretVerifier.java": "18cb723edd5906101507d9844215e369f5507253b21954dacb26e38807047e90",
+    "src/main/java/com/fooddelivery/apigateway/security/e2e/E2eOtpRunnerAccessFilter.java": "9a5393299dcf9f7039e48c4cac2e403887504bfeae2c64350556486ead6e257d",
+    "src/main/java/com/fooddelivery/apigateway/security/e2e/package-info.java": "50f16cfbee0d71f4d1a8cb06c8e73eb994a58b09249466f435c9e90673c58fa1",
+    "src/main/resources/certs/public.pem": "d72cca8f8efe02d438e02db04b7649536536983630cffbca5d9c8c76fadba894",
+    "src/main/resources/static/index.html": "65f97d2528eedea5f2d20db998e2585025a186f893c56d72a9d442f38700f157",
+    "src/test/resources/application-contract-test.yml": "14607022c7cb63e565d7cad643cbda5d409310281ce42c62fbc03c59c604ec95",
+    "src/test/java/com/fooddelivery/architecture/ArchitectureEnforcementTest.java": "964c34801a821ca23dc14347c09db4089f0b94243f1697f13431a89c51dff0f2",
+    "src/test/java/com/fooddelivery/apigateway/RbacRulesTest.java": "e6db47c61b8a8e4a1bae82f5d088f2c10402d299d0ffe534295638dd091f548f",
+    "src/test/java/com/fooddelivery/apigateway/OrganisationGatewayRoutesTest.java": "c2e9c667a7b39b28a723714ef415d35b704b391c1045a097a17040c450f5f3a9",
+    "src/test/java/com/fooddelivery/apigateway/PrometheusScrapeTest.java": "7e316d9d52bb7874a078c0a8483aeb8232ab088cba2056c24d0e8fdc0faff8d9",
+    "src/test/java/com/fooddelivery/apigateway/ApiGatewayApplicationStartupTest.java": "73b4873cd92ef821abed0249c7d11b209db3757581c6f73c759ece7390e6755c",
+    "src/test/java/com/fooddelivery/apigateway/GatewayApplicationFixture.java": "728aa0614d6c0b6da463f7250fb159e034e92f2d6bdb162189522a457641b204",
+    "src/test/java/com/fooddelivery/apigateway/EndpointAuthorizationCoverageTest.java": "c008cc1c6ff8a30a4207a5c2f3f85433099a711e9dc8ddbc729bc2ddfa25dfe8",
+    "src/test/java/com/fooddelivery/apigateway/config/PrincipalKeyResolverTest.java": "72b02b12252f1fb30a8611bce7aeb153ba7f34a4e19ebb8ae2431e9e0954d30b",
+    "src/test/java/com/fooddelivery/apigateway/config/IpKeyResolverTest.java": "9dd69b317d2710543cd19ca7e3cdab5fab7382e8e566467babe8de77140b05ef",
+    "src/test/java/com/fooddelivery/apigateway/config/MapsGatewayConfigurationTest.java": "cc51dc48ab15f706896702602a39c1c50cb3c86ed0a6ddef7827c85674a3013f",
+    "src/test/java/com/fooddelivery/apigateway/config/MapsStandaloneProfileTest.java": "1b0c165c0713303eb70cf8c2ff2214da6b74da91af3dfe0940d7951cb85c4703",
+    "src/test/java/com/fooddelivery/apigateway/security/ActuatorAccessFilterTest.java": "2ce29bc9593d3bce24660495e4ff3a737b69910679f368d265ea7f67c02e31fb",
+    "src/test/java/com/fooddelivery/apigateway/security/PersonSessionVerifierTest.java": "060b69085a81c55b476037c90621691e64a2e2b02238969fbad86137ff5eaa4c",
+    "src/test/java/com/fooddelivery/apigateway/filter/GlobalJwtAuthFilterEntitlementsTest.java": "4f33ef1eb58e20aa36d2a2f3a15cb9f46c344e954d712d19cf0e4c9d4edf7ba0",
+    "src/test/java/com/fooddelivery/apigateway/filter/MapsGatewayFilterTest.java": "a983023f721ce1a55951817be057c4209db48ef6bbc40be1859a13b7018307f2",
+    "src/test/java/com/fooddelivery/apigateway/filter/GlobalJwtAuthFilterRevocationTest.java": "921a3063251f54003815ffbca40154e949d03a1312e5bf54d518a12c7c045cb0",
+    "src/test/java/com/fooddelivery/apigateway/security/e2e/E2eOtpRunnerAccessFilterTest.java": "de81572091980445257303ad2623273c778800458668d5c6489fb69e479491cc"
+  },
+  "inputs_unchanged": true,
+  "dependency_source_pin": "b032e19add96e3246faab59a59fbf5a100616594"
+}

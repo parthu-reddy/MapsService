@@ -1,0 +1,21 @@
+PASS web shell served 200
+PASS web build /assets not captured by the gateway 200 /assets/index-CeSyWPmY.js
+PASS client-side path falls back to the app 200
+PASS capabilities through gateway to mTLS edge 200
+PASS undeclared API is a JSON 404, not the app 404
+PASS unknown map release is refused without returning the app 404
+PASS closed /healthz 404
+PASS closed /readyz 404
+PASS closed /metrics 404
+PASS closed /actuator/health 404
+PASS closed /maps-service/api/v1/capabilities 404
+PASS other origin refused 403
+PASS anonymous session 200 available=True
+PASS OTP request same-origin through TLS-ending proxy 200
+PASS code readable from local Redis (value not printed)
+PASS login completes against real IdentityService 200
+PASS session authenticated, current decision from Java 200 mfa=False
+PASS session cookie is a host-only secure cookie [['__Host', 'maps', '8a5edab2']]
+PASS logout confirmed 200
+PASS signed out afterwards 200
+ALL PASS

@@ -2,15 +2,28 @@ package main
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"log/slog"
 	"mapsservice.local/maps/internal/edge"
 	"mapsservice.local/maps/internal/identity"
 	"mapsservice.local/maps/internal/platform/server"
+	"mapsservice.local/maps/internal/privateareas"
+	"mapsservice.local/maps/internal/privaterouting"
+	"mapsservice.local/maps/internal/terrain"
 	"net/http"
 	"os"
+	"time"
 )
 
 func main() {
+	if (os.Getenv("MAPS_PRIVATE_AREAS_CONFIG") != "" || os.Getenv("MAPS_PRIVATE_ROUTING_CONFIG") != "" || os.Getenv("MAPS_TERRAIN_CONFIG") != "") && os.Getenv("MAPS_JAVA_IDENTITY_CONFIG") == "" {
+		started := time.Now()
+		var id [16]byte
+		_, _ = rand.Read(id[:])
+		slog.Error("private_area_startup_refused", "operation", "private_area_startup", "stage", "identity_boundary", "run_id", hex.EncodeToString(id[:]), "duration_seconds", time.Since(started).Seconds(), "error_kind", "identity_unavailable")
+		os.Exit(1)
+	}
 	if path := os.Getenv("MAPS_JAVA_IDENTITY_CONFIG"); path != "" {
 		if os.Getenv("MAPS_IDENTITY_CONFIG") != "" {
 			slog.Error("select exactly one identity adapter")
@@ -32,7 +45,23 @@ func main() {
 			os.Exit(1)
 		}
 		defer auth.Close()
-		server.RunMutualTLS("edge", edge.HandlerWithIdentity(auth), "127.0.0.1:8780", transport, auth.RunReconciler)
+		repo, closeAreas, err := privateareas.Configured(context.Background(), os.Getenv("MAPS_PRIVATE_AREAS_CONFIG"))
+		if err != nil {
+			os.Exit(1)
+		}
+		defer closeAreas()
+		routing, closeRouting, err := privaterouting.Configured(context.Background(), os.Getenv("MAPS_PRIVATE_ROUTING_CONFIG"))
+		if err != nil {
+			os.Exit(1)
+		}
+		defer closeRouting()
+		elevation, closeTerrain, err := terrain.ConfiguredRuntime(context.Background(), os.Getenv("MAPS_TERRAIN_CONFIG"), config.PublicOrigin)
+		if err != nil {
+			os.Exit(1)
+		}
+		defer closeTerrain()
+		handler := edge.HandlerWithTerrain(auth, elevation, edge.HandlerWithRouting(auth, routing, edge.HandlerWithAreas(auth, repo, config.PublicOrigin)))
+		server.RunMutualTLS("edge", handler, "127.0.0.1:8780", transport, auth.RunReconciler)
 		return
 	}
 	var auth http.Handler

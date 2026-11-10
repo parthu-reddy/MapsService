@@ -1,0 +1,646 @@
+{
+  "status": "execution_selected",
+  "timestamp": "20261107T001141.629174Z",
+  "source_projection": "/Users/parthureddy/Documents/MapsService.nosync/evidence/P09/routing-acceptance/20261103T111836.249238Z/remaining-36-actions.json",
+  "source_projection_sha256": "d856c3c6ffe714d359b6a45084506d84927468e1f866fd2b8b913f17886f2cf8",
+  "source_ledger_sha256": "c504f2d36784b8d4cf56c89a07166a2be25d78c4d89bcb41d0c3a8f7b385b583",
+  "selected": [
+    "P06-T027",
+    "P06-T028",
+    "P06-T029"
+  ],
+  "rows": [
+    {
+      "scenario_id": "P06-T018",
+      "owner": "OG09",
+      "title": "Filter changes agree with decoded allowed feature sets",
+      "priority_state": "criterion_review_needed_ordinary_product_now_available",
+      "original_dependencies": {
+        "P06-W04": [
+          "P06-W02",
+          "P06-W03"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "Complete state/PIN/custom/public decoded-filter composition with two protected actors requires the scheduled Java/product private-overlay mount. Existing public filters and isolated fixed-principal ACL proof are partial."
+    },
+    {
+      "scenario_id": "P06-T027",
+      "owner": "OG10",
+      "title": "Private overlay cache is separated by actor revision and grants",
+      "priority_state": "selected_for_actual_execution",
+      "original_dependencies": {
+        "P06-W05": [
+          "P06-W04",
+          "P05-W05"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "Original Java identity/session prerequisite and complete product mounting; three Maps rows cannot be promoted independently."
+    },
+    {
+      "scenario_id": "P06-T028",
+      "owner": "OG10",
+      "title": "Committed edit refreshes live overlay without basemap rebuild",
+      "priority_state": "selected_for_actual_execution",
+      "original_dependencies": {
+        "P06-W05": [
+          "P06-W04",
+          "P05-W05"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "Original Java identity/session prerequisite and complete product mounting; three Maps rows cannot be promoted independently."
+    },
+    {
+      "scenario_id": "P06-T029",
+      "owner": "OG10",
+      "title": "Style switch reconstructs authorised overlays and selection",
+      "priority_state": "selected_for_actual_execution",
+      "original_dependencies": {
+        "P06-W05": [
+          "P06-W04",
+          "P05-W05"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "Original Java identity/session prerequisite and complete product mounting; three Maps rows cannot be promoted independently."
+    },
+    {
+      "scenario_id": "P09-T029",
+      "owner": "OG14",
+      "title": "Routing quotas and sensitive location telemetry",
+      "priority_state": "criterion_review_needed_ordinary_product_now_available",
+      "original_dependencies": {
+        "P09-W02": [
+          "P09-W01",
+          "P05-W05"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "Current public native quota/privacy checks do not cover the original editor ingress paths. Complete identity-derived editor quota/log/trace/metric validation follows the explicitly scheduled Java/gateway integration."
+    },
+    {
+      "scenario_id": "P11-T007",
+      "owner": "OG15",
+      "title": "Boundary ambiguity in area and address lookup",
+      "priority_state": "preserve_exact_source_operator_resource_or_final_gate_for_recheck",
+      "original_dependencies": {
+        "P11-W02": [
+          "P11-W01",
+          "P07-W01",
+          "P05-W05"
+        ],
+        "P11-W03": [
+          "P11-W02",
+          "P04-W02"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "Full postal/custom boundary ambiguity as allowed actors needs the protected discovery/product/Java adapter. Public postal ambiguity and native separate ACL assertions do not establish that complete composed path."
+    },
+    {
+      "scenario_id": "P12-T002",
+      "owner": "OG24",
+      "title": "Selection persists across style changes and reload",
+      "priority_state": "criterion_review_needed_ordinary_product_now_available",
+      "original_dependencies": {
+        "P12-W01": [
+          "P07-W04",
+          "P08-W05",
+          "P09-W05",
+          "P10-W05",
+          "P11-W05"
+        ],
+        "P12-W06": [
+          "P12-W01",
+          "P12-W02",
+          "P12-W03",
+          "P12-W04",
+          "P12-W05",
+          "P10-W07",
+          "P07-W06"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "Complete PIN/custom-area/road-metadata/POI/saved-route style/reload journey needs protected Java/product composition, and admitted terrain for the terrain variant. Current public/fixed-principal isolated workflows are retained."
+    },
+    {
+      "scenario_id": "P12-T003",
+      "owner": "OG24",
+      "title": "Layer state and public filters survive complete workflows",
+      "priority_state": "criterion_review_needed_ordinary_product_now_available",
+      "original_dependencies": {
+        "P12-W01": [
+          "P07-W04",
+          "P08-W05",
+          "P09-W05",
+          "P10-W05",
+          "P11-W05"
+        ],
+        "P12-W06": [
+          "P12-W01",
+          "P12-W02",
+          "P12-W03",
+          "P12-W04",
+          "P12-W05",
+          "P10-W07",
+          "P07-W06"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "Complete decoded state/highway/POI/PIN/custom-border filters through protected edit mode requires scheduled Java/product mount; public filter assertions alone cannot close the original."
+    },
+    {
+      "scenario_id": "P12-T004",
+      "owner": "OG24",
+      "title": "Safe map view links contain approved view state only",
+      "priority_state": "criterion_review_needed_ordinary_product_now_available",
+      "original_dependencies": {
+        "P12-W01": [
+          "P07-W04",
+          "P08-W05",
+          "P09-W05",
+          "P10-W05",
+          "P11-W05"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "Anonymous and another real editor must open links from every public/private selection and re-authorize destination resources through scheduled Java/product integration. Existing safe-link model/public workflows remain scoped."
+    },
+    {
+      "scenario_id": "P12-T029",
+      "owner": "OG25",
+      "title": "Chromium Firefox WebKit workflow compatibility",
+      "priority_state": "criterion_review_needed_ordinary_product_now_available",
+      "original_dependencies": {
+        "P12-W05": [
+          "P12-W01"
+        ],
+        "P12-W06": [
+          "P12-W01",
+          "P12-W02",
+          "P12-W03",
+          "P12-W04",
+          "P12-W05",
+          "P10-W07",
+          "P07-W06"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "Remaining supported-browser/accessibility and composed workflow variants; parked physical-device scope remains separate."
+    },
+    {
+      "scenario_id": "P13-T011",
+      "owner": "OG07",
+      "title": "Build disk memory and worker limits protect serving",
+      "priority_state": "preserve_exact_source_operator_resource_or_final_gate_for_recheck",
+      "original_dependencies": {
+        "P13-W02": [
+          "P13-W01",
+          "P04-W06"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "Actual generator-timing failure remains unresolved; investigation deferred by user after bounded controls and full failures."
+    },
+    {
+      "scenario_id": "P14-T004",
+      "owner": "OG28",
+      "title": "Original five-hundred-rps mixed smoke",
+      "priority_state": "preserve_exact_source_operator_resource_or_final_gate_for_recheck",
+      "original_dependencies": {
+        "P14-W01": [
+          "P12-W06",
+          "P13-W06"
+        ],
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure."
+    },
+    {
+      "scenario_id": "P14-T005",
+      "owner": "OG28",
+      "title": "Thirty-minute rated mixed load",
+      "priority_state": "preserve_exact_source_operator_resource_or_final_gate_for_recheck",
+      "original_dependencies": {
+        "P14-W01": [
+          "P12-W06",
+          "P13-W06"
+        ],
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure."
+    },
+    {
+      "scenario_id": "P14-T006",
+      "owner": "OG28",
+      "title": "Step stress saturation backpressure and recovery",
+      "priority_state": "preserve_exact_source_operator_resource_or_final_gate_for_recheck",
+      "original_dependencies": {
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure."
+    },
+    {
+      "scenario_id": "P14-T007",
+      "owner": "OG28",
+      "title": "Eight-hour soak detects growth and recurring failures",
+      "priority_state": "preserve_exact_source_operator_resource_or_final_gate_for_recheck",
+      "original_dependencies": {
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure."
+    },
+    {
+      "scenario_id": "P14-T017",
+      "owner": "OG28",
+      "title": "Cache failure and stampede do not overwhelm database",
+      "priority_state": "preserve_exact_source_operator_resource_or_final_gate_for_recheck",
+      "original_dependencies": {
+        "P14-W02": [
+          "P14-W01"
+        ],
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure."
+    },
+    {
+      "scenario_id": "P14-T018",
+      "owner": "OG28",
+      "title": "Builders and ingestion cannot consume serving capacity invisibly",
+      "priority_state": "preserve_exact_source_operator_resource_or_final_gate_for_recheck",
+      "original_dependencies": {
+        "P14-W02": [
+          "P14-W01"
+        ],
+        "P14-W06": [
+          "P14-W03",
+          "P14-W04",
+          "P14-W05"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "Production-sized source-build CPU/RAM/scratch and retained rollback measurements plus concurrent serving/interference acceptance are absent. Existing tiny native fixtures are not the original production-sized precondition. Long validation is authorised once its actual prerequisites are ready."
+    },
+    {
+      "scenario_id": "P14-T019",
+      "owner": "OG28",
+      "title": "Per-endpoint heavy quotas cannot be bypassed",
+      "priority_state": "preserve_exact_source_operator_resource_or_final_gate_for_recheck",
+      "original_dependencies": {
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ],
+        "P14-W06": [
+          "P14-W03",
+          "P14-W04",
+          "P14-W05"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "The Go native analysis handlers have anonymous per-operation budgets and separate workers, but no current Java-derived scoped route/matrix/trace/isochrone/export client adapter is mounted. A fixed-principal or spoofed-header test cannot supply the original anonymous-and-scoped-client precondition. The agreed Maps audience/principal/session contract and actual combined scoped ingress proof remain absent."
+    },
+    {
+      "scenario_id": "P14-T020",
+      "owner": "OG28",
+      "title": "Scaling loss and autoscale oscillation preserve invariants",
+      "priority_state": "preserve_exact_source_operator_resource_or_final_gate_for_recheck",
+      "original_dependencies": {
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ],
+        "P14-W06": [
+          "P14-W03",
+          "P14-W04",
+          "P14-W05"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure."
+    },
+    {
+      "scenario_id": "P14-T021",
+      "owner": "OG28",
+      "title": "Measured capacity and cost envelope is explicit",
+      "priority_state": "preserve_exact_source_operator_resource_or_final_gate_for_recheck",
+      "original_dependencies": {
+        "P14-W06": [
+          "P14-W03",
+          "P14-W04",
+          "P14-W05"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "4CPU/24GB/200GB hardware and workload/SLO choices are provided. They are unrated; actual operator funded budget and required measured build/load/browser/storage/egress/headroom remain absent. Existing budget_approved=false is not permission to invent a funded tier."
+    },
+    {
+      "scenario_id": "P14-T023",
+      "owner": "OG28",
+      "title": "Post-tuning load result cannot reuse old binary/config proof",
+      "priority_state": "preserve_exact_source_operator_resource_or_final_gate_for_recheck",
+      "original_dependencies": {
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ],
+        "P14-W04": [
+          "P14-W02"
+        ],
+        "P14-W06": [
+          "P14-W03",
+          "P14-W04",
+          "P14-W05"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "No actual passing rated/soak A result exists for this campaign. Diagnostic smoke cannot satisfy that explicit precondition; stale-evidence refusal tooling alone cannot complete it. Long validation is authorised once its actual prerequisites are ready."
+    },
+    {
+      "scenario_id": "P15-T001",
+      "owner": "OG32",
+      "title": "Every core requirement and requested feature has evidence",
+      "priority_state": "preserve_exact_source_operator_resource_or_final_gate_for_recheck",
+      "original_dependencies": {
+        "P15-W05": [
+          "P15-W01",
+          "P15-W02",
+          "P15-W03",
+          "P15-W04",
+          "P14-W06",
+          "P02-W07",
+          "P03-W05",
+          "P03-W06",
+          "P08-W06",
+          "P07-W06"
+        ],
+        "P15-W07": [
+          "P15-W05",
+          "P10-W07",
+          "P11-W05"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "The core mapping/evidence audit is agent work. Original full acceptance requires every required result passing or an accepted scope amendment; 102 required procedures remain unfinished. A reviewed blocker list cannot substitute for those outcomes."
+    },
+    {
+      "scenario_id": "P15-T002",
+      "owner": "OG29",
+      "title": "Threat model and dependency supply chain gate",
+      "priority_state": "preserve_exact_source_operator_resource_or_final_gate_for_recheck",
+      "original_dependencies": {
+        "P15-W01": [
+          "P12-W06"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "Final support/licence/required architecture and current Java dependency/trust review remain open. Seven native-image inventories are complete; five retain critical/high matches which veto launch without waivers."
+    },
+    {
+      "scenario_id": "P15-T008",
+      "owner": "OG29",
+      "title": "Telemetry secrets and location retention audit",
+      "priority_state": "criterion_review_needed_ordinary_product_now_available",
+      "original_dependencies": {
+        "P15-W01": [
+          "P12-W06"
+        ],
+        "P15-W04": [
+          "P01-W05",
+          "P07-W05",
+          "P09-W06",
+          "P10-W06",
+          "P11-W04"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "Prerequisite source/integration/deployment acceptance and applicable operator review."
+    },
+    {
+      "scenario_id": "P15-T011",
+      "owner": "OG30",
+      "title": "Full environment restore measures RTO",
+      "priority_state": "preserve_exact_source_operator_resource_or_final_gate_for_recheck",
+      "original_dependencies": {
+        "P15-W02": [
+          "P13-W06"
+        ],
+        "P15-W03": [
+          "P15-W02",
+          "P14-W06"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure."
+    },
+    {
+      "scenario_id": "P15-T012",
+      "owner": "OG30",
+      "title": "Restore rechecks ACL and graph metadata binding",
+      "priority_state": "preserve_exact_source_operator_resource_or_final_gate_for_recheck",
+      "original_dependencies": {
+        "P15-W02": [
+          "P13-W06"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure."
+    },
+    {
+      "scenario_id": "P15-T015",
+      "owner": "OG30",
+      "title": "Node loss drains work without losing acknowledged state",
+      "priority_state": "preserve_exact_source_operator_resource_or_final_gate_for_recheck",
+      "original_dependencies": {
+        "P15-W03": [
+          "P15-W02",
+          "P14-W06"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "Existing native managed-host kill/drain and durable-domain retries are separate prerequisites. The current compiled public host mounts no authorised private writes and no complete protected API/worker replica composition. Terminating only the public process cannot satisfy the original simultaneous route/read/write/job node-loss drill. Actual Java-linked serving composition is still missing."
+    },
+    {
+      "scenario_id": "P15-T020",
+      "owner": "OG30",
+      "title": "DNS TLS proxy base path and certificate renewal",
+      "priority_state": "preserve_exact_source_operator_resource_or_final_gate_for_recheck",
+      "original_dependencies": {
+        "P15-W03": [
+          "P15-W02",
+          "P14-W06"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "Existing local TLS/proxy proof does not demonstrate external DNS, public certificate renewal/recovery/expiry-alert delivery. The supplied deployment record has deployment_origin=null and the prior user explicitly reported no staging environment. Do not ask for the same staging upload or substitute a local CA."
+    },
+    {
+      "scenario_id": "P15-T021",
+      "owner": "OG30",
+      "title": "Network partition deadlines circuit breaker and bounded retries",
+      "priority_state": "criterion_review_needed_ordinary_product_now_available",
+      "original_dependencies": {
+        "P15-W03": [
+          "P15-W02",
+          "P14-W06"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "Go engine/DB cancellation, safe unavailable responses and bounded native resource gates are implemented. The original explicitly partitions the API from DB/engine/identity while writes run. The current Java identity transport and its approved per-hop failure/retry contract have not been supplied; a fabricated identity server or request-only stub would not execute that original boundary."
+    },
+    {
+      "scenario_id": "P15-T023",
+      "owner": "OG31",
+      "title": "User metadata publication moderation correction and retention",
+      "priority_state": "preserve_exact_source_operator_resource_or_final_gate_for_recheck",
+      "original_dependencies": {
+        "P15-W04": [
+          "P01-W05",
+          "P07-W05",
+          "P09-W06",
+          "P10-W06",
+          "P11-W04"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "Prerequisite source/integration/deployment acceptance and applicable operator review."
+    },
+    {
+      "scenario_id": "P15-T025",
+      "owner": "OG31",
+      "title": "Cross-browser language accessibility final gate",
+      "priority_state": "preserve_exact_source_operator_resource_or_final_gate_for_recheck",
+      "original_dependencies": {
+        "P15-W04": [
+          "P01-W05",
+          "P07-W05",
+          "P09-W06",
+          "P10-W06",
+          "P11-W04"
+        ],
+        "P15-W05": [
+          "P15-W01",
+          "P15-W02",
+          "P15-W03",
+          "P15-W04",
+          "P14-W06",
+          "P02-W07",
+          "P03-W05",
+          "P03-W06",
+          "P08-W06",
+          "P07-W06"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "Remaining supported-browser/accessibility and composed workflow variants; parked physical-device scope remains separate."
+    },
+    {
+      "scenario_id": "P15-T026",
+      "owner": "OG32",
+      "title": "Incident owner executes runbook from evidence",
+      "priority_state": "preserve_exact_source_operator_resource_or_final_gate_for_recheck",
+      "original_dependencies": {
+        "P15-W05": [
+          "P15-W01",
+          "P15-W02",
+          "P15-W03",
+          "P15-W04",
+          "P14-W06",
+          "P02-W07",
+          "P03-W05",
+          "P03-W06",
+          "P08-W06",
+          "P07-W06"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "Original requires a designated operator who did not author the recovery script, an actual incident, documented access and public/editor journey verification. No independent operator execution receipt exists. Agent self-execution cannot supply independence."
+    },
+    {
+      "scenario_id": "P15-T030",
+      "owner": "OG30",
+      "title": "Final recovery repeats critical journeys with current user edits",
+      "priority_state": "preserve_exact_source_operator_resource_or_final_gate_for_recheck",
+      "original_dependencies": {
+        "P15-W02": [
+          "P13-W06"
+        ],
+        "P15-W05": [
+          "P15-W01",
+          "P15-W02",
+          "P15-W03",
+          "P15-W04",
+          "P14-W06",
+          "P02-W07",
+          "P03-W05",
+          "P03-W06",
+          "P08-W06",
+          "P07-W06"
+        ],
+        "P15-W07": [
+          "P15-W05",
+          "P10-W07",
+          "P11-W05"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure."
+    },
+    {
+      "scenario_id": "P15-T031",
+      "owner": "OG30",
+      "title": "PITR lost security updates keep protected serving fenced",
+      "priority_state": "preserve_exact_source_operator_resource_or_final_gate_for_recheck",
+      "original_dependencies": {
+        "P15-W02": [
+          "P13-W06"
+        ],
+        "P15-W03": [
+          "P15-W02",
+          "P14-W06"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure."
+    },
+    {
+      "scenario_id": "XC-T020",
+      "owner": "OG30",
+      "title": "Restore user state with identity and graph compatibility",
+      "priority_state": "preserve_exact_source_operator_resource_or_final_gate_for_recheck",
+      "original_dependencies": {
+        "P13-W06": [
+          "P13-W02",
+          "P13-W03",
+          "P13-W04",
+          "P13-W05"
+        ],
+        "P15-W02": [
+          "P13-W06"
+        ],
+        "P15-W03": [
+          "P15-W02",
+          "P14-W06"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure."
+    },
+    {
+      "scenario_id": "XC-T022",
+      "owner": "OG29",
+      "title": "Malicious custom data across every representation",
+      "priority_state": "criterion_review_needed_ordinary_product_now_available",
+      "original_dependencies": {
+        "P10-W03": [
+          "P10-W01",
+          "P06-W04"
+        ],
+        "P10-W05": [
+          "P10-W02",
+          "P10-W03",
+          "P10-W04"
+        ],
+        "P11-W02": [
+          "P11-W01",
+          "P07-W01",
+          "P05-W05"
+        ],
+        "P15-W01": [
+          "P12-W06"
+        ]
+      },
+      "historical_blocker_not_assumed_current": "Stored inert metadata/native grants and one rendered product form are verified. Complete private map-popup, route-panel, search, export and independent-client projections are not mounted behind the current Java principal. In particular private discovery/overlay composition is unfinished; isolated forms cannot stand in for every original representation."
+    }
+  ],
+  "remaining_count": 36,
+  "original_passes_added": 0,
+  "production_ready": false
+}

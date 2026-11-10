@@ -3,6 +3,7 @@ import copy
 import importlib.util
 from pathlib import Path
 import unittest
+import tempfile
 
 spec = importlib.util.spec_from_file_location('browser_inventory', Path(__file__).resolve().parents[2]/'scripts/testing/browser_inventory.py')
 inventory = importlib.util.module_from_spec(spec)
@@ -17,6 +18,36 @@ def report():
 
 
 class BrowserInventory(unittest.TestCase):
+    def test_session_runner_freezes_inputs_before_the_run(self):
+        spec=importlib.util.spec_from_file_location('session_runner',Path(__file__).resolve().parents[2]/'scripts/e2e/maps_session.py')
+        runner=importlib.util.module_from_spec(spec);spec.loader.exec_module(runner)
+        with tempfile.TemporaryDirectory(prefix='maps-input-contract-') as directory:
+            root=Path(directory);source=root/'owned.ts';source.write_text('before')
+            original=runner.fingerprint([source],root)
+            self.assertFalse(runner.inputs_changed(original,root))
+            source.write_text('changed while running')
+            self.assertTrue(runner.inputs_changed(original,root))
+            source.unlink()
+            self.assertTrue(runner.inputs_changed(original,root))
+
+    def test_live_stack_fixture_bytes_are_frozen(self):
+        spec=importlib.util.spec_from_file_location('live_fixture_runner',Path(__file__).resolve().parents[2]/'scripts/e2e/maps_session.py')
+        runner=importlib.util.module_from_spec(spec);spec.loader.exec_module(runner)
+        names=['tests/fixtures/areas/repair-consent.json',*[f'tests/fixtures/local-stack/postal/{role}.json' for role in ['directory','boundaries','coverage']],'.tools/local-identity/private/java-adapter.json','.tools/local-identity/private/areas-config.json','tests/fixtures/discovery/owned.osm','.tools/local-identity/discovery/discovery.json','.tools/local-identity/discovery/candidate/manifest.json','tests/fixtures/local-stack/road-catalog-input.json','.tools/local-identity/private/routing-config.json','.tools/local-identity/routing-graph/manifest.json','.tools/local-identity/routing-fixture/inputs/directions.json','.tools/local-identity/routing-fixture/inputs/analysis-dem.json','deploy/compose.local-analyses.json',*[f'.tools/local-identity/private/terrain/{name}' for name in ['config.json','manifest.json','raster.f32']]]
+        names += ['examples/public-map-client/'+name for name in ['index.html','main.ts','style.css','style.d.ts','tsconfig.json']]
+        names += ['tests/e2e/independent-vite.config.ts','tests/fixtures/local-stack/private-overlay-procedures.json','.tools/local-identity/public-maps/snapshot/basemap.mbtiles','.tools/local-identity/public-maps/snapshot/manifest.json']
+        with tempfile.TemporaryDirectory() as raw:
+            root=Path(raw)
+            for name in names:
+                p=root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text('{}')
+            frozen=runner.fingerprint(runner.live_fixture_inputs(root),root)
+            self.assertEqual(set(frozen),set(names),'Live fixture/config bytes omitted from frozen browser inputs')
+            (root/names[1]).write_text('{"changed":true}')
+            self.assertTrue(runner.inputs_changed(frozen,root),'Changed postal fixture escaped input drift guard')
+            (root/names[-1]).unlink()
+            self.assertTrue(runner.inputs_changed(frozen,root))
+            with self.assertRaises(ValueError):runner.live_fixture_inputs(root)
+
     def test_country_routing_expectation_follows_the_runtime_configuration(self):
         spec = importlib.util.spec_from_file_location('regional_verify_scope', Path(__file__).resolve().parents[2]/'scripts/regional/verify.py')
         runner = importlib.util.module_from_spec(spec)

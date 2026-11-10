@@ -46,15 +46,23 @@ export class SessionController {
  cancelSignIn(){this.signingIn=false;void this.refresh();}
  async signInOperation(operation:'otp'|'login',body:Record<string,string>){
   const csrf=this.snapshot.session?.csrf;if(!csrf||csrf.length!==43)throw Error('Start sign-in again.');
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),CHECK_TIMEOUT_MS);
-  try{const response=await fetch(endpoint+operation,{method:'POST',credentials:'same-origin',cache:'no-store',signal:controller.signal,
-   headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify(operation==='login'?{...body,...signInDevice(typeof navigator==='undefined'?'':navigator.userAgent??'')}:body)});
+  const started=performance.now(),controller=new AbortController(),timer=setTimeout(()=>controller.abort(),CHECK_TIMEOUT_MS);
+  let payload=operation==='login'?{...body,...signInDevice(typeof navigator==='undefined'?'':navigator.userAgent??'')}:body;
+  try{for(let attempt=0;attempt<2;attempt++){const response=await fetch(endpoint+operation,{method:'POST',credentials:'same-origin',cache:'no-store',signal:controller.signal,
+   headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify(payload)});
    const value=JSON.parse(await boundedResponse(response,controller.signal,16384));
+   if(attempt===0&&operation==='login'&&payload.replace_session_id&&response.status===404&&value.code==='SESSION_CHOICE_UNAVAILABLE'){
+    // The selected session disappeared. Reuse the still-valid code to ask Java
+    // for current choices; omitting a choice cannot revoke an existing session.
+    const {replace_session_id,...withoutChoice}=payload;payload=withoutChoice;
+    console.info(JSON.stringify({operation:'sign_in',stage:'session_choice',run_id:crypto.randomUUID(),elapsed_ms:Math.max(0,Math.round(performance.now()-started)),error_kind:'stale_choice'}));
+    continue;
+   }
    if(response.status===409&&value.code==='SESSION_LIMIT'&&Array.isArray(value.sessions)&&value.sessions.length<=16)return value as {code:'SESSION_LIMIT';sessions:{id:string;device:string;os:string;browser:string}[]};
    if(!response.ok||operation==='otp'&&value.sent!==true||operation==='login'&&value.signed_in!==true)throw Error(response.status===429?'Too many attempts. Try again later.':'Sign-in could not be confirmed. Request a new code and try again.');
    if(operation==='login'){await persistSignOutIntent(false);this.signOutIntent=false;this.signingIn=false;location.assign(import.meta.env.BASE_URL);}
    return null;
-  }finally{clearTimeout(timer);}
+  }throw Error('Sign-in could not be confirmed. Try again.');}finally{clearTimeout(timer);}
  }
  private publish(next:Partial<Snapshot>){this.snapshot={...this.snapshot,...next};for(const listener of this.listeners)listener();}
  clear(message:string,reason:PrivateClearReason='authority_unavailable'){

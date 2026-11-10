@@ -63,6 +63,63 @@ func (s Store) SectionReader() inspection.Reader {
 	}
 }
 
+// PrivateSectionReader inspects current private notes under the same parent,
+// actor and child locks. It never borrows another connection inside Apply.
+func (s Store) PrivateSectionReader() inspection.Reader {
+	return func(ctx context.Context, p access.Identity, parts []string, at time.Time, after string) (metadata.Enrichment, error) {
+		if len(parts) != 2 {
+			return metadata.Enrichment{}, metadata.ErrEnrichment
+		}
+		revision, err := strconv.ParseInt(parts[1], 10, 64)
+		if err != nil || revision < 1 || strconv.FormatInt(revision, 10) != parts[1] {
+			return metadata.Enrichment{}, metadata.ErrEnrichment
+		}
+		return s.EnrichPrivateSection(ctx, p, parts[0], revision, at, after)
+	}
+}
+func (s Store) EnrichPrivateSection(ctx context.Context, p access.Identity, id string, revision int64, at time.Time, after string) (metadata.Enrichment, error) {
+	if !uuid.MatchString(id) || revision < 1 || at.IsZero() || !metadata.ValidAfter(after) {
+		return metadata.Enrichment{}, metadata.ErrEnrichment
+	}
+	var target Selection
+	out := metadata.NewEnrichment(at)
+	err := s.authority.PageWhereFor(ctx, p, id, after, metadata.EnrichmentLimit+1,
+		`r.kind='metadata' AND r.visibility='private' AND EXISTS(SELECT FROM routing.metadata_records o JOIN routing.metadata_revisions v ON (v.record_id,v.revision)=(o.id,o.current_revision) WHERE o.id=r.id AND v.section_id=$6::uuid AND v.section_revision=$7)`,
+		func(ctx context.Context, tx pgx.Tx, parent access.Resource) error {
+			if parent.Kind != "road_section" || parent.Revision != revision {
+				return access.ErrNotFound
+			}
+			var head int64
+			if err := tx.QueryRow(ctx, `SELECT current_revision FROM routing.road_sections WHERE id=$1 FOR SHARE`, id).Scan(&head); err != nil || head != revision {
+				return access.ErrNotFound
+			}
+			if err := s.checkCatalog(ctx, tx); err != nil {
+				return err
+			}
+			selected, err := loadSelection(ctx, tx, id, revision)
+			if err != nil {
+				return err
+			}
+			target, err = s.catalog.restore(selected.JSON())
+			if err != nil {
+				return err
+			}
+			if err = related(ctx, tx, p, target.RoadID(), "read"); err != nil {
+				return err
+			}
+			if target.State() != "matched" {
+				return ErrReview
+			}
+			return nil
+		}, func(ctx context.Context, tx pgx.Tx, visible []access.Resource) error {
+			return s.projectEnrichment(ctx, tx, visible, at, &out, "road_selection", func(record Selection) ([]Occurrence, error) { return s.catalog.MatchSelection(record, target) })
+		})
+	if err != nil {
+		return metadata.Enrichment{}, err
+	}
+	return out, nil
+}
+
 func (s Store) EnrichSection(ctx context.Context, p access.Identity, id string, revision int64, at time.Time, after string) (metadata.Enrichment, error) {
 	if !uuid.MatchString(id) || revision < 1 {
 		return metadata.Enrichment{}, metadata.ErrEnrichment
@@ -123,87 +180,91 @@ func (s Store) enrich(ctx context.Context, p access.Identity, spans []Span, at t
 	}
 	out := metadata.NewEnrichment(at)
 	e := s.authority.PageWhere(ctx, p, after, metadata.EnrichmentLimit+1, `r.kind='metadata' AND r.visibility='public' AND r.publication='published' AND EXISTS(SELECT FROM routing.metadata_records o JOIN routing.metadata_revisions v ON (v.record_id,v.revision)=(o.id,o.current_revision) JOIN routing.road_sections s ON s.id=v.section_id AND s.current_revision=v.section_revision JOIN routing.road_section_revisions b ON (b.section_id,b.revision)=(v.section_id,v.section_revision) WHERE o.id=r.id AND v.lifecycle='published' AND b.binding_state='matched' AND b.graph_release=$6 AND b.profile_release=$7 AND b.catalog_sha256=$8 AND EXISTS(SELECT FROM jsonb_array_elements(b.document->'bindings') z WHERE z->'edge'->>'segment_id'=ANY($9::text[])))`, []any{s.catalog.doc.Graph, s.catalog.doc.Profile, s.catalog.hash, segments}, func(ctx context.Context, tx pgx.Tx, rs []access.Resource) error {
-		ids := []string{}
-		for _, r := range rs {
-			ids = append(ids, r.ID)
-		}
-		started := time.Now()
-		rows, e := tx.Query(ctx, `SELECT v.record_id::text,v.revision,v.canonical_document,v.document_sha256,b.canonical_document,b.document_sha256,t.canonical_document,t.document_sha256 FROM routing.metadata_records o JOIN routing.metadata_revisions v ON (v.record_id,v.revision)=(o.id,o.current_revision) JOIN routing.road_sections s ON s.id=v.section_id AND s.current_revision=v.section_revision JOIN routing.road_section_revisions b ON (b.section_id,b.revision)=(v.section_id,v.section_revision) LEFT JOIN routing.metadata_template_revisions t ON (t.template_id,t.revision)=(v.template_id,v.template_revision) WHERE o.id=ANY($1::uuid[]) AND b.binding_state='matched' ORDER BY o.id FOR SHARE OF s`, ids)
-		if e != nil {
-			return templateFailure(ctx, httpapi.RoutingTemplateRead, started, e)
-		}
-		defer rows.Close()
-		scanned := ""
-		for rows.Next() {
-			var id, dh, bh string
-			var rev int64
-			var raw, binding []byte
-			var tmpl []byte
-			var templateHash *string
-			if e := rows.Scan(&id, &rev, &raw, &dh, &binding, &bh, &tmpl, &templateHash); e != nil {
-				return templateFailure(ctx, httpapi.RoutingTemplateRead, started, e)
-			}
-			if digest(raw) != dh || digest(binding) != bh {
-				return templateFailure(ctx, httpapi.RoutingTemplateIntegrity, started, access.ErrUnavailable)
-			}
-			d, e := metadata.DecodeRecord(bytes.NewReader(raw))
-			if e != nil {
-				return access.ErrUnavailable
-			}
-			sel, e := s.catalog.restore(binding)
-			if e != nil {
-				return access.ErrUnavailable
-			}
-			occ, e := match(sel)
-			if e != nil {
-				return e
-			}
-			if !d.Effective(at) || len(occ) == 0 {
-				scanned = id
-				continue
-			}
-			matches := []metadata.Match{}
-			unique := map[string]bool{}
-			for _, m := range occ {
-				v := metadata.Match{Kind: kind, Sequence: m.Sequence, EdgeID: m.EdgeID, From: m.From, To: m.To}
-				key, _ := json.Marshal(v)
-				if !unique[string(key)] {
-					matches = append(matches, v)
-					unique[string(key)] = true
-				}
-			}
-			projection := metadata.Projection{ID: id, Revision: rev, DocumentJSON: string(raw), Matches: matches}
-			if templateHash != nil {
-				t, e := decodeRoadTemplate(ctx, tmpl, *templateHash)
-				if e != nil {
-					return e
-				}
-				projection.TemplateJSON = string(t.JSON())
-			}
-			if !out.Append(projection) {
-				if scanned == "" {
-					return metadata.ErrEnrichmentComplex
-				}
-				out.Truncated = true
-				out.NextAfter = scanned
-				return nil
-			}
-			scanned = id
-		}
-		if rows.Err() != nil {
-			return templateFailure(ctx, httpapi.RoutingTemplateRead, started, rows.Err())
-		}
-		if len(rs) == metadata.EnrichmentLimit+1 {
-			if scanned == "" {
-				scanned = rs[len(rs)-1].ID
-			}
-			out.Truncated = true
-			out.NextAfter = scanned
-		}
-		return nil
+		return s.projectEnrichment(ctx, tx, rs, at, &out, kind, match)
 	})
 	if e != nil {
 		return metadata.Enrichment{}, e
 	}
 	return out, nil
+}
+
+func (s Store) projectEnrichment(ctx context.Context, tx pgx.Tx, rs []access.Resource, at time.Time, out *metadata.Enrichment, kind string, match func(Selection) ([]Occurrence, error)) error {
+	ids := []string{}
+	for _, r := range rs {
+		ids = append(ids, r.ID)
+	}
+	started := time.Now()
+	rows, e := tx.Query(ctx, `SELECT v.record_id::text,v.revision,v.canonical_document,v.document_sha256,b.canonical_document,b.document_sha256,t.canonical_document,t.document_sha256 FROM routing.metadata_records o JOIN routing.metadata_revisions v ON (v.record_id,v.revision)=(o.id,o.current_revision) JOIN routing.road_sections s ON s.id=v.section_id AND s.current_revision=v.section_revision JOIN routing.road_section_revisions b ON (b.section_id,b.revision)=(v.section_id,v.section_revision) LEFT JOIN routing.metadata_template_revisions t ON (t.template_id,t.revision)=(v.template_id,v.template_revision) WHERE o.id=ANY($1::uuid[]) AND b.binding_state='matched' ORDER BY o.id FOR SHARE OF s`, ids)
+	if e != nil {
+		return templateFailure(ctx, httpapi.RoutingTemplateRead, started, e)
+	}
+	defer rows.Close()
+	scanned := ""
+	for rows.Next() {
+		var id, dh, bh string
+		var rev int64
+		var raw, binding []byte
+		var tmpl []byte
+		var templateHash *string
+		if e := rows.Scan(&id, &rev, &raw, &dh, &binding, &bh, &tmpl, &templateHash); e != nil {
+			return templateFailure(ctx, httpapi.RoutingTemplateRead, started, e)
+		}
+		if digest(raw) != dh || digest(binding) != bh {
+			return templateFailure(ctx, httpapi.RoutingTemplateIntegrity, started, access.ErrUnavailable)
+		}
+		d, e := metadata.DecodeRecord(bytes.NewReader(raw))
+		if e != nil {
+			return access.ErrUnavailable
+		}
+		sel, e := s.catalog.restore(binding)
+		if e != nil {
+			return access.ErrUnavailable
+		}
+		occ, e := match(sel)
+		if e != nil {
+			return e
+		}
+		if !d.Effective(at) || len(occ) == 0 {
+			scanned = id
+			continue
+		}
+		matches := []metadata.Match{}
+		unique := map[string]bool{}
+		for _, m := range occ {
+			v := metadata.Match{Kind: kind, Sequence: m.Sequence, EdgeID: m.EdgeID, From: m.From, To: m.To}
+			key, _ := json.Marshal(v)
+			if !unique[string(key)] {
+				matches = append(matches, v)
+				unique[string(key)] = true
+			}
+		}
+		projection := metadata.Projection{ID: id, Revision: rev, DocumentJSON: string(raw), Matches: matches}
+		if templateHash != nil {
+			t, e := decodeRoadTemplate(ctx, tmpl, *templateHash)
+			if e != nil {
+				return e
+			}
+			projection.TemplateJSON = string(t.JSON())
+		}
+		if !out.Append(projection) {
+			if scanned == "" {
+				return metadata.ErrEnrichmentComplex
+			}
+			out.Truncated = true
+			out.NextAfter = scanned
+			return nil
+		}
+		scanned = id
+	}
+	if rows.Err() != nil {
+		return templateFailure(ctx, httpapi.RoutingTemplateRead, started, rows.Err())
+	}
+	if len(rs) == metadata.EnrichmentLimit+1 {
+		if scanned == "" {
+			scanned = rs[len(rs)-1].ID
+		}
+		out.Truncated = true
+		out.NextAfter = scanned
+	}
+	return nil
 }

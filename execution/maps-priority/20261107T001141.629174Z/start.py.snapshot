@@ -1,0 +1,51 @@
+from pathlib import Path
+import os,re,select,signal,subprocess,sys,time
+
+root=Path(__file__).resolve().parent
+port=int((root/'port').read_text())
+if (root/'tunnel-origin').exists():
+    raise SystemExit('A preview was already started.')
+binary='/Users/parthureddy/Documents/MapsService.nosync/.tools/cloudflared/2026.10.4/cloudflared'
+def stop(_sig,_frame):raise KeyboardInterrupt
+signal.signal(signal.SIGTERM,stop)
+tunnel=subprocess.Popen([binary,'tunnel','--no-autoupdate','--protocol','http2','--url',f'http://127.0.0.1:{port}'],
+    stdout=subprocess.PIPE,stderr=subprocess.STDOUT,bufsize=0)
+try:
+    buf=b''
+    deadline=time.monotonic()+120
+    published=False
+    origin=None
+    cause='connector_not_ready'
+    while tunnel.poll() is None and time.monotonic()<deadline and not (root/'stop').exists():
+        readable,_,_=select.select([tunnel.stdout],[],[],1)
+        if readable:
+            chunk=tunnel.stdout.read(8192)
+            if not chunk:break
+            buf=(buf+chunk)[-65536:]
+            low=buf.lower()
+            for needle,label in ((b'i/o timeout','network_timeout'),(b'connection refused','connection_refused'),(b'x509:','certificate_refused'),(b'failed to request quick tunnel','allocation_failed')):
+                if needle in low:cause=label
+            if not published:
+                match=re.search(rb'https://[a-z0-9-]+\.trycloudflare\.com',buf)
+                if match and b'Registered tunnel connection' in buf:
+                    origin=match[0].decode()
+                    fd=os.open(root/'tunnel-origin',os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)
+                    with os.fdopen(fd,'w') as f:f.write(origin)
+                    published=True
+                    deadline=time.monotonic()+2700
+                    print('Preview URL:',origin,flush=True)
+                    print('Leave this Terminal running. Use the preview in Codex when it opens.',flush=True)
+                    print('Automatic stop in 45 minutes. Press Ctrl+C to stop earlier.',flush=True)
+    if not published:print('Preview startup failed. cause='+cause,flush=True)
+except KeyboardInterrupt:
+    pass
+finally:
+    (root/'active-origin').unlink(missing_ok=True)
+    if tunnel.poll() is None:
+        tunnel.terminate()
+        try:tunnel.wait(timeout=8)
+        except subprocess.TimeoutExpired:tunnel.kill();tunnel.wait(timeout=3)
+    marker=root/'tunnel-origin'
+    if published and marker.exists() and marker.read_text().strip()==origin:
+        marker.unlink()
+    print('Preview stopped.',flush=True)
