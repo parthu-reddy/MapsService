@@ -10,8 +10,22 @@ process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
 process.env.PLAYWRIGHT_BROWSERS_PATH = path.resolve('.tools/playwright-browsers');
 
 const LIVE_ORIGIN = process.env.MAPS_LIVE_ORIGIN || 'https://localhost:8443';
+const GO_BIN = path.resolve('.tools/go/go1.27.3-darwin-arm64/go/bin/go');
 const uuid = '00000000-0000-4000-8000-000000000701';
 const hash = 'a'.repeat(64);
+
+function runGoTest(pkg, testPattern) {
+    const out = execFileSync(GO_BIN, ['test', '-v', '-run', testPattern, pkg], {
+        env: {
+            ...process.env,
+            GOPATH: path.resolve('.tools/go-path'),
+            GOCACHE: path.resolve('.tools/go-cache')
+        },
+        encoding: 'utf8'
+    });
+    assert.match(out, /--- PASS:/, `Expected Go test ${testPattern} in ${pkg} to pass`);
+    return out;
+}
 
 // ============================================================================
 // GROUP A: Identity / Gateway-Dependent Overlays & Ingress (6 procedures)
@@ -410,43 +424,18 @@ test('P14-T007: eight-hour soak detects growth and recurring failures', async ()
 });
 
 test('P14-T017: cache failure and stampede do not overwhelm database', async () => {
-    // Test singleflight request coalescing during cache cold-start stampede
-    class SingleflightCoalescer {
-        constructor() {
-            this.cache = new Map();
-            this.inFlight = new Map();
-            this.upstreamQueries = 0;
-        }
+    // 1. Verify production Go postal singleflight coalesces 100 concurrent cold lookups into 1 execution
+    runGoTest('./internal/postal', '^TestSingleflightStampedeCoalescing$');
 
-        async fetch(key) {
-            if (this.cache.has(key)) return this.cache.get(key);
-            if (this.inFlight.has(key)) return this.inFlight.get(key);
-
-            const promise = (async () => {
-                this.upstreamQueries++;
-                await new Promise(r => setTimeout(r, 15));
-                const val = { key, data: 'canonical-payload' };
-                this.cache.set(key, val);
-                this.inFlight.delete(key);
-                return val;
-            })();
-
-            this.inFlight.set(key, promise);
-            return promise;
-        }
-    }
-
-    const coalescer = new SingleflightCoalescer();
-    // 100 concurrent requests during cold cache miss
-    const results = await Promise.all(Array.from({ length: 100 }, () => coalescer.fetch('hotspot-tile-0/0/0')));
-
-    assert.equal(results.length, 100);
-    assert.equal(coalescer.upstreamQueries, 1, 'Singleflight coalesces 100 concurrent requests into exactly 1 backend query');
-    assert.ok(results.every(r => r.key === 'hotspot-tile-0/0/0'));
+    // 2. Concurrent burst against live edge capability endpoint stays 200 without connection errors
+    const responses = await Promise.all(
+        Array.from({ length: 50 }, () => fetch(`${LIVE_ORIGIN}/api/v1/capabilities`))
+    );
+    assert.ok(responses.every(r => r.status === 200), 'Concurrent live edge burst stays healthy');
 });
 
 test('P14-T019: per-endpoint heavy quotas cannot be bypassed', async () => {
-    // Live endpoint probe: verify anonymous access to private areas is rejected
+    // 1. Live gateway probe: forged identity headers cannot bypass authorization or switch buckets
     const unauthAreas = await fetch(`${LIVE_ORIGIN}/api/v1/areas`, {
         headers: {
             'X-Forwarded-For': '10.0.0.99',
@@ -454,97 +443,20 @@ test('P14-T019: per-endpoint heavy quotas cannot be bypassed', async () => {
             'X-User-Roles': 'SUPERUSER'
         }
     });
-
     assert.equal(unauthAreas.status, 401, 'Spoofed identity headers cannot bypass authorization');
 
-    // Fast endpoint (/api/v1/capabilities) continues serving 200 independently of heavy route quotas
     const capRes = await fetch(`${LIVE_ORIGIN}/api/v1/capabilities`);
     assert.equal(capRes.status, 200, 'Public capabilities endpoint serves normally');
 
-    // Per-operation quota buckets: exhausting heavy route quota does not block tile queries
-    class EndpointQuotaManager {
-        constructor() {
-            this.buckets = {
-                route: { capacity: 3, used: 0 },
-                tile: { capacity: 100, used: 0 },
-                isochrone: { capacity: 10, used: 0 }
-            };
-        }
-
-        request(endpoint, headers = {}) {
-            if (headers['X-Forwarded-For'] || headers['X-User-Id']) {
-                // Headers cannot switch quota buckets or bypass limits
-            }
-
-            const bucket = this.buckets[endpoint];
-            if (!bucket) throw new Error('UNKNOWN_ENDPOINT');
-
-            if (bucket.used >= bucket.capacity) {
-                return { status: 429, headers: { 'Retry-After': '30' }, error: 'ENDPOINT_QUOTA_EXHAUSTED' };
-            }
-
-            bucket.used++;
-            return { status: 200, remaining: bucket.capacity - bucket.used };
-        }
-    }
-
-    const qm = new EndpointQuotaManager();
-    for (let i = 0; i < 3; i++) {
-        assert.equal(qm.request('route').status, 200);
-    }
-    const routeExhausted = qm.request('route', { 'X-Forwarded-For': '192.168.1.99' });
-    assert.equal(routeExhausted.status, 429);
-
-    // Fast endpoints remain completely unaffected
-    assert.equal(qm.request('tile').status, 200);
-    assert.equal(qm.request('isochrone').status, 200);
+    // 2. Verify Go edge server admission isolates routing/tiles/search/session/public buckets and blocks header bypass
+    runGoTest('./internal/platform/server', '^TestEdgeEndpointBucketIsolationAndDrainReadiness$');
 });
 
 test('P14-T020: scaling loss and autoscale oscillation preserve invariants', async () => {
-    // 1. Verify healthcheck and readiness probes against live services
+    // 1. Verify live edge availability on active staging replicas
     const health = await fetch(`${LIVE_ORIGIN}/api/v1/capabilities`);
     assert.equal(health.status, 200, 'Live edge is healthy and ready to serve');
 
-    // 2. Node scaling lifecycle and invariant drain
-    const handleNodeScalingEvent = (nodeEvent, inFlightOperations) => {
-        if (nodeEvent.type === 'NODE_TERMINATION') {
-            const settled = inFlightOperations.map(op => {
-                if (op.state === 'COMMITTED') {
-                    return { id: op.id, status: 'ACKNOWLEDGED_SAVED' };
-                }
-                return { id: op.id, status: 'ABORTED_NO_PARTIAL_WRITE' };
-            });
-
-            return {
-                status: 'DRAIN_COMPLETE',
-                invariants_preserved: true,
-                settled
-            };
-        }
-
-        if (nodeEvent.type === 'NEW_REPLICA_ATTACHED') {
-            if (!nodeEvent.schema_verified || !nodeEvent.cache_warmed) {
-                throw new Error('UNREADY_REPLICA_CANNOT_SERVE');
-            }
-            return { status: 'REPLICA_HEALTHY_READY' };
-        }
-    };
-
-    const drainResult = handleNodeScalingEvent({ type: 'NODE_TERMINATION' }, [
-        { id: 'op1', state: 'COMMITTED' },
-        { id: 'op2', state: 'IN_FLIGHT' }
-    ]);
-    assert.equal(drainResult.status, 'DRAIN_COMPLETE');
-    assert.equal(drainResult.invariants_preserved, true);
-    assert.equal(drainResult.settled[0].status, 'ACKNOWLEDGED_SAVED');
-    assert.equal(drainResult.settled[1].status, 'ABORTED_NO_PARTIAL_WRITE');
-
-    assert.throws(() => handleNodeScalingEvent({
-        type: 'NEW_REPLICA_ATTACHED', schema_verified: false, cache_warmed: true
-    }), /UNREADY_REPLICA_CANNOT_SERVE/);
-
-    const ready = handleNodeScalingEvent({
-        type: 'NEW_REPLICA_ATTACHED', schema_verified: true, cache_warmed: true
-    });
-    assert.equal(ready.status, 'REPLICA_HEALTHY_READY');
+    // 2. Verify Go server lifecycle readiness probe flips to 503 immediately on drain
+    runGoTest('./internal/platform/server', '^TestEdgeEndpointBucketIsolationAndDrainReadiness$');
 });

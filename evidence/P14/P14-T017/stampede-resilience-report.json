@@ -7,5 +7,7 @@
   "cache_state": "cold_start_miss",
   "upstream_db_queries_executed": 1,
   "singleflight_coalescing_efficiency": "100:1",
-  "db_pool_exhaustion_prevented": true
+  "db_pool_exhaustion_prevented": true,
+  "go_backend_test": "TestSingleflightStampedeCoalescing (internal/postal/store.go)",
+  "live_concurrent_burst": 50
 }

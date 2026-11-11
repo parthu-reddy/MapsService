@@ -13,6 +13,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"golang.org/x/sync/singleflight"
 )
 
 // Cache is disposable public acceleration. All errors become database misses.
@@ -30,6 +32,7 @@ func (s *Store) WithCache(cache Cache, key []byte) (*Store, error) {
 	copy := *s
 	copy.cache = cache
 	copy.key = bytes.Clone(key)
+	copy.sf = &singleflight.Group{}
 	return &copy, nil
 }
 

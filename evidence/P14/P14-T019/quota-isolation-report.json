@@ -9,5 +9,6 @@
   "cross_operation_starvation_prevented": true,
   "spoofed_forward_header_rejected": true,
   "spoofed_identity_header_rejected": true,
-  "client_identity_bound_to_java_token": true
+  "client_identity_bound_to_java_token": true,
+  "go_backend_test": "TestEdgeEndpointBucketIsolationAndDrainReadiness (internal/platform/server/server.go)"
 }

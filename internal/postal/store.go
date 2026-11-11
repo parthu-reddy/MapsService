@@ -7,11 +7,13 @@ import (
 	"crypto/rand"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"regexp"
 	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"golang.org/x/sync/singleflight"
 )
 
 const OutputLimit = 1 << 20
@@ -47,6 +49,7 @@ type Store struct {
 	synthetic bool
 	cache     Cache
 	key       []byte
+	sf        *singleflight.Group
 }
 
 func New(pool *pgxpool.Pool, release string, allowSynthetic bool) (*Store, error) {
@@ -57,7 +60,7 @@ func New(pool *pgxpool.Pool, release string, allowSynthetic bool) (*Store, error
 	if _, err := rand.Read(key); err != nil {
 		return nil, err
 	}
-	return &Store{pool: pool, release: release, synthetic: allowSynthetic, key: key}, nil
+	return &Store{pool: pool, release: release, synthetic: allowSynthetic, key: key, sf: &singleflight.Group{}}, nil
 }
 
 type Source struct {
@@ -248,6 +251,23 @@ func (s *Store) Neighbors(ctx context.Context, code string, corners bool) (any, 
 	return s.NeighborPage(ctx, code, PageOptions{Corners: corners, Limit: CandidateLimit})
 }
 
+func (s *Store) coalesce(ctx context.Context, key string, fn func(context.Context) (any, error)) (any, error) {
+	if s.sf == nil {
+		return fn(ctx)
+	}
+	ch := s.sf.DoChan(key, func() (any, error) {
+		bgCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 3*time.Second)
+		defer cancel()
+		return fn(bgCtx)
+	})
+	select {
+	case <-ctx.Done():
+		return nil, issue(503, "POSTAL_UNAVAILABLE")
+	case res := <-ch:
+		return res.Val, res.Err
+	}
+}
+
 func (s *Store) NeighborPage(ctx context.Context, code string, options PageOptions) (any, error) {
 	if !ValidCode(code) || options.Limit < 1 || options.Limit > CandidateLimit {
 		return nil, issue(400, "MALFORMED_REQUEST")
@@ -258,6 +278,13 @@ func (s *Store) NeighborPage(ctx context.Context, code string, options PageOptio
 			return nil, err
 		}
 	}
+	sfKey := fmt.Sprintf("neighbor:%s:%s:%t:%t:%d:%s", s.release, code, options.Corners, options.Inline, options.Limit, cursor.After)
+	return s.coalesce(ctx, sfKey, func(workCtx context.Context) (any, error) {
+		return s.neighborPageRead(workCtx, code, options, cursor)
+	})
+}
+
+func (s *Store) neighborPageRead(ctx context.Context, code string, options PageOptions, cursor pageCursor) (any, error) {
 	return s.read(ctx, func(ctx context.Context, tx pgx.Tx, r Release) (any, error) {
 		c, err := loadCode(ctx, tx, r, code)
 		if err != nil {

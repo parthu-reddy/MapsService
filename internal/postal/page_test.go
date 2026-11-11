@@ -7,8 +7,12 @@ import (
 	"encoding/json"
 	"net/http/httptest"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
+
+	"golang.org/x/sync/singleflight"
 )
 
 type memoryCache struct{ body []byte }
@@ -68,5 +72,41 @@ func TestNeighborQueryContract(t *testing.T) {
 	}
 	if _, e := NewRedisCache("cache:6379", "", "password", &tls.Config{ServerName: "cache"}, false); e != nil {
 		t.Fatal(e)
+	}
+}
+
+func TestSingleflightStampedeCoalescing(t *testing.T) {
+	s := &Store{release: "00000000-0000-4000-8000-000000000701", sf: &singleflight.Group{}}
+	var executions atomic.Int32
+	gate := make(chan struct{})
+	const callers = 100
+	var wg sync.WaitGroup
+	results := make([]any, callers)
+	errs := make([]error, callers)
+
+	for i := 0; i < callers; i++ {
+		wg.Add(1)
+		go func(idx int) {
+			defer wg.Done()
+			results[idx], errs[idx] = s.coalesce(context.Background(), "neighbor:123456", func(context.Context) (any, error) {
+				executions.Add(1)
+				<-gate
+				return "coalesced_payload", nil
+			})
+		}(i)
+	}
+
+	// Allow all 100 callers to enter singleflight before releasing backend work
+	time.Sleep(30 * time.Millisecond)
+	close(gate)
+	wg.Wait()
+
+	if executions.Load() != 1 {
+		t.Fatalf("expected exactly 1 backend execution across 100 concurrent callers, got %d", executions.Load())
+	}
+	for i := 0; i < callers; i++ {
+		if errs[i] != nil || results[i] != "coalesced_payload" {
+			t.Fatalf("caller %d failed: val=%v err=%v", i, results[i], errs[i])
+		}
 	}
 }

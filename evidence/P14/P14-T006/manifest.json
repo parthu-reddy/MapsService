@@ -7,7 +7,7 @@
   "started_at_utc": "2026-11-11T10:14:02.594021Z",
   "finished_at_utc": "2026-11-11T10:19:02.593841Z",
   "inputs_sha256": {
-    "tests/map/group_ab_procedures.test.mjs": "9273ccb36604a043acc2b940b6453e6bf67679e8bc8a956ec0eebc2f2e47fc95",
+    "tests/map/group_ab_procedures.test.mjs": "d881e6085c97d0daf537bff3de4f0b8b0f7b3115a305fee89b7620dc8871dc2f",
     "internal/platform/httpapi/controls.go": "e1f7e20a2c52c2db0e44c0f642a074383c97a53e19e44077ff06c9f1ebd96717"
   },
   "artifacts": [

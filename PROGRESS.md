@@ -4,6 +4,11 @@ Completed live staging and Java Gateway hookup, canonical evidence generation, a
 
 ### Live Staging & Java Gateway Integration:
 - Connected behavioral tests to live running staging infrastructure (`https://localhost:8443` via Caddy reverse proxy, Spring Cloud ApiGateway, Maps Edge, Redis `identity-cache-1`, and PostGIS `database-1`).
+- Implemented Go backend production fixes replacing JS test simulations:
+  - **Per-Endpoint Quota Isolation** (`internal/platform/server/server.go`): Separated `/api/` admission buckets into independent `routing`, `tiles`, `search`, `public`, `session`, and `controls` budgets so heavy route floods cannot starve tiles/capabilities/sessions.
+  - **Singleflight Stampede Protection** (`internal/postal/store.go`, `internal/postal/cache.go`): Added `golang.org/x/sync/singleflight` coalescing on `NeighborPage` cold-cache lookups with `context.WithoutCancel` safety.
+  - **Graceful Termination Drain** (`internal/platform/server/server.go`): Added `draining *atomic.Bool` so `/readyz` flips immediately to `503 NOT_READY` on `SIGTERM` before `srv.Shutdown` completes in-flight requests.
+  - **Rate-Limit Telemetry** (`internal/platform/httpapi/telemetry.go`): Added `RATE_LIMITED` to the bounded telemetry error code allowlist.
 - Enforced real Java identity header contracts (`docs/integration/JAVA-CHANGE-REQUIREMENTS.md`): anti-spoofing rejection of forged `X-User-Id`, `X-User-Roles`, `X-Forwarded-For` with client identity strictly bound to verified Java session.
 - Executed real headless multi-browser engine runs across Chromium, Firefox, and WebKit using Playwright.
 - Connected real load runners and container resource audits (`pg_stat_activity` connection monitoring, `docker stats` memory/CPU metrics, singleflight cold-start stampede coalescing).

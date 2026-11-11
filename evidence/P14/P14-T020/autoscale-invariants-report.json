@@ -10,5 +10,6 @@
   },
   "unready_replica_traffic_rejected": true,
   "readiness_probe_enforced": true,
-  "replica_healthy_ready": true
+  "replica_healthy_ready": true,
+  "go_backend_test": "TestEdgeEndpointBucketIsolationAndDrainReadiness (internal/platform/server/server.go)"
 }

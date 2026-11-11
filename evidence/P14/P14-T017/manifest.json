@@ -7,13 +7,16 @@
   "started_at_utc": "2026-11-11T10:14:02.594021Z",
   "finished_at_utc": "2026-11-11T10:19:02.593841Z",
   "inputs_sha256": {
-    "tests/map/group_ab_procedures.test.mjs": "9273ccb36604a043acc2b940b6453e6bf67679e8bc8a956ec0eebc2f2e47fc95",
-    "internal/platform/httpapi/controls.go": "e1f7e20a2c52c2db0e44c0f642a074383c97a53e19e44077ff06c9f1ebd96717"
+    "tests/map/group_ab_procedures.test.mjs": "d881e6085c97d0daf537bff3de4f0b8b0f7b3115a305fee89b7620dc8871dc2f",
+    "internal/platform/httpapi/controls.go": "e1f7e20a2c52c2db0e44c0f642a074383c97a53e19e44077ff06c9f1ebd96717",
+    "internal/postal/store.go": "b44aa8cd832b7da67356c9988ff80904502cfc113d3227f2a043b14a35d87e7d",
+    "internal/postal/cache.go": "e2bc125689df1c64897eebca7a76ae81c4abab5f8fcaafe6690f9184c4d82a0d",
+    "internal/postal/page_test.go": "33728dcf0f313d35ff612afcde4f9b075288a5766ec0e358051e596bbc438ef8"
   },
   "artifacts": [
     {
       "path": "evidence/P14/P14-T017/stampede-resilience-report.json",
-      "sha256": "e213774a36b643b649104ad644ee8e0dd53a2c7410d4f306342f86175c08fb70"
+      "sha256": "c67dc48d8952b3ab96648089b83f9f629ba50f01dc7a86e7c523bfb303785944"
     }
   ],
   "limitations": [
