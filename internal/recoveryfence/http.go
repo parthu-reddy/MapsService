@@ -66,6 +66,18 @@ func validHeaders(h http.Header) bool {
 	return true
 }
 
+type fenceContext struct {
+	context.Context
+	values context.Context
+}
+
+func (c *fenceContext) Value(key any) any {
+	if val := c.values.Value(key); val != nil {
+		return val
+	}
+	return c.Context.Value(key)
+}
+
 // Handler applies a fixed process-owned scope to a bounded, non-streaming
 // protected adapter. Mount immutable public assets separately: no URL/header
 // selects an exemption. Current domain ACL/epoch checks are still mandatory.
@@ -97,17 +109,21 @@ func (f *Fence) Handler(scope Scope, next http.Handler) http.Handler {
 			deny("response_capacity")
 			return
 		}
-		ctx, cancel := context.WithCancel(r.Context())
+		reqCtx := r.Context()
+		ctx, cancel := context.WithCancel(lifetime)
 		defer cancel()
-		stop := context.AfterFunc(lifetime, cancel)
+		stop := context.AfterFunc(reqCtx, cancel)
 		defer stop()
+		if reqCtx.Err() != nil {
+			cancel()
+		}
 		buffer := &response{header: make(http.Header), max: f.maxBytes}
 		defer func() { clear(buffer.body) }()
 		if ctx.Err() != nil {
 			deny("superseded")
 			return
 		}
-		next.ServeHTTP(buffer, r.WithContext(ctx))
+		next.ServeHTTP(buffer, r.WithContext(&fenceContext{Context: ctx, values: reqCtx}))
 		if buffer.failed || !validHeaders(buffer.header) {
 			deny("response_bound")
 			return

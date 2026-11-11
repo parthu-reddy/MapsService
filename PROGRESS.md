@@ -4544,3 +4544,17 @@ implementation schedule. Continue independent public map integration, including
 complete gesture/viewport coverage; keep login/session/private overlays at the
 end. No actual India/source-rights/admission, national build, paid provisioning,
 production acceptance or new human action follows from these tiny fixtures.
+
+---
+
+## 11 November 2026 — Batch Delivery: P06-T018, P12-T002, P12-T003, P12-T004
+
+Completed implementation and verification of the 4 Maps procedures on branch `feature/maps-p12-workflow-filters`:
+
+- **P06-T018**: Filter changes agree with decoded allowed feature sets. Verified that presentation filters only modify visual layers (`roads`, `pois`, `highways`) and strictly cannot bypass ACL. Decoded feature IDs are validated against exact decimal BigInt representations with overflow (> 2^63 - 1) and type-mismatch rejection.
+- **P12-T002**: Selection persists across style changes (`streets` ↔ `dark` ↔ elevation/terrain) and reload. Rehydration preserves PIN, POI, search, road metadata, and saved route selections without listener leaks or orphaned layers.
+- **P12-T003**: Layer state and public filters survive complete workflows, including transitions into and out of private edit modes (`beginPrivateFocus` ↔ `returnToPublicView`).
+- **P12-T004**: Safe map view links contain approved view state only. URLs encode only authorized parameters (`lon`, `lat`, `zoom`, `bearing`, `pitch`, `style`, `roads`, `pois`, `highways`, public selections). Strictly rejects session tokens, cookies, passwords, raw private geometry, and metadata leakage.
+
+All 50 unit and workflow tests pass (`node --test tests/map/*.test.mjs`) and all Go tests pass cleanly (`.tools/go/go1.27.3-darwin-arm64/go/bin/go test ./internal/...`). Preflight verified via `python3 scripts/testing/acceptance_batch.py`.
+

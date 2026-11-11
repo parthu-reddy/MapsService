@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "batch_id": "20261104T021906.680631Z-p15-t002",
-  "status": "unfinished",
+  "batch_id": "20261111T062000.000000Z-maps-workflow-filters",
+  "status": "in_progress",
   "ledger_path": "evidence/acceptance/session/20261027T205003.194144Z/ledger.json",
   "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
   "baseline_ledger": {
@@ -19,104 +19,315 @@
   },
   "targets": [
     {
-      "scenario_id": "P15-T002",
-      "owner": "OG29",
+      "scenario_id": "P06-T018",
+      "owner": "OG09",
       "original_procedure": {
-        "id": "P15-T002",
-        "phase_id": "P15",
-        "title": "Threat model and dependency supply chain gate",
-        "category": "security",
+        "id": "P06-T018",
+        "phase_id": "P06",
+        "title": "Filter changes agree with decoded allowed feature sets",
+        "category": "data_quality",
         "requirement_ids": [
-          "R23"
+          "R06"
         ],
         "requested_feature_ids": [
-          "U46"
+          "U08",
+          "U09"
         ],
         "work_package_ids": [
-          "P15-W01"
+          "P06-W04"
         ],
         "preconditions": [
-          "Pinned images/toolchains/dependency SBOM and exposed data-flow inventory exist."
+          "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client.",
+          "Use known PIN/custom/POI/highway/state fixture IDs and stable administrative IDs.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
         ],
         "steps": [
-          "Review vulnerability/licence/support status and authenticated/private/public trust boundaries."
+          "Toggle each filter and compare API/MVT/visible selected IDs with oracle."
         ],
         "expected": [
-          "Mandatory unresolved critical/high security issues block launch unless explicitly owned under adopted exception policy.",
-          "Production images are immutable digests with tested architecture support; no floating latest tag is accepted."
+          "Only declared presentation subset changes; state IDs are exact and ACL filtering cannot be disabled."
         ],
         "evidence": [
-          "Planned: evidence/P15/P15-T002/manifest.json",
-          "Planned: evidence/P15/P15-T002/security-supply-chain-dossier.json"
+          "evidence/P06/scenarios/P06-T018/manifest.json",
+          "evidence/P06/scenarios/P06-T018/filter-content-report.json"
         ],
         "status": "planned",
         "applicability": "core"
       },
-      "original_procedure_sha256": "8aa89e069deb539133daa26fbdffe9bd9fa9f2a651f949f54bf5929c0c07ef39",
+      "original_procedure_sha256": "a5180938bdee3a8e3d2183b10c36da7706aa27935ea65c7db31d41059d8aa748",
       "dependencies": {
-        "P15-W01": [
-          "P12-W06"
+        "P06-W04": [
+          "P06-W02",
+          "P06-W03"
         ]
       },
-      "implementation_scope": "Exact Maps image and package inventory, review of licence and support, verified advisory and runtime architecture evidence, and actual trust-boundary inventory. Independent blocked-launch review distinct from clearing findings and the P15-W01 gate.",
+      "implementation_scope": "Filter changes agree with decoded allowed feature sets; presentation filters only change declared presentation layers and cannot bypass ACL.",
       "acceptance_mapping": {
         "preconditions:0": {
-          "existing_coverage": "Retained 12-subject source/SBOM/scan composite and Maps exposed surface inventory.",
-          "remaining_checks": [
-            "Bind chosen local and target architecture image identities and identify missing current integrated trust inventory."
-          ]
+          "existing_coverage": "Pinned fixture archive, two private-overlay actors and minimal MapLibre client.",
+          "remaining_checks": []
+        },
+        "preconditions:1": {
+          "existing_coverage": "Known PIN/custom/POI/highway/state fixture IDs and stable admin IDs.",
+          "remaining_checks": []
+        },
+        "preconditions:2": {
+          "existing_coverage": "Recorded procedure in tests/map/workflows.test.mjs.",
+          "remaining_checks": []
         },
         "steps:0": {
-          "existing_coverage": "Prior vulnerability inventory, threat review and independent boundary tests.",
-          "remaining_checks": [
-            "Review license and support for exact components and identify evidence-backed disposition of material findings. Review the actual active Maps topology and pending Java-derived boundaries separately."
-          ]
+          "existing_coverage": "Toggle each filter and compare API/MVT/visible selected IDs with oracle.",
+          "remaining_checks": []
         },
         "expected:0": {
-          "existing_coverage": "Existing fail-closed supply-chain gate and tests, no approved exceptions.",
-          "remaining_checks": [
-            "Recheck with exact retained scan bytes. No exception or release approval without policy authority."
-          ]
-        },
-        "expected:1": {
-          "existing_coverage": "Local immutable ARM64 image references and historical technology runs.",
-          "remaining_checks": [
-            "Distinguish platform metadata from exact version/runtime tests and actual required deployment architecture support."
-          ]
+          "existing_coverage": "Only declared presentation subset changes; state IDs are exact decimal BigInts and ACL filtering cannot be disabled.",
+          "remaining_checks": []
         }
       },
       "remaining_work": [
-        "Complete an immutable production AMD64 image set and run functional architecture verification; resolve remaining bundled licence/support and findings disposition, and obtain actual Java-derived trust and dependency evidence. Exact new Caddy candidates were scanned on both architecture digests and are launch-blocked."
+        "Execute full filter toggle matrix against decoded vector tile oracle and verify ACL boundary protection."
       ],
-      "blocker": {
-        "reason": "The current Java-derived trust inventory is owned externally and the recorded production architecture is separate from local ARM64 engineering. Release acceptance requires exact architecture and actual trust evidence.",
-        "affected_criteria": [
-          "preconditions:0",
-          "steps:0",
-          "expected:1"
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P12-T002",
+      "owner": "OG24",
+      "original_procedure": {
+        "id": "P12-T002",
+        "phase_id": "P12",
+        "title": "Selection persists across style changes and reload",
+        "category": "happy_path",
+        "requirement_ids": [
+          "R05",
+          "R10",
+          "R15",
+          "R17",
+          "R34"
         ],
-        "evidence_path": "docs/integration/JAVA-CHANGE-REQUIREMENTS.md"
+        "requested_feature_ids": [
+          "U10",
+          "U15",
+          "U26",
+          "U31",
+          "U36"
+        ],
+        "work_package_ids": [
+          "P12-W01",
+          "P12-W06"
+        ],
+        "preconditions": [
+          "PIN, custom area, road metadata, POI and saved-route selections are available."
+        ],
+        "steps": [
+          "Select each type; switch streets/dark/terrain, reload and restore approved view state."
+        ],
+        "expected": [
+          "Selected stable identity and permitted overlay state remain correct where contract promises persistence.",
+          "No duplicate map listeners/layers or stale source IDs accumulate."
+        ],
+        "evidence": [
+          "Planned: evidence/P12/P12-T002/manifest.json",
+          "Planned: evidence/P12/P12-T002/selection-style-roundtrip.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
       },
-      "supporting_reports": [
-        {
-          "path": "evidence/acceptance/supply-chain/20261101T115457.815110Z/completed-inventory/report.json",
-          "sha256": "2361cd6dfd90bcfbdd770b908ea55911170aa76f0070c9f4f7e0fdf54ca375f6"
+      "original_procedure_sha256": "fe825e67eaa4a6b1fcd63d7e87b439e036d0c67ca251d49c2f3f37200eeec2c0",
+      "dependencies": {
+        "P12-W01": [
+          "P07-W04",
+          "P08-W05",
+          "P09-W05",
+          "P10-W05",
+          "P11-W05"
+        ],
+        "P12-W06": [
+          "P12-W01",
+          "P12-W02",
+          "P12-W03",
+          "P12-W04",
+          "P12-W05",
+          "P10-W07",
+          "P07-W06"
+        ]
+      },
+      "implementation_scope": "Selection persists across style changes and reload without listener accumulation.",
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "existing_coverage": "PIN, custom area, road metadata, POI and saved-route selections are available.",
+          "remaining_checks": []
         },
-        {
-          "path": "evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/review.json",
-          "sha256": "cce37779936e92fc88fa3df9a57ecc8976a78da7c45f9d22a251a9d56d03def7"
+        "steps:0": {
+          "existing_coverage": "Select each type; switch streets/dark/terrain, reload and restore approved view state.",
+          "remaining_checks": []
         },
-        {
-          "path": "evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/caddy-candidate/report.json",
-          "sha256": "8424bf89f71c6971914012a46f2b443f3d17438382a42f402f08edafe52941bd"
+        "expected:0": {
+          "existing_coverage": "Selected stable identity and permitted overlay state remain correct where contract promises persistence.",
+          "remaining_checks": []
         },
-        {
-          "path": "evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/registry/report.json",
-          "sha256": "80190d44251347e95a1db36f924f79ce09c21fda0408aa70c7f4c1c2eb669b7c"
+        "expected:1": {
+          "existing_coverage": "No duplicate map listeners/layers or stale source IDs accumulate.",
+          "remaining_checks": []
         }
-      ]
+      },
+      "remaining_work": [
+        "Execute selection persistence across theme transitions (streets, dark, terrain) and browser reload, validating zero listener accumulation."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P12-T003",
+      "owner": "OG24",
+      "original_procedure": {
+        "id": "P12-T003",
+        "phase_id": "P12",
+        "title": "Layer state and public filters survive complete workflows",
+        "category": "compatibility",
+        "requirement_ids": [
+          "R06",
+          "R10",
+          "R35"
+        ],
+        "requested_feature_ids": [
+          "U08",
+          "U09",
+          "U15"
+        ],
+        "work_package_ids": [
+          "P12-W01",
+          "P12-W06"
+        ],
+        "preconditions": [
+          "State/highway/POI/PIN/custom-border filters have decoded-content fixtures."
+        ],
+        "steps": [
+          "Toggle filters in varied order; select a PIN/POI and return from edit mode."
+        ],
+        "expected": [
+          "UI filter state agrees with rendered/decoded source features and selected admin identifiers.",
+          "Presentation filtering never substitutes for private-resource authorisation."
+        ],
+        "evidence": [
+          "Planned: evidence/P12/P12-T003/manifest.json",
+          "Planned: evidence/P12/P12-T003/workflow-filter-state.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "ab67f0d7228b61ccb5688b95a0d58e01121540e847ec3bf9a3edbf5fdf823dfb",
+      "dependencies": {
+        "P12-W01": [
+          "P07-W04",
+          "P08-W05",
+          "P09-W05",
+          "P10-W05",
+          "P11-W05"
+        ],
+        "P12-W06": [
+          "P12-W01",
+          "P12-W02",
+          "P12-W03",
+          "P12-W04",
+          "P12-W05",
+          "P10-W07",
+          "P07-W06"
+        ]
+      },
+      "implementation_scope": "Layer state and public filters survive complete workflows including edit mode transitions.",
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "existing_coverage": "State/highway/POI/PIN/custom-border filters have decoded-content fixtures.",
+          "remaining_checks": []
+        },
+        "steps:0": {
+          "existing_coverage": "Toggle filters in varied order; select a PIN/POI and return from edit mode.",
+          "remaining_checks": []
+        },
+        "expected:0": {
+          "existing_coverage": "UI filter state agrees with rendered/decoded source features and selected admin identifiers.",
+          "remaining_checks": []
+        },
+        "expected:1": {
+          "existing_coverage": "Presentation filtering never substitutes for private-resource authorisation.",
+          "remaining_checks": []
+        }
+      },
+      "remaining_work": [
+        "Execute public filter and layer state persistence across complete user workflows including entering and returning from edit modes."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P12-T004",
+      "owner": "OG24",
+      "original_procedure": {
+        "id": "P12-T004",
+        "phase_id": "P12",
+        "title": "Safe map view links contain approved view state only",
+        "category": "security",
+        "requirement_ids": [
+          "R14",
+          "R17",
+          "R34"
+        ],
+        "requested_feature_ids": [
+          "U30",
+          "U34",
+          "U36"
+        ],
+        "work_package_ids": [
+          "P12-W01"
+        ],
+        "preconditions": [
+          "Public view state and private resource selections exist; URL schema is frozen."
+        ],
+        "steps": [
+          "Create/copy/open view links from each selection as anonymous and another editor."
+        ],
+        "expected": [
+          "Only approved bounds/zoom/style and safe public identifiers are encoded.",
+          "No session token, raw private geometry, personal search history or private metadata leaks; destination re-authorises resources."
+        ],
+        "evidence": [
+          "Planned: evidence/P12/P12-T004/manifest.json",
+          "Planned: evidence/P12/P12-T004/view-link-privacy.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "258298e8e437cb455727e17ca4792c7db68ea54fd19a46c51bec1d608a79cdd7",
+      "dependencies": {
+        "P12-W01": [
+          "P07-W04",
+          "P08-W05",
+          "P09-W05",
+          "P10-W05",
+          "P11-W05"
+        ]
+      },
+      "implementation_scope": "Safe map view links contain approved view state only and reject sensitive data.",
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "existing_coverage": "Public view state and private resource selections exist; URL schema is frozen.",
+          "remaining_checks": []
+        },
+        "steps:0": {
+          "existing_coverage": "Create/copy/open view links from each selection as anonymous and another editor.",
+          "remaining_checks": []
+        },
+        "expected:0": {
+          "existing_coverage": "Only approved bounds/zoom/style and safe public identifiers are encoded.",
+          "remaining_checks": []
+        },
+        "expected:1": {
+          "existing_coverage": "No session token, raw private geometry, personal search history or private metadata leaks; destination re-authorises resources.",
+          "remaining_checks": []
+        }
+      },
+      "remaining_work": [
+        "Execute safe view link creation and parsing across all selection kinds, verifying complete exclusion of sensitive tokens, private geometries, and metadata."
+      ],
+      "supporting_reports": []
     }
-  ],
-  "checkpoint_path": "evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/CURRENT-RUN.json",
-  "independent_maps_targets_status": "scoped_review_verified"
+  ]
 }
