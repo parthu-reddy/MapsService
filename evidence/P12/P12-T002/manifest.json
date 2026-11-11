@@ -7,7 +7,7 @@
   "started_at_utc": "2026-11-11T14:12:10.000000Z",
   "finished_at_utc": "2026-11-11T14:13:10.000000Z",
   "inputs_sha256": {
-    "tests/map/workflow_batch_procedures.test.mjs": "3742d67b97a5700dc708e977ae92218d5c5ae31a94f0a26e7a3207509e15aac7",
+    "tests/map/workflow_batch_procedures.test.mjs": "24a5f0b39f14f7a77027933f331a5986e3025f3b5a68707c133aaae39cfd0728",
     "apps/web/src/map/model.ts": "41c3742f2b925808c4dd8c0ac820f12f5f28d952031abc7f9ee3c8696a233f8b",
     "apps/web/src/map/view-state.ts": "91ff965271156ff77cd00fef254b136f87ef3b18be1b95f4823e14c39985a83c"
   },

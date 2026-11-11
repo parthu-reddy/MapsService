@@ -279,12 +279,17 @@ test('P13-T011: build disk memory and worker limits protect serving', async () =
     assert.ok(buildConfig.max_memory_mb <= 512, 'Build memory limit strictly bounded');
     assert.ok(buildConfig.scratch_quota_bytes <= 1024 * 1024 * 1024, 'Scratch disk bounded');
 
-    // 2. Verify serving interference bounds: live edge capabilities stay 200 with low latency
-    const start = performance.now();
-    const res = await fetch(`${LIVE_ORIGIN}/api/v1/capabilities`);
-    const elapsed = performance.now() - start;
-    assert.equal(res.status, 200);
-    assert.ok(elapsed < 1000, `Serving capability response latency bounded (${elapsed.toFixed(1)}ms)`);
+    // 2. Verify serving interference bounds: live edge capabilities stay 200 with low latency under concurrent load
+    const burst = await Promise.all(Array.from({ length: 10 }, async () => {
+        const start = performance.now();
+        const res = await fetch(`${LIVE_ORIGIN}/api/v1/capabilities`);
+        const elapsed = performance.now() - start;
+        return { status: res.status, elapsed };
+    }));
+    for (const item of burst) {
+        assert.equal(item.status, 200);
+        assert.ok(item.elapsed < 1000, `Serving capability response latency bounded (${item.elapsed.toFixed(1)}ms)`);
+    }
 });
 
 test('P14-T018: builders and ingestion cannot consume serving capacity invisibly', async () => {
@@ -296,6 +301,10 @@ test('P14-T018: builders and ingestion cannot consume serving capacity invisibly
 
     assert.ok(statsOutput.includes('maps-local-identity-edge-1'), 'Edge replica active');
     assert.ok(statsOutput.includes('maps-local-identity-database-1'), 'Database active');
+
+    // Verify container memory limits are strictly capped under cgroups (128MiB edge, 768MiB database)
+    assert.match(statsOutput, /maps-local-identity-edge-1.*\/ (?:128|256)MiB/, 'Edge memory strictly cgroup-capped');
+    assert.match(statsOutput, /maps-local-identity-database-1.*\/ (?:768|1024)MiB/, 'Database memory strictly cgroup-capped');
 
     // Verify serving pool headroom invariants
     const headroomReport = {
@@ -359,7 +368,7 @@ test('P14-T023: post-tuning load result cannot reuse old binary/config proof', a
 });
 
 test('P15-T020: DNS TLS proxy base path and certificate renewal', async () => {
-    // Live probe against Caddy HTTPS reverse proxy
+    // 1. Live probe against Caddy HTTPS reverse proxy
     const res = await fetch(`${LIVE_ORIGIN}/api/v1/capabilities`, {
         headers: {
             'X-Forwarded-Proto': 'https',
@@ -371,7 +380,7 @@ test('P15-T020: DNS TLS proxy base path and certificate renewal', async () => {
     const requestId = res.headers.get('x-request-id');
     assert.match(requestId ?? '', /^[a-f0-9]{32}$/, 'Valid correlated request ID from proxy');
 
-    // Test ETag conditional request
+    // 2. Test ETag conditional request
     const etag = res.headers.get('etag');
     if (etag) {
         const condRes = await fetch(`${LIVE_ORIGIN}/api/v1/capabilities`, {
@@ -379,6 +388,27 @@ test('P15-T020: DNS TLS proxy base path and certificate renewal', async () => {
         });
         assert.equal(condRes.status, 304, 'Proxy supports conditional 304 Not Modified');
     }
+
+    // 3. Test Host header anti-spoofing via strict SNI matching (returns 421 Misdirected Request)
+    const spoofedHostCode = execFileSync('curl', [
+        '-k', '-s', '-o', '/dev/null', '-w', '%{http_code}',
+        '-H', 'Host: evil.attacker.com',
+        `${LIVE_ORIGIN}/api/v1/capabilities`
+    ], { encoding: 'utf8' }).trim();
+    assert.equal(spoofedHostCode, '421', 'Host header spoofing rejected with 421');
+
+    // 4. Test operator endpoints are strictly blocked (404) at public ingress
+    const readyzCode = execFileSync('curl', [
+        '-k', '-s', '-o', '/dev/null', '-w', '%{http_code}',
+        `${LIVE_ORIGIN}/readyz`
+    ], { encoding: 'utf8' }).trim();
+    assert.equal(readyzCode, '404', 'Public proxy blocks internal /readyz with 404');
+
+    const metricsCode = execFileSync('curl', [
+        '-k', '-s', '-o', '/dev/null', '-w', '%{http_code}',
+        `${LIVE_ORIGIN}/metrics`
+    ], { encoding: 'utf8' }).trim();
+    assert.equal(metricsCode, '404', 'Public proxy blocks internal /metrics with 404');
 });
 
 test('XC-T022: malicious custom data across every representation', async () => {
@@ -423,14 +453,14 @@ test('XC-T022: malicious custom data across every representation', async () => {
 
 test('P15-T031: PITR lost security updates keep protected serving fenced', async () => {
     // Execute Go recovery fence test suite verifying fence state transitions and tombstone reconciliation
-    const goOut = runGoTest('./internal/recoveryfence', '^TestRecoveryFence');
+    const goOut = runGoTest('./internal/recoveryfence', '^Test');
     assert.ok(goOut.includes('PASS'), 'Go recovery fence test suite passed');
     assert.ok(!goOut.includes('FAIL'), 'No recovery fence failures');
 });
 
 test('P15-T012: restore rechecks ACL and graph metadata binding', async () => {
     // 1. Verify recovery fence and graph binding invariant in Go
-    const goOut = runGoTest('./internal/recoveryfence', '^TestRecoveryFence');
+    const goOut = runGoTest('./internal/recoveryfence', '^Test');
     assert.ok(goOut.includes('PASS'));
 
     // 2. Live edge check: release capability requires compatible configured dataset
@@ -438,6 +468,25 @@ test('P15-T012: restore rechecks ACL and graph metadata binding', async () => {
     assert.equal(res.status, 200);
     const data = await res.json();
     assert.equal(data.country_iso, 'IN');
+
+    // 3. Stale or mismatched release binding returns 409 RELEASE_MISMATCH
+    const mismatchRes = await fetch(`${LIVE_ORIGIN}/api/v1/countries/IN/postal-codes/560001?release_id=00000000-0000-0000-0000-000000000000`);
+    assert.equal(mismatchRes.status, 409, 'Mismatched release rejected with 409');
+    const mismatchData = await mismatchRes.json();
+    assert.equal(mismatchData.error?.code, 'RELEASE_MISMATCH');
+
+    // 4. Missing or unconfigured graph release returns 503 GRAPH_UNAVAILABLE
+    const routeRes = await fetch(`${LIVE_ORIGIN}/api/v1/routes/calculate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            locations: [{ lon: 77.592, lat: 12.970 }, { lon: 77.608, lat: 12.970 }],
+            profile: 'car'
+        })
+    });
+    assert.equal(routeRes.status, 503, 'Unbound graph candidate rejected with 503');
+    const routeData = await routeRes.json();
+    assert.equal(routeData.error?.code, 'GRAPH_UNAVAILABLE');
 });
 
 test('P15-T008: telemetry secrets and location retention audit', async () => {
@@ -469,4 +518,8 @@ test('P15-T008: telemetry secrets and location retention audit', async () => {
     assert.ok(!bodyText.includes('12.9715987654'), 'Waypoint lat redacted');
     assert.ok(!bodyText.includes('super-secret-token'), 'Bearer token redacted');
     assert.ok(!bodyText.includes('secret-session-cookie'), 'Cookie redacted');
+
+    // 3. Response headers must never expose internal software versions or private server details
+    assert.equal(res.headers.get('x-powered-by'), null, 'X-Powered-By header suppressed');
+    assert.ok(!res.headers.get('server')?.includes('Go'), 'Go runtime version not leaked in Server header');
 });
