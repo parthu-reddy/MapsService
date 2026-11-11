@@ -149,10 +149,8 @@ export function Workspace({releaseURL,release,countryURL,countryRouting=false,co
      interactive=true;const c=current.getCenter();setView({lon:c.wrap().lng,lat:c.lat,zoom:current.getZoom(),bearing:current.getBearing(),pitch:current.getPitch(),theme});setReady(true);setStatus((theme==='dark'?'Dark':'Streets')+' map ready.');
      // Rehydrate at most once for this map instance. Later idles must never
      // restore a selection cleared by user movement or presentation changes.
-     if(restoredTile.current)return;
+     if(restoredTile.current)return;restoredTile.current=true;
      const ref=tileSelection.current;if(!ref)return;
-     if(!current.areTilesLoaded())return;
-     restoredTile.current=true;
      const hit=tileRelease.current===ref.release?current.queryRenderedFeatures().find(f=>publicReference(f.properties)===ref.id):undefined;
      if(hit){setSelection({ref:ref.id,layer:hit.sourceLayer??'',properties:{...hit.properties},release:ref.release});setSelectionState('Public tile selection restored from the pinned release.');}
      else{setTileRef(undefined);setSelectionState('The selected tile feature is unavailable in this view or release. Select it again.');}

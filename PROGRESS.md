@@ -1,9 +1,10 @@
 ## Workflow and acceptance review — 11 November 2026
 
 This branch exercises public feature ID and filter validation, saved-view
-serialization and public-link rejection cases. The tile-selection change
-waits to consume a pending reference until the tile sources are ready.
-Original acceptance credit added by this branch is **zero**.
+serialization and public-link rejection cases. The tile restore continues to
+use the pinned MapLibre idle event, which already waits for active sources.
+Road reference persistence still requires a product caller and a rehydration
+journey. Original acceptance credit added by this branch is **zero**.
 
 The [13-procedure candidate batch](execution/maps-priority/20261111T062000.000000Z/WORKFLOW-BATCH.json)
 records the original criteria and open work against the latest main ledger.
