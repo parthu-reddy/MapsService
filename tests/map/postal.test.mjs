@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 registerHooks({resolve(s,c,next){return next(s==='./release'&&c.parentURL?.endsWith('/postal.ts')?'./release.ts':s,c);}});
-const {borderLength,checkCode,checkGeometry,checkPage,validPIN,bounds}=await import('../../apps/web/src/map/postal.ts');
+const {borderLength,checkCode,checkGeometry,checkPage,checkPostalPoint,validPIN,bounds}=await import('../../apps/web/src/map/postal.ts');
 const release={release_id:'00000000-0000-4000-8000-000000000701',boundary_release_id:'00000000-0000-4000-8000-000000000701',country_iso:'IN',sources:[]};
 const target={country_iso:'IN',postal_code:'123456',release,offices:[],state:'AVAILABLE',geometry_available:true,dataset_complete:true};
 const feature=(code='234567')=>({type:'Feature',id:'IN:'+code,properties:{postal_code:code,country_iso:'IN',boundary_release_id:release.boundary_release_id,relation:'EDGE_NEIGHBOUR',shared_border_m:.0001},geometry:{type:'Polygon',coordinates:[[[0,0],[1,0],[1,1],[0,0]]]}});
@@ -36,4 +36,22 @@ test('invalid page identities, counts, classifications, lengths and changed grap
  assert.throws(()=>checkPage({...page2,adjacency_release_id:'00000000-0000-4000-8000-000000000799'},target,priorP));
  assert.throws(()=>checkPage({...page2,total_count:4},target,priorP));
  assert.equal(borderLength(.0001),'<0.01 m');assert.equal(borderLength(1.234),'1.23 m');assert.equal(borderLength(0),'0.00 m');
+});
+
+test('postal point candidates preserve exact coverage, ambiguity and distinct PINs',()=>{
+ const a={country_iso:'IN',postal_code:'012345',on_boundary:true},b={...a,postal_code:'234567'};
+ const both={release,state:'AMBIGUOUS_MATCH',supported_coverage:true,dataset_complete:true,ambiguous:true,matches:[a,b]};
+ assert.equal(checkPostalPoint(both),both);
+ const single={...both,state:'MATCH',ambiguous:false,matches:[a]};
+ assert.equal(checkPostalPoint(single),single);
+ assert.equal(checkPostalPoint({...both,state:'INCOMPLETE_DATASET',dataset_complete:false}).matches.length,2);
+ assert.equal(checkPostalPoint({...single,state:'COMPLETE_EMPTY',matches:[]}).matches.length,0);
+ assert.equal(checkPostalPoint({...single,state:'OUT_OF_COVERAGE',matches:[],dataset_complete:false,supported_coverage:false}).matches.length,0);
+ for(const invalid of [
+  {...both,matches:[a,a]},{...both,ambiguous:false},{...both,state:'MATCH'},
+  {...both,supported_coverage:false},{...both,dataset_complete:false},
+  {...both,release:{...release,boundary_release_id:'wrong'}},
+  {...single,matches:[{...a,country_iso:'US'}]},{...single,matches:[{...a,on_boundary:'true'}]},
+  {...both,matches:Array.from({length:129},(_,i)=>({...a,postal_code:String(i).padStart(6,'0')}))}
+ ])assert.throws(()=>checkPostalPoint(invalid),/postal point result/);
 });

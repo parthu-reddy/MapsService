@@ -169,3 +169,5 @@ Current original-18 reconciliation: P11-T005 and P11-T023 now pass their complet
 
 The two checked items are independent delivery scope, not whole-unit or original
 procedure passes. Detailed tests/first failures/reuse are in that run's handoff.
+
+- [x] Scoped engineering evidence — Paired exact public postal and protected custom-area lookup. [Run report](../../../evidence/P07/explorer-fixture-runs/20261103T210717.530709Z/report.json).

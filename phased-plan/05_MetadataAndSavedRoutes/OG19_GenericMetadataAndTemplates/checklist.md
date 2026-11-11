@@ -146,3 +146,11 @@ Coordinate the linked procedures in validation.md with their primary owners. Do 
 - [ ] Complete actual identity-backed product composition and the remaining original procedures; component checks do not close them.
 
 Current component and affected-regression outcomes: `evidence/acceptance/maps-preintegration/20261103T120349.931197Z/CURRENT-RUN.json`.
+
+
+## Independent metadata direct-failure recovery — 3 November 2026
+
+- [x] Immediate private-field hiding, exact same-account draft/command recovery and offline actor fencing verified in declared component/native scopes: `evidence/acceptance/metadata-direct-recovery/20261103T153059.730235Z/HANDOFF.md`.
+- [ ] Original actual Java-derived product/representation variants and whole-unit acceptance remain pending; component/native fixture passes do not close original checkboxes.
+
+- [x] Scoped engineering evidence — Explicit abandonment of hidden uncertain metadata commands. [Run report](../../../evidence/P10/editor-browser-runs/20261103T204322.053432Z/report.json).

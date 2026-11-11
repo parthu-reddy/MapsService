@@ -105,3 +105,72 @@ CP-001/002/006/008/009/015/018/023/024/033 apply. Coverage/runtimepreflight: rat
 Original targets: P15-T020. No original closed;405/507scoped,66/168delivery,38Maps remain. External TLS renewal/alert packet prepared; actual deployment_origin remains null. Local CA proof is not public renewal/alert acceptance. No repeated staging input request or external activation.
 
 Evidence: `evidence/acceptance/independent-nine/20261103T025055.538024Z/HANDOFF.md`, per-original `reviews/`, `requirement-feature-audit.json`, `publisher-recheck.json` and `user-order-decision.json`. Before-record snapshots retain exact previous bytes. CP-001/002/006/007/009/018/023/033/037 apply. Coverage review reuses existing source/native/browser/contract suites; no new test or repeated heavy fixture is justified for this record-only work. Current short checks are in `final-checks.json`. IdentityService/ApiGateway/shared-auth code/config/services, source uploads, active releases and original procedures remain unchanged. Whole-unit acceptance and completion-only lessons remain pending.
+
+
+## 4 November 2026 — Maps response recovery fence (in progress)
+
+Read owner plan/checklist/validation P15-T031/P15-T012/XC-T020, actual OG07 physical rollback/native backup evidence, OG28 current capacity contract and OG01 lessons; no predecessor whole-unit completion is inferred. Current shared CP-001/002/004/006/018/022/023/024/033 apply. Existing data restore leaves protected serving unmounted; implement a bounded opt-in Go fence behind trusted current review callbacks, with no public reopening endpoint or invented Java contract. Coverage/reuse/runtime map: `evidence/acceptance/five-hour-maps/20261103T192905Z/recovery-fence-preflight.json`. Full original real PITR/session invalidation/multi-instance/independent history/controls/Java/deployment gates stay unfinished.
+
+## 4 November 2026 — physical lost grant replay (in progress)
+
+Read the owning recovery procedure and current rollback, backup and fence evidence. Extend the existing owned named-restore runner with an opt-in lost-grant case. CP-001, CP-002, CP-006, CP-018, CP-022, CP-023 and CP-033 apply. The [preflight](../../../evidence/acceptance/five-hour-maps/20261103T192905Z/physical-lost-grant-preflight.json) preserves original checkpoint comparisons, exact source evidence, short runtime and the remaining integration assertions.
+
+### Physical publication withdrawal rehearsal in progress
+
+The physical lost-grant drill verified real named PITR and both independent
+history branches for area read/export. The next drill extends that same fixture
+to a separately reviewed public area restored before withdrawal. The shared
+Areas scope must stay closed until both histories are checked and both effective
+changes verified. CP-001, CP-002, CP-004, CP-037 and CP-044 apply. The
+[preflight](../../../evidence/acceptance/five-hour-maps/20261103T192905Z/physical-publication-preflight.json)
+maps this unique physical boundary to the existing publication and backup suites.
+
+### Physical PITR lost area grant and missing history verified on 4 November 2026
+
+A physically restored earlier database held the stale grant at epoch 2. Independently retained verified revoke replay advanced it to epoch 3 before reopening read/export. The owner was allowed, the former grantee denied, Jobs stayed fenced and repeat replay created no duplicate event. Missing history left the physical fallback fenced. Session/key/cache and fleet proofs remain open. [Run report](../../../evidence/acceptance/five-hour-maps/20261103T192905Z/physical-lost-grant/report.json).
+
+The physical publication rehearsal passed. Verified grant history by itself
+left both private area and stale public publication responses fenced. Verified
+publication withdrawal was replayed before opening the Areas scope, and the
+actual anonymous publication endpoint returned 404. Repeated replay produced
+one withdrawal event. The missing-history physical fallback stayed fenced.
+[Physical publication report](../../../evidence/acceptance/five-hour-maps/20261103T192905Z/physical-lost-publication/report.json).
+
+The next scoped rehearsal adds the lost routing-control withdrawal. Follow
+CP-001, CP-002, CP-004, CP-006, CP-037 and CP-044. Its distinct physical
+assertions and reuse of the exact existing two-corridor graph and native
+policy bridge are recorded in the
+[preflight](../../../evidence/acceptance/five-hour-maps/20261103T192905Z/physical-controls-preflight.json).
+
+### Physical road graph binding rehearsal in progress
+
+The physical grant/publication/control history run passed, including two fresh
+routing stores and the existing pinned native engine's high-to-low corridor
+change after withdrawal. The next P15-T012 check restores before and after a
+road metadata binding becomes review-required. It uses existing road, review,
+export and enrichment APIs in the owned fixture. CP-001, CP-002, CP-004, CP-006,
+CP-037 and CP-044 apply. The
+[preflight](../../../evidence/acceptance/five-hour-maps/20261103T192905Z/physical-binding-preflight.json)
+records the exact remaining integrated checks.
+
+### Physical road binding and combined security-history drill verified
+
+The final owned run passed verified A, B PITR and A fallback. The owner retained
+the identical historical binding and exact export values. A matched its
+original graph. B kept the current section review-required and suppressed
+enrichment. The separately authored physical road reused the same edge ID
+and received no metadata. The closed Roads handler denied access before the
+resolver. The full fixture also passed all three independent security-history
+branches and both native route effects. It cleaned the owned runtime.
+
+First retained attempts failed on structural JSON comparison and then runner
+variable shadowing. The export comparison now preserves number tokens while
+allowing canonical object key ordering, and the recorder retains safe stage and
+runner frame identifiers. Both errors were fixture failures.
+[First attempt](../../../evidence/acceptance/five-hour-maps/20261103T192905Z/physical-road-binding/report.json).
+[Runner retry](../../../evidence/acceptance/five-hour-maps/20261103T192905Z/physical-road-binding-retry/report.json).
+[Final combined report](../../../evidence/acceptance/five-hour-maps/20261103T192905Z/physical-road-binding-final/report.json).
+
+The scenario retains its original actual integrated actor, admitted release,
+public/editor map/route/history/export, P15-T031 current identity and deployed
+acceptance gates. No original procedure or whole unit closed.

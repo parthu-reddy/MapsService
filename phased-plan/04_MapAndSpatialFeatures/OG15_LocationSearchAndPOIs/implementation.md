@@ -978,3 +978,11 @@ requested Maps items are completed only after their final verification; actual
 Java-derived ingress/native-browser composition and full original P11-T007,
 P12-T002 and XC-T022 assertions remain pending. No whole-unit closeout,
 completion-only lessons, source admission or production readiness is claimed.
+
+## 4 November 2026 — paired postal and permitted area lookup (in progress)
+
+P11-T007 requires point search, reverse and map click with distinct postal and custom coverage results. Read the current OG15 plan, checklist, procedure and exact P11-W02/W03 predecessors, including the existing native postal lookup and protected area point evidence. CP-001, CP-002, CP-006, CP-018, CP-023 and CP-044 apply. The [preflight](../../../evidence/acceptance/five-hour-maps/20261103T192905Z/paired-boundary-preflight.json) maps current and new coverage. Use the existing postal API and current area authority adapter.
+
+### Paired exact public postal and protected custom-area lookup verified on 4 November 2026
+
+Browser selection, reverse and map click passed with separate results. Stale replies, inconsistent and incomplete postal results, and public availability after sign-out were covered. A targeted native postal explorer and owned PostGIS handler passed separately. The integrated actor variants of P11-T007 remain open. [Run report](../../../evidence/P07/explorer-fixture-runs/20261103T210717.530709Z/report.json).

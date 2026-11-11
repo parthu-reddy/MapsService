@@ -353,15 +353,25 @@ func (s Repository) GetRevision(ctx context.Context, p access.Identity, id strin
 	return s.get(ctx, p, id, revision, "history")
 }
 func (s Repository) Export(ctx context.Context, p access.Identity, id string) ([]byte, error) {
+	raw, _, err := s.ExportDocument(ctx, p, id)
+	return raw, err
+}
+
+// ExportDocument binds the canonical bytes and ETag under one current export
+// authority check. A second read could observe a different revision or grant.
+func (s Repository) ExportDocument(ctx context.Context, p access.Identity, id string) ([]byte, string, error) {
 	x, e := s.get(ctx, p, id, 0, "export")
 	if e != nil {
-		return nil, e
+		return nil, "", e
 	}
-	return json.Marshal(struct {
-		Format   string          `json:"format"`
-		CRS      string          `json:"crs"`
-		Document json.RawMessage `json:"document"`
-	}{ExportFormat, "EPSG:4326", x.Document})
+	// Document is already canonical validated JSON. Preserve its exact number
+	// and string tokens instead of decoding or re-encoding the saved content.
+	return savedExportDocument(x.Document), x.ETag(), nil
+}
+
+func savedExportDocument(document json.RawMessage) []byte {
+	raw := append([]byte(`{"format":"`+ExportFormat+`","crs":"EPSG:4326","document":`), document...)
+	return append(raw, '}')
 }
 func (s Repository) History(parent context.Context, p access.Identity, id string, before int64, limit int) (HistoryPage, error) {
 	if !coverageUUID.MatchString(id) || before < 0 || limit < 1 || limit > 50 {

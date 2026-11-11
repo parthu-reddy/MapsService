@@ -17195,7 +17195,7 @@
       "status": "in_progress",
       "maps_implementation": {
         "status": "verified",
-        "scope": "Verified independent public-client maps slice: separate-origin direct public asset chain, styles/filters, UI z0\u201322/native overzoom/controls/resize, empty views, exact 128 dense references, bounded viewport observations and graphics/resource recovery. Full work-package/scenario acceptance remains pending.",
+        "scope": "Verified independent public-client maps slice: separate-origin direct public asset chain, styles/filters, UI z0–22/native overzoom/controls/resize, empty views, exact 128 dense references, bounded viewport observations and graphics/resource recovery. Full work-package/scenario acceptance remains pending.",
         "evidence_path": "evidence/P06/P06-W06/manifest.json",
         "verified_at_utc": "2026-10-20T09:00:37.610609+00:00"
       },
@@ -46498,31 +46498,15 @@
   "acceptance_delivery_batch": {
     "plan_path": "execution/CURRENT-BATCH.json",
     "target_ids": [
-      "P07-T030",
-      "P09-T030",
-      "P13-T011",
-      "P14-T018",
-      "P14-T021",
-      "P14-T023",
-      "P15-T001",
-      "P15-T020",
-      "P15-T026"
+      "P15-T002"
     ],
     "status": "unfinished",
     "completed_original_ids": [],
     "unfinished_original_ids": [
-      "P07-T030",
-      "P09-T030",
-      "P13-T011",
-      "P14-T018",
-      "P14-T021",
-      "P14-T023",
-      "P15-T001",
-      "P15-T020",
-      "P15-T026"
+      "P15-T002"
     ],
-    "finish_report": "evidence/acceptance/independent-nine/20261103T034933.394320Z/delivery-finish.stdout",
-    "completion_summary": "evidence/acceptance/independent-nine/20261103T034933.394320Z/CURRENT-RUN.json"
+    "completion_summary": "evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/CURRENT-RUN.json",
+    "finish_report": "evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/delivery-finish.json"
   },
   "native_physical_collector": {
     "status": "complete",
@@ -46560,7 +46544,7 @@
     "next_batch_candidates": "evidence/P13/physical-collector/20261029T211824.486562Z/next-batch-candidates.json",
     "remaining_maps_actions": "evidence/P13/physical-collector/20261029T211824.486562Z/remaining-91-actions.json"
   },
-  "current_checkpoint": "evidence/acceptance/save-admission/20261103T135708.239102Z/CURRENT-RUN.json",
+  "current_checkpoint": "evidence/acceptance/route-edit-recovery/20261103T155546.535696Z/CURRENT-RUN.json",
   "feature_inspector_acceptance": {
     "status": "complete",
     "scenario_id": "P06-T021",
@@ -47271,7 +47255,7 @@
     "source_reviews": "parked_by_user",
     "long_validation": "deferred_by_user"
   },
-  "current_remaining_projection": "evidence/acceptance/save-admission/20261103T135708.239102Z/remaining-36-actions.json",
+  "current_remaining_projection": "evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/remaining-36-actions.json",
   "maps_viewport_acceptance": "evidence/P06/scenarios/P06-T033/manifest.json",
   "source_reviews_parked": false,
   "long_validation_deferred": false,
@@ -47566,7 +47550,14 @@
   "current_routing_acceptance_checkpoint": "evidence/P09/routing-acceptance/20261103T111836.249238Z/CURRENT-RUN.json",
   "current_P09_T030_final_checks": "evidence/P09/routing-acceptance/20261103T111836.249238Z/final-checks.json",
   "current_maps_preintegration": "evidence/acceptance/maps-preintegration/20261103T120349.931197Z/CURRENT-RUN.json",
-  "current_maps_remaining_projection": "evidence/acceptance/save-admission/20261103T135708.239102Z/remaining-36-actions.json",
+  "current_maps_remaining_projection": "evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/remaining-36-actions.json",
   "current_boundary_real_map_work": "evidence/acceptance/boundary-map-workflows/20261103T123840.865864Z/CURRENT-RUN.json",
-  "current_maps_save_admission": "evidence/acceptance/save-admission/20261103T135708.239102Z/CURRENT-RUN.json"
+  "current_maps_save_admission": "evidence/acceptance/save-admission/20261103T135708.239102Z/CURRENT-RUN.json",
+  "current_overlay_refresh_work": "evidence/acceptance/overlay-refresh/20261103T150047.313889Z/CURRENT-RUN.json",
+  "current_saved_area_recovery_work": "evidence/acceptance/saved-area-recovery/20261103T151609.687409Z/CURRENT-RUN.json",
+  "current_metadata_direct_recovery_work": "evidence/acceptance/metadata-direct-recovery/20261103T153059.730235Z/CURRENT-RUN.json",
+  "current_route_edit_recovery_work": "evidence/acceptance/route-edit-recovery/20261103T155546.535696Z/CURRENT-RUN.json",
+  "current_five_hour_maps": "evidence/acceptance/five-hour-maps/20261103T192905Z/CURRENT-RUN.json",
+  "current_five_hour_maps_result": "evidence/acceptance/five-hour-maps/20261103T192905Z/result.json",
+  "current_p15_t002_review": "evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/review.json"
 }

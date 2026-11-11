@@ -3,16 +3,29 @@ import {checkResult,IMPORT_BYTES,type Result} from './model';
 export type RepairProvenance={revision:number;input_sha256:string;preview_sha256:string;algorithm:'postgis_makevalid_v1';reason:string};
 export type RepairConsent={before:string;after:string;preview:string};
 export type SavedArea=Result&{publication?:'draft'|'published';repair?:RepairProvenance;id:string;revision:number;lifecycle:'active'|'archived';etag:string;document_json:string;document_sha256:string;committed_revision?:number;operation_key?:string};
-export type SavedPage={items:{id:string;revision:number}[];next_after?:string};
+export type SavedPage={items:{id:string;revision:number;label?:string;label_truncated?:boolean}[];next_after?:string};
 export type SaveOperation={method:'POST'|'PUT';path:string;key:string;etag?:string;body:string;version:number;repairMatch?:string};
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 export class AreaFailure extends Error{status:number;code:string;constructor(status:number,code:string){super(code);this.status=status;this.code=code;}}
 export async function areaRequest(path:string,signal:AbortSignal,operation?:SaveOperation):Promise<any>{
  const response=await fetch(new URL('api/v1/areas'+path,new URL(import.meta.env.BASE_URL,location.origin)),{method:operation?.method??'GET',credentials:path.split('?')[0].endsWith('/publication')?'omit':'same-origin',cache:'no-store',signal,headers:operation?{'Content-Type':'application/json','Idempotency-Key':operation.key,...(operation.etag?{'If-Match':operation.etag}:{}),...(operation.repairMatch?{'If-Repair-Match':`"area-repair:${operation.repairMatch}"`}:{})}:{},body:operation?.body});
+ if([401,403,404].includes(response.status)){void response.body?.cancel().catch(()=>{});throw new AreaFailure(response.status,'Area access is unavailable.');}
  const text=await boundedResponse(response,signal,IMPORT_BYTES*2);
  let value;try{value=JSON.parse(text);}catch{throw new AreaFailure(response.status,'Area saving is unavailable. Draft retained.');}
  if(!response.ok)throw new AreaFailure(response.status,typeof value.code==='string'?value.code:typeof value.error?.code==='string'?value.error.code:'AREA_UNAVAILABLE');
  return value;
+}
+// Export the committed snapshot, preserving its exact canonical number tokens.
+// Unsaved edits never become a server-authorized saved-resource download.
+export async function savedAreaExport(area:SavedArea,signal:AbortSignal):Promise<string>{
+ if(!uuid.test(area.id)||!Number.isSafeInteger(area.revision)||area.revision<1||area.etag!==`"area:${area.id}:${area.revision}"`)throw Error('Load a saved area before exporting.');
+ const response=await fetch(new URL('api/v1/areas/'+area.id+'/export',new URL(import.meta.env.BASE_URL,location.origin)),{credentials:'same-origin',cache:'no-store',signal});
+ if(!response.ok){void response.body?.cancel().catch(()=>{});throw new AreaFailure(response.status,'Saved area export is unavailable.');}
+ const cache=(response.headers.get('Cache-Control')??'').toLowerCase().split(',').map(v=>v.trim());
+ if(response.headers.get('ETag')!==area.etag||!cache.includes('private')||!cache.includes('no-store')||cache.includes('public')||response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase()!=='application/json'||response.headers.get('Content-Disposition')!==`attachment; filename="area-${area.id}.json"`){void response.body?.cancel().catch(()=>{});throw Error('Saved area export identity is unavailable. Load the current revision again.');}
+ const raw=await boundedResponse(response,signal,IMPORT_BYTES+256);
+ if(raw!==`{"format":"maps-area-v1","crs":"EPSG:4326","document":${area.document_json}}`)throw Error('Saved area export differs from the loaded revision. Load it again.');
+ return raw;
 }
 export async function savedSnapshot(value:any):Promise<SavedArea>{
  if(!uuid.test(value?.id)||!Number.isSafeInteger(value.revision)||value.revision<1||!['active','archived'].includes(value.lifecycle)||value.etag!==`"area:${value.id}:${value.revision}"`||typeof value.document_json!=='string'||!/^[a-f0-9]{64}$/.test(value.document_sha256))throw Error('Invalid saved area response. Draft retained.');

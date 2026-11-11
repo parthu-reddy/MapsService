@@ -97,3 +97,25 @@ P15-T029 passes its complete four-topic review: exact adjacency versus3mproximit
 Original targets: P15-T001, P15-T026. No original closed;405/507scoped,66/168delivery,38Maps remain. The current audit traverses all37requirements/52features/507core scenarios,405recorded scoped receipts and their raw-artifact paths; all inventory paths exist.102originals remain unfinished, so P15-T001 is not complete. Full historical input/artifact integrity and independent reviewer judgments are not inferred. The operator packet is prepared, not independently executed.
 
 Evidence: `evidence/acceptance/independent-nine/20261103T025055.538024Z/HANDOFF.md`, per-original `reviews/`, `requirement-feature-audit.json`, `publisher-recheck.json` and `user-order-decision.json`. Before-record snapshots retain exact previous bytes. CP-001/002/006/007/009/018/023/033/037 apply. Coverage review reuses existing source/native/browser/contract suites; no new test or repeated heavy fixture is justified for this record-only work. Current short checks are in `final-checks.json`. IdentityService/ApiGateway/shared-auth code/config/services, source uploads, active releases and original procedures remain unchanged. Whole-unit acceptance and completion-only lessons remain pending.
+
+## 4 November 2026 — current evidence and operator handoff
+
+CP-002, CP-006, CP-007 and CP-037 apply. Refreshed all 37 requirements,
+52 requested features and 507 original scenario statuses from the prior
+complete mapping and the current 168-row delivery ledger. Two prior original
+closures, P07-T030 and P09-T030, have declared byte audits. The postal receipt
+uses two independently verified historical source locators in the read-only
+audit. Existing canonical manifests remain unchanged. The refresh also records
+previously passed receipts whose current metadata changed. The initial broad
+recheck retained historical current-path drift and treated archive inventory
+metadata keys as filenames. The corrected refresh keeps historical metadata
+reuse distinct from the two newly audited receipts.
+
+[Requirement and feature refresh](../../../evidence/acceptance/five-hour-maps/20261103T192905Z/dossier-refresh.json).
+100 wider originals remain unfinished. P15-T001 remains open.
+
+The [independent operator addendum](../../../evidence/acceptance/five-hour-maps/20261103T192905Z/operator-rehearsal-addendum.md)
+adds the now-rehearsed grant/publication/control recovery decisions to the
+existing packet. An eligible operator must still execute the original real
+incident workflow with the approved access and editor journeys. P15-T026
+remains open.

@@ -3,13 +3,16 @@ import {usePrivateScope} from '../Session';
 import {areaRequest,savedSnapshot,type SavedArea} from '../areas/saved';
 import {boundaryMatches,boundaryPoint,type BoundaryPoint,type BoundaryMatches} from './private-boundaries';
 import {SearchPanel} from './SearchPanel';
+import {PostalPointLookup} from './PostalPointLookup';
 
 // Product and isolated browser fixtures use this same point/epoch composition.
 // Public release workspaces keep the protected consumer disabled until their
 // actual identity-derived transport is mounted.
-export function BoundarySearch({privateBoundaries=false,...props}:Parameters<typeof SearchPanel>[0]&{privateBoundaries?:boolean}){
+export function BoundarySearch({privateBoundaries=false,postalBoundaries=false,...props}:Parameters<typeof SearchPanel>[0]&{privateBoundaries?:boolean;postalBoundaries?:boolean}){
  const [lookup,setLookup]=useState<{point:BoundaryPoint|null;sequence:number}>({point:null,sequence:0});
- return <><SearchPanel {...props} onLookupPoint={privateBoundaries?point=>{setLookup(previous=>({point,sequence:previous.sequence+1}));props.onLookupPoint?.(point);}:props.onLookupPoint}/>{privateBoundaries&&<PrivateBoundaryLookup point={lookup.point} sequence={lookup.sequence}/>}</>;
+ return <><SearchPanel {...props} onLookupPoint={privateBoundaries||postalBoundaries?point=>{setLookup(previous=>({point,sequence:previous.sequence+1}));props.onLookupPoint?.(point);}:props.onLookupPoint}/>
+ {postalBoundaries&&lookup.point&&<PostalPointLookup key={lookup.sequence} point={lookup.point} release={props.release} onPIN={props.onPIN}/>}
+ {privateBoundaries&&<PrivateBoundaryLookup point={lookup.point} sequence={lookup.sequence}/>}</>;
 }
 
 export function PrivateBoundaryLookup({point,sequence=0}:{point:BoundaryPoint|null;sequence?:number}){

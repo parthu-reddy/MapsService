@@ -82,3 +82,11 @@ Current component and affected-regression outcomes: `evidence/acceptance/maps-pr
 
 - [x] Account-bound pending route-save cleanup and exact uncertain retry implemented and independently verified; scope and first failures: `evidence/acceptance/save-admission/20261103T135708.239102Z/HANDOFF.md`.
 - [ ] Complete actual Java-derived/native product acceptance and every remaining original criterion. Component passes above do not change original checkboxes or whole-unit status.
+
+
+## Independent saved-route denial recovery — 3 November 2026
+
+- [x] Immediate route edit/creation denial hiding, hidden exact-command same-account recovery, receipt opening and actor fencing verified in scoped component/native checks: `evidence/acceptance/route-edit-recovery/20261103T155546.535696Z/HANDOFF.md`.
+- [ ] Full original actual Java-derived product/representation variants and whole-unit acceptance remain pending; scoped passes do not close original checkboxes.
+
+- [x] Scoped engineering evidence — Saved-route local discard and private camera quarantine. [Run report](../../../evidence/P12/workflow-runs/20261103T205438.149554Z/report.json).

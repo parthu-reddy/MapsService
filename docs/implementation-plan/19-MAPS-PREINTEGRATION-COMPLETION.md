@@ -105,3 +105,122 @@ selection/style/reload variant. Java-owned components, source decisions, active
 releases, production and deferred P13 timing remain unchanged. Independent Maps
 work elsewhere is not inferred complete.
 
+
+
+## Private-area refresh repair verified — 3 November 2026
+
+Fixed an independently reproducible Maps bug: access checks could finish while
+an overlay refresh was still pending. Refresh work now belongs to each account/
+map lifecycle, coalesces the latest viewport, waits under the existing session
+deadline and cancels retired requests. Unavailable access clears private sources
+and fails validation; late replies cannot restore old account state. Selected
+permitted revisions reconstruct once through style replacement.
+
+**126/126 final browser cells** pass (21 contracts ×3 pinned browsers ×2 paths),
+including4 new overlay fault contracts with actual source/pixel oracles and
+explicit mock API transport. **70 client models**, current build/E2E compilation,
+contracts-test/check and doctor pass. Unchanged native68-test evidence is reused
+by full current input closure. A reproduced product failure, invalid input-drift
+run and pre-final screenshot timing gap remain separately retained; the final
+exact pixel image and overview were visually reviewed. Final owned servers and
+successful exports are cleaned.
+
+[Proof and remaining assertions](../../evidence/acceptance/overlay-refresh/20261103T150047.313889Z/HANDOFF.md). No original procedure closed:
+407/507scoped,68/168delivery and36Maps originals remain. P06-T027/T028/T029 still
+need actual Java-derived product mounting and the complete original combined
+actor/public-filter/postal/native-edit variants. Other remaining work is not
+inferred finished. Java-owned components, source decisions, active releases and
+deferred P13 timing are unchanged; production_ready=false.
+
+
+
+## Saved-area direct failure and recovery verified — 3 November 2026
+
+Fixed a reproduced Maps bug where a denied direct read removed the record but
+left its loaded private draft visible. Direct read failures now clear draft,
+selection and map geometry together. Wrong-resource responses are refused.
+Denied uncertain saves keep only a hidden exact command for the original account;
+a fresh session/current resource check precedes explicit same-command retry.
+Account changes/sign-out discard the command, including offline gaps.
+
+**48/48 selected browser cells** pass (8 contracts ×3 browsers ×root/subpath),
+including4 new direct-failure/recovery contracts. The existing injected401native
+PostGIS/browser recovery passes with exact draft/key and no-storage assertions;
+16 area race methods,8 native DB/save cases,70 client models and current build/
+E2E compilation/contracts/doctor pass. The native fixture supplies only its
+existing fixed test principal; this is not Java login. First failures and explicit
+safe-check recovery remain separate. Successful owned fixtures/exports are cleaned.
+
+[Proof and remaining assertions](../../evidence/acceptance/saved-area-recovery/20261103T151609.687409Z/HANDOFF.md). Originaldelta0;407/507scoped,
+68/168delivery and36Maps originals remain. P12-T002/XC-T022 still need the actual
+Java-derived product boundary and every original feature/representation variant.
+Other work is not inferred finished. Original procedures, Java-owned components,
+source decisions, uploads, active releases and deferred P13 timing are unchanged;
+production_ready=false. No whole-unit lessons file or new human action is due.
+
+
+
+## Metadata direct failure and hidden-owner recovery verified — 3 November 2026
+
+Completed another independent Maps repair after the saved-area recovery work.
+Denied metadata reads/writes and invalid current projections now hide private
+fields immediately. Exact draft/pending-command bytes reopen only after fresh
+same-account session/current-resource checks; offline actor replacement discards
+old fields/commands. Committed record identity/revision is checked before retry
+state is removed. Safe diagnostics cover failures and superseded access checks.
+
+**36/36 selected browser cells** pass (6 contracts ×3 browsers ×root/subpath),
+including2 new metadata cases and distinct saved-area controls. The existing
+native PostGIS/metadata recovery case passes through the actual nested studio:
+parent saved-area access is checked after each deliberate refusal, then metadata
+access and the same-key/body PUT recover revision2.16 area race methods,8 native
+DB/save cases,70 client models and current build/E2E compiler/contracts/doctor
+pass. Fixed-principal native and mock component scopes are explicit; no Java
+login claim. First failures and corrected missing-parent test steps are retained.
+Successful owned fixtures/exports are cleaned and native result image reviewed.
+
+[Proof and remaining assertions](../../evidence/acceptance/metadata-direct-recovery/20261103T153059.730235Z/HANDOFF.md). Originaldelta0;407/507scoped,
+68/168delivery and36Mapsoriginals remain. P12-T002/XC-T022 still require actual
+Java-derived product and every original representation/selection variant.
+Original procedures, Java-owned components, source decisions, active releases
+and deferred P13 timing are unchanged; production_ready=false. Other remaining
+work is not inferred finished; no new human action or whole-unit lessons file.
+
+
+
+## Saved-route edit and creation recovery verified — 3 November 2026
+
+Completed independent Maps route denial recovery.401/403/404mutations now hide
+private identity/name/annotations/reference/map immediately, even for malformed
+or oversized error bodies. Exact edit method/path/body/key/ETag stays hidden only
+for its original account until fresh session/current route checks and explicit
+retry. Revision drift does not silently discard a possibly committed command.
+Offline actor changes/sign-out drop it and fence late replies. Successful creation
+retry receipts open via a validated current read; unresolved edits protect their
+target. Receipt identity and safe finite transport errors are checked.
+
+**60/60 selected browser cells** pass (10contracts×3browsers×root/subpath), including
+4 new route cases. The current native PostGIS saved-path workflow passes denied
+rename, current check, same-key/body/ETag recovery, one persisted revision/name
+change and unchanged path JSON.16 area race methods,10native schema/workflow
+cases,71client models and build/E2E compiler/contracts/doctor pass. The owned
+workflow fixture composes the existing Maps write handler under its fixed test
+principal; no default product or Java endpoint is mounted. First read-only fixture
+refusal, Node syntax refusal and hidden-input expectation correction are retained.
+Current native/component images reviewed; successful owned fixtures cleaned.
+
+[Proof and remaining assertions](../../evidence/acceptance/route-edit-recovery/20261103T155546.535696Z/HANDOFF.md). Originaldelta0;407/507scoped,
+68/168delivery and36Mapsoriginals remain. P12-T002/XC-T022 still require actual
+Java-derived product and every original selection/representation variant. Other
+work is not inferred finished. Java-owned components, source decisions, active
+releases and deferred P13 timing are unchanged; production_ready=false. No new
+human action or whole-unit completion-only lessons file is due.
+
+
+### Independent workflow and physical recovery checkpoint — 4 November 2026
+
+Current-authority export/discovery, private refusal/retry/discard, public-link
+camera quarantine, paired boundary lookup and lost-grant physical recovery have
+scoped evidence. Original acceptance delta remains zero. The
+[checkpoint](../../evidence/acceptance/five-hour-maps/20261103T192905Z/result.json)
+records each exact report and the remaining combined assertions.

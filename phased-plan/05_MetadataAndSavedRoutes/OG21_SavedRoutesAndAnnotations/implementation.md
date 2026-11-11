@@ -588,3 +588,83 @@ hashes, inert snapshots, cleanups and remaining original assertions are in
 `evidence/acceptance/save-admission/20261103T135708.239102Z/HANDOFF.md`. Originaldelta0;407/507scoped,68/168delivery,36Mapsremain.
 Original procedures and whole-unit status remain unfinished. No completion-only
 lessons file, new human input request, production rating or Java change is due.
+
+
+## Saved-route edit/creation denial recovery preflight — 3 November 2026
+
+Read OG21 plan/checklist/validation, exact P10-W01/P09-W05 current store/parser/
+receipt interfaces, OG24/OG29 original criteria and actual OG01 lessons. Shared
+CP-001/002/006/007/010/012/018/022/023/033/037/042/044 apply. Existing scope tests
+cover polling/revocation and late loads; the new direct403rename case reproduces
+loaded identity remaining visible at500ms. Typed finite denial status now drives
+existing scope cleanup for edits/creation; exact pending command remains hidden
+for its original account until fresh session/current route checks permit explicit
+retry. Actor changes/offline gaps discard pending commands; current revision
+changes do not silently destroy a possibly committed command. Direct parsers and
+safe messages/byte bounds are reused. Mutation receipts must match the requested
+existing route. Fields/annotations/map clear immediately; logs exclude private
+names, paths, keys, ETags, geometry and arbitrary errors.
+
+Four new cases extend the existing private-projection fixture, with six existing
+shared route/creation/metadata regressions (10contracts×3browsers×root/subpath).
+Creation fixture also composes actual SaveSelection+SavedRoutePanel: a successful
+explicit retry opens its receipt only after a validated current read; unresolved
+edits cannot be replaced. Node transport extends the existing workflows suite
+once; explicit fixed Vite base is model fixture configuration, not a new runtime.
+The pinned Node strip-only toolchain refused a parameter-property constructor;
+ordinary explicit field assignment fixes it. First failure is retained.
+
+The existing native denied/late-path workflow is extended with rename denial,
+current check, exact body/key/ETag retry, persisted name/revision and unchanged
+path bytes. First native retry hit404because its owning fixture mounted only
+ReadHandler. Current fixture composes the existing Store/Handler/Selections with
+its same fixed principal; no default/private product or Java component is mounted.
+Original read-only fixture proof stays historical. Final native selection reuses
+current tiny archive with exact hashes, no map/image rebuild, source download,
+long load or P13 retry. Browser fixtures stay serial; scoped shared checks follow
+grouped changes. Expected component1-2minutes/base, native2-4minutes.
+
+Coverage/runtime/current evidence:`evidence/acceptance/route-edit-recovery/20261103T155546.535696Z/`. Actual Java-derived product and full
+P12-T002/XC-T022 original variants remain pending; original counts unchanged.
+No whole-unit lessons file or new human input is due.
+
+
+## Saved-route edit/creation recovery verified — 3 November 2026
+
+Coverage/runtime, actual prerequisites and unique test review are
+`evidence/acceptance/route-edit-recovery/20261103T155546.535696Z/coverage-runtime-preflight.json`; CP-001/002/006/007/010/012/018/022/023/
+033/037/042/044 apply. Direct known denial status clears route representations
+without consuming invalid/oversized error content. Exact command stays quarantined
+for its original account until fresh session/current-route check and explicit
+retry. Account changes/offline gaps discard it; changed current revision alone
+does not prove the command failed. Successful creation receipt opens through a
+current validated read unless another unresolved edit protects its target.
+
+60 current component cells pass over3pinnedbrowsers/root+subpath:4new contracts
+and6distinct prior route/creation/metadata regressions. Real reference canvas
+pixels/source checks and explicit mock transport stay separate from native
+PostGIS persistence. The existing native workflow now composes the existing
+saved-route write/read handler in its owned fixed-principal fixture. One native
+browser case verifies denied name edit, current access, exact key/body/ETag,
+persisted name/revision and unchanged path JSON.16area race methods/10native
+schema/workflow cases pass.71client models and current build/E2E compiler plus
+shared contracts/doctor pass. Node type-strip refusal, read-only fixture404and
+old hidden-reference UI assertion are retained with their actual corrections;
+pre-final successful native proof stays separate from the final changed-source
+run. No automatic mutation retries or weakened original assertions.
+
+Proof:`evidence/acceptance/route-edit-recovery/20261103T155546.535696Z/HANDOFF.md`. Exact final input/artifact hashes have zero drift;
+actual native/component screenshots reviewed. Successful owned servers/database/
+client/map fixtures/runtimes/exports cleaned, failed/intermediate evidence retained.
+Originaldelta0;407/507scoped,68/168delivery,36Mapsremain. Original Java/product/
+full representation and whole-unit/production gates remain open; no new human
+input, source/release activation, P13 retry or completion-only lessons file.
+
+
+### 4 November 2026 — discard permanently denied retained work (in progress)
+
+Read current owner plan/checklist/validation and current same-account command/quarantine evidence; retain actual prerequisite and OG01 lesson boundaries. Shared CP-001/002/006/010/018/022/023/044 apply. Exact original P12-T002/XC-T022 acceptance is unchanged. Coverage/preflight: `evidence/acceptance/five-hour-maps/20261103T192905Z/explicit-discard-preflight.json`. Add explicit local-only discard while keeping private fields hidden; fresh checked reopening must not reissue the discarded operation or claim its server outcome rolled back.
+
+### Saved-route local discard and private camera quarantine verified on 4 November 2026
+
+A discarded uncertain creation gets a new key on the next fresh attempt. Native workflow verified camera isolation while the approved path is rendered and checked restoration of the earlier public camera. The original Java-derived scenario remains open. [Run report](../../../evidence/P12/workflow-runs/20261103T205438.149554Z/report.json).

@@ -403,3 +403,89 @@ Actual owned HTTP-server checks remain separate from trusted fixture principals.
 The exact-current shared HTTP/routing packages are reused after the isolated
 ForceQuery fix, with first failures and selective retry retained in
 `evidence/acceptance/save-admission/20261103T135708.239102Z/native-checks.json`.
+
+
+## Current private-area overlay fault coverage — 3 November 2026
+
+The existing private-projection suite also mounts the actual My areas overlay
+against its explicitly mocked API transport. Four distinct contracts cover a
+queued viewport refresh plus revocation, account/effect cancellation with a
+late old response, selected committed revisions through style replacement, and
+the existing session validation deadline with explicit recovery. Source-feature
+and actual PNG pixel checks verify visibility; two layer IDs are checked for
+unique reconstruction. Fixture access-completion counters are observations of
+the awaited controller call, not injected product state. Use
+`python3 scripts/e2e/private_projections.py --grep 'private overlay'` for these
+four checks; the complete suite now has21 contracts per browser/path. Root and
+subpath, Chromium/Firefox/WebKit and first failures remain distinct.
+
+Coverage/reuse/runtime and actual result: `evidence/acceptance/overlay-refresh/20261103T150047.313889Z/HANDOFF.md`.
+Native ACL/edit/archive proof remains separately owned by OG10; this browser
+fixture does not complete the actual Java-derived original product composition.
+
+
+## Saved-area direct-failure and exact recovery coverage — 3 November 2026
+
+Four new contracts extend the existing private-projection fixture: direct denied
+read clears loaded draft/map, unauthenticated/missing/unavailable/malformed/wrong-ID
+reads stay hidden, uncertain denied updates require current access before exact
+command retry, and an offline account change discards the old command. Existing
+saved-area revocation/map-style, metadata-draft and route-save recovery contracts
+are affected regressions. Use
+`python3 scripts/e2e/private_projections.py --grep 'saved area|real map area|metadata draft|route save hides'`
+at root and `/maps-service/`; no unchanged full suite is required. The API
+transport is explicit mock and the map uses actual pinned MapLibre pixels.
+
+The existing savedareas injected401 contract now checks session access before
+its one keyed retry. An interrupted safe check remains hidden and may be
+explicitly checked a second time. The native fixture supplies the existing fixed
+principal for saved-area as well as workflow sessions; owned ingress forwards it.
+Use the existing `scripts/areasaved/probe.py` selected command in
+`evidence/acceptance/saved-area-recovery/20261103T151609.687409Z/coverage-runtime-preflight.json`. It uses real isolated PostGIS/native
+receipts and the retained tiny archive; no actual Java authentication is inferred.
+Failed attempts, safe diagnostics and scoped final results remain distinct.
+
+
+## Direct metadata failure and owner recovery — 3 November 2026
+
+Two new shared component contracts cover immediate direct-denial hiding and an
+offline switch of the hidden draft owner. Existing metadata draft/actor checks
+and saved-area direct-denial/retry checks are the affected regression set. Use
+`python3 scripts/e2e/private_projections.py --grep 'metadata direct denied|metadata offline account|metadata draft|metadata actor|saved area direct denied|saved area denied uncertain'`
+at root and subpath. Keep the direct cleanup assertion within500ms in this
+isolated mock fixture so the existing5second session poll cannot mask it. Await
+the safe refused-reopen diagnostic before changing mock access or reopening again.
+
+The existing native metadata late-load/denied-read case now exercises hidden
+exact draft fields, refused current resource checks, hidden denied PUT and the
+same body/key after recovery using the owned PostGIS/fixed-principal composition.
+Use the selected existing runner command in `evidence/acceptance/metadata-direct-recovery/20261103T153059.730235Z/coverage-runtime-preflight.json`.
+No duplicate suite or actual Java login is claimed. Preserve first failures,
+safe check versus mutation retries, current input hashes and owned cleanup.
+
+
+## Saved-route denial and keyed recovery — 3 November 2026
+
+Four new private-projection contracts cover immediate denied-edit cleanup, exact
+command recovery through changed current revision, offline/late-ack actor fences
+and401/403/404creation denials with successful retry-to-loaded-path composition.
+The shared save fixture now renders actual SaveSelection and SavedRoutePanel,
+observing the same receipt callback composition as Workspace. API transport is
+explicit mock; owning route pixels use real pinned MapLibre. Selected existing
+route scope/actor/style, creation loss/actor and metadata controls are regressions.
+Use the final selection command recorded in `evidence/acceptance/route-edit-recovery/20261103T155546.535696Z/coverage-runtime-preflight.json`;
+no unchanged complete suite is rerun just to inflate counts.
+
+The existing native workflow denied/late-path case adds an explicit denied name
+edit, fresh resource check, same key/body/ETag retry, persisted revision/name and
+unchanged path JSON. Its owned workflow fixture now composes the existing native
+savedroutes.Handler instead of read-only transport, using the same fixed principal
+and bounded Selections. This does not mount a product/private Java endpoint or
+supply actual login. Reuse the current tiny archive; no new map/image build.
+Preserve first404fixture refusal and final native persistence evidence separately.
+
+The existing workflow model suite adds one transport-specific contract. Its loader
+substitutes only the fixed same-origin Vite base for Node model execution; it
+asserts finite denial status, no raw-server text leak and resource-bound receipt.
+Ordinary field assignments remain compatible with the pinned Node strip-only
+loader. The browser compiler and model execution are separate required checks.

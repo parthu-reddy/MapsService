@@ -63,11 +63,11 @@ func ReadHandler(repo Repository, resolve func(*http.Request) access.Identity) h
 			allowed = append(allowed, "lon", "lat")
 		default:
 			parts := strings.Split(strings.TrimPrefix(suffix, "/"), "/")
-			if len(parts) > 2 || !coverageUUID.MatchString(parts[0]) || len(parts) == 2 && parts[1] != "history" {
+			if len(parts) > 2 || !coverageUUID.MatchString(parts[0]) || len(parts) == 2 && parts[1] != "history" && parts[1] != "export" {
 				httpapi.NotFound(w, r)
 				return
 			}
-			if len(parts) == 1 {
+			if len(parts) == 1 || parts[1] == "export" {
 				allowed = nil
 			} else {
 				allowed = []string{"before", "limit"}
@@ -110,7 +110,22 @@ func ReadHandler(repo Repository, resolve func(*http.Request) access.Identity) h
 			result, err = repo.AtPoint(ctx, principal, lon, lat, q.Get("after"), limit)
 		default:
 			parts := strings.Split(strings.TrimPrefix(suffix, "/"), "/")
-			if len(parts) == 1 {
+			if len(parts) == 2 && parts[1] == "export" {
+				var raw []byte
+				var etag string
+				raw, etag, err = repo.ExportDocument(ctx, principal, parts[0])
+				if err != nil {
+					fail(err)
+					return
+				}
+				w.Header().Set("ETag", etag)
+				w.Header().Set("Content-Type", "application/json")
+				w.Header().Set("Content-Disposition", `attachment; filename="area-`+parts[0]+`.json"`)
+				if _, writeErr := w.Write(raw); writeErr != nil {
+					httpapi.DependencyFailure(ctx, httpapi.AreaRevisionRead, started, writeErr)
+				}
+				return
+			} else if len(parts) == 1 {
 				var snapshot Snapshot
 				snapshot, err = repo.Get(ctx, principal, parts[0])
 				result = snapshot

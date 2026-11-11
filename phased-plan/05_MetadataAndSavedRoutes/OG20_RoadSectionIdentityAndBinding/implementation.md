@@ -757,3 +757,12 @@ the stated Maps component behavior; actual Java-derived authority, protected
 product mounting, visible map reconstruction and complete original procedures
 remain unfinished. No scenario checkbox, whole-unit completion, production
 readiness or completion-only lessons file follows from this implementation.
+
+
+## 4 November 2026 — road access and uncertain save recovery (in progress)
+
+Read current owner plan/checklist/validation, P10-W01/P02-W05/P09-W04 retained prerequisites and OG01 completed lessons. Apply CP-001/002/006/010/012/018/019/022/023/033. Five-hour delivery preflight and exact assertion-to-existing-coverage mapping: `evidence/acceptance/five-hour-maps/20261103T192905Z/road-preflight.json`. Extend the existing revocation contract and native save journey; separate fault/actor cases only where isolated diagnosis is necessary. Long validation and P13 timing stay deferred. This slice cannot close full Java-integrated original P12-T002/XC-T022.
+
+### Road selection refusal, retry, native pixels and restart verified on 4 November 2026
+
+The owned browser proved direct cleanup of both layers, exact retry with fresh catalogue and session checks, metadata authoring, and native curve and style/reload visibility. The first opaque-layer failure and the initially incomplete restart inventory are retained in the run evidence. [Run report](../../../evidence/P10/road-runs/20261103T202949.537992Z/report.json).

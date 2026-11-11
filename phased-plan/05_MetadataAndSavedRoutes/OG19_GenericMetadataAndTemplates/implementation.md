@@ -2011,3 +2011,80 @@ the stated Maps component behavior; actual Java-derived authority, protected
 product mounting, visible map reconstruction and complete original procedures
 remain unfinished. No scenario checkbox, whole-unit completion, production
 readiness or completion-only lessons file follows from this implementation.
+
+
+## Direct metadata failure and owner recovery preflight — 3 November 2026
+
+Read OG19 plan/checklist/validation, OG24/OG29 original criteria, current metadata
+store/receipt interfaces, prior saved-area fixture/session repair and completed
+OG01 lessons. CP-001/002/006/007/018/022/023/033/037/042/044 apply. Existing component
+checks hide on session polling but do not enforce immediate direct-denial cleanup;
+the first7second test was masked by the5second poll, so a500ms direct check
+reproduced the actual visible-field gap before the fix. Preserve both receipts.
+
+Direct read or malformed current-projection failures and denied mutations now
+use the existing synchronous scope cleanup; private draft/command bytes stay
+hidden only for their current owner. Hidden scopes compare retained owner with
+new verified subjects after offline gaps; account changes discard state. Fresh
+session plus current resource checks precede reopening. Mutation commands are
+cleared only after committed snapshot identity/revision checks pass. This is a
+Maps browser repair, not identity/gateway implementation or policy adoption.
+
+Two distinct new component cases extend the existing fixture; four focused
+Chromium metadata cases pass. The initial fixed direct-case fixture changed
+mock access before refusal settled; it now waits for the safe reopen diagnostic
+before permitting/rechecking. Final six affected contracts run3browsers/root+
+subpath (36cells), serially with one selected native metadata browser case.
+The existing native case now asserts hidden denied reads and writes, current
+resource reopening and exact PUT body/key retry with persisted PostGIS state.
+Current tiny archive is reused at exact hashes; no native map/image rebuild,
+source download, long workload or P13 timing attempt. Expected component about
+1minute/base and native2-4minutes. Shared short checks run once after grouped
+changes; no duplicate native suite or optional research scope is introduced.
+
+Evidence:`evidence/acceptance/metadata-direct-recovery/20261103T153059.730235Z/`. Original P12-T002/XC-T022 and whole-unit acceptance remain
+unfinished for actual Java-derived product and all original representations.
+No completion-only lessons file or new human input is due.
+
+
+## Direct metadata hiding and owner recovery verified — 3 November 2026
+
+Coverage/runtime and current prerequisite review are `evidence/acceptance/metadata-direct-recovery/20261103T153059.730235Z/coverage-runtime-preflight.json`.
+CP-001/002/006/007/010/018/022/023/033/037/042/044 apply. Direct read/schema/identity
+failure and denied mutation reuse existing scope cleanup. Hidden draft/pending
+commands are same-account bound even after offline session loss; fresh session/
+resource checks precede reopening. Requested/committed resource identities are
+checked before response projection and pending-command removal.
+
+36 selected component cells pass over3 pinned browsers/root/subpath;2 new
+metadata contracts and4 distinct prior regressions.70 client model methods pass;
+final build/compiler and shared contracts/doctor pass, with test-only native
+sequence changes separately compiled. The native PostGIS/metadata selected
+browser journey passes with16 area race methods/8 schema-save cases and1 browser
+cell. Fixed principals/mocked transport remain explicit and distinct from Java.
+Native recovery now reopens parent saved-area access after every shared clear
+before child metadata checks. Earlier missing-button traces did not establish a
+session cancellation cause; all initial observations and correction are retained.
+The final exact draft/PUT body/key and persisted revision2 are asserted, with a
+reviewed actual studio result image. No automatic mutation retry was added.
+
+Proof:`evidence/acceptance/metadata-direct-recovery/20261103T153059.730235Z/HANDOFF.md`. Final inputs/artifacts have zero drift; successful
+owned servers/database/client/map fixtures/runtimes/exports are cleaned, while
+failed/intermediate evidence is retained. Originaldelta0;407/507scoped,68/168delivery,
+36Mapsremain. P12-T002/XC-T022 actual Java/product and full original variants,
+whole-unit and production acceptance remain pending. No completion-only lessons
+file, new user input, source/release activation or P13 timing retry is due.
+
+
+## 4 November 2026 — typed metadata denials before body consumption (in progress)
+
+Read current OG19 plan/checklist/validation, retained subject/template/current-authority prerequisite records and OG01 lessons. Shared pitfalls CP-001/002/006/018/023/044 apply. The previous direct-read checks clear any failure; mutation classification can still lose a known denial when response byte/stream validation fails first. Extend existing transport and rendered editor suites, with distinct area/road namespace refusal diagnosis; current road native success/restart is retained separately. Preflight: `evidence/acceptance/five-hour-maps/20261103T192905Z/metadata-denial-preflight.json`. Actual Java/full-original gates stay open.
+
+
+### 4 November 2026 — discard permanently denied retained work (in progress)
+
+Read current owner plan/checklist/validation and current same-account command/quarantine evidence; retain actual prerequisite and OG01 lesson boundaries. Shared CP-001/002/006/010/018/022/023/044 apply. Exact original P12-T002/XC-T022 acceptance is unchanged. Coverage/preflight: `evidence/acceptance/five-hour-maps/20261103T192905Z/explicit-discard-preflight.json`. Add explicit local-only discard while keeping private fields hidden; fresh checked reopening must not reissue the discarded operation or claim its server outcome rolled back.
+
+### Explicit abandonment of hidden uncertain metadata commands verified on 4 November 2026
+
+The native browser verified discard and fresh checked opening with a new record. A local discard makes no assertion about the server outcome of the prior command. Oversized direct refusals clear all visible private projections before response parsing. [Run report](../../../evidence/P10/editor-browser-runs/20261103T204322.053432Z/report.json).

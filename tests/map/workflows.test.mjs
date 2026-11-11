@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-registerHooks({resolve(s,c,next){return next(c.parentURL?.includes('/src/')&&s.startsWith('.')&&!s.endsWith('.ts')?s+'.ts':s,c);}});
+// Model transport uses a fixed same-origin base in place of Vite's build-time env.
+registerHooks({resolve(s,c,next){return next(c.parentURL?.includes('/src/')&&s.startsWith('.')&&!s.endsWith('.ts')?s+'.ts':s,c);},load(url,c,next){const loaded=next(url,c);return url.endsWith('/map/saved-route.ts')?{...loaded,source:loaded.source.toString().replaceAll('import.meta.env.BASE_URL',"'/'")}:loaded;}});
 const {parseView,viewLink,DEFAULT_VIEW,DEFAULT_FILTERS,VIEW_LINK_BYTES}=await import('../../apps/web/src/map/model.ts');
-const {savedRoute,createSavedRoute,renameSavedRoute,replaceSavedRoute,putPathNote,removePathNote,noteFields,scopeAnchors}=await import('../../apps/web/src/map/saved-route.ts');
+const {savedRoute,createSavedRoute,renameSavedRoute,replaceSavedRoute,putPathNote,removePathNote,noteFields,scopeAnchors,mutateSavedRoute,SavedRouteFailure}=await import('../../apps/web/src/map/saved-route.ts');
 const uuid='00000000-0000-4000-8000-000000000701',hash='a'.repeat(64);
 test('bounded links preserve public references and release identity, excluding private data',()=>{
  const selection={pin:{code:'012345',release:uuid,corners:true},search:{id:'osm:node:9007199254740993',release:uuid,index:'sha256:'+hash},tile:{id:'osm:way:1',release:hash},private:'raw geometry and session token'};
@@ -39,4 +40,13 @@ test('private saved path validates exact hash, identity, state and native direct
  await assert.rejects(savedRoute(value,uuid,1));
  const out=await savedRoute(value,uuid,2);assert.equal(out.direction.id,direction.id);assert.equal(out.path_json,raw);
  for(const change of [{id:'../outside'},{revision:1.5},{path_revision:3},{path_sha256:'b'.repeat(64)},{state:'published'},{path_json:raw.replace('drive','walk')}])await assert.rejects(savedRoute({...value,...change},uuid));
+});
+
+test('saved route transport preserves numeric denial without exposing server text and binds mutation receipts',async()=>{
+ const original=globalThis.fetch,op={path:'/'+uuid+'/name',key:'original-key',etag:'"saved-route:'+uuid+':1"',body:'{"name":"private"}'};
+ try{
+  for(const status of [401,403,404])for(const body of ['PRIVATE_SERVER_CANARY','PRIVATE_SERVER_CANARY'.repeat(2048)]){globalThis.fetch=async()=>new Response(body,{status});await assert.rejects(mutateSavedRoute(op,new AbortController().signal),e=>e instanceof SavedRouteFailure&&e.status===status&&!e.message.includes('PRIVATE_SERVER_CANARY'));}
+  globalThis.fetch=async()=>new Response(JSON.stringify({resource_id:'00000000-0000-4000-8000-000000000702',event_id:uuid,revision:2}));await assert.rejects(mutateSavedRoute(op,new AbortController().signal),/Invalid save reply/);
+  globalThis.fetch=async()=>new Response(JSON.stringify({resource_id:uuid,event_id:uuid,revision:2}));assert.equal(await mutateSavedRoute(op,new AbortController().signal),uuid);
+ }finally{globalThis.fetch=original;}
 });

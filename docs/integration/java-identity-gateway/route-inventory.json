@@ -1,0 +1,425 @@
+{
+  "scope": "Specification inventory for gateway review. Candidate status and actual runtime mounts are separate. Operation security declarations do not replace a gateway route decision.",
+  "routes": [
+    {
+      "specification": "contracts/openapi/area-editor-candidate-v1.json",
+      "specification_sha256": "a8669a949fa87bf4db65c38dd48eb65ce9bd26b94f90d5421638f83c9b33fd62",
+      "candidate": true,
+      "path": "/api/v1/area-editor/import",
+      "method": "POST",
+      "operation_id": "candidateAreaEditorImport",
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/area-editor-candidate-v1.json",
+      "specification_sha256": "a8669a949fa87bf4db65c38dd48eb65ce9bd26b94f90d5421638f83c9b33fd62",
+      "candidate": true,
+      "path": "/api/v1/area-editor/validate",
+      "method": "POST",
+      "operation_id": "candidateAreaEditorValidate",
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/area-editor-candidate-v1.json",
+      "specification_sha256": "a8669a949fa87bf4db65c38dd48eb65ce9bd26b94f90d5421638f83c9b33fd62",
+      "candidate": true,
+      "path": "/api/v1/area-editor/repair",
+      "method": "POST",
+      "operation_id": "candidateAreaEditorRepair",
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/area-publication-candidate-v1.json",
+      "specification_sha256": "998ab4a7db64077c6dec5e58bed331a8729558aea3360ef93d0c019cc08c4485",
+      "candidate": true,
+      "path": "/api/v1/areas/{id}/publish",
+      "method": "POST",
+      "operation_id": null,
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/area-publication-candidate-v1.json",
+      "specification_sha256": "998ab4a7db64077c6dec5e58bed331a8729558aea3360ef93d0c019cc08c4485",
+      "candidate": true,
+      "path": "/api/v1/areas/{id}/withdraw",
+      "method": "POST",
+      "operation_id": null,
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/area-publication-candidate-v1.json",
+      "specification_sha256": "998ab4a7db64077c6dec5e58bed331a8729558aea3360ef93d0c019cc08c4485",
+      "candidate": true,
+      "path": "/api/v1/areas/{id}/publication",
+      "method": "GET",
+      "operation_id": null,
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/area-repair-candidate-v1.json",
+      "specification_sha256": "389ae123df8abee897f8489fbccfc3ef7af946d494ae773d466b1d0ec2872f89",
+      "candidate": true,
+      "path": "/api/v1/areas/repair",
+      "method": "POST",
+      "operation_id": null,
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/area-repair-candidate-v1.json",
+      "specification_sha256": "389ae123df8abee897f8489fbccfc3ef7af946d494ae773d466b1d0ec2872f89",
+      "candidate": true,
+      "path": "/api/v1/areas/{id}/repair",
+      "method": "POST",
+      "operation_id": null,
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/catalogue-candidate-v1.json",
+      "specification_sha256": "f86d94c3459c95917c72f8368bca182c7f199f47810c44c85479c81fd0d91821",
+      "candidate": true,
+      "path": "/catalogue",
+      "method": "GET",
+      "operation_id": null,
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/catalogue-candidate-v1.json",
+      "specification_sha256": "f86d94c3459c95917c72f8368bca182c7f199f47810c44c85479c81fd0d91821",
+      "candidate": true,
+      "path": "/catalogue/candidates",
+      "method": "GET",
+      "operation_id": null,
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/catalogue-candidate-v1.json",
+      "specification_sha256": "f86d94c3459c95917c72f8368bca182c7f199f47810c44c85479c81fd0d91821",
+      "candidate": true,
+      "path": "/catalogue/candidates/{id}",
+      "method": "GET",
+      "operation_id": null,
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/catalogue-candidate-v1.json",
+      "specification_sha256": "f86d94c3459c95917c72f8368bca182c7f199f47810c44c85479c81fd0d91821",
+      "candidate": true,
+      "path": "/catalogue/candidates/{id}/jobs",
+      "method": "GET",
+      "operation_id": null,
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/catalogue-candidate-v1.json",
+      "specification_sha256": "f86d94c3459c95917c72f8368bca182c7f199f47810c44c85479c81fd0d91821",
+      "candidate": true,
+      "path": "/catalogue/reviews",
+      "method": "GET",
+      "operation_id": null,
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/discovery-candidate-v1.json",
+      "specification_sha256": "c91bcf48cd27c33e022f507bee34299646482904e1dcb159dc783bca7bc52978",
+      "candidate": true,
+      "path": "/api/v1/search",
+      "method": "GET",
+      "operation_id": null,
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/discovery-candidate-v1.json",
+      "specification_sha256": "c91bcf48cd27c33e022f507bee34299646482904e1dcb159dc783bca7bc52978",
+      "candidate": true,
+      "path": "/api/v1/reverse",
+      "method": "GET",
+      "operation_id": null,
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/discovery-candidate-v1.json",
+      "specification_sha256": "c91bcf48cd27c33e022f507bee34299646482904e1dcb159dc783bca7bc52978",
+      "candidate": true,
+      "path": "/api/v1/features/{id}",
+      "method": "GET",
+      "operation_id": null,
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/discovery-candidate-v1.json",
+      "specification_sha256": "c91bcf48cd27c33e022f507bee34299646482904e1dcb159dc783bca7bc52978",
+      "candidate": true,
+      "path": "/api/v1/pois",
+      "method": "GET",
+      "operation_id": null,
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/maps-v1.json",
+      "specification_sha256": "270ba014348d71d535c581d36ba7481048f7d9121efa72acc6c41576243c8e30",
+      "candidate": false,
+      "path": "/healthz",
+      "method": "GET",
+      "operation_id": "health",
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/maps-v1.json",
+      "specification_sha256": "270ba014348d71d535c581d36ba7481048f7d9121efa72acc6c41576243c8e30",
+      "candidate": false,
+      "path": "/readyz",
+      "method": "GET",
+      "operation_id": "readiness",
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/maps-v1.json",
+      "specification_sha256": "270ba014348d71d535c581d36ba7481048f7d9121efa72acc6c41576243c8e30",
+      "candidate": false,
+      "path": "/api/v1/capabilities",
+      "method": "GET",
+      "operation_id": "capabilities",
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/maps-v1.json",
+      "specification_sha256": "270ba014348d71d535c581d36ba7481048f7d9121efa72acc6c41576243c8e30",
+      "candidate": false,
+      "path": "/api/v1/postal-codes/at-point",
+      "method": "GET",
+      "operation_id": "postalAtPoint",
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/maps-v1.json",
+      "specification_sha256": "270ba014348d71d535c581d36ba7481048f7d9121efa72acc6c41576243c8e30",
+      "candidate": false,
+      "path": "/api/v1/routes/calculate",
+      "method": "POST",
+      "operation_id": "calculateRoute",
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/maps-v1.json",
+      "specification_sha256": "270ba014348d71d535c581d36ba7481048f7d9121efa72acc6c41576243c8e30",
+      "candidate": false,
+      "path": "/api/v1/auth/session",
+      "method": "GET",
+      "operation_id": "browserSession",
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/maps-v1.json",
+      "specification_sha256": "270ba014348d71d535c581d36ba7481048f7d9121efa72acc6c41576243c8e30",
+      "candidate": false,
+      "path": "/api/v1/auth/login",
+      "method": "POST",
+      "operation_id": "beginBrowserLogin",
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/maps-v1.json",
+      "specification_sha256": "270ba014348d71d535c581d36ba7481048f7d9121efa72acc6c41576243c8e30",
+      "candidate": false,
+      "path": "/api/v1/auth/callback",
+      "method": "GET",
+      "operation_id": "completeBrowserLogin",
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/maps-v1.json",
+      "specification_sha256": "270ba014348d71d535c581d36ba7481048f7d9121efa72acc6c41576243c8e30",
+      "candidate": false,
+      "path": "/api/v1/auth/logout",
+      "method": "POST",
+      "operation_id": "endBrowserSession",
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/maps-v1.json",
+      "specification_sha256": "270ba014348d71d535c581d36ba7481048f7d9121efa72acc6c41576243c8e30",
+      "candidate": false,
+      "path": "/api/v1/countries/{country}/postal-codes/{code}",
+      "method": "GET",
+      "operation_id": "postalCode",
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/maps-v1.json",
+      "specification_sha256": "270ba014348d71d535c581d36ba7481048f7d9121efa72acc6c41576243c8e30",
+      "candidate": false,
+      "path": "/api/v1/countries/{country}/postal-codes/{code}/geometry",
+      "method": "GET",
+      "operation_id": "postalGeometry",
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/maps-v1.json",
+      "specification_sha256": "270ba014348d71d535c581d36ba7481048f7d9121efa72acc6c41576243c8e30",
+      "candidate": false,
+      "path": "/api/v1/countries/{country}/postal-codes/{code}/neighbors",
+      "method": "GET",
+      "operation_id": "postalNeighbors",
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/maps-v1.json",
+      "specification_sha256": "270ba014348d71d535c581d36ba7481048f7d9121efa72acc6c41576243c8e30",
+      "candidate": false,
+      "path": "/api/v1/countries/{country}/postal-codes/at-point",
+      "method": "GET",
+      "operation_id": "countryPostalAtPoint",
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/routing-analysis-candidate-v1.json",
+      "specification_sha256": "e1cd07ce8ba350561195177f4cd566971b4899981a0e43c113c79ec942d1cd00",
+      "candidate": true,
+      "path": "/api/v1/routes/matrix",
+      "method": "POST",
+      "operation_id": null,
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/routing-analysis-candidate-v1.json",
+      "specification_sha256": "e1cd07ce8ba350561195177f4cd566971b4899981a0e43c113c79ec942d1cd00",
+      "candidate": true,
+      "path": "/api/v1/routes/optimise",
+      "method": "POST",
+      "operation_id": null,
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/routing-analysis-candidate-v1.json",
+      "specification_sha256": "e1cd07ce8ba350561195177f4cd566971b4899981a0e43c113c79ec942d1cd00",
+      "candidate": true,
+      "path": "/api/v1/routes/match",
+      "method": "POST",
+      "operation_id": null,
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/routing-analysis-candidate-v1.json",
+      "specification_sha256": "e1cd07ce8ba350561195177f4cd566971b4899981a0e43c113c79ec942d1cd00",
+      "candidate": true,
+      "path": "/api/v1/routes/isochrones",
+      "method": "POST",
+      "operation_id": null,
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/routing-analysis-candidate-v1.json",
+      "specification_sha256": "e1cd07ce8ba350561195177f4cd566971b4899981a0e43c113c79ec942d1cd00",
+      "candidate": true,
+      "path": "/api/v1/routes/elevation",
+      "method": "POST",
+      "operation_id": null,
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/routing-candidate-v1.json",
+      "specification_sha256": "125512e458a7de0b433c98c8d2ff4cad15a5a2f4906014ebab59f71c0af451aa",
+      "candidate": true,
+      "path": "/api/v1/routes/calculate",
+      "method": "POST",
+      "operation_id": "candidateCalculateRoute",
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/routing-candidate-v1.json",
+      "specification_sha256": "125512e458a7de0b433c98c8d2ff4cad15a5a2f4906014ebab59f71c0af451aa",
+      "candidate": true,
+      "path": "/api/v1/routes/capabilities",
+      "method": "GET",
+      "operation_id": "candidateRoutingCapabilities",
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/routing-covered-candidate-v1.json",
+      "specification_sha256": "3f2910833762a606806ea6379bd27b058d8707708a386fd97b54f3c3b6f5d9fe",
+      "candidate": true,
+      "path": "/api/v1/routes/calculate",
+      "method": "POST",
+      "operation_id": "candidateCalculateRoute",
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/routing-directions-candidate-v1.json",
+      "specification_sha256": "97215c0a4ec5e5fab97cc1b11784d94807d769700552da4d4c7257ae6b867e75",
+      "candidate": true,
+      "path": "/api/v1/routes/capabilities",
+      "method": "GET",
+      "operation_id": "candidateRoutingCapabilities",
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/routing-directions-candidate-v1.json",
+      "specification_sha256": "97215c0a4ec5e5fab97cc1b11784d94807d769700552da4d4c7257ae6b867e75",
+      "candidate": true,
+      "path": "/api/v1/routes/directions",
+      "method": "POST",
+      "operation_id": "candidateDirections",
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/routing-profile-candidate-v1.json",
+      "specification_sha256": "15a5585f69a6813abea7a0a034ec5a5c52abd89befe20eb0b1871f80174e2f14",
+      "candidate": true,
+      "path": "/api/v1/routes/calculate",
+      "method": "POST",
+      "operation_id": "candidateCalculateRoute",
+      "declared_security": null,
+      "mount_verified": false
+    },
+    {
+      "specification": "contracts/openapi/routing-profile-candidate-v1.json",
+      "specification_sha256": "15a5585f69a6813abea7a0a034ec5a5c52abd89befe20eb0b1871f80174e2f14",
+      "candidate": true,
+      "path": "/api/v1/routes/capabilities",
+      "method": "GET",
+      "operation_id": "candidateRoutingCapabilities",
+      "declared_security": null,
+      "mount_verified": false
+    }
+  ]
+}

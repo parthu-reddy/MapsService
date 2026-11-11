@@ -70,6 +70,10 @@ Reopening protected serving requires the independent recovery epoch and current
 security/identity reconciliation described in
 [the architecture contract](../implementation-plan/02-ARCHITECTURE-AND-CONTRACTS.md).
 The drill mounts no protected product service and does not grant that authority.
+The opt-in [Maps response fence](RECOVERY-SECURITY-FENCE.md) supplies a closed-on-
+restart, generation-checked protected delivery boundary for trusted composition;
+its bounded native stale-grant simulation is separate from physical PITR and
+actual identity/session/security-history reconciliation.
 Whole-environment restore, lost security updates, real Java identity/keys, graph
 compatibility, failover, deployment and operator acceptance retain their original
 separate procedures.
@@ -93,3 +97,24 @@ is removed after input-closure verification; failed scratch remains for diagnosi
 PostgreSQL references: [continuous archiving and PITR](https://www.postgresql.org/docs/18/continuous-archiving.html),
 [pg_basebackup](https://www.postgresql.org/docs/18/app-pgbasebackup.html), and
 [pg_verifybackup](https://www.postgresql.org/docs/18/app-pgverifybackup.html).
+
+## Scoped lost-security and road-binding variants
+
+Run the serial owned fixture with a fresh output directory.
+
+```sh
+python3 scripts/recovery/probe.py --lost-grant-fence --lost-publication-fence   --lost-control-fence --road-binding --output evidence/P15/backup-runs/UNIQUE
+```
+
+The fixture records independent acknowledged area revoke, publication and
+routing-control withdrawal before the incident. An earlier PITR point omits
+them. Verified replay opens only the corresponding scoped fixture handlers
+after current checks. Absent history leaves them fenced. The routing comparison
+uses the exact previously pinned native two-corridor graph. The road variant
+checks original exact binding at A and a review-required head at B.
+
+The [combined run](../../evidence/acceptance/five-hour-maps/20261103T192905Z/physical-road-binding-final/report.json)
+records separate data and security verification timings, the historical road
+binding hash and cleanup. It uses fixed principals, isolated policy/road
+handlers and synthetic road catalogs. Actual credential/cache/job invalidation,
+administrator reapproval, deployment fleet and production readiness remain open.

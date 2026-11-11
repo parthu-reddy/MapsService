@@ -51,3 +51,9 @@ Current original review: P15-T029 passes its complete four-topic audit. The sour
 
 - [x] Original criteria/dependencies and prior receipts reviewed for P15-T001, P15-T026; complete provided/agent/user-only/unavailable distinctions retained at `evidence/acceptance/independent-nine/20261103T025055.538024Z/reviews/`.
 - [ ] Complete the unchanged original acceptance for P15-T001, P15-T026; current prerequisites/deferrals remain in `evidence/acceptance/independent-nine/20261103T025055.538024Z/HANDOFF.md`. No pass or whole-unit completion inferred.
+
+- [x] Scoped dossier refresh for all current requirement/feature mappings and
+  original statuses. Two newly recorded original manifests audited, with exact
+  historical postal locators.
+- [x] Scoped operator handoff updated for real PITR lost-history decisions.
+  Independent execution and original acceptance remain pending.

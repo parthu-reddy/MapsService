@@ -28,6 +28,7 @@ export function document(area:{id:string;revision:number;kind?:'custom_area'|'ro
 }
 export async function request(path:string,signal:AbortSignal,op?:Operation,namespace='metadata'):Promise<any>{
  const response=await fetch(new URL('api/v1/'+namespace+'/'+path,new URL(import.meta.env.BASE_URL,location.origin)),{method:op?.method??'GET',cache:'no-store',credentials:'same-origin',signal,body:op?.body,headers:op?{'Content-Type':'application/json','Idempotency-Key':op.key,...(op.etag?{'If-Match':op.etag}:{}),...(op.reason?{'X-Change-Reason':encodeURIComponent(op.reason)}:{})}:{}});
+ if([401,403,404].includes(response.status)){void response.body?.cancel().catch(()=>{});throw new Failure(response.status,'Metadata access is unavailable.');}
  const raw=await boundedResponse(response,signal,5*BYTES);let value;try{value=JSON.parse(raw);}catch{throw new Failure(response.status,'Metadata is unavailable.');}if(!response.ok)throw new Failure(response.status,typeof value?.code==='string'?value.code:'METADATA_UNAVAILABLE');return value;
 }
 export async function snapshot(v:any):Promise<Snapshot>{

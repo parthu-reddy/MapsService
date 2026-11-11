@@ -112,3 +112,23 @@ procedure passes. Detailed tests/first failures/reuse are in that run's handoff.
 
 - [x] Account-bound pending route-save cleanup and exact uncertain retry implemented and independently verified; scope and first failures: `evidence/acceptance/save-admission/20261103T135708.239102Z/HANDOFF.md`.
 - [ ] Complete actual Java-derived/native product acceptance and every remaining original criterion. Component passes above do not change original checkboxes or whole-unit status.
+
+
+## Independent saved-area recovery — 3 November 2026
+
+- [x] Direct read/identity failure cleanup, hidden exact-command same-account recovery and offline actor replacement verified in the scoped component/native tests: `evidence/acceptance/saved-area-recovery/20261103T151609.687409Z/HANDOFF.md`.
+- [ ] Full original Java-derived product/representation variants and whole-unit acceptance remain pending; scoped results above do not close original checkboxes.
+
+
+## Independent metadata direct-failure recovery — 3 November 2026
+
+- [x] Immediate private-field hiding, exact same-account draft/command recovery and offline actor fencing verified in declared component/native scopes: `evidence/acceptance/metadata-direct-recovery/20261103T153059.730235Z/HANDOFF.md`.
+- [ ] Original actual Java-derived product/representation variants and whole-unit acceptance remain pending; component/native fixture passes do not close original checkboxes.
+
+
+## Independent saved-route denial recovery — 3 November 2026
+
+- [x] Immediate route edit/creation denial hiding, hidden exact-command same-account recovery, receipt opening and actor fencing verified in scoped component/native checks: `evidence/acceptance/route-edit-recovery/20261103T155546.535696Z/HANDOFF.md`.
+- [ ] Full original actual Java-derived product/representation variants and whole-unit acceptance remain pending; scoped passes do not close original checkboxes.
+
+- [x] Scoped engineering evidence — Private camera quarantine and affected browser regression. [Run report](../../../evidence/P12/workflow-runs/20261103T205438.149554Z/report.json).
