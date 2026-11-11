@@ -5,6 +5,23 @@ product build with real local Java sign-in and pinned Chromium. Both cells
 passed with owned fixture cleanup. Original acceptance credit added is zero.
 The existing scoped and delivery counts stay at 411/507 and 72/168. Production
 readiness remains false. [Current evidence](execution/maps-priority/pr-3-4-revalidation-20261111T134134.995653Z/DECISIONS.md).
+## Workflow and acceptance review — 11 November 2026
+
+This branch exercises public feature ID and filter validation, saved-view
+serialization and public-link rejection cases. The tile restore continues to
+use the pinned MapLibre idle event, which already waits for active sources.
+Road reference persistence still requires a product caller and a rehydration
+journey. Original acceptance credit added by this branch is **zero**.
+
+The [13-procedure candidate batch](execution/maps-priority/20261111T062000.000000Z/WORKFLOW-BATCH.json)
+records the original criteria and open work against the latest main ledger.
+P06-T018 needs the pinned MVT and rendered-feature oracle with two private
+actors. P12-T002/T003/T004 need the complete rendered selection, filter, reload,
+and sharing journeys. XC-T022 and P15-T008 need hostile input and actual output
+capture across the original representations and telemetry sinks. P15-T012,
+P15-T020 and P15-T031 need the restore/authority and configured proxy/TLS
+exercises. P13-T011 and P14-T018/T021/T023 need measured runs, serving
+invariants, or exact-input proof rejection through the owning runners.
 
 ## Maps PR #2 revalidation — 11 November 2026
 
