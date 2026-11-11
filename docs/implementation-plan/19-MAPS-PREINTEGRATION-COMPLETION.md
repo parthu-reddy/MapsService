@@ -1,10 +1,63 @@
 # Maps completion before identity/gateway integration — 3 November 2026
 
+## Current priority — user instruction, 7 November 2026
+
+Maps original procedures are the delivery priority from now on. Resume the
+procedure queue using exact original criteria and dependency edges. Whole
+integration or production readiness is not a prerequisite for an independent
+Maps procedure.
+
+Defer the remaining integration backlog until Maps procedures finish or a
+specific assertion needs that item: privileged publication/approval, independent
+bearer/machine authority, recovery-history approval, clean full-stack provisioning
+and broader integration/browser/load/recovery checks. If a Maps procedure itself
+requires one of those checks, execute only its needed scope, record why, then
+return to procedures. PR commits/pushes, Oracle, DNS, secrets and production CA
+retain the owner's existing authorization rules and stay last where independent.
+
+Reuse the newly verified ordinary Java/Maps local composition and exact-current
+source/fixture/native/browser receipts where the original procedure allows that
+scope. Old claims that all Java/product mounting is missing are historical.
+Preserve real-source, independent-operator, resource and device requirements;
+reuse existing bounded source decisions. The synthetic-only public/assets rule
+still requires the owner's decision before changing it.
+
+Continue in `/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService`.
+Use `MapsDependenciesClones.nosync` for this and all future clones; never use the
+non-`.nosync` `MapsDependenciesClones` path. The separate `MapsService.nosync`
+workspace is not acceptance state for this campaign and supplied only pinned
+cloudflared/Playwright binaries to the interrupted P11-T007 recovery. Never
+overwrite historical receipts or protected session-ledger paths. Use the
+byte-identical baseline snapshot and explicitly derived current ledger under
+`execution/maps-priority`, preserving original bytes.
+Current selection is tracked in execution/maps-priority/ and CURRENT-BATCH.json.
+The dated sections below retain their history; this priority supersedes their
+scheduling where it conflicts.
+
+
 The user requested completing all other work while they complete identity/gateway,
 then performing the required integration after they report that work ready.
 This is the execution arrangement for the remaining Maps queue. It does not
 transfer identity/gateway implementation to this agent or declare any acceptance
 procedure passed.
+
+## Current procedure delivery
+
+11November2026: P11-T007 completes its original owned synthetic local procedure
+through real Java-backed owner, granted-viewer and anonymous sessions. Exact
+shared-boundary search, reverse and actual map clicks expose every permitted
+match without a unique verified-address claim. The named semantic red, byte-exact
+restoration, restored pass and clean cleanup are verified. **+1 original:
+411/507 scoped, 72/168 delivery, 96 remaining including 32 Maps originals.**
+Canonical proof is `evidence/P11/P11-T007/manifest.json`; current accounting is
+linked by `execution/maps-priority/LATEST.json` and its finish validator passes.
+
+The earlier P06-T027/T028/T029 receipts remain unchanged. P11-T007 required only
+Maps Go/TypeScript corrections and targeted local service recovery; no Java
+source/image changed. Next review queue: P12-T002/T003/T004, inspecting exact
+original preconditions and source/permission requirements before selection.
+Source/India/other-browser/physical-device, whole-unit and production gates stay
+open.
 
 ## Delivery outcome
 

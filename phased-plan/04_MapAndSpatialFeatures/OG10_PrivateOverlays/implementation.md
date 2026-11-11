@@ -61,3 +61,46 @@ the current projection and keep the immutable history. Actual agreed Java
 principal/session transport, normal protected product mounting and complete
 postal/filter/private composition remain required; original statuses unchanged.
 Exact correction: `evidence/acceptance/pending-procedure-resumption/20261103T054837.329526Z/implementation-note-correction.json`.
+
+
+## Original procedure resumption — 7 November 2026
+
+User priority is Maps procedures first. Reuse prior bounded adapter/native proof,
+then close original P06-T027/T028/T029 only after real Java session/product
+composition and the exact independent-client/postal/filter/pending-response
+assertions. Current plan, complete original criteria, coverage mapping and
+runtime budget: execution/CURRENT-BATCH.json; current run namespace is linked
+from execution/maps-priority/LATEST.json. CP-001/002/006/009/010/012/013/018/023/
+028/033/037/044/045 apply. No whole-unit lessons or closure is claimed.
+
+The original read-only ledger exists; the clone-only absence was corrected.
+Its SHA-256 is frozen in BASELINE-LEDGER.json.snapshot under the new run folder;
+CURRENT-LEDGER.json is an explicit derived current delivery copy. The protected
+original path and previous receipts remain unchanged. Baseline407scoped/68new/
+100remaining (36 Maps originals). No current acceptance delta yet.
+
+The actual Java/Maps localhost private overlay first returned Cache-Control
+no-store, private, no-store, breaking the client's exact private,no-store check.
+Only this observed gateway prerequisite is brought back from the parked
+integration backlog. Its named unit assertion failed before the fix and after
+reintroducing the defect, then passed restored. Both complete Java suites passed
+(134 Gateway;277 Identity with2 existing opt-in skips and11 generated cases).
+The local-only API assertions pass17checks at
+evidence/P06/live-overlay-http/20261107T051655.640733Z/report.json, with both real
+synthetic sessions logged out, fixture archived and grants withdrawn.
+This supports the originals but cannot replace rendered acceptance.
+
+Automatic review rejected synthetic private traffic through Cloudflare twice;
+both default local browsers independently refused the local certificate. Those
+failures are retained. The owner subsequently explicitly approved the synthetic
+cookies and self-authored geometry in this chat; no email gate or certificate
+exception. The first approved browser attempt failed at process launch before
+any product assertion (20261107T051810.562279Z). Retry uses normal browser process
+access with unchanged assertions and fresh owned sessions. Originals remain open
+until the current run and semantic regression checks finish. No shared source
+admission, current-server action, commit/push/deployment or database wipe.
+
+
+## Original procedure delivery verified — 7 November 2026
+
+P06-T027/T028/T029 now have complete canonical scoped receipts. See [current execution](execution/ORIGINAL-OVERLAYS-2026-11-07.md). Original delta+3;410/507scoped,71/168delivery;33 Maps originals remain. The preflight/pending notes above retain their earlier scope. Whole-unit participating gates remain open.

@@ -5,7 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 registerHooks({resolve(s,c,next){return next(c.parentURL?.includes('/src/')&&s.startsWith('.')&&!s.endsWith('.ts')?s+'.ts':s,c);}});
 const {parseView,viewLink,DEFAULT_VIEW,DEFAULT_FILTERS,VIEW_LINK_BYTES}=await import('../../apps/web/src/map/model.ts');
-const {savedRoute,createSavedRoute,renameSavedRoute,replaceSavedRoute,putPathNote,removePathNote,noteFields,scopeAnchors}=await import('../../apps/web/src/map/saved-route.ts');
+const {savedRoute,changeRouteArchive,createSavedRoute,renameSavedRoute,replaceSavedRoute,putPathNote,removePathNote,noteFields,scopeAnchors}=await import('../../apps/web/src/map/saved-route.ts');
 const uuid='00000000-0000-4000-8000-000000000701',hash='a'.repeat(64);
 test('bounded links preserve public references and release identity, excluding private data',()=>{
  const selection={pin:{code:'012345',release:uuid,corners:true},search:{id:'osm:node:9007199254740993',release:uuid,index:'sha256:'+hash},tile:{id:'osm:way:1',release:hash},private:'raw geometry and session token'};
@@ -28,6 +28,7 @@ test('private saved path validates exact hash, identity, state and native direct
  const path={schema_version:1,selection:{set_id:r.body.id,selected_alternative:0,coverage_snapshot:r.body.coverage_snapshot,coverage_source_release_id:r.body.coverage_source_release_id,profile_gate:r.body.profile_gate},options:{profile:r.request.profile},direction};
  const raw=JSON.stringify(path),value={id:uuid,revision:2,name:'Private path',state:'active',path_revision:1,annotations:[],path_json:raw,path_sha256:createHash('sha256').update(raw).digest('hex')};
  const set={...r.body,save_selection:'a'.repeat(64)};const command=createSavedRoute(set,0,'Exact choice');assert.deepEqual(JSON.parse(command.body),{name:'Exact choice',selection:{token:'a'.repeat(64),set_id:r.body.id,direction_id:direction.id,selected_alternative:0,computed_at_utc:direction.computed_at_utc}});assert(!command.body.includes('coordinates'));assert.match(command.key,/^[a-f0-9-]{36}$/);assert.throws(()=>createSavedRoute(set,3,'Invalid alternative'));assert.throws(()=>createSavedRoute({...set,save_selection:'forged'},0,'Invalid token'));assert.throws(()=>createSavedRoute(set,0,' '));assert.equal(renameSavedRoute(value,'Name only').etag,`"saved-route:${uuid}:2"`);
+ for(const state of ['active','archived']){const operation=changeRouteArchive({...value,state});assert.equal(operation.path,'/'+uuid+'/'+(state==='active'?'archive':'restore'));assert.equal(operation.etag,`"saved-route:${uuid}:2"`);assert.equal(operation.body,'{}');assert.match(operation.key,/^[a-f0-9-]{36}$/);}
  const replacement=replaceSavedRoute(value,set,0);assert.equal(replacement.path,'/'+uuid+'/path');assert.equal(replacement.etag,`"saved-route:${uuid}:2"`);assert(!replacement.body.includes('coordinates'));assert.equal(JSON.parse(replacement.body).selection.computed_at_utc,direction.computed_at_utc);
  const attrs='{"note":"<script>inert</script>","exact":0.12345678901234567890123456789,"empty":"","none":null,"flag":false}';
  const put=putPathNote({...value,direction},'',{kind:'point',start:{leg:0,segment:0,fraction_ppm:500000}},attrs),body=JSON.parse(put.body);assert(body.record_json.includes('0.12345678901234567890123456789'));assert.equal(body.path_revision,1);assert.equal(body.scope.kind,'point');

@@ -1,7 +1,7 @@
 package areas
 
-// Read-only editor composition. The product edge deliberately does not mount
-// this handler; an authorised adapter must supply admission and current context.
+// Read-only editor composition. An authorised adapter supplies admission and
+// current context when this handler is mounted on the product edge.
 import (
 	"bytes"
 	"compress/gzip"

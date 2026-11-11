@@ -163,7 +163,10 @@
       ],
       "environment": {
         "MAPS_LISTEN_ADDR": "0.0.0.0:8780",
-        "MAPS_JAVA_IDENTITY_CONFIG": "/run/maps/java-adapter.json"
+        "MAPS_JAVA_IDENTITY_CONFIG": "/run/maps/java-adapter.json",
+        "MAPS_PRIVATE_AREAS_CONFIG": "${MAPS_PRIVATE_AREAS_CONFIG:-}",
+        "MAPS_PRIVATE_ROUTING_CONFIG": "${MAPS_PRIVATE_ROUTING_CONFIG:-}",
+        "MAPS_TERRAIN_CONFIG": "${MAPS_TERRAIN_CONFIG:-}"
       },
       "depends_on": {
         "secrets-init": {

@@ -1,0 +1,7 @@
+{
+  "owned_services_running_healthy": 16,
+  "origin": "https://localhost:8443",
+  "historical_ledger_unchanged": true,
+  "services_deployed": [],
+  "databases_wiped": []
+}

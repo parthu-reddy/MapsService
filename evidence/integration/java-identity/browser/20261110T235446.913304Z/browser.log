@@ -1,0 +1,9 @@
+
+Running 1 test using 1 worker
+
+
+
+[1/1] [chromium-desktop] › maps-live/boundaries.spec.ts:88:1 › original P11-T007 retains permitted ambiguity through real coordinate reverse and map-click inputs
+  1 passed (40.4s)
+(node:57201) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

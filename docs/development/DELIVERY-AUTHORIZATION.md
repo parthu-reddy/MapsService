@@ -61,3 +61,25 @@ Actual feature adapters, private overlays, global product OpenAPI, browser
 clearing, production identity and restored-security reconciliation remain with
 their owners. Source and publication gates remain open; this shared boundary
 does not activate protected content, engine catalogues or any data release.
+
+
+## Current Java-backed person exports — 6 November2026
+
+The explicitly configured saved-area handler enables CurrentPersonJobs. The
+historical machine path remains unmounted and this handler independently refuses
+it. POST resource-jobs/{uuid}/execute is an explicit person's action through the
+fresh Java guard, Origin/CSRF and current export grant; it uses that request's
+principal, never a persisted authority snapshot. Exact private gateway policies
+also admit the existing download path. A different current session for the same
+issuer/subject may deliberately request execution. No background delegation or
+stored Java credential is introduced.
+
+In this person-only mode, the stored expires_at is a15-minute job retention
+limit, not identity authority. Every enqueue/execute/status/download request has
+its own current decision; execution holds resource/job locks through projection,
+checks final current identity at commit and refuses expired jobs. Downloads bind
+the current resource security epoch. Browser exports use usePrivateScope, clear
+on current-resource/identity loss and fetch again when Download is chosen; a
+previously read Blob is not a reusable permission bypass. Legacy fixture worker
+coverage remains separate from current Java/person proof. Publication/machine
+modes remain outside the ordinary-OTP contract.

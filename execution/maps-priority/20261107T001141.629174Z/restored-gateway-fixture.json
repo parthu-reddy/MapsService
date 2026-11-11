@@ -1,0 +1,8 @@
+{
+  "same_gateway_image": "sha256:61b72a0a04bd16cf63767fd3a085ccebe25c2f171f8c391dcc56d6989149cd6e",
+  "fresh_owned_fixture": true,
+  "settings_changed": false,
+  "source_restored": true,
+  "previous_429_retained": true,
+  "production_capacity_proof": false
+}

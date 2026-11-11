@@ -1,0 +1,36 @@
+{
+  "status": "original_procedure_batch_verified",
+  "selected": [
+    "P06-T027",
+    "P06-T028",
+    "P06-T029"
+  ],
+  "original_passes_added": 3,
+  "counts": {
+    "scoped_passed": 410,
+    "core_total": 507,
+    "delivery_passed": 71,
+    "delivery_target": 168,
+    "delivery_remaining": 97,
+    "maps_remaining": 33
+  },
+  "positive_browser": "evidence/integration/java-identity/browser/20261107T055015.762119Z",
+  "semantic_red_review": "semantic-restored-review.json",
+  "static_runtime_provenance": "proof-input-provenance.json",
+  "priority": "Maps procedures first",
+  "deferred_integration": "Stronger/machine/publication/recovery authority, cold provisioning, broad integration and Oracle/CA/deployment; restore only for exact procedure dependencies.",
+  "known_harness_gap": "A full worker test timeout required exact owned-fixture/session recovery; general automatic timeout cleanup is not claimed. Recovery of this attempt is verified.",
+  "known_unresolved_transport": "One previous Java transport-unavailable503 cause was not retained; separate later positive is not a fix claim.",
+  "next_review": [
+    "P11-T007",
+    "P12-T002",
+    "P12-T003",
+    "P12-T004"
+  ],
+  "local_runtime": "https://localhost:8443",
+  "preview_stopped": true,
+  "historical_ledger_unchanged": true,
+  "services_to_deploy_now": [],
+  "additional_databases_to_wipe": [],
+  "production_ready": false
+}

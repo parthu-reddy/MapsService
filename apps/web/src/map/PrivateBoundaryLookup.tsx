@@ -1,3 +1,4 @@
+import {PrivateContentSearch} from './PrivateContentSearch';
 import {useEffect,useRef,useState} from 'react';
 import {usePrivateScope} from '../Session';
 import {areaRequest,savedSnapshot,type SavedArea} from '../areas/saved';
@@ -9,7 +10,7 @@ import {SearchPanel} from './SearchPanel';
 // actual identity-derived transport is mounted.
 export function BoundarySearch({privateBoundaries=false,...props}:Parameters<typeof SearchPanel>[0]&{privateBoundaries?:boolean}){
  const [lookup,setLookup]=useState<{point:BoundaryPoint|null;sequence:number}>({point:null,sequence:0});
- return <><SearchPanel {...props} onLookupPoint={privateBoundaries?point=>{setLookup(previous=>({point,sequence:previous.sequence+1}));props.onLookupPoint?.(point);}:props.onLookupPoint}/>{privateBoundaries&&<PrivateBoundaryLookup point={lookup.point} sequence={lookup.sequence}/>}</>;
+ return <><SearchPanel {...props} onLookupPoint={privateBoundaries?point=>{setLookup(previous=>({point,sequence:previous.sequence+1}));props.onLookupPoint?.(point);}:props.onLookupPoint}/>{privateBoundaries&&<><PrivateContentSearch/><PrivateBoundaryLookup point={lookup.point} sequence={lookup.sequence}/></>}</>;
 }
 
 export function PrivateBoundaryLookup({point,sequence=0}:{point:BoundaryPoint|null;sequence?:number}){

@@ -69,6 +69,15 @@ func handler(kind string, domain http.Handler, ready Readiness, telemetry *httpa
 			domain.ServeHTTP(w, r)
 		}
 	}))
+	// Only the edge owns the optional public terrain handler. It shares the
+	// public network budget, while lifecycle/private populations stay independent.
+	if kind == "edge" {
+		mux.Handle("/terrain/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if public.AdmitNetwork(w, r) {
+				domain.ServeHTTP(w, r)
+			}
+		}))
+	}
 	// Internal service listener only; the public proxy does not forward /metrics.
 	mux.HandleFunc("/metrics", telemetry.MetricsHandler)
 	mux.HandleFunc("/", httpapi.NotFound)

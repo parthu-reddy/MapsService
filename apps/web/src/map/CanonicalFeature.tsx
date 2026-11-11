@@ -3,7 +3,7 @@ import {checkSearchPage,discoveryRequest,type SearchPage} from './discovery';
 import type {ReleaseClient} from './release';
 
 /** Tile attributes are display data. Resolve details independently on this pin. */
-export function CanonicalFeature({release,id,expected}:{release:ReleaseClient;id:string;expected?:{release:string;index:string}}){
+export function CanonicalFeature({release,id,expected}:{release?:ReleaseClient;id:string;expected?:{release:string;index:string}}){
  const [page,setPage]=useState<SearchPage|null>(null),[message,setMessage]=useState('Source detail has not been loaded.'),[busy,setBusy]=useState(false);
  const current=useRef<AbortController|null>(null),generation=useRef(0);
  useEffect(()=>{generation.current++;current.current?.abort();setPage(null);setBusy(false);setMessage('Source detail has not been loaded.');return()=>{generation.current++;current.current?.abort();};},[id,release,expected?.release,expected?.index]);
@@ -18,7 +18,7 @@ export function CanonicalFeature({release,id,expected}:{release:ReleaseClient;id
    if(expected&&(result.release.release_id!==expected.release||result.release.index_release!==expected.index))throw Error('The selected source release changed. Select the feature again.');
    cause='feature_mismatch';if(result.features.length!==1||result.features[0].id!==id)throw Error('Source detail does not match the selected feature.');
    if(token!==generation.current||abort.signal.aborted)return;
-   setPage(result);setMessage('Source detail loaded from this map version.');
+   setPage(result);setMessage(release?'Source detail loaded from this map version.':'Source detail loaded from the selected search release.');
   }catch(error){if(token===generation.current&&!abort.signal.aborted){console.info(JSON.stringify({operation:'canonical_feature',stage,run_id:run,elapsed_ms:Math.max(0,Math.round(performance.now()-started)),cause}));setMessage(error instanceof Error?error.message:'Source detail is unavailable for this feature.');}}
   finally{if(token===generation.current)setBusy(false);}
  }

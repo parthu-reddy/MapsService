@@ -13,7 +13,9 @@ service or account. Every key and password is generated, kept under .tools/local
 import argparse
 import base64
 import json
+import hashlib
 import os
+import re
 import secrets
 import shutil
 import socket
@@ -74,7 +76,7 @@ def leaf(ca, name, san):
     """One certificate signed by the throwaway CA, usable for both server and client authentication."""
     key, cert = PRIVATE/f'{name}-key.pem', PRIVATE/f'{name}.pem'
     extensions = PRIVATE/f'{name}.ext'
-    extensions.write_text(f'subjectAltName={san}\nextendedKeyUsage=serverAuth,clientAuth\nkeyUsage=digitalSignature\n')
+    extensions.write_text(f'basicConstraints=critical,CA:FALSE\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid,issuer\nsubjectAltName={san}\nextendedKeyUsage=serverAuth,clientAuth\nkeyUsage=critical,digitalSignature\n')
     run('openssl', 'req', '-new', '-newkey', 'rsa:2048', '-nodes', '-keyout', key, '-subj', f'/CN={name}', '-out', PRIVATE/f'{name}.csr')
     run('openssl', 'x509', '-req', '-in', PRIVATE/f'{name}.csr', '-CA', ca, '-CAkey', PRIVATE/'ca-key.pem', '-CAcreateserial',
         '-days', '30', '-sha256', '-extfile', extensions, '-out', cert)
@@ -84,7 +86,8 @@ def leaf(ca, name, san):
 def certificates(java_home, password):
     ca = PRIVATE/'ca.pem'
     run('openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', PRIVATE/'ca-key.pem', '-subj', '/CN=maps-local-ca',
-        '-days', '30', '-sha256', '-out', ca)
+        '-days', '30', '-sha256', '-addext', 'basicConstraints=critical,CA:TRUE',
+        '-addext', 'keyUsage=critical,keyCertSign,cRLSign', '-addext', 'subjectKeyIdentifier=hash', '-out', ca)
     for name in ('identity-ca', 'gateway-ca', 'edge-ca', 'database-ca'):
         shutil.copyfile(ca, PRIVATE/f'{name}.pem')
     leaf(ca, 'edge-client', 'URI:spiffe://maps.local/edge')
@@ -139,12 +142,43 @@ def maps_image(go, arch, tag):
 
 def web():
     step('building the web app')
-    run('node_modules/.bin/vite', 'build', '--outDir', RUNTIME/'web', '--emptyOutDir', cwd=ROOT/'apps/web', env={'MAPS_PUBLIC_BASE': '/'})
+    effective={'MAPS_PUBLIC_BASE':'/'}
+    snapshot=RUNTIME/'public-maps/snapshot/manifest.json';bundle=RUNTIME/'map-assets/bundle/manifest.json'
+    if snapshot.exists() or bundle.exists():
+        if not snapshot.is_file() or not bundle.is_file():raise ValueError('Complete prepared public fixtures required')
+        origin=json.loads((RUNTIME/'private/java-adapter.json').read_text())['public_origin']
+        public=json.loads((RUNTIME/'public-maps/public.json').read_text());assets=json.loads((RUNTIME/'map-assets/assets.json').read_text())
+        for path in [snapshot,bundle]:
+            value=json.loads(path.read_bytes())
+            if value.get('synthetic') is not True or value.get('production_admitted') is not False:raise ValueError('Owned synthetic web fixture required')
+        tile=origin+'/public/'+hashlib.sha256(snapshot.read_bytes()).hexdigest()+'/basemap.json'
+        if public.get('public_url')!=origin+'/' or assets.get('public_url')!=origin+'/' or assets.get('tilejson')!=tile:raise ValueError('Prepared public fixture origin differs')
+        release=hashlib.sha256(bundle.read_bytes()+('\n'+tile+'\n'+origin+'/').encode()).hexdigest()
+        effective['VITE_PUBLIC_MAP_RELEASE']=origin+'/assets/'+release+'/release.json'
+    env=RUNTIME/'compose.env'
+    if env.exists() and 'MAPS_TERRAIN_CONFIG=/run/maps/terrain/config.json' in env.read_text().splitlines():effective['VITE_TERRAIN_CAPABILITIES']='/terrain/capabilities.json'
+    run('node_modules/.bin/vite','build','--outDir',RUNTIME/'web','--emptyOutDir',cwd=ROOT/'apps/web',env=effective)
 
 
 def compose_command():
-    return ['docker', 'compose', '--project-name', PROJECT, '--env-file', RUNTIME/'compose.env',
-            '--file', ROOT/'deploy/compose.production.json', '--file', ROOT/'deploy/compose.local-identity.json']
+    command = ['docker', 'compose', '--project-name', PROJECT, '--env-file', RUNTIME/'compose.env',
+               '--file', ROOT/'deploy/compose.production.json', '--file', ROOT/'deploy/compose.local-identity.json']
+    file = RUNTIME/'compose.env'
+    lines=file.read_text().splitlines() if file.is_file() else []
+    for feature in ['routing','postal','discovery']:
+        key='MAPS_SYNTHETIC_'+feature.upper()+'_RELEASE='
+        pins=[line.split('=',1)[1] for line in lines if line.startswith(key)]
+        if pins:
+            pattern=r'sha256:[a-f0-9]{64}' if feature=='routing' else r'[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}'
+            if len(pins)!=1 or re.fullmatch(pattern,pins[0]) is None:
+                raise ValueError('One exact local feature pin required')
+            command+=['--file',ROOT/('deploy/compose.synthetic-routing.json' if feature=='routing' else 'deploy/compose.local-'+feature+'.json')]
+    analyses=[line.split('=',1)[1] for line in lines if line.startswith('MAPS_LOCAL_ANALYSES=')]
+    if analyses:
+        if analyses!=['synthetic-v1'] or not any(line.startswith('MAPS_SYNTHETIC_ROUTING_RELEASE=') for line in lines):
+            raise ValueError('Pinned synthetic routing required for analysis workers')
+        command+=['--file',ROOT/'deploy/compose.local-analyses.json']
+    return command
 
 
 def wait_for(description, check, seconds=120):
@@ -175,7 +209,7 @@ def relay_database(go, arch, state):
     finally:
         run(*compose, 'exec', '--no-TTY', 'database', 'rm', '-f', '/tmp/maps-db', '/tmp/operator-dsn')
     sql = (f"CREATE ROLE relay_runtime LOGIN NOINHERIT PASSWORD '{state['relay_password']}';"
-           'GRANT maps_spatial TO relay_runtime;GRANT CONNECT ON DATABASE maps TO relay_runtime;')
+           'GRANT maps_relay TO relay_runtime;GRANT CONNECT ON DATABASE maps TO relay_runtime;')
     run(*compose, 'exec', '--no-TTY', 'database', 'psql', '-X', '-v', 'ON_ERROR_STOP=1', '-U', 'maps_bootstrap', '-d', 'maps', input=sql)
 
 
@@ -275,7 +309,17 @@ def down(_):
         shutil.rmtree(RUNTIME, ignore_errors=True)
         print('nothing to remove')
         return
+    values = dict(line.split('=',1) for line in (RUNTIME/'compose.env').read_text().splitlines() if '=' in line and not line.startswith('#'))
+    owned=[]
+    for feature,key in [('postal','MAPS_SYNTHETIC_POSTAL_INPUTS'),('discovery','MAPS_LOCAL_DISCOVERY_INPUTS'),('routing','MAPS_SYNTHETIC_ROUTING_INPUTS')]:
+        volume=values.get(key)
+        if volume:
+            if volume!='maps-local-identity-'+feature+'-inputs':raise ValueError('Owned local feature volume required')
+            labels=json.loads(run('docker','volume','inspect','--format','{{json .Labels}}',volume))
+            if not isinstance(labels,dict) or labels.get('maps.local.feature')!=feature:raise ValueError('Local feature volume ownership mismatch')
+            owned.append(volume)
     run(*compose_command(), 'down', '--volumes', '--remove-orphans', '--timeout', '10')
+    for volume in owned:run('docker','volume','rm',volume)
     shutil.rmtree(RUNTIME)
     print('removed')
 

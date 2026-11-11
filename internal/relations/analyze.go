@@ -15,6 +15,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/postal"
 	"mapsservice.local/maps/internal/postalgraph"
 )
@@ -96,7 +97,41 @@ func dbError(ctx context.Context, err error) error {
 // Analyze admits trusted actor context, then freezes explicit geometries or a
 // finite public postal selection. Its transaction and database capability are
 // read-only; it has no cache, publication, grant or private-geometry adapter.
+// AnalyzeIdentity is for the in-process Java guard. Maps approval is locked
+// in the computation transaction, never inferred from the session's role.
+func (a *Analyzer) AnalyzeIdentity(parent context.Context, principal access.Identity, q Request) (Page, error) {
+	if principal == nil {
+		return Page{}, problem(401, "AUTHENTICATION_REQUIRED")
+	}
+	issuer, subject, _, expires := principal.Authority()
+	if issuer == "" || subject == "" || !time.Now().Before(expires) {
+		return Page{}, problem(401, "AUTHENTICATION_REQUIRED")
+	}
+	scope, _ := json.Marshal([]string{issuer, subject})
+	if q.Private != nil {
+		return a.analyzePrivate(parent, principal, digest(scope), q)
+	}
+	return a.analyze(parent, Actor{ID: digest(scope), Approved: true}, q, func(ctx context.Context, tx pgx.Tx) error {
+		var active, approved bool
+		err := tx.QueryRow(ctx, `SELECT active,approved FROM spatial.actor_authorities WHERE issuer=$1 AND subject=$2 FOR SHARE`, issuer, subject).Scan(&active, &approved)
+		if errors.Is(err, pgx.ErrNoRows) || err == nil && (!active || !approved) {
+			return problem(403, "FORBIDDEN")
+		}
+		if err != nil {
+			return dbError(ctx, err)
+		}
+		return nil
+	}, func() bool { return time.Now().Before(expires) })
+}
+
 func (a *Analyzer) Analyze(parent context.Context, actor Actor, q Request) (Page, error) {
+	if q.Private != nil {
+		return Page{}, problem(404, "SOURCE_UNAVAILABLE")
+	}
+	return a.analyze(parent, actor, q, nil, nil)
+}
+
+func (a *Analyzer) analyze(parent context.Context, actor Actor, q Request, authority func(context.Context, pgx.Tx) error, current func() bool) (Page, error) {
 	page := Page{CRS: "EPSG:4326", Algorithm: postalgraph.Algorithm, Results: []Result{}}
 	if actor.ID == "" {
 		return page, problem(401, "AUTHENTICATION_REQUIRED")
@@ -131,11 +166,15 @@ func (a *Analyzer) Analyze(parent context.Context, actor Actor, q Request) (Page
 	// The original cursor is not part of the request identity.
 	// Validation is repeated on every page, including source metadata/geometry.
 	// Keep the token outside the canonical request used above.
-	return a.run(ctx, q, page, token)
+	return a.run(ctx, q, page, token, authority, current)
 }
 
-func (a *Analyzer) run(ctx context.Context, q Request, page Page, token string) (Page, error) {
-	tx, err := a.pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly})
+func (a *Analyzer) run(ctx context.Context, q Request, page Page, token string, authority func(context.Context, pgx.Tx) error, current func() bool) (Page, error) {
+	mode := pgx.ReadOnly
+	if authority != nil {
+		mode = pgx.ReadWrite
+	} // PostgreSQL row locks require this mode.
+	tx, err := a.pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: mode})
 	if err != nil {
 		return page, dbError(ctx, err)
 	}
@@ -147,6 +186,28 @@ func (a *Analyzer) run(ctx context.Context, q Request, page Page, token string) 
 	if _, err = tx.Exec(ctx, `SET LOCAL ROLE maps_spatial; SET LOCAL search_path=pg_catalog; SET LOCAL statement_timeout='2s'; SET LOCAL lock_timeout='500ms'; SET LOCAL idle_in_transaction_session_timeout='5s'; SET LOCAL jit=off`); err != nil {
 		return page, dbError(ctx, err)
 	}
+	if authority != nil {
+		if err := authority(ctx, tx); err != nil {
+			return page, err
+		}
+	}
+	page, err = a.compute(ctx, tx, q, page, token)
+	if err != nil {
+		return Page{}, err
+	}
+	if current != nil && !current() {
+		return Page{}, problem(401, "AUTHENTICATION_REQUIRED")
+	}
+	if err = tx.Commit(ctx); err != nil {
+		return Page{}, dbError(ctx, err)
+	}
+	return page, nil
+}
+
+// compute uses its caller's transaction. No checkout or commit may occur here:
+// private selections hold current actor, grant and resource locks through it.
+func (a *Analyzer) compute(ctx context.Context, tx pgx.Tx, q Request, page Page, token string) (Page, error) {
+	var err error
 	shapes := q.Candidates
 	if s := q.Selection; s != nil {
 		var r postal.Release
@@ -229,9 +290,10 @@ func (a *Analyzer) run(ctx context.Context, q Request, page Page, token string) 
 	// operator incorrectly edits an ostensibly immutable release in place.
 	contextBytes, _ := json.Marshal(struct {
 		Request string
+		Target  Shape
 		Shapes  []Shape
 		Release *postal.Release
-	}{page.Context, shapes, page.Release})
+	}{page.Context, q.Target, shapes, page.Release})
 	page.Context = digest(contextBytes)
 	offset := 0
 	if token != "" {
@@ -289,9 +351,6 @@ func (a *Analyzer) run(ctx context.Context, q Request, page Page, token string) 
 	raw, _ := json.Marshal(page)
 	if len(raw) > ByteLimit {
 		return Page{}, problem(422, "TOO_COMPLEX")
-	}
-	if err = tx.Commit(ctx); err != nil {
-		return Page{}, dbError(ctx, err)
 	}
 	return page, nil
 }

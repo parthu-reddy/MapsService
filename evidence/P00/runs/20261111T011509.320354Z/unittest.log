@@ -1,0 +1,33 @@
+test_P00_T001_traceability_and_injected_omission (test_phase0_contracts.Phase0Contracts) ... ok
+test_P00_T002_permission_actor_operation_matrix (test_phase0_contracts.Phase0Contracts) ... ok
+test_P00_T003_generic_metadata_and_subject_scopes (test_phase0_contracts.Phase0Contracts) ... ok
+test_P00_T004_descriptive_metadata_is_not_engine_control (test_phase0_contracts.Phase0Contracts) ... ok
+test_P00_T005_edge_corner_and_exact_positive_gap (test_phase0_contracts.Phase0Contracts) ... ok
+test_P00_T006_overlap_containment_identical_precede_touch (test_phase0_contracts.Phase0Contracts) ... ok
+test_P00_T007_covers_ambiguity_hole_and_partial_area (test_phase0_contracts.Phase0Contracts) ... ok
+test_P00_T008_measurement_operands_and_source_stretch (test_phase0_contracts.Phase0Contracts) ... ok
+test_P00_T009_future_activation_cannot_pass_as_core (test_phase0_contracts.Phase0Contracts) ... ok
+test_P00_T010_unknown_source_blocks_only_actual_admission (test_phase0_contracts.Phase0Contracts) ... ok
+test_P00_T011_graph_cycle_unknown_dependency_and_ready_order (test_phase0_contracts.Phase0Contracts) ... ok
+test_P00_T012_evidence_free_stale_tampered_and_escaped_proof (test_phase0_contracts.Phase0Contracts) ... ERROR
+test_P00_T013_lessons_lifecycle_examples (test_phase0_contracts.Phase0Contracts) ... ok
+test_P00_T014_resume_preserves_failures_and_active_release (test_phase0_contracts.Phase0Contracts) ... ok
+test_P00_T015_requirement_origin_is_not_relabelled (test_phase0_contracts.Phase0Contracts) ... ok
+test_P00_T016_inclusive_limits_and_actual_metadata_boundaries (test_phase0_contracts.Phase0Contracts) ... ok
+
+======================================================================
+ERROR: test_P00_T012_evidence_free_stale_tampered_and_escaped_proof (test_phase0_contracts.Phase0Contracts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService/tests/contract/test_phase0_contracts.py", line 195, in test_P00_T012_evidence_free_stale_tampered_and_escaped_proof
+    self.assertEqual(evidence_errors(root,manifest,inputs),[])
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService/tools/phase0_contracts.py", line 314, in evidence_errors
+    if not path.is_file() or digest_file(path) != artifact['sha256']:
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService/tools/phase0_contracts.py", line 286, in digest_file
+    return hashlib.file_digest(stream, 'sha256').hexdigest()
+AttributeError: module 'hashlib' has no attribute 'file_digest'
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.094s
+
+FAILED (errors=1)

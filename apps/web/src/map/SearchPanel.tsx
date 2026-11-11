@@ -1,7 +1,7 @@
 import type {ReleaseClient} from './release';
 import {useEffect,useRef,useState} from 'react';
 import type {Map as MapGL,GeoJSONSource} from 'maplibre-gl';
-import {type PublicSelection,RequestEpoch} from './model';
+import {type PublicSelection,mapPoint,RequestEpoch} from './model';
 import {checkCode,type PostalCode} from './postal';
 import {checkCountryPostcodeObservation,checkSearchPage,coordinateEndpoint,discoveryRequest,featureEndpoint,manualPoint,sameFeature,searchText,type Endpoint,type EndpointChoice,type SearchFeature,type SearchPage} from './discovery';
 
@@ -32,7 +32,7 @@ export function SearchPanel({map,picking,onPick,onEndpoint,onSelection,restore,o
   if(detail.features.length!==1||!sameFeature(f,detail.features[0]))throw Error('This result changed. Submit again before choosing it.');if(!active(token))return;
   onSelection?.({id:f.id,release:r.release_id,index:r.index_release});setPage(detail);setSelected(detail.features[0]);setEndpoint(featureEndpoint(detail.features[0],r));fit.current=true;setMessage('Source result selected. Confidence is unassessed; this is not a verified delivery address.');
  });}
- clickAction.current=(x,y)=>{void reverse(String(x),String(y));};
+ clickAction.current=(x,y)=>{const p=mapPoint(x,y);void reverse(String(p[0]),String(p[1]));};
  useEffect(()=>{if(!restore)return;void run(async(signal,token)=>{
   const detail=checkSearchPage(await discoveryRequest<SearchPage>('features/'+restore.id,new URLSearchParams({lang:'en'}),signal,release));
   if(detail.release.release_id!==restore.release||detail.release.index_release!==restore.index||detail.features.length!==1||detail.features[0].id!==restore.id)throw Error('The selected search release changed. Search again.');

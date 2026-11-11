@@ -72,7 +72,10 @@
         "MAPS_IDENTITY_TLS_TRUST_STORE": "file:/run/maps/identity-trust.p12",
         "MAPS_IDENTITY_TLS_TRUST_STORE_PASSWORD": "${MAPS_LOCAL_STORE_PASSWORD}",
         "SERVER_PORT": "8446",
-        "MANAGEMENT_TRACING_ENABLED": "false"
+        "MANAGEMENT_TRACING_ENABLED": "false",
+        "SPRING_DATASOURCE_HIKARI_CONNECTIONTIMEOUT": "250",
+        "SPRING_DATASOURCE_HIKARI_MAXIMUMPOOLSIZE": "8",
+        "SPRING_DATASOURCE_HIKARI_MINIMUMIDLE": "1"
       },
       "healthcheck": {
         "test": [

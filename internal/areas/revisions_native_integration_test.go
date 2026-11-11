@@ -935,6 +935,43 @@ func TestNativeAreaRevisions(t *testing.T) {
 			t.Fatal(err)
 		}
 	})
+
+	t.Run("ProductSavedTransportUsesCurrentNativeDomainAuthority", func(t *testing.T) {
+		principal := fixtureIdentity{"saved-http-contract", time.Now().Add(time.Hour)}
+		exec(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('urn:owned-area-fixture','saved-http-contract','editor',true)`)
+		handler := SavedHandler(repo, func(*http.Request) access.Identity { return principal })
+		call := func(method, path, body string) *httptest.ResponseRecorder {
+			r := httptest.NewRequest(method, path, strings.NewReader(body))
+			r.Header.Set("Content-Type", "application/json")
+			r.Header.Set("Idempotency-Key", "native-http-contract-key-0001")
+			w := httptest.NewRecorder()
+			handler.ServeHTTP(w, r)
+			return w
+		}
+		created := call("POST", "/api/v1/areas", revisionBody)
+		var saved struct {
+			SavedView
+			CommittedRevision int64 `json:"committed_revision"`
+		}
+		if created.Code != 200 || json.Unmarshal(created.Body.Bytes(), &saved) != nil || saved.CommittedRevision != 1 || saved.Summary == nil || !strings.Contains(saved.DocumentJSON, "0.12345678901234567890123456789") {
+			t.Fatal("native saved wire/commit mismatch", created.Code)
+		}
+		replay := call("POST", "/api/v1/areas", revisionBody)
+		var same SavedView
+		if replay.Code != 200 || json.Unmarshal(replay.Body.Bytes(), &same) != nil || same.ID != saved.ID || same.DocumentSHA256 != saved.DocumentSHA256 {
+			t.Fatal("native transport replay changed the committed area", replay.Code)
+		}
+		exec(`UPDATE spatial.actor_authorities SET active=false WHERE issuer='urn:owned-area-fixture' AND subject='saved-http-contract'`)
+		denied := call("GET", "/api/v1/areas/"+saved.ID, "")
+		if denied.Code != 404 || strings.Contains(denied.Body.String(), "0.12345678901234567890123456789") {
+			t.Fatal("inactive owner obtained saved area", denied.Code)
+		}
+		exec(`UPDATE spatial.actor_authorities SET active=true WHERE issuer='urn:owned-area-fixture' AND subject='saved-http-contract'`)
+		restored := call("GET", "/api/v1/areas/"+saved.ID, "")
+		if restored.Code != 200 || restored.Header().Get("ETag") != saved.ETag {
+			t.Fatal("current domain restoration failed", restored.Code)
+		}
+	})
 	t.Run("DurableRecoverySeedAndPoolRelease", func(t *testing.T) {
 		if _, e = repo.Create(ctx, a, "restart-recovery-key-01", doc); e != nil {
 			t.Fatal(e)

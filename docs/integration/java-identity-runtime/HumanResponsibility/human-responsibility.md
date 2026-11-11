@@ -22,3 +22,11 @@ previously supplied data/source decisions. No production deployment is attempted
 
 These inputs block production acceptance and unsupported modes. They do not
 prevent reviewing the completed bounded source changes and component evidence.
+
+## Takeover-specific decisions still reserved to the owner
+
+The owner supplied F8–F12 definitions and directed isolated clones with PRs for review. Those inputs are provided; source/verification results are recorded separately. No re-upload of source datasets or missing acceptance receipt is requested.
+
+Before a real-data policy change, explicitly decide the admitted scope; current public/assets synthetic-only checks, byte bounds and synthetic attribution remain intact. Agent work must design and verify the admitted adapter rather than merely remove these checks.
+
+Before Part 2, provide the server and architecture, domain, DNS control and a protected delivery route for deployment secrets, and explicitly authorise starting Part 2. Do not place secret values here or in chat reports. Any current-server change (including 8446 or another Identity JVM) needs a separate current instruction. These choices do not stand in for unimplemented private domain or graph/runtime composition.

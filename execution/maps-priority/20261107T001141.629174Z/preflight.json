@@ -1,0 +1,44 @@
+{
+  "status": "preflight_valid",
+  "batch_complete": false,
+  "targets": [
+    {
+      "scenario_id": "P06-T027",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Pin the current synthetic archive/style and manually declared fixture IDs, two actual Java actors and existing independent MapLibre consumer.",
+        "Prime the exact same XYZ as A, alternate ungranted B/A, decode IDs, inspect private cache headers and refuse role/query/header shortcuts."
+      ]
+    },
+    {
+      "scenario_id": "P06-T028",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Record the immutable archive SHA/size/mtime and initial area revision; use actual Java editor controls to commit a coordinate change.",
+        "Read canonical committed state, observe refreshed private overlay geometry/revision, reload public and independent map clients, and prove archive/build identity unchanged."
+      ]
+    },
+    {
+      "scenario_id": "P06-T029",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Display selected postal fixture feature, public filter state and authorized private overlay.",
+        "Hold actual native overlay bytes while switching streets/dark; change the real current grant, release the superseded response and prove current-only sources/selection/pixels without duplicate map layers/listeners."
+      ]
+    }
+  ],
+  "acceptance_passes_added": 0,
+  "counts": {
+    "current_passed": 407,
+    "new_passed": 68,
+    "remaining": 100
+  },
+  "net_acceptance_count_change": 0,
+  "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "preflight",
+  "run_id": "0b85534746b5a7cab4c2849ab70da24f",
+  "duration_seconds": 0.01621616698685102,
+  "error_kind": "none"
+}

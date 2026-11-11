@@ -978,3 +978,74 @@ requested Maps items are completed only after their final verification; actual
 Java-derived ingress/native-browser composition and full original P11-T007,
 P12-T002 and XC-T022 assertions remain pending. No whole-unit closeout,
 completion-only lessons, source admission or production readiness is claimed.
+
+
+## P11-T007 original boundary ambiguity completed — 11 November 2026
+
+Resumed batch `20261107T122753.264618Z-maps-boundary-ambiguity` in the permanent
+`/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService` clone.
+The `.nosync` clone root is mandatory for future work; the non-`.nosync` path is
+not used. MapsService.nosync supplied only the pinned cloudflared 2026.10.4 and
+Playwright browser binaries. Read the owner procedures and applied
+CP-001/002/006/009/010/012/014/018/023/033/037/042/044/045. Existing live-runner,
+search/postal/map-click, grant and logout helpers were extended; the single new
+P11-T007 case covers the distinct real-Java owner/granted-viewer/anonymous
+exact-shared-boundary contract. Heavy execution stayed serial at one Chromium
+cell, with one semantic red/restored cycle and no broad browser/native rebuild.
+
+The map-data profile services were started without stack down/up. Targeted proxy,
+spatial and edge recreation repaired observed stale clone mounts/origin while
+preserving prepared volumes/secrets. The pinned basemap, session and synthetic
+OTP probes returned 200. Maps-only image
+`maps-local-identity-maps:p11-t007-empty-body` has image ID
+`sha256:34128efd9ae138891895d6c8fc1848c317b0e1a37feb6db4272ac2de06c4c8f7`;
+Java source/images were unchanged.
+
+Map-click coordinates are normalized to 12 decimal places before lookups so
+MapLibre projection noise cannot move an exact shared edge; native geometry and
+semantic match assertions are unchanged. Bodyless Java lifecycle POSTs now use
+a one-byte bounded empty-body check when transport ContentLength is unknown;
+non-empty bodies remain rejected. `TestJavaLogoutAcceptsUnknownLengthOnlyWhenEmpty`
+covers both outcomes. Focused commands passed:
+
+```sh
+npm --prefix apps/web run typecheck
+npm --prefix tests/e2e run typecheck
+GOTOOLCHAIN=local GOTELEMETRY=off GOFLAGS=-mod=readonly .tools/go/go1.27.3-darwin-arm64/go/bin/go test ./internal/identity -count=1
+```
+
+The original browser command and all source/input/artifact hashes are frozen in
+`evidence/P11/P11-T007/manifest.json` and
+`execution/maps-priority/20261107T122753.264618Z/stack-recovery-20261110.json`.
+The manifest audit initially failed under default Python 3.9.6 because
+`hashlib.file_digest` is unavailable; Python 3.14.6 rerun returned `errors=[]`.
+All earlier OTP, projection, stale-mount and cleanup failures remain retained.
+
+First green: `evidence/integration/java-identity/browser/20261110T235446.913304Z/report.json`.
+Intentional red: `20261110T235634.761947Z/report.json`; moving the east authored
+west edge from 77.62 to 77.620001 made the named exact-shared-boundary assertion
+receive one of two permitted custom IDs. Restored green:
+`20261110T235745.921918Z/report.json`; restored test SHA-256 is
+`0d3f677e5d718b9a5112bb909443f3bb96bc687de3521d272271d249d7076d63`, all stages
+passed, `cleanupErrors=[]`, and no semantic mutation or raw authentication remains.
+
+`python3.14 scripts/testing/acceptance_batch.py --finish` passed with one target,
+`batch_complete=true`, and net +1. Counts are 411/507 scoped, 72/168 delivery,
+96 remaining including 32 Maps originals. This closes only P11-T007's declared
+synthetic local procedure. Source admission, actual India coverage, other-browser,
+physical-device, whole OG15 and production acceptance remain open; no
+completion-only unit lessons file is due.
+
+Final standard checks first ran as `make contracts-test && make contracts-check &&
+make doctor`; default Python 3.9.6 stopped `contracts-test` at P00-T012 because
+`hashlib.file_digest` is unavailable. The retained receipt is
+`evidence/P00/runs/20261111T011509.320354Z/run.json`, SHA-256
+`01c774768437aebf00fc8fc267eb86ba56969d439fbf741960584d752bccd1be`.
+A temporary `.tools` shim mapped `python3` to `/opt/homebrew/bin/python3.14`
+(3.14.6), prepended only for the same three `make` commands, and was removed
+afterward. The retry passed all three: contract receipt
+`evidence/P00/runs/20261111T023435.986058Z/run.json`, SHA-256
+`25ef4da367570c3c6840f9b43583f439f4b932d2e481c70f2a4ef4e22f56a80c`;
+doctor receipt `evidence/P03/lifecycle-commands/20261111T023436.353868Z/report.json`,
+SHA-256 `aef1585741657baf0c88a364efb68770b44fb61ff99bb881c6c11a639f9367fa`.
+The failed default-Python run is not promoted to a pass.

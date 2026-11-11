@@ -1,7 +1,7 @@
 import type {ReleaseClient} from './release';
 import {useEffect,useRef,useState} from 'react';
 import type {Map as MapGL,GeoJSONSource} from 'maplibre-gl';
-import {type PublicSelection,RequestEpoch} from './model';
+import {type PublicSelection,mapPoint,RequestEpoch} from './model';
 import {borderLength,bounds,checkCode,checkGeometry,checkPage,PAGE_SIZE,postalMessages,postalRequest,validPIN,type PostalCode,type PostalFeature,type PostalPage} from './postal';
 
 export function PostalExplorer({map,coordinatePicking,onStartPointPick,onSelection,restore,requestedPIN,release}:{release?:ReleaseClient;map:MapGL|null;coordinatePicking:boolean;onStartPointPick:()=>void;onSelection?:(value:PublicSelection['pin'])=>void;restore?:PublicSelection['pin'];requestedPIN?:{code:string;sequence:number}|null}){
@@ -40,7 +40,7 @@ export function PostalExplorer({map,coordinatePicking,onStartPointPick,onSelecti
    setMatches(p.matches.map(m=>m.postal_code));setMessage(p.ambiguous?'This point touches multiple postal boundaries. Choose a PIN below.':(p.state==='COMPLETE_EMPTY'?'No postal boundary matches this point in the complete release.':postalMessages[p.state])??'No postal boundary matches this point in the complete release.');
   }catch(error){if(active(token))setMessage(error instanceof Error?error.message:'Postal point lookup unavailable.');}finally{if(active(token))setBusy(false);}
  }
- actions.current={select:code=>{void select(code);},point:(lon,lat)=>{void point(lon,lat);}};
+ actions.current={select:code=>{void select(code);},point:(lon,lat)=>{const p=mapPoint(lon,lat);void point(...p);}};
  useEffect(()=>{if(restore)void select(restore.code,!!restore.corners,restore.release);},[]);
  useEffect(()=>{if(requestedPIN)void select(requestedPIN.code);},[requestedPIN]);
  useEffect(()=>{if(coordinatePicking)setPicking(false);},[coordinatePicking]);

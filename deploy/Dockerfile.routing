@@ -1,0 +1,5 @@
+FROM ghcr.io/valhalla/valhalla:3.9.1@sha256:abd5743085e7ba902cbce443e788ac76830252ae63f8cff2f6f7c63c31b912e4
+COPY maps-graph /maps-graph
+COPY maps-probe /maps-probe
+USER 65532:65532
+ENTRYPOINT ["/maps-graph"]

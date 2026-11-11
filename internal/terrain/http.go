@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"mapsservice.local/maps/internal/platform/httpapi"
 	"net"
 	"net/http"
 	"net/url"
@@ -114,12 +115,18 @@ func (h *HTTPServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var entropy [16]byte
 	_, _ = rand.Read(entropy[:])
 	id := hex.EncodeToString(entropy[:])
+	logger, sharedID := httpapi.RequestDiagnostics(r.Context())
+	if sharedID != "" {
+		id = sharedID
+	} else {
+		logger = h.cfg.Logger
+	}
 	w.Header().Set("X-Request-ID", id)
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 	fail := func(status int, stage, code string) {
-		h.cfg.Logger.Warn("terrain_request_refused", "operation", "terrain_http", "stage", stage, "request_id", id, "duration_seconds", time.Since(started).Seconds(), "error_kind", code)
+		logger.Warn("terrain_request_refused", "operation", "terrain_http", "stage", stage, "request_id", id, "duration_seconds", time.Since(started).Seconds(), "error_kind", code)
 		w.Header().Del("ETag")
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")

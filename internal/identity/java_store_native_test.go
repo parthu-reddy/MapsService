@@ -6,8 +6,12 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/platform/database"
+	"mapsservice.local/maps/internal/platform/httpapi"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -34,7 +38,7 @@ func TestJavaRelayPostgres(t *testing.T) {
 		t.Fatal("fixture configuration")
 	}
 	config.MaxConns = 4
-	config.ConnConfig.RuntimeParams["role"] = "maps_spatial"
+	config.ConnConfig.RuntimeParams["role"] = "maps_relay"
 	database.ProtectPool(config)
 	pool, err := pgxpool.NewWithConfig(ctx, config)
 	if err != nil {
@@ -139,6 +143,131 @@ func TestJavaRelayPostgres(t *testing.T) {
 	if !errors.Is(two.Create(ctx, strings.Repeat("c", 64), state), ErrIdentityOverload) {
 		t.Fatal("global capacity exceeded")
 	}
+	t.Run("DedicatedRelayRoleIsolation", func(t *testing.T) {
+		var role string
+		if pool.QueryRow(ctx, `SELECT current_user`).Scan(&role) != nil || role != "maps_relay" {
+			t.Fatal("relay pool does not use its dedicated role")
+		}
+		raw, err := os.ReadFile(os.Getenv("MAPS_JAVA_RELAY_TEST_OPERATOR_DSN"))
+		if err != nil {
+			t.Fatal("owned operator fixture unavailable")
+		}
+		operator, err := pgxpool.New(ctx, strings.TrimSpace(string(raw)))
+		for i := range raw {
+			raw[i] = 0
+		}
+		if err != nil {
+			t.Fatal("owned operator connection unavailable")
+		}
+		defer operator.Close()
+		for _, other := range []string{"maps_spatial", "maps_routing", "maps_ingest", "maps_martin"} {
+			for _, table := range []string{"platform.browser_identity_relays", "platform.browser_identity_admission"} {
+				for _, privilege := range []string{"SELECT", "INSERT", "UPDATE", "DELETE"} {
+					var allowed bool
+					if operator.QueryRow(ctx, `SELECT has_table_privilege($1,$2,$3)`, other, table, privilege).Scan(&allowed) != nil || allowed {
+						t.Fatal("unrelated capability can access relay state", other, privilege)
+					}
+				}
+			}
+		}
+		// Verify the actual shared service role receives permission denied, not just metadata.
+		connection, err := operator.Acquire(ctx)
+		if err != nil {
+			t.Fatal("owned role probe")
+		}
+		defer connection.Release()
+		if _, err = connection.Exec(ctx, `SET ROLE maps_spatial`); err != nil {
+			t.Fatal("owned role selection")
+		}
+		for _, query := range []string{`SELECT sealed FROM platform.browser_identity_relays LIMIT 1`, `UPDATE platform.browser_identity_relays SET retain_until=retain_until WHERE false`, `DELETE FROM platform.browser_identity_admission WHERE false`} {
+			_, err = connection.Exec(ctx, query)
+			var denied *pgconn.PgError
+			if !errors.As(err, &denied) || denied.Code != "42501" {
+				t.Fatal("shared domain role was not refused")
+			}
+		}
+		// Dedicated relay login cannot acquire domain authority or read domain actor tables.
+		if _, err = pool.Exec(ctx, `SET ROLE maps_spatial`); err == nil {
+			t.Fatal("relay login acquired domain role")
+		}
+		if _, err = pool.Exec(ctx, `SELECT * FROM spatial.actor_authorities LIMIT 0`); err == nil {
+			t.Fatal("relay role read domain authority")
+		}
+	})
+	t.Run("CorruptPendingRowsAreQuarantinedWithoutStarvingValidRows", func(t *testing.T) {
+		singleConfig := config.Copy()
+		singleConfig.MaxConns = 1
+		single, err := pgxpool.NewWithConfig(ctx, singleConfig)
+		if err != nil {
+			t.Fatal("single-connection fixture")
+		}
+		defer single.Close()
+		store, err := NewPostgresRelayStore(single, key, 10)
+		if err != nil {
+			t.Fatal("pending store")
+		}
+		ids := []string{strings.Repeat("c", 64), strings.Repeat("d", 64), strings.Repeat("e", 64)}
+		defer func() {
+			for _, id := range ids {
+				_, _ = pool.Exec(context.Background(), `DELETE FROM platform.browser_identity_relays WHERE lookup_hash=$1`, id)
+			}
+		}()
+		for i, id := range ids {
+			row := state
+			row.Generation = strings.Repeat(string(rune('s'+i)), 43)
+			row.PendingLogout = true
+			if i == 2 {
+				row.PendingLogout = false
+			}
+			if store.Create(ctx, id, row) != nil {
+				t.Fatal("pending row fixture")
+			}
+			if i == 1 {
+				var frame []byte
+				if pool.QueryRow(ctx, `SELECT sealed FROM platform.browser_identity_relays WHERE lookup_hash=$1`, id).Scan(&frame) != nil {
+					t.Fatal("owned frame read")
+				}
+				frame[len(frame)-1] ^= 1
+				if _, err = pool.Exec(ctx, `UPDATE platform.browser_identity_relays SET sealed=$2 WHERE lookup_hash=$1`, id, frame); err != nil {
+					t.Fatal("owned frame corruption")
+				}
+			}
+			if i == 2 {
+				if _, err = pool.Exec(ctx, `UPDATE platform.browser_identity_relays SET pending_logout=true WHERE lookup_hash=$1`, id); err != nil {
+					t.Fatal("owned pending mismatch")
+				}
+			}
+		}
+		work, stop := context.WithTimeout(ctx, time.Second)
+		defer stop()
+		var diagnostics bytes.Buffer
+		var pending map[string]RelayState
+		handler := httpapi.NewTelemetry("edge", &diagnostics).Wrap(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) { pending, err = store.Pending(r.Context(), 3) }))
+		handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("GET", "http://internal/", nil).WithContext(work))
+		if err != nil || len(pending) != 1 || pending[ids[0]].Credential != state.Credential {
+			t.Fatal("corrupt row discarded or blocked valid leased row")
+		}
+		records := identityRecords(t, diagnostics.String())
+		for i, cause := range []string{"invalid_envelope", "invalid_pending_state"} {
+			if !hasIdentityRecord(records, "reconcile", "quarantine", cause) {
+				t.Fatal("invalid pending row was not safely logged")
+			}
+
+			var got string
+			var revoked bool
+			if pool.QueryRow(ctx, `SELECT quarantine_cause,upstream_revoked FROM platform.browser_identity_relays WHERE lookup_hash=$1`, ids[i+1]).Scan(&got, &revoked) != nil || got != cause || revoked {
+				t.Fatal("bad pending row not explicitly quarantined, or revoke fabricated")
+			}
+			if _, active, err := store.Load(ctx, ids[i+1]); err != nil || active {
+				t.Fatal("quarantined relay became active")
+			}
+		}
+		again, err := store.Pending(ctx, 3)
+		if err != nil || len(again) != 0 {
+			t.Fatal("quarantined rows re-entered pending leases")
+		}
+	})
+
 	t.Run("KeyOverlapRetirementAndAtomicRewrap", func(t *testing.T) {
 		directory := t.TempDir()
 		next := fixtureRelayKey(t, directory, "next")

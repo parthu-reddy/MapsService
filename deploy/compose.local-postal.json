@@ -1,0 +1,20 @@
+{
+  "services": {
+    "spatial": {
+      "environment": {
+        "MAPS_POSTAL_DSN_FILE": "/run/maps/routing/coverage-dsn",
+        "MAPS_POSTAL_RELEASE_ID": "${MAPS_SYNTHETIC_POSTAL_RELEASE:?explicit local synthetic release required}",
+        "MAPS_POSTAL_ENGINEERING": "owned-local"
+      },
+      "volumes": [
+        "postal_inputs:/run/maps/routing:ro"
+      ]
+    }
+  },
+  "volumes": {
+    "postal_inputs": {
+      "external": true,
+      "name": "${MAPS_SYNTHETIC_POSTAL_INPUTS:?dedicated local postal reader volume required}"
+    }
+  }
+}

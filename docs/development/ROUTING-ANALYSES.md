@@ -1,7 +1,8 @@
 # Bounded routing analysis candidate
 
-P12-W03 / OG17 owns this inactive Go API/domain composition. Product commands do
-not mount these routes. `AnalysisCandidateHandler` accepts operator-owned
+P12-W03 / OG17 owns this bounded Go API/domain composition. Product commands keep
+these routes closed by default. The explicit synthetic local configuration now
+mounts them in maps-graph; see the opt-in composition below. `AnalysisCandidateHandler` accepts operator-owned
 immutable coverage, the P09-W04 profile certificate, optional synthetic DEM and
 five separately supervised graph pools: ordinary routing plus matrix, isochrone,
 matching and stop ordering. Construction rejects shared endpoints or graph skew;
@@ -24,7 +25,8 @@ Each engine process has its own CPU/memory cap and the fixture owns its cleanup.
 The original host-bind distinct 25×25 observation took 16.4 s against the 20 s
 engineering deadline. The later shared read-only Linux volume configuration
 measured 1.69 s; that tiny-fixture observation does not establish rated capacity.
-No rendered analysis UI or physical-device journey is claimed.
+The isolated native probe does not claim a rendered analysis UI or physical-device journey.
+The separate actual-Java local browser proof is recorded in the integration packet.
 
 | API under `/api/v1/routes/` | Inputs and semantics | Per-request budget |
 |---|---|---|
@@ -165,3 +167,35 @@ the data; `HTTPConfig.SampleBounds` is an optional trusted raw footprint coverin
 the advertised bounds. The server copies that configuration and continues
 refusing void/outside samples without partial PNG or invented zero/fill. Existing
 callers without the optional field retain their previous footprint semantics.
+
+
+## Opt-in synthetic application composition — 7 November 2026
+
+`python3 scripts/dev/local_routing_fixture.py --analyses` reuses the owned sealed
+loopback-only graph and scoped database credentials. Four additional containers
+(matrix, isochrones, match and optimise) each supervise their own native process,
+with256MiB/one CPU and no published port. Their internal analysis network is
+connected only to the routing coordinator; workers receive no database secrets.
+The ordinary directions pool remains separate. No graph recipe or source
+admission rule is relaxed. Without the explicit configuration, mounts stay closed.
+
+The worker supervisor exposes only six fixed native protocol operations, with
+one execution slot/no queue,1MiB input and2MiB output, a two-second native-call
+budget, fresh graph checks and a checked graph-release header on each response. It drops account,
+proxy and arbitrary upstream headers. The application handler retains its own
+per-feature request deadlines, quotas, profile and complete traversal proofs.
+The exact public gateway routes omit account credentials and have matching
+operation-specific response timeouts. Neither gateway nor proxy exposes native
+worker paths. This is not a new generic gateway or account service.
+
+Route elevation uses a separate pinned129×129 analytic point grid,450m declared
+resolution and an explicitly synthetic vertical reference. It does not reuse
+hillshade or terrain tiles, admit an actual DEM or claim surveyed road grade.
+The optional directions configuration pins analysis-dem.json by SHA-256.
+
+The Routing analyses panel reuses the current Directions stops, options and
+selected path. Matrix indices and unknown cells are explicit, stop ordering
+preserves occurrences, match/contour overlays remain approximate and elevation
+samples show units/source/datum/unknowns. Editing options or directions clears
+results; cancelled and late work cannot repopulate them. No request credentials,
+private saved geometry, browser-storage entries or new sign-in UI are introduced.

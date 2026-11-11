@@ -2015,6 +2015,17 @@ process termination or allow callbacks to ignore their context indefinitely.
 
 ## CP-018: Review existing coverage and runtime before expanding tests
 
+**Integration E2E input-freeze recurrence, 6 November 2026:** a controlled
+browser run completed four cases while its runner metadata code was still being
+edited. Its end-only hashes cannot bind the already-running Python source.
+Retain `evidence/integration/java-identity/browser/20261106T015255.207557Z` as
+diagnostic evidence, not final-source proof. Snapshot inputs before launching,
+reject content/deletion drift at completion, and verify planned versus completed
+case identities with the existing browser inventory helper. The added inventory
+unit fails when the drift check is replaced with `False`, then passes after
+restoration. Freeze executable inputs through the final serial root/subpath/live
+cycle; documentation-only checkpoint updates do not replace those source checks.
+
 **Imported browser-model inventory recurrence, 3 November2026:** the selected
 road client suite already imported its two response-recorder tests, while a
 broad CLI glob also selected that recorder file directly. The run has67passing
@@ -2237,6 +2248,13 @@ canonical inventory (`evidence/P*/*/manifest.json` and
 Use that explicit inventory and stat-cached hashes for affected proof closure;
 do not repeat a whole evidence-tree traversal per changed input. No product test
 result or historical bytes were changed by this read-only search.
+
+**CP-018 recurrence — inspect rendered route identity, 6 November 2026:**
+The browser could render a native route while Playwright's response-body call
+failed with a missing protocol resource. Read the selected route identity from
+the rendered details and compare it with the saved snapshot. Disabling staging
+then reached the named missing-save assertion. Keep early sign-in failures and
+preview timeouts separate from a reproduced product defect.
 
 ## CP-019: Compare the complete calculation snapshot
 
@@ -2531,6 +2549,14 @@ with 29 exact native tile comparisons per pin. Browser/shared/canonical status
 belongs to the OG07 record; this does not activate a product or real data release.
 
 
+**CP-026 preview ingress recurrence, 6 November 2026:** the synthetic web
+shell and route panel loaded over browser-trusted HTTPS while MapLibre failed
+to start its worker. Inspect the actual emitted worker request, including the
+pinned `?v=6.15.0` query, and project only the exact worker/module paths through
+a preview allowlist. A 200 for the unqualified worker path alone did not verify
+that the browser could load it. Keep the existing operator asset policy and
+private routes separate from the temporary preview.
+
 ## CP-027: Recheck live readiness before issuing a context
 
 **Managed host recurrence,29October2026:** startup child ownership alone cannot bind later successful URL-based native results to the same process. Source review found the first managed host passed lease.Check directly after initial ownership validation. Add exact child socket/lifetime checks before and after each typed native proof; retain existing response buffering. The actual-child lifecycle test stops/reaps during a successful callback and refuses a later replay before invocation. Source review: `evidence/P13/managed-native-host/20261029T153010.853571Z/live-guard-preflight.json`; no external takeover is claimed observed.
@@ -2803,6 +2829,15 @@ wrapper, including inventory, preservation and cleanup, before accepting a run.
 The unchanged native assertions remain mandatory in the final separate rerun.
 
 ## CP-033: Release completed test resources and scratch
+
+**Local integration preservation recurrence, 6 November2026:**
+`evidence/P05/delivery-runs/20261106T163210.124194Z` passed its13native groups
+but correctly failed overall preservation when this task recreated its own
+integration containers concurrently. Resource-preservation fixtures are not
+independent of stack rebuilds/previews. Run them serially with all container
+creation/recreation/removal and keep the first failure; do not weaken the
+before/after preservation assertion or call that run passed.
+
 
 **External cold-build storage, 3 November 2026:** the user requires moving bulky
 historical data without causing Docker rebuilds or moving application runtime
@@ -3628,6 +3663,18 @@ These observations extend existing prevention rules; they do not close a unit.
 
 ## CP-045: Boot a deployment profile as it will really run
 
+**Terrain composition recurrence, 6 November2026:** direct renderer/configuration
+and gateway policy tests passed while Caddy returned HTML and the outer Go
+listener returned404. Exercise the complete served path and assert MIME/content,
+not HTTP200 alone. Existing proxy/server-budget tests now cover the terrain hop.
+The first rendered tiles then hit real queue deadlines because the verified f32
+reader performed four file syscalls per pixel. A bounded4MiB verified-byte cache
+removes that work while source/config/manifest withdrawal and memory guards stay
+live; named cache-size and withdrawal mutants were observed. Do not raise the
+renderer deadline or queue merely to hide this cause. See integration decisions
+T58 and the new takeover-checks receipts in the isolated RandomDocuments clone.
+
+
 **Observed, 5 November 2026.** The ApiGateway `maps` profile had no test that loaded it. The first boot test passed, then the
 real container failed to start: the parent POM gives every test JVM `security.identity.hmac-secret`, which no deployment has.
 The real run also found what no unit test could: Docker publishes no port for a container only on `internal` networks; an
@@ -3638,3 +3685,158 @@ inherits `client-auth: need`; and the shared `RateLimitingService` cannot use a 
 deployment file by running it (`scripts/dev/local_identity_stack.py`), then guard what the run taught you with
 `tests/foundation/test_production_deploy.py`. When a mutation changes nothing, the setting is redundant or the test is weak:
 `eureka.client.enabled` was redundant beside `spring.cloud.discovery.enabled`, so it was deleted.
+
+
+**CP-045 recurrence, 5 November 2026 — effective Hikari environment spelling:**
+The integration takeover observed 30000/5/5 from the actual local Identity
+container with the imported Deployment settings. The handoff's underscore-heavy
+Hikari variable names produced defaults 30000/10/10, not the requested override.
+Canonical names CONNECTIONTIMEOUT, MAXIMUMPOOLSIZE and MINIMUMIDLE under
+SPRING_DATASOURCE_HIKARI_ produced the observed 250/8/1. Verify the actual
+HikariConfig startup values; checking only container environment or source YAML
+is insufficient. The disposable-only diagnostics were not a current-server
+change. Details and numeric-only receipts: the companion NewServerAndLocalStack
+DECISIONS T05 and takeover-checks/hikari-canonical-env-observed.json. Three removal
+mutations fail the owning deployment contract; original observation receipts remain intact and the owner subsequently authorised correcting the handoff names.
+
+
+**CP-045 recurrence — isolated Java dependency provenance, 5 November 2026:**
+An installed shared SNAPSHOT included another agent's two uncommitted dining audit
+values; the isolated Identity full suite caught AuditEvent drift. A clean library
+main also lacked 16 values already in Identity main's committed API. The existing
+committed CommonLibrary snapshot 9566b88 matches the API exactly. Build it in a
+task-private Maven cache, pin its source/artifact hashes, and preserve both failed
+input variants. Never overwrite generated API contracts to hide mismatched
+dependency inputs or modify another agent's source/cache. Companion DECISIONS
+T18/T19 records the comparison and full-suite retry. This grants no deployment
+or production acceptance.
+
+
+**CP-045 recurrence — complete Java contract inventory, 5 November 2026:**
+The integration's earlier 264-test Identity receipts lacked the four generated
+contract classes (11 cases). The owner's clean scratch run found them; the old
+receipts stay immutable but their full-suite claim is retracted. A follow-up
+clean Maven run must explicitly audit each generated class and per-class count,
+not only a zero exit or aggregate pass count. Do not infer the exact generation
+cause merely from the difference. The task-private input pins still apply.
+Companion DECISIONS T23 and the review-generated-contract-inventory receipts
+separate the incomplete old inventory from the clean follow-up.
+
+
+**CP-045 recurrence — test file ownership under restricted Docker caps:**
+The first private-area native fixture stopped before its tests: `install` changed
+owner and then could not chmod with CHOWN/DAC_OVERRIDE alone. Its networkless
+installer helper needed FOWNER as well. The tested service/client stayed
+UID65532 with all capabilities dropped. Use the actual production installer
+and verify optional pair, absence/stale-file removal and partial refusal with
+separate disposable inputs; setup failures are not named guard reds. Phase6
+records both failures and the restored native checks without retaining secrets.
+
+**CP-045 recurrence — Maps application and deployment are separate gates, 6 November 2026:**
+The owner directed application verification first, then certificate and server
+setup. Establish the signed-in user journeys on the owned local stack before
+starting Oracle, production TLS, DNS or current-server changes. Use the existing
+ordinary HTTPS preview with Maps sign-in for the browser run. Keep the owner's
+decision to omit the preview email gate. Record application and deployment
+results separately in the integration decisions.
+
+
+**CP-045 recurrence — local postal fixture CA and credential scope, 6 November2026:**
+A reused verified DSN names its CA at a fixed absolute path. A different mount
+path made the new spatial instance refuse configuration. Preserve the checked
+path while provisioning a dedicated allowlist volume with only the spatial
+reader and CA. Do not mount a shared volume containing the selection writer.
+The current local lookup/graph/browser proof and ownership-checked cleanup
+contracts are recorded in integration decisions T50/T51. Parallel HTTP probes
+can exhaust existing admission budgets; preserve429 attempts and pace serial
+probes instead of increasing runtime limits.
+
+
+**CP-018 recurrence — expand frozen inputs with the journey, 6 November2026:**
+Adding fixture-driven assertions requires adding their fixture/config bytes to
+pre-run and post-run drift checks. App/test hashes alone miss a JSON fixture
+changed during execution. The live input-list omission assertion failed, restored
+six inventory units passed, and both full-input browser journeys passed at
+20261106T113557.389059Z. Only opaque runtime-config hashes are retained. Historical
+receipts keep their declared input scope; T52 owns the current full-input proof.
+
+
+**CP-006 recurrence — Go generated test artifacts, 7 November2026:** the analysis
+probe already used project_inputs, then redundantly scanned GoFiles itself.
+Go1.27 listed an absolute generated file in an external compiler cache, so the
+second scan failed before native setup. Preserve the failed run
+20261106T230454.530626Z. Use the shared source closure (all project variants and
+embeds), not a second cache/source inventory. Restored native run
+20261106T230600.331615Z passed20groups/90profile cases/176TLS observations and
+removed only its labelled successful fixture. No historical acceptance credit.
+
+**CP-040 / CP-045 recurrence — actual analysis product hops, 7 November2026:**
+existing native adapters did not imply product mounts, gateway timeout budgets,
+worker transport or UI availability. T60 composes four separately capped workers
+with the actual ordinary pool, fixed native operations/graph-release verification and
+operation-specific gateway budgets. Missing mount/headers/final-source/pin and
+gateway body/timeout mutants reached named assertions. Tiny localhost TLS calls
+and existing native inventory pass; separate browser evidence owns rendered proof.
+
+
+**CP-010 recurrence — distinct analysis controls, 7 November2026:** full local
+browser230920.428842Z observed two statuses named Analysis status. The following
+231324.497645Z area journey passed but the new analysis selector's implicit label
+was not resolved. Give routing status and controls explicit unique accessible
+names. Focused231723.506712Z and full231752.076110Z pass through actual native
+results and loaded/idle MapLibre overlays. Preserve both prior failed whole runs.
+
+**CP-033 recurrence — guard mutation versus activation, 7 November2026:** the
+final optional-secret mutant overlapped the first localhost activation, which
+failed at secrets-init without an exact retained dependency cause. A guard
+mutation is a source mutation, even when its test is lightweight. Finish and
+restore it before starting activation; never overlap the two or infer a cause
+from timing alone. Serial activation, normal web rebuild and20TLS/session checks
+pass. Active local dependencies remain running; no outside process was stopped.
+
+
+**CP-045 recurrence — actual mutation image, 7 November2026:** the first private
+cache mutation changed MAPS_LOCAL_IDENTITY_IMAGE while recreating edge only;
+the actual edge stayed unchanged and the browser remained green. The semantic
+checker rejected this as unproven. Read the composed service owner and verify
+running image ID equals intended image ID after every switch. The corrected
+MAPS_APP_IMAGE mutation reached the named B-canary assertion; source and runtime
+were restored. See execution/maps-priority/20261107T001141.629174Z/semantic-reds/
+attempt-review.json and semantic-restored-review.json. No wrong green counts as
+guard evidence.
+
+**CP-018/023/033 recurrence — bounded grouped originals and teardown,7November2026:**
+three real-Java original overlay procedures share setup/independent client work.
+Earlier complete83/101s cycles were followed by a120s test timeout that did not
+retain its last stage and left two owned sessions plus an active area. Add a
+safe stage journal, keep primary/cleanup failures separate and allow180s for
+this aggregate test only; production deadlines stay unchanged. A normal current
+cycle and its cleanup pass. Retire exact interrupted fixtures using validated
+synthetic actor/time identity and explicit selected-session replacement, then
+logout and verify zero registry rows. General automatic cleanup after full
+worker timeout remains unproven; do not call the longer budget a cancellation
+cleanup fix. See timed-out-fixture-session-audit.json, timed-out-fixture-cleanup.json
+and current execution under the same run folder. Repeated campaigns also hit
+unchanged Gateway sign-in admission429/Retry-After3600; retain it. A fresh
+same-image disposable Gateway starts a separate fixture campaign, not quota or
+production-capacity proof. The six input-inventory units reject omission of the
+new procedure fixture, then pass with exact runner bytes restored.
+
+
+**CP-045 recurrence — clone moves and live origin/mount drift, 11 November2026:**
+P11-T007 recovery found stopped profile services, stale non-`.nosync` bind mounts
+and an edge retaining its prior public origin. Do not run stack down/up or wipe
+prepared volumes to repair them. Start the exact profile, recreate only confirmed
+owners with the full Compose file set, restart the origin consumer, then probe the
+real session/OTP/basemap hops. Use `MapsDependenciesClones.nosync` for every clone;
+retain the failed browser runs and recovery hashes in
+`execution/maps-priority/20261107T122753.264618Z/stack-recovery-20261110.json`.
+
+**CP-045 recurrence — unknown-length bodyless lifecycle POSTs, 11 November2026:**
+The composed transport presented logout with unknown ContentLength, so a strict
+`!=0` guard returned405 before logout and left cleanup sessions alive. For routes
+whose contract requires no body, accept both explicit zero and a bounded one-byte
+confirmed-empty unknown-length body; continue rejecting non-empty bodies without
+invalidating state. The focused Go contract, restored browser journey and clean
+logout proof are in `evidence/P11/P11-T007/manifest.json`; earlier405 runs remain
+failed evidence.

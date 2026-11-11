@@ -40,14 +40,17 @@ func run(ctx context.Context, args []string, out io.Writer) int {
 	}
 	flags := flag.NewFlagSet("maps-graph", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
-	var rootPath, acquiredPath, manifestPath, configPath, profilePath, listen string
+	var rootPath, acquiredPath, manifestPath, configPath, profilePath, listen, directionsPath string
+	var nativeTransport bool
 	flags.StringVar(&rootPath, "root", "", "owned output/candidate root")
 	flags.StringVar(&acquiredPath, "acquired-root", "", "acquired-object root")
 	flags.StringVar(&manifestPath, "manifest", "", "source manifest below acquired root")
 	flags.StringVar(&configPath, "osm-config", "", "OSM config below acquired root")
 	flags.StringVar(&profilePath, "profile", "", "smoke profile below acquired root")
 	flags.StringVar(&listen, "listen", "127.0.0.1:8792", "internal candidate probe listener")
-	if flags.Parse(args[1:]) != nil || flags.NArg() != 0 || rootPath == "" {
+	flags.StringVar(&directionsPath, "directions-config-root", "", "optional read-only synthetic directions configuration root")
+	flags.BoolVar(&nativeTransport, "native-transport", false, "private isolated synthetic analysis worker protocol")
+	if flags.Parse(args[1:]) != nil || flags.NArg() != 0 || rootPath == "" || (directionsPath != "" && args[0] != "serve") {
 		return fail(routinggraph.ErrInvalid)
 	}
 	root, err := os.OpenRoot(rootPath)
@@ -108,29 +111,100 @@ func run(ctx context.Context, args []string, out io.Writer) int {
 		if err != nil || host == "" {
 			return fail(routinggraph.ErrInvalid)
 		}
+		var input *os.Root
+		var config directionsConfig
+		if nativeTransport {
+			stage = "native_worker_configuration"
+			if directionsPath != "" || syntheticLoopbackEngine(root) != nil {
+				return fail(routinggraph.ErrInvalid)
+			}
+			if !directionsPortFree(ctx) {
+				return fail(routinggraph.ErrUnavailable)
+			}
+		}
+		if directionsPath != "" {
+			stage = "directions_configuration"
+			if directionsPath != "/run/maps/routing" {
+				return fail(routinggraph.ErrInvalid)
+			}
+			input, err = os.OpenRoot(directionsPath)
+			if err != nil {
+				return fail(err)
+			}
+			defer input.Close()
+			manifest, e := routinggraph.Verify(ctx, root)
+			if e != nil {
+				return fail(e)
+			}
+			config, err = readDirectionsConfig(root, input, manifest)
+			if err != nil {
+				return fail(err)
+			}
+			stage = "engine_port"
+			if !directionsPortFree(ctx) {
+				return fail(routinggraph.ErrUnavailable)
+			}
+		}
 		childCtx, stop := context.WithCancel(ctx)
 		defer stop()
+		stage = "engine_start"
 		child := exec.CommandContext(childCtx, "valhalla_service", "/data/valhalla.json", "1")
-		child.Stdout = os.Stderr
-		child.Stderr = os.Stderr
+		if input == nil && !nativeTransport {
+			child.Stdout, child.Stderr = os.Stderr, os.Stderr
+		}
 		child.WaitDelay = time.Second
 		if err = child.Start(); err != nil {
 			return fail(err)
 		}
 		finished := make(chan error, 1)
 		go func() { finished <- child.Wait(); stop() }()
-		pool, err := routinggraph.New(ctx, root, "http://127.0.0.1:8002")
+		defer func() { stop(); <-finished }()
+		stage = "graph_pool"
+		pool, err := routinggraph.New(childCtx, root, "http://"+directionsEngine)
 		if err != nil {
-			stop()
-			<-finished
 			return fail(err)
 		}
 		defer pool.Close()
 		srv := &http.Server{Addr: listen, Handler: routinggraph.Handler(pool), ReadHeaderTimeout: time.Second, ReadTimeout: 3 * time.Second, WriteTimeout: 3 * time.Second, IdleTimeout: 5 * time.Second, MaxHeaderBytes: 8192}
+		if nativeTransport {
+			stage = "native_worker_readiness"
+			ready, cancel := context.WithTimeout(childCtx, 15*time.Second)
+			lease, _ := pool.Pin("")
+			for {
+				_, err = lease.Check(ready)
+				if err == nil || ready.Err() != nil {
+					break
+				}
+				select {
+				case <-ready.Done():
+				case <-time.After(50 * time.Millisecond):
+				}
+			}
+			cancel()
+			if err != nil {
+				return fail(err)
+			}
+			srv.Handler = routinggraph.NativeTransport(pool)
+		}
+		if input != nil {
+			startup, cancel := context.WithTimeout(childCtx, 90*time.Second)
+			handler, close, failedStage, e := openDirections(startup, root, input, config, pool)
+			cancel()
+			if e != nil {
+				stage = failedStage
+				return fail(e)
+			}
+			defer close()
+			srv.Handler = handler
+			// Preserve the directions owner's four-second calculation deadline.
+			srv.WriteTimeout = 5 * time.Second
+			if config.Analyses {
+				srv.WriteTimeout = 22 * time.Second
+			}
+		}
+		stage = "listener"
 		go func() { <-childCtx.Done(); _ = srv.Close() }()
 		err = srv.ListenAndServe()
-		stop()
-		<-finished
 		if ctx.Err() != nil && errors.Is(err, http.ErrServerClosed) {
 			return 0
 		}

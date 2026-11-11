@@ -14,6 +14,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -170,7 +171,7 @@ func NewJavaAdapter(ctx context.Context, c JavaAdapterConfig) (*JavaAdapter, err
 	}
 	pc.ConnConfig.RuntimeParams["statement_timeout"] = "500"
 	pc.ConnConfig.RuntimeParams["lock_timeout"] = "250"
-	pc.ConnConfig.RuntimeParams["role"] = "maps_spatial"
+	pc.ConnConfig.RuntimeParams["role"] = "maps_relay"
 	pc.AfterConnect = func(ctx context.Context, c *pgx.Conn) error {
 		var primary bool
 		if c.QueryRow(ctx, `SELECT NOT pg_catalog.pg_is_in_recovery()`).Scan(&primary) != nil || !primary {
@@ -263,6 +264,49 @@ type javaRequestState struct {
 // decision is reused by Resolve/CSRF; another request or retry gets its own check.
 func (a *JavaAdapter) Wrap(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		started := time.Now()
+		parent := r.Context()
+		ctx := javaContext(parent)
+		if javaCorrelation(ctx) == "" {
+			a.fail(w, access.ErrUnavailable)
+			return
+		}
+		w.Header().Set("X-Request-ID", javaCorrelation(ctx))
+		r = r.WithContext(ctx)
+		observed := &javaResponse{ResponseWriter: w}
+		w = observed
+		operation := "domain"
+		if strings.HasPrefix(r.URL.Path, "/api/v1/maps-session/") {
+			switch strings.TrimPrefix(r.URL.Path, "/api/v1/maps-session/") {
+			case "otp":
+				operation = "otp"
+			case "login", "session", "logout-proof", "logout-status":
+				operation = "session"
+			case "refresh":
+				operation = "refresh"
+			case "activity":
+				operation = "resolve"
+			case "logout":
+				operation = "logout"
+			}
+		}
+		defer func() {
+			cause := "completed"
+			if observed.status >= 400 {
+				cause = "refused"
+			}
+			if observed.status == 429 {
+				cause = "overloaded"
+			}
+			if observed.status >= 500 {
+				cause = "dependency_unavailable"
+			}
+			if errors.Is(r.Context().Err(), context.DeadlineExceeded) || parent.Err() != nil {
+				cause = javaCause(r.Context().Err())
+			}
+			javaDiagnostic(r.Context(), operation, "request", cause, started)
+		}()
+
 		if !a.peer(r) {
 			deny(w, 403)
 			return
@@ -274,7 +318,7 @@ func (a *JavaAdapter) Wrap(next http.Handler) http.Handler {
 			a.fail(w, ErrIdentityOverload)
 			return
 		}
-		ctx, cancel := context.WithTimeout(r.Context(), javaCallLimit)
+		ctx, cancel := context.WithTimeout(r.Context(), javaOperationLimit)
 		defer cancel()
 		_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(javaCallLimit))
 		r = r.WithContext(context.WithValue(ctx, javaRequestKey{}, &javaRequestState{}))
@@ -341,11 +385,14 @@ func strictCookie(r *http.Request, name string) (string, error) {
 }
 
 func (a *JavaAdapter) Resolve(r *http.Request) (Principal, error) {
+	r = r.WithContext(javaContext(r.Context()))
 	state := a.requestState(r)
 	if state == nil {
 		return Principal{}, access.ErrUnavailable
 	}
 	state.once.Do(func() {
+		started, stage := time.Now(), "cookie"
+		defer func() { javaDiagnostic(r.Context(), "resolve", stage, javaCause(state.err), started) }()
 		if !a.peer(r) {
 			state.err = access.ErrUnauthenticated
 			return
@@ -365,6 +412,7 @@ func (a *JavaAdapter) Resolve(r *http.Request) (Principal, error) {
 		ctx, cancel := context.WithTimeout(r.Context(), javaCallLimit)
 		defer cancel()
 		state.id = digest(cookie)
+		stage = "relay_load"
 		relay, ok, err := a.store.Load(ctx, state.id)
 		if err != nil {
 			state.err = access.ErrUnavailable
@@ -374,12 +422,14 @@ func (a *JavaAdapter) Resolve(r *http.Request) (Principal, error) {
 			state.err = access.ErrUnauthenticated
 			return
 		}
+		stage = "current_authority"
 		decision, err := a.client.validate(ctx, relay.Credential)
 		if err != nil {
 			state.err = err
 			return
 		}
 		// No relay lock or DB checkout was held while Java performed its checks.
+		stage = "relay_recheck"
 		current, exists, err := a.store.Load(ctx, state.id)
 		if err != nil {
 			state.err = access.ErrUnavailable
@@ -415,6 +465,7 @@ func (a *JavaAdapter) Resolve(r *http.Request) (Principal, error) {
 			state.err = access.ErrUnavailable
 			return
 		}
+		stage = "actor_admission"
 		operation, limit := identityQuota(r)
 		actorHash := sha256.Sum256([]byte(a.config.Identity.Authority + "\x00" + relay.Subject))
 		admitted, err := a.store.AdmitActor(ctx, hex.EncodeToString(actorHash[:]), operation, limit)
@@ -461,7 +512,12 @@ func (a *JavaAdapter) fail(w http.ResponseWriter, err error) {
 	}
 	if errors.Is(err, ErrIdentityOverload) {
 		code = 429
-		w.Header().Set("Retry-After", "1")
+		retry := 1
+		var limit *identityRateLimitError
+		if errors.As(err, &limit) {
+			retry = limit.retryAfterSeconds
+		}
+		w.Header().Set("Retry-After", strconv.Itoa(retry))
 	}
 	reason := "AUTHORITY_UNAVAILABLE"
 	if code == 401 {
@@ -469,6 +525,9 @@ func (a *JavaAdapter) fail(w http.ResponseWriter, err error) {
 	}
 	if code == 429 {
 		reason = "ADMISSION_EXCEEDED"
+	}
+	if errors.Is(err, errSessionChoiceUnavailable) {
+		code, reason = 404, "SESSION_CHOICE_UNAVAILABLE"
 	}
 	httpapi.JSON(w, code, map[string]string{"code": reason})
 }
@@ -751,8 +810,18 @@ func (a *JavaAdapter) localRelay(r *http.Request) (string, RelayState, error) {
 	}
 	return id, state, nil
 }
+func emptyBody(r *http.Request) bool {
+	if r.ContentLength == 0 {
+		return true
+	}
+	if r.ContentLength > 0 || r.Body == nil {
+		return false
+	}
+	body, err := io.ReadAll(io.LimitReader(r.Body, 1))
+	return err == nil && len(body) == 0
+}
 func (a *JavaAdapter) logoutProof(w http.ResponseWriter, r *http.Request) {
-	if r.Method != "POST" || len(r.Header.Values("Origin")) != 1 || r.Header.Get("Origin") != a.config.PublicOrigin || r.ContentLength != 0 {
+	if r.Method != "POST" || len(r.Header.Values("Origin")) != 1 || r.Header.Get("Origin") != a.config.PublicOrigin || !emptyBody(r) {
 		deny(w, 403)
 		return
 	}
@@ -791,17 +860,25 @@ func (a *JavaAdapter) logoutRelay(r *http.Request) (string, RelayState, string, 
 	}
 	return digest(value), state, value, nil
 }
-func (a *JavaAdapter) confirmLogout(ctx context.Context, id string, state RelayState) {
+func (a *JavaAdapter) confirmLogout(ctx context.Context, id string, state RelayState) (err error) {
+	started := time.Now()
+	defer func() { javaDiagnostic(ctx, "logout", "relay_confirm", javaCause(err), started) }()
 	expected := state.Generation
 	next, err := wireRandom()
 	if err != nil {
-		return
+		return err
 	}
-	state.Generation = next
-	state.UpstreamRevoked = true
-	state.Credential = ""
-	_, _ = a.store.Replace(ctx, id, expected, state)
+	state.Generation, state.UpstreamRevoked, state.Credential = next, true, ""
+	ok, err := a.store.Replace(ctx, id, expected, state)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return access.ErrConflict
+	}
+	return nil
 }
+
 func (a *JavaAdapter) logoutStatus(w http.ResponseWriter, r *http.Request) {
 	if r.Method != "GET" {
 		deny(w, 405)
@@ -815,7 +892,7 @@ func (a *JavaAdapter) logoutStatus(w http.ResponseWriter, r *http.Request) {
 	httpapi.JSON(w, 200, map[string]bool{"local_invalidated": state.PendingLogout, "upstream_revoked": state.UpstreamRevoked})
 }
 func (a *JavaAdapter) logout(w http.ResponseWriter, r *http.Request) {
-	if r.Method != "POST" || r.ContentLength != 0 {
+	if r.Method != "POST" || !emptyBody(r) {
 		deny(w, 405)
 		return
 	}
@@ -878,7 +955,7 @@ func identityQuota(r *http.Request) (string, int) {
 }
 
 func (a *JavaAdapter) refresh(w http.ResponseWriter, r *http.Request) {
-	if r.Method != "POST" || r.ContentLength != 0 {
+	if r.Method != "POST" || !emptyBody(r) {
 		deny(w, 405)
 		return
 	}
@@ -936,7 +1013,7 @@ func (a *JavaAdapter) refresh(w http.ResponseWriter, r *http.Request) {
 	httpapi.JSON(w, 200, map[string]bool{"refreshed": true})
 }
 func (a *JavaAdapter) activity(w http.ResponseWriter, r *http.Request) {
-	if r.Method != "POST" || r.ContentLength != 0 {
+	if r.Method != "POST" || !emptyBody(r) {
 		deny(w, 405)
 		return
 	}
@@ -1001,15 +1078,56 @@ func (a *JavaAdapter) RunReconciler(ctx context.Context) {
 			return
 		case <-ticker.C:
 			work, cancel := context.WithTimeout(ctx, 9*time.Second)
-			pending, err := a.store.Pending(work, 4)
-			if err == nil {
-				for id, state := range pending {
-					if a.client.lifecycle(work, "logout", map[string]any{"credential": state.Credential}) == nil {
-						a.confirmLogout(work, id, state)
-					}
-				}
-			}
+			a.reconcile(work)
 			cancel()
 		}
 	}
+}
+
+// One bounded leased batch; exposed only to the owned ticker and package tests.
+func (a *JavaAdapter) reconcile(ctx context.Context) {
+	ctx = javaContext(ctx)
+	started := time.Now()
+	pending, err := a.store.Pending(ctx, 4)
+	javaDiagnostic(ctx, "reconcile", "pending_select", javaCause(err), started)
+	if err != nil {
+		return
+	}
+	for id, state := range pending {
+		started := time.Now()
+		err := a.client.lifecycle(ctx, "logout", map[string]any{"credential": state.Credential})
+		javaDiagnostic(ctx, "reconcile", "reconcile_logout", javaCause(err), started)
+		if err == nil {
+			_ = a.confirmLogout(ctx, id, state)
+		}
+	}
+}
+
+type javaResponse struct {
+	http.ResponseWriter
+	status int
+}
+
+func (w *javaResponse) Unwrap() http.ResponseWriter { return w.ResponseWriter }
+func (w *javaResponse) WriteHeader(status int) {
+	if status >= 100 && status < 200 {
+		w.ResponseWriter.WriteHeader(status)
+		return
+	}
+	if w.status == 0 {
+		w.status = status
+		w.ResponseWriter.WriteHeader(status)
+	}
+}
+func (w *javaResponse) Write(data []byte) (int, error) {
+	if w.status == 0 {
+		w.WriteHeader(200)
+	}
+	return w.ResponseWriter.Write(data)
+}
+func (w *javaResponse) Flush() {
+	if w.status == 0 {
+		w.WriteHeader(200)
+	}
+	_ = http.NewResponseController(w.ResponseWriter).Flush()
 }

@@ -1,0 +1,40 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "region_id": "owned-local-stack",
+        "country_iso": "IN",
+        "purpose": "product_supported"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.58,
+              12.94
+            ],
+            [
+              77.84,
+              12.94
+            ],
+            [
+              77.84,
+              13.13
+            ],
+            [
+              77.58,
+              13.13
+            ],
+            [
+              77.58,
+              12.94
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

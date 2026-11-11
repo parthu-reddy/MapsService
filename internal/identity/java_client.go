@@ -15,6 +15,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"strconv"
 	"time"
 
 	"mapsservice.local/maps/internal/access"
@@ -22,11 +23,20 @@ import (
 )
 
 const javaCallLimit = 2 * time.Second
+
+// The existing gateway allows 3s total; Java retains its independent 2s cutoff.
+const javaOperationLimit = 3 * time.Second
 const decisionLimit = time.Second
 const clockSkew = 250 * time.Millisecond
 
 var canonicalUUID = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
 var ErrIdentityOverload = errors.New("identity admission exceeded")
+var errSessionChoiceUnavailable = errors.New("session choice unavailable")
+
+type identityRateLimitError struct{ retryAfterSeconds int }
+
+func (*identityRateLimitError) Error() string { return "identity admission exceeded" }
+func (*identityRateLimitError) Unwrap() error { return ErrIdentityOverload }
 
 type SessionChoice struct {
 	ID      string `json:"id"`
@@ -91,7 +101,7 @@ func NewJavaClient(c JavaClientConfig) (*JavaClient, error) {
 	transport := &http.Transport{
 		TLSClientConfig:     &tls.Config{RootCAs: pool, Certificates: []tls.Certificate{key}, MinVersion: tls.VersionTLS12},
 		DialContext:         (&net.Dialer{Timeout: 300 * time.Millisecond, KeepAlive: 30 * time.Second}).DialContext,
-		TLSHandshakeTimeout: 500 * time.Millisecond, ResponseHeaderTimeout: javaCallLimit,
+		TLSHandshakeTimeout: javaCallLimit, ResponseHeaderTimeout: javaCallLimit,
 		MaxConnsPerHost: 16, MaxIdleConnsPerHost: 16, MaxIdleConns: 16, IdleConnTimeout: time.Minute,
 		DisableCompression: true,
 	}
@@ -133,7 +143,14 @@ type javaDecision struct {
 	credentialExpiry, expires time.Time
 }
 
-func (c *JavaClient) call(ctx context.Context, operation string, fields map[string]any, output any) (string, time.Time, error) {
+func (c *JavaClient) call(ctx context.Context, operation string, fields map[string]any, output any) (wireNonce string, requestStarted time.Time, callErr error) {
+	ctx = javaContext(ctx)
+	startedLog, stage := time.Now(), "admission"
+	defer func() { javaDiagnostic(ctx, operation, stage, javaCause(callErr), startedLog) }()
+	if javaCorrelation(ctx) == "" {
+		return "", time.Time{}, access.ErrUnavailable
+	}
+
 	// MaxConnsPerHost alone allows an unbounded queue of waiting requests. Reject
 	// before transport acquisition instead, and count through body/decode completion.
 	select {
@@ -159,17 +176,21 @@ func (c *JavaClient) call(ctx context.Context, operation string, fields map[stri
 	}
 	r.Header.Set("Content-Type", "application/json")
 	r.Header.Set("Accept", "application/json")
+	r.Header.Set("X-Request-ID", javaCorrelation(ctx))
+	stage = "transport"
 	started := c.now()
 	response, err := c.http.Do(r)
 	if err != nil {
 		return "", time.Time{}, access.ErrUnavailable
 	}
 	defer response.Body.Close()
+	stage = "decode"
 	media, _, me := mime.ParseMediaType(response.Header.Get("Content-Type"))
 	data, re := io.ReadAll(io.LimitReader(response.Body, 16385))
 	if me != nil || media != "application/json" || re != nil || len(data) > 16384 || response.Header.Get("Content-Encoding") != "" || ctx.Err() != nil {
 		return "", time.Time{}, access.ErrUnavailable
 	}
+	stage = "response"
 	if response.StatusCode != 200 {
 		var failure struct {
 			Version  *int            `json:"version"`
@@ -192,7 +213,19 @@ func (c *JavaClient) call(ctx context.Context, operation string, fields map[stri
 			return "", time.Time{}, access.ErrUnauthenticated
 		}
 		if response.StatusCode == 429 && failure.Code == "OVERLOADED" {
-			return "", time.Time{}, ErrIdentityOverload
+			hints := response.Header.Values("Retry-After")
+			if len(hints) != 1 || !regexp.MustCompile(`^[1-9][0-9]{0,4}$`).MatchString(hints[0]) {
+				return "", time.Time{}, access.ErrUnavailable
+			}
+			seconds, e := strconv.Atoi(hints[0])
+			if e != nil || seconds > 86400 {
+				return "", time.Time{}, access.ErrUnavailable
+			}
+			return "", time.Time{}, &identityRateLimitError{seconds}
+		}
+		if replacement, ok := fields["replace_session_id"].(string); response.StatusCode == 404 && failure.Code == "NOT_FOUND" &&
+			operation == "session" && ok && canonicalUUID.MatchString(replacement) {
+			return "", time.Time{}, errSessionChoiceUnavailable
 		}
 		return "", time.Time{}, access.ErrUnavailable
 	}

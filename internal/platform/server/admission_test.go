@@ -35,4 +35,23 @@ func TestEdgeBudgetsKeepPublicAndResourceFloodsFromSessionWork(t *testing.T) {
 			t.Fatalf("%s flood refused session work: %d", flood, code)
 		}
 	}
+
+	if code := do("/terrain/capabilities.json"); code != http.StatusTooManyRequests {
+		t.Fatal("Terrain did not share bounded public admission", code)
+	}
+	if code := do(session); code != http.StatusOK {
+		t.Fatal("Terrain flood refused session work", code)
+	}
+	for _, kind := range []string{"edge", "spatial", "routing"} {
+		fresh := handler(kind, ok, nil, httpapi.NewTelemetry(kind, io.Discard), 10)
+		w := httptest.NewRecorder()
+		fresh.ServeHTTP(w, httptest.NewRequest("GET", "/terrain/capabilities.json", nil))
+		want := 404
+		if kind == "edge" {
+			want = 200
+		}
+		if w.Code != want {
+			t.Fatal("Terrain outer listener composition", kind, w.Code, want)
+		}
+	}
 }
