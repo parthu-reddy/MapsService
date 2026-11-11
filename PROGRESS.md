@@ -1,3 +1,11 @@
+## Maps PRs #3 and #4 product revalidation — 11 November 2026
+
+P06-T027, P06-T028, P06-T029 and P11-T007 passed again on the shared Maps
+product build with real local Java sign-in and pinned Chromium. Both cells
+passed with owned fixture cleanup. Original acceptance credit added is zero.
+The existing scoped and delivery counts stay at 411/507 and 72/168. Production
+readiness remains false. [Current evidence](execution/maps-priority/pr-3-4-revalidation-20261111T134134.995653Z/DECISIONS.md).
+
 ## Maps PR #2 revalidation — 11 November 2026
 
 P11-T007 and P06-T027 through P06-T029 passed on the final Maps product build

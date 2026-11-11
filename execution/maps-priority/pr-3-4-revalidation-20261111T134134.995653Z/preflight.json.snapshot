@@ -1,0 +1,378 @@
+{
+  "purpose": "Revalidate already accepted original local procedures on the updated PR product",
+  "credit_delta": 0,
+  "production_ready": false,
+  "estimated_runtime": "One edge/web build and one owned stack, about 4\u20137 minutes. One serial Chromium invocation for two rendered cells.",
+  "reuse": "Previously verified exact Java/Gateway/dependency images, bounded owned fixture artifacts, Chromium digest and private test CA harness. Fresh databases and Redis.",
+  "base_commit": "ccab8c7d",
+  "pr3_commit": "897ce70e",
+  "pr4_commit": "b569bb39",
+  "pitfalls": [
+    "CP-001",
+    "CP-006",
+    "CP-009",
+    "CP-014",
+    "CP-018",
+    "CP-033",
+    "CP-044",
+    "CP-045"
+  ],
+  "targets": [
+    {
+      "scenario_id": "P06-T027",
+      "title": "Private overlay cache is separated by actor revision and grants",
+      "owner": "OG10",
+      "group": "implementation",
+      "status": "passed",
+      "original_procedure": {
+        "id": "P06-T027",
+        "phase_id": "P06",
+        "title": "Private overlay cache is separated by actor revision and grants",
+        "category": "security",
+        "requirement_ids": [
+          "R14",
+          "R15"
+        ],
+        "requested_feature_ids": [
+          "U07",
+          "U30",
+          "U31"
+        ],
+        "work_package_ids": [
+          "P06-W05"
+        ],
+        "preconditions": [
+          "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client.",
+          "Prime A\u2019s overlay then request identical XYZ/filter as ungranted B.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Alternate actors and inspect decoded IDs and private cache headers."
+        ],
+        "expected": [
+          "B sees no A-private canary; no shared-cache policy or query-role shortcut leaks the feature."
+        ],
+        "evidence": [
+          "evidence/P06/scenarios/P06-T027/manifest.json",
+          "evidence/P06/scenarios/P06-T027/private-overlay-cache-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "existing_test_keys": [
+        "internal/identity/delivery_integration_test.go::TestNativeRepresentationPermissions"
+      ],
+      "candidate_proofs": [],
+      "inherited_gap": "Private overlay implementation is not started: implement the actual Java-principal/grant adapter, actor/revision cache isolation, committed refresh and style reconstruction before running original journeys.",
+      "inherited_audit_is_not_current_proof": true,
+      "dependencies": {
+        "P06-W05": [
+          "P06-W04",
+          "P05-W05"
+        ]
+      },
+      "transitive_external_gates": [],
+      "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG10_PrivateOverlays/checklist.md",
+      "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG10_PrivateOverlays/validation.md",
+      "decision": "Complete original pinned-fixture procedure verified through real Java sessions, current grants, normal protected product paths, the independent MapLibre client and a named semantic red/restored cycle.",
+      "verified_receipt": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T027.json",
+      "engineering_proof": "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T044913.887822Z/private-overlay-engineering.json",
+      "depends_on_identity_gateway": true,
+      "depends_on_java_or_protected_composition": true,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "Actor-derived private overlay cache isolation requires actual identity/session/grant composition.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "primary_gate": "closed",
+      "blocked_by": null,
+      "next_action": "Reuse the canonical scoped receipt. Other procedures and whole-unit participating gates remain separate.",
+      "classification_review_20261102": {
+        "previous_java_flag": true,
+        "current_identity_gateway_flag": true,
+        "reason": "Actor-derived private overlay cache isolation requires actual identity/session/grant composition."
+      },
+      "maps_overlay_refresh_support": {
+        "result": "evidence/acceptance/overlay-refresh/20261103T150047.313889Z/result.json",
+        "original_pass": false,
+        "remaining": "Actual Java-derived sessions/principals and normal product private overlay mounting with the original two-actor decoded-content/cache and independent-client variants. Fixed-principal native proof remains separate from mocked component transport."
+      },
+      "current_acceptance_report": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/overlays-restored.json",
+      "acceptance_scope": "Complete original P06-T027 in its declared pinned synthetic local fixture scope with actual Java sessions and normal Maps/gateway paths. Not whole-unit or production acceptance."
+    },
+    {
+      "scenario_id": "P06-T028",
+      "title": "Committed edit refreshes live overlay without basemap rebuild",
+      "owner": "OG10",
+      "group": "implementation",
+      "status": "passed",
+      "original_procedure": {
+        "id": "P06-T028",
+        "phase_id": "P06",
+        "title": "Committed edit refreshes live overlay without basemap rebuild",
+        "category": "happy_path",
+        "requirement_ids": [
+          "R15"
+        ],
+        "requested_feature_ids": [
+          "U07",
+          "U31"
+        ],
+        "work_package_ids": [
+          "P06-W05"
+        ],
+        "preconditions": [
+          "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client.",
+          "Record archive hash and area revision; perform an authorised area update.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Read immediately, refresh overlay revision and reload public map."
+        ],
+        "expected": [
+          "Editor reads committed geometry; permitted overlay updates under its new revision and archive bytes/build timestamp remain unchanged."
+        ],
+        "evidence": [
+          "evidence/P06/scenarios/P06-T028/manifest.json",
+          "evidence/P06/scenarios/P06-T028/overlay-refresh-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "existing_test_keys": [
+        "internal/identity/delivery_integration_test.go::TestNativeRepresentationPermissions"
+      ],
+      "candidate_proofs": [],
+      "inherited_gap": "Private overlay implementation is not started: implement the actual Java-principal/grant adapter, actor/revision cache isolation, committed refresh and style reconstruction before running original journeys.",
+      "inherited_audit_is_not_current_proof": true,
+      "dependencies": {
+        "P06-W05": [
+          "P06-W04",
+          "P05-W05"
+        ]
+      },
+      "transitive_external_gates": [],
+      "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG10_PrivateOverlays/checklist.md",
+      "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG10_PrivateOverlays/validation.md",
+      "decision": "Complete original pinned-fixture procedure verified through real Java sessions, current grants, normal protected product paths, the independent MapLibre client and a named semantic red/restored cycle.",
+      "verified_receipt": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T028.json",
+      "engineering_proof": "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T044913.887822Z/private-overlay-engineering.json",
+      "depends_on_identity_gateway": true,
+      "depends_on_java_or_protected_composition": true,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "Authorised committed editor update and live protected overlay refresh require identity-derived editor authority.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "primary_gate": "closed",
+      "blocked_by": null,
+      "next_action": "Reuse the canonical scoped receipt. Other procedures and whole-unit participating gates remain separate.",
+      "classification_review_20261102": {
+        "previous_java_flag": true,
+        "current_identity_gateway_flag": true,
+        "reason": "Authorised committed editor update and live protected overlay refresh require identity-derived editor authority."
+      },
+      "maps_overlay_refresh_support": {
+        "result": "evidence/acceptance/overlay-refresh/20261103T150047.313889Z/result.json",
+        "original_pass": false,
+        "remaining": "Actual trusted Java/native/browser edit-and-overlay composition with current actor authority and original unchanged archive bytes/build timestamp assertions; the browser revision change here is explicit mock transport, not a committed domain write."
+      },
+      "current_acceptance_report": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/overlays-restored.json",
+      "acceptance_scope": "Complete original P06-T028 in its declared pinned synthetic local fixture scope with actual Java sessions and normal Maps/gateway paths. Not whole-unit or production acceptance."
+    },
+    {
+      "scenario_id": "P06-T029",
+      "title": "Style switch reconstructs authorised overlays and selection",
+      "owner": "OG10",
+      "group": "implementation",
+      "status": "passed",
+      "original_procedure": {
+        "id": "P06-T029",
+        "phase_id": "P06",
+        "title": "Style switch reconstructs authorised overlays and selection",
+        "category": "recovery",
+        "requirement_ids": [
+          "R05",
+          "R15"
+        ],
+        "requested_feature_ids": [
+          "U07",
+          "U10",
+          "U31"
+        ],
+        "work_package_ids": [
+          "P06-W05"
+        ],
+        "preconditions": [
+          "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client.",
+          "Display selected postal feature, public filter state and private authorised overlay.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Switch streets/dark repeatedly while an overlay response is pending."
+        ],
+        "expected": [
+          "Latest style receives current permitted sources/layers once; filters/selection persist and late responses cannot resurrect revoked/old state."
+        ],
+        "evidence": [
+          "evidence/P06/scenarios/P06-T029/manifest.json",
+          "evidence/P06/scenarios/P06-T029/style-switch-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "existing_test_keys": [
+        "internal/identity/delivery_integration_test.go::TestNativeRepresentationPermissions"
+      ],
+      "candidate_proofs": [],
+      "inherited_gap": "Private overlay implementation is not started: implement the actual Java-principal/grant adapter, actor/revision cache isolation, committed refresh and style reconstruction before running original journeys.",
+      "inherited_audit_is_not_current_proof": true,
+      "dependencies": {
+        "P06-W05": [
+          "P06-W04",
+          "P05-W05"
+        ]
+      },
+      "transitive_external_gates": [],
+      "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG10_PrivateOverlays/checklist.md",
+      "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG10_PrivateOverlays/validation.md",
+      "decision": "Complete original pinned-fixture procedure verified through real Java sessions, current grants, normal protected product paths, the independent MapLibre client and a named semantic red/restored cycle.",
+      "verified_receipt": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T029.json",
+      "engineering_proof": "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T044913.887822Z/private-overlay-engineering.json",
+      "depends_on_identity_gateway": true,
+      "depends_on_java_or_protected_composition": true,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "Revoked/current private overlays across styles require actual principal/session/grant integration.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "primary_gate": "closed",
+      "blocked_by": null,
+      "next_action": "Reuse the canonical scoped receipt. Other procedures and whole-unit participating gates remain separate.",
+      "classification_review_20261102": {
+        "previous_java_flag": true,
+        "current_identity_gateway_flag": true,
+        "reason": "Revoked/current private overlays across styles require actual principal/session/grant integration."
+      },
+      "maps_overlay_refresh_support": {
+        "result": "evidence/acceptance/overlay-refresh/20261103T150047.313889Z/result.json",
+        "original_pass": false,
+        "remaining": "Complete pinned public postal selection/filter/private overlay style composition through the agreed actual principal/product boundary. Current component proof covers pending private refresh/style/selection and revoked pixels only."
+      },
+      "current_acceptance_report": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/overlays-restored.json",
+      "acceptance_scope": "Complete original P06-T029 in its declared pinned synthetic local fixture scope with actual Java sessions and normal Maps/gateway paths. Not whole-unit or production acceptance."
+    },
+    {
+      "scenario_id": "P11-T007",
+      "title": "Boundary ambiguity in area and address lookup",
+      "owner": "OG15",
+      "group": "source_dem_admission",
+      "status": "passed",
+      "original_procedure": {
+        "id": "P11-T007",
+        "phase_id": "P11",
+        "title": "Boundary ambiguity in area and address lookup",
+        "category": "boundary",
+        "requirement_ids": [
+          "R07",
+          "R12",
+          "R28"
+        ],
+        "requested_feature_ids": [
+          "U22",
+          "U27"
+        ],
+        "work_package_ids": [
+          "P11-W02",
+          "P11-W03"
+        ],
+        "preconditions": [
+          "Point lies exactly on two postal/custom boundaries with different labels."
+        ],
+        "steps": [
+          "Search/reverse/click that point as allowed actors."
+        ],
+        "expected": [
+          "Response exposes all permitted boundary matches or declared ambiguity.",
+          "No arbitrary first row is presented as the unique authoritative address."
+        ],
+        "evidence": [
+          "Planned: evidence/P11/P11-T007/manifest.json",
+          "Planned: evidence/P11/P11-T007/boundary-ambiguity.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "existing_test_keys": [
+        "internal/discovery/native_integration_test.go::TestNativeDiscovery",
+        "internal/discovery/presentation_test.go::TestLanguagePreferenceGrammarAndFallback",
+        "internal/discovery/presentation_test.go::TestInterpretationNeverClaimsVerifiedAddress",
+        "internal/discovery/presentation_test.go::TestPOICursorBindsLanguagePreference",
+        "internal/discovery/english_test.go::TestEnglishOneEditDoesNotInventPrefixesOrAddresses",
+        "internal/discovery/english_test.go::TestEnglishCandidateDedupAndDensityRefusal"
+      ],
+      "candidate_proofs": [
+        "evidence/P11/P11-W02/manifest.json",
+        "evidence/P11/P11-W03/manifest.json"
+      ],
+      "inherited_gap": "Native source-backed fixture/policy tests exist; independently reviewed actual-source relevance/coverage and all same-name/boundary/skew/missing-field variants remain unaccepted.",
+      "inherited_audit_is_not_current_proof": true,
+      "dependencies": {
+        "P11-W02": [
+          "P11-W01",
+          "P07-W01",
+          "P05-W05"
+        ],
+        "P11-W03": [
+          "P11-W02",
+          "P04-W02"
+        ]
+      },
+      "transitive_external_gates": [
+        "G-SEARCH-DATA"
+      ],
+      "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/checklist.md",
+      "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/validation.md",
+      "decision": "Original P11-T007 passed in the owned synthetic local Java-backed stack: exact shared postal/custom-boundary search, reverse and actual map clicks exposed all permitted matches for owner, granted viewer and anonymous actors without claiming a verified unique address. Named semantic red, byte-exact restoration, final pass and clean cleanup are verified. Source, actual India coverage, other-browser, physical-device and production gates remain open.",
+      "verified_receipt": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P11-T007.json",
+      "non_java_continuation": {
+        "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
+        "remaining_original_assertions": [
+          "Full postal/custom boundary ambiguity as allowed actors needs the protected discovery/product/Java adapter. Public postal ambiguity and native separate ACL assertions do not establish that complete composed path."
+        ],
+        "java_implementation_owner": "other_agent",
+        "no_acceptance_promotion": true
+      },
+      "depends_on_identity_gateway": true,
+      "depends_on_java_or_protected_composition": true,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "Original permitted actors and private custom-area ambiguity require protected discovery integration.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "primary_gate": "java_product_or_security_authority",
+      "blocked_by": null,
+      "next_action": "No original P11-T007 assertions remain in the declared synthetic local Chromium scope. Continue independent Maps originals; preserve source, other-browser, physical-device and production limitations.",
+      "classification_review_20261102": {
+        "previous_java_flag": true,
+        "current_identity_gateway_flag": true,
+        "reason": "Original permitted actors and private custom-area ambiguity require protected discovery integration."
+      },
+      "boundary_real_map_support": {
+        "status": "requested_maps_boundary_and_real_map_items_complete_original_pending",
+        "evidence": "evidence/acceptance/boundary-map-workflows/20261103T123840.865864Z/result.json",
+        "original_acceptance_delta": 0,
+        "remaining": "Actualidentity/gateway/native-browserintegrationandfulloriginalassertionsremainrequired."
+      },
+      "maps_five_hour_scoped_support": {
+        "reports": [
+          {
+            "path": "evidence/P12/private-projections/20261103T210106.285103Z/report.json",
+            "sha256": "d4424b47f372a7b4d4ea83c4c47b28d48c7736c7fc1eeedb79d98acd9e4def7a"
+          },
+          {
+            "path": "evidence/P12/private-projections/20261103T210223.143094Z/report.json",
+            "sha256": "692476f9be6f525a7b9ac0a9c014823b7b64bd21785b10d535b3655ad46ecb2d"
+          },
+          {
+            "path": "evidence/P07/explorer-fixture-runs/20261103T210717.530709Z/report.json",
+            "sha256": "e8ec2836a84f59d5de0165d5d06d0619cb8c7278f59fb43f6eac47e02348fda2"
+          }
+        ],
+        "original_closed": false
+      }
+    }
+  ]
+}
