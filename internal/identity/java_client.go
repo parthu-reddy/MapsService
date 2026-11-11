@@ -101,7 +101,7 @@ func NewJavaClient(c JavaClientConfig) (*JavaClient, error) {
 	transport := &http.Transport{
 		TLSClientConfig:     &tls.Config{RootCAs: pool, Certificates: []tls.Certificate{key}, MinVersion: tls.VersionTLS12},
 		DialContext:         (&net.Dialer{Timeout: 300 * time.Millisecond, KeepAlive: 30 * time.Second}).DialContext,
-		TLSHandshakeTimeout: 500 * time.Millisecond, ResponseHeaderTimeout: javaCallLimit,
+		TLSHandshakeTimeout: javaCallLimit, ResponseHeaderTimeout: javaCallLimit,
 		MaxConnsPerHost: 16, MaxIdleConnsPerHost: 16, MaxIdleConns: 16, IdleConnTimeout: time.Minute,
 		DisableCompression: true,
 	}
