@@ -1,0 +1,5 @@
+--- FAIL: TestSingleflightStampedeCoalescing (0.00s)
+    page_test.go:90: a cursor from a different release context joined a valid page flight
+FAIL
+FAIL	mapsservice.local/maps/internal/postal	0.423s
+FAIL

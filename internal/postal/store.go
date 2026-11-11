@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"regexp"
 	"time"
 
@@ -49,7 +50,7 @@ type Store struct {
 	synthetic bool
 	cache     Cache
 	key       []byte
-	sf        *singleflight.Group
+	sf        singleflight.Group
 }
 
 func New(pool *pgxpool.Pool, release string, allowSynthetic bool) (*Store, error) {
@@ -60,7 +61,7 @@ func New(pool *pgxpool.Pool, release string, allowSynthetic bool) (*Store, error
 	if _, err := rand.Read(key); err != nil {
 		return nil, err
 	}
-	return &Store{pool: pool, release: release, synthetic: allowSynthetic, key: key, sf: &singleflight.Group{}}, nil
+	return &Store{pool: pool, release: release, synthetic: allowSynthetic, key: key}, nil
 }
 
 type Source struct {
@@ -264,8 +265,8 @@ func (s *Store) Neighbors(ctx context.Context, code string, corners bool) (any, 
 }
 
 func (s *Store) coalesce(ctx context.Context, key string, fn func(context.Context) (any, error)) (any, error) {
-	if s.sf == nil {
-		return fn(ctx)
+	if ctx.Err() != nil {
+		return nil, issue(503, "POSTAL_UNAVAILABLE")
 	}
 	ch := s.sf.DoChan(key, func() (any, error) {
 		bgCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 3*time.Second)
@@ -290,10 +291,16 @@ func (s *Store) NeighborPage(ctx context.Context, code string, options PageOptio
 			return nil, err
 		}
 	}
-	sfKey := fmt.Sprintf("neighbor:%s:%s:%t:%t:%d:%s", s.release, code, options.Corners, options.Inline, options.Limit, cursor.After)
+	sfKey := s.neighborFlightKey(code, options, cursor)
 	return s.coalesce(ctx, sfKey, func(workCtx context.Context) (any, error) {
 		return s.neighborPageRead(workCtx, code, options, cursor)
 	})
+}
+
+func (s *Store) neighborFlightKey(code string, options PageOptions, cursor pageCursor) string {
+	// A cursor bound to another page context must still reach the release
+	// mismatch check, even if a valid request is already loading the same page.
+	return fmt.Sprintf("neighbor:%s:%s:%t:%t:%d:%s:%s", s.release, code, options.Corners, options.Inline, options.Limit, cursor.Context, cursor.After)
 }
 
 func (s *Store) neighborPageRead(ctx context.Context, code string, options PageOptions, cursor pageCursor) (any, error) {
@@ -411,8 +418,14 @@ func (s *Store) neighborPageRead(ctx context.Context, code string, options PageO
 		return result, nil
 	})
 }
+func (s *Store) pointFlightKey(lon, lat float64) string {
+	// PostGIS evaluates exact binary64 coordinates. Rounding here could merge
+	// requests on opposite sides of a postal or product coverage boundary.
+	return fmt.Sprintf("atpoint:%s:%x:%x", s.release, math.Float64bits(lon), math.Float64bits(lat))
+}
+
 func (s *Store) AtPoint(ctx context.Context, lon, lat float64) (any, error) {
-	sfKey := fmt.Sprintf("atpoint:%s:%.6f:%.6f", s.release, lon, lat)
+	sfKey := s.pointFlightKey(lon, lat)
 	return s.coalesce(ctx, sfKey, func(workCtx context.Context) (any, error) {
 		return s.read(workCtx, func(ctx context.Context, tx pgx.Tx, r Release) (any, error) {
 			p := PointResult{Release: r, Complete: r.BoundaryComplete, Matches: []Match{}}

@@ -8,11 +8,9 @@ import (
 	"net/http/httptest"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
-
-	"golang.org/x/sync/singleflight"
 )
 
 type memoryCache struct{ body []byte }
@@ -76,38 +74,70 @@ func TestNeighborQueryContract(t *testing.T) {
 }
 
 func TestSingleflightStampedeCoalescing(t *testing.T) {
-	s := &Store{release: "00000000-0000-4000-8000-000000000701", sf: &singleflight.Group{}}
-	for _, sfKey := range []string{"neighbor:123456", "lookup:123456", "geometry:123456", "atpoint:77.62:12.97"} {
-		var executions atomic.Int32
-		gate := make(chan struct{})
-		const callers = 50
-		var wg sync.WaitGroup
-		results := make([]any, callers)
-		errs := make([]error, callers)
+	s := &Store{release: "00000000-0000-4000-8000-000000000701"}
+	const boundary = 77.62
+	if s.pointFlightKey(boundary-0.0000001, 12.975) == s.pointFlightKey(boundary+0.0000001, 12.975) {
+		t.Fatal("points on opposite sides of a shared postal boundary joined one flight")
+	}
+	if s.pointFlightKey(boundary, 12.975-0.0000001) == s.pointFlightKey(boundary, 12.975+0.0000001) {
+		t.Fatal("different latitudes joined one flight")
+	}
 
-		for i := 0; i < callers; i++ {
-			wg.Add(1)
-			go func(idx int) {
-				defer wg.Done()
-				results[idx], errs[idx] = s.coalesce(context.Background(), sfKey, func(context.Context) (any, error) {
-					executions.Add(1)
-					<-gate
-					return "coalesced_" + sfKey, nil
-				})
-			}(i)
-		}
+	options := PageOptions{Limit: 1}
+	cursor := pageCursor{Context: strings.Repeat("a", 64), After: "123456"}
+	wrongContext := pageCursor{Context: strings.Repeat("b", 64), After: cursor.After}
+	if s.neighborFlightKey("234567", options, cursor) == s.neighborFlightKey("234567", options, wrongContext) {
+		t.Fatal("a cursor from a different release context joined a valid page flight")
+	}
 
-		time.Sleep(20 * time.Millisecond)
-		close(gate)
-		wg.Wait()
-
-		if executions.Load() != 1 {
-			t.Fatalf("key %s: expected exactly 1 backend execution across %d callers, got %d", sfKey, callers, executions.Load())
-		}
-		for i := 0; i < callers; i++ {
-			if errs[i] != nil || results[i] != "coalesced_"+sfKey {
-				t.Fatalf("key %s caller %d failed: val=%v err=%v", sfKey, i, results[i], errs[i])
+	synctest.Test(t, func(t *testing.T) {
+		ctx, cancel := context.WithCancel(t.Context())
+		defer cancel()
+		key := s.pointFlightKey(boundary, 12.975)
+		release := make(chan struct{})
+		first := make(chan error, 1)
+		executions := 0
+		work := func(ctx context.Context) (any, error) {
+			executions++
+			select {
+			case <-ctx.Done():
+				return nil, ctx.Err()
+			case <-release:
+				return "shared", nil
 			}
 		}
-	}
+		go func() {
+			_, err := s.coalesce(ctx, key, work)
+			first <- err
+		}()
+		synctest.Wait()
+
+		const callers = 50
+		var waiters sync.WaitGroup
+		for range callers {
+			waiters.Go(func() {
+				value, err := s.coalesce(t.Context(), key, work)
+				if err != nil || value != "shared" {
+					t.Errorf("shared lookup got %v, %v", value, err)
+				}
+			})
+		}
+		synctest.Wait()
+		cancel()
+		if err := <-first; err == nil {
+			t.Error("canceled caller remained subscribed")
+		}
+		close(release)
+		waiters.Wait()
+		if executions != 1 {
+			t.Errorf("executed %d identical queries, want 1", executions)
+		}
+		_, err := s.coalesce(ctx, key, func(context.Context) (any, error) {
+			t.Error("an already canceled caller started backend work")
+			return nil, nil
+		})
+		if err == nil {
+			t.Error("an already canceled caller got a successful result")
+		}
+	})
 }

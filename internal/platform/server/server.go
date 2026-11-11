@@ -3,10 +3,10 @@ package server
 
 import (
 	"context"
+	"crypto/rand"
 	"crypto/tls"
+	"errors"
 	"log/slog"
-	"mapsservice.local/maps/internal/platform/httpapi"
-	"mapsservice.local/maps/internal/platform/readiness"
 	"net"
 	"net/http"
 	"os"
@@ -15,6 +15,9 @@ import (
 	"sync/atomic"
 	"syscall"
 	"time"
+
+	"mapsservice.local/maps/internal/platform/httpapi"
+	"mapsservice.local/maps/internal/platform/readiness"
 )
 
 func Handler(kind string, domain http.Handler) http.Handler {
@@ -31,11 +34,6 @@ func HandlerWithReadiness(kind string, domain http.Handler, ready Readiness) htt
 // HandlerWithTelemetry accepts process-owned sinks; requests cannot select them.
 func HandlerWithTelemetry(kind string, domain http.Handler, ready Readiness, telemetry *httpapi.Telemetry) http.Handler {
 	return handler(kind, domain, ready, telemetry, 600)
-}
-
-// HandlerWithDrain accepts a process drain flag for graceful readiness shutdown.
-func HandlerWithDrain(kind string, domain http.Handler, ready Readiness, telemetry *httpapi.Telemetry, network int, draining *atomic.Bool) http.Handler {
-	return handlerWithDrain(kind, domain, ready, telemetry, network, draining)
 }
 
 func handler(kind string, domain http.Handler, ready Readiness, telemetry *httpapi.Telemetry, network int) http.Handler {
@@ -70,9 +68,9 @@ func handlerWithDrain(kind string, domain http.Handler, ready Readiness, telemet
 	controls := httpapi.NewControls(policy)
 	public := httpapi.NewControls(policy)
 	session := httpapi.NewControls(policy)
-	routingBucket := httpapi.NewControls(policy)
-	tilesBucket := httpapi.NewControls(policy)
-	searchBucket := httpapi.NewControls(policy)
+	routing := httpapi.NewControls(policy)
+	tiles := httpapi.NewControls(policy)
+	search := httpapi.NewControls(policy)
 	mux.Handle("/api/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		admission := controls
 		switch {
@@ -81,11 +79,11 @@ func handlerWithDrain(kind string, domain http.Handler, ready Readiness, telemet
 		case strings.HasPrefix(r.URL.Path, "/api/v1/maps-session/"):
 			admission = session
 		case strings.HasPrefix(r.URL.Path, "/api/v1/routes/"):
-			admission = routingBucket
+			admission = routing
 		case strings.HasPrefix(r.URL.Path, "/api/v1/areas/overlay/") || (strings.HasPrefix(r.URL.Path, "/api/v1/resources/") && strings.Contains(r.URL.Path, "/tiles/")):
-			admission = tilesBucket
-		case strings.HasPrefix(r.URL.Path, "/api/v1/search/") || strings.HasPrefix(r.URL.Path, "/api/v1/postal-codes/") || strings.HasPrefix(r.URL.Path, "/api/v1/countries/"):
-			admission = searchBucket
+			admission = tiles
+		case r.URL.Path == "/api/v1/search" || r.URL.Path == "/api/v1/reverse" || strings.HasPrefix(r.URL.Path, "/api/v1/search/") || strings.HasPrefix(r.URL.Path, "/api/v1/postal-codes/") || strings.HasPrefix(r.URL.Path, "/api/v1/countries/"):
+			admission = search
 		}
 		if admission.AdmitNetwork(w, r) {
 			domain.ServeHTTP(w, r)
@@ -129,18 +127,31 @@ func run(kind string, domain http.Handler, defaultAddr string, transport *tls.Co
 		slog.Error("invalid listen address")
 		os.Exit(1)
 	}
+	drainWait := 2 * time.Second
+	if value := os.Getenv("MAPS_DRAIN_WAIT"); value != "" {
+		duration, err := time.ParseDuration(value)
+		if err != nil || duration < 0 || duration > 10*time.Second {
+			slog.Error("invalid service drain delay", "service", kind, "operation", "service_shutdown", "stage", "configuration", "run_id", rand.Text(), "duration_seconds", 0, "error_kind", "invalid_drain_duration")
+			os.Exit(1)
+		}
+		drainWait = duration
+	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	// Dependencies remain available during propagation and while serving
+	// requests finish. Their cleanup runs after the HTTP server drains.
+	workers, stopWorkers := context.WithCancel(context.Background())
+	defer stopWorkers()
 	if background != nil {
 		stopped := make(chan struct{})
-		go func() { defer close(stopped); background(ctx) }()
-		defer func() { stop(); <-stopped }()
+		go func() { defer close(stopped); background(workers) }()
+		defer func() { stopWorkers(); <-stopped }()
 	}
 	monitor, cleanup := readiness.Configured(kind)
 	defer cleanup()
 	stopped := make(chan struct{})
-	go func() { defer close(stopped); monitor.Run(ctx) }()
-	defer func() { stop(); <-stopped }()
+	go func() { defer close(stopped); monitor.Run(workers) }()
+	defer func() { stopWorkers(); <-stopped }()
 	network := 600
 	if transport != nil {
 		network = 6000
@@ -152,34 +163,42 @@ func run(kind string, domain http.Handler, defaultAddr string, transport *tls.Co
 		srv.ReadTimeout = 3 * time.Second
 		srv.WriteTimeout = 4 * time.Second
 	}
-	go func() {
-		<-ctx.Done()
-		draining.Store(true)
-		slog.Info("service draining", "service", kind)
-		drainWait := 2 * time.Second
-		if val := os.Getenv("MAPS_DRAIN_WAIT"); val != "" {
-			if d, err := time.ParseDuration(val); err == nil && d >= 0 {
-				drainWait = d
-			}
-		}
-		if drainWait > 0 {
-			time.Sleep(drainWait)
-		}
-		shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-		defer cancel()
-		if err := srv.Shutdown(shutdown); err != nil {
-			slog.Error("shutdown failed")
-			_ = srv.Close()
-		}
-	}()
-	slog.Info("service starting", "service", kind, "address", addr)
+	serve := srv.ListenAndServe
 	if transport != nil {
-		err = srv.ListenAndServeTLS("", "")
-	} else {
-		err = srv.ListenAndServe()
+		serve = func() error { return srv.ListenAndServeTLS("", "") }
 	}
-	if err != nil && err != http.ErrServerClosed {
+	slog.Info("service starting", "service", kind, "address", addr)
+	if err := serveWithDrain(ctx, kind, srv, &draining, drainWait, serve); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		slog.Error("service stopped unexpectedly", "service", kind)
 		os.Exit(1)
 	}
+}
+
+func serveWithDrain(ctx context.Context, kind string, srv *http.Server, draining *atomic.Bool, wait time.Duration, serve func() error) error {
+	done := make(chan struct{})
+	stop := context.AfterFunc(ctx, func() {
+		defer close(done)
+		started := time.Now()
+		runID := rand.Text()
+		draining.Store(true)
+		slog.Info("service draining", "service", kind, "operation", "service_shutdown", "stage", "propagation", "run_id", runID, "duration_seconds", time.Since(started).Seconds())
+		time.Sleep(wait)
+		shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		if err := srv.Shutdown(shutdown); err != nil {
+			cause := "shutdown_error"
+			if errors.Is(err, context.DeadlineExceeded) {
+				cause = "deadline_exceeded"
+			}
+			slog.Error("shutdown failed", "service", kind, "operation", "service_shutdown", "stage", "shutdown", "run_id", runID, "duration_seconds", time.Since(started).Seconds(), "error_kind", cause)
+			_ = srv.Close()
+		}
+	})
+	err := serve()
+	// ListenAndServe returns as soon as Shutdown closes the listener.
+	// Wait for the handlers before allowing the caller to close dependencies.
+	if !stop() {
+		<-done
+	}
+	return err
 }

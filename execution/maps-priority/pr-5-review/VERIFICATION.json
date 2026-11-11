@@ -1,0 +1,151 @@
+{
+  "original_pr_head": "d62db616eacca6bdf6d7bc4596768c54af9950f8",
+  "main_base": "a5cda192e480ef78e7c2418fc31d56e6ff3eb250",
+  "original_hosted_check": {
+    "url": "https://github.com/parthu-reddy/MapsService/actions/runs/43047418043/job/130614955854",
+    "stage": "map-contracts",
+    "exit_code": 1,
+    "local_missing_fixture_reproduction": {
+      "path": "/private/tmp/maps-pr5-review/original-map-contracts.log",
+      "sha256": "7596322a6305c7a658c800e1f299f03a49e6c3808db70069bcaf63baf669ff93"
+    }
+  },
+  "original_finish": {
+    "status": "complete",
+    "counts": {
+      "current_passed": 433,
+      "new_passed": 94,
+      "remaining": 74
+    },
+    "raw": {
+      "path": "/private/tmp/maps-pr5-original-finish.json",
+      "sha256": "58183626ae1b11d022dc76b02404e08e8a943f70738a56651dd567b2e517870c"
+    }
+  },
+  "foundation": {
+    "command": "python3 scripts/dev/ci.py",
+    "exit_code": 0,
+    "elapsed_seconds": 236.98289271106478,
+    "map_contracts_passed": 70,
+    "summary": {
+      "path": "execution/maps-priority/pr-5-review/foundation-summary.json",
+      "sha256": "d21b736bfbaa460757f981d68017185fbffe62b4c280edebbc11a7e160aa266d"
+    },
+    "raw": {
+      "path": "evidence/P03/ci-runs/20261111T161141.553751Z/report.json",
+      "sha256": "53602bc13d667cd7ccef7b10c9f91cb035a7759f6950b076aa10e2acc558caf0"
+    }
+  },
+  "regression_reds": [
+    {
+      "change": "restore six decimal place point key",
+      "command": "go test -count=1 -run '^TestSingleflightStampedeCoalescing$' ./internal/postal",
+      "exit_code": 1,
+      "log": {
+        "path": "execution/maps-priority/pr-5-review/postal-point-mutation.log.snapshot",
+        "sha256": "3632c66afd98a20a8b23130e4fe45c26fc0ee1361304e335b3dd51b1212119a1"
+      }
+    },
+    {
+      "change": "remove the cursor context from the neighbour key",
+      "command": "go test -count=1 -run '^TestSingleflightStampedeCoalescing$' ./internal/postal",
+      "exit_code": 1,
+      "log": {
+        "path": "execution/maps-priority/pr-5-review/postal-cursor-mutation.log.snapshot",
+        "sha256": "69dc088fecec8621a4b8757d0b4aa2134723c72fa32860959be70205cca3e925"
+      }
+    },
+    {
+      "change": "return when Serve closes the listener",
+      "command": "go test -count=1 -run '^TestServerWaitsForActiveRequestDuringDrain$' ./internal/platform/server",
+      "exit_code": 1,
+      "log": {
+        "path": "execution/maps-priority/pr-5-review/drain-mutation.log.snapshot",
+        "sha256": "577a2d8cafc1a102efc2a56e94e82ebb7298d6b2b5cce67ebea9b19ac6cefa86"
+      }
+    }
+  ],
+  "compose": {
+    "command": "python3 -m unittest discover -s tests/foundation -p test_production_deploy.py -v",
+    "tests_passed": 19,
+    "exit_code": 0,
+    "configuration_command": "docker compose -f FILE config --quiet --no-interpolate --no-env-resolution",
+    "validated_files": [
+      {
+        "path": "deploy/compose.production.json",
+        "sha256": "e7872e49ae8707293d5d261e3f7496e2db5c587e9a7845a3c4c4af70db5eb500"
+      },
+      {
+        "path": "deploy/compose.json",
+        "sha256": "63e94b0bc8aed72b149187ceef3fd61f62f269adefafd4f1fc3ac2877573aeac"
+      },
+      {
+        "path": "tests/foundation/test_production_deploy.py",
+        "sha256": "77bf24ca8a79620740c0b17ea33f78884d8b1a961b288c13fc07007f6442fc62"
+      }
+    ]
+  },
+  "corrected_finish": {
+    "exit_code": 2,
+    "status": "unfinished",
+    "counts": {
+      "current_passed": 411,
+      "new_passed": 72,
+      "remaining": 96
+    },
+    "acceptance_passes_added": 0,
+    "production_ready": false
+  },
+  "native_postal": {
+    "command": "python3 scripts/postalcache/probe.py",
+    "attempts": [
+      {
+        "report": {
+          "path": "evidence/P07/cache-runs/20261111T162052.518206Z/report.json",
+          "sha256": "36b35977570659342ed56601174afdd810fe4b926b951b271ee0783c144d80bf"
+        },
+        "native_output": {
+          "path": "evidence/P07/cache-runs/20261111T162052.518206Z/native-integration.stdout",
+          "sha256": "64423669f2f33989b1cacb942bb7a7b308b1e79e7e22b4702bc938fd334a2c08"
+        },
+        "status": "failed",
+        "native_cases_reported": [],
+        "cleanup_resources": {
+          "containers": 0,
+          "volumes": 0,
+          "networks": 0
+        },
+        "successful_owned_runtime_removed": false,
+        "finding": "Equal HTTP bodies. The warm-cache hit counter did not increase. The cause of the missed hit is unresolved."
+      },
+      {
+        "report": {
+          "path": "evidence/P07/cache-runs/20261111T162304.350567Z/report.json",
+          "sha256": "5f469ed1e53375b1256458441a71176b8a1ad3fdcfd41bcc58676718bf7ee8eb"
+        },
+        "native_output": {
+          "path": "evidence/P07/cache-runs/20261111T162304.350567Z/native-integration.stdout",
+          "sha256": "9bb7a88c2b5509aa988aaebbca8d4d92a156a8436293006c5ef347b20c1d7a24"
+        },
+        "status": "passed",
+        "native_cases_reported": [
+          "SeededColdWarmHotspotGeographicDistributions",
+          "W03ColdBurstReducedDatabaseCapacityAndRecovery",
+          "W03WarmColdCacheDownAndPoisonFallback",
+          "W03InlinePagesCornersAndSummaryBudget",
+          "W03CursorValidationAndReleaseMismatchOnWarmCache",
+          "W03ConditionalCanonicalGeometry",
+          "W03PageCountVertexAndOutputLimits",
+          "W03DatabaseFailureIsNotCachedEmptyAndRecovery",
+          "W03ConcurrentServingSwitchPinsCompletePair"
+        ],
+        "cleanup_resources": {
+          "containers": 0,
+          "volumes": 0,
+          "networks": 0
+        },
+        "successful_owned_runtime_removed": true
+      }
+    ]
+  }
+}

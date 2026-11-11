@@ -1,0 +1,288 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "production_admitted": false,
+  "archive_sha256": "ec452eb6535ce8eeb6f0fd44f3fc3d15c5761a1962a906745ac67a1a29e4d72a",
+  "mbtiles_sha256": "025668308d4aedc22de08838c10a276f92fa3d510b276b3517d7e54a591b4ae2",
+  "schema_sha256": "05340711c28464168ed7445ba6b9c42ac5be0ad7ee78cc4536047bb7dd828e76",
+  "tilejson": {
+    "minzoom": 0,
+    "maxzoom": 14,
+    "bounds": [
+      77.58,
+      12.96,
+      77.62,
+      13.0
+    ],
+    "vector_layers": [
+      {
+        "id": "boundaries",
+        "fields": {
+          "admin_level": "String",
+          "class": "String",
+          "feature_ref": "String",
+          "name": "String",
+          "osm_id": "String",
+          "osm_type": "String"
+        },
+        "minzoom": 2,
+        "maxzoom": 14
+      },
+      {
+        "id": "buildings",
+        "fields": {
+          "class": "String",
+          "feature_ref": "String",
+          "name": "String",
+          "osm_id": "String",
+          "osm_type": "String"
+        },
+        "minzoom": 13,
+        "maxzoom": 14
+      },
+      {
+        "id": "labels",
+        "fields": {
+          "class": "String",
+          "feature_ref": "String",
+          "name": "String",
+          "name:hi": "String",
+          "name:kn": "String",
+          "osm_id": "String",
+          "osm_type": "String"
+        },
+        "minzoom": 0,
+        "maxzoom": 14
+      },
+      {
+        "id": "land",
+        "fields": {
+          "class": "String",
+          "feature_ref": "String",
+          "name": "String",
+          "osm_id": "String",
+          "osm_type": "String"
+        },
+        "minzoom": 6,
+        "maxzoom": 14
+      },
+      {
+        "id": "pois",
+        "fields": {
+          "class": "String",
+          "feature_ref": "String",
+          "name": "String",
+          "name:ta": "String",
+          "osm_id": "String",
+          "osm_type": "String"
+        },
+        "minzoom": 12,
+        "maxzoom": 14
+      },
+      {
+        "id": "roads",
+        "fields": {
+          "access": "String",
+          "bridge": "String",
+          "class": "String",
+          "feature_ref": "String",
+          "layer": "String",
+          "name": "String",
+          "oneway": "String",
+          "osm_id": "String",
+          "osm_type": "String"
+        },
+        "minzoom": 4,
+        "maxzoom": 14
+      },
+      {
+        "id": "water",
+        "fields": {
+          "class": "String",
+          "feature_ref": "String",
+          "name": "String",
+          "osm_id": "String",
+          "osm_type": "String"
+        },
+        "minzoom": 7,
+        "maxzoom": 14
+      }
+    ]
+  },
+  "tiles": [
+    {
+      "z": 0,
+      "x": 0,
+      "y": 0,
+      "sha256": "ee966497f17f963f9f41593734e62a2bdb771cfe1dd89eb20daa77bd4903a1f1"
+    },
+    {
+      "z": 1,
+      "x": 1,
+      "y": 0,
+      "sha256": "3125a4095d0e9ce1700c0ac89ffb3a982df7915cec28c5a0f97969e841f201e5"
+    },
+    {
+      "z": 2,
+      "x": 2,
+      "y": 1,
+      "sha256": "d60d57afcaee4f83205fa55983a21f9209506cdd2be1f1ebbc6944017df0025a"
+    },
+    {
+      "z": 3,
+      "x": 5,
+      "y": 3,
+      "sha256": "53fe07b8c38494be38bdf6ba39e70b3e9b4989c80dc8774e10a02019c9a0c28b"
+    },
+    {
+      "z": 4,
+      "x": 11,
+      "y": 7,
+      "sha256": "b77009e85de707472d2ecdfc64d1a1a9850f36328f32eb337253b27b03ed0255"
+    },
+    {
+      "z": 5,
+      "x": 22,
+      "y": 14,
+      "sha256": "bc77e35dc2f365ac788d28f37babfb7b2313ac7f7cb8e473c773132de35bbf70"
+    },
+    {
+      "z": 6,
+      "x": 45,
+      "y": 29,
+      "sha256": "d21e3581716e97297cf57893b660538fe4ba9bb520ad08c40f897d5b67a70960"
+    },
+    {
+      "z": 7,
+      "x": 91,
+      "y": 59,
+      "sha256": "3b698d8a5135652b5762cc1667dfc1433fcb14070db7b1063de8924901720014"
+    },
+    {
+      "z": 8,
+      "x": 183,
+      "y": 118,
+      "sha256": "17d77b6442a6bbd44d6841fdfead81e60872c66ee47daddd1f46c5f1bf3331f8"
+    },
+    {
+      "z": 9,
+      "x": 366,
+      "y": 237,
+      "sha256": "2c6ff3c137113ffe94fc330e378b9970b8b0a673d6e24e0677004f4f37dfba20"
+    },
+    {
+      "z": 10,
+      "x": 732,
+      "y": 474,
+      "sha256": "31d843929158e354041e1d52e4b017e8e48d0ee90eb6e03c0728018c5c8bb319"
+    },
+    {
+      "z": 11,
+      "x": 1465,
+      "y": 949,
+      "sha256": "60293ab6be68b3dc9487676393d7ca6679ff2e0850881ca7a211e8d59149ff91"
+    },
+    {
+      "z": 12,
+      "x": 2930,
+      "y": 1898,
+      "sha256": "ad38b4612aedbff20b621069cf899698f35501011e92deb0dac395c7e90cc909"
+    },
+    {
+      "z": 12,
+      "x": 2930,
+      "y": 1899,
+      "sha256": "6f6dbecc60f25ac0c908aeb4123501762d6052816a0937d033191f2a06c966f3"
+    },
+    {
+      "z": 12,
+      "x": 2931,
+      "y": 1898,
+      "sha256": "04bc89d13095a6854e49430036f95976e3bc4586d8f9d463fb5b48cb1ed02839"
+    },
+    {
+      "z": 12,
+      "x": 2931,
+      "y": 1899,
+      "sha256": "7d5d41ad9faa43aad1245a09605f24a99ef4a0080b7ad6e66f973c20423bb83f"
+    },
+    {
+      "z": 13,
+      "x": 5861,
+      "y": 3797,
+      "sha256": "6e3630a3c93ff544179c031493f95888ec6e0ef6ffb9bb8fb9f4b5e71643cee3"
+    },
+    {
+      "z": 13,
+      "x": 5861,
+      "y": 3798,
+      "sha256": "56f26319b2bcba464160fbe21721b794bd9563979a6fd3874625c9b73df9c352"
+    },
+    {
+      "z": 13,
+      "x": 5862,
+      "y": 3797,
+      "sha256": "fa3bd4f14994dfb135c998a8445d9b3b74cf50d7a00b13035082c9d06327f0d1"
+    },
+    {
+      "z": 13,
+      "x": 5862,
+      "y": 3798,
+      "sha256": "7b96e186a611134eabed9c8567163a8d6053363c339505b7a525428dd348ed34"
+    },
+    {
+      "z": 14,
+      "x": 11722,
+      "y": 7595,
+      "sha256": "03607ca16a084ba8dbcfffed24d7087b480af5fbfc5d1a9f2f213396c8110fcf"
+    },
+    {
+      "z": 14,
+      "x": 11722,
+      "y": 7596,
+      "sha256": "4a80dce60a17fd90fc84d8549edf4e3250e1ef0bae3b92575e61df2e92061126"
+    },
+    {
+      "z": 14,
+      "x": 11722,
+      "y": 7597,
+      "sha256": "f8826f7718a2bdd5334539d5c3e51ba3a7b4663f0d2ae7f83dc4983f48ea515d"
+    },
+    {
+      "z": 14,
+      "x": 11723,
+      "y": 7595,
+      "sha256": "9190bae9666437d95ad090baa13aa2714803be0a33beb8ca3bf44546bf36baf4"
+    },
+    {
+      "z": 14,
+      "x": 11723,
+      "y": 7596,
+      "sha256": "e2984030450f34a1019b4266890bddc19bde8f340f1cbe89b9df188c2d3faeca"
+    },
+    {
+      "z": 14,
+      "x": 11723,
+      "y": 7597,
+      "sha256": "590e505c390efd1f271616fd7f1bf63176fac1bddd8a5777344d928c4b7b9f45"
+    },
+    {
+      "z": 14,
+      "x": 11724,
+      "y": 7595,
+      "sha256": "6d4122730fc78cb8778f3a1e6d1df631e60ab55d802bd49d8b746396e1cb293f"
+    },
+    {
+      "z": 14,
+      "x": 11724,
+      "y": 7596,
+      "sha256": "f689c8ac2d3d2bcb6c94710427761874dad8303f2a891ae6dc6ce964ec3f9dd5"
+    },
+    {
+      "z": 14,
+      "x": 11724,
+      "y": 7597,
+      "sha256": "23b90b8ffa5add919c5faaa0e0d53ff63a7b05ff21eccf4c21c066cf3b3ecd58"
+    }
+  ]
+}

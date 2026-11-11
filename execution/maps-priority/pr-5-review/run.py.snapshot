@@ -1,0 +1,44 @@
+import json, os, signal, subprocess, sys, time
+from pathlib import Path
+from datetime import datetime, timezone
+
+h=Path(__file__).resolve().parent
+ctl=h/'control'
+run=Path('evidence/reviews')/datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ-pr5')
+run.mkdir(parents=True)
+def interrupted(*_):
+    raise KeyboardInterrupt
+signal.signal(signal.SIGTERM,interrupted)
+signal.signal(signal.SIGINT,interrupted)
+env=dict(os.environ,GOROOT='/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go',
+         GOMODCACHE='/Users/parthureddy/Documents/MapsService.nosync/.tools/go-path/pkg/mod',
+         GOCACHE='/private/tmp/maps-pr2-go-build',GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS='2')
+stack=None
+browser=None
+result={'browser_exit':None,'stack_exit':None}
+with (run/'stack.log').open('w') as sl,(run/'browser.log').open('w') as bl:
+    try:
+        stack=subprocess.Popen([sys.executable,h/'stack.py'],env=env,stdout=sl,stderr=sl)
+        deadline=time.monotonic()+230
+        while not (ctl/'ready.json').exists():
+            if stack.poll() is not None or time.monotonic()>deadline:
+                raise RuntimeError('Isolated stack readiness failed')
+            time.sleep(.4)
+        browser=subprocess.Popen([sys.executable,h/'browser.py'],env=env,stdout=bl,stderr=bl)
+        result['browser_exit']=browser.wait(timeout=340)
+    finally:
+        if browser and browser.poll() is None:
+            browser.terminate()
+            try: browser.wait(timeout=12)
+            except subprocess.TimeoutExpired: browser.kill()
+        if stack and stack.poll() is None:
+            (ctl/'job.json').write_text('{"kind":"stop"}')
+            try: stack.wait(timeout=100)
+            except subprocess.TimeoutExpired: stack.terminate();stack.wait(timeout=90)
+        if stack: result['stack_exit']=stack.returncode
+        for name in ['before-cleanup','cleanup','ready']:
+            p=ctl/(name+'.json')
+            if p.is_file(): result[name]=json.loads(p.read_text())
+        (run/'result.json').write_text(json.dumps(result,indent=2)+'\n')
+        print(run, result, flush=True)
+raise SystemExit(not(result['browser_exit']==result['stack_exit']==0 and not any(result.get('cleanup',{'missing':1}).values())))

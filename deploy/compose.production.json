@@ -132,6 +132,7 @@
     },
     "edge": {
       "restart": "unless-stopped",
+      "stop_grace_period": "25s",
       "security_opt": [
         "no-new-privileges:true"
       ],
@@ -179,6 +180,7 @@
     },
     "spatial": {
       "restart": "unless-stopped",
+      "stop_grace_period": "25s",
       "security_opt": [
         "no-new-privileges:true"
       ],
@@ -221,6 +223,7 @@
     },
     "routing": {
       "restart": "unless-stopped",
+      "stop_grace_period": "25s",
       "security_opt": [
         "no-new-privileges:true"
       ],

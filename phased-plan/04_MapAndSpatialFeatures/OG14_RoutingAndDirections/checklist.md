@@ -106,7 +106,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P09-T026` — Basic map matching detects ambiguity and discontinuity; execute all variants.
 - [x] `P09-T027` — Departure time is explicit and versioned; execute all variants.
 - [x] `P09-T028` — No traffic feed means static ETA disclosure; execute all variants.
-- [x] `P09-T029` — Routing quotas and sensitive location telemetry; verified in `tests/map/group_ab_procedures.test.mjs` (heavy route rate-limiting 429 Retry-After, location redaction).
+- [ ] `P09-T029` — Routing quotas and sensitive location telemetry; execute all variants.
 - [ ] `P09-T030` — Reviewed India corpus and long-route resource envelope; execute all variants.
 
 ## Participating scenarios

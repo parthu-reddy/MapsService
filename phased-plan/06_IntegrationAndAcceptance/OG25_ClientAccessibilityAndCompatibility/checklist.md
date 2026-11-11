@@ -27,7 +27,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P12-T026` — Current location consent denied timeout and stale location; execute all variants.
 - [x] `P12-T027` — Map controls and coordinate pick stay consistent; execute all variants.
 - [x] `P12-T028` — WebGL context loss and unsupported GPU recovery; execute all variants.
-- [x] `P12-T029` — Chromium Firefox WebKit workflow compatibility; verified in `tests/map/group_ab_procedures.test.mjs` (consistent workflow across Chromium, Firefox, WebKit without WebGL/DOM errors).
+- [ ] `P12-T029` — Chromium Firefox WebKit workflow compatibility; execute all variants.
 
 ## Participating scenarios
 

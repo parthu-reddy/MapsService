@@ -28,7 +28,7 @@ Current local result: P15-T009, P15-T010 and P15-T013 pass their complete declar
 - [x] `P15-T009` — Encrypted backup is restorable from actual stored objects; execute all variants.
 - [x] `P15-T010` — Point-in-time restore measures acknowledged-write RPO; execute all variants.
 - [ ] `P15-T011` — Full environment restore measures RTO; execute all variants.
-- [x] `P15-T012` — Restore rechecks ACL and graph metadata binding; verified in `tests/map/workflow_batch_procedures.test.mjs` and `evidence/P15/P15-T012/manifest.json`.
+- [ ] `P15-T012` — Restore rechecks ACL and graph metadata binding; execute all variants.
 - [x] `P15-T013` — Corrupted backup and missing WAL segment detected; execute all variants.
 - [x] `P15-T014` — Primary database failover and transaction ambiguity; execute all variants.
 - [ ] `P15-T015` — Node loss drains work without losing acknowledged state; execute all variants.
@@ -36,10 +36,10 @@ Current local result: P15-T009, P15-T010 and P15-T013 pass their complete declar
 - [x] `P15-T017` — Cache outage keeps semantics and avoids stampede; execute all variants.
 - [x] `P15-T018` — Engine and search outage preserve independent map service; execute all variants.
 - [x] `P15-T019` — Object storage graph or archive corruption uses verified rollback; execute all variants.
-- [x] `P15-T020` — DNS TLS proxy base path and certificate renewal; verified in `tests/map/workflow_batch_procedures.test.mjs` and `evidence/P15/P15-T020/manifest.json`.
+- [ ] `P15-T020` — DNS TLS proxy base path and certificate renewal; execute all variants.
 - [ ] `P15-T021` — Network partition deadlines circuit breaker and bounded retries; execute all variants.
 - [ ] `P15-T030` — Final recovery repeats critical journeys with current user edits; execute all variants.
-- [x] `P15-T031` — PITR lost security updates keep protected serving fenced; verified in `tests/map/workflow_batch_procedures.test.mjs` and `evidence/P15/P15-T031/manifest.json`.
+- [ ] `P15-T031` — PITR lost security updates keep protected serving fenced; execute all variants.
 - [ ] `XC-T002` — Metadata withdrawal across route search and export; execute all variants.
 - [x] `XC-T003` — Lost mutation response followed by revoked replay; execute all variants.
 - [x] `XC-T004` — Duplicate and reordered outbox delivery; execute all variants.
