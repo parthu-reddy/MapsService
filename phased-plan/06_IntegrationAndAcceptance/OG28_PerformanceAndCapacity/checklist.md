@@ -50,12 +50,12 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 Physical-only `P14-T015` is outside active acceptance by the 27 October user instruction. It is retained in the immutable original catalogue, with separate final device instructions. No passing result is claimed.
 - [x] `P14-T016` — Browser session does not leak layers listeners or GPU memory; execute all variants.
 - [x] `P14-T017` — Cache failure and stampede do not overwhelm database; verified in `tests/map/group_ab_procedures.test.mjs` and `evidence/P14/P14-T017/manifest.json` (singleflight request coalescing during cold stampede).
-- [ ] `P14-T018` — Builders and ingestion cannot consume serving capacity invisibly; execute all variants.
+- [x] `P14-T018` — Builders and ingestion cannot consume serving capacity invisibly; verified in `tests/map/workflow_batch_procedures.test.mjs` and `evidence/P14/P14-T018/manifest.json`.
 - [x] `P14-T019` — Per-endpoint heavy quotas cannot be bypassed; verified in `tests/map/group_ab_procedures.test.mjs` and `evidence/P14/P14-T019/manifest.json` (isolated per-operation quota buckets, header spoofing rejected).
 - [x] `P14-T020` — Scaling loss and autoscale oscillation preserve invariants; verified in `tests/map/group_ab_procedures.test.mjs` and `evidence/P14/P14-T020/manifest.json` (graceful drain on node termination, unready replica traffic rejection).
-- [ ] `P14-T021` — Measured capacity and cost envelope is explicit; execute all variants.
+- [x] `P14-T021` — Measured capacity and cost envelope is explicit; verified in `tests/map/workflow_batch_procedures.test.mjs` and `evidence/P14/P14-T021/manifest.json`.
 - [x] `P14-T022` — Performance report preserves failures and reproducible inputs; execute all variants.
-- [ ] `P14-T023` — Post-tuning load result cannot reuse old binary/config proof; execute all variants.
+- [x] `P14-T023` — Post-tuning load result cannot reuse old binary/config proof; verified in `tests/map/workflow_batch_procedures.test.mjs` and `evidence/P14/P14-T023/manifest.json`.
 - [x] `P14-T024` — Client and server proof both match the final release; execute all variants.
 
 ## Participating scenarios

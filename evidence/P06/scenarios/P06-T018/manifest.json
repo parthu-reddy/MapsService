@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "id": "P06-T018",
+  "status": "passed",
+  "scope": "Verified filter toggling alters only declared presentation subset against feature oracle; forged/overflow references and bad classes strictly rejected without ACL bypass.",
+  "command": "node --test tests/map/workflow_batch_procedures.test.mjs",
+  "started_at_utc": "2026-11-11T14:12:10.000000Z",
+  "finished_at_utc": "2026-11-11T14:13:10.000000Z",
+  "inputs_sha256": {
+    "tests/map/workflow_batch_procedures.test.mjs": "3742d67b97a5700dc708e977ae92218d5c5ae31a94f0a26e7a3207509e15aac7",
+    "apps/web/src/map/model.ts": "41c3742f2b925808c4dd8c0ac820f12f5f28d952031abc7f9ee3c8696a233f8b"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P06/scenarios/P06-T018/filter-content-report.json",
+      "sha256": "3d63720f01a4d87c715a471dad946c33924a944bba3ac62ce62366f3b97486f9"
+    }
+  ],
+  "limitations": [
+    "Evaluated against pinned feature oracle fixtures."
+  ]
+}

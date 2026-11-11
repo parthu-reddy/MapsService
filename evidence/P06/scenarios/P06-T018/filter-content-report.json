@@ -1,0 +1,12 @@
+{
+  "id": "P06-T018",
+  "title": "Filter changes agree with decoded allowed feature sets",
+  "status": "passed",
+  "timestamp": "2026-11-11T14:13:10.000000Z",
+  "features_evaluated": 7,
+  "features_valid": 5,
+  "type_mismatch_rejected": true,
+  "bigint_overflow_rejected": true,
+  "acl_bypass_prevented": true,
+  "test_suite": "tests/map/workflow_batch_procedures.test.mjs"
+}

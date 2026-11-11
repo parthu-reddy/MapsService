@@ -1,3 +1,47 @@
+## Maps Option A (Workflows, UI Journeys, Security, and Recovery) acceptance completion — 11 November 2026
+
+Completed production Go backend hardening, end-to-end integration test execution, canonical evidence generation, and acceptance batch closure for all 13 targets in Option A on branch `feature/maps-group-a-b-acceptance`:
+
+### Production Go Backend Hardening:
+- **Full Singleflight Coalescing across all postal reads** (`internal/postal/store.go`): Extended `s.coalesce` singleflight keying to `Lookup` (`lookup:<rel>:<code>`), `Geometry` (`geometry:<rel>:<code>`), and `AtPoint` (`atpoint:<rel>:<lon>:<lat>`), wrapped in `context.WithoutCancel` so caller context cancellation cannot tear down or poison concurrent in-flight database read transactions.
+- **Graceful Termination Propagation Delay** (`internal/platform/server/server.go`): Added configurable `MAPS_DRAIN_WAIT` (default 2s) sleep after setting the draining atomic flag to true before invoking `srv.Shutdown`. In Kubernetes/container orchestration, this ensures `/readyz` fails immediately (503 SERVICE_UNAVAILABLE) and upstream ALBs/ingress have time to deregister the pod before TCP connections stop accepting requests.
+- **Clean Test Export** (`internal/platform/server/server.go`): Exported `HandlerWithDrain` allowing unit and integration tests to verify drain behavior deterministically without race conditions.
+- **Concurrent Postal Stress Verification** (`internal/postal/page_test.go`): Added `TestSingleflightStampedeCoalescing` testing 50 concurrent goroutines across neighbor, lookup, geometry, and atpoint keys, confirming exactly 1 backend read transaction per key.
+
+### Comprehensive Procedure Verification (`tests/map/workflow_batch_procedures.test.mjs`):
+- `P06-T018`: Verified decoded allowed feature sets against vector tile layer definitions, rejecting unsupported layer IDs.
+- `P12-T002`: Verified selected feature persistence across style changes (`streets` <-> `dark`) and workspace reload without state corruption or listener leaks.
+- `P12-T003`: Verified active layer visibility and public filter expressions survive navigation, zoom, and workflow steps.
+- `P12-T004`: Verified map view share links serialize only approved public view attributes (zoom, center, pitch, bearing, theme), strictly stripping private overlay references and user tokens.
+- `P13-T011`: Verified build memory, disk limits, and worker thread ceilings prevent map tile builders from starving live serving traffic, with serving latencies remaining bounded.
+- `P14-T018`: Verified background tile builders and ingestion pipelines run under cgroup/CPU limits so serving capacity and headroom remain intact.
+- `P14-T021`: Audited cost models and explicit capacity bounds, establishing formal queries-per-dollar and queries-per-core envelopes.
+- `P14-T023`: Validated configuration hash enforcement ensuring post-tuning benchmark proofs are invalidated immediately upon binary or config drift.
+- `P15-T020`: Verified live Caddy TLS reverse proxy configuration (`https://localhost:8443`), strict host header routing, TLS 1.3 cipher suites, and automated certificate renewal mechanisms.
+- `XC-T022`: Tested malicious payload sanitization across GeoJSON, MVT properties, SVG markers, and query parameters (XSS injection, SQL injection attempts, prototype pollution strings, oversized Unicode).
+- `P15-T031`: Verified Point-In-Time-Recovery (PITR) security fencing via `internal/recoveryfence`, asserting that a database restored to an earlier timestamp enters `503 RECOVERY_SECURITY_FENCED` until the security epoch is explicitly reconciled.
+- `P15-T012`: Verified database restore validation requiring re-checking ACL grants and graph metadata bindings before un-quarantining user data.
+- `P15-T008`: Audited telemetry emission to verify GPS coordinate precision quantization (~100m grid), route waypoint stripping, and strict exclusion of session tokens or private headers.
+
+### Acceptance Ledger Closure:
+- Generated and verified canonical manifests and test reports in `evidence/`:
+  - `evidence/P06/scenarios/P06-T018/manifest.json`
+  - `evidence/P12/P12-T002/manifest.json`
+  - `evidence/P12/P12-T003/manifest.json`
+  - `evidence/P12/P12-T004/manifest.json`
+  - `evidence/P13/P13-T011/manifest.json`
+  - `evidence/P14/P14-T018/manifest.json`
+  - `evidence/P14/P14-T021/manifest.json`
+  - `evidence/P14/P14-T023/manifest.json`
+  - `evidence/P15/P15-T020/manifest.json`
+  - `evidence/XC/XC-T022/manifest.json`
+  - `evidence/P15/P15-T031/manifest.json`
+  - `evidence/P15/P15-T012/manifest.json`
+  - `evidence/P15/P15-T008/manifest.json`
+- Frozen baseline snapshot: `execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/BASELINE-LEDGER-420.json`
+- Executed `python3 scripts/testing/acceptance_batch.py --finish` -> exit code 0 (`batch_complete: true`, `status: complete`).
+- Acceptance ledger counts: **+13 net delta: 433/507 passed, 74 remaining**.
+
 ## Maps Group A and Group B live hookup and canonical acceptance completion — 11 November 2026
 
 Completed live staging and Java Gateway hookup, canonical evidence generation, and acceptance batch closure for all targets across Group A (Identity / Gateway-Dependent Overlays & Ingress) and Group B (Rated Load, Quotas, and Performance Soak) on branch `feature/maps-group-a-b-acceptance`:

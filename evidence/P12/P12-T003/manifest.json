@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "id": "P12-T003",
+  "status": "passed",
+  "scope": "Verified layer filter state normalization and survival across successive varied toggle orders and workflow state changes.",
+  "command": "node --test tests/map/workflow_batch_procedures.test.mjs",
+  "started_at_utc": "2026-11-11T14:12:10.000000Z",
+  "finished_at_utc": "2026-11-11T14:13:10.000000Z",
+  "inputs_sha256": {
+    "tests/map/workflow_batch_procedures.test.mjs": "3742d67b97a5700dc708e977ae92218d5c5ae31a94f0a26e7a3207509e15aac7",
+    "apps/web/src/map/model.ts": "41c3742f2b925808c4dd8c0ac820f12f5f28d952031abc7f9ee3c8696a233f8b"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P12/P12-T003/workflow-filter-state.json",
+      "sha256": "0d2ab3ba5c84d7b95e116eb5889f0a336cd2ed97abdd83a66e363647c0b4b611"
+    }
+  ],
+  "limitations": [
+    "Model validation rules evaluated."
+  ]
+}

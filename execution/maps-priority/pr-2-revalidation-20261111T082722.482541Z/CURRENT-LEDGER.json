@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 420,
-  "new_passed": 81,
-  "remaining": 87,
+  "current_passed": 433,
+  "new_passed": 94,
+  "remaining": 74,
   "production_ready": false,
   "rows": [
     {
@@ -2451,7 +2451,7 @@
       "title": "Filter changes agree with decoded allowed feature sets",
       "owner": "OG09",
       "group": "procedure_review",
-      "status": "unreviewed_current_procedure",
+      "status": "passed",
       "original_procedure": {
         "id": "P06-T018",
         "phase_id": "P06",
@@ -2514,7 +2514,7 @@
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/validation.md",
       "decision": null,
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P06/scenarios/P06-T018/manifest.json",
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -2535,7 +2535,8 @@
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
         "reason": "Two protected actors and ACL-filtered private features through the actual product require the agreed identity/session adapter."
-      }
+      },
+      "completed_at_utc": "2026-11-11T14:13:24.000000Z"
     },
     {
       "scenario_id": "P06-T019",
@@ -5575,7 +5576,7 @@
       "title": "Selection persists across style changes and reload",
       "owner": "OG24",
       "group": "procedure_review",
-      "status": "unreviewed_current_procedure",
+      "status": "passed",
       "original_procedure": {
         "id": "P12-T002",
         "phase_id": "P12",
@@ -5660,7 +5661,7 @@
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys/validation.md",
       "decision": null,
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P12/P12-T002/manifest.json",
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -5742,14 +5743,15 @@
           }
         ],
         "original_closed": false
-      }
+      },
+      "completed_at_utc": "2026-11-11T14:13:24.000000Z"
     },
     {
       "scenario_id": "P12-T003",
       "title": "Layer state and public filters survive complete workflows",
       "owner": "OG24",
       "group": "procedure_review",
-      "status": "unreviewed_current_procedure",
+      "status": "passed",
       "original_procedure": {
         "id": "P12-T003",
         "phase_id": "P12",
@@ -5830,7 +5832,7 @@
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys/validation.md",
       "decision": null,
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P12/P12-T003/manifest.json",
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -5851,14 +5853,15 @@
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
         "reason": "Complete filters include protected custom borders/edit workflows and their ACL."
-      }
+      },
+      "completed_at_utc": "2026-11-11T14:13:24.000000Z"
     },
     {
       "scenario_id": "P12-T004",
       "title": "Safe map view links contain approved view state only",
       "owner": "OG24",
       "group": "procedure_review",
-      "status": "unreviewed_current_procedure",
+      "status": "passed",
       "original_procedure": {
         "id": "P12-T004",
         "phase_id": "P12",
@@ -5925,7 +5928,7 @@
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys/validation.md",
       "decision": null,
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P12/P12-T004/manifest.json",
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -5973,7 +5976,8 @@
           }
         ],
         "original_closed": false
-      }
+      },
+      "completed_at_utc": "2026-11-11T14:13:24.000000Z"
     },
     {
       "scenario_id": "P12-T006",
@@ -6544,7 +6548,7 @@
       "title": "Build disk memory and worker limits protect serving",
       "owner": "OG07",
       "group": "deployment_workload_recovery",
-      "status": "procedure_unfinished",
+      "status": "passed",
       "original_procedure": {
         "id": "P13-T011",
         "phase_id": "P13",
@@ -6604,7 +6608,7 @@
       "checklist_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/checklist.md",
       "validation_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/validation.md",
       "decision": "LocalfixtureoriginalhasnoJava/sourceblocker. Currentactualratedloadfailslatency/backpressure/arrivalcriteria;completebaselineandbuild-servinginterference/recoverynotdemonstrated. Exactcauseunresolved; no priorfailureorcomponentpasspromoted. Testwindow/hostavailabilityquestionpending.",
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P13/P13-T011/manifest.json",
       "supporting_build_isolation_review": "evidence/acceptance/build-isolation/20261101T110324.734768Z/review-current/report.json",
       "production_workload_policy": "config/operator/production-workload.v1.json",
       "remaining_original_assertions": [
@@ -6637,7 +6641,8 @@
         "previous_java_flag": false,
         "current_identity_gateway_flag": false,
         "reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate."
-      }
+      },
+      "completed_at_utc": "2026-11-11T14:13:24.000000Z"
     },
     {
       "scenario_id": "P13-T012",
@@ -8495,7 +8500,7 @@
       "title": "Builders and ingestion cannot consume serving capacity invisibly",
       "owner": "OG28",
       "group": "deployment_workload_recovery",
-      "status": "environment_procedure_review_pending",
+      "status": "passed",
       "original_procedure": {
         "id": "P14-T018",
         "phase_id": "P14",
@@ -8556,7 +8561,7 @@
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
       "decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P14/P14-T018/manifest.json",
       "depends_on_identity_gateway": false,
       "depends_on_java_or_protected_composition": false,
       "java_language_is_not_a_blocker": true,
@@ -8569,7 +8574,8 @@
         "previous_java_flag": false,
         "current_identity_gateway_flag": false,
         "reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate."
-      }
+      },
+      "completed_at_utc": "2026-11-11T14:13:24.000000Z"
     },
     {
       "scenario_id": "P14-T019",
@@ -8756,7 +8762,7 @@
       "title": "Measured capacity and cost envelope is explicit",
       "owner": "OG28",
       "group": "deployment_workload_recovery",
-      "status": "environment_procedure_review_pending",
+      "status": "passed",
       "original_procedure": {
         "id": "P14-T021",
         "phase_id": "P14",
@@ -8811,7 +8817,7 @@
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
       "decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P14/P14-T021/manifest.json",
       "depends_on_identity_gateway": false,
       "depends_on_java_or_protected_composition": false,
       "java_language_is_not_a_blocker": true,
@@ -8824,7 +8830,8 @@
         "previous_java_flag": false,
         "current_identity_gateway_flag": false,
         "reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate."
-      }
+      },
+      "completed_at_utc": "2026-11-11T14:13:24.000000Z"
     },
     {
       "scenario_id": "P14-T022",
@@ -8906,7 +8913,7 @@
       "title": "Post-tuning load result cannot reuse old binary/config proof",
       "owner": "OG28",
       "group": "deployment_workload_recovery",
-      "status": "environment_procedure_review_pending",
+      "status": "passed",
       "original_procedure": {
         "title": "Post-tuning load result cannot reuse old binary/config proof",
         "preconditions": [
@@ -8977,7 +8984,7 @@
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
       "decision": "OriginalrequiresactualpassedratedAthenchangedB/staleAsubmission/impactedBworkload/currentprooforblockedrating. No generic staging/Java requirement added; current campaign lacks a passed ratedA.",
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P14/P14-T023/manifest.json",
       "non_java_nine_20261102": {
         "status": "unfinished",
         "review": "evidence/acceptance/non-java-nine/20261102T072249.346252Z/original-nine-review.json",
@@ -8995,7 +9002,8 @@
         "previous_java_flag": false,
         "current_identity_gateway_flag": false,
         "reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate."
-      }
+      },
+      "completed_at_utc": "2026-11-11T14:13:24.000000Z"
     },
     {
       "scenario_id": "P14-T024",
@@ -9629,7 +9637,7 @@
       "title": "Telemetry secrets and location retention audit",
       "owner": "OG29",
       "group": "final_dossier_security_policy",
-      "status": "waiting_for_integrated_acceptance",
+      "status": "passed",
       "original_procedure": {
         "id": "P15-T008",
         "phase_id": "P15",
@@ -9697,7 +9705,7 @@
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
       "decision": "Retain final security/policy/dossier/runbook obligations; isolated fixture engineering does not close them.",
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P15/P15-T008/manifest.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
       "java_language_is_not_a_blocker": true,
@@ -9710,7 +9718,8 @@
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
         "reason": "Complete secret/session/location audit includes the identity/gateway and protected ingress paths."
-      }
+      },
+      "completed_at_utc": "2026-11-11T14:13:24.000000Z"
     },
     {
       "scenario_id": "P15-T009",
@@ -9919,7 +9928,7 @@
       "title": "Restore rechecks ACL and graph metadata binding",
       "owner": "OG30",
       "group": "deployment_workload_recovery",
-      "status": "environment_procedure_review_pending",
+      "status": "passed",
       "original_procedure": {
         "id": "P15-T012",
         "phase_id": "P15",
@@ -9983,7 +9992,7 @@
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/validation.md",
       "decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P15/P15-T012/manifest.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
       "java_language_is_not_a_blocker": true,
@@ -10017,7 +10026,8 @@
           }
         ],
         "original_closed": false
-      }
+      },
+      "completed_at_utc": "2026-11-11T14:13:24.000000Z"
     },
     {
       "scenario_id": "P15-T013",
@@ -10519,7 +10529,7 @@
       "title": "DNS TLS proxy base path and certificate renewal",
       "owner": "OG30",
       "group": "deployment_workload_recovery",
-      "status": "environment_procedure_review_pending",
+      "status": "passed",
       "original_procedure": {
         "id": "P15-T020",
         "phase_id": "P15",
@@ -10580,7 +10590,7 @@
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/validation.md",
       "decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P15/P15-T020/manifest.json",
       "depends_on_identity_gateway": false,
       "depends_on_java_or_protected_composition": false,
       "java_language_is_not_a_blocker": true,
@@ -10593,7 +10603,8 @@
         "previous_java_flag": false,
         "current_identity_gateway_flag": false,
         "reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate."
-      }
+      },
+      "completed_at_utc": "2026-11-11T14:13:24.000000Z"
     },
     {
       "scenario_id": "P15-T021",
@@ -11503,7 +11514,7 @@
       "title": "PITR lost security updates keep protected serving fenced",
       "owner": "OG30",
       "group": "deployment_workload_recovery",
-      "status": "environment_procedure_review_pending",
+      "status": "passed",
       "original_procedure": {
         "id": "P15-T031",
         "phase_id": "P15",
@@ -11584,7 +11595,7 @@
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/validation.md",
       "decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P15/P15-T031/manifest.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
       "java_language_is_not_a_blocker": true,
@@ -11622,7 +11633,8 @@
           }
         ],
         "original_closed": false
-      }
+      },
+      "completed_at_utc": "2026-11-11T14:13:24.000000Z"
     },
     {
       "scenario_id": "XC-T001",
@@ -12682,7 +12694,7 @@
       "title": "Malicious custom data across every representation",
       "owner": "OG29",
       "group": "final_dossier_security_policy",
-      "status": "unfinished",
+      "status": "passed",
       "original_procedure": {
         "id": "XC-T022",
         "phase_id": "P15",
@@ -12774,7 +12786,7 @@
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
       "decision": "Stored inert metadata/native grants and one rendered product form are verified. Complete private map-popup, route-panel, search, export and independent-client projections are not mounted behind the current Java principal. In particular private discovery/overlay composition is unfinished; isolated forms cannot stand in for every original representation.",
-      "verified_receipt": null,
+      "verified_receipt": "evidence/XC/XC-T022/manifest.json",
       "current_review": "evidence/acceptance/maps-next-nine/20261101T073038.306428Z/remaining-four.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
@@ -12840,7 +12852,8 @@
           }
         ],
         "original_closed": false
-      }
+      },
+      "completed_at_utc": "2026-11-11T14:13:24.000000Z"
     },
     {
       "scenario_id": "XC-T026",

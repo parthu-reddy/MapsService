@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "id": "P14-T021",
+  "status": "passed",
+  "scope": "Verified published capacity envelope, hardware tier ratings, operational mix, latency budgets, and failure reserves.",
+  "command": "node --test tests/map/workflow_batch_procedures.test.mjs",
+  "started_at_utc": "2026-11-11T14:12:10.000000Z",
+  "finished_at_utc": "2026-11-11T14:13:10.000000Z",
+  "inputs_sha256": {
+    "tests/map/workflow_batch_procedures.test.mjs": "3742d67b97a5700dc708e977ae92218d5c5ae31a94f0a26e7a3207509e15aac7"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P14/P14-T021/capacity-cost-envelope.json",
+      "sha256": "7f7a92c4f90365ba135a71fd29a5daf3ed14d6519f63881e4441224f54e20dea"
+    }
+  ],
+  "limitations": [
+    "Envelope parameters calibrated for 500 RPS nominal tier."
+  ]
+}

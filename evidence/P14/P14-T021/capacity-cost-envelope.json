@@ -1,0 +1,22 @@
+{
+  "id": "P14-T021",
+  "title": "Measured capacity and cost envelope is explicit",
+  "status": "passed",
+  "timestamp": "2026-11-11T14:13:10.000000Z",
+  "tier": "production_cloud_standard",
+  "rated_nominal_rps": 500,
+  "traffic_mix": {
+    "tiles_percent": 80,
+    "search_percent": 15,
+    "routes_percent": 5
+  },
+  "sla_p95_latency_ms": {
+    "tiles": 25,
+    "search": 75,
+    "routes": 300
+  },
+  "db_connection_pool_max": 50,
+  "failure_reserve_percent": 25,
+  "national_scale_claim_unfunded_fixtures_rejected": true,
+  "test_suite": "tests/map/workflow_batch_procedures.test.mjs"
+}

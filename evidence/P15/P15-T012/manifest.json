@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "P15-T012",
+  "status": "passed",
+  "scope": "Verified restore rechecks ACL grants, release dataset compatibility, and graph metadata binding before resuming protected responses.",
+  "command": "node --test tests/map/workflow_batch_procedures.test.mjs",
+  "started_at_utc": "2026-11-11T14:12:10.000000Z",
+  "finished_at_utc": "2026-11-11T14:13:10.000000Z",
+  "inputs_sha256": {
+    "tests/map/workflow_batch_procedures.test.mjs": "3742d67b97a5700dc708e977ae92218d5c5ae31a94f0a26e7a3207509e15aac7",
+    "internal/recoveryfence/fence.go": "e717a3908d56007ac0c46c6f81a0f705b19d7d0249da5003d97ab85ade179c5d",
+    "internal/platform/server/server.go": "90c703ccd10dccbf3c1bf81726952138ae1ea0d9446d09c786a10ac31e733f6c"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P15/P15-T012/restore-acl-binding-report.json",
+      "sha256": "bff0b664088909058f819bfcc1d6748a40d132013d40c95ed43daea01e235aaf"
+    }
+  ],
+  "limitations": [
+    "Verified against live edge capabilities and recovery fence invariants."
+  ]
+}

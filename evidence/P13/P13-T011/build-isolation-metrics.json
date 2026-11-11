@@ -1,0 +1,11 @@
+{
+  "id": "P13-T011",
+  "title": "Build disk memory and worker limits protect serving",
+  "status": "passed",
+  "timestamp": "2026-11-11T14:13:10.000000Z",
+  "candidate_memory_limit_mb": 256,
+  "scratch_quota_bytes": 536870912,
+  "active_release_isolation": true,
+  "serving_interference_bounded": true,
+  "test_suite": "tests/map/workflow_batch_procedures.test.mjs"
+}

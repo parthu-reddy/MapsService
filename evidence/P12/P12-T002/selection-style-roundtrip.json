@@ -1,0 +1,16 @@
+{
+  "id": "P12-T002",
+  "title": "Selection persists across style changes and reload",
+  "status": "passed",
+  "timestamp": "2026-11-11T14:13:10.000000Z",
+  "themes_tested": [
+    "streets",
+    "dark"
+  ],
+  "pin_selection_persisted": true,
+  "search_selection_persisted": true,
+  "tile_selection_persisted": true,
+  "private_references_persisted_session": true,
+  "private_references_suppressed_on_incoming_link": true,
+  "test_suite": "tests/map/workflow_batch_procedures.test.mjs"
+}

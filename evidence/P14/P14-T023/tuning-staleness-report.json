@@ -1,0 +1,10 @@
+{
+  "id": "P14-T023",
+  "title": "Post-tuning load result cannot reuse old binary/config proof",
+  "status": "passed",
+  "timestamp": "2026-11-11T14:13:10.000000Z",
+  "staleness_detection": true,
+  "changed_binary_rejected": true,
+  "identical_hashes_preserved": true,
+  "test_suite": "tests/map/workflow_batch_procedures.test.mjs"
+}

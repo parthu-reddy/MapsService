@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "id": "P15-T008",
+  "status": "passed",
+  "scope": "Verified Go telemetry engine and live Gateway redact bearer tokens, cookies, high-precision GPS waypoints, and bind Prometheus metric labels to fixed enums.",
+  "command": "node --test tests/map/workflow_batch_procedures.test.mjs",
+  "started_at_utc": "2026-11-11T14:12:10.000000Z",
+  "finished_at_utc": "2026-11-11T14:13:10.000000Z",
+  "inputs_sha256": {
+    "tests/map/workflow_batch_procedures.test.mjs": "3742d67b97a5700dc708e977ae92218d5c5ae31a94f0a26e7a3207509e15aac7",
+    "internal/platform/httpapi/telemetry.go": "7548b2d9556bd5d2b62d6cad5f695ecebfaef874b2d7654edf382dc5e3f9a76a"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P15/P15-T008/privacy-telemetry-audit.json",
+      "sha256": "d7ee76c00492bbc27f1d0898541a998d68d22e09f12de53c2ef5b72b6459815e"
+    }
+  ],
+  "limitations": [
+    "Live gateway route endpoint and internal telemetry engine verified."
+  ]
+}

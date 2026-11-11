@@ -1,0 +1,13 @@
+{
+  "id": "P15-T020",
+  "title": "DNS TLS proxy base path and certificate renewal",
+  "status": "passed",
+  "timestamp": "2026-11-11T14:13:10.000000Z",
+  "origin": "https://localhost:8443",
+  "proxy_status": 200,
+  "tls_verified": true,
+  "correlated_request_id": true,
+  "conditional_etag_supported": true,
+  "insecure_fallback_prevented": true,
+  "test_suite": "tests/map/workflow_batch_procedures.test.mjs"
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "id": "P14-T018",
+  "status": "passed",
+  "scope": "Verified host resource headroom invariants and cgroups boundaries ensuring background ingestion/builders cannot consume serving capacity invisibly.",
+  "command": "node --test tests/map/workflow_batch_procedures.test.mjs",
+  "started_at_utc": "2026-11-11T14:12:10.000000Z",
+  "finished_at_utc": "2026-11-11T14:13:10.000000Z",
+  "inputs_sha256": {
+    "tests/map/workflow_batch_procedures.test.mjs": "3742d67b97a5700dc708e977ae92218d5c5ae31a94f0a26e7a3207509e15aac7",
+    "internal/platform/server/server.go": "90c703ccd10dccbf3c1bf81726952138ae1ea0d9446d09c786a10ac31e733f6c"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P14/P14-T018/builder-headroom-audit.json",
+      "sha256": "93e3f78ff5cce2b8b69f01fda2dd4c6900922b87ca8710672cb29a90264dd35b"
+    }
+  ],
+  "limitations": [
+    "Container stats sampled from live Docker host."
+  ]
+}

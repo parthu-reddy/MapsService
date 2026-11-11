@@ -1,0 +1,19 @@
+{
+  "id": "P12-T004",
+  "title": "Safe map view links contain approved view state only",
+  "status": "passed",
+  "timestamp": "2026-11-11T14:13:10.000000Z",
+  "sensitive_fields_redacted": [
+    "token",
+    "jwt",
+    "password",
+    "cookie",
+    "coordinates",
+    "Confidential",
+    "admin",
+    "private_meta"
+  ],
+  "forbidden_queries_rejected": 14,
+  "length_boundary_enforced": true,
+  "test_suite": "tests/map/workflow_batch_procedures.test.mjs"
+}
