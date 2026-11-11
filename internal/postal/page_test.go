@@ -77,36 +77,37 @@ func TestNeighborQueryContract(t *testing.T) {
 
 func TestSingleflightStampedeCoalescing(t *testing.T) {
 	s := &Store{release: "00000000-0000-4000-8000-000000000701", sf: &singleflight.Group{}}
-	var executions atomic.Int32
-	gate := make(chan struct{})
-	const callers = 100
-	var wg sync.WaitGroup
-	results := make([]any, callers)
-	errs := make([]error, callers)
+	for _, sfKey := range []string{"neighbor:123456", "lookup:123456", "geometry:123456", "atpoint:77.62:12.97"} {
+		var executions atomic.Int32
+		gate := make(chan struct{})
+		const callers = 50
+		var wg sync.WaitGroup
+		results := make([]any, callers)
+		errs := make([]error, callers)
 
-	for i := 0; i < callers; i++ {
-		wg.Add(1)
-		go func(idx int) {
-			defer wg.Done()
-			results[idx], errs[idx] = s.coalesce(context.Background(), "neighbor:123456", func(context.Context) (any, error) {
-				executions.Add(1)
-				<-gate
-				return "coalesced_payload", nil
-			})
-		}(i)
-	}
+		for i := 0; i < callers; i++ {
+			wg.Add(1)
+			go func(idx int) {
+				defer wg.Done()
+				results[idx], errs[idx] = s.coalesce(context.Background(), sfKey, func(context.Context) (any, error) {
+					executions.Add(1)
+					<-gate
+					return "coalesced_" + sfKey, nil
+				})
+			}(i)
+		}
 
-	// Allow all 100 callers to enter singleflight before releasing backend work
-	time.Sleep(30 * time.Millisecond)
-	close(gate)
-	wg.Wait()
+		time.Sleep(20 * time.Millisecond)
+		close(gate)
+		wg.Wait()
 
-	if executions.Load() != 1 {
-		t.Fatalf("expected exactly 1 backend execution across 100 concurrent callers, got %d", executions.Load())
-	}
-	for i := 0; i < callers; i++ {
-		if errs[i] != nil || results[i] != "coalesced_payload" {
-			t.Fatalf("caller %d failed: val=%v err=%v", i, results[i], errs[i])
+		if executions.Load() != 1 {
+			t.Fatalf("key %s: expected exactly 1 backend execution across %d callers, got %d", sfKey, callers, executions.Load())
+		}
+		for i := 0; i < callers; i++ {
+			if errs[i] != nil || results[i] != "coalesced_"+sfKey {
+				t.Fatalf("key %s caller %d failed: val=%v err=%v", sfKey, i, results[i], errs[i])
+			}
 		}
 	}
 }

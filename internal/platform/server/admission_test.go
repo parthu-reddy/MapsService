@@ -64,7 +64,7 @@ func (r staticReady) Ready() bool { return bool(r) }
 func TestEdgeEndpointBucketIsolationAndDrainReadiness(t *testing.T) {
 	ok := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) })
 	var draining atomic.Bool
-	h := handlerWithDrain("edge", ok, staticReady(true), httpapi.NewTelemetry("edge", io.Discard), 5, &draining)
+	h := HandlerWithDrain("edge", ok, staticReady(true), httpapi.NewTelemetry("edge", io.Discard), 5, &draining)
 
 	do := func(method, path string, headers map[string]string) *httptest.ResponseRecorder {
 		r := httptest.NewRequest(method, path, nil)

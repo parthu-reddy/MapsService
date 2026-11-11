@@ -11,8 +11,8 @@
     "internal/identity/java_relay.go": "33fd0a4008472c1e2ae5dcc4087bd15cff9d49079deab43ee4a884cc866103a9",
     "internal/platform/httpapi/controls.go": "e1f7e20a2c52c2db0e44c0f642a074383c97a53e19e44077ff06c9f1ebd96717",
     "internal/platform/httpapi/telemetry.go": "7548b2d9556bd5d2b62d6cad5f695ecebfaef874b2d7654edf382dc5e3f9a76a",
-    "internal/platform/server/server.go": "e0d6c399f6fc7d5208d9d57911669c2f237a1d30f137cef8d6ff739c78f350ed",
-    "internal/platform/server/admission_test.go": "e6febc97d651171077f22d7ff7ae1e0df29d9c1da13f85244e413ee9f8d3d364",
+    "internal/platform/server/server.go": "90c703ccd10dccbf3c1bf81726952138ae1ea0d9446d09c786a10ac31e733f6c",
+    "internal/platform/server/admission_test.go": "d0bba482c007c96a4d20d738b9c7be06697f88b9a33c8d0f67fc9197a0f67be5",
     "docs/integration/JAVA-CHANGE-REQUIREMENTS.md": "4d3b184ed886b7dc0aa6c77414c158e5309ca56584e423c356746f9c265b9b13"
   },
   "artifacts": [

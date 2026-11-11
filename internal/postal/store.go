@@ -225,26 +225,38 @@ func loadCode(ctx context.Context, tx pgx.Tx, r Release, code string) (Code, err
 	return c, nil
 }
 func (s *Store) Lookup(ctx context.Context, code string) (any, error) {
-	return s.read(ctx, func(ctx context.Context, tx pgx.Tx, r Release) (any, error) { return loadCode(ctx, tx, r, code) })
+	if !ValidCode(code) {
+		return nil, issue(400, "MALFORMED_REQUEST")
+	}
+	sfKey := fmt.Sprintf("lookup:%s:%s", s.release, code)
+	return s.coalesce(ctx, sfKey, func(workCtx context.Context) (any, error) {
+		return s.read(workCtx, func(ctx context.Context, tx pgx.Tx, r Release) (any, error) { return loadCode(ctx, tx, r, code) })
+	})
 }
 func (s *Store) Geometry(ctx context.Context, code string) (any, error) {
-	return s.read(ctx, func(ctx context.Context, tx pgx.Tx, r Release) (any, error) {
-		c, err := loadCode(ctx, tx, r, code)
-		if err != nil {
-			return nil, err
-		}
-		if !c.GeometryAvailable {
-			return nil, issue(404, "GEOMETRY_UNAVAILABLE")
-		}
-		var geom json.RawMessage
-		var ids []string
-		// 17 decimal places preserve binary64 coordinate precision. Never use MVT,
-		// source geometry in another CRS, ST_Simplify or ST_AsGeoJSON's 9-digit default.
-		err = tx.QueryRow(ctx, `SELECT public.ST_AsGeoJSON(canonical,17,0)::json,source_feature_ids FROM spatial.postal_boundaries WHERE release_id=$1 AND postal_code=$2`, r.ID, code).Scan(&geom, &ids)
-		if err != nil {
-			return nil, issue(503, "POSTAL_UNAVAILABLE")
-		}
-		return map[string]any{"type": "Feature", "id": r.Country + ":" + code, "geometry": geom, "properties": map[string]any{"country_iso": r.Country, "postal_code": code, "source_feature_ids": ids, "dataset_complete": c.DatasetComplete, "boundary_release_id": r.Boundary}, "release": r}, nil
+	if !ValidCode(code) {
+		return nil, issue(400, "MALFORMED_REQUEST")
+	}
+	sfKey := fmt.Sprintf("geometry:%s:%s", s.release, code)
+	return s.coalesce(ctx, sfKey, func(workCtx context.Context) (any, error) {
+		return s.read(workCtx, func(ctx context.Context, tx pgx.Tx, r Release) (any, error) {
+			c, err := loadCode(ctx, tx, r, code)
+			if err != nil {
+				return nil, err
+			}
+			if !c.GeometryAvailable {
+				return nil, issue(404, "GEOMETRY_UNAVAILABLE")
+			}
+			var geom json.RawMessage
+			var ids []string
+			// 17 decimal places preserve binary64 coordinate precision. Never use MVT,
+			// source geometry in another CRS, ST_Simplify or ST_AsGeoJSON's 9-digit default.
+			err = tx.QueryRow(ctx, `SELECT public.ST_AsGeoJSON(canonical,17,0)::json,source_feature_ids FROM spatial.postal_boundaries WHERE release_id=$1 AND postal_code=$2`, r.ID, code).Scan(&geom, &ids)
+			if err != nil {
+				return nil, issue(503, "POSTAL_UNAVAILABLE")
+			}
+			return map[string]any{"type": "Feature", "id": r.Country + ":" + code, "geometry": geom, "properties": map[string]any{"country_iso": r.Country, "postal_code": code, "source_feature_ids": ids, "dataset_complete": c.DatasetComplete, "boundary_release_id": r.Boundary}, "release": r}, nil
+		})
 	})
 }
 func (s *Store) Neighbors(ctx context.Context, code string, corners bool) (any, error) {
@@ -400,52 +412,55 @@ func (s *Store) neighborPageRead(ctx context.Context, code string, options PageO
 	})
 }
 func (s *Store) AtPoint(ctx context.Context, lon, lat float64) (any, error) {
-	return s.read(ctx, func(ctx context.Context, tx pgx.Tx, r Release) (any, error) {
-		p := PointResult{Release: r, Complete: r.BoundaryComplete, Matches: []Match{}}
-		var hasCoverage, codesComplete bool
-		err := tx.QueryRow(ctx, `WITH c AS(SELECT public.ST_UnaryUnion(public.ST_Collect(canonical)) g FROM spatial.postal_coverage WHERE release_id=$1 AND purpose='product_supported') SELECT g IS NOT NULL,coalesce(public.ST_Covers(g,public.ST_SetSRID(public.ST_MakePoint($2,$3),4326)),false),NOT EXISTS(SELECT FROM spatial.postal_codes WHERE release_id=$1 AND NOT dataset_complete) FROM c`, r.ID, lon, lat).Scan(&hasCoverage, &p.Supported, &codesComplete)
-		if err != nil {
-			return nil, issue(503, "POSTAL_UNAVAILABLE")
-		}
-		if !hasCoverage {
-			return nil, issue(503, "COVERAGE_UNAVAILABLE")
-		}
-		p.Complete = p.Complete && codesComplete
-		if !p.Supported {
-			p.State = "OUT_OF_COVERAGE"
-			p.Complete = false
-			return p, nil
-		}
-		rows, err := tx.Query(ctx, `WITH p AS(SELECT public.ST_SetSRID(public.ST_MakePoint($2,$3),4326) g) SELECT b.postal_code,NOT public.ST_Contains(b.canonical,p.g),c.dataset_complete FROM spatial.postal_boundaries b JOIN spatial.postal_codes c USING(release_id,postal_code),p WHERE b.release_id=$1 AND public.ST_Covers(b.canonical,p.g) ORDER BY b.postal_code LIMIT 129`, r.ID, lon, lat)
-		if err != nil {
-			return nil, issue(503, "POSTAL_UNAVAILABLE")
-		}
-		defer rows.Close()
-		for rows.Next() {
-			m := Match{Country: r.Country}
-			var complete bool
-			if rows.Scan(&m.Code, &m.OnBoundary, &complete) != nil {
+	sfKey := fmt.Sprintf("atpoint:%s:%.6f:%.6f", s.release, lon, lat)
+	return s.coalesce(ctx, sfKey, func(workCtx context.Context) (any, error) {
+		return s.read(workCtx, func(ctx context.Context, tx pgx.Tx, r Release) (any, error) {
+			p := PointResult{Release: r, Complete: r.BoundaryComplete, Matches: []Match{}}
+			var hasCoverage, codesComplete bool
+			err := tx.QueryRow(ctx, `WITH c AS(SELECT public.ST_UnaryUnion(public.ST_Collect(canonical)) g FROM spatial.postal_coverage WHERE release_id=$1 AND purpose='product_supported') SELECT g IS NOT NULL,coalesce(public.ST_Covers(g,public.ST_SetSRID(public.ST_MakePoint($2,$3),4326)),false),NOT EXISTS(SELECT FROM spatial.postal_codes WHERE release_id=$1 AND NOT dataset_complete) FROM c`, r.ID, lon, lat).Scan(&hasCoverage, &p.Supported, &codesComplete)
+			if err != nil {
 				return nil, issue(503, "POSTAL_UNAVAILABLE")
 			}
-			p.Complete = p.Complete && complete
-			p.Matches = append(p.Matches, m)
-		}
-		if rows.Err() != nil {
-			return nil, issue(503, "POSTAL_UNAVAILABLE")
-		}
-		if len(p.Matches) > CandidateLimit {
-			return nil, issue(422, "TOO_COMPLEX")
-		}
-		p.Ambiguous = len(p.Matches) > 1
-		p.State = "MATCH"
-		if p.Ambiguous {
-			p.State = "AMBIGUOUS_MATCH"
-		} else if len(p.Matches) == 0 {
-			p.State = "COMPLETE_EMPTY"
-		}
-		if !p.Complete {
-			p.State = "INCOMPLETE_DATASET"
-		}
-		return p, nil
+			if !hasCoverage {
+				return nil, issue(503, "COVERAGE_UNAVAILABLE")
+			}
+			p.Complete = p.Complete && codesComplete
+			if !p.Supported {
+				p.State = "OUT_OF_COVERAGE"
+				p.Complete = false
+				return p, nil
+			}
+			rows, err := tx.Query(ctx, `WITH p AS(SELECT public.ST_SetSRID(public.ST_MakePoint($2,$3),4326) g) SELECT b.postal_code,NOT public.ST_Contains(b.canonical,p.g),c.dataset_complete FROM spatial.postal_boundaries b JOIN spatial.postal_codes c USING(release_id,postal_code),p WHERE b.release_id=$1 AND public.ST_Covers(b.canonical,p.g) ORDER BY b.postal_code LIMIT 129`, r.ID, lon, lat)
+			if err != nil {
+				return nil, issue(503, "POSTAL_UNAVAILABLE")
+			}
+			defer rows.Close()
+			for rows.Next() {
+				m := Match{Country: r.Country}
+				var complete bool
+				if rows.Scan(&m.Code, &m.OnBoundary, &complete) != nil {
+					return nil, issue(503, "POSTAL_UNAVAILABLE")
+				}
+				p.Complete = p.Complete && complete
+				p.Matches = append(p.Matches, m)
+			}
+			if rows.Err() != nil {
+				return nil, issue(503, "POSTAL_UNAVAILABLE")
+			}
+			if len(p.Matches) > CandidateLimit {
+				return nil, issue(422, "TOO_COMPLEX")
+			}
+			p.Ambiguous = len(p.Matches) > 1
+			p.State = "MATCH"
+			if p.Ambiguous {
+				p.State = "AMBIGUOUS_MATCH"
+			} else if len(p.Matches) == 0 {
+				p.State = "COMPLETE_EMPTY"
+			}
+			if !p.Complete {
+				p.State = "INCOMPLETE_DATASET"
+			}
+			return p, nil
+		})
 	})
 }

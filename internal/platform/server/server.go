@@ -33,6 +33,11 @@ func HandlerWithTelemetry(kind string, domain http.Handler, ready Readiness, tel
 	return handler(kind, domain, ready, telemetry, 600)
 }
 
+// HandlerWithDrain accepts a process drain flag for graceful readiness shutdown.
+func HandlerWithDrain(kind string, domain http.Handler, ready Readiness, telemetry *httpapi.Telemetry, network int, draining *atomic.Bool) http.Handler {
+	return handlerWithDrain(kind, domain, ready, telemetry, network, draining)
+}
+
 func handler(kind string, domain http.Handler, ready Readiness, telemetry *httpapi.Telemetry, network int) http.Handler {
 	return handlerWithDrain(kind, domain, ready, telemetry, network, nil)
 }
@@ -151,6 +156,15 @@ func run(kind string, domain http.Handler, defaultAddr string, transport *tls.Co
 		<-ctx.Done()
 		draining.Store(true)
 		slog.Info("service draining", "service", kind)
+		drainWait := 2 * time.Second
+		if val := os.Getenv("MAPS_DRAIN_WAIT"); val != "" {
+			if d, err := time.ParseDuration(val); err == nil && d >= 0 {
+				drainWait = d
+			}
+		}
+		if drainWait > 0 {
+			time.Sleep(drainWait)
+		}
 		shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
 		if err := srv.Shutdown(shutdown); err != nil {
