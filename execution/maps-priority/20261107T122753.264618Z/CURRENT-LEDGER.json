@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 410,
-  "new_passed": 71,
-  "remaining": 97,
+  "current_passed": 411,
+  "new_passed": 72,
+  "remaining": 96,
   "production_ready": false,
   "rows": [
     {
@@ -5031,7 +5031,7 @@
       "title": "Boundary ambiguity in area and address lookup",
       "owner": "OG15",
       "group": "source_dem_admission",
-      "status": "source_review_unfinished",
+      "status": "passed",
       "original_procedure": {
         "id": "P11-T007",
         "phase_id": "P11",
@@ -5097,8 +5097,8 @@
       ],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/validation.md",
-      "decision": "Current source/coverage/rights/DEM gates remain open. Preserve existing uploads and user-deferred source review; do not request duplicate uploads or reparse postal inputs.",
-      "verified_receipt": null,
+      "decision": "Original P11-T007 passed in the owned synthetic local Java-backed stack: exact shared postal/custom-boundary search, reverse and actual map clicks exposed all permitted matches for owner, granted viewer and anonymous actors without claiming a verified unique address. Named semantic red, byte-exact restoration, final pass and clean cleanup are verified. Source, actual India coverage, other-browser, physical-device and production gates remain open.",
+      "verified_receipt": "evidence/P11/P11-T007/manifest.json",
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -5113,8 +5113,8 @@
       "identity_gateway_dependency_reason": "Original permitted actors and private custom-area ambiguity require protected discovery integration.",
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
-      "blocked_by": "Full postal/custom boundary ambiguity as allowed actors needs the protected discovery/product/Java adapter. Public postal ambiguity and native separate ACL assertions do not establish that complete composed path.",
-      "next_action": "Run paired exact postal and custom-area lookup through the actual Java-derived protected adapter for all original actor and boundary variants. Browser-component pairing and targeted native postal regression passed.",
+      "blocked_by": null,
+      "next_action": "No original P11-T007 assertions remain in the declared synthetic local Chromium scope. Continue independent Maps originals; preserve source, other-browser, physical-device and production limitations.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,

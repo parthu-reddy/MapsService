@@ -1,0 +1,171 @@
+{
+  "record": "p11-t007-interrupted-stack-recovery",
+  "status": "verified_restored",
+  "repository": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService",
+  "branch": "codex/maps-integration-review-fixes",
+  "baseline_commit": "6d0d5fb130a53eb1e74aef1234fcbb77d7a894c4",
+  "clone_policy": "Use MapsDependenciesClones.nosync for this and future clones; never use MapsDependenciesClones. MapsService.nosync supplied only the pinned cloudflared and Playwright binaries.",
+  "handoff": {
+    "requested_resume_prompt": "execution/maps-priority/20261107T122753.264618Z/RESUME-PROMPT.md",
+    "resume_prompt_present": false,
+    "available_handoff": [
+      "execution/maps-priority/20261107T122753.264618Z/stack-revival-20261110.json",
+      "execution/CURRENT-BATCH.json",
+      "User-supplied interrupted-work summary"
+    ]
+  },
+  "preflight": {
+    "command": "python3 scripts/testing/acceptance_batch.py",
+    "run_id": "f7230a3771247d2b50f291487ff7b23f",
+    "status": "preflight_valid",
+    "baseline": {
+      "current_passed": 410,
+      "new_passed": 71,
+      "remaining": 97
+    }
+  },
+  "runtime": {
+    "origin": "https://mailing-saskatchewan-bring-johns.trycloudflare.com",
+    "cloudflared_version": "2026.10.4",
+    "cloudflared_pid": 57872,
+    "cloudflared_flags": "--no-tls-verify --http-host-header localhost --url https://localhost:8443",
+    "basemap_manifest_sha256": "79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c",
+    "basemap_http": 200,
+    "session_http": 200,
+    "synthetic_otp_http": 200,
+    "maps_image": "maps-local-identity-maps:p11-t007-empty-body",
+    "maps_image_id": "sha256:34128efd9ae138891895d6c8fc1848c317b0e1a37feb6db4272ac2de06c4c8f7",
+    "java_images_rebuilt": false,
+    "stack_down_up_run": false,
+    "prepared_volumes_secrets_preserved": true
+  },
+  "observed_causes_and_recovery": [
+    {
+      "cause": "The edge retained a stale public_origin after origin repair, so synthetic OTP returned 403.",
+      "recovery": "Restarted only maps-local-identity-edge-1; a fresh session and OTP probe then returned 200 and sent=true."
+    },
+    {
+      "cause": "Proxy and spatial retained bind mounts from the non-.nosync clone after the repository move.",
+      "recovery": "Recreated only proxy and spatial with the full six-file Compose command, without removing volumes. Their current mounts use MapsDependenciesClones.nosync. Other pre-existing containers retain old mounts where their prepared inputs require them; no broad recreation was performed."
+    },
+    {
+      "cause": "Map-data profile services public/assets/martin were stopped, producing the basemap 500.",
+      "recovery": "Started only public/assets/martin with --profile map-data and the full six-file Compose command; the pinned basemap URL returned 200."
+    },
+    {
+      "cause": "MapLibre click conversion exposed sub-micrometre floating-point projection noise, moving the serialized longitude away from the exact shared edge.",
+      "recovery": "Normalized map-click coordinates to 12 decimal places before reverse, postal and private-boundary lookups; kept exact native geometry and semantic match assertions unchanged."
+    },
+    {
+      "cause": "The composed transport presented a bodyless logout POST with unknown ContentLength; strict !=0 admission returned 405 before CSRF/logout processing.",
+      "recovery": "Added a one-byte bounded emptyBody check to all four bodyless lifecycle POST handlers. Unknown-length empty bodies are accepted; non-empty bodies remain rejected."
+    }
+  ],
+  "commands": [
+    {
+      "command": "python3 -c 'from scripts.dev.local_identity_stack import web; web()'",
+      "result": "passed; rebuilt the served web app against the current tunnel and public fixture hashes"
+    },
+    {
+      "command": "npm --prefix apps/web run typecheck",
+      "result": "passed"
+    },
+    {
+      "command": "npm --prefix tests/e2e run typecheck",
+      "result": "passed"
+    },
+    {
+      "command": "gofmt -w internal/identity/java_relay.go internal/identity/java_test.go && go test ./internal/identity -count=1",
+      "result": "failed before formatting or tests: host gofmt not found (exit 127)"
+    },
+    {
+      "command": ".tools/go/go1.27.3-darwin-arm64/go/bin/gofmt -w internal/identity/java_relay.go internal/identity/java_test.go && GOTOOLCHAIN=local GOTELEMETRY=off GOFLAGS=-mod=readonly .tools/go/go1.27.3-darwin-arm64/go/bin/go test ./internal/identity -count=1",
+      "result": "passed; go1.27.3 darwin/arm64; internal/identity 3.946s"
+    },
+    {
+      "command": "python3 -c 'from scripts.dev.local_identity_stack import ROOT, maps_image; print(maps_image(ROOT/\".tools/go/go1.27.3-darwin-arm64/go/bin/go\", \"arm64\", \"maps-local-identity-maps:p11-t007-empty-body\"))'",
+      "result": "passed; Maps-only image sha256:34128efd9ae138891895d6c8fc1848c317b0e1a37feb6db4272ac2de06c4c8f7"
+    },
+    {
+      "command": "docker compose --project-name maps-local-identity --env-file .tools/local-identity/compose.env --file deploy/compose.production.json --file deploy/compose.local-identity.json --file deploy/compose.local-postal.json --file deploy/compose.local-discovery.json --file deploy/compose.synthetic-routing.json --file deploy/compose.local-analyses.json --profile map-data up --detach --no-deps --force-recreate edge",
+      "result": "passed; only edge recreated with the pinned Maps image"
+    },
+    {
+      "command": "curl session and pinned basemap URLs through the live tunnel; fresh synthetic session-plus-OTP urllib probe",
+      "result": "session=200, basemap=200, OTP=200 sent=true; no OTP or cookies retained in this record"
+    },
+    {
+      "command": "python3 -c 'import json; from scripts.implementation.review_maps_core import Files,audit_manifest,ROOT; m=json.load(open(\"evidence/P11/P11-T007/manifest.json\")); e=audit_manifest(Files(ROOT),m); print(json.dumps({\"errors\":e},indent=2)); raise SystemExit(bool(e))'",
+      "result": "failed before audit: Python 3.9.6 has no hashlib.file_digest (AttributeError, exit 1); no evidence was promoted by this attempt"
+    },
+    {
+      "command": "python3.14 -c 'import json; from scripts.implementation.review_maps_core import Files,audit_manifest,ROOT; m=json.load(open(\"evidence/P11/P11-T007/manifest.json\")); e=audit_manifest(Files(ROOT),m); print(json.dumps({\"errors\":e},indent=2)); raise SystemExit(bool(e))'",
+      "result": "passed with Python 3.14.6 at /opt/homebrew/bin/python3.14; errors=[]; rerun after recording this receipt hash"
+    }
+  ],
+  "browser_command": "MAPS_CLOUDFLARED=/Users/parthureddy/Documents/MapsService.nosync/.tools/cloudflared/2026.10.4/cloudflared PLAYWRIGHT_BROWSERS_PATH=/Users/parthureddy/Documents/MapsService.nosync/.tools/playwright-browsers python3 scripts/e2e/maps_session.py --live-stack --origin https://mailing-saskatchewan-bring-johns.trycloudflare.com --project chromium-desktop --grep 'original P11-T007'",
+  "retained_failures": [
+    {
+      "evidence": "evidence/integration/java-identity/browser/20261110T233730.976367Z/report.json",
+      "failure": "OTP 403 before map execution; stale edge public_origin; resolved by targeted edge restart."
+    },
+    {
+      "evidence": "evidence/integration/java-identity/browser/20261110T234247.899358Z/report.json",
+      "failure": "Map click returned 77.61999999999989 versus exact 77.62; both cleanup logouts also failed."
+    },
+    {
+      "evidence": "evidence/integration/java-identity/browser/20261110T234459.510258Z/report.json",
+      "failure": "Rendered custom matches expected 2 and received 1 after map click; cleanup still failed."
+    },
+    {
+      "evidence": "evidence/integration/java-identity/browser/20261110T234749.613348Z/report.json",
+      "failure": "Root navigation failed because proxy mounted the stale non-.nosync web tree; resolved by targeted proxy recreation."
+    },
+    {
+      "evidence": "evidence/integration/java-identity/browser/20261110T234908.808914Z/report.json",
+      "failure": "All actual journey steps completed, but the run remained red because both cleanup logouts returned 405. Not counted as a pass."
+    },
+    {
+      "evidence": "evidence/integration/java-identity/browser/20261110T235634.761947Z/report.json",
+      "failure": "Intentional semantic red: moving the east authored west edge from 77.62 to 77.620001 made the named exact-shared-boundary assertion receive one of two permitted custom matches."
+    }
+  ],
+  "green_and_restored": {
+    "first_green": "evidence/integration/java-identity/browser/20261110T235446.913304Z/report.json",
+    "restored": "evidence/integration/java-identity/browser/20261110T235745.921918Z/report.json",
+    "restored_boundaries_sha256": "0d3f677e5d718b9a5112bb909443f3bb96bc687de3521d272271d249d7076d63",
+    "semantic_mutation_remaining": false,
+    "cleanup_passed": true,
+    "raw_authentication_retained": false
+  },
+  "source_sha256": {
+    "apps/web/src/map/model.ts": "41c3742f2b925808c4dd8c0ac820f12f5f28d952031abc7f9ee3c8696a233f8b",
+    "apps/web/src/map/SearchPanel.tsx": "3bffe3ac47e1372e4e8f4557a1a95ef7630108d4ef3970ddc9239f751ab9bcc0",
+    "apps/web/src/map/PostalExplorer.tsx": "3ce000e0dc7bcac0e8d06eec72be930c23b8c5a46bb74658e0304b1b795579b2",
+    "internal/identity/java_relay.go": "33fd0a4008472c1e2ae5dcc4087bd15cff9d49079deab43ee4a884cc866103a9",
+    "internal/identity/java_test.go": "4810450d3a4db20d0ee429cd16015bdb5b888b7225dc572e24ecebfc0ca47a41",
+    "tests/e2e/maps-live/boundaries.spec.ts": "0d3f677e5d718b9a5112bb909443f3bb96bc687de3521d272271d249d7076d63",
+    "tests/e2e/maps-live/fixtures.ts": "05839e017e24eb5f9f51349516f0e54aaae084ac85744ac37e7e3d6ba5f3540d"
+  },
+  "pitfalls": [
+    "CP-001",
+    "CP-002",
+    "CP-006",
+    "CP-009",
+    "CP-010",
+    "CP-012",
+    "CP-014",
+    "CP-018",
+    "CP-023",
+    "CP-033",
+    "CP-037",
+    "CP-042",
+    "CP-044",
+    "CP-045"
+  ],
+  "limitations": [
+    "Owned synthetic local fixtures and temporary tunnel only; no actual India coverage, source admission or production readiness.",
+    "No Java source/config/image was changed or rebuilt.",
+    "No stack down/up, database wipe, deployment or main-branch push occurred."
+  ]
+}

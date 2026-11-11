@@ -59,7 +59,7 @@ export async function session(context:BrowserContext){
 export async function logout(context:BrowserContext){
  const value=await session(context);
  if(value.authenticated){
-  const response=await context.request.post(origin+'/api/v1/maps-session/logout',{headers:{Origin:origin,'X-CSRF-Token':value.csrf}});
+  const response=await context.request.post(origin+'/api/v1/maps-session/logout',{data:'',headers:{Origin:origin,'X-CSRF-Token':value.csrf,'Content-Length':'0'}});
   if(!response.ok())throw Error('Owned test session cleanup failed');
  }
 }

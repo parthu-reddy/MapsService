@@ -3821,3 +3821,22 @@ unchanged Gateway sign-in admission429/Retry-After3600; retain it. A fresh
 same-image disposable Gateway starts a separate fixture campaign, not quota or
 production-capacity proof. The six input-inventory units reject omission of the
 new procedure fixture, then pass with exact runner bytes restored.
+
+
+**CP-045 recurrence — clone moves and live origin/mount drift, 11 November2026:**
+P11-T007 recovery found stopped profile services, stale non-`.nosync` bind mounts
+and an edge retaining its prior public origin. Do not run stack down/up or wipe
+prepared volumes to repair them. Start the exact profile, recreate only confirmed
+owners with the full Compose file set, restart the origin consumer, then probe the
+real session/OTP/basemap hops. Use `MapsDependenciesClones.nosync` for every clone;
+retain the failed browser runs and recovery hashes in
+`execution/maps-priority/20261107T122753.264618Z/stack-recovery-20261110.json`.
+
+**CP-045 recurrence — unknown-length bodyless lifecycle POSTs, 11 November2026:**
+The composed transport presented logout with unknown ContentLength, so a strict
+`!=0` guard returned405 before logout and left cleanup sessions alive. For routes
+whose contract requires no body, accept both explicit zero and a bounded one-byte
+confirmed-empty unknown-length body; continue rejecting non-empty bodies without
+invalidating state. The focused Go contract, restored browser journey and clean
+logout proof are in `evidence/P11/P11-T007/manifest.json`; earlier405 runs remain
+failed evidence.

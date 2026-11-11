@@ -1,16 +1,34 @@
 {
-  "status": "original_preflight_and_implementation",
+  "status": "original_procedure_batch_verified",
   "selected": [
     "P11-T007"
   ],
-  "original_passes_added": 0,
-  "baseline": {
-    "current_passed": 410,
-    "delivery_passed": 71,
-    "maps_remaining": 33
+  "original_passes_added": 1,
+  "counts": {
+    "scoped_passed": 411,
+    "core_total": 507,
+    "delivery_passed": 72,
+    "delivery_target": 168,
+    "delivery_remaining": 96,
+    "maps_remaining": 32
   },
-  "plan": "execution/CURRENT-BATCH.json",
-  "no_java_changes_planned": true,
-  "original_checkout_read_only": true,
-  "preserve_previously_accepted_inputs": true
+  "manifest": "evidence/P11/P11-T007/manifest.json",
+  "positive_browser": "evidence/integration/java-identity/browser/20261110T235446.913304Z",
+  "semantic_red": "evidence/integration/java-identity/browser/20261110T235634.761947Z",
+  "restored_browser": "evidence/integration/java-identity/browser/20261110T235745.921918Z",
+  "finish": "execution/maps-priority/20261107T122753.264618Z/finish.json",
+  "recovery": "execution/maps-priority/20261107T122753.264618Z/stack-recovery-20261110.json",
+  "remaining_projection": "execution/maps-priority/20261107T122753.264618Z/remaining-32-actions.json",
+  "repository": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService",
+  "clone_policy": "Use MapsDependenciesClones.nosync for all clones; never use MapsDependenciesClones.",
+  "priority": "Maps procedures first",
+  "next_review": [
+    "P12-T002",
+    "P12-T003",
+    "P12-T004"
+  ],
+  "java_source_or_images_changed": false,
+  "stack_down_up_run": false,
+  "owned_cleanup_passed": true,
+  "production_ready": false
 }

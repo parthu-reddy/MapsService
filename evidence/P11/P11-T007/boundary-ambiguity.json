@@ -1,0 +1,105 @@
+{
+  "id": "P11-T007",
+  "status": "passed",
+  "scope": "Original exact shared postal/custom-boundary procedure on owned synthetic local fixtures through real Java sign-ins, the existing Java gateway, Go Maps services, PostgreSQL permission checks and rendered Chromium controls. Operator role/grant fixture setup is separately labelled. No actual-source, India-coverage or production claim.",
+  "origin": "https://mailing-saskatchewan-bring-johns.trycloudflare.com",
+  "project": "chromium-desktop",
+  "selection": "original P11-T007",
+  "precondition": {
+    "point": [
+      77.62,
+      12.975
+    ],
+    "postal_codes": [
+      "123456",
+      "234567"
+    ],
+    "custom_labels": [
+      "Owned west boundary",
+      "Owned east boundary"
+    ],
+    "shared_longitude": 77.62,
+    "custom_geometry": "West polygon spans 77.61..77.62; east polygon spans 77.62..77.63; both span latitude 12.97..12.98.",
+    "source": "tests/e2e/maps-live/boundaries.spec.ts",
+    "source_sha256": "0d3f677e5d718b9a5112bb909443f3bb96bc687de3521d272271d249d7076d63"
+  },
+  "procedure_results": {
+    "owner": {
+      "coordinate_search": "passed; both custom IDs rendered and both postal codes returned",
+      "reverse": "passed; both custom IDs retained; address_verified=false and ambiguity=not_resolved",
+      "map_click": "passed; actual clicked longitude within 1e-10 of 77.62; both custom IDs and both postal codes retained"
+    },
+    "granted_viewer": {
+      "grant": "read on the east custom area only",
+      "coordinate_search": "passed; exactly the granted east custom ID rendered",
+      "reverse": "passed; exactly the granted east custom ID retained without authoritative-address claim",
+      "map_click": "passed; exactly the granted east custom ID and both public postal codes retained",
+      "ungranted_owner_area_detail_http": 404
+    },
+    "anonymous": {
+      "custom_boundary_http": 401,
+      "private_boundary_control": "disabled",
+      "private_boundary_list": "absent",
+      "public_coordinate_reverse_map_click_and_postal": "passed; declared postal ambiguity and unverified reverse interpretation retained"
+    },
+    "native_contract": {
+      "owner_custom_matches": 2,
+      "granted_viewer_custom_matches": 1,
+      "postal_ambiguous": true,
+      "private_cache_control": "private, no-store",
+      "private_summaries_omit_document_and_geometry": true,
+      "pagination_next_after_absent": true
+    },
+    "unique_authoritative_address_presented": false
+  },
+  "verification": {
+    "go": {
+      "command": "GOTOOLCHAIN=local GOTELEMETRY=off GOFLAGS=-mod=readonly .tools/go/go1.27.3-darwin-arm64/go/bin/go test ./internal/identity -count=1",
+      "status": "passed",
+      "focused_contract": "TestJavaLogoutAcceptsUnknownLengthOnlyWhenEmpty proves unknown-length empty logout succeeds and unknown-length non-empty logout returns 405 without local invalidation."
+    },
+    "web_typecheck": "npm --prefix apps/web run typecheck — passed",
+    "browser_typecheck": "npm --prefix tests/e2e run typecheck — passed",
+    "first_green_report": "evidence/integration/java-identity/browser/20261110T235446.913304Z/report.json",
+    "semantic_red": {
+      "report": "evidence/integration/java-identity/browser/20261110T235634.761947Z/report.json",
+      "browser_log": "evidence/integration/java-identity/browser/20261110T235634.761947Z/browser.log",
+      "mutation": "Temporarily changed only the authored east polygon west edge from 77.62 to 77.620001.",
+      "expected_failure": "P11-T007: exact shared boundary retains every permitted custom match",
+      "observed_failure": "Expected two permitted custom IDs; received one at tests/e2e/maps-live/boundaries.spec.ts:38.",
+      "cleanup_ran": true
+    },
+    "restored": {
+      "report": "evidence/integration/java-identity/browser/20261110T235745.921918Z/report.json",
+      "browser_log": "evidence/integration/java-identity/browser/20261110T235745.921918Z/browser.log",
+      "source_sha256": "0d3f677e5d718b9a5112bb909443f3bb96bc687de3521d272271d249d7076d63",
+      "byte_exact_green_source_restored": true,
+      "passed_cells": 1,
+      "completed": [
+        "owner-search-reverse-click",
+        "granted-viewer-search-reverse-click",
+        "anonymous-public-only",
+        "P11-T007"
+      ],
+      "cleanupErrors": [],
+      "cleanup_passed": true,
+      "raw_authentication_retained": false
+    }
+  },
+  "runtime": {
+    "maps_image_id": "sha256:34128efd9ae138891895d6c8fc1848c317b0e1a37feb6db4272ac2de06c4c8f7",
+    "identity_image_id": "sha256:95cda0aa3b55ff6ac15baa93a5ec68f1ef9959f6a0d8a29ab60881086cb49f59",
+    "gateway_image_id": "sha256:61b72a0a04bd16cf63767fd3a085ccebe25c2f171f8c391dcc56d6989149cd6e",
+    "browser_package_version": "1.64.1",
+    "chromium_revision": "1248",
+    "chromium_version": "156.0.8078.4",
+    "public_manifest_sha256": "79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c",
+    "recovery_receipt": "execution/maps-priority/20261107T122753.264618Z/stack-recovery-20261110.json"
+  },
+  "limitations": [
+    "One pinned Chromium desktop cell was required and run; this does not claim other browsers, physical devices or production deployment.",
+    "Tiny authored areas and postal boundaries are synthetic; they do not establish actual India coverage or source admission.",
+    "Local SQL only creates and removes the declared synthetic actor roles/grant; no authentication bypass or production operator admission is claimed.",
+    "The deliberately failing mutation was restored before the final pass and is not present in the delivered source."
+  ]
+}

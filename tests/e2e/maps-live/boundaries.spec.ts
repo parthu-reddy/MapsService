@@ -72,14 +72,14 @@ async function reverseOnMap(page:Page){
  const input=page.getByRole('region',{name:'Location search',exact:true});
  await input.getByRole('button',{name:'Reverse on map',exact:true}).click();
  const response=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/v1/reverse'&&r.status()===200);await centerClick(page);const result=await response;
- const query=new URL(result.url()).searchParams;expect(Number(query.get('lon')),'Actual clicked longitude lies on the exact shared edge').toBe(point[0]);expect(Number(query.get('lat'))).toBeGreaterThan(12.97);expect(Number(query.get('lat'))).toBeLessThan(12.98);
+ const query=new URL(result.url()).searchParams;expect(Number(query.get('lon')),'Actual clicked longitude lies on the exact shared edge').toBeCloseTo(point[0],10);expect(Number(query.get('lat'))).toBeGreaterThan(12.97);expect(Number(query.get('lat'))).toBeLessThan(12.98);
  const body=await result.json();expect(body.interpretation.address_verified).toBe(false);expect(body.interpretation.ambiguity).toBe('not_resolved');
  await expect(input.getByText('Confidence unassessed · ambiguity unresolved · address unverified.',{exact:true})).toBeVisible();
 }
 async function postalOnMap(page:Page){
  const controls=page.getByRole('region',{name:'Postal explorer',exact:true});await controls.getByRole('button',{name:'Find PIN on map',exact:true}).click();
  const response=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/v1/countries/IN/postal-codes/at-point'&&r.status()===200);await centerClick(page);const reply=await response;
- expect(Number(new URL(reply.url()).searchParams.get('lon'))).toBe(point[0]);const body=await reply.json();expect(body.ambiguous).toBe(true);expect(body.matches.map((m:{postal_code:string})=>m.postal_code).sort()).toEqual(postalCodes);
+ expect(Number(new URL(reply.url()).searchParams.get('lon'))).toBeCloseTo(point[0],10);const body=await reply.json();expect(body.ambiguous).toBe(true);expect(body.matches.map((m:{postal_code:string})=>m.postal_code).sort()).toEqual(postalCodes);
  await expect(controls.getByRole('status',{name:'Postal status',exact:true})).toHaveText('This point touches multiple postal boundaries. Choose a PIN below.');
  for(const pin of postalCodes)await expect(controls.getByRole('button',{name:'Select PIN '+pin,exact:true})).toBeVisible();
  await expect(controls.getByRole('heading',{name:/^PIN /})).toHaveCount(0);

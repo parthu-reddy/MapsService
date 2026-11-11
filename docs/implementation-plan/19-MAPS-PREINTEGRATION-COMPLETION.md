@@ -22,13 +22,14 @@ Preserve real-source, independent-operator, resource and device requirements;
 reuse existing bounded source decisions. The synthetic-only public/assets rule
 still requires the owner's decision before changing it.
 
-Continue in /private/tmp/maps-integration-review-20261105/MapsService. The separate
-/Users/parthureddy/Documents/MapsService.nosync remains read-only. Never overwrite
-historical receipts or the protected session-ledger path. The ledger exists in
-the original checkout; only the integration clone lacked its ignored path. Use
-the byte-identical baseline snapshot and explicitly derived current ledger under
-execution/maps-priority, preserving original bytes. This scheduling change
-records no pass.
+Continue in `/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService`.
+Use `MapsDependenciesClones.nosync` for this and all future clones; never use the
+non-`.nosync` `MapsDependenciesClones` path. The separate `MapsService.nosync`
+workspace is not acceptance state for this campaign and supplied only pinned
+cloudflared/Playwright binaries to the interrupted P11-T007 recovery. Never
+overwrite historical receipts or protected session-ledger paths. Use the
+byte-identical baseline snapshot and explicitly derived current ledger under
+`execution/maps-priority`, preserving original bytes.
 Current selection is tracked in execution/maps-priority/ and CURRENT-BATCH.json.
 The dated sections below retain their history; this priority supersedes their
 scheduling where it conflicts.
@@ -42,19 +43,21 @@ procedure passed.
 
 ## Current procedure delivery
 
-7November2026: P06-T027/T028/T029 complete in original pinned synthetic local scope;
-+3 originals,410/507scoped,71/168delivery and33 Maps originals remain. Canonical
-receipts and the current derived ledger are linked by execution/maps-priority/
-LATEST.json. The only integration dependency brought back was the observed
-private Maps gateway cache-header mismatch; full Java suites and actual HTTP/
-browser proof verify that bounded correction. The rest stays parked.
+11November2026: P11-T007 completes its original owned synthetic local procedure
+through real Java-backed owner, granted-viewer and anonymous sessions. Exact
+shared-boundary search, reverse and actual map clicks expose every permitted
+match without a unique verified-address claim. The named semantic red, byte-exact
+restoration, restored pass and clean cleanup are verified. **+1 original:
+411/507 scoped, 72/168 delivery, 96 remaining including 32 Maps originals.**
+Canonical proof is `evidence/P11/P11-T007/manifest.json`; current accounting is
+linked by `execution/maps-priority/LATEST.json` and its finish validator passes.
 
-Next review queue: P11-T007 and P12-T002/T003/T004, inspecting exact original
-preconditions and source/permission requirements before selection. Keep the
-unknown prior503 transport cause and general full-test-timeout cleanup gap in the
-deferred integration/test backlog unless a procedure requires them. The observed
-failed fixtures are already retired; no quota/deadline policy or source admission
-was relaxed. Whole-unit and broader acceptance remain separate.
+The earlier P06-T027/T028/T029 receipts remain unchanged. P11-T007 required only
+Maps Go/TypeScript corrections and targeted local service recovery; no Java
+source/image changed. Next review queue: P12-T002/T003/T004, inspecting exact
+original preconditions and source/permission requirements before selection.
+Source/India/other-browser/physical-device, whole-unit and production gates stay
+open.
 
 ## Delivery outcome
 

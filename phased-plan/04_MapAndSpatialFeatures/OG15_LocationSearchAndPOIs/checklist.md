@@ -66,7 +66,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P11-T004` — Public place and address search selects source-backed result; execute all variants.
 - [x] `P11-T005` — Reverse lookup does not promise verified address; execute all variants.
 - [x] `P11-T006` — Search and reverse coverage apply to result geometry; execute all variants.
-- [ ] `P11-T007` — Boundary ambiguity in area and address lookup; execute all variants.
+- [x] `P11-T007` — Boundary ambiguity in area and address lookup; passed the complete declared synthetic local owner/granted-viewer/anonymous search, reverse and map-click procedure. [Reviewed evidence](../../../evidence/P11/P11-T007/manifest.json).
 - [ ] `P11-T008` — Multilingual corpus quality is stratified; execute all variants.
 - [ ] `P11-T009` — Language preference fallback retains identity; execute all variants.
 - [x] `P11-T010` — Typos and same-name ambiguity avoid silent certainty; execute all variants.
@@ -169,3 +169,15 @@ Current original-18 reconciliation: P11-T005 and P11-T023 now pass their complet
 
 The two checked items are independent delivery scope, not whole-unit or original
 procedure passes. Detailed tests/first failures/reuse are in that run's handoff.
+
+
+## P11-T007 original delivery — 11 November 2026
+
+- [x] Resume the existing acceptance batch with preflight/finish controls, preserve all first failures and use only the permanent `MapsDependenciesClones.nosync` clone.
+- [x] Exercise exact shared postal/custom boundaries through real Java-backed owner, granted-viewer and anonymous coordinate search, reverse lookup and actual map clicks.
+- [x] Prove the named all-permitted-custom-match assertion catches a dropped shared-boundary match, restore byte-exact source, pass the full original cell and clean every owned fixture/session.
+- [x] Record canonical evidence, focused Go/web/E2E checks, hashes and +1 accounting: 411/507 scoped, 72/168 delivery, 96 remaining including 32 Maps originals. [Manifest](../../../evidence/P11/P11-T007/manifest.json).
+
+This checks only the complete declared synthetic local P11-T007 procedure. Other
+OG15 scenarios/work packages, actual source/India coverage, other browsers,
+physical devices and production remain open; no whole-unit lessons file is due.

@@ -19,6 +19,14 @@ in OG02 HumanResponsibility. These decisions do not grant general source/product
 admission. Long-running validation stays deferred; short affected regression
 checks belong with implementation.
 
+## Dependency clones location — updated 11 November 2026
+
+Use `/Users/parthureddy/Documents/MapsDependenciesClones.nosync/` for this and
+all future dependency clones. Never use the non-`.nosync`
+`MapsDependenciesClones` path for new work. Maps-priority acceptance state lives
+in the active clone under that directory, not in the separate MapsService.nosync
+workspace. Preserve historical receipt paths and hashes when recording moves.
+
 The user authorised implementing the main plan phase by phase on 2026-10-19.
 Follow `phased-plan/README.md`, `PROGRESS.md` and the exact dependencies in
 `docs/implementation-plan/PLAN-TRACKER.json`. The research supplemental plan is

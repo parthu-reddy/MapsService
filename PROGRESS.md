@@ -1,3 +1,25 @@
+## P11-T007 boundary ambiguity delivered — 11 November 2026
+
+Closed **P11-T007** in its original owned synthetic local scope through real
+Java-backed owner, granted-viewer and anonymous sessions. Coordinate search,
+reverse lookup and actual MapLibre clicks retain every permitted postal/custom
+match without presenting a unique verified address. The named shared-boundary
+assertion failed when one match was deliberately removed; byte-exact restoration
+then passed with clean owned-fixture/session cleanup. **+1 original: 411/507
+scoped, 72/168 delivery, 96 remaining including 32 Maps originals.**
+
+Canonical proof: `evidence/P11/P11-T007/manifest.json`. Recovery, all first
+failures and exact source/input/artifact hashes are retained under
+`execution/maps-priority/20261107T122753.264618Z`; its batch finish validator
+passes with `batch_complete=true`. Focused Go identity, web and E2E typechecks
+pass. No Java source/image changed, no stack down/up or database wipe occurred,
+and no source/India/other-browser/physical-device/production gate is promoted.
+
+All current and future dependency clones use
+`/Users/parthureddy/Documents/MapsDependenciesClones.nosync`; never use the
+non-`.nosync` clone path. Continue Maps originals first, next reviewing
+P12-T002/T003/T004 against their exact original criteria.
+
 ## Maps originals delivered — 7 November 2026
 
 Closed **P06-T027, P06-T028 and P06-T029** in their original pinned synthetic local

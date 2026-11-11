@@ -873,6 +873,35 @@ func TestJavaLogoutDuringAuthorityOutageIsLocallyClosedAndPendingAcrossReplicas(
 		}
 	}
 }
+func TestJavaLogoutAcceptsUnknownLengthOnlyWhenEmpty(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		body string
+		want int
+	}{
+		{name: "empty", want: 200},
+		{name: "nonempty", body: "x", want: 405},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			f, a, store, cookie, state := adapterFixture(t)
+			r := peerRequest(f, a, "POST", "/api/v1/maps-session/logout", cookie)
+			r.Body = io.NopCloser(strings.NewReader(test.body))
+			r.ContentLength = -1
+			r.Header.Set("Origin", a.config.PublicOrigin)
+			r.Header.Set("X-CSRF-Token", state.CSRF)
+			w := httptest.NewRecorder()
+			a.ServeHTTP(w, r)
+			if w.Code != test.want {
+				t.Fatalf("logout status %d, want %d", w.Code, test.want)
+			}
+			persisted, ok, err := store.Load(context.Background(), digest(cookie))
+			if err != nil || !ok || persisted.PendingLogout != (test.want == 200) {
+				t.Fatal("logout body admission changed local invalidation")
+			}
+		})
+	}
+}
+
 func TestJavaRejectsWrongPeerMixedDuplicateAndForeignCsrfBeforeAuthority(t *testing.T) {
 	f, a, _, cookie, state := adapterFixture(t)
 	r := peerRequest(f, a, "GET", "/api/v1/resources", cookie)

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "batch_id": "20261107T122753.264618Z-maps-boundary-ambiguity",
-  "status": "in_progress",
+  "status": "completed",
   "ledger_path": "execution/maps-priority/20261107T122753.264618Z/CURRENT-LEDGER.json",
   "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
   "baseline_ledger": {
