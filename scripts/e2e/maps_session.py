@@ -28,14 +28,17 @@ def main():
   args.origin=args.origin.rstrip('/')
  images={};tunnel_tool={}
  if args.live_stack:
-  if not args.origin or not re.fullmatch(r'https://[a-z0-9-]+\.trycloudflare\.com',args.origin):parser.error('live stack requires its configured temporary HTTPS preview')
+  project=os.environ.get('MAPS_LIVE_COMPOSE_PROJECT','maps-local-identity')
+  if not re.fullmatch(r'maps-(?:local-identity|review-[a-z0-9]+)',project):parser.error('owned Maps Compose project required')
+  local_review=project.startswith('maps-review-') and args.origin=='https://maps-review.test'
+  if not local_review and (not args.origin or not re.fullmatch(r'https://[a-z0-9-]+\.trycloudflare\.com',args.origin)):parser.error('live stack requires its configured trusted HTTPS origin')
   private=ROOT/'.tools/local-identity/private'
   if json.loads((private/'java-adapter.json').read_text())['public_origin']!=args.origin or json.loads((private/'areas-config.json').read_text())['mode']!='synthetic':parser.error('owned synthetic fixture and exact origin required')
   services=['edge','gateway','identity','identity-database','identity-cache','database','spatial','routing','proxy','public','assets','martin']
   services+=['analysis-'+name for name in ['matrix','isochrones','match','optimise']]
-  proof=subprocess.run(['docker','inspect','--format','{{index .Config.Labels "com.docker.compose.project"}} {{.Image}}',*['maps-local-identity-'+s+'-1' for s in services]],capture_output=True,text=True,timeout=15)
+  proof=subprocess.run(['docker','inspect','--format','{{index .Config.Labels "com.docker.compose.project"}} {{.Image}}',*[project+'-'+s+'-1' for s in services]],capture_output=True,text=True,timeout=15)
   lines=proof.stdout.splitlines()
-  if proof.returncode or len(lines)!=len(services) or any(not re.fullmatch(r'maps-local-identity sha256:[0-9a-f]{64}',v) for v in lines):parser.error('owned local Docker image inventory required')
+  if proof.returncode or len(lines)!=len(services) or any(not re.fullmatch(project+r' sha256:[0-9a-f]{64}',v) for v in lines):parser.error('owned local Docker image inventory required')
   images={service:line.split()[1] for service,line in zip(services,lines)}
  install_cancellation()
  run=ROOT/'evidence/integration/java-identity/browser'/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run.mkdir(parents=True)

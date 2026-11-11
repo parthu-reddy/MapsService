@@ -6,6 +6,9 @@ import path from 'node:path';
 const runFile=promisify(execFile);
 export const root=path.resolve(import.meta.dirname,'../../..');
 export const origin=process.env.MAPS_SESSION_ORIGIN!;
+const project=process.env.MAPS_LIVE_COMPOSE_PROJECT??'maps-local-identity';
+if(!/^maps-(?:local-identity|review-[a-z0-9]+)$/.test(project))throw Error('Use an owned Maps Compose project');
+const container=(service:string)=>project+'-'+service+'-1';
 export const phone=process.env.MAPS_LIVE_TEST_PHONE!,authority='https://identity.local/maps';
 if(!/^9000[0-9]{6}$/.test(phone))throw Error('Use the runner-owned synthetic account');
 export const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -15,7 +18,7 @@ export async function command(args:string[]){
 }
 export async function sql(input:string){
  await new Promise<void>((done,fail)=>{
-  const child=spawn('docker',['exec','-i','maps-local-identity-database-1','psql','-X','-q','-v','ON_ERROR_STOP=1','-U','maps_bootstrap','-d','maps'],{stdio:['pipe','ignore','ignore']});
+  const child=spawn('docker',['exec','-i',container('database'),'psql','-X','-q','-v','ON_ERROR_STOP=1','-U','maps_bootstrap','-d','maps'],{stdio:['pipe','ignore','ignore']});
   const timer=setTimeout(()=>{child.kill('SIGTERM');fail(Error('Owned spatial fixture operation timed out'));},15000);
   child.on('error',()=>{clearTimeout(timer);fail(Error('Owned spatial fixture unavailable'));});
   child.on('exit',code=>{clearTimeout(timer);code===0?done():fail(Error('Owned spatial fixture operation refused'));});
@@ -24,16 +27,17 @@ export async function sql(input:string){
 }
 export async function fixtureOwner(){
  for(const service of ['database','identity-cache']){
-  const label=await command(['inspect','--format','{{index .Config.Labels "com.docker.compose.project"}}','maps-local-identity-'+service+'-1']);
-  if(label!=='maps-local-identity')throw Error('Local synthetic fixture ownership mismatch');
+  const label=await command(['inspect','--format','{{index .Config.Labels "com.docker.compose.project"}}',container(service)]);
+  if(label!==project)throw Error('Local synthetic fixture ownership mismatch');
  }
  const config=JSON.parse(await readFile(path.join(root,'.tools/local-identity/private/java-adapter.json'),'utf8'));
- if(config.public_origin!==origin||!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(origin))throw Error('Local preview origin mismatch');
+ const localReview=project.startsWith('maps-review-')&&origin==='https://maps-review.test';
+ if(config.public_origin!==origin||!localReview&&!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(origin))throw Error('Local preview origin mismatch');
 }
 export async function terrainAdmission(enabled:boolean){
- const volume='maps-local-identity_edge_secrets';
- if(await command(['volume','inspect','--format','{{index .Labels "com.docker.compose.project"}}',volume])!=='maps-local-identity')throw Error('Owned terrain volume required');
- const image=await command(['inspect','--format','{{.Image}}','maps-local-identity-database-1']);
+ const volume=project+'_edge_secrets';
+ if(await command(['volume','inspect','--format','{{index .Labels "com.docker.compose.project"}}',volume])!==project)throw Error('Owned terrain volume required');
+ const image=await command(['inspect','--format','{{.Image}}',container('database')]);
  await command(['run','--rm','--network','none','--user','0','--label','maps.local.feature=terrain-fault','--mount','type=volume,src='+volume+',dst=/target','--entrypoint','/bin/sh',image,'-c',enabled?'test -e /target/terrain/config.off && mv /target/terrain/config.off /target/terrain/config.json':'test ! -e /target/terrain/config.off && mv /target/terrain/config.json /target/terrain/config.off']);
 }
 export async function signIn(page:Page,phoneNumber=phone){
@@ -42,7 +46,7 @@ export async function signIn(page:Page,phoneNumber=phone){
  await page.getByLabel('Phone number',{exact:true}).fill(phoneNumber);
  await page.getByRole('button',{name:'Send code',exact:true}).click();
  await expect(page.getByLabel('Verification code',{exact:true})).toBeVisible();
- let code=await command(['exec','maps-local-identity-identity-cache-1','redis-cli','--raw','GET','OTP:'+phoneNumber+':LOGIN']);
+ let code=await command(['exec',container('identity-cache'),'redis-cli','--raw','GET','OTP:'+phoneNumber+':LOGIN']);
  if(!/^[0-9]{6}$/.test(code))throw Error('Owned synthetic code unavailable');
  try{
   await page.getByLabel('Verification code',{exact:true}).fill(code);code='';
@@ -63,4 +67,3 @@ export async function logout(context:BrowserContext){
   if(!response.ok())throw Error('Owned test session cleanup failed');
  }
 }
-

@@ -17,6 +17,14 @@ and its ordinary HTTPS Quick Tunnel already configured, run:
 python3 scripts/e2e/maps_session.py --origin "$MAPS_PREVIEW_ORIGIN" --live-stack --project chromium-desktop
 ```
 
+For an independently provisioned review stack, set
+`MAPS_LIVE_COMPOSE_PROJECT=maps-review-<id>` before running the same command.
+The runner checks the Compose ownership labels and keeps fixture SQL and OTP
+reads in the selected project. Leave it unset for `maps-local-identity`.
+A review project may use `https://maps-review.test` with a test CA trusted
+only inside its disposable browser environment. Certificate verification
+remains enabled.
+
 For the complete controlled-response lifecycle inventory, omit `--origin`.
 The runner builds the existing session-app fixture, binds it only to loopback,
 starts its own ordinary Quick Tunnel and stops both owned processes afterward.

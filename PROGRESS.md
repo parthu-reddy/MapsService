@@ -1,3 +1,11 @@
+## Maps PR #2 revalidation — 11 November 2026
+
+P11-T007 and P06-T027 through P06-T029 passed on the final Maps product build
+with real local Java sign-in and pinned Chromium. The P11-T007 product
+predicate regression failed the named assertion before the restored build
+passed. Revalidation adds zero procedure credits. See the [review evidence
+and decision](execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/DECISIONS.md).
+
 ## P11-T007 boundary ambiguity delivered — 11 November 2026
 
 Closed **P11-T007** in its original owned synthetic local scope through real
