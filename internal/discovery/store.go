@@ -56,6 +56,7 @@ type Store struct {
 	release, index string
 	aead           cipher.AEAD
 	now            func() time.Time
+	pinned         *Binding
 }
 
 func New(pool *pgxpool.Pool, release, index string, key []byte) (*Store, error) {
@@ -148,6 +149,15 @@ func (s *Store) read(parent context.Context, fn func(context.Context, pgx.Tx, Re
 	}
 	if r.Index != s.index {
 		return nil, problem(409, "STALE_SEARCH_CONTEXT")
+	}
+	if s.pinned != nil {
+		binding, err := bindingTx(ctx, tx, r)
+		if err != nil {
+			return nil, err
+		}
+		if binding.SHA256 != s.pinned.SHA256 || binding.Rows != s.pinned.Rows {
+			return nil, problem(409, "STALE_SEARCH_CONTEXT")
+		}
 	}
 	v, e := fn(ctx, tx, r)
 	if e != nil {

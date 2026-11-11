@@ -1,4 +1,6 @@
-import {usePrivateScope,type PrivateClearReason} from '../Session';
+import {ResourceExport} from './ResourceExport';
+import {usePrivateScope} from '../Session';
+import type {PrivateClearReason} from '../session-controller';
 import {useEffect,useRef,useState} from 'react';
 import {readPrivateReference,rememberPrivateReference} from '../map/view-state';
 import {useMetadata} from '../metadata/useMetadata';
@@ -106,7 +108,7 @@ export function useSavedAreas({open,version,getDraft,getRepair,loadDraft,map,loc
     if(!pendingOwner.current)throw Error('Sign in required to save an area.');pending.current=operation;
    }
    if(!operation)throw Error('No pending save.');
-   const value=await savedSnapshot(await areaRequest(operation.path,work.signal,operation));if(token!==epoch.current)return;window.dispatchEvent(new Event('maps-private-areas-changed'));
+   const value=await savedSnapshot(await areaRequest(operation.path,work.signal,operation,sessionController.mutationProof()));if(token!==epoch.current)return;window.dispatchEvent(new Event('maps-private-areas-changed'));
    if(value.committed_revision===undefined||value.operation_key!==operation.key||operation.etag&&(value.id!==operation.path.split('/')[1]||value.committed_revision!==Number(operation.etag.split(':').at(-1)!.slice(0,-1))+1))throw Error('Missing save acknowledgement.');
    pending.current=null;pendingOwner.current=null;listing.current=null;setPage({items:[]});setSearchNext(undefined);setUncertain(false);display(value);setCompare(null);
    if((operation.method==='PUT'||operation.path===''||operation.repairMatch!==undefined)&&operation.version===latest.current.version&&!latest.current.locked)latest.current.loadDraft(value);
@@ -135,5 +137,6 @@ export function useSavedAreas({open,version,getDraft,getRepair,loadDraft,map,loc
   <p role="status" aria-label="Persistence status">{message}</p>{current&&<p aria-label="Saved area revision">{current.id} · revision {current.revision} · {current.lifecycle} · {current.document.name}</p>}
   {compare&&<div aria-label="Latest area comparison"><p>Committed revision {compare.revision}. Draft remains unchanged until you load it.</p><pre>{compare.document_json}</pre></div>}
  {current?.repair&&<p aria-label="Saved repair provenance">{current.repair.reason} Revision {current.repair.revision}.</p>}
+ {current?.lifecycle==='active'&&<ResourceExport id={current.id} revision={current.revision}/>}
  {metadataControls}</section>};
 }

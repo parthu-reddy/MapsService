@@ -1,0 +1,34 @@
+{
+  "status": "passed",
+  "cases": [
+    {
+      "defect": "cross-actor shared overlay cache",
+      "status": "named_semantic_red",
+      "assertion": "P06-T027: ungranted B sees no A private canary",
+      "browser": "evidence/integration/java-identity/browser/20261107T053812.779427Z"
+    },
+    {
+      "defect": "stale committed private revision",
+      "status": "named_semantic_red",
+      "assertion": "P06-T028: committed overlay revision refreshes in the live UI",
+      "browser": "evidence/integration/java-identity/browser/20261107T053900.563034Z"
+    },
+    {
+      "defect": "missing private reconstruction after style change",
+      "status": "named_semantic_red",
+      "assertion": "P06-T029: style reconstruction restores the current private geometry",
+      "browser": "evidence/integration/java-identity/browser/20261107T054032.396630Z"
+    }
+  ],
+  "restored_browser": "evidence/integration/java-identity/browser/20261107T055015.762119Z",
+  "restored_diagnostics": {
+    "page_errors": 0,
+    "console_errors": 0
+  },
+  "source_restored": true,
+  "restored_fixture_cleanup": true,
+  "previous_signin_429": "restored-signin-admission.json",
+  "previous_timeout": "evidence/integration/java-identity/browser/20261107T054706.409108Z/report.json",
+  "test_budget_seconds": 180,
+  "production_timeouts_changed": false
+}

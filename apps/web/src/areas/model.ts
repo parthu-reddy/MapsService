@@ -1,3 +1,4 @@
+import {mapsIdentity} from '../auth-lifecycle';
 import type {Polygon,MultiPolygon} from 'geojson';
 import {boundedResponse} from './response';
 export type AreaInput={name:string;address?:Record<string,string|null>|null;category?:string|null;attributes:Record<string,unknown>;geometry:Polygon|MultiPolygon};
@@ -16,11 +17,14 @@ export function checkResult(kind:'import'|'validate'|'repair',result:any):Result
  if(kind==='repair'&&(!/^[a-f0-9]{64}$/.test(result.preview_sha256)||!/^[a-f0-9]{64}$/.test(result.input_sha256)||typeof result.reason!=='string'||!result.reason))throw Error('Invalid repair response. Draft retained.');
  return result;
 }
-export async function editorRequest(kind:'import'|'validate'|'repair',body:string,signal:AbortSignal):Promise<Result>{
- const response=await fetch(new URL(`api/v1/area-editor/${kind}`,new URL(import.meta.env.BASE_URL,location.origin)),{method:'POST',credentials:'omit',cache:'no-store',headers:{'Content-Type':'application/json'},body,signal});
+export async function editorRequest(kind:'import'|'validate'|'repair',body:string,signal:AbortSignal,csrf?:string):Promise<Result>{
+ if(mapsIdentity&&(!csrf||csrf.length!==43))throw Error('Sign in to use the area editor.');
+ const headers:Record<string,string>={'Content-Type':'application/json'};
+ if(mapsIdentity&&csrf)headers['X-CSRF-Token']=csrf;
+ const response=await fetch(new URL(`api/v1/area-editor/${kind}`,new URL(import.meta.env.BASE_URL,location.origin)),{method:'POST',credentials:mapsIdentity?'same-origin':'omit',cache:'no-store',headers,body,signal});
  const text=await boundedResponse(response,signal,IMPORT_BYTES);
  let result;try{result=JSON.parse(text);}catch{throw Error('Area validation is unavailable. Your draft is retained.');}
- if(!response.ok)throw Error([result.code,result.reason,result.location?.join(', ')].filter(Boolean).join(' · ')||'Area validation is unavailable. Your draft is retained.');
+ if(!response.ok)throw Error([result.code??result.error?.code,result.reason,result.location?.join(', ')].filter(Boolean).join(' · ')||'Area validation is unavailable. Your draft is retained.');
  return checkResult(kind,result);
 }
 export function metadataJSON(name:string,fields:string){const members=fields.slice(1,-1);return '{"name":'+JSON.stringify(name)+(members?','+members:'')+'}';}

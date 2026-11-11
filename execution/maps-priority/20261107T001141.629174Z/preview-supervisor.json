@@ -1,0 +1,45 @@
+{
+  "status": "stopped_after_owned_cycles",
+  "scope": "Original P06-T027/T028/T029 actual local fixture execution",
+  "email_gate": false,
+  "certificate_exception": false,
+  "runs": [
+    {
+      "browser": "evidence/integration/java-identity/browser/20261107T052929.307095Z",
+      "exit_code": 1
+    },
+    {
+      "browser": "evidence/integration/java-identity/browser/20261107T053245.885302Z",
+      "exit_code": 0
+    },
+    {
+      "browser": "evidence/integration/java-identity/browser/20261107T053448.613235Z",
+      "exit_code": 0
+    },
+    {
+      "browser": "evidence/integration/java-identity/browser/20261107T053812.779427Z",
+      "exit_code": 1
+    },
+    {
+      "browser": "evidence/integration/java-identity/browser/20261107T053900.563034Z",
+      "exit_code": 1
+    },
+    {
+      "browser": "evidence/integration/java-identity/browser/20261107T054032.396630Z",
+      "exit_code": 1
+    },
+    {
+      "browser": "evidence/integration/java-identity/browser/20261107T054232.561577Z",
+      "exit_code": 1
+    },
+    {
+      "browser": "evidence/integration/java-identity/browser/20261107T054706.409108Z",
+      "exit_code": 1
+    },
+    {
+      "browser": "evidence/integration/java-identity/browser/20261107T055015.762119Z",
+      "exit_code": 0
+    }
+  ],
+  "preview_processes_stopped": true
+}

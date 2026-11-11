@@ -20,6 +20,8 @@ export function numberIn(raw:string,min:number,max:number):number {
   const n=Number(raw);if(!Number.isFinite(n)||n<min||n>max)throw Error(`Enter a number from ${min} to ${max}.`);return n;
 }
 export function coordinate(lon:string,lat:string):[number,number]{return [numberIn(lon,-180,180),numberIn(lat,-90,90)];}
+// Remove sub-micrometre projection noise without moving a rendered boundary to one side.
+export function mapPoint(lon:number,lat:number):[number,number]{return coordinate(lon.toFixed(12),lat.toFixed(12));}
 export function validateFilters(value:Filters):Filters {
   if(!value||Object.keys(value).sort().join(',')!=='highways,pois,roads'||typeof value.roads!=='boolean'||typeof value.pois!=='boolean'||!Array.isArray(value.highways)||value.highways.length>HIGHWAYS.length||value.highways.some(x=>!HIGHWAYS.includes(x as typeof HIGHWAYS[number]))||new Set(value.highways).size!==value.highways.length)throw Error('Unsupported public map filter.');
   return {roads:value.roads,pois:value.pois,highways:HIGHWAYS.filter(x=>value.highways.includes(x))};

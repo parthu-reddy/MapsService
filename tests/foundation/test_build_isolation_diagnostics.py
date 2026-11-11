@@ -7,6 +7,7 @@ import secrets
 import tempfile
 from types import SimpleNamespace
 import unittest
+from recorded_fixtures import document
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -32,7 +33,7 @@ class BuildIsolationDiagnostics(unittest.TestCase):
     def test_builder_placement_matches_pinned_policy_and_refuses_serving_core(self):
         # Execute the actual command builder and post-inspection guards. No
         # containers are launched and no candidate work is substituted.
-        policy = json.loads((ROOT/'evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/policy.json').read_text())
+        policy = document('rated-build-policy.json')
         candidate_cpu = policy['cpu_placement']['candidate']
         self.assertEqual(candidate_cpu, '5')
         scope = dict(secrets=secrets, owned=[], rated=True, label='owned-label', stamp='owned-run',

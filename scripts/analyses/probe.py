@@ -17,7 +17,7 @@ def main():
  run.mkdir(parents=True);runtime.mkdir(parents=True);results=run/'results';results.mkdir();private=runtime/'private';private.mkdir(mode=0o700)
  prefix='maps-analyses-'+secrets.token_hex(5);label='mapsservice.analyses.run='+stamp;network=prefix+'-net';owned=[]
  passwords={n:secrets.token_hex(32) for n in ['operator','spatial']}
- go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS='2',GOFLAGS='-mod=readonly -p=2',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
+ go=str(Path(os.environ.get('GOROOT',ROOT/'.tools/go/go1.27.3-darwin-arm64/go'))/'bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS='2',GOFLAGS='-mod=readonly -p=2',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=os.environ.get('GOCACHE',str(ROOT/'.tools/go-cache')))
  native=dict(env,CGO_ENABLED='0',GOOS='linux',GOARCH='arm64')
  image=json.loads((ROOT/'config/technology/P02-candidates.json').read_text())['images']['valhalla']['platforms']['linux/arm64'];dbimage=json.loads((ROOT/'config/toolchain/stack-images.json').read_text())['postgis']
  paths=[Path(__file__),ROOT/'scripts/routingprofiles/fixtures.py',ROOT/'scripts/routingprofiles/probe.py',ROOT/'scripts/analyses/check-schema.mjs',ROOT/'scripts/dev/owned_process.py',ROOT/'contracts/openapi/routing-analysis-candidate-v1.json',ROOT/'contracts/openapi/routing-directions-candidate-v1.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'go.mod',ROOT/'go.sum',ROOT/'apps/web/package.json',ROOT/'apps/web/package-lock.json',ROOT/'tools/source_intake.py',ROOT/'tests/fixtures/osm/config.json',ROOT/'experiments/P02/routing/fixtures/network.osm']
@@ -99,14 +99,9 @@ def main():
   owned.append(('container',name));return ['docker','run','--name',name,'--label',label,'--platform',platform,'--pull','never','--network',net,'--memory',memory,'--memory-swap',memory,'--cpus','1','--pids-limit','256','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--tmpfs','/tmp:rw,size=32m']
  install_cancellation()
  try:
-  closure,_=call('go-input-closure',[go,'list','-tags','integration','-deps','-test','-json','./internal/routing'])
-  decoder=json.JSONDecoder()
-  while closure.strip():
-   item,end=decoder.raw_decode(closure.lstrip());closure=closure.lstrip()[end:];directory=Path(item.get('Dir','/'))
-   if directory.is_relative_to(ROOT) and item.get('Module',{}).get('Main'):
-    for name in item.get('GoFiles',[])+item.get('TestGoFiles',[])+item.get('EmbedFiles',[]):
-     path=directory/name
-     if path.is_file() and path not in paths:paths.append(path);report['inputs_sha256'][str(path.relative_to(ROOT))]=sha(path)
+  # project_inputs above owns source closure discovery. Go1.27 test packages
+  # also list generated cache files, which are build artifacts rather than
+  # project sources. Retain every project variant/embed through the shared helper.
   for source in paths:
    snapshot=run/'sources'/(str(source.relative_to(ROOT))+'.snapshot');snapshot.parent.mkdir(parents=True,exist_ok=True);snapshot.write_bytes(source.read_bytes())
   call('doctor',['make','doctor'],timeout=30)

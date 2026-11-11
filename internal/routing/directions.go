@@ -20,6 +20,7 @@ type DirectionSet struct {
 	CoverageSourceRelease string                   `json:"coverage_source_release_id"`
 	ProfileGate           string                   `json:"profile_gate"`
 	AlternativesSupported bool                     `json:"alternatives_supported"`
+	RoadInspection        []int                    `json:"road_inspection,omitempty"`
 	SaveSelection         string                   `json:"save_selection,omitempty"`
 	ControlPolicy         *ControlContext          `json:"control_policy,omitempty"`
 }
@@ -53,12 +54,20 @@ func DirectionsCandidateHandler(pool *routinggraph.Pool, coverage *Coverage, pro
 	return DirectionsWithSelection(pool, coverage, profiles, nil)
 }
 
+// SelectionPublication identifies a staged set and the alternatives with
+// server-verified native road bindings. It carries no private authority.
+type SelectionPublication struct {
+	Token            string
+	RoadAlternatives []int
+}
+
 // DirectionsWithSelection stages the exact accepted response in an optional
-// trusted in-process store. Public calculations do not acquire private authority.
-func DirectionsWithSelection(pool *routinggraph.Pool, coverage *Coverage, profiles *routinggraph.ProfileGate, publish func(DirectionSet, routinggraph.ProfileOptions) string) http.Handler {
+// trusted store. Public calculations do not acquire private authority.
+func DirectionsWithSelection(pool *routinggraph.Pool, coverage *Coverage, profiles *routinggraph.ProfileGate, publish func(context.Context, DirectionSet, routinggraph.ProfileOptions) SelectionPublication) http.Handler {
 	return directionsConfigured(pool, coverage, profiles, publish, nil)
 }
-func directionsConfigured(pool *routinggraph.Pool, coverage *Coverage, profiles *routinggraph.ProfileGate, publish func(DirectionSet, routinggraph.ProfileOptions) string, compile *ControlCompiler) http.Handler {
+
+func directionsConfigured(pool *routinggraph.Pool, coverage *Coverage, profiles *routinggraph.ProfileGate, publish func(context.Context, DirectionSet, routinggraph.ProfileOptions) SelectionPublication, compile *ControlCompiler) http.Handler {
 	mux := http.NewServeMux()
 	gate := make(chan struct{}, 1)
 	enter := func(w http.ResponseWriter, r *http.Request) bool {
@@ -276,7 +285,11 @@ func directionsConfigured(pool *routinggraph.Pool, coverage *Coverage, profiles 
 		sum := sha256.Sum256(raw)
 		out.ID = "sha256:" + hex.EncodeToString(sum[:])
 		if publish != nil {
-			out.SaveSelection = publish(out, options)
+			published := publish(r.Context(), out, options)
+			out.SaveSelection = published.Token
+			if published.Token != "" {
+				out.RoadInspection = published.RoadAlternatives
+			}
 		}
 		httpapi.JSON(w, 200, out)
 	})

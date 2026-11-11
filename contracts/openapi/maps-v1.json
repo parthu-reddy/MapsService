@@ -918,13 +918,14 @@
               }
             }
           }
-        }
+        },
+        "description": " Historical OIDC fixture adapter only; Maps production uses /api/v1/maps-session/."
       }
     },
     "/api/v1/auth/login": {
       "post": {
         "operationId": "beginBrowserLogin",
-        "description": "Same-origin empty POST. One-use server-held S256/nonce transaction; no caller redirect or role values.",
+        "description": "Same-origin empty POST. One-use server-held S256/nonce transaction; no caller redirect or role values. Historical OIDC fixture adapter only; Maps production uses /api/v1/maps-session/.",
         "responses": {
           "303": {
             "description": "Redirect to configured provider; Secure HttpOnly pending cookie",
@@ -972,7 +973,7 @@
     "/api/v1/auth/callback": {
       "get": {
         "operationId": "completeBrowserLogin",
-        "description": "Registered transient protocol callback. State, PKCE, nonce, issuer/subject and current session binding verified before rotation.",
+        "description": "Registered transient protocol callback. State, PKCE, nonce, issuer/subject and current session binding verified before rotation. Historical OIDC fixture adapter only; Maps production uses /api/v1/maps-session/.",
         "parameters": [
           {
             "in": "query",
@@ -1074,7 +1075,7 @@
     "/api/v1/auth/logout": {
       "post": {
         "operationId": "endBrowserSession",
-        "description": "Same-origin empty POST with session-bound X-CSRF-Token. Invalidates server session.",
+        "description": "Same-origin empty POST with session-bound X-CSRF-Token. Invalidates server session. Historical OIDC fixture adapter only; Maps production uses /api/v1/maps-session/.",
         "parameters": [
           {
             "in": "header",
@@ -2023,6 +2024,348 @@
         },
         "x-reject-unknown-query-parameters": true
       }
+    },
+    "/api/v1/maps-session/session": {
+      "get": {
+        "operationId": "mapsBrowserSession",
+        "summary": "Maps browser session",
+        "description": "Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). Passive session/status never extend idle time.",
+        "responses": {
+          "200": {
+            "description": "Completed operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrowserSession"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request"
+          },
+          "401": {
+            "description": "Session inactive"
+          },
+          "403": {
+            "description": "Origin or CSRF refused"
+          },
+          "429": {
+            "description": "Admission exhausted"
+          },
+          "503": {
+            "description": "Current authority unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/maps-session/logout-status": {
+      "get": {
+        "operationId": "mapsBrowserLogoutStatus",
+        "summary": "Maps browser logout-status",
+        "description": "Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). Passive session/status never extend idle time.",
+        "responses": {
+          "200": {
+            "description": "Completed operation"
+          },
+          "400": {
+            "description": "Malformed request"
+          },
+          "401": {
+            "description": "Session inactive"
+          },
+          "403": {
+            "description": "Origin or CSRF refused"
+          },
+          "429": {
+            "description": "Admission exhausted"
+          },
+          "503": {
+            "description": "Current authority unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/maps-session/otp": {
+      "post": {
+        "operationId": "mapsBrowserOtp",
+        "summary": "Maps browser otp",
+        "description": "Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). Passive session/status never extend idle time.",
+        "responses": {
+          "200": {
+            "description": "Completed operation"
+          },
+          "400": {
+            "description": "Malformed request"
+          },
+          "401": {
+            "description": "Session inactive"
+          },
+          "403": {
+            "description": "Origin or CSRF refused"
+          },
+          "429": {
+            "description": "Admission exhausted"
+          },
+          "503": {
+            "description": "Current authority unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{43}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "phone_number"
+                ],
+                "properties": {
+                  "phone_number": {
+                    "type": "string",
+                    "pattern": "^[0-9]{10}$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/maps-session/login": {
+      "post": {
+        "operationId": "mapsBrowserLogin",
+        "summary": "Maps browser login",
+        "description": "Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). Passive session/status never extend idle time.",
+        "responses": {
+          "200": {
+            "description": "Completed operation"
+          },
+          "400": {
+            "description": "Malformed request"
+          },
+          "401": {
+            "description": "Session inactive"
+          },
+          "403": {
+            "description": "Origin or CSRF refused"
+          },
+          "429": {
+            "description": "Admission exhausted"
+          },
+          "503": {
+            "description": "Current authority unavailable"
+          },
+          "409": {
+            "description": "Verified account session limit; bounded choices for explicit replacement"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{43}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "phone_number",
+                  "otp"
+                ],
+                "properties": {
+                  "phone_number": {
+                    "type": "string",
+                    "pattern": "^[0-9]{10}$"
+                  },
+                  "otp": {
+                    "type": "string",
+                    "pattern": "^[0-9]{6}$"
+                  },
+                  "device_info": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "os": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "browser": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "replace_session_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/maps-session/logout": {
+      "post": {
+        "operationId": "mapsBrowserLogout",
+        "summary": "Maps browser logout",
+        "description": "Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). Passive session/status never extend idle time.",
+        "responses": {
+          "200": {
+            "description": "Completed operation"
+          },
+          "400": {
+            "description": "Malformed request"
+          },
+          "401": {
+            "description": "Session inactive"
+          },
+          "403": {
+            "description": "Origin or CSRF refused"
+          },
+          "429": {
+            "description": "Admission exhausted"
+          },
+          "503": {
+            "description": "Current authority unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{43}$"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/maps-session/logout-proof": {
+      "post": {
+        "operationId": "mapsBrowserLogoutProof",
+        "summary": "Maps browser logout-proof",
+        "description": "Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). Passive session/status never extend idle time.",
+        "responses": {
+          "200": {
+            "description": "Completed operation"
+          },
+          "400": {
+            "description": "Malformed request"
+          },
+          "401": {
+            "description": "Session inactive"
+          },
+          "403": {
+            "description": "Origin or CSRF refused"
+          },
+          "429": {
+            "description": "Admission exhausted"
+          },
+          "503": {
+            "description": "Current authority unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/maps-session/activity": {
+      "post": {
+        "operationId": "mapsBrowserActivity",
+        "summary": "Maps browser activity",
+        "description": "Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). Passive session/status never extend idle time.",
+        "responses": {
+          "200": {
+            "description": "Completed operation"
+          },
+          "400": {
+            "description": "Malformed request"
+          },
+          "401": {
+            "description": "Session inactive"
+          },
+          "403": {
+            "description": "Origin or CSRF refused"
+          },
+          "429": {
+            "description": "Admission exhausted"
+          },
+          "503": {
+            "description": "Current authority unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{43}$"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/maps-session/refresh": {
+      "post": {
+        "operationId": "mapsBrowserRefresh",
+        "summary": "Maps browser refresh",
+        "description": "Same-origin opaque relay. Java credentials are never returned to the browser. Requires the Maps mTLS gateway; mutations require exact Origin and X-CSRF-Token (logout-proof uses Origin only). Passive session/status never extend idle time.",
+        "responses": {
+          "200": {
+            "description": "Completed operation"
+          },
+          "400": {
+            "description": "Malformed request"
+          },
+          "401": {
+            "description": "Session inactive"
+          },
+          "403": {
+            "description": "Origin or CSRF refused"
+          },
+          "429": {
+            "description": "Admission exhausted"
+          },
+          "503": {
+            "description": "Current authority unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{43}$"
+            }
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -2272,6 +2615,11 @@
             "type": "string",
             "minLength": 43,
             "maxLength": 43
+          },
+          "authority": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048
           }
         }
       },

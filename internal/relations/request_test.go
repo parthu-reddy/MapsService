@@ -139,3 +139,23 @@ func TestCursorIntegrity(t *testing.T) {
 		wantIssue(t, e, 400, "INVALID_CURSOR")
 	}
 }
+
+func TestPrivateSelectionIsDistinctBoundedAndCurrentOnly(t *testing.T){
+ ref:=AreaReference{"00000000-0000-4000-8000-000000000001",1}
+ other:=AreaReference{"00000000-0000-4000-8000-000000000002",2}
+ q:=Request{CRS:"EPSG:4326",Private:&PrivateSelection{ref,[]AreaReference{other}},Limit:1}
+ if err:=q.validate();err!=nil{t.Fatal("Valid private references refused",err)}
+ var a *Analyzer
+ _,err:=a.Analyze(context.Background(),Actor{"legacy",true},q);wantIssue(t,err,404,"SOURCE_UNAVAILABLE")
+ for _,bad:=range []Request{
+  {CRS:q.CRS,Private:q.Private,Target:request().Target,Limit:1},
+  {CRS:q.CRS,Private:&PrivateSelection{ref,[]AreaReference{ref}},Limit:1},
+  {CRS:q.CRS,Private:&PrivateSelection{ref,[]AreaReference{{other.ID,0}}},Limit:1},
+  {CRS:q.CRS,Private:q.Private,Candidates:request().Candidates,Limit:1},
+ }{if bad.validate()==nil{t.Fatal("Mixed or invalid private selection accepted")}}
+ for _,n:=range []int{0,48,49}{
+  q.Private=&PrivateSelection{Target:ref}
+  for i:=0;i<n;i++{q.Private.Candidates=append(q.Private.Candidates,AreaReference{fmt.Sprintf("10000000-0000-4000-8000-%012d",i),1})}
+  err=q.validate();if n==48&&err!=nil{t.Fatal(err)};if n!=48{wantIssue(t,err,422,"TOO_COMPLEX")}
+ }
+}

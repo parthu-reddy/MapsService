@@ -1,0 +1,75 @@
+import fs from 'node:fs';
+import http from 'node:http';
+import https from 'node:https';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const root=path.dirname(fileURLToPath(import.meta.url));
+const ca=fs.readFileSync(path.join(root,'..','caddy-root.pem'));
+const bound=path.join(root,'active-origin');
+const worker='/assets/maplibre-gl-worker.mjs?v=6.15.0';
+const staticPath=/^\/(?:assets\/(?:[A-Za-z0-9_-]+\.(?:css|js)|maplibre-gl-(?:shared|worker)\.mjs))?$/;
+const snapshot=/^\/(?:assets|public)\/[0-9a-f]{64}\/[A-Za-z0-9_.,@% /-]+$/;
+const privateAPI=/^\/api\/v1\/(?:maps-session|areas|area-editor|metadata|inspection|saved-routes|roads|road-metadata)(?:\/[a-zA-Z0-9_/-]*)?$/;
+const publicAPI=/^\/api\/v1\/(?:capabilities|routes\/(?:capabilities|directions))$/;
+const cookieName=/^__Host-maps-(?:(?:login|logout|signout)-)?[a-f0-9]{8}$/;
+const requestHeaders=['x-user-id','x-user-roles','accept','accept-encoding','range','if-range','if-none-match','content-type','origin',
+ 'x-csrf-token','idempotency-key','if-match','if-repair-match','x-change-reason'];
+const responseHeaders=['content-type','content-length','content-encoding','content-range','accept-ranges','etag','vary','x-request-id','retry-after'];
+function deny(res,code){
+ if(res.headersSent){res.destroy();return;}
+ res.writeHead(code,{'Cache-Control':'no-store','Content-Type':'text/plain; charset=utf-8'});
+ res.end(code===503?'Local Maps preview is being prepared.':'Unavailable preview path.');
+}
+const handler=async(req,res)=>{
+ if(!fs.existsSync(bound))return deny(res,503);
+ const origin=fs.readFileSync(bound,'utf8').trim();
+ const host=new URL(origin).host;
+ if(req.headers.host!==host || typeof req.url!=='string' || !req.url.startsWith('/') || req.url.includes('#'))return deny(res,404);
+ const parsed=new URL(req.url,origin);
+ if(parsed.origin!==origin || parsed.pathname.includes('//'))return deny(res,404);
+ const isWorker=req.url===worker||req.url==='/owned-overlay-client/assets/maplibre-gl-worker.mjs?v=6.15.0';
+ const method=req.method;
+ const read=method==='GET'||method==='HEAD';
+ const api=privateAPI.test(parsed.pathname)||publicAPI.test(parsed.pathname)||/^\/api\/v1\/(?:search\/resources|resources(?:\/[a-f0-9-]{36}(?:\/tiles\/[0-9]+\/[0-9]+\/[0-9]+\.mvt)?)?)$/.test(parsed.pathname)||/^\/api\/v1\/countries\/IN\/postal-codes\/(?:[0-9]{6}(?:\/(?:geometry|neighbors))?|at-point)$/.test(parsed.pathname)||/^\/api\/v1\/(?:resources\/[a-f0-9-]{36}\/export-jobs|resource-jobs\/[a-f0-9-]{36}(?:\/(?:execute|download))?)$/.test(parsed.pathname)||/^\/api\/v1\/spatial\/relations$/.test(parsed.pathname)||/^\/api\/v1\/(?:search|reverse|pois|features\/osm:(?:node|way|relation):[1-9][0-9]{0,18})$/.test(parsed.pathname)||/^\/api\/v1\/routes\/(?:analyses\/capabilities|matrix|optimise|isochrones|match|elevation)$/.test(parsed.pathname);
+ const asset=staticPath.test(parsed.pathname)||snapshot.test(parsed.pathname)|| /^\/terrain\/(?:capabilities\.json|[a-f0-9]{64}\/(?:dem|hillshade)\/1[2-4]\/[0-9]+\/[0-9]+\.png)$/.test(parsed.pathname) || /^\/owned-overlay-client\/(?:index\.html|config\.json|assets\/[A-Za-z0-9_.-]+\.(?:js|css|mjs))$/.test(parsed.pathname);
+ if(!api && (!read || (!asset && !isWorker) || parsed.search && !isWorker))return deny(res,404);
+ if(api && !['GET','POST','PUT'].includes(method))return deny(res,404);
+ if(api && !read && req.headers.origin!==origin)return deny(res,403);
+ const chunks=[];
+ let bytes=0;
+ if(!read){
+  for await (const chunk of req){
+   bytes+=chunk.length;
+   if(bytes>10_000_000)return deny(res,413);
+   chunks.push(chunk);
+  }
+ }
+ if(method==='POST' && /^\/api\/v1\/maps-session\/(?:otp|login)$/.test(parsed.pathname)){let input;try{input=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{return deny(res,403);}if(typeof input?.phone_number!=='string'||!/^9000[0-9]{6}$/.test(input.phone_number))return deny(res,403); }
+ const headers={Host:'localhost:8443'};
+ for(const name of requestHeaders)if(req.headers[name])headers[name]=req.headers[name];
+ if(api&&req.headers.cookie){
+  const cookies=req.headers.cookie.split(';').map(v=>v.trim()).filter(v=>cookieName.test(v.split('=',1)[0]));
+  if(cookies.length)headers.Cookie=cookies.join('; ');
+ }
+ if(!read)headers['Content-Length']=bytes;
+ const upstream=https.request({hostname:'localhost',port:8443,method,path:req.url,headers,ca,timeout:({'matrix':22000,'optimise':22000,'isochrones':12000,'match':10000,'elevation':3000}[parsed.pathname.startsWith('/api/v1/routes/')?parsed.pathname.split('/').pop():'']||9000)},response=>{
+  if(response.statusCode>=300&&response.statusCode<400&&response.statusCode!==304){response.resume();return deny(res,502);}
+  const out={'X-Content-Type-Options':'nosniff'}; if(response.headers['cache-control'])out['Cache-Control']=response.headers['cache-control'];
+  for(const name of responseHeaders)if(response.headers[name])out[name]=response.headers[name];
+  if(api&&response.headers['set-cookie']){
+   const cookies=response.headers['set-cookie'].filter(value=>cookieName.test(value.split('=',1)[0]));
+   if(cookies.length)out['Set-Cookie']=cookies;
+  }
+  res.writeHead(response.statusCode,out);
+  response.on('error',()=>res.destroy());
+  response.pipe(res);
+ });
+ upstream.on('error',()=>deny(res,502));
+ upstream.on('timeout',()=>upstream.destroy());
+ res.on('close',()=>upstream.destroy());
+ upstream.end(read?undefined:Buffer.concat(chunks));
+};
+const server=http.createServer({requestTimeout:12000,headersTimeout:5000,maxHeaderSize:16384},(req,res)=>handler(req,res).catch(()=>deny(res,502)));
+server.maxConnections=32;
+server.listen(0,'127.0.0.1',()=>fs.writeFileSync(path.join(root,'port'),String(server.address().port),{mode:0o600}));

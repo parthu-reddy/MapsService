@@ -1,0 +1,16 @@
+diff --git a/.github/workflows/foundation.yml b/.github/workflows/foundation.yml
+index 0dcb82d7..917291e7 100644
+--- a/.github/workflows/foundation.yml
++++ b/.github/workflows/foundation.yml
+@@ -28,3 +28,11 @@ jobs:
+         env:
+           GOTOOLCHAIN: local
+           GOTELEMETRY: 'off'
++      - name: Retain safe named CI outcomes
++        if: always()
++        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
++        with:
++          name: foundation-safe-summary-${{ github.run_id }}-${{ github.run_attempt }}
++          path: evidence/P03/ci-runs/*/public-summary.json
++          if-no-files-found: warn
++          retention-days: 14

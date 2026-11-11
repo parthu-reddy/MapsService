@@ -1,10 +1,20 @@
 package edge
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 )
+
+func TestPublicOnlyEdgeReportsUnavailableIdentityWithoutDependencies(t *testing.T) {
+	w := httptest.NewRecorder()
+	Handler().ServeHTTP(w, httptest.NewRequest("GET", "/api/v1/maps-session/session", nil))
+	var value struct{ Available, Authenticated, MFA bool }
+	if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &value) != nil || value.Available || value.Authenticated || value.MFA || w.Header().Get("Cache-Control") != "no-store" {
+		t.Fatal("public-only identity projection")
+	}
+}
 
 func TestResourcesRequireExplicitTrustedComposition(t *testing.T) {
 	paths := []string{"/api/v1/resources", "/api/v1/resources/05030000-0000-4000-8000-000000000002/export", "/api/v1/search/resources", "/api/v1/resource-jobs/05030000-0000-4000-8000-000000000002", "/api/v1/machine/resource-jobs/05030000-0000-4000-8000-000000000002/execute"}

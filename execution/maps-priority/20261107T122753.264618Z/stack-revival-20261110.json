@@ -1,0 +1,15 @@
+{
+ "record": "stack-revival-after-clone-move",
+ "at": "20261110T165726.651587Z",
+ "reason": "Clone moved /private/tmp/maps-integration-review-20261105 -> /Users/parthureddy/Documents/MapsDependenciesClones on 2026-11-10; containers bind-mount dead tmp paths (OCI mount 127); Docker daemon was stopped; trycloudflare origin from 2026-11-07 is dead.",
+ "decisions": [
+  "No `down`/`up`: down wipes prepared fixtures (public-maps snapshot, routing graph, postal/discovery inputs); up regenerates secrets and would break existing DB volumes.",
+  "Java images reused exactly as validated on 2026-11-07 (identity sha256:95cda0aa, apigateway latest-apigateway:procedure-overlay-cache); IdentityService tip cc6cd58 is an interrupted non-compiling rename owned by the Java agent, so no Java rebuild.",
+  "Maps Go image rebuilt from current tree 6d0d5fb (edge/areas at-point, routing, terrain code changed Nov 7; phase13-terrain image predates it); new tag maps-local-identity-maps:p11-t007-review, phase13-terrain tag left untouched.",
+  "Web app rebuilt from current apps/web with fresh tunnel origin (VITE_PUBLIC_MAP_RELEASE and terrain capabilities), replicating scripts/dev/local_identity_stack.py web().",
+  "Fresh cloudflared quick tunnel to the proxy HTTP bind 127.0.0.1:54320; origin rewritten in java-adapter.json, public-maps/public.json, map-assets/assets.json, compose.env.",
+  "Authorization reuse: execution/maps-priority/20261107T122753.264618Z/preview-authorization-reuse.json (synthetic users + authored geometry through temporary trycloudflare only)."
+ ],
+ "expected_runtime": "~2-4 min rebuild/provision + 60-150 s browser cycle",
+ "scope": "P11-T007 only; chromium-desktop; no other originals"
+}

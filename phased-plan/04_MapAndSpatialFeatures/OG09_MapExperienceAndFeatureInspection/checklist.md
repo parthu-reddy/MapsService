@@ -22,7 +22,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 
 ## Primary scenario execution
 
-- [x] `P06-T018` — Filter changes agree with decoded allowed feature sets; execute all variants.
+- [ ] `P06-T018` — Filter changes agree with decoded allowed feature sets; execute all variants.
 - [x] `P06-T019` — Malformed filter and injection values never become SQL; execute all variants.
 - [x] `P06-T021` — Feature inspector distinguishes types releases and missing attributes; execute all variants.
 - [x] `P06-T022` — Map controls preserve intended view across supported range; execute all variants.

@@ -1,0 +1,10 @@
+{
+  "scope": "Authored synthetic private-overlay procedure fixture; no real-data or production admission.",
+  "public_feature_ids": {"roads": ["osm:way:1"], "pois": ["osm:node:2"]},
+  "private_id_oracle": "The real create receipt assigns the UUID; compare that identity independently with the canonical saved view, authenticated GeoJSON and rendered independent consumer. Do not infer ownership from a label or query.",
+  "area_name": "Owned procedure overlay A",
+  "geometry": {"type": "Polygon", "coordinates": [[[77.6,12.974],[77.606,12.974],[77.606,12.98],[77.6,12.98],[77.6,12.974]]]},
+  "edited_first_longitude": 77.59999,
+  "postal_pin": "123456",
+  "private_xyz": "0/0/0"
+}

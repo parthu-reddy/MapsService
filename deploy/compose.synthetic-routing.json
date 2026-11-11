@@ -1,0 +1,38 @@
+{
+  "services": {
+    "routing": {
+      "image": "${MAPS_SYNTHETIC_ROUTING_IMAGE:?pinned synthetic routing image required}",
+      "entrypoint": [
+        "/maps-graph",
+        "serve",
+        "--root",
+        "/data",
+        "--listen",
+        "0.0.0.0:8782",
+        "--directions-config-root",
+        "/run/maps/routing"
+      ],
+      "mem_limit": "512m",
+      "cpus": 1,
+      "tmpfs": ["/tmp:rw,noexec,nosuid,size=32m"],
+      "volumes": [
+        "${MAPS_SYNTHETIC_ROUTING_GRAPH:?sealed loopback-only graph required}:/data:ro",
+        "routing_inputs:/run/maps/routing:ro"
+      ],
+      "depends_on": {
+        "database": {
+          "condition": "service_healthy"
+        }
+      },
+      "healthcheck": {
+        "start_period": "90s"
+      }
+    }
+  },
+  "volumes": {
+    "routing_inputs": {
+      "external": true,
+      "name": "${MAPS_SYNTHETIC_ROUTING_INPUTS:?preprovisioned routing input volume required}"
+    }
+  }
+}

@@ -36,13 +36,19 @@ func HandlerWithResources(auth, resources http.Handler) http.Handler {
 	}
 	if auth != nil {
 		mux.Handle("/api/v1/auth/", auth)
+		if _, ok := auth.(*identity.JavaAdapter); ok {
+			mux.Handle("/api/v1/maps-session/", auth)
+		}
 	} else {
-		mux.HandleFunc("/api/v1/auth/session", func(w http.ResponseWriter, r *http.Request) {
+		unavailable := func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Cache-Control", "no-store")
 			if !httpapi.Method(w, r, "GET") || httpapi.RejectQuery(w, r) {
 				return
 			}
 			httpapi.JSON(w, 200, identity.SessionView{})
-		})
+		}
+		mux.HandleFunc("/api/v1/auth/session", unavailable)
+		mux.HandleFunc("/api/v1/maps-session/session", unavailable)
 	}
 	mux.HandleFunc("/api/v1/capabilities", func(w http.ResponseWriter, r *http.Request) {
 		httpapi.Observe(r, httpapi.CapabilitiesOperation)

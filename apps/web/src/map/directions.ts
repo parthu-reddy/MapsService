@@ -7,7 +7,7 @@ export type RouteCapabilities={scope?:'country_development'|'regional_developmen
 export type RouteRequest={routing_scope?:'country_development';alternatives?:false;locations:Stop[];profile:Mode;graph_release:string;coverage_snapshot:string;profile_gate:string;exclude_ferries:boolean;vehicle?:{height_m:number;width_m:number;length_m:number;weight_kg:number}};
 export type Maneuver={instruction:string;begin_shape_index:number;end_shape_index:number;distance_m:number;duration_s:number};
 export type Direction={id:string;computed_at_utc:string;graph_release:string;profile_release:string;profile:string;eta_model:string;production_admitted:boolean;coverage_validated:boolean;requested_locations:{lon:number;lat:number}[];distance_m:number;duration_s:number;legs:{index:number;coordinates:[number,number][];distance_m:number;duration_s:number;maneuvers:Maneuver[]}[];maneuver_modes:{travel_mode:string;travel_type:string}[][];edge_walks:{edge_id:string;osm_way_id:string;forward:boolean;begin_shape_index:number;end_shape_index:number}[][]};
-export type DirectionSet={id:string;routes:Direction[];coverage_snapshot:string;coverage_source_release_id:string;profile_gate:string;alternatives_supported:boolean;save_selection?:string};
+export type DirectionSet={id:string;routes:Direction[];coverage_snapshot:string;coverage_source_release_id:string;profile_gate:string;alternatives_supported:boolean;save_selection?:string;road_inspection?:number[]};
 const hash=(v:unknown)=>typeof v==='string'&&/^sha256:[a-f0-9]{64}$/.test(v);
 const finite=(v:unknown):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
 const invalid=()=>Error('The route response is inconsistent. Check availability and calculate again.');
@@ -38,6 +38,12 @@ export function checkDirections(s:DirectionSet,q:RouteRequest){try{return checke
 function checkedDirections(s:DirectionSet,q:RouteRequest){
  if(s?.save_selection!==undefined&&!/^[a-f0-9]{64}$/.test(s.save_selection))throw invalid();
  if(!s||!hash(s.id)||s.coverage_snapshot!==q.coverage_snapshot||s.profile_gate!==q.profile_gate||typeof s.coverage_source_release_id!=='string'||!/^\w{8}-\w{4}-4\w{3}-[89ab]\w{3}-\w{12}$/.test(s.coverage_source_release_id)||s.alternatives_supported!==(q.locations.length===2&&q.alternatives!==false)||!Array.isArray(s.routes)||s.routes.length<1||s.routes.length>(q.locations.length===2&&q.alternatives!==false?3:1)||new Set(s.routes.map(r=>r.id)).size!==s.routes.length)throw invalid();
+ if(s.road_inspection!==undefined){
+  const alternatives=s.road_inspection;
+  if(!s.save_selection||!Array.isArray(alternatives)||alternatives.length<1||
+     alternatives.length>s.routes.length||new Set(alternatives).size!==alternatives.length||
+     alternatives.some(index=>!Number.isInteger(index)||index<0||index>=s.routes.length))throw invalid();
+ }
  for(const r of s.routes){
   if(!hash(r.id)||!hash(r.profile_release)||r.graph_release!==q.graph_release||r.profile!==q.profile||r.eta_model!=='static_model'||r.production_admitted!==false||r.coverage_validated!==true||!finite(r.distance_m)||!finite(r.duration_s)||!Array.isArray(r.requested_locations)||r.requested_locations.length!==q.locations.length||r.requested_locations.some((p,i)=>p.lon!==q.locations[i].lon||p.lat!==q.locations[i].lat)||!Array.isArray(r.legs)||r.legs.length!==q.locations.length-1||r.maneuver_modes?.length!==r.legs.length||r.edge_walks?.length!==r.legs.length)throw invalid();
   let vertices=0,metres=0,seconds=0;

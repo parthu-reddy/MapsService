@@ -1,5 +1,16 @@
 # Existing Maps input and decision records
 
+## Maps procedures first — 7 November 2026
+
+The owner directed resuming original Maps procedures as the priority. Defer
+remaining integration items until procedures finish or a specific assertion
+requires one. Reuse current local ordinary-OTP integration; do not assume every
+procedure needs privileged/machine authority, recovery approval or deployment.
+Record exact dependencies. Follow the current priority in
+../implementation-plan/19-MAPS-PREINTEGRATION-COMPLETION.md. Existing source
+decisions and original evidence requirements remain in effect. Continue in the
+isolated review checkout; the separate original Maps checkout stays read-only.
+
 ## Maps completion before identity/gateway integration — 3 November 2026
 
 The user requested finishing all other work while they complete identity/gateway,

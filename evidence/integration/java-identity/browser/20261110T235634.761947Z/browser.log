@@ -1,0 +1,40 @@
+
+Running 1 test using 1 worker
+
+
+
+[1/1] [chromium-desktop] › maps-live/boundaries.spec.ts:88:1 › original P11-T007 retains permitted ambiguity through real coordinate reverse and map-click inputs
+  1) [chromium-desktop] › maps-live/boundaries.spec.ts:88:1 › original P11-T007 retains permitted ambiguity through real coordinate reverse and map-click inputs 
+
+    Error: P11-T007: exact shared boundary retains every permitted custom match
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+        "d91106ad-3c81-8703-9204-825496340ab2",
+    -   "dd2682bd-bf30-8981-9cf4-5d83e4d40af7",
+      ]
+
+      36 |  const response=await context.request.get(origin+boundaryPath);expect(response.status()).toBe(200);
+      37 |  expect(response.headers()['cache-control']).toBe('private, no-store');
+    > 38 |  const body=await response.json();expect(body.items.map((item:{id:string})=>item.id).sort(),'P11-T007: exact shared boundary retains every permitted custom match').toEqual([...expected].sort());
+         |                                                                                                                                                                     ^
+      39 |  expect(body.next_after).toBeUndefined();
+      40 |  for(const item of body.items){expect(item.revision).toBe(1);for(const key of ['name','document','document_json','geometry'])expect(item).not.toHaveProperty(key);}
+      41 |  return body.items.map((item:{id:string})=>item.id);
+        at privateMatches (/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService/tests/e2e/maps-live/boundaries.spec.ts:38:165)
+        at /Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService/tests/e2e/maps-live/boundaries.spec.ts:107:41
+
+    Error Context: ../../evidence/integration/java-identity/browser/20261110T235634.761947Z/artifacts/boundaries-original-P11-T0-d1da1-everse-and-map-click-inputs-chromium-desktop/error-context.md
+
+
+Testing stopped early after 1 maximum allowed failures.
+
+  1 failed
+    [chromium-desktop] › maps-live/boundaries.spec.ts:88:1 › original P11-T007 retains permitted ambiguity through real coordinate reverse and map-click inputs 
+  1 error was not a part of any test, see above for details
+(node:57913) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

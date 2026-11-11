@@ -1,0 +1,19 @@
+{
+  "scope": "Archive exact retained failed-run synthetic fixtures only; no purge or real users",
+  "items": [
+    {
+      "failed_run": "20261107T051937.783589Z",
+      "fixture_id": "57138c6e-997e-82b8-aa40-a09279de750f",
+      "status": "archived",
+      "http_etag_equals_canonical": true,
+      "http_etag_weak": false
+    },
+    {
+      "failed_run": "20261107T052350.255415Z",
+      "fixture_id": "d336a230-d6fa-875f-9cb6-8f926da075c7",
+      "status": "archived",
+      "http_etag_equals_canonical": true,
+      "http_etag_weak": false
+    }
+  ]
+}

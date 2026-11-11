@@ -3,6 +3,7 @@
 from pathlib import Path
 import datetime as dt
 import hashlib
+import shutil
 import json
 import os
 import secrets
@@ -25,7 +26,7 @@ def sha(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
-def main(suite="dispatch", public_canary=False):
+def main(suite="dispatch", public_canary=False, retained_index=None):
     install_cancellation()
     stamp = dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
     run = ROOT/('evidence/P11/policy-runs' if suite=='policy' else 'evidence/P11/dispatch-runs')/stamp
@@ -145,8 +146,18 @@ def main(suite="dispatch", public_canary=False):
         if suite=='policy':
             out,_=call('second-latitude-geodesic',[ROOT/'.tools/topology-oracle/bin/python','-c',"from geographiclib.geodesic import Geodesic;import json;print(json.dumps({'distance_m':Geodesic.WGS84.Inverse(28.6,77.6,28.601,77.601)['s12']}))"])
             (acquired/'second-distance.json').write_text(out)
-        out, _ = call('prepare', [runtime/'index-host', 'prepare', '--root', candidate, '--acquired-root', acquired])
-        report['index_plan'] = json.loads(out)
+        if retained_index is not None:
+            retained_index=Path(retained_index).resolve()
+            if not retained_index.is_dir() or suite!='dispatch':raise ValueError('matching retained dispatch index directory required')
+            verified,_=call('verify-retained-index',[runtime/'index-host','verify','--root',retained_index])
+            manifest=json.loads(verified)
+            if manifest['inputs_sha256']['source.osm']!=h:raise ValueError('retained source mismatch')
+            for name in ['plan.json','manifest.json','index.dump','source.osm','source-manifest.json','osm-config.json','config.json']:
+                shutil.copyfile(retained_index/name,candidate/name)
+            report['retained_index_sha256']={p.name:sha(p) for p in candidate.iterdir() if p.is_file()}
+        else:
+            out, _ = call('prepare', [runtime/'index-host', 'prepare', '--root', candidate, '--acquired-root', acquired])
+            report['index_plan'] = json.loads(out)
         recipe = (ROOT/'scripts/searchindex/native.sh').read_text()
         original = 'exec runuser -u nominatim -- nominatim serve --server 127.0.0.1:8080 --threads 1'
         assert recipe.count(original) == 1, 'review changed native fixture recipe'
@@ -156,13 +167,13 @@ def main(suite="dispatch", public_canary=False):
             args += ['--mount', 'type=bind,src='+str(src)+',dst='+dst+(',readonly' if readonly else '')]
         if suite=='policy':args+=['--env','MAPS_DISCOVERY_POLICY=owned-disposable']
         started = True
-        call('start-engine', args+['--entrypoint','/bin/bash',IMAGE,'/native.sh'])
+        call('start-engine', args+['--entrypoint','/bin/bash',IMAGE,'/native.sh']+(['restore'] if retained_index is not None else []))
         waiter = "import urllib.request,time\nfor i in range(130):\n try:\n  print(urllib.request.urlopen('http://127.0.0.1:8080/status?format=json',timeout=2).read().decode());break\n except OSError:time.sleep(1)\nelse:raise RuntimeError('native index unavailable')"
         call('wait-engine', ['docker','exec',name,'python3','-c',waiter], timeout=150)
         if suite=='policy':
             diagnostic="import json,urllib.request,urllib.parse;cfg=json.load(open('/candidate/config.json'));paths=['/status?format=json'];paths += [path for c in cfg['canaries'] for path in ['/search?format=jsonv2&limit=5&q='+urllib.parse.quote(c['query']),'/reverse?format=jsonv2&lat='+str(c['lat'])+'&lon='+str(c['lon'])]];print(json.dumps({p:json.load(urllib.request.urlopen('http://127.0.0.1:8080'+p,timeout=3)) for p in paths}))"
             call('native-canary-diagnostics',['docker','exec',name,'python3','-c',diagnostic])
-        call('seal-index', ['docker','exec','--user','nominatim',name,'/maps-search-index','seal','--root','/candidate'])
+        if retained_index is None:call('seal-index', ['docker','exec','--user','nominatim',name,'/maps-search-index','seal','--root','/candidate'])
         # Local Unix trust is confined to this network-disabled disposable
         # native fixture. Runtime still uses the actual non-superuser www-data
         # login, with only reviewed maps_spatial grants in a separate maps DB.
@@ -171,7 +182,7 @@ def main(suite="dispatch", public_canary=False):
         call('reload-local-auth', ['docker','exec',name,'pg_ctlcluster','16','main','reload'])
         call('create-app-db', ['docker','exec','--user','nominatim',name,'createdb','maps'])
         out, _ = call('native-integration', ['docker','exec',*(['--env','MAPS_DISCOVERY_PUBLIC_CANARY=owned'] if public_canary else []),'--user','nominatim',name,'/discovery.test','-test.v','-test.run','^TestNativeDiscovery$','-test.timeout','90s'], timeout=100)
-        cases = ['AcquiredProjectionSnapshotContextNoClobber','ExactDispatchPostalStatesAndOutageIndependence','NativeForwardReverseAndOwnedFeatureIntersection','StableTypedDetailsMissingOptionalFields','BoundedCategoryPaginationCursorReleaseIsolation','MetricRadiusIndependentGeodesicAndCoverageFiltering','NativeReadonlyCancellationAndRecovery','HTTPSControlsPrivacyAndUnavailableStates']
+        cases = ['PinnedReadModelRejectsChangedSourceFields','AcquiredProjectionSnapshotContextNoClobber','ExactDispatchPostalStatesAndOutageIndependence','NativeForwardReverseAndOwnedFeatureIntersection','StableTypedDetailsMissingOptionalFields','BoundedCategoryPaginationCursorReleaseIsolation','MetricRadiusIndependentGeodesicAndCoverageFiltering','NativeReadonlyCancellationAndRecovery','HTTPSControlsPrivacyAndUnavailableStates']
         cases.append('BoundedMixedLoadAndCancellationDistributions')
         assert all('--- PASS: TestNativeDiscovery/'+c+' (' in out for c in cases), 'native inventory incomplete'
         if suite=='policy':
@@ -209,7 +220,6 @@ def main(suite="dispatch", public_canary=False):
             report['status']='failed'
             report['errors'].append('inputs changed during run')
         if report['status']=='passed':
-            import shutil
             retained=run/'fixture-inputs';retained.mkdir()
             for source in [*acquired.glob('*.json'),candidate/'manifest.json',candidate/'prepared.json']:
                 if source.is_file() and source.stat().st_size<=2_000_000:
@@ -224,5 +234,5 @@ def main(suite="dispatch", public_canary=False):
 
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--public-canary',action='store_true');args=parser.parse_args()
-    raise SystemExit(main(public_canary=args.public_canary))
+    parser=argparse.ArgumentParser();parser.add_argument('--public-canary',action='store_true');parser.add_argument('--retained-index',type=Path);args=parser.parse_args()
+    raise SystemExit(main(public_canary=args.public_canary,retained_index=args.retained_index))

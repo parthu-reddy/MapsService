@@ -29,5 +29,13 @@
   "protected_cache_control": "private, no-store",
   "response_authorization": "Current actor/resource and grant validation plus buffered projection serialized with revocation, before protected bytes are emitted",
   "history": "Explicit owner/read grant; current public visibility never grants history",
-  "job_result": "Current creator session + export grant + exact current resource epoch"
+  "job_result": "Current creator session + export grant + exact current resource epoch",
+  "java_person_jobs": {
+    "mode": "explicit-current-person-only",
+    "retention_seconds": 900,
+    "stored_expiry_is_authority": false,
+    "execute": "POST /api/v1/resource-jobs/{uuid}/execute; empty body; current Java decision, exact Origin/CSRF, creator issuer/subject and current export grant",
+    "download": "GET /api/v1/resource-jobs/{uuid}/download; current creator and export grant; exact current resource epoch",
+    "machine_execution": "unavailable; current-person handler independently refuses historical machine path"
+  }
 }

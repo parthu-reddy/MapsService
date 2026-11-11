@@ -1,0 +1,333 @@
+{
+  "schema_version": 1,
+  "batch_id": "20261107T001141.629174Z-maps-private-overlays",
+  "status": "completed",
+  "ledger_path": "execution/maps-priority/20261107T001141.629174Z/CURRENT-LEDGER.json",
+  "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
+  "baseline_ledger": {
+    "path": "execution/maps-priority/20261107T001141.629174Z/BASELINE-LEDGER.json.snapshot",
+    "sha256": "c504f2d36784b8d4cf56c89a07166a2be25d78c4d89bcb41d0c3a8f7b385b583"
+  },
+  "baseline_counts": {
+    "current_passed": 407,
+    "new_passed": 68,
+    "remaining": 100
+  },
+  "verification": {
+    "heavy_concurrency": 1,
+    "shared_gates": "once_after_related_changes",
+    "scope": "Existing actual-Java root Chromium live runner and independent client. Local HTTP checks pass; exact Maps-only gateway cache-header dependency required both complete Java suites (134 Gateway;277 Identity,2 existing skips,11 generated). No unrelated integration activation.",
+    "expected_runtime": "About 3-6 minutes for focused browser and named semantic red/restored cycle, plus one shared existing live regression only if changed runtime code requires it."
+  },
+  "targets": [
+    {
+      "scenario_id": "P06-T027",
+      "owner": "OG10",
+      "original_procedure": {
+        "id": "P06-T027",
+        "phase_id": "P06",
+        "title": "Private overlay cache is separated by actor revision and grants",
+        "category": "security",
+        "requirement_ids": [
+          "R14",
+          "R15"
+        ],
+        "requested_feature_ids": [
+          "U07",
+          "U30",
+          "U31"
+        ],
+        "work_package_ids": [
+          "P06-W05"
+        ],
+        "preconditions": [
+          "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client.",
+          "Prime A\u2019s overlay then request identical XYZ/filter as ungranted B.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Alternate actors and inspect decoded IDs and private cache headers."
+        ],
+        "expected": [
+          "B sees no A-private canary; no shared-cache policy or query-role shortcut leaks the feature."
+        ],
+        "evidence": [
+          "evidence/P06/scenarios/P06-T027/manifest.json",
+          "evidence/P06/scenarios/P06-T027/private-overlay-cache-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "76ddae97cdda5dbc034795fb8427bd1fe77474c55c89c1eaf3c0b7062998a54a",
+      "dependencies": {
+        "P06-W05": [
+          "P06-W04",
+          "P05-W05"
+        ]
+      },
+      "implementation_scope": "Original owned local fixture procedure through real Java sessions and normal Maps domain HTTP. Existing independent MapLibre client is reused, not a second gateway or account service.",
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "existing_coverage": "Existing independent overlay native/browser fixtures plus actual Java local identity/areas composition; reuse only exact-current inputs.",
+          "remaining_checks": [
+            "Pin the current synthetic archive/style and manually declared fixture IDs, two actual Java actors and existing independent MapLibre consumer.",
+            "Prime the exact same XYZ as A, alternate ungranted B/A, decode IDs, inspect private cache headers and refuse role/query/header shortcuts."
+          ]
+        },
+        "preconditions:1": {
+          "existing_coverage": "Existing independent overlay native/browser fixtures plus actual Java local identity/areas composition; reuse only exact-current inputs.",
+          "remaining_checks": [
+            "Pin the current synthetic archive/style and manually declared fixture IDs, two actual Java actors and existing independent MapLibre consumer.",
+            "Prime the exact same XYZ as A, alternate ungranted B/A, decode IDs, inspect private cache headers and refuse role/query/header shortcuts."
+          ]
+        },
+        "preconditions:2": {
+          "existing_coverage": "Existing independent overlay native/browser fixtures plus actual Java local identity/areas composition; reuse only exact-current inputs.",
+          "remaining_checks": [
+            "Pin the current synthetic archive/style and manually declared fixture IDs, two actual Java actors and existing independent MapLibre consumer.",
+            "Prime the exact same XYZ as A, alternate ungranted B/A, decode IDs, inspect private cache headers and refuse role/query/header shortcuts."
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": "Existing independent overlay native/browser fixtures plus actual Java local identity/areas composition; reuse only exact-current inputs.",
+          "remaining_checks": [
+            "Pin the current synthetic archive/style and manually declared fixture IDs, two actual Java actors and existing independent MapLibre consumer.",
+            "Prime the exact same XYZ as A, alternate ungranted B/A, decode IDs, inspect private cache headers and refuse role/query/header shortcuts."
+          ]
+        },
+        "expected:0": {
+          "existing_coverage": "Existing independent overlay native/browser fixtures plus actual Java local identity/areas composition; reuse only exact-current inputs.",
+          "remaining_checks": [
+            "Pin the current synthetic archive/style and manually declared fixture IDs, two actual Java actors and existing independent MapLibre consumer.",
+            "Prime the exact same XYZ as A, alternate ungranted B/A, decode IDs, inspect private cache headers and refuse role/query/header shortcuts."
+          ]
+        }
+      },
+      "remaining_work": [
+        "Pin the current synthetic archive/style and manually declared fixture IDs, two actual Java actors and existing independent MapLibre consumer.",
+        "Prime the exact same XYZ as A, alternate ungranted B/A, decode IDs, inspect private cache headers and refuse role/query/header shortcuts."
+      ],
+      "supporting_reports": [
+        {
+          "path": "evidence/P06/live-overlay-http/20261107T051655.640733Z/report.json",
+          "sha256": "dbe00f1fdc9ab4c71efd2b584ccbc98f7af15400ae53b8aa324631df9d8fadde"
+        },
+        {
+          "path": "evidence/P06/scenarios/P06-T027/private-overlay-cache-report.json",
+          "sha256": "65909e1c5e9211138a0901bf3239a4caa6d0eff7c55d8a90d048eb209445aa80"
+        }
+      ],
+      "status": "completed"
+    },
+    {
+      "scenario_id": "P06-T028",
+      "owner": "OG10",
+      "original_procedure": {
+        "id": "P06-T028",
+        "phase_id": "P06",
+        "title": "Committed edit refreshes live overlay without basemap rebuild",
+        "category": "happy_path",
+        "requirement_ids": [
+          "R15"
+        ],
+        "requested_feature_ids": [
+          "U07",
+          "U31"
+        ],
+        "work_package_ids": [
+          "P06-W05"
+        ],
+        "preconditions": [
+          "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client.",
+          "Record archive hash and area revision; perform an authorised area update.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Read immediately, refresh overlay revision and reload public map."
+        ],
+        "expected": [
+          "Editor reads committed geometry; permitted overlay updates under its new revision and archive bytes/build timestamp remain unchanged."
+        ],
+        "evidence": [
+          "evidence/P06/scenarios/P06-T028/manifest.json",
+          "evidence/P06/scenarios/P06-T028/overlay-refresh-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "1734841d1292702eca05c765bc4135e5b016e0e93ef6d721ddc16be82ccdb956",
+      "dependencies": {
+        "P06-W05": [
+          "P06-W04",
+          "P05-W05"
+        ]
+      },
+      "implementation_scope": "Original owned local fixture procedure through real Java sessions and normal Maps domain HTTP. Existing independent MapLibre client is reused, not a second gateway or account service.",
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "existing_coverage": "Existing independent overlay native/browser fixtures plus actual Java local identity/areas composition; reuse only exact-current inputs.",
+          "remaining_checks": [
+            "Record the immutable archive SHA/size/mtime and initial area revision; use actual Java editor controls to commit a coordinate change.",
+            "Read canonical committed state, observe refreshed private overlay geometry/revision, reload public and independent map clients, and prove archive/build identity unchanged."
+          ]
+        },
+        "preconditions:1": {
+          "existing_coverage": "Existing independent overlay native/browser fixtures plus actual Java local identity/areas composition; reuse only exact-current inputs.",
+          "remaining_checks": [
+            "Record the immutable archive SHA/size/mtime and initial area revision; use actual Java editor controls to commit a coordinate change.",
+            "Read canonical committed state, observe refreshed private overlay geometry/revision, reload public and independent map clients, and prove archive/build identity unchanged."
+          ]
+        },
+        "preconditions:2": {
+          "existing_coverage": "Existing independent overlay native/browser fixtures plus actual Java local identity/areas composition; reuse only exact-current inputs.",
+          "remaining_checks": [
+            "Record the immutable archive SHA/size/mtime and initial area revision; use actual Java editor controls to commit a coordinate change.",
+            "Read canonical committed state, observe refreshed private overlay geometry/revision, reload public and independent map clients, and prove archive/build identity unchanged."
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": "Existing independent overlay native/browser fixtures plus actual Java local identity/areas composition; reuse only exact-current inputs.",
+          "remaining_checks": [
+            "Record the immutable archive SHA/size/mtime and initial area revision; use actual Java editor controls to commit a coordinate change.",
+            "Read canonical committed state, observe refreshed private overlay geometry/revision, reload public and independent map clients, and prove archive/build identity unchanged."
+          ]
+        },
+        "expected:0": {
+          "existing_coverage": "Existing independent overlay native/browser fixtures plus actual Java local identity/areas composition; reuse only exact-current inputs.",
+          "remaining_checks": [
+            "Record the immutable archive SHA/size/mtime and initial area revision; use actual Java editor controls to commit a coordinate change.",
+            "Read canonical committed state, observe refreshed private overlay geometry/revision, reload public and independent map clients, and prove archive/build identity unchanged."
+          ]
+        }
+      },
+      "remaining_work": [
+        "Record the immutable archive SHA/size/mtime and initial area revision; use actual Java editor controls to commit a coordinate change.",
+        "Read canonical committed state, observe refreshed private overlay geometry/revision, reload public and independent map clients, and prove archive/build identity unchanged."
+      ],
+      "supporting_reports": [
+        {
+          "path": "evidence/P06/live-overlay-http/20261107T051655.640733Z/report.json",
+          "sha256": "dbe00f1fdc9ab4c71efd2b584ccbc98f7af15400ae53b8aa324631df9d8fadde"
+        },
+        {
+          "path": "evidence/P06/scenarios/P06-T028/overlay-refresh-report.json",
+          "sha256": "f7c00df94a4ba28cd83fe2944b233eb8094eedf0ae25285f00a853024c789498"
+        }
+      ],
+      "status": "completed"
+    },
+    {
+      "scenario_id": "P06-T029",
+      "owner": "OG10",
+      "original_procedure": {
+        "id": "P06-T029",
+        "phase_id": "P06",
+        "title": "Style switch reconstructs authorised overlays and selection",
+        "category": "recovery",
+        "requirement_ids": [
+          "R05",
+          "R15"
+        ],
+        "requested_feature_ids": [
+          "U07",
+          "U10",
+          "U31"
+        ],
+        "work_package_ids": [
+          "P06-W05"
+        ],
+        "preconditions": [
+          "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client.",
+          "Display selected postal feature, public filter state and private authorised overlay.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Switch streets/dark repeatedly while an overlay response is pending."
+        ],
+        "expected": [
+          "Latest style receives current permitted sources/layers once; filters/selection persist and late responses cannot resurrect revoked/old state."
+        ],
+        "evidence": [
+          "evidence/P06/scenarios/P06-T029/manifest.json",
+          "evidence/P06/scenarios/P06-T029/style-switch-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "0b79946f56d9f6f7a2970ec947c29c3d85895b4607cb1a93931376f83a767859",
+      "dependencies": {
+        "P06-W05": [
+          "P06-W04",
+          "P05-W05"
+        ]
+      },
+      "implementation_scope": "Original owned local fixture procedure through real Java sessions and normal Maps domain HTTP. Existing independent MapLibre client is reused, not a second gateway or account service.",
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "existing_coverage": "Existing independent overlay native/browser fixtures plus actual Java local identity/areas composition; reuse only exact-current inputs.",
+          "remaining_checks": [
+            "Display selected postal fixture feature, public filter state and authorized private overlay.",
+            "Hold actual native overlay bytes while switching streets/dark; change the real current grant, release the superseded response and prove current-only sources/selection/pixels without duplicate map layers/listeners."
+          ]
+        },
+        "preconditions:1": {
+          "existing_coverage": "Existing independent overlay native/browser fixtures plus actual Java local identity/areas composition; reuse only exact-current inputs.",
+          "remaining_checks": [
+            "Display selected postal fixture feature, public filter state and authorized private overlay.",
+            "Hold actual native overlay bytes while switching streets/dark; change the real current grant, release the superseded response and prove current-only sources/selection/pixels without duplicate map layers/listeners."
+          ]
+        },
+        "preconditions:2": {
+          "existing_coverage": "Existing independent overlay native/browser fixtures plus actual Java local identity/areas composition; reuse only exact-current inputs.",
+          "remaining_checks": [
+            "Display selected postal fixture feature, public filter state and authorized private overlay.",
+            "Hold actual native overlay bytes while switching streets/dark; change the real current grant, release the superseded response and prove current-only sources/selection/pixels without duplicate map layers/listeners."
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": "Existing independent overlay native/browser fixtures plus actual Java local identity/areas composition; reuse only exact-current inputs.",
+          "remaining_checks": [
+            "Display selected postal fixture feature, public filter state and authorized private overlay.",
+            "Hold actual native overlay bytes while switching streets/dark; change the real current grant, release the superseded response and prove current-only sources/selection/pixels without duplicate map layers/listeners."
+          ]
+        },
+        "expected:0": {
+          "existing_coverage": "Existing independent overlay native/browser fixtures plus actual Java local identity/areas composition; reuse only exact-current inputs.",
+          "remaining_checks": [
+            "Display selected postal fixture feature, public filter state and authorized private overlay.",
+            "Hold actual native overlay bytes while switching streets/dark; change the real current grant, release the superseded response and prove current-only sources/selection/pixels without duplicate map layers/listeners."
+          ]
+        }
+      },
+      "remaining_work": [
+        "Display selected postal fixture feature, public filter state and authorized private overlay.",
+        "Hold actual native overlay bytes while switching streets/dark; change the real current grant, release the superseded response and prove current-only sources/selection/pixels without duplicate map layers/listeners."
+      ],
+      "supporting_reports": [
+        {
+          "path": "evidence/P06/live-overlay-http/20261107T051655.640733Z/report.json",
+          "sha256": "dbe00f1fdc9ab4c71efd2b584ccbc98f7af15400ae53b8aa324631df9d8fadde"
+        },
+        {
+          "path": "evidence/P06/scenarios/P06-T029/style-switch-report.json",
+          "sha256": "8d037068d00c83fc0dd0e65ee9baf9472642b67039122ed93bd16992de07cec9"
+        }
+      ],
+      "status": "completed"
+    }
+  ],
+  "checkpoint_path": "execution/maps-priority/20261107T001141.629174Z/CHECKPOINT.json",
+  "priority": "Original Maps procedures first; integration backlog deferred except exact dependencies",
+  "historical_ledger_provenance": {
+    "source": "/Users/parthureddy/Documents/MapsService.nosync/evidence/acceptance/session/20261027T205003.194144Z/ledger.json",
+    "sha256": "c504f2d36784b8d4cf56c89a07166a2be25d78c4d89bcb41d0c3a8f7b385b583",
+    "modified": false,
+    "copy_note": "Byte-identical basis in a new execution namespace. The original protected path and historical receipts are untouched; this derived current delivery ledger will record only newly verified results."
+  },
+  "observed_procedure_dependency": {
+    "item": "Maps-only gateway response cache-policy composition",
+    "reason": "Actual localhost Java/Maps HTTP owner overlay returns Cache-Control no-store, private, no-store; the owning client requires canonical private,no-store.",
+    "evidence": "evidence/P06/live-overlay-http/20261107T003213.990709Z/report.json",
+    "scope": "Only the required response boundary; stronger auth and remaining integration are deferred."
+  }
+}

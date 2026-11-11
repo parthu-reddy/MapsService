@@ -1,0 +1,17 @@
+{
+  "scope": "Anonymous local-only navigation with normal certificate verification; no trust changes or bypass",
+  "rows": [
+    {
+      "browser": "chromium",
+      "tls_verified": false,
+      "cause": "certificate_refused",
+      "external_requests_allowed": false
+    },
+    {
+      "browser": "firefox",
+      "tls_verified": false,
+      "cause": "certificate_refused",
+      "external_requests_allowed": false
+    }
+  ]
+}

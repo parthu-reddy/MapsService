@@ -91,9 +91,9 @@ func newLiveSavedFixture(t *testing.T, ctx context.Context, admin *pgx.Conn) *li
 	return &liveSavedFixture{store: savedroutes.NewStore(pool), pool: pool, staged: savedroutes.NewSelections(), actor: savedSelectionActor{"A"}, seeds: map[string]savedSelectionSeed{}, commands: map[string][]savedEditCommand{}}
 }
 
-func (f *liveSavedFixture) publish(set DirectionSet, options routinggraph.ProfileOptions) string {
+func (f *liveSavedFixture) publish(_ context.Context, set DirectionSet, options routinggraph.ProfileOptions) SelectionPublication {
 	token, _ := f.staged.Publish(set.Routes, options, savedroutes.Context{SetID: set.ID, ProfileGate: set.ProfileGate, Coverage: set.CoverageSnapshot, CoverageSource: set.CoverageSourceRelease})
-	return token
+	return SelectionPublication{Token: token}
 }
 
 func (f *liveSavedFixture) handler() http.Handler {

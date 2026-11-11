@@ -45,14 +45,26 @@ type Selection struct {
 	Boundary string   `json:"boundary_release_id"`
 	Codes    []string `json:"postal_codes"`
 }
+
+// Area references are resolved only by the current-principal adapter. Geometry
+// and approval never come from this selector's caller.
+type AreaReference struct {
+	ID       string `json:"id"`
+	Revision int64  `json:"revision"`
+}
+type PrivateSelection struct {
+	Target     AreaReference   `json:"target"`
+	Candidates []AreaReference `json:"candidates"`
+}
 type Request struct {
-	CRS        string     `json:"crs"`
-	Target     Shape      `json:"target"`
-	Candidates []Shape    `json:"candidates,omitempty"`
-	Selection  *Selection `json:"selection,omitempty"`
-	Limit      int        `json:"limit"`
-	Inline     bool       `json:"include_geometry"`
-	Cursor     string     `json:"cursor,omitempty"`
+	Private    *PrivateSelection `json:"private_selection,omitempty"`
+	CRS        string            `json:"crs"`
+	Target     Shape             `json:"target"`
+	Candidates []Shape           `json:"candidates,omitempty"`
+	Selection  *Selection        `json:"selection,omitempty"`
+	Limit      int               `json:"limit"`
+	Inline     bool              `json:"include_geometry"`
+	Cursor     string            `json:"cursor,omitempty"`
 }
 
 func strict(raw []byte, v any) error {
@@ -205,6 +217,22 @@ func (q Request) validate() error {
 	}
 	if q.CRS != "EPSG:4326" {
 		return problem(400, "UNSUPPORTED_CRS")
+	}
+	if q.Private != nil {
+		if q.Target.ID != "" || len(q.Target.Geometry) != 0 || len(q.Candidates) != 0 || q.Selection != nil || q.Limit < 1 || q.Limit > PageLimit || len(q.Cursor) > 2048 {
+			return problem(400, "MALFORMED_REQUEST")
+		}
+		if len(q.Private.Candidates) < 1 || len(q.Private.Candidates) > 48 {
+			return problem(422, "TOO_COMPLEX")
+		}
+		seen := map[string]bool{}
+		for _, ref := range append([]AreaReference{q.Private.Target}, q.Private.Candidates...) {
+			if !postalgraph.ValidRelease(ref.ID) || ref.Revision < 1 || seen[ref.ID] {
+				return problem(400, "MALFORMED_REQUEST")
+			}
+			seen[ref.ID] = true
+		}
+		return nil
 	}
 	if !validID(q.Target.ID) || q.Limit < 1 || q.Limit > PageLimit || len(q.Cursor) > 2048 {
 		return problem(400, "MALFORMED_REQUEST")

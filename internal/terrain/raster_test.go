@@ -127,6 +127,17 @@ func TestRasterStrictHashManifestMutationCancellationAndReplacement(t *testing.T
 		t.Fatal(e)
 	}
 	defer r.Close()
+	// Pinning a small verified grid must freeze sampled bytes, even if an
+	// operator mutates the file. Readiness still withdraws that changed source.
+	if err := root.WriteFile("raster.f32", make([]byte, 16), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if height, known, err := r.Sample(context.Background(), 77, 13); err != nil || !known || height != 1 {
+		t.Fatal("Pinned small raster reread unverified changed file bytes", height, err)
+	}
+	if r.Metadata().Release != "" {
+		t.Fatal("Cached raster ignored source withdrawal")
+	}
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	if _, _, e = r.Sample(ctx, 77, 13); e != ErrCancelled {
@@ -175,5 +186,34 @@ func TestRasterAdvertisesCompleteTilesWithoutClippingShadingHalo(t *testing.T) {
 	bounds = [4]float64{-180, -85, 180, 85}
 	if h.cfg.SampleBounds[0] != samples[0] {
 		t.Fatal("mutable source footprint")
+	}
+}
+
+// This checks retained buffer capacity, separately from the exact pixel oracles.
+func TestRasterRetainedCacheHasInclusiveFourMiBBound(t *testing.T) {
+	for _, rows := range []int{1023, 1024, 1025} {
+		root, raw, _ := rasterFixture(t, []float32{1, 2, 3, 4})
+		var m RasterManifest
+		if json.Unmarshal(raw, &m) != nil {
+			t.Fatal("manifest")
+		}
+		m.Rows = rows
+		m.Columns = 1024
+		m.Step = .0001
+		data := make([]byte, rows*1024*4)
+		m.DataSHA = sha(data)
+		raw, _ = json.Marshal(m)
+		if err := root.WriteFile("raster.f32", data, 0600); err != nil {
+			t.Fatal(err)
+		}
+		r, err := OpenRaster(context.Background(), root, raw, sha(raw))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if cap(r.data) > 4<<20 || rows <= 1024 && len(r.data) != len(data) || rows > 1024 && len(r.data) != 0 {
+			r.Close()
+			t.Fatal("Raster cache exceeded bounded retained memory", rows, len(r.data), cap(r.data))
+		}
+		r.Close()
 	}
 }

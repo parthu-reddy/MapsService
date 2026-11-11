@@ -1,0 +1,7 @@
+FROM mediagis/nominatim:5.3@sha256:71ffe5c57d253a00a1f28dc7cd5397f5e352802f9ed56366d065a20f1b43eb3a
+COPY maps-discovery /maps-discovery
+COPY maps-probe /maps-probe
+COPY native-init.sh /native-init.sh
+COPY native.py /native.py
+COPY discovery.sh /local-discovery.sh
+ENTRYPOINT ["/bin/bash","/local-discovery.sh"]

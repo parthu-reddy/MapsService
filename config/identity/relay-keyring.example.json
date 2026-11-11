@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "active_key_id": "current",
+  "key_files": {
+    "current": "/run/secrets/maps-relay-key-current",
+    "next": "/run/secrets/maps-relay-key-next"
+  },
+  "legacy_key_file": "/run/secrets/maps-relay-key-current",
+  "write_legacy": true
+}

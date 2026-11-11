@@ -1,0 +1,943 @@
+{
+  "status": "failed",
+  "errors": [
+    "KeyError",
+    "owned_candidate_export_unavailable"
+  ],
+  "user_tables_before": {
+    "routing.actor_authorities": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.annotations": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.control_epoch": "09a674d5478d4cb71e86f5cbeba241cefba70dd08440397a5a3281bc4cc7c191",
+    "routing.control_revisions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.controls": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.engineering_fixtures": "2b7d34952485090f136d6d302cf736fe98514d8354b5ba3c1ea9bf59a867f912",
+    "routing.graph_upgrade_decisions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.graph_upgrade_items": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.graph_upgrade_jobs": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.metadata_binding_corrections": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.metadata_records": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.metadata_revisions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.metadata_template_revisions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.metadata_templates": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.mutation_outbox": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.mutation_receipts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.path_revisions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.permission_events": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.resource_authorities": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.resource_grants": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.road_assets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.road_graph_catalogs": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.road_rebinding_reviews": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.road_section_revisions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.road_sections": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.saved_route_revisions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.saved_routes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "spatial.actor_authorities": "875423c233ebb8df859ef1afdcd490f986294d62c2628e7535e7c3353d4666f5",
+    "spatial.area_publication_reviews": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "spatial.area_records": "ff60c3bc32850588ad7fd6ebcca73f172fae66ae45b3c52cefb3537d3084c430",
+    "spatial.area_repair_consents": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "spatial.area_revisions": "c60a78385b0c093aa6af28f81ac45618a323f981f764013a6d1a5dc71a81f21e",
+    "spatial.delivery_jobs": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "spatial.discovery_features": "9f786ce260fdb0f795f849827de4daeaad8a7bd28af3db99b2540d218c1be226",
+    "spatial.discovery_releases": "b7253276cb83ff55fb622a7f0361ebce552d6f38104ceac32938d437410ef0a8",
+    "spatial.engineering_fixtures": "32decc5384169f6abb24457079fd74233791700b13d944e44e8bf7839cdc983b",
+    "spatial.machine_clients": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "spatial.machine_credentials": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "spatial.metadata_objects": "afc35baa0d11735f8c118262e42658e93180f3344047697e3620d8662d2f6231",
+    "spatial.metadata_record_revisions": "9b7d8573666850a016698319d5c18bba3c7b35d1af1a12ced0c83b69a2c4f85b",
+    "spatial.metadata_template_revisions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "spatial.mutation_outbox": "5e8cf14350d2d424f5f00e087b4d82653897c6891d049fe4d62ab18763df7c33",
+    "spatial.mutation_receipts": "c70751659a1593f89d0a751fce3c9c213069818fed94a54746055933405bf696",
+    "spatial.permission_events": "473b0e4526be4a26158c37faeaa931378a936994dd9c48e8d5730468cadc20f8",
+    "spatial.postal_boundaries": "bf35c4d522297512294842d0d02e07c613b24077bf9e99a9b8cf28b2ee560ac9",
+    "spatial.postal_codes": "d1f46252ea7539cfb4e22a2ce36628b8108f8dee36f23a5903ee6fca8b8e48af",
+    "spatial.postal_coverage": "972ebb73e234c3308429d09c79eec65a470bf84f6364c0b0725ef1282c7ea487",
+    "spatial.postal_graph_builds": "2ea42203aea300db61616298be6a1fb57f3ba28d4215d656fbe104b56de4959e",
+    "spatial.postal_graphs": "dcc8a869ae18f8a196f6b49ec7bc07410db62bfc37aaec0847f918c1439f48f9",
+    "spatial.postal_offices": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "spatial.postal_relationships": "e7e9cd3ba1bfef97772df8ae38f9228d8296f2a6e46f88445cfd0638d88621c2",
+    "spatial.postal_releases": "1a302a6f0f97c74648265c56fa00eec924c060f56a2f3fd5d316bea80387b233",
+    "spatial.postal_sources": "282d256f57e3b870bc238d97dba59d5c474bd98097a03898010906dd66f9a450",
+    "spatial.resource_authorities": "a99002d9759a7665a86d424b45bb6c9e20e2afb9f85b8922e54a77eafbb09f71",
+    "spatial.resource_grants": "15ffc9f71815a8116d1f5babec70ad08eb5724edb55a88216fbd84cee51b9604"
+  },
+  "user_tables_after": {
+    "routing.actor_authorities": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.annotations": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.control_epoch": "09a674d5478d4cb71e86f5cbeba241cefba70dd08440397a5a3281bc4cc7c191",
+    "routing.control_revisions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.controls": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.engineering_fixtures": "2b7d34952485090f136d6d302cf736fe98514d8354b5ba3c1ea9bf59a867f912",
+    "routing.graph_upgrade_decisions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.graph_upgrade_items": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.graph_upgrade_jobs": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.metadata_binding_corrections": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.metadata_records": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.metadata_revisions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.metadata_template_revisions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.metadata_templates": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.mutation_outbox": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.mutation_receipts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.path_revisions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.permission_events": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.resource_authorities": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.resource_grants": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.road_assets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.road_graph_catalogs": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.road_rebinding_reviews": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.road_section_revisions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.road_sections": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.saved_route_revisions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "routing.saved_routes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "spatial.actor_authorities": "875423c233ebb8df859ef1afdcd490f986294d62c2628e7535e7c3353d4666f5",
+    "spatial.area_publication_reviews": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "spatial.area_records": "ff60c3bc32850588ad7fd6ebcca73f172fae66ae45b3c52cefb3537d3084c430",
+    "spatial.area_repair_consents": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "spatial.area_revisions": "c60a78385b0c093aa6af28f81ac45618a323f981f764013a6d1a5dc71a81f21e",
+    "spatial.delivery_jobs": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "spatial.discovery_features": "9f786ce260fdb0f795f849827de4daeaad8a7bd28af3db99b2540d218c1be226",
+    "spatial.discovery_releases": "b7253276cb83ff55fb622a7f0361ebce552d6f38104ceac32938d437410ef0a8",
+    "spatial.engineering_fixtures": "32decc5384169f6abb24457079fd74233791700b13d944e44e8bf7839cdc983b",
+    "spatial.machine_clients": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "spatial.machine_credentials": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "spatial.metadata_objects": "afc35baa0d11735f8c118262e42658e93180f3344047697e3620d8662d2f6231",
+    "spatial.metadata_record_revisions": "9b7d8573666850a016698319d5c18bba3c7b35d1af1a12ced0c83b69a2c4f85b",
+    "spatial.metadata_template_revisions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "spatial.mutation_outbox": "5e8cf14350d2d424f5f00e087b4d82653897c6891d049fe4d62ab18763df7c33",
+    "spatial.mutation_receipts": "c70751659a1593f89d0a751fce3c9c213069818fed94a54746055933405bf696",
+    "spatial.permission_events": "473b0e4526be4a26158c37faeaa931378a936994dd9c48e8d5730468cadc20f8",
+    "spatial.postal_boundaries": "bf35c4d522297512294842d0d02e07c613b24077bf9e99a9b8cf28b2ee560ac9",
+    "spatial.postal_codes": "d1f46252ea7539cfb4e22a2ce36628b8108f8dee36f23a5903ee6fca8b8e48af",
+    "spatial.postal_coverage": "972ebb73e234c3308429d09c79eec65a470bf84f6364c0b0725ef1282c7ea487",
+    "spatial.postal_graph_builds": "2ea42203aea300db61616298be6a1fb57f3ba28d4215d656fbe104b56de4959e",
+    "spatial.postal_graphs": "dcc8a869ae18f8a196f6b49ec7bc07410db62bfc37aaec0847f918c1439f48f9",
+    "spatial.postal_offices": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "spatial.postal_relationships": "e7e9cd3ba1bfef97772df8ae38f9228d8296f2a6e46f88445cfd0638d88621c2",
+    "spatial.postal_releases": "1a302a6f0f97c74648265c56fa00eec924c060f56a2f3fd5d316bea80387b233",
+    "spatial.postal_sources": "282d256f57e3b870bc238d97dba59d5c474bd98097a03898010906dd66f9a450",
+    "spatial.resource_authorities": "a99002d9759a7665a86d424b45bb6c9e20e2afb9f85b8922e54a77eafbb09f71",
+    "spatial.resource_grants": "15ffc9f71815a8116d1f5babec70ad08eb5724edb55a88216fbd84cee51b9604"
+  },
+  "active_release_unchanged": true,
+  "candidate_rows": 0,
+  "no_orphan_worker_sql": true,
+  "cancel_elapsed_seconds": 0.0759582499958924,
+  "worker_serving_write_privileges": "f|f|f",
+  "fixture_resources": {
+    "Tmpfs": {
+      "/scratch-full": "rw,size=16m"
+    }
+  },
+  "scratch_fill": {
+    "available_before": 16760832,
+    "free_after_fill": 81920,
+    "leave": 81920
+  },
+  "candidate_attempts": [
+    {
+      "name": "candidate-acquire",
+      "exit_code": 0,
+      "reply": {
+        "state": {
+          "version": 1,
+          "job_id": "6c65da03ee463e7721cfab44e65248c47128df444bbdd84ac277a65685fdc1b0",
+          "release_id": "00000000-0000-4000-8000-000000007007",
+          "owner": "xc-import",
+          "status": "paused",
+          "checkpoint": "acquired",
+          "reason": "STEP_BUDGET",
+          "event": 3,
+          "attempts": 1,
+          "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+          "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+          "config_sha256": "f06e1ab0000625149ae427305a9fea9f6aacdc3b73ea0cf243dc0d15c55b52ae",
+          "scratch_limit_bytes": 8388608,
+          "peak_scratch_bytes": 67384,
+          "total_written_bytes": 67384,
+          "updated_at_utc": "2026-11-01T15:35:26.05229875Z"
+        },
+        "production_admitted": false
+      }
+    },
+    {
+      "name": "candidate-enospc",
+      "exit_code": 1,
+      "reply": {
+        "state": {
+          "version": 1,
+          "job_id": "6c65da03ee463e7721cfab44e65248c47128df444bbdd84ac277a65685fdc1b0",
+          "release_id": "00000000-0000-4000-8000-000000007007",
+          "owner": "xc-import",
+          "status": "failed",
+          "checkpoint": "acquired",
+          "reason": "SCRATCH_FULL",
+          "event": 6,
+          "attempts": 2,
+          "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+          "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+          "config_sha256": "f06e1ab0000625149ae427305a9fea9f6aacdc3b73ea0cf243dc0d15c55b52ae",
+          "scratch_limit_bytes": 8388608,
+          "peak_scratch_bytes": 76822,
+          "total_written_bytes": 143048,
+          "parser_stages": [
+            "hash_verified",
+            "decoded",
+            "parsed"
+          ],
+          "updated_at_utc": "2026-11-01T15:35:26.214671792Z"
+        },
+        "issue": {
+          "status": 503,
+          "code": "SCRATCH_FULL",
+          "field": "job"
+        },
+        "production_admitted": false
+      }
+    },
+    {
+      "name": "candidate-invalid-geometry",
+      "exit_code": 1,
+      "reply": {
+        "state": {
+          "version": 1,
+          "job_id": "6c65da03ee463e7721cfab44e65248c47128df444bbdd84ac277a65685fdc1b0",
+          "release_id": "00000000-0000-4000-8000-000000007007",
+          "owner": "xc-import",
+          "status": "failed",
+          "checkpoint": "parsed",
+          "reason": "INVALID_GEOMETRY",
+          "event": 10,
+          "attempts": 3,
+          "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+          "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+          "config_sha256": "f06e1ab0000625149ae427305a9fea9f6aacdc3b73ea0cf243dc0d15c55b52ae",
+          "parsed_sha256": "2c2140e6cc8407dd417f5b3abca90dd0ad7c94f52c0a5d41e5308fba946450c9",
+          "scratch_limit_bytes": 8388608,
+          "peak_scratch_bytes": 497841,
+          "total_written_bytes": 637882,
+          "parser_stages": [
+            "hash_verified",
+            "decoded",
+            "parsed"
+          ],
+          "updated_at_utc": "2026-11-01T15:35:26.573963251Z"
+        },
+        "issue": {
+          "status": 422,
+          "code": "INVALID_GEOMETRY",
+          "field": "features"
+        },
+        "production_admitted": false
+      }
+    },
+    {
+      "name": "candidate-invalid-retry",
+      "exit_code": 1,
+      "reply": {
+        "state": {
+          "version": 1,
+          "job_id": "6c65da03ee463e7721cfab44e65248c47128df444bbdd84ac277a65685fdc1b0",
+          "release_id": "00000000-0000-4000-8000-000000007007",
+          "owner": "xc-import",
+          "status": "failed",
+          "checkpoint": "parsed",
+          "reason": "INVALID_GEOMETRY",
+          "event": 12,
+          "attempts": 4,
+          "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+          "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+          "config_sha256": "f06e1ab0000625149ae427305a9fea9f6aacdc3b73ea0cf243dc0d15c55b52ae",
+          "parsed_sha256": "2c2140e6cc8407dd417f5b3abca90dd0ad7c94f52c0a5d41e5308fba946450c9",
+          "scratch_limit_bytes": 8388608,
+          "peak_scratch_bytes": 499368,
+          "total_written_bytes": 704945,
+          "parser_stages": [
+            "hash_verified",
+            "decoded",
+            "parsed"
+          ],
+          "updated_at_utc": "2026-11-01T15:35:26.858526834Z"
+        },
+        "issue": {
+          "status": 422,
+          "code": "INVALID_GEOMETRY",
+          "field": "features"
+        },
+        "production_admitted": false
+      }
+    },
+    {
+      "name": "candidate-cancel",
+      "exit_code": 1,
+      "reply": {
+        "state": {
+          "version": 1,
+          "job_id": "6c65da03ee463e7721cfab44e65248c47128df444bbdd84ac277a65685fdc1b0",
+          "release_id": "00000000-0000-4000-8000-000000007007",
+          "owner": "xc-import",
+          "status": "cancelled",
+          "checkpoint": "parsed",
+          "reason": "CANCELLED",
+          "event": 14,
+          "attempts": 5,
+          "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+          "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+          "config_sha256": "f06e1ab0000625149ae427305a9fea9f6aacdc3b73ea0cf243dc0d15c55b52ae",
+          "parsed_sha256": "2c2140e6cc8407dd417f5b3abca90dd0ad7c94f52c0a5d41e5308fba946450c9",
+          "scratch_limit_bytes": 8388608,
+          "peak_scratch_bytes": 500895,
+          "total_written_bytes": 772004,
+          "parser_stages": [
+            "hash_verified",
+            "decoded",
+            "parsed"
+          ],
+          "updated_at_utc": "2026-11-01T15:35:27.557635084Z"
+        },
+        "issue": {
+          "status": 408,
+          "code": "CANCELLED",
+          "field": "job"
+        },
+        "production_admitted": false
+      }
+    },
+    {
+      "name": "candidate-retry-6",
+      "exit_code": 1,
+      "reply": {
+        "state": {
+          "version": 1,
+          "job_id": "6c65da03ee463e7721cfab44e65248c47128df444bbdd84ac277a65685fdc1b0",
+          "release_id": "00000000-0000-4000-8000-000000007007",
+          "owner": "xc-import",
+          "status": "failed",
+          "checkpoint": "parsed",
+          "reason": "INVALID_GEOMETRY",
+          "event": 16,
+          "attempts": 6,
+          "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+          "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+          "config_sha256": "f06e1ab0000625149ae427305a9fea9f6aacdc3b73ea0cf243dc0d15c55b52ae",
+          "parsed_sha256": "2c2140e6cc8407dd417f5b3abca90dd0ad7c94f52c0a5d41e5308fba946450c9",
+          "scratch_limit_bytes": 8388608,
+          "peak_scratch_bytes": 502418,
+          "total_written_bytes": 839067,
+          "parser_stages": [
+            "hash_verified",
+            "decoded",
+            "parsed"
+          ],
+          "updated_at_utc": "2026-11-01T15:35:27.940572168Z"
+        },
+        "issue": {
+          "status": 422,
+          "code": "INVALID_GEOMETRY",
+          "field": "features"
+        },
+        "production_admitted": false
+      }
+    },
+    {
+      "name": "candidate-retry-7",
+      "exit_code": 1,
+      "reply": {
+        "state": {
+          "version": 1,
+          "job_id": "6c65da03ee463e7721cfab44e65248c47128df444bbdd84ac277a65685fdc1b0",
+          "release_id": "00000000-0000-4000-8000-000000007007",
+          "owner": "xc-import",
+          "status": "failed",
+          "checkpoint": "parsed",
+          "reason": "INVALID_GEOMETRY",
+          "event": 18,
+          "attempts": 7,
+          "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+          "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+          "config_sha256": "f06e1ab0000625149ae427305a9fea9f6aacdc3b73ea0cf243dc0d15c55b52ae",
+          "parsed_sha256": "2c2140e6cc8407dd417f5b3abca90dd0ad7c94f52c0a5d41e5308fba946450c9",
+          "scratch_limit_bytes": 8388608,
+          "peak_scratch_bytes": 503945,
+          "total_written_bytes": 906129,
+          "parser_stages": [
+            "hash_verified",
+            "decoded",
+            "parsed"
+          ],
+          "updated_at_utc": "2026-11-01T15:35:28.24099896Z"
+        },
+        "issue": {
+          "status": 422,
+          "code": "INVALID_GEOMETRY",
+          "field": "features"
+        },
+        "production_admitted": false
+      }
+    },
+    {
+      "name": "candidate-retry-8",
+      "exit_code": 1,
+      "reply": {
+        "state": {
+          "version": 1,
+          "job_id": "6c65da03ee463e7721cfab44e65248c47128df444bbdd84ac277a65685fdc1b0",
+          "release_id": "00000000-0000-4000-8000-000000007007",
+          "owner": "xc-import",
+          "status": "failed",
+          "checkpoint": "parsed",
+          "reason": "INVALID_GEOMETRY",
+          "event": 20,
+          "attempts": 8,
+          "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+          "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+          "config_sha256": "f06e1ab0000625149ae427305a9fea9f6aacdc3b73ea0cf243dc0d15c55b52ae",
+          "parsed_sha256": "2c2140e6cc8407dd417f5b3abca90dd0ad7c94f52c0a5d41e5308fba946450c9",
+          "scratch_limit_bytes": 8388608,
+          "peak_scratch_bytes": 505471,
+          "total_written_bytes": 973192,
+          "parser_stages": [
+            "hash_verified",
+            "decoded",
+            "parsed"
+          ],
+          "updated_at_utc": "2026-11-01T15:35:28.538615376Z"
+        },
+        "issue": {
+          "status": 422,
+          "code": "INVALID_GEOMETRY",
+          "field": "features"
+        },
+        "production_admitted": false
+      }
+    },
+    {
+      "name": "candidate-retry-quota",
+      "exit_code": 1,
+      "reply": {
+        "state": {
+          "version": 1,
+          "job_id": "6c65da03ee463e7721cfab44e65248c47128df444bbdd84ac277a65685fdc1b0",
+          "release_id": "00000000-0000-4000-8000-000000007007",
+          "owner": "xc-import",
+          "status": "failed",
+          "checkpoint": "parsed",
+          "reason": "INVALID_GEOMETRY",
+          "event": 20,
+          "attempts": 8,
+          "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+          "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+          "config_sha256": "f06e1ab0000625149ae427305a9fea9f6aacdc3b73ea0cf243dc0d15c55b52ae",
+          "parsed_sha256": "2c2140e6cc8407dd417f5b3abca90dd0ad7c94f52c0a5d41e5308fba946450c9",
+          "scratch_limit_bytes": 8388608,
+          "peak_scratch_bytes": 505471,
+          "total_written_bytes": 973192,
+          "parser_stages": [
+            "hash_verified",
+            "decoded",
+            "parsed"
+          ],
+          "updated_at_utc": "2026-11-01T15:35:28.538615376Z"
+        },
+        "issue": {
+          "status": 429,
+          "code": "RETRY_QUOTA",
+          "field": "job"
+        },
+        "production_admitted": false
+      }
+    }
+  ],
+  "candidate_oracle": {
+    "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+    "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+    "features": 901,
+    "valid_leading": 900,
+    "invalid_last": "native self-intersecting bowtie Polygon",
+    "same_candidate": "00000000-0000-4000-8000-000000007007",
+    "synthetic": true
+  },
+  "candidate_history": {
+    "events": [
+      {
+        "version": 1,
+        "job_id": "6c65da03ee463e7721cfab44e65248c47128df444bbdd84ac277a65685fdc1b0",
+        "release_id": "00000000-0000-4000-8000-000000007007",
+        "owner": "xc-import",
+        "status": "running",
+        "checkpoint": "",
+        "event": 1,
+        "attempts": 1,
+        "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+        "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+        "config_sha256": "f06e1ab0000625149ae427305a9fea9f6aacdc3b73ea0cf243dc0d15c55b52ae",
+        "scratch_limit_bytes": 8388608,
+        "peak_scratch_bytes": 601,
+        "total_written_bytes": 601,
+        "updated_at_utc": "2026-11-01T15:35:26.052099292Z"
+      },
+      {
+        "version": 1,
+        "job_id": "6c65da03ee463e7721cfab44e65248c47128df444bbdd84ac277a65685fdc1b0",
+        "release_id": "00000000-0000-4000-8000-000000007007",
+        "owner": "xc-import",
+        "status": "running",
+        "checkpoint": "acquired",
+        "event": 2,
+        "attempts": 1,
+        "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+        "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+        "config_sha256": "f06e1ab0000625149ae427305a9fea9f6aacdc3b73ea0cf243dc0d15c55b52ae",
+        "scratch_limit_bytes": 8388608,
+        "peak_scratch_bytes": 66750,
+        "total_written_bytes": 66750,
+        "updated_at_utc": "2026-11-01T15:35:26.052247792Z"
+      },
+      {
+        "version": 1,
+        "job_id": "6c65da03ee463e7721cfab44e65248c47128df444bbdd84ac277a65685fdc1b0",
+        "release_id": "00000000-0000-4000-8000-000000007007",
+        "owner": "xc-import",
+        "status": "paused",
+        "checkpoint": "acquired",
+        "reason": "STEP_BUDGET",
+        "event": 3,
+        "attempts": 1,
+        "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+        "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+        "config_sha256": "f06e1ab0000625149ae427305a9fea9f6aacdc3b73ea0cf243dc0d15c55b52ae",
+        "scratch_limit_bytes": 8388608,
+        "peak_scratch_bytes": 67384,
+        "total_written_bytes": 67384,
+        "updated_at_utc": "2026-11-01T15:35:26.05229875Z"
+      },
+      {
+        "version": 1,
+        "job_id": "6c65da03ee463e7721cfab44e65248c47128df444bbdd84ac277a65685fdc1b0",
+        "release_id": "00000000-0000-4000-8000-000000007007",
+        "owner": "xc-import",
+        "status": "running",
+        "checkpoint": "acquired",
+        "event": 4,
+        "attempts": 2,
+        "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+        "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+        "config_sha256": "f06e1ab0000625149ae427305a9fea9f6aacdc3b73ea0cf243dc0d15c55b52ae",
+        "scratch_limit_bytes": 8388608,
+        "peak_scratch_bytes": 67384,
+        "total_written_bytes": 67997,
+        "updated_at_utc": "2026-11-01T15:35:26.192740125Z"
+      },
+      {
+        "version": 1,
+        "job_id": "6c65da03ee463e7721cfab44e65248c47128df444bbdd84ac277a65685fdc1b0",
+        "release_id": "00000000-0000-4000-8000-000000007007",
+        "owner": "xc-import",
+        "status": "running",
+        "checkpoint": "acquired",
+        "reason": "PARSING",
+        "event": 5,
+        "attempts": 2,
+        "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+        "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+        "config_sha256": "f06e1ab0000625149ae427305a9fea9f6aacdc3b73ea0cf243dc0d15c55b52ae",
+        "scratch_limit_bytes": 8388608,
+        "peak_scratch_bytes": 68630,
+        "total_written_bytes": 134166,
+        "updated_at_utc": "2026-11-01T15:35:26.192874167Z"
+      },
+      {
+        "version": 1,
+        "job_id": "6c65da03ee463e7721cfab44e65248c47128df444bbdd84ac277a65685fdc1b0",
+        "release_id": "00000000-0000-4000-8000-000000007007",
+        "owner": "xc-import",
+        "status": "failed",
+        "checkpoint": "acquired",
+        "reason": "SCRATCH_FULL",
+        "event": 6,
+        "attempts": 2,
+        "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+        "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+        "config_sha256": "f06e1ab0000625149ae427305a9fea9f6aacdc3b73ea0cf243dc0d15c55b52ae",
+        "scratch_limit_bytes": 8388608,
+        "peak_scratch_bytes": 76822,
+        "total_written_bytes": 143048,
+        "parser_stages": [
+          "hash_verified",
+          "decoded",
+          "parsed"
+        ],
+        "updated_at_utc": "2026-11-01T15:35:26.214671792Z"
+      },
+      {
+        "version": 1,
+        "job_id": "6c65da03ee463e7721cfab44e65248c47128df444bbdd84ac277a65685fdc1b0",
+        "release_id": "00000000-0000-4000-8000-000000007007",
+        "owner": "xc-import",
+        "status": "running",
+        "checkpoint": "acquired",
+        "event": 7,
+        "attempts": 3,
+        "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+        "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+        "config_sha256": "f06e1ab0000625149ae427305a9fea9f6aacdc3b73ea0cf243dc0d15c55b52ae",
+        "scratch_limit_bytes": 8388608,
+        "peak_scratch_bytes": 76822,
+        "total_written_bytes": 143715,
+        "parser_stages": [
+          "hash_verified",
+          "decoded",
+          "parsed"
+        ],
+        "updated_at_utc": "2026-11-01T15:35:26.340684125Z"
+      },
+      {
+        "version": 1,
+        "job_id": "6c65da03ee463e7721cfab44e65248c47128df444bbdd84ac277a65685fdc1b0",
+        "release_id": "00000000-0000-4000-8000-000000007007",
+        "owner": "xc-import",
+        "status": "running",
+        "checkpoint": "acquired",
+        "reason": "PARSING",
+        "event": 8,
+        "attempts": 3,
+        "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+        "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+        "config_sha256": "f06e1ab0000625149ae427305a9fea9f6aacdc3b73ea0cf243dc0d15c55b52ae",
+        "scratch_limit_bytes": 8388608,
+        "peak_scratch_bytes": 76822,
+        "total_written_bytes": 209937,
+        "parser_stages": [
+          "hash_verified",
+          "decoded",
+          "parsed"
+        ],
+        "updated_at_utc": "2026-11-01T15:35:26.340862875Z"
+      },
+      {
+        "version": 1,
+        "job_id": "6c65da03ee463e7721cfab44e65248c47128df444bbdd84ac277a65685fdc1b0",
+        "release_id": "00000000-0000-4000-8000-000000007007",
+        "owner": "xc-import",
+        "status": "running",
+        "checkpoint": "parsed",
+        "event": 9,
+        "attempts": 3,
+        "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+        "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+        "config_sha256": "f06e1ab0000625149ae427305a9fea9f6aacdc3b73ea0cf243dc0d15c55b52ae",
+        "parsed_sha256": "2c2140e6cc8407dd417f5b3abca90dd0ad7c94f52c0a5d41e5308fba946450c9",
+        "scratch_limit_bytes": 8388608,
+        "peak_scratch_bytes": 497841,
+        "total_written_bytes": 637105,
+        "parser_stages": [
+          "hash_verified",
+          "decoded",
+          "parsed"
+        ],
+        "updated_at_utc": "2026-11-01T15:35:26.362583709Z"
+      },
+      {
+        "version": 1,
+        "job_id": "6c65da03ee463e7721cfab44e65248c47128df444bbdd84ac277a65685fdc1b0",
+        "release_id": "00000000-0000-4000-8000-000000007007",
+        "owner": "xc-import",
+        "status": "failed",
+        "checkpoint": "parsed",
+        "reason": "INVALID_GEOMETRY",
+        "event": 10,
+        "attempts": 3,
+        "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+        "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+        "config_sha256": "f06e1ab0000625149ae427305a9fea9f6aacdc3b73ea0cf243dc0d15c55b52ae",
+        "parsed_sha256": "2c2140e6cc8407dd417f5b3abca90dd0ad7c94f52c0a5d41e5308fba946450c9",
+        "scratch_limit_bytes": 8388608,
+        "peak_scratch_bytes": 497841,
+        "total_written_bytes": 637882,
+        "parser_stages": [
+          "hash_verified",
+          "decoded",
+          "parsed"
+        ],
+        "updated_at_utc": "2026-11-01T15:35:26.573963251Z"
+      },
+      {
+        "version": 1,
+        "job_id": "6c65da03ee463e7721cfab44e65248c47128df444bbdd84ac277a65685fdc1b0",
+        "release_id": "00000000-0000-4000-8000-000000007007",
+        "owner": "xc-import",
+        "status": "running",
+        "checkpoint": "parsed",
+        "event": 11,
+        "attempts": 4,
+        "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+        "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+        "config_sha256": "f06e1ab0000625149ae427305a9fea9f6aacdc3b73ea0cf243dc0d15c55b52ae",
+        "parsed_sha256": "2c2140e6cc8407dd417f5b3abca90dd0ad7c94f52c0a5d41e5308fba946450c9",
+        "scratch_limit_bytes": 8388608,
+        "peak_scratch_bytes": 497841,
+        "total_written_bytes": 638632,
+        "parser_stages": [
+          "hash_verified",
+          "decoded",
+          "parsed"
+        ],
+        "updated_at_utc": "2026-11-01T15:35:26.643449417Z"
+      },
+      {
+        "version": 1,
+        "job_id": "6c65da03ee463e7721cfab44e65248c47128df444bbdd84ac277a65685fdc1b0",
+        "release_id": "00000000-0000-4000-8000-000000007007",
+        "owner": "xc-import",
+        "status": "failed",
+        "checkpoint": "parsed",
+        "reason": "INVALID_GEOMETRY",
+        "event": 12,
+        "attempts": 4,
+        "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+        "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+        "config_sha256": "f06e1ab0000625149ae427305a9fea9f6aacdc3b73ea0cf243dc0d15c55b52ae",
+        "parsed_sha256": "2c2140e6cc8407dd417f5b3abca90dd0ad7c94f52c0a5d41e5308fba946450c9",
+        "scratch_limit_bytes": 8388608,
+        "peak_scratch_bytes": 499368,
+        "total_written_bytes": 704945,
+        "parser_stages": [
+          "hash_verified",
+          "decoded",
+          "parsed"
+        ],
+        "updated_at_utc": "2026-11-01T15:35:26.858526834Z"
+      },
+      {
+        "version": 1,
+        "job_id": "6c65da03ee463e7721cfab44e65248c47128df444bbdd84ac277a65685fdc1b0",
+        "release_id": "00000000-0000-4000-8000-000000007007",
+        "owner": "xc-import",
+        "status": "running",
+        "checkpoint": "parsed",
+        "event": 13,
+        "attempts": 5,
+        "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+        "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+        "config_sha256": "f06e1ab0000625149ae427305a9fea9f6aacdc3b73ea0cf243dc0d15c55b52ae",
+        "parsed_sha256": "2c2140e6cc8407dd417f5b3abca90dd0ad7c94f52c0a5d41e5308fba946450c9",
+        "scratch_limit_bytes": 8388608,
+        "peak_scratch_bytes": 499368,
+        "total_written_bytes": 705695,
+        "parser_stages": [
+          "hash_verified",
+          "decoded",
+          "parsed"
+        ],
+        "updated_at_utc": "2026-11-01T15:35:27.036674584Z"
+      },
+      {
+        "version": 1,
+        "job_id": "6c65da03ee463e7721cfab44e65248c47128df444bbdd84ac277a65685fdc1b0",
+        "release_id": "00000000-0000-4000-8000-000000007007",
+        "owner": "xc-import",
+        "status": "cancelled",
+        "checkpoint": "parsed",
+        "reason": "CANCELLED",
+        "event": 14,
+        "attempts": 5,
+        "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+        "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+        "config_sha256": "f06e1ab0000625149ae427305a9fea9f6aacdc3b73ea0cf243dc0d15c55b52ae",
+        "parsed_sha256": "2c2140e6cc8407dd417f5b3abca90dd0ad7c94f52c0a5d41e5308fba946450c9",
+        "scratch_limit_bytes": 8388608,
+        "peak_scratch_bytes": 500895,
+        "total_written_bytes": 772004,
+        "parser_stages": [
+          "hash_verified",
+          "decoded",
+          "parsed"
+        ],
+        "updated_at_utc": "2026-11-01T15:35:27.557635084Z"
+      },
+      {
+        "version": 1,
+        "job_id": "6c65da03ee463e7721cfab44e65248c47128df444bbdd84ac277a65685fdc1b0",
+        "release_id": "00000000-0000-4000-8000-000000007007",
+        "owner": "xc-import",
+        "status": "running",
+        "checkpoint": "parsed",
+        "event": 15,
+        "attempts": 6,
+        "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+        "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+        "config_sha256": "f06e1ab0000625149ae427305a9fea9f6aacdc3b73ea0cf243dc0d15c55b52ae",
+        "parsed_sha256": "2c2140e6cc8407dd417f5b3abca90dd0ad7c94f52c0a5d41e5308fba946450c9",
+        "scratch_limit_bytes": 8388608,
+        "peak_scratch_bytes": 500895,
+        "total_written_bytes": 772754,
+        "parser_stages": [
+          "hash_verified",
+          "decoded",
+          "parsed"
+        ],
+        "updated_at_utc": "2026-11-01T15:35:27.706363543Z"
+      },
+      {
+        "version": 1,
+        "job_id": "6c65da03ee463e7721cfab44e65248c47128df444bbdd84ac277a65685fdc1b0",
+        "release_id": "00000000-0000-4000-8000-000000007007",
+        "owner": "xc-import",
+        "status": "failed",
+        "checkpoint": "parsed",
+        "reason": "INVALID_GEOMETRY",
+        "event": 16,
+        "attempts": 6,
+        "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+        "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+        "config_sha256": "f06e1ab0000625149ae427305a9fea9f6aacdc3b73ea0cf243dc0d15c55b52ae",
+        "parsed_sha256": "2c2140e6cc8407dd417f5b3abca90dd0ad7c94f52c0a5d41e5308fba946450c9",
+        "scratch_limit_bytes": 8388608,
+        "peak_scratch_bytes": 502418,
+        "total_written_bytes": 839067,
+        "parser_stages": [
+          "hash_verified",
+          "decoded",
+          "parsed"
+        ],
+        "updated_at_utc": "2026-11-01T15:35:27.940572168Z"
+      },
+      {
+        "version": 1,
+        "job_id": "6c65da03ee463e7721cfab44e65248c47128df444bbdd84ac277a65685fdc1b0",
+        "release_id": "00000000-0000-4000-8000-000000007007",
+        "owner": "xc-import",
+        "status": "running",
+        "checkpoint": "parsed",
+        "event": 17,
+        "attempts": 7,
+        "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+        "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+        "config_sha256": "f06e1ab0000625149ae427305a9fea9f6aacdc3b73ea0cf243dc0d15c55b52ae",
+        "parsed_sha256": "2c2140e6cc8407dd417f5b3abca90dd0ad7c94f52c0a5d41e5308fba946450c9",
+        "scratch_limit_bytes": 8388608,
+        "peak_scratch_bytes": 502418,
+        "total_written_bytes": 839817,
+        "parser_stages": [
+          "hash_verified",
+          "decoded",
+          "parsed"
+        ],
+        "updated_at_utc": "2026-11-01T15:35:28.011679418Z"
+      },
+      {
+        "version": 1,
+        "job_id": "6c65da03ee463e7721cfab44e65248c47128df444bbdd84ac277a65685fdc1b0",
+        "release_id": "00000000-0000-4000-8000-000000007007",
+        "owner": "xc-import",
+        "status": "failed",
+        "checkpoint": "parsed",
+        "reason": "INVALID_GEOMETRY",
+        "event": 18,
+        "attempts": 7,
+        "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+        "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+        "config_sha256": "f06e1ab0000625149ae427305a9fea9f6aacdc3b73ea0cf243dc0d15c55b52ae",
+        "parsed_sha256": "2c2140e6cc8407dd417f5b3abca90dd0ad7c94f52c0a5d41e5308fba946450c9",
+        "scratch_limit_bytes": 8388608,
+        "peak_scratch_bytes": 503945,
+        "total_written_bytes": 906129,
+        "parser_stages": [
+          "hash_verified",
+          "decoded",
+          "parsed"
+        ],
+        "updated_at_utc": "2026-11-01T15:35:28.24099896Z"
+      },
+      {
+        "version": 1,
+        "job_id": "6c65da03ee463e7721cfab44e65248c47128df444bbdd84ac277a65685fdc1b0",
+        "release_id": "00000000-0000-4000-8000-000000007007",
+        "owner": "xc-import",
+        "status": "running",
+        "checkpoint": "parsed",
+        "event": 19,
+        "attempts": 8,
+        "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+        "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+        "config_sha256": "f06e1ab0000625149ae427305a9fea9f6aacdc3b73ea0cf243dc0d15c55b52ae",
+        "parsed_sha256": "2c2140e6cc8407dd417f5b3abca90dd0ad7c94f52c0a5d41e5308fba946450c9",
+        "scratch_limit_bytes": 8388608,
+        "peak_scratch_bytes": 503945,
+        "total_written_bytes": 906879,
+        "parser_stages": [
+          "hash_verified",
+          "decoded",
+          "parsed"
+        ],
+        "updated_at_utc": "2026-11-01T15:35:28.313599085Z"
+      },
+      {
+        "version": 1,
+        "job_id": "6c65da03ee463e7721cfab44e65248c47128df444bbdd84ac277a65685fdc1b0",
+        "release_id": "00000000-0000-4000-8000-000000007007",
+        "owner": "xc-import",
+        "status": "failed",
+        "checkpoint": "parsed",
+        "reason": "INVALID_GEOMETRY",
+        "event": 20,
+        "attempts": 8,
+        "manifest_sha256": "c21a921a2adf6930008699e98f7c13952356ce6ca2c7ef5eb68cf39b45e244e2",
+        "source_sha256": "027f3beaf2df8a3504a6924554d39aa6fa2c1a7cfa1fd55d013065aad222523e",
+        "config_sha256": "f06e1ab0000625149ae427305a9fea9f6aacdc3b73ea0cf243dc0d15c55b52ae",
+        "parsed_sha256": "2c2140e6cc8407dd417f5b3abca90dd0ad7c94f52c0a5d41e5308fba946450c9",
+        "scratch_limit_bytes": 8388608,
+        "peak_scratch_bytes": 505471,
+        "total_written_bytes": 973192,
+        "parser_stages": [
+          "hash_verified",
+          "decoded",
+          "parsed"
+        ],
+        "updated_at_utc": "2026-11-01T15:35:28.538615376Z"
+      }
+    ],
+    "files": {
+      "event-020.json": "81efd713e05ab793db6d4f22ce39b13543e66e0515fa0918e3817a44b45479ad",
+      "event-019.json": "49ea84a0d65489bbec9f66b4dbd2d9f7c6fe1e4f6d9cd5233fecf75cd0b4a2a4",
+      "event-018.json": "0ab423d3437dd5278495020759d63b3d26a86140312732f20833e15be748353b",
+      "event-017.json": "72074807730388b285bbffcfe20bc2d6d119cde8016455d7d2e96d1fbf474036",
+      "event-016.json": "fa3fe22b41312744815b0cef2e91158f4138d5fc44171353d156bc50d6703cc7",
+      "event-015.json": "f1c8cfe7748a9b7ddbc8a8f76323e2cec71b04d3787246c0eafb396de75cc84e",
+      "event-014.json": "97385b2d524557cb33ebc56ca4bf22c82e4e10f9842a32851146071825e839f1",
+      "event-013.json": "fb2d132e43e6f21aa8518c2f45ecb206b921cc9970123d6b40450e413ed74fc3",
+      "event-012.json": "a3831b1e42b5481603cc049c070cb60dc3738ff6a3d969e3bca1e2d56d9d0312",
+      "event-011.json": "b01680437c0824d4e03c185ada32c281fadebf133a9e33206bdef8acd15abd3f",
+      "event-010.json": "cd1d0e7dc40f3dd54a9f1ca3d21b6c2b7c73bde95253b180261e25506e0c9e5b",
+      "event-009.json": "37fd368fde79e3837797ed94a53a613de8143a41c756e735fec126b2169ad8d8",
+      "parsed.json": "2c2140e6cc8407dd417f5b3abca90dd0ad7c94f52c0a5d41e5308fba946450c9",
+      "event-008.json": "63c55e46de04d08202a345266fd71fa967b1d814edc7b1b36be7d9056fff21fb",
+      "event-007.json": "7a26b9fca13fe55430eb5938b0ea7e1d8ec2190173ca7e73ba6cd506761cec69",
+      "event-006.json": "b1f0025487cd5362deb2898ec8cfe013562ceeeccf4aea930d855e8d2af6cb99",
+      "event-005.json": "2afdb61c327d6aea6ed74d17fc9d59793381f3c9ab405b7d40e7394e1fbc1304",
+      "event-004.json": "0a337e8c03a6e91149ffabfc8da58fb052cc68075a557b3d6dd008c98fbc4e7c",
+      "event-003.json": "4ab0155a82042d23157186446cab35803d15faf026c99dfe9b40366301639a10",
+      "event-002.json": "2b8175b149555eeec36b53f806121f91b7c7f22c721d45c2c8bf777d2948b0ae",
+      "event-001.json": "b1ff99add646855668d2649b7a03a128ed11cb7beb0aa1902f426e38bd80894e",
+      "job.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "active_release": "eceb28e112f3eadbc9525f87985804b8d602c440161b9e12f86db4005bdcb4dd",
+  "baseline_answers": {
+    "postal_detail": {
+      "path": "/api/v1/release/v1/sets/eceb28e112f3eadbc9525f87985804b8d602c440161b9e12f86db4005bdcb4dd/postal/123456",
+      "sha256": "af665d6fe85785d1eebc8a0cf01d6dd08c44ac7665c7e9b1d2f5fb8dfc9423b2"
+    },
+    "postal_geometry": {
+      "path": "/api/v1/release/v1/sets/eceb28e112f3eadbc9525f87985804b8d602c440161b9e12f86db4005bdcb4dd/postal/123456/geometry",
+      "sha256": "440c103b8429d6592fcfc37c36e812accca22679d19989caae3a2bc54fe57765"
+    },
+    "postal_adjacency": {
+      "path": "/api/v1/release/v1/sets/eceb28e112f3eadbc9525f87985804b8d602c440161b9e12f86db4005bdcb4dd/postal/123456/neighbors?include_corners=true&limit=128",
+      "sha256": "bdf8e7ac24ec12dac17bb2f4668a2c1d2f7ee677f95c3f5b3410ad6b587f3195"
+    },
+    "mvt": {
+      "path": "/api/v1/release/v1/sets/eceb28e112f3eadbc9525f87985804b8d602c440161b9e12f86db4005bdcb4dd/tiles/public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/tiles/0/0/0.mvt",
+      "sha256": "ee966497f17f963f9f41593734e62a2bdb771cfe1dd89eb20daa77bd4903a1f1"
+    }
+  }
+}

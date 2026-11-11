@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 import {createHash} from 'node:crypto';
-registerHooks({resolve(s,c,next){return next(c.parentURL?.includes('/areas/')&&['./model','./response','./saved','./discovery'].includes(s)?s+'.ts':s,c);},load(url,c,next){const loaded=next(url,c);return (url.endsWith('/areas/saved.ts')||url.endsWith('/areas/discovery.ts'))?{...loaded,source:loaded.source.toString().replaceAll('import.meta.env.BASE_URL',"'/'")}:loaded;}});
+registerHooks({resolve(s,c,next){return next(c.parentURL?.includes('/areas/')&&['./model','./response','./saved','./discovery','../auth-lifecycle'].includes(s)?s+'.ts':s,c);},load(url,c,next){const loaded=next(url,c);return (url.endsWith('/areas/saved.ts')||url.endsWith('/areas/discovery.ts')||url.endsWith('/auth-lifecycle.ts'))?{...loaded,source:loaded.source.toString().replaceAll('import.meta.env.BASE_URL',"'/'")}:loaded;}});
 const {savedSnapshot,savedPage,publicSnapshot,savedAreaExport,areaRequest,AreaFailure}=await import('../../apps/web/src/areas/saved.ts');
 const {areaDiscovery,areaSearchQuery,findSavedAreas,sameAreaDiscovery}=await import('../../apps/web/src/areas/discovery.ts');
 const id='12345678-1234-4123-8123-123456789abc';

@@ -36,6 +36,21 @@
       "browser_mobile_acceptance": "Android and iPhone browser profiles; supported browser UI and keyboard assertions remain required",
       "java_schedule": "At the end after independent maps acceptance, before separate physical testing",
       "validation_order": "Current development machine first; adapt the later 4-core/24-GB/200-GB deployment after local behavior works"
+    },
+    "maps_procedures_priority_2026_11_07": {
+      "authority": "Direct user instruction in this chat",
+      "priority": "Original Maps procedures first; deferred integration returns only when an exact procedure assertion requires it",
+      "deferred": [
+        "privileged publication/approval",
+        "independent bearer/machine authority",
+        "recovery-history approval",
+        "independent integration verification and clean provisioning",
+        "PR delivery without fresh commit/push authorization",
+        "Oracle, DNS, secrets and production CA"
+      ],
+      "existing_original_checkout": "read-only",
+      "historical_receipts": "unchanged",
+      "source_admission_decisions": "existing recorded scope only"
     }
   },
   "recommended_scope_interpretation": {
@@ -5443,6 +5458,19 @@
         },
         "retained_first_audit": "evidence/planning/maps-core-review/20261023T011340.800422Z/audit/report.json"
       }
+    },
+    "current_procedure_delivery": {
+      "status": "original_procedure_batch_verified",
+      "checkpoint": "execution/maps-priority/20261107T122753.264618Z/CHECKPOINT.json",
+      "closed": [
+        "P11-T007"
+      ],
+      "current_passed": 411,
+      "delivery_passed": 72,
+      "remaining": 96,
+      "maps_remaining": 32,
+      "clone_root": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync",
+      "production_ready": false
     },
     "identity_and_sessions": {
       "status": "deferred_until_maps_core_complete",

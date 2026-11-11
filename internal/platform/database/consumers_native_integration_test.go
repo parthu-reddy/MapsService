@@ -26,7 +26,7 @@ func TestNativeSchemaConsumers(t *testing.T) {
 	config.MaxConns = 2
 	config.AfterConnect = func(ctx context.Context, c *pgx.Conn) error {
 		var n int
-		err := c.QueryRow(ctx, `SELECT count(*)::int FROM pg_locks WHERE pid=pg_backend_pid() AND locktype='advisory' AND mode='ShareLock' AND classid=$1 AND objid=31 AND granted`, schemaConsumerNamespace).Scan(&n)
+		err := c.QueryRow(ctx, `SELECT count(*)::int FROM pg_locks WHERE pid=pg_backend_pid() AND locktype='advisory' AND mode='ShareLock' AND classid=$1 AND objid=32 AND granted`, schemaConsumerNamespace).Scan(&n)
 		if err != nil || n != 1 {
 			return ErrSchemaCompatibility
 		}
@@ -55,7 +55,7 @@ func TestNativeSchemaConsumers(t *testing.T) {
 			t.Fatal("fence transaction")
 		}
 		defer tx.Rollback(ctx)
-		err = fenceContract(ctx, tx, 32)
+		err = fenceContract(ctx, tx, 33)
 		if want && err != ErrSchemaCompatibility || !want && err != nil {
 			t.Fatal("wrong live-consumer fence", want, err)
 		}
@@ -82,7 +82,7 @@ func TestNativeSchemaConsumers(t *testing.T) {
 		t.Fatal("fence begin")
 	}
 	defer tx.Rollback(ctx)
-	if err = fenceContract(ctx, tx, 32); err != nil {
+	if err = fenceContract(ctx, tx, 33); err != nil {
 		t.Fatal("exclusive fence")
 	}
 	blocked, err := pgxpool.NewWithConfig(ctx, config)

@@ -1,0 +1,222 @@
+{
+  "config": {
+    "argv": [
+      "/usr/local/bin/node",
+      "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService/tests/e2e/node_modules/@playwright/test/cli.js",
+      "test",
+      "--config",
+      "maps-live.config.ts",
+      "--project",
+      "chromium-desktop",
+      "--grep",
+      "original P11-T007"
+    ],
+    "configFile": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService/tests/e2e/maps-live.config.ts",
+    "rootDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService/tests/e2e/maps-live",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 240000,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 1,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService/evidence/integration/java-identity/browser/20261110T235634.761947Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-desktop",
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService/evidence/integration/java-identity/browser/20261110T235634.761947Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService/tests/e2e/maps-live",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 120000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "off",
+          "screenshot": "off",
+          "video": "off",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true,
+            "args": [
+              "--use-gl=angle",
+              "--use-angle=swiftshader"
+            ]
+          },
+          "ignoreHTTPSErrors": false,
+          "browserName": "chromium",
+          "channel": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium-desktop"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService/evidence/integration/java-identity/browser/20261110T235634.761947Z/playwright.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService/evidence/integration/java-identity/browser/20261110T235634.761947Z/junit.xml"
+        }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService/evidence/integration/java-identity/browser/20261110T235634.761947Z/html",
+          "open": "never"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "boundaries.spec.ts",
+      "file": "boundaries.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "original P11-T007 retains permitted ambiguity through real coordinate reverse and map-click inputs",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 29071,
+                  "error": {
+                    "message": "Error: P11-T007: exact shared boundary retains every permitted custom match\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 0\u001b[39m\n\n\u001b[2m  Array [\u001b[22m\n\u001b[2m    \"d91106ad-3c81-8703-9204-825496340ab2\",\u001b[22m\n\u001b[32m-   \"dd2682bd-bf30-8981-9cf4-5d83e4d40af7\",\u001b[39m\n\u001b[2m  ]\u001b[22m",
+                    "stack": "Error: P11-T007: exact shared boundary retains every permitted custom match\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 0\u001b[39m\n\n\u001b[2m  Array [\u001b[22m\n\u001b[2m    \"d91106ad-3c81-8703-9204-825496340ab2\",\u001b[22m\n\u001b[32m-   \"dd2682bd-bf30-8981-9cf4-5d83e4d40af7\",\u001b[39m\n\u001b[2m  ]\u001b[22m\n    at privateMatches (/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService/tests/e2e/maps-live/boundaries.spec.ts:38:165)\n    at /Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService/tests/e2e/maps-live/boundaries.spec.ts:107:41",
+                    "location": {
+                      "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService/tests/e2e/maps-live/boundaries.spec.ts",
+                      "column": 165,
+                      "line": 38
+                    },
+                    "snippet": "  36 |  const response=await context.request.get(origin+boundaryPath);expect(response.status()).toBe(200);\n  37 |  expect(response.headers()['cache-control']).toBe('private, no-store');\n> 38 |  const body=await response.json();expect(body.items.map((item:{id:string})=>item.id).sort(),'P11-T007: exact shared boundary retains every permitted custom match').toEqual([...expected].sort());\n     |                                                                                                                                                                     ^\n  39 |  expect(body.next_after).toBeUndefined();\n  40 |  for(const item of body.items){expect(item.revision).toBe(1);for(const key of ['name','document','document_json','geometry'])expect(item).not.toHaveProperty(key);}\n  41 |  return body.items.map((item:{id:string})=>item.id);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService/tests/e2e/maps-live/boundaries.spec.ts",
+                        "column": 165,
+                        "line": 38
+                      },
+                      "message": "Error: P11-T007: exact shared boundary retains every permitted custom match\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 0\u001b[39m\n\n\u001b[2m  Array [\u001b[22m\n\u001b[2m    \"d91106ad-3c81-8703-9204-825496340ab2\",\u001b[22m\n\u001b[32m-   \"dd2682bd-bf30-8981-9cf4-5d83e4d40af7\",\u001b[39m\n\u001b[2m  ]\u001b[22m\n\n  36 |  const response=await context.request.get(origin+boundaryPath);expect(response.status()).toBe(200);\n  37 |  expect(response.headers()['cache-control']).toBe('private, no-store');\n> 38 |  const body=await response.json();expect(body.items.map((item:{id:string})=>item.id).sort(),'P11-T007: exact shared boundary retains every permitted custom match').toEqual([...expected].sort());\n     |                                                                                                                                                                     ^\n  39 |  expect(body.next_after).toBeUndefined();\n  40 |  for(const item of body.items){expect(item.revision).toBe(1);for(const key of ['name','document','document_json','geometry'])expect(item).not.toHaveProperty(key);}\n  41 |  return body.items.map((item:{id:string})=>item.id);\n    at privateMatches (/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService/tests/e2e/maps-live/boundaries.spec.ts:38:165)\n    at /Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService/tests/e2e/maps-live/boundaries.spec.ts:107:41"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-10T23:56:36.686Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "original-boundary-procedure",
+                      "contentType": "application/json",
+                      "body": "ewogICJzdGF0dXMiOiAidW5maW5pc2hlZCIsCiAgInNjb3BlIjogIk93bmVkIHN5bnRoZXRpYyBmaXh0dXJlOyByZWFsIEphdmEgc2lnbi1pbnM7IG9wZXJhdG9yIHBlcm1pc3Npb24gc2V0dXAgc2VwYXJhdGVseSBsYWJlbGxlZCIsCiAgInBvaW50IjogWwogICAgNzcuNjIsCiAgICAxMi45NzUKICBdLAogICJwb3N0YWxfY29kZXMiOiBbCiAgICAiMTIzNDU2IiwKICAgICIyMzQ1NjciCiAgXSwKICAiY3VzdG9tX2lkcyI6IFsKICAgICJkOTExMDZhZC0zYzgxLTg3MDMtOTIwNC04MjU0OTYzNDBhYjIiLAogICAgImRkMjY4MmJkLWJmMzAtODk4MS05Y2Y0LTVkODNlNGQ0MGFmNyIKICBdLAogICJjb21wbGV0ZWQiOiBbXSwKICAicmVxdWVzdHMiOiBbXSwKICAiY2xlYW51cEVycm9ycyI6IFtdLAogICJjbGVhbnVwX3Bhc3NlZCI6IHRydWUsCiAgInJhd19hdXRoZW50aWNhdGlvbl9yZXRhaW5lZCI6IGZhbHNlCn0="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService/evidence/integration/java-identity/browser/20261110T235634.761947Z/artifacts/boundaries-original-P11-T0-d1da1-everse-and-map-click-inputs-chromium-desktop/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService/tests/e2e/maps-live/boundaries.spec.ts",
+                    "column": 165,
+                    "line": 38
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "a0a85330a59013ae9a19-999c8fd2d090f320e426",
+          "file": "boundaries.spec.ts",
+          "line": 88,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "message": "Testing stopped early after 1 maximum allowed failures."
+    }
+  ],
+  "stats": {
+    "startTime": "2026-11-10T23:56:36.319Z",
+    "duration": 30063.808999999997,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

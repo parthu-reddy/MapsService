@@ -5,7 +5,7 @@ export const routeID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 export type PathPosition={leg:number;segment:number;fraction_ppm:number};
 export type NoteScope={kind:'whole_route'|'point'|'segment';start?:PathPosition;end?:PathPosition};
 export type PathNote={id:string;revision:number;path_revision:number;scope:NoteScope;anchors:number[][];record_json:string};
-export type SavedRoute={annotations:PathNote[];id:string;revision:number;name:string;state:'active'|'archived';path_revision:number;path_json:string;path_sha256:string;direction:Direction};
+export type SavedRoute={annotations:PathNote[];id:string;revision:number;name:string;state:'active'|'archived';path_revision:number;path_json:string;path_sha256:string;direction:Direction;roadInspection:boolean};
 export async function savedRoute(value:any,id:string,expectedRevision=0):Promise<SavedRoute>{
  if(!routeID.test(id)||expectedRevision!==0&&value?.revision!==expectedRevision||value?.id!==id||!Number.isSafeInteger(value.revision)||value.revision<1||!Number.isSafeInteger(value.path_revision)||value.path_revision<1||value.path_revision>value.revision||!['active','archived'].includes(value.state)||typeof value.name!=='string'||!value.name.trim()||new TextEncoder().encode(value.name).length>256||typeof value.path_json!=='string'||new TextEncoder().encode(value.path_json).length>524288||! /^[a-f0-9]{64}$/.test(value.path_sha256))throw Error('Invalid saved route.');
  const bytes=new TextEncoder().encode(value.path_json),hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(n=>n.toString(16).padStart(2,'0')).join('');
@@ -21,7 +21,11 @@ export async function savedRoute(value:any,id:string,expectedRevision=0):Promise
   if(record.schema_version!==1||record.subject_kind!=='saved_route'||record.subject_id!==id||record.subject_revision!==String(value.path_revision))throw Error('Annotation path changed.');
   const anchors=scopeAnchors(d,a.scope);if(JSON.stringify(anchors)!==JSON.stringify(a.anchors))throw Error('Annotation anchor changed.');
  }
- return {...value,direction:d};
+ const binding=p.road_binding;
+ const roadInspection=binding!==undefined;
+ if(roadInspection&&(!binding||! /^[a-f0-9]{64}$/.test(binding.catalog_sha256)||
+     !Array.isArray(binding.spans)||binding.spans.length<1||binding.spans.length>128))throw Error('Invalid road binding.');
+ return {...value,direction:d,roadInspection};
 }
 export async function loadSavedRoute(id:string,signal:AbortSignal,revision=0){
  if(!routeID.test(id)||!Number.isSafeInteger(revision)||revision<0)throw Error('Enter a saved route reference.');
@@ -59,6 +63,9 @@ export function removePathNote(value:SavedRoute,id:string):RouteMutation{
 }
 export class SavedRouteFailure extends Error{readonly status:number;constructor(status:number,message:string){super(message);this.status=status;this.name='SavedRouteFailure';}}
 export type RouteMutation={path:string;key:string;body:string;etag?:string};
+export function changeRouteArchive(value:SavedRoute):RouteMutation{
+ return {path:'/'+value.id+'/'+(value.state==='active'?'archive':'restore'),key:crypto.randomUUID(),etag:`"saved-route:${value.id}:${value.revision}"`,body:'{}'};
+}
 export function createSavedRoute(set:DirectionSet,alternative:number,name:string):RouteMutation{
  if(!name.trim()||new TextEncoder().encode(name).length>256||name.includes('\0'))throw Error('Enter a route name of at most 256 bytes.');
  return {path:'',key:crypto.randomUUID(),body:JSON.stringify({name,selection:selectedReference(set,alternative)})};
@@ -67,8 +74,9 @@ export function renameSavedRoute(value:SavedRoute,name:string):RouteMutation{
  if(!name.trim()||new TextEncoder().encode(name).length>256||name.includes('\0'))throw Error('Enter a route name of at most 256 bytes.');
  return {path:'/'+value.id+'/name',key:crypto.randomUUID(),etag:`"saved-route:${value.id}:${value.revision}"`,body:JSON.stringify({name})};
 }
-export async function mutateSavedRoute(op:RouteMutation,signal:AbortSignal):Promise<string>{
- const response=await fetch(import.meta.env.BASE_URL+'api/v1/saved-routes'+op.path,{method:'POST',signal,credentials:'same-origin',cache:'no-store',referrerPolicy:'no-referrer',headers:{Accept:'application/json','Content-Type':'application/json','Idempotency-Key':op.key,...(op.etag?{'If-Match':op.etag}:{})},body:op.body});
+export async function mutateSavedRoute(op:RouteMutation,signal:AbortSignal,csrf:string):Promise<string>{
+ if(csrf.length!==43)throw Error('Sign in again before saving.');
+ const response=await fetch(import.meta.env.BASE_URL+'api/v1/saved-routes'+op.path,{method:'POST',signal,credentials:'same-origin',cache:'no-store',referrerPolicy:'no-referrer',headers:{Accept:'application/json','Content-Type':'application/json','X-CSRF-Token':csrf,'Idempotency-Key':op.key,...(op.etag?{'If-Match':op.etag}:{})},body:op.body});
  // Authority denial is meaningful even when an intermediary returns an invalid
  // or oversized error body. Do not delay private cleanup by parsing that body.
  if([401,403,404].includes(response.status)){void response.body?.cancel().catch(()=>{});throw new SavedRouteFailure(response.status,'Saved route unavailable or access changed.');}

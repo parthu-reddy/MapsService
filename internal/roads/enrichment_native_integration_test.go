@@ -71,6 +71,42 @@ func runEnrichment(t *testing.T, ctx context.Context, s Store, admin *pgx.Conn, 
 		}
 		return d
 	}
+	t.Run("PrivateSectionInspectionCurrentParentSingleConnection", func(t *testing.T) {
+		r, err := s.PutMetadata(ctx, a, "", "private-inspection-note-01", 0, doc(42))
+		if err != nil {
+			t.Fatal("private note fixture")
+		}
+		pc, err := pgxpool.ParseConfig(fixtureDSN(t, "routing"))
+		if err != nil {
+			t.Fatal("pool fixture")
+		}
+		pc.MaxConns = 1
+		one, err := pgxpool.NewWithConfig(ctx, pc)
+		if err != nil {
+			t.Fatal("single connection fixture")
+		}
+		defer one.Close()
+		bounded, done := context.WithTimeout(ctx, 2*time.Second)
+		defer done()
+		single := NewStore(one, c)
+		page, err := single.EnrichPrivateSection(bounded, a, section.ResourceID, 1, at, "")
+		if err != nil || len(page.Items) != 1 || page.Items[0].ID != r.ResourceID || !strings.Contains(page.Items[0].DocumentJSON, "0.123456789012345678901") {
+			t.Fatal("private exact note missing or nested pool acquisition")
+		}
+		for _, actor := range []access.Identity{nil, b} {
+			if page, err = single.EnrichPrivateSection(bounded, actor, section.ResourceID, 1, at, ""); err == nil || len(page.Items) != 0 {
+				t.Fatal("private parent leaked")
+			}
+		}
+		if page, err = single.EnrichPrivateSection(bounded, a, section.ResourceID, 2, at, ""); err == nil || len(page.Items) != 0 {
+			t.Fatal("stale parent revision accepted")
+		}
+		if _, err = single.PrivateSectionReader()(bounded, a, []string{section.ResourceID, "01"}, at, ""); err == nil {
+			t.Fatal("noncanonical revision accepted")
+		}
+
+	})
+
 	records := []access.Receipt{}
 	t.Run("EnrichmentPublicationConflictProvenanceAndBatchPagination", func(t *testing.T) {
 		for i := 0; i < 23; i++ {

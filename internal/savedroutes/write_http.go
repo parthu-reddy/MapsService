@@ -101,7 +101,7 @@ func Handler(store Store, selections *Selections, resolve func(*http.Request) ac
 		create := r.URL.Path == prefix
 		edit := strings.HasPrefix(r.URL.Path, prefix+"/") && len(parts) >= 3 && uuid.MatchString(parts[1])
 		if edit {
-			edit = len(parts) == 3 && (parts[2] == "name" || parts[2] == "path" || parts[2] == "annotations") || len(parts) == 5 && parts[2] == "annotations" && uuid.MatchString(parts[3]) && parts[4] == "remove"
+			edit = len(parts) == 3 && (parts[2] == "name" || parts[2] == "path" || parts[2] == "annotations" || parts[2] == "archive" || parts[2] == "restore") || len(parts) == 5 && parts[2] == "annotations" && uuid.MatchString(parts[3]) && parts[4] == "remove"
 		}
 		if (!create && !edit) || r.URL.RawQuery != "" || r.URL.ForceQuery {
 			fail(404, "NOT_FOUND")
@@ -154,6 +154,12 @@ func Handler(store Store, selections *Selections, resolve func(*http.Request) ac
 			}
 			ref := SelectionReference{body.Selection.Token, body.Selection.SetID, body.Selection.DirectionID, *body.Selection.Alternative, body.Selection.ComputedAt}
 			receipt, err = store.CreateSelection(ctx, actor, r.Header.Get("Idempotency-Key"), body.Name, ref, selections)
+		} else if parts[2] == "archive" || parts[2] == "restore" {
+			var body struct{}
+			if !httpapi.DecodeObject(w, r, &body) {
+				return
+			}
+			receipt, err = store.Archive(ctx, actor, parts[1], r.Header.Get("Idempotency-Key"), revision, parts[2] == "archive")
 		} else if parts[2] == "name" {
 			var body struct {
 				Name string `json:"name"`

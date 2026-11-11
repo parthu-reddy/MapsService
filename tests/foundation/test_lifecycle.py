@@ -18,7 +18,7 @@ spec.loader.exec_module(lifecycle)
 
 class LifecycleTests(unittest.TestCase):
     def test_runtime_filesystem_budget_is_inclusive_and_does_not_create_paths(self):
-        with tempfile.TemporaryDirectory(dir=ROOT/'.tools') as temp:
+        with tempfile.TemporaryDirectory() as temp:
             target = Path(temp)/'not-created'/'runtime'
             for available, expected in [(4999999999,False),(5000000000,True),(5000000001,True)]:
                 with self.subTest(available=available), patch.object(lifecycle.shutil,'disk_usage') as usage:
@@ -26,7 +26,7 @@ class LifecycleTests(unittest.TestCase):
                     result = lifecycle.disk_check(target,5000000000)
                     self.assertEqual(result['ok'],expected)
                     self.assertEqual(result['required_bytes'],5000000000)
-                    usage.assert_called_once_with(Path(temp))
+                    usage.assert_called_once_with(Path(temp).resolve())
                     self.assertFalse(target.parent.exists())
 
     def test_names_cannot_select_existing_preview_or_escape_runtime(self):
@@ -37,7 +37,7 @@ class LifecycleTests(unittest.TestCase):
 
     def test_supervisor_stops_child_process_group_and_preserves_output(self):
         # Real child and grandchild; no Docker mock can establish process cancellation.
-        with tempfile.TemporaryDirectory(dir=ROOT/'.tools') as temp:
+        with tempfile.TemporaryDirectory() as temp:
             marker = Path(temp)/'child.pid'
             runner = lifecycle.Runner('bounded-child-regression')
             stopped = Path(temp)/'stopped'
@@ -64,9 +64,19 @@ class LifecycleTests(unittest.TestCase):
         self.assertNotIn(value,(runner.path/'0.stdout').read_text())
         runner.finish('passed')
 
+    def test_owned_supervision_accepts_private_stdin_without_arguments(self):
+        import inspect
+        sys.path.insert(0,str(ROOT/'scripts/dev'))
+        from owned_process import run
+        self.assertIn('input',inspect.signature(run).parameters,'Owned supervision must accept private stdin')
+        result=run([sys.executable,'-c',"import sys;print(len(sys.stdin.read()))"],cwd=ROOT,timeout=3,input='synthetic fixture input')
+        self.assertEqual(result.returncode,0)
+        self.assertEqual(result.stdout.strip(),'23')
+        self.assertNotIn('synthetic fixture input',str(result.args)+result.stdout+result.stderr)
+
     def test_sigterm_runs_fixture_finally_after_stopping_owned_command(self):
         # Distinct from a command timeout: OS cancellation must reach fixture teardown.
-        with tempfile.TemporaryDirectory(dir='/private/tmp') as folder:
+        with tempfile.TemporaryDirectory() as folder:
             ready=Path(folder)/'ready';finished=Path(folder)/'finally'
             child="import sys,time;from pathlib import Path;Path(sys.argv[1]).write_text(str(__import__('os').getpid()));print('owned-ready',flush=True);time.sleep(60)"
             script="""import sys

@@ -140,6 +140,9 @@ func (s *analysisService) capabilities(w http.ResponseWriter, r *http.Request) {
 	if s.compile != nil {
 		payload["typed_controls"] = s.compile.Binding
 	}
+	if s.dem != nil {
+		payload["elevation_dem"] = s.dem.Metadata()
+	}
 	httpapi.JSON(w, 200, payload)
 }
 func analysisFail(w http.ResponseWriter, r *http.Request, e error) {
@@ -224,6 +227,12 @@ func (s *analysisService) handle(w http.ResponseWriter, r *http.Request, name st
 	var failureStage *httpapi.DiagnosticStage
 	failureStarted := time.Now()
 	setStage := func(stage httpapi.DiagnosticStage) { failureStage = &stage; failureStarted = time.Now() }
+	if name == "matrix" {
+		setStage(httpapi.RoutingAnalysisMatrix)
+	}
+	if name == "optimise" {
+		setStage(httpapi.RoutingAnalysisOptimise)
+	}
 	if name == "elevation" {
 		setStage(httpapi.RoutingAnalysisElevation)
 		// The graph pin identifies the caller's immutable path context. No route
@@ -278,6 +287,9 @@ func (s *analysisService) handle(w http.ResponseWriter, r *http.Request, name st
 			if e != nil {
 				if ctx.Err() != nil {
 					e = ctx.Err()
+				}
+				if failureStage != nil {
+					httpapi.DependencyFailure(ctx, *failureStage, failureStarted, e)
 				}
 				analysisFail(w, r, e)
 				return

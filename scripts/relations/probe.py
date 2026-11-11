@@ -92,7 +92,7 @@ def main():
         for src,dst in [(runtime/'postal.test','/postal.test'),(private,'/secrets'),(fixtures,'/fixtures')]:args+=['--mount','type=bind,src='+str(src)+',dst='+dst+',readonly']
         args+=['--mount','type=bind,src='+str(results)+',dst=/results']
         call('native-integration',args+[image,'/postal.test','-test.v','-test.run','^TestNativeRelations$','-test.timeout','140s'],timeout=155)
-        cases=['HTTPAdmissionGrammarAndByteLimits','ExactCorpusBothDirectionsAndIndependentMetrics','ReleasePinnedFiniteSelectionAndCursorIsolation','ActualInclusiveVerticesPartsHolesAndCandidateBounds','CancellationStopsBlockedSQLAndRecoversCapacity','ReadOnlyRoleOfficialCacheAndUnrelatedFixturePreservation','TrustedActorAdmissionAndHTTPRouteStaysUnmounted']
+        cases=['CurrentPrincipalScopeAndApprovalWithSingleConnection','HTTPAdmissionGrammarAndByteLimits','ExactCorpusBothDirectionsAndIndependentMetrics','ReleasePinnedFiniteSelectionAndCursorIsolation','ActualInclusiveVerticesPartsHolesAndCandidateBounds','CancellationStopsBlockedSQLAndRecoversCapacity','ReadOnlyRoleOfficialCacheAndUnrelatedFixturePreservation','TrustedActorAdmissionAndHTTPRouteStaysUnmounted']
         output=(run/'native-integration.stdout').read_text()
         if any('--- PASS: TestNativeRelations/'+c+' (' not in output for c in cases):raise ValueError('incomplete native cases')
         report['cases_passed']=cases

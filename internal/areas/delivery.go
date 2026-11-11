@@ -3,67 +3,88 @@ package areas
 import (
 	"context"
 	"encoding/json"
-	"strings"
+	"errors"
+	"time"
 	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/delivery"
+	"mapsservice.local/maps/internal/platform/httpapi"
 )
 
-// DeliveryDomain projects saved areas only after delivery.Handler has acquired
-// current resource authority on tx. It owns no pool or identity resolver, so
-// projections cannot acquire another connection or authorize themselves.
-// Existing area history and overlay adapters retain their bounded contracts.
-type DeliveryDomain struct{}
+// PrivateDelivery projects saved areas under the delivery handler's current
+// resource lock. Published representations have a different field contract.
+type PrivateDelivery struct{}
 
-var _ delivery.Domain = DeliveryDomain{}
-
-func (DeliveryDomain) Project(ctx context.Context, tx pgx.Tx, r access.Resource, view delivery.View) (delivery.Payload, error) {
-	if r.Kind != "area" || !coverageUUID.MatchString(r.ID) || r.Revision < 1 || view.Name != "document" && view.Name != "export" {
+func (PrivateDelivery) Project(ctx context.Context, tx pgx.Tx, resource access.Resource, view delivery.View) (out delivery.Payload, err error) {
+	started := time.Now()
+	defer func() {
+		if errors.Is(err, access.ErrUnavailable) {
+			httpapi.DependencyFailure(ctx, httpapi.AreaRevisionRead, started, err)
+		}
+	}()
+	if resource.Kind != "area" || resource.Visibility != "private" || !coverageUUID.MatchString(resource.ID) || resource.Revision < 1 {
 		return delivery.Payload{}, access.ErrNotFound
 	}
-	x, err := CanonicalSnapshotIn(ctx, tx, r.ID, r.Revision)
-	if err != nil {
-		return delivery.Payload{}, err
+
+	switch view.Name {
+	case "document", "export":
+		snapshot, err := loadSnapshot(ctx, tx, resource.ID, resource.Revision)
+		if err != nil {
+			return delivery.Payload{}, err
+		}
+		if view.Name == "export" {
+			return deliveryJSON(marshalExport(snapshot))
+		}
+		return deliveryJSON(json.Marshal(snapshot))
+	case "history":
+		history, err := loadHistory(ctx, tx, resource.ID, 0, 20)
+		if err != nil {
+			return delivery.Payload{}, err
+		}
+		return deliveryJSON(json.Marshal(history))
+	case "tile":
+		return privateAreaTile(ctx, tx, resource, view)
+	default:
+		return delivery.Payload{}, access.ErrNotFound
 	}
-	if view.Name == "export" {
-		return delivery.Payload{Type: "application/json", Data: savedExportDocument(x.Document)}, nil
-	}
-	raw, err := json.Marshal(x.SavedView(r.Publication))
-	return delivery.Payload{Type: "application/json", Data: raw}, err
 }
 
-func (DeliveryDomain) Summary(ctx context.Context, tx pgx.Tx, r access.Resource, query string) (json.RawMessage, error) {
-	if r.Kind != "area" {
-		return nil, nil
-	}
-	x, err := CanonicalSnapshotIn(ctx, tx, r.ID, r.Revision)
+func deliveryJSON(raw []byte, err error) (delivery.Payload, error) {
 	if err != nil {
-		return nil, err
+		return delivery.Payload{}, access.ErrUnavailable
 	}
-	if x.Lifecycle != "active" {
+	return delivery.Payload{Type: "application/json", Data: raw}, nil
+}
+
+func (PrivateDelivery) Summary(ctx context.Context, tx pgx.Tx, resource access.Resource, query string) (json.RawMessage, error) {
+	if resource.Kind != "area" || resource.Visibility != "private" {
 		return nil, nil
 	}
-	var document struct {
-		Name string `json:"name"`
+	var name string
+	started := time.Now()
+	err := tx.QueryRow(ctx, `
+		SELECT document->>'name'
+		FROM spatial.area_revisions
+		WHERE area_id=$1 AND revision=$2 AND lifecycle='active' AND geometry_state='validated'
+		  AND strpos(lower(document->>'name'),lower($3))>0`,
+		resource.ID, resource.Revision, query).Scan(&name)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil
 	}
-	if json.Unmarshal(x.Document, &document) != nil {
+	if err != nil {
+		httpapi.DependencyFailure(ctx, httpapi.AreaRevisionRead, started, err)
 		return nil, access.ErrUnavailable
 	}
-	// Query is bounded by the delivery handler. Match only the declared label;
-	// metadata and geometry are never searched, returned as snippets or echoed.
-	if !strings.Contains(strings.ToLower(document.Name), strings.ToLower(query)) {
-		return nil, nil
-	}
-	label, truncated := displayLabel(document.Name)
+	label, truncated := displayLabel(name)
 	return json.Marshal(struct {
 		ID             string `json:"id"`
 		Kind           string `json:"kind"`
 		Revision       int64  `json:"revision"`
 		Label          string `json:"label"`
 		LabelTruncated bool   `json:"label_truncated,omitempty"`
-	}{x.ID, "area", x.Revision, label, truncated})
+	}{resource.ID, "area", resource.Revision, label, truncated})
 }
 
 func displayLabel(name string) (string, bool) {
@@ -75,4 +96,24 @@ func displayLabel(name string) (string, bool) {
 		label = label[:len(label)-1]
 	}
 	return label, true
+}
+
+func privateAreaTile(ctx context.Context, tx pgx.Tx, resource access.Resource, view delivery.View) (delivery.Payload, error) {
+	var raw []byte
+	// Only the current validated geometry, ID and revision enter the tile.
+	// Document attributes and owner fields are not part of the SQL projection.
+	err := tx.QueryRow(ctx, `
+		WITH tile AS (SELECT public.ST_TileEnvelope($3,$4,$5) AS bounds),
+		area AS (
+			SELECT area_id::text AS id,revision,
+			       public.ST_AsMVTGeom(public.ST_Transform(canonical,3857),tile.bounds,4096,64,true) AS geom
+			FROM spatial.area_revisions CROSS JOIN tile
+			WHERE area_id=$1 AND revision=$2 AND lifecycle='active' AND geometry_state='validated'
+		)
+		SELECT public.ST_AsMVT(area,'areas',4096,'geom') FROM area WHERE geom IS NOT NULL`,
+		resource.ID, resource.Revision, view.Z, view.X, view.Y).Scan(&raw)
+	if err != nil {
+		return delivery.Payload{}, access.ErrUnavailable
+	}
+	return delivery.Payload{Type: "application/vnd.mapbox-vector-tile", Data: raw}, nil
 }

@@ -50,6 +50,9 @@ type Handler struct {
 	Resolve           Resolve
 	Origin            string
 	AuthorizeMutation func(*http.Request) bool
+	// CurrentPersonJobs requires a fresh request principal for explicit execution;
+	// it never authorizes the legacy machine path.
+	CurrentPersonJobs bool
 	cursor            cipher.AEAD
 }
 
@@ -128,6 +131,10 @@ func (h *Handler) serveHTTP(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	r = r.WithContext(ctx)
 	if strings.HasPrefix(path, "/api/v1/machine/resource-jobs/") {
+		if h.CurrentPersonJobs {
+			fail(w, r, access.ErrNotFound)
+			return
+		}
 		h.machine(w, r)
 		return
 	}

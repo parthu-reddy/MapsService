@@ -19,17 +19,13 @@ in OG02 HumanResponsibility. These decisions do not grant general source/product
 admission. Long-running validation stays deferred; short affected regression
 checks belong with implementation.
 
-## Dependency clones location — recorded 10 November 2026
+## Dependency clones location — updated 11 November 2026
 
-The dependency clones used for the Maps integration review live permanently at
-`/Users/parthureddy/Documents/MapsDependenciesClones/` (moved from
-`/private/tmp/maps-integration-review-20261105/`). All pending local work was
-committed and pushed to `codex/maps-integration-review-fixes` (never main) on
-2026-11-10 and each repo replaced by a verified fresh clone. Read that folder's
-`README.md` before using the clones: per-repo branch tips, the interrupted
-IdentityService rename (does not compile), ownership/PR rules and verification
-hashes. The workspace retains its own separate uncommitted state; consolidating
-it with origin is an open, deliberately deferred question.
+Use `/Users/parthureddy/Documents/MapsDependenciesClones.nosync/` for this and
+all future dependency clones. Never use the non-`.nosync`
+`MapsDependenciesClones` path for new work. Maps-priority acceptance state lives
+in the active clone under that directory, not in the separate MapsService.nosync
+workspace. Preserve historical receipt paths and hashes when recording moves.
 
 The user authorised implementing the main plan phase by phase on 2026-10-19.
 Follow `phased-plan/README.md`, `PROGRESS.md` and the exact dependencies in

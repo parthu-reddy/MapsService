@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "scope": "Historical report projection for isolated dashboard unit fixture only; production Load still requires its actual receipt.",
+  "source_path": "evidence/planning/ready-35-final/20261026T121807.927736Z/report.json",
+  "source_sha256": "ffc3ce28cf9237966fa29d66b762d229e9d81960d3960f4eb8df719e3b6f4a66",
+  "retained_fields": [
+    "status",
+    "errors",
+    "packages_reviewed",
+    "production_ready",
+    "scope"
+  ],
+  "files": {
+    "ready35-report.json": "fbbc7abcd1cd827b1e0b240a96f9dfabf6dfb4c41a365d83767aea1beffb159c"
+  }
+}

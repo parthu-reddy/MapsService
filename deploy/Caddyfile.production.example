@@ -1,4 +1,7 @@
-# Example only. Set an operator-controlled hostname; never deploy example.com.
+# Front proxy for the Maps server. It ends public HTTPS, serves the web app and sends every API and map request to the
+# Maps gateway (ApiGateway, maps profile), which alone may reach the Maps services. Never proxy to a Maps service here.
+# The web app is built with MAPS_PUBLIC_BASE=/ and the edge configured with base_path "/"; the gateway only knows the
+# bases / and /maps-service/.
 {
  servers {
   strict_sni_host on
@@ -6,37 +9,23 @@
 }
 {$MAPS_PUBLIC_HOST} {
  header X-Content-Type-Options nosniff
- redir /maps /maps/ 308
- handle_path /maps/* {
-  @capabilities path /api/v1/capabilities
-  handle @capabilities {
-   reverse_proxy edge:8780
-  }
-  @postal path /api/v1/postal-codes/* /api/v1/countries/*/postal-codes/*
-  handle @postal {
-   reverse_proxy spatial:8781
-  }
-  @routes path /api/v1/routes/*
-  handle @routes {
-   reverse_proxy routing:8782
-  }
-  @process path /healthz /readyz
-  handle @process {
-   reverse_proxy edge:8780
-  }
-  handle /api/* {
-   reverse_proxy edge:8780
-  }
-  handle /metrics {
-   respond 404
-  }
-  handle {
-   root * /srv
-   try_files {path} /index.html
-   file_server
-  }
+ # The web build also emits /assets/<name>, so map data is matched by its 64-hex release identity, not by /assets/.
+ @gateway {
+  path_regexp ^/(?:api/|terrain/|(?:public|assets)/[0-9a-f]{64}/)
+ }
+ handle @gateway {
+  reverse_proxy gateway:8080
+ }
+ # Process and operator paths are not public, and must not fall through to a 200 from the web app.
+ @closed {
+  path /healthz /readyz /metrics /actuator /actuator/* /maps-service /maps-service/*
+ }
+ handle @closed {
+  respond 404
  }
  handle {
-  respond 404
+  root * /srv
+  try_files {path} /index.html
+  file_server
  }
 }
