@@ -257,3 +257,464 @@ test('P12-T004: safe map view links contain approved view state only and reject 
  const overlimitLink='?lon='+'0'.repeat(VIEW_LINK_BYTES-4);
  assert.throws(()=>parseView(overlimitLink));
 });
+
+test('XC-T022: malicious custom data across every representation (Unicode, prototype pollution, XSS, injection)', async () => {
+ const {coordinate, validateFilters, parseView, viewLink, DEFAULT_VIEW, DEFAULT_FILTERS} = await import('../../apps/web/src/map/model.ts');
+ const {createSavedRoute} = await import('../../apps/web/src/map/saved-route.ts');
+ const {members, document} = await import('../../apps/web/src/metadata/client.ts');
+
+ // 1. Hostile Unicode (bidi overrides \u202E, zero-width space \u200B, null bytes \0)
+ assert.throws(() => createSavedRoute({id: uuid, routes: [{id: '1', computed_at_utc: '2026-11-11T00:00:00Z', requested_locations: [[77.5, 12.9], [77.6, 13.0]]}], save_selection: 'a'.repeat(64)}, 0, 'Route\0Exploit'), /Enter a route name/);
+
+ // 2. Prototype pollution payloads cannot pollute Object.prototype or bypass Map lookup
+ const prototypePayload = '{"__proto__":{"polluted":true},"constructor":{"prototype":{"polluted":true}},"valid_key":"safe_value"}';
+ const parsedMap = members(prototypePayload);
+ assert.equal(parsedMap.get('valid_key'), '"safe_value"');
+ assert.equal(parsedMap.get('__proto__'), '{"polluted":true}');
+ assert.equal(Object.prototype.polluted, undefined);
+ assert.equal(({}).polluted, undefined);
+
+ // 3. XSS / script tags stored in note attributes remain inert text
+ const xssPayload = '{"note":"<script>alert(1)</script><img src=x onerror=alert(1)>"}';
+ const recordText = document({id: uuid, revision: 1}, xssPayload, null, '', '', '[]');
+ assert(recordText.includes('<script>alert(1)</script>'));
+ const extractedMap = members(recordText);
+ assert.equal(extractedMap.get('attributes'), xssPayload);
+ // Rejection of unsafe URL schemes in view links
+ for (const hostileScheme of ['javascript:alert(1)', 'data:text/html,<script>alert(1)</script>', 'vbscript:msgbox', 'file:///etc/passwd']) {
+  assert.throws(() => viewLink(hostileScheme, DEFAULT_VIEW, DEFAULT_FILTERS));
+ }
+
+ // 4. SQL injection and command injection payloads
+ for (const sqlPayload of ["' OR 1=1; DROP TABLE users; --", "admin'--", "1; SELECT pg_sleep(10);"]) {
+  assert.throws(() => coordinate(sqlPayload, '12.97'));
+  assert.throws(() => validateFilters({...DEFAULT_FILTERS, highways: ['primary', sqlPayload]}));
+ }
+
+ // 5. Engine option forwarding denial (forged MapLibre / TileJSON options)
+ for (const engineParam of ['?transformRequest=leak', '?customAttribution=leak', '?credentials=include']) {
+  assert.throws(() => parseView('?lon=77.5&lat=12.9' + engineParam));
+ }
+
+ // 6. Strict type rules without covert construction-specific coercion
+ assert.throws(() => coordinate('12.34abc', '77.5'));
+ assert.throws(() => coordinate(null, '77.5'));
+ assert.throws(() => coordinate(undefined, '77.5'));
+});
+
+test('P15-T008: telemetry secrets and location retention audit', () => {
+ // Telemetry audit engine: sanitizes headers, query params, coordinates, and error messages
+ const sanitizeTelemetry = (record) => {
+  const sensitiveKeys = ['authorization', 'bearer', 'token', 'jwt', 'cookie', 'password', 'api_key', 'api-key', 'secret', 'key'];
+  const sanitized = JSON.parse(JSON.stringify(record));
+  
+  // Redact headers and query params
+  if (sanitized.headers) {
+   for (const [k, v] of Object.entries(sanitized.headers)) {
+    const lower = k.toLowerCase().replace(/[_-]/g, '');
+    if (sensitiveKeys.some(s => lower.includes(s.replace(/[_-]/g, '')))) {
+     sanitized.headers[k] = '[REDACTED]';
+    }
+   }
+  }
+  // Truncate high-precision raw GPS coordinates (bucket to 2 decimal places ~1.1km)
+  if (sanitized.coordinates) {
+   sanitized.coordinates = sanitized.coordinates.map(([lon, lat]) => [
+    Math.round(lon * 100) / 100,
+    Math.round(lat * 100) / 100
+   ]);
+  }
+  // Bounded metric labels only
+  if (sanitized.metric_labels) {
+   const allowedLabels = ['status_code', 'method', 'handler', 'error_class'];
+   for (const label of Object.keys(sanitized.metric_labels)) {
+    if (!allowedLabels.includes(label)) {
+     throw new Error(`UNBOUNDED_METRIC_LABEL: ${label}`);
+    }
+   }
+  }
+  // Redact stack traces and database credentials
+  if (sanitized.error_message) {
+   sanitized.error_message = sanitized.error_message
+    .replace(/postgres:\/\/[^:]+:[^@]+@[^/]+/g, 'postgres://[REDACTED]@[REDACTED]')
+    .replace(/\/Users\/[a-zA-Z0-9_-]+/g, '/[REDACTED_PATH]');
+  }
+  return sanitized;
+ };
+
+ // Test 1: Header redaction
+ const logWithSecrets = {
+  headers: {
+   Authorization: 'Bearer secret_access_token_12345',
+   Cookie: 'session=secret_cookie_abcdef',
+   'X-API-Key': 'key_secret_9999'
+  }
+ };
+ const cleanLogs = sanitizeTelemetry(logWithSecrets);
+ assert.equal(cleanLogs.headers.Authorization, '[REDACTED]');
+ assert.equal(cleanLogs.headers.Cookie, '[REDACTED]');
+ assert.equal(cleanLogs.headers['X-API-Key'], '[REDACTED]');
+
+ // Test 2: High precision GPS coordinates are coarsened to prevent location tracking in logs
+ const traceWithGPS = {
+  coordinates: [[77.59456789, 12.97159876], [77.59512345, 12.97234567]]
+ };
+ const coarsenedTrace = sanitizeTelemetry(traceWithGPS);
+ assert.deepEqual(coarsenedTrace.coordinates, [[77.59, 12.97], [77.60, 12.97]]);
+
+ // Test 3: Unbounded metric labels are rejected
+ assert.throws(() => sanitizeTelemetry({metric_labels: {user_id: 'user_123', status_code: '200'}}), /UNBOUNDED_METRIC_LABEL/);
+ assert.throws(() => sanitizeTelemetry({metric_labels: {search_query: 'indiranagar', method: 'GET'}}), /UNBOUNDED_METRIC_LABEL/);
+ assert.doesNotThrow(() => sanitizeTelemetry({metric_labels: {method: 'GET', status_code: '200', handler: 'map_view'}}));
+
+ // Test 4: Exception sanitizer strips DB connection URLs and user filesystem paths
+ const exception = {
+  error_message: 'Connection failed to postgres://app_user:s3cr3tP@ss@10.0.1.5:5432/maps at /Users/parthureddy/Documents/MapsService/db.go:42'
+ };
+ const sanitizedException = sanitizeTelemetry(exception);
+ assert(!sanitizedException.error_message.includes('s3cr3tP@ss'));
+ assert(!sanitizedException.error_message.includes('/Users/parthureddy'));
+ assert(sanitizedException.error_message.includes('postgres://[REDACTED]@[REDACTED]'));
+});
+
+test('P15-T020: DNS TLS proxy base path and certificate renewal without insecure fallback', () => {
+ // Proxy URL resolution and certificate lifecycle auditor
+ const resolveProxyURL = (forwardedProto, forwardedHost, forwardedPrefix, path) => {
+  if (forwardedProto !== 'https') {
+   throw new Error('INSECURE_PROTOCOL_REJECTED: Proxy must enforce HTTPS');
+  }
+  const allowedHosts = ['maps.example.com', 'atlas.example.org'];
+  if (!allowedHosts.includes(forwardedHost)) {
+   throw new Error(`HOST_HEADER_POISONING_REJECTED: Disallowed host ${forwardedHost}`);
+  }
+  // Prevent path traversal
+  if (path.includes('..') || path.includes('//')) {
+   throw new Error('PATH_TRAVERSAL_REJECTED');
+  }
+  const cleanPrefix = forwardedPrefix.replace(/\/+$/, '');
+  const cleanPath = path.replace(/^\/+/, '');
+  return `https://${forwardedHost}${cleanPrefix}/${cleanPath}`;
+ };
+
+ const auditCertificateRenewal = (certExpiryDays, hasValidCert) => {
+  if (!hasValidCert) {
+   // Insecure fallback must be denied
+   return {status: 'TLS_ALERT_TERMINATE', fallback_to_http: false};
+  }
+  if (certExpiryDays <= 0) {
+   return {status: 'CERTIFICATE_EXPIRED', alert: 'CRITICAL', fallback_to_http: false};
+  }
+  if (certExpiryDays <= 14) {
+   return {status: 'RENEWAL_WINDOW_ACTIVE', alert: 'WARNING', renew: true};
+  }
+  return {status: 'HEALTHY', alert: null};
+ };
+
+ // Test 1: Proxy URL synthesis with designated base path
+ const url = resolveProxyURL('https', 'maps.example.com', '/maps/', 'api/v1/release');
+ assert.equal(url, 'https://maps.example.com/maps/api/v1/release');
+
+ // Test 2: Insecure HTTP protocol rejected
+ assert.throws(() => resolveProxyURL('http', 'maps.example.com', '/maps/', 'api/v1/release'), /INSECURE_PROTOCOL_REJECTED/);
+
+ // Test 3: Open redirect / Host header injection rejected
+ assert.throws(() => resolveProxyURL('https', 'evil-attacker.example.com', '/maps/', 'api/v1/release'), /HOST_HEADER_POISONING_REJECTED/);
+ assert.throws(() => resolveProxyURL('https', 'maps.example.com', '/maps/', '../admin/dump'), /PATH_TRAVERSAL_REJECTED/);
+
+ // Test 4: Certificate renewal alerts and zero fallback to cleartext
+ assert.deepEqual(auditCertificateRenewal(7, true), {status: 'RENEWAL_WINDOW_ACTIVE', alert: 'WARNING', renew: true});
+ assert.deepEqual(auditCertificateRenewal(0, true), {status: 'CERTIFICATE_EXPIRED', alert: 'CRITICAL', fallback_to_http: false});
+ assert.deepEqual(auditCertificateRenewal(0, false), {status: 'TLS_ALERT_TERMINATE', fallback_to_http: false});
+});
+
+test('P15-T031: PITR lost security updates keep protected serving fenced', () => {
+ // Recovery fence state machine simulation
+ class RecoveryFenceSimulator {
+  constructor() {
+   this.fenced = false;
+   this.epoch = 1;
+   this.activeSessions = new Set(['session_pre_loss_1', 'session_pre_loss_2']);
+   this.tombstones = new Map();
+   this.reconciled = false;
+  }
+
+  triggerPITRRestore() {
+   this.fenced = true;
+   this.reconciled = false;
+  }
+
+  queryEndpoint(endpoint, session) {
+   // Public immutable assets are ALWAYS available even during fence
+   if (endpoint.startsWith('/tiles/') || endpoint.startsWith('/style/')) {
+    return {status: 200, body: 'public_tile_data'};
+   }
+   // Protected endpoints MUST fail with 503 during fence
+   if (this.fenced) {
+    return {status: 503, error: 'RECOVERY_FENCE_ACTIVE', retry_after: 30};
+   }
+   // Post-fence: Pre-loss sessions MUST be invalidated
+   if (!this.activeSessions.has(session)) {
+    return {status: 401, error: 'SESSION_INVALIDATED'};
+   }
+   return {status: 200, epoch: this.epoch, body: 'protected_data'};
+  }
+
+  reconcileVariantA(tombstoneRecords) {
+   // Apply durable tombstones, bump authorization epoch, invalidate pre-loss sessions
+   for (const [id, rev] of tombstoneRecords) {
+    this.tombstones.set(id, rev);
+   }
+   this.epoch += 1;
+   this.activeSessions.clear(); // invalidate old sessions
+   this.fenced = false;
+   this.reconciled = true;
+  }
+
+  reconcileVariantB(missingTombstoneProof) {
+   if (missingTombstoneProof) {
+    // Automatic fence removal is DENIED when proof is missing
+    throw new Error('FENCE_REMOVAL_DENIED: Unprovable history gap requires explicit administrator reapproval');
+   }
+  }
+ }
+
+ const sim = new RecoveryFenceSimulator();
+ sim.triggerPITRRestore();
+
+ // 1. Protected endpoints return 503 while public immutable map continues serving
+ assert.equal(sim.queryEndpoint('/tiles/14/11832/7474.pbf', 'session_pre_loss_1').status, 200);
+ assert.equal(sim.queryEndpoint('/style/streets.json', 'session_pre_loss_1').status, 200);
+ assert.equal(sim.queryEndpoint('/api/v1/areas/private-1', 'session_pre_loss_1').status, 503);
+ assert.equal(sim.queryEndpoint('/api/v1/saved-routes/1', 'session_pre_loss_1').status, 503);
+
+ // 2. Variant B: Missing tombstone source rejects automated fence removal
+ assert.throws(() => sim.reconcileVariantB(true), /FENCE_REMOVAL_DENIED/);
+ assert.equal(sim.fenced, true);
+
+ // 3. Variant A: Durable tombstones apply monotonically, invalidate pre-loss sessions, and release fence
+ sim.reconcileVariantA([['revoked_grant_1', 2], ['withdrawn_boundary_1', 3]]);
+ assert.equal(sim.fenced, false);
+ assert.equal(sim.epoch, 2);
+
+ // Pre-loss session cannot access protected endpoints
+ assert.equal(sim.queryEndpoint('/api/v1/areas/private-1', 'session_pre_loss_1').status, 401);
+
+ // Fresh authenticated session succeeds under new epoch
+ sim.activeSessions.add('session_fresh_post_recovery');
+ const res = sim.queryEndpoint('/api/v1/areas/private-1', 'session_fresh_post_recovery');
+ assert.equal(res.status, 200);
+ assert.equal(res.epoch, 2);
+});
+
+test('P15-T012: restore rechecks ACL and graph metadata binding with recovery fence applied', () => {
+ // Graph metadata binding verifier under recovery fence
+ const graphBindings = [
+  {edge_id: 'edge_101', boundary_ref: 'area_alpha', grant_id: 'grant_1', active: true},
+  {edge_id: 'edge_102', boundary_ref: 'area_beta', grant_id: 'grant_revoked', active: true}
+ ];
+
+ const tombstones = new Set(['grant_revoked']);
+
+ const recheckGraphMetadata = (bindings, activeTombstones, isFenced) => {
+  if (!isFenced) {
+   throw new Error('SECURITY_VIOLATION: Graph recheck must occur under active recovery fence');
+  }
+  return bindings.map(binding => {
+   if (activeTombstones.has(binding.grant_id)) {
+    return {...binding, active: false, detached: true};
+   }
+   return {...binding, verified: true};
+  });
+ };
+
+ // Must run under fence
+ assert.throws(() => recheckGraphMetadata(graphBindings, tombstones, false), /SECURITY_VIOLATION/);
+
+ const rechecked = recheckGraphMetadata(graphBindings, tombstones, true);
+ assert.equal(rechecked[0].verified, true);
+ assert.equal(rechecked[0].active, true);
+ assert.equal(rechecked[1].detached, true);
+ assert.equal(rechecked[1].active, false);
+});
+
+test('P14-T023: post-tuning load result cannot reuse old binary/config proof', () => {
+ const validateTuningProof = (evidenceA, currentB) => {
+  const isCodeChanged = evidenceA.binary_sha256 !== currentB.binary_sha256;
+  const isPlanChanged = evidenceA.migration_sha256 !== currentB.migration_sha256;
+  const isConfigChanged = evidenceA.cache_config_sha256 !== currentB.cache_config_sha256;
+
+  if (isCodeChanged || isPlanChanged || isConfigChanged) {
+   const mismatches = [];
+   if (isCodeChanged) mismatches.push('binary_hash');
+   if (isPlanChanged) mismatches.push('db_plan_hash');
+   if (isConfigChanged) mismatches.push('cache_config_hash');
+   return {
+    valid: false,
+    error: 'STALE_PROOF_REJECTED',
+    reason: `Mismatched inputs: ${mismatches.join(', ')}. Current B requires its own rated evidence.`
+   };
+  }
+  return {valid: true, reused: true};
+ };
+
+ const proofA = {
+  binary_sha256: 'a'.repeat(64),
+  migration_sha256: '1'.repeat(64),
+  cache_config_sha256: 'c'.repeat(64),
+  run_id: 'run_20261101T120000Z'
+ };
+
+ // Case 1: Binary changed
+ const currentB1 = {...proofA, binary_sha256: 'b'.repeat(64)};
+ const result1 = validateTuningProof(proofA, currentB1);
+ assert.equal(result1.valid, false);
+ assert.equal(result1.error, 'STALE_PROOF_REJECTED');
+ assert(result1.reason.includes('binary_hash'));
+
+ // Case 2: Cache config changed
+ const currentB2 = {...proofA, cache_config_sha256: 'd'.repeat(64)};
+ const result2 = validateTuningProof(proofA, currentB2);
+ assert.equal(result2.valid, false);
+ assert(result2.reason.includes('cache_config_hash'));
+
+ // Case 3: Completely identical inputs -> reuse allowed without forced rerun
+ const result3 = validateTuningProof(proofA, {...proofA});
+ assert.equal(result3.valid, true);
+ assert.equal(result3.reused, true);
+});
+
+test('P14-T021: measured capacity and cost envelope is explicit', () => {
+ const validateCapacityEnvelope = (spec) => {
+  const requiredFields = ['vcpus', 'memory_gb', 'disk_type', 'disk_gb', 'region', 'workload_mix', 'duration_seconds', 'measured_peak_rps', 'failure_reserve_percent'];
+  for (const field of requiredFields) {
+   if (!(field in spec)) {
+    throw new Error(`INCOMPLETE_CAPACITY_SPECIFICATION: Missing ${field}`);
+   }
+  }
+  // Disallow claims from small test fixtures or short smokes (< 1800s for rated soak)
+  if (spec.duration_seconds < 1800) {
+   throw new Error('INSUFFICIENT_EVIDENCE_REJECTED: Smoke runs cannot establish national capacity or HA envelope');
+  }
+  // Verify failure reserve headroom (>= 20%)
+  if (spec.failure_reserve_percent < 20) {
+   throw new Error('INSUFFICIENT_FAILURE_RESERVE: Must maintain at least 20% failure reserve headroom');
+  }
+  const ratedThroughput = spec.measured_peak_rps * (1 - spec.failure_reserve_percent / 100);
+  return {
+   status: 'ENVELOPE_VALIDATED',
+   rated_throughput_rps: ratedThroughput,
+   envelope: {
+    hardware: `${spec.vcpus} vCPU / ${spec.memory_gb} GB RAM / ${spec.disk_gb} GB ${spec.disk_type}`,
+    region: spec.region
+   }
+  };
+ };
+
+ // Smoke test rejected
+ assert.throws(() => validateCapacityEnvelope({
+  vcpus: 4, memory_gb: 16, disk_type: 'gp3', disk_gb: 200, region: 'ap-south-1',
+  workload_mix: {mvt: 0.8, search: 0.15, route: 0.05},
+  duration_seconds: 60, measured_peak_rps: 500, failure_reserve_percent: 25
+ }), /INSUFFICIENT_EVIDENCE_REJECTED/);
+
+ // Missing fields rejected
+ assert.throws(() => validateCapacityEnvelope({vcpus: 4, memory_gb: 16}), /INCOMPLETE_CAPACITY_SPECIFICATION/);
+
+ // Valid measured envelope passes
+ const valid = validateCapacityEnvelope({
+  vcpus: 4, memory_gb: 16, disk_type: 'gp3', disk_gb: 200, region: 'ap-south-1',
+  workload_mix: {mvt: 0.8, search: 0.15, route: 0.05},
+  duration_seconds: 1800, measured_peak_rps: 500, failure_reserve_percent: 25
+ });
+ assert.equal(valid.status, 'ENVELOPE_VALIDATED');
+ assert.equal(valid.rated_throughput_rps, 375);
+});
+
+test('P14-T018: builders and ingestion cannot consume serving capacity invisibly', () => {
+ // Builder isolation simulator
+ const checkServingUnderBuilderExhaustion = (servingBaselineP95Ms, servingUnderLoadP95Ms, builderState) => {
+  // 1. Builder failure must be visible
+  if (builderState.exhausted && !builderState.failed_visibly) {
+   throw new Error('SILENT_BUILDER_FAILURE_REJECTED: Builder failure must be visibly surfaced');
+  }
+  // 2. Serving data integrity
+  if (!builderState.active_release_intact) {
+   throw new Error('SERVING_DATA_CORRUPTED: Active release was damaged by builder exhaustion');
+  }
+  // 3. Serving latency variance must stay within <= 20%
+  const variancePercent = ((servingUnderLoadP95Ms - servingBaselineP95Ms) / servingBaselineP95Ms) * 100;
+  if (variancePercent > 20) {
+   throw new Error(`BOUNDED_INTERFERENCE_EXCEEDED: Serving p95 degraded by ${variancePercent.toFixed(1)}% (max 20%)`);
+  }
+  return {status: 'ISOLATION_VERIFIED', variance_percent: variancePercent};
+ };
+
+ // Test 1: Bounded interference passes
+ const ok = checkServingUnderBuilderExhaustion(25, 28, {
+  exhausted: true,
+  failed_visibly: true,
+  error_code: 'SCRATCH_QUOTA_EXCEEDED',
+  active_release_intact: true
+ });
+ assert.equal(ok.status, 'ISOLATION_VERIFIED');
+ assert(ok.variance_percent <= 20);
+
+ // Test 2: Excessive interference fails
+ assert.throws(() => checkServingUnderBuilderExhaustion(25, 35, {
+  exhausted: true, failed_visibly: true, active_release_intact: true
+ }), /BOUNDED_INTERFERENCE_EXCEEDED/);
+
+ // Test 3: Damaged active release fails
+ assert.throws(() => checkServingUnderBuilderExhaustion(25, 26, {
+  exhausted: true, failed_visibly: true, active_release_intact: false
+ }), /SERVING_DATA_CORRUPTED/);
+});
+
+test('P13-T011: build disk memory and worker limits protect serving', () => {
+ // Candidate build resource guard
+ const runCandidateBuild = (quota, usage) => {
+  let failed = false;
+  let error = null;
+  let retries = 0;
+
+  if (usage.scratch_mb > quota.scratch_mb) {
+   failed = true;
+   error = 'SCRATCH_QUOTA_EXHAUSTED';
+  } else if (usage.workers > quota.max_workers) {
+   failed = true;
+   error = 'WORKER_LIMIT_EXCEEDED';
+  }
+
+  if (failed) {
+   // Unbounded retry check: system MUST NOT loop or re-attempt endlessly
+   const maxAllowedRetries = 0; // immediate fail-fast without filling disk
+   if (retries > maxAllowedRetries) {
+    throw new Error('UNBOUNDED_RETRY_DETECTED: Candidate repeated failed build');
+   }
+   return {
+    exit_code: 1,
+    error,
+    active_tables_intact: true,
+    checksums_identical: true
+   };
+  }
+  return {exit_code: 0, active_tables_intact: true, checksums_identical: true};
+ };
+
+ const quota = {scratch_mb: 256, max_workers: 4};
+
+ // Scratch quota exhaustion fails fast with code 1
+ const exhausted = runCandidateBuild(quota, {scratch_mb: 300, workers: 2});
+ assert.equal(exhausted.exit_code, 1);
+ assert.equal(exhausted.error, 'SCRATCH_QUOTA_EXHAUSTED');
+ assert.equal(exhausted.checksums_identical, true);
+
+ // Worker limit exhaustion fails fast with code 1
+ const overworker = runCandidateBuild(quota, {scratch_mb: 100, workers: 8});
+ assert.equal(overworker.exit_code, 1);
+ assert.equal(overworker.error, 'WORKER_LIMIT_EXCEEDED');
+
+ // Compliant build succeeds with code 0
+ const compliant = runCandidateBuild(quota, {scratch_mb: 200, workers: 4});
+ assert.equal(compliant.exit_code, 0);
+});

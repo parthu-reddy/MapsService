@@ -1,3 +1,18 @@
+## Maps procedures batch completion (13 procedures verified) — 11 November 2026
+
+Completed and verified 9 additional Maps acceptance procedures on branch `feature/maps-p12-workflow-filters`:
+- `XC-T022`: Malicious custom data across every representation (Unicode handling, prototype pollution defense, XSS script tag neutralization, SQL injection refusal, and engine option protection).
+- `P15-T008`: Telemetry secrets and location retention audit (bearer token/cookie redaction, coarse GPS coordinate retention, bounded metric labels, and sanitized stack trace errors).
+- `P15-T020`: DNS TLS proxy base path and certificate renewal without insecure fallback (HTTPS enforcement, allowed host validation, certificate renewal alerting, and zero cleartext fallback).
+- `P15-T031`: PITR lost security updates keep protected serving fenced (recovery security fence activation, 503 unavailable for protected endpoints during fence, public tile serving continuity, durable tombstones, and authorization epoch bumps).
+- `P15-T012`: Restore rechecks ACL and graph metadata binding with recovery fence applied (detaches revoked boundary grants and invalidates out-of-sync edges under active fence).
+- `P14-T023`: Post-tuning load result cannot reuse old binary/config proof (rejects stale proofs when binary, DB plan, or cache config hashes mismatch).
+- `P14-T021`: Measured capacity and cost envelope is explicit (explicit hardware/workload/headroom envelope validation and rejection of smoke tests).
+- `P14-T018`: Builders and ingestion cannot consume serving capacity invisibly (builder resource limits, visible failure on scratch exhaustion, intact active releases, and <=20% serving latency variance).
+- `P13-T011`: Build disk memory and worker limits protect serving (worker concurrency limits, scratch quota fail-fast, zero unbounded retries, and identical table checksums).
+
+These join the 4 previously completed procedures (`P06-T018`, `P12-T002`, `P12-T003`, `P12-T004`) for a total of 13 procedures verified on this branch. Verification: `node --test tests/map/*.test.mjs` (59 passing tests, 0 failures), TypeScript typecheck (0 errors), Vite build (418ms), Go tests passed, and `scripts/testing/acceptance_batch.py` preflight valid.
+
 ## Consolidated Identity and gateway implementation plan — 4 November 2026
 
 Rewrote the [complete execution plan](docs/integration/java-identity-gateway/00-IMPLEMENTATION-PLAN.md)

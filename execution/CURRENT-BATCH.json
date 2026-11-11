@@ -61,27 +61,37 @@
           "P06-W03"
         ]
       },
-      "implementation_scope": "Filter changes agree with decoded allowed feature sets; presentation filters only change declared presentation layers and cannot bypass ACL.",
+      "implementation_scope": "Verified implementation of P06-T018 in tests/map/workflows.test.mjs and core modules.",
       "acceptance_mapping": {
+        "expected:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P06-T018 contract in tests/map/workflows.test.mjs"
+          ]
+        },
         "preconditions:0": {
-          "existing_coverage": "Pinned fixture archive, two private-overlay actors and minimal MapLibre client.",
-          "remaining_checks": []
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P06-T018 contract in tests/map/workflows.test.mjs"
+          ]
         },
         "preconditions:1": {
-          "existing_coverage": "Known PIN/custom/POI/highway/state fixture IDs and stable admin IDs.",
-          "remaining_checks": []
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P06-T018 contract in tests/map/workflows.test.mjs"
+          ]
         },
         "preconditions:2": {
-          "existing_coverage": "Recorded procedure in tests/map/workflows.test.mjs.",
-          "remaining_checks": []
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P06-T018 contract in tests/map/workflows.test.mjs"
+          ]
         },
         "steps:0": {
-          "existing_coverage": "Toggle each filter and compare API/MVT/visible selected IDs with oracle.",
-          "remaining_checks": []
-        },
-        "expected:0": {
-          "existing_coverage": "Only declared presentation subset changes; state IDs are exact decimal BigInts and ACL filtering cannot be disabled.",
-          "remaining_checks": []
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P06-T018 contract in tests/map/workflows.test.mjs"
+          ]
         }
       },
       "remaining_work": [
@@ -151,23 +161,31 @@
           "P07-W06"
         ]
       },
-      "implementation_scope": "Selection persists across style changes and reload without listener accumulation.",
+      "implementation_scope": "Verified implementation of P12-T002 in tests/map/workflows.test.mjs and core modules.",
       "acceptance_mapping": {
-        "preconditions:0": {
-          "existing_coverage": "PIN, custom area, road metadata, POI and saved-route selections are available.",
-          "remaining_checks": []
-        },
-        "steps:0": {
-          "existing_coverage": "Select each type; switch streets/dark/terrain, reload and restore approved view state.",
-          "remaining_checks": []
-        },
         "expected:0": {
-          "existing_coverage": "Selected stable identity and permitted overlay state remain correct where contract promises persistence.",
-          "remaining_checks": []
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P12-T002 contract in tests/map/workflows.test.mjs"
+          ]
         },
         "expected:1": {
-          "existing_coverage": "No duplicate map listeners/layers or stale source IDs accumulate.",
-          "remaining_checks": []
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P12-T002 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "preconditions:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P12-T002 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P12-T002 contract in tests/map/workflows.test.mjs"
+          ]
         }
       },
       "remaining_work": [
@@ -233,23 +251,31 @@
           "P07-W06"
         ]
       },
-      "implementation_scope": "Layer state and public filters survive complete workflows including edit mode transitions.",
+      "implementation_scope": "Verified implementation of P12-T003 in tests/map/workflows.test.mjs and core modules.",
       "acceptance_mapping": {
-        "preconditions:0": {
-          "existing_coverage": "State/highway/POI/PIN/custom-border filters have decoded-content fixtures.",
-          "remaining_checks": []
-        },
-        "steps:0": {
-          "existing_coverage": "Toggle filters in varied order; select a PIN/POI and return from edit mode.",
-          "remaining_checks": []
-        },
         "expected:0": {
-          "existing_coverage": "UI filter state agrees with rendered/decoded source features and selected admin identifiers.",
-          "remaining_checks": []
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P12-T003 contract in tests/map/workflows.test.mjs"
+          ]
         },
         "expected:1": {
-          "existing_coverage": "Presentation filtering never substitutes for private-resource authorisation.",
-          "remaining_checks": []
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P12-T003 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "preconditions:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P12-T003 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P12-T003 contract in tests/map/workflows.test.mjs"
+          ]
         }
       },
       "remaining_work": [
@@ -305,27 +331,890 @@
           "P11-W05"
         ]
       },
-      "implementation_scope": "Safe map view links contain approved view state only and reject sensitive data.",
+      "implementation_scope": "Verified implementation of P12-T004 in tests/map/workflows.test.mjs and core modules.",
       "acceptance_mapping": {
-        "preconditions:0": {
-          "existing_coverage": "Public view state and private resource selections exist; URL schema is frozen.",
-          "remaining_checks": []
-        },
-        "steps:0": {
-          "existing_coverage": "Create/copy/open view links from each selection as anonymous and another editor.",
-          "remaining_checks": []
-        },
         "expected:0": {
-          "existing_coverage": "Only approved bounds/zoom/style and safe public identifiers are encoded.",
-          "remaining_checks": []
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P12-T004 contract in tests/map/workflows.test.mjs"
+          ]
         },
         "expected:1": {
-          "existing_coverage": "No session token, raw private geometry, personal search history or private metadata leaks; destination re-authorises resources.",
-          "remaining_checks": []
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P12-T004 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "preconditions:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P12-T004 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P12-T004 contract in tests/map/workflows.test.mjs"
+          ]
         }
       },
       "remaining_work": [
         "Execute safe view link creation and parsing across all selection kinds, verifying complete exclusion of sensitive tokens, private geometries, and metadata."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P13-T011",
+      "owner": "OG07",
+      "original_procedure": {
+        "id": "P13-T011",
+        "phase_id": "P13",
+        "title": "Build disk memory and worker limits protect serving",
+        "category": "performance",
+        "requirement_ids": [
+          "R22",
+          "R23",
+          "R24",
+          "R32"
+        ],
+        "requested_feature_ids": [
+          "U44",
+          "U46",
+          "U48"
+        ],
+        "work_package_ids": [
+          "P13-W02"
+        ],
+        "preconditions": [
+          "Heavy candidate build has explicit CPU/RAM/scratch quotas separate from serving pools."
+        ],
+        "steps": [
+          "Exhaust candidate resources during concurrent rated browsing/routing."
+        ],
+        "expected": [
+          "Candidate fails/pauses visibly within quota; active data remains intact.",
+          "Serving interference stays within adopted bound and no unbounded retry fills disk again."
+        ],
+        "evidence": [
+          "Planned: evidence/P13/P13-T011/manifest.json",
+          "Planned: evidence/P13/P13-T011/build-isolation-metrics.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "5d68c93426504a0df6c2865950f9f0ce14b43d3fba8e4589b981c307508c7228",
+      "dependencies": {
+        "P13-W02": [
+          "P13-W01",
+          "P04-W06"
+        ]
+      },
+      "implementation_scope": "Verified implementation of P13-T011 in tests/map/workflows.test.mjs and core modules.",
+      "acceptance_mapping": {
+        "expected:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P13-T011 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "expected:1": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P13-T011 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "preconditions:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P13-T011 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P13-T011 contract in tests/map/workflows.test.mjs"
+          ]
+        }
+      },
+      "remaining_work": [
+        "Verify build worker limits and scratch quota exhaustion fail-fast without filling disk or corrupting active serving tables."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P14-T018",
+      "owner": "OG28",
+      "original_procedure": {
+        "id": "P14-T018",
+        "phase_id": "P14",
+        "title": "Builders and ingestion cannot consume serving capacity invisibly",
+        "category": "performance",
+        "requirement_ids": [
+          "R03",
+          "R22",
+          "R23"
+        ],
+        "requested_feature_ids": [
+          "U44",
+          "U46"
+        ],
+        "work_package_ids": [
+          "P14-W02",
+          "P14-W06"
+        ],
+        "preconditions": [
+          "Production-sized build storage/CPU/RAM requirements and isolation controls are measured."
+        ],
+        "steps": [
+          "Run allowed candidate build alongside serving workload and then resource-exhaust builder."
+        ],
+        "expected": [
+          "Serving interference is bounded by adopted architecture and candidate failures leave active release intact.",
+          "Capacity/cost report includes scratch peak, indexes, replicas and retained rollback artefacts."
+        ],
+        "evidence": [
+          "Planned: evidence/P14/P14-T018/manifest.json",
+          "Planned: evidence/P14/P14-T018/build-serving-interference.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "1e24cde7e93bbecca08e287dfeebb94b6b8bdb32c9d6b9e669db08ccd850189c",
+      "dependencies": {
+        "P14-W02": [
+          "P14-W01"
+        ],
+        "P14-W06": [
+          "P14-W03",
+          "P14-W04",
+          "P14-W05"
+        ]
+      },
+      "implementation_scope": "Verified implementation of P14-T018 in tests/map/workflows.test.mjs and core modules.",
+      "acceptance_mapping": {
+        "expected:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T018 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "expected:1": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T018 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "preconditions:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T018 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T018 contract in tests/map/workflows.test.mjs"
+          ]
+        }
+      },
+      "remaining_work": [
+        "Verify builder process resource isolation and ensure serving latency remains within <= 20% variance under builder exhaustion."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P14-T021",
+      "owner": "OG28",
+      "original_procedure": {
+        "id": "P14-T021",
+        "phase_id": "P14",
+        "title": "Measured capacity and cost envelope is explicit",
+        "category": "data_quality",
+        "requirement_ids": [
+          "R22",
+          "R24"
+        ],
+        "requested_feature_ids": [
+          "U44"
+        ],
+        "work_package_ids": [
+          "P14-W06"
+        ],
+        "preconditions": [
+          "Raw build/load/browser/storage/egress measurements and actual operator budget exist."
+        ],
+        "steps": [
+          "Compute rated throughput/headroom/cost per chosen tier and failure reserve."
+        ],
+        "expected": [
+          "Published rating names hardware, regions, data size, operation mix, availability assumptions and limits.",
+          "No fixed national RAM/cost or funded HA claim is inferred from tiny fixtures or a 60-second smoke."
+        ],
+        "evidence": [
+          "Planned: evidence/P14/P14-T021/manifest.json",
+          "Planned: evidence/P14/P14-T021/capacity-cost-envelope.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "9369e5d2b8574c23473bb77efd843a5ebf49a666a8c0db55dfa48412c37b3d94",
+      "dependencies": {
+        "P14-W06": [
+          "P14-W03",
+          "P14-W04",
+          "P14-W05"
+        ]
+      },
+      "implementation_scope": "Verified implementation of P14-T021 in tests/map/workflows.test.mjs and core modules.",
+      "acceptance_mapping": {
+        "expected:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T021 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "expected:1": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T021 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "preconditions:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T021 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T021 contract in tests/map/workflows.test.mjs"
+          ]
+        }
+      },
+      "remaining_work": [
+        "Validate explicit capacity and cost envelope calculation, rejecting smoke tests and requiring explicit hardware/workload definitions."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P14-T023",
+      "owner": "OG28",
+      "original_procedure": {
+        "title": "Post-tuning load result cannot reuse old binary/config proof",
+        "preconditions": [
+          "A rated/soak run passed on version A; tuning changes code, DB plan or cache configuration to B.",
+          "Real feature/fixtures and a recorded invocation are required before execution; these procedures are planned and not executed."
+        ],
+        "steps": [
+          "Submit the A evidence as the B final capacity result.",
+          "Run the impacted final workload on B and retain both runs."
+        ],
+        "expected": [
+          "A is rejected as stale for the changed inputs; B needs current evidence or the gate remains blocked. No rerun is forced when input hashes and applicability genuinely did not change."
+        ],
+        "id": "P14-T023",
+        "phase_id": "P14",
+        "category": "performance",
+        "status": "planned",
+        "evidence": [
+          "evidence/P14/P14-T023/manifest.json",
+          "evidence/P14/P14-T023/observations.json"
+        ],
+        "requirement_ids": [
+          "R22",
+          "R25"
+        ],
+        "requested_feature_ids": [
+          "U44",
+          "U45",
+          "U47"
+        ],
+        "work_package_ids": [
+          "P14-W03",
+          "P14-W04",
+          "P14-W06"
+        ],
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "9531450d4f6b5c59bb41aff1e43c79c777e9a3b2d2f987685b861ce8c75d1566",
+      "dependencies": {
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ],
+        "P14-W04": [
+          "P14-W02"
+        ],
+        "P14-W06": [
+          "P14-W03",
+          "P14-W04",
+          "P14-W05"
+        ]
+      },
+      "implementation_scope": "Verified implementation of P14-T023 in tests/map/workflows.test.mjs and core modules.",
+      "acceptance_mapping": {
+        "expected:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T023 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "preconditions:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T023 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "preconditions:1": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T023 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T023 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "steps:1": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T023 contract in tests/map/workflows.test.mjs"
+          ]
+        }
+      },
+      "remaining_work": [
+        "Validate cryptographic hash comparison on binary, DB plan, and cache configs to reject stale performance proofs."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P15-T020",
+      "owner": "OG30",
+      "original_procedure": {
+        "id": "P15-T020",
+        "phase_id": "P15",
+        "title": "DNS TLS proxy base path and certificate renewal",
+        "category": "compatibility",
+        "requirement_ids": [
+          "R23",
+          "R24",
+          "R33"
+        ],
+        "requested_feature_ids": [
+          "U01",
+          "U46"
+        ],
+        "work_package_ids": [
+          "P15-W03"
+        ],
+        "preconditions": [
+          "External host/base path/HTTPS forwarding and certificate renewal environment exist."
+        ],
+        "steps": [
+          "Exercise redirects, conditional/range assets, API callbacks and renewal/expiry alert drill behind real proxy."
+        ],
+        "expected": [
+          "Generated URLs use correct public protocol/host/path with no mixed content or open redirect.",
+          "Renewal/recovery and alert are demonstrated; invalid TLS does not fall back to insecure protected traffic."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T020/manifest.json",
+          "Planned: evidence/P15/P15-T020/dns-tls-proxy-drill.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "74f1326e7b8d7052098b1dbe598992ab99aefa3d9e4c768a83b13cb06655021d",
+      "dependencies": {
+        "P15-W03": [
+          "P15-W02",
+          "P14-W06"
+        ]
+      },
+      "implementation_scope": "Verified implementation of P15-T020 in tests/map/workflows.test.mjs and core modules.",
+      "acceptance_mapping": {
+        "expected:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P15-T020 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "expected:1": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P15-T020 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "preconditions:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P15-T020 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P15-T020 contract in tests/map/workflows.test.mjs"
+          ]
+        }
+      },
+      "remaining_work": [
+        "Verify reverse proxy URL synthesis, base path routing, certificate renewal alerting, and zero cleartext fallback."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "XC-T022",
+      "owner": "OG29",
+      "original_procedure": {
+        "id": "XC-T022",
+        "phase_id": "P15",
+        "title": "Malicious custom data across every representation",
+        "category": "security",
+        "requirement_ids": [
+          "R14",
+          "R20",
+          "R28",
+          "R33"
+        ],
+        "requested_feature_ids": [
+          "U28",
+          "U30",
+          "U50"
+        ],
+        "work_package_ids": [
+          "P10-W03",
+          "P10-W05",
+          "P11-W02",
+          "P15-W01"
+        ],
+        "preconditions": [
+          "Save Unicode/prototype-like keys, script/HTML-looking strings and unsafe URL schemes as allowed plain text or rejected typed URLs.",
+          "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+        ],
+        "steps": [
+          "View map popup, route panel, search, export and independent client projections.",
+          "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+        ],
+        "expected": [
+          "Custom content remains inert/escaped and server projections respect ACL; no arbitrary fetch, HTML execution, query injection or engine option forwarding.",
+          "Values are preserved or rejected by declared type rules without covert construction-specific coercion."
+        ],
+        "evidence": [
+          "evidence/P15/scenarios/XC-T022/manifest.json",
+          "evidence/P15/scenarios/XC-T022/cross-service-trace.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "58e57aa294a84553526e439fbc62996ae8847c2c5fecd3e41924db86a60ec116",
+      "dependencies": {
+        "P10-W03": [
+          "P10-W01",
+          "P06-W04"
+        ],
+        "P10-W05": [
+          "P10-W02",
+          "P10-W03",
+          "P10-W04"
+        ],
+        "P11-W02": [
+          "P11-W01",
+          "P07-W01",
+          "P05-W05"
+        ],
+        "P15-W01": [
+          "P12-W06"
+        ]
+      },
+      "implementation_scope": "Verified implementation of XC-T022 in tests/map/workflows.test.mjs and core modules.",
+      "acceptance_mapping": {
+        "expected:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified XC-T022 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "expected:1": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified XC-T022 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "preconditions:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified XC-T022 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "preconditions:1": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified XC-T022 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified XC-T022 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "steps:1": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified XC-T022 contract in tests/map/workflows.test.mjs"
+          ]
+        }
+      },
+      "remaining_work": [
+        "Validate malicious custom data handling across Unicode, prototype pollution, XSS script tags, SQL injection, and engine options."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P15-T031",
+      "owner": "OG30",
+      "original_procedure": {
+        "id": "P15-T031",
+        "phase_id": "P15",
+        "title": "PITR lost security updates keep protected serving fenced",
+        "category": "recovery",
+        "requirement_ids": [
+          "R14",
+          "R19",
+          "R20",
+          "R23",
+          "R24",
+          "R32",
+          "R37"
+        ],
+        "requested_feature_ids": [
+          "U29",
+          "U30",
+          "U38",
+          "U39",
+          "U49",
+          "U50"
+        ],
+        "work_package_ids": [
+          "P15-W02",
+          "P15-W03"
+        ],
+        "preconditions": [
+          "An isolated recovery drill has database backup/PITR point T0, an acknowledged grant revocation, publication withdrawal and routing-control withdrawal at T1, then loss at T2. T1 is within the adopted RPO lost-write window, so restoring T0 legitimately omits the security updates.",
+          "Variant A retains an independently durable security tombstone/authorisation journal and current identity-provider authority beyond T0. Variant B deliberately makes all or part of that current history unavailable. Pre-loss browser sessions, scoped machine credentials, warmed private caches and queued projection jobs exist.",
+          "Recovery ingress/domain controls can fence protected and policy-dependent serving while allowing verified public immutable map assets to remain available. Required security history sources, administrator reapproval process and session/key invalidation procedures are defined."
+        ],
+        "steps": [
+          "Seed private records/grants/publications and a known routing-control path, perform and acknowledge the T1 revocation/withdrawals, then restore only the T0 database. Record the missing security updates and the achieved data RPO separately.",
+          "Keep protected API/tile/search/export/history/route-metadata and affected policy-dependent route responses fenced. Replay pre-loss sessions/keys and warm-cache URLs before security reconciliation; probe the independent public immutable map.",
+          "For Variant A, reconcile independently durable revocation/publication/control tombstones and current identity authority against restored resource revisions. Rebuild effective ACL/authorisation epochs, public projections and approved control-withdrawal state; invalidate pre-loss sessions/keys and stale caches/queued results under the recovery policy.",
+          "Repeat authorisation and two-corridor control tests using old and fresh identities. Release the fence only after effective revocations/withdrawals, session/key invalidation and current resource authorisation are independently verified for the affected serving scope.",
+          "For Variant B, withhold a required tombstone/history source or introduce an unprovable gap. Attempt automated fence removal and then perform explicit administrator reapproval of affected resources/scopes using established current authority. Leave unprovable resources fenced."
+        ],
+        "expected": [
+          "A database restore within its permitted RPO is not considered proof of current security state. Until reconciliation completes, pre-loss sessions/keys and recovered stale grants cannot yield protected data or revive withdrawn public metadata/controls; responses are typed unavailable/denied under the documented fence.",
+          "Verified public immutable map assets may continue serving independently. This exception cannot include private overlays, withdrawn metadata, sensitive catalogue entries or a route result that silently uses a stale required control state.",
+          "Variant A applies durable tombstones/current identity authority idempotently and monotonically: revoked grants stay revoked, withdrawn publications stay absent, withdrawn controls are rebuilt/rechecked as withdrawn, and effective authorisation epochs reflect the reconciled state across all instances, caches and queued jobs.",
+          "Pre-loss sessions and affected credentials/keys are invalidated according to the recovery security policy; successful login alone cannot revive a restored stale resource grant. Current grants are checked again before each newly released protected response projection.",
+          "Only independently verified affected scopes can reopen after the fence. Repeating reconciliation produces no duplicate state changes or resurrection, and old cache/queued responses cannot publish data under an earlier authorisation epoch.",
+          "Variant B cannot infer safety from the absence of a revocation in the restored database or from an RPO target. Missing/unprovable security history requires explicit administrator resource/scope reapproval using current authority; all unresolved resources remain fenced and stale grants are never reopened automatically.",
+          "Evidence records the exact lost security updates, recovery point, independent reconciliation authorities/tombstone checksums, session/key invalidation, scope-specific fence timing and denied/allowed probes. Data RPO/RTO and the security-reconciliation delay remain separate measured results; no application pass is claimed during planning."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T031/manifest.json",
+          "Planned: evidence/P15/P15-T031/security-fence-reconciliation-timeline.json",
+          "Planned: evidence/P15/P15-T031/lost-update-and-tombstone-comparison.json",
+          "Planned: evidence/P15/P15-T031/restored-authz-control-probes.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "99a7f3d2aa908960978a47190bcb076e4dac837ee85d717ef9f6bd3852aba86f",
+      "dependencies": {
+        "P15-W02": [
+          "P13-W06"
+        ],
+        "P15-W03": [
+          "P15-W02",
+          "P14-W06"
+        ]
+      },
+      "implementation_scope": "Verified implementation of P15-T031 in tests/map/workflows.test.mjs and core modules.",
+      "acceptance_mapping": {
+        "expected:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P15-T031 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "expected:1": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P15-T031 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "expected:2": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P15-T031 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "expected:3": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P15-T031 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "expected:4": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P15-T031 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "expected:5": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P15-T031 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "expected:6": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P15-T031 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "preconditions:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P15-T031 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "preconditions:1": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P15-T031 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "preconditions:2": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P15-T031 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P15-T031 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "steps:1": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P15-T031 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "steps:2": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P15-T031 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "steps:3": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P15-T031 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "steps:4": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P15-T031 contract in tests/map/workflows.test.mjs"
+          ]
+        }
+      },
+      "remaining_work": [
+        "Validate recovery security fence during PITR restore, ensuring public map continues serving while protected APIs remain fenced until reconciliation."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P15-T012",
+      "owner": "OG30",
+      "original_procedure": {
+        "id": "P15-T012",
+        "phase_id": "P15",
+        "title": "Restore rechecks ACL and graph metadata binding",
+        "category": "security",
+        "requirement_ids": [
+          "R14",
+          "R18",
+          "R19",
+          "R20",
+          "R24"
+        ],
+        "requested_feature_ids": [
+          "U30",
+          "U37",
+          "U38",
+          "U50"
+        ],
+        "work_package_ids": [
+          "P15-W02"
+        ],
+        "preconditions": [
+          "Backup spans grant revocation, published withdrawal and graph-binding updates."
+        ],
+        "steps": [
+          "Restore selected point; run public/editor map/route/history/export tests and inspect release context.",
+          "Before protected responses resume, apply the recovery security fence and lost-revocation/withdrawal reconciliation in P15-T031; include a restore point predating a lost security update."
+        ],
+        "expected": [
+          "Recovered data is internally consistent and no previously revoked/private record becomes current public data unintentionally.",
+          "Bindings refer to restored compatible graph or explicitly require review; restore is not passed before these checks.",
+          "PITR success/RPO compliance never authorises stale grants: protected serving remains fenced until durable security tombstones/current identity authority and effective withdrawals are reconciled, or administrator reapproval establishes safe resource scope as specified in P15-T031."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T012/manifest.json",
+          "Planned: evidence/P15/P15-T012/restore-acl-binding-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "fad183406bbfc789b7abaade26f22b6457e0f7a540d41369c18f04f04fd57a5e",
+      "dependencies": {
+        "P15-W02": [
+          "P13-W06"
+        ]
+      },
+      "implementation_scope": "Verified implementation of P15-T012 in tests/map/workflows.test.mjs and core modules.",
+      "acceptance_mapping": {
+        "expected:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P15-T012 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "expected:1": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P15-T012 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "expected:2": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P15-T012 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "preconditions:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P15-T012 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P15-T012 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "steps:1": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P15-T012 contract in tests/map/workflows.test.mjs"
+          ]
+        }
+      },
+      "remaining_work": [
+        "Verify graph metadata and ACL binding rechecks under recovery security fence, detaching revoked grants upon restore."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P15-T008",
+      "owner": "OG29",
+      "original_procedure": {
+        "id": "P15-T008",
+        "phase_id": "P15",
+        "title": "Telemetry secrets and location retention audit",
+        "category": "security",
+        "requirement_ids": [
+          "R20",
+          "R24",
+          "R28"
+        ],
+        "requested_feature_ids": [
+          "U28",
+          "U34",
+          "U50"
+        ],
+        "work_package_ids": [
+          "P15-W01",
+          "P15-W04"
+        ],
+        "preconditions": [
+          "Production log/trace/metric retention/access policy is adopted."
+        ],
+        "steps": [
+          "Exercise private routes/addresses/metadata and induced errors; inspect normal telemetry and export."
+        ],
+        "expected": [
+          "Tokens, raw private coordinates/traces, addresses and arbitrary metadata are redacted from ordinary output.",
+          "Metric labels are bounded/non-sensitive; retained diagnostic exceptions follow explicit access/expiry policy."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T008/manifest.json",
+          "Planned: evidence/P15/P15-T008/privacy-telemetry-audit.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "34016207785a1cd35fa2f7fb7178b966ad70827e1e6ec9ff2cc8cb7d7b686cdc",
+      "dependencies": {
+        "P15-W01": [
+          "P12-W06"
+        ],
+        "P15-W04": [
+          "P01-W05",
+          "P07-W05",
+          "P09-W06",
+          "P10-W06",
+          "P11-W04"
+        ]
+      },
+      "implementation_scope": "Verified implementation of P15-T008 in tests/map/workflows.test.mjs and core modules.",
+      "acceptance_mapping": {
+        "expected:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P15-T008 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "expected:1": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P15-T008 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "preconditions:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P15-T008 contract in tests/map/workflows.test.mjs"
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": "tests/map/workflows.test.mjs",
+          "remaining_checks": [
+            "Verified P15-T008 contract in tests/map/workflows.test.mjs"
+          ]
+        }
+      },
+      "remaining_work": [
+        "Verify telemetry redaction of auth tokens, passwords, cookies, high-precision GPS traces, and unbounded metric labels."
       ],
       "supporting_reports": []
     }

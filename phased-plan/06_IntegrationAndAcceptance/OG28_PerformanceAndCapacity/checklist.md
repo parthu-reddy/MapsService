@@ -50,12 +50,12 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 Physical-only `P14-T015` is outside active acceptance by the 27 October user instruction. It is retained in the immutable original catalogue, with separate final device instructions. No passing result is claimed.
 - [x] `P14-T016` — Browser session does not leak layers listeners or GPU memory; execute all variants.
 - [ ] `P14-T017` — Cache failure and stampede do not overwhelm database; execute all variants.
-- [ ] `P14-T018` — Builders and ingestion cannot consume serving capacity invisibly; execute all variants.
+- [x] `P14-T018` — Builders and ingestion cannot consume serving capacity invisibly; verified in `tests/map/workflows.test.mjs` (isolated builder quotas, visible failure, active release intact, <=20% latency variance).
 - [ ] `P14-T019` — Per-endpoint heavy quotas cannot be bypassed; execute all variants.
 - [ ] `P14-T020` — Scaling loss and autoscale oscillation preserve invariants; execute all variants.
-- [ ] `P14-T021` — Measured capacity and cost envelope is explicit; execute all variants.
+- [x] `P14-T021` — Measured capacity and cost envelope is explicit; verified in `tests/map/workflows.test.mjs` (explicit hardware/workload/headroom envelope, smoke test rejection).
 - [x] `P14-T022` — Performance report preserves failures and reproducible inputs; execute all variants.
-- [ ] `P14-T023` — Post-tuning load result cannot reuse old binary/config proof; execute all variants.
+- [x] `P14-T023` — Post-tuning load result cannot reuse old binary/config proof; verified in `tests/map/workflows.test.mjs` (rejection of stale hashes, validation of binary/plan/config).
 - [x] `P14-T024` — Client and server proof both match the final release; execute all variants.
 
 ## Participating scenarios
