@@ -26,7 +26,7 @@ type SavedRepository interface {
 	List(context.Context, access.Identity, string, int) (AreaPage, error)
 	AtPoint(context.Context, access.Identity, float64, float64, string, int) (AreaPage, error)
 	History(context.Context, access.Identity, string, int64, int) (HistoryPage, error)
-	Export(context.Context, access.Identity, string) ([]byte, error)
+	ExportDocument(context.Context, access.Identity, string) ([]byte, string, error)
 }
 
 // SavedHandler is private: its owner must wrap it in Java Guard for current
@@ -203,15 +203,19 @@ func SavedHandler(repo SavedRepository, resolve func(*http.Request) access.Ident
 				value, err = repo.History(r.Context(), principal, id, before, limit)
 			case "export":
 				var raw []byte
-				raw, err = repo.Export(r.Context(), principal, id)
+				var etag string
+				raw, etag, err = repo.ExportDocument(r.Context(), principal, id)
 				if err == nil {
 					if len(raw) > RequestBytes+1024 || !json.Valid(raw) {
 						fail(access.ErrUnavailable)
 						return
 					}
 					w.Header().Set("Content-Type", "application/json")
-					w.Header().Set("Content-Disposition", `attachment; filename="maps-area.json"`)
-					_, _ = w.Write(raw)
+					w.Header().Set("Content-Disposition", `attachment; filename="area-`+id+`.json"`)
+					w.Header().Set("ETag", etag)
+					if _, writeErr := w.Write(raw); writeErr != nil {
+						httpapi.DependencyFailure(r.Context(), httpapi.AreaRevisionRead, started, writeErr)
+					}
 					return
 				}
 			default:

@@ -21,6 +21,10 @@ func TestReadTransportRejectsBeforeRepositoryWork(t *testing.T) {
 		{"GET", "/api/v1/areas?after=", 400},
 		{"GET", "/api/v1/areas/not-a-resource", 404},
 		{"GET", "/api/v1/areas/11111111-1111-4111-8111-111111111111/history?before=0", 400},
+		{"POST", "/api/v1/areas/11111111-1111-4111-8111-111111111111/export", 405},
+		{"GET", "/api/v1/areas/11111111-1111-4111-8111-111111111111/export?limit=1", 400},
+		{"GET", "/api/v1/areas/11111111-1111-4111-8111-111111111111/export?role=admin", 400},
+		{"GET", "/api/v1/areas/11111111-1111-4111-8111-111111111111/export/extra", 404},
 	} {
 		r := httptest.NewRequest(tc.method, tc.path, nil)
 		r.Header.Set("X-User-ID", "must-not-create-authority")

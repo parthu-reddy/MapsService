@@ -55,3 +55,28 @@ Coordinate the linked procedures in validation.md with their primary owners. Do 
 - [ ] Full original P15-T002 remains unchecked: complete tile-builder inventory, native-image remediation/applicability and final licence/support/architecture plus actual Java trust/predecessor acceptance.
 
 - [x] Complete seventh native-image SBOM with pinned alternative full static catalogue and fresh vulnerability scan; all12subjects complete. Preserve both Scout failures and mandatory launch veto. `evidence/acceptance/supply-chain/20261101T115457.815110Z/completed-inventory/report.json`. Original final review remains open.
+
+
+## Independent saved-area recovery — 3 November 2026
+
+- [x] Direct read/identity failure cleanup, hidden exact-command same-account recovery and offline actor replacement verified in the scoped component/native tests: `evidence/acceptance/saved-area-recovery/20261103T151609.687409Z/HANDOFF.md`.
+- [ ] Full original Java-derived product/representation variants and whole-unit acceptance remain pending; scoped results above do not close original checkboxes.
+
+
+## Independent metadata direct-failure recovery — 3 November 2026
+
+- [x] Immediate private-field hiding, exact same-account draft/command recovery and offline actor fencing verified in declared component/native scopes: `evidence/acceptance/metadata-direct-recovery/20261103T153059.730235Z/HANDOFF.md`.
+- [ ] Original actual Java-derived product/representation variants and whole-unit acceptance remain pending; component/native fixture passes do not close original checkboxes.
+
+
+## Independent saved-route denial recovery — 3 November 2026
+
+- [x] Immediate route edit/creation denial hiding, hidden exact-command same-account recovery, receipt opening and actor fencing verified in scoped component/native checks: `evidence/acceptance/route-edit-recovery/20261103T155546.535696Z/HANDOFF.md`.
+- [ ] Full original actual Java-derived product/representation variants and whole-unit acceptance remain pending; scoped passes do not close original checkboxes.
+
+- [x] Scoped P15-T002 licence/support and publisher architecture metadata
+  review across all seven Maps image subjects. Exact new Caddy AMD64 and
+  ARM64 candidate scans were reviewed and promotion rejected.
+  [Evidence](../../../evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/review.json).
+- [ ] Original P15-T002 acceptance still requires the complete exact-digest
+  production architecture and current integrated trust evidence.

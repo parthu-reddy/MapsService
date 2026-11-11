@@ -84,7 +84,9 @@ func workflowRoutes(t *testing.T, a fixtureIdentity) (http.Handler, map[string]s
 	if _, e = store.Archive(ctx, a, archived.ResourceID, "workflow-archived-step-0001", 1, true); e != nil {
 		t.Fatal(e)
 	}
-	handler := savedroutes.ReadHandler(store, func(*http.Request) access.Identity { return a })
+	// Reuse the existing trusted Maps write/read handler for explicit saved-path
+	// edit journeys. This remains an isolated fixed-principal fixture, not Java login.
+	handler := savedroutes.Handler(store, savedroutes.NewSelections(), func(*http.Request) access.Identity { return a })
 	t.Run("WorkflowReadReauthorizesAndPreservesPath", func(t *testing.T) {
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, httptest.NewRequest("GET", "/api/v1/saved-routes/"+receipt.ResourceID, nil))

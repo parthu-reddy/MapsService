@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Owned physical PostgreSQL encrypted-backup/PITR/fallback acceptance drill."""
 from pathlib import Path
-import argparse, datetime as dt, hashlib, json, os, secrets, shutil, subprocess, sys, time
+import argparse, datetime as dt, hashlib, json, os, secrets, shutil, subprocess, sys, time, traceback
 ROOT=Path(__file__).resolve().parents[2]
 sys.path[:0]=[str(ROOT/'scripts/dev'),str(ROOT/'scripts/testing')]
 from owned_process import run as owned_run, install_cancellation
@@ -11,12 +11,20 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def now():return dt.datetime.now(dt.timezone.utc).isoformat()
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--output',type=Path,required=True);parser.add_argument('--reuse-prerequisites',type=Path);args=parser.parse_args()
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--output',type=Path,required=True);parser.add_argument('--reuse-prerequisites',type=Path);parser.add_argument('--lost-grant-fence',action='store_true',help='exercise a real lost area grant and an independently retained revocation on the restored copy')
+    parser.add_argument('--lost-publication-fence',action='store_true',help='add a lost reviewed publication withdrawal to the same Areas scope')
+    parser.add_argument('--lost-control-fence',action='store_true',help='add a lost routing-control withdrawal and two-corridor native replay')
+    parser.add_argument('--road-binding',action='store_true',help='verify restored compatible and quarantined road metadata bindings')
+    args=parser.parse_args()
+    if args.lost_control_fence and not args.lost_publication_fence:parser.error('--lost-control-fence requires --lost-publication-fence')
+    if args.lost_publication_fence and not args.lost_grant_fence:parser.error('--lost-publication-fence requires --lost-grant-fence')
     run=args.output.resolve();run.relative_to(ROOT);run.mkdir(parents=True,exist_ok=False)
     runtime=ROOT/'.tools/recovery'/run.name;runtime.mkdir(parents=True,mode=0o700,exist_ok=False)
     private=runtime/'private';private.mkdir(mode=0o700);work=runtime/'work';work.mkdir(mode=0o777);work.chmod(0o777)
     (work/'wal').mkdir(mode=0o777);(work/'wal').chmod(0o777)
     objects=run/'objects';objects.mkdir();proof=run/'native';proof.mkdir()
+    history=run/'security-history'
+    if args.lost_grant_fence:history.mkdir(mode=0o700)
     project='maps-recovery-'+secrets.token_hex(5);network=project+'-data';volume=project+'-source';source=project+'-source'
     label='mapsservice.recovery.run';containers=[];network_created=False;volume_created=False
     passwords={n:secrets.token_hex(32) for n in ['operator','spatial','routing','martin','ingest']}
@@ -29,10 +37,10 @@ def main():
     env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS='2',GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),GOFLAGS='-mod=readonly -p=1')
     go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go');image=json.loads((ROOT/'config/toolchain/stack-images.json').read_text())['postgis'];commands=[]
     report=dict(status='running',started_at_utc=now(),commands=commands,errors=[],scope='Actual owned native PostgreSQL physical backup, authenticated encrypted object restore, PITR and corrupt/missing-WAL fallback on real Maps domain records. Protected serving remains unmounted; no Java, source, production or whole-unit recovery acceptance.',production_ready=False)
-    def call(name,argv,timeout=90,expected=0):
+    def call(name,argv,timeout=90,expected=0,cwd=ROOT):
         started=time.monotonic();row=dict(name=name,argv=list(map(str,argv)),operation='physical_recovery',stage=name,run_id=run.name,started_at_utc=now());commands.append(row)
         try:
-            p=owned_run(row['argv'],cwd=ROOT,env=env,timeout=timeout);out,err,code=p.stdout,p.stderr,p.returncode
+            p=owned_run(row['argv'],cwd=cwd,env=env,timeout=timeout);out,err,code=p.stdout,p.stderr,p.returncode
         except subprocess.TimeoutExpired as e:out=e.stdout or '';err=e.stderr or '';code=124
         if isinstance(out,bytes):out=out.decode(errors='replace')
         if isinstance(err,bytes):err=err.decode(errors='replace')
@@ -48,9 +56,26 @@ def main():
     def helper(name,argv,expected=0):
         container=project+'-tool-'+str(len(containers));containers.append(container)
         return call(name,['docker','run','--rm','--name',container,'--label',label+'='+run.name,'--pull','never','--platform','linux/arm64','--network','none','--memory','256m','--memory-swap','256m','--cpus','1','--pids-limit','96','--mount','type=bind,src='+str(work)+',dst=/work',image,*argv],expected=expected)
-    def native(name,test,phase,checkpoint,expected_seed='seed.json'):
+    publication_digest=None
+    control_digest=None
+    def native(name,test,phase,checkpoint,expected_seed='seed.json',history_digest=None):
         container=project+'-native-'+str(len(containers));containers.append(container)
-        out,_=call(name,['docker','run','--rm','--name',container,'--label',label+'='+run.name,'--pull','never','--platform','linux/arm64','--network',network,'--memory','256m','--memory-swap','256m','--cpus','1','--pids-limit','96','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--env','MAPS_DATABASE_FIXTURE=owned-disposable','--env','MAPS_USER_ROLLBACK_EVIDENCE=/proof/'+expected_seed,'--env','MAPS_BACKUP_CHECKPOINT=/proof/'+checkpoint,'--env','MAPS_BACKUP_PHASE='+phase,'--mount','type=bind,src='+str(private)+',dst=/secrets,readonly','--mount','type=bind,src='+str(proof)+',dst=/proof','--mount','type=bind,src='+str(runtime/'recovery.test')+',dst=/recovery.test,readonly','--entrypoint','/recovery.test',image,'-test.v','-test.run',test,'-test.timeout','100s'],timeout=115)
+        security=['--env','MAPS_BACKUP_ROAD_BINDING_FIXTURE=owned'] if args.road_binding else []
+        if args.lost_grant_fence:
+            security+=['--env','MAPS_BACKUP_SECURITY_FIXTURE=owned']
+            if args.lost_publication_fence:
+                security+=['--env','MAPS_BACKUP_PUBLICATION_FIXTURE=owned']
+                if history_digest and publication_digest:
+                    security+=['--env','MAPS_BACKUP_PUBLICATION_HISTORY_SHA256='+publication_digest]
+            if args.lost_control_fence:
+                security+=['--env','MAPS_BACKUP_CONTROLS_FIXTURE=owned']
+                if history_digest and control_digest:
+                    security+=['--env','MAPS_BACKUP_CONTROL_HISTORY_SHA256='+control_digest]
+            if name=='write-B':
+                security+=['--mount','type=bind,src='+str(history)+',dst=/history']
+            elif history_digest:
+                security+=['--mount','type=bind,src='+str(history)+',dst=/history,readonly','--env','MAPS_BACKUP_HISTORY_SHA256='+history_digest]
+        out,_=call(name,['docker','run','--rm','--name',container,'--label',label+'='+run.name,'--pull','never','--platform','linux/arm64','--network',network,'--memory','256m','--memory-swap','256m','--cpus','1','--pids-limit','96','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--env','MAPS_DATABASE_FIXTURE=owned-disposable','--env','MAPS_USER_ROLLBACK_EVIDENCE=/proof/'+expected_seed,'--env','MAPS_BACKUP_CHECKPOINT=/proof/'+checkpoint,'--env','MAPS_BACKUP_PHASE='+phase,'--mount','type=bind,src='+str(private)+',dst=/secrets,readonly','--mount','type=bind,src='+str(proof)+',dst=/proof','--mount','type=bind,src='+str(runtime/'recovery.test')+',dst=/recovery.test,readonly',*security,'--entrypoint','/recovery.test',image,'-test.v','-test.run',test,'-test.timeout','100s'],timeout=115)
         if '--- PASS:' not in out or '--- FAIL:' in out:raise ValueError('native_inventory_failed')
     def seal(path,context):
         target=objects/(context+'.sealed')
@@ -80,10 +105,38 @@ def main():
         return False
     install_cancellation()
     inputs=[Path(__file__),ROOT/'scripts/dev/owned_process.py',ROOT/'scripts/testing/go_closure.py',ROOT/'config/toolchain/stack-images.json',ROOT/'config/contracts/workloads.v1.json',ROOT/'go.mod',ROOT/'go.sum']
+    if args.lost_control_fence:
+        bridge_module=ROOT/'experiments/P02/routing'
+        graph_report=ROOT/'evidence/P02/routing-adapter/20261019T112739.643893Z/report.json'
+        pins=ROOT/'config/technology/P02-candidates.json'
+        graph=json.loads(graph_report.read_text())
+        graph_dir=ROOT/graph['runtime_directory']
+        graph_files=[graph_dir/name for name in graph['graph_files_sha256']]
+        client_image=json.loads(pins.read_text())['images']['valhalla']['platforms']['linux/arm64']
+        inputs += [graph_report,pins,graph_dir/'valhalla.json',*graph_files]
+        inputs += [path for path in bridge_module.rglob('*') if path.suffix in {'.go','.mod','.sum','.proto'} and path.is_file()]
     inputs+=project_inputs(ROOT,go,env,['./internal/releases','./cmd/maps-backup-object'],report)
     report['inputs_sha256']={str(p.relative_to(ROOT)):sha(p) for p in inputs}
     for p in inputs:
         out=run/'sources'/(str(p.relative_to(ROOT))+'.snapshot');out.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,out)
+    def start_control_engine():
+        for name,digest in graph['graph_files_sha256'].items():
+            if sha(graph_dir/name)!=digest:raise ValueError('retained_control_graph_drift')
+        call('build-control-bridge',['env','GOOS=linux','GOARCH=arm64','CGO_ENABLED=0',go,'build','-trimpath','-buildvcs=false','-o',runtime/'policy-probe','./cmd/policy-probe'],cwd=bridge_module)
+        engine=project+'-control-engine';containers.append(engine)
+        call('start-control-engine',['docker','run','--detach','--name',engine,'--label',label+'='+run.name,'--pull','never','--network',network,'--platform','linux/arm64','--memory','512m','--cpus','1','--pids-limit','128','--read-only','--cap-drop','ALL','--tmpfs','/tmp:rw,size=16777216','--mount','type=bind,src='+str(graph_dir)+',dst=/data,readonly',graph['image'],'valhalla_service','/data/valhalla.json','1'])
+        wait="import urllib.request,time;\nfor i in range(40):\n try:urllib.request.urlopen('http://"+engine+":8002/status',timeout=1).close();break\n except OSError:time.sleep(.2)\nelse:raise RuntimeError('Engine not ready')"
+        client=['docker','run','--rm','--label',label+'='+run.name,'--pull','never','--network',network,'--platform','linux/arm64','--memory','128m','--cpus','1','--read-only','--cap-drop','ALL']
+        def job(stage,args):
+            name=project+'-engine-job-'+str(len(containers));containers.append(name)
+            return call(stage,client+['--name',name,*args])[0]
+        job('control-engine-ready',[client_image,'python3','-c',wait])
+        def bridge(stage,*args):
+            return job(stage,['--env','MAPS_PROBE_OUTPUT=/proof','--env','MAPS_ENGINE_URL=http://'+engine+':8002','--env','MAPS_GRAPH_RELEASE='+graph['graph_release'],'--mount','type=bind,src='+str(runtime/'policy-probe')+',dst=/policy-probe,readonly','--mount','type=bind,src='+str(proof)+',dst=/proof',client_image,'/policy-probe',*args])
+        out=bridge('inspect-control-graph','inspect')
+        if json.loads(out).get('passed') is not True:raise ValueError('native_control_inspection_failed')
+        report['control_engine_inputs']={'graph_release':graph['graph_release'],'engine_image':graph['image'],'client_image':client_image,'bridge_sha256':sha(runtime/'policy-probe')}
+        return bridge
     try:
         if shutil.disk_usage(ROOT).free<4<<30:raise ValueError('insufficient_fixture_space')
         report['resources_before']=call('resources-before',['docker','ps','--all','--quiet','--no-trunc'])[0].splitlines()
@@ -114,6 +167,7 @@ def main():
         start_database(source,'type=volume,src='+volume+',dst=/var/lib/postgresql')
         if not ready(source):raise ValueError('source_not_ready')
         report['postgres_version']=db('postgres-version','SELECT version()')
+        if args.lost_control_fence:control_bridge=start_control_engine()
         native('seed','^TestNativeBackupSeed$','A','checkpoint-A.json')
         call('basebackup',['docker','exec','--user','postgres',source,'pg_basebackup','-U','maps_bootstrap','-D','/work/base','--format=tar','--gzip','--wal-method=none','--checkpoint=fast','--manifest-checksums=SHA256','--no-password'],timeout=90)
         targets={}
@@ -124,6 +178,19 @@ def main():
             end=time.monotonic()+15
             while not (work/'wal'/targets[phase][1]).is_file() and time.monotonic()<end:time.sleep(.1)
             if not (work/'wal'/targets[phase][1]).is_file():raise ValueError('archive_not_durable')
+        history_digest=None
+        if args.lost_grant_fence:
+            event=history/'area-grant-revocation.json'
+            history_digest=sha(event)
+            report['security_history']={'path':str(event.relative_to(run)),'sha256':history_digest,'outside_restored_database':True,'read_only_on_restore':True}
+        if args.lost_publication_fence:
+            event=history/'area-publication-withdrawal.json'
+            publication_digest=sha(event)
+            report['publication_history']={'path':str(event.relative_to(run)),'sha256':publication_digest,'outside_restored_database':True,'read_only_on_restore':True}
+        if args.lost_control_fence:
+            event=history/'routing-control-withdrawal.json'
+            control_digest=sha(event)
+            report['control_history']={'path':str(event.relative_to(run)),'sha256':control_digest,'outside_restored_database':True,'read_only_on_restore':True}
         report['restore_targets']=targets
         catalog={name:seal(work/'base'/name,name) for name in ['base.tar.gz','backup_manifest']}
         wal={p.name:seal(p,p.name) for p in sorted((work/'wal').iterdir()) if len(p.name)==24}
@@ -162,6 +229,41 @@ def main():
             seed=json.loads((proof/'seed.json').read_text());seed['tables_sha256']=checkpoints[phase]['tables_sha256'];(proof/('expected-'+attempt+'.json')).write_text(json.dumps(seed,indent=2)+'\n')
             native('verify-'+attempt,'^TestNative(BackupVerify|ReleaseUserRecovery)$',phase,'checkpoint-'+phase+'.json','expected-'+attempt+'.json')
             verified_at=now();data_restore_seconds=time.monotonic()-started
+            if args.road_binding:
+                stage='road-binding-'+attempt
+                tick=time.monotonic()
+                native(stage,'^TestNativeBackupRoadBinding$',phase,'checkpoint-'+phase+'.json')
+                binding=checkpoints[phase]['road_binding']
+                marker='physical graph binding verified phase='+phase+' historical_sha256='+binding['original_selection_sha256']
+                if marker not in (run/(stage+'.stdout')).read_text():raise ValueError('restored_road_binding_assertion_missing')
+                report.setdefault('road_binding',{})[attempt]=dict(status='passed',phase=phase,elapsed_seconds=time.monotonic()-tick,
+                    state='matched' if phase=='A' else 'review_required',report=stage+'.stdout')
+            if args.lost_grant_fence and phase=='A':
+                stage='lost-grant-'+attempt
+                available=suffix=='verified'
+                tick=time.monotonic()
+                native(stage,'^TestNativeBackupLostGrantFence$',phase,'checkpoint-A.json',history_digest=history_digest if available else None)
+                out=(run/(stage+'.stdout')).read_text()
+                marker='lost_grant_recovery verified_history_sha256='+history_digest if available else 'missing history on physical fallback kept protected read/export fenced'
+                if marker not in out:raise ValueError('lost_grant_security_assertion_missing')
+                report.setdefault('lost_grant_fence',{})[attempt]=dict(status='passed',history_available=available,elapsed_seconds=time.monotonic()-tick,
+                    outcome='current_owner_only_after_independent_revocation' if available else 'protected_read_export_remained_fenced',
+                    report=stage+'.stdout')
+                if args.lost_publication_fence:
+                    marker='lost_publication_recovery verified_history_sha256='+publication_digest if available else 'missing history on physical fallback kept stale publication fenced'
+                    if marker not in out or available and 'verified grant history alone kept publication and private responses fenced' not in out:
+                        raise ValueError('lost_publication_security_assertion_missing')
+                    report.setdefault('lost_publication_fence',{})[attempt]=dict(status='passed',history_available=available,
+                        outcome='withdrawn_publication_absent' if available else 'stale_publication_remained_fenced',report=stage+'.stdout')
+                if args.lost_control_fence:
+                    stage='lost-control-'+attempt
+                    tick=time.monotonic()
+                    native(stage,'^TestNativeBackupLostControlFence$',phase,'checkpoint-A.json',history_digest=history_digest if available else None)
+                    out=(run/(stage+'.stdout')).read_text()
+                    marker='lost_control_recovery verified_history_sha256='+control_digest if available else 'missing history on physical fallback kept stale required control fenced'
+                    if marker not in out:raise ValueError('lost_control_security_assertion_missing')
+                    report.setdefault('lost_control_fence',{})[attempt]=dict(status='passed',history_available=available,elapsed_seconds=time.monotonic()-tick,
+                        outcome='current_policy_withdrawn_on_two_stores' if available else 'stale_required_control_remained_fenced',report=stage+'.stdout')
             log,_=call('restore-log-'+attempt,['docker','logs',name]);stop(name)
             recovered_at=dt.datetime.fromisoformat(checkpoints[phase]['ack_observed_at_utc']);latest=dt.datetime.fromisoformat(checkpoints['C']['ack_observed_at_utc'])
             incident=dt.datetime.fromisoformat(report['incident_at_utc'])
@@ -179,8 +281,35 @@ def main():
         report['fallback']=restore('A','fallback')
         if not report['fallback']['rpo_pass']:raise ValueError('fallback_local_rpo_failed')
         if sum(p.stat().st_size for p in work.rglob('*') if p.is_file())>2<<30:raise ValueError('fixture_disk_budget')
+        if args.lost_grant_fence:
+            if set(report.get('lost_grant_fence',{}))!={'A-verified','A-fallback'} or sha(history/'area-grant-revocation.json')!=history_digest:
+                raise ValueError('independent_history_or_lost_grant_proof_drift')
+            report['lost_grant_scope']='Actual named PITR, one area grant revocation, fixed native principals and isolated guarded HTTP read/export. Publication/control withdrawals, actual identity/key invalidation and fleet reapproval remain separate.'
+        if args.lost_publication_fence:
+            if set(report.get('lost_publication_fence',{}))!={'A-verified','A-fallback'} or sha(history/'area-publication-withdrawal.json')!=publication_digest:
+                raise ValueError('independent_history_or_lost_publication_proof_drift')
+            report['lost_publication_scope']='Actual named PITR with one independently retained area publication withdrawal, reconciled alongside the lost area revoke before opening the Areas scope. No actual Java sessions, caches, queues or fleet claim.'
+        if args.lost_control_fence:
+            if set(report.get('lost_control_fence',{}))!={'A-verified','A-fallback'} or sha(history/'routing-control-withdrawal.json')!=control_digest:
+                raise ValueError('independent_history_or_lost_control_proof_drift')
+            report['control_engine']=json.loads(control_bridge('native-restored-control-effects'))
+            effects=json.loads((proof/'engine-results.json').read_text())
+            if report['control_engine']!={'passed':True,'cases':2} or {row['name'] for row in effects}!={'restored-stale-control','reconciled-withdrawn-control'}:
+                raise ValueError('native_restored_control_inventory_failed')
+            report['lost_control_scope']='Actual named PITR and reviewed routing-control withdrawal, two fresh native store instances, changed policy cache identity, guarded fixture ingress and two native pinned corridor results. Fixed principals and no fleet claim.'
+        if args.road_binding:
+            if set(report.get('road_binding',{}))!={'A-verified','B-pitr','A-fallback'}:raise ValueError('restored_road_binding_inventory_failed')
+            report['road_binding_scope']='Owned named physical restore before and after a road binding quarantine. Exact historical binding and owner export, denied unrelated access, public enrichment and same native-edge-ID isolation verified under fixed principals and synthetic graphs.'
         report['status']='passed'
-    except BaseException as e:report['status']='failed';report['errors'].append(type(e).__name__);report['error_kind']='interrupted' if isinstance(e,KeyboardInterrupt) else 'fixture_or_assertion_failed'
+    except BaseException as e:
+        report['status']='failed';report['errors'].append(type(e).__name__)
+        report['error_kind']='interrupted' if isinstance(e,KeyboardInterrupt) else 'fixture_or_assertion_failed'
+        frames=[frame for frame in traceback.extract_tb(e.__traceback__) if Path(frame.filename).resolve()==Path(__file__).resolve()]
+        report['failure_location']={
+            'operation':'physical_recovery','run_id':run.name,
+            'last_command_stage':commands[-1]['name'] if commands else None,
+            'runner_frames':[{'function':frame.name,'line':frame.lineno} for frame in frames],
+        }
     finally:
         for name in reversed(containers):
             p=subprocess.run(['docker','inspect','--format','{{index .Config.Labels "'+label+'"}}',name],capture_output=True,text=True)

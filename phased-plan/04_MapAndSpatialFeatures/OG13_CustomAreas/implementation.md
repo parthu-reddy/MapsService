@@ -797,3 +797,83 @@ requested Maps items are completed only after their final verification; actual
 Java-derived ingress/native-browser composition and full original P11-T007,
 P12-T002 and XC-T022 assertions remain pending. No whole-unit closeout,
 completion-only lessons, source admission or production readiness is claimed.
+
+
+## Saved-area direct-failure recovery preflight — 3 November 2026
+
+Read owning plan/checklist/validation, exact P08-W05/P08-W06 and P12-W01 dependencies,
+retained canonical save/receipt/current-authority proof, SessionController and
+completed OG01 lessons. CP-001/002/006/007/012/018/022/023/033/037/042/044 apply.
+The current area scope test checks revocation only through session refresh; a
+new direct403 comparison reproduces retained private draft text after the record
+is cleared. Four distinct cases extend the existing shared browser fixture:
+direct denial and malformed/unavailable reads, hidden exact-command recovery,
+and offline account replacement. Test transport is explicit mock API; current
+native receipt/ACL authority remains unchanged.
+
+Maps changes clear all private representations through the existing scope boundary.
+Uncertain denied mutation body/key/ETag/method stay hidden in tab memory for their
+original account; fresh session and resource reads are required before explicit
+retry. Actor changes/sign-out discard the command, including an offline gap.
+Failed direct reads clear the loaded draft and map together. Definitive validation
+refusals retain normal draft-edit behavior; no new identity protocol or gateway.
+
+Coverage/runtime and reproduced failure: `evidence/acceptance/saved-area-recovery/20261103T151609.687409Z/`. Four focused Chromium cases
+pass. Affected existing saved-area/metadata/route-save regression contracts run
+under3 pinned browsers and root/subpath only; unrelated current contracts are not
+repeated. The native saved-area fixture now exposes its existing fixed test
+principal for saved-area sessions as well as workflow mode, and owned ingress
+forwards that test session. The existing injected401 exact draft/key test now
+requires a fresh access check. One bounded PostGIS/browser selection is required
+because that fixture boundary changed (about2-4minutes, serial with browsers);
+reuse the current tiny archive20261102T105251.030234Z with exact source/hash checks,
+no map rebuild, source download or Docker image build. All original criteria and
+counts remain pending actual trusted Java/product composition; no whole-unit
+lessons file or new human action is due.
+
+
+## Saved-area direct failure/recovery slice verified — 3 November 2026
+
+CP-001/002/006/007/012/018/022/023/033/037/042/044 applied. Source/current receipt
+and existing coverage review are `evidence/acceptance/saved-area-recovery/20261103T151609.687409Z/coverage-runtime-preflight.json`. Failed
+read/identity checks now clear every loaded area representation via existing
+scope cleanup. Uncertain denied writes keep exact method/body/path/key/ETag
+hidden for their original account; fresh session/current resource check precedes
+explicit retry, while sign-out/actor replacement drops them. Safe diagnostics
+separate session/resource/read/mutation stages and include no private values.
+
+48 selected component cells pass across3 pinned browsers/root/subpath, with4 new
+contracts and4 distinct existing regressions. Actual native PostGIS plus existing
+rendered injected401recovery passes:16 area race methods,8 DB/save cases and1
+native browser cell; fixture principal is explicit test authority, not Java login.
+70 current client model assertions are reused by unchanged model inputs; fresh
+web/E2E compilation and shared contracts/doctor pass. Failed first native browser
+attempt stayed closed after interrupted session verification; final contract
+allows one additional explicit safe check before its one keyed write retry.
+The exact cancellation trigger remains unproven. All first failures, source/
+artifact identities and reviewed component/native images are retained.
+
+Evidence:`evidence/acceptance/saved-area-recovery/20261103T151609.687409Z/HANDOFF.md`. Original P12-T002/XC-T022 and whole-unit acceptance
+remain unfinished for actual trusted Java/native/product and all original
+variants. Originaldelta0;407/507scoped,68/168delivery,36Maps remain. Owned successful
+servers/containers/runtimes/exports cleaned; historical failed evidence retained.
+No new source/production admission, long validation, P13 retry or user input.
+
+
+## 4 November 2026 — current-authority saved export (in progress)
+
+Read current OG13 plan/checklist/validation and actual schema/geometry/saved-area/private authority prerequisites; completed OG01 lessons remain applicable. Existing contracted GET /areas/{id}/export and Repository.Export are reused. CP-001/002/006/010/014/018/022/023/024/033 apply. Assertion coverage/runtime preflight: `evidence/acceptance/five-hour-maps/20261103T192905Z/export-preflight.json`. Group this unit with road recovery before shared regression. Java-derived product integration and complete original P12-T002/XC-T022 remain pending.
+
+
+### Current-authority area discovery preflight — 4 November 2026
+
+Apply current shared pitfalls CP-001/002/006/010/018/022/023/024/033, current OG13 schema/geometry/private-authority dependencies and OG01 lessons. Reuse the existing delivery.Domain/current transaction interface and original GET /search/resources contract. No second account service or generic gateway is created. Assertion mapping, distinct diagnosis and bounded runtime: `evidence/acceptance/five-hour-maps/20261103T192905Z/discovery-preflight.json`. Current area export and road changes share the final affected/native/browser/model checks.
+
+
+### 4 November 2026 — discard permanently denied retained work (in progress)
+
+Read current owner plan/checklist/validation and current same-account command/quarantine evidence; retain actual prerequisite and OG01 lesson boundaries. Shared CP-001/002/006/010/018/022/023/044 apply. Exact original P12-T002/XC-T022 acceptance is unchanged. Coverage/preflight: `evidence/acceptance/five-hour-maps/20261103T192905Z/explicit-discard-preflight.json`. Add explicit local-only discard while keeping private fields hidden; fresh checked reopening must not reissue the discarded operation or claim its server outcome rolled back.
+
+### Canonical saved-area export and private name discovery verified on 4 November 2026
+
+Current read/export grants guard the exact committed document and same-snapshot ETag. Native PostGIS and rendered export/discovery passed, including grant denial, one-connection scope and independently rotated cursor bytes. The original keyboard export used a modified unsaved draft and verified committed bytes. Native name selection used the existing pointer selection path. [Run report](../../../evidence/P08/saved-runs/20261103T202648.537598Z/report.json).

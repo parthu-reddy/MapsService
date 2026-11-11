@@ -20,6 +20,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/delivery"
 	"mapsservice.local/maps/internal/inspection"
 	md "mapsservice.local/maps/internal/metadata"
 	"mapsservice.local/maps/internal/platform/server"
@@ -53,6 +54,10 @@ func runNativeSavedMaps(t *testing.T, v *Validator) {
 		}
 	}()
 	repairHandler := server.Handler("spatial", RepairHandler(repo, func(*http.Request) access.Identity { return a }))
+	areaDelivery, err := delivery.New(repo.Authority, PrivateDelivery{}, func(*http.Request) (access.Identity, error) { return a, nil }, "https://owned.test")
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	snapshot := func(w http.ResponseWriter, r *http.Request, id string, committed int64) {
 		x, e := repo.Get(r.Context(), a, id)
@@ -72,6 +77,10 @@ func runNativeSavedMaps(t *testing.T, v *Validator) {
 	}
 	h := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		defer r.Body.Close()
+		if r.URL.Path == "/api/v1/resources" || r.URL.Path == "/api/v1/search/resources" || strings.HasPrefix(r.URL.Path, "/api/v1/resources/") {
+			areaDelivery.ServeHTTP(w, r)
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
@@ -116,6 +125,10 @@ func runNativeSavedMaps(t *testing.T, v *Validator) {
 		}
 		path := strings.TrimPrefix(r.URL.Path, "/api/v1/areas")
 		parts := strings.Split(strings.Trim(path, "/"), "/")
+		if len(parts) == 2 && parts[1] == "export" {
+			ReadHandler(repo, func(*http.Request) access.Identity { return a }).ServeHTTP(w, r)
+			return
+		}
 		if path == "" && r.Method == "GET" {
 			if len(r.URL.Query()) > 1 || r.URL.Query().Get("after") == "" && r.URL.RawQuery != "" {
 				fail(issue(400, "MALFORMED_REQUEST"))
@@ -206,6 +219,98 @@ func runNativeSavedMaps(t *testing.T, v *Validator) {
 			if _, e := repo.Get(ctx, nil, value.ID); !errors.Is(e, access.ErrNotFound) {
 				t.Fatal("anonymous disclosure", e)
 			}
+			canonical, err := repo.Get(ctx, a, value.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			checkExport := func(actor access.Identity, status int) {
+				t.Helper()
+				req := httptest.NewRequest("GET", "/api/v1/areas/"+value.ID+"/export", nil)
+				req.Header.Set("If-None-Match", canonical.ETag())
+				req.Header.Set("X-User-ID", "A")
+				out := httptest.NewRecorder()
+				ReadHandler(repo, func(*http.Request) access.Identity { return actor }).ServeHTTP(out, req)
+				if out.Code != status || out.Header().Get("Cache-Control") != "private, no-store" || out.Header().Get("X-Content-Type-Options") != "nosniff" {
+					t.Fatal("export transport status/headers", out.Code)
+				}
+				if status == 200 {
+					want := `{"format":"maps-area-v1","crs":"EPSG:4326","document":` + string(canonical.Document) + `}`
+					if out.Body.String() != want || out.Header().Get("ETag") != canonical.ETag() || out.Header().Get("Content-Type") != "application/json" || out.Header().Get("Content-Disposition") != `attachment; filename="area-`+value.ID+`.json"` {
+						t.Fatal("export changed canonical bytes or identity")
+					}
+				} else if strings.Contains(out.Body.String(), "Wire oracle") || out.Header().Get("ETag") != "" || out.Header().Get("Content-Disposition") != "" {
+					t.Fatal("export refusal disclosed private fields")
+				}
+			}
+			singleConfig := pool.Config()
+			singleConfig.MaxConns = 1
+			singlePool, err := pgxpool.NewWithConfig(ctx, singleConfig)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer singlePool.Close()
+			var discoveryActor access.Identity = a
+			discover, err := delivery.New(access.Store{DB: singlePool}, PrivateDelivery{}, func(*http.Request) (access.Identity, error) { return discoveryActor, nil }, "https://owned.test")
+			if err != nil {
+				t.Fatal(err)
+			}
+			checkDiscovery := func(actor access.Identity, visible bool) {
+				t.Helper()
+				discoveryActor = actor
+				out := httptest.NewRecorder()
+				discover.ServeHTTP(out, httptest.NewRequest("GET", "/api/v1/search/resources?q=Wire&limit=1", nil))
+				if out.Code != 200 || out.Header().Get("Cache-Control") != "private, no-store" {
+					t.Fatal("current one-connection discovery failed", out.Code)
+				}
+				var result struct {
+					Items []struct {
+						ID, Kind, Label string
+						Revision        int64
+					}
+				}
+				if json.Unmarshal(out.Body.Bytes(), &result) != nil || (len(result.Items) == 1) != visible || len(result.Items) > 1 {
+					t.Fatal("discovery disclosed an unauthorized candidate")
+				}
+				if visible && (result.Items[0].ID != value.ID || result.Items[0].Kind != "area" || result.Items[0].Revision != 1 || result.Items[0].Label != "Wire oracle") {
+					t.Fatal("discovery summary identity changed")
+				}
+				if strings.Contains(out.Body.String(), "decimal") || strings.Contains(out.Body.String(), "geometry") || strings.Contains(out.Body.String(), "document_json") {
+					t.Fatal("discovery summary leaked document fields")
+				}
+			}
+			checkDiscovery(a, true)
+			checkDiscovery(nil, false)
+			checkDiscovery(fixtureIdentity{"B", a.expires}, false)
+			// Both projections use the same one-connection authority transaction.
+			discoveryActor = a
+			for _, suffix := range []string{"", "/export"} {
+				out := httptest.NewRecorder()
+				discover.ServeHTTP(out, httptest.NewRequest("GET", "/api/v1/resources/"+value.ID+suffix, nil))
+				if out.Code != 200 || !strings.Contains(out.Body.String(), "0.12345678901234567890123456789") {
+					t.Fatal("one-connection canonical projection failed", out.Code)
+				}
+			}
+			checkExport(a, 200)
+			checkExport(nil, 404)
+			b := fixtureIdentity{"B", a.expires}
+			checkExport(b, 404)
+			if err := repo.Authority.Grant(ctx, a, value.ID, 1, "urn:owned-area-fixture", "B", []string{"read"}); err != nil {
+				t.Fatal(err)
+			}
+			checkExport(b, 404) // Read permission never implies export permission.
+			checkDiscovery(b, true)
+			if err := repo.Authority.Grant(ctx, a, value.ID, 1, "urn:owned-area-fixture", "B", []string{"read", "export"}); err != nil {
+				t.Fatal(err)
+			}
+			checkExport(b, 200)
+			if err := repo.Authority.Revoke(ctx, a, value.ID, 1, "urn:owned-area-fixture", "B"); err != nil {
+				t.Fatal(err)
+			}
+			checkExport(b, 404)
+			checkDiscovery(b, false)
+			t.Run("RecoveryFenceStaleGrantAndUnknownHistory", func(t *testing.T) {
+				runRecoveryFenceNative(t, ctx, repo, a, b, value.ID)
+			})
 			// Keep browser discovery empty initially without destroying history.
 			if _, e := repo.Archive(ctx, a, value.ID, 1, "saved-wire-archive-0001"); e != nil {
 				t.Fatal(e)
@@ -280,13 +385,13 @@ func runNativeSavedMaps(t *testing.T, v *Validator) {
 			go func() { time.Sleep(50 * time.Millisecond); _ = server.Close() }()
 			return
 		}
-		// Fixed-principal workflow fixture session, not Java authentication.
+		// Fixed-principal saved-area fixture session, not Java authentication.
 		// The browser's real SessionController must not see an unrelated edge
 		// outage while the private native fixture is deliberately available.
-		if workflowHandler != nil && r.URL.Path == "/api/v1/auth/session" {
+		if r.URL.Path == "/api/v1/auth/session" {
 			w.Header().Set("Cache-Control", "no-store")
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(map[string]any{"available": true, "authenticated": true, "mfa": true, "subject": a.subject, "csrf": "isolated-workflow-fixture", "expires_at": a.expires.UTC().Format(time.RFC3339)})
+			_ = json.NewEncoder(w).Encode(map[string]any{"available": true, "authenticated": true, "mfa": true, "subject": a.subject, "csrf": strings.Repeat("a", 43), "expires_at": a.expires.UTC().Format(time.RFC3339)})
 			return
 		}
 		if workflowHandler != nil && r.URL.Path == "/api/fixture-workflow" {
@@ -321,6 +426,10 @@ func runNativeSavedMaps(t *testing.T, v *Validator) {
 				editorCredentialLeaks.Add(1)
 			}
 			editor.ServeHTTP(w, r)
+			return
+		}
+		if r.URL.Path == "/api/v1/resources" || r.URL.Path == "/api/v1/search/resources" || strings.HasPrefix(r.URL.Path, "/api/v1/resources/") {
+			areaDelivery.ServeHTTP(w, r)
 			return
 		}
 		if strings.HasPrefix(r.URL.Path, "/api/v1/areas") {

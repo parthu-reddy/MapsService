@@ -1,5 +1,11 @@
 # Foundation request telemetry
 
+The opt-in recovery fence logs fixed scope/stage, generated run correlation,
+elapsed milliseconds and safe closed/review/capacity/superseded/write classes.
+Its review callbacks never log exception text. Saved-area discovery/export and
+road-section direct failure/reopen diagnostics use the same bounded fields and
+omit query text, labels, documents, geometry, keys, references and ETags.
+
 Run `make telemetry-test` for isolated native HTTP/privacy acceptance. It copies
 the pinned Go module and first-party sources to an owned workspace, runs race
 tests and starts three loopback service processes. Commands, binary/input/output
@@ -341,6 +347,39 @@ Coverage extends `internal/releases/read_observation_test.go` and
 final HTTP phases and finite causes use existing helpers in
 `internal/releasepool/observation_test.go`. API reference:
 [pinned Node24.16.0 performance hooks](https://nodejs.org/download/release/v24.16.0/docs/api/perf_hooks.html).
+
+
+The My areas browser adapter emits safe JSON at its refresh failure boundary:
+`operation=private_projection`, `projection=private_areas`, `stage=refresh`,
+random `run_id`, measured `elapsed_ms` and finite `error_kind=access_unavailable`.
+It emits no actor/resource name, geometry, raw response or exception text.
+Normal retired-effect cancellation is consumed after its request is aborted;
+it cannot publish an old projection or clear the replacement account's work.
+
+
+Saved-area browser persistence emits bounded JSON at changed read/mutation and
+reopening failures: `operation=saved_area`, finite `action` where applicable,
+`stage=read|mutation|session_refresh|resource_read`, random `run_id`, measured
+`elapsed_ms`, and `error_kind=cancelled|access_denied|operation_unavailable|access_unavailable`.
+No raw error/response text, resource/account identifiers, draft JSON, geometry,
+idempotency key or ETag is logged. An uncertain command may remain hidden in tab
+memory only for same-account recovery; that is not ordinary diagnostic output.
+
+
+Metadata editor failure boundaries emit finite `private_projection` JSON with
+`projection=metadata_editor`, read/mutation/reopen stage, bounded code-owned
+action (history revision numbers are collapsed to `revision`), random `run_id`,
+measured `elapsed_ms` and finite safe `error_kind`. Raw exception/response text,
+private fields, identifiers, reason strings and idempotency material are excluded.
+
+
+Saved-route edit/reopen failures emit `operation=saved_route`, finite
+`stage=mutation|reopen`, random `run_id`, measured `elapsed_ms` and
+`error_kind=cancelled|access_denied|save_unavailable|access_unavailable`.
+Route creation retains its existing `route_save` context. Logs never include
+route/name/annotation content, path geometry, resource/account IDs, keys, ETags,
+raw error bodies or arbitrary exceptions. Numeric denial status comes from a
+safe typed transport error; display messages remain bounded declared text.
 
 ## Maps Java current-identity diagnostics
 

@@ -2,6 +2,7 @@ import {publicJSON,type ReleaseClient} from './release';
 import type {Feature,MultiPolygon,Polygon} from 'geojson';
 import type {components} from '../api-schema';
 export type PostalCode=components['schemas']['PostalCode'];
+export type PostalPoint=components['schemas']['PostalPoint'];
 export type PostalFeature=Feature<Polygon|MultiPolygon,{country_iso:string;postal_code:string;boundary_release_id:string;relation?:string;shared_border_m?:number}>;
 export type PostalPage={type:'FeatureCollection';target:PostalCode;state:string;complete:boolean;adjacency_release_id:string;algorithm_version:string;total_count:number;returned_count:number;next_cursor:string|null;features:PostalFeature[]};
 export const PAGE_SIZE=16;
@@ -10,6 +11,24 @@ const uuid=(value:string)=>/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(
 export function checkCode(c:PostalCode,code:string){
  if(!c||c.country_iso!=='IN'||c.postal_code!==code||!validPIN(code)||!c.release||!uuid(c.release.release_id)||c.release.country_iso!=='IN'||!uuid(c.release.boundary_release_id)||!Array.isArray(c.release.sources)||!Array.isArray(c.offices)||typeof c.geometry_available!=='boolean'||typeof c.dataset_complete!=='boolean'||!['AVAILABLE','GEOMETRY_UNAVAILABLE','INCOMPLETE_DATASET'].includes(c.state))throw Error('Postal response identity is inconsistent. Retry the search.');
  return c;
+}
+export function checkPostalPoint(value:PostalPoint):PostalPoint {
+ const release=value?.release;
+ if(!release||release.country_iso!=='IN'||!uuid(release.release_id)||!uuid(release.boundary_release_id)||!Array.isArray(release.sources)||
+  typeof value.supported_coverage!=='boolean'||typeof value.dataset_complete!=='boolean'||typeof value.ambiguous!=='boolean'||
+  !Array.isArray(value.matches)||value.matches.length>128||value.matches.some(match=>!match||match.country_iso!=='IN'||!validPIN(match.postal_code)||typeof match.on_boundary!=='boolean')){
+  throw Error('Invalid postal point result.');
+ }
+ const count=value.matches.length;
+ if(new Set(value.matches.map(match=>match.postal_code)).size!==count||value.ambiguous!==(count>1)||
+  !value.supported_coverage&&(count>0||value.dataset_complete))throw Error('Inconsistent postal point result.');
+ let expected:PostalPoint['state'];
+ if(!value.supported_coverage)expected='OUT_OF_COVERAGE';
+ else if(!value.dataset_complete)expected='INCOMPLETE_DATASET';
+ else if(count===0)expected='COMPLETE_EMPTY';
+ else expected=count===1?'MATCH':'AMBIGUOUS_MATCH';
+ if(value.state!==expected)throw Error('Inconsistent postal point result.');
+ return value;
 }
 export function checkGeometry(f:PostalFeature,code:string,boundary:string){
  if(!f||f.type!=='Feature'||f.id!=='IN:'+code||f.properties?.country_iso!=='IN'||f.properties?.postal_code!==code||f.properties?.boundary_release_id!==boundary||!f.geometry||!['Polygon','MultiPolygon'].includes(f.geometry.type))throw Error('Postal geometry does not match the selected release. Retry the search.');

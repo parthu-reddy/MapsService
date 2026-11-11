@@ -1,8 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
-registerHooks({resolve(s,c,next){return next(c.parentURL?.includes('/metadata/')&&s==='../areas/response'?s+'.ts':s,c);}});
-const {members,object,setField,document,snapshot,page}=await import('../../apps/web/src/metadata/client.ts');
+registerHooks({resolve(s,c,next){return next(c.parentURL?.includes('/metadata/')&&s==='../areas/response'?s+'.ts':s,c);},load(url,c,next){const loaded=next(url,c);return url.endsWith('/metadata/client.ts')?{...loaded,source:loaded.source.toString().replaceAll('import.meta.env.BASE_URL',"'/'")}:loaded;}});
+const {members,object,setField,document,snapshot,page,request,Failure}=await import('../../apps/web/src/metadata/client.ts');
 const id='12345678-1234-4123-8123-123456789abc';
 test('raw edits preserve decimal and Unicode lexemes with inert prototype keys',()=>{
  const raw='{"d":0.123456789012345678901,"é":false,"é":null,"__proto__":{"constructor":"<script>"}}';const edited=setField(raw,'added','0');assert.match(edited,/0\.123456789012345678901/);assert.equal(members(edited).get('é'),'false');assert.equal(members(edited).get('é'),'null');assert.equal({}.constructor,Object);assert.equal(members(setField(edited,'added',undefined)).has('added'),false);
@@ -22,4 +22,8 @@ test('snapshot hash and page validation reject identity ambiguity',async()=>{
  assert.throws(()=>page({items:[{id,revision:1.5}]}),/Invalid metadata page/);
  assert.throws(()=>page({items:[{id,revision:9007199254740992}]}),/Invalid metadata page/);
  assert.throws(()=>page({items:[{id,revision:'1'}]}),/Invalid metadata page/);
+});
+
+test('metadata known denials classify status before consuming bodies in both namespaces',async()=>{
+ const beforeFetch=globalThis.fetch,beforeLocation=globalThis.location;globalThis.location={origin:'https://owned.test'};try{for(const namespace of ['metadata','road-metadata'])for(const status of [401,403,404]){let cancelled=false;globalThis.fetch=async(url,options)=>{assert.equal(url.pathname,'/api/v1/'+namespace+'/records');assert.equal(options.credentials,'same-origin');assert.equal(options.headers['X-CSRF-Token'],'a'.repeat(43));return {status,ok:false,body:{cancel:async()=>{cancelled=true;}},text:async()=>{throw Error('must not read refusal');}};};await assert.rejects(request('records',new AbortController().signal,{method:'POST',key:'owned-key',body:'{}'},namespace,'a'.repeat(43)),e=>e instanceof Failure&&e.status===status&&e.message==='Metadata access is unavailable.');assert.equal(cancelled,true);}}finally{globalThis.fetch=beforeFetch;if(beforeLocation===undefined)delete globalThis.location;else globalThis.location=beforeLocation;}
 });

@@ -1,0 +1,709 @@
+{
+  "prepared_at_utc": "2026-11-04T02:39:58.145373+00:00",
+  "java_runtime_tests_executed": false,
+  "sources": [
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/IdentityService/src/main/java/com/fooddelivery/identity/service/AuthService.java",
+      "sha256": "0cb8b6dd700a5bd1e989ab66b15193f0b1688b2de401cfc12b8e36a211c0b687",
+      "inspection": "read_only",
+      "scope": "source and contract observation, no runtime acceptance"
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/IdentityService/src/main/java/com/fooddelivery/identity/service/SessionRegistry.java",
+      "sha256": "7e332918ae999c55b6bc5738790aa90481b0db6eae53e83a02ec52a1a7cd4c47",
+      "inspection": "read_only",
+      "scope": "source and contract observation, no runtime acceptance"
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/IdentityService/src/main/java/com/fooddelivery/identity/controller/AuthController.java",
+      "sha256": "eb9deee58f5dfae760c52175d93a4cee2cdbc30079c0872fbb731bc2f42a8994",
+      "inspection": "read_only",
+      "scope": "source and contract observation, no runtime acceptance"
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/ApiGateway/src/main/java/com/fooddelivery/apigateway/filter/GlobalJwtAuthFilter.java",
+      "sha256": "15ce62cafe36d31555593353dc12b3070d0ae35a6293b460ded0195b8022c2a6",
+      "inspection": "read_only",
+      "scope": "source and contract observation, no runtime acceptance"
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/ApiGateway/src/main/java/com/fooddelivery/apigateway/security/PersonSessionVerifier.java",
+      "sha256": "3b6bc86e9870dea42e077374e94be04cb118b602c53774f33c11ee511b1e7009",
+      "inspection": "read_only",
+      "scope": "source and contract observation, no runtime acceptance"
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/ApiGateway/src/test/java/com/fooddelivery/apigateway/security/PersonSessionVerifierTest.java",
+      "sha256": "94a991f82311449a0809caabe09af7154f0985d9ca992988c65b3621cda5fb47",
+      "inspection": "read_only",
+      "scope": "source and contract observation, no runtime acceptance"
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/IdentitySigning/src/main/java/com/fooddelivery/common/security/IdentityTokenService.java",
+      "sha256": "7b827d54e0f16a1b33fa51695df90a78622942a8404ec992914a71df1033388f",
+      "inspection": "read_only",
+      "scope": "source and contract observation, no runtime acceptance"
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/IdentitySigning/src/test/java/com/fooddelivery/common/security/IdentityTokenServiceTest.java",
+      "sha256": "be623d9d6eb27bcaf7fa931a7808baaa3a261abe169e4266733b48ea0082b0a5",
+      "inspection": "read_only",
+      "scope": "source and contract observation, no runtime acceptance"
+    },
+    {
+      "path": "/Users/parthureddy/Documents/MapsService.nosync/apps/web/src/Session.tsx",
+      "sha256": "f572385c6fa61d9c63c9bc568488c72c5e3d486aca914d2431deab23ed5d4645",
+      "inspection": "read_only",
+      "scope": "source and contract observation, no runtime acceptance"
+    },
+    {
+      "path": "/Users/parthureddy/Documents/MapsService.nosync/internal/identity/principal.go",
+      "sha256": "c06db90b29c97d535da712a38416ae721f662655b2b007fa8242b16eb296f67c",
+      "inspection": "read_only",
+      "scope": "source and contract observation, no runtime acceptance"
+    },
+    {
+      "path": "/Users/parthureddy/Documents/MapsService.nosync/internal/identity/mutation.go",
+      "sha256": "c21e784e6916e652a8d929b7f167121d02e80bc287749c54e19f101a5fd0c692",
+      "inspection": "read_only",
+      "scope": "source and contract observation, no runtime acceptance"
+    },
+    {
+      "path": "/Users/parthureddy/Documents/MapsService.nosync/internal/identity/configured.go",
+      "sha256": "9ddc9e7b490425b6aa2e7ac49657a8c11c85440af39e15df1096d116d2577640",
+      "inspection": "read_only",
+      "scope": "source and contract observation, no runtime acceptance"
+    },
+    {
+      "path": "/Users/parthureddy/Documents/MapsService.nosync/internal/access/access.go",
+      "sha256": "f0b9421a11a322d11909ca16dc16a3837dac44d62309afcd9a1df370fe523b22",
+      "inspection": "read_only",
+      "scope": "source and contract observation, no runtime acceptance"
+    },
+    {
+      "path": "/Users/parthureddy/Documents/MapsService.nosync/contracts/openapi/maps-v1.json",
+      "sha256": "270ba014348d71d535c581d36ba7481048f7d9121efa72acc6c41576243c8e30",
+      "inspection": "read_only",
+      "scope": "source and contract observation, no runtime acceptance"
+    },
+    {
+      "path": "/Users/parthureddy/Documents/MapsService.nosync/docs/development/RECOVERY-SECURITY-FENCE.md",
+      "sha256": "91a57f39959a6093e7fb0d39466db414e189bc29e5b869398a210765467a5949",
+      "inspection": "read_only",
+      "scope": "source and contract observation, no runtime acceptance"
+    },
+    {
+      "path": "/Users/parthureddy/Documents/MapsService.nosync/docs/implementation-plan/15-JAVA-IDENTITY-GATEWAY-REUSE.md",
+      "sha256": "82d275190f91f204b8840eabd5126bdac9e9844fb8d32709a52f33f535d59fbc",
+      "inspection": "read_only",
+      "scope": "current revision-5 planning reference"
+    }
+  ],
+  "note": "Owning agent must check current source drift and repository instructions. No credentials or source contents copied.",
+  "shared_practices_reviewed_at_utc": "2026-11-04T03:56:48.337608+00:00",
+  "shared_practices_and_implementation_sources": [
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonMistakesDocumentation/ApiGateway_RBAC_Sync.md",
+      "sha256": "2cfeec9b5acc46fa4050b460618e87714c01064b7d6e115049489a7f2dd90927",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonMistakesDocumentation/waiter-dining-api-gateway-2026-10-30.md",
+      "sha256": "48852508ccc76afd58bc153ec6c3114f5151730f677a0c9fbc3c7aa23ec996de",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonMistakesDocumentation/waiter-identity-dine-in-guest-2026-10-29.md",
+      "sha256": "912ade598a752c51b252310a53f27b02f5d54f7a9410a41bcf7a3312c04944d7",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonMistakesDocumentation/business-platform-audit-database-free-startup-2026-10-03.md",
+      "sha256": "548b887652b0361d5860cd28e6f412d740ef5459752756ca869e540b6356f53c",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonMistakesDocumentation/jvm-container-memory-2026-10-12.md",
+      "sha256": "e1aec8739073b50eeabaf8c93d6f3852c7bfa2c3985c17f4407752b84675cd1c",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonMistakesDocumentation/Microservices/CommonLibrary/known-issues.md",
+      "sha256": "7a99b2e296e265694912e3d40299eeae234dba527b1eb0f09a36076d7f2301c5",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonMistakesDocumentation/Frontend/token-renewal-and-long-lived-connections-2026-10-05.md",
+      "sha256": "8322494dec756bc92093116534fe1416a9a623a904a3f4c8845ab4f3508092d4",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CodingPracticesAcrossAllServices/InternalApiSecurityPractice.md",
+      "sha256": "35dd027a21da1edcf0e2e3d3a6ae60bc63a8f09e2d56d97dfd48105ad958cfcf",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CodingPracticesAcrossAllServices/07_Security/security-standards.md",
+      "sha256": "9b1612b9c0286faad1d0273cbea3212a04473a313827b482f3787b8891648b96",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CodingPracticesAcrossAllServices/06_ApiAndIntegration/feign-client-standards.md",
+      "sha256": "c3d7404c42dd924f30e0b511f7d60839b0827d516f08e716c67d465d641b88b9",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CodingPracticesAcrossAllServices/06_ApiAndIntegration/resilience-and-timeouts.md",
+      "sha256": "86086a5d8b866204ae4c4f490f9a79c54dab57b9ddf2871e17c831eb26bd34b2",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CodingPracticesAcrossAllServices/08_Observability/logging-tracing-metrics.md",
+      "sha256": "1416cdf9c9fe50942cd721be2b864e5b04030e896787d7a385195f1ee915cc10",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CodingPracticesAcrossAllServices/09_Testing/organisation-access-and-transaction-guards.md",
+      "sha256": "1428b3242751484b51d313f701ceb79818956f644df55c43259b0eb8c7ee59eb",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CodingPracticesAcrossAllServices/09_Testing/contract-testing.md",
+      "sha256": "b6f557de6dc5ba9bc65f6a608cd76a8127476822cef2cb57ed27ef6f33f32d14",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/README.md",
+      "sha256": "0ecd86bbae26fb58a975b3ccee94a345fb95a95505f689385ec450402cb35730",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/ARCHITECTURE.md",
+      "sha256": "1a265813540831bb527056ae57b66f69d8eaab2fb7928055e119cccc89245fc0",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/pom.xml",
+      "sha256": "e4353ce18fb0b5db189fae9d2dea28730a169e7cc95c2c153175ef90b27d5ffb",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-web/pom.xml",
+      "sha256": "35a449333eafdc36d32eed47e1cfafbfb6ca040f8e31077ccd304912de5d921f",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-web/src/main/java/com/fooddelivery/common/security/FeignSecurityInterceptor.java",
+      "sha256": "131ba6818ab6851bb61b587abf28a91937087d8e6c7ee9d1f75e778191e4195f",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-web/src/main/java/com/fooddelivery/common/security/ServiceIdentityRequestInterceptor.java",
+      "sha256": "70520f50c4d54129093516c623fbe125d5c9e999e1c5049c4df9005f3d75d8ba",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-web/src/main/java/com/fooddelivery/common/security/SecurityContextFilter.java",
+      "sha256": "c0b3d0fd3b0e7da3b37c91a8afc3712963000573325c0475ae4100a57dca385a",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-web/src/main/java/com/fooddelivery/common/security/CommonSecurityConfig.java",
+      "sha256": "a271ce85ba62a2d351b94d89793b0389a39ba44408ba1d10541827ea2f7e16ce",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-web/src/main/java/com/fooddelivery/common/filter/IdentityFilter.java",
+      "sha256": "2ebad839f854e4e2783cdb31e6738e85c5c3fc56adfc25f357f11da00e49522a",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-web/src/main/java/com/fooddelivery/common/filter/IdempotencyFilter.java",
+      "sha256": "9b1588bce621cd39e4c4f5bb833bd2d2b6c923ab9ab255ff5640b42340b614af",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-web/src/main/java/com/fooddelivery/common/filter/MdcLoggingFilter.java",
+      "sha256": "90717454a4c30efd8513cda70126931f0d34bad244f6fc1d7fe1fa857fab2376",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-web/src/main/java/com/fooddelivery/common/exception/GlobalExceptionHandler.java",
+      "sha256": "88cfd62fd5df11538c145e4ebe664b6639dcaa0834ca43e1361e59e61b2deff8",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-web/src/main/java/com/fooddelivery/common/security/organisation/DefaultOrganisationAccessPolicy.java",
+      "sha256": "a95cec8c486a96d6e01c9a14e60e1f05889b99c80677d131424797685ad5fb72",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-core/src/main/java/com/fooddelivery/common/constants/HeaderConstants.java",
+      "sha256": "82b18b913ec40442e34222af4542a2ad4af754b78b7127d956fd3dcf1aa5efac",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-core/src/main/resources/config/platform-defaults.yml",
+      "sha256": "f13edff2dd21a34b0055eea9a791e7a113862f425caaf7377768b020b624a79f",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-web/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports",
+      "sha256": "3d89e1fb0aee3a7b6cad3285b26f0340e8eb3e3b9cc2316e264fb1b40b58e05c",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-persistence/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports",
+      "sha256": "aaff5466394b9f59b53b2212eb16361673a897a70608588108e13b50550a89fa",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-test/src/main/java/com/fooddelivery/common/test/EndpointAuthorizationCoverage.java",
+      "sha256": "9af084a4089eb0eee16590dd3103ed15e021f88a229e299cd466f8716e53184f",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-web/src/test/java/com/fooddelivery/common/security/FeignServiceIdentityTest.java",
+      "sha256": "b25711784c0707e3deff4d9f3680282ffeb2719d9fda4d2e8ec51f7bb5cf7c84",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/ApiGateway/pom.xml",
+      "sha256": "d48bb76b03621356aeae9d5d14446072fbdb4bb39b2b0c1e3e540183595ce870",
+      "inspection": "read_only_documentation_and_source",
+      "runtime_verified": false
+    }
+  ],
+  "plan_revision": 5,
+  "revision_prepared_at_utc": "2026-11-04T06:46:28.295380+00:00",
+  "per_requirement_design_sources": [
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/ApiGateway/pom.xml",
+      "sha256": "d48bb76b03621356aeae9d5d14446072fbdb4bb39b2b0c1e3e540183595ce870",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/ApiGateway/src/main/java/com/fooddelivery/apigateway/config/RateLimiterConfig.java",
+      "sha256": "d44089dff3b3a0b51c6286c2d47fd868cf47969771534e7504eb894b6fccee8e",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/ApiGateway/src/main/java/com/fooddelivery/apigateway/filter/GlobalJwtAuthFilter.java",
+      "sha256": "15ce62cafe36d31555593353dc12b3070d0ae35a6293b460ded0195b8022c2a6",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/ApiGateway/src/main/java/com/fooddelivery/apigateway/security/PersonSessionVerifier.java",
+      "sha256": "3b6bc86e9870dea42e077374e94be04cb118b602c53774f33c11ee511b1e7009",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/ApiGateway/src/test/java/com/fooddelivery/apigateway/filter/GlobalJwtAuthFilterRevocationTest.java",
+      "sha256": "921a3063251f54003815ffbca40154e949d03a1312e5bf54d518a12c7c045cb0",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/ApiGateway/src/test/java/com/fooddelivery/apigateway/security/PersonSessionVerifierTest.java",
+      "sha256": "94a991f82311449a0809caabe09af7154f0985d9ca992988c65b3621cda5fb47",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CodingPracticesAcrossAllServices/02_ServiceAnatomy/package-structure.md",
+      "sha256": "489ae8375cde691dc7234ed1757eb0e0a297169d632c9328a7f50b8b2bd6c843",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CodingPracticesAcrossAllServices/03_Architecture/time-and-timezones.md",
+      "sha256": "d24d6f0bbc6611a581d3a0fd11f7c707cfaba2c9165afe6aa414b424d272f85c",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CodingPracticesAcrossAllServices/06_ApiAndIntegration/feign-client-standards.md",
+      "sha256": "c3d7404c42dd924f30e0b511f7d60839b0827d516f08e716c67d465d641b88b9",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CodingPracticesAcrossAllServices/06_ApiAndIntegration/resilience-and-timeouts.md",
+      "sha256": "86086a5d8b866204ae4c4f490f9a79c54dab57b9ddf2871e17c831eb26bd34b2",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CodingPracticesAcrossAllServices/06_ApiAndIntegration/rest-and-dto-standards.md",
+      "sha256": "07832d4c3a11d4ff061f133d94a007c09d2520faa20491b7c63cd0fde0b3cf7a",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CodingPracticesAcrossAllServices/07_Security/security-standards.md",
+      "sha256": "9b1612b9c0286faad1d0273cbea3212a04473a313827b482f3787b8891648b96",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CodingPracticesAcrossAllServices/08_Observability/logging-tracing-metrics.md",
+      "sha256": "1416cdf9c9fe50942cd721be2b864e5b04030e896787d7a385195f1ee915cc10",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CodingPracticesAcrossAllServices/09_Testing/contract-testing.md",
+      "sha256": "b6f557de6dc5ba9bc65f6a608cd76a8127476822cef2cb57ed27ef6f33f32d14",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CodingPracticesAcrossAllServices/09_Testing/organisation-access-and-transaction-guards.md",
+      "sha256": "1428b3242751484b51d313f701ceb79818956f644df55c43259b0eb8c7ee59eb",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CodingPracticesAcrossAllServices/09_Testing/testing-standards.md",
+      "sha256": "2429f75bd48ce42a4ec4f5123e438f9ea4d7a7c7d9c2e38116c83a424af073e8",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CodingPracticesAcrossAllServices/InternalApiSecurityPractice.md",
+      "sha256": "35dd027a21da1edcf0e2e3d3a6ae60bc63a8f09e2d56d97dfd48105ad958cfcf",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-core/src/main/java/com/fooddelivery/common/time/TimeConfig.java",
+      "sha256": "566acfb2eb2cf40dc33802d7578c523aca330e75695b32831d92310cb7844181",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-core/src/main/resources/config/platform-defaults.yml",
+      "sha256": "f13edff2dd21a34b0055eea9a791e7a113862f425caaf7377768b020b624a79f",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-test/src/main/java/com/fooddelivery/common/test/EndpointAuthorizationCoverage.java",
+      "sha256": "9af084a4089eb0eee16590dd3103ed15e021f88a229e299cd466f8716e53184f",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-web/pom.xml",
+      "sha256": "35a449333eafdc36d32eed47e1cfafbfb6ca040f8e31077ccd304912de5d921f",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-web/src/main/java/com/fooddelivery/common/exception/GlobalExceptionHandler.java",
+      "sha256": "88cfd62fd5df11538c145e4ebe664b6639dcaa0834ca43e1361e59e61b2deff8",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-web/src/main/java/com/fooddelivery/common/filter/IdempotencyFilter.java",
+      "sha256": "9b1588bce621cd39e4c4f5bb833bd2d2b6c923ab9ab255ff5640b42340b614af",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-web/src/main/java/com/fooddelivery/common/filter/MdcLoggingFilter.java",
+      "sha256": "90717454a4c30efd8513cda70126931f0d34bad244f6fc1d7fe1fa857fab2376",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-web/src/main/java/com/fooddelivery/common/security/CommonSecurityConfig.java",
+      "sha256": "a271ce85ba62a2d351b94d89793b0389a39ba44408ba1d10541827ea2f7e16ce",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-web/src/main/java/com/fooddelivery/common/security/FeignSecurityInterceptor.java",
+      "sha256": "131ba6818ab6851bb61b587abf28a91937087d8e6c7ee9d1f75e778191e4195f",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-web/src/main/java/com/fooddelivery/common/security/SecurityContextFilter.java",
+      "sha256": "c0b3d0fd3b0e7da3b37c91a8afc3712963000573325c0475ae4100a57dca385a",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-web/src/main/java/com/fooddelivery/common/security/ServiceIdentityRequestInterceptor.java",
+      "sha256": "70520f50c4d54129093516c623fbe125d5c9e999e1c5049c4df9005f3d75d8ba",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-web/src/main/java/com/fooddelivery/common/security/organisation/DefaultOrganisationAccessPolicy.java",
+      "sha256": "a95cec8c486a96d6e01c9a14e60e1f05889b99c80677d131424797685ad5fb72",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-web/src/test/java/com/fooddelivery/common/filter/IdempotencyFilterTest.java",
+      "sha256": "3d37529f34e0454479aafbeff7a3fb51dc138d8320a8c5af638515788772855a",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-web/src/test/java/com/fooddelivery/common/security/FeignServiceIdentityTest.java",
+      "sha256": "b25711784c0707e3deff4d9f3680282ffeb2719d9fda4d2e8ec51f7bb5cf7c84",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonLibrary/common-web/src/test/java/com/fooddelivery/common/security/SecurityFilterChainRejectionTest.java",
+      "sha256": "66e0505070c796a099184b8a577d57c9141a30237891ccaa4374506f5a6be674",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonMistakesDocumentation/ApiGateway_RBAC_Sync.md",
+      "sha256": "2cfeec9b5acc46fa4050b460618e87714c01064b7d6e115049489a7f2dd90927",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonMistakesDocumentation/Frontend/token-renewal-and-long-lived-connections-2026-10-05.md",
+      "sha256": "8322494dec756bc92093116534fe1416a9a623a904a3f4c8845ab4f3508092d4",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonMistakesDocumentation/Microservices/CommonLibrary/known-issues.md",
+      "sha256": "7a99b2e296e265694912e3d40299eeae234dba527b1eb0f09a36076d7f2301c5",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonMistakesDocumentation/business-platform-audit-database-free-startup-2026-10-03.md",
+      "sha256": "548b887652b0361d5860cd28e6f412d740ef5459752756ca869e540b6356f53c",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonMistakesDocumentation/jvm-container-memory-2026-10-12.md",
+      "sha256": "e1aec8739073b50eeabaf8c93d6f3852c7bfa2c3985c17f4407752b84675cd1c",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/CommonMistakesDocumentation/waiter-dining-api-gateway-2026-10-30.md",
+      "sha256": "48852508ccc76afd58bc153ec6c3114f5151730f677a0c9fbc3c7aa23ec996de",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/IdentityService/src/main/java/com/fooddelivery/identity/controller/AuthController.java",
+      "sha256": "eb9deee58f5dfae760c52175d93a4cee2cdbc30079c0872fbb731bc2f42a8994",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/IdentityService/src/main/java/com/fooddelivery/identity/service/AuthService.java",
+      "sha256": "0cb8b6dd700a5bd1e989ab66b15193f0b1688b2de401cfc12b8e36a211c0b687",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/IdentityService/src/main/java/com/fooddelivery/identity/service/SessionRegistry.java",
+      "sha256": "7e332918ae999c55b6bc5738790aa90481b0db6eae53e83a02ec52a1a7cd4c47",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/IdentityService/src/test/java/com/fooddelivery/identity/service/AuthServiceTest.java",
+      "sha256": "f54e2eff1b8ab6c814f3ef4836fe7b7e18fb54eac5d2bad1b6361f35ee4f9352",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/IdentitySigning/src/main/java/com/fooddelivery/common/security/IdentityTokenService.java",
+      "sha256": "7b827d54e0f16a1b33fa51695df90a78622942a8404ec992914a71df1033388f",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/MapsService.nosync/apps/web/src/Session.tsx",
+      "sha256": "f572385c6fa61d9c63c9bc568488c72c5e3d486aca914d2431deab23ed5d4645",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/MapsService.nosync/contracts/openapi/maps-v1.json",
+      "sha256": "270ba014348d71d535c581d36ba7481048f7d9121efa72acc6c41576243c8e30",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/MapsService.nosync/internal/access/access.go",
+      "sha256": "f0b9421a11a322d11909ca16dc16a3837dac44d62309afcd9a1df370fe523b22",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/MapsService.nosync/internal/areas/revisions.go",
+      "sha256": "5a0086cfa3096c887f222b45001340cec95c8f2c80fb6b0cf9d27d3b22593681",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/MapsService.nosync/internal/identity/mutation.go",
+      "sha256": "c21e784e6916e652a8d929b7f167121d02e80bc287749c54e19f101a5fd0c692",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/MapsService.nosync/internal/identity/principal.go",
+      "sha256": "c06db90b29c97d535da712a38416ae721f662655b2b007fa8242b16eb296f67c",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/MapsService.nosync/internal/recoveryfence/fence.go",
+      "sha256": "480f50e4056bddbeb0216c23b3247c8c489cf384b41bc159598388df758c5f0c",
+      "inspection": "read_only_source_and_practice_review",
+      "runtime_verified": false
+    }
+  ],
+  "implementation_boundary_sources_inspected_at_utc": "2026-11-04T06:15:24.579835+00:00",
+  "implementation_boundary_sources": [
+    {
+      "path": "/Users/parthureddy/Documents/MapsService.nosync/internal/identity/bff.go",
+      "sha256": "f6139b603990c42188b63024126a7dfa3a361b0e23ab77fd1a2ff4ac026da255",
+      "inspection": "read_only_source_contract_or_existing_test",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/MapsService.nosync/internal/identity/config.go",
+      "sha256": "2fbfdbae0f678e051d27e49878c83aba07dead92c9b45e70083d990d75f0f31f",
+      "inspection": "read_only_source_contract_or_existing_test",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/MapsService.nosync/internal/identity/bff_test.go",
+      "sha256": "d100b99170f13c6e235051c9665502f94e81502ed2cfa5e7334afb9e276dfbc2",
+      "inspection": "read_only_source_contract_or_existing_test",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/MapsService.nosync/internal/identity/delivery_integration_test.go",
+      "sha256": "488e2cc4c1cbf28f954626231b0eefd1ca4d5749774668d27c110fc213682e4f",
+      "inspection": "read_only_source_contract_or_existing_test",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/MapsService.nosync/internal/access/account.go",
+      "sha256": "d024ca911196883e62d46c17f1bf30df71edf36b82a8143a174e1012b2a9bb78",
+      "inspection": "read_only_source_contract_or_existing_test",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/MapsService.nosync/internal/access/access_test.go",
+      "sha256": "51620ec35aad3b990d5b2e3bb7a40f0b9cbcac2f26624a7dbbecbe4628770daa",
+      "inspection": "read_only_source_contract_or_existing_test",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/MapsService.nosync/internal/delivery/handler.go",
+      "sha256": "cb4f3e265854435ea5916ad51f5a04ef6b2b708d6106a5d229a8b8093dc17880",
+      "inspection": "read_only_source_contract_or_existing_test",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/MapsService.nosync/internal/delivery/jobs.go",
+      "sha256": "4896da8a0eb7e05e4203cb76b650bb7d3c6c70bce3225942e91b071a5ced033e",
+      "inspection": "read_only_source_contract_or_existing_test",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/MapsService.nosync/tests/e2e/session-recovery/recovery.spec.ts",
+      "sha256": "12fe498f9a4bb3019bbd3e4a4664521990fb2d9280b5a89c3dc874afc5a82bfb",
+      "inspection": "read_only_source_contract_or_existing_test",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/MapsService.nosync/tests/e2e/private-projections/projections.spec.ts",
+      "sha256": "dd8d08998466435bb01f6cc2e0f25cf3518d3721e09bd263fc0bddd9ec69854b",
+      "inspection": "read_only_source_contract_or_existing_test",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/MapsService.nosync/config/contracts/workloads.v1.json",
+      "sha256": "d5a373f3a85c7a80f487b23e004e615d1b177ba826825f650b249e4459f0994b",
+      "inspection": "read_only_source_contract_or_existing_test",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/MapsService.nosync/config/operator/production-workload.v1.json",
+      "sha256": "2ec1c4fcb6e5ad3532312ce2cb680af7f3be107635f6ce507309a64a2b161b1e",
+      "inspection": "read_only_source_contract_or_existing_test",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/MapsService.nosync/phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
+      "sha256": "68bda8c5305a538b6f04a012f1d8c8f5d8493c8043b16f60339a9edd3c55487f",
+      "inspection": "read_only_source_contract_or_existing_test",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/ApiGateway/src/test/java/com/fooddelivery/apigateway/config/PrincipalKeyResolverTest.java",
+      "sha256": "faacf46162d48a0a2e3072bddd9a88227493d0344ff62492a6a0518e93690101",
+      "inspection": "read_only_source_contract_or_existing_test",
+      "runtime_verified": false
+    },
+    {
+      "path": "/Users/parthureddy/Documents/Food Delivery.nosync/ApiGateway/src/test/java/com/fooddelivery/apigateway/config/IpKeyResolverTest.java",
+      "sha256": "9dd69b317d2710543cd19ca7e3cdab5fab7382e8e566467babe8de77140b05ef",
+      "inspection": "read_only_source_contract_or_existing_test",
+      "runtime_verified": false
+    }
+  ],
+  "current_source_hashes_revalidated_at_utc": "2026-11-04T06:46:28.295429+00:00",
+  "source_reuse_note": "Reuse the recorded source inspections after exact current hash comparison. Revision 5 changes documentation only; the owning planning reference was updated and its prior bytes retained. Runtime implementation claims require owner evidence."
+}

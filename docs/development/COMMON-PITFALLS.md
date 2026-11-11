@@ -79,6 +79,15 @@ from prevention that still depends on following the instructions.
 
 ## CP-001: Isolate the boundary being tested
 
+**Read-only workflow fixture used for edits, 3 November 2026:** the new native
+saved-route rename retry reached workflowRoutes but returned404because that
+fixture mounted only ReadHandler. Current authority checks passed; no mutation
+was accepted. Inspect actual handler capabilities before selecting a write
+journey. Reuse the existing full Maps handler only in the owned fixed-principal
+fixture, preserving current ACL/receipt/body controls and default product gates.
+The failed run and current composition are in `evidence/acceptance/route-edit-recovery/20261103T155546.535696Z/first-failures.json`.
+
+
 **Private-projection fixture namespace recurrence, 3 November2026:** a suffix
 match for `/areas/{id}` intercepted `/api/v1/metadata/areas/{id}` and returned
 the saved-area document during a metadata-access check. The strengthened product
@@ -560,6 +569,15 @@ Recursive Go checks exposed this occurrence. There is no dedicated automatic
 repository-wide rule enforcing snapshot suffixes; the naming rule requires care.
 
 ## CP-006: Separate current inputs from historical artifacts
+
+**In-flight input edit, 3 November 2026:** an intermediate overlay browser run
+passed three cells against its frozen build, but a further source fix was written
+before the runner completed its final input audit. The runner correctly refused
+`input_drift`; none of those cells is current verification. Wait for the active
+runner to finish before editing its input closure, then run the final frozen
+selection. Invalid receipt and subsequent final matrix are kept separately in
+`evidence/acceptance/overlay-refresh/20261103T150047.313889Z/first-failures.json`.
+
 
 **3November2026 — preservation candidate recurrence:** including every owner
 Markdownfileinthetouchedsetreportedfivefalsecanonicaloverlapswithunchanged
@@ -1579,6 +1597,16 @@ timeout. The focused check passes; the two-worker full command then times out af
 
 ## CP-010: Keep accessible targets and DOM identities unambiguous
 
+**Nested private recovery controls, 3 November 2026:** global scope cleanup hid
+saved-area controls and their nested metadata editor. The native test waited
+for a metadata access button that could not exist while its parent was hidden.
+Reopen the parent access boundary after every deliberate refusal before testing
+the child resource boundary. Check full locator/action traces before attributing
+a missing element to concurrent network cancellation. The final native case
+retains denied reopen, exact draft/PUT key and persisted revision assertions.
+First failures and correction: `evidence/acceptance/metadata-direct-recovery/20261103T153059.730235Z/first-failures.json`.
+
+
 **OG08 rendered-evidence recurrence, 27 October2026:** `innerText` on the closed diagnostic disclosure returned empty text, causing the new north/south oracle to fail before comparing geometry. Retain `evidence/P06/assets-runs/20261027T084715.503416Z/report.json`; open Rendered evidence through its actual control before reading. Allfiveprofiles then pass at `20261027T084843.958337Z`. Do not substitute DOM content with application-state injection or drop the screen/identity oracle.
 
 **OG13 import-disclosure recurrence, 27 October 2026:** transfer preview clicked Import area even though that native disclosure was already open, hiding the requested field. Retain `evidence/P08/saved-runs/20261027T070539.050780Z/report.json`. Inspect actual field visibility before toggling the disclosure; use normal rendered controls without force clicks/state injection. All 50 corrected saved-area cases pass at `20261027T070949.741095Z`.
@@ -1685,6 +1713,8 @@ correction, not a repository-wide audit, physical-device or full product accepta
 
 ## CP-012: Reconcile deferred map overlays after style readiness
 
+**Road layer recurrence, 4 November 2026:** a loaded-road feature reinstalled after a request could sit above the selected orange extent, hiding otherwise valid geometry. Retain the native pixel failure `evidence/P10/road-runs/20261103T194113.377481Z/report.json`. Insert the blue loaded-road layer below the selection layer and verify actual orange pixels before and after style reconstruction; source feature counts alone do not prove visible selection. Current proof belongs to the five-hour run record.
+
 **Private reference/payload recurrence,28October2026:** reload document inactivity cleared the opaque saved-area reference as well as sensitive payload, so no restore GET occurred despite all current session responses being authenticated. Preserve first workflow failures `evidence/P12/workflow-browser/20261028T072206.605175Z/report.json`. Clear all private payload/drafts immediately, preserve only opaque reference on inactivity, and forget it on unavailable/changed authority, offline or signout; restoration must reauthorize through current API/generation guards. Current100workflow+20overlay cells pass, including explicit unauthenticated clear; `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z/engineering-summary.json`. Test-only fixed-principal sessions are not Java authentication.
 
 **Independent pointer observation,27October2026:** a new WebKit drag test read the preceding ready status before the renderer emitted movement; the failed assertion saw zero delta while its retained screenshot/readout shows the actual changed centre. Wait for the expected camera delta/bearing/reset, then final readiness. Preserve the exact movement bounds and failure `evidence/P06/independent-runs/20261027T094548.908551Z/report.json`; do not infer a failed gesture from the old idle state.
@@ -1726,6 +1756,16 @@ Earlier failures remain retained. This establishes the stated fixture/client
 correction, not a repository-wide audit, physical-device or full product acceptance.
 
 ## CP-013: Inspect pinned dependency lifecycle before duplicating it
+
+**Java integration design review, 4 November 2026:** naming an existing session
+or gateway helper as reusable did not establish compatible composition. Source
+review found the opaque cookie/bearer-filter mismatch, a global BFF lock around
+AccountActive, repeated current resolution, passive polling activity and a
+publisher policy stronger than the proposed text. Inspect actual call order,
+state transitions and lock ownership before promising reuse. The corrected
+[design and planned verification](../integration/java-identity-gateway/00-IMPLEMENTATION-PLAN.md)
+retain runtime fixes as pending; this was documentation/source review, not a
+new application test pass.
 
 **Native graphics recovery recurrence, OG28, 1 November 2026:** the24cycle saved-route/editor session retained one detached map's DOM and seven listeners per actual WebGL context recovery. Both first failures remain at `evidence/P12/workflow-runs/20261101T085202.429941Z/report.json` and `evidence/P12/workflow-runs/20261101T085654.344262Z/report.json`; the latter retains a full heap snapshot and detached DOM roots. Strong heap paths identify three global RTLPluginLoaded listeners retaining destroyed styles/maps. Pinned MapLibre6.15.0 Style._remove unsubscribes this listener, while Style.destroy used by Map._contextLost omits it. Add only that unsubscribe through the tracked build plugin, guarded by the exact package version and original ESM SHA256; preserve installed package bytes. Do not invoke both complete destroy flows, weaken retained-memory bounds or treat weak observer references as the cause without heap evidence. Executable extracted-destroy and drift-refusal unit checks plus the unchanged complete native recovery journey verify the fix.
 
@@ -2462,6 +2502,14 @@ architectures passing the controlled PostGIS diagnostic also does not prove or
 refute emulation as a contributing factor. See the [owning current record](../../phased-plan/05_MetadataAndSavedRoutes/OG19_GenericMetadataAndTemplates/implementation.md#current-verified-runtime-and-closeout).
 
 ## CP-024: Compose authorized reads on one pool connection
+
+**Queued export source review, 4 November 2026:** delivery.withMachine holds a
+transaction while its work callback opens additional transactions for loadJob
+and Store.Apply. This has the same nested-acquisition shape as the earlier
+pool incident and does not make inner job and outer quota commits atomic.
+The [MC-01 implementation plan](../integration/java-identity-gateway/requirements/MC-01/Implementation/README.md#current-job-delegation-and-client-migration)
+requires one-connection/failure checks and explicit composition before the Java
+client path is enabled. No runtime reproduction or fix is claimed by this review.
 
 **Combine fresh public preflight reads, OG07, 2 November 2026:** repeated Current/Retention/Lookup transactions caused avoidable pool work. AcquireSnapshot holds the original shared publication/candidate locks through one acknowledged read commit, reuses active==selected verification only inside that transaction, and shares the existing durable journal calculation. Distinct retained sets still verify both descriptor sets. Keep the final response Lookup unconditional and recheck after queue waiting. The real one-connection native assertions, corruption/withdrawal/readmission/cancel/commit-failure and restart checks pass at `evidence/P13/releases-native/20261102T022233.119476Z/report.json`; this does not establish rated-load acceptance.
 
@@ -3411,6 +3459,14 @@ Native search readiness later refused before fault injection. Cause is unproven;
 
 ## CP-042: Type-check browser tests as a separate project
 
+**Pinned Node type-strip compatibility, 3 November 2026:** the TypeScript compiler
+and browser build accepted a constructor parameter property, while Node24.16.0
+model execution refused it withERR_UNSUPPORTED_TYPESCRIPT_SYNTAX. Use ordinary
+field declaration/assignment for modules shared with the pinned strip-only model
+runner. Preserve its pre-assertion refusal separately from model results; do not
+change the toolchain or bypass the model gate. `evidence/acceptance/route-edit-recovery/20261103T155546.535696Z/first-failures.json`.
+
+
 **Observed, 1 November 2026:** the accounting viewport test executed successfully
 but its editor displayed six missing Node declarations (`node:fs`, `Buffer` and
 `process`). The E2E package had no Node types or TypeScript project. Playwright
@@ -3565,6 +3621,67 @@ engine-stage queue visibility.
 
 
 ## CP-044: Recheck and clear every private representation
+
+**Recovery review admission, 4 November 2026.** Cancellation between claiming a
+scope's review slot and registering its cleanup left a stale slot after the
+call returned. Take one admission decision under the same lock that records
+the slot. Every admitted review then reaches its cleanup, including canceled
+work. The race regression cancels at the first admission check and verifies
+that a fresh review can reopen the scope. The five-hour run retains the failing
+and passing logs.
+
+
+**Opaque discovery cursor recurrence, 4 November 2026:** native area discovery refresh returns a newly encrypted continuation nonce for unchanged results. Comparing full serialized pages hid unchanged results on each access poll. Compare exact summary items and continuation presence, then refresh the opaque token; never decode a cursor or treat ciphertext bytes as result identity. Retain `evidence/P08/editor-browser-runs/20261103T200920.353622Z/report.json` and the focused fix `evidence/P12/private-projections/20261103T201213.100611Z/report.json`. Current native and full grouped proof remains in the owning five-hour delivery record.
+
+
+**Uncertain saved-route edits, 3 November 2026:** numeric401/403mutation denials
+were reduced to generic UI text, leaving loaded route identity/annotations/map
+visible until polling. The404text path dropped its uncertain command. Preserve
+finite status in a typed safe error; clear all projections immediately, quarantine
+the exact command for its original account and verify current access before
+explicit retry. A changed revision may be the result of that same command, so
+never discard retry identity solely on revision change. Verify successful creation
+receipt-to-current-read composition too, while protecting unresolved edits.
+Proof:`evidence/acceptance/route-edit-recovery/20261103T155546.535696Z/HANDOFF.md`.
+
+
+**Direct metadata denial and hidden owner, 3 November 2026:** immediate denied
+metadata reads cleared stored snapshots but left the editing fields visible until
+the next session poll. A7second test was initially masked by the5second poll;
+the corrected500ms direct-failure assertion reproduced the gap. Reuse the scope
+cleanup immediately at read/schema/identity failure and denied-write boundaries.
+Keep exact pending commands hidden for the same account until current checks
+succeed; compare retained owner even for hidden scopes after offline erased the
+prior session. Validate committed record identity before clearing its command.
+A mock denial must finish before the test changes permission back to allowed.
+Scoped proof and first failures: `evidence/acceptance/metadata-direct-recovery/20261103T153059.730235Z/HANDOFF.md`.
+
+
+**Direct read denial and uncertain writes, 3 November 2026:** saved-area direct
+comparison failure reset the selected record but skipped its loaded draft cleanup;
+the new403browser test retained private draft geometry after the known denial.
+Route every direct read/identity/schema failure through the same representation
+cleanup as periodic scope checks. Keep any uncertain denied write's exact method,
+path/body/key/ETag hidden for its original account, require fresh session/current
+resource checks before explicit retry, and discard it on sign-out/actor change
+including offline gaps. Bind direct/restored read responses to their requested
+ID. A cancelled fresh session check must leave the command hidden; safe checks
+can be explicitly repeated without resending the write. Separate these from
+actual Java authentication or full native/product acceptance.
+Evidence: `evidence/acceptance/saved-area-recovery/20261103T151609.687409Z/HANDOFF.md`.
+
+
+**Queued overlay validation, 3 November 2026:** My areas returned immediately
+when a viewport fetch was running, so the session scope could claim its access
+check finished before the requested current projection arrived. Running/queued
+flags also spanned account/map effect lifetimes. A held-response browser test
+reproduced premature completion. Own the coalesced refresh promise and single
+pending viewport per effect; every validator awaits that promise under the
+existing session deadline. Cancel retired effect requests, fence late responses,
+clear pixels synchronously on unavailable access and propagate validation
+failure. Check actual source features and PNG pixels through revoke, actor,
+style/revision and deadline/recovery faults. Proof:
+`evidence/acceptance/overlay-refresh/20261103T150047.313889Z/HANDOFF.md`.
 
 **Session lifecycle review, 5 November 2026:** A fix that stopped deleting the cookie
 still answered ordinary activity collisions with 503, and the browser treated that as
@@ -3840,3 +3957,11 @@ confirmed-empty unknown-length body; continue rejecting non-empty bodies without
 invalidating state. The focused Go contract, restored browser journey and clean
 logout proof are in `evidence/P11/P11-T007/manifest.json`; earlier405 runs remain
 failed evidence.
+
+**CP-044 recovery merge recurrence, 11 November 2026:** an asynchronous
+context bridge let protected handlers miss cancellation immediately after a
+close. The inverse bridge dropped the incoming request deadline. Derive the
+handler context from the request and register its cancellation within the
+fence generation so closing it cancels admitted work before returning. Extend
+the existing delayed-response test to check the deadline, context value,
+cancellation and discarded private response together.

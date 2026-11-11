@@ -82,3 +82,11 @@ Current original-18 reconciliation: P15-T018, P15-T019 and XC-T009 now pass thei
 
 - [x] Original criteria/dependencies and prior receipts reviewed for P15-T020; complete provided/agent/user-only/unavailable distinctions retained at `evidence/acceptance/independent-nine/20261103T025055.538024Z/reviews/`.
 - [ ] Complete the unchanged original acceptance for P15-T020; current prerequisites/deferrals remain in `evidence/acceptance/independent-nine/20261103T025055.538024Z/HANDOFF.md`. No pass or whole-unit completion inferred.
+
+- [x] Scoped engineering evidence — Physical PITR lost area grant and missing history. [Run report](../../../evidence/acceptance/five-hour-maps/20261103T192905Z/physical-lost-grant/report.json).
+
+- [x] Scoped physical PITR checks for acknowledged public-area withdrawal,
+  routing-control withdrawal and road metadata binding quarantine. Verified
+  independent histories, missing-history fences, native corridor changes and
+  exact historical road export in the owned fixture. Original integrated
+  procedures remain open.

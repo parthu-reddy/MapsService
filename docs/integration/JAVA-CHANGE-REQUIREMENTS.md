@@ -1,4 +1,51 @@
-# Java changes for Maps integration — detailed handoff to the Java agent
+# Java changes for Maps integration
+
+## Dependency clones location — 10 November 2026
+
+All dependency repository clones used for the Maps integration review now
+live permanently at `/Users/parthureddy/Documents/MapsDependenciesClones/`
+(moved from `/private/tmp/maps-integration-review-20261105/`). All pending
+local work there was committed and pushed to
+`codex/maps-integration-review-fixes` (never main) on 2026-11-10 and every
+repo was replaced by a verified fresh clone. See that folder's `README.md`
+for per-repo branch tips, the interrupted IdentityService rename that does
+not compile, ownership/PR rules, and verification hashes. Future agents:
+use those clones for cross-repo reference and PR preparation; never edit
+the originals under `Food Delivery.nosync`.
+
+## Restore authority handoff — 11 November 2026
+
+The Maps-side fence is ready for trusted composition. P15-T031 still requires
+the owning IdentityService/ApiGateway contract for current recovery authority,
+session and scoped-key invalidation, and recovery epoch enforcement after
+restore. Provide the exact producer and gateway revisions and observed
+old/new-credential refusals, accepted fresh authority and missing-history
+behavior for the affected scope. Maps retains its independent grant,
+publication, control and projection checks and holds the scope closed until
+the required proof or authorized reapproval is available.
+
+## Current detailed implementation design — revision 5
+
+Use the [full revised plan](java-identity-gateway/00-IMPLEMENTATION-PLAN.md).
+Its architecture, delivery batches and supporting documents incorporate
+the user-supplied shared practices and current CommonLibrary source.
+
+The [Java-agent response](java-identity-gateway/09-JAVA-AGENT-RESPONSE.md)
+includes all 34 assessment IDs, ten contract decisions and eight delivery
+stages. Endpoint names, credential transport, internal peer authentication and
+runtime choices become implementation contracts when the owners record agreement.
+
+The [individual requirement index](java-identity-gateway/requirements/README.md)
+now gives each of the 34 IDs its own Requirement and Implementation folder,
+including flow diagrams, existing-code plans and the shared engineering/security
+baseline.
+
+## Historical observations and checkpoints
+
+The sections below retain earlier source observations and delivery history.
+The revision-5 packet controls the current design and interpretation of
+superseded proposals. Exact pre-rewrite bytes are retained in the
+[revision baseline](../../evidence/integration/java-plan-rewrite/20261104T041657.273387Z/before/docs/integration/JAVA-CHANGE-REQUIREMENTS.md.snapshot).
 
 ## Local integration checkpoint — 7 November 2026
 
@@ -465,3 +512,93 @@ return must also check the normal save-and-open composition with actual actors.
 Current Maps proof and remaining assertions:
 `evidence/acceptance/save-admission/20261103T135708.239102Z/HANDOFF.md`.
 Identity/gateway code, configuration and running services were not changed.
+
+
+## My areas current refresh validation — 3 November 2026
+
+Maps now makes private-overlay session validation await the latest coalesced
+viewport fetch and observe the existing session deadline. Refresh ownership is
+per map/account lifecycle; retired requests are cancelled and cannot release or
+queue replacement-account work. Unavailable current projections clear visible
+private state and fail the scope check. Actual current native overlay ACL and
+all original postal/filter/private composition still require the agreed trusted
+Java-derived session contract and mounted product proof. No Java component,
+wire protocol or policy was implemented by this browser repair.
+Owning proof: `evidence/acceptance/overlay-refresh/20261103T150047.313889Z/HANDOFF.md`.
+
+
+## Saved-area denied reads and uncertain writes — 3 November 2026
+
+Maps browser persistence now clears every loaded private area representation on
+failed direct resource reads. Denied uncertain mutations retain only a hidden
+exact command, bound to its original session subject. Reopening requires a fresh
+valid session and, for an existing area, a checked current snapshot with matching
+resource ID. The user explicitly retries the original method/body/key/ETag.
+Sign-out/account change discards the command even after an offline session gap.
+A failed or interrupted access check stays closed and sends no mutation.
+
+This adds no identity/session/gateway protocol. The Maps native browser fixture
+exposes its existing fixed in-process test principal and forwards that owned
+fixture session so the production components can exercise their authority checks.
+It is explicitly not Java login or full product acceptance. Actual owning return
+must still cover real actors, revoked authority, native receipts and every
+combined representation. Exact scope and results: `evidence/acceptance/saved-area-recovery/20261103T151609.687409Z/HANDOFF.md`.
+
+
+## Metadata direct failure and offline owner checks — 3 November 2026
+
+Maps immediately hides metadata fields after a denied direct read/write or invalid
+current projection. A pending command remains only in same-account tab memory;
+fresh valid session and checked current subject/record/template access precede
+reopening. Hidden drafts compare the retained owner after offline session loss;
+a different verified actor discards the old command and fields. Committed record
+identity/revision is checked before removing a pending retry. No identity/gateway
+source/config/service or transport protocol is changed. Final actual Java-derived
+combined product and all representation assertions remain pending. Scoped evidence:
+`evidence/acceptance/metadata-direct-recovery/20261103T153059.730235Z/HANDOFF.md`.
+
+
+## Saved-route edits and creation denials — 3 November 2026
+
+Maps now hides every loaded saved-route representation immediately on direct
+mutation401/403/404. Exact command/key/ETag remains hidden for its original account
+until fresh session/current route checks and explicit retry. Revision drift can
+be that same command's commit and cannot alone discard its retry identity.
+Actor change/sign-out drops old commands, including offline gaps; delayed old
+acknowledgements are fenced. Successful new-route retry receipts open through
+checked current reads unless another unresolved edit protects the panel's target.
+The native workflow fixture uses the existing savedroutes.Handler under its
+explicit fixed principal; no default product/Java mounting or auth protocol was
+changed. Full original actual Java/native product journeys remain pending.
+Owning scope/proof: `evidence/acceptance/route-edit-recovery/20261103T155546.535696Z/HANDOFF.md`.
+
+### Maps workflow and PITR checkpoint — 4 November 2026
+
+Maps has a guarded current-authority saved-area export and private label
+discovery adapter, paired exact postal/custom lookup, and checked private camera
+quarantine for route and road journeys. Integrate the existing Maps handlers
+with the owning verified Java authority contract and run the original combined
+actor/selection/representation cases. The Maps physical PITR fixture proved a
+lost area grant with fixed fixture principals. The integrated recovery run still
+needs actual pre-loss session and scoped-key invalidation, stale cache/job
+rejection, current authority on every reopened resource, fleet convergence
+and administrator reapproval with independently established current authority.
+[Scoped evidence and original gaps](../../evidence/acceptance/five-hour-maps/20261103T192905Z/result.json).
+
+### P15-T002 supply-chain trust return — 4 November 2026
+
+Provide the exact IdentityService, ApiGateway and shared auth/signing runtime
+and dependency digests, SBOM and vulnerability disposition for the intended
+architecture, together with actual current credential verification, signed
+handoff, protected ingress and private cache isolation evidence. The separate
+Maps Caddy, cache, database, tile, routing, build and search image review is
+retained at [P15-T002 review](../../evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/review.json).
+
+### Existing CommonLibrary and platform practices — 4 November 2026
+
+The user supplied the shared practices and incident folders plus CommonLibrary.
+The [reuse assessment](java-identity-gateway/11-EXISTING-PRACTICES-AND-COMMONLIBRARY.md)
+checks their advice against current shared source and refines the existing
+34 requirements. The Java owner should return module/artifact choices,
+SERVICE-versus-human credential handling, effective configuration, exact retry
+semantics and actual security-profile evidence using the expanded response form.

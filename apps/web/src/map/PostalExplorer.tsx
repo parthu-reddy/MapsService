@@ -2,7 +2,7 @@ import type {ReleaseClient} from './release';
 import {useEffect,useRef,useState} from 'react';
 import type {Map as MapGL,GeoJSONSource} from 'maplibre-gl';
 import {type PublicSelection,mapPoint,RequestEpoch} from './model';
-import {borderLength,bounds,checkCode,checkGeometry,checkPage,PAGE_SIZE,postalMessages,postalRequest,validPIN,type PostalCode,type PostalFeature,type PostalPage} from './postal';
+import {borderLength,bounds,checkCode,checkGeometry,checkPage,checkPostalPoint,PAGE_SIZE,postalMessages,postalRequest,validPIN,type PostalCode,type PostalFeature,type PostalPage,type PostalPoint} from './postal';
 
 export function PostalExplorer({map,coordinatePicking,onStartPointPick,onSelection,restore,requestedPIN,release}:{release?:ReleaseClient;map:MapGL|null;coordinatePicking:boolean;onStartPointPick:()=>void;onSelection?:(value:PublicSelection['pin'])=>void;restore?:PublicSelection['pin'];requestedPIN?:{code:string;sequence:number}|null}){
  const [input,setInput]=useState(''),[corners,setCorners]=useState(!!restore?.corners),[picking,setPicking]=useState(false),[busy,setBusy]=useState(false);
@@ -34,10 +34,9 @@ export function PostalExplorer({map,coordinatePicking,onStartPointPick,onSelecti
   }catch(error){if(active(token)){setPage(null);setFeatures([]);setMessage(error instanceof Error?error.message:'Postal neighbours are unavailable.');}}finally{if(active(token))setBusy(false);}
  }
  async function point(lon:number,lat:number){const {signal,token}=begin();reset();setPicking(false);setMessage('Looking up postal coverage at this point…');
-  try{const p=await postalRequest<{state:string;matches:{postal_code:string}[];ambiguous:boolean}>('at-point',new URLSearchParams({lon:String(lon),lat:String(lat)}),signal,release);if(!active(token))return;
-   if(!Array.isArray(p.matches)||p.matches.length>128||p.matches.some(m=>!validPIN(m.postal_code)))throw Error('Invalid postal point result.');
+  try{const p=checkPostalPoint(await postalRequest<PostalPoint>('at-point',new URLSearchParams({lon:String(lon),lat:String(lat)}),signal,release));if(!active(token))return;
    if(p.matches.length===1&&!p.ambiguous&&p.state==='MATCH'){void select(p.matches[0].postal_code);return;}
-   setMatches(p.matches.map(m=>m.postal_code));setMessage(p.ambiguous?'This point touches multiple postal boundaries. Choose a PIN below.':(p.state==='COMPLETE_EMPTY'?'No postal boundary matches this point in the complete release.':postalMessages[p.state])??'No postal boundary matches this point in the complete release.');
+   setMatches(p.matches.map(m=>m.postal_code));setMessage(p.state==='INCOMPLETE_DATASET'?postalMessages.INCOMPLETE_DATASET:p.ambiguous?'This point touches multiple postal boundaries. Choose a PIN below.':(p.state==='COMPLETE_EMPTY'?'No postal boundary matches this point in the complete release.':postalMessages[p.state])??'No postal boundary matches this point in the complete release.');
   }catch(error){if(active(token))setMessage(error instanceof Error?error.message:'Postal point lookup unavailable.');}finally{if(active(token))setBusy(false);}
  }
  actions.current={select:code=>{void select(code);},point:(lon,lat)=>{const p=mapPoint(lon,lat);void point(...p);}};

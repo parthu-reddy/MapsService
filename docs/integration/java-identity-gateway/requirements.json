@@ -1,0 +1,717 @@
+{
+  "schema_version": 1,
+  "prepared_at_utc": "2026-11-04T02:39:58.142925+00:00",
+  "purpose": "Java-owner capability assessment. Proposed schemas and wire names require agreement.",
+  "requirements": [
+    {
+      "id": "ID-01",
+      "title": "Stable actor identity",
+      "document": "02-PRINCIPAL-AND-TRUST-CONTRACT.md",
+      "priority": "initial_editor_integration",
+      "original_handoff": "JAVA-MAPS-01 / JAVA-MAPS-02",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J0",
+        "J1",
+        "J2",
+        "M1"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/ID-01/Requirement",
+      "requirement_document": "requirements/ID-01/Requirement/README.md",
+      "implementation_folder": "requirements/ID-01/Implementation",
+      "implementation_document": "requirements/ID-01/Implementation/README.md"
+    },
+    {
+      "id": "ID-02",
+      "title": "One versioned validation contract",
+      "document": "02-PRINCIPAL-AND-TRUST-CONTRACT.md",
+      "priority": "initial_editor_integration",
+      "original_handoff": "JAVA-MAPS-01 / JAVA-MAPS-02",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J0",
+        "J1",
+        "J2",
+        "M1"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/ID-02/Requirement",
+      "requirement_document": "requirements/ID-02/Requirement/README.md",
+      "implementation_folder": "requirements/ID-02/Implementation",
+      "implementation_document": "requirements/ID-02/Implementation/README.md"
+    },
+    {
+      "id": "ID-03",
+      "title": "Proposed current-validation endpoint",
+      "document": "02-PRINCIPAL-AND-TRUST-CONTRACT.md",
+      "priority": "initial_editor_integration",
+      "original_handoff": "JAVA-MAPS-01 / JAVA-MAPS-02",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J0",
+        "J1",
+        "J2",
+        "M1"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/ID-03/Requirement",
+      "requirement_document": "requirements/ID-03/Requirement/README.md",
+      "implementation_folder": "requirements/ID-03/Implementation",
+      "implementation_document": "requirements/ID-03/Implementation/README.md"
+    },
+    {
+      "id": "ID-04",
+      "title": "Cryptographic and time rules",
+      "document": "02-PRINCIPAL-AND-TRUST-CONTRACT.md",
+      "priority": "initial_editor_integration",
+      "original_handoff": "JAVA-MAPS-01 / JAVA-MAPS-02",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J0",
+        "J1",
+        "J2",
+        "M1"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/ID-04/Requirement",
+      "requirement_document": "requirements/ID-04/Requirement/README.md",
+      "implementation_folder": "requirements/ID-04/Implementation",
+      "implementation_document": "requirements/ID-04/Implementation/README.md"
+    },
+    {
+      "id": "ID-05",
+      "title": "Authenticate internal boundaries",
+      "document": "02-PRINCIPAL-AND-TRUST-CONTRACT.md",
+      "priority": "initial_editor_integration",
+      "original_handoff": "JAVA-MAPS-01 / JAVA-MAPS-02",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J0",
+        "J1",
+        "J2",
+        "M1"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/ID-05/Requirement",
+      "requirement_document": "requirements/ID-05/Requirement/README.md",
+      "implementation_folder": "requirements/ID-05/Implementation",
+      "implementation_document": "requirements/ID-05/Implementation/README.md"
+    },
+    {
+      "id": "ID-06",
+      "title": "Results and failures",
+      "document": "02-PRINCIPAL-AND-TRUST-CONTRACT.md",
+      "priority": "initial_editor_integration",
+      "original_handoff": "JAVA-MAPS-01 / JAVA-MAPS-02",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J0",
+        "J1",
+        "J2",
+        "M1"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/ID-06/Requirement",
+      "requirement_document": "requirements/ID-06/Requirement/README.md",
+      "implementation_folder": "requirements/ID-06/Implementation",
+      "implementation_document": "requirements/ID-06/Implementation/README.md"
+    },
+    {
+      "id": "BR-01",
+      "title": "Adapter owner and namespace",
+      "document": "03-BROWSER-AND-SESSION-LIFECYCLE.md",
+      "priority": "initial_editor_integration",
+      "original_handoff": "JAVA-MAPS-03 / JAVA-MAPS-04 / JAVA-MAPS-05",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J1",
+        "J2",
+        "J3"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/BR-01/Requirement",
+      "requirement_document": "requirements/BR-01/Requirement/README.md",
+      "implementation_folder": "requirements/BR-01/Implementation",
+      "implementation_document": "requirements/BR-01/Implementation/README.md"
+    },
+    {
+      "id": "BR-02",
+      "title": "Existing browser session projection",
+      "document": "03-BROWSER-AND-SESSION-LIFECYCLE.md",
+      "priority": "initial_editor_integration",
+      "original_handoff": "JAVA-MAPS-03 / JAVA-MAPS-04 / JAVA-MAPS-05",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J1",
+        "J2",
+        "J3"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/BR-02/Requirement",
+      "requirement_document": "requirements/BR-02/Requirement/README.md",
+      "implementation_folder": "requirements/BR-02/Implementation",
+      "implementation_document": "requirements/BR-02/Implementation/README.md"
+    },
+    {
+      "id": "BR-03",
+      "title": "Sign-in and credential storage",
+      "document": "03-BROWSER-AND-SESSION-LIFECYCLE.md",
+      "priority": "initial_editor_integration",
+      "original_handoff": "JAVA-MAPS-03 / JAVA-MAPS-04 / JAVA-MAPS-05",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J1",
+        "J2",
+        "J3"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/BR-03/Requirement",
+      "requirement_document": "requirements/BR-03/Requirement/README.md",
+      "implementation_folder": "requirements/BR-03/Implementation",
+      "implementation_document": "requirements/BR-03/Implementation/README.md"
+    },
+    {
+      "id": "BR-04",
+      "title": "CSRF and origin",
+      "document": "03-BROWSER-AND-SESSION-LIFECYCLE.md",
+      "priority": "initial_editor_integration",
+      "original_handoff": "JAVA-MAPS-03 / JAVA-MAPS-04 / JAVA-MAPS-05",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J1",
+        "J2",
+        "J3"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/BR-04/Requirement",
+      "requirement_document": "requirements/BR-04/Requirement/README.md",
+      "implementation_folder": "requirements/BR-04/Implementation",
+      "implementation_document": "requirements/BR-04/Implementation/README.md"
+    },
+    {
+      "id": "BR-05",
+      "title": "Current lifecycle",
+      "document": "03-BROWSER-AND-SESSION-LIFECYCLE.md",
+      "priority": "initial_editor_integration",
+      "original_handoff": "JAVA-MAPS-03 / JAVA-MAPS-04 / JAVA-MAPS-05",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J1",
+        "J2",
+        "J3"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/BR-05/Requirement",
+      "requirement_document": "requirements/BR-05/Requirement/README.md",
+      "implementation_folder": "requirements/BR-05/Implementation",
+      "implementation_document": "requirements/BR-05/Implementation/README.md"
+    },
+    {
+      "id": "BR-06",
+      "title": "Freshness and rendered data",
+      "document": "03-BROWSER-AND-SESSION-LIFECYCLE.md",
+      "priority": "initial_editor_integration",
+      "original_handoff": "JAVA-MAPS-03 / JAVA-MAPS-04 / JAVA-MAPS-05",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J1",
+        "J2",
+        "J3"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/BR-06/Requirement",
+      "requirement_document": "requirements/BR-06/Requirement/README.md",
+      "implementation_folder": "requirements/BR-06/Implementation",
+      "implementation_document": "requirements/BR-06/Implementation/README.md"
+    },
+    {
+      "id": "BR-07",
+      "title": "Privileged sessions",
+      "document": "03-BROWSER-AND-SESSION-LIFECYCLE.md",
+      "priority": "privileged_activation",
+      "original_handoff": "JAVA-MAPS-03 / JAVA-MAPS-04 / JAVA-MAPS-05",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J1",
+        "J4"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/BR-07/Requirement",
+      "requirement_document": "requirements/BR-07/Requirement/README.md",
+      "implementation_folder": "requirements/BR-07/Implementation",
+      "implementation_document": "requirements/BR-07/Implementation/README.md"
+    },
+    {
+      "id": "GW-01",
+      "title": "Route matrix",
+      "document": "04-GATEWAY-AND-TRANSPORT.md",
+      "priority": "initial_editor_integration",
+      "original_handoff": "JAVA-MAPS-02 / JAVA-MAPS-05",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J1",
+        "J3"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/GW-01/Requirement",
+      "requirement_document": "requirements/GW-01/Requirement/README.md",
+      "implementation_folder": "requirements/GW-01/Implementation",
+      "implementation_document": "requirements/GW-01/Implementation/README.md"
+    },
+    {
+      "id": "GW-02",
+      "title": "Header sanitation and alternate paths",
+      "document": "04-GATEWAY-AND-TRANSPORT.md",
+      "priority": "initial_editor_integration",
+      "original_handoff": "JAVA-MAPS-02 / JAVA-MAPS-05",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J1",
+        "J3"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/GW-02/Requirement",
+      "requirement_document": "requirements/GW-02/Requirement/README.md",
+      "implementation_folder": "requirements/GW-02/Implementation",
+      "implementation_document": "requirements/GW-02/Implementation/README.md"
+    },
+    {
+      "id": "GW-03",
+      "title": "Public assets and metadata transport",
+      "document": "04-GATEWAY-AND-TRANSPORT.md",
+      "priority": "initial_editor_integration",
+      "original_handoff": "JAVA-MAPS-02 / JAVA-MAPS-05",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J1",
+        "J3"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/GW-03/Requirement",
+      "requirement_document": "requirements/GW-03/Requirement/README.md",
+      "implementation_folder": "requirements/GW-03/Implementation",
+      "implementation_document": "requirements/GW-03/Implementation/README.md"
+    },
+    {
+      "id": "GW-04",
+      "title": "Public origin and forwarded context",
+      "document": "04-GATEWAY-AND-TRANSPORT.md",
+      "priority": "initial_editor_integration",
+      "original_handoff": "JAVA-MAPS-02 / JAVA-MAPS-05",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J1",
+        "J3"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/GW-04/Requirement",
+      "requirement_document": "requirements/GW-04/Requirement/README.md",
+      "implementation_folder": "requirements/GW-04/Implementation",
+      "implementation_document": "requirements/GW-04/Implementation/README.md"
+    },
+    {
+      "id": "GW-05",
+      "title": "Budgets and retries",
+      "document": "04-GATEWAY-AND-TRANSPORT.md",
+      "priority": "initial_editor_integration",
+      "original_handoff": "JAVA-MAPS-02 / JAVA-MAPS-05",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J1",
+        "J3"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/GW-05/Requirement",
+      "requirement_document": "requirements/GW-05/Requirement/README.md",
+      "implementation_folder": "requirements/GW-05/Implementation",
+      "implementation_document": "requirements/GW-05/Implementation/README.md"
+    },
+    {
+      "id": "PM-01",
+      "title": "Authentication and Maps authorization",
+      "document": "05-PERMISSIONS-AND-MACHINE-CLIENTS.md",
+      "priority": "initial_editor_integration",
+      "original_handoff": "JAVA-MAPS-03 / JAVA-MAPS-04",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "M1",
+        "J3",
+        "J4"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/PM-01/Requirement",
+      "requirement_document": "requirements/PM-01/Requirement/README.md",
+      "implementation_folder": "requirements/PM-01/Implementation",
+      "implementation_document": "requirements/PM-01/Implementation/README.md"
+    },
+    {
+      "id": "PM-02",
+      "title": "Privileged authentication and approval",
+      "document": "05-PERMISSIONS-AND-MACHINE-CLIENTS.md",
+      "priority": "privileged_activation",
+      "original_handoff": "JAVA-MAPS-03 / JAVA-MAPS-04",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J1",
+        "J4"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/PM-02/Requirement",
+      "requirement_document": "requirements/PM-02/Requirement/README.md",
+      "implementation_folder": "requirements/PM-02/Implementation",
+      "implementation_document": "requirements/PM-02/Implementation/README.md"
+    },
+    {
+      "id": "MC-01",
+      "title": "Independent and machine clients",
+      "document": "05-PERMISSIONS-AND-MACHINE-CLIENTS.md",
+      "priority": "independent_client_activation",
+      "original_handoff": "JAVA-MAPS-01 / JAVA-MAPS-03 / JAVA-MAPS-06",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J1",
+        "J4"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/MC-01/Requirement",
+      "requirement_document": "requirements/MC-01/Requirement/README.md",
+      "implementation_folder": "requirements/MC-01/Implementation",
+      "implementation_document": "requirements/MC-01/Implementation/README.md"
+    },
+    {
+      "id": "MC-02",
+      "title": "Quota and identity propagation",
+      "document": "05-PERMISSIONS-AND-MACHINE-CLIENTS.md",
+      "priority": "initial_editor_integration",
+      "original_handoff": "JAVA-MAPS-01 / JAVA-MAPS-03 / JAVA-MAPS-06",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J1",
+        "J3",
+        "J4"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/MC-02/Requirement",
+      "requirement_document": "requirements/MC-02/Requirement/README.md",
+      "implementation_folder": "requirements/MC-02/Implementation",
+      "implementation_document": "requirements/MC-02/Implementation/README.md"
+    },
+    {
+      "id": "PM-03",
+      "title": "Audit consistency",
+      "document": "05-PERMISSIONS-AND-MACHINE-CLIENTS.md",
+      "priority": "initial_editor_integration",
+      "original_handoff": "JAVA-MAPS-03 / JAVA-MAPS-04",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "M1",
+        "J3",
+        "J4"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/PM-03/Requirement",
+      "requirement_document": "requirements/PM-03/Requirement/README.md",
+      "implementation_folder": "requirements/PM-03/Implementation",
+      "implementation_document": "requirements/PM-03/Implementation/README.md"
+    },
+    {
+      "id": "FL-01",
+      "title": "Current checks during dependency failure",
+      "document": "06-FAILURES-AND-RECOVERY.md",
+      "priority": "initial_editor_integration",
+      "original_handoff": "JAVA-MAPS-03 / JAVA-MAPS-06",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J2",
+        "J5"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/FL-01/Requirement",
+      "requirement_document": "requirements/FL-01/Requirement/README.md",
+      "implementation_folder": "requirements/FL-01/Implementation",
+      "implementation_document": "requirements/FL-01/Implementation/README.md"
+    },
+    {
+      "id": "FL-02",
+      "title": "Rotation and replicas",
+      "document": "06-FAILURES-AND-RECOVERY.md",
+      "priority": "initial_editor_integration",
+      "original_handoff": "JAVA-MAPS-03 / JAVA-MAPS-06",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J2",
+        "J5"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/FL-02/Requirement",
+      "requirement_document": "requirements/FL-02/Requirement/README.md",
+      "implementation_folder": "requirements/FL-02/Implementation",
+      "implementation_document": "requirements/FL-02/Implementation/README.md"
+    },
+    {
+      "id": "RC-01",
+      "title": "Data recovery and security recovery",
+      "document": "06-FAILURES-AND-RECOVERY.md",
+      "priority": "recovery_acceptance",
+      "original_handoff": "JAVA-MAPS-03 / JAVA-MAPS-06",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J5"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/RC-01/Requirement",
+      "requirement_document": "requirements/RC-01/Requirement/README.md",
+      "implementation_folder": "requirements/RC-01/Implementation",
+      "implementation_document": "requirements/RC-01/Implementation/README.md"
+    },
+    {
+      "id": "RC-02",
+      "title": "Identity evidence needed",
+      "document": "06-FAILURES-AND-RECOVERY.md",
+      "priority": "recovery_acceptance",
+      "original_handoff": "JAVA-MAPS-03 / JAVA-MAPS-06",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J5"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/RC-02/Requirement",
+      "requirement_document": "requirements/RC-02/Requirement/README.md",
+      "implementation_folder": "requirements/RC-02/Implementation",
+      "implementation_document": "requirements/RC-02/Implementation/README.md"
+    },
+    {
+      "id": "RC-03",
+      "title": "Unknown history",
+      "document": "06-FAILURES-AND-RECOVERY.md",
+      "priority": "recovery_acceptance",
+      "original_handoff": "JAVA-MAPS-03 / JAVA-MAPS-06",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J5"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/RC-03/Requirement",
+      "requirement_document": "requirements/RC-03/Requirement/README.md",
+      "implementation_folder": "requirements/RC-03/Implementation",
+      "implementation_document": "requirements/RC-03/Implementation/README.md"
+    },
+    {
+      "id": "RC-04",
+      "title": "Timing and forensic evidence",
+      "document": "06-FAILURES-AND-RECOVERY.md",
+      "priority": "recovery_acceptance",
+      "original_handoff": "JAVA-MAPS-03 / JAVA-MAPS-06",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J5"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/RC-04/Requirement",
+      "requirement_document": "requirements/RC-04/Requirement/README.md",
+      "implementation_folder": "requirements/RC-04/Implementation",
+      "implementation_document": "requirements/RC-04/Implementation/README.md"
+    },
+    {
+      "id": "EV-01",
+      "title": "Reuse existing tests and add distinct missing checks",
+      "document": "07-VERIFICATION-AND-EVIDENCE.md",
+      "priority": "all_stage_evidence",
+      "original_handoff": "JAVA-MAPS-06",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J0",
+        "J1",
+        "J2",
+        "M1",
+        "J3",
+        "J4",
+        "J5",
+        "M2"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/EV-01/Requirement",
+      "requirement_document": "requirements/EV-01/Requirement/README.md",
+      "implementation_folder": "requirements/EV-01/Implementation",
+      "implementation_document": "requirements/EV-01/Implementation/README.md"
+    },
+    {
+      "id": "EV-02",
+      "title": "Isolated runtime",
+      "document": "07-VERIFICATION-AND-EVIDENCE.md",
+      "priority": "all_stage_evidence",
+      "original_handoff": "JAVA-MAPS-06",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J0",
+        "J1",
+        "J2",
+        "M1",
+        "J3",
+        "J4",
+        "J5",
+        "M2"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/EV-02/Requirement",
+      "requirement_document": "requirements/EV-02/Requirement/README.md",
+      "implementation_folder": "requirements/EV-02/Implementation",
+      "implementation_document": "requirements/EV-02/Implementation/README.md"
+    },
+    {
+      "id": "EV-03",
+      "title": "Evidence package",
+      "document": "07-VERIFICATION-AND-EVIDENCE.md",
+      "priority": "all_stage_evidence",
+      "original_handoff": "JAVA-MAPS-06",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J0",
+        "J1",
+        "J2",
+        "M1",
+        "J3",
+        "J4",
+        "J5",
+        "M2"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/EV-03/Requirement",
+      "requirement_document": "requirements/EV-03/Requirement/README.md",
+      "implementation_folder": "requirements/EV-03/Implementation",
+      "implementation_document": "requirements/EV-03/Implementation/README.md"
+    },
+    {
+      "id": "EV-04",
+      "title": "Logs and privacy",
+      "document": "07-VERIFICATION-AND-EVIDENCE.md",
+      "priority": "all_stage_evidence",
+      "original_handoff": "JAVA-MAPS-06",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J0",
+        "J1",
+        "J2",
+        "M1",
+        "J3",
+        "J4",
+        "J5",
+        "M2"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/EV-04/Requirement",
+      "requirement_document": "requirements/EV-04/Requirement/README.md",
+      "implementation_folder": "requirements/EV-04/Implementation",
+      "implementation_document": "requirements/EV-04/Implementation/README.md"
+    },
+    {
+      "id": "EV-05",
+      "title": "Supply chain and architecture",
+      "document": "07-VERIFICATION-AND-EVIDENCE.md",
+      "priority": "all_stage_evidence",
+      "original_handoff": "JAVA-MAPS-06",
+      "assessment_status": "pending_java_owner_response",
+      "delivery_batches": [
+        "J0",
+        "J1",
+        "J2",
+        "M1",
+        "J3",
+        "J4",
+        "J5",
+        "M2"
+      ],
+      "plan_revision": 5,
+      "requirement_folder": "requirements/EV-05/Requirement",
+      "requirement_document": "requirements/EV-05/Requirement/README.md",
+      "implementation_folder": "requirements/EV-05/Implementation",
+      "implementation_document": "requirements/EV-05/Implementation/README.md"
+    }
+  ],
+  "revision": 5,
+  "implementation_plan": "00-IMPLEMENTATION-PLAN.md",
+  "decisions": [
+    {
+      "id": "D01",
+      "status": "proposed_pending_joint_contract",
+      "response_required": true
+    },
+    {
+      "id": "D02",
+      "status": "proposed_pending_joint_contract",
+      "response_required": true
+    },
+    {
+      "id": "D03",
+      "status": "proposed_pending_joint_contract",
+      "response_required": true
+    },
+    {
+      "id": "D04",
+      "status": "proposed_pending_joint_contract",
+      "response_required": true
+    },
+    {
+      "id": "D05",
+      "status": "proposed_pending_joint_contract",
+      "response_required": true
+    },
+    {
+      "id": "D06",
+      "status": "proposed_pending_joint_contract",
+      "response_required": true
+    },
+    {
+      "id": "D07",
+      "status": "proposed_pending_joint_contract",
+      "response_required": true
+    },
+    {
+      "id": "D08",
+      "status": "proposed_pending_joint_contract",
+      "response_required": true
+    },
+    {
+      "id": "D09",
+      "status": "proposed_pending_joint_contract",
+      "response_required": true
+    },
+    {
+      "id": "D10",
+      "status": "proposed_pending_joint_contract",
+      "response_required": true
+    }
+  ],
+  "layout": "one requirement ID containing exactly Requirement and Implementation folders",
+  "engineering_baseline": "12-ENGINEERING-AND-SECURITY-BASELINE.md",
+  "performance_design": {
+    "requirement_document": "requirements/GW-05/Requirement/PERFORMANCE-AND-CAPACITY.md",
+    "implementation_document": "requirements/GW-05/Implementation/PERFORMANCE-AND-CAPACITY.md",
+    "mapped_requirement_ids": [
+      "ID-03",
+      "BR-02",
+      "BR-05",
+      "BR-06",
+      "GW-03",
+      "GW-05",
+      "MC-02",
+      "FL-01",
+      "EV-02",
+      "EV-03",
+      "EV-04"
+    ],
+    "workload_contract": "config/contracts/workloads.v1.json",
+    "deployment_target": "config/operator/production-workload.v1.json",
+    "rating_status": "not_rated",
+    "new_latency_allocation": "pending_measured_contract_agreement_under_D06"
+  },
+  "execution_documents": {
+    "entrypoint": "00-IMPLEMENTATION-PLAN.md",
+    "requirement_index": "requirements/README.md",
+    "verification": "07-VERIFICATION-AND-EVIDENCE.md",
+    "delivery": "08-DELIVERY-AND-ACCEPTANCE-MAPPING.md",
+    "owner_response": "09-JAVA-AGENT-RESPONSE.md",
+    "scope": "All required design behavior is integrated into these documents and the 34 Requirement/Implementation pairs. Runtime support requires owning evidence."
+  }
+}

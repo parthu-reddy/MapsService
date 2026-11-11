@@ -371,3 +371,119 @@ hashes, inert snapshots, cleanups and remaining original assertions are in
 `evidence/acceptance/save-admission/20261103T135708.239102Z/HANDOFF.md`. Originaldelta0;407/507scoped,68/168delivery,36Mapsremain.
 Original procedures and whole-unit status remain unfinished. No completion-only
 lessons file, new human input request, production rating or Java change is due.
+
+
+## Overlay refresh Maps slice verified — 3 November 2026
+
+126/126 final browser cells pass at root/subpath over3 pinned desktop browsers;
+21 distinct contracts include4 new overlay fault cases.70 client models and
+current web build/E2E compiler/contracts/doctor pass. Existing native68-test
+checks are reused only with exact current source closure; no new native/Java
+execution occurred. Sources/artefacts for both final browser runs rehash without
+drift. Final successful pixel-oracle image and WebKit overview were reviewed.
+Reproduced failure, invalid in-flight source edit and screenshot evidence timing
+fix remain distinct from final proof. Owned servers/verified successful exports
+are cleaned; failed evidence/exports retained.
+
+Owning result: `evidence/acceptance/overlay-refresh/20261103T150047.313889Z/HANDOFF.md`. Exact original assertions remain in
+`evidence/acceptance/overlay-refresh/20261103T150047.313889Z/remaining-original-assertions.json`. Original delta0;407/507scoped,
+68/168delivery,36Maps remaining. Original P06-T027/T028/T029 and whole-unit
+acceptance remain open for actual trusted Java/native/product and all original
+combined variants. No completion-only lessons file or new user input is due.
+
+
+## Saved-area direct failure/recovery slice verified — 3 November 2026
+
+CP-001/002/006/007/012/018/022/023/033/037/042/044 applied. Source/current receipt
+and existing coverage review are `evidence/acceptance/saved-area-recovery/20261103T151609.687409Z/coverage-runtime-preflight.json`. Failed
+read/identity checks now clear every loaded area representation via existing
+scope cleanup. Uncertain denied writes keep exact method/body/path/key/ETag
+hidden for their original account; fresh session/current resource check precedes
+explicit retry, while sign-out/actor replacement drops them. Safe diagnostics
+separate session/resource/read/mutation stages and include no private values.
+
+48 selected component cells pass across3 pinned browsers/root/subpath, with4 new
+contracts and4 distinct existing regressions. Actual native PostGIS plus existing
+rendered injected401recovery passes:16 area race methods,8 DB/save cases and1
+native browser cell; fixture principal is explicit test authority, not Java login.
+70 current client model assertions are reused by unchanged model inputs; fresh
+web/E2E compilation and shared contracts/doctor pass. Failed first native browser
+attempt stayed closed after interrupted session verification; final contract
+allows one additional explicit safe check before its one keyed write retry.
+The exact cancellation trigger remains unproven. All first failures, source/
+artifact identities and reviewed component/native images are retained.
+
+Evidence:`evidence/acceptance/saved-area-recovery/20261103T151609.687409Z/HANDOFF.md`. Original P12-T002/XC-T022 and whole-unit acceptance
+remain unfinished for actual trusted Java/native/product and all original
+variants. Originaldelta0;407/507scoped,68/168delivery,36Maps remain. Owned successful
+servers/containers/runtimes/exports cleaned; historical failed evidence retained.
+No new source/production admission, long validation, P13 retry or user input.
+
+
+## Direct metadata hiding and owner recovery verified — 3 November 2026
+
+Coverage/runtime and current prerequisite review are `evidence/acceptance/metadata-direct-recovery/20261103T153059.730235Z/coverage-runtime-preflight.json`.
+CP-001/002/006/007/010/018/022/023/033/037/042/044 apply. Direct read/schema/identity
+failure and denied mutation reuse existing scope cleanup. Hidden draft/pending
+commands are same-account bound even after offline session loss; fresh session/
+resource checks precede reopening. Requested/committed resource identities are
+checked before response projection and pending-command removal.
+
+36 selected component cells pass over3 pinned browsers/root/subpath;2 new
+metadata contracts and4 distinct prior regressions.70 client model methods pass;
+final build/compiler and shared contracts/doctor pass, with test-only native
+sequence changes separately compiled. The native PostGIS/metadata selected
+browser journey passes with16 area race methods/8 schema-save cases and1 browser
+cell. Fixed principals/mocked transport remain explicit and distinct from Java.
+Native recovery now reopens parent saved-area access after every shared clear
+before child metadata checks. Earlier missing-button traces did not establish a
+session cancellation cause; all initial observations and correction are retained.
+The final exact draft/PUT body/key and persisted revision2 are asserted, with a
+reviewed actual studio result image. No automatic mutation retry was added.
+
+Proof:`evidence/acceptance/metadata-direct-recovery/20261103T153059.730235Z/HANDOFF.md`. Final inputs/artifacts have zero drift; successful
+owned servers/database/client/map fixtures/runtimes/exports are cleaned, while
+failed/intermediate evidence is retained. Originaldelta0;407/507scoped,68/168delivery,
+36Mapsremain. P12-T002/XC-T022 actual Java/product and full original variants,
+whole-unit and production acceptance remain pending. No completion-only lessons
+file, new user input, source/release activation or P13 timing retry is due.
+
+
+## Saved-route edit/creation recovery verified — 3 November 2026
+
+Coverage/runtime, actual prerequisites and unique test review are
+`evidence/acceptance/route-edit-recovery/20261103T155546.535696Z/coverage-runtime-preflight.json`; CP-001/002/006/007/010/012/018/022/023/
+033/037/042/044 apply. Direct known denial status clears route representations
+without consuming invalid/oversized error content. Exact command stays quarantined
+for its original account until fresh session/current-route check and explicit
+retry. Account changes/offline gaps discard it; changed current revision alone
+does not prove the command failed. Successful creation receipt opens through a
+current validated read unless another unresolved edit protects its target.
+
+60 current component cells pass over3pinnedbrowsers/root+subpath:4new contracts
+and6distinct prior route/creation/metadata regressions. Real reference canvas
+pixels/source checks and explicit mock transport stay separate from native
+PostGIS persistence. The existing native workflow now composes the existing
+saved-route write/read handler in its owned fixed-principal fixture. One native
+browser case verifies denied name edit, current access, exact key/body/ETag,
+persisted name/revision and unchanged path JSON.16area race methods/10native
+schema/workflow cases pass.71client models and current build/E2E compiler plus
+shared contracts/doctor pass. Node type-strip refusal, read-only fixture404and
+old hidden-reference UI assertion are retained with their actual corrections;
+pre-final successful native proof stays separate from the final changed-source
+run. No automatic mutation retries or weakened original assertions.
+
+Proof:`evidence/acceptance/route-edit-recovery/20261103T155546.535696Z/HANDOFF.md`. Exact final input/artifact hashes have zero drift;
+actual native/component screenshots reviewed. Successful owned servers/database/
+client/map fixtures/runtimes/exports cleaned, failed/intermediate evidence retained.
+Originaldelta0;407/507scoped,68/168delivery,36Mapsremain. Original Java/product/
+full representation and whole-unit/production gates remain open; no new human
+input, source/release activation, P13 retry or completion-only lessons file.
+
+## 4 November 2026 — private focus and public view links (in progress)
+
+The saved-route and road panels fit the main map to private geometry. The existing link allowlist can still serialize the resulting map center and zoom. Current P12-W01 prerequisites and the original P12-T004 steps remain in the delivery batch. Extend the existing rendered route and road workflows with an independent public camera and storage comparison. CP-006, CP-012, CP-018, CP-023 and CP-044 apply. The [preflight](../../../evidence/acceptance/five-hour-maps/20261103T192905Z/share-camera-preflight.json) records the selected assertions and runtime.
+
+### Private camera quarantine and affected browser regression verified on 4 November 2026
+
+Four native workflow journeys and a separate two-journey native road rerun passed. The scoped evidence distinguishes the earlier 270-cell matrix from 66 affected cells on the later source. Actual editor and anonymous integrated destination and original selection variants remain open. [Run report](../../../evidence/P12/workflow-runs/20261103T205438.149554Z/report.json).

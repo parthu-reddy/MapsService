@@ -109,3 +109,5 @@ Coordinate the linked procedures in validation.md with their primary owners. Do 
 - [ ] Complete actual identity-backed product composition and the remaining original procedures; component checks do not close them.
 
 Current component and affected-regression outcomes: `evidence/acceptance/maps-preintegration/20261103T120349.931197Z/CURRENT-RUN.json`.
+
+- [x] Scoped engineering evidence — Road selection refusal, retry, native pixels and restart. [Run report](../../../evidence/P10/road-runs/20261103T202949.537992Z/report.json).

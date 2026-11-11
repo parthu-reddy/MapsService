@@ -1,180 +1,154 @@
 # Reuse the existing Java identity and API gateway
 
-**Current ownership clarification — 2 November 2026:** [Amendment18](18-IDENTITY-ONLY-JAVA-BOUNDARY.md) restricts only IdentityService/ApiGateway and their shared authentication code/configuration/services to the other agent. Independent Java map-building tools/profiles and their tests are authorised here. Language alone is not a procedure blocker. Source-review and long-validation deferrals remain separate; identity/gateway integration remains at the end.
+Current integration design revision 5, 4 November 2026. This revision integrates
+the user-supplied shared practices and actual CommonLibrary source into the
+existing Java-reuse decision.
 
-**Decision:** direct user instruction, 27 October 2026. This amendment controls
-identity and gateway implementation scope in the main plan. It does not change
-the separate research supplemental plan or activate protected functionality.
+## Current detailed plan
 
-Use these existing codebases as the identity and gateway components:
+Use [the complete implementation plan](../integration/java-identity-gateway/00-IMPLEMENTATION-PLAN.md)
+and [Java-agent response template](../integration/java-identity-gateway/09-JAVA-AGENT-RESPONSE.md).
+They define current architecture, decision records, requirement IDs, delivery
+batches and evidence. Proposed wire and deployment choices require a documented
+contract between the owning agents.
 
-- `/Users/parthureddy/Documents/Food Delivery.nosync/IdentityService`
-- `/Users/parthureddy/Documents/Food Delivery.nosync/ApiGateway`
+The inspected Java repositories are IdentityService, ApiGateway and
+IdentitySigning under /Users/parthureddy/Documents/Food Delivery.nosync.
+CommonLibrary and its actual module dependencies are reused where appropriate.
+The Java owner controls these identity/gateway/shared-auth components. Go
+remains responsible for Maps domains, and TypeScript for the browser.
 
-Their shared `IdentitySigning`, `CommonLibrary` and deployment/configuration
-contracts are dependencies to reuse, not code to copy into MapsService.
-Maps domain APIs remain Go; the browser remains TypeScript. The Go maps edge
-retains map orchestration, release discovery and domain adapters behind the Java
-gateway. It is not a second general gateway or account/token authority.
+## Detailed requirement folders
 
-## Work removed from the active Maps scope
+The [34 individual pairs](../integration/java-identity-gateway/requirements/README.md)
+contain a Requirement and an Implementation folder for every ID. Their coding
+plans refer to current Java/Maps source and the supplied shared practices.
+The [engineering/security baseline](../integration/java-identity-gateway/12-ENGINEERING-AND-SECURITY-BASELINE.md)
+describes the applied SOLID principles, microservice boundaries and security
+references.
 
-| Earlier assumption or duplicate work | Revised disposition |
+## Architecture and authority
+
+Browser requests enter Java ApiGateway. Declared public Maps delivery retains
+its independent route. The browser adapter holds the Java credential server-side
+behind an opaque cookie. Exact gateway browser routes delegate authentication
+to the guarded Go adapter; the legacy bearer filter cannot resolve this cookie.
+Each protected operation resolves current Java
+authority through the agreed authenticated contract, then Go checks current
+Maps approvals and resource grants.
+
+The current reference proposal uses an internal current-validation endpoint,
+scoped service authentication and explicit human credential/session input.
+CommonLibrary's internal Feign calls create SERVICE identity and clear the
+human tuple. That behavior must be included in the endpoint design.
+
+The shared HMAC tuple and service identity can support Java mesh behavior,
+subject to the reviewed peer/scope policy. Maps needs agreed audience,
+freshness, current account/session validity and request/result binding.
+A scoped signed assertion is an assessable alternative.
+
+The 34 requirement IDs remain in
+[the register](../integration/java-identity-gateway/10-REQUIREMENT-REGISTER.md).
+D01 through D10 in the detailed plan record the choices to freeze.
+
+## Existing components and scope
+
+| Responsibility | Existing owner or implementation |
 | --- | --- |
-| Select and operate a new Maps identity provider/Keycloak installation | Removed. Reuse Java IdentityService; retain the existing Keycloak fixture and proof as historical engineering assets. |
-| Build Maps-owned accounts, registration, OTP delivery, credential recovery or a second identity database | Excluded from Maps implementation. Reuse the Java service's supported account and authentication capabilities; any missing capability belongs to its existing owner. |
-| Implement a second token issuer, refresh service, session blacklist or account-disable registry | Removed from Maps scope. Reuse Java identity/session authority and gateway checks; Maps only validates the agreed identity contract and maintains resource grants. |
-| Build another general API gateway, route registry or global JWT/role filter in Go | Removed. Configure/extend ApiGateway; retain map-specific orchestration and resource authorization. |
-| Require OIDC provider discovery, Authorization Code/PKCE/callback implementation for every deployment | Removed as an unconditional prerequisite. The default integration uses the existing Java OTP/JWT flow through a server-side adapter. OIDC is conditional on a later explicit protocol choice. |
-| Rebuild provider login/MFA/session-management screens inside the map UI | Removed. Reuse existing identity flows where available and add only the Maps entry, return, session-status and private-state recovery UI needed for integration. |
+| Account creation, OTP/challenges, credentials and person sessions | Java IdentityService |
+| External routing, coarse credential checks and trusted forwarding | Java ApiGateway |
+| Shared Java signature verification, caller propagation and test helpers | IdentitySigning and compatible CommonLibrary modules |
+| Browser credential relay and Go trusted-principal adaptation | Maps adapter after contract agreement |
+| Maps editor/publisher approval, resource grants and mutation invariants | Existing Go domains |
+| Private rendering, current-resource checks and explicit recovery | Existing TypeScript browser |
 
-This removes duplicate implementation obligations, not source, security or
-authorization requirements. Existing public-map functionality and private-route
-fences remain in place until the combined path has passed its applicable gates.
+The application reuses the established account/token/session authority and
+generic Java gateway. The prior Keycloak/OIDC and fixed-principal fixtures
+retain their historical engineering scope. They do not establish the combined
+Java path.
 
-## Responsibilities and the integration boundary
+Food Delivery roles, SERVICE identity and phone/email equality do not confer
+Maps resource permission. Privileged actions need current Maps authority and
+the agreed authentication-strength evidence.
 
-| Owner | Responsibility |
-| --- | --- |
-| Java IdentityService | Account identifiers, OTP/authentication, token issuance/refresh, account state, person sessions, logout and revocation. Reuse its organization facilities where applicable. |
-| Java ApiGateway | External routes, declared public access, gateway authentication/session checks, stripping untrusted identity headers and authenticated downstream propagation. |
-| Go Maps edge and domains | Verify the gateway identity contract; map stable authority plus user UUID to principals; enforce current editor/publisher approval, resource ownership/grants, quotas and atomic domain audit/outbox. |
-| TypeScript browser | Public browsing, entry to shared sign-in, Maps session status, consent and private-state cleanup/recovery. No durable browser token storage. |
+## Stable work packages and dependencies
 
-Intended request boundary: browser or independent client → Java ApiGateway → Go
-Maps edge/domain APIs and public asset delivery. Identity operations use the
-existing Java IdentityService. The gateway may route public assets directly when
-their transport and privacy contracts are preserved. Engines/databases and
-protected Go endpoints remain internal; anonymous access cannot bypass grants.
+The original tracker entries, dependencies and execution status are retained.
 
-The existing Java login returns a signed JWT. Its token builder currently emits
-subject, phone, roles, session ID, entitlement version and issued/expiry times;
-it does not currently emit the Maps issuer/audience/key-ID contract. The gateway
-uses Redis session/entitlement checks and a shared HMAC identity-header format.
-Neither mechanism alone proves Maps-specific audience, replay protection,
-privileged authentication strength or compatibility with the Go OIDC client.
+| Work | Deliverable | Exact dependencies | Recorded status |
+| --- | --- | --- | --- |
+| P05-W01 | Integrate existing Java IdentityService and ApiGateway with Maps browser sessions and trusted principals | P03-W02, P03-W03 | in_progress |
+| P05-W02 | Map verified Java identities to existing Maps ownership, grants and separate publisher permissions | P05-W01, P00-W02 | in_progress |
+| P05-W03 | Integrate gateway identity with protected Maps API, tile, search, export, history, jobs and required machine access | P05-W02 | in_progress |
+| P05-W04 | Compose Java gateway controls with existing Maps audit, CSRF/CORS and operation limits | P05-W02 | in_progress |
+| P05-W05 | Verify combined Java identity/gateway and Maps revocation, account state, cache isolation and recovery | P05-W03, P05-W04 | in_progress |
 
-Before enabling private routes, freeze a versioned adapter contract specifying
-the authenticated gateway transport, stable authority namespace/user UUID,
-Maps audience, session ID, expiry/freshness, allowed algorithms/key rotation,
-revocation and account-disable behavior. Reuse/extend the Java verifier/signer
-or expose an authenticated validation endpoint; do not invent a second issuer.
-Plain `X-User-*` headers or possession of a phone number never establish identity.
-Credentials must remain server-side behind Secure/HttpOnly cookies with CSRF and
-origin checks. Preserve the existing tested browser protections during adaptation.
-The Java gateway's query-token fallback is not an accepted Maps browser flow.
+Delivery batches refine execution inside those obligations. They do not replace
+the dependency graph or mark a work package complete.
 
-Food Delivery roles, including `ADMIN`, do not automatically confer Maps editor,
-publisher or source-review permissions. Current Maps resource grants remain
-authoritative. Existing Java administrator OTP is not assumed to satisfy the
-Maps privileged-MFA policy; record actual authentication strength and integrate
-the required challenge in the existing identity service when missing.
+## Delivery sequence
 
-## Revised work packages and dependencies
+1. J0 returns current capabilities, source/build identity, existing tests and all requirement assessments.
+2. J1 freezes one schema, principal, internal trust, namespace, cookie, failure and time contract.
+3. J2 implements and verifies ordinary current identity in the Java-owned services.
+4. M1 wires the shared Go principal and existing Maps grants to that actual Java path.
+5. J3 verifies browser/gateway root/subpath login, lifecycle, public transport and durable write recovery.
+6. J4 verifies enabled privileged and independent-client scopes.
+7. J5 verifies failures, rotation, replicas, caches/jobs and identity-aware recovery.
+8. M2 executes remaining complete original procedures and reconciles evidence and progress.
 
-Reuse stable P05-W01–W05 IDs and their original dependency edges. Their new
-deliverables appear in the tracker and OG05 plan. Their old accepted scopes and
-manifests remain historical proof; they do not prove the Java integration.
-All five are reopened as `in_progress`, with implementation deferred by the
-existing maps-first schedule. This is a scope revision, not a failed old run.
+Each batch has complete inputs, outputs and observable exit conditions in
+[the delivery plan](../integration/java-identity-gateway/08-DELIVERY-AND-ACCEPTANCE-MAPPING.md).
+Continue ready independent work while naming the exact unsupported variant.
 
-| Existing work | Remaining responsibility after reuse |
-| --- | --- |
-| P05-W01 | Integrate the Java identity/gateway contract, route namespaces, browser adapter and privileged authentication strength. |
-| P05-W02 | Reuse Maps grants and map verified Java principals to Maps editor/publisher approval; preserve tenant/actor isolation. |
-| P05-W03 | Connect protected domain/representation/job/machine adapters to the gateway identity boundary; prove no bypass. |
-| P05-W04 | Compose existing gateway controls with Maps CSRF/CORS, payload/operation quotas, correlation and atomic audit/outbox. |
-| P05-W05 | Verify the combined logout, revocation, account-disable, outage, key-rotation and private-state recovery path. |
+Runtime integration proceeds when the owning agent supplies its usable
+contract/build and the user's existing readiness sequence reaches that stage.
 
-P03 foundation evidence remains valid within its original scope; no duplicate
-gateway scaffold is commissioned. New deployment/wiring acceptance belongs to
-P05-W01 and the existing P06-W06, P13-W05 and P15 hosting/recovery gates.
-Protected overlays, areas, metadata, saved routes and administration consume the
-same shared Maps principal adapter instead of implementing login again.
+## Required reuse and integration decisions
 
-## Next identity integration batch: nine bounded steps
+Return selected module/JAR identities and actual effective configuration.
+common-web brings servlet/Redis/Feign/ORM dependencies, so reactive Gateway
+compatibility requires its own profile/startup review.
 
-Planning and source inspection are authorized now. Runtime identity integration
-continues after the recorded maps-stage review permits that stage; this amendment
-does not silently alter that scheduling decision.
+Reconcile inherited Feign timeouts with the proposed two-second total validation
+budget and the existing Maps browser deadline. Prove the actual breaker name,
+wrapped errors, number of attempts and cancellation.
 
-1. **Contract inventory — P05-W01:** pin exact Java/shared-library/config versions,
-   existing API schemas, claims, session rules and reusable test evidence. Record
-   source/build hashes and compatibility gaps; do not infer runtime readiness.
-2. **Gateway routes — P05-W01 / P06-W06:** add a Maps deployment profile with exact
-   public/protected paths and root/subpath behavior. Resolve collisions between
-   Java `/api/v1/auth/*` and existing Go auth routes before routing. Preserve
-   CORS, MIME, compression, ranges, conditional requests, immutable cache policy,
-   release pins, forwarded-origin rules, deadlines and request correlation.
-3. **Trusted principal — P05-W01:** implement one narrow Go adapter to the agreed
-   Java contract. Prove spoofing, cross-application tokens, stale/replayed headers,
-   unknown keys and direct-backend access fail closed. Name the source of current
-   session/account validity and its bounded failure behavior.
-4. **Browser authentication — P05-W01:** reuse Java OTP/login/logout/refresh and
-   supported privileged step-up through a server-side browser adapter. Preserve
-   clean URLs, opaque cookies, CSRF, fixed return locations and session rotation.
-   Do not add a second account store, credential issuer or token refresh policy.
-5. **Maps authority mapping — P05-W02:** reuse current resource-grant stores and
-   transaction guards. Map stable Java identities explicitly; Food Delivery roles,
-   email/phone equality and client fields cannot grant Maps privileges.
-6. **Protected product adapters — P05-W03:** wire areas/overlays, metadata, saved
-   routes, history/export, jobs and publishing to that same principal and current
-   grants. Reuse existing machine-client controls; add issuance integration only
-   when an actual caller requires it and the Java service supports the contract.
-7. **Controls and logs — P05-W04:** assign gateway and application control owners,
-   retain early wire limits and operation quotas, and correlate safe failures
-   across Java/Go. Preserve atomic Maps mutation audit/outbox/idempotency.
-8. **Combined recovery — P05-W05:** verify logout/revoke/disable/key rotation,
-   stale entitlement, dependency outage, restart and private-cache/UI cleanup;
-   public map browsing must remain independent of login availability.
-9. **Hosting and acceptance — P05-W05 / P06-W06 / P13-W05 / P15:** execute the
-   affected native and rendered contracts against isolated Java+Go fixtures,
-   exact versions and both supported hosting paths. Extend existing suites;
-   retain first failures and explicit physical/device/deployment gaps.
+Maps exact-command retries depend on transactional receipts. Assess a narrow
+existing duplicate-filter bypass where needed and prove changed-actor/body/
+precondition rejection. Keep current resource authorization in the domain
+transaction.
 
-## Validation reuse and conditional procedures
+Adapt shared logging/errors to Maps safe finite fields and trusted correlation.
+Return current and Config Server routing/RBAC behavior, per-route quotas and
+public asset byte/header semantics.
 
-Reuse Java AuthService, session, revocation, entitlement, RBAC and header tests;
-Maps permissions/delivery/control/session suites; independent-hosting asset/header
-checks; and existing identity/recovery browser journeys. Inspect bodies and exact
-input/build hashes before reusing a result. Source inspection and test names
-are not proof the combined integration passes.
+## Verification and original procedure handling
 
-The original scenario catalogue is retained byte-for-byte for traceability.
-P05-T001–T031 retain their security/domain outcomes with Java/Go boundary-specific
-fixtures. In particular issuer/audience/key rejection must be proved at the
-chosen trusted adapter, even if the current Java token format needs an extension.
-P05-T032's OIDC callback/PKCE/nonce procedure is **conditional**, not a mandatory
-task for the default OTP/JWT deployment. Execute it only if OIDC is selected.
-For the default flow, P05-W01 still requires OTP replay, browser/session/account
-binding, approved return locations and absence of unauthorized grant/outbox
-effects. Historical P05-T009/T010 passes remain in their original fixture scope;
-fresh Java-path variants remain pending.
+Use existing Java and Maps tests at their exact scope before expanding coverage.
+JT-01 through JT-22 describe distinct trust, lifecycle, browser, domain,
+failure and compatibility observations. The contract-test profile disables
+some real security filters. Actual authentication needs the runtime chain.
 
-Existing provider-internal Keycloak tests are historical protocol coverage and
-need not run for every Java integration change. Retain unique Maps assertions,
-actual Java session/Redis failure cases and end-to-end combined-path checks.
+P05-T001 through P05-T031 keep their original outcomes. OIDC-specific P05-T032
+is conditional on selecting OIDC. The default Java OTP/session path still
+proves challenge replay, session/account binding, safe returns and zero
+unauthorized domain effects. Historical P05-T009/T010 remain at their recorded
+fixture scope until fresh Java variants are verified.
 
-## Decisions and resources still needed before deployment
+Use isolated owned instances/accounts and measured resource budgets. Supply
+safe commands, exact hashes, first failures, selective retries and cleanup.
+Full production, source, rated-capacity, external TLS and operator assertions
+retain their actual independent prerequisites.
 
-Code locations are provided and inspected. No repeat upload is requested.
-The adapter design and isolated fixtures are agent-owned preparation. Before
-deployment, decide whether to use shared running accounts or separate instances
-of the same Java services; select origins/routes, supported versions, session
-and privileged-MFA policies, key custody and deployment/resource budgets.
-These are recorded with exact outputs in OG05 HumanResponsibility. No credentials
-belong in plan files, and this plan does not authorize changes to live Food
-Delivery services or production access.
+## Current evidence and historical design
 
-## Progress and count semantics
+The source inventory records inspected files and the response template records
+the Java agent's actual supported capabilities. A generated design or passing
+component suite does not supply combined acceptance.
 
-The removal ledger describes responsibilities removed, not six completed work
-packages. Stable package IDs, original scenario definitions and old evidence are
-retained. Reopening changed P05 acceptance can increase the recorded open-package
-count even though duplicate implementation scope has been removed. Checklist
-totals are overlapping obligations, not an effort estimate. Source/India, DEM,
-physical-device, operator and production gates remain unchanged.
-
-The previous 62–108 engineer-week estimate is a historical whole-project estimate,
-not a remaining-work estimate for this revised architecture. No savings or new
-calendar duration is claimed until the adapter and deployment choices are measured.
+Earlier versions of this amendment and the detailed packet are preserved in
+[the rewrite baseline](../../evidence/integration/java-plan-rewrite/20261104T041657.273387Z/before/).
+Original source documents, scenario catalogues and checked history remain
+owned by their existing records. The current plan makes no acceptance-count
+change.

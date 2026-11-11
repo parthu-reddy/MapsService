@@ -170,6 +170,8 @@ Current original-18 reconciliation: P11-T005 and P11-T023 now pass their complet
 The two checked items are independent delivery scope, not whole-unit or original
 procedure passes. Detailed tests/first failures/reuse are in that run's handoff.
 
+- [x] Scoped engineering evidence — Paired exact public postal and protected custom-area lookup. [Run report](../../../evidence/P07/explorer-fixture-runs/20261103T210717.530709Z/report.json).
+
 
 ## P11-T007 original delivery — 11 November 2026
 
@@ -181,3 +183,5 @@ procedure passes. Detailed tests/first failures/reuse are in that run's handoff.
 This checks only the complete declared synthetic local P11-T007 procedure. Other
 OG15 scenarios/work packages, actual source/India coverage, other browsers,
 physical devices and production remain open; no whole-unit lessons file is due.
+
+- [x] P11-T007 revalidated on the shared PR #3/#4 product build with real Java sign-in and pinned Chromium. [Current evidence](../../../execution/maps-priority/pr-3-4-revalidation-20261111T134134.995653Z/DECISIONS.md).

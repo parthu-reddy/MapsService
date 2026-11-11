@@ -63,6 +63,52 @@ postal/filter/private composition remain required; original statuses unchanged.
 Exact correction: `evidence/acceptance/pending-procedure-resumption/20261103T054837.329526Z/implementation-note-correction.json`.
 
 
+## Overlay refresh delivery preflight — 3 November 2026
+
+Original P06-T027/P06-T028/P06-T029 criteria and exact dependency edges are frozen
+in execution/CURRENT-BATCH.json; baseline originals remain unchanged. Read OG10
+plan/checklist/validation, shared scope/automation/telemetry, current session and
+native overlay records and OG01's actual fixture lessons. CP-001/002/006/007/012/
+017/018/023/033/037/042/044 apply. Original Java-derived product mounting and
+complete postal/filter/private composition remain pending; this does not block
+repairing the Maps refresh implementation.
+
+Existing private geometry models cover strict identities/feature/vertex bounds;
+retained native OG10 proof covers current ACL and actual committed edits/archive
+invariance. Existing17 component contracts do not mount My areas. Extend the same
+browser fixture with four distinct concurrency/account/style/deadline faults,
+using real reference-canvas pixels and explicit mock transport. Per-effect
+coalescing owns at most one fetch and one pending latest viewport; validators
+await current work under their existing session deadline. Leaving the effect
+cancels its owned request; unavailable current work clears pixels and propagates
+failure. Safe refresh diagnostics exclude all private values.
+
+Coverage/runtime, reproduced first failure, invalid intermediate input-drift run,
+focused current pass and final matrix reports live under `evidence/acceptance/overlay-refresh/20261103T150047.313889Z/`. Source is
+frozen during final verification; heavy browser fixtures remain serial. Expected
+root/subpath full matrix about3minutes/base. No new Go/native work, Java service,
+long load, source parse or P13 timing retry. No original or whole-unit completion
+claim is made by this preflight.
+
+
+## Overlay refresh Maps slice verified — 3 November 2026
+
+126/126 final browser cells pass at root/subpath over3 pinned desktop browsers;
+21 distinct contracts include4 new overlay fault cases.70 client models and
+current web build/E2E compiler/contracts/doctor pass. Existing native68-test
+checks are reused only with exact current source closure; no new native/Java
+execution occurred. Sources/artefacts for both final browser runs rehash without
+drift. Final successful pixel-oracle image and WebKit overview were reviewed.
+Reproduced failure, invalid in-flight source edit and screenshot evidence timing
+fix remain distinct from final proof. Owned servers/verified successful exports
+are cleaned; failed evidence/exports retained.
+
+Owning result: `evidence/acceptance/overlay-refresh/20261103T150047.313889Z/HANDOFF.md`. Exact original assertions remain in
+`evidence/acceptance/overlay-refresh/20261103T150047.313889Z/remaining-original-assertions.json`. Original delta0;407/507scoped,
+68/168delivery,36Maps remaining. Original P06-T027/T028/T029 and whole-unit
+acceptance remain open for actual trusted Java/native/product and all original
+combined variants. No completion-only lessons file or new user input is due.
+
 ## Original procedure resumption — 7 November 2026
 
 User priority is Maps procedures first. Reuse prior bounded adapter/native proof,

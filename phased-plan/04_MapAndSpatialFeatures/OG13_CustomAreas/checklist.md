@@ -124,3 +124,11 @@ Current component and affected-regression outcomes: `evidence/acceptance/maps-pr
 
 The two checked items are independent delivery scope, not whole-unit or original
 procedure passes. Detailed tests/first failures/reuse are in that run's handoff.
+
+
+## Independent saved-area recovery — 3 November 2026
+
+- [x] Direct read/identity failure cleanup, hidden exact-command same-account recovery and offline actor replacement verified in the scoped component/native tests: `evidence/acceptance/saved-area-recovery/20261103T151609.687409Z/HANDOFF.md`.
+- [ ] Full original Java-derived product/representation variants and whole-unit acceptance remain pending; scoped results above do not close original checkboxes.
+
+- [x] Scoped engineering evidence — Canonical saved-area export and private name discovery. [Run report](../../../evidence/P08/saved-runs/20261103T202648.537598Z/report.json).

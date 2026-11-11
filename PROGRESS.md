@@ -1,3 +1,11 @@
+## Maps PRs #3 and #4 product revalidation — 11 November 2026
+
+P06-T027, P06-T028, P06-T029 and P11-T007 passed again on the shared Maps
+product build with real local Java sign-in and pinned Chromium. Both cells
+passed with owned fixture cleanup. Original acceptance credit added is zero.
+The existing scoped and delivery counts stay at 411/507 and 72/168. Production
+readiness remains false. [Current evidence](execution/maps-priority/pr-3-4-revalidation-20261111T134134.995653Z/DECISIONS.md).
+
 ## Maps PR #2 revalidation — 11 November 2026
 
 P11-T007 and P06-T027 through P06-T029 passed on the final Maps product build
@@ -91,6 +99,231 @@ provisioning and full source/device/load/recovery variants remain open. Oracle
 and production CA stay last. The absent historical session ledger remains
 absent; original procedure-count delta0. All fixes are uncommitted in isolated
 review clones; no current-server change/deployment or additional database wipe.
+
+## Consolidated Identity and gateway implementation plan — 4 November 2026
+
+Rewrote the [complete execution plan](docs/integration/java-identity-gateway/00-IMPLEMENTATION-PLAN.md)
+as revision 5 and incorporated the design corrections into the owning steps,
+flows, verification cases and delivery exits. All 34 requirement IDs retain
+their Requirement and Implementation folders. The separate active design-review
+file has been removed; prior bytes remain in immutable evidence. The response
+template, shared practices, source inventory and entry links follow the same plan.
+
+Documentation validation passed for 34 IDs, 68 folders, 85 packet Markdown files,
+1,071 local links, 77 current source identities, all 12 adopted latency rows and
+35 Mermaid syntax checks. The plan's 75 checks and repository guard also passed.
+[Consolidation evidence](evidence/integration/java-plan-consolidation/20261104T063405.523000Z/consolidation.json)
+records scope, retained prior bytes and validation. Java and Maps application
+implementation, combined integration and rated capacity remain pending their
+owning work; original acceptance delta is zero and tracking inputs are unchanged.
+
+## Identity and gateway second design review — 4 November 2026
+
+Completed a fresh source-backed review and updated the detailed integration
+packet to revision 4. [Integrated design obligations](docs/integration/java-identity-gateway/00-IMPLEMENTATION-PLAN.md)
+now have explicit implementation and acceptance obligations: cookie-route
+ownership, relay locking/current-check duplication, polling/idle behavior,
+failed logout, canonical quotas, in-flight authority, queued job delegation/pool
+composition, publisher MFA policy, resilience and complete performance budgets.
+The existing 34 Requirement/Implementation pairs and original acceptance scope
+remain intact. All 12 adopted latency rows and the nine capacity procedures are
+mapped; actual integrated performance remains unrated.
+
+Documentation checks passed for 34 IDs/68 folders, links/anchors, exact source
+hashes and 35 Mermaid diagrams, along with the plan and repository guards.
+[Review evidence](evidence/integration/java-design-rereview/20261104T060435.989942Z/review.json)
+retains prior bytes and source observations. No Java or Maps application code,
+service or original acceptance status changed; implementation fixes and actual
+combined validation remain pending their owners. Original acceptance delta 0.
+
+## Identity and gateway performance design — 4 November 2026
+
+Expanded the paired GW-05
+[performance requirement](docs/integration/java-identity-gateway/requirements/GW-05/Requirement/PERFORMANCE-AND-CAPACITY.md)
+and [implementation plan](docs/integration/java-identity-gateway/requirements/GW-05/Implementation/PERFORMANCE-AND-CAPACITY.md).
+The plan now distinguishes successful-request latency from failure deadlines
+and models current-validation, polling and resource-probe demand. It includes
+pool/queue limits, reactive work, JVM/Go/shared headroom and original duration
+and changed-input acceptance. Actual capacity remains unrated pending measured
+integrated evidence.
+
+## Requirement and implementation folders — 4 November 2026
+
+Created [34 individual requirement pairs](docs/integration/java-identity-gateway/requirements/README.md)
+with 68 folders for detailed requirements and code-based implementation.
+Each requirement includes a flow diagram, acceptance examples and explicit
+failure behavior. Each implementation maps actual source/tests and supplied
+practices to ordered steps, SOLID/design choices and compatibility controls.
+This documentation delivery records no runtime or original acceptance pass.
+
+## Revised Java integration plan — 4 November 2026
+
+Rewrote the [complete integration design](docs/integration/java-identity-gateway/00-IMPLEMENTATION-PLAN.md)
+and aligned the reuse amendment, current proposal, requirement register and
+response template. Revision 2 incorporates inspected shared behavior and defines
+J0 through M2 with owners, deliverables and observable exits. All 34 requirement
+IDs and original work-package dependencies retain their scope. This
+documentation revision changes no original acceptance count.
+
+## Shared Java practices reviewed for Maps integration — 4 November 2026
+
+Reviewed the user-supplied practices and CommonLibrary against implementation
+source. Updated the [integration design](docs/integration/java-identity-gateway/11-EXISTING-PRACTICES-AND-COMMONLIBRARY.md)
+and Java-agent response template with specific reuse decisions and constraints.
+The 34 requirement IDs and original acceptance counts retain their prior scope.
+Documentation and source review are recorded separately from runtime proof.
+
+## Java identity and gateway documentation packet — 4 November 2026
+
+Prepared a detailed [Java-agent handoff folder](docs/integration/java-identity-gateway/README.md)
+with 34 capability requirements, exact source references, route inventory,
+contract alternatives, ordinary/privileged/machine/recovery stages and a
+per-requirement response template. Endpoint names and proposed designs remain
+subject to the Java owner's assessment and contract agreement. This is a
+documentation delivery with no original acceptance-count change.
+
+## P15-T002 independent security review — 4 November 2026
+
+Reviewed the exact seven local Maps images, project licences, support evidence
+and current configured trust boundaries. Publisher metadata and two exact
+official Caddy candidate scans are retained. Both platform candidates still
+contain unresolved high and critical findings and remain ineligible. The
+current launch gate retained 95 mandatory subject/advisory reasons and no
+waiver. Actual complete immutable production AMD64 runtime proof and current
+Java identity/gateway trust evidence remain open.
+
+[Review](evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/review.json) and [remaining queue](evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/remaining-36-actions.json).
+Original delta 0. Counts 407/507 scoped, 68/168 delivery complete and 36 Maps
+originals remain. Production readiness remains false.
+
+## Independent private Maps workflows and recovery verified — 4 November 2026
+
+Private road, saved-area, route and metadata workflows now clear refused
+representations immediately. Pending commands can be retried under freshly
+verified authority for the same account or explicitly discarded locally.
+Native PostGIS checks cover road geometry visibility and persisted metadata,
+canonical committed saved-area export and private name discovery, metadata
+recovery, and guarded public links after a private camera move. Paired boundary
+lookup reports exact public postal candidates separately from protected custom
+areas. A physical restore proved the independently retained lost area revoke
+and the closed fallback with unavailable history.
+
+An earlier 270-cell component matrix and a later 66-cell affected regression
+passed across three browsers and both hosting paths. These represent separate
+builds. Targeted native area, road, metadata, workflow, postal and physical
+recovery reports are indexed in the [scoped checkpoint](evidence/acceptance/five-hour-maps/20261103T192905Z/result.json).
+The [remaining queue](evidence/acceptance/five-hour-maps/20261103T192905Z/remaining-36-actions.json)
+records the exact original gaps. Original acceptance delta 0, 407/507 scoped
+passes, 68/168 delivery procedures complete, 36 Maps originals remain and
+production_ready=false. Full Java-derived journeys and remaining recovery
+variants stay open. Physical publication and routing-control withdrawal replay passed, including
+independent missing-history fencing and two actual native route results. The
+P15-T012 owned physical road binding checks also passed. The
+[current dossier mapping](evidence/acceptance/five-hour-maps/20261103T192905Z/dossier-refresh.json)
+records 100 unfinished originals across the wider acceptance ledger.
+
+## Saved-route edit and creation recovery verified — 3 November 2026
+
+Completed independent Maps route denial recovery.401/403/404mutations now hide
+private identity/name/annotations/reference/map immediately, even for malformed
+or oversized error bodies. Exact edit method/path/body/key/ETag stays hidden only
+for its original account until fresh session/current route checks and explicit
+retry. Revision drift does not silently discard a possibly committed command.
+Offline actor changes/sign-out drop it and fence late replies. Successful creation
+retry receipts open via a validated current read; unresolved edits protect their
+target. Receipt identity and safe finite transport errors are checked.
+
+**60/60 selected browser cells** pass (10contracts×3browsers×root/subpath), including
+4 new route cases. The current native PostGIS saved-path workflow passes denied
+rename, current check, same-key/body/ETag recovery, one persisted revision/name
+change and unchanged path JSON.16 area race methods,10native schema/workflow
+cases,71client models and build/E2E compiler/contracts/doctor pass. The owned
+workflow fixture composes the existing Maps write handler under its fixed test
+principal; no default product or Java endpoint is mounted. First read-only fixture
+refusal, Node syntax refusal and hidden-input expectation correction are retained.
+Current native/component images reviewed; successful owned fixtures cleaned.
+
+[Proof and remaining assertions](evidence/acceptance/route-edit-recovery/20261103T155546.535696Z/HANDOFF.md). Originaldelta0;407/507scoped,
+68/168delivery and36Mapsoriginals remain. P12-T002/XC-T022 still require actual
+Java-derived product and every original selection/representation variant. Other
+work is not inferred finished. Java-owned components, source decisions, active
+releases and deferred P13 timing are unchanged; production_ready=false. No new
+human action or whole-unit completion-only lessons file is due.
+
+## Metadata direct failure and hidden-owner recovery verified — 3 November 2026
+
+Completed another independent Maps repair after the saved-area recovery work.
+Denied metadata reads/writes and invalid current projections now hide private
+fields immediately. Exact draft/pending-command bytes reopen only after fresh
+same-account session/current-resource checks; offline actor replacement discards
+old fields/commands. Committed record identity/revision is checked before retry
+state is removed. Safe diagnostics cover failures and superseded access checks.
+
+**36/36 selected browser cells** pass (6 contracts ×3 browsers ×root/subpath),
+including2 new metadata cases and distinct saved-area controls. The existing
+native PostGIS/metadata recovery case passes through the actual nested studio:
+parent saved-area access is checked after each deliberate refusal, then metadata
+access and the same-key/body PUT recover revision2.16 area race methods,8 native
+DB/save cases,70 client models and current build/E2E compiler/contracts/doctor
+pass. Fixed-principal native and mock component scopes are explicit; no Java
+login claim. First failures and corrected missing-parent test steps are retained.
+Successful owned fixtures/exports are cleaned and native result image reviewed.
+
+[Proof and remaining assertions](evidence/acceptance/metadata-direct-recovery/20261103T153059.730235Z/HANDOFF.md). Originaldelta0;407/507scoped,
+68/168delivery and36Mapsoriginals remain. P12-T002/XC-T022 still require actual
+Java-derived product and every original representation/selection variant.
+Original procedures, Java-owned components, source decisions, active releases
+and deferred P13 timing are unchanged; production_ready=false. Other remaining
+work is not inferred finished; no new human action or whole-unit lessons file.
+
+## Saved-area direct failure and recovery verified — 3 November 2026
+
+Fixed a reproduced Maps bug where a denied direct read removed the record but
+left its loaded private draft visible. Direct read failures now clear draft,
+selection and map geometry together. Wrong-resource responses are refused.
+Denied uncertain saves keep only a hidden exact command for the original account;
+a fresh session/current resource check precedes explicit same-command retry.
+Account changes/sign-out discard the command, including offline gaps.
+
+**48/48 selected browser cells** pass (8 contracts ×3 browsers ×root/subpath),
+including4 new direct-failure/recovery contracts. The existing injected401native
+PostGIS/browser recovery passes with exact draft/key and no-storage assertions;
+16 area race methods,8 native DB/save cases,70 client models and current build/
+E2E compilation/contracts/doctor pass. The native fixture supplies only its
+existing fixed test principal; this is not Java login. First failures and explicit
+safe-check recovery remain separate. Successful owned fixtures/exports are cleaned.
+
+[Proof and remaining assertions](evidence/acceptance/saved-area-recovery/20261103T151609.687409Z/HANDOFF.md). Originaldelta0;407/507scoped,
+68/168delivery and36Maps originals remain. P12-T002/XC-T022 still need the actual
+Java-derived product boundary and every original feature/representation variant.
+Other work is not inferred finished. Original procedures, Java-owned components,
+source decisions, uploads, active releases and deferred P13 timing are unchanged;
+production_ready=false. No whole-unit lessons file or new human action is due.
+
+## Private-area refresh repair verified — 3 November 2026
+
+Fixed an independently reproducible Maps bug: access checks could finish while
+an overlay refresh was still pending. Refresh work now belongs to each account/
+map lifecycle, coalesces the latest viewport, waits under the existing session
+deadline and cancels retired requests. Unavailable access clears private sources
+and fails validation; late replies cannot restore old account state. Selected
+permitted revisions reconstruct once through style replacement.
+
+**126/126 final browser cells** pass (21 contracts ×3 pinned browsers ×2 paths),
+including4 new overlay fault contracts with actual source/pixel oracles and
+explicit mock API transport. **70 client models**, current build/E2E compilation,
+contracts-test/check and doctor pass. Unchanged native68-test evidence is reused
+by full current input closure. A reproduced product failure, invalid input-drift
+run and pre-final screenshot timing gap remain separately retained; the final
+exact pixel image and overview were visually reviewed. Final owned servers and
+successful exports are cleaned.
+
+[Proof and remaining assertions](evidence/acceptance/overlay-refresh/20261103T150047.313889Z/HANDOFF.md). No original procedure closed:
+407/507scoped,68/168delivery and36Maps originals remain. P06-T027/T028/T029 still
+need actual Java-derived product mounting and the complete original combined
+actor/public-filter/postal/native-edit variants. Other remaining work is not
+inferred finished. Java-owned components, source decisions, active releases and
+deferred P13 timing are unchanged; production_ready=false.
 
 ## Route-save and heavy-operation protection verified — 3 November 2026
 

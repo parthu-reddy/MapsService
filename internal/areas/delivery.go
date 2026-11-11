@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"time"
+	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
@@ -23,7 +24,7 @@ func (PrivateDelivery) Project(ctx context.Context, tx pgx.Tx, resource access.R
 			httpapi.DependencyFailure(ctx, httpapi.AreaRevisionRead, started, err)
 		}
 	}()
-	if resource.Kind != "area" || resource.Visibility != "private" {
+	if resource.Kind != "area" || resource.Visibility != "private" || !coverageUUID.MatchString(resource.ID) || resource.Revision < 1 {
 		return delivery.Payload{}, access.ErrNotFound
 	}
 
@@ -61,14 +62,14 @@ func (PrivateDelivery) Summary(ctx context.Context, tx pgx.Tx, resource access.R
 	if resource.Kind != "area" || resource.Visibility != "private" {
 		return nil, nil
 	}
-	var raw json.RawMessage
+	var name string
 	started := time.Now()
 	err := tx.QueryRow(ctx, `
-		SELECT jsonb_build_object('id',area_id,'kind','area','label',document->>'name','revision',revision)
+		SELECT document->>'name'
 		FROM spatial.area_revisions
 		WHERE area_id=$1 AND revision=$2 AND lifecycle='active' AND geometry_state='validated'
 		  AND strpos(lower(document->>'name'),lower($3))>0`,
-		resource.ID, resource.Revision, query).Scan(&raw)
+		resource.ID, resource.Revision, query).Scan(&name)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}
@@ -76,7 +77,25 @@ func (PrivateDelivery) Summary(ctx context.Context, tx pgx.Tx, resource access.R
 		httpapi.DependencyFailure(ctx, httpapi.AreaRevisionRead, started, err)
 		return nil, access.ErrUnavailable
 	}
-	return raw, nil
+	label, truncated := displayLabel(name)
+	return json.Marshal(struct {
+		ID             string `json:"id"`
+		Kind           string `json:"kind"`
+		Revision       int64  `json:"revision"`
+		Label          string `json:"label"`
+		LabelTruncated bool   `json:"label_truncated,omitempty"`
+	}{resource.ID, "area", resource.Revision, label, truncated})
+}
+
+func displayLabel(name string) (string, bool) {
+	if len(name) <= 256 {
+		return name, false
+	}
+	label := name[:256]
+	for !utf8.ValidString(label) {
+		label = label[:len(label)-1]
+	}
+	return label, true
 }
 
 func privateAreaTile(ctx context.Context, tx pgx.Tx, resource access.Resource, view delivery.View) (delivery.Payload, error) {

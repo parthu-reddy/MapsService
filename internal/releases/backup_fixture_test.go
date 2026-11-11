@@ -18,12 +18,15 @@ import (
 )
 
 type backupCheckpoint struct {
-	Phase        string            `json:"phase"`
-	Started      string            `json:"ack_started_at_utc"`
-	Acknowledged string            `json:"ack_observed_at_utc"`
-	LSN          string            `json:"observed_flush_lsn"`
-	Tables       map[string]string `json:"tables_sha256"`
-	Area         string            `json:"additional_area,omitempty"`
+	Phase        string             `json:"phase"`
+	Started      string             `json:"ack_started_at_utc"`
+	Acknowledged string             `json:"ack_observed_at_utc"`
+	LSN          string             `json:"observed_flush_lsn"`
+	Tables       map[string]string  `json:"tables_sha256"`
+	Area         string             `json:"additional_area,omitempty"`
+	Publication  string             `json:"publication_area,omitempty"`
+	Control      string             `json:"routing_control,omitempty"`
+	RoadBinding  *backupRoadBinding `json:"road_binding,omitempty"`
 }
 
 func backupAdmin(t *testing.T) (context.Context, *pgx.Conn) {
@@ -115,7 +118,23 @@ func backupWrite(t *testing.T, ctx context.Context, admin *pgx.Conn, phase strin
 	if e != nil {
 		t.Fatal("acknowledged domain write")
 	}
-	retainBackupCheckpoint(t, ctx, admin, backupCheckpoint{Phase: phase, Started: started, Acknowledged: ack, Area: area.ResourceID})
+	var publication, control string
+	if os.Getenv("MAPS_BACKUP_SECURITY_FIXTURE") == "owned" {
+		applyBackupSecurityFixture(t, ctx, admin, repo, phase, area.ResourceID)
+		if os.Getenv("MAPS_BACKUP_PUBLICATION_FIXTURE") == "owned" {
+			publication = applyBackupPublicationFixture(t, ctx, admin, repo, phase, doc)
+		}
+		if os.Getenv("MAPS_BACKUP_CONTROLS_FIXTURE") == "owned" {
+			control = applyBackupControlFixture(t, ctx, admin, phase)
+		}
+		ack = time.Now().UTC().Format(time.RFC3339Nano)
+	}
+	var binding *backupRoadBinding
+	if os.Getenv("MAPS_BACKUP_ROAD_BINDING_FIXTURE") == "owned" && phase != "C" {
+		binding = applyBackupRoadBindingFixture(t, ctx, admin, phase)
+		ack = time.Now().UTC().Format(time.RFC3339Nano)
+	}
+	retainBackupCheckpoint(t, ctx, admin, backupCheckpoint{Phase: phase, Started: started, Acknowledged: ack, Area: area.ResourceID, Publication: publication, Control: control, RoadBinding: binding})
 }
 
 func TestNativeBackupVerify(t *testing.T) {

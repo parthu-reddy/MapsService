@@ -1,7 +1,7 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {registerHooks} from 'node:module';
 import './response-capture.test.mjs';
-registerHooks({resolve(s,c,next){return next(c.parentURL?.includes('/roads/')&&s==='../areas/response'?s+'.ts':s,c);}});
-const {fraction,clipped,selection,catalog,snapshot,roadPage,clickedFraction}=await import('../../apps/web/src/roads/client.ts');
+registerHooks({resolve(s,c,next){return next(c.parentURL?.includes('/roads/')&&s==='../areas/response'?s+'.ts':s,c);},load(url,c,next){const loaded=next(url,c);return url.endsWith('/roads/client.ts')?{...loaded,source:loaded.source.toString().replaceAll('import.meta.env.BASE_URL',"'/'")}:loaded;}});
+const {fraction,clipped,selection,catalog,snapshot,roadPage,clickedFraction,request,Failure}=await import('../../apps/web/src/roads/client.ts');
 const id='12345678-1234-4123-8123-123456789abc',e={edge_id:'18446744073709551615',segment_id:'a',road_id:id,forward:true,carriageway:'north',level:0,node_ids:['a','b'],geometry:[[0,0],[1,1]],shape:[[0,0],[0,1],[1,1]]},c={road_id:id,graph_release:'graph',profile_release:'profile',catalog_sha256:'a'.repeat(64),edges:[e]};
 test('exact decimal percentages reject malformed and out of range tokens',()=>{for(const [input,want]of [['0',0],['0.0001',1],['12.3403',123403],['99.9999',999999],['100',1000000]])assert.equal(fraction(input),want);for(const value of ['-1','1e1','NaN','0.00001','100.0001','01',' 2'])assert.throws(()=>fraction(value));});
 test('curved clipping retains its corner and reversed path order without enlarging point scope',()=>{catalog(c);const p=clipped(e,250000,750000);assert.equal(p.length,3);assert.deepEqual(p[1],[0,1]);assert.ok(p[0][1]>.49&&p[0][1]<.51);assert.ok(p[2][0]>.49&&p[2][0]<.51);assert.deepEqual(clipped(e,750000,250000),p.toReversed());assert.equal(clipped(e,500000,500000).length,1);const v=selection(c,[{edge_id:e.edge_id,from_ppm:123403,to_ppm:873543}],'interval','selected');assert.equal(v.spans[0].edge_id,'18446744073709551615');assert.throws(()=>selection(c,[{edge_id:e.edge_id,from_ppm:750000,to_ppm:250000}],'interval','selected'));assert.throws(()=>catalog({...c,edges:[{...e,edge_id:18446744073709551615}]}));});
@@ -46,4 +46,10 @@ test('clicked graph points retain curve fractions and refuse far or malformed po
  assert.throws(()=>clickedFraction(curve,[77.633,12.992]),/within 50 metres/);
  assert.throws(()=>clickedFraction(curve,[NaN,12.99]),/Invalid road point/);
  assert.throws(()=>clickedFraction({...curve,shape:[[77.63,12.99],[77.63,12.99]]},[77.63,12.99]),/Invalid road point/);
+});
+
+// Status authority is available before a malformed, oversized or stalled body.
+test('road denied responses preserve typed status before reading an untrusted body',async()=>{
+ const beforeFetch=globalThis.fetch,beforeLocation=globalThis.location;globalThis.location={origin:'https://owned.test'};
+ try{for(const status of [401,403,404]){let read=false,cancelled=false;globalThis.fetch=async()=>({status,ok:false,body:{cancel:async()=>{cancelled=true;}},text:async()=>{read=true;throw Error('must not parse');}});await assert.rejects(request('sections/'+id,new AbortController().signal),e=>e instanceof Failure&&e.status===status&&e.message==='Road selection access is unavailable.');assert.equal(read,false);assert.equal(cancelled,true);}}finally{globalThis.fetch=beforeFetch;if(beforeLocation===undefined)delete globalThis.location;else globalThis.location=beforeLocation;}
 });
