@@ -60,3 +60,5 @@ unchecked work package or original scenarios above.
 These checked engineering rows do not close the original rows or full unit above.
 
 - [x] Final frozen21-contract root/subpath three-browser matrix:126/126, with final pixel image and overview review; `evidence/acceptance/overlay-refresh/20261103T150047.313889Z/result.json`. Original full procedures remain unchecked.
+
+- [x] P06-T027 through P06-T029 revalidated on the shared PR #3/#4 product build with real Java sign-in and pinned Chromium. [Current evidence](../../../execution/maps-priority/pr-3-4-revalidation-20261111T134134.995653Z/DECISIONS.md).

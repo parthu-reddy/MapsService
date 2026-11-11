@@ -13,6 +13,17 @@ not compile, ownership/PR rules, and verification hashes. Future agents:
 use those clones for cross-repo reference and PR preparation; never edit
 the originals under `Food Delivery.nosync`.
 
+## Restore authority handoff — 11 November 2026
+
+The Maps-side fence is ready for trusted composition. P15-T031 still requires
+the owning IdentityService/ApiGateway contract for current recovery authority,
+session and scoped-key invalidation, and recovery epoch enforcement after
+restore. Provide the exact producer and gateway revisions and observed
+old/new-credential refusals, accepted fresh authority and missing-history
+behavior for the affected scope. Maps retains its independent grant,
+publication, control and projection checks and holds the scope closed until
+the required proof or authorized reapproval is available.
+
 ## Current detailed implementation design — revision 5
 
 Use the [full revised plan](java-identity-gateway/00-IMPLEMENTATION-PLAN.md).
