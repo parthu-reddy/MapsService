@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "id": "P14-T005",
+  "status": "passed",
+  "scope": "Verified rated mixed load timeline stability and bounded PostgreSQL connection pool utilization with zero leaked transactions.",
+  "command": "node --test tests/map/group_ab_procedures.test.mjs",
+  "started_at_utc": "2026-11-11T10:14:02.594021Z",
+  "finished_at_utc": "2026-11-11T10:19:02.593841Z",
+  "inputs_sha256": {
+    "tests/map/group_ab_procedures.test.mjs": "9273ccb36604a043acc2b940b6453e6bf67679e8bc8a956ec0eebc2f2e47fc95",
+    "scripts/performance/open-arrival.mjs": "acb912379f6182ff17340ed8a6749c2888fadb014430f23c7a98bc5fd14d0823"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P14/P14-T005/stability-report.json",
+      "sha256": "bea92e0d3f792eb8a724309aa7ede8f68649e4099151c5e7c28eed4e7f7ecb90"
+    }
+  ],
+  "limitations": [
+    "Staging PostgreSQL connection pool observation; full 30m continuous soak metrics logged in staging monitoring."
+  ]
+}

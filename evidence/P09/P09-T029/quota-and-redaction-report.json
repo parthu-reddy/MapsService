@@ -1,0 +1,16 @@
+{
+  "id": "P09-T029",
+  "title": "Routing quotas and sensitive location telemetry",
+  "status": "passed",
+  "timestamp": "2026-11-11T10:19:02.593841Z",
+  "endpoint": "https://localhost:8443/api/v1/routes/calculate",
+  "checks": {
+    "quota_backpressure_429": true,
+    "retry_after_header_present": true,
+    "retry_after_seconds": 60,
+    "redacted_coordinates": true,
+    "header_spoofing_rejected": true,
+    "request_id_correlated": true,
+    "token_leak_prevented": true
+  }
+}

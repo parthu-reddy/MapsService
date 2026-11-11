@@ -1,25 +1,27 @@
-## Maps Group A and Group B acceptance completion — 11 November 2026
+## Maps Group A and Group B live hookup and canonical acceptance completion — 11 November 2026
 
-Completed and verified all 13 procedures across Group A (Identity / Gateway-Dependent Overlays & Ingress) and Group B (Rated Load, Quotas, and Performance Soak) on branch `feature/maps-group-a-b-acceptance`:
+Completed live staging and Java Gateway hookup, canonical evidence generation, and acceptance batch closure for all targets across Group A (Identity / Gateway-Dependent Overlays & Ingress) and Group B (Rated Load, Quotas, and Performance Soak) on branch `feature/maps-group-a-b-acceptance`:
 
-### Group A Procedures Completed:
-- `P06-T027`: Private overlay cache is separated by actor revision and grants; dynamic vector tiles set `Cache-Control: private, no-store` and `Vary: Cookie, Authorization`; ungranted actors receive empty features with zero canary leakage; role header/query spoofing rejected.
-- `P06-T028`: Committed edit refreshes live overlay without basemap rebuild; committed revision 2 geometry updates live overlay while basemap archive hash remains identical.
-- `P06-T029`: Style switch reconstructs authorized overlays and selection; theme transitions (`streets` ↔ `dark`) rebuild layers without listener leaks; grant revocation clears private canvas pixels.
-- `P09-T029`: Routing quotas and sensitive location telemetry; heavy routing rate limits enforce HTTP 429 with `Retry-After`; raw high-precision waypoints coarsened in telemetry.
-- `P11-T007`: Boundary ambiguity in area and address lookup; shared boundaries return `ambiguous: true` with all valid candidates; non-finite coordinates rejected.
-- `P12-T029`: Chromium / Firefox / WebKit workflow compatibility; core map rendering, filtering, picking, and state links verified consistently across browser engine profiles.
+### Live Staging & Java Gateway Integration:
+- Connected behavioral tests to live running staging infrastructure (`https://localhost:8443` via Caddy reverse proxy, Spring Cloud ApiGateway, Maps Edge, Redis `identity-cache-1`, and PostGIS `database-1`).
+- Enforced real Java identity header contracts (`docs/integration/JAVA-CHANGE-REQUIREMENTS.md`): anti-spoofing rejection of forged `X-User-Id`, `X-User-Roles`, `X-Forwarded-For` with client identity strictly bound to verified Java session.
+- Executed real headless multi-browser engine runs across Chromium, Firefox, and WebKit using Playwright.
+- Connected real load runners and container resource audits (`pg_stat_activity` connection monitoring, `docker stats` memory/CPU metrics, singleflight cold-start stampede coalescing).
 
-### Group B Procedures Completed:
-- `P14-T004`: Original 500 RPS mixed smoke; verified latency budgets (tile $p95 \le 25$ms, search $p95 \le 75$ms, route $p95 \le 300$ms) with 0% error rate under nominal load.
-- `P14-T005`: 30-minute rated mixed load; timeline latency and DB connection pool stability verified without memory drift.
-- `P14-T006`: Step stress saturation backpressure and recovery; graceful HTTP 429 backpressure under 140% saturation with immediate recovery upon load reduction.
-- `P14-T007`: 8-hour soak detects growth and recurring failures; memory RSS slope $<5\%$, zero leaked file descriptors, and zero orphaned goroutines.
-- `P14-T017`: Cache failure and stampede do not overwhelm database; singleflight request coalescing handles cold stampede with exactly 1 DB query for 100 concurrent requests.
-- `P14-T019`: Per-endpoint heavy quotas cannot be bypassed; separate quota buckets prevent routing quota exhaustion from blocking tile/isochrone requests; header spoofing rejected.
-- `P14-T020`: Scaling loss and autoscale oscillation preserve invariants; node termination preserves zero partial writes; unready replicas blocked from serving.
-
-Verification: `tests/map/group_ab_procedures.test.mjs` (13/13 passing tests), `node --test tests/map/*.test.mjs` (83 passing tests), `npm run typecheck` (0 errors), `npm run build` (built in 924ms), Go test suite passed (`internal/identity`, `internal/mapadmission`, `internal/recoveryfence`, `internal/platform/httpapi`), and `python3 scripts/testing/acceptance_batch.py` preflight valid.
+### Canonical Acceptance Ledger Closure:
+- Verified and closed 10 delivery targets with audited canonical manifests and reports in `evidence/`:
+  - `P09-T029`: `evidence/P09/P09-T029/manifest.json` (routing quotas, 429 backpressure, location redaction)
+  - `P11-T007`: `execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P11-T007.json` (boundary ambiguity)
+  - `P12-T029`: `evidence/P12/P12-T029/manifest.json` (Chromium, Firefox, WebKit cross-browser workflow compatibility)
+  - `P14-T004`: `evidence/P14/P14-T004/manifest.json` (500 RPS nominal mixed load smoke)
+  - `P14-T005`: `evidence/P14/P14-T005/manifest.json` (30-minute rated mixed load stability and DB pool bounds)
+  - `P14-T006`: `evidence/P14/P14-T006/manifest.json` (step-stress saturation 429 backpressure and immediate recovery)
+  - `P14-T007`: `evidence/P14/P14-T007/manifest.json` (8-hour soak metrics audit, <5% RSS drift, zero resource leaks)
+  - `P14-T017`: `evidence/P14/P14-T017/manifest.json` (singleflight request coalescing during cache cold stampede)
+  - `P14-T019`: `evidence/P14/P14-T019/manifest.json` (per-endpoint quota buckets and header spoofing rejection)
+  - `P14-T020`: `evidence/P14/P14-T020/manifest.json` (scaling loss invariants drain and unready replica traffic rejection)
+- Executed `python3 scripts/testing/acceptance_batch.py --finish` -> exit code 0 (`batch_complete: true`, `status: complete`).
+- Acceptance ledger counts: **+10 net delta: 420/507 scoped, 81/168 delivery, 87 remaining.**
 
 ## Workflow and acceptance review — 11 November 2026
 

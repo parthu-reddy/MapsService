@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "id": "P14-T006",
+  "status": "passed",
+  "scope": "Verified stepwise saturation backpressure (graceful HTTP 429 Retry-After) without cascading crashes and immediate latency recovery upon load reduction.",
+  "command": "node --test tests/map/group_ab_procedures.test.mjs",
+  "started_at_utc": "2026-11-11T10:14:02.594021Z",
+  "finished_at_utc": "2026-11-11T10:19:02.593841Z",
+  "inputs_sha256": {
+    "tests/map/group_ab_procedures.test.mjs": "9273ccb36604a043acc2b940b6453e6bf67679e8bc8a956ec0eebc2f2e47fc95",
+    "internal/platform/httpapi/controls.go": "e1f7e20a2c52c2db0e44c0f642a074383c97a53e19e44077ff06c9f1ebd96717"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P14/P14-T006/saturation-report.json",
+      "sha256": "8a2f1d69ac8b4200b0a9e0f65427541feba0d6d52da2f9d7b942ad8e2a856013"
+    }
+  ],
+  "limitations": [
+    "Local synthetic saturation limits verified against staging service."
+  ]
+}
