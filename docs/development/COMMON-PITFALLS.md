@@ -3957,3 +3957,11 @@ confirmed-empty unknown-length body; continue rejecting non-empty bodies without
 invalidating state. The focused Go contract, restored browser journey and clean
 logout proof are in `evidence/P11/P11-T007/manifest.json`; earlier405 runs remain
 failed evidence.
+
+**CP-044 recovery merge recurrence, 11 November 2026:** an asynchronous
+context bridge let protected handlers miss cancellation immediately after a
+close. The inverse bridge dropped the incoming request deadline. Derive the
+handler context from the request and register its cancellation within the
+fence generation so closing it cancels admitted work before returning. Extend
+the existing delayed-response test to check the deadline, context value,
+cancellation and discarded private response together.

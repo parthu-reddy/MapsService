@@ -73,3 +73,21 @@ retained history and fixed fixture principals. Original P15-T031/XC-T020 still
 need real credential invalidation, current authority on reopened resources,
 admitted graph compatibility, the deployed replica/cache/job response paths
 and independent administrator reapproval when history is missing.
+
+## Review against main — 11 November 2026
+
+CP-018 and CP-044 apply. The buffered-response regression checks synchronous
+fence closure, stale-response suppression, and preservation of the inbound
+request deadline and context values. The existing request context remains the
+parent so downstream timeouts and request-scoped identity propagate normally.
+The product saved-area handler and browser model tests separately cover the
+same-read export revision, exact bytes, private headers, and denied reads.
+
+The affected Go race packages, integration-tag compile, web build and
+selected pinned Chromium projection checks passed locally. The browser runner
+uses the owned mock authentication endpoint and reported 13 passing cells.
+The existing real-Java P06-T027/T028/T029 and P11-T007 receipts still describe
+their earlier build. All four fail exact-input audit on this branch and need
+fresh product runs on the merged sources. No original acceptance credit was
+added. Real restored-process mounting and Java-backed reconciliation remain
+open.

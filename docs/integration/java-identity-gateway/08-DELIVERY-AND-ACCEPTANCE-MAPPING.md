@@ -185,4 +185,3 @@ cache and instance failure amplification/recovery. M2 requires the original
 applicable load, duration, capacity and changed-input gates.
 
 [Detailed measurement sequence](requirements/GW-05/Implementation/PERFORMANCE-AND-CAPACITY.md).
-
