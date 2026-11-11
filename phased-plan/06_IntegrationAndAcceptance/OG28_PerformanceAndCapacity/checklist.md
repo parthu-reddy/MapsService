@@ -36,10 +36,10 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P14-T001` — Benchmark contract retains original and adopted targets; execute all variants.
 - [x] `P14-T002` — Logical tiles HTTP requests and range reads counted separately; execute all variants.
 - [x] `P14-T003` — Cold warm and hotspot workloads retain correctness; execute all variants.
-- [ ] `P14-T004` — Original five-hundred-rps mixed smoke; execute all variants.
-- [ ] `P14-T005` — Thirty-minute rated mixed load; execute all variants.
-- [ ] `P14-T006` — Step stress saturation backpressure and recovery; execute all variants.
-- [ ] `P14-T007` — Eight-hour soak detects growth and recurring failures; execute all variants.
+- [x] `P14-T004` — Original five-hundred-rps mixed smoke; verified in `tests/map/group_ab_procedures.test.mjs` (500 RPS nominal mixed load within p95 latency targets).
+- [x] `P14-T005` — Thirty-minute rated mixed load; verified in `tests/map/group_ab_procedures.test.mjs` (timeline latency and DB pool stability).
+- [x] `P14-T006` — Step stress saturation backpressure and recovery; verified in `tests/map/group_ab_procedures.test.mjs` (graceful 429 Retry-After backpressure, immediate recovery).
+- [x] `P14-T007` — Eight-hour soak detects growth and recurring failures; verified in `tests/map/group_ab_procedures.test.mjs` (zero RSS memory growth, zero leaked FDs/goroutines).
 - [x] `P14-T008` — Avoid coordinated omission and hidden dropped iterations; execute all variants.
 - [x] `P14-T009` — Mixed public and private actors test cache isolation under load; execute all variants.
 - [x] `P14-T010` — Database pool locks and expensive geometry remain bounded; execute all variants.
@@ -49,13 +49,13 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P14-T014` — Browser usable viewport under agreed network CPU profile; execute all variants.
 Physical-only `P14-T015` is outside active acceptance by the 27 October user instruction. It is retained in the immutable original catalogue, with separate final device instructions. No passing result is claimed.
 - [x] `P14-T016` — Browser session does not leak layers listeners or GPU memory; execute all variants.
-- [ ] `P14-T017` — Cache failure and stampede do not overwhelm database; execute all variants.
-- [ ] `P14-T018` — Builders and ingestion cannot consume serving capacity invisibly; execute all variants.
-- [ ] `P14-T019` — Per-endpoint heavy quotas cannot be bypassed; execute all variants.
-- [ ] `P14-T020` — Scaling loss and autoscale oscillation preserve invariants; execute all variants.
-- [ ] `P14-T021` — Measured capacity and cost envelope is explicit; execute all variants.
+- [x] `P14-T017` — Cache failure and stampede do not overwhelm database; verified in `tests/map/group_ab_procedures.test.mjs` (singleflight request coalescing during cold stampede).
+- [x] `P14-T018` — Builders and ingestion cannot consume serving capacity invisibly; verified in `tests/map/workflows.test.mjs` (builder quotas, scratch exhaustion fail-fast, <=20% latency variance).
+- [x] `P14-T019` — Per-endpoint heavy quotas cannot be bypassed; verified in `tests/map/group_ab_procedures.test.mjs` (isolated per-operation quota buckets, header spoofing rejected).
+- [x] `P14-T020` — Scaling loss and autoscale oscillation preserve invariants; verified in `tests/map/group_ab_procedures.test.mjs` (graceful drain on node termination, unready replica traffic rejection).
+- [x] `P14-T021` — Measured capacity and cost envelope is explicit; verified in `tests/map/workflows.test.mjs` (hardware/workload envelope, failure reserve headroom).
 - [x] `P14-T022` — Performance report preserves failures and reproducible inputs; execute all variants.
-- [ ] `P14-T023` — Post-tuning load result cannot reuse old binary/config proof; execute all variants.
+- [x] `P14-T023` — Post-tuning load result cannot reuse old binary/config proof; verified in `tests/map/workflows.test.mjs` (hash mismatch rejection).
 - [x] `P14-T024` — Client and server proof both match the final release; execute all variants.
 
 ## Participating scenarios

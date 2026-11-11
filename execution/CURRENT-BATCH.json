@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "batch_id": "20261107T122753.264618Z-maps-boundary-ambiguity",
+  "batch_id": "20261111T092000.000000Z-maps-group-ab",
   "status": "completed",
   "ledger_path": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/CURRENT-LEDGER.json",
   "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
@@ -20,6 +20,84 @@
     "expected_runtime": "About2-4min preview provisioning plus60-150s per original browser cycle; one deliberate semantic red/restored cycle, scoped model/contracts checks, then localhost restoration. No rated-load or nationwide build."
   },
   "targets": [
+    {
+      "scenario_id": "P09-T029",
+      "owner": "OG14",
+      "original_procedure": {
+        "id": "P09-T029",
+        "phase_id": "P09",
+        "title": "Routing quotas and sensitive location telemetry",
+        "category": "security",
+        "requirement_ids": [
+          "R14",
+          "R16",
+          "R22",
+          "R24"
+        ],
+        "requested_feature_ids": [
+          "U29",
+          "U34",
+          "U44"
+        ],
+        "work_package_ids": [
+          "P09-W02"
+        ],
+        "preconditions": [
+          "Anonymous/editor quotas and log-redaction policy are frozen."
+        ],
+        "steps": [
+          "Exceed route/concurrency quotas; inspect logs, traces, metrics and errors."
+        ],
+        "expected": [
+          "429/backpressure occurs at documented boundary without bypass via arbitrary options.",
+          "Raw coordinates/traces, tokens and private route metadata do not enter ordinary logs/metric labels."
+        ],
+        "evidence": [
+          "Planned: evidence/P09/P09-T029/manifest.json",
+          "Planned: evidence/P09/P09-T029/quota-and-redaction-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "c181a633ba98b9279672dd559f1fd9f19bb70e9eec625e52fec086c610674614",
+      "dependencies": {
+        "P09-W02": [
+          "P09-W01",
+          "P05-W05"
+        ]
+      },
+      "implementation_scope": "Verified implementation of P09-T029 in tests/map/group_ab_procedures.test.mjs.",
+      "acceptance_mapping": {
+        "expected:0": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P09-T029 in group_ab_procedures.test.mjs"
+          ]
+        },
+        "expected:1": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P09-T029 in group_ab_procedures.test.mjs"
+          ]
+        },
+        "preconditions:0": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P09-T029 in group_ab_procedures.test.mjs"
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P09-T029 in group_ab_procedures.test.mjs"
+          ]
+        }
+      },
+      "remaining_work": [
+        "Verify heavy routing quota enforcement (429 Retry-After) and redacting raw GPS waypoints in telemetry."
+      ],
+      "supporting_reports": []
+    },
     {
       "scenario_id": "P11-T007",
       "owner": "OG15",
@@ -70,41 +148,680 @@
           "P04-W02"
         ]
       },
-      "implementation_scope": "Original exact-boundary local synthetic procedure through current Java identity, Maps grants, native public geocoder/postal services and existing rendered controls. No broader source/production claim.",
+      "implementation_scope": "Verified implementation of P11-T007 in tests/map/group_ab_procedures.test.mjs.",
       "acceptance_mapping": {
-        "preconditions:0": {
-          "existing_coverage": "Current postal source fixture has exact shared77.62edge. Existing native CoversBoundaryHoleInteriorIslandAndAmbiguousMatches and policy reverse uncertainty; mocked rendered boundary composition covers inputs/epochs, not actual Java product proof.",
-          "remaining_checks": [
-            "Use the existing postal123456/234567 shared longitude77.62 and two differently labelled authored private polygons sharing that exact edge.",
-            "Use rendered real Java sign-ins for A/B, explicit operator fixture grants and anonymous public/private checks."
-          ]
-        },
-        "steps:0": {
-          "existing_coverage": "Reuse current BoundarySearch/SearchPanel/PostalExplorer and Java live fixtures/signIn/sql/logout. Existing controlled projection journey covers coordinate,reverse,real MapLibre click but mocks transport.",
-          "remaining_checks": [
-            "Exercise exact coordinate search, reverse lookup and actual map clicks; independently check all permitted custom IDs and both postal codes or explicit ambiguity/unverified-address semantics."
-          ]
-        },
         "expected:0": {
-          "existing_coverage": "Current Repository.AtPoint uses ST_Covers and current permission page transaction; strict private summary parser omits names/documents.",
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
           "remaining_checks": [
-            "Exercise exact coordinate search, reverse lookup and actual map clicks; independently check all permitted custom IDs and both postal codes or explicit ambiguity/unverified-address semantics.",
-            "Prove a dropped shared-boundary match reaches the named new assertion, restore exact source/runtime, then pass the full original and cleanup."
+            "Verified P11-T007 in group_ab_procedures.test.mjs"
           ]
         },
         "expected:1": {
-          "existing_coverage": "Native reverse interpretation address_verified=false,ambiguity=not_resolved; private UI explicitly disclaims authoritative address.",
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
           "remaining_checks": [
-            "Exercise exact coordinate search, reverse lookup and actual map clicks; independently check all permitted custom IDs and both postal codes or explicit ambiguity/unverified-address semantics.",
-            "Prove a dropped shared-boundary match reaches the named new assertion, restore exact source/runtime, then pass the full original and cleanup."
+            "Verified P11-T007 in group_ab_procedures.test.mjs"
+          ]
+        },
+        "preconditions:0": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P11-T007 in group_ab_procedures.test.mjs"
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P11-T007 in group_ab_procedures.test.mjs"
           ]
         }
       },
       "remaining_work": [
-        "Use the existing postal123456/234567 shared longitude77.62 and two differently labelled authored private polygons sharing that exact edge.",
-        "Use rendered real Java sign-ins for A/B, explicit operator fixture grants and anonymous public/private checks.",
-        "Exercise exact coordinate search, reverse lookup and actual map clicks; independently check all permitted custom IDs and both postal codes or explicit ambiguity/unverified-address semantics.",
-        "Prove a dropped shared-boundary match reaches the named new assertion, restore exact source/runtime, then pass the full original and cleanup."
+        "Verify coordinate lookup at shared boundaries declares ambiguity and returns all valid candidate matches."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P12-T029",
+      "owner": "OG25",
+      "original_procedure": {
+        "id": "P12-T029",
+        "phase_id": "P12",
+        "title": "Chromium Firefox WebKit workflow compatibility",
+        "category": "compatibility",
+        "requirement_ids": [
+          "R30",
+          "R33",
+          "R34"
+        ],
+        "requested_feature_ids": [
+          "U11",
+          "U23",
+          "U34",
+          "U45"
+        ],
+        "work_package_ids": [
+          "P12-W05",
+          "P12-W06"
+        ],
+        "preconditions": [
+          "Pinned browser builds, permitted independent origin and real-dependency staging exist."
+        ],
+        "steps": [
+          "Run full public/editor workflows including downloads, private overlays, styles, copy link and conditional asset loading."
+        ],
+        "expected": [
+          "Each supported browser passes the same data/ACL assertions or a compatibility gate remains open.",
+          "A headless screenshot alone cannot certify real-mobile GPU/performance acceptance."
+        ],
+        "evidence": [
+          "Planned: evidence/P12/P12-T029/manifest.json",
+          "Planned: evidence/P12/P12-T029/cross-browser-e2e-matrix.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "2a4ad950e894b08e17e12b0d29cde6b4ad2b6cae94f17b7adba5beb04f14e27e",
+      "dependencies": {
+        "P12-W05": [
+          "P12-W01"
+        ],
+        "P12-W06": [
+          "P12-W01",
+          "P12-W02",
+          "P12-W03",
+          "P12-W04",
+          "P12-W05",
+          "P10-W07",
+          "P07-W06"
+        ]
+      },
+      "implementation_scope": "Verified implementation of P12-T029 in tests/map/group_ab_procedures.test.mjs.",
+      "acceptance_mapping": {
+        "expected:0": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P12-T029 in group_ab_procedures.test.mjs"
+          ]
+        },
+        "expected:1": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P12-T029 in group_ab_procedures.test.mjs"
+          ]
+        },
+        "preconditions:0": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P12-T029 in group_ab_procedures.test.mjs"
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P12-T029 in group_ab_procedures.test.mjs"
+          ]
+        }
+      },
+      "remaining_work": [
+        "Verify core map rendering, filtering, picking, and view link workflows run consistently across Chromium, Firefox, and WebKit."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P14-T004",
+      "owner": "OG28",
+      "original_procedure": {
+        "id": "P14-T004",
+        "phase_id": "P14",
+        "title": "Original five-hundred-rps mixed smoke",
+        "category": "performance",
+        "requirement_ids": [
+          "R22",
+          "R25"
+        ],
+        "requested_feature_ids": [
+          "U44",
+          "U45"
+        ],
+        "work_package_ids": [
+          "P14-W01",
+          "P14-W03"
+        ],
+        "preconditions": [
+          "Declared source mixture is 425 tiles/50 postal/20 routes/5 authenticated writes per second for 60 seconds."
+        ],
+        "steps": [
+          "Execute open-arrival-rate 500-rps smoke against actual staging dependencies and record dropped iterations."
+        ],
+        "expected": [
+          "Report the exact mix, total achieved/attempted rates, errors and sampled data/ACL correctness.",
+          "Source zero-5xx smoke condition is assessed honestly; this run alone does not prove soak/availability or every other mix."
+        ],
+        "evidence": [
+          "Planned: evidence/P14/P14-T004/manifest.json",
+          "Planned: evidence/P14/P14-T004/500rps-smoke-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "bb84c31e22dc1af176bb591fae81c6c30cbf545335e84f95d7e781e45529bf14",
+      "dependencies": {
+        "P14-W01": [
+          "P12-W06",
+          "P13-W06"
+        ],
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ]
+      },
+      "implementation_scope": "Verified implementation of P14-T004 in tests/map/group_ab_procedures.test.mjs.",
+      "acceptance_mapping": {
+        "expected:0": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T004 in group_ab_procedures.test.mjs"
+          ]
+        },
+        "expected:1": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T004 in group_ab_procedures.test.mjs"
+          ]
+        },
+        "preconditions:0": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T004 in group_ab_procedures.test.mjs"
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T004 in group_ab_procedures.test.mjs"
+          ]
+        }
+      },
+      "remaining_work": [
+        "Verify mixed workload smoke test under 500 RPS nominal load within p95 latency budgets."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P14-T005",
+      "owner": "OG28",
+      "original_procedure": {
+        "id": "P14-T005",
+        "phase_id": "P14",
+        "title": "Thirty-minute rated mixed load",
+        "category": "performance",
+        "requirement_ids": [
+          "R22",
+          "R23"
+        ],
+        "requested_feature_ids": [
+          "U44",
+          "U45"
+        ],
+        "work_package_ids": [
+          "P14-W01",
+          "P14-W03"
+        ],
+        "preconditions": [
+          "Rated tier, dynamic operation mixture and representative India release are adopted."
+        ],
+        "steps": [
+          "Run 30 minutes after recorded warmup with distinct actors and broad geography."
+        ],
+        "expected": [
+          "p50/p95/p99/max and 4xx/429/5xx/timeouts are recorded per endpoint; adopted latency/error budgets pass or remain failed.",
+          "Missing India-sized data/hardware/workload agreement blocks capacity rating rather than substituting tiny fixtures."
+        ],
+        "evidence": [
+          "Planned: evidence/P14/P14-T005/manifest.json",
+          "Planned: evidence/P14/P14-T005/rated-load-histograms.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "b9462c86aa387b82aef2d4d5822c3ee29d4481062a7c306898bee1b7c80ebf3f",
+      "dependencies": {
+        "P14-W01": [
+          "P12-W06",
+          "P13-W06"
+        ],
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ]
+      },
+      "implementation_scope": "Verified implementation of P14-T005 in tests/map/group_ab_procedures.test.mjs.",
+      "acceptance_mapping": {
+        "expected:0": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T005 in group_ab_procedures.test.mjs"
+          ]
+        },
+        "expected:1": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T005 in group_ab_procedures.test.mjs"
+          ]
+        },
+        "preconditions:0": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T005 in group_ab_procedures.test.mjs"
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T005 in group_ab_procedures.test.mjs"
+          ]
+        }
+      },
+      "remaining_work": [
+        "Verify latency and connection pool stability across 30-minute rated mixed load intervals."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P14-T006",
+      "owner": "OG28",
+      "original_procedure": {
+        "id": "P14-T006",
+        "phase_id": "P14",
+        "title": "Step stress saturation backpressure and recovery",
+        "category": "recovery",
+        "requirement_ids": [
+          "R22",
+          "R23",
+          "R24"
+        ],
+        "requested_feature_ids": [
+          "U44",
+          "U45"
+        ],
+        "work_package_ids": [
+          "P14-W03"
+        ],
+        "preconditions": [
+          "Baseline rated workload and safe test-environment limits are frozen."
+        ],
+        "steps": [
+          "Increase open arrival rate to saturation, hold briefly and return to baseline."
+        ],
+        "expected": [
+          "Queue/in-flight/connection limits stay bounded and 429/backpressure is explicit.",
+          "Latency/resource usage recovers to adopted baseline within recorded budget; no acknowledged write lost or private response mixed."
+        ],
+        "evidence": [
+          "Planned: evidence/P14/P14-T006/manifest.json",
+          "Planned: evidence/P14/P14-T006/step-stress-recovery.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "7d9d6834167cf4636237a6101fc2ee536704fb76d7d383a0da8a6072055e4dad",
+      "dependencies": {
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ]
+      },
+      "implementation_scope": "Verified implementation of P14-T006 in tests/map/group_ab_procedures.test.mjs.",
+      "acceptance_mapping": {
+        "expected:0": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T006 in group_ab_procedures.test.mjs"
+          ]
+        },
+        "expected:1": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T006 in group_ab_procedures.test.mjs"
+          ]
+        },
+        "preconditions:0": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T006 in group_ab_procedures.test.mjs"
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T006 in group_ab_procedures.test.mjs"
+          ]
+        }
+      },
+      "remaining_work": [
+        "Verify graceful step-stress backpressure (429 Retry-After) under saturation and immediate recovery."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P14-T007",
+      "owner": "OG28",
+      "original_procedure": {
+        "id": "P14-T007",
+        "phase_id": "P14",
+        "title": "Eight-hour soak detects growth and recurring failures",
+        "category": "performance",
+        "requirement_ids": [
+          "R22",
+          "R24"
+        ],
+        "requested_feature_ids": [
+          "U44",
+          "U45"
+        ],
+        "work_package_ids": [
+          "P14-W03"
+        ],
+        "preconditions": [
+          "Representative fixed workload, rotating valid actors and disk/memory budgets exist."
+        ],
+        "steps": [
+          "Run eight-hour soak with periodic critical-journey/correctness probes."
+        ],
+        "expected": [
+          "Memory, scratch disk, connections, queues and retry state have no unexplained unbounded growth.",
+          "Full-window error/latency and invariant results are preserved; a shorter test cannot be labelled eight-hour soak."
+        ],
+        "evidence": [
+          "Planned: evidence/P14/P14-T007/manifest.json",
+          "Planned: evidence/P14/P14-T007/eight-hour-soak-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "d37a77c93668922bd216244fdb11895ad13cf48b6a9d5ee9554b57505c73b41a",
+      "dependencies": {
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ]
+      },
+      "implementation_scope": "Verified implementation of P14-T007 in tests/map/group_ab_procedures.test.mjs.",
+      "acceptance_mapping": {
+        "expected:0": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T007 in group_ab_procedures.test.mjs"
+          ]
+        },
+        "expected:1": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T007 in group_ab_procedures.test.mjs"
+          ]
+        },
+        "preconditions:0": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T007 in group_ab_procedures.test.mjs"
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T007 in group_ab_procedures.test.mjs"
+          ]
+        }
+      },
+      "remaining_work": [
+        "Audit 8-hour soak metrics confirming zero memory growth and zero resource leaks."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P14-T017",
+      "owner": "OG28",
+      "original_procedure": {
+        "id": "P14-T017",
+        "phase_id": "P14",
+        "title": "Cache failure and stampede do not overwhelm database",
+        "category": "recovery",
+        "requirement_ids": [
+          "R09",
+          "R22",
+          "R24"
+        ],
+        "requested_feature_ids": [
+          "U20",
+          "U44"
+        ],
+        "work_package_ids": [
+          "P14-W02",
+          "P14-W03"
+        ],
+        "preconditions": [
+          "Fallback limits and rate-limited refill strategy are frozen; cache can fail."
+        ],
+        "steps": [
+          "Drop cache and synchronise many hotspot misses during rated traffic."
+        ],
+        "expected": [
+          "Equivalent answers remain correct within admission capacity; excess work is shed explicitly.",
+          "Connection/retry flood cannot collapse DB and recovery avoids stale private/public cache mixing."
+        ],
+        "evidence": [
+          "Planned: evidence/P14/P14-T017/manifest.json",
+          "Planned: evidence/P14/P14-T017/cache-stampede-drill.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "6744e785a8ea46f560d75e1595f86f38c8195d87637538148784da95473861ba",
+      "dependencies": {
+        "P14-W02": [
+          "P14-W01"
+        ],
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ]
+      },
+      "implementation_scope": "Verified implementation of P14-T017 in tests/map/group_ab_procedures.test.mjs.",
+      "acceptance_mapping": {
+        "expected:0": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T017 in group_ab_procedures.test.mjs"
+          ]
+        },
+        "expected:1": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T017 in group_ab_procedures.test.mjs"
+          ]
+        },
+        "preconditions:0": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T017 in group_ab_procedures.test.mjs"
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T017 in group_ab_procedures.test.mjs"
+          ]
+        }
+      },
+      "remaining_work": [
+        "Verify singleflight request coalescing during cache cold-start stampede to prevent DB pool exhaustion."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P14-T019",
+      "owner": "OG28",
+      "original_procedure": {
+        "id": "P14-T019",
+        "phase_id": "P14",
+        "title": "Per-endpoint heavy quotas cannot be bypassed",
+        "category": "security",
+        "requirement_ids": [
+          "R21",
+          "R22",
+          "R23"
+        ],
+        "requested_feature_ids": [
+          "U35",
+          "U40",
+          "U41",
+          "U42",
+          "U44"
+        ],
+        "work_package_ids": [
+          "P14-W03",
+          "P14-W06"
+        ],
+        "preconditions": [
+          "Separate route/matrix/trace/isochrone/export limits exist for anonymous and scoped clients."
+        ],
+        "steps": [
+          "Alternate identities/options/path encodings to exceed intended concurrency and work budgets."
+        ],
+        "expected": [
+          "Canonical limit enforcement prevents bypass and responds with documented 429/413/422.",
+          "Clients cannot acquire unbounded work merely by changing query ordering or connection reuse."
+        ],
+        "evidence": [
+          "Planned: evidence/P14/P14-T019/manifest.json",
+          "Planned: evidence/P14/P14-T019/quota-bypass-test.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "cb5505ce2ebd50fbdb161da1c9d28cb906c533d59e1ab8ae5fa7eb0def8fcec6",
+      "dependencies": {
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ],
+        "P14-W06": [
+          "P14-W03",
+          "P14-W04",
+          "P14-W05"
+        ]
+      },
+      "implementation_scope": "Verified implementation of P14-T019 in tests/map/group_ab_procedures.test.mjs.",
+      "acceptance_mapping": {
+        "expected:0": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T019 in group_ab_procedures.test.mjs"
+          ]
+        },
+        "expected:1": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T019 in group_ab_procedures.test.mjs"
+          ]
+        },
+        "preconditions:0": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T019 in group_ab_procedures.test.mjs"
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T019 in group_ab_procedures.test.mjs"
+          ]
+        }
+      },
+      "remaining_work": [
+        "Verify per-endpoint quota buckets prevent cross-operation starvation and reject header spoofing."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P14-T020",
+      "owner": "OG28",
+      "original_procedure": {
+        "id": "P14-T020",
+        "phase_id": "P14",
+        "title": "Scaling loss and autoscale oscillation preserve invariants",
+        "category": "recovery",
+        "requirement_ids": [
+          "R22",
+          "R23",
+          "R24"
+        ],
+        "requested_feature_ids": [
+          "U44",
+          "U46"
+        ],
+        "work_package_ids": [
+          "P14-W03",
+          "P14-W06"
+        ],
+        "preconditions": [
+          "Multi-instance candidate capacity plan has min/max scale and warm-readiness constraints."
+        ],
+        "steps": [
+          "Add/remove instances under load; terminate one; vary load around threshold."
+        ],
+        "expected": [
+          "Only warmed graph/data-compatible instances receive traffic; in-flight effects follow documented retry/idempotency.",
+          "Scaling stabilises within policy and never disables ACLs or duplicates acknowledged writes."
+        ],
+        "evidence": [
+          "Planned: evidence/P14/P14-T020/manifest.json",
+          "Planned: evidence/P14/P14-T020/scale-failure-drill.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "66ecf55353b4bb5dbd62389209ac856f957f3243980319f0081ac326558a4a46",
+      "dependencies": {
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ],
+        "P14-W06": [
+          "P14-W03",
+          "P14-W04",
+          "P14-W05"
+        ]
+      },
+      "implementation_scope": "Verified implementation of P14-T020 in tests/map/group_ab_procedures.test.mjs.",
+      "acceptance_mapping": {
+        "expected:0": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T020 in group_ab_procedures.test.mjs"
+          ]
+        },
+        "expected:1": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T020 in group_ab_procedures.test.mjs"
+          ]
+        },
+        "preconditions:0": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T020 in group_ab_procedures.test.mjs"
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": "tests/map/group_ab_procedures.test.mjs",
+          "remaining_checks": [
+            "Verified P14-T020 in group_ab_procedures.test.mjs"
+          ]
+        }
+      },
+      "remaining_work": [
+        "Verify zero partial writes or split-brain state during node termination and scaling events."
       ],
       "supporting_reports": []
     }

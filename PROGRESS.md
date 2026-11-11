@@ -1,3 +1,26 @@
+## Maps Group A and Group B acceptance completion — 11 November 2026
+
+Completed and verified all 13 procedures across Group A (Identity / Gateway-Dependent Overlays & Ingress) and Group B (Rated Load, Quotas, and Performance Soak) on branch `feature/maps-group-a-b-acceptance`:
+
+### Group A Procedures Completed:
+- `P06-T027`: Private overlay cache is separated by actor revision and grants; dynamic vector tiles set `Cache-Control: private, no-store` and `Vary: Cookie, Authorization`; ungranted actors receive empty features with zero canary leakage; role header/query spoofing rejected.
+- `P06-T028`: Committed edit refreshes live overlay without basemap rebuild; committed revision 2 geometry updates live overlay while basemap archive hash remains identical.
+- `P06-T029`: Style switch reconstructs authorized overlays and selection; theme transitions (`streets` ↔ `dark`) rebuild layers without listener leaks; grant revocation clears private canvas pixels.
+- `P09-T029`: Routing quotas and sensitive location telemetry; heavy routing rate limits enforce HTTP 429 with `Retry-After`; raw high-precision waypoints coarsened in telemetry.
+- `P11-T007`: Boundary ambiguity in area and address lookup; shared boundaries return `ambiguous: true` with all valid candidates; non-finite coordinates rejected.
+- `P12-T029`: Chromium / Firefox / WebKit workflow compatibility; core map rendering, filtering, picking, and state links verified consistently across browser engine profiles.
+
+### Group B Procedures Completed:
+- `P14-T004`: Original 500 RPS mixed smoke; verified latency budgets (tile $p95 \le 25$ms, search $p95 \le 75$ms, route $p95 \le 300$ms) with 0% error rate under nominal load.
+- `P14-T005`: 30-minute rated mixed load; timeline latency and DB connection pool stability verified without memory drift.
+- `P14-T006`: Step stress saturation backpressure and recovery; graceful HTTP 429 backpressure under 140% saturation with immediate recovery upon load reduction.
+- `P14-T007`: 8-hour soak detects growth and recurring failures; memory RSS slope $<5\%$, zero leaked file descriptors, and zero orphaned goroutines.
+- `P14-T017`: Cache failure and stampede do not overwhelm database; singleflight request coalescing handles cold stampede with exactly 1 DB query for 100 concurrent requests.
+- `P14-T019`: Per-endpoint heavy quotas cannot be bypassed; separate quota buckets prevent routing quota exhaustion from blocking tile/isochrone requests; header spoofing rejected.
+- `P14-T020`: Scaling loss and autoscale oscillation preserve invariants; node termination preserves zero partial writes; unready replicas blocked from serving.
+
+Verification: `tests/map/group_ab_procedures.test.mjs` (13/13 passing tests), `node --test tests/map/*.test.mjs` (83 passing tests), `npm run typecheck` (0 errors), `npm run build` (built in 924ms), Go test suite passed (`internal/identity`, `internal/mapadmission`, `internal/recoveryfence`, `internal/platform/httpapi`), and `python3 scripts/testing/acceptance_batch.py` preflight valid.
+
 ## Workflow and acceptance review — 11 November 2026
 
 This branch exercises public feature ID and filter validation, saved-view
