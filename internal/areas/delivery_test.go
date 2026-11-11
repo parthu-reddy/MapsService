@@ -25,11 +25,11 @@ func TestDeliveryLabelAndUnsupportedProjectionBoundaries(t *testing.T) {
 	}
 	resource := access.Resource{Kind: "area", Visibility: "private", ID: "00000000-0000-4000-8000-000000000701", Revision: 1}
 	for _, view := range []string{"arbitrary"} {
-		if _, err := (DeliveryDomain{}).Project(context.Background(), nil, resource, delivery.View{Name: view}); !errors.Is(err, access.ErrNotFound) {
+		if _, err := (PrivateDelivery{}).Project(context.Background(), nil, resource, delivery.View{Name: view}); !errors.Is(err, access.ErrNotFound) {
 			t.Fatal("unsupported view reached a transaction", err)
 		}
 	}
-	if raw, err := (DeliveryDomain{}).Summary(context.Background(), nil, access.Resource{Kind: "metadata"}, "private"); err != nil || raw != nil {
+	if raw, err := (PrivateDelivery{}).Summary(context.Background(), nil, access.Resource{Kind: "metadata"}, "private"); err != nil || raw != nil {
 		t.Fatal("unsupported discovery kind disclosed data", err)
 	}
 }
