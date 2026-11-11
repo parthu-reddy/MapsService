@@ -176,7 +176,7 @@ func runSelectionHTTP(t *testing.T, ctx context.Context, admin *pgx.Conn, pool *
 				w.Header().Set("Cache-Control", "private, no-store")
 				w.Header().Set("Content-Type", "application/json")
 				w.Header().Set("X-Content-Type-Options", "nosniff")
-				_ = json.NewEncoder(w).Encode(map[string]any{"available": true, "authenticated": true, "mfa": true, "subject": a.subject, "csrf": "owned-road-fixture-csrf", "expires_at": a.expires.Format(time.RFC3339Nano)})
+				_ = json.NewEncoder(w).Encode(map[string]any{"available": true, "authenticated": true, "mfa": true, "subject": a.subject, "csrf": strings.Repeat("a", 43), "expires_at": a.expires.Format(time.RFC3339Nano)})
 			} else if strings.HasPrefix(r.URL.Path, "/api/v1/road-metadata/") {
 				metadataHandler.ServeHTTP(w, r)
 			} else if strings.HasPrefix(r.URL.Path, "/api/v1/inspection/") {

@@ -11,7 +11,28 @@ type Request struct {
 }
 
 func Handler() http.Handler {
+	return HandlerWithDirections(DirectionsCandidateHandler(nil, nil, nil))
+}
+
+// HandlerWithAnalyses exposes only the bounded public analysis contracts. The
+// native worker protocol is never mounted on this application listener.
+func HandlerWithAnalyses(directions, analyses http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/api/v1/routes/analyses/capabilities", "/api/v1/routes/matrix", "/api/v1/routes/isochrones", "/api/v1/routes/match", "/api/v1/routes/optimise", "/api/v1/routes/elevation":
+			analyses.ServeHTTP(w, r)
+		default:
+			directions.ServeHTTP(w, r)
+		}
+	})
+}
+
+// HandlerWithDirections installs the operator-validated directions adapter and
+// retains the separate legacy calculate contract.
+func HandlerWithDirections(directions http.Handler) http.Handler {
 	mux := http.NewServeMux()
+	mux.Handle("/api/v1/routes/capabilities", directions)
+	mux.Handle("/api/v1/routes/directions", directions)
 	mux.HandleFunc("/api/v1/routes/calculate", func(w http.ResponseWriter, r *http.Request) {
 		httpapi.Observe(r, httpapi.CalculateRoute)
 		if !httpapi.Method(w, r, "POST") || httpapi.RejectQuery(w, r) {

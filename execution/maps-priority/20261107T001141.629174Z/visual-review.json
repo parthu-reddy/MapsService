@@ -1,0 +1,12 @@
+{
+  "status": "reviewed",
+  "artifact": "restored-map-pixels.png",
+  "observed": [
+    "Dark map ready status",
+    "Selected postal boundary in blue and neighbouring boundary in green",
+    "Synthetic place labels and POI symbols remain visible",
+    "No pink private-area geometry after grant revocation",
+    "One visible map canvas and normal controls"
+  ],
+  "scope": "Final synthetic map crop only; not physical-device or national/source acceptance"
+}

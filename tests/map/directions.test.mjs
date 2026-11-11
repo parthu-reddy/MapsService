@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
-registerHooks({resolve(specifier,context,nextResolve){return nextResolve(['./model','./release'].includes(specifier)&&context.parentURL?.endsWith('/directions.ts')?specifier+'.ts':specifier,context);}});
+registerHooks({resolve(specifier,context,nextResolve){return nextResolve(specifier==='../areas/response'&&context.parentURL?.endsWith('/analyses.ts')?specifier+'.ts':['./model','./release'].includes(specifier)&&context.parentURL?.endsWith('/directions.ts')?specifier+'.ts':specifier,context);}});
 const {checkDirections,checkRouteCapabilities,routeRequest,directionRequest}=await import('../../apps/web/src/map/directions.ts');
 const {ReleaseClient}=await import('../../apps/web/src/map/release.ts');
 const hash=c=>'sha256:'+c.repeat(64);
@@ -94,4 +94,35 @@ test('release failures have readable routing recovery without changing the pin o
   const abort=new AbortController();globalThis.fetch=async()=>{abort.abort();throw new DOMException('Request cancelled','AbortError');};
   await assert.rejects(directionRequest('directions',abort.signal,q,client),{name:'AbortError'});
  }finally{globalThis.fetch=original;}
+});
+
+const {analysisCapabilities,analysisInput,analysisResult,analysisBudgets}=await import('../../apps/web/src/map/analyses.ts');
+const acaps={...caps,transit:false,fleet_optimisation:false,features:Object.fromEntries(Object.entries(analysisBudgets).map(([name,ms])=>[name,{available:true,reason:'SYNTHETIC_ONLY',deadline_ms:ms-(name==='elevation'?1000:2000),max_concurrent_requests:1,max_queued_requests:0}])),elevation_dem:{synthetic:true,source:'owned-grid',date:'2026-11-07',resolution_m:450,vertical_datum:'synthetic',dem_release:hash('7')}};
+const opts={metric:'time_s',cutoffs:'60,120',policy:'fixed_start_fixed_end',spacing:'500',unit:'m'};
+const selected={set:result(),alternative:0,request:q};
+function envelope(data){return {id:hash('8'),graph_release:q.graph_release,profile_release:hash('6'),profile_gate:q.profile_gate,coverage_snapshot:q.coverage_snapshot,scope:'inactive_owned_synthetic_analysis',data};}
+test('analysis UI keeps current route pins bounded options and unavailable capabilities explicit',()=>{
+ assert.equal(analysisCapabilities(acaps).features.matrix.available,true);
+ for(const bad of [{...acaps,production_admitted:true},{...acaps,features:{...acaps.features,matrix:{...acaps.features.matrix,deadline_ms:3000}}},{...acaps,elevation_dem:{...acaps.elevation_dem,synthetic:false}}])assert.throws(()=>analysisCapabilities(bad));
+ for(const kind of Object.keys(analysisBudgets))assert.equal(analysisInput(kind,selected,acaps,opts).graph_release,q.graph_release);
+ assert.throws(()=>analysisInput('matrix',selected,{...acaps,graph_release:hash('9')},opts));
+ assert.throws(()=>analysisInput('matrix',null,acaps,opts));
+ for(const cutoffs of ['0','120,60','60,','1,2,3,4,5','3601'])assert.throws(()=>analysisInput('isochrones',selected,acaps,{...opts,cutoffs}));
+ for(const spacing of ['','449','10001','Infinity'])assert.throws(()=>analysisInput('elevation',selected,acaps,{...opts,spacing}));
+ const truck={...selected,request:{...q,profile:'truck',vehicle:{height_m:3,width_m:2.5,length_m:8,weight_kg:10000},exclude_ferries:true}};
+ assert.deepEqual(analysisInput('matrix',truck,acaps,opts).vehicle,truck.request.vehicle);assert.equal(analysisInput('matrix',truck,acaps,opts).exclude_ferries,true);
+ assert.equal(analysisInput('match',selected,acaps,opts).trace.length,2);
+});
+test('analysis UI retains directed matrix indices and unknown costs instead of inventing zero',()=>{
+ const input=analysisInput('matrix',selected,acaps,opts);
+ const cells=[[{source_index:0,target_index:0,status:'IDENTITY_NO_TRAVEL',distance_m:0,duration_s:0},{source_index:0,target_index:1,status:'OK',distance_m:110,duration_s:12}],[{source_index:1,target_index:0,status:'UNREACHABLE',distance_m:null,duration_s:null},{source_index:1,target_index:1,status:'IDENTITY_NO_TRAVEL',distance_m:0,duration_s:0}]];
+ const value=envelope({sources:input.sources,targets:input.targets,cells});
+ assert.equal(analysisResult('matrix',value,input).matrix[1][0].duration_s,null);
+ for(const mutate of [v=>v.data.cells[1][0].duration_s=0,v=>v.data.cells[0][1].source_index=1,v=>v.graph_release=hash('9'),v=>v.data.cells.pop()]){const bad=structuredClone(value);mutate(bad);assert.throws(()=>analysisResult('matrix',bad,input));}
+});
+test('analysis UI preserves elevation no-data units and rejects stale or mismatched responses',()=>{
+ const input=analysisInput('elevation',selected,acaps,opts);
+ const value=envelope({graph_release:q.graph_release,dem:acaps.elevation_dem,elevation_unit:'m',interpolation:'none',length_m:110,samples:[{position:[77,12],chainage_m:0,elevation:100,status:'sampled_nearest'},{position:[77.001,12],chainage_m:110,elevation:null,status:'no_data'}]});
+ assert.equal(analysisResult('elevation',value,input).samples[1].elevation,null);
+ for(const mutate of [v=>v.data.samples[1].elevation=0,v=>v.data.elevation_unit='ft',v=>v.data.dem.dem_release=hash('9'),v=>v.data.samples[1].chainage_m=0]){const bad=structuredClone(value);mutate(bad);assert.throws(()=>analysisResult('elevation',bad,input));}
 });

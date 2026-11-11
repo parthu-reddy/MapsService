@@ -64,6 +64,82 @@ func fixture(t *testing.T) string {
 	return root
 }
 
+// Keep the real current planning inventory/checklist bytes, but supply its small
+// historical receipt dependency in an isolated root. Production Load still
+// refuses a missing receipt; CI never writes fixture projections into evidence/.
+func repositoryFixture(t *testing.T) string {
+	t.Helper()
+	repository, err := filepath.Abs("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := t.TempDir()
+	copyFile := func(name string) {
+		t.Helper()
+		if !filepath.IsLocal(name) {
+			t.Fatal("nonlocal fixture input")
+		}
+		data, err := os.ReadFile(filepath.Join(repository, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		destination := filepath.Join(root, name)
+		if err = os.MkdirAll(filepath.Dir(destination), 0700); err != nil {
+			t.Fatal(err)
+		}
+		if err = os.WriteFile(destination, data, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, name := range []string{"docs/implementation-plan/PLAN-TRACKER.json", "execution/STATE.json", "execution/CHECKPOINT.json", "docs/implementation-plan/SCENARIO-COVERAGE.json", "docs/implementation-plan/SCENARIOS-FOUNDATION.json", "docs/implementation-plan/SCENARIOS-DOMAINS.json", "docs/implementation-plan/SCENARIOS-CROSSCUTTING.json", engineeringReviewFile, sourceDeviceFile} {
+		copyFile(name)
+	}
+	var tracker struct {
+		Units []struct {
+			Directory string `json:"directory"`
+		} `json:"implementation_units"`
+	}
+	data, err := os.ReadFile(filepath.Join(root, "docs/implementation-plan/PLAN-TRACKER.json"))
+	if err != nil || json.Unmarshal(data, &tracker) != nil {
+		t.Fatal("current planning inventory")
+	}
+	for _, unit := range tracker.Units {
+		copyFile(unit.Directory + "/checklist.md")
+	}
+	var checkpoint struct {
+		Review struct {
+			Proof string `json:"final_evidence"`
+		} `json:"ready_35_engineering"`
+	}
+	data, err = os.ReadFile(filepath.Join(root, "execution/CHECKPOINT.json"))
+	if err != nil || json.Unmarshal(data, &checkpoint) != nil || !filepath.IsLocal(checkpoint.Review.Proof) {
+		t.Fatal("current review reference")
+	}
+	var provenance struct {
+		Files map[string]string `json:"files"`
+	}
+	data, err = os.ReadFile("testdata/provenance.json")
+	if err != nil || json.Unmarshal(data, &provenance) != nil {
+		t.Fatal("historical fixture provenance")
+	}
+	data, err = os.ReadFile("testdata/ready35-report.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	hash := sha256.Sum256(data)
+	if hex.EncodeToString(hash[:]) != provenance.Files["ready35-report.json"] {
+		t.Fatal("historical fixture changed")
+	}
+	destination := filepath.Join(root, checkpoint.Review.Proof)
+	if err = os.MkdirAll(filepath.Dir(destination), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(destination, data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	return root
+}
+
 func TestScopedReadinessNeverPromotesOriginalAcceptance(t *testing.T) {
 	root := fixture(t)
 	before, _ := os.ReadFile(filepath.Join(root, "execution/STATE.json"))
@@ -103,10 +179,7 @@ func TestScopedReadinessNeverPromotesOriginalAcceptance(t *testing.T) {
 }
 
 func TestEveryOriginalItemAppearsAndSourceBytesAreFingerprinted(t *testing.T) {
-	root, err := filepath.Abs("../..")
-	if err != nil {
-		t.Fatal(err)
-	}
+	root := repositoryFixture(t)
 	s, err := Load(root)
 	if err != nil {
 		t.Fatal(err)

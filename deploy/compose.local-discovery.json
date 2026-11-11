@@ -1,0 +1,32 @@
+{
+  "services": {
+    "spatial": {
+      "image": "${MAPS_LOCAL_DISCOVERY_IMAGE:?local discovery image required}",
+      "entrypoint": ["/bin/bash", "/local-discovery.sh"],
+      "user": "0:0",
+      "read_only": false,
+      "cap_add": ["CHOWN", "FOWNER", "DAC_OVERRIDE", "SETUID", "SETGID", "KILL"],
+      "mem_limit": "2g",
+      "memswap_limit": "2g",
+      "cpus": 1,
+      "pids_limit": 256,
+      "shm_size": "128m",
+      "environment": {
+        "MAPS_LOCAL_DISCOVERY": "owned-local",
+        "MAPS_SEARCH_FIXTURE": "owned-disposable",
+        "MAPS_DISCOVERY_FIXTURE": "owned-disposable"
+      },
+      "volumes": [
+        "${MAPS_LOCAL_DISCOVERY_ROOT:?sealed local index required}:/candidate:ro",
+        "discovery_inputs:/run/maps/routing:ro"
+      ],
+      "healthcheck": {"start_period": "90s"}
+    }
+  },
+  "volumes": {
+    "discovery_inputs": {
+      "external": true,
+      "name": "${MAPS_LOCAL_DISCOVERY_INPUTS:?scoped discovery reader required}"
+    }
+  }
+}

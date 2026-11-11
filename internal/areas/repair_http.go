@@ -90,17 +90,11 @@ func RepairHandler(repo Repository, resolve func(*http.Request) access.Identity)
 				return
 			}
 		}
-		tag := r.Header.Get("If-Repair-Match")
-		if tag == "" {
-			fail(issue(428, "REPAIR_PREVIEW_REQUIRED"))
+		preview, err := parseRepairMatch(r.Header.Get("If-Repair-Match"))
+		if err != nil {
+			fail(err)
 			return
 		}
-		prefix := `"area-repair:`
-		if !strings.HasPrefix(tag, prefix) || !strings.HasSuffix(tag, `"`) || !repairHashPattern.MatchString(strings.TrimSuffix(strings.TrimPrefix(tag, prefix), `"`)) {
-			fail(issue(400, "MALFORMED_REQUEST"))
-			return
-		}
-		preview := strings.TrimSuffix(strings.TrimPrefix(tag, prefix), `"`)
 		expected := int64(0)
 		if id != "" {
 			var err error
@@ -143,4 +137,16 @@ func RepairHandler(repo Repository, resolve func(*http.Request) access.Identity)
 		}
 		httpapi.JSON(w, 200, receipt)
 	})
+}
+
+func parseRepairMatch(tag string) (string, error) {
+	if tag == "" {
+		return "", issue(428, "REPAIR_PREVIEW_REQUIRED")
+	}
+	const prefix = `"area-repair:`
+	preview := strings.TrimSuffix(strings.TrimPrefix(tag, prefix), `"`)
+	if !strings.HasPrefix(tag, prefix) || !strings.HasSuffix(tag, `"`) || !repairHashPattern.MatchString(preview) {
+		return "", issue(400, "MALFORMED_REQUEST")
+	}
+	return preview, nil
 }

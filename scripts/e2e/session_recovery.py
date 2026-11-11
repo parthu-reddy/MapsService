@@ -42,7 +42,7 @@ def main():
         report['browser_package_version']=declared;report['browser_revisions']=json.loads((pkg/'node_modules/playwright-core/browsers.json').read_text())
         call('toolchain-go',[go,'version']);call('toolchain-node',['node','--version']);call('toolchain-npm',['npm','--version'])
         call('build-fixture',[go,'test','-c','-tags','integration','-o',runtime/'session-fixture','./internal/identity'])
-        call('web-build',['npm','exec','--','vite','build','--config',pkg/'session-vite.config.ts','--outDir',runtime/'web'],cwd=ROOT/'apps/web',extra={'MAPS_PUBLIC_BASE':args.base})
+        call('web-build',['npm','exec','--','vite','build','--config',pkg/'session-vite.config.ts','--outDir',runtime/'web'],cwd=ROOT/'apps/web',extra={'MAPS_PUBLIC_BASE':args.base,'VITE_MAPS_AUTH_MODE':'oidc-fixture'})
         call('fixture-cert',['openssl','req','-x509','-newkey','rsa:2048','-nodes','-keyout',runtime/'tls.key','-out',runtime/'tls.pem','-days','1','-subj','/CN=127.0.0.1','-addext','subjectAltName=IP:127.0.0.1'])
         image=json.loads((ROOT/'config/identity/toolchain.json').read_text())['keycloak_arm64'];report['provider_image']=image
         started=True;call('start-provider',['docker','run','--detach','--name',name,'--label','mapsservice.p05.run='+rid,'--platform','linux/arm64','--pull','never','--memory','768m','--memory-swap','768m','--cpus','2','--pids-limit','256','--cap-drop','ALL','--security-opt','no-new-privileges:true','--env-file',runtime/'keycloak.env','--publish',f'127.0.0.1:{ip}:8080','--mount','type=bind,src='+str(runtime/'import')+',dst=/opt/keycloak/data/import,readonly',image,'start-dev','--import-realm','--hostname',f'http://127.0.0.1:{ip}','--http-access-log-enabled=false'],timeout=30)

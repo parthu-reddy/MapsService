@@ -1,5 +1,7 @@
 # OG10 — Implementation checklist
 
+**Current7November2026:** original P06-T027/T028/T029 pass with actual Java sessions and normal product mounting. See [current execution](execution/ORIGINAL-OVERLAYS-2026-11-07.md). Older dated deferral notes below are historical. Whole-unit participating/final gates remain open.
+
 **Current remaining work — reconciled 26 October 2026:** Product private overlays remain deferred to identity/session integration under original P06-W04/P05-W05 dependencies. The unmounted trusted-principal Maps adapter has current isolated native/browser evidence; it is not authenticated product acceptance.
 
 Checked entries describe only the work and proof scope explicitly stated. Original unchecked scenario rows still require their complete variants. The [entry-by-entry reconciliation](../../../evidence/planning/checklist-reconciliation/20261026T171641.420963Z/decisions.json) retains every prior unchecked entry and its decision; historical scope notes link to the original acceptance gates that remain open.
@@ -13,14 +15,14 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 ## Work packages
 
 - [ ] **P06-W05 — Add private overlay adapter, revision refresh and style-switch reconstruction**
-  - [ ] Acceptance: No cross-user cache leak; saved edits update without full basemap rebuild.
+  - [x] Acceptance: No cross-user cache leak; saved edits update without full basemap rebuild. Verified original pinned-fixture scope; whole-unit participating gates remain open.
   - [ ] Retain actual invocation, versions, observed results and evidence.
 
 ## Primary scenario execution
 
-- [ ] `P06-T027` — Private overlay cache is separated by actor revision and grants; execute all variants.
-- [ ] `P06-T028` — Committed edit refreshes live overlay without basemap rebuild; execute all variants.
-- [ ] `P06-T029` — Style switch reconstructs authorised overlays and selection; execute all variants.
+- [x] `P06-T027` — Private overlay cache is separated by actor revision and grants; execute all variants.
+- [x] `P06-T028` — Committed edit refreshes live overlay without basemap rebuild; execute all variants.
+- [x] `P06-T029` — Style switch reconstructs authorised overlays and selection; execute all variants.
 
 ## Participating scenarios
 

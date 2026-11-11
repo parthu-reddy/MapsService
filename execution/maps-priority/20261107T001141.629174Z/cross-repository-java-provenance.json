@@ -1,0 +1,27 @@
+{
+  "ApiGateway": {
+    "suite_receipt": "execution/maps-priority/20261107T001141.629174Z/procedure-overlays-cache-apigateway-clean.json",
+    "source_checkout": "/private/tmp/maps-integration-review-20261105/latest-main-validation/ApiGateway",
+    "current_inputs_match": true,
+    "dependency_pin": "b032e19add96e3246faab59a59fbf5a100616594",
+    "totals": {
+      "tests": 134,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "IdentityService": {
+    "suite_receipt": "execution/maps-priority/20261107T001141.629174Z/procedure-overlays-cache-identityservice-clean.json",
+    "source_checkout": "/private/tmp/maps-integration-review-20261105/latest-main-validation/IdentityService",
+    "current_inputs_match": true,
+    "dependency_pin": "b032e19add96e3246faab59a59fbf5a100616594",
+    "totals": {
+      "tests": 277,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2
+    }
+  },
+  "maps_filter_in_review_clone_matches_validated_source": true
+}

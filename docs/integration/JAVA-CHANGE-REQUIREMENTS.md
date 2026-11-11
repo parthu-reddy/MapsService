@@ -36,6 +36,45 @@ The revision-5 packet controls the current design and interpretation of
 superseded proposals. Exact pre-rewrite bytes are retained in the
 [revision baseline](../../evidence/integration/java-plan-rewrite/20261104T041657.273387Z/before/docs/integration/JAVA-CHANGE-REQUIREMENTS.md.snapshot).
 
+## Local integration checkpoint — 7 November 2026
+
+The owner authorised isolated review clones for the Maps/Java integration.
+The local Docker stack now exercises the actual Java session, dedicated Maps
+Gateway, Go guard and domain transactions. Older 3-November entries below remain
+historical; their statement that no combined local sign-in has run is superseded
+for this verified synthetic scope. See [runtime entry](java-identity-runtime/README.md)
+and the cross-repository NewServerAndLocalStack packet decisions T45–T60.
+
+Current local proof covers private areas/resources/overlay, exact native route
+save and notes, archive/restore, road-section notes, calculated/saved native road
+metadata bindings, public synthetic postal exploration and current-approved
+rendered saved-area relations, public discovery/reverse/POIs/canonical detail,
+private content search, current-person export execution and synthetic terrain.
+Bounded routing analyses now pass real local TLS and the existing native
+inventory; the current rendered proof is linked in the packet. Named defect
+runs and restored unit/native/browser checks retain their exact scopes. This
+does not complete original acceptance, production source admission or a
+deployed-server check.
+
+The remaining Java authority gap is specific: current Maps LOGIN validation
+returns ordinary OTP with mfa=false. Privileged Maps publication must retain its
+MFA/Maps-authority requirements. Generic machine execution must obtain a supported
+service authority and fresh decision for the originating user/session at execution.
+The existing stored identity expiry alone is insufficient for delegated execution.
+Person-driven export jobs now require a fresh current Java decision on explicit
+execute, poll and download requests; this supplies no machine authority. No Food Delivery role,
+admin-purpose OTP or Maps-local bearer issuer substitutes for those contracts.
+Keep these routes closed until that work is implemented and verified.
+
+Shared three-session slots remain intentional. Maps sign-in must require explicit
+selection before replacing any session, including the same device. Local JVM/Redis
+and regression proof for that rule is retained. Food Delivery source and shared
+library scope must stay protected by both full Java suites after Java changes.
+Current clean results: Gateway133, Identity277 with two opt-in skips and all11
+generated contract cases; CommonLibrary b032e19. No current-server change, commit,
+push, merge or deployment is authorised by this checkpoint.
+
+
 ## Boundary and renderer return checkpoint — 3 November 2026
 
 The two further Maps targets are complete: one shared product BoundarySearch

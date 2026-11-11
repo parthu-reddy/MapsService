@@ -10,9 +10,11 @@ import (
 	"errors"
 	"math"
 	"regexp"
+	"slices"
 	"strconv"
 	"time"
 
+	"mapsservice.local/maps/internal/roads"
 	"mapsservice.local/maps/internal/routinggraph"
 )
 
@@ -39,13 +41,19 @@ type Context struct {
 	Coverage       string `json:"coverage_snapshot"`
 	CoverageSource string `json:"coverage_source_release_id"`
 }
+type roadBindingDocument struct {
+	CatalogSHA256 string       `json:"catalog_sha256"`
+	Spans         []roads.Span `json:"spans"`
+}
+
 type pathDocument struct {
-	Schema    int                         `json:"schema_version"`
-	Engine    string                      `json:"engine_image"`
-	Context   Context                     `json:"selection"`
-	Options   routinggraph.ProfileOptions `json:"options"`
-	Direction routinggraph.Direction      `json:"direction"`
-	Snapped   [][2]float64                `json:"snapped_locations"`
+	Schema      int                         `json:"schema_version"`
+	Engine      string                      `json:"engine_image"`
+	Context     Context                     `json:"selection"`
+	Options     routinggraph.ProfileOptions `json:"options"`
+	Direction   routinggraph.Direction      `json:"direction"`
+	Snapped     [][2]float64                `json:"snapped_locations"`
+	RoadBinding *roadBindingDocument        `json:"road_binding,omitempty"`
 }
 type Path struct {
 	raw []byte
@@ -144,7 +152,7 @@ func Select(d routinggraph.Direction, o routinggraph.ProfileOptions, c Context) 
 	if !metric(d.Distance) || !metric(d.Duration) || math.Abs(distance-d.Distance) > float64(len(d.Legs)+1) || math.Abs(duration-d.Duration) > .01*float64(len(d.Legs)+1) {
 		return Path{}, ErrInput
 	}
-	doc := pathDocument{1, routinggraph.EngineImage, c, o, d, snapped}
+	doc := pathDocument{Schema: 1, Engine: routinggraph.EngineImage, Context: c, Options: o, Direction: d, Snapped: snapped}
 	raw, e := json.Marshal(doc)
 	if e != nil {
 		return Path{}, ErrInput
@@ -167,10 +175,77 @@ func restore(raw []byte) (Path, error) {
 		return Path{}, ErrInput
 	}
 	p, e := Select(d.Direction, d.Options, d.Context)
+	if e != nil {
+		return Path{}, ErrInput
+	}
+	if d.RoadBinding != nil {
+		p, e = p.withRoadBinding(d.RoadBinding)
+	}
 	if e != nil || !bytes.Equal(p.raw, raw) {
 		return Path{}, ErrInput
 	}
 	return p, nil
+}
+
+// WithRoadBinding retains the output of the worker's verified native trace.
+// Only the trusted publisher calls it. A browser selection contains no binding.
+func (p Path) WithRoadBinding(binding roads.Path) (Path, error) {
+	d := p.doc.Direction
+	if binding.ID != d.ID || binding.Graph != d.GraphRelease || binding.Profile != d.ProfileRelease || binding.Revision != roadBindingRevision(d) {
+		return Path{}, ErrInput
+	}
+	return p.withRoadBinding(&roadBindingDocument{CatalogSHA256: binding.CatalogSHA256, Spans: binding.Spans})
+}
+
+func roadBindingRevision(direction routinggraph.Direction) string {
+	return "sha256:" + digest([]byte(direction.ComputedAt))
+}
+
+func (p Path) withRoadBinding(binding *roadBindingDocument) (Path, error) {
+	if !roadCatalogDigest.MatchString(binding.CatalogSHA256) || len(binding.Spans) == 0 || len(binding.Spans) > roads.MaxSpans {
+		return Path{}, ErrInput
+	}
+	next := 0
+	for _, leg := range p.doc.Direction.EdgeWalks {
+		for _, edge := range leg {
+			if next >= len(binding.Spans) {
+				return Path{}, ErrInput
+			}
+			span := binding.Spans[next]
+			if span.EdgeID != edge.ID || span.From < 0 || span.From > roads.FractionScale ||
+				span.To < 0 || span.To > roads.FractionScale || span.From == span.To ||
+				(span.From < span.To) != edge.Forward {
+				return Path{}, ErrInput
+			}
+			next++
+		}
+	}
+	if next != len(binding.Spans) {
+		return Path{}, ErrInput
+	}
+	p.doc.RoadBinding = &roadBindingDocument{CatalogSHA256: binding.CatalogSHA256, Spans: slices.Clone(binding.Spans)}
+	raw, err := json.Marshal(p.doc)
+	if err != nil || len(raw) > MaxPathBytes {
+		return Path{}, ErrComplex
+	}
+	p.raw = raw
+	return p, nil
+}
+
+var roadCatalogDigest = regexp.MustCompile(`^[a-f0-9]{64}$`)
+
+// RoadBinding is independently copied and still requires the exact configured
+// catalogue and current metadata publication checks before projection.
+func (p Path) RoadBinding() (roads.Path, bool) {
+	binding := p.doc.RoadBinding
+	if binding == nil {
+		return roads.Path{}, false
+	}
+	d := p.doc.Direction
+	return roads.Path{
+		ID: d.ID, Revision: roadBindingRevision(d), Graph: d.GraphRelease, Profile: d.ProfileRelease,
+		CatalogSHA256: binding.CatalogSHA256, Spans: slices.Clone(binding.Spans),
+	}, true
 }
 
 // Position is on an exact segment of a saved leg's polyline, in integer ppm.

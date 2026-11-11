@@ -9,7 +9,7 @@ import (
 )
 
 func TestDirectionsCandidateUnavailableAndStrictAdmission(t *testing.T) {
-	h := DirectionsCandidateHandler(nil, nil, nil)
+	h := Handler()
 	hash := "sha256:" + strings.Repeat("a", 64)
 	base := `{"locations":[{"lon":77,"lat":12},{"lon":77.1,"lat":12}],"profile":"car","graph_release":"` + hash + `","coverage_snapshot":"` + hash + `","profile_gate":"` + hash + `"}`
 	for _, c := range []struct {

@@ -1,122 +1,115 @@
 {
   "schema_version": 1,
-  "batch_id": "20261104T021906.680631Z-p15-t002",
-  "status": "unfinished",
-  "ledger_path": "evidence/acceptance/session/20261027T205003.194144Z/ledger.json",
+  "batch_id": "20261107T122753.264618Z-maps-boundary-ambiguity",
+  "status": "completed",
+  "ledger_path": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/CURRENT-LEDGER.json",
   "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
   "baseline_ledger": {
-    "path": "evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/baseline-ledger.json.snapshot",
-    "sha256": "9e303afbadc0fe9584a9744e74362a34aa510d746297b8b7817e2e178f93579d"
+    "path": "execution/maps-priority/20261107T122753.264618Z/BASELINE-LEDGER.json.snapshot",
+    "sha256": "da2e71ffa67399ef11b8a09a9b9ca574eb53743c9f6b1994c5acdb65e16a6787"
   },
   "baseline_counts": {
-    "current_passed": 407,
-    "new_passed": 68,
-    "remaining": 100
+    "current_passed": 410,
+    "new_passed": 71,
+    "remaining": 97
   },
   "verification": {
     "heavy_concurrency": 1,
-    "shared_gates": "once_after_related_changes"
+    "shared_gates": "once_after_related_changes",
+    "scope": "One new original real-Java boundary journey in the existing live runner; no new browser harness or login implementation. Tiny authored fixtures live in the new .ts file already frozen by the runner; do not edit previously accepted inputs. Existing native/source proofs remain scoped; actual local HTTP supplies current composition.",
+    "expected_runtime": "About2-4min preview provisioning plus60-150s per original browser cycle; one deliberate semantic red/restored cycle, scoped model/contracts checks, then localhost restoration. No rated-load or nationwide build."
   },
   "targets": [
     {
-      "scenario_id": "P15-T002",
-      "owner": "OG29",
+      "scenario_id": "P11-T007",
+      "owner": "OG15",
       "original_procedure": {
-        "id": "P15-T002",
-        "phase_id": "P15",
-        "title": "Threat model and dependency supply chain gate",
-        "category": "security",
+        "id": "P11-T007",
+        "phase_id": "P11",
+        "title": "Boundary ambiguity in area and address lookup",
+        "category": "boundary",
         "requirement_ids": [
-          "R23"
+          "R07",
+          "R12",
+          "R28"
         ],
         "requested_feature_ids": [
-          "U46"
+          "U22",
+          "U27"
         ],
         "work_package_ids": [
-          "P15-W01"
+          "P11-W02",
+          "P11-W03"
         ],
         "preconditions": [
-          "Pinned images/toolchains/dependency SBOM and exposed data-flow inventory exist."
+          "Point lies exactly on two postal/custom boundaries with different labels."
         ],
         "steps": [
-          "Review vulnerability/licence/support status and authenticated/private/public trust boundaries."
+          "Search/reverse/click that point as allowed actors."
         ],
         "expected": [
-          "Mandatory unresolved critical/high security issues block launch unless explicitly owned under adopted exception policy.",
-          "Production images are immutable digests with tested architecture support; no floating latest tag is accepted."
+          "Response exposes all permitted boundary matches or declared ambiguity.",
+          "No arbitrary first row is presented as the unique authoritative address."
         ],
         "evidence": [
-          "Planned: evidence/P15/P15-T002/manifest.json",
-          "Planned: evidence/P15/P15-T002/security-supply-chain-dossier.json"
+          "Planned: evidence/P11/P11-T007/manifest.json",
+          "Planned: evidence/P11/P11-T007/boundary-ambiguity.json"
         ],
         "status": "planned",
         "applicability": "core"
       },
-      "original_procedure_sha256": "8aa89e069deb539133daa26fbdffe9bd9fa9f2a651f949f54bf5929c0c07ef39",
+      "original_procedure_sha256": "1af44aa3c6fce8e45f1bbad6ab84e67fb9fbe77644d1710f43978a5230d8bf48",
       "dependencies": {
-        "P15-W01": [
-          "P12-W06"
+        "P11-W02": [
+          "P11-W01",
+          "P07-W01",
+          "P05-W05"
+        ],
+        "P11-W03": [
+          "P11-W02",
+          "P04-W02"
         ]
       },
-      "implementation_scope": "Exact Maps image and package inventory, review of licence and support, verified advisory and runtime architecture evidence, and actual trust-boundary inventory. Independent blocked-launch review distinct from clearing findings and the P15-W01 gate.",
+      "implementation_scope": "Original exact-boundary local synthetic procedure through current Java identity, Maps grants, native public geocoder/postal services and existing rendered controls. No broader source/production claim.",
       "acceptance_mapping": {
         "preconditions:0": {
-          "existing_coverage": "Retained 12-subject source/SBOM/scan composite and Maps exposed surface inventory.",
+          "existing_coverage": "Current postal source fixture has exact shared77.62edge. Existing native CoversBoundaryHoleInteriorIslandAndAmbiguousMatches and policy reverse uncertainty; mocked rendered boundary composition covers inputs/epochs, not actual Java product proof.",
           "remaining_checks": [
-            "Bind chosen local and target architecture image identities and identify missing current integrated trust inventory."
+            "Use the existing postal123456/234567 shared longitude77.62 and two differently labelled authored private polygons sharing that exact edge.",
+            "Use rendered real Java sign-ins for A/B, explicit operator fixture grants and anonymous public/private checks."
           ]
         },
         "steps:0": {
-          "existing_coverage": "Prior vulnerability inventory, threat review and independent boundary tests.",
+          "existing_coverage": "Reuse current BoundarySearch/SearchPanel/PostalExplorer and Java live fixtures/signIn/sql/logout. Existing controlled projection journey covers coordinate,reverse,real MapLibre click but mocks transport.",
           "remaining_checks": [
-            "Review license and support for exact components and identify evidence-backed disposition of material findings. Review the actual active Maps topology and pending Java-derived boundaries separately."
+            "Exercise exact coordinate search, reverse lookup and actual map clicks; independently check all permitted custom IDs and both postal codes or explicit ambiguity/unverified-address semantics."
           ]
         },
         "expected:0": {
-          "existing_coverage": "Existing fail-closed supply-chain gate and tests, no approved exceptions.",
+          "existing_coverage": "Current Repository.AtPoint uses ST_Covers and current permission page transaction; strict private summary parser omits names/documents.",
           "remaining_checks": [
-            "Recheck with exact retained scan bytes. No exception or release approval without policy authority."
+            "Exercise exact coordinate search, reverse lookup and actual map clicks; independently check all permitted custom IDs and both postal codes or explicit ambiguity/unverified-address semantics.",
+            "Prove a dropped shared-boundary match reaches the named new assertion, restore exact source/runtime, then pass the full original and cleanup."
           ]
         },
         "expected:1": {
-          "existing_coverage": "Local immutable ARM64 image references and historical technology runs.",
+          "existing_coverage": "Native reverse interpretation address_verified=false,ambiguity=not_resolved; private UI explicitly disclaims authoritative address.",
           "remaining_checks": [
-            "Distinguish platform metadata from exact version/runtime tests and actual required deployment architecture support."
+            "Exercise exact coordinate search, reverse lookup and actual map clicks; independently check all permitted custom IDs and both postal codes or explicit ambiguity/unverified-address semantics.",
+            "Prove a dropped shared-boundary match reaches the named new assertion, restore exact source/runtime, then pass the full original and cleanup."
           ]
         }
       },
       "remaining_work": [
-        "Complete an immutable production AMD64 image set and run functional architecture verification; resolve remaining bundled licence/support and findings disposition, and obtain actual Java-derived trust and dependency evidence. Exact new Caddy candidates were scanned on both architecture digests and are launch-blocked."
+        "Use the existing postal123456/234567 shared longitude77.62 and two differently labelled authored private polygons sharing that exact edge.",
+        "Use rendered real Java sign-ins for A/B, explicit operator fixture grants and anonymous public/private checks.",
+        "Exercise exact coordinate search, reverse lookup and actual map clicks; independently check all permitted custom IDs and both postal codes or explicit ambiguity/unverified-address semantics.",
+        "Prove a dropped shared-boundary match reaches the named new assertion, restore exact source/runtime, then pass the full original and cleanup."
       ],
-      "blocker": {
-        "reason": "The current Java-derived trust inventory is owned externally and the recorded production architecture is separate from local ARM64 engineering. Release acceptance requires exact architecture and actual trust evidence.",
-        "affected_criteria": [
-          "preconditions:0",
-          "steps:0",
-          "expected:1"
-        ],
-        "evidence_path": "docs/integration/JAVA-CHANGE-REQUIREMENTS.md"
-      },
-      "supporting_reports": [
-        {
-          "path": "evidence/acceptance/supply-chain/20261101T115457.815110Z/completed-inventory/report.json",
-          "sha256": "2361cd6dfd90bcfbdd770b908ea55911170aa76f0070c9f4f7e0fdf54ca375f6"
-        },
-        {
-          "path": "evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/review.json",
-          "sha256": "cce37779936e92fc88fa3df9a57ecc8976a78da7c45f9d22a251a9d56d03def7"
-        },
-        {
-          "path": "evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/caddy-candidate/report.json",
-          "sha256": "8424bf89f71c6971914012a46f2b443f3d17438382a42f402f08edafe52941bd"
-        },
-        {
-          "path": "evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/registry/report.json",
-          "sha256": "80190d44251347e95a1db36f924f79ce09c21fda0408aa70c7f4c1c2eb669b7c"
-        }
-      ]
+      "supporting_reports": []
     }
   ],
-  "checkpoint_path": "evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/CURRENT-RUN.json",
-  "independent_maps_targets_status": "scoped_review_verified"
+  "checkpoint_path": "execution/maps-priority/20261107T122753.264618Z/CHECKPOINT.json",
+  "priority": "Maps originals first; integrate only actual dependencies",
+  "previous_verified_delivery": "execution/maps-priority/20261107T001141.629174Z"
 }

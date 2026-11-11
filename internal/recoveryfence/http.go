@@ -84,7 +84,7 @@ func (f *Fence) Handler(scope Scope, next http.Handler) http.Handler {
 			httpapi.Fail(w, r, 503, "RECOVERY_SECURITY_FENCED", "Current security reconciliation is required.")
 		}
 		f.mu.RLock()
-		opened, lifetime, ticket := f.open[scope], f.lifetime, Ticket{f.boot, f.generation}
+		opened, ticket := f.open[scope], Ticket{f.boot, f.generation}
 		f.mu.RUnlock()
 		if !opened || next == nil || r.Context().Err() != nil {
 			deny("closed")
@@ -99,14 +99,21 @@ func (f *Fence) Handler(scope Scope, next http.Handler) http.Handler {
 		}
 		ctx, cancel := context.WithCancel(r.Context())
 		defer cancel()
-		stop := context.AfterFunc(lifetime, cancel)
-		defer stop()
-		buffer := &response{header: make(http.Header), max: f.maxBytes}
-		defer func() { clear(buffer.body) }()
-		if ctx.Err() != nil {
+		f.mu.Lock()
+		if !f.open[scope] || ticket != (Ticket{f.boot, f.generation}) || ctx.Err() != nil {
+			f.mu.Unlock()
 			deny("superseded")
 			return
 		}
+		f.requests[&cancel] = struct{}{}
+		f.mu.Unlock()
+		defer func() {
+			f.mu.Lock()
+			delete(f.requests, &cancel)
+			f.mu.Unlock()
+		}()
+		buffer := &response{header: make(http.Header), max: f.maxBytes}
+		defer func() { clear(buffer.body) }()
 		next.ServeHTTP(buffer, r.WithContext(ctx))
 		if buffer.failed || !validHeaders(buffer.header) {
 			deny("response_bound")

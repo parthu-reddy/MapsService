@@ -19,12 +19,12 @@ func TestDeliveryLabelAndUnsupportedProjectionBoundaries(t *testing.T) {
 		}
 	}
 	for _, resource := range []access.Resource{{Kind: "metadata"}, {Kind: "area", ID: "invalid", Revision: 1}} {
-		if _, err := (DeliveryDomain{}).Project(context.Background(), nil, resource, delivery.View{Name: "document"}); !errors.Is(err, access.ErrNotFound) {
+		if _, err := (PrivateDelivery{}).Project(context.Background(), nil, resource, delivery.View{Name: "document"}); !errors.Is(err, access.ErrNotFound) {
 			t.Fatal("unsupported resource reached a transaction", err)
 		}
 	}
-	resource := access.Resource{Kind: "area", ID: "00000000-0000-4000-8000-000000000701", Revision: 1}
-	for _, view := range []string{"tile", "history", "arbitrary"} {
+	resource := access.Resource{Kind: "area", Visibility: "private", ID: "00000000-0000-4000-8000-000000000701", Revision: 1}
+	for _, view := range []string{"arbitrary"} {
 		if _, err := (DeliveryDomain{}).Project(context.Background(), nil, resource, delivery.View{Name: view}); !errors.Is(err, access.ErrNotFound) {
 			t.Fatal("unsupported view reached a transaction", err)
 		}

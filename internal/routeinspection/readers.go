@@ -24,7 +24,7 @@ func Native(staged *savedroutes.Selections, pool *routinggraph.Pool, bridge *roa
 		if len(parts) != 2 || len(parts[1]) != 1 || parts[1][0] < '0' || parts[1][0] > '2' {
 			return metadata.Enrichment{}, metadata.ErrEnrichment
 		}
-		path, err := staged.Inspect(parts[0], int(parts[1][0]-'0'))
+		path, err := staged.InspectContext(ctx, parts[0], int(parts[1][0]-'0'))
 		if errors.Is(err, savedroutes.ErrInput) {
 			return metadata.Enrichment{}, metadata.ErrEnrichment
 		}

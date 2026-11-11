@@ -5,6 +5,16 @@
 Checked entries describe only the work and proof scope explicitly stated. Original unchecked scenario rows still require their complete variants. The [entry-by-entry reconciliation](../../../evidence/planning/checklist-reconciliation/20261026T171641.420963Z/decisions.json) retains every prior unchecked entry and its decision; historical scope notes link to the original acceptance gates that remain open.
 
 
+## Local integration continuation — 7 November2026
+
+The explicit synthetic application mounts and rendered Directions-derived panel
+are now implemented and verified through the actual local Java/Maps stack.
+Native20groups/90profile cases/176TLS observations and two root Chromium journeys
+pass. See [current integration execution](execution/LOCAL-INTEGRATION-2026-11-07.md).
+This supersedes the earlier absence of a local authenticated product composition;
+original complete acceptance/source/device/rated-capacity gates remain open.
+No original procedure checkbox or historical receipt is changed by this note.
+
 **State:** maps/API engineering verified; full P12-W03 and original scenario acceptance remain open.
 
 - [x] Read the current folder, contracts, tracker and actual OG01 predecessor lessons; OG14 has no whole-unit lessons.

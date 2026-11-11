@@ -366,12 +366,17 @@ func (s Repository) ExportDocument(ctx context.Context, p access.Identity, id st
 	}
 	// Document is already canonical validated JSON. Preserve its exact number
 	// and string tokens instead of decoding or re-encoding the saved content.
-	return savedExportDocument(x.Document), x.ETag(), nil
+	raw, err := marshalExport(x)
+	return raw, x.ETag(), err
 }
 
-func savedExportDocument(document json.RawMessage) []byte {
-	raw := append([]byte(`{"format":"`+ExportFormat+`","crs":"EPSG:4326","document":`), document...)
-	return append(raw, '}')
+func marshalExport(snapshot Snapshot) ([]byte, error) {
+	raw := append([]byte(`{"format":"`+ExportFormat+`","crs":"EPSG:4326","document":`), snapshot.Document...)
+	raw = append(raw, '}')
+	if !json.Valid(raw) {
+		return nil, access.ErrUnavailable
+	}
+	return raw, nil
 }
 func (s Repository) History(parent context.Context, p access.Identity, id string, before int64, limit int) (HistoryPage, error) {
 	if !coverageUUID.MatchString(id) || before < 0 || limit < 1 || limit > 50 {
@@ -379,37 +384,44 @@ func (s Repository) History(parent context.Context, p access.Identity, id string
 	}
 	ctx, cancel := context.WithTimeout(parent, 5*time.Second)
 	defer cancel()
-	result := HistoryPage{Items: []RevisionInfo{}}
-	e := s.Authority.Apply(ctx, p, "history", id, 0, func(ctx context.Context, tx pgx.Tx, r access.Resource) error {
+	var result HistoryPage
+	err := s.Authority.Apply(ctx, p, "history", id, 0, func(ctx context.Context, tx pgx.Tx, r access.Resource) error {
 		if r.Kind != "area" {
 			return access.ErrNotFound
 		}
-		rows, e := tx.Query(ctx, `SELECT area_id::text,revision,lifecycle,operation,document_sha256,geometry_summary FROM spatial.area_revisions WHERE area_id=$1 AND ($2::bigint=0 OR revision<$2) ORDER BY revision DESC LIMIT $3`, id, before, limit)
-		if e != nil {
-			return access.ErrUnavailable
-		}
-		defer rows.Close()
-		for rows.Next() {
-			var item RevisionInfo
-			var summary []byte
-			if rows.Scan(&item.ID, &item.Revision, &item.Lifecycle, &item.Operation, &item.DocumentSHA256, &summary) != nil {
-				return access.ErrUnavailable
-			}
-			if len(summary) > 0 {
-				item.Summary = &GeometrySummary{}
-				if json.Unmarshal(summary, item.Summary) != nil {
-					return access.ErrUnavailable
-				}
-			}
-			result.Items = append(result.Items, item)
-		}
-		if rows.Err() != nil {
-			return access.ErrUnavailable
-		}
-		return nil
+		var err error
+		result, err = loadHistory(ctx, tx, id, before, limit)
+		return err
 	})
+	if err != nil {
+		return HistoryPage{}, err
+	}
+	return result, nil
+}
+
+func loadHistory(ctx context.Context, tx pgx.Tx, id string, before int64, limit int) (HistoryPage, error) {
+	result := HistoryPage{Items: []RevisionInfo{}}
+	rows, e := tx.Query(ctx, `SELECT area_id::text,revision,lifecycle,operation,document_sha256,geometry_summary FROM spatial.area_revisions WHERE area_id=$1 AND ($2::bigint=0 OR revision<$2) ORDER BY revision DESC LIMIT $3`, id, before, limit)
 	if e != nil {
-		return HistoryPage{}, e
+		return HistoryPage{}, access.ErrUnavailable
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var item RevisionInfo
+		var summary []byte
+		if rows.Scan(&item.ID, &item.Revision, &item.Lifecycle, &item.Operation, &item.DocumentSHA256, &summary) != nil {
+			return HistoryPage{}, access.ErrUnavailable
+		}
+		if len(summary) > 0 {
+			item.Summary = &GeometrySummary{}
+			if json.Unmarshal(summary, item.Summary) != nil {
+				return HistoryPage{}, access.ErrUnavailable
+			}
+		}
+		result.Items = append(result.Items, item)
+	}
+	if rows.Err() != nil {
+		return HistoryPage{}, access.ErrUnavailable
 	}
 	if len(result.Items) == limit {
 		result.NextBefore = result.Items[len(result.Items)-1].Revision

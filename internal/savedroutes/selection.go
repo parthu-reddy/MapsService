@@ -38,6 +38,7 @@ type Selections struct {
 	entries map[string]selectionEntry
 	bytes   int
 	now     func() time.Time
+	shared  *sharedSelections
 }
 
 func NewSelections() *Selections {
@@ -56,6 +57,9 @@ func (s *Selections) Inspect(token string, alternative int) (Path, error) {
 		return Path{}, ErrInput
 	}
 	if s == nil {
+		return Path{}, ErrSelection
+	}
+	if s.shared != nil {
 		return Path{}, ErrSelection
 	}
 	s.mu.Lock()
@@ -81,7 +85,7 @@ func (s *Selections) prune() {
 }
 
 func (s *Selections) Publish(routes []routinggraph.Direction, options routinggraph.ProfileOptions, c Context) (string, error) {
-	if s == nil || len(routes) < 1 || len(routes) > 3 {
+	if s == nil || s.shared != nil || len(routes) < 1 || len(routes) > 3 {
 		return "", ErrInput
 	}
 	entry := selectionEntry{}
@@ -157,7 +161,7 @@ func (s Store) CreateSelection(ctx context.Context, actor access.Identity, key, 
 	if !validReference(ref) || !label(name) {
 		return access.Receipt{}, ErrInput
 	}
-	p, err := selections.resolve(ref)
+	p, err := selections.resolveContext(ctx, ref)
 	if errors.Is(err, ErrSelection) {
 		// A committed create may have lost its reply before process restart or
 		// staging expiry. The operation's deterministic ID and original revision
@@ -191,7 +195,7 @@ func (s Store) ReplaceSelection(ctx context.Context, actor access.Identity, id, 
 	if !validReference(ref) || expected < 1 || expected == int64(^uint64(0)>>1) {
 		return access.Receipt{}, ErrInput
 	}
-	p, err := selections.resolve(ref)
+	p, err := selections.resolveContext(ctx, ref)
 	if errors.Is(err, ErrSelection) {
 		original, e := s.Read(ctx, actor, id, expected+1)
 		if e != nil {

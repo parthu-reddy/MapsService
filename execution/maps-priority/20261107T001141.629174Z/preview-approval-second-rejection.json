@@ -1,0 +1,10 @@
+{
+  "status": "approval_review_rejected_twice",
+  "action": "Authenticated ordinary Cloudflare browser preview",
+  "isolation_verified": true,
+  "synthetic_login_guard_added": true,
+  "reason": "Review still requires explicit permission for synthetic session cookies and owned fixture geometry crossing Cloudflare.",
+  "explicit_question_pending": true,
+  "fallback": "Local-only verified-TLS HTTP checks continue. No third-party preview has started.",
+  "original_procedure_status": "not_closed"
+}

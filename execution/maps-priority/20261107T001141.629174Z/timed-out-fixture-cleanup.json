@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "area_archived": true,
+  "explicitly_selected_only_the_exact_two_timed_out_synthetic_sessions": true,
+  "session_registry_rows_after": [
+    0,
+    0
+  ],
+  "actor_approval_withdrawn": true,
+  "raw_authentication_retained": false
+}

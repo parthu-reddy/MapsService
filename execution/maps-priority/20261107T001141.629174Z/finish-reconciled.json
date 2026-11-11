@@ -1,0 +1,35 @@
+{
+  "status": "complete",
+  "batch_complete": true,
+  "targets": [
+    {
+      "scenario_id": "P06-T027",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P06-T028",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P06-T029",
+      "status": "passed",
+      "remaining_work": []
+    }
+  ],
+  "acceptance_passes_added": 3,
+  "counts": {
+    "current_passed": 410,
+    "new_passed": 71,
+    "remaining": 97
+  },
+  "net_acceptance_count_change": 3,
+  "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "finish",
+  "run_id": "e42ad52a2a1d34fed2a1e0b0e82b3847",
+  "duration_seconds": 0.2625672080030199,
+  "error_kind": "none"
+}

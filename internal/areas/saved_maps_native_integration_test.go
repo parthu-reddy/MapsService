@@ -54,7 +54,7 @@ func runNativeSavedMaps(t *testing.T, v *Validator) {
 		}
 	}()
 	repairHandler := server.Handler("spatial", RepairHandler(repo, func(*http.Request) access.Identity { return a }))
-	areaDelivery, err := delivery.New(repo.Authority, DeliveryDomain{}, func(*http.Request) (access.Identity, error) { return a, nil }, "https://owned.test")
+	areaDelivery, err := delivery.New(repo.Authority, PrivateDelivery{}, func(*http.Request) (access.Identity, error) { return a, nil }, "https://owned.test")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -250,7 +250,7 @@ func runNativeSavedMaps(t *testing.T, v *Validator) {
 			}
 			defer singlePool.Close()
 			var discoveryActor access.Identity = a
-			discover, err := delivery.New(access.Store{DB: singlePool}, DeliveryDomain{}, func(*http.Request) (access.Identity, error) { return discoveryActor, nil }, "https://owned.test")
+			discover, err := delivery.New(access.Store{DB: singlePool}, PrivateDelivery{}, func(*http.Request) (access.Identity, error) { return discoveryActor, nil }, "https://owned.test")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -391,7 +391,7 @@ func runNativeSavedMaps(t *testing.T, v *Validator) {
 		if r.URL.Path == "/api/v1/auth/session" {
 			w.Header().Set("Cache-Control", "no-store")
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(map[string]any{"available": true, "authenticated": true, "mfa": true, "subject": a.subject, "csrf": "isolated-workflow-fixture", "expires_at": a.expires.UTC().Format(time.RFC3339)})
+			_ = json.NewEncoder(w).Encode(map[string]any{"available": true, "authenticated": true, "mfa": true, "subject": a.subject, "csrf": strings.Repeat("a", 43), "expires_at": a.expires.UTC().Format(time.RFC3339)})
 			return
 		}
 		if workflowHandler != nil && r.URL.Path == "/api/fixture-workflow" {

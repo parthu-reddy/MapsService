@@ -1,0 +1,7 @@
+{
+  "status": "not_a_guard_red",
+  "reason": "Wrong image environment key selected the Identity image variable while recreating edge only. The actual edge image stayed unchanged; browser passed, and the semantic checker correctly rejected it as not reaching a named failure.",
+  "source_and_env_restored": true,
+  "next_attempt": "semantic-reds-image-retry",
+  "prevention": "Check actual edge image ID equals the intended image after every runtime switch."
+}

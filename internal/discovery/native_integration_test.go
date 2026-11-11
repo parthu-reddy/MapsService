@@ -127,6 +127,30 @@ func TestNativeDiscovery(t *testing.T) {
 			t.Fatal(e)
 		}
 	})
+	t.Run("PinnedReadModelRejectsChangedSourceFields", func(t *testing.T) {
+		binding, err := store.Binding(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		pinned, err := store.WithBinding(binding)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err = pinned.Detail(ctx, "osm:node:101"); err != nil {
+			t.Fatal("Pinned current model refused", err)
+		}
+		var original *string
+		if err = admin.QueryRow(ctx, `SELECT name FROM spatial.discovery_features WHERE release_id=$1 AND feature_id='osm:node:101'`, release).Scan(&original); err != nil {
+			t.Fatal(err)
+		}
+		must(`UPDATE spatial.discovery_features SET name='Changed synthetic field' WHERE release_id=$1 AND feature_id='osm:node:101'`, release)
+		defer must(`UPDATE spatial.discovery_features SET name=$2 WHERE release_id=$1 AND feature_id='osm:node:101'`, release, original)
+		_, err = pinned.Detail(ctx, "osm:node:101")
+		var issue *Issue
+		if !errors.As(err, &issue) || issue.Status != 409 {
+			t.Fatal("Changed read model passed its pinned context", err)
+		}
+	})
 	service := Service{Store: store, Postal: post, Native: Native{Root: index, Expected: manifest.Release}}
 	var logs bytes.Buffer
 	telemetry := httpapi.NewTelemetry("spatial", &logs)

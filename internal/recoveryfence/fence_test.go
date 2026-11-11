@@ -198,8 +198,14 @@ func TestOldGenerationResponseAndHeadersNeverEscape(t *testing.T) {
 	f := newFence(t, 1024, 1)
 	openFence(t, f, Areas)
 	entered, release, done := make(chan struct{}), make(chan struct{}), make(chan struct{})
-	var canceled atomic.Bool
+	type requestKey struct{}
+	deadline := time.Now().Add(time.Minute)
+	parent, cancel := context.WithDeadline(context.WithValue(t.Context(), requestKey{}, "owned-canary"), deadline)
+	defer cancel()
+	var canceled, inherited atomic.Bool
 	h := f.Handler(Areas, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		actualDeadline, ok := r.Context().Deadline()
+		inherited.Store(ok && actualDeadline.Equal(deadline) && r.Context().Value(requestKey{}) == "owned-canary")
 		w.Header().Set("ETag", "PRIVATE_HEADER_CANARY")
 		w.Header().Set("Set-Cookie", "PRIVATE_COOKIE_CANARY")
 		w.WriteHeader(201)
@@ -209,13 +215,13 @@ func TestOldGenerationResponseAndHeadersNeverEscape(t *testing.T) {
 		canceled.Store(r.Context().Err() != nil)
 	}))
 	out := httptest.NewRecorder()
-	go func() { h.ServeHTTP(out, httptest.NewRequest("GET", "/private", nil)); close(done) }()
+	go func() { h.ServeHTTP(out, httptest.NewRequestWithContext(parent, "GET", "/private", nil)); close(done) }()
 	<-entered
 	f.Close()
 	openFence(t, f, Areas)
 	close(release)
 	<-done
-	if out.Code != 503 || strings.Contains(out.Body.String(), "CANARY") || out.Header().Get("ETag") != "" || out.Header().Get("Set-Cookie") != "" || !canceled.Load() {
+	if out.Code != 503 || strings.Contains(out.Body.String(), "CANARY") || out.Header().Get("ETag") != "" || out.Header().Get("Set-Cookie") != "" || !canceled.Load() || !inherited.Load() {
 		t.Fatal("old-generation response escaped or work not canceled")
 	}
 }

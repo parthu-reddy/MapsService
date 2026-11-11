@@ -1,0 +1,11 @@
+{
+  "status": "running",
+  "cases": [],
+  "restored": false,
+  "scope": "Owned synthetic stack only; one original-procedure browser selection and one semantic defect at a time",
+  "source_restored": true,
+  "inputs_sha256": {
+    "internal/areas/overlay.go": "e0b01c185ff3529529599b54b2bf13e663bb0da9cd7948814e85561451ac4332",
+    "apps/web/src/map/PrivateAreas.tsx": "8c201d29ca83461eb6ff8d6e996fa732b663faaf6b80c8f8954f543a20dd6a9a"
+  }
+}

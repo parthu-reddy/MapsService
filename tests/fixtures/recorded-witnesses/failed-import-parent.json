@@ -1,0 +1,212 @@
+{
+  "status": "failed",
+  "errors": [
+    "RuntimeError: failed-import-live-reads failed; first output retained"
+  ],
+  "preexisting_containers_preserved": true,
+  "commands": [
+    {
+      "name": "project-go-input-closure",
+      "exit_code": 0
+    },
+    {
+      "name": "dependency-closure",
+      "exit_code": 0
+    },
+    {
+      "name": "go-version",
+      "exit_code": 0
+    },
+    {
+      "name": "node-version",
+      "exit_code": 0
+    },
+    {
+      "name": "npm-version",
+      "exit_code": 0
+    },
+    {
+      "name": "workspace-typecheck",
+      "exit_code": 0
+    },
+    {
+      "name": "workspace-build",
+      "exit_code": 0
+    },
+    {
+      "name": "pinned-browser-install",
+      "exit_code": 0
+    },
+    {
+      "name": "build-graph-supervisor",
+      "exit_code": 0
+    },
+    {
+      "name": "focused-race",
+      "exit_code": 0
+    },
+    {
+      "name": "integration-compile",
+      "exit_code": 0
+    },
+    {
+      "name": "vet",
+      "exit_code": 0
+    },
+    {
+      "name": "build-native-test",
+      "exit_code": 0
+    },
+    {
+      "name": "build-product",
+      "exit_code": 0
+    },
+    {
+      "name": "build-import-worker",
+      "exit_code": 0
+    },
+    {
+      "name": "local-docker",
+      "exit_code": 0
+    },
+    {
+      "name": "preexisting-containers",
+      "exit_code": 0
+    },
+    {
+      "name": "network",
+      "exit_code": 0
+    },
+    {
+      "name": "start-graph",
+      "exit_code": 0
+    },
+    {
+      "name": "start-martin",
+      "exit_code": 0
+    },
+    {
+      "name": "wait-graph-martin",
+      "exit_code": 0
+    },
+    {
+      "name": "workspace-ingress-network",
+      "exit_code": 0
+    },
+    {
+      "name": "start-search",
+      "exit_code": 0
+    },
+    {
+      "name": "workspace-internal-network",
+      "exit_code": 0
+    },
+    {
+      "name": "workspace-loopback-binding",
+      "exit_code": 0
+    },
+    {
+      "name": "wait-search",
+      "exit_code": 0
+    },
+    {
+      "name": "local-auth",
+      "exit_code": 0
+    },
+    {
+      "name": "reload-auth",
+      "exit_code": 0
+    },
+    {
+      "name": "create-app-db",
+      "exit_code": 0
+    },
+    {
+      "name": "probe-graph-supervisor-from-search",
+      "exit_code": 0
+    },
+    {
+      "name": "probe-graph-engine-from-search",
+      "exit_code": 0
+    },
+    {
+      "name": "owned-live-workspace"
+    },
+    {
+      "name": "failed-import-live-reads",
+      "exit_code": 1
+    },
+    {
+      "name": "owner-maps-release-composition-ea27c01748-search",
+      "exit_code": 0
+    },
+    {
+      "name": "logs-maps-release-composition-ea27c01748-search",
+      "exit_code": 0
+    },
+    {
+      "name": "resources-maps-release-composition-ea27c01748-search",
+      "exit_code": 0
+    },
+    {
+      "name": "cleanup-maps-release-composition-ea27c01748-search",
+      "exit_code": 0
+    },
+    {
+      "name": "owner-maps-release-composition-ea27c01748-ingress",
+      "exit_code": 0
+    },
+    {
+      "name": "cleanup-maps-release-composition-ea27c01748-ingress",
+      "exit_code": 0
+    },
+    {
+      "name": "owner-maps-release-composition-ea27c01748-martin",
+      "exit_code": 0
+    },
+    {
+      "name": "logs-maps-release-composition-ea27c01748-martin",
+      "exit_code": 0
+    },
+    {
+      "name": "resources-maps-release-composition-ea27c01748-martin",
+      "exit_code": 0
+    },
+    {
+      "name": "cleanup-maps-release-composition-ea27c01748-martin",
+      "exit_code": 0
+    },
+    {
+      "name": "owner-maps-release-composition-ea27c01748-graph",
+      "exit_code": 0
+    },
+    {
+      "name": "logs-maps-release-composition-ea27c01748-graph",
+      "exit_code": 0
+    },
+    {
+      "name": "resources-maps-release-composition-ea27c01748-graph",
+      "exit_code": 0
+    },
+    {
+      "name": "cleanup-maps-release-composition-ea27c01748-graph",
+      "exit_code": 0
+    },
+    {
+      "name": "owner-maps-release-composition-ea27c01748-net",
+      "exit_code": 0
+    },
+    {
+      "name": "cleanup-maps-release-composition-ea27c01748-net",
+      "exit_code": 0
+    },
+    {
+      "name": "native-workspace-exit",
+      "exit_code": 0
+    },
+    {
+      "name": "preexisting-containers-after",
+      "exit_code": 0
+    }
+  ]
+}

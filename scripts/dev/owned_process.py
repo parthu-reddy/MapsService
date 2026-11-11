@@ -7,10 +7,10 @@ def install_cancellation():
         raise RuntimeError('Owned fixture cancelled by signal '+str(signum))
     for item in [signal.SIGTERM, signal.SIGINT]: signal.signal(item, cancel)
 
-def run(argv, *, cwd, timeout, env=None, stdout=subprocess.PIPE, stderr=subprocess.PIPE, grace=30):
-    child = subprocess.Popen(argv, cwd=cwd, env=env, stdout=stdout, stderr=stderr, text=True, start_new_session=True)
+def run(argv, *, cwd, timeout, env=None, stdout=subprocess.PIPE, stderr=subprocess.PIPE, grace=30, input=None):
+    child = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.PIPE if input is not None else None, stdout=stdout, stderr=stderr, text=True, start_new_session=True)
     try:
-        out, err = child.communicate(timeout=timeout)
+        out, err = child.communicate(input=input,timeout=timeout)
     except BaseException as failure:
         try: os.killpg(child.pid, signal.SIGTERM)
         except ProcessLookupError: pass

@@ -1,5 +1,105 @@
 # Repeatable validation and E2E automation
 
+**Owner reaffirmation — 6 November 2026:** add or extend reusable E2E coverage
+for repeatable rendered journeys and browser bugs. This supersedes the temporary
+no-new-E2E instruction in the Maps integration takeover. Inspect existing tests
+first, retain meaningful unit/contract coverage, and do not repeat a passing
+manual journey when its exact-current automated check is available.
+
+### Java-backed local Maps browser check
+
+Reuse `scripts/e2e/maps_session.py` and the pinned `tests/e2e` dependencies.
+The default controlled-response suite remains distinct from the real local
+Java/Redis/PostgreSQL/gateway/Go/domain journey. With the disposable local stack
+and its ordinary HTTPS Quick Tunnel already configured, run:
+
+```bash
+python3 scripts/e2e/maps_session.py --origin "$MAPS_PREVIEW_ORIGIN" --live-stack --project chromium-desktop
+```
+
+For an independently provisioned review stack, set
+`MAPS_LIVE_COMPOSE_PROJECT=maps-review-<id>` before running the same command.
+The runner checks the Compose ownership labels and keeps fixture SQL and OTP
+reads in the selected project. Leave it unset for `maps-local-identity`.
+A review project may use `https://maps-review.test` with a test CA trusted
+only inside its disposable browser environment. Certificate verification
+remains enabled.
+
+For the complete controlled-response lifecycle inventory, omit `--origin`.
+The runner builds the existing session-app fixture, binds it only to loopback,
+starts its own ordinary Quick Tunnel and stops both owned processes afterward.
+It requires pinned cloudflared 2026.10.4 in `.tools/cloudflared/2026.10.4/`, or
+`MAPS_CLOUDFLARED` pointing at that installed official binary. Root and subpath
+have distinct browser contracts:
+
+```bash
+python3 scripts/e2e/maps_session.py --project chromium-desktop
+python3 scripts/e2e/maps_session.py --base /maps-service/ --project chromium-desktop
+```
+
+Both modes keep browser certificate verification enabled and add no email gate.
+
+The live runner requires the exact configured temporary hostname and the
+synthetic area and routing fixtures. It uses rendered phone/code controls and
+real current Java sessions. The area case imports, saves, reloads and archives
+a private area, then checks cross-tab sign-out and continued public rendering.
+The routing case calculates a native route, saves the exact selected path,
+reloads it with an exact decimal annotation, saves a road interval and inspects
+a private road note. It then checks that sign-out closes private reads. The
+routing fixture needs selection staging and the operator's pinned native road
+catalog. Use `--grep 'real Java sign-in'` for an area-only fixture.
+
+The same live area journey now covers private resource search/document/tile,
+My areas, synthetic postal lookup/neighbour/source/directory-only/unknown controls,
+and supplemental current-approved spatial relations API assertions. The routing
+journey also archives/restores the saved path and checks calculated/saved native
+road metadata. The current journey also renders saved-area relation selection and compares two
+current private areas, protected name search/details, explicit export generation
+and fresh download, artifact-epoch clearing, and synthetic terrain/hillshade with
+actual configuration withdrawal/recovery. Earlier API-only receipts keep their
+original scope. See docs/integration/java-identity-runtime/LOCAL-FEATURES.md.
+
+After the existing synthetic native-routing fixture is configured, provision the
+bounded postal fixture with `python3 scripts/dev/local_postal_fixture.py` using
+the pinned Go environment. This runs actual intake/import/graph tools and configures
+a separate read-credential volume; it never admits real data. Its recipe and byte
+hashes are recorded under `.tools/local-identity/postal-fixture.json`. The explicit
+release pin keeps the feature included in subsequent local stack commands. Local
+`down` checks ownership and removes the new external postal credential volume.
+
+The local operator editor and road grants are explicit fixture setup after
+sign-in. Each case ends its issued session and withdraws its synthetic grant.
+The area case archives the saved area. Immutable domain and audit rows remain
+until the owned fixture database is removed.
+
+This trusted-HTTPS mode keeps certificate verification enabled. The live spec
+never mocks authentication or domain responses. It disables raw auth traces,
+video and automatic screenshots to avoid retaining cookies/codes; it saves
+masked screenshots and finite operation/status diagnostics instead. Codes stay
+only in process memory. All fifteen current fixture/config inputs are frozen before execution.
+Exact input hashes, pinned browser version, first failures
+and selective reruns remain under `evidence/integration/java-identity/browser/`.
+These are local synthetic engineering results, not original acceptance credits,
+physical-device proof, real-data admission or Oracle deployment acceptance.
+
+The focused controlled-response resend regression can reuse the same trusted
+full-Maps preview without provisioning another browser harness:
+
+```bash
+python3 scripts/e2e/maps_session.py --origin "$MAPS_PREVIEW_ORIGIN" --project chromium-desktop --grep 'requesting a new code'
+```
+
+Other controlled lifecycle cases use the dedicated session-app fixture and its
+private-preview controls. Do not run that entire inventory against the full map
+and call fixture mismatches product regressions. In particular, public map view
+storage is valid and differs from the minimal harness's empty storage assertion.
+
+FoodDeliveryAppUI already contains `AuthForm`, `useOtpLogin` and
+`SessionManagementModal`; inspect and reuse their presentation for future UI
+consolidation. Its bearer-token `authApi`/`tokenStore` are a different protocol
+from Maps' opaque HttpOnly cookie/CSRF boundary and must not be copied into Maps.
+The current narrow Maps entry adapter does not commission a replacement login UI.
+
 **Java identity/gateway reuse — 27 October 2026:** existing Keycloak-specific tests remain historical protocol coverage. For the revised integration, inspect/reuse the Java service suites plus Maps domain/recovery/hosting tests and add combined-path assertions only where missing. OIDC-only callback checks are conditional; the [reuse plan](../implementation-plan/15-JAVA-IDENTITY-GATEWAY-REUSE.md) defines retained outcomes. No Java integration pass is inferred from either project independently.
 
 The user requested automation on 2026-10-19: do not repeat work that can be

@@ -34,6 +34,7 @@ type Raster struct {
 	info os.FileInfo
 	m    RasterManifest
 	meta Metadata
+	data []byte
 }
 
 var hashPattern = regexp.MustCompile(`^[a-f0-9]{64}$`)
@@ -105,7 +106,15 @@ func OpenRaster(ctx context.Context, root *os.Root, raw []byte, expected string)
 		return nil, ErrUnavailable
 	}
 	hash := sha256.New()
-	_, e = io.CopyBuffer(hash, contextReader{ctx, f}, make([]byte, 65536))
+	// Small immutable grids avoid four file syscalls for every rendered pixel.
+	// The same streaming hash verifies these bytes before they become readable.
+	var cache bytes.Buffer
+	var target io.Writer = hash
+	if info.Size() <= 4<<20 {
+		cache.Grow(int(info.Size()))
+		target = io.MultiWriter(hash, &cache)
+	}
+	_, e = io.CopyBuffer(target, contextReader{ctx, f}, make([]byte, 65536))
 	after, statErr := f.Stat()
 	if e != nil || statErr != nil || !os.SameFile(info, after) || !info.ModTime().Equal(after.ModTime()) || hex.EncodeToString(hash.Sum(nil)) != m.DataSHA {
 		f.Close()
@@ -114,7 +123,7 @@ func OpenRaster(ctx context.Context, root *os.Root, raw []byte, expected string)
 		}
 		return nil, ErrUnavailable
 	}
-	return &Raster{root, f, info, m, m.Metadata}, nil
+	return &Raster{root: root, file: f, info: info, m: m, meta: m.Metadata, data: cache.Bytes()}, nil
 }
 
 type contextReader struct {
@@ -189,7 +198,7 @@ func (r *Raster) SampleNearest(ctx context.Context, lon, lat float64) (height fl
 	x = math.Max(0, math.Min(float64(r.m.Columns-1), x))
 	y = math.Max(0, math.Min(float64(r.m.Rows-1), y))
 	var b [4]byte
-	if _, err = r.file.ReadAt(b[:], int64(int(math.Round(y))*r.m.Columns+int(math.Round(x)))*4); err != nil {
+	if _, err = r.readAt(b[:], int64(int(math.Round(y))*r.m.Columns+int(math.Round(x)))*4); err != nil {
 		return 0, false, true, ErrUnavailable
 	}
 	height = float64(math.Float32frombits(binary.LittleEndian.Uint32(b[:])))
@@ -226,7 +235,7 @@ func (r *Raster) Sample(ctx context.Context, lon, lat float64) (float64, bool, e
 			continue
 		}
 		var b [4]byte
-		if _, e := r.file.ReadAt(b[:], int64(s.y*r.m.Columns+s.x)*4); e != nil {
+		if _, e := r.readAt(b[:], int64(s.y*r.m.Columns+s.x)*4); e != nil {
 			return 0, false, ErrUnavailable
 		}
 		v := float64(math.Float32frombits(binary.LittleEndian.Uint32(b[:])))
@@ -236,4 +245,16 @@ func (r *Raster) Sample(ctx context.Context, lon, lat float64) (float64, bool, e
 		result += v * s.weight
 	}
 	return result, true, nil
+}
+
+// readAt preserves the exact verified f32 bytes; source readiness remains the
+// descriptor/inode/mtime check in Metadata, also fenced by the HTTP renderer.
+func (r *Raster) readAt(target []byte, offset int64) (int, error) {
+	if len(r.data) > 0 {
+		if offset < 0 || offset+int64(len(target)) > int64(len(r.data)) {
+			return 0, io.EOF
+		}
+		return copy(target, r.data[int(offset):int(offset)+len(target)]), nil
+	}
+	return r.file.ReadAt(target, offset)
 }

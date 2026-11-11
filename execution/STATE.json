@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "status": "implementation_in_progress",
-  "active_unit_id": "OG15",
-  "current_work_package_id": "P11-W05",
-  "updated_at_utc": "2026-11-03T13:06:14.870609+00:00",
+  "active_unit_id": "OG10",
+  "current_work_package_id": "P06-W05",
+  "updated_at_utc": "2026-11-07T06:05:02.658209+00:00",
   "work_packages": {
     "P00-W01": {
       "id": "P00-W01",
@@ -17195,7 +17195,7 @@
       "status": "in_progress",
       "maps_implementation": {
         "status": "verified",
-        "scope": "Verified independent public-client maps slice: separate-origin direct public asset chain, styles/filters, UI z0–22/native overzoom/controls/resize, empty views, exact 128 dense references, bounded viewport observations and graphics/resource recovery. Full work-package/scenario acceptance remains pending.",
+        "scope": "Verified independent public-client maps slice: separate-origin direct public asset chain, styles/filters, UI z0\u201322/native overzoom/controls/resize, empty views, exact 128 dense references, bounded viewport observations and graphics/resource recovery. Full work-package/scenario acceptance remains pending.",
         "evidence_path": "evidence/P06/P06-W06/manifest.json",
         "verified_at_utc": "2026-10-20T09:00:37.610609+00:00"
       },
@@ -44123,6 +44123,36 @@
       ],
       "run_id": "20261103T111836.249238Z",
       "completed_at_utc": "2026-11-03T11:41:07.035840+00:00"
+    },
+    "P06-T027": {
+      "status": "passed",
+      "scope": "original_pinned_synthetic_fixture_actual_java_gateway_maps_browser",
+      "evidence_path": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T027.json",
+      "evidence": [
+        "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T027.json"
+      ],
+      "run_id": "20261107T055015.762119Z",
+      "completed_at_utc": "2026-11-07T06:00:14.158628+00:00"
+    },
+    "P06-T028": {
+      "status": "passed",
+      "scope": "original_pinned_synthetic_fixture_actual_java_gateway_maps_browser",
+      "evidence_path": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T028.json",
+      "evidence": [
+        "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T028.json"
+      ],
+      "run_id": "20261107T055015.762119Z",
+      "completed_at_utc": "2026-11-07T06:00:14.158628+00:00"
+    },
+    "P06-T029": {
+      "status": "passed",
+      "scope": "original_pinned_synthetic_fixture_actual_java_gateway_maps_browser",
+      "evidence_path": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T029.json",
+      "evidence": [
+        "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/P06-T029.json"
+      ],
+      "run_id": "20261107T055015.762119Z",
+      "completed_at_utc": "2026-11-07T06:00:14.158628+00:00"
     }
   },
   "external_gates": {
@@ -45937,14 +45967,14 @@
     "status": "in_progress",
     "target": 168,
     "initial_passed_core_scenarios": 339,
-    "current_passed_core_scenarios": 407,
-    "passed_this_delivery": 68,
-    "remaining_core_scenarios": 100,
+    "current_passed_core_scenarios": 410,
+    "passed_this_delivery": 71,
+    "remaining_core_scenarios": 97,
     "plan_path": "docs/development/REMAINING-168-PLAN.md",
-    "evidence_directory": "evidence/acceptance/session/20261027T205003.194144Z",
-    "ledger_path": "evidence/acceptance/session/20261027T205003.194144Z/ledger.json",
+    "evidence_directory": "execution/maps-priority/20261107T001141.629174Z",
+    "ledger_path": "execution/maps-priority/20261107T001141.629174Z/CURRENT-LEDGER.json",
     "generated_gc_report": "evidence/P13/releases-native/20261027T210200.435715Z/report.json",
-    "java_integration_started": false,
+    "java_integration_started": true,
     "production_ready": false,
     "version_matrix_candidate": "docs/development/remaining-168/application-version-matrix.candidate.json",
     "passed_scenario_ids": [
@@ -45956,6 +45986,9 @@
       "P06-T019",
       "P06-T021",
       "P06-T026",
+      "P06-T027",
+      "P06-T028",
+      "P06-T029",
       "P06-T033",
       "P07-T030",
       "P08-T014",
@@ -46017,12 +46050,12 @@
       "XC-T017",
       "XC-T028"
     ],
-    "current_checkpoint": "evidence/P09/routing-acceptance/20261103T111836.249238Z/CURRENT-RUN.json",
+    "current_checkpoint": "execution/maps-priority/20261107T001141.629174Z/CHECKPOINT.json",
     "ci_report": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/xc-shared-checks.json",
     "final_checks_path": "evidence/acceptance/non-java-cache-session/20261101T084429.018310Z/final-checks-2/report.json",
-    "handoff_path": "evidence/P09/routing-acceptance/20261103T111836.249238Z/HANDOFF.md",
+    "handoff_path": "phased-plan/04_MapAndSpatialFeatures/OG10_PrivateOverlays/execution/ORIGINAL-OVERLAYS-2026-11-07.md",
     "schema_upgrade_report": "evidence/P13/upgrade-native/20261030T034040.700510Z/report.json",
-    "last_verified_at_utc": "2026-11-03T11:41:07.035840+00:00",
+    "last_verified_at_utc": "2026-11-07T06:05:02.658209+00:00",
     "sequence_decision": "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T014029.882602Z/sequence-decision.json",
     "java_changes_authorized": false,
     "java_requirements_path": "docs/integration/JAVA-CHANGE-REQUIREMENTS.md",
@@ -46035,7 +46068,7 @@
       "P11-T009",
       "XC-T026"
     ],
-    "current_maps_effort_rows": 47,
+    "current_maps_effort_rows": 33,
     "scope_decision_path": "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T044913.887822Z/scope-decision.json",
     "staging_environment_available": false,
     "staging_decision_path": "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T044913.887822Z/scope-decision.json",
@@ -46054,14 +46087,17 @@
     "national_country_viewer": "http://127.0.0.1:8830/",
     "national_country_workspace": "evidence/P13/regional-functional/20261028T163353.962334Z/report.json",
     "national_country_workspace_continuation": "evidence/P13/country-workspace/20261028T160000.460869Z/checkpoint.json",
-    "current_remaining_maps_projection": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/remaining-47-actions-current.json",
+    "current_remaining_maps_projection": "execution/maps-priority/20261107T001141.629174Z/remaining-33-actions.json",
     "physical_collector_report": "evidence/P13/physical-collector/20261029T211824.486562Z/retention-gc-report.json",
-    "remaining_maps_actions": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/remaining-47-actions-current.json",
-    "current_remaining_projection": "evidence/acceptance/pending-maps/20261103T014753.566120Z/remaining-38-actions.json",
+    "remaining_maps_actions": "execution/maps-priority/20261107T001141.629174Z/remaining-33-actions.json",
+    "current_remaining_projection": "execution/maps-priority/20261107T001141.629174Z/remaining-33-actions.json",
     "java_implementation_owner": "other_agent",
     "this_agent_must_never_change_java": true,
     "non_java_continuation": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z/implementation-status.json",
-    "remaining_projection": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/remaining-47-actions-current.json"
+    "remaining_projection": "execution/maps-priority/20261107T001141.629174Z/remaining-33-actions.json",
+    "historical_metadata_snapshot": "execution/maps-priority/20261107T001141.629174Z/prior-delivery-metadata.json.snapshot",
+    "historical_ownership_flags_scope": "Original shared Java repos/services remain owned separately; prior explicit user request authorized isolated review-clone work. No current-server authorization.",
+    "java_integration_scope": "Actual Java-backed Maps proof on isolated synthetic local Docker only; broader and stronger-authority acceptance remains open."
   },
   "national_routing_worker": {
     "status": "country_graph_serving_locally_with_source_guard_and_interstate_check",
@@ -46311,7 +46347,7 @@
     "completion_summary": "evidence/acceptance/maps93/inspector-gap-20261029T120527.231480Z/completion-summary.json",
     "active_http_report": "evidence/acceptance/maps93/20261029T102726.387626Z/active-http-20261029T121035.588702Z/report.json"
   },
-  "next_safe_action": "Continue dependency-ready original procedures. Reuse source corpus; P13timing issue remains deferred; Java identity/gateway untouched.",
+  "next_safe_action": "P11-T007 is verified in its original synthetic local scope. Review original P12-T002/T003/T004 preconditions next. Maps procedures first; bring back deferred integration only for an exact dependency.",
   "maps_current_completion_summary": "evidence/P09/routing-acceptance/20261103T111836.249238Z/CURRENT-RUN.json",
   "native_inventory_extension": {
     "status": "engineering_verified",
@@ -46498,15 +46534,20 @@
   "acceptance_delivery_batch": {
     "plan_path": "execution/CURRENT-BATCH.json",
     "target_ids": [
-      "P15-T002"
+      "P06-T027",
+      "P06-T028",
+      "P06-T029"
     ],
-    "status": "unfinished",
-    "completed_original_ids": [],
-    "unfinished_original_ids": [
-      "P15-T002"
+    "status": "complete",
+    "completed_original_ids": [
+      "P06-T027",
+      "P06-T028",
+      "P06-T029"
     ],
-    "completion_summary": "evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/CURRENT-RUN.json",
-    "finish_report": "evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/delivery-finish.json"
+    "unfinished_original_ids": [],
+    "finish_report": "execution/maps-priority/20261107T001141.629174Z/finish-final.json",
+    "completion_summary": "execution/maps-priority/20261107T001141.629174Z/CHECKPOINT.json",
+    "previous_metadata": "execution/maps-priority/20261107T001141.629174Z/prior-delivery-metadata.json.snapshot"
   },
   "native_physical_collector": {
     "status": "complete",
@@ -46544,7 +46585,7 @@
     "next_batch_candidates": "evidence/P13/physical-collector/20261029T211824.486562Z/next-batch-candidates.json",
     "remaining_maps_actions": "evidence/P13/physical-collector/20261029T211824.486562Z/remaining-91-actions.json"
   },
-  "current_checkpoint": "evidence/acceptance/route-edit-recovery/20261103T155546.535696Z/CURRENT-RUN.json",
+  "current_checkpoint": "execution/maps-priority/20261107T001141.629174Z/CHECKPOINT.json",
   "feature_inspector_acceptance": {
     "status": "complete",
     "scenario_id": "P06-T021",
@@ -47255,7 +47296,7 @@
     "source_reviews": "parked_by_user",
     "long_validation": "deferred_by_user"
   },
-  "current_remaining_projection": "evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/remaining-36-actions.json",
+  "current_remaining_projection": "evidence/acceptance/save-admission/20261103T135708.239102Z/remaining-36-actions.json",
   "maps_viewport_acceptance": "evidence/P06/scenarios/P06-T033/manifest.json",
   "source_reviews_parked": false,
   "long_validation_deferred": false,
@@ -47550,14 +47591,26 @@
   "current_routing_acceptance_checkpoint": "evidence/P09/routing-acceptance/20261103T111836.249238Z/CURRENT-RUN.json",
   "current_P09_T030_final_checks": "evidence/P09/routing-acceptance/20261103T111836.249238Z/final-checks.json",
   "current_maps_preintegration": "evidence/acceptance/maps-preintegration/20261103T120349.931197Z/CURRENT-RUN.json",
-  "current_maps_remaining_projection": "evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/remaining-36-actions.json",
+  "current_maps_remaining_projection": "execution/maps-priority/20261107T122753.264618Z/remaining-32-actions.json",
   "current_boundary_real_map_work": "evidence/acceptance/boundary-map-workflows/20261103T123840.865864Z/CURRENT-RUN.json",
   "current_maps_save_admission": "evidence/acceptance/save-admission/20261103T135708.239102Z/CURRENT-RUN.json",
-  "current_overlay_refresh_work": "evidence/acceptance/overlay-refresh/20261103T150047.313889Z/CURRENT-RUN.json",
-  "current_saved_area_recovery_work": "evidence/acceptance/saved-area-recovery/20261103T151609.687409Z/CURRENT-RUN.json",
-  "current_metadata_direct_recovery_work": "evidence/acceptance/metadata-direct-recovery/20261103T153059.730235Z/CURRENT-RUN.json",
-  "current_route_edit_recovery_work": "evidence/acceptance/route-edit-recovery/20261103T155546.535696Z/CURRENT-RUN.json",
-  "current_five_hour_maps": "evidence/acceptance/five-hour-maps/20261103T192905Z/CURRENT-RUN.json",
-  "current_five_hour_maps_result": "evidence/acceptance/five-hour-maps/20261103T192905Z/result.json",
-  "current_p15_t002_review": "evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/review.json"
+  "current_maps_procedure_delivery": {
+    "pr_2_revalidation": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/DECISIONS.md",
+    "checkpoint": "execution/maps-priority/20261107T122753.264618Z/CHECKPOINT.json",
+    "closed": [
+      "P11-T007"
+    ],
+    "original_delta": 1,
+    "current_passed": 411,
+    "new_passed": 72,
+    "remaining": 96,
+    "maps_remaining": 32,
+    "clone_root": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync",
+    "priority": "Maps procedures first; deferred integration only for actual dependencies",
+    "next_review": [
+      "P12-T002",
+      "P12-T003",
+      "P12-T004"
+    ]
+  }
 }

@@ -1,0 +1,15 @@
+..F...
+======================================================================
+FAIL: test_live_stack_fixture_bytes_are_frozen (test_browser_inventory.BrowserInventory.test_live_stack_fixture_bytes_are_frozen)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/maps-integration-review-20261105/MapsService/tests/foundation/test_browser_inventory.py", line 44, in test_live_stack_fixture_bytes_are_frozen
+    self.assertEqual(set(frozen),set(names),'Live fixture/config bytes omitted from frozen browser inputs')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the second set but not the first:
+'tests/fixtures/local-stack/private-overlay-procedures.json' : Live fixture/config bytes omitted from frozen browser inputs
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.115s
+
+FAILED (failures=1)

@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"mapsservice.local/maps/internal/platform/httpapi"
 	"net"
 	"net/http"
 	"net/url"
@@ -45,6 +46,10 @@ type Capabilities struct {
 	Metadata       Metadata   `json:"metadata"`
 }
 
+// Rendering remains an internal dependency; callers cannot supply it through
+// configuration or HTTP. Scheduling tests isolate CPU cost from admission bounds.
+type tileRenderer func(context.Context, Source, string, string, int, int, int) (Tile, error)
+
 type HTTPServer struct {
 	cfg     HTTPConfig
 	source  Source
@@ -53,6 +58,7 @@ type HTTPServer struct {
 	root    string
 	gate    chan struct{}
 	pending chan struct{}
+	render  tileRenderer
 }
 
 // NewHTTP binds one immutable elevation source to an explicit release and
@@ -89,7 +95,7 @@ func NewHTTP(source Source, c HTTPConfig) (*HTTPServer, error) {
 	if c.Logger == nil {
 		c.Logger = slog.Default()
 	}
-	return &HTTPServer{cfg: c, source: source, meta: m, prefix: u.Path, root: m.Release[7:] + "/", gate: make(chan struct{}, 2), pending: make(chan struct{}, 16)}, nil
+	return &HTTPServer{cfg: c, source: source, meta: m, prefix: u.Path, root: m.Release[7:] + "/", gate: make(chan struct{}, 2), pending: make(chan struct{}, 16), render: Render}, nil
 }
 
 type footprintSource struct {
@@ -109,12 +115,18 @@ func (h *HTTPServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var entropy [16]byte
 	_, _ = rand.Read(entropy[:])
 	id := hex.EncodeToString(entropy[:])
+	logger, sharedID := httpapi.RequestDiagnostics(r.Context())
+	if sharedID != "" {
+		id = sharedID
+	} else {
+		logger = h.cfg.Logger
+	}
 	w.Header().Set("X-Request-ID", id)
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 	fail := func(status int, stage, code string) {
-		h.cfg.Logger.Warn("terrain_request_refused", "operation", "terrain_http", "stage", stage, "request_id", id, "duration_seconds", time.Since(started).Seconds(), "error_kind", code)
+		logger.Warn("terrain_request_refused", "operation", "terrain_http", "stage", stage, "request_id", id, "duration_seconds", time.Since(started).Seconds(), "error_kind", code)
 		w.Header().Del("ETag")
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")
@@ -205,7 +217,7 @@ func (h *HTTPServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if h.cfg.SampleBounds != nil {
 			bounds = *h.cfg.SampleBounds
 		}
-		tile, err := Render(ctx, footprintSource{h.source, bounds}, h.meta.Release, kind, z, x, y)
+		tile, err := h.render(ctx, footprintSource{h.source, bounds}, h.meta.Release, kind, z, x, y)
 		if err != nil {
 			stage := "render"
 			if errors.Is(err, ErrCancelled) {

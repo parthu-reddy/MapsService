@@ -53,6 +53,7 @@ type Fence struct {
 	generation uint64
 	open       map[Scope]bool
 	reviewing  map[Scope]Ticket
+	requests   map[*context.CancelFunc]struct{}
 	lifetime   context.Context
 	cancel     context.CancelFunc
 	logger     *slog.Logger
@@ -71,7 +72,7 @@ func New(scopes []Scope, maxBytes, concurrentResponses int, logger *slog.Logger)
 	if logger == nil {
 		logger = slog.Default()
 	}
-	f := &Fence{open: map[Scope]bool{}, reviewing: map[Scope]Ticket{}, generation: 1, logger: logger, slots: make(chan struct{}, concurrentResponses), maxBytes: maxBytes}
+	f := &Fence{open: map[Scope]bool{}, reviewing: map[Scope]Ticket{}, requests: make(map[*context.CancelFunc]struct{}, concurrentResponses), generation: 1, logger: logger, slots: make(chan struct{}, concurrentResponses), maxBytes: maxBytes}
 	if _, err := rand.Read(f.boot[:]); err != nil {
 		return nil, ErrConfiguration
 	}
@@ -101,6 +102,10 @@ func (f *Fence) Close() Ticket {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.cancel()
+	for cancel := range f.requests {
+		(*cancel)()
+	}
+	clear(f.requests)
 	f.generation++
 	for scope := range f.open {
 		f.open[scope] = false

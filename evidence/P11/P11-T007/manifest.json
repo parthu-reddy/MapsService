@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "id": "P11-T007",
+  "status": "passed",
+  "scope": "Original P11-T007 exact shared postal/custom-boundary ambiguity through real local Java-backed owner, granted-viewer and anonymous sessions; coordinate search, reverse lookup and actual map clicks; named semantic red, byte-exact restoration, final pass and clean owned-fixture/session cleanup. Synthetic local scope only.",
+  "command": "MAPS_CLOUDFLARED=/Users/parthureddy/Documents/MapsService.nosync/.tools/cloudflared/2026.10.4/cloudflared PLAYWRIGHT_BROWSERS_PATH=/Users/parthureddy/Documents/MapsService.nosync/.tools/playwright-browsers python3 scripts/e2e/maps_session.py --live-stack --origin https://mailing-saskatchewan-bring-johns.trycloudflare.com --project chromium-desktop --grep 'original P11-T007'",
+  "started_at_utc": "2026-11-10T23:57:45.921918Z",
+  "finished_at_utc": "2026-11-10T23:58:28.520Z",
+  "inputs_sha256": {
+    "apps/web/src/map/model.ts": "41c3742f2b925808c4dd8c0ac820f12f5f28d952031abc7f9ee3c8696a233f8b",
+    "apps/web/src/map/SearchPanel.tsx": "3bffe3ac47e1372e4e8f4557a1a95ef7630108d4ef3970ddc9239f751ab9bcc0",
+    "apps/web/src/map/PostalExplorer.tsx": "3ce000e0dc7bcac0e8d06eec72be930c23b8c5a46bb74658e0304b1b795579b2",
+    "internal/identity/java_relay.go": "33fd0a4008472c1e2ae5dcc4087bd15cff9d49079deab43ee4a884cc866103a9",
+    "internal/identity/java_test.go": "4810450d3a4db20d0ee429cd16015bdb5b888b7225dc572e24ecebfc0ca47a41",
+    "tests/e2e/maps-live/boundaries.spec.ts": "0d3f677e5d718b9a5112bb909443f3bb96bc687de3521d272271d249d7076d63",
+    "tests/e2e/maps-live/fixtures.ts": "05839e017e24eb5f9f51349516f0e54aaae084ac85744ac37e7e3d6ba5f3540d",
+    "tests/fixtures/local-stack/postal/boundaries.json": "3630121416605b4a49d4cce993009e1f1523e8c39a236590fbd0bbf01aa09ab7",
+    ".tools/local-identity/public-maps/snapshot/manifest.json": "79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c",
+    "execution/maps-priority/20261107T122753.264618Z/stack-revival-20261110.json": "498070bec9215410baa47200b9a99a8b7676d1a510cbc20b2a621b3640b8d486",
+    "execution/maps-priority/20261107T122753.264618Z/stack-recovery-20261110.json": "db90b83ca65d6de007cfdc40eb6eae373e53ea2115996d6e856eff33a3e80143"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P11/P11-T007/boundary-ambiguity.json",
+      "sha256": "8243fa04f2e54e7e31b046cdcaaafbe6412d4661a036c9c1f4b4475e10aa3652"
+    },
+    {
+      "path": "evidence/integration/java-identity/browser/20261110T235446.913304Z/report.json",
+      "sha256": "8428b12a85dd324e66079fc259c85b4a290b3ebd545d56cafea123f278975f4c"
+    },
+    {
+      "path": "evidence/integration/java-identity/browser/20261110T235634.761947Z/report.json",
+      "sha256": "7aac08529bc63f987ad3cad13bdc2babd52e7dba6e59f5309bc937ea81bb8788"
+    },
+    {
+      "path": "evidence/integration/java-identity/browser/20261110T235634.761947Z/browser.log",
+      "sha256": "ea66da91e64c58f1ebbfd46eb98f8d90eec3868f88772b380b333b3c0f6c8848"
+    },
+    {
+      "path": "evidence/integration/java-identity/browser/20261110T235745.921918Z/report.json",
+      "sha256": "8428b12a85dd324e66079fc259c85b4a290b3ebd545d56cafea123f278975f4c"
+    },
+    {
+      "path": "evidence/integration/java-identity/browser/20261110T235745.921918Z/browser.log",
+      "sha256": "48b1744962694900fbbeac357e130caf1e5628806a27f5c4e874ec275a803e45"
+    },
+    {
+      "path": "evidence/integration/java-identity/browser/20261110T235745.921918Z/playwright.json",
+      "sha256": "a107463838bc39037ca5364ec2adade6144a2e1dfe6aa5a5878b2420087f1676"
+    },
+    {
+      "path": "evidence/integration/java-identity/browser/20261110T235745.921918Z/artifacts/boundaries-original-P11-T0-d1da1-everse-and-map-click-inputs-chromium-desktop/boundary-progress.jsonl",
+      "sha256": "cf4f758638c33ac42f16bc7e1a883e472d2e2dd642aa96a0be3d41535fcf318f"
+    }
+  ],
+  "limitations": [
+    "Owned synthetic local data and one pinned Chromium desktop run only; no actual-source admission, India coverage, other-browser, physical-device or production claim.",
+    "Java images were reused exactly as validated; no Java source or image was changed.",
+    "Historical first failures remain retained in the recovery receipt; none is promoted to a pass."
+  ]
+}

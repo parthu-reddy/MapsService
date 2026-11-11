@@ -1,0 +1,65 @@
+[
+  {
+    "time": "2026-11-07T05:29:26.720588463Z",
+    "level": "INFO",
+    "operation": "domain",
+    "stage": "request",
+    "cause": "refused",
+    "request_id": "0141372c88f971503f0afc6977c4f312",
+    "elapsed_ms": 0
+  },
+  {
+    "time": "2026-11-07T05:30:13.301735096Z",
+    "level": "INFO",
+    "operation": "validate",
+    "stage": "transport",
+    "cause": "dependency_unavailable",
+    "request_id": "40296a5eb08b4f155dd3c4cb2c211fe3",
+    "elapsed_ms": 583
+  },
+  {
+    "time": "2026-11-07T05:30:13.301811721Z",
+    "level": "INFO",
+    "operation": "resolve",
+    "stage": "current_authority",
+    "cause": "dependency_unavailable",
+    "request_id": "40296a5eb08b4f155dd3c4cb2c211fe3",
+    "elapsed_ms": 596
+  },
+  {
+    "time": "2026-11-07T05:30:13.303419305Z",
+    "level": "INFO",
+    "operation": "session",
+    "stage": "request",
+    "cause": "dependency_unavailable",
+    "request_id": "40296a5eb08b4f155dd3c4cb2c211fe3",
+    "elapsed_ms": 597
+  },
+  {
+    "time": "2026-11-07T05:30:28.684509673Z",
+    "level": "INFO",
+    "operation": "domain",
+    "stage": "request",
+    "cause": "refused",
+    "request_id": "55db30177d221ba1391619cb512325c8",
+    "elapsed_ms": 14
+  },
+  {
+    "time": "2026-11-07T05:30:28.976863131Z",
+    "level": "INFO",
+    "operation": "domain",
+    "stage": "request",
+    "cause": "refused",
+    "request_id": "43621cda425d73ac8735d1e1ed2de83c",
+    "elapsed_ms": 14
+  },
+  {
+    "time": "2026-11-07T05:30:29.277488298Z",
+    "level": "INFO",
+    "operation": "domain",
+    "stage": "request",
+    "cause": "refused",
+    "request_id": "4c0e65e0e680f80adf0aad20072f9854",
+    "elapsed_ms": 26
+  }
+]

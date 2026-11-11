@@ -1,0 +1,76 @@
+{
+  "files": {
+    "ATTRIBUTION.txt": {
+      "content_type": "text/plain; charset=utf-8",
+      "sha256": "ceef6a760744ea9aa599484e6e318cb81d56a930ab37b9788f15bf223b44c32b"
+    },
+    "capabilities.json": {
+      "content_type": "application/json",
+      "sha256": "41f9cfd0534bf466f5c30411ac23f819c7d43067bb2d0c55c9ef12a118b4645e"
+    },
+    "fonts/NotoSans-Regular.ttf": {
+      "content_type": "font/ttf",
+      "sha256": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5"
+    },
+    "fonts/NotoSansDevanagari-Regular.ttf": {
+      "content_type": "font/ttf",
+      "sha256": "385e78e6359a9d88a0f243d53b1209d7548361ba2194e2b9ec779bcaa7e8949d"
+    },
+    "fonts/NotoSansKannada-Regular.ttf": {
+      "content_type": "font/ttf",
+      "sha256": "5c804033c57f2c2844b1cd425f45b9a78d81d2f71bf358351b24258ebe168aea"
+    },
+    "fonts/OFL.txt": {
+      "content_type": "text/plain; charset=utf-8",
+      "sha256": "0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb"
+    },
+    "fonts/font-lock.json": {
+      "content_type": "application/json",
+      "sha256": "0982430c962566eaf0e5dd3637c2894063a91325be175b61ee27a4af07957d30"
+    },
+    "glyphs/0-255.pbf": {
+      "content_type": "application/x-protobuf",
+      "sha256": "3960f543032955037c662c196f2ba690837c98fda179905b87f69c8cb41bfe2a"
+    },
+    "glyphs/2304-2559.pbf": {
+      "content_type": "application/x-protobuf",
+      "sha256": "4a1e6b72b5a61c07a7e28ceb960767df0385c5fcb87ca41c25a6874d09f07e94"
+    },
+    "glyphs/3072-3327.pbf": {
+      "content_type": "application/x-protobuf",
+      "sha256": "123260c90b626caf471fdc91ca5e81cee53420bcc587757fad0386770e854674"
+    },
+    "schema.json": {
+      "content_type": "application/json",
+      "sha256": "05340711c28464168ed7445ba6b9c42ac5be0ad7ee78cc4536047bb7dd828e76"
+    },
+    "sprites/poi.json": {
+      "content_type": "application/json",
+      "sha256": "4762006190a804e7467a26eac89e8cbaa632642e473acb2587caa4356c7ca8f9"
+    },
+    "sprites/poi.png": {
+      "content_type": "image/png",
+      "sha256": "21982e04dd137ecf77b3152f21fff5fb2885e137a3fe92412440722c69c8173c"
+    },
+    "sprites/poi@2x.json": {
+      "content_type": "application/json",
+      "sha256": "ade4f8894a305119387e153a4af32b819a63670daa947c5648f5cbb3884d67ce"
+    },
+    "sprites/poi@2x.png": {
+      "content_type": "image/png",
+      "sha256": "a9dd2243499aa2517ee776831a1e82b45325fbdc8dae2c8e313c0ca6e130fd26"
+    },
+    "styles/dark.json": {
+      "content_type": "application/json",
+      "sha256": "e9bce854aeb2859ef934b8754b750e6190cd88b7a434564558ead1690140650c"
+    },
+    "styles/streets.json": {
+      "content_type": "application/json",
+      "sha256": "58767eafeef13ac2abdf3d4a8de69665e1330585166aae468029098c104b651a"
+    }
+  },
+  "production_admitted": false,
+  "schema_sha256": "05340711c28464168ed7445ba6b9c42ac5be0ad7ee78cc4536047bb7dd828e76",
+  "synthetic": true,
+  "version": 1
+}

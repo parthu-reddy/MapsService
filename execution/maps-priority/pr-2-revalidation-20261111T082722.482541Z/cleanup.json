@@ -1,0 +1,10 @@
+{
+  "owned_project": "maps-review-pr2",
+  "active_relays_before_removal": 0,
+  "active_actor_approvals_before_removal": 0,
+  "actor_grants_before_removal": 0,
+  "owned_containers_after_removal": 0,
+  "owned_writable_volumes_after_removal": 0,
+  "active_integration_project_containers_after_review": 16,
+  "existing_databases_wiped": false
+}

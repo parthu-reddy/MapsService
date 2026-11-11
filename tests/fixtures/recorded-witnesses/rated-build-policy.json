@@ -1,0 +1,62 @@
+{
+  "schema_version": 8,
+  "id": "p13-t011-public-load-v8",
+  "authority": "Direct user workload-choice delegation; public projection of adopted initial pilot, no new capacity/deployment authority.",
+  "production_policy": "config/operator/production-workload.v1.json",
+  "logical_tile_rps": 200,
+  "route_rps": 5,
+  "logical_actors": 25,
+  "baseline_seconds": 1800,
+  "loaded_minimum_seconds": 60,
+  "recovery_seconds": 60,
+  "maximum_in_flight": 512,
+  "request_timeout_seconds": 2,
+  "max_dispatch_lag_ms": 250,
+  "max_p95_increase_fraction": 0.2,
+  "absolute_p95_ms": {
+    "map": 25,
+    "route": 300
+  },
+  "absolute_p99_ms": {
+    "map": 75,
+    "route": 800
+  },
+  "accounting": "One actual MVT fetch per logical tile operation; no PMTiles/header ranges substituted. Route computations reach real current native engine. All offered operations retained separately from dispatched/completed/failed/unsent and request latency; not a rendered-browser population. The MVT bytes are immutable warmed snapshot cache hits; use25/75ms p95/p99, not the100/250ms dynamic-MVT population.",
+  "scope": "Prescribed nominal public workload for original resource-isolation acceptance only. Thirty-minute public subset is not full mixed workload,admitted-data,8hoursoak,4CPUtarget,ratedP14capacity or production readiness.",
+  "capacity_rated": false,
+  "production_ready": false,
+  "serving_application_database_cpus": 4,
+  "serving_budget_reason": "Observed2CPUcontention/livecpu.pressure+throttleand2smonitorgapunderadopted205RPS;test4CPUservingwithinunchanged2GiB,8DBconns/32activeleases/native1/boundedqueues. Graph1CPUandcandidate1CPUdisjointfor6fixtureCPU-IDs. Thisislocaldevelopmentisolationenvelope,not4CPUdeploymentrating. Alltraffic/latency/deadline/zeroerrorcriteriafixed.",
+  "cpu_placement": {
+    "serving": "0,1,2,3",
+    "graph_and_tiles": "4",
+    "candidate": "5",
+    "generator": "6"
+  },
+  "minimum_fixture_host_cpus": 7,
+  "placement_scope": "Ownedfixturecores0-3serving,4graph+Martin,5candidate,6separateboundedLinuxgenerator;minimum7DockerCPUs. NoDockerVMconfiguration/provisioningchange or4CPUdeployment/productionrating.",
+  "generator_budget_reason": "Measurement-only bound512 >= ceil(205 requests/s * 2s existingdeadline)=410; old64 imposed an unintended312ms all-request latency ceiling and cancelled valid requests before their deadline. This increases no serving/DB/native quota, rate,deadline,latencypercentile or allowederrors. All v1failedrunsandpolicybytesremainfrozen.",
+  "serving_admission": {
+    "max_executing_release_leases": 32,
+    "max_release_waiters": 32,
+    "release_wait_ms": 250,
+    "max_executing_native_routes": 1,
+    "max_native_route_waiters": 4,
+    "native_route_wait_ms": 500,
+    "max_initial_transactions": 2,
+    "max_initial_pending": 256,
+    "initial_wait_ms": 1000
+  },
+  "serving_database_connections": 8,
+  "load_generator": {
+    "runtime": "node-v24.16.0-linux-arm64",
+    "binary_sha256": "3a988781edde7f1c76751f771cf402e0866fb4a81fbcd0852a2ce2f5bd2ccd37",
+    "cpus": 1,
+    "cpuset_cpus": "6",
+    "memory_bytes": 268435456,
+    "pids": 64,
+    "measurement_origin": "http://127.0.0.1:8781",
+    "network": "owned_serving_container_loopback",
+    "io": "owned_linux_volume_tools_and_outputs;post_window_verified_export"
+  }
+}

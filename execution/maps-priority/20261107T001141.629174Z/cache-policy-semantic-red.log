@@ -1,0 +1,27 @@
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.446 s <<< FAILURE! -- in com.fooddelivery.apigateway.filter.MapsGatewayFilterTest
+[ERROR] com.fooddelivery.apigateway.filter.MapsGatewayFilterTest.privateResponseCachePolicyIsCanonicalAfterTheDownstreamAppendsHeaders -- Time elapsed: 0.431 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Private response policy must be one canonical final value ==> expected: <[private, no-store]> but was: <[no-store, private, no-store, public, max-age=600]>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1156)
+	at com.fooddelivery.apigateway.filter.MapsGatewayFilterTest.privateResponseCachePolicyIsCanonicalAfterTheDownstreamAppendsHeaders(MapsGatewayFilterTest.java:49)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] Failures: 
+[ERROR]   MapsGatewayFilterTest.privateResponseCachePolicyIsCanonicalAfterTheDownstreamAppendsHeaders:49 Private response policy must be one canonical final value ==> expected: <[private, no-store]> but was: <[no-store, private, no-store, public, max-age=600]>
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test (default-test) on project api-gateway: There are test failures.
+[ERROR] 
+[ERROR] Please refer to /private/tmp/maps-integration-review-20261105/latest-main-validation/ApiGateway/target/surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

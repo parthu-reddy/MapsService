@@ -133,6 +133,7 @@ func TestNativeSavedRoutes(t *testing.T) {
 	counts := func() string {
 		return scalar(`SELECT (SELECT count(*) FROM routing.saved_routes)||'|'||(SELECT count(*) FROM routing.path_revisions)||'|'||(SELECT count(*) FROM routing.saved_route_revisions)||'|'||(SELECT count(*) FROM routing.annotations)||'|'||(SELECT count(*) FROM routing.permission_events)||'|'||(SELECT count(*) FROM routing.mutation_receipts)||'|'||(SELECT count(*) FROM routing.mutation_outbox)`)
 	}
+	t.Run("SharedNativeCalculationHandoffIsolationCapacityAndExpiry", func(t *testing.T) { sharedSelectionContract(t, ctx, admin, pool) })
 	t.Run("ExactSelectedAlternativesAndPrivateAtomicIdentity", func(t *testing.T) {
 		pa, pb := fixturePath(t, 0, 2), fixturePath(t, -.002, 2)
 		ra, rb := create("saved-alternative-01", pa), create("saved-alternative-02", pb)

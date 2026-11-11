@@ -1,6 +1,6 @@
 # OG15 — Detailed validation
 
-**Execution status:** P11-W01/W02/W03 inactive synthetic engineering/API, W04 English fixture and W05 public maps UI slices verified. All original scenarios and full source/product acceptance remain pending; supporting checks below do not pass their unmet source/product preconditions.
+**Execution status:** P11-W01/W02/W03 inactive synthetic engineering/API, W04 English fixture and W05 public maps UI slices verified. Individually marked original scenarios have their recorded scoped passes, including P11-T007; every unmarked original and full source/product/unit acceptance remains pending.
 
 ## Shared fixture and evidence requirements
 
@@ -314,7 +314,7 @@ first failures and explicit limits.
 <a id="p11-t007"></a>
 ### P11-T007 — Boundary ambiguity in area and address lookup
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P11. **Work:** P11-W02, P11-W03. **Coverage:** R07, R12, R28, U22, U27.
+**Status:** passed within the complete declared synthetic local Java-backed Chromium procedure; [reviewed evidence](../../../evidence/P11/P11-T007/manifest.json). **Category:** boundary. **Stable milestone:** P11. **Work:** P11-W02, P11-W03. **Coverage:** R07, R12, R28, U22, U27.
 
 **Preconditions**
 
@@ -853,3 +853,26 @@ P11-T001, P11-T004, P11-T005, P11-T007, P11-T010, P11-T023, P11-T025 remain unfi
 
 
 Current original-18 reconciliation: P11-T005 and P11-T023 now pass their complete declared local procedures. Actual reverse source fixtures preserve unknown-address/confidence/provenance semantics. The compiled last-good native index serves 63 unchanged queries during an observed candidate import kill, fresh attempt 2 and actual bounded ENOSPC; all 55 user-table hashes remain unchanged. P11-T001/T004 source admission, T007 protected composition, T010 independently judged admitted-source English corpus and T025 full skew chain remain unfinished. No synthetic quality or source admission is claimed. See [implementation record](implementation.md) and the exact current summary above. Batch remains unfinished; five original passes are recorded once.
+
+
+## P11-T007 execution result — 11 November 2026
+
+**Status:** passed within the complete declared synthetic local procedure;
+[canonical manifest](../../../evidence/P11/P11-T007/manifest.json) and
+[observed boundary matrix](../../../evidence/P11/P11-T007/boundary-ambiguity.json).
+
+Real Java-backed owner, granted-viewer and anonymous sessions executed exact
+coordinate search, reverse lookup and actual MapLibre clicks at 77.62/12.975.
+The owner received both custom IDs and both postal codes; the viewer received
+only the explicitly granted east custom ID plus public postal ambiguity;anonymous
+private access remained denied while public lookup retained declared ambiguity
+and `address_verified=false`. No arbitrary first row became a unique authoritative
+address. The deliberate 77.620001 east-edge mutation produced the named red at
+`boundaries.spec.ts:38`; exact restoration passed with `cleanupErrors=[]`.
+
+Focused Go identity tests and web/E2E typechecks pass. The manifest audit and
+`acceptance_batch.py --finish` pass under Python 3.14.6; the default Python 3.9.6
+audit failure is retained. Acceptance delta is +1: 411/507 scoped, 72/168
+delivery, 96 remaining including 32 Maps originals. This is one pinned Chromium
+desktop cell on tiny authored fixtures, not source/India/other-browser/physical-
+device/whole-unit/production acceptance.

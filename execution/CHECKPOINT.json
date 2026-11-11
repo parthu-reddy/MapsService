@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_task_id": "P06-W06",
+  "current_task_id": "P06-W05",
   "failed_checks": [
     "P02-W03/T007 actual physical touch remains unexecuted; W07 waits on W03.",
     "Source admission/provenance/rights, directory metadata/quality, DEM and full-source quality remain open; directory bytes received; political acquisition deferred.",
@@ -14,7 +14,7 @@
     "G-DATA-RIGHTS"
   ],
   "active_release": null,
-  "next_safe_action": "Continue dependency-ready original procedures. Reuse source corpus; P13timing issue remains deferred; Java identity/gateway untouched.",
+  "next_safe_action": "P11-T007 is verified in its original synthetic local scope. Review original P12-T002/T003/T004 preconditions next. Maps procedures first; bring back deferred integration only for an exact dependency.",
   "active_resources": [
     {
       "kind": "local_engineering_preview",
@@ -190,7 +190,7 @@
   },
   "foundation_readiness_recovery_evidence": "evidence/P03/readiness-recovery/20261019T163956.993791Z/report.json",
   "foundation_infrastructure_acceptance": "evidence/P03/P03-W03/manifest.json",
-  "updated_at_utc": "2026-11-03T13:06:14.870609+00:00",
+  "updated_at_utc": "2026-11-11T01:11:24Z",
   "foundation_database_evidence": "evidence/P03/database-runs/20261020T050443.572077Z/report.json",
   "foundation_lifecycle_evidence": "evidence/P03/lifecycle-commands/20261020T040400.249481Z/report.json",
   "foundation_final_integrity_evidence": "evidence/P03/foundation-final/20261019T170334.931937Z/report.json",
@@ -1884,15 +1884,20 @@
   "acceptance_delivery_batch": {
     "plan_path": "execution/CURRENT-BATCH.json",
     "target_ids": [
-      "P15-T002"
+      "P13-T011",
+      "P01-T017",
+      "XC-T007"
     ],
-    "status": "unfinished",
-    "completed_original_ids": [],
+    "status": "in_progress",
+    "completed_original_ids": [
+      "P01-T017",
+      "XC-T007"
+    ],
     "unfinished_original_ids": [
-      "P15-T002"
+      "P13-T011"
     ],
-    "completion_summary": "evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/CURRENT-RUN.json",
-    "finish_report": "evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/delivery-finish.json"
+    "completion_summary": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/completion-summary.json",
+    "finish_report": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/acceptance-finish-current.json"
   },
   "native_physical_collector": {
     "status": "complete",
@@ -2105,7 +2110,7 @@
     "historical_integrity_report": "evidence/P13/regional-history/20261030T115728.968725Z/report.json",
     "final_source_status_fix": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z/final-unconfigured-message-fix.json"
   },
-  "current_checkpoint": "evidence/acceptance/route-edit-recovery/20261103T155546.535696Z/CURRENT-RUN.json",
+  "current_checkpoint": "evidence/acceptance/save-admission/20261103T135708.239102Z/CURRENT-RUN.json",
   "non_java_accounting_acceptance": {
     "status": "verified_original_procedures",
     "scenario_ids_closed": [
@@ -2631,7 +2636,7 @@
     "source_reviews": "parked_by_user",
     "long_validation": "deferred_by_user"
   },
-  "current_remaining_projection": "evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/remaining-36-actions.json",
+  "current_remaining_projection": "evidence/acceptance/save-admission/20261103T135708.239102Z/remaining-36-actions.json",
   "maps_viewport_acceptance": "evidence/P06/scenarios/P06-T033/manifest.json",
   "source_reviews_parked": false,
   "long_validation_deferred": false,
@@ -2939,14 +2944,20 @@
   "current_P09_T030_acceptance": "evidence/P09/P09-T030/manifest.json",
   "current_P09_T030_final_checks": "evidence/P09/routing-acceptance/20261103T111836.249238Z/final-checks.json",
   "current_maps_preintegration": "evidence/acceptance/maps-preintegration/20261103T120349.931197Z/CURRENT-RUN.json",
-  "current_maps_remaining_projection": "evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/remaining-36-actions.json",
+  "current_maps_remaining_projection": "execution/maps-priority/20261107T122753.264618Z/remaining-32-actions.json",
   "current_boundary_real_map_work": "evidence/acceptance/boundary-map-workflows/20261103T123840.865864Z/CURRENT-RUN.json",
   "current_maps_save_admission": "evidence/acceptance/save-admission/20261103T135708.239102Z/CURRENT-RUN.json",
-  "current_overlay_refresh_work": "evidence/acceptance/overlay-refresh/20261103T150047.313889Z/CURRENT-RUN.json",
-  "current_saved_area_recovery_work": "evidence/acceptance/saved-area-recovery/20261103T151609.687409Z/CURRENT-RUN.json",
-  "current_metadata_direct_recovery_work": "evidence/acceptance/metadata-direct-recovery/20261103T153059.730235Z/CURRENT-RUN.json",
-  "current_route_edit_recovery_work": "evidence/acceptance/route-edit-recovery/20261103T155546.535696Z/CURRENT-RUN.json",
-  "current_five_hour_maps": "evidence/acceptance/five-hour-maps/20261103T192905Z/CURRENT-RUN.json",
-  "current_five_hour_maps_result": "evidence/acceptance/five-hour-maps/20261103T192905Z/result.json",
-  "current_p15_t002_review": "evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/review.json"
+  "current_maps_procedure_delivery": {
+    "checkpoint": "execution/maps-priority/20261107T122753.264618Z/CHECKPOINT.json",
+    "closed": [
+      "P11-T007"
+    ],
+    "current_passed": 411,
+    "delivery_passed": 72,
+    "remaining": 96,
+    "maps_remaining": 32,
+    "clone_root": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync",
+    "unit_exit": "participating/final gates remain open",
+    "priority": "Maps procedures first; integration only for exact dependencies"
+  }
 }

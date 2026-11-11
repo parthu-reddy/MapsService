@@ -2,12 +2,62 @@ package savedroutes
 
 import (
 	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
 
+	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/routinggraph"
 )
+
+func TestSharedSelectionEnvelopeAndContextBoundary(t *testing.T) {
+	d, o, c := fixtureDirection(0, 2)
+	other, _, _ := fixtureDirection(.002, 2)
+	raw, err := encodeSelections([]routinggraph.Direction{d, other}, o, c)
+	if err != nil {
+		t.Fatal("encode accepted native set")
+	}
+	got, err := decodeSelections(raw, digest(raw), 1)
+	c.Alternative = 1
+	want, _ := Select(other, o, c)
+	if err != nil || !bytes.Equal(got.JSON(), want.JSON()) {
+		t.Fatal("shared alternative changed")
+	}
+	if _, err = decodeSelections(raw, strings.Repeat("0", 64), 1); !errors.Is(err, access.ErrUnavailable) {
+		t.Fatal("staging corruption accepted")
+	}
+	var paths []json.RawMessage
+	_ = json.Unmarshal(raw, &paths)
+	paths[0], paths[1] = paths[1], paths[0]
+	wrong, _ := json.Marshal(paths)
+	if _, err = decodeSelections(wrong, digest(wrong), 0); !errors.Is(err, access.ErrUnavailable) {
+		t.Fatal("staged alternative position changed")
+	}
+	for _, bad := range [][]byte{[]byte(`[]`), []byte(`[{}]`), bytes.Repeat([]byte(" "), stagedSetLimit+1)} {
+		if _, err = decodeSelections(bad, digest(bad), 0); !errors.Is(err, access.ErrUnavailable) {
+			t.Fatal("invalid staged envelope accepted")
+		}
+	}
+	shared := NewSharedSelections(nil)
+	if _, err = shared.Publish([]routinggraph.Direction{d}, o, c); err == nil {
+		t.Fatal("contextless shared publication accepted")
+	}
+	if _, err = shared.Inspect(strings.Repeat("a", 64), 0); err == nil {
+		t.Fatal("contextless shared lookup accepted")
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err = shared.PublishContext(ctx, []routinggraph.Direction{d}, o, c); !errors.Is(err, context.Canceled) {
+		t.Fatal("publisher cancellation lost")
+	}
+	if _, err = shared.InspectContext(ctx, strings.Repeat("a", 64), 0); !errors.Is(err, context.Canceled) {
+		t.Fatal("reader cancellation lost")
+	}
+}
 
 func TestSelectionSnapshotsBoundsAndExpiry(t *testing.T) {
 	d, o, c := fixtureDirection(0, 2)
@@ -92,5 +142,33 @@ func TestSelectionSnapshotsBoundsAndExpiry(t *testing.T) {
 	}
 	if _, err = s.Publish([]routinggraph.Direction{other}, o, c); err != ErrInput {
 		t.Fatal("altered native response", err)
+	}
+}
+
+func TestRestoreNativeRoadBindingOnlyForTheExactDirectedWalk(t *testing.T) {
+	direction, options, selection := fixtureDirection(0, 2)
+	base, err := Select(direction, options, selection)
+	if err != nil {
+		t.Fatal(err)
+	}
+	edge := direction.EdgeWalks[0][0]
+	from, to := 0, FractionScale
+	if !edge.Forward {
+		from, to = to, from
+	}
+	binding := fmt.Sprintf(`,"road_binding":{"catalog_sha256":"%s","spans":[{"edge_id":"%s","from_ppm":%d,"to_ppm":%d}]}}`, strings.Repeat("a", 64), edge.ID, from, to)
+	withBinding := append(base.JSON()[:len(base.JSON())-1], binding...)
+	if got, err := restore(withBinding); err != nil || !bytes.Equal(got.JSON(), withBinding) {
+		t.Fatal("valid exact road binding was lost from canonical path")
+	}
+	for _, bad := range []string{
+		strings.Replace(binding, edge.ID, "42", 1),
+		strings.Replace(binding, strings.Repeat("a", 64), "bad-catalog", 1),
+		strings.Replace(binding, fmt.Sprintf(`"from_ppm":%d,"to_ppm":%d`, from, to), fmt.Sprintf(`"from_ppm":%d,"to_ppm":%d`, to, from), 1),
+	} {
+		altered := append(base.JSON()[:len(base.JSON())-1], bad...)
+		if _, err := restore(altered); err == nil {
+			t.Error("incorrect catalog or directed walk restored")
+		}
 	}
 }

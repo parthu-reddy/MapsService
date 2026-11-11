@@ -1,3 +1,4 @@
+import {PrivateContentSearch} from './PrivateContentSearch';
 import {useEffect,useRef,useState} from 'react';
 import {usePrivateScope} from '../Session';
 import {areaRequest,savedSnapshot,type SavedArea} from '../areas/saved';
@@ -12,7 +13,7 @@ export function BoundarySearch({privateBoundaries=false,postalBoundaries=false,.
  const [lookup,setLookup]=useState<{point:BoundaryPoint|null;sequence:number}>({point:null,sequence:0});
  return <><SearchPanel {...props} onLookupPoint={privateBoundaries||postalBoundaries?point=>{setLookup(previous=>({point,sequence:previous.sequence+1}));props.onLookupPoint?.(point);}:props.onLookupPoint}/>
  {postalBoundaries&&lookup.point&&<PostalPointLookup key={lookup.sequence} point={lookup.point} release={props.release} onPIN={props.onPIN}/>}
- {privateBoundaries&&<PrivateBoundaryLookup point={lookup.point} sequence={lookup.sequence}/>}</>;
+ {privateBoundaries&&<><PrivateContentSearch/><PrivateBoundaryLookup point={lookup.point} sequence={lookup.sequence}/></>}</>;
 }
 
 export function PrivateBoundaryLookup({point,sequence=0}:{point:BoundaryPoint|null;sequence?:number}){

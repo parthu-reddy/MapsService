@@ -7,8 +7,9 @@ export type SavedPage={items:{id:string;revision:number;label?:string;label_trun
 export type SaveOperation={method:'POST'|'PUT';path:string;key:string;etag?:string;body:string;version:number;repairMatch?:string};
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 export class AreaFailure extends Error{status:number;code:string;constructor(status:number,code:string){super(code);this.status=status;this.code=code;}}
-export async function areaRequest(path:string,signal:AbortSignal,operation?:SaveOperation):Promise<any>{
- const response=await fetch(new URL('api/v1/areas'+path,new URL(import.meta.env.BASE_URL,location.origin)),{method:operation?.method??'GET',credentials:path.split('?')[0].endsWith('/publication')?'omit':'same-origin',cache:'no-store',signal,headers:operation?{'Content-Type':'application/json','Idempotency-Key':operation.key,...(operation.etag?{'If-Match':operation.etag}:{}),...(operation.repairMatch?{'If-Repair-Match':`"area-repair:${operation.repairMatch}"`}:{})}:{},body:operation?.body});
+export async function areaRequest(path:string,signal:AbortSignal,operation?:SaveOperation,csrf?:string):Promise<any>{
+ if(operation&&(!csrf||csrf.length!==43))throw Error('Sign in again before saving.');
+ const response=await fetch(new URL('api/v1/areas'+path,new URL(import.meta.env.BASE_URL,location.origin)),{method:operation?.method??'GET',credentials:path.split('?')[0].endsWith('/publication')?'omit':'same-origin',cache:'no-store',signal,headers:operation?{'X-CSRF-Token':csrf!,'Content-Type':'application/json','Idempotency-Key':operation.key,...(operation.etag?{'If-Match':operation.etag}:{}),...(operation.repairMatch?{'If-Repair-Match':`"area-repair:${operation.repairMatch}"`}:{})}:{},body:operation?.body});
  if([401,403,404].includes(response.status)){void response.body?.cancel().catch(()=>{});throw new AreaFailure(response.status,'Area access is unavailable.');}
  const text=await boundedResponse(response,signal,IMPORT_BYTES*2);
  let value;try{value=JSON.parse(text);}catch{throw new AreaFailure(response.status,'Area saving is unavailable. Draft retained.');}
