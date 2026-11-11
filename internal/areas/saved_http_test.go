@@ -82,7 +82,7 @@ func (s *savedHTTPRepository) History(_ context.Context, p access.Identity, id s
 func (s *savedHTTPRepository) ExportDocument(_ context.Context, p access.Identity, id string) ([]byte, string, error) {
 	s.calls++
 	s.identity = p
-	return []byte(`{"document":` + savedHTTPDocument + `}`), `"area:` + id + `:1"`, s.fail
+	return []byte(`{"format":"maps-area-v1","crs":"EPSG:4326","document":` + savedHTTPDocument + `}`), `"area:` + id + `:1"`, s.fail
 }
 func savedHTTPRequest(method, path, body string) *http.Request {
 	r := httptest.NewRequest(method, path, strings.NewReader(body))
@@ -137,6 +137,33 @@ func TestSavedTransportMatchesBrowserProjectionAndReauthorizesAcknowledgement(t 
 		})
 	}
 }
+func TestSavedTransportExportBindsBytesAndRevisionToOneAuthorizedRead(t *testing.T) {
+	principal := replacementPrincipal{}
+	for _, tc := range []struct {
+		refused error
+		status  int
+	}{{nil, 200}, {access.ErrNotFound, 404}} {
+		repo := &savedHTTPRepository{fail: tc.refused}
+		handler := SavedHandler(repo, func(*http.Request) access.Identity { return principal })
+		out := httptest.NewRecorder()
+		handler.ServeHTTP(out, httptest.NewRequest("GET", "/api/v1/areas/"+savedHTTPID+"/export", nil))
+		if out.Code != tc.status || repo.calls != 1 || repo.identity != principal || out.Header().Get("Cache-Control") != "private, no-store" {
+			t.Fatalf("unexpected export transport: status=%d calls=%d", out.Code, repo.calls)
+		}
+		if tc.refused != nil {
+			if out.Header().Get("ETag") != "" || out.Header().Get("Content-Disposition") != "" || strings.Contains(out.Body.String(), savedHTTPDocument) {
+				t.Fatal("export refusal exposed a private representation")
+			}
+			continue
+		}
+		if out.Body.String() != `{"format":"maps-area-v1","crs":"EPSG:4326","document":`+savedHTTPDocument+`}` ||
+			out.Header().Get("ETag") != `"area:`+savedHTTPID+`:1"` ||
+			out.Header().Get("Content-Disposition") != `attachment; filename="area-`+savedHTTPID+`.json"` {
+			t.Fatal("export bytes or headers do not identify the committed revision")
+		}
+	}
+}
+
 func TestSavedTransportPaginationMatchesBrowserBound(t *testing.T) {
 	for _, path := range []string{"/api/v1/areas", "/api/v1/areas?after=" + savedHTTPID, "/api/v1/areas/" + savedHTTPID + "/history", "/api/v1/areas/at-point?lon=77&lat=12"} {
 		repo := &savedHTTPRepository{}

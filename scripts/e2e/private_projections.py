@@ -38,6 +38,7 @@ def main():
     runtime.mkdir(parents=True)
     package = ROOT / 'tests/e2e'
     env = dict(os.environ, MAPS_E2E_RUN_DIR=str(evidence), MAPS_PUBLIC_BASE=args.base,
+               VITE_MAPS_AUTH_MODE='oidc-fixture',
                PLAYWRIGHT_BROWSERS_PATH=str(ROOT / '.tools/playwright-browsers'),
                npm_config_cache=str(ROOT / '.tools/npm-cache'))
     paths = [Path(__file__), ROOT / 'scripts/dev/owned_process.py', ROOT / 'scripts/testing/browser_inventory.py',
