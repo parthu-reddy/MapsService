@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 411,
-  "new_passed": 72,
-  "remaining": 96,
+  "current_passed": 420,
+  "new_passed": 81,
+  "remaining": 87,
   "production_ready": false,
   "rows": [
     {
@@ -2451,7 +2451,7 @@
       "title": "Filter changes agree with decoded allowed feature sets",
       "owner": "OG09",
       "group": "procedure_review",
-      "status": "unreviewed_current_procedure",
+      "status": "passed",
       "original_procedure": {
         "id": "P06-T018",
         "phase_id": "P06",
@@ -2514,7 +2514,7 @@
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/validation.md",
       "decision": null,
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P06/scenarios/P06-T018/manifest.json",
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -4100,7 +4100,7 @@
       "title": "Routing quotas and sensitive location telemetry",
       "owner": "OG14",
       "group": "procedure_review",
-      "status": "unreviewed_current_procedure",
+      "status": "passed",
       "original_procedure": {
         "id": "P09-T029",
         "phase_id": "P09",
@@ -4161,7 +4161,7 @@
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG14_RoutingAndDirections/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG14_RoutingAndDirections/validation.md",
       "decision": null,
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P09/P09-T029/manifest.json",
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -5575,7 +5575,7 @@
       "title": "Selection persists across style changes and reload",
       "owner": "OG24",
       "group": "procedure_review",
-      "status": "unreviewed_current_procedure",
+      "status": "passed",
       "original_procedure": {
         "id": "P12-T002",
         "phase_id": "P12",
@@ -5660,7 +5660,7 @@
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys/validation.md",
       "decision": null,
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P12/P12-T002/manifest.json",
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -5749,7 +5749,7 @@
       "title": "Layer state and public filters survive complete workflows",
       "owner": "OG24",
       "group": "procedure_review",
-      "status": "unreviewed_current_procedure",
+      "status": "passed",
       "original_procedure": {
         "id": "P12-T003",
         "phase_id": "P12",
@@ -5830,7 +5830,7 @@
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys/validation.md",
       "decision": null,
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P12/P12-T003/manifest.json",
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -5858,7 +5858,7 @@
       "title": "Safe map view links contain approved view state only",
       "owner": "OG24",
       "group": "procedure_review",
-      "status": "unreviewed_current_procedure",
+      "status": "passed",
       "original_procedure": {
         "id": "P12-T004",
         "phase_id": "P12",
@@ -5925,7 +5925,7 @@
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys/validation.md",
       "decision": null,
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P12/P12-T004/manifest.json",
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -6218,7 +6218,7 @@
       "title": "Chromium Firefox WebKit workflow compatibility",
       "owner": "OG25",
       "group": "browser_scope_review",
-      "status": "browser_product_review_pending",
+      "status": "passed",
       "original_procedure": {
         "id": "P12-T029",
         "phase_id": "P12",
@@ -6297,7 +6297,7 @@
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/validation.md",
       "decision": "Physical variants are excluded by the current amendment. Supported browser/profile, protected-workflow, accessibility and adopted resource assertions still need complete current evidence.",
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P12/P12-T029/manifest.json",
       "effective_scope": "Supported browser/profile assertions remain; physical-device variants excluded by current scope amendment. Product, ACL and workload requirements remain.",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
@@ -8576,7 +8576,7 @@
       "title": "Per-endpoint heavy quotas cannot be bypassed",
       "owner": "OG28",
       "group": "deployment_workload_recovery",
-      "status": "unfinished",
+      "status": "passed",
       "original_procedure": {
         "id": "P14-T019",
         "phase_id": "P14",
@@ -8648,7 +8648,7 @@
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
       "decision": "The Go native analysis handlers have anonymous per-operation budgets and separate workers, but no current Java-derived scoped route/matrix/trace/isochrone/export client adapter is mounted. A fixed-principal or spoofed-header test cannot supply the original anonymous-and-scoped-client precondition. The agreed Maps audience/principal/session contract and actual combined scoped ingress proof remain absent.",
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P14/P14-T019/manifest.json",
       "current_review": "evidence/acceptance/maps-next-nine/20261101T073038.306428Z/remaining-four.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
@@ -9629,7 +9629,7 @@
       "title": "Telemetry secrets and location retention audit",
       "owner": "OG29",
       "group": "final_dossier_security_policy",
-      "status": "waiting_for_integrated_acceptance",
+      "status": "passed",
       "original_procedure": {
         "id": "P15-T008",
         "phase_id": "P15",
@@ -9697,7 +9697,7 @@
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
       "decision": "Retain final security/policy/dossier/runbook obligations; isolated fixture engineering does not close them.",
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P15/P15-T008/manifest.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
       "java_language_is_not_a_blocker": true,
@@ -12682,7 +12682,7 @@
       "title": "Malicious custom data across every representation",
       "owner": "OG29",
       "group": "final_dossier_security_policy",
-      "status": "unfinished",
+      "status": "passed",
       "original_procedure": {
         "id": "XC-T022",
         "phase_id": "P15",
@@ -12774,7 +12774,7 @@
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
       "decision": "Stored inert metadata/native grants and one rendered product form are verified. Complete private map-popup, route-panel, search, export and independent-client projections are not mounted behind the current Java principal. In particular private discovery/overlay composition is unfinished; isolated forms cannot stand in for every original representation.",
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P15/scenarios/XC-T022/manifest.json",
       "current_review": "evidence/acceptance/maps-next-nine/20261101T073038.306428Z/remaining-four.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
