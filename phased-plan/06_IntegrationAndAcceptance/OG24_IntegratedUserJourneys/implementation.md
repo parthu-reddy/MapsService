@@ -490,35 +490,32 @@ Four native workflow journeys and a separate two-journey native road rerun passe
 
 ## 12 November 2026 — P12-T003 and P12-T004 live acceptance
 
-The delivery preflight validated the original procedures P12-T003 and P12-T004.
-Apply CP-002, CP-006, CP-009, CP-012, CP-037 and the automation preflight rules.
-Reuse the pinned archive oracle, independent MapLibre client, real local Java
-identity sessions, and the two-actor live overlay fixture. The two new selectable
-browser cases in `tests/e2e/maps-live/overlays.spec.ts` execute the complete
-original procedures:
+The original batch preflight passed. Apply CP-002, CP-006, CP-009, CP-012 and
+CP-037. Reuse the pinned archive oracle, independent MapLibre client, two-actor
+fixture and real local authority. The reviewed cases are independently
+selectable in `tests/e2e/maps-live/workflows.spec.ts`. P06-T018 retains its
+original test source and evidence. A serial isolated review stack serves both
+cases. The final Chromium cases took about 1.7 and 2.3 minutes.
 
-1. **P12-T003**: Tested two distinct local identities (editor actor A and
-viewer actor B). Toggled filters across varied orders (roads, POIs, highways,
-state boundaries, private areas) and verified that rendered features agree with
-the oracle while presentation filtering never substitutes for private-resource
-authorization (actor A pink > 10, actor B pink == 0, 401/403 on direct queries).
-Exercised both POI and PIN selection across AreaStudio edit mode enter and
-return, asserting exact preservation of filter state, visible IDs, selected
-features, and administrative identities.
+- **P12-T003** verifies the actual decoded public tile, two filter orders,
+  administrative identity and private overlays. Both the PIN and POI edit
+  return checks retain a non-default filter and compare exact visible sets.
+  The two actors and the independent client verify private isolation.
+- **P12-T004** verifies actual clipboard copies from public camera, public tile,
+  public search, PIN, private area, saved route and road metadata selections.
+  Anonymous and separate ungranted editor contexts open each approved link.
+  The private camera guard is checked on both saved route and road focus.
+  The same post-focus links are opened and reloaded with current protected
+  read assertions for the matching resource.
 
-2. **P12-T004**: Tested safe map view link creation, copying via the real user
-workflow, and opening across anonymous and second editor browser contexts.
-Verified exact allowlisted URL parameters (`lon`, `lat`, `z`, `bearing`, `pitch`,
-`style`, `roads`, `pois`, `highways`, `pin`, `postal_release`, `feature`,
-`search_release`, `index`, `tile`, `tile_release`, `corners`, `map_scope`) with
-zero leakage of private geometry, metadata, search history, or session tokens.
-Exercised private selection variants where sharing was paused while privately
-focused, then returned to public view via `Return to public map view` and
-verified clean link creation. Verified destination re-authorization: anonymous
-recipients and ungranted editors cannot access private canary resources from
-the shared link.
+The first review runs encountered intermittent session and authority transport
+503s. Their runner and browser logs remain separate from the passing runs.
+The passing review reused the same approved Java service inputs, limited the
+owned Chromium container to 2.5 CPUs, and visited destinations serially.
+Actor and grant cleanup targets exact test-created rows. The disposable
+stack retained zero owned containers, volumes and networks after shutdown.
 
-Receipts: [P12-T003 manifest](../../../evidence/P12/P12-T003/manifest.json) and
-[P12-T004 manifest](../../../evidence/P12/P12-T004/manifest.json). Two original
-procedures pass. Current totals: 414/507 scoped, 75/168 delivery, 93 remaining.
-Remaining OG24 scenarios (P12-T002, P12-T029) and whole-unit acceptance remain open.
+The [P12-T003 receipt](../../../evidence/P12/P12-T003/manifest.json) and
+[P12-T004 receipt](../../../evidence/P12/P12-T004/manifest.json) add two
+original passes. Current totals are 414/507 scoped and 75/168 delivery, with
+93 procedures open. Whole-unit and production acceptance remain open.

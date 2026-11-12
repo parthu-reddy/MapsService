@@ -365,7 +365,11 @@ whenever selection or filter changes occur. Clicking 'Create public view link'
 before asynchronous neighbour/inspection responses settle clears the generated
 link input. Await asynchronous postal and inspection resolution before creating
 public view links.
-[Run evidence](../../evidence/P12/P12-T004/view-link-privacy.json).
+[Run evidence](../../evidence/P12/P12-T004/view-link-privacy.json). The first PR review also found that the copy helper
+fell back to the input when clipboard access failed. Seed a sentinel and
+assert that the actual user copy overwrites it with the generated link.
+Keep non-default filter exclusions active across edit return so a reset fails
+verification. Scope fixture teardown to the actors and grants it created.
 
 
 

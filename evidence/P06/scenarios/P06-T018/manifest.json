@@ -89,7 +89,7 @@
     "apps/web/src/metadata/Inspector.tsx": "3f8c0c7f1bfa2cd2874798478933c6f010ca4afb0fad2974b49f48229a02b515",
     "apps/web/src/metadata/useMetadata.tsx": "f8112ce412d364103c06746c52c1b52c5468c3468b202111ecaa5972ddb5a3f1",
     "tests/e2e/maps-live/fixtures.ts": "b61121dcc6a0446f6ec99335f8911af5f49410ed640e7ce113ffae94c3a4493f",
-    "tests/e2e/maps-live/overlays.spec.ts": "bd9e795b3918f2811d21591cc09cc19316f10f3af88757f017df3ddb92a238a5",
+    "tests/e2e/maps-live/overlays.spec.ts": "1dd9386a6e87c957e36e461c5d96c35fdd50583fcef439202e0860643d21a6d9",
     "tests/e2e/maps-live/boundaries.spec.ts": "884a7f68de37400e0ebe2462cc793cf30ee1e7788fd47abfc6f270d0bb20b658",
     "tests/e2e/maps-live/lifecycle.spec.ts": "efd04bbd8e2f840095f1ae987f23c084e243ba921824c44a1e8ff8a29702e43d",
     "tests/fixtures/areas/repair-consent.json": "d520711d6e7927e960aca3d155b58b35a29342261d2c6ff15bbdfad0f420029a",

@@ -1,0 +1,23 @@
+{
+  "passing_playwright_sha256": "ba12d1ad71454d666169c5c5a3a640b1c5493b52add2b7e399d50ac68faf91df",
+  "passing_inventory_sha256": "3d6ef1a9b98612febd274131b09f1c4414cb09099f6c4ca6601f81998d8dc16b",
+  "failed_runs": [
+    {
+      "run_id": "20261112T142050.068250Z",
+      "runner_sha256": "23517072d03a830449dd7c39974d44d4c72572bc27b6ce63b55944ff57f403b7",
+      "browser_log_sha256": "fd74b8718b65ce1fd0a5d2507c1671e773ee59b3c8e5981119c75da4d11914cd"
+    }
+  ],
+  "browser_cpu_limit": 2.5,
+  "browser_image": "mcr.microsoft.com/playwright@sha256:f609973e8fd93f38a5ddfd706a65805294247dae8d81b2541c0afe2787746197",
+  "owned_resources_after_down": {
+    "volume": 0,
+    "network": 0,
+    "containers": 0
+  },
+  "pre_cleanup_row_counts": [
+    "6",
+    "6",
+    "0"
+  ]
+}
