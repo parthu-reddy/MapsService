@@ -28,6 +28,8 @@ def main():
     # Compatibility journeys require the same explicit public replay and live
     # saved-store composition as the workflow fixture.
     args.workflows = args.workflows or args.compatibility
+    if not args.archive_report:
+        args.archive_report = ROOT/'evidence/P06/archive-runs/20261102T105251.030234Z/build-a/report.json'
     with socket.socket() as sock:sock.bind(('127.0.0.1',0));editor_port=sock.getsockname()[1]
     rid = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
     run = ROOT/('evidence/P12/compatibility-runs' if args.compatibility else 'evidence/P12/workflow-runs' if args.workflows else 'evidence/P10/editor-browser-runs')/rid
@@ -42,6 +44,8 @@ def main():
     env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off',
                GOPATH=str(ROOT/'.tools/go-path'), GOCACHE=str(ROOT/'.tools/go-cache'),
                CGO_ENABLED='0', GOOS='linux', GOARCH='arm64', GOMAXPROCS='2', GOFLAGS='-mod=readonly -p=2')
+    env.setdefault('VITE_MAPS_AUTH_MODE', 'oidc-fixture')
+    env.setdefault('VITE_MAPS_RESOURCE_OBSERVER', 'owned-test')
     go = str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go')
     commands, errors = [], []
     started = client_started = False

@@ -18,6 +18,7 @@ export function SavedRoutePanel({map,requested,calculation,onPrivateFocus}:{onPr
  }
  const session=usePrivateScope({clear:hide,validate:async signal=>{
   if(rename.current&&commandOwner.current!==session.getSnapshot().session?.subject){hide('authority_changed');return;}
+  if(!rename.current)return;
   const selected=latest.current,token=epoch.current;if(!selected)return;
   try{const checked=await loadSavedRoute(selected.id,signal,historical?selected.revision:0);if(token===epoch.current&&latest.current===selected&&!signal.aborted&&(checked.revision!==selected.revision||checked.state!==selected.state)){
    if(rename.current)hide('authority_unavailable');else clear('Saved route changed. Load it again to check its current state.');
