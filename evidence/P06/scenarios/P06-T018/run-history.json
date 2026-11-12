@@ -1,0 +1,57 @@
+{
+  "scope": "Original failed runs retained separately from the completed selective run.",
+  "runs": [
+    {
+      "path": "evidence/reviews/20261112T100617.507139Z-pr5-overlay-retry/stack.log",
+      "observation": "Submitted fixture stopped during routing engine readiness and analysis-matrix startup.",
+      "sha256": "8db1f518c7741f9ff916b225bd370308bc2c8f7658947102ef960ddc10b1bd1d"
+    },
+    {
+      "path": "evidence/reviews/20261112T103543.519391Z-p06-t018-live/stack.log",
+      "observation": "Routing reached analysis-worker validation with workers absent. Owned fixture startup now waits for analysis workers before routing.",
+      "sha256": "4f9bd1bf96e98db9bfa32ef8975978dc57568cebd315914017a95ef605c99b9d"
+    },
+    {
+      "path": "evidence/integration/java-identity/browser/20261112T103931.634212Z/browser.log",
+      "observation": "The archive-wide oracle included a bench beyond this tile; the test expectation was corrected from the authored fixture coordinates.",
+      "sha256": "4ce62dd6acbaca124d97960ad8721b0ac2eb2c3bab5743c101c2ad94e23ee084"
+    },
+    {
+      "path": "evidence/integration/java-identity/browser/20261112T104227.392625Z/browser.log",
+      "observation": "Protected reads and cleanup encountered 503s.",
+      "sha256": "b5b8df29af2133129deabc7ea48f0a65d822418d0dad965f58968792e8fad10e"
+    },
+    {
+      "path": "evidence/integration/java-identity/browser/20261112T104227.392625Z/edge-classifications.jsonl",
+      "observation": "Correlated Maps authority transport dependency_unavailable and relay-load failures. The cause beyond this boundary remains unresolved.",
+      "sha256": "eee0b5c07133be6624fb32112bf593caea8e02c48ee7149dc9d4920f6f9a66aa"
+    },
+    {
+      "path": "evidence/integration/java-identity/browser/20261112T104417.423726Z/browser.log",
+      "observation": "The state select had no exact accessible label. The product label was fixed.",
+      "sha256": "abf712f959e3860b6d3ca05a11b58cf8b7a75e51176ba9011bfcc13cc339cafd"
+    },
+    {
+      "path": "evidence/integration/java-identity/browser/20261112T104524.397002Z/playwright.json",
+      "observation": "Final focused run passed with the declared case inventory and no retry.",
+      "sha256": "87c13b6d3bceec6181e1923235b962d3301f8325aa9475cc2891af93ea25a171"
+    }
+  ],
+  "review_harness": {
+    ".tools/p06-t018/live-harness/browser.py": "0590bb53ecdcd7f98e92be50ff3929b95700242e75137149cf8bb5214a7b4c64",
+    ".tools/p06-t018/live-harness/regression.py": "19fe787a989219b5172431788a4836ba69204998eaf75ad42c884df828ad3886",
+    ".tools/p06-t018/live-harness/run.py": "9826db06d76506dc9d1c536644bf0e9b53491c8d366523226cc6e083b6de3289",
+    ".tools/p06-t018/live-harness/stack.py": "7cec01e5bf8073b1612c14a1d17041bb67fed34b70059fd61ee3ac19ef2ce7f8"
+  },
+  "browser_command": [
+    "python3",
+    "scripts/e2e/maps_session.py",
+    "--origin",
+    "https://maps-review.test",
+    "--live-stack",
+    "--project",
+    "chromium-desktop",
+    "--grep",
+    "original P06-T018"
+  ]
+}

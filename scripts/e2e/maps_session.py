@@ -15,7 +15,7 @@ def live_fixture_inputs(root=ROOT):
         root/'.tools/local-identity/private/java-adapter.json',root/'.tools/local-identity/private/areas-config.json',
         root/'tests/fixtures/discovery/owned.osm',root/'.tools/local-identity/discovery/discovery.json',root/'.tools/local-identity/discovery/candidate/manifest.json',root/'tests/fixtures/local-stack/road-catalog-input.json',root/'.tools/local-identity/private/routing-config.json',root/'.tools/local-identity/routing-graph/manifest.json',root/'.tools/local-identity/routing-fixture/inputs/directions.json',root/'.tools/local-identity/routing-fixture/inputs/analysis-dem.json',root/'deploy/compose.local-analyses.json',*[root/'.tools/local-identity/private/terrain'/name for name in ['config.json','manifest.json','raster.f32']]]
  paths += [root/'examples/public-map-client'/name for name in ['index.html','main.ts','style.css','style.d.ts','tsconfig.json']]
- paths += [root/'tests/e2e/independent-vite.config.ts',root/'tests/fixtures/local-stack/private-overlay-procedures.json',root/'.tools/local-identity/public-maps/snapshot/basemap.mbtiles',root/'.tools/local-identity/public-maps/snapshot/manifest.json']
+ paths += [root/'tests/e2e/independent-vite.config.ts',root/'tests/fixtures/basemap/oracle.json',root/'tests/fixtures/local-stack/private-overlay-procedures.json',root/'.tools/local-identity/public-maps/snapshot/basemap.mbtiles',root/'.tools/local-identity/public-maps/snapshot/manifest.json']
  if any(not path.is_file() for path in paths):raise ValueError('Live Maps fixture/config input unavailable')
  return paths
 def inputs_changed(before,root=ROOT):

@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 411,
-  "new_passed": 72,
-  "remaining": 96,
+  "current_passed": 412,
+  "new_passed": 73,
+  "remaining": 95,
   "production_ready": false,
   "rows": [
     {
@@ -2451,7 +2451,7 @@
       "title": "Filter changes agree with decoded allowed feature sets",
       "owner": "OG09",
       "group": "procedure_review",
-      "status": "unreviewed_current_procedure",
+      "status": "passed",
       "original_procedure": {
         "id": "P06-T018",
         "phase_id": "P06",
@@ -2514,7 +2514,7 @@
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/validation.md",
       "decision": null,
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P06/scenarios/P06-T018/manifest.json",
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -13042,7 +13042,7 @@
       "verified_receipt": "evidence/P15/scenarios/XC-T028/manifest.json"
     }
   ],
-  "updated_at_utc": "2026-11-04T02:24:29.427132+00:00",
+  "updated_at_utc": "2026-11-12T10:46:11.730577+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",
@@ -13251,7 +13251,7 @@
     "full_scenario_passed": false,
     "completion_summary": "evidence/acceptance/maps93/inspector-gap-20261029T120527.231480Z/completion-summary.json"
   },
-  "current_checkpoint": "evidence/acceptance/route-edit-recovery/20261103T155546.535696Z/CURRENT-RUN.json",
+  "current_checkpoint": "execution/maps-priority/p06-t018/CHECKPOINT.json",
   "native_inventory_extension": "evidence/P13/native-retention-config/20261029T123447.102595Z/completion-summary.json",
   "native_reader_leases": {
     "status": "engineering_verified_unmounted",
@@ -13450,7 +13450,7 @@
     "remaining_assertions_for_selected_targets": [],
     "full_unit_remaining": "Full P14 package prerequisites, representative/ratedload,tuning,30min/8h,performance budgets and deployment/source/operator acceptance remain open."
   },
-  "current_remaining_projection": "evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/remaining-36-actions.json",
+  "current_remaining_projection": "execution/maps-priority/p06-t018/remaining-31-actions.json",
   "physical_backup_acceptance": {
     "status": "verified_original_procedures",
     "scenario_ids_closed": [

@@ -1,5 +1,32 @@
 # OG09 — Public map experience implementation
 
+## 12 November 2026 — P06-T018 verification
+
+The delivery preflight on `34159e6` validated the original procedure and
+W02/W03 dependencies. Apply CP-002, CP-006, CP-009, CP-012 and CP-037. Reuse the
+pinned archive and its authored oracle, the independent MapLibre consumer,
+native postal data and the two-actor live overlay helpers. The new selectable
+browser case covers actual MVT decoding, public filter differences, PIN
+selection, and private access while filters change. Existing model/session
+tests cover parser behavior and session contracts. The affected verification
+is web build, browser type checking, focused model tests and one serial
+owned Chromium composition. Allow roughly four minutes for the isolated
+stack and browser case on the measured 10-CPU, 7.75-GiB Docker host.
+
+The [P06-T018 receipt](../../../evidence/P06/scenarios/P06-T018/manifest.json)
+binds the passing browser observations, the unchanged-input P06-T027/T028/T029
+overlay regression and owned cleanup. The map exposes state boundaries by
+their stable public IDs from the loaded source tiles. The fixture checks the
+declared presentation changes and actual private API and renderer isolation.
+The first composed retry reached analysis-worker readiness after routing was
+started too early. Starting the workers before routing resolved stack startup.
+The first browser run used an archive-wide expectation for one tile. Subsequent
+runs captured an authority transport 503 and an inaccessible State label.
+The latter was corrected, and the first failures and selective passes are
+retained separately. The origin of the authority transport timeout beyond
+the Maps boundary remains unresolved. One original passes. Full work-package,
+source, combined identity and production acceptance remain open.
+
 **20 October 2026: P06-W04 public maps implementation slice verified. Full
 P06-W04/OG09 acceptance remains in progress.** Next maps work is the independent
 public-client slice of P06-W06 / OG27. Login/sessions and P06-W05 stay deferred.

@@ -1,3 +1,14 @@
+## P06-T018 filter acceptance — 12 November 2026
+
+Pinned Chromium verified public tile IDs against the authored archive oracle,
+state selection by stable ID, real PIN responses and UI selections, and the
+private overlay difference between two local identity actors. The independent
+MapLibre client confirmed the owner and ungranted results. The
+[acceptance receipt](evidence/P06/scenarios/P06-T018/manifest.json) records one
+new pass. Current totals are **412/507 scoped and 73/168 delivery**, with 95
+delivery procedures open, including 31 Maps originals. Production readiness
+remains pending.
+
 ## PR #5 integration handoff — 12 November 2026
 
 The owner authorised integrating the reviewed changes while the original
