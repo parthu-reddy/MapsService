@@ -1,0 +1,25 @@
+{
+  "status": "original_procedure_verified",
+  "selected": [
+    "P12-T003",
+    "P12-T004"
+  ],
+  "original_passes_added": 2,
+  "counts": {
+    "current_passed": 414,
+    "new_passed": 75,
+    "remaining": 93
+  },
+  "manifests": [
+    "evidence/P12/P12-T003/manifest.json",
+    "evidence/P12/P12-T004/manifest.json"
+  ],
+  "remaining_projection": "execution/maps-priority/p12-t003-t004/remaining-29-actions.json",
+  "overlay_regressions": [
+    "P06-T027",
+    "P06-T028",
+    "P06-T029"
+  ],
+  "remaining_batch_targets": 19,
+  "production_ready": false
+}

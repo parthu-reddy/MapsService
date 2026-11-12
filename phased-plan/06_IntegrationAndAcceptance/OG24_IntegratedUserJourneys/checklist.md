@@ -36,8 +36,8 @@ checkboxes below stay open. No whole-unit lessons file is due.
 
 - [x] `P12-T001` — Public self-hosted map survives blocked external vendor network; execute all variants.
 - [ ] `P12-T002` — Selection persists across style changes and reload; execute all variants.
-- [ ] `P12-T003` — Layer state and public filters survive complete workflows; execute all variants.
-- [ ] `P12-T004` — Safe map view links contain approved view state only; execute all variants.
+- [x] `P12-T003` — Layer state and public filters survive complete workflows; execute all variants. [Recorded proof](../../../evidence/P12/P12-T003/manifest.json).
+- [x] `P12-T004` — Safe map view links contain approved view state only; execute all variants. [Recorded proof](../../../evidence/P12/P12-T004/manifest.json).
 - [x] `P12-T005` — Deep-link values are bounded and untrusted; execute all variants.
 
 ## Participating scenarios
@@ -132,3 +132,10 @@ procedure passes. Detailed tests/first failures/reuse are in that run's handoff.
 - [ ] Full original actual Java-derived product/representation variants and whole-unit acceptance remain pending; scoped passes do not close original checkboxes.
 
 - [x] Scoped engineering evidence — Private camera quarantine and affected browser regression. [Run report](../../../evidence/P12/workflow-runs/20261103T205438.149554Z/report.json).
+
+
+## Original P12-T003 and P12-T004 live acceptance — 12 November 2026
+
+- [x] `P12-T003` layer state and public filters survive complete workflows: verified multi-order filter toggles, AreaStudio edit mode enter and return with POI and PIN selections, and positive/negative access control isolation using live Chromium and independent MapLibre clients. [Receipt](../../../evidence/P12/P12-T003/manifest.json).
+- [x] `P12-T004` safe map view links contain approved view state only: verified exact allowed parameters, zero leakage of private geometry/metadata/search/tokens, sharing pause while privately focused, and destination reauthorization in anonymous and other editor contexts. [Receipt](../../../evidence/P12/P12-T004/manifest.json).
+- [ ] Complete remaining OG24 original scenarios (`P12-T002`, `P12-T029`), participating scenarios and whole-unit acceptance.

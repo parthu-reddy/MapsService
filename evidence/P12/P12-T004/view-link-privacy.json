@@ -1,0 +1,101 @@
+{
+  "id": "P12-T004",
+  "title": "Safe map view links contain approved view state only",
+  "status": "passed",
+  "started_at_utc": "2026-11-12T13:06:55.336000+00:00",
+  "finished_at_utc": "2026-11-12T13:08:32.305000+00:00",
+  "browser_run_id": "20261112T130517.488061Z",
+  "approved_url_schema": [
+    "lon",
+    "lat",
+    "z",
+    "bearing",
+    "pitch",
+    "style",
+    "roads",
+    "pois",
+    "highways",
+    "pin",
+    "postal_release",
+    "feature",
+    "search_release",
+    "index",
+    "tile",
+    "tile_release",
+    "corners",
+    "map_scope"
+  ],
+  "variants_tested": [
+    "baseline_public_view",
+    "pin_selection_with_corners",
+    "tile_feature_selection",
+    "private_road_focus_sharing_paused",
+    "restored_safe_view_after_private_focus",
+    "destination_reload_reauthorization"
+  ],
+  "destination_actors": [
+    "anonymous",
+    "ungranted_editor"
+  ],
+  "positive_control_actor": "permitted_editor",
+  "leak_audit": {
+    "private_geometry_leaked": false,
+    "private_metadata_leaked": false,
+    "personal_search_history_leaked": false,
+    "session_credentials_leaked": false,
+    "private_resource_identifiers_leaked": false
+  },
+  "test_suites": [
+    "tests/map/workflows.test.mjs",
+    "tests/e2e/maps-live/overlays.spec.ts"
+  ],
+  "observations": {
+    "scenario": "P12-T004",
+    "stage": "complete",
+    "steps": [
+      {
+        "variant": "baseline_view",
+        "link": "https://maps-review.test/?lon=77.596&lat=12.974&z=14&bearing=0&pitch=0&style=streets&roads=1&pois=1&highways=motorway%2Ctrunk%2Cprimary%2Cmotorway_link%2Ctrunk_link%2Cprimary_link%2Csecondary%2Ctertiary%2Csecondary_link%2Ctertiary_link%2Cresidential%2Cunclassified%2Cservice%2Cliving_street%2Cpath%2Ctrack%2Cfootway%2Ccycleway%2Cpedestrian",
+        "sanitized_fields": [
+          "lon",
+          "lat",
+          "z",
+          "bearing",
+          "pitch",
+          "style",
+          "roads",
+          "pois",
+          "highways"
+        ]
+      },
+      {
+        "variant": "pin_selection",
+        "link": "https://maps-review.test/?lon=77.61000000000001&lat=12.975000050267369&z=14&bearing=0&pitch=0&style=streets&roads=1&pois=1&highways=motorway%2Ctrunk%2Cprimary%2Cmotorway_link%2Ctrunk_link%2Cprimary_link%2Csecondary%2Ctertiary%2Csecondary_link%2Ctertiary_link%2Cresidential%2Cunclassified%2Cservice%2Cliving_street%2Cpath%2Ctrack%2Cfootway%2Ccycleway%2Cpedestrian&pin=123456&postal_release=195ba853-a3af-5f31-9322-8cb6b641c21d&corners=1",
+        "pin": "123456",
+        "postal_release": "195ba853-a3af-5f31-9322-8cb6b641c21d"
+      },
+      {
+        "variant": "tile_selection",
+        "link": "https://maps-review.test/?lon=77.61000000000001&lat=12.975000050267369&z=14&bearing=0&pitch=0&style=streets&roads=1&pois=1&highways=motorway%2Ctrunk%2Cprimary%2Cmotorway_link%2Ctrunk_link%2Cprimary_link%2Csecondary%2Ctertiary%2Csecondary_link%2Ctertiary_link%2Cresidential%2Cunclassified%2Cservice%2Cliving_street%2Cpath%2Ctrack%2Cfootway%2Ccycleway%2Cpedestrian&pin=123456&postal_release=195ba853-a3af-5f31-9322-8cb6b641c21d&corners=1&tile=osm%3Away%3A1&tile_release=79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c",
+        "tile": "osm:way:1",
+        "tile_release": "79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c"
+      },
+      {
+        "stage": "private_focus_paused",
+        "sharing_paused": true,
+        "warning_shown": true
+      },
+      {
+        "stage": "private_focus_returned_safe",
+        "link": "https://maps-review.test/?lon=77.61000000000001&lat=12.975000050267369&z=14&bearing=0&pitch=0&style=streets&roads=1&pois=1&highways=motorway%2Ctrunk%2Cprimary%2Cmotorway_link%2Ctrunk_link%2Cprimary_link%2Csecondary%2Ctertiary%2Csecondary_link%2Ctertiary_link%2Cresidential%2Cunclassified%2Cservice%2Cliving_street%2Cpath%2Ctrack%2Cfootway%2Ccycleway%2Cpedestrian&pin=123456&postal_release=195ba853-a3af-5f31-9322-8cb6b641c21d&corners=1"
+      },
+      {
+        "stage": "destination_reload_reauthorization",
+        "actor": "ungranted",
+        "status": 404
+      }
+    ],
+    "failures": [],
+    "optionalResponses": []
+  }
+}

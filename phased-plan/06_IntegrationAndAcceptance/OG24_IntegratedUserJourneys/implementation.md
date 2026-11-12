@@ -487,3 +487,38 @@ The saved-route and road panels fit the main map to private geometry. The existi
 ### Private camera quarantine and affected browser regression verified on 4 November 2026
 
 Four native workflow journeys and a separate two-journey native road rerun passed. The scoped evidence distinguishes the earlier 270-cell matrix from 66 affected cells on the later source. Actual editor and anonymous integrated destination and original selection variants remain open. [Run report](../../../evidence/P12/workflow-runs/20261103T205438.149554Z/report.json).
+
+## 12 November 2026 — P12-T003 and P12-T004 live acceptance
+
+The delivery preflight validated the original procedures P12-T003 and P12-T004.
+Apply CP-002, CP-006, CP-009, CP-012, CP-037 and the automation preflight rules.
+Reuse the pinned archive oracle, independent MapLibre client, real local Java
+identity sessions, and the two-actor live overlay fixture. The two new selectable
+browser cases in `tests/e2e/maps-live/overlays.spec.ts` execute the complete
+original procedures:
+
+1. **P12-T003**: Tested two distinct local identities (editor actor A and
+viewer actor B). Toggled filters across varied orders (roads, POIs, highways,
+state boundaries, private areas) and verified that rendered features agree with
+the oracle while presentation filtering never substitutes for private-resource
+authorization (actor A pink > 10, actor B pink == 0, 401/403 on direct queries).
+Exercised both POI and PIN selection across AreaStudio edit mode enter and
+return, asserting exact preservation of filter state, visible IDs, selected
+features, and administrative identities.
+
+2. **P12-T004**: Tested safe map view link creation, copying via the real user
+workflow, and opening across anonymous and second editor browser contexts.
+Verified exact allowlisted URL parameters (`lon`, `lat`, `z`, `bearing`, `pitch`,
+`style`, `roads`, `pois`, `highways`, `pin`, `postal_release`, `feature`,
+`search_release`, `index`, `tile`, `tile_release`, `corners`, `map_scope`) with
+zero leakage of private geometry, metadata, search history, or session tokens.
+Exercised private selection variants where sharing was paused while privately
+focused, then returned to public view via `Return to public map view` and
+verified clean link creation. Verified destination re-authorization: anonymous
+recipients and ungranted editors cannot access private canary resources from
+the shared link.
+
+Receipts: [P12-T003 manifest](../../../evidence/P12/P12-T003/manifest.json) and
+[P12-T004 manifest](../../../evidence/P12/P12-T004/manifest.json). Two original
+procedures pass. Current totals: 414/507 scoped, 75/168 delivery, 93 remaining.
+Remaining OG24 scenarios (P12-T002, P12-T029) and whole-unit acceptance remain open.
