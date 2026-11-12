@@ -1,0 +1,58 @@
+{
+  "scenario": "P12-T002",
+  "stage": "complete",
+  "steps": [
+    {
+      "variant": "pin",
+      "code": "123456",
+      "transitions": "verified"
+    },
+    {
+      "variant": "poi",
+      "id": "osm:node:101",
+      "release": "2bba771e-45bc-5eb3-8655-89851cbdcfd5",
+      "transitions": "verified"
+    },
+    {
+      "variant": "custom_area",
+      "id": "0576d328-8222-8dc3-9d86-fbb55dd48fb0",
+      "revision": 1,
+      "transitions": "verified",
+      "ungranted_status": 404
+    },
+    {
+      "variant": "road_metadata",
+      "id": "265e6c53-e978-8fe5-a71c-c58ca46d4a28",
+      "revision": 1,
+      "transitions": "verified",
+      "ungranted_status": 401
+    },
+    {
+      "variant": "saved_route",
+      "id": "3015bcca-a627-8320-a131-80c499d2763b",
+      "revision": 2,
+      "path_sha256": "d076d92308043dd4759dcbae0e719e2f5ad1b2ea22d087126a71c38052217e5d",
+      "transitions": "verified",
+      "ungranted_status": 404
+    },
+    {
+      "stage": "resource_accumulation",
+      "baseline": null,
+      "final": null,
+      "dom": {
+        "workers": 1,
+        "keydown": 0,
+        "blobURLs": 0,
+        "webgl": 1,
+        "canvases": 1,
+        "gpu": {
+          "Buffer": 27,
+          "Texture": 12,
+          "Program": 4
+        }
+      }
+    }
+  ],
+  "failures": [],
+  "optionalResponses": []
+}

@@ -1,0 +1,33 @@
+{
+  "passing_playwright_sha256": "d61bd6bd6f17074da2f50606d1d4e9c210ceb6ac2795e3c132f9154c330f7262",
+  "passing_inventory_sha256": "4ee74c78a07852886cba27c2d6936431dd79484771c48f73c60b0548e71f2ef2",
+  "failed_runs": [
+    {
+      "run_id": "20261112T190311.588245Z",
+      "runner_sha256": "a24e274b47f8781ccf404d638671ede368aa2177886e8498e47557e7cfc4613b",
+      "browser_log_sha256": "28f8a395aaf47b03434098fbc021a827265bcc60352c544ae18dd76c4c810f63"
+    },
+    {
+      "run_id": "20261112T190821.270291Z",
+      "runner_sha256": "7afbc76ba7d70386cf5c1e3c09762a3f9a1be66d281d6754d13cc2427b41c17c",
+      "browser_log_sha256": "2305b84b4c631c5a862a7f6210a52d2438935b4325961db0a2882158411e1e84"
+    },
+    {
+      "run_id": "20261112T191408.404276Z",
+      "runner_sha256": "b189fcae3f4889b23a2cfbbb0cd0a0fbf7a5223badf4a7d4e7c87ad27e10cc3a",
+      "browser_log_sha256": "d75b864639ec101fd7d6b7567c427ec47b74482361c2463a91638af06308d204"
+    }
+  ],
+  "browser_cpu_limit": 2.5,
+  "browser_image": "mcr.microsoft.com/playwright@sha256:f609973e8fd93f38a5ddfd706a65805294247dae8d81b2541c0afe2787746197",
+  "owned_resources_after_down": {
+    "volume": 0,
+    "network": 0,
+    "containers": 0
+  },
+  "pre_cleanup_row_counts": [
+    "2",
+    "1",
+    "0"
+  ]
+}

@@ -35,7 +35,7 @@ checkboxes below stay open. No whole-unit lessons file is due.
 ## Primary scenario execution
 
 - [x] `P12-T001` — Public self-hosted map survives blocked external vendor network; execute all variants.
-- [ ] `P12-T002` — Selection persists across style changes and reload; execute all variants.
+- [x] `P12-T002` — Selection persists across style changes and reload; execute all variants. [Recorded proof](../../../evidence/P12/P12-T002/manifest.json).
 - [x] `P12-T003` — Layer state and public filters survive complete workflows; execute all variants. [Recorded proof](../../../evidence/P12/P12-T003/manifest.json).
 - [x] `P12-T004` — Safe map view links contain approved view state only; execute all variants. [Recorded proof](../../../evidence/P12/P12-T004/manifest.json).
 - [x] `P12-T005` — Deep-link values are bounded and untrusted; execute all variants.

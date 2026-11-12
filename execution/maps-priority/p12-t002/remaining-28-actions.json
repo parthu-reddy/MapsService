@@ -1,0 +1,2347 @@
+{
+  "status": "current_projection",
+  "source_projection": "execution/maps-priority/p12-t003-t004/remaining-29-actions.json",
+  "source_projection_sha256": "75a99e7bf38b4efa246d77ec9ddf8c08ffa182357b5251e4e843a3df7dacbfd2",
+  "original_ledger_preserved_sha256": "2d4f4fb16ceb8a9e23baef7bd417de0e6f9c5aa823c76a6375b18f2603a77939",
+  "new_original_passes": [
+    "P12-T002"
+  ],
+  "remaining_count": 28,
+  "rows": [
+    {
+      "scenario_id": "P09-T029",
+      "owner": "OG14",
+      "title": "Routing quotas and sensitive location telemetry",
+      "group": "procedure_review",
+      "status": "unfinished",
+      "original_procedure_preserved": true,
+      "dependencies": {
+        "P09-W02": [
+          "P09-W01",
+          "P05-W05"
+        ]
+      },
+      "external_gates": [],
+      "next_action": "Complete original remaining assertions in evidence/acceptance/next18/20261030T040914.109098Z/reviews/P09-T029.json and current shared regression gates; recheck current host capacity before heavy execution.",
+      "blocked_by": "Current public native quota/privacy checks do not cover the original editor ingress paths. Complete identity-derived editor quota/log/trace/metric validation follows the explicitly scheduled Java/gateway integration.",
+      "last_recorded_gap": "Native route quota and safe Go telemetry assertions exist; complete all current route/location/operator/Java ingress paths and original sensitive-canary/rate variants.",
+      "current_ledger_decision": "Unfinished; no original pass or source/Java/deployment admission inferred from scoped checks.",
+      "classification_note": "Mixed source/implementation/verification obligations; category is not proof that coding is finished or all remaining work is human-only.",
+      "prior_projection_reason": "Native route quota and safe Go telemetry assertions exist; complete all current route/location/operator/Java ingress paths and original sensitive-canary/rate variants.",
+      "current_review": "evidence/acceptance/next18/20261030T040914.109098Z/reviews/P09-T029.json",
+      "current_maps_continuation": {
+        "remaining_original_assertions": [
+          "Current public native quota/privacy checks do not cover the original editor ingress paths. Complete identity-derived editor quota/log/trace/metric validation follows the explicitly scheduled Java/gateway integration."
+        ],
+        "java_owner": "other_agent",
+        "this_agent_must_never_change_java": true,
+        "supporting_status": "independent Maps results do not complete the original"
+      },
+      "original_procedure": {
+        "id": "P09-T029",
+        "phase_id": "P09",
+        "title": "Routing quotas and sensitive location telemetry",
+        "category": "security",
+        "requirement_ids": [
+          "R14",
+          "R16",
+          "R22",
+          "R24"
+        ],
+        "requested_feature_ids": [
+          "U29",
+          "U34",
+          "U44"
+        ],
+        "work_package_ids": [
+          "P09-W02"
+        ],
+        "preconditions": [
+          "Anonymous/editor quotas and log-redaction policy are frozen."
+        ],
+        "steps": [
+          "Exceed route/concurrency quotas; inspect logs, traces, metrics and errors."
+        ],
+        "expected": [
+          "429/backpressure occurs at documented boundary without bypass via arbitrary options.",
+          "Raw coordinates/traces, tokens and private route metadata do not enter ordinary logs/metric labels."
+        ],
+        "evidence": [
+          "Planned: evidence/P09/P09-T029/manifest.json",
+          "Planned: evidence/P09/P09-T029/quota-and-redaction-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "depends_on_java_or_protected_composition": true,
+      "primary_gate": "java_product_or_security_authority",
+      "review_scope": "Original assertions and exact tracker dependencies reviewed; existing support retained; neither a category nor absence of Java is a pass.",
+      "depends_on_identity_gateway": true,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "Original editor quotas/privacy require the actual identity-derived editor ingress, not only anonymous handlers.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "classification_review_20261102": {
+        "previous_java_flag": true,
+        "current_identity_gateway_flag": true,
+        "reason": "Original editor quotas/privacy require the actual identity-derived editor ingress, not only anonymous handlers."
+      },
+      "effective_scheduling_group": "identity_gateway_final",
+      "verified_maps_work": "Opt-in Maps adapter reuses current access.Identity and Controls, seven separate operation budgets with canonical aliases, pre-resolution network control, bounded resolver slots/deadlines, no anonymous fallback on error, safe structured diagnostics and independent public paths. Actual Java mounting and policy acceptance remain pending.",
+      "remaining_original_assertions": "Freeze actual anonymous/editor ingress policy and check native operations plus Java-derived editor quotas and all log/trace/metric/error paths with sensitive canaries.",
+      "current_supporting_result": "evidence/acceptance/save-admission/20261103T135708.239102Z/result.json"
+    },
+    {
+      "scenario_id": "P12-T029",
+      "owner": "OG25",
+      "title": "Chromium Firefox WebKit workflow compatibility",
+      "group": "browser_scope_review",
+      "status": "unfinished",
+      "original_procedure_preserved": true,
+      "dependencies": {
+        "P12-W05": [
+          "P12-W01"
+        ],
+        "P12-W06": [
+          "P12-W01",
+          "P12-W02",
+          "P12-W03",
+          "P12-W04",
+          "P12-W05",
+          "P10-W07",
+          "P07-W06"
+        ]
+      },
+      "external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-SEARCH-DATA"
+      ],
+      "next_action": "Use supported browser/emulation scope amendment and actual protected workflow prerequisites; reuse exact-current browser cells, retain distinct WebKit/accessibility obligations.",
+      "blocked_by": "Remaining supported-browser/accessibility and composed workflow variants; parked physical-device scope remains separate.",
+      "last_recorded_gap": "Desktop/emulated public fixtures do not prove physical Android/iPhone/GPS/touch/assistive behavior or full protected-product workflows.",
+      "current_ledger_decision": "Physical variants are excluded by the current amendment. Supported browser/profile, protected-workflow, accessibility and adopted resource assertions still need complete current evidence.",
+      "classification_note": "Mixed source/implementation/verification obligations; category is not proof that coding is finished or all remaining work is human-only.",
+      "original_procedure": {
+        "id": "P12-T029",
+        "phase_id": "P12",
+        "title": "Chromium Firefox WebKit workflow compatibility",
+        "category": "compatibility",
+        "requirement_ids": [
+          "R30",
+          "R33",
+          "R34"
+        ],
+        "requested_feature_ids": [
+          "U11",
+          "U23",
+          "U34",
+          "U45"
+        ],
+        "work_package_ids": [
+          "P12-W05",
+          "P12-W06"
+        ],
+        "preconditions": [
+          "Pinned browser builds, permitted independent origin and real-dependency staging exist."
+        ],
+        "steps": [
+          "Run full public/editor workflows including downloads, private overlays, styles, copy link and conditional asset loading."
+        ],
+        "expected": [
+          "Each supported browser passes the same data/ACL assertions or a compatibility gate remains open.",
+          "A headless screenshot alone cannot certify real-mobile GPU/performance acceptance."
+        ],
+        "evidence": [
+          "Planned: evidence/P12/P12-T029/manifest.json",
+          "Planned: evidence/P12/P12-T029/cross-browser-e2e-matrix.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "depends_on_java_or_protected_composition": true,
+      "primary_gate": "java_product_or_security_authority",
+      "review_scope": "Original assertions and exact tracker dependencies reviewed; existing support retained; neither a category nor absence of Java is a pass.",
+      "depends_on_identity_gateway": true,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "Original steps explicitly require full editor workflows, private overlays and the same ACL assertions.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "classification_review_20261102": {
+        "previous_java_flag": true,
+        "current_identity_gateway_flag": true,
+        "reason": "Original steps explicitly require full editor workflows, private overlays and the same ACL assertions."
+      },
+      "effective_scheduling_group": "identity_gateway_final"
+    },
+    {
+      "scenario_id": "P13-T011",
+      "owner": "OG07",
+      "title": "Build disk memory and worker limits protect serving",
+      "group": "deployment_workload_recovery",
+      "status": "unfinished",
+      "original_procedure_preserved": true,
+      "dependencies": {
+        "P13-W02": [
+          "P13-W01",
+          "P04-W06"
+        ]
+      },
+      "external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-POSTAL-SOURCE"
+      ],
+      "next_action": "Do not investigate or retry now. Resume only in the final deferred-issue sweep after other Maps procedure work, using the exact retained evidence and a bounded discriminating proposal.",
+      "blocked_by": "Actual generator-timing failure remains unresolved; investigation deferred by user after bounded controls and full failures.",
+      "last_recorded_gap": "User explicitly chose Preserve the final-validation order on 3 November 2026. Latest rated baseline failed its unchanged generator-arrival limit before candidate build; full baseline/exhaustion/interference/recovery has not passed.",
+      "current_ledger_decision": "User explicitly chose Preserve the final-validation order on 3 November 2026. Latest rated baseline failed its unchanged generator-arrival limit before candidate build; full baseline/exhaustion/interference/recovery has not passed.",
+      "classification_note": "Mixed source/implementation/verification obligations; category is not proof that coding is finished or all remaining work is human-only.",
+      "original_procedure": {
+        "id": "P13-T011",
+        "phase_id": "P13",
+        "title": "Build disk memory and worker limits protect serving",
+        "category": "performance",
+        "requirement_ids": [
+          "R22",
+          "R23",
+          "R24",
+          "R32"
+        ],
+        "requested_feature_ids": [
+          "U44",
+          "U46",
+          "U48"
+        ],
+        "work_package_ids": [
+          "P13-W02"
+        ],
+        "preconditions": [
+          "Heavy candidate build has explicit CPU/RAM/scratch quotas separate from serving pools."
+        ],
+        "steps": [
+          "Exhaust candidate resources during concurrent rated browsing/routing."
+        ],
+        "expected": [
+          "Candidate fails/pauses visibly within quota; active data remains intact.",
+          "Serving interference stays within adopted bound and no unbounded retry fills disk again."
+        ],
+        "evidence": [
+          "Planned: evidence/P13/P13-T011/manifest.json",
+          "Planned: evidence/P13/P13-T011/build-isolation-metrics.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "depends_on_java_or_protected_composition": false,
+      "primary_gate": "original_rated_acceptance_unmet",
+      "review_scope": "Loggingverificationpassedonly;originalP13-T011acceptanceisunfinished. Exactoriginaldependencies/sourcegates preserved; noJava/source/national requirement invented for thisfixturevariant.",
+      "current_review": "evidence/acceptance/independent-nine/20261103T025055.538024Z/reviews/P13-T011.json",
+      "current_batch_review": {
+        "scenario_id": "P13-T011",
+        "status": "unfinished",
+        "reason": "Freshattemptpassed6150requestreadinessbutfailedbaselineafter365.222s:sequence74779unsent_generator_late362.498ms>250ms.74761correctbaselineanswersprecededcancellation;18cancelled/failedanswersretained. Full1800sbaseline/build/exhaustion/recovery/20percentinterferenceunfinished;rootcauseunresolved.",
+        "original_procedure_unchanged": true,
+        "depends_on_java": false,
+        "dependencies": {
+          "P13-W02": [
+            "P13-W01",
+            "P04-W06"
+          ]
+        },
+        "evidence": "evidence/P13/build-isolation-runs/20261102T073124.268456Z/report.json"
+      },
+      "scheduling_status": "long_run_deferred_by_user_20261102",
+      "depends_on_identity_gateway": false,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "classification_review_20261102": {
+        "previous_java_flag": false,
+        "current_identity_gateway_flag": false,
+        "reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate."
+      },
+      "effective_scheduling_group": "long_validation_deferred",
+      "execution_order": "deferred_to_final_issue_sweep_by_user",
+      "deferred_issue": "MAPS-VAL-001",
+      "current_actual_result": "evidence/P13/build-isolation-runs/20261103T080035.981970Z/report.json",
+      "deferred_issue_receipt": "evidence/acceptance/maps-pending-queue/20261103T084924.498885Z/deferred-issues.json"
+    },
+    {
+      "scenario_id": "P14-T004",
+      "owner": "OG28",
+      "title": "Original five-hundred-rps mixed smoke",
+      "group": "deployment_workload_recovery",
+      "status": "unfinished",
+      "original_procedure_preserved": true,
+      "dependencies": {
+        "P14-W01": [
+          "P12-W06",
+          "P13-W06"
+        ],
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ]
+      },
+      "external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-SEARCH-DATA"
+      ],
+      "next_action": "Complete local implementation where possible; execute each exact load/recovery variant only on an admitted measured environment.",
+      "blocked_by": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure.",
+      "last_recorded_gap": "No rated-load/step-stress/eight-hour soak or final device/network/deployment workload has been accepted; freeze the scenario preconditions and run the exact measurement after feature/tuning/source/operator gates.",
+      "current_ledger_decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
+      "classification_note": "Mixed source/implementation/verification obligations; category is not proof that coding is finished or all remaining work is human-only.",
+      "original_procedure": {
+        "id": "P14-T004",
+        "phase_id": "P14",
+        "title": "Original five-hundred-rps mixed smoke",
+        "category": "performance",
+        "requirement_ids": [
+          "R22",
+          "R25"
+        ],
+        "requested_feature_ids": [
+          "U44",
+          "U45"
+        ],
+        "work_package_ids": [
+          "P14-W01",
+          "P14-W03"
+        ],
+        "preconditions": [
+          "Declared source mixture is 425 tiles/50 postal/20 routes/5 authenticated writes per second for 60 seconds."
+        ],
+        "steps": [
+          "Execute open-arrival-rate 500-rps smoke against actual staging dependencies and record dropped iterations."
+        ],
+        "expected": [
+          "Report the exact mix, total achieved/attempted rates, errors and sampled data/ACL correctness.",
+          "Source zero-5xx smoke condition is assessed honestly; this run alone does not prove soak/availability or every other mix."
+        ],
+        "evidence": [
+          "Planned: evidence/P14/P14-T004/manifest.json",
+          "Planned: evidence/P14/P14-T004/500rps-smoke-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "depends_on_java_or_protected_composition": true,
+      "primary_gate": "adopted_rated_workload_or_source",
+      "review_scope": "Original assertions and exact tracker dependencies reviewed; existing support retained; neither a category nor absence of Java is a pass.",
+      "depends_on_identity_gateway": true,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "Original smoke includes5authenticatedwrites/s.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "classification_review_20261102": {
+        "previous_java_flag": true,
+        "current_identity_gateway_flag": true,
+        "reason": "Original smoke includes5authenticatedwrites/s."
+      },
+      "effective_scheduling_group": "identity_gateway_final"
+    },
+    {
+      "scenario_id": "P14-T005",
+      "owner": "OG28",
+      "title": "Thirty-minute rated mixed load",
+      "group": "deployment_workload_recovery",
+      "status": "unfinished",
+      "original_procedure_preserved": true,
+      "dependencies": {
+        "P14-W01": [
+          "P12-W06",
+          "P13-W06"
+        ],
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ]
+      },
+      "external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-SEARCH-DATA"
+      ],
+      "next_action": "Complete local implementation where possible; execute each exact load/recovery variant only on an admitted measured environment.",
+      "blocked_by": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure.",
+      "last_recorded_gap": "No rated-load/step-stress/eight-hour soak or final device/network/deployment workload has been accepted; freeze the scenario preconditions and run the exact measurement after feature/tuning/source/operator gates.",
+      "current_ledger_decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
+      "classification_note": "Mixed source/implementation/verification obligations; category is not proof that coding is finished or all remaining work is human-only.",
+      "original_procedure": {
+        "id": "P14-T005",
+        "phase_id": "P14",
+        "title": "Thirty-minute rated mixed load",
+        "category": "performance",
+        "requirement_ids": [
+          "R22",
+          "R23"
+        ],
+        "requested_feature_ids": [
+          "U44",
+          "U45"
+        ],
+        "work_package_ids": [
+          "P14-W01",
+          "P14-W03"
+        ],
+        "preconditions": [
+          "Rated tier, dynamic operation mixture and representative India release are adopted."
+        ],
+        "steps": [
+          "Run 30 minutes after recorded warmup with distinct actors and broad geography."
+        ],
+        "expected": [
+          "p50/p95/p99/max and 4xx/429/5xx/timeouts are recorded per endpoint; adopted latency/error budgets pass or remain failed.",
+          "Missing India-sized data/hardware/workload agreement blocks capacity rating rather than substituting tiny fixtures."
+        ],
+        "evidence": [
+          "Planned: evidence/P14/P14-T005/manifest.json",
+          "Planned: evidence/P14/P14-T005/rated-load-histograms.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "depends_on_java_or_protected_composition": true,
+      "primary_gate": "adopted_rated_workload_or_source",
+      "review_scope": "Original assertions and exact tracker dependencies reviewed; existing support retained; neither a category nor absence of Java is a pass.",
+      "depends_on_identity_gateway": true,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "Adopted complete rated mixture includes authenticated writes and protected area/metadata reads; production-workload.v1.json.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "classification_review_20261102": {
+        "previous_java_flag": true,
+        "current_identity_gateway_flag": true,
+        "reason": "Adopted complete rated mixture includes authenticated writes and protected area/metadata reads; production-workload.v1.json."
+      },
+      "effective_scheduling_group": "identity_gateway_final"
+    },
+    {
+      "scenario_id": "P14-T006",
+      "owner": "OG28",
+      "title": "Step stress saturation backpressure and recovery",
+      "group": "deployment_workload_recovery",
+      "status": "unfinished",
+      "original_procedure_preserved": true,
+      "dependencies": {
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ]
+      },
+      "external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-SEARCH-DATA"
+      ],
+      "next_action": "Complete local implementation where possible; execute each exact load/recovery variant only on an admitted measured environment.",
+      "blocked_by": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure.",
+      "last_recorded_gap": "No rated-load/step-stress/eight-hour soak or final device/network/deployment workload has been accepted; freeze the scenario preconditions and run the exact measurement after feature/tuning/source/operator gates.",
+      "current_ledger_decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
+      "classification_note": "Mixed source/implementation/verification obligations; category is not proof that coding is finished or all remaining work is human-only.",
+      "original_procedure": {
+        "id": "P14-T006",
+        "phase_id": "P14",
+        "title": "Step stress saturation backpressure and recovery",
+        "category": "recovery",
+        "requirement_ids": [
+          "R22",
+          "R23",
+          "R24"
+        ],
+        "requested_feature_ids": [
+          "U44",
+          "U45"
+        ],
+        "work_package_ids": [
+          "P14-W03"
+        ],
+        "preconditions": [
+          "Baseline rated workload and safe test-environment limits are frozen."
+        ],
+        "steps": [
+          "Increase open arrival rate to saturation, hold briefly and return to baseline."
+        ],
+        "expected": [
+          "Queue/in-flight/connection limits stay bounded and 429/backpressure is explicit.",
+          "Latency/resource usage recovers to adopted baseline within recorded budget; no acknowledged write lost or private response mixed."
+        ],
+        "evidence": [
+          "Planned: evidence/P14/P14-T006/manifest.json",
+          "Planned: evidence/P14/P14-T006/step-stress-recovery.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "depends_on_java_or_protected_composition": true,
+      "primary_gate": "adopted_rated_workload_or_source",
+      "review_scope": "Original assertions and exact tracker dependencies reviewed; existing support retained; neither a category nor absence of Java is a pass.",
+      "depends_on_identity_gateway": true,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "Full stress/recovery workload includes acknowledged private writes and private response isolation.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "classification_review_20261102": {
+        "previous_java_flag": true,
+        "current_identity_gateway_flag": true,
+        "reason": "Full stress/recovery workload includes acknowledged private writes and private response isolation."
+      },
+      "effective_scheduling_group": "identity_gateway_final"
+    },
+    {
+      "scenario_id": "P14-T007",
+      "owner": "OG28",
+      "title": "Eight-hour soak detects growth and recurring failures",
+      "group": "deployment_workload_recovery",
+      "status": "unfinished",
+      "original_procedure_preserved": true,
+      "dependencies": {
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ]
+      },
+      "external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-SEARCH-DATA"
+      ],
+      "next_action": "Complete local implementation where possible; execute each exact load/recovery variant only on an admitted measured environment.",
+      "blocked_by": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure.",
+      "last_recorded_gap": "No rated-load/step-stress/eight-hour soak or final device/network/deployment workload has been accepted; freeze the scenario preconditions and run the exact measurement after feature/tuning/source/operator gates.",
+      "current_ledger_decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
+      "classification_note": "Mixed source/implementation/verification obligations; category is not proof that coding is finished or all remaining work is human-only.",
+      "original_procedure": {
+        "id": "P14-T007",
+        "phase_id": "P14",
+        "title": "Eight-hour soak detects growth and recurring failures",
+        "category": "performance",
+        "requirement_ids": [
+          "R22",
+          "R24"
+        ],
+        "requested_feature_ids": [
+          "U44",
+          "U45"
+        ],
+        "work_package_ids": [
+          "P14-W03"
+        ],
+        "preconditions": [
+          "Representative fixed workload, rotating valid actors and disk/memory budgets exist."
+        ],
+        "steps": [
+          "Run eight-hour soak with periodic critical-journey/correctness probes."
+        ],
+        "expected": [
+          "Memory, scratch disk, connections, queues and retry state have no unexplained unbounded growth.",
+          "Full-window error/latency and invariant results are preserved; a shorter test cannot be labelled eight-hour soak."
+        ],
+        "evidence": [
+          "Planned: evidence/P14/P14-T007/manifest.json",
+          "Planned: evidence/P14/P14-T007/eight-hour-soak-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "depends_on_java_or_protected_composition": true,
+      "primary_gate": "adopted_rated_workload_or_source",
+      "review_scope": "Original assertions and exact tracker dependencies reviewed; existing support retained; neither a category nor absence of Java is a pass.",
+      "depends_on_identity_gateway": true,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "Adopted representative soak workload includes rotating valid actors and authenticated writes.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "classification_review_20261102": {
+        "previous_java_flag": true,
+        "current_identity_gateway_flag": true,
+        "reason": "Adopted representative soak workload includes rotating valid actors and authenticated writes."
+      },
+      "effective_scheduling_group": "identity_gateway_final"
+    },
+    {
+      "scenario_id": "P14-T017",
+      "owner": "OG28",
+      "title": "Cache failure and stampede do not overwhelm database",
+      "group": "deployment_workload_recovery",
+      "status": "unfinished",
+      "original_procedure_preserved": true,
+      "dependencies": {
+        "P14-W02": [
+          "P14-W01"
+        ],
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ]
+      },
+      "external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-SEARCH-DATA"
+      ],
+      "next_action": "Complete local implementation where possible; execute each exact load/recovery variant only on an admitted measured environment.",
+      "blocked_by": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure.",
+      "last_recorded_gap": "Shared authority/pool/quota/bounds assertions are reusable correctness oracles; rated mixed actor/load/DB/fallback conditions are not executed and cannot be inferred from unit ceilings.",
+      "current_ledger_decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
+      "classification_note": "Mixed source/implementation/verification obligations; category is not proof that coding is finished or all remaining work is human-only.",
+      "original_procedure": {
+        "id": "P14-T017",
+        "phase_id": "P14",
+        "title": "Cache failure and stampede do not overwhelm database",
+        "category": "recovery",
+        "requirement_ids": [
+          "R09",
+          "R22",
+          "R24"
+        ],
+        "requested_feature_ids": [
+          "U20",
+          "U44"
+        ],
+        "work_package_ids": [
+          "P14-W02",
+          "P14-W03"
+        ],
+        "preconditions": [
+          "Fallback limits and rate-limited refill strategy are frozen; cache can fail."
+        ],
+        "steps": [
+          "Drop cache and synchronise many hotspot misses during rated traffic."
+        ],
+        "expected": [
+          "Equivalent answers remain correct within admission capacity; excess work is shed explicitly.",
+          "Connection/retry flood cannot collapse DB and recovery avoids stale private/public cache mixing."
+        ],
+        "evidence": [
+          "Planned: evidence/P14/P14-T017/manifest.json",
+          "Planned: evidence/P14/P14-T017/cache-stampede-drill.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "depends_on_java_or_protected_composition": true,
+      "primary_gate": "adopted_rated_workload_or_source",
+      "review_scope": "Original assertions and exact tracker dependencies reviewed; existing support retained; neither a category nor absence of Java is a pass.",
+      "depends_on_identity_gateway": true,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "Original requires private/public cache isolation during complete rated traffic, including authenticated writes.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "classification_review_20261102": {
+        "previous_java_flag": true,
+        "current_identity_gateway_flag": true,
+        "reason": "Original requires private/public cache isolation during complete rated traffic, including authenticated writes."
+      },
+      "effective_scheduling_group": "identity_gateway_final"
+    },
+    {
+      "scenario_id": "P14-T018",
+      "owner": "OG28",
+      "title": "Builders and ingestion cannot consume serving capacity invisibly",
+      "group": "deployment_workload_recovery",
+      "status": "unfinished",
+      "original_procedure_preserved": true,
+      "dependencies": {
+        "P14-W02": [
+          "P14-W01"
+        ],
+        "P14-W06": [
+          "P14-W03",
+          "P14-W04",
+          "P14-W05"
+        ]
+      },
+      "external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-PRODUCTION-WORKLOAD-BUDGET",
+        "G-SEARCH-DATA"
+      ],
+      "next_action": "Agent: retain exact source/build and rollback inventory; measure the representative admitted build and original interference windows at final validation under the adopted isolation policy.",
+      "blocked_by": "Production-sized source-build CPU/RAM/scratch and retained rollback measurements plus concurrent serving/interference acceptance are absent. Existing tiny native fixtures are not the original production-sized precondition. Long validation is authorised once its actual prerequisites are ready.",
+      "last_recorded_gap": "Production-sized source-build CPU/RAM/scratch and retained rollback measurements plus concurrent serving/interference acceptance are absent. Existing tiny native fixtures are not the original production-sized precondition. Long validation remains deferred.",
+      "current_ledger_decision": "Production-sized source-build CPU/RAM/scratch and retained rollback measurements plus concurrent serving/interference acceptance are absent. Existing tiny native fixtures are not the original production-sized precondition. Long validation remains deferred.",
+      "classification_note": "Mixed source/implementation/verification obligations; category is not proof that coding is finished or all remaining work is human-only.",
+      "original_procedure": {
+        "id": "P14-T018",
+        "phase_id": "P14",
+        "title": "Builders and ingestion cannot consume serving capacity invisibly",
+        "category": "performance",
+        "requirement_ids": [
+          "R03",
+          "R22",
+          "R23"
+        ],
+        "requested_feature_ids": [
+          "U44",
+          "U46"
+        ],
+        "work_package_ids": [
+          "P14-W02",
+          "P14-W06"
+        ],
+        "preconditions": [
+          "Production-sized build storage/CPU/RAM requirements and isolation controls are measured."
+        ],
+        "steps": [
+          "Run allowed candidate build alongside serving workload and then resource-exhaust builder."
+        ],
+        "expected": [
+          "Serving interference is bounded by adopted architecture and candidate failures leave active release intact.",
+          "Capacity/cost report includes scratch peak, indexes, replicas and retained rollback artefacts."
+        ],
+        "evidence": [
+          "Planned: evidence/P14/P14-T018/manifest.json",
+          "Planned: evidence/P14/P14-T018/build-serving-interference.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "depends_on_java_or_protected_composition": false,
+      "primary_gate": "adopted_rated_workload_or_source",
+      "review_scope": "Original assertions and exact tracker dependencies reviewed; existing support retained; neither a category nor absence of Java is a pass.",
+      "depends_on_identity_gateway": false,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "classification_review_20261102": {
+        "previous_java_flag": false,
+        "current_identity_gateway_flag": false,
+        "reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate."
+      },
+      "effective_scheduling_group": "long_validation_deferred",
+      "current_review": "evidence/acceptance/independent-nine/20261103T025055.538024Z/reviews/P14-T018.json"
+    },
+    {
+      "scenario_id": "P14-T019",
+      "owner": "OG28",
+      "title": "Per-endpoint heavy quotas cannot be bypassed",
+      "group": "deployment_workload_recovery",
+      "status": "unfinished",
+      "original_procedure_preserved": true,
+      "dependencies": {
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ],
+        "P14-W06": [
+          "P14-W03",
+          "P14-W04",
+          "P14-W05"
+        ]
+      },
+      "external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-PRODUCTION-WORKLOAD-BUDGET",
+        "G-SEARCH-DATA"
+      ],
+      "next_action": "Java owner supplies the versioned verified-principal/scoped-client contract and isolated ingress proof. Wire the authorised Go composition against that actual returned contract; test identity/options/path/connection variants across every original heavy endpoint and retain actual budgets/refusals.",
+      "blocked_by": "The Go native analysis handlers have anonymous per-operation budgets and separate workers, but no current Java-derived scoped route/matrix/trace/isochrone/export client adapter is mounted. A fixed-principal or spoofed-header test cannot supply the original anonymous-and-scoped-client precondition. The agreed Maps audience/principal/session contract and actual combined scoped ingress proof remain absent.",
+      "last_recorded_gap": "The Go native analysis handlers have anonymous per-operation budgets and separate workers, but no current Java-derived scoped route/matrix/trace/isochrone/export client adapter is mounted. A fixed-principal or spoofed-header test cannot supply the original anonymous-and-scoped-client precondition. The agreed Maps audience/principal/session contract and actual combined scoped ingress proof remain absent.",
+      "current_ledger_decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
+      "classification_note": "Mixed source/implementation/verification obligations; category is not proof that coding is finished or all remaining work is human-only.",
+      "current_review": "evidence/acceptance/maps-next-nine/20261101T073038.306428Z/remaining-four.json",
+      "original_procedure": {
+        "id": "P14-T019",
+        "phase_id": "P14",
+        "title": "Per-endpoint heavy quotas cannot be bypassed",
+        "category": "security",
+        "requirement_ids": [
+          "R21",
+          "R22",
+          "R23"
+        ],
+        "requested_feature_ids": [
+          "U35",
+          "U40",
+          "U41",
+          "U42",
+          "U44"
+        ],
+        "work_package_ids": [
+          "P14-W03",
+          "P14-W06"
+        ],
+        "preconditions": [
+          "Separate route/matrix/trace/isochrone/export limits exist for anonymous and scoped clients."
+        ],
+        "steps": [
+          "Alternate identities/options/path encodings to exceed intended concurrency and work budgets."
+        ],
+        "expected": [
+          "Canonical limit enforcement prevents bypass and responds with documented 429/413/422.",
+          "Clients cannot acquire unbounded work merely by changing query ordering or connection reuse."
+        ],
+        "evidence": [
+          "Planned: evidence/P14/P14-T019/manifest.json",
+          "Planned: evidence/P14/P14-T019/quota-bypass-test.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "depends_on_java_or_protected_composition": true,
+      "primary_gate": "java_product_or_security_authority",
+      "review_scope": "Original assertions and exact tracker dependencies reviewed; existing support retained; neither a category nor absence of Java is a pass.",
+      "depends_on_identity_gateway": true,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "Original separate scoped clients require actual Java-derived current-principal quota ingress.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "classification_review_20261102": {
+        "previous_java_flag": true,
+        "current_identity_gateway_flag": true,
+        "reason": "Original separate scoped clients require actual Java-derived current-principal quota ingress."
+      },
+      "effective_scheduling_group": "identity_gateway_final",
+      "verified_maps_work": "Opt-in Maps adapter reuses current access.Identity and Controls, seven separate operation budgets with canonical aliases, pre-resolution network control, bounded resolver slots/deadlines, no anonymous fallback on error, safe structured diagnostics and independent public paths. Actual Java mounting and policy acceptance remain pending.",
+      "remaining_original_assertions": "Mount with the actual trusted Java-derived anonymous/scoped client contract; adopt explicit policy and verify canonical ingress, native concurrency/body/work limits, options/connection variants and recovery together. Process-local adapter tests do not establish fleet-wide quotas.",
+      "current_supporting_result": "evidence/acceptance/save-admission/20261103T135708.239102Z/result.json"
+    },
+    {
+      "scenario_id": "P14-T020",
+      "owner": "OG28",
+      "title": "Scaling loss and autoscale oscillation preserve invariants",
+      "group": "deployment_workload_recovery",
+      "status": "unfinished",
+      "original_procedure_preserved": true,
+      "dependencies": {
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ],
+        "P14-W06": [
+          "P14-W03",
+          "P14-W04",
+          "P14-W05"
+        ]
+      },
+      "external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-PRODUCTION-WORKLOAD-BUDGET",
+        "G-SEARCH-DATA"
+      ],
+      "next_action": "Complete local implementation where possible; execute each exact load/recovery variant only on an admitted measured environment.",
+      "blocked_by": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure.",
+      "last_recorded_gap": "No rated-load/step-stress/eight-hour soak or final device/network/deployment workload has been accepted; freeze the scenario preconditions and run the exact measurement after feature/tuning/source/operator gates.",
+      "current_ledger_decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
+      "classification_note": "Mixed source/implementation/verification obligations; category is not proof that coding is finished or all remaining work is human-only.",
+      "original_procedure": {
+        "id": "P14-T020",
+        "phase_id": "P14",
+        "title": "Scaling loss and autoscale oscillation preserve invariants",
+        "category": "recovery",
+        "requirement_ids": [
+          "R22",
+          "R23",
+          "R24"
+        ],
+        "requested_feature_ids": [
+          "U44",
+          "U46"
+        ],
+        "work_package_ids": [
+          "P14-W03",
+          "P14-W06"
+        ],
+        "preconditions": [
+          "Multi-instance candidate capacity plan has min/max scale and warm-readiness constraints."
+        ],
+        "steps": [
+          "Add/remove instances under load; terminate one; vary load around threshold."
+        ],
+        "expected": [
+          "Only warmed graph/data-compatible instances receive traffic; in-flight effects follow documented retry/idempotency.",
+          "Scaling stabilises within policy and never disables ACLs or duplicates acknowledged writes."
+        ],
+        "evidence": [
+          "Planned: evidence/P14/P14-T020/manifest.json",
+          "Planned: evidence/P14/P14-T020/scale-failure-drill.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "depends_on_java_or_protected_composition": true,
+      "primary_gate": "adopted_rated_workload_or_source",
+      "review_scope": "Original assertions and exact tracker dependencies reviewed; existing support retained; neither a category nor absence of Java is a pass.",
+      "depends_on_identity_gateway": true,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "Original scaling must preserve ACLs and acknowledged authenticated writes under adopted complete workload.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "classification_review_20261102": {
+        "previous_java_flag": true,
+        "current_identity_gateway_flag": true,
+        "reason": "Original scaling must preserve ACLs and acknowledged authenticated writes under adopted complete workload."
+      },
+      "effective_scheduling_group": "identity_gateway_final"
+    },
+    {
+      "scenario_id": "P14-T021",
+      "owner": "OG28",
+      "title": "Measured capacity and cost envelope is explicit",
+      "group": "deployment_workload_recovery",
+      "status": "unfinished",
+      "original_procedure_preserved": true,
+      "dependencies": {
+        "P14-W06": [
+          "P14-W03",
+          "P14-W04",
+          "P14-W05"
+        ]
+      },
+      "external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-PRODUCTION-WORKLOAD-BUDGET",
+        "G-SEARCH-DATA"
+      ],
+      "next_action": "Agent: calculate tier/failure-reserve cost from actual measurements at final validation; obtain only the remaining operator budget decision when a concrete measured proposal is ready. No repeated workload/hardware question and no paid provisioning.",
+      "blocked_by": "4CPU/24GB/200GB hardware and workload/SLO choices are provided. They are unrated; actual operator funded budget and required measured build/load/browser/storage/egress/headroom remain absent. Existing budget_approved=false is not permission to invent a funded tier.",
+      "last_recorded_gap": "4CPU/24GB/200GB hardware and workload/SLO choices are provided. They are unrated; actual operator funded budget and required measured build/load/browser/storage/egress/headroom remain absent. Existing budget_approved=false is not permission to invent a funded tier.",
+      "current_ledger_decision": "4CPU/24GB/200GB hardware and workload/SLO choices are provided. They are unrated; actual operator funded budget and required measured build/load/browser/storage/egress/headroom remain absent. Existing budget_approved=false is not permission to invent a funded tier.",
+      "classification_note": "Mixed source/implementation/verification obligations; category is not proof that coding is finished or all remaining work is human-only.",
+      "original_procedure": {
+        "id": "P14-T021",
+        "phase_id": "P14",
+        "title": "Measured capacity and cost envelope is explicit",
+        "category": "data_quality",
+        "requirement_ids": [
+          "R22",
+          "R24"
+        ],
+        "requested_feature_ids": [
+          "U44"
+        ],
+        "work_package_ids": [
+          "P14-W06"
+        ],
+        "preconditions": [
+          "Raw build/load/browser/storage/egress measurements and actual operator budget exist."
+        ],
+        "steps": [
+          "Compute rated throughput/headroom/cost per chosen tier and failure reserve."
+        ],
+        "expected": [
+          "Published rating names hardware, regions, data size, operation mix, availability assumptions and limits.",
+          "No fixed national RAM/cost or funded HA claim is inferred from tiny fixtures or a 60-second smoke."
+        ],
+        "evidence": [
+          "Planned: evidence/P14/P14-T021/manifest.json",
+          "Planned: evidence/P14/P14-T021/capacity-cost-envelope.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "depends_on_java_or_protected_composition": false,
+      "primary_gate": "adopted_rated_workload_or_source",
+      "review_scope": "Original assertions and exact tracker dependencies reviewed; existing support retained; neither a category nor absence of Java is a pass.",
+      "depends_on_identity_gateway": false,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "classification_review_20261102": {
+        "previous_java_flag": false,
+        "current_identity_gateway_flag": false,
+        "reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate."
+      },
+      "effective_scheduling_group": "long_validation_deferred",
+      "current_review": "evidence/acceptance/independent-nine/20261103T025055.538024Z/reviews/P14-T021.json"
+    },
+    {
+      "scenario_id": "P14-T023",
+      "owner": "OG28",
+      "title": "Post-tuning load result cannot reuse old binary/config proof",
+      "group": "deployment_workload_recovery",
+      "status": "unfinished",
+      "original_procedure_preserved": true,
+      "dependencies": {
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ],
+        "P14-W04": [
+          "P14-W02"
+        ],
+        "P14-W06": [
+          "P14-W03",
+          "P14-W04",
+          "P14-W05"
+        ]
+      },
+      "external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-PRODUCTION-WORKLOAD-BUDGET",
+        "G-SEARCH-DATA"
+      ],
+      "next_action": "At final validation retain a genuinely passed A run, real tuning A-to-B and current B final workload or explicit blocked gate. Do not fabricate A or deliberately tune unrelated code to manufacture this scenario.",
+      "blocked_by": "No actual passing rated/soak A result exists for this campaign. Diagnostic smoke cannot satisfy that explicit precondition; stale-evidence refusal tooling alone cannot complete it. Long validation is authorised once its actual prerequisites are ready.",
+      "last_recorded_gap": "No actual passing rated/soak A result exists for this campaign. Diagnostic smoke cannot satisfy that explicit precondition; stale-evidence refusal tooling alone cannot complete it. Long validation remains deferred.",
+      "current_ledger_decision": "No actual passing rated/soak A result exists for this campaign. Diagnostic smoke cannot satisfy that explicit precondition; stale-evidence refusal tooling alone cannot complete it. Long validation remains deferred.",
+      "classification_note": "Mixed source/implementation/verification obligations; category is not proof that coding is finished or all remaining work is human-only.",
+      "original_procedure": {
+        "title": "Post-tuning load result cannot reuse old binary/config proof",
+        "preconditions": [
+          "A rated/soak run passed on version A; tuning changes code, DB plan or cache configuration to B.",
+          "Real feature/fixtures and a recorded invocation are required before execution; these procedures are planned and not executed."
+        ],
+        "steps": [
+          "Submit the A evidence as the B final capacity result.",
+          "Run the impacted final workload on B and retain both runs."
+        ],
+        "expected": [
+          "A is rejected as stale for the changed inputs; B needs current evidence or the gate remains blocked. No rerun is forced when input hashes and applicability genuinely did not change."
+        ],
+        "id": "P14-T023",
+        "phase_id": "P14",
+        "category": "performance",
+        "status": "planned",
+        "evidence": [
+          "evidence/P14/P14-T023/manifest.json",
+          "evidence/P14/P14-T023/observations.json"
+        ],
+        "requirement_ids": [
+          "R22",
+          "R25"
+        ],
+        "requested_feature_ids": [
+          "U44",
+          "U45",
+          "U47"
+        ],
+        "work_package_ids": [
+          "P14-W03",
+          "P14-W04",
+          "P14-W06"
+        ],
+        "applicability": "core"
+      },
+      "depends_on_java_or_protected_composition": false,
+      "primary_gate": "adopted_rated_workload_or_source",
+      "review_scope": "Original assertions and exact tracker dependencies reviewed; existing support retained; neither a category nor absence of Java is a pass.",
+      "current_batch_review": {
+        "scenario_id": "P14-T023",
+        "status": "unfinished",
+        "reason": "Original requires an applicable passed rated/soak A and changed code/DB-plan/cache B. Current P13fullbaseline failed; no eligibleA/B result or newcapacityclaim.",
+        "original_procedure_unchanged": true,
+        "depends_on_java": false,
+        "dependencies": {
+          "P14-W03": [
+            "P14-W02",
+            "P14-W04"
+          ],
+          "P14-W04": [
+            "P14-W02"
+          ],
+          "P14-W06": [
+            "P14-W03",
+            "P14-W04",
+            "P14-W05"
+          ]
+        },
+        "evidence": "evidence/acceptance/non-java-nine/20261102T072249.346252Z/CURRENT-RUN.json"
+      },
+      "scheduling_status": "long_run_deferred_by_user_20261102",
+      "depends_on_identity_gateway": false,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "classification_review_20261102": {
+        "previous_java_flag": false,
+        "current_identity_gateway_flag": false,
+        "reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate."
+      },
+      "effective_scheduling_group": "long_validation_deferred",
+      "current_review": "evidence/acceptance/independent-nine/20261103T025055.538024Z/reviews/P14-T023.json"
+    },
+    {
+      "scenario_id": "P15-T001",
+      "owner": "OG32",
+      "title": "Every core requirement and requested feature has evidence",
+      "group": "final_dossier_security_policy",
+      "status": "unfinished",
+      "original_procedure_preserved": true,
+      "dependencies": {
+        "P15-W05": [
+          "P15-W01",
+          "P15-W02",
+          "P15-W03",
+          "P15-W04",
+          "P14-W06",
+          "P02-W07",
+          "P03-W05",
+          "P03-W06",
+          "P08-W06",
+          "P07-W06"
+        ],
+        "P15-W07": [
+          "P15-W05",
+          "P10-W07",
+          "P11-W05"
+        ]
+      },
+      "external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-PRODUCTION-WORKLOAD-BUDGET",
+        "G-PUBLICATION-RETENTION",
+        "G-SEARCH-DATA"
+      ],
+      "next_action": "Agent: refresh the complete R01\u2013R37/U01\u2013U52 to scenario/receipt/reviewer mapping now; preserve all open required outcomes. Finish the original dossier only after required results or explicit accepted scope amendments exist.",
+      "blocked_by": "The core mapping/evidence audit is agent work. Original full acceptance requires every required result passing or an accepted scope amendment; 102 required procedures remain unfinished. A reviewed blocker list cannot substitute for those outcomes.",
+      "last_recorded_gap": "The core mapping/evidence audit is agent work. Original full acceptance requires every required result passing or an accepted scope amendment; 102 required procedures remain unfinished. A reviewed blocker list cannot substitute for those outcomes.",
+      "current_ledger_decision": "The core mapping/evidence audit is agent work. Original full acceptance requires every required result passing or an accepted scope amendment; 102 required procedures remain unfinished. A reviewed blocker list cannot substitute for those outcomes.",
+      "classification_note": "Mixed source/implementation/verification obligations; category is not proof that coding is finished or all remaining work is human-only.",
+      "original_procedure": {
+        "id": "P15-T001",
+        "phase_id": "P15",
+        "title": "Every core requirement and requested feature has evidence",
+        "category": "data_quality",
+        "requirement_ids": [
+          "R25"
+        ],
+        "requested_feature_ids": [
+          "U45",
+          "U47"
+        ],
+        "work_package_ids": [
+          "P15-W05",
+          "P15-W07"
+        ],
+        "preconditions": [
+          "R01\u2013R37 and U01\u2013U52 mapping, actual execution evidence and explicit future/scope decisions exist."
+        ],
+        "steps": [
+          "Traverse every core row to work package, scenario, raw run and reviewer; inspect future/blocked classifications."
+        ],
+        "expected": [
+          "No core feature is complete solely because plan/code/HTTP200 exists.",
+          "Every required result is passing with stored evidence or a visible accepted scope amendment; missing source/feasibility remains an open launch gate."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T001/manifest.json",
+          "Planned: evidence/P15/P15-T001/final-requirement-feature-audit.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "depends_on_java_or_protected_composition": true,
+      "primary_gate": "operator_final_or_security_inventory",
+      "review_scope": "Original assertions and exact tracker dependencies reviewed; existing support retained; neither a category nor absence of Java is a pass.",
+      "depends_on_identity_gateway": true,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "Original requires every core result passing or an accepted scope amendment; current required core outcomes include unfinished identity/private workflow acceptance.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "classification_review_20261102": {
+        "previous_java_flag": false,
+        "current_identity_gateway_flag": false,
+        "reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate."
+      },
+      "effective_scheduling_group": "identity_gateway_final",
+      "current_review": "evidence/acceptance/independent-nine/20261103T025055.538024Z/reviews/P15-T001.json",
+      "identity_dependency_kind": "indirect_original_acceptance_completion",
+      "independent_preparation_permitted": true
+    },
+    {
+      "scenario_id": "P15-T002",
+      "owner": "OG29",
+      "title": "Threat model and dependency supply chain gate",
+      "group": "final_dossier_security_policy",
+      "status": "unfinished",
+      "original_procedure_preserved": true,
+      "dependencies": {
+        "P15-W01": [
+          "P12-W06"
+        ]
+      },
+      "external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-SEARCH-DATA"
+      ],
+      "next_action": "Complete isolated non-Java native-image remediation/applicability and final licence/support/required architecture review. Seventh native image inventory is complete. Java principal/gateway SBOM/trust and Java runtime/JAR fixes remain with the assigned Java agent. Preserve active providers and failed evidence.",
+      "blocked_by": "Final support/licence/required architecture and current Java dependency/trust review remain open. Seven native-image inventories are complete; five retain critical/high matches which veto launch without waivers.",
+      "last_recorded_gap": "Final deployed threat/dependency/penetration and every exposed derivative/path matrix remain unexecuted after P12-W06; isolated shared tests cannot close the launch gate.",
+      "current_ledger_decision": "Retain final security/policy/dossier/runbook obligations; isolated fixture engineering does not close them.",
+      "classification_note": "Mixed source/implementation/verification obligations; category is not proof that coding is finished or all remaining work is human-only.",
+      "original_procedure": {
+        "id": "P15-T002",
+        "phase_id": "P15",
+        "title": "Threat model and dependency supply chain gate",
+        "category": "security",
+        "requirement_ids": [
+          "R23"
+        ],
+        "requested_feature_ids": [
+          "U46"
+        ],
+        "work_package_ids": [
+          "P15-W01"
+        ],
+        "preconditions": [
+          "Pinned images/toolchains/dependency SBOM and exposed data-flow inventory exist."
+        ],
+        "steps": [
+          "Review vulnerability/licence/support status and authenticated/private/public trust boundaries."
+        ],
+        "expected": [
+          "Mandatory unresolved critical/high security issues block launch unless explicitly owned under adopted exception policy.",
+          "Production images are immutable digests with tested architecture support; no floating latest tag is accepted."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T002/manifest.json",
+          "Planned: evidence/P15/P15-T002/security-supply-chain-dossier.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "depends_on_java_or_protected_composition": true,
+      "primary_gate": "operator_final_or_security_inventory",
+      "review_scope": "Original assertions and exact tracker dependencies reviewed; existing support retained; neither a category nor absence of Java is a pass.",
+      "current_review": "evidence/acceptance/supply-chain/20261101T115457.815110Z/completed-inventory/report.json",
+      "depends_on_identity_gateway": true,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "Full security review includes actual identity/gateway trust boundaries and their dependency/SBOM evidence; unrelated Planetiler Java alone is not a blocker.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "classification_review_20261102": {
+        "previous_java_flag": false,
+        "current_identity_gateway_flag": true,
+        "reason": "Full security review includes actual identity/gateway trust boundaries and their dependency/SBOM evidence; unrelated Planetiler Java alone is not a blocker."
+      },
+      "effective_scheduling_group": "identity_gateway_final"
+    },
+    {
+      "scenario_id": "P15-T008",
+      "owner": "OG29",
+      "title": "Telemetry secrets and location retention audit",
+      "group": "final_dossier_security_policy",
+      "status": "unfinished",
+      "original_procedure_preserved": true,
+      "dependencies": {
+        "P15-W01": [
+          "P12-W06"
+        ],
+        "P15-W04": [
+          "P01-W05",
+          "P07-W05",
+          "P09-W06",
+          "P10-W06",
+          "P11-W04"
+        ]
+      },
+      "external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-PUBLICATION-RETENTION",
+        "G-SEARCH-DATA"
+      ],
+      "next_action": "Prepare exact source/config/recovery/security evidence dossier and missing-review list; final review follows complete prerequisite evidence.",
+      "blocked_by": "Prerequisite source/integration/deployment acceptance and applicable operator review.",
+      "last_recorded_gap": "Go local telemetry privacy/cardinality assertions are implemented; review all current Java/Go server/worker outputs, actual retained diagnostic access/expiry and deployed policy before final privacy signoff.",
+      "current_ledger_decision": "Retain final security/policy/dossier/runbook obligations; isolated fixture engineering does not close them.",
+      "classification_note": "Mixed source/implementation/verification obligations; category is not proof that coding is finished or all remaining work is human-only.",
+      "original_procedure": {
+        "id": "P15-T008",
+        "phase_id": "P15",
+        "title": "Telemetry secrets and location retention audit",
+        "category": "security",
+        "requirement_ids": [
+          "R20",
+          "R24",
+          "R28"
+        ],
+        "requested_feature_ids": [
+          "U28",
+          "U34",
+          "U50"
+        ],
+        "work_package_ids": [
+          "P15-W01",
+          "P15-W04"
+        ],
+        "preconditions": [
+          "Production log/trace/metric retention/access policy is adopted."
+        ],
+        "steps": [
+          "Exercise private routes/addresses/metadata and induced errors; inspect normal telemetry and export."
+        ],
+        "expected": [
+          "Tokens, raw private coordinates/traces, addresses and arbitrary metadata are redacted from ordinary output.",
+          "Metric labels are bounded/non-sensitive; retained diagnostic exceptions follow explicit access/expiry policy."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T008/manifest.json",
+          "Planned: evidence/P15/P15-T008/privacy-telemetry-audit.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "depends_on_java_or_protected_composition": true,
+      "primary_gate": "java_product_or_security_authority",
+      "review_scope": "Original assertions and exact tracker dependencies reviewed; existing support retained; neither a category nor absence of Java is a pass.",
+      "depends_on_identity_gateway": true,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "Complete secret/session/location audit includes the identity/gateway and protected ingress paths.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "classification_review_20261102": {
+        "previous_java_flag": true,
+        "current_identity_gateway_flag": true,
+        "reason": "Complete secret/session/location audit includes the identity/gateway and protected ingress paths."
+      },
+      "effective_scheduling_group": "identity_gateway_final"
+    },
+    {
+      "scenario_id": "P15-T011",
+      "owner": "OG30",
+      "title": "Full environment restore measures RTO",
+      "group": "deployment_workload_recovery",
+      "status": "unfinished",
+      "original_procedure_preserved": true,
+      "dependencies": {
+        "P15-W02": [
+          "P13-W06"
+        ],
+        "P15-W03": [
+          "P15-W02",
+          "P14-W06"
+        ]
+      },
+      "external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-PRODUCTION-WORKLOAD-BUDGET",
+        "G-SEARCH-DATA"
+      ],
+      "next_action": "Complete local implementation where possible; execute each exact load/recovery variant only on an admitted measured environment.",
+      "blocked_by": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure.",
+      "last_recorded_gap": "Actual backup/PITR/environment/node/partition/failover or full recovery workload is not executed; retain exact original RPO/RTO/security reconciliation prerequisites and current user-state invariants.",
+      "current_ledger_decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
+      "classification_note": "Mixed source/implementation/verification obligations; category is not proof that coding is finished or all remaining work is human-only.",
+      "original_procedure": {
+        "id": "P15-T011",
+        "phase_id": "P15",
+        "title": "Full environment restore measures RTO",
+        "category": "recovery",
+        "requirement_ids": [
+          "R23",
+          "R24"
+        ],
+        "requested_feature_ids": [
+          "U45",
+          "U46"
+        ],
+        "work_package_ids": [
+          "P15-W02",
+          "P15-W03"
+        ],
+        "preconditions": [
+          "Clean isolated environment, object manifests, DNS/secrets/config/identity backups and recovery access exist."
+        ],
+        "steps": [
+          "Restore dependencies and compatible data/graph/assets; run public/editor critical journeys from declared incident start."
+        ],
+        "expected": [
+          "RTO includes useful service/data/ACL recovery, not just container start; proposed\u22644h or adopted bound is assessed.",
+          "Missing keys/object/identity recovery remains a failed/blocked gate with explicit next action."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T011/manifest.json",
+          "Planned: evidence/P15/P15-T011/environment-rto-timeline.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "depends_on_java_or_protected_composition": true,
+      "primary_gate": "java_product_or_security_authority",
+      "review_scope": "Original assertions and exact tracker dependencies reviewed; existing support retained; neither a category nor absence of Java is a pass.",
+      "depends_on_identity_gateway": true,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "Full environment restore includes identity state and protected critical journeys.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "classification_review_20261102": {
+        "previous_java_flag": true,
+        "current_identity_gateway_flag": true,
+        "reason": "Full environment restore includes identity state and protected critical journeys."
+      },
+      "effective_scheduling_group": "identity_gateway_final"
+    },
+    {
+      "scenario_id": "P15-T012",
+      "owner": "OG30",
+      "title": "Restore rechecks ACL and graph metadata binding",
+      "group": "deployment_workload_recovery",
+      "status": "unfinished",
+      "original_procedure_preserved": true,
+      "dependencies": {
+        "P15-W02": [
+          "P13-W06"
+        ]
+      },
+      "external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-POSTAL-SOURCE"
+      ],
+      "next_action": "Complete local implementation where possible; execute each exact load/recovery variant only on an admitted measured environment.",
+      "blocked_by": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure.",
+      "last_recorded_gap": "Native durable stores/outbox/rollback fixtures support selected invariants; actual encrypted backup/PITR and independently durable current security reconciliation across the deployed system have not run.",
+      "current_ledger_decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
+      "classification_note": "Mixed source/implementation/verification obligations; category is not proof that coding is finished or all remaining work is human-only.",
+      "original_procedure": {
+        "id": "P15-T012",
+        "phase_id": "P15",
+        "title": "Restore rechecks ACL and graph metadata binding",
+        "category": "security",
+        "requirement_ids": [
+          "R14",
+          "R18",
+          "R19",
+          "R20",
+          "R24"
+        ],
+        "requested_feature_ids": [
+          "U30",
+          "U37",
+          "U38",
+          "U50"
+        ],
+        "work_package_ids": [
+          "P15-W02"
+        ],
+        "preconditions": [
+          "Backup spans grant revocation, published withdrawal and graph-binding updates."
+        ],
+        "steps": [
+          "Restore selected point; run public/editor map/route/history/export tests and inspect release context.",
+          "Before protected responses resume, apply the recovery security fence and lost-revocation/withdrawal reconciliation in P15-T031; include a restore point predating a lost security update."
+        ],
+        "expected": [
+          "Recovered data is internally consistent and no previously revoked/private record becomes current public data unintentionally.",
+          "Bindings refer to restored compatible graph or explicitly require review; restore is not passed before these checks.",
+          "PITR success/RPO compliance never authorises stale grants: protected serving remains fenced until durable security tombstones/current identity authority and effective withdrawals are reconciled, or administrator reapproval establishes safe resource scope as specified in P15-T031."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T012/manifest.json",
+          "Planned: evidence/P15/P15-T012/restore-acl-binding-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "depends_on_java_or_protected_composition": true,
+      "primary_gate": "java_product_or_security_authority",
+      "review_scope": "Original assertions and exact tracker dependencies reviewed; existing support retained; neither a category nor absence of Java is a pass.",
+      "depends_on_identity_gateway": true,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "Original restore requires current ACL/security reconciliation and protected content.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "classification_review_20261102": {
+        "previous_java_flag": true,
+        "current_identity_gateway_flag": true,
+        "reason": "Original restore requires current ACL/security reconciliation and protected content."
+      },
+      "effective_scheduling_group": "identity_gateway_final"
+    },
+    {
+      "scenario_id": "P15-T015",
+      "owner": "OG30",
+      "title": "Node loss drains work without losing acknowledged state",
+      "group": "deployment_workload_recovery",
+      "status": "unfinished",
+      "original_procedure_preserved": true,
+      "dependencies": {
+        "P15-W03": [
+          "P15-W02",
+          "P14-W06"
+        ]
+      },
+      "external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-PRODUCTION-WORKLOAD-BUDGET",
+        "G-SEARCH-DATA"
+      ],
+      "next_action": "After the Java owner returns the actual contract, compose multiple owned Maps API/worker processes sharing actual stores under measured local limits. Record readiness/drain deadlines and terminate a serving process with route/read/keyed-write/job operations in flight; verify no traffic to unready replacement and exact acknowledged effects. No production/staging purchase is requested.",
+      "blocked_by": "Existing native managed-host kill/drain and durable-domain retries are separate prerequisites. The current compiled public host mounts no authorised private writes and no complete protected API/worker replica composition. Terminating only the public process cannot satisfy the original simultaneous route/read/write/job node-loss drill. Actual Java-linked serving composition is still missing.",
+      "last_recorded_gap": "Existing native managed-host kill/drain and durable-domain retries are separate prerequisites. The current compiled public host mounts no authorised private writes and no complete protected API/worker replica composition. Terminating only the public process cannot satisfy the original simultaneous route/read/write/job node-loss drill. Actual Java-linked serving composition is still missing.",
+      "current_ledger_decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
+      "classification_note": "Mixed source/implementation/verification obligations; category is not proof that coding is finished or all remaining work is human-only.",
+      "current_review": "evidence/acceptance/maps-next-nine/20261101T073038.306428Z/remaining-four.json",
+      "original_procedure": {
+        "id": "P15-T015",
+        "phase_id": "P15",
+        "title": "Node loss drains work without losing acknowledged state",
+        "category": "recovery",
+        "requirement_ids": [
+          "R23",
+          "R24"
+        ],
+        "requested_feature_ids": [
+          "U45",
+          "U46"
+        ],
+        "work_package_ids": [
+          "P15-W03"
+        ],
+        "preconditions": [
+          "Multiple API/worker instances and recorded readiness/drain deadlines exist."
+        ],
+        "steps": [
+          "Terminate serving node during route/read/write/job operations."
+        ],
+        "expected": [
+          "Retried safe/idempotent operations converge and acknowledged user state is preserved.",
+          "Unready replacement receives no traffic; bounded in-flight failure is reported truthfully."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T015/manifest.json",
+          "Planned: evidence/P15/P15-T015/node-loss-drill.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "depends_on_java_or_protected_composition": true,
+      "primary_gate": "java_product_or_security_authority",
+      "review_scope": "Original assertions and exact tracker dependencies reviewed; existing support retained; neither a category nor absence of Java is a pass.",
+      "depends_on_identity_gateway": true,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "Simultaneous actual protected write/read/route/job node-loss drill needs mounted identity-derived writes.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "classification_review_20261102": {
+        "previous_java_flag": true,
+        "current_identity_gateway_flag": true,
+        "reason": "Simultaneous actual protected write/read/route/job node-loss drill needs mounted identity-derived writes."
+      },
+      "effective_scheduling_group": "identity_gateway_final"
+    },
+    {
+      "scenario_id": "P15-T020",
+      "owner": "OG30",
+      "title": "DNS TLS proxy base path and certificate renewal",
+      "group": "deployment_workload_recovery",
+      "status": "unfinished",
+      "original_procedure_preserved": true,
+      "dependencies": {
+        "P15-W03": [
+          "P15-W02",
+          "P14-W06"
+        ]
+      },
+      "external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-PRODUCTION-WORKLOAD-BUDGET",
+        "G-SEARCH-DATA"
+      ],
+      "next_action": "Agent: preserve the existing HTTPS/base-path/range/redirect proof. Execute real configured external proxy, callback, ACME staging renewal/expiry-alert and invalid-TLS checks when the operator supplies that environment through the existing responsibility record.",
+      "blocked_by": "Existing local TLS/proxy proof does not demonstrate external DNS, public certificate renewal/recovery/expiry-alert delivery. The supplied deployment record has deployment_origin=null and the prior user explicitly reported no staging environment. Do not ask for the same staging upload or substitute a local CA.",
+      "last_recorded_gap": "Existing local TLS/proxy proof does not demonstrate external DNS, public certificate renewal/recovery/expiry-alert delivery. The supplied deployment record has deployment_origin=null and the prior user explicitly reported no staging environment. Do not ask for the same staging upload or substitute a local CA.",
+      "current_ledger_decision": "Existing local TLS/proxy proof does not demonstrate external DNS, public certificate renewal/recovery/expiry-alert delivery. The supplied deployment record has deployment_origin=null and the prior user explicitly reported no staging environment. Do not ask for the same staging upload or substitute a local CA.",
+      "classification_note": "Mixed source/implementation/verification obligations; category is not proof that coding is finished or all remaining work is human-only.",
+      "original_procedure": {
+        "id": "P15-T020",
+        "phase_id": "P15",
+        "title": "DNS TLS proxy base path and certificate renewal",
+        "category": "compatibility",
+        "requirement_ids": [
+          "R23",
+          "R24",
+          "R33"
+        ],
+        "requested_feature_ids": [
+          "U01",
+          "U46"
+        ],
+        "work_package_ids": [
+          "P15-W03"
+        ],
+        "preconditions": [
+          "External host/base path/HTTPS forwarding and certificate renewal environment exist."
+        ],
+        "steps": [
+          "Exercise redirects, conditional/range assets, API callbacks and renewal/expiry alert drill behind real proxy."
+        ],
+        "expected": [
+          "Generated URLs use correct public protocol/host/path with no mixed content or open redirect.",
+          "Renewal/recovery and alert are demonstrated; invalid TLS does not fall back to insecure protected traffic."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T020/manifest.json",
+          "Planned: evidence/P15/P15-T020/dns-tls-proxy-drill.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "depends_on_java_or_protected_composition": false,
+      "primary_gate": "operator_final_or_security_inventory",
+      "review_scope": "Original assertions and exact tracker dependencies reviewed; existing support retained; neither a category nor absence of Java is a pass.",
+      "depends_on_identity_gateway": false,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "classification_review_20261102": {
+        "previous_java_flag": false,
+        "current_identity_gateway_flag": false,
+        "reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate."
+      },
+      "effective_scheduling_group": "operator_deployment_or_final_acceptance",
+      "current_review": "evidence/acceptance/independent-nine/20261103T025055.538024Z/reviews/P15-T020.json"
+    },
+    {
+      "scenario_id": "P15-T021",
+      "owner": "OG30",
+      "title": "Network partition deadlines circuit breaker and bounded retries",
+      "group": "deployment_workload_recovery",
+      "status": "unfinished",
+      "original_procedure_preserved": true,
+      "dependencies": {
+        "P15-W03": [
+          "P15-W02",
+          "P14-W06"
+        ]
+      },
+      "external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-PRODUCTION-WORKLOAD-BUDGET",
+        "G-SEARCH-DATA"
+      ],
+      "next_action": "Java owner returns actual current-session/authority failure contract and isolated identity endpoint/version proof. Execute owned local DB/engine/actual-identity partitions with pending reads/keyed writes, bounded queues, explicit retry policy, no broad authority fallback and actual recovery.",
+      "blocked_by": "Go engine/DB cancellation, safe unavailable responses and bounded native resource gates are implemented. The original explicitly partitions the API from DB/engine/identity while writes run. The current Java identity transport and its approved per-hop failure/retry contract have not been supplied; a fabricated identity server or request-only stub would not execute that original boundary.",
+      "last_recorded_gap": "Go engine/DB cancellation, safe unavailable responses and bounded native resource gates are implemented. The original explicitly partitions the API from DB/engine/identity while writes run. The current Java identity transport and its approved per-hop failure/retry contract have not been supplied; a fabricated identity server or request-only stub would not execute that original boundary.",
+      "current_ledger_decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
+      "classification_note": "Mixed source/implementation/verification obligations; category is not proof that coding is finished or all remaining work is human-only.",
+      "current_review": "evidence/acceptance/maps-next-nine/20261101T073038.306428Z/remaining-four.json",
+      "original_procedure": {
+        "id": "P15-T021",
+        "phase_id": "P15",
+        "title": "Network partition deadlines circuit breaker and bounded retries",
+        "category": "recovery",
+        "requirement_ids": [
+          "R23",
+          "R24"
+        ],
+        "requested_feature_ids": [
+          "U45",
+          "U46"
+        ],
+        "work_package_ids": [
+          "P15-W03"
+        ],
+        "preconditions": [
+          "Per-hop deadlines/retry/circuit-breaker policy and partition injection exist."
+        ],
+        "steps": [
+          "Partition API from DB/engine/identity; delay/recover links while requests run."
+        ],
+        "expected": [
+          "Retries are bounded/jittered and writes use idempotency; queues/resources remain bounded.",
+          "Partition never creates successful empty answers, duplicate writes or broad authorisation fallback."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T021/manifest.json",
+          "Planned: evidence/P15/P15-T021/partition-retry-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "depends_on_java_or_protected_composition": true,
+      "primary_gate": "java_product_or_security_authority",
+      "review_scope": "Original assertions and exact tracker dependencies reviewed; existing support retained; neither a category nor absence of Java is a pass.",
+      "depends_on_identity_gateway": true,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "Original explicitly partitions API from identity/DB/engine while writes run.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "classification_review_20261102": {
+        "previous_java_flag": true,
+        "current_identity_gateway_flag": true,
+        "reason": "Original explicitly partitions API from identity/DB/engine while writes run."
+      },
+      "effective_scheduling_group": "identity_gateway_final"
+    },
+    {
+      "scenario_id": "P15-T023",
+      "owner": "OG31",
+      "title": "User metadata publication moderation correction and retention",
+      "group": "final_dossier_security_policy",
+      "status": "unfinished",
+      "original_procedure_preserved": true,
+      "dependencies": {
+        "P15-W04": [
+          "P01-W05",
+          "P07-W05",
+          "P09-W06",
+          "P10-W06",
+          "P11-W04"
+        ]
+      },
+      "external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-POSTAL-SOURCE",
+        "G-PUBLICATION-RETENTION",
+        "G-SEARCH-DATA"
+      ],
+      "next_action": "Prepare exact source/config/recovery/security evidence dossier and missing-review list; final review follows complete prerequisite evidence.",
+      "blocked_by": "Prerequisite source/integration/deployment acceptance and applicable operator review.",
+      "last_recorded_gap": "Fixture publication rules do not resolve actual moderation/privacy/correction/retention/backups policy or its Java product enforcement.",
+      "current_ledger_decision": "Retain final security/policy/dossier/runbook obligations; isolated fixture engineering does not close them.",
+      "classification_note": "Mixed source/implementation/verification obligations; category is not proof that coding is finished or all remaining work is human-only.",
+      "original_procedure": {
+        "id": "P15-T023",
+        "phase_id": "P15",
+        "title": "User metadata publication moderation correction and retention",
+        "category": "data_quality",
+        "requirement_ids": [
+          "R14",
+          "R20",
+          "R29"
+        ],
+        "requested_feature_ids": [
+          "U28",
+          "U29",
+          "U30",
+          "U49",
+          "U50"
+        ],
+        "work_package_ids": [
+          "P15-W04"
+        ],
+        "preconditions": [
+          "Operator has adopted publication/retention/moderation policy with separate editor/publisher roles."
+        ],
+        "steps": [
+          "Publish/correct/report/withdraw authorised records; test retention/deletion and disputes."
+        ],
+        "expected": [
+          "Policy is implemented consistently across current projections/history/audit/backups under adopted rules.",
+          "Unsourced/editor-entered record is not falsely labelled official or verified; unresolved policy blocks publication gate."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T023/manifest.json",
+          "Planned: evidence/P15/P15-T023/metadata-policy-acceptance.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "depends_on_java_or_protected_composition": true,
+      "primary_gate": "java_product_or_security_authority",
+      "review_scope": "Original assertions and exact tracker dependencies reviewed; existing support retained; neither a category nor absence of Java is a pass.",
+      "depends_on_identity_gateway": true,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "Publication/moderation/correction/retention requires authenticated actor/publisher workflows.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "classification_review_20261102": {
+        "previous_java_flag": true,
+        "current_identity_gateway_flag": true,
+        "reason": "Publication/moderation/correction/retention requires authenticated actor/publisher workflows."
+      },
+      "effective_scheduling_group": "identity_gateway_final"
+    },
+    {
+      "scenario_id": "P15-T025",
+      "owner": "OG31",
+      "title": "Cross-browser language accessibility final gate",
+      "group": "browser_scope_review",
+      "status": "unfinished",
+      "original_procedure_preserved": true,
+      "dependencies": {
+        "P15-W04": [
+          "P01-W05",
+          "P07-W05",
+          "P09-W06",
+          "P10-W06",
+          "P11-W04"
+        ],
+        "P15-W05": [
+          "P15-W01",
+          "P15-W02",
+          "P15-W03",
+          "P15-W04",
+          "P14-W06",
+          "P02-W07",
+          "P03-W05",
+          "P03-W06",
+          "P08-W06",
+          "P07-W06"
+        ]
+      },
+      "external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-PRODUCTION-WORKLOAD-BUDGET",
+        "G-PUBLICATION-RETENTION",
+        "G-SEARCH-DATA"
+      ],
+      "next_action": "Use supported browser/emulation scope amendment and actual protected workflow prerequisites; reuse exact-current browser cells, retain distinct WebKit/accessibility obligations.",
+      "blocked_by": "Remaining supported-browser/accessibility and composed workflow variants; parked physical-device scope remains separate.",
+      "last_recorded_gap": "Current supported English/desktop/emulated checks are partial; physical/assistive/ACL/readability signoff and explicitly deferred language variants remain distinct.",
+      "current_ledger_decision": "Physical variants are excluded by the current amendment. Supported browser/profile, protected-workflow, accessibility and adopted resource assertions still need complete current evidence.",
+      "classification_note": "Mixed source/implementation/verification obligations; category is not proof that coding is finished or all remaining work is human-only.",
+      "original_procedure": {
+        "id": "P15-T025",
+        "phase_id": "P15",
+        "title": "Cross-browser language accessibility final gate",
+        "category": "compatibility",
+        "requirement_ids": [
+          "R22",
+          "R30",
+          "R34"
+        ],
+        "requested_feature_ids": [
+          "U06",
+          "U11",
+          "U23",
+          "U34",
+          "U45"
+        ],
+        "work_package_ids": [
+          "P15-W04",
+          "P15-W05"
+        ],
+        "preconditions": [
+          "Pinned Chromium/Firefox/WebKit and real mobile supported-language/device matrix exists."
+        ],
+        "steps": [
+          "Repeat public/editor/search/routing/metadata workflows with keyboard, screen-reader checks and weak network."
+        ],
+        "expected": [
+          "Supported matrix passes functional/ACL/readability criteria with actual evidence and recorded limitations.",
+          "No launch acceptance from desktop-only screenshots, colour-only feedback or untested native-script glyph coverage."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T025/manifest.json",
+          "Planned: evidence/P15/P15-T025/browser-accessibility-final.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "depends_on_java_or_protected_composition": true,
+      "primary_gate": "java_product_or_security_authority",
+      "review_scope": "Original assertions and exact tracker dependencies reviewed; existing support retained; neither a category nor absence of Java is a pass.",
+      "depends_on_identity_gateway": true,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "Original steps explicitly repeat editor/metadata workflows with functional ACL assertions.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "classification_review_20261102": {
+        "previous_java_flag": true,
+        "current_identity_gateway_flag": true,
+        "reason": "Original steps explicitly repeat editor/metadata workflows with functional ACL assertions."
+      },
+      "effective_scheduling_group": "identity_gateway_final"
+    },
+    {
+      "scenario_id": "P15-T026",
+      "owner": "OG32",
+      "title": "Incident owner executes runbook from evidence",
+      "group": "final_dossier_security_policy",
+      "status": "unfinished",
+      "original_procedure_preserved": true,
+      "dependencies": {
+        "P15-W05": [
+          "P15-W01",
+          "P15-W02",
+          "P15-W03",
+          "P15-W04",
+          "P14-W06",
+          "P02-W07",
+          "P03-W05",
+          "P03-W06",
+          "P08-W06",
+          "P07-W06"
+        ]
+      },
+      "external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-PRODUCTION-WORKLOAD-BUDGET",
+        "G-PUBLICATION-RETENTION",
+        "G-SEARCH-DATA"
+      ],
+      "next_action": "Agent: prepare a concrete incident/rehearsal packet from existing runbook and recovery proof. A designated non-author operator must execute and retain timing/actions/triage/recovery/journey evidence; unresolved identity-dependent editor journey stays separate.",
+      "blocked_by": "Original requires a designated operator who did not author the recovery script, an actual incident, documented access and public/editor journey verification. No independent operator execution receipt exists. Agent self-execution cannot supply independence.",
+      "last_recorded_gap": "Original requires a designated operator who did not author the recovery script, an actual incident, documented access and public/editor journey verification. No independent operator execution receipt exists. Agent self-execution cannot supply independence.",
+      "current_ledger_decision": "Original requires a designated operator who did not author the recovery script, an actual incident, documented access and public/editor journey verification. No independent operator execution receipt exists. Agent self-execution cannot supply independence.",
+      "classification_note": "Mixed source/implementation/verification obligations; category is not proof that coding is finished or all remaining work is human-only.",
+      "original_procedure": {
+        "id": "P15-T026",
+        "phase_id": "P15",
+        "title": "Incident owner executes runbook from evidence",
+        "category": "recovery",
+        "requirement_ids": [
+          "R24",
+          "R25"
+        ],
+        "requested_feature_ids": [
+          "U45",
+          "U47"
+        ],
+        "work_package_ids": [
+          "P15-W05"
+        ],
+        "preconditions": [
+          "Designated operator did not author recovery script; realistic incident fixture and stored runbook exist."
+        ],
+        "steps": [
+          "Have operator identify release, triage alert, restore/rollback and verify public/editor journeys."
+        ],
+        "expected": [
+          "Operator can complete recovery using documented access/dependencies within adopted budget.",
+          "Runbook gaps become real issues with evidence; agent action counter does not trigger blind resets/data deletion."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T026/manifest.json",
+          "Planned: evidence/P15/P15-T026/operator-runbook-rehearsal.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "depends_on_java_or_protected_composition": true,
+      "primary_gate": "operator_final_or_security_inventory",
+      "review_scope": "Original assertions and exact tracker dependencies reviewed; existing support retained; neither a category nor absence of Java is a pass.",
+      "depends_on_identity_gateway": true,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "Original requires actual public/editor journeys by a non-author operator; the current editor journey needs the Java principal/session composition and its proof.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "classification_review_20261102": {
+        "previous_java_flag": false,
+        "current_identity_gateway_flag": false,
+        "reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate."
+      },
+      "effective_scheduling_group": "identity_gateway_final",
+      "current_review": "evidence/acceptance/independent-nine/20261103T025055.538024Z/reviews/P15-T026.json",
+      "identity_dependency_kind": "indirect_original_acceptance_completion",
+      "independent_preparation_permitted": true
+    },
+    {
+      "scenario_id": "P15-T030",
+      "owner": "OG30",
+      "title": "Final recovery repeats critical journeys with current user edits",
+      "group": "deployment_workload_recovery",
+      "status": "unfinished",
+      "original_procedure_preserved": true,
+      "dependencies": {
+        "P15-W02": [
+          "P13-W06"
+        ],
+        "P15-W05": [
+          "P15-W01",
+          "P15-W02",
+          "P15-W03",
+          "P15-W04",
+          "P14-W06",
+          "P02-W07",
+          "P03-W05",
+          "P03-W06",
+          "P08-W06",
+          "P07-W06"
+        ],
+        "P15-W07": [
+          "P15-W05",
+          "P10-W07",
+          "P11-W05"
+        ]
+      },
+      "external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-PRODUCTION-WORKLOAD-BUDGET",
+        "G-PUBLICATION-RETENTION",
+        "G-SEARCH-DATA"
+      ],
+      "next_action": "Complete local implementation where possible; execute each exact load/recovery variant only on an admitted measured environment.",
+      "blocked_by": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure.",
+      "last_recorded_gap": "Native durable stores/outbox/rollback fixtures support selected invariants; actual encrypted backup/PITR and independently durable current security reconciliation across the deployed system have not run.",
+      "current_ledger_decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
+      "classification_note": "Mixed source/implementation/verification obligations; category is not proof that coding is finished or all remaining work is human-only.",
+      "original_procedure": {
+        "id": "P15-T030",
+        "phase_id": "P15",
+        "title": "Final recovery repeats critical journeys with current user edits",
+        "category": "recovery",
+        "requirement_ids": [
+          "R14",
+          "R17",
+          "R20",
+          "R24",
+          "R32"
+        ],
+        "requested_feature_ids": [
+          "U26",
+          "U30",
+          "U36",
+          "U45",
+          "U48",
+          "U50"
+        ],
+        "work_package_ids": [
+          "P15-W02",
+          "P15-W05",
+          "P15-W07"
+        ],
+        "preconditions": [
+          "Latest user edits/grants/withdrawals exist after last data publication; full core predecessor closure is available."
+        ],
+        "steps": [
+          "Run final restore/rollback drill and verify critical public/editor journeys plus requirement evidence closure."
+        ],
+        "expected": [
+          "All acknowledged state and ACL/current-publication invariants meet adopted recovery contract.",
+          "P15 closeout waits for required predecessor work and real lessons; no speculative mistakes file or fabricated pass is created."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T030/manifest.json",
+          "Planned: evidence/P15/P15-T030/final-recovery-and-closure.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "depends_on_java_or_protected_composition": true,
+      "primary_gate": "java_product_or_security_authority",
+      "review_scope": "Original assertions and exact tracker dependencies reviewed; existing support retained; neither a category nor absence of Java is a pass.",
+      "depends_on_identity_gateway": true,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "Final critical recovery includes actual authenticated editors and their current edits.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "classification_review_20261102": {
+        "previous_java_flag": true,
+        "current_identity_gateway_flag": true,
+        "reason": "Final critical recovery includes actual authenticated editors and their current edits."
+      },
+      "effective_scheduling_group": "identity_gateway_final"
+    },
+    {
+      "scenario_id": "P15-T031",
+      "owner": "OG30",
+      "title": "PITR lost security updates keep protected serving fenced",
+      "group": "deployment_workload_recovery",
+      "status": "unfinished",
+      "original_procedure_preserved": true,
+      "dependencies": {
+        "P15-W02": [
+          "P13-W06"
+        ],
+        "P15-W03": [
+          "P15-W02",
+          "P14-W06"
+        ]
+      },
+      "external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-PRODUCTION-WORKLOAD-BUDGET",
+        "G-SEARCH-DATA"
+      ],
+      "next_action": "Complete local implementation where possible; execute each exact load/recovery variant only on an admitted measured environment.",
+      "blocked_by": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure.",
+      "last_recorded_gap": "Actual backup/PITR/environment/node/partition/failover or full recovery workload is not executed; retain exact original RPO/RTO/security reconciliation prerequisites and current user-state invariants.",
+      "current_ledger_decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
+      "classification_note": "Mixed source/implementation/verification obligations; category is not proof that coding is finished or all remaining work is human-only.",
+      "original_procedure": {
+        "id": "P15-T031",
+        "phase_id": "P15",
+        "title": "PITR lost security updates keep protected serving fenced",
+        "category": "recovery",
+        "requirement_ids": [
+          "R14",
+          "R19",
+          "R20",
+          "R23",
+          "R24",
+          "R32",
+          "R37"
+        ],
+        "requested_feature_ids": [
+          "U29",
+          "U30",
+          "U38",
+          "U39",
+          "U49",
+          "U50"
+        ],
+        "work_package_ids": [
+          "P15-W02",
+          "P15-W03"
+        ],
+        "preconditions": [
+          "An isolated recovery drill has database backup/PITR point T0, an acknowledged grant revocation, publication withdrawal and routing-control withdrawal at T1, then loss at T2. T1 is within the adopted RPO lost-write window, so restoring T0 legitimately omits the security updates.",
+          "Variant A retains an independently durable security tombstone/authorisation journal and current identity-provider authority beyond T0. Variant B deliberately makes all or part of that current history unavailable. Pre-loss browser sessions, scoped machine credentials, warmed private caches and queued projection jobs exist.",
+          "Recovery ingress/domain controls can fence protected and policy-dependent serving while allowing verified public immutable map assets to remain available. Required security history sources, administrator reapproval process and session/key invalidation procedures are defined."
+        ],
+        "steps": [
+          "Seed private records/grants/publications and a known routing-control path, perform and acknowledge the T1 revocation/withdrawals, then restore only the T0 database. Record the missing security updates and the achieved data RPO separately.",
+          "Keep protected API/tile/search/export/history/route-metadata and affected policy-dependent route responses fenced. Replay pre-loss sessions/keys and warm-cache URLs before security reconciliation; probe the independent public immutable map.",
+          "For Variant A, reconcile independently durable revocation/publication/control tombstones and current identity authority against restored resource revisions. Rebuild effective ACL/authorisation epochs, public projections and approved control-withdrawal state; invalidate pre-loss sessions/keys and stale caches/queued results under the recovery policy.",
+          "Repeat authorisation and two-corridor control tests using old and fresh identities. Release the fence only after effective revocations/withdrawals, session/key invalidation and current resource authorisation are independently verified for the affected serving scope.",
+          "For Variant B, withhold a required tombstone/history source or introduce an unprovable gap. Attempt automated fence removal and then perform explicit administrator reapproval of affected resources/scopes using established current authority. Leave unprovable resources fenced."
+        ],
+        "expected": [
+          "A database restore within its permitted RPO is not considered proof of current security state. Until reconciliation completes, pre-loss sessions/keys and recovered stale grants cannot yield protected data or revive withdrawn public metadata/controls; responses are typed unavailable/denied under the documented fence.",
+          "Verified public immutable map assets may continue serving independently. This exception cannot include private overlays, withdrawn metadata, sensitive catalogue entries or a route result that silently uses a stale required control state.",
+          "Variant A applies durable tombstones/current identity authority idempotently and monotonically: revoked grants stay revoked, withdrawn publications stay absent, withdrawn controls are rebuilt/rechecked as withdrawn, and effective authorisation epochs reflect the reconciled state across all instances, caches and queued jobs.",
+          "Pre-loss sessions and affected credentials/keys are invalidated according to the recovery security policy; successful login alone cannot revive a restored stale resource grant. Current grants are checked again before each newly released protected response projection.",
+          "Only independently verified affected scopes can reopen after the fence. Repeating reconciliation produces no duplicate state changes or resurrection, and old cache/queued responses cannot publish data under an earlier authorisation epoch.",
+          "Variant B cannot infer safety from the absence of a revocation in the restored database or from an RPO target. Missing/unprovable security history requires explicit administrator resource/scope reapproval using current authority; all unresolved resources remain fenced and stale grants are never reopened automatically.",
+          "Evidence records the exact lost security updates, recovery point, independent reconciliation authorities/tombstone checksums, session/key invalidation, scope-specific fence timing and denied/allowed probes. Data RPO/RTO and the security-reconciliation delay remain separate measured results; no application pass is claimed during planning."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T031/manifest.json",
+          "Planned: evidence/P15/P15-T031/security-fence-reconciliation-timeline.json",
+          "Planned: evidence/P15/P15-T031/lost-update-and-tombstone-comparison.json",
+          "Planned: evidence/P15/P15-T031/restored-authz-control-probes.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "depends_on_java_or_protected_composition": true,
+      "primary_gate": "java_product_or_security_authority",
+      "review_scope": "Original assertions and exact tracker dependencies reviewed; existing support retained; neither a category nor absence of Java is a pass.",
+      "depends_on_identity_gateway": true,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "Lost identity/security updates must fence protected serving under actual current authority.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "classification_review_20261102": {
+        "previous_java_flag": true,
+        "current_identity_gateway_flag": true,
+        "reason": "Lost identity/security updates must fence protected serving under actual current authority."
+      },
+      "effective_scheduling_group": "identity_gateway_final"
+    },
+    {
+      "scenario_id": "XC-T020",
+      "owner": "OG30",
+      "title": "Restore user state with identity and graph compatibility",
+      "group": "deployment_workload_recovery",
+      "status": "unfinished",
+      "original_procedure_preserved": true,
+      "dependencies": {
+        "P13-W06": [
+          "P13-W02",
+          "P13-W03",
+          "P13-W04",
+          "P13-W05"
+        ],
+        "P15-W02": [
+          "P13-W06"
+        ],
+        "P15-W03": [
+          "P15-W02",
+          "P14-W06"
+        ]
+      },
+      "external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-PRODUCTION-WORKLOAD-BUDGET",
+        "G-SEARCH-DATA"
+      ],
+      "next_action": "Complete local implementation where possible; execute each exact load/recovery variant only on an admitted measured environment.",
+      "blocked_by": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure.",
+      "last_recorded_gap": "Native durable stores/outbox/rollback fixtures support selected invariants; actual encrypted backup/PITR and independently durable current security reconciliation across the deployed system have not run.",
+      "current_ledger_decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
+      "classification_note": "Mixed source/implementation/verification obligations; category is not proof that coding is finished or all remaining work is human-only.",
+      "original_procedure": {
+        "id": "XC-T020",
+        "phase_id": "P15",
+        "title": "Restore user state with identity and graph compatibility",
+        "category": "recovery",
+        "requirement_ids": [
+          "R14",
+          "R18",
+          "R24",
+          "R32"
+        ],
+        "requested_feature_ids": [
+          "U30",
+          "U37",
+          "U48"
+        ],
+        "work_package_ids": [
+          "P13-W06",
+          "P15-W02",
+          "P15-W03"
+        ],
+        "preconditions": [
+          "Restore actual backup/PITR, required identity keys and admitted artefact manifests into isolated recovery infrastructure with a fresh closed recovery epoch; include a restore point before a revoke/withdrawal in the RPO loss window.",
+          "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+        ],
+        "steps": [
+          "Attempt protected reads/writes and mutable publication/control serving before security reconciliation; then reconcile current authority and independently durable revocations, or exercise unknown-history reapproval while the fence remains closed.",
+          "Run public/editor/revoked access and saved-road-metadata journeys after restore.",
+          "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+        ],
+        "expected": [
+          "No restored stale grant/withdrawal opens protected access or mutable publication/control serving. Reconcile current security history and rebuild derived projections before reopening; unknown history requires credential invalidation and affected-resource administrator reapproval while unresolved resources stay fenced. Public immutable basemap serving remains independent.",
+          "Measured acknowledged-write loss and recovery time meet the adopted RPO/RTO or the gate fails explicitly."
+        ],
+        "evidence": [
+          "evidence/P15/scenarios/XC-T020/manifest.json",
+          "evidence/P15/scenarios/XC-T020/cross-service-trace.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "depends_on_java_or_protected_composition": true,
+      "primary_gate": "java_product_or_security_authority",
+      "review_scope": "Original assertions and exact tracker dependencies reviewed; existing support retained; neither a category nor absence of Java is a pass.",
+      "depends_on_identity_gateway": true,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "Original explicitly restores user state together with identity and graph compatibility.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "classification_review_20261102": {
+        "previous_java_flag": true,
+        "current_identity_gateway_flag": true,
+        "reason": "Original explicitly restores user state together with identity and graph compatibility."
+      },
+      "effective_scheduling_group": "identity_gateway_final"
+    },
+    {
+      "scenario_id": "XC-T022",
+      "owner": "OG29",
+      "title": "Malicious custom data across every representation",
+      "group": "final_dossier_security_policy",
+      "status": "unfinished",
+      "original_procedure_preserved": true,
+      "dependencies": {
+        "P10-W03": [
+          "P10-W01",
+          "P06-W04"
+        ],
+        "P10-W05": [
+          "P10-W02",
+          "P10-W03",
+          "P10-W04"
+        ],
+        "P11-W02": [
+          "P11-W01",
+          "P07-W01",
+          "P05-W05"
+        ],
+        "P15-W01": [
+          "P12-W06"
+        ]
+      },
+      "external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-SEARCH-DATA"
+      ],
+      "next_action": "Obtain actual Java contract/combined mounting evidence; do not invent a second identity service or inject browser state. Complete private Go/TypeScript adapters and repeat the same hostile values through all five original projections as current owner/other/revoked actors.",
+      "blocked_by": "Stored inert metadata/native grants and one rendered product form are verified. Complete private map-popup, route-panel, search, export and independent-client projections are not mounted behind the current Java principal. In particular private discovery/overlay composition is unfinished; isolated forms cannot stand in for every original representation.",
+      "last_recorded_gap": "Stored inert metadata/native grants and one rendered product form are verified. Complete private map-popup, route-panel, search, export and independent-client projections are not mounted behind the current Java principal. In particular private discovery/overlay composition is unfinished; isolated forms cannot stand in for every original representation.",
+      "current_ledger_decision": "Retain final security/policy/dossier/runbook obligations; isolated fixture engineering does not close them.",
+      "classification_note": "Mixed source/implementation/verification obligations; category is not proof that coding is finished or all remaining work is human-only.",
+      "current_review": "evidence/acceptance/maps-next-nine/20261101T073038.306428Z/remaining-four.json",
+      "original_procedure": {
+        "id": "XC-T022",
+        "phase_id": "P15",
+        "title": "Malicious custom data across every representation",
+        "category": "security",
+        "requirement_ids": [
+          "R14",
+          "R20",
+          "R28",
+          "R33"
+        ],
+        "requested_feature_ids": [
+          "U28",
+          "U30",
+          "U50"
+        ],
+        "work_package_ids": [
+          "P10-W03",
+          "P10-W05",
+          "P11-W02",
+          "P15-W01"
+        ],
+        "preconditions": [
+          "Save Unicode/prototype-like keys, script/HTML-looking strings and unsafe URL schemes as allowed plain text or rejected typed URLs.",
+          "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+        ],
+        "steps": [
+          "View map popup, route panel, search, export and independent client projections.",
+          "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+        ],
+        "expected": [
+          "Custom content remains inert/escaped and server projections respect ACL; no arbitrary fetch, HTML execution, query injection or engine option forwarding.",
+          "Values are preserved or rejected by declared type rules without covert construction-specific coercion."
+        ],
+        "evidence": [
+          "evidence/P15/scenarios/XC-T022/manifest.json",
+          "evidence/P15/scenarios/XC-T022/cross-service-trace.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "depends_on_java_or_protected_composition": true,
+      "primary_gate": "java_product_or_security_authority",
+      "review_scope": "Original assertions and exact tracker dependencies reviewed; existing support retained; neither a category nor absence of Java is a pass.",
+      "depends_on_identity_gateway": true,
+      "java_language_is_not_a_blocker": true,
+      "identity_gateway_dependency_reason": "Every private projection must enforce actual principal-derived authorisation and revocation.",
+      "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
+      "classification_review_20261102": {
+        "previous_java_flag": true,
+        "current_identity_gateway_flag": true,
+        "reason": "Every private projection must enforce actual principal-derived authorisation and revocation."
+      },
+      "effective_scheduling_group": "identity_gateway_final",
+      "maps_preintegration_support": {
+        "status": "scoped_maps_component_behavior_verified_original_unfinished",
+        "evidence": "evidence/acceptance/maps-preintegration/20261103T120349.931197Z/component-results.json",
+        "original_acceptance_delta": 0,
+        "remaining": "Actual Java-derived authority/product composition and every complete original projection/workflow assertion remain required."
+      },
+      "boundary_real_map_support": {
+        "status": "requested_maps_boundary_and_real_map_items_complete_original_pending",
+        "evidence": "evidence/acceptance/boundary-map-workflows/20261103T123840.865864Z/result.json",
+        "original_acceptance_delta": 0,
+        "remaining": "Actualidentity/gateway/native-browserintegrationandfulloriginalassertionsremainrequired."
+      }
+    }
+  ]
+}

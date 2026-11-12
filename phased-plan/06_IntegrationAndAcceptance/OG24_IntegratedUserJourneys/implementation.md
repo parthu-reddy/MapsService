@@ -519,3 +519,18 @@ The [P12-T003 receipt](../../../evidence/P12/P12-T003/manifest.json) and
 [P12-T004 receipt](../../../evidence/P12/P12-T004/manifest.json) add two
 original passes. Current totals are 414/507 scoped and 75/168 delivery, with
 93 procedures open. Whole-unit and production acceptance remain open.
+
+## 13 November 2026 — P12-T002 live acceptance
+
+The original batch preflight passed. Apply CP-002, CP-006, CP-009, CP-012, CP-018, and CP-037.
+The live acceptance procedure executes all five user journeys across Streets, Dark, active Terrain, and reload transitions:
+1. **PIN:** Postal code 123456 selected through actual postal UI, verified boundary identity against pinned response across style changes, active Terrain, and page reload.
+2. **POI:** Source-backed POI osm:node:101 selected via Location search, verified feature details and release 2bba771e-45bc-5eb3-8655-89851cbdcfd5 across style changes, active Terrain, and restored from `/api/v1/features/osm:node:101` on reload.
+3. **Custom area:** Owned private area created with four vertices, verified revision 1 across styles, active Terrain, and reload from `/api/v1/areas/{id}`. Checked ungranted actor returns 404/403.
+4. **Road metadata:** Saved road section loaded with directed interval and metadata record. Verified section identity and metadata across styles, active Terrain, and reload from `/api/v1/roads/sections/{id}`. Checked ungranted actor returns 401.
+5. **Saved route:** Calculated route between synthetic graph stops [77.65, 12.95] and [77.655, 12.95], saved route identity, added path annotation (revision 2), inspected matching metadata (`0.12345678901234567890123456789`). Verified path SHA-256 and annotations persist across styles, active Terrain, and reload without recalculation. Checked ungranted actor returns 404.
+6. **Resource accumulation:** Verified that repeated style transitions do not leak WebGL contexts or canvases (DOM canvas/WebGL <= 2), and that map sources, layers, and listeners remain bounded.
+
+Intermediate failures from routing graph bounding box coordinates, response schema field resolution (`resource_id` vs `id`), and CDP response body protocol races are retained in the review run history. The final passing run passed cleanly with 0 errors and 0 failures. Disposable containers, networks, and volumes were completely cleaned up.
+
+The [P12-T002 receipt](../../../evidence/P12/P12-T002/manifest.json) and [observations](../../../evidence/P12/P12-T002/selection-style-roundtrip.json) add one original pass. Current totals are 415/507 scoped and 76/168 delivery, with 92 delivery procedures open.

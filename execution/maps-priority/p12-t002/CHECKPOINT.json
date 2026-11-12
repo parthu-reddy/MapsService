@@ -1,0 +1,22 @@
+{
+  "status": "original_procedure_verified",
+  "selected": [
+    "P12-T002"
+  ],
+  "original_passes_added": 1,
+  "counts": {
+    "current_passed": 415,
+    "new_passed": 76,
+    "remaining": 92
+  },
+  "manifests": [
+    "evidence/P12/P12-T002/manifest.json"
+  ],
+  "remaining_projection": "execution/maps-priority/p12-t002/remaining-28-actions.json",
+  "remaining_batch_targets": 18,
+  "production_ready": false,
+  "preserved_prerequisite": "evidence/P12/P12-T003/manifest.json",
+  "review_runs": {
+    "P12-T002": "evidence/P12/P12-T002/review-run.json"
+  }
+}
