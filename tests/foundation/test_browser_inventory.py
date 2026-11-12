@@ -35,7 +35,7 @@ class BrowserInventory(unittest.TestCase):
         runner=importlib.util.module_from_spec(spec);spec.loader.exec_module(runner)
         names=['tests/fixtures/areas/repair-consent.json',*[f'tests/fixtures/local-stack/postal/{role}.json' for role in ['directory','boundaries','coverage']],'.tools/local-identity/private/java-adapter.json','.tools/local-identity/private/areas-config.json','tests/fixtures/discovery/owned.osm','.tools/local-identity/discovery/discovery.json','.tools/local-identity/discovery/candidate/manifest.json','tests/fixtures/local-stack/road-catalog-input.json','.tools/local-identity/private/routing-config.json','.tools/local-identity/routing-graph/manifest.json','.tools/local-identity/routing-fixture/inputs/directions.json','.tools/local-identity/routing-fixture/inputs/analysis-dem.json','deploy/compose.local-analyses.json',*[f'.tools/local-identity/private/terrain/{name}' for name in ['config.json','manifest.json','raster.f32']]]
         names += ['examples/public-map-client/'+name for name in ['index.html','main.ts','style.css','style.d.ts','tsconfig.json']]
-        names += ['tests/e2e/independent-vite.config.ts','tests/fixtures/local-stack/private-overlay-procedures.json','.tools/local-identity/public-maps/snapshot/basemap.mbtiles','.tools/local-identity/public-maps/snapshot/manifest.json']
+        names += ['tests/e2e/independent-vite.config.ts','tests/fixtures/basemap/oracle.json','tests/fixtures/local-stack/private-overlay-procedures.json','.tools/local-identity/public-maps/snapshot/basemap.mbtiles','.tools/local-identity/public-maps/snapshot/manifest.json']
         with tempfile.TemporaryDirectory() as raw:
             root=Path(raw)
             for name in names:

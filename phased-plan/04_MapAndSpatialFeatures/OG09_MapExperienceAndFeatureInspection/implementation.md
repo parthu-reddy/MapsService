@@ -27,6 +27,12 @@ retained separately. The origin of the authority transport timeout beyond
 the Maps boundary remains unresolved. One original passes. Full work-package,
 source, combined identity and production acceptance remain open.
 
+The first hosted foundation checks reported an omitted oracle file in the
+foundation test's synthetic input inventory. The same failure reproduced
+locally. The test now includes the oracle and still verifies exact inventory
+membership. The live browser inputs are unchanged by this test repair.
+[First hosted result](https://github.com/parthu-reddy/MapsService/actions/runs/43203788394).
+
 **20 October 2026: P06-W04 public maps implementation slice verified. Full
 P06-W04/OG09 acceptance remains in progress.** Next maps work is the independent
 public-client slice of P06-W06 / OG27. Login/sessions and P06-W05 stay deferred.
