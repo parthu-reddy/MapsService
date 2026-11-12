@@ -350,6 +350,13 @@ exact runner, commands, assertions and raw output before accepting a receipt.
 An artifact can retain component value while the original procedure stays open.
 [Follow-up audit](../../execution/maps-priority/pr-5-followup/DECISIONS.md).
 
+**12 November 2026 — P06-T018 tile oracle.** The first live run compared one
+tile with the entire z14 archive inventory. Derive tile membership from the
+authored source coordinates and tile buffer before comparing decoded IDs.
+The bench east of the selected tile was correctly absent, and the corrected
+comparison passed against the actual served bytes.
+[Run history](../../evidence/P06/scenarios/P06-T018/run-history.json).
+
 
 
 **Map click oracle, 3 November2026:** a real pointer click differed from the

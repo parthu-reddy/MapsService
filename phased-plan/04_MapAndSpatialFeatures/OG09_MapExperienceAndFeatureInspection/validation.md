@@ -1,6 +1,6 @@
 # OG09 — Detailed validation
 
-**Execution status:** the public maps slice has current scoped evidence; all nine complete scenario procedures below remain pending. See [implementation.md](implementation.md).
+**Execution status:** All nine primary procedures have scoped passes. Participating scenarios and whole-unit acceptance remain open. See [implementation.md](implementation.md).
 
 ## Shared fixture and evidence requirements
 
@@ -31,7 +31,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t018"></a>
 ### P06-T018 — Filter changes agree with decoded allowed feature sets
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P06. **Work:** P06-W04. **Coverage:** R06, U08, U09.
+**Status:** passed with the pinned local synthetic archive, native postal data, pinned Chromium and two real local identity sessions. **Category:** data_quality. **Stable milestone:** P06. **Work:** P06-W04. **Coverage:** R06, U08, U09.
 
 **Preconditions**
 

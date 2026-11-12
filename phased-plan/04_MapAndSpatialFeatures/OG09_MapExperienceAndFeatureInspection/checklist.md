@@ -5,7 +5,7 @@
 Checked entries describe only the work and proof scope explicitly stated. Original unchecked scenario rows still require their complete variants. The [entry-by-entry reconciliation](../../../evidence/planning/checklist-reconciliation/20261026T171641.420963Z/decisions.json) retains every prior unchecked entry and its decision; historical scope notes link to the original acceptance gates that remain open.
 
 
-**State:** Eight of nine primary original scenarios now pass within their declared scope. P06-T018, full P06-W04 and whole-unit acceptance remain open. See [implementation.md](implementation.md).
+**State:** All nine primary original scenarios pass within their declared scopes. Full P06-W04, participating scenarios and whole-unit acceptance remain open. See [implementation.md](implementation.md).
 
 - [x] Read the current folder, contracts, tracker, W02/W03 evidence, maps-first schedule and actual OG01 lessons. OG08 has no completed-unit lessons.
 - [x] Verify W02/W03 dependencies and independent tiny public fixtures. Actual source/private/physical gates remain separately pending.
@@ -22,7 +22,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 
 ## Primary scenario execution
 
-- [ ] `P06-T018` — Filter changes agree with decoded allowed feature sets; execute all variants.
+- [x] `P06-T018` — Pinned public filters, exact administrative and PIN IDs, independent rendering and private actor isolation verified. [Receipt](../../../evidence/P06/scenarios/P06-T018/manifest.json).
 - [x] `P06-T019` — Malformed filter and injection values never become SQL; execute all variants.
 - [x] `P06-T021` — Feature inspector distinguishes types releases and missing attributes; execute all variants.
 - [x] `P06-T022` — Map controls preserve intended view across supported range; execute all variants.
@@ -93,7 +93,7 @@ Source/private/India/device/operator/production and whole-unit acceptance remain
 
 - [x] Complete original same-number node/way, missing name/address, deleted/stale identity and source/release assertions across58final supported browser/root/subpath cells, with safe canonical diagnostics, exact-current independent consumer and actual native discovery/two-actor prerequisites.
 - [x] Retain first failures, intermediate58cell epoch and14gateCI separately from the final source cycle; canonical receipt `evidence/P06/scenarios/P06-T021/manifest.json`.
-- [ ] Complete P06-T018 original state/PIN/custom/public/ACL filter procedure and the remaining full package/source/Java/whole-unit acceptance.
+- [ ] Complete remaining full package, source, Java integration and whole-unit acceptance.
 
 
 ## Original18 checkpoint — 30 October 2026

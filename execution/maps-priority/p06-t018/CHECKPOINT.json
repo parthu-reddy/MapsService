@@ -1,0 +1,22 @@
+{
+  "status": "original_procedure_verified",
+  "selected": [
+    "P06-T018"
+  ],
+  "original_passes_added": 1,
+  "counts": {
+    "current_passed": 412,
+    "new_passed": 73,
+    "remaining": 95
+  },
+  "manifest": "evidence/P06/scenarios/P06-T018/manifest.json",
+  "remaining_projection": "execution/maps-priority/p06-t018/remaining-31-actions.json",
+  "overlay_regressions": [
+    "P06-T027",
+    "P06-T028",
+    "P06-T029"
+  ],
+  "owned_cleanup": "evidence/P06/scenarios/P06-T018/cleanup.json",
+  "remaining_batch_targets": 21,
+  "production_ready": false
+}

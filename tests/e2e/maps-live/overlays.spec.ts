@@ -2,6 +2,8 @@ import {test,expect,type Page,type BrowserContext} from '@playwright/test';
 import {readFile,stat,appendFile} from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
+import {VectorTile} from '@mapbox/vector-tile';
+import {PbfReader} from 'pbf';
 import {PNG} from 'pngjs';
 import {root,origin,phone,authority,uuid,sql,fixtureOwner,signIn,session,logout} from './fixtures';
 
@@ -54,13 +56,205 @@ async function independent(context:BrowserContext,expected:string[],oracle:Recor
    await expect.poll(async()=>JSON.parse(await page.getByLabel('Rendered private feature IDs',{exact:true}).innerText())).toEqual(expected);
    expect(JSON.parse(await page.getByLabel('Private overlay topology',{exact:true}).innerText()),'Independent renderer must not accumulate sources/layers/listeners').toEqual(before);
   }
-  return {public_ids:oracle,private_ids:expected,topology:before,actual_rendered:true};
+  return {public_ids:decoded,private_ids:JSON.parse(await page.getByLabel('Rendered private feature IDs',{exact:true}).innerText()),topology:before,actual_rendered:true};
  }finally{await page.close();}
 }
 async function archive(context:BrowserContext,id:string){
- const current=await context.request.get(origin+'/api/v1/areas/'+id);if(current.status()!==200)throw Error('Owned area cleanup read refused');const value=await current.json();if(value.lifecycle==='archived')return;
+ const current=await context.request.get(origin+'/api/v1/areas/'+id);if(current.status()!==200)throw Error('Owned area cleanup read refused with status '+current.status());const value=await current.json();if(value.lifecycle==='archived')return;
  const me=await session(context);const response=await context.request.post(origin+'/api/v1/areas/'+id+'/archive',{data:{},headers:{Origin:origin,'X-CSRF-Token':me.csrf,'If-Match':value.etag,'Idempotency-Key':crypto.randomUUID()}});if(response.status()!==200)throw Error('Owned area cleanup refused with status '+response.status());
 }
+
+test('original P06-T018 compares public filters and private access to the fixture oracle',async({page,context,browser},info)=>{
+ test.setTimeout(180000);
+ await fixtureOwner();
+ const fixture=JSON.parse(await readFile(path.join(root,'tests/fixtures/local-stack/private-overlay-procedures.json'),'utf8'));
+ const basemap=JSON.parse(await readFile(path.join(root,'tests/fixtures/basemap/oracle.json'),'utf8'));
+ // These attributes and PIN relationships come from the authored source fixtures.
+ const state='osm:way:501', primary='osm:way:1', cafe='osm:node:2';
+ const expectedPINs=['123456','234567'];
+ const second='9000'+String((Number(phone.slice(4))+1)%1000000).padStart(6,'0');
+ const other=await browser.newContext({ignoreHTTPSErrors:false,viewport:{width:1280,height:1000}});
+ const comparison=await other.newPage();
+ const steps:unknown[]=[];
+ const failures:string[]=[];
+ const optionalResponses:{actor:string;stage:string;status:number}[]=[];
+ let firstFailure:unknown;
+ let id:string|undefined, stage='sign-in';
+ const ownAreas=page.getByRole('checkbox',{name:/My areas/});
+ const otherAreas=comparison.getByRole('checkbox',{name:/My areas/});
+ for(const [actor,tab] of [['owner',page],['ungranted',comparison]] as const){
+  tab.on('pageerror',()=>failures.push(actor+':uncaught_page_error'));
+  tab.on('response',response=>{
+   const url=new URL(response.url());
+   if(url.origin!==origin||response.status()<500)return;
+   if(url.pathname.startsWith('/terrain/')||url.pathname.startsWith('/api/v1/terrain/')){
+    optionalResponses.push({actor,stage,status:response.status()});
+    return;
+   }
+   const operation=url.pathname.startsWith('/api/v1/maps-session/')?'session':
+    url.pathname.includes('/areas/overlay/')?'overlay':url.pathname.includes('/postal-codes/')?'postal':'map';
+   failures.push([actor,stage,operation,response.status()].join(':'));
+  });
+ }
+ async function visible(){
+  await page.getByRole('button',{name:'Browse visible features',exact:true}).click();
+  const labels=await page.getByRole('list',{name:'Visible public features',exact:true}).getByRole('button').evaluateAll(
+   buttons=>buttons.map(button=>button.getAttribute('aria-label')!.slice('Inspect '.length)).sort());
+  return labels;
+ }
+ async function privateAccess(){
+  const allowed=(await overlay(context)).features.map((feature:{id:string})=>feature.id);
+  const denied=(await overlay(other)).features.map((feature:{id:string})=>feature.id);
+  expect(allowed).toEqual([id]);
+  expect(denied).toEqual([]);
+  expect(await pink(comparison)).toBe(0);
+  return {owner:allowed,ungranted:denied};
+ }
+ try{
+  const xyz=basemap.point.tile.join('/');
+  const requested=page.waitForResponse(response=>response.status()===200&&new URL(response.url()).pathname.endsWith('/tiles/'+xyz+'.mvt'));
+  const requestedStyle=page.waitForResponse(response=>response.status()===200&&new URL(response.url()).pathname.endsWith('/styles/streets.json'));
+  await page.goto(origin+'/');
+  await mapReady(page);
+  const tileResponse=await requested;
+  const style=await requestedStyle;
+  const raw=await tileResponse.body();
+  const tile=new VectorTile(new PbfReader(raw));
+  const decoded=Object.fromEntries(Object.entries(tile.layers).map(([name,layer])=>[
+   name,[...new Set(Array.from({length:layer.length},(_,i)=>layer.feature(i).properties.feature_ref))].sort(),
+  ]));
+  const expected=Object.fromEntries(Object.entries(basemap.z14_references as Record<string,string[]>).map(([layer,ids])=>[layer,[...ids].sort()]));
+  // The oracle lists the whole z14 archive. The authored bench at 77.616 E
+  // is east of this tile's 77.607421875 E seam and outside its tile buffer.
+  expected.pois=expected.pois.filter(feature=>feature!=='osm:node:4');
+  expect(decoded).toEqual(expected);
+  const boundary=tile.layers.boundaries.feature(0).properties;
+  expect(boundary).toMatchObject({feature_ref:state,class:'administrative',admin_level:'4',osm_id:'501',osm_type:'way'});
+  steps.push({stage:'pinned_tile',xyz,path:new URL(tileResponse.url()).pathname,sha256:sha(raw),
+   style:{path:new URL(style.url()).pathname,sha256:sha(await style.body())},expected,observed:decoded});
+
+  await signIn(page);
+  const actorA=(await session(context)).subject;
+  await comparison.goto(origin+'/');
+  await mapReady(comparison);
+  await signIn(comparison,second);
+  const actorB=(await session(other)).subject;
+  expect(actorA).toMatch(uuid);expect(actorB).toMatch(uuid);expect(actorA).not.toBe(actorB);
+  await sql(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${actorA}','editor',true),('${authority}','${actorB}','viewer',true) ON CONFLICT(issuer,subject) DO UPDATE SET role=EXCLUDED.role,approved=true,active=true,epoch=spatial.actor_authorities.epoch+1;`);
+  stage='private_fixture';
+  await page.getByRole('button',{name:'Open area studio',exact:true}).click();
+  await page.getByText('Import area',{exact:true}).click();
+  await page.getByLabel('Area import JSON',{exact:true}).fill(JSON.stringify({format:'maps-area-v1',crs:'EPSG:4326',document:{name:fixture.area_name,geometry:fixture.geometry,attributes:{}}}));
+  await page.getByRole('button',{name:'Preview import',exact:true}).click();
+  await page.getByRole('button',{name:'Use imported draft',exact:true}).click();
+  const saved=page.waitForResponse(response=>response.request().method()==='POST'&&new URL(response.url()).pathname==='/api/v1/areas');
+  await page.getByRole('button',{name:'Save area',exact:true}).click();
+  await expect(page.getByRole('status',{name:'Persistence status',exact:true})).toContainText('Saved revision 1');
+  const receipt=await saved;
+  expect(receipt.ok()).toBe(true);
+  const created=await receipt.json();
+  expect(created.id).toMatch(uuid);
+  id=String(created.id);
+  await expect(page.getByLabel('Saved area',{exact:true})).toHaveValue(id);
+  await page.getByRole('button',{name:'Close area studio',exact:true}).click();
+  await mapReady(page);
+  await ownAreas.check();
+  await otherAreas.check();
+  await expect(choice(page,id)).toBeVisible();
+  await expect(comparison.getByRole('status',{name:'Private areas status'})).toHaveText('No permitted private areas in this view.');
+  await expect.poll(()=>pink(page)).toBeGreaterThan(10);
+
+  stage='public_filters';
+  await expect.poll(visible).toEqual(expect.arrayContaining([primary,cafe,state]));
+  const baseline=await visible();
+  const filters=[
+   {name:'POI',control:page.getByRole('checkbox',{name:'Places of interest',exact:true}),removed:['osm:node:2']},
+   {name:'highway class',control:page.getByRole('checkbox',{name:'primary',exact:true}),removed:[primary]},
+   {name:'roads',control:page.getByRole('checkbox',{name:'Roads',exact:true}),removed:expected.roads},
+  ];
+  await page.getByText('Highway classes',{exact:true}).click();
+  for(const filter of filters){
+   await filter.control.uncheck();
+   const expectedIDs=baseline.filter(feature=>!filter.removed.includes(feature));
+   await expect.poll(visible).toEqual(expectedIDs);
+   steps.push({filter:filter.name,expected:expectedIDs,observed:await visible(),private:await privateAccess()});
+   await filter.control.check();
+   await expect.poll(visible).toEqual(baseline);
+  }
+  const stateSelect=page.getByLabel('State',{exact:true});
+  await stateSelect.selectOption('hidden');
+  const withoutState=baseline.filter(feature=>feature!==state);
+  await expect.poll(visible).toEqual(withoutState);
+  steps.push({filter:'state hidden',expected:withoutState,observed:await visible(),private:await privateAccess()});
+  await stateSelect.selectOption(state);
+  await expect.poll(visible).toEqual(baseline);
+  await page.getByRole('button',{name:'Inspect '+state,exact:true}).click();
+  const inspector=page.getByRole('region',{name:'Feature inspector'});
+  await expect(inspector.getByText(state,{exact:true}).last()).toBeVisible();
+  steps.push({filter:'state selected',expected:state,observed:await stateSelect.inputValue()});
+
+  stage='private_filter';
+  await ownAreas.uncheck();
+  await expect(list(page)).toHaveCount(0);
+  await expect.poll(()=>pink(page)).toBe(0);
+  steps.push({filter:'private areas hidden',rendered_owner_pixels:await pink(page),private:await privateAccess()});
+  await ownAreas.check();
+  await expect(choice(page,id)).toBeVisible();
+  await expect.poll(()=>pink(page)).toBeGreaterThan(10);
+  const badQuery=await other.request.get(origin+'/api/v1/areas/overlay/0/0/0?role=ADMIN&filter=private');
+  expect(badQuery.status()).toBe(400);
+  const spoof=await other.request.get(origin+'/api/v1/areas/overlay/0/0/0',{headers:{'X-User-Id':actorA,'X-User-Roles':'ADMIN'}});
+  expect(spoof.status()).toBe(200);
+  expect((await spoof.json()).features).toEqual([]);
+  steps.push({filter:'private areas shown',rendered_owner_pixels:await pink(page),private:await privateAccess(),bypass_status:[badQuery.status(),spoof.status()]});
+
+  stage='independent_client';
+  const publicOracle={roads:[primary],pois:[cafe],boundaries:[state]};
+  steps.push({stage,owner:await independent(context,[id],publicOracle),ungranted:await independent(other,[],publicOracle)});
+
+  stage='postal_filter';
+  const postal=page.getByRole('region',{name:'Postal explorer',exact:true});
+  for(const pin of expectedPINs){
+   await postal.getByLabel('Indian PIN',{exact:true}).fill(pin);
+   const geometry=page.waitForResponse(response=>new URL(response.url()).pathname.endsWith('/postal-codes/'+pin+'/geometry'));
+   const adjacency=page.waitForResponse(response=>new URL(response.url()).pathname.endsWith('/postal-codes/'+pin+'/neighbors'));
+   await postal.getByRole('button',{name:'Search PIN',exact:true}).click();
+   const result=await geometry;
+   expect(result.status()).toBe(200);
+   const body=await result.json();
+   expect(body.properties.postal_code).toBe(pin);
+   const selected=postal.getByRole('heading',{name:'PIN '+pin,exact:true});
+   await expect(selected).toBeVisible();
+   const neighbour=expectedPINs.find(code=>code!==pin)!;
+   const adjacencyResponse=await adjacency;
+   expect(adjacencyResponse.status()).toBe(200);
+   const adjacent=(await adjacencyResponse.json()).features.map((feature:{properties:{postal_code:string;relation:string}})=>({
+    pin:feature.properties.postal_code,relation:feature.properties.relation,
+   }));
+   expect(adjacent).toEqual([{pin:neighbour,relation:'EDGE_NEIGHBOUR'}]);
+   const neighbours=postal.getByRole('list',{name:'Postal neighbours',exact:true});
+   await expect(neighbours.getByRole('listitem')).toHaveCount(1);
+   await expect(neighbours.getByRole('button',{name:'Select PIN '+neighbour,exact:true})).toBeVisible();
+   steps.push({filter:'PIN',expected:{pin,neighbour},observed:{pin:body.properties.postal_code,adjacent,selection:await selected.innerText(),neighbours:await neighbours.innerText()},private:await privateAccess()});
+  }
+  expect(failures).toEqual([]);
+  stage='complete';
+ }catch(error){firstFailure=error;}
+ finally{
+  await Promise.all([page.close(),comparison.close()]);
+  try{if(id)await archive(context,id);}
+  catch{failures.push('area_cleanup_failed');}
+  finally{
+   await Promise.allSettled([logout(context),logout(other)]).then(results=>{
+    if(results.some(result=>result.status==='rejected'))failures.push('session_cleanup_failed');
+   });
+   await other.close();
+   await info.attach('filter-content-observations',{body:Buffer.from(JSON.stringify({scenario:'P06-T018',stage,steps,failures,optionalResponses})),contentType:'application/json'});
+  }
+ }
+ if(firstFailure)throw firstFailure;
+ expect(failures).toEqual([]);
+});
 
 test('original P06-T027 T028 T029 use real actors for overlay isolation committed refresh and pending style recovery',async({page,context,browser},info)=>{
  test.setTimeout(180000);

@@ -25,11 +25,13 @@ import {locationFix} from './location';
 import {countryMap,type CountryMap} from './country';
 import {countryStyle} from '../countryStyle';
 import type {MapScope} from './model';
-import type {FilterSpecification,StyleSpecification} from 'maplibre-gl';
+import type {ExpressionSpecification,FilterSpecification,StyleSpecification} from 'maplibre-gl';
 import {TerrainControl} from './TerrainControl';
 import {terrainPrefix} from './terrain';
 
 type Selection={ref:string;layer:string;properties:Record<string,unknown>;release:string};
+type StateBoundary={id:string;name:string};
+const stateBoundary:ExpressionSpecification=['all',['==',['get','class'],'administrative'],['==',['get','admin_level'],'4']];
 function initial():ReturnType<typeof parseView>&{error:string}{try{return {...parseView(location.search||recalledView()),error:''};}catch{return {view:DEFAULT_VIEW,filters:DEFAULT_FILTERS,error:'This view link is invalid. The default public view is shown.'};}}
 export function Workspace({releaseURL,release,countryURL,countryRouting=false,countrySearch=false,terrainURL}:{releaseURL:string;release?:ReleaseClient;countryURL?:string;countryRouting?:boolean;countrySearch?:boolean;terrainURL?:string}){
  const [routeCalculation,setRouteCalculation]=useState<RouteSelection|null>(null);
@@ -41,7 +43,11 @@ export function Workspace({releaseURL,release,countryURL,countryRouting=false,co
  const isCountry=scope==='india';
  const [country,setCountry]=useState<CountryMap|null>(null);
  const fitCountry=useRef(!!countryURL&&!start.mapScope&&!location.search);
- const baseRoadFilters=useRef(new globalThis.Map<string,FilterSpecification|undefined>());
+ const baseLayerFilters=useRef(new globalThis.Map<string,FilterSpecification|undefined>());
+ const [states,setStates]=useState<StateBoundary[]>([]);
+ const [stateFilter,setStateFilter]=useState('');
+ const stateFilterRef=useRef(stateFilter);
+ stateFilterRef.current=stateFilter;
  const [pinRef,setPinRef]=useState<PublicSelection['pin']>(start.selection?.pin),[searchRef,setSearchRef]=useState<PublicSelection['search']>(start.selection?.search),[tileRef,setTileRef]=useState<PublicSelection['tile']>(start.selection?.tile),[requestedPIN,setRequestedPIN]=useState<{code:string;sequence:number}|null>(null);
  const publicSelection={pin:pinRef,search:searchRef,tile:tileRef};const tileSelection=useRef(tileRef);tileSelection.current=tileRef;
  const [theme,setTheme]=useState<Theme>(start.view.theme),[filters,setFilters]=useState<Filters>(start.filters);
@@ -87,7 +93,24 @@ export function Workspace({releaseURL,release,countryURL,countryRouting=false,co
  filterRef.current=filters;pickingRef.current=picking;viewRef.current=view;
  function applyFilters(m:MapGL){
   const f=validateFilters(filterRef.current);
-  for(const layer of m.getStyle().layers){if(!('source-layer' in layer)||layer['source-layer']!=='roads')continue;const id=layer.id;if(!baseRoadFilters.current.has(id))baseRoadFilters.current.set(id,m.getFilter(id) as FilterSpecification|undefined);const original=baseRoadFilters.current.get(id),filter:FilterSpecification=['in',['get','class'],['literal',f.highways]];m.setLayoutProperty(id,'visibility',f.roads?'visible':'none');m.setFilter(id,(original?['all',original,filter]:filter) as FilterSpecification);}
+  for(const layer of m.getStyle().layers){
+   if(!('source-layer' in layer)||!['roads','boundaries'].includes(String(layer['source-layer'])))continue;
+   const id=layer.id;
+   if(!baseLayerFilters.current.has(id))baseLayerFilters.current.set(id,m.getFilter(id) as FilterSpecification|undefined);
+   const original=baseLayerFilters.current.get(id);
+   if(layer['source-layer']==='roads'){
+    const filter:FilterSpecification=['in',['get','class'],['literal',f.highways]];
+    m.setLayoutProperty(id,'visibility',f.roads?'visible':'none');
+    m.setFilter(id,(original?['all',original,filter]:filter) as FilterSpecification);
+    continue;
+   }
+   const selected=stateFilterRef.current;
+   if(!selected){m.setFilter(id,original);continue;}
+   const otherBoundaries:ExpressionSpecification=['!',stateBoundary];
+   const filter:FilterSpecification=selected==='hidden'?otherBoundaries:
+    ['any',otherBoundaries,['==',['get','feature_ref'],selected]];
+   m.setFilter(id,(original?['all',original,filter]:filter) as FilterSpecification);
+  }
   if(m.getLayer('pois'))m.setLayoutProperty('pois','visibility',f.pois?'visible':'none');
  }
  // MapLibre can emit idle repeatedly with an identical camera. Invalidate a
@@ -96,7 +119,7 @@ export function Workspace({releaseURL,release,countryURL,countryRouting=false,co
  useEffect(()=>{const m=map.current;if(m?.isStyleLoaded())applyFilters(m);
   if(firstFilters.current)firstFilters.current=false;else{tileSelection.current=undefined;setTileRef(undefined);}
   setVisible([]);setSelection(null);setSelectionState('Filters changed. Select a visible feature.');
- },[filters]);
+ },[filters,stateFilter]);
  useEffect(()=>{
   const token=epoch.current.next(),abort=new AbortController();let m:MapGL|undefined;
   restoredTile.current=false;setReady(false);setStatus('Checking public map resources…');setShare('');setSelection(null);setVisible([]);
@@ -125,7 +148,7 @@ export function Workspace({releaseURL,release,countryURL,countryRouting=false,co
     let style:string|StyleSpecification=assetPrefix+'styles/'+theme+'.json';
     if(isCountry){const response=await fetch(style,{signal:abort.signal,credentials:'omit',redirect:'error'});if(!response.ok)throw Error('India map style unavailable. Retry map.');style=countryStyle(await publicJSON(response,1048576));}
     if(!epoch.current.current(token))return;
-    baseRoadFilters.current.clear();
+    baseLayerFilters.current.clear();
     // A regional source limits supported centre coordinates. Requiring the
     // entire viewport to fit its footprint shifts valid edge selections away
     // from their own source geometry, even when fitBounds requests its centre.
@@ -139,7 +162,7 @@ export function Workspace({releaseURL,release,countryURL,countryRouting=false,co
     m.getCanvas().setAttribute('aria-label','Interactive public map');m.getCanvas().setAttribute('aria-describedby','map-keyboard-help');
     const current=m;
     if(isCountry&&fitCountry.current){fitCountry.current=false;current.once('load',()=>{if(epoch.current.current(token))current.fitBounds([[67,5],[99,38]],{padding:35,duration:0});});}
-    let failed=false,interactive=false,graphicsLost=false;
+    let failed=false,interactive=false,graphicsLost=false,refreshStates=true;
     current.on('style.load',()=>{if(epoch.current.current(token))applyFilters(current);});
     current.on('error',event=>{if('sourceId' in event&&typeof event.sourceId==='string'&&event.sourceId.startsWith('maps-elevation'))return;if(epoch.current.current(token)){failed=true;setReady(false);setStatus('Map resources could not be loaded. Check the release and retry.');}});
     current.on('webglcontextlost',()=>{if(epoch.current.current(token)){graphicsLost=true;interactive=false;setReady(false);setStatus('Map graphics were interrupted. Forms and results are retained. Restore graphics or Retry map.');}});
@@ -147,6 +170,19 @@ export function Workspace({releaseURL,release,countryURL,countryRouting=false,co
     current.on('idle',()=>{
      if(!epoch.current.current(token)||failed||graphicsLost)return;
      interactive=true;const c=current.getCenter();setView({lon:c.wrap().lng,lat:c.lat,zoom:current.getZoom(),bearing:current.getBearing(),pitch:current.getPitch(),theme});setReady(true);setStatus((theme==='dark'?'Dark':'Streets')+' map ready.');
+     if(refreshStates&&current.getSource('basemap')){
+      refreshStates=false;
+      const available=new globalThis.Map<string,StateBoundary>();
+      for(const {properties} of current.querySourceFeatures('basemap',{sourceLayer:'boundaries',filter:stateBoundary})){
+       const id=publicReference(properties);
+       if(id)available.set(id,{id,name:typeof properties.name==='string'&&properties.name?properties.name:id});
+      }
+      setStates(previous=>{
+       const selected=previous.find(state=>state.id===stateFilterRef.current);
+       if(selected&&!available.has(selected.id))available.set(selected.id,selected);
+       return [...available.values()].sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
+      });
+     }
      // Rehydrate at most once for this map instance. Later idles must never
      // restore a selection cleared by user movement or presentation changes.
      if(restoredTile.current)return;restoredTile.current=true;
@@ -156,7 +192,7 @@ export function Workspace({releaseURL,release,countryURL,countryRouting=false,co
      else{setTileRef(undefined);setSelectionState('The selected tile feature is unavailable in this view or release. Select it again.');}
     });
     current.on('movestart',()=>{if(epoch.current.current(token)){interactive=false;restoredTile.current=true;tileSelection.current=undefined;setTileRef(undefined);setReady(false);setStatus('Updating map view…');setVisible([]);setSelection(null);setSelectionState('View changed. Select a feature in the current view.');}});
-    current.on('moveend',()=>{if(!epoch.current.current(token))return;const c=current.getCenter();setView({lon:c.wrap().lng,lat:c.lat,zoom:current.getZoom(),bearing:current.getBearing(),pitch:current.getPitch(),theme});setShare('');});
+    current.on('moveend',()=>{if(!epoch.current.current(token))return;refreshStates=true;const c=current.getCenter();setView({lon:c.wrap().lng,lat:c.lat,zoom:current.getZoom(),bearing:current.getBearing(),pitch:current.getPitch(),theme});setShare('');});
     current.on('click',event=>{
      if(!epoch.current.current(token))return;
      if(!interactive){setSelectionState('The view is updating. Select a feature when it is ready.');return;}
@@ -186,7 +222,7 @@ export function Workspace({releaseURL,release,countryURL,countryRouting=false,co
    if(finish(outside?(isCountry?'Your location is outside this India basemap extract and cannot be shown here. View sharing remains paused.':'Your location is outside this preview’s Bengaluru map coverage and cannot be shown here. You can still browse and pick coordinates. View sharing remains paused.'):fix.message)){sensitiveLocation.current=true;marker.current?.remove();if(current&&!outside){marker.current=new Marker({color:'#156a69'}).setLngLat(fix.point).addTo(current);current.jumpTo({center:fix.point,zoom:14});mapStage.current?.focus();}}
   },error=>{finish(error.code===1?'Location permission denied. You can still browse and pick coordinates.':error.code===3?'Location timed out. Try again or pick coordinates.':'Location unavailable. You can still browse and pick coordinates.');},{enableHighAccuracy:false,timeout:8000,maximumAge:0});
  }
- function changeScope(next:MapScope){if(next===scope)return;clearLocation();setPinRef(undefined);setSearchRef(undefined);setTileRef(undefined);setShare('');fitCountry.current=next==='india';const v={...DEFAULT_VIEW,theme};viewRef.current=v;publicCamera.current=null;setPrivateFocus(false);setView(v);setCoords([String(v.lon),String(v.lat)]);setScope(next);}
+ function changeScope(next:MapScope){if(next===scope)return;clearLocation();setPinRef(undefined);setSearchRef(undefined);setTileRef(undefined);setShare('');setStateFilter('');setStates([]);fitCountry.current=next==='india';const v={...DEFAULT_VIEW,theme};viewRef.current=v;publicCamera.current=null;setPrivateFocus(false);setView(v);setCoords([String(v.lon),String(v.lat)]);setScope(next);}
  function changeTheme(next:Theme){if(next!==theme){locationEpoch.current.next();setLocating(false);setView({...viewRef.current,theme:next});setTheme(next);}}
  function browseFeatures(){const current=map.current;if(!current?.isStyleLoaded())return;
   const items=new globalThis.Map<string,Selection>();
@@ -198,7 +234,7 @@ export function Workspace({releaseURL,release,countryURL,countryRouting=false,co
    {countryURL&&<fieldset><legend>Map coverage</legend><label>Basemap<select aria-label="Map coverage" value={scope} onChange={e=>changeScope(e.target.value as MapScope)}><option value="india">India basemap</option><option value="regional">Bengaluru detail</option></select></label>{isCountry&&<><button onClick={()=>map.current?.fitBounds([[67,5],[99,38]],{padding:35,duration:0})}>Show India</button><p aria-label="India basemap scope">India OSM basemap · {country?.omissions.toLocaleString('en-IN')??'Checking'} polygon shapes omitted and recorded. {countrySearch?'Place search includes country development data. Directions use the India development graph when available. PIN boundary availability follows the selected source; nearby POIs remain regional.':countryRouting?'Directions use the India development graph. Search and postal data remain limited to Bengaluru.':'Search, directions and postal data remain limited to Bengaluru.'}</p></>}</fieldset>}
    <fieldset><legend>Map style</legend><div className="style-options">{(['streets','dark'] as const).map(t=><button key={t} aria-pressed={theme===t} onClick={()=>changeTheme(t)}>{t==='streets'?'Streets':'Dark'}</button>)}</div></fieldset>
    <TerrainControl map={postalMap} url={isCountry?undefined:terrainURL}/>
-   <fieldset><legend>Layers</legend><label><input type="checkbox" checked={filters.roads} onChange={e=>setFilters({...filters,roads:e.target.checked})}/>Roads</label><label><input type="checkbox" checked={filters.pois} onChange={e=>setFilters({...filters,pois:e.target.checked})}/>Places of interest</label>{!release?<PrivateAreas map={postalMap}/>:<label><input type="checkbox" disabled/>My areas <small>Private overlays await the identity connection</small></label>}<label>State<select disabled aria-label="State"><option>Awaiting stable administrative IDs</option></select></label></fieldset>
+   <fieldset><legend>Layers</legend><label><input type="checkbox" checked={filters.roads} onChange={e=>setFilters({...filters,roads:e.target.checked})}/>Roads</label><label><input type="checkbox" checked={filters.pois} onChange={e=>setFilters({...filters,pois:e.target.checked})}/>Places of interest</label>{!release?<PrivateAreas map={postalMap}/>:<label><input type="checkbox" disabled/>My areas <small>Private overlays await the identity connection</small></label>}<label>State<select aria-label="State" value={stateFilter} disabled={!ready} onChange={e=>setStateFilter(e.target.value)}><option value="">All state boundaries</option><option value="hidden">Hide state boundaries</option>{states.map(state=><option key={state.id} value={state.id}>{state.name}</option>)}</select></label></fieldset>
    <details><summary>Highway classes</summary><div className="highways">{HIGHWAYS.map(h=><label key={h}><input type="checkbox" checked={filters.highways.includes(h)} onChange={e=>setFilters({...filters,highways:e.target.checked?[...filters.highways,h]:filters.highways.filter(x=>x!==h)})}/>{h}</label>)}</div></details>
    <fieldset><legend>Go to coordinates</legend><form onSubmit={e=>{e.preventDefault();goToCoordinate();}}><div className="coordinate-fields"><label>Longitude<input aria-label="Longitude" inputMode="decimal" value={coords[0]} onChange={e=>setCoords([e.target.value,coords[1]])}/></label><label>Latitude<input aria-label="Latitude" inputMode="decimal" value={coords[1]} onChange={e=>setCoords([coords[0],e.target.value])}/></label></div><button disabled={!ready}>Show coordinate</button></form><button aria-pressed={picking} disabled={!ready} onClick={()=>{setSearchPicking(false);setRoutePick(null);setPicking(!picking);}}>Pick on map</button><p role="status" aria-label="Coordinate status">{coordMessage}</p></fieldset>
    <button disabled={!ready||locating} onClick={locate}>Locate me</button><button disabled={!locating&&!sensitiveLocation.current&&!marker.current} onClick={()=>clearLocation()}>Clear location</button><p role="status" aria-label="Location status">{locationState}</p>

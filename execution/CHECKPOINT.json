@@ -190,7 +190,7 @@
   },
   "foundation_readiness_recovery_evidence": "evidence/P03/readiness-recovery/20261019T163956.993791Z/report.json",
   "foundation_infrastructure_acceptance": "evidence/P03/P03-W03/manifest.json",
-  "updated_at_utc": "2026-11-11T01:11:24Z",
+  "updated_at_utc": "2026-11-12T10:46:11.730577+00:00",
   "foundation_database_evidence": "evidence/P03/database-runs/20261020T050443.572077Z/report.json",
   "foundation_lifecycle_evidence": "evidence/P03/lifecycle-commands/20261020T040400.249481Z/report.json",
   "foundation_final_integrity_evidence": "evidence/P03/foundation-final/20261019T170334.931937Z/report.json",
@@ -2944,23 +2944,27 @@
   "current_P09_T030_acceptance": "evidence/P09/P09-T030/manifest.json",
   "current_P09_T030_final_checks": "evidence/P09/routing-acceptance/20261103T111836.249238Z/final-checks.json",
   "current_maps_preintegration": "evidence/acceptance/maps-preintegration/20261103T120349.931197Z/CURRENT-RUN.json",
-  "current_maps_remaining_projection": "execution/maps-priority/20261107T122753.264618Z/remaining-32-actions.json",
+  "current_maps_remaining_projection": "execution/maps-priority/p06-t018/remaining-31-actions.json",
   "current_boundary_real_map_work": "evidence/acceptance/boundary-map-workflows/20261103T123840.865864Z/CURRENT-RUN.json",
   "current_maps_save_admission": "evidence/acceptance/save-admission/20261103T135708.239102Z/CURRENT-RUN.json",
   "current_maps_procedure_delivery": {
     "pr_5_review": "execution/maps-priority/pr-5-review/DECISIONS.md",
     "pr_5_followup_review": "execution/maps-priority/pr-5-followup/DECISIONS.md",
     "pr_3_4_revalidation": "execution/maps-priority/pr-3-4-revalidation-20261111T134134.995653Z/DECISIONS.md",
-    "checkpoint": "execution/maps-priority/20261107T122753.264618Z/CHECKPOINT.json",
+    "checkpoint": "execution/maps-priority/p06-t018/CHECKPOINT.json",
     "closed": [
-      "P11-T007"
+      "P06-T018"
     ],
-    "current_passed": 411,
-    "delivery_passed": 72,
-    "remaining": 96,
-    "maps_remaining": 32,
+    "current_passed": 412,
+    "delivery_passed": 73,
+    "remaining": 95,
+    "maps_remaining": 31,
     "clone_root": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync",
     "unit_exit": "participating/final gates remain open",
-    "priority": "Maps procedures first; integration only for exact dependencies"
+    "priority": "Maps procedures first; integration only for exact dependencies",
+    "next_review": [
+      "P12-T003",
+      "P12-T004"
+    ]
   }
 }

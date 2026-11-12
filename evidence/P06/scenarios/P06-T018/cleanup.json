@@ -1,0 +1,15 @@
+{
+  "compose_project": "maps-review-p06t018",
+  "owned_resources_after_down": {
+    "volume": 0,
+    "network": 0,
+    "containers": 0
+  },
+  "retained_rows_before_disposable_database_removal": [
+    "8",
+    "8",
+    "0"
+  ],
+  "stack_exit_code": 0,
+  "wrapper_log_sha256": "731225d2e944fd6ee20f049f4d60dcb67de0e85fdd90ac19bbd8e1efea0372cd"
+}
