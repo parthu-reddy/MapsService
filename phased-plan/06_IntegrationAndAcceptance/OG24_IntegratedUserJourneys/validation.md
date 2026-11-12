@@ -50,7 +50,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t002"></a>
 ### P12-T002 — Selection persists across style changes and reload
 
-**Status:** planned / not run. **Category:** happy_path. **Stable milestone:** P12. **Work:** P12-W01, P12-W06. **Coverage:** R05, R10, R15, R17, R34, U10, U15, U26, U31, U36.
+**Status:** passed with the pinned local synthetic archive, two real local identity sessions, native postal PIN, source-backed POI, custom private area, road metadata and saved route across Streets, Dark, active Terrain and reload transitions. [Receipt](../../../evidence/P12/P12-T002/manifest.json). **Category:** happy_path. **Stable milestone:** P12. **Work:** P12-W01, P12-W06. **Coverage:** R05, R10, R15, R17, R34, U10, U15, U26, U31, U36.
 
 **Preconditions**
 
@@ -65,10 +65,10 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 - Selected stable identity and permitted overlay state remain correct where contract promises persistence.
 - No duplicate map listeners/layers or stale source IDs accumulate.
 
-**Planned evidence**
+**Evidence**
 
-- `Planned: evidence/P12/P12-T002/manifest.json`
-- `Planned: evidence/P12/P12-T002/selection-style-roundtrip.json`
+- [Receipt](../../../evidence/P12/P12-T002/manifest.json)
+- [Observations](../../../evidence/P12/P12-T002/selection-style-roundtrip.json)
 
 <a id="p12-t003"></a>
 ### P12-T003 — Layer state and public filters survive complete workflows

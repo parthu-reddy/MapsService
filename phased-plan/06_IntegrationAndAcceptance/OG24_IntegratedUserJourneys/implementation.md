@@ -519,3 +519,32 @@ The [P12-T003 receipt](../../../evidence/P12/P12-T003/manifest.json) and
 [P12-T004 receipt](../../../evidence/P12/P12-T004/manifest.json) add two
 original passes. Current totals are 414/507 scoped and 75/168 delivery, with
 93 procedures open. Whole-unit and production acceptance remain open.
+
+## 13 November 2026 — P12-T002 live acceptance
+
+The original batch preflight passed. Apply CP-002, CP-006, CP-009, CP-012,
+CP-018 and CP-037. Reuse the local native dependencies and existing live
+identity, selection and Terrain helpers. Run one selected Chromium case on
+the owned stack. The final browser case took about 2.5 minutes.
+
+All five selections passed across Streets, Dark, active Terrain and reload.
+The receipt records exact postal and boundary releases, POI and search index
+identity, restored area and road revisions, graph binding, metadata record,
+and saved path hash. The custom area, road section and saved route remained
+visible as actual overlay pixels throughout their transitions. A separate
+signed-in ungranted actor received 404 on all three protected reads and the
+road inspection. Closing the road selection and archiving the route removed
+their overlay pixels. Route reload generated no directions recalculation.
+
+The first submission recorded null map-resource measurements and skipped the
+resource assertions. The reviewed case requires the existing owned-build
+observer. Three equivalent Streets states each measured seven sources,
+21 layers and 48 listeners. Each Terrain selection produced actual DEM tile
+responses. Earlier gateway TLS and combined Terrain/Hillshade pixel-oracle
+failures remain in the review history. The original active Terrain variant
+passed on its own. Owned Docker containers, networks and volumes were removed.
+
+The [P12-T002 receipt](../../../evidence/P12/P12-T002/manifest.json) and
+[observations](../../../evidence/P12/P12-T002/selection-style-roundtrip.json)
+add one original pass. Current totals are 415/507 scoped and 76/168 delivery,
+with 92 delivery procedures open. Broader and production acceptance remain open.

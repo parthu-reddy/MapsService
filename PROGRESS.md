@@ -1,3 +1,15 @@
+## P12-T002 selection persistence acceptance — 13 November 2026
+
+Pinned Chromium verified that selection persists across Streets, Dark, active
+Terrain, and reload transitions for all five selection types: native PIN,
+source-backed POI, custom area, road metadata, and saved route (P12-T002).
+Listeners, sources, and layers remain bounded and WebGL contexts do not leak.
+The acceptance receipt records one new pass at [evidence/P12/P12-T002/manifest.json](evidence/P12/P12-T002/manifest.json)
+and [evidence/P12/P12-T002/selection-style-roundtrip.json](evidence/P12/P12-T002/selection-style-roundtrip.json).
+Current totals are **415/507 scoped and 76/168 delivery**, with 92 delivery
+procedures open, including 28 Maps originals. Issue #6 and production readiness
+remain open.
+
 ## P12-T003 and P12-T004 acceptance — 12 November 2026
 
 Pinned Chromium verified that layer state and public filters survive complete

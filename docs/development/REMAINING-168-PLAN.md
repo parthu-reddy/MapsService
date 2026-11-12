@@ -4,11 +4,12 @@
 
 ## PR #5 integration handoff — 12 November 2026
 
-P06-T018, P12-T003 and P12-T004 subsequently passed their original procedures.
-The current totals are 414/507 scoped and 75/168 delivery, with 93 delivery
-procedures open, including 29 Maps originals. The next rendered workflows to
-review are P12-T002 and P12-T029. Receipts:
+P06-T018, P12-T002, P12-T003 and P12-T004 passed their original procedures.
+The current totals are 415/507 scoped and 76/168 delivery, with 92 delivery
+procedures open, including 28 Maps originals. The next rendered workflow to
+review is P12-T029. Receipts:
 [P06-T018](../../evidence/P06/scenarios/P06-T018/manifest.json),
+[P12-T002](../../evidence/P12/P12-T002/manifest.json),
 [P12-T003](../../evidence/P12/P12-T003/manifest.json),
 [P12-T004](../../evidence/P12/P12-T004/manifest.json).
 
@@ -22,7 +23,7 @@ Those 14 rows remain open in the same batch.
 
 | Pending work in [Issue #6](https://github.com/parthu-reddy/MapsService/issues/6) | Original procedures | Next evidence |
 | --- | --- | --- |
-| Rendered Maps workflows | P12-T002, P12-T029 | Match independent API, decoded tile and rendered results. Exercise each required selection and filter, copied-link authorisation, and the real-dependency Chromium, Firefox and WebKit matrix. |
+| Rendered Maps workflows | P12-T029 | Execute equivalent public and editor journeys in the real-dependency Chromium, Firefox and WebKit matrix. |
 | Quotas, telemetry and hostile input | P09-T029, P14-T019, P15-T008, XC-T022 | Exercise the named operations and actors through the actual ingress. Inspect deployed telemetry and cross-service projections with the required privacy and hostile-input canaries. |
 | Builder isolation and capacity | P13-T011, P14-T004, P14-T005, P14-T006, P14-T007, P14-T017, P14-T018, P14-T020, P14-T021, P14-T023 | Retain the failed local arrival-timing run. Prepare the applicable staging workload and measured limits. Execute the original mixed smoke, rated load, stress, soak, cache failure, builder exhaustion and replica drills when their prerequisites are ready. Derive capacity and cost from measurements and retain eligible A/B workload evidence. |
 | Trusted transport and recovery | P15-T020, P15-T012, P15-T031 | Verify the deployed proxy and certificate lifecycle. Run actual PITR with both current-authority and missing-history reconciliation, including scoped reopening and compatible graph binding. |

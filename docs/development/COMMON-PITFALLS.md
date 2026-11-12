@@ -371,6 +371,14 @@ assert that the actual user copy overwrites it with the generated link.
 Keep non-default filter exclusions active across edit return so a reset fails
 verification. Scope fixture teardown to the actors and grants it created.
 
+**13 November 2026 — P12-T002 map resource observations.** The submitted
+browser run passed with null resource snapshots. Require the owned-build
+observer, measure sources, layers and listeners in equivalent ready states,
+and retain the measurements for each cycle. Check actual elevation responses
+and overlay rendering for each applicable selection. Treat a missing observer
+or failed transition as unfinished verification.
+[Reviewed run](../../evidence/P12/P12-T002/review-run.json).
+
 
 
 **Map click oracle, 3 November2026:** a real pointer click differed from the

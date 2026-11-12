@@ -1,0 +1,70 @@
+{
+  "passing_playwright_sha256": "d1e43fb7af1d5ff003de12e71689c4d58598007072bb4fd57ed331475fa7fd7d",
+  "passing_inventory_sha256": "e223c66dd99ce7e572366e996979b7d3eb115f618bff2bc598a9e4aa1143da67",
+  "prior_runs": [
+    {
+      "run_id": "20261112T190311.588245Z",
+      "runner_sha256": "a24e274b47f8781ccf404d638671ede368aa2177886e8498e47557e7cfc4613b",
+      "browser_log_sha256": "28f8a395aaf47b03434098fbc021a827265bcc60352c544ae18dd76c4c810f63"
+    },
+    {
+      "run_id": "20261112T190821.270291Z",
+      "runner_sha256": "7afbc76ba7d70386cf5c1e3c09762a3f9a1be66d281d6754d13cc2427b41c17c",
+      "browser_log_sha256": "2305b84b4c631c5a862a7f6210a52d2438935b4325961db0a2882158411e1e84"
+    },
+    {
+      "run_id": "20261112T191408.404276Z",
+      "runner_sha256": "b189fcae3f4889b23a2cfbbb0cd0a0fbf7a5223badf4a7d4e7c87ad27e10cc3a",
+      "browser_log_sha256": "d75b864639ec101fd7d6b7567c427ec47b74482361c2463a91638af06308d204"
+    },
+    {
+      "run_id": "20261112T191844.050605Z",
+      "status": "passed_with_gap",
+      "observation": "Submitted run skipped missing map-resource measurements.",
+      "runner_sha256": "8b73def94225803b5265fc90cafdd717a0c2a668fdd48ca69cab09e3b9d071b8",
+      "browser_log_sha256": "43adc09f5c837a27327238b6c57dd6cc61272382fcb3315d45dfee38a083a0e2"
+    },
+    {
+      "run_id": "20261112T233738.535953Z",
+      "status": "failed",
+      "observation": "Gateway recorded a TLS handshake timeout on Terrain requests.",
+      "runner_sha256": "0f69b33d61dc7e9f0c51c42bc6015e19be4097a1d8c361ec7927824714b95c3e",
+      "browser_log_sha256": "7151b5688eb8f047aa002f2f90282b34bb118ba69c47ff8d0257e4e63bf990c2"
+    },
+    {
+      "run_id": "20261112T233948.714783Z",
+      "status": "supporting_pass",
+      "observation": "Measured each variant and equivalent-state resource counts before adding pixel assertions.",
+      "runner_sha256": "e3a8c69aefd18e3691ea06b64e4fbc5220734279f68686aa5fc066b3773b657b",
+      "browser_log_sha256": "79a674c8e259367e492e077e441106cef31914af8c6b6a4cc74ba4baeaff4531"
+    },
+    {
+      "run_id": "20261112T234336.274219Z",
+      "status": "failed",
+      "observation": "Area outline color oracle failed with Terrain and Hillshade combined. The required Terrain variant was verified directly in the final run.",
+      "runner_sha256": "a067c1f282564b7c46e06112f1fda4ad8855f26a9c1c64b98b6fbb20f5370961",
+      "browser_log_sha256": "8e7bc2d87b390167251c1fa5b3b5bf6d6b7cbaafdfa2b6f9a9d2351e793e88f6"
+    }
+  ],
+  "browser_cpu_limit": 2.5,
+  "browser_image": "mcr.microsoft.com/playwright@sha256:f609973e8fd93f38a5ddfd706a65805294247dae8d81b2541c0afe2787746197",
+  "build_environment": {
+    "VITE_MAPS_RESOURCE_OBSERVER": "owned-test"
+  },
+  "review_harness_sha256": {
+    "browser.py": "dd8e5939e6ef1a9a931e0ed557f3d9bc1db61879e177a5272bc1748ff8b10c2f",
+    "run.py": "7bbb011f4958c326465f3b806bf685b02c8520e7dd9c4a0a3145305911f464a3",
+    "stack.py": "e007ce85d4fc1f476a0fa4add72e5e338f5b72fe294885a34b849166186f2261"
+  },
+  "stack_log_sha256": "1f3d9f31f67aa1e94ef4380c1fe6253b963dd92d4680a3dac21b671e341773d2",
+  "owned_resources_after_down": {
+    "volume": 0,
+    "network": 0,
+    "containers": 0
+  },
+  "pre_cleanup_row_counts": [
+    "8",
+    "8",
+    "0"
+  ]
+}

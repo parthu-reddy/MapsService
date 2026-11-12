@@ -143,6 +143,8 @@ def maps_image(go, arch, tag):
 def web():
     step('building the web app')
     effective={'MAPS_PUBLIC_BASE':'/'}
+    if os.environ.get('VITE_MAPS_RESOURCE_OBSERVER') == 'owned-test':
+        effective['VITE_MAPS_RESOURCE_OBSERVER'] = 'owned-test'
     snapshot=RUNTIME/'public-maps/snapshot/manifest.json';bundle=RUNTIME/'map-assets/bundle/manifest.json'
     if snapshot.exists() or bundle.exists():
         if not snapshot.is_file() or not bundle.is_file():raise ValueError('Complete prepared public fixtures required')
