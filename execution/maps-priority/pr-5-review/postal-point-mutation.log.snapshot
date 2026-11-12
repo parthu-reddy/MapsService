@@ -1,0 +1,5 @@
+--- FAIL: TestSingleflightStampedeCoalescing (0.00s)
+    page_test.go:80: points on opposite sides of a shared postal boundary joined one flight
+FAIL
+FAIL	mapsservice.local/maps/internal/postal	0.719s
+FAIL

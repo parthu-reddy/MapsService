@@ -27,10 +27,7 @@ func (s *Store) WithCache(cache Cache, key []byte) (*Store, error) {
 	if len(key) != 32 {
 		return nil, errors.New("invalid postal signing key")
 	}
-	copy := *s
-	copy.cache = cache
-	copy.key = bytes.Clone(key)
-	return &copy, nil
+	return &Store{pool: s.pool, release: s.release, synthetic: s.synthetic, cache: cache, key: bytes.Clone(key)}, nil
 }
 
 type cachedPage struct {

@@ -311,6 +311,16 @@ test('real native directions save exact private paths and road notes through Jav
   const editor=roads.getByRole('region',{name:'Metadata editor',exact:true});await editor.getByRole('button',{name:'New metadata record',exact:true}).click();await editor.getByLabel('Metadata attributes JSON',{exact:true}).fill('{"exact":0.98765432109876543210987654321,"note":"Owned road note"}');await editor.getByRole('button',{name:'Save metadata',exact:true}).click();await expect(editor.getByRole('status',{name:'Metadata status',exact:true})).toContainText('Saved metadata revision 1');
   const inspector=roads.getByRole('region',{name:'Selected road metadata',exact:true});await inspector.getByRole('button',{name:'Inspect matching metadata',exact:true}).click();await expect(inspector).toContainText('0.98765432109876543210987654321');
   const persisted=await (await context.request.get(origin+'/api/v1/roads/sections/'+section)).json();const binding=JSON.parse(persisted.document_json);if(binding.selection.spans[0].from_ppm!==251234||binding.selection.spans[0].to_ppm!==748765)throw Error('Road interval precision changed');
+  const restoredRead=page.waitForResponse(response=>{
+   const path=new URL(response.url()).pathname;
+   return path==='/api/v1/roads/sections/'+section&&response.request().method()==='GET';
+  });
+  await page.reload();
+  expect((await restoredRead).status()).toBe(200);
+  await expect(roads.getByRole('status',{name:'Road selection status',exact:true})).toContainText('Saved section restored from reference.');
+  await expect(roads.getByLabel('Saved section reference',{exact:true})).toHaveValue(section);
+  await inspector.getByRole('button',{name:'Inspect matching metadata',exact:true}).click();
+  await expect(inspector).toContainText('0.98765432109876543210987654321');
   await page.getByRole('button',{name:'Sign out',exact:true}).click();await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
   for(const p of ['saved-routes/'+id,'roads/sections/'+section,'inspection/road-sections/'+section+'/1'])expect((await context.request.get(origin+'/api/v1/'+p)).status()).toBe(401);
  }finally{

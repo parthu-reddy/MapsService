@@ -121,6 +121,7 @@ test('view storage round-trips public references and excludes private references
   rememberView(viewStreets,activeFilters,{pin:pinSelection,search:searchSelection,tile:tileSelection});
   rememberPrivateReference('area',uuid);
   rememberPrivateReference('route',uuid);
+  rememberPrivateReference('road',uuid);
 
   // 2. Switch style from streets -> dark
   const viewDark={...viewStreets,theme:'dark'};
@@ -136,6 +137,7 @@ test('view storage round-trips public references and excludes private references
   // Verify private references remained intact
   assert.equal(readPrivateReference('area'),uuid);
   assert.equal(readPrivateReference('route'),uuid);
+  assert.equal(readPrivateReference('road'),uuid);
 
   // 3. Reload simulation with public view link query parameters:
   // When an incoming view link has query parameters (?pin=560001...),
@@ -143,14 +145,19 @@ test('view storage round-trips public references and excludes private references
   globalThis.location.search='?pin=560001&postal_release='+uuid;
   assert.equal(readPrivateReference('area'),null);
   assert.equal(readPrivateReference('route'),null);
+  assert.equal(readPrivateReference('road'),null);
 
   // Reset search
   globalThis.location.search='';
   assert.equal(readPrivateReference('area'),uuid);
+  assert.equal(readPrivateReference('route'),uuid);
+  assert.equal(readPrivateReference('road'),uuid);
 
   // 4. Clean removal of private references
   rememberPrivateReference('area',null);
   assert.equal(readPrivateReference('area'),null);
+  rememberPrivateReference('road',null);
+  assert.equal(readPrivateReference('road'),null);
  }finally{
   globalThis.location=origLocation;
   globalThis.sessionStorage=origStorage;

@@ -1,0 +1,20 @@
+{
+  "browser_exit": 0,
+  "stack_exit": 0,
+  "before-cleanup": {
+    "row_counts": [
+      "4",
+      "2",
+      "0"
+    ]
+  },
+  "cleanup": {
+    "volume": 0,
+    "network": 0,
+    "containers": 0
+  },
+  "ready": {
+    "project": "maps-review-pr5",
+    "edge_image": "sha256:078b16d5c53b6a3e37ae5e70cde403ff83d158c6965c93034466c65397f1a52a"
+  }
+}

@@ -98,7 +98,7 @@ export class SessionController {
    // One short retry inside the same deadline, so a brief refusal does not hide private
    // work while a real outage still clears within the documented bound.
    let response=await fetch(endpoint+'session',{credentials:'same-origin',cache:'no-store',signal:controller.signal});
-   if(response.status===503||response.status===429){await pause(RETRY_MS,controller.signal);response=await fetch(endpoint+'session',{credentials:'same-origin',cache:'no-store',signal:controller.signal});}
+   if(response.status===502||response.status===503||response.status===504||response.status===429){await pause(RETRY_MS,controller.signal);response=await fetch(endpoint+'session',{credentials:'same-origin',cache:'no-store',signal:controller.signal});}
    if(!response.ok)throw Error('unavailable');
    const value:unknown=JSON.parse(await boundedResponse(response,controller.signal,16384));
    if(typeof value!=='object'||value===null)throw Error('invalid');

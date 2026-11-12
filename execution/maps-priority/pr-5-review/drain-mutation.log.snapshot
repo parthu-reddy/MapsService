@@ -1,0 +1,6 @@
+2026/11/11 21:41:13 INFO service draining service=edge operation=service_shutdown stage=propagation run_id=QNVYN7ADF4HXO7F2IAIDTCNGE6 duration_seconds=6.6625e-05
+--- FAIL: TestServerWaitsForActiveRequestDuringDrain (0.00s)
+    admission_test.go:209: server returned before the active request could finish: http: Server closed
+FAIL
+FAIL	mapsservice.local/maps/internal/platform/server	0.582s
+FAIL

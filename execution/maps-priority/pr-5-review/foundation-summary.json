@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "operation": "foundation_ci",
+  "complete": true,
+  "passed": true,
+  "production_ready": false,
+  "commands": [
+    {
+      "index": 0,
+      "stage": "go-version",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "elapsed_seconds": 0.05794862500624731,
+      "failed_tests": []
+    },
+    {
+      "index": 1,
+      "stage": "node-version",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "elapsed_seconds": 0.027359333995264024,
+      "failed_tests": []
+    },
+    {
+      "index": 2,
+      "stage": "npm-version",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "elapsed_seconds": 0.09938495804090053,
+      "failed_tests": []
+    },
+    {
+      "index": 3,
+      "stage": "repository-guard",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "elapsed_seconds": 0.690274957974907,
+      "failed_tests": []
+    },
+    {
+      "index": 4,
+      "stage": "foundation",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "elapsed_seconds": 3.7486959589878097,
+      "failed_tests": []
+    },
+    {
+      "index": 5,
+      "stage": "map-contracts",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "elapsed_seconds": 3.8430790420388803,
+      "failed_tests": []
+    },
+    {
+      "index": 6,
+      "stage": "browser-scopes",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "elapsed_seconds": 0.1848223339766264,
+      "failed_tests": []
+    },
+    {
+      "index": 7,
+      "stage": "go-modules",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "elapsed_seconds": 0.4932743340032175,
+      "failed_tests": []
+    },
+    {
+      "index": 8,
+      "stage": "go-vet",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 300,
+      "elapsed_seconds": 19.71821954101324,
+      "failed_tests": []
+    },
+    {
+      "index": 9,
+      "stage": "integration-compile",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 300,
+      "elapsed_seconds": 48.16740120801842,
+      "failed_tests": []
+    },
+    {
+      "index": 10,
+      "stage": "go-race",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 300,
+      "elapsed_seconds": 155.80771333398297,
+      "failed_tests": []
+    },
+    {
+      "index": 11,
+      "stage": "http-contract",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "elapsed_seconds": 0.21469158300897107,
+      "failed_tests": []
+    },
+    {
+      "index": 12,
+      "stage": "api-types",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "elapsed_seconds": 0.686762000026647,
+      "failed_tests": []
+    },
+    {
+      "index": 13,
+      "stage": "web-build",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "elapsed_seconds": 3.108260041975882,
+      "failed_tests": []
+    },
+    {
+      "index": 14,
+      "stage": "contracts-check",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "elapsed_seconds": 0.135005459014792,
+      "failed_tests": []
+    }
+  ],
+  "error_codes": []
+}

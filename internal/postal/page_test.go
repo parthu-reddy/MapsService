@@ -7,7 +7,9 @@ import (
 	"encoding/json"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
+	"testing/synctest"
 	"time"
 )
 
@@ -69,4 +71,73 @@ func TestNeighborQueryContract(t *testing.T) {
 	if _, e := NewRedisCache("cache:6379", "", "password", &tls.Config{ServerName: "cache"}, false); e != nil {
 		t.Fatal(e)
 	}
+}
+
+func TestSingleflightStampedeCoalescing(t *testing.T) {
+	s := &Store{release: "00000000-0000-4000-8000-000000000701"}
+	const boundary = 77.62
+	if s.pointFlightKey(boundary-0.0000001, 12.975) == s.pointFlightKey(boundary+0.0000001, 12.975) {
+		t.Fatal("points on opposite sides of a shared postal boundary joined one flight")
+	}
+	if s.pointFlightKey(boundary, 12.975-0.0000001) == s.pointFlightKey(boundary, 12.975+0.0000001) {
+		t.Fatal("different latitudes joined one flight")
+	}
+
+	options := PageOptions{Limit: 1}
+	cursor := pageCursor{Context: strings.Repeat("a", 64), After: "123456"}
+	wrongContext := pageCursor{Context: strings.Repeat("b", 64), After: cursor.After}
+	if s.neighborFlightKey("234567", options, cursor) == s.neighborFlightKey("234567", options, wrongContext) {
+		t.Fatal("a cursor from a different release context joined a valid page flight")
+	}
+
+	synctest.Test(t, func(t *testing.T) {
+		ctx, cancel := context.WithCancel(t.Context())
+		defer cancel()
+		key := s.pointFlightKey(boundary, 12.975)
+		release := make(chan struct{})
+		first := make(chan error, 1)
+		executions := 0
+		work := func(ctx context.Context) (any, error) {
+			executions++
+			select {
+			case <-ctx.Done():
+				return nil, ctx.Err()
+			case <-release:
+				return "shared", nil
+			}
+		}
+		go func() {
+			_, err := s.coalesce(ctx, key, work)
+			first <- err
+		}()
+		synctest.Wait()
+
+		const callers = 50
+		var waiters sync.WaitGroup
+		for range callers {
+			waiters.Go(func() {
+				value, err := s.coalesce(t.Context(), key, work)
+				if err != nil || value != "shared" {
+					t.Errorf("shared lookup got %v, %v", value, err)
+				}
+			})
+		}
+		synctest.Wait()
+		cancel()
+		if err := <-first; err == nil {
+			t.Error("canceled caller remained subscribed")
+		}
+		close(release)
+		waiters.Wait()
+		if executions != 1 {
+			t.Errorf("executed %d identical queries, want 1", executions)
+		}
+		_, err := s.coalesce(ctx, key, func(context.Context) (any, error) {
+			t.Error("an already canceled caller started backend work")
+			return nil, nil
+		})
+		if err == nil {
+			t.Error("an already canceled caller got a successful result")
+		}
+	})
 }

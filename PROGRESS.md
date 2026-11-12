@@ -1,3 +1,31 @@
+## PR #5 integration handoff — 12 November 2026
+
+The owner authorised integrating the reviewed changes while the original
+acceptance remains unfinished. The active ledger records 411/507 scoped and
+72/168 delivery passes, with 96 delivery procedures open and zero credit
+from PR #5. The [remaining-work plan](docs/development/REMAINING-168-PLAN.md#pr-5-integration-handoff--12-november-2026)
+records the 22 active batch items, XC-T020 and the other open follow-ups.
+Issue #6 and production readiness remain open.
+
+## PR #5 follow-up review — 12 November 2026
+
+The follow-up promoted 19 rows without complete original evidence. The audit
+restored 411/507 scoped and 72/168 delivery passes, with 96 remaining and zero
+new acceptance credits. The 22 targets in the current batch and the separate
+XC-T020 recovery follow-up remain open. The saved-road reload now uses the
+same cancellation and authority checks as manual loading. Production readiness
+remains false. [Findings and verification](execution/maps-priority/pr-5-followup/DECISIONS.md).
+
+## Maps PR #5 procedure review — 11 November 2026
+
+PR #5 adds zero original acceptance credits. The 22 proposed new procedures
+remain open under the original criteria in `execution/CURRENT-BATCH.json`.
+The latest accepted count is 411/507 scoped, 72/168 delivery and 96 remaining,
+including 32 Maps originals. P06-T027/T028/T029 and P11-T007 re-passed on
+the rebuilt edge and spatial services with pinned Chromium and real local
+Java sign-in. The fixture was cleaned. Production readiness remains false.
+[Review, missing assertions and next work](execution/maps-priority/pr-5-review/DECISIONS.md).
+
 ## Maps PRs #3 and #4 product revalidation — 11 November 2026
 
 P06-T027, P06-T028, P06-T029 and P11-T007 passed again on the shared Maps

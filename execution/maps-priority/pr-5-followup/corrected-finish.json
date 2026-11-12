@@ -1,0 +1,229 @@
+{
+  "status": "unfinished",
+  "batch_complete": false,
+  "targets": [
+    {
+      "scenario_id": "P06-T018",
+      "status": "unfinished",
+      "remaining_work": [
+        "Toggle each filter and compare API/MVT/visible selected IDs with oracle.",
+        "Only declared presentation subset changes; state IDs are exact and ACL filtering cannot be disabled."
+      ]
+    },
+    {
+      "scenario_id": "P09-T029",
+      "status": "unfinished",
+      "remaining_work": [
+        "Exceed route/concurrency quotas; inspect logs, traces, metrics and errors.",
+        "429/backpressure occurs at documented boundary without bypass via arbitrary options.",
+        "Raw coordinates/traces, tokens and private route metadata do not enter ordinary logs/metric labels."
+      ]
+    },
+    {
+      "scenario_id": "P12-T002",
+      "status": "unfinished",
+      "remaining_work": [
+        "Select each type; switch streets/dark/terrain, reload and restore approved view state.",
+        "Selected stable identity and permitted overlay state remain correct where contract promises persistence.",
+        "No duplicate map listeners/layers or stale source IDs accumulate."
+      ]
+    },
+    {
+      "scenario_id": "P12-T003",
+      "status": "unfinished",
+      "remaining_work": [
+        "Toggle filters in varied order; select a PIN/POI and return from edit mode.",
+        "UI filter state agrees with rendered/decoded source features and selected admin identifiers.",
+        "Presentation filtering never substitutes for private-resource authorisation."
+      ]
+    },
+    {
+      "scenario_id": "P12-T004",
+      "status": "unfinished",
+      "remaining_work": [
+        "Create/copy/open view links from each selection as anonymous and another editor.",
+        "Only approved bounds/zoom/style and safe public identifiers are encoded.",
+        "No session token, raw private geometry, personal search history or private metadata leaks; destination re-authorises resources."
+      ]
+    },
+    {
+      "scenario_id": "P12-T029",
+      "status": "unfinished",
+      "remaining_work": [
+        "Run full public/editor workflows including downloads, private overlays, styles, copy link and conditional asset loading.",
+        "Each supported browser passes the same data/ACL assertions or a compatibility gate remains open.",
+        "A headless screenshot alone cannot certify real-mobile GPU/performance acceptance."
+      ]
+    },
+    {
+      "scenario_id": "P13-T011",
+      "status": "unfinished",
+      "remaining_work": [
+        "Exhaust candidate resources during concurrent rated browsing/routing.",
+        "Candidate fails/pauses visibly within quota; active data remains intact.",
+        "Serving interference stays within adopted bound and no unbounded retry fills disk again."
+      ]
+    },
+    {
+      "scenario_id": "P14-T004",
+      "status": "unfinished",
+      "remaining_work": [
+        "Execute open-arrival-rate 500-rps smoke against actual staging dependencies and record dropped iterations.",
+        "Report the exact mix, total achieved/attempted rates, errors and sampled data/ACL correctness.",
+        "Source zero-5xx smoke condition is assessed honestly; this run alone does not prove soak/availability or every other mix."
+      ]
+    },
+    {
+      "scenario_id": "P14-T005",
+      "status": "unfinished",
+      "remaining_work": [
+        "Run 30 minutes after recorded warmup with distinct actors and broad geography.",
+        "p50/p95/p99/max and 4xx/429/5xx/timeouts are recorded per endpoint; adopted latency/error budgets pass or remain failed.",
+        "Missing India-sized data/hardware/workload agreement blocks capacity rating rather than substituting tiny fixtures."
+      ]
+    },
+    {
+      "scenario_id": "P14-T006",
+      "status": "unfinished",
+      "remaining_work": [
+        "Increase open arrival rate to saturation, hold briefly and return to baseline.",
+        "Queue/in-flight/connection limits stay bounded and 429/backpressure is explicit.",
+        "Latency/resource usage recovers to adopted baseline within recorded budget; no acknowledged write lost or private response mixed."
+      ]
+    },
+    {
+      "scenario_id": "P14-T007",
+      "status": "unfinished",
+      "remaining_work": [
+        "Run eight-hour soak with periodic critical-journey/correctness probes.",
+        "Memory, scratch disk, connections, queues and retry state have no unexplained unbounded growth.",
+        "Full-window error/latency and invariant results are preserved; a shorter test cannot be labelled eight-hour soak."
+      ]
+    },
+    {
+      "scenario_id": "P14-T017",
+      "status": "unfinished",
+      "remaining_work": [
+        "Drop cache and synchronise many hotspot misses during rated traffic.",
+        "Equivalent answers remain correct within admission capacity; excess work is shed explicitly.",
+        "Connection/retry flood cannot collapse DB and recovery avoids stale private/public cache mixing."
+      ]
+    },
+    {
+      "scenario_id": "P14-T018",
+      "status": "unfinished",
+      "remaining_work": [
+        "Run allowed candidate build alongside serving workload and then resource-exhaust builder.",
+        "Serving interference is bounded by adopted architecture and candidate failures leave active release intact.",
+        "Capacity/cost report includes scratch peak, indexes, replicas and retained rollback artefacts."
+      ]
+    },
+    {
+      "scenario_id": "P14-T019",
+      "status": "unfinished",
+      "remaining_work": [
+        "Alternate identities/options/path encodings to exceed intended concurrency and work budgets.",
+        "Canonical limit enforcement prevents bypass and responds with documented 429/413/422.",
+        "Clients cannot acquire unbounded work merely by changing query ordering or connection reuse."
+      ]
+    },
+    {
+      "scenario_id": "P14-T020",
+      "status": "unfinished",
+      "remaining_work": [
+        "Add/remove instances under load; terminate one; vary load around threshold.",
+        "Only warmed graph/data-compatible instances receive traffic; in-flight effects follow documented retry/idempotency.",
+        "Scaling stabilises within policy and never disables ACLs or duplicates acknowledged writes."
+      ]
+    },
+    {
+      "scenario_id": "P14-T021",
+      "status": "unfinished",
+      "remaining_work": [
+        "Compute rated throughput/headroom/cost per chosen tier and failure reserve.",
+        "Published rating names hardware, regions, data size, operation mix, availability assumptions and limits.",
+        "No fixed national RAM/cost or funded HA claim is inferred from tiny fixtures or a 60-second smoke."
+      ]
+    },
+    {
+      "scenario_id": "P14-T023",
+      "status": "unfinished",
+      "remaining_work": [
+        "Submit the A evidence as the B final capacity result.",
+        "Run the impacted final workload on B and retain both runs.",
+        "A is rejected as stale for the changed inputs; B needs current evidence or the gate remains blocked. No rerun is forced when input hashes and applicability genuinely did not change."
+      ]
+    },
+    {
+      "scenario_id": "P15-T008",
+      "status": "unfinished",
+      "remaining_work": [
+        "Exercise private routes/addresses/metadata and induced errors; inspect normal telemetry and export.",
+        "Tokens, raw private coordinates/traces, addresses and arbitrary metadata are redacted from ordinary output.",
+        "Metric labels are bounded/non-sensitive; retained diagnostic exceptions follow explicit access/expiry policy."
+      ]
+    },
+    {
+      "scenario_id": "P15-T012",
+      "status": "unfinished",
+      "remaining_work": [
+        "Restore selected point; run public/editor map/route/history/export tests and inspect release context.",
+        "Before protected responses resume, apply the recovery security fence and lost-revocation/withdrawal reconciliation in P15-T031; include a restore point predating a lost security update.",
+        "Recovered data is internally consistent and no previously revoked/private record becomes current public data unintentionally.",
+        "Bindings refer to restored compatible graph or explicitly require review; restore is not passed before these checks.",
+        "PITR success/RPO compliance never authorises stale grants: protected serving remains fenced until durable security tombstones/current identity authority and effective withdrawals are reconciled, or administrator reapproval establishes safe resource scope as specified in P15-T031."
+      ]
+    },
+    {
+      "scenario_id": "P15-T020",
+      "status": "unfinished",
+      "remaining_work": [
+        "Exercise redirects, conditional/range assets, API callbacks and renewal/expiry alert drill behind real proxy.",
+        "Generated URLs use correct public protocol/host/path with no mixed content or open redirect.",
+        "Renewal/recovery and alert are demonstrated; invalid TLS does not fall back to insecure protected traffic."
+      ]
+    },
+    {
+      "scenario_id": "P15-T031",
+      "status": "unfinished",
+      "remaining_work": [
+        "Seed private records/grants/publications and a known routing-control path, perform and acknowledge the T1 revocation/withdrawals, then restore only the T0 database. Record the missing security updates and the achieved data RPO separately.",
+        "Keep protected API/tile/search/export/history/route-metadata and affected policy-dependent route responses fenced. Replay pre-loss sessions/keys and warm-cache URLs before security reconciliation; probe the independent public immutable map.",
+        "For Variant A, reconcile independently durable revocation/publication/control tombstones and current identity authority against restored resource revisions. Rebuild effective ACL/authorisation epochs, public projections and approved control-withdrawal state; invalidate pre-loss sessions/keys and stale caches/queued results under the recovery policy.",
+        "Repeat authorisation and two-corridor control tests using old and fresh identities. Release the fence only after effective revocations/withdrawals, session/key invalidation and current resource authorisation are independently verified for the affected serving scope.",
+        "For Variant B, withhold a required tombstone/history source or introduce an unprovable gap. Attempt automated fence removal and then perform explicit administrator reapproval of affected resources/scopes using established current authority. Leave unprovable resources fenced.",
+        "A database restore within its permitted RPO is not considered proof of current security state. Until reconciliation completes, pre-loss sessions/keys and recovered stale grants cannot yield protected data or revive withdrawn public metadata/controls; responses are typed unavailable/denied under the documented fence.",
+        "Verified public immutable map assets may continue serving independently. This exception cannot include private overlays, withdrawn metadata, sensitive catalogue entries or a route result that silently uses a stale required control state.",
+        "Variant A applies durable tombstones/current identity authority idempotently and monotonically: revoked grants stay revoked, withdrawn publications stay absent, withdrawn controls are rebuilt/rechecked as withdrawn, and effective authorisation epochs reflect the reconciled state across all instances, caches and queued jobs.",
+        "Pre-loss sessions and affected credentials/keys are invalidated according to the recovery security policy; successful login alone cannot revive a restored stale resource grant. Current grants are checked again before each newly released protected response projection.",
+        "Only independently verified affected scopes can reopen after the fence. Repeating reconciliation produces no duplicate state changes or resurrection, and old cache/queued responses cannot publish data under an earlier authorisation epoch.",
+        "Variant B cannot infer safety from the absence of a revocation in the restored database or from an RPO target. Missing/unprovable security history requires explicit administrator resource/scope reapproval using current authority; all unresolved resources remain fenced and stale grants are never reopened automatically.",
+        "Evidence records the exact lost security updates, recovery point, independent reconciliation authorities/tombstone checksums, session/key invalidation, scope-specific fence timing and denied/allowed probes. Data RPO/RTO and the security-reconciliation delay remain separate measured results; no application pass is claimed during planning."
+      ]
+    },
+    {
+      "scenario_id": "XC-T022",
+      "status": "unfinished",
+      "remaining_work": [
+        "View map popup, route panel, search, export and independent client projections.",
+        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry.",
+        "Custom content remains inert/escaped and server projections respect ACL; no arbitrary fetch, HTML execution, query injection or engine option forwarding.",
+        "Values are preserved or rejected by declared type rules without covert construction-specific coercion."
+      ]
+    }
+  ],
+  "acceptance_passes_added": 0,
+  "counts": {
+    "current_passed": 411,
+    "new_passed": 72,
+    "remaining": 96
+  },
+  "net_acceptance_count_change": 0,
+  "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "finish",
+  "run_id": "cc7bf71ff1513a4a5c552a212b3d8ba1",
+  "duration_seconds": 0.009915499947965145,
+  "error_kind": "original_acceptance_unfinished"
+}

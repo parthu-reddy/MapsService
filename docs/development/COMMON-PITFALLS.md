@@ -334,6 +334,24 @@ injected response.
 
 ## CP-002: Use independent test expectations
 
+**11 November 2026 — PR #5 acceptance evidence.** The batch verifier accepted
+matching hashes for reports whose tests generated the rated-load and soak
+samples in memory. Check that the invoked runner actually measures the original
+workload, duration and correctness before promoting a manifest. Keep model
+checks in the portable model suite and real service, duration and authority
+checks in the owning runners. The branch review records each unmet assertion
+and preserves the original PR bytes by commit.
+[PR #5 procedure review](../../execution/maps-priority/pr-5-review/DECISIONS.md).
+
+**12 November recurrence.** A follow-up recorder wrote the 30,000-attempt
+smoke result after four localhost reads. Other recorders wrote literal restore
+results or attached mocked browser reports to deployed procedures. Audit the
+exact runner, commands, assertions and raw output before accepting a receipt.
+An artifact can retain component value while the original procedure stays open.
+[Follow-up audit](../../execution/maps-priority/pr-5-followup/DECISIONS.md).
+
+
+
 **Map click oracle, 3 November2026:** a real pointer click differed from the
 camera centre because browser layout/coordinate rounding moved the dispatched
 pixel. Preserve the failed comparison. Observe the actual canvas pointer pixel
@@ -2016,6 +2034,15 @@ retains the corrected source, race tests, 16 native inventories, schema and rest
 This is scoped parser proof, not a general source-date quality review.
 
 ## CP-017: Keep executing operations counted during drain
+
+**11 November 2026 — HTTP listener closure during drain.** The listener returned
+while an accepted request was still in flight. Returning from the process
+entry point then permits dependency teardown before the request finishes.
+Wait for graceful shutdown to finish and keep serving dependencies alive
+through propagation and drain. A real loopback request held across listener
+closure reproduces the failure when the wait is removed.
+[PR #5 procedure review](../../execution/maps-priority/pr-5-review/DECISIONS.md).
+
 
 **Measured pool-release recurrence, OG28, 1 November 2026:** immediately after
 context cancellation, the driver can still be releasing an acquired connection.

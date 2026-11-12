@@ -29,6 +29,16 @@ class ComposeTest(unittest.TestCase):
             if name != 'identity':
                 self.assertFalse(service.get('ports'), f'{name} must stay unpublished in the local stack')
 
+    def test_maps_shutdown_budget_fits_the_container_stop_grace(self):
+        local_foundation = json.loads((ROOT/'deploy/compose.json').read_text())['services']
+        for profile, configured in (('production', services), ('foundation', local_foundation)):
+            for name in ('edge', 'spatial', 'routing'):
+                with self.subTest(profile=profile, service=name):
+                    seconds = re.fullmatch(r'(\d+)s', configured[name].get('stop_grace_period', ''))
+                    self.assertIsNotNone(seconds)
+                    # Allow up to 10s for readiness propagation and 10s to drain requests.
+                    self.assertGreater(int(seconds.group(1)), 20)
+
     def test_the_service_networks_cannot_reach_out(self):
         self.assertTrue(compose['networks']['app']['internal'])
         self.assertTrue(compose['networks']['data']['internal'])
