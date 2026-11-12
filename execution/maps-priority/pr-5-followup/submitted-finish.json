@@ -1,0 +1,13 @@
+{
+  "status": "invalid",
+  "batch_complete": false,
+  "errors": [
+    "acceptance receipt audit failed: Missing file: evidence/P12/private-projections/20261112T005943.897543Z/report.json"
+  ],
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "finish",
+  "run_id": "4c80ecb8cbfa1139c7ebc657058abb69",
+  "duration_seconds": 0.05176808300893754,
+  "error_kind": "invalid_delivery_contract"
+}

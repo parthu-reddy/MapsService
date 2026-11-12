@@ -32,7 +32,7 @@ def main():
         inputs += [a.terrain_raster/'manifest.json',a.terrain_raster/'raster.f32',a.terrain_reference,decision,ROOT/'scripts/terrain/reference_raster.py']
     if a.terrain:inputs += [ROOT/'tests/e2e/terrain.config.ts',*list((ROOT/'tests/e2e/terrain').glob('*.ts')),*list((ROOT/'internal/terrain').glob('*.go'))]
     if a.compatibility:inputs += [ROOT/'tests/e2e/compatibility.config.ts',ROOT/'tests/fixtures/savedroutes/native-directions.json',*list((ROOT/'tests/e2e/compatibility').glob('*.ts'))]
-    if a.workflows:inputs += [ROOT/'tests/e2e/workflows.config.ts',ROOT/'tests/fixtures/workflows/replay.json',*list((ROOT/'tests/e2e/workflows').glob('*.ts'))];env.setdefault('VITE_MAPS_RESOURCE_OBSERVER','owned-test')
+    if a.workflows:inputs += [ROOT/'tests/e2e/workflows.config.ts',ROOT/'tests/fixtures/workflows/replay.json',*list((ROOT/'tests/e2e/workflows').glob('*.ts'))]
     if a.roads:inputs += [ROOT/'tests/e2e/roads.config.ts',*list((ROOT/'tests/e2e/roads').glob('*.ts'))]
     if a.metadata:inputs += [ROOT/'tests/e2e/metadata.config.ts',*list((ROOT/'tests/e2e/metadata').glob('*.ts'))]
     if a.private_areas:inputs += [ROOT/'tests/e2e/privateareas.config.ts',*list((ROOT/'tests/e2e/privateareas').glob('*.ts')),ROOT/'tests/e2e/savedareas/fixtures.ts']
@@ -88,7 +88,7 @@ def main():
         fonts=ROOT/'experiments/P02/cartographic/fonts';bundle=runtime/'bundle';build(bundle);build(runtime/'repeat')
         if {p.relative_to(bundle):sha(p) for p in bundle.rglob('*') if p.is_file()}!={p.relative_to(runtime/'repeat'):sha(p) for p in (runtime/'repeat').rglob('*') if p.is_file()}:raise ValueError('nonreproducible asset bundle')
         report['cases_passed'].append('ReproducibleHashLockedLocalAssetBundle')
-        reference=a.archive_report.resolve() if a.archive_report else ROOT/'evidence/P06/archive-runs/20261102T105251.030234Z/build-a/report.json'
+        reference=a.archive_report.resolve() if a.archive_report else ROOT/'evidence/P06/archive-runs/20261020T044240.680458Z/build-a/report.json'
         reference.relative_to(ROOT/'evidence/P06/archive-runs')
         source=json.loads(reference.read_text());archive=reference.parent/'archive/basemap.mbtiles'
         if source['status']!='passed' or sha(archive)!=source['archive']['sha256'] or any(sha(ROOT/n)!=h for n,h in source['inputs_sha256'].items()):raise ValueError('stale W01 archive')

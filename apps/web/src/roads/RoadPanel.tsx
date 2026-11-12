@@ -7,11 +7,15 @@ import {Inspector} from '../metadata/Inspector';
 import {usePrivateScope} from '../Session';
 import type {PrivateClearReason} from '../session-controller';
 import {readPrivateReference,rememberPrivateReference} from '../map/view-state';
+
+type RoadOperation='roads'|'next'|'catalog'|'load'|'restore'|'preview'|'save'|'retry';
+
 export function RoadPanel({map,onPointPick,onPrivateFocus}:{map:MapGL|null;onPointPick?:()=>void;onPrivateFocus?:()=>void}){
  const [open,setOpen]=useState(false),[roads,setRoads]=useState<ReturnType<typeof roadPage>>({items:[]}),[road,setRoad]=useState(''),[current,setCurrent]=useState<Catalog|null>(null),[edgeID,setEdge]=useState(''),[scope,setScope]=useState('interval'),[direction,setDirection]=useState('selected'),[from,setFrom]=useState('0'),[to,setTo]=useState('100'),[spans,setSpans]=useState<Span[]>([]),[value,setValue]=useState<Snapshot|null>(null),[reference,setReference]=useState(''),[message,setMessage]=useState('Choose a road from the current catalogue. Each selection keeps its direction and exact extent.'),[busy,setBusy]=useState(false),[uncertain,setUncertain]=useState(false);
  const epoch=useRef(0),controller=useRef<AbortController|null>(null),pending=useRef<{body:string;key:string;owner:string}|null>(null),running=useRef(false),fit=useRef(false),latest=useRef({open,value,current,roads});latest.current={open,value,current,roads};
  const [privateHidden,setPrivateHidden]=useState(false);
  const roadPagePath=useRef('catalog');
+ const restoreAttempted=useRef(false);
  const privateVisible=useRef(open);privateVisible.current=open&&!privateHidden;
  function clearPrivate(reason:PrivateClearReason='authority_unavailable'){
   privateVisible.current=false;latest.current={open:false,value:null,current:null,roads:{items:[]}};epoch.current++;controller.current?.abort();if(reason==='authority_changed'||reason==='signed_out')pending.current=null;running.current=false;fit.current=false;
@@ -45,7 +49,10 @@ export function RoadPanel({map,onPointPick,onPrivateFocus}:{map:MapGL|null;onPoi
   finally{if(token===epoch.current)setBusy(false);}
  }
  function stop(){setPicking(false);epoch.current++;controller.current?.abort();running.current=false;setBusy(false);setMessage('Road request cancelled. Draft retained.');if(pending.current){setUncertain(true);setMessage('Save outcome unknown. Retry the same save to check it safely.');}}
- function clear(){setValue(null);}
+ function clear(){
+  setValue(null);
+  rememberPrivateReference('road',null);
+ }
  function edit(f:()=>void){stop();clear();f();setMessage('Selection changed. Preview it before saving.');}
  useEffect(()=>()=>{epoch.current++;controller.current?.abort();},[]);
  useEffect(()=>{if(!map)return;const source='road-section-selection';
@@ -54,12 +61,39 @@ export function RoadPanel({map,onPointPick,onPrivateFocus}:{map:MapGL|null;onPoi
    if(v&&fit.current){fit.current=false;const points=v.binding.bindings.flatMap(b=>clipped(b.edge,b.from_ppm,b.to_ppm));onPrivateFocus?.();map.fitBounds([[Math.min(...points.map(p=>p[0])),Math.min(...points.map(p=>p[1]))],[Math.max(...points.map(p=>p[0])),Math.max(...points.map(p=>p[1]))]],{padding:45,maxZoom:16,duration:0});}
   };const ensure=()=>{if(map.isStyleLoaded()&&!map.getSource(source))update();};update();map.on('style.load',update);map.on('idle',ensure);return()=>{map.off('style.load',update);map.off('idle',ensure);for(const id of [source+'-point',source])if(map.getLayer(id))map.removeLayer(id);if(map.getSource(source))map.removeSource(source);};
  },[map,value,open]);
- async function run(kind:string){
-  if(running.current||privateHidden||!session.getSnapshot().session?.authenticated)return;if(['roads','next','catalog','preview','load'].includes(kind))setValue(null);const token=++epoch.current,abort=new AbortController();controller.current=abort;running.current=true;setBusy(true);setMessage('Checking road selection…');const timer=setTimeout(()=>abort.abort(),6000);const owner=session.getSnapshot().session?.subject,started=performance.now(),runID=crypto.randomUUID();const active=()=>token===epoch.current&&owner===session.getSnapshot().session?.subject;
+ async function run(kind:RoadOperation,requestedReference=reference){
+  const {session:actor,generation}=session.getSnapshot();
+  if(running.current||privateHidden||!actor?.authenticated)return;
+  const restoring=kind==='restore';
+  if(restoring)setOpen(true);
+  if(['roads','next','catalog','preview','load'].includes(kind))clear();
+  const token=++epoch.current,abort=new AbortController();
+  controller.current=abort;
+  running.current=true;
+  setBusy(true);
+  setMessage('Checking road selection…');
+  const timer=setTimeout(()=>abort.abort(),6000);
+  const owner=actor.subject,started=performance.now(),runID=crypto.randomUUID();
+  const active=()=>{
+   const current=session.getSnapshot();
+   return token===epoch.current&&generation===current.generation&&owner===current.session?.subject;
+  };
   try{
    if(kind==='roads'||kind==='next'){const pagePath='catalog'+(kind==='next'?'?after='+roads.next_after:'');const page=roadPage(await request(pagePath,abort.signal));if(active()&&!abort.signal.aborted){roadPagePath.current=pagePath;setRoads(page);setRoad('');setCurrent(null);setSpans([]);setValue(null);setMessage(page.items.length?'Choose a road. Its identity determines grouping.':'No accessible roads in the current catalogue.');}return;}
    if(kind==='catalog'){const c=catalog(await request('catalog/'+road,abort.signal));if(c.road_id!==road)throw Error('Road identity mismatch.');if(active()&&!abort.signal.aborted){setCurrent(c);fitRoad.current=true;setPicking(false);setEdge(c.edges[0].edge_id);setFrom(c.edges[0].forward?'0':'100');setTo(c.edges[0].forward?'100':'0');setSpans([]);setValue(null);setMessage('Road loaded. Choose the extent and directed edges.');}return;}
-   if(kind==='load'){if(!uuid.test(reference))throw Error('Enter a saved section reference.');const v=await snapshot(await request('sections/'+reference,abort.signal),true);if(v.id!==reference)throw Error('Saved road identity mismatch.');if(active()&&!abort.signal.aborted){setValue(v);fit.current=true;rememberPrivateReference('road',v.id!);setMessage('Saved section loaded. Access checked for this read.');}return;}
+   if(kind==='load'||restoring){
+    if(!uuid.test(requestedReference))throw Error('Enter a saved section reference.');
+    const saved=await snapshot(await request('sections/'+requestedReference,abort.signal),true);
+    if(saved.id!==requestedReference)throw Error('Saved road identity mismatch.');
+    if(active()&&!abort.signal.aborted){
+     fit.current=true;
+     setReference(requestedReference);
+     setValue(saved);
+     rememberPrivateReference('road',requestedReference);
+     setMessage(restoring?'Saved section restored from reference. Access checked.':'Saved section loaded. Access checked for this read.');
+    }
+    return;
+   }
    if(kind==='preview'){
     if(!current)throw Error('Load a road first.');const chosen=selection(current,spans,scope,direction);const body=JSON.stringify({graph_release:current.graph_release,profile_release:current.profile_release,catalog_sha256:current.catalog_sha256,selection:chosen});const v=await snapshot(await request('preview',abort.signal,body,undefined,session.mutationProof()));if(v.binding.catalog_sha256!==current.catalog_sha256||v.binding.graph_release!==current.graph_release||v.binding.profile_release!==current.profile_release||JSON.stringify(v.binding.selection)!==JSON.stringify(chosen))throw Error('Road preview identity mismatch.');if(active()&&!abort.signal.aborted){setValue(v);fit.current=true;setMessage(v.binding.state==='matched'?'Selection preview ready. Review its extent, then save.':'Selection requires review. It cannot be used as an approved binding.');}return;
    }
@@ -68,9 +102,21 @@ export function RoadPanel({map,onPointPick,onPrivateFocus}:{map:MapGL|null;onPoi
   }catch(e){if(active()){
     console.info(JSON.stringify({operation:'road_section',stage:kind,run_id:runID,elapsed_ms:Math.max(0,Math.round(performance.now()-started)),error_kind:abort.signal.aborted?'cancelled':e instanceof Failure&&[401,403,404].includes(e.status)?'access_denied':'request_unavailable'}));
     if(e instanceof Failure&&[401,403,404].includes(e.status)){session.clear('Private road details hidden because current access could not be verified.','authority_unavailable');return;}
+    if(restoring){
+     if(!abort.signal.aborted)rememberPrivateReference('road',null);
+     setMessage('Saved road could not be restored. Check access before reopening.');
+     return;
+    }
     if(e instanceof Failure&&e.status>=400&&e.status<500){pending.current=null;setUncertain(false);}
     if(pending.current){setUncertain(true);setMessage('Save outcome unknown. Retry the same save to check it safely.');}else setMessage((abort.signal.aborted?'Request cancelled or timed out.':e instanceof Error?e.message:'Road selection unavailable.')+' Draft retained.');}}
-  finally{clearTimeout(timer);if(active()&&!abort.signal.aborted){running.current=false;setBusy(false);}}
+  finally{
+   clearTimeout(timer);
+   if(active()){
+    controller.current=null;
+    running.current=false;
+    setBusy(false);
+   }
+  }
  }
  const metadataControls=useMetadata({area:value?.id&&value.binding.state==='matched'?{id:value.id,revision:value.revision!}:null,open,locked:busy||uncertain||!value?.id,kind:'road_section'});
  const disabled=busy||uncertain;
@@ -94,41 +140,25 @@ export function RoadPanel({map,onPointPick,onPrivateFocus}:{map:MapGL|null;onPoi
   install();map.on('style.load',install);map.on('idle',ensure);map.on('click',pick);
   return()=>{map.off('style.load',install);map.off('idle',ensure);map.off('click',pick);if(canvas.style.cursor==='crosshair')canvas.style.cursor=cursor;if(map.getLayer(layer))map.removeLayer(layer);if(map.getSource(source))map.removeSource(source);};
  },[map,open,current,edgeID,picking,disabled]);
+ const authenticated=session.getSnapshot().session?.authenticated===true;
  useEffect(()=>{
-  const ref=readPrivateReference('road');
-  if(ref&&!value&&session.getSnapshot().session?.authenticated){
-   setReference(ref);
-   setOpen(true);
-   const abort=new AbortController();
-   controller.current=abort;
-   running.current=true;
-   setBusy(true);
-   const timer=setTimeout(()=>abort.abort(),6000);
-   void request('sections/'+ref,abort.signal).then(raw=>snapshot(raw,true)).then(v=>{
-    if(v.id!==ref)throw Error('Saved road identity mismatch.');
-    setValue(v);fit.current=true;rememberPrivateReference('road',v.id!);setMessage('Saved section restored from reference. Access checked.');
-   }).catch(()=>{
-    rememberPrivateReference('road',null);
-    setMessage('Saved road could not be restored. Check access before reopening.');
-   }).finally(()=>{
-    clearTimeout(timer);
-    running.current=false;
-    setBusy(false);
-   });
-  }
- },[session.getSnapshot().session?.authenticated]);
+  if(!authenticated||restoreAttempted.current)return;
+  restoreAttempted.current=true;
+  const saved=readPrivateReference('road');
+  if(saved)void run('restore',saved);
+ },[authenticated]);
  function add(){try{if(!current)throw Error('Load a road.');const span={edge_id:edgeID,from_ppm:fraction(from),to_ppm:scope==='point'?fraction(from):fraction(to)};const next=scope==='point'?[span]:[...spans,span];selection(current,next,scope,direction);edit(()=>setSpans(next));}catch(e){setMessage((e as Error).message);}}
  return <section className="road-panel" aria-label="Road sections"><h2>Select a road section.</h2><p>Choose a road explicitly, then keep a point, a partial interval, or its whole mapped extent.</p><button aria-expanded={open} disabled={busy||!session.getSnapshot().session?.authenticated} onClick={()=>{if(privateHidden){void reopen();return;}if(open)stop();setOpen(!open);}}>{open?'Close road selector':'Open road selector'}</button>
  {open&&!privateHidden&&<><fieldset disabled={disabled}><legend>Choose a road</legend><button onClick={()=>void run('roads')}>Refresh roads</button>{roads.next_after&&<button onClick={()=>void run('next')}>Next roads page</button>}<label>Road catalogue<select aria-label="Road catalogue" value={road} onChange={e=>edit(()=>{setRoad(e.target.value);setCurrent(null);setSpans([]);})}><option value="">Choose a road</option>{roads.items.map(r=><option key={r.id} value={r.id}>{r.label} · {r.id}</option>)}</select></label><button disabled={!road} onClick={()=>void run('catalog')}>Load road</button></fieldset>
  {current&&<fieldset disabled={disabled}><legend>Choose the extent</legend><button aria-pressed={picking} onClick={()=>{if(!picking)onPointPick?.();setPicking(!picking);setMessage(picking?'Map point picking cancelled.':'Click the blue loaded road feature. Road identity and level remain the ones you selected.');}}>{picking?'Cancel road point pick':'Pick point on loaded road'}</button><label>Road scope<select aria-label="Road scope" value={scope} onChange={e=>edit(()=>{setScope(e.target.value);setSpans([]);})}><option value="interval">Partial interval</option><option value="section">Ordered section</option><option value="point">Point on road</option><option value="whole_road">Whole mapped road</option></select></label><label>Road direction<select aria-label="Road direction" value={direction} onChange={e=>edit(()=>setDirection(e.target.value))}><option value="selected">Selected direction</option><option value="both">Both directions on these physical segments</option></select></label>
  {scope==='whole_road'?<button onClick={()=>{const seen=new Set<string>();const next=current.edges.filter(e=>{if(seen.has(e.segment_id))return false;seen.add(e.segment_id);return true;}).map(e=>({edge_id:e.edge_id,from_ppm:e.forward?0:1000000,to_ppm:e.forward?1000000:0}));edit(()=>setSpans(next));}}>Select whole mapped road</button>:<><label>Directed road edge<select aria-label="Directed road edge" value={edgeID} onChange={e=>edit(()=>{setEdge(e.target.value);const edge=current.edges.find(x=>x.edge_id===e.target.value)!;setFrom(edge.forward?'0':'100');setTo(edge.forward?'100':'0');})}>{current.edges.map(e=><option key={e.edge_id} value={e.edge_id}>{e.forward?'Forward':'Reverse'} · {e.carriageway} · level {e.level} · {e.edge_id}</option>)}</select></label><div className="road-fractions"><label>{scope==='point'?'Point position (%)':'Interval start (%)'}<input aria-label="Road start percent" inputMode="decimal" value={from} maxLength={9} onChange={e=>edit(()=>setFrom(e.target.value))}/></label>{scope!=='point'&&<label>Interval end (%)<input aria-label="Road end percent" inputMode="decimal" value={to} maxLength={9} onChange={e=>edit(()=>setTo(e.target.value))}/></label>}</div><small>Positions follow the segment’s canonical geometry. Reverse edges run from higher to lower percentages.</small><button onClick={add}>{scope==='point'?'Select road point':'Add directed interval'}</button></>}
  <ol aria-label="Selected road intervals">{spans.map((s,i)=><li key={i}>{s.edge_id} · {percent(s.from_ppm)}% → {percent(s.to_ppm)}% <button aria-label={'Remove road interval '+(i+1)} onClick={()=>edit(()=>setSpans(spans.filter((_,n)=>n!==i)))}>Remove</button></li>)}</ol><button disabled={!spans.length} onClick={()=>void run('preview')}>Preview road selection</button></fieldset>}
- <button disabled={disabled||!value||!!value.id} onClick={()=>void run('save')}>Save road section</button><label>Saved section reference<input aria-label="Saved section reference" value={reference} maxLength={36} disabled={disabled} onChange={e=>edit(()=>{setReference(e.target.value);rememberPrivateReference('road',null);})}/></label><button disabled={disabled||!reference} onClick={()=>{clear();void run('load');}}>Load saved section</button>
+ <button disabled={disabled||!value||!!value.id} onClick={()=>void run('save')}>Save road section</button><label>Saved section reference<input aria-label="Saved section reference" value={reference} maxLength={36} disabled={disabled} onChange={e=>edit(()=>setReference(e.target.value))}/></label><button disabled={disabled||!reference} onClick={()=>void run('load')}>Load saved section</button>
  {busy&&<button onClick={stop}>Cancel road request</button>}{uncertain&&<button disabled={busy} onClick={()=>void run('retry')}>Retry same road save</button>}
  {value&&<div aria-label="Road selection result"><strong>{value.binding.state==='matched'?'Explicit selection':'Review required'}</strong>{value.id&&<p>Private section {value.id} · revision {value.revision}</p>}<p>{value.binding.selection.scope.replace('_',' ')} · {value.binding.selection.direction==='both'?'both directions':'selected direction'}</p><p>The highlighted extent belongs only to this road’s physical segments and level.</p><details><summary>Selection identity and exact scope</summary><p>Graph {value.binding.graph_release} · profile {value.binding.profile_release}</p><pre aria-label="Road binding JSON">{value.document_json}</pre></details></div>}
  <Inspector target={value?.id&&value.binding.state==='matched'?`road-sections/${value.id}/${value.revision}`:null} locked={busy||uncertain} label="Selected road metadata" heading="Metadata on this road selection"/>
  {metadataControls}
- <button disabled={uncertain} onClick={()=>edit(()=>{rememberPrivateReference('road',null);setCurrent(null);setSpans([]);setReference('');setRoads({items:[]});setRoad('');})}>Clear road selection</button></>}
+ <button disabled={uncertain} onClick={()=>edit(()=>{setCurrent(null);setSpans([]);setReference('');setRoads({items:[]});setRoad('');})}>Clear road selection</button></>}
  {uncertain&&<button disabled={busy} onClick={()=>{clearPrivate();pending.current=null;setUncertain(false);setMessage('Uncertain road save discarded. Its server outcome remains unknown. Check access before starting a new selection.');}}>Discard uncertain road save</button>}
  <p role="status" aria-label="Road selection status">{message}</p></section>;
 }

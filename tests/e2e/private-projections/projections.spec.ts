@@ -1,4 +1,4 @@
-import {test as base,expect,type Page} from '@playwright/test';
+import {test as base,expect,type Page,type Route} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {PNG} from 'pngjs';
@@ -29,7 +29,7 @@ function postalPoint(codes=['012345','234567'],complete=true){
  return {state:complete?(codes.length>1?'AMBIGUOUS_MATCH':codes.length===1?'MATCH':'COMPLETE_EMPTY'):'INCOMPLETE_DATASET',supported_coverage:true,dataset_complete:complete,ambiguous:codes.length>1,release:postalRelease,matches:codes.map(postal_code=>({country_iso:'IN',postal_code,on_boundary:true}))};
 }
 const replay=JSON.parse(await readFile(new URL('../../fixtures/workflows/replay.json',import.meta.url),'utf8')).responses;
-async function fixture(page:Page,projection='inspection',realMap=true){
+async function fixture(page:Page,projection='inspection',realMap=true,restorePrivateView=false){
  const state={actor:id,authenticated:true,available:true,denied:false,withdrawn:false,malformed:false,paged:false,empty:false,cacheable:false,overlayRevision:1,overlayCalls:0,lookupPoints:[] as number[][],postalPoints:[] as number[][],discoveryCalls:[] as {q:string;cursor:string}[],saveFailure:false,mutations:[] as {actor:string;key:string;body:string}[]};
  await page.route('**/api/v1/**',async route=>{
   const path=new URL(route.request().url()).pathname;
@@ -68,7 +68,7 @@ async function fixture(page:Page,projection='inspection',realMap=true){
   if(path.endsWith('/metadata/areas/'+id)){await route.fulfill(state.denied?{status:404,json:{code:'RESOURCE_UNAVAILABLE'}}:{json:state.malformed?{}:{items:[]}});return;}
   await route.fulfill({status:404,json:{code:'RESOURCE_UNAVAILABLE'}});
  });
- await page.goto(url+'?projection='+projection+(realMap?'&map=1':''));await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();if(realMap)await expect(page.getByRole('status',{name:'Projection map status'})).toHaveText('Map ready.',{timeout:20000});return state;
+ await page.goto(url+(restorePrivateView?'#':'?')+'projection='+projection+(realMap?'&map=1':''));await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();if(realMap)await expect(page.getByRole('status',{name:'Projection map status'})).toHaveText('Map ready.',{timeout:20000});return state;
 }
 async function inspect(page:Page){await page.getByRole('button',{name:'Inspect matching metadata',exact:true}).click();await expect(page.getByRole('article',{name:'Inspected metadata '+id,exact:true})).toContainText(canary);}
 async function route(page:Page){await page.getByLabel('Saved route reference',{exact:true}).fill(id);await page.getByRole('button',{name:'Load saved route',exact:true}).click();await expect(page.getByLabel('Saved route identity',{exact:true})).toContainText(canary);}
@@ -176,6 +176,60 @@ test('saved road revocation closes private selection and cancels its late reload
  state.denied=false;await page.getByLabel('Saved section reference',{exact:true}).fill(id);let release!:()=>void,captured!:()=>void;const held=new Promise<void>(r=>release=r),got=new Promise<void>(r=>captured=r);
  await page.route('**/api/v1/roads/sections/'+id,async request=>{captured();await held;try{await request.fulfill({json:savedRoad});}catch{/* superseded by actor change */}});
  await page.getByRole('button',{name:'Load saved section',exact:true}).click();await got;state.actor=other;await page.getByRole('button',{name:'Check fixture access'}).click();release();await page.unrouteAll({behavior:'wait'});await expect(page.getByLabel('Road selection result',{exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:'Open road selector',exact:true})).toBeVisible();
+});
+
+test('saved road reload rechecks access and a cancelled restore cannot update the workspace',async({page})=>{
+ const state=await fixture(page,'road',true,true);
+ const result=page.getByLabel('Road selection result',{exact:true});
+ const reference=page.getByLabel('Saved section reference',{exact:true});
+ const status=page.getByRole('status',{name:'Road selection status',exact:true});
+ const section='**/api/v1/roads/sections/'+id;
+ await page.getByRole('button',{name:'Open road selector',exact:true}).click();
+ await reference.fill(id);
+ await page.getByRole('button',{name:'Load saved section',exact:true}).click();
+ await expect(result).toContainText('Private section '+id);
+ await page.reload();
+ await expect(result).toContainText('Private section '+id);
+ await expect.poll(()=>sourceFeatures(page,'road-section-selection')).toBe(1);
+ await page.getByRole('button',{name:'Switch fixture map style'}).click();
+ await expect.poll(()=>sourceFeatures(page,'road-section-selection')).toBe(1);
+
+ let release!:()=>void,captured!:()=>void,finished!:()=>void;
+ const held=new Promise<void>(r=>release=r),got=new Promise<void>(r=>captured=r),done=new Promise<void>(r=>finished=r);
+ const hold=async(route:Route)=>{
+  captured();
+  await held;
+  try{await route.fulfill({json:savedRoad});}catch{/* The browser aborted the old request. */}
+  finally{finished();}
+ };
+ await page.route(section,hold);
+ try{
+  await page.reload();
+  await got;
+  const pendingReference=await reference.inputValue();
+  await expect(result).toHaveCount(0);
+  const cancelled=page.waitForEvent('requestfailed',r=>new URL(r.url()).pathname.endsWith('/roads/sections/'+id));
+  await page.getByRole('button',{name:'Cancel road request',exact:true}).click();
+  await cancelled;
+  release();
+  await done;
+  // Let the aborted read settle before checking the workspace.
+  await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  await expect(status).toHaveText('Road request cancelled. Draft retained.');
+  expect(pendingReference).toBe('');
+  await expect(result).toHaveCount(0);
+  await expect.poll(()=>sourceFeatures(page,'road-section-selection')).toBe(0);
+ }finally{
+  release();
+  await page.unroute(section,hold);
+ }
+
+ state.denied=true;
+ await page.reload();
+ await expect(status).toContainText('cleared after access changed');
+ await expect(reference).toHaveCount(0);
+ await expect(result).toHaveCount(0);
+ await expect.poll(()=>sourceFeatures(page,'road-section-selection')).toBe(0);
 });
 
 async function reverseAt(page:Page,lon='77.603',lat='12.977'){

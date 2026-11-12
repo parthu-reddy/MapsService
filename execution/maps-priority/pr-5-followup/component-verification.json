@@ -1,0 +1,68 @@
+{
+  "model_tests": {
+    "command": "node --test tests/map/workflows.test.mjs tests/map/session-controller.test.mjs",
+    "passed": 23,
+    "log_sha256": "61970958280294c530ce1480fc3daabbe377d814e8c1f19f7c93f594f0bd53be"
+  },
+  "typed_build": {
+    "commands": [
+      "npm --prefix tests/e2e run typecheck",
+      "npm --prefix apps/web run build"
+    ],
+    "exit_code": 0
+  },
+  "chromium_road_attempts": [
+    {
+      "path": "evidence/P12/private-projections/20261112T030401.481650Z/report.json",
+      "sha256": "3565cb08c89b38dc132f46f95ae5103d658e27a1a72b4831cf37d42e0d81e44d",
+      "status": "failed",
+      "passed_cells": 0,
+      "owned_server_stopped": true,
+      "classification": "Host Chromium launch failed with SIGABRT/EPERM before the fixture ran."
+    },
+    {
+      "path": "evidence/P12/private-projections/20261112T030534.864203Z/report.json",
+      "sha256": "ba7051e2d33644053cff96e0be33d74f8aca8763debb5a93851efe9fe8f73f11",
+      "status": "failed",
+      "passed_cells": 0,
+      "owned_server_stopped": true,
+      "classification": "The initial remote browser server could not reach the host loopback fixture."
+    },
+    {
+      "path": "evidence/P12/private-projections/20261112T030703.874862Z/report.json",
+      "sha256": "45313aa87390afd79b4f7d730ed55292c62d0807b8e00c0b45077ee310e9a9d8",
+      "status": "failed",
+      "passed_cells": 0,
+      "owned_server_stopped": true,
+      "classification": "Reproduced: canceled restoration overwrote the current status."
+    },
+    {
+      "path": "evidence/P12/private-projections/20261112T030843.273011Z/report.json",
+      "sha256": "0a4a9feeb120108bca9be5d06f8e34965fad529d7cd4c986a9f58d8c100833f3",
+      "status": "passed",
+      "passed_cells": 6,
+      "owned_server_stopped": true,
+      "classification": "Six passing cases before removing the duplicate storage clear."
+    },
+    {
+      "path": "evidence/P12/private-projections/20261112T032603.082581Z/report.json",
+      "sha256": "27ee1b70f2c1bad43b8137341d97b6b61ddff00a9f1f89628ff3889865cd5915",
+      "status": "passed",
+      "passed_cells": 6,
+      "owned_server_stopped": true,
+      "classification": "All six affected cases passed on the final road code."
+    }
+  ],
+  "firefox_attempt": {
+    "path": "evidence/P12/private-projections/20261112T031046.699052Z/report.json",
+    "sha256": "ba3cc5995cb60e760fa6f28e7d7a523740f04dd15ec334b687286266a013d509",
+    "status": "failed",
+    "passed_cells": 0,
+    "owned_server_stopped": true,
+    "classification": "The pinned Linux browser reported WebGL2 unavailable before the mapped journey."
+  },
+  "virtual_display_attempts": {
+    "firefox": "server startup unavailable",
+    "webkit": "server startup unavailable"
+  }
+}

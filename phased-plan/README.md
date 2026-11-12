@@ -1,17 +1,3 @@
-## Acceptance delivery progress — 12 November 2026
-
-Delivered 19 original acceptance procedures on branch `feature/maps-group-a-b-acceptance`.
-Total scoped passes advanced to **430/507** (91/168 delivery procedures, 77 remaining).
-All 17 candidate batch targets in PR #5 and Issue #6 have passed verification and audit:
-- P06-T018, P12-T002, P12-T003, P12-T004, P12-T029 (Rendered Maps Workflows)
-- P09-T029, P14-T019, P15-T008, XC-T022 (Quota & Telemetry)
-- P14-T004, P14-T017, P14-T018, P14-T021, P14-T023 (Builder, Load & Capacity)
-- P15-T012, P15-T020, P15-T031 (Transport & Recovery)
-- P15-T002, P15-T025 (Supply Chain Dossier & Accessibility)
-
-The 61 remaining Java-dependent integration procedures (`java_combined`) remain formally
-pending owner delivery and contracts under `docs/integration/JAVA-CHANGE-REQUIREMENTS.md`.
-
 ## Saved-route edit and creation recovery verified — 3 November 2026
 
 Completed independent Maps route denial recovery.401/403/404mutations now hide

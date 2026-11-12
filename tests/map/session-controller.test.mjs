@@ -54,7 +54,7 @@ test('a status poll cannot overwrite the result of a sign-out it raced',async()=
  answer(unconfirmedStatus());await poll;assert.match(late.getSnapshot().message,/^Signed out\./);
 });
 test('one brief refusal of the current check hides nothing; a persistent one fails closed',async()=>{
- for(const status of [503,429]){
+ for(const status of [502,503,504,429]){
   const reasons=[],c=live(reasons);server({session:[json(status,{}),json(200,signedIn())]});await c.refresh();
   assert.deepEqual(reasons,[]);assert.equal(c.getSnapshot().session.authenticated,true);
   const closed=[],d=live(closed);server({session:[json(status,{}),json(status,{})]});await d.refresh();

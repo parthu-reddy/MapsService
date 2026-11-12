@@ -343,6 +343,14 @@ checks in the owning runners. The branch review records each unmet assertion
 and preserves the original PR bytes by commit.
 [PR #5 procedure review](../../execution/maps-priority/pr-5-review/DECISIONS.md).
 
+**12 November recurrence.** A follow-up recorder wrote the 30,000-attempt
+smoke result after four localhost reads. Other recorders wrote literal restore
+results or attached mocked browser reports to deployed procedures. Audit the
+exact runner, commands, assertions and raw output before accepting a receipt.
+An artifact can retain component value while the original procedure stays open.
+[Follow-up audit](../../execution/maps-priority/pr-5-followup/DECISIONS.md).
+
+
 
 **Map click oracle, 3 November2026:** a real pointer click differed from the
 camera centre because browser layout/coordinate rounding moved the dispatched

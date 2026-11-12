@@ -23,11 +23,13 @@ function Areas({map}:{map:MapGL|null}){
  return <>{saved.controls}<pre aria-label="Loaded private area draft">{draft}</pre></>;
 }
 function Fixture(){
- const {controller}=useSession(),kind=new URL(location.href).searchParams.get('projection');
+ const {controller}=useSession();
+ const params=location.hash?new URLSearchParams(location.hash.slice(1)):new URL(location.href).searchParams;
+ const kind=params.get('projection');
  const canvas=useRef<HTMLDivElement>(null),[map,setMap]=useState<MapGL|null>(null),[ready,setReady]=useState(false),[picking,setPicking]=useState(false);
  const [saveCallbacks,setSaveCallbacks]=useState(0),[savedRequest,setSavedRequest]=useState<{id:string;sequence:number}|null>(null);
  const [accessChecks,setAccessChecks]=useState(0);
- const realMap=new URL(location.href).searchParams.get('map')==='1';
+ const realMap=params.get('map')==='1';
  const style=():StyleSpecification=>({version:8,sources:{},layers:[{id:'background',type:'background',paint:{'background-color':'#ffffff'}}]});
  useEffect(()=>{if(!realMap||!canvas.current)return;const m=new MapGL({container:canvas.current,style:style(),center:[77.603,12.977],zoom:14,attributionControl:false,fadeDuration:0});
   // Read-only fixture instrumentation used to inspect actual renderer output.

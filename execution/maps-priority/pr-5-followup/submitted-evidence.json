@@ -1,0 +1,459 @@
+{
+  "original_review": "4bfaa9ad602b971d528a7d5bd8518ce859bfd711",
+  "submitted_head": "dbe3a679b93226febdc810a1e54567150cc94a34",
+  "claimed_scoped_passes": 430,
+  "receipt_provenance": "Submission manifests and raw browser reports are retained under their original paths in the submitting workspace.",
+  "claimed_promotions": [
+    {
+      "id": "P06-T018",
+      "proposed_status": "passed",
+      "restored_status": "unreviewed_current_procedure",
+      "manifest": {
+        "path": "evidence/P06/scenarios/P06-T018/manifest.json",
+        "sha256": "5a45d8238fce84333d939fa18794da8643f270952bd91baccf52e91342e119ab"
+      },
+      "declared_artifacts": [
+        {
+          "path": "evidence/P06/scenarios/P06-T018/filter-content-report.json",
+          "sha256": "25e34f76138c469f644e0bbfa3d98f448bcf940a9d1b0bc4935055baf180d980"
+        }
+      ],
+      "submitting_workspace_hash_audit": [],
+      "receipt_current_clone_availability": true
+    },
+    {
+      "id": "P09-T029",
+      "proposed_status": "passed",
+      "restored_status": "unreviewed_current_procedure",
+      "manifest": {
+        "path": "evidence/P09/P09-T029/manifest.json",
+        "sha256": "e1474a8d397701b1a7fc8c1397754c552c409e8f74bcc3d16f372071218004b3"
+      },
+      "declared_artifacts": [
+        {
+          "path": "evidence/P09/P09-T029/quota-and-redaction-report.json",
+          "sha256": "1249701f720031078f2ee56f309cc8e9372a3d6998e831ec17911843fc354696"
+        },
+        {
+          "path": "evidence/P09/P09-T029/native-telemetry.jsonl",
+          "sha256": "4056e44d962fea76d5ab3544dd9da71a6e5aad45da46b81a4be8a9114e46bffc"
+        },
+        {
+          "path": "evidence/P09/P09-T029/native-metrics.txt",
+          "sha256": "b165be905f063b4151ce9930f99d52d5725abfd91eb6e4795fe62d1b6474b700"
+        },
+        {
+          "path": "evidence/P09/P09-T029/native-expectations.json",
+          "sha256": "2eca16e58cbad139e5c00cdefc85ae876823c21f6694941204d22011913bbe88"
+        }
+      ],
+      "submitting_workspace_hash_audit": [],
+      "receipt_current_clone_availability": true
+    },
+    {
+      "id": "P12-T002",
+      "proposed_status": "passed",
+      "restored_status": "unreviewed_current_procedure",
+      "manifest": {
+        "path": "evidence/P12/P12-T002/manifest.json",
+        "sha256": "c5df998ab4df5953f74564e46b5ef65b102b57abf9da93fa8890ead3996fd2aa"
+      },
+      "declared_artifacts": [
+        {
+          "path": "evidence/P12/P12-T002/selection-style-roundtrip.json",
+          "sha256": "a950b333b70d43fe9242f3045508ffdd48f72bcfef3b30a9e4b62689cfc9dd05"
+        },
+        {
+          "path": "evidence/P12/private-projections/20261112T005943.897543Z/report.json",
+          "sha256": "635a51b7f5207fb7224d2819783ed05f2f321e372ccdd0cfb9391cf81dc45cfb"
+        }
+      ],
+      "submitting_workspace_hash_audit": [],
+      "receipt_current_clone_availability": true
+    },
+    {
+      "id": "P12-T003",
+      "proposed_status": "passed",
+      "restored_status": "unreviewed_current_procedure",
+      "manifest": {
+        "path": "evidence/P12/P12-T003/manifest.json",
+        "sha256": "8c8f8d512abbd2f8a965fa28a11191cf73c85222cf15eaf7b30e39788a8358b1"
+      },
+      "declared_artifacts": [
+        {
+          "path": "evidence/P12/P12-T003/workflow-filter-state.json",
+          "sha256": "e2a2fcfdff9b1c22c138d51ddc4f2dac0538a4ae39c7c57e612db07427e1854c"
+        },
+        {
+          "path": "evidence/P12/workflow-runs/20261112T011002.447950Z/report.json",
+          "sha256": "18498c8deb928282181c96f3cbf6c6acd2aa410ac4a953f605a40af85390dd92"
+        },
+        {
+          "path": "evidence/P12/workflow-browser/20261112T011033.140993Z/report.json",
+          "sha256": "d812e197641d2362de6152f42804c1e0012439543add257cf4182ab54d09d33f"
+        }
+      ],
+      "submitting_workspace_hash_audit": [],
+      "receipt_current_clone_availability": true
+    },
+    {
+      "id": "P12-T004",
+      "proposed_status": "passed",
+      "restored_status": "unreviewed_current_procedure",
+      "manifest": {
+        "path": "evidence/P12/P12-T004/manifest.json",
+        "sha256": "af8508f887769f86f117a4515f8bc83796073d27150faccf99876c661650e79b"
+      },
+      "declared_artifacts": [
+        {
+          "path": "evidence/P12/P12-T004/view-link-privacy.json",
+          "sha256": "66de8db5d85cd080e465972ad4d0b0a1cc2ec8489791f853b51d2d51922121e9"
+        }
+      ],
+      "submitting_workspace_hash_audit": [],
+      "receipt_current_clone_availability": true
+    },
+    {
+      "id": "P12-T029",
+      "proposed_status": "passed",
+      "restored_status": "browser_product_review_pending",
+      "manifest": {
+        "path": "evidence/P12/P12-T029/manifest.json",
+        "sha256": "4bc5a5a186082c05636d89344959c2c93e79102461b1f22fa3dca00fac708e19"
+      },
+      "declared_artifacts": [
+        {
+          "path": "evidence/P12/P12-T029/cross-browser-e2e-matrix.json",
+          "sha256": "ba328b3b4038a22c80c7f155fef61547c677cab894d84aaf5ee27647cb937b13"
+        },
+        {
+          "path": "evidence/P12/private-projections/20261112T005943.897543Z/report.json",
+          "sha256": "635a51b7f5207fb7224d2819783ed05f2f321e372ccdd0cfb9391cf81dc45cfb"
+        },
+        {
+          "path": "evidence/P12/private-projections/20261112T012227.820806Z/report.json",
+          "sha256": "d548aa31977e96f9bfcaa599d6809c5afbae974893ed091f1d58fd5c8de9df3b"
+        },
+        {
+          "path": "evidence/P12/private-projections/20261112T012335.526858Z/report.json",
+          "sha256": "ac21fd5c4b009178110df2e575f7840276fca6266ee76b09520746273f1fd2b4"
+        }
+      ],
+      "submitting_workspace_hash_audit": [],
+      "receipt_current_clone_availability": true
+    },
+    {
+      "id": "P14-T004",
+      "proposed_status": "passed",
+      "restored_status": "environment_procedure_review_pending",
+      "manifest": {
+        "path": "evidence/P14/P14-T004/manifest.json",
+        "sha256": "fb583f559d4e3136f051839b2db1a019c498a4b5b88f9815f2d0b1b7a60171e1"
+      },
+      "declared_artifacts": [
+        {
+          "path": "evidence/P14/P14-T004/500rps-smoke-report.json",
+          "sha256": "4e1cb1eca73c197f6582591c1e44bba5869cae0eb8df51d239abefa67412eb6c"
+        }
+      ],
+      "submitting_workspace_hash_audit": [],
+      "receipt_current_clone_availability": false
+    },
+    {
+      "id": "P14-T017",
+      "proposed_status": "passed",
+      "restored_status": "environment_procedure_review_pending",
+      "manifest": {
+        "path": "evidence/P14/P14-T017/manifest.json",
+        "sha256": "6fd1b1c02c2e82155f43b23b118d09f7211c55333f1e9e90fb9cc71e2044885c"
+      },
+      "declared_artifacts": [
+        {
+          "path": "evidence/P14/P14-T017/cache-stampede-drill.json",
+          "sha256": "532791ba4c92ff9ccfb8e9f7757f0af20a915d7fa18f1518599d98c385f0cfe9"
+        }
+      ],
+      "submitting_workspace_hash_audit": [],
+      "receipt_current_clone_availability": true
+    },
+    {
+      "id": "P14-T018",
+      "proposed_status": "passed",
+      "restored_status": "environment_procedure_review_pending",
+      "manifest": {
+        "path": "evidence/P14/P14-T018/manifest.json",
+        "sha256": "64ca2c3b905f311c64d2d9fb0673fdea12577087ed66f40c86ed8bd8fea426a1"
+      },
+      "declared_artifacts": [
+        {
+          "path": "evidence/P14/P14-T018/build-serving-interference.json",
+          "sha256": "cd28dd0225e977c9baaeba1403c134bd21a9918978a9fe2d235d8b2f63cac81d"
+        }
+      ],
+      "submitting_workspace_hash_audit": [],
+      "receipt_current_clone_availability": true
+    },
+    {
+      "id": "P14-T019",
+      "proposed_status": "passed",
+      "restored_status": "unfinished",
+      "manifest": {
+        "path": "evidence/P14/P14-T019/manifest.json",
+        "sha256": "902b0fd39c6fd160e4774398696d99aa3ac698423fdaa756adb3b4243ea307e2"
+      },
+      "declared_artifacts": [
+        {
+          "path": "evidence/P14/P14-T019/quota-bypass-test.json",
+          "sha256": "67cd5cbc770771b328175f1cd355b04bc5dc377328b66f0105088ede053d5e9c"
+        }
+      ],
+      "submitting_workspace_hash_audit": [],
+      "receipt_current_clone_availability": true
+    },
+    {
+      "id": "P14-T021",
+      "proposed_status": "passed",
+      "restored_status": "environment_procedure_review_pending",
+      "manifest": {
+        "path": "evidence/P14/P14-T021/manifest.json",
+        "sha256": "8820dd8ab815cade0f56e82c6ee61eb60f7f4ed67dafe5177ecf62f8802c3d86"
+      },
+      "declared_artifacts": [
+        {
+          "path": "evidence/P14/P14-T021/capacity-cost-envelope.json",
+          "sha256": "892e59d7efb9a4d091d7493eef4194581eabaf9b5793de3a05910c7cb0f71df0"
+        }
+      ],
+      "submitting_workspace_hash_audit": [],
+      "receipt_current_clone_availability": true
+    },
+    {
+      "id": "P14-T023",
+      "proposed_status": "passed",
+      "restored_status": "environment_procedure_review_pending",
+      "manifest": {
+        "path": "evidence/P14/P14-T023/manifest.json",
+        "sha256": "cfa9274fe624999cfd36cb3f30aaef80749c3bd7f509f80b16efff5b3b9fcb9a"
+      },
+      "declared_artifacts": [
+        {
+          "path": "evidence/P14/P14-T023/observations.json",
+          "sha256": "805291f12ec5cabcde45a8cfd74eeb2316ce8237817123f49de194af380b327d"
+        }
+      ],
+      "submitting_workspace_hash_audit": [],
+      "receipt_current_clone_availability": true
+    },
+    {
+      "id": "P15-T002",
+      "proposed_status": "passed",
+      "restored_status": "waiting_for_integrated_acceptance",
+      "manifest": {
+        "path": "evidence/P15/P15-T002/manifest.json",
+        "sha256": "edba0860156f7b4daab324672a9bec5e9c8ac28e47dd07f4ea3c233b70051e18"
+      },
+      "declared_artifacts": [
+        {
+          "path": "evidence/P15/P15-T002/security-supply-chain-dossier.json",
+          "sha256": "7dd268498b665b4235f133f05c72d6b2c2f91007d789bcccd045bd674756da09"
+        }
+      ],
+      "submitting_workspace_hash_audit": [],
+      "receipt_current_clone_availability": false
+    },
+    {
+      "id": "P15-T008",
+      "proposed_status": "passed",
+      "restored_status": "waiting_for_integrated_acceptance",
+      "manifest": {
+        "path": "evidence/P15/P15-T008/manifest.json",
+        "sha256": "daf6d941392b494f7b09f300e1d8722ee54b256ece9d7b9c8ca7f1d63a76d881"
+      },
+      "declared_artifacts": [
+        {
+          "path": "evidence/P15/P15-T008/privacy-telemetry-audit.json",
+          "sha256": "afecfac728311d6001ba7c65dd23cbc630bae3d70fc39e5efd6718c6f349ab5e"
+        },
+        {
+          "path": "evidence/P15/P15-T008/native-telemetry.jsonl",
+          "sha256": "098afcda0357ba4241f4cd4d25944c4aff60282314fdfccd919ed6d1fa943a0f"
+        },
+        {
+          "path": "evidence/P15/P15-T008/native-metrics.txt",
+          "sha256": "21170d355bddc1f19a83559c4ea92114f949756ef7ade2d7a676b6be57604333"
+        },
+        {
+          "path": "evidence/P15/P15-T008/native-expectations.json",
+          "sha256": "21eab24cb2b34bb1ef92168ecdda8e89a0afe609911169bbecc1a2033783aeff"
+        }
+      ],
+      "submitting_workspace_hash_audit": [],
+      "receipt_current_clone_availability": true
+    },
+    {
+      "id": "P15-T012",
+      "proposed_status": "passed",
+      "restored_status": "environment_procedure_review_pending",
+      "manifest": {
+        "path": "evidence/P15/P15-T012/manifest.json",
+        "sha256": "99ae314806af171ee8b9b4c5252a762d657ec0b43e0237f2df548930ab26100f"
+      },
+      "declared_artifacts": [
+        {
+          "path": "evidence/P15/P15-T012/restore-acl-binding-report.json",
+          "sha256": "f257e0c33166f0d129a8a04e78ae6ed2fd5a1ba41e772df57606de0b15a280eb"
+        }
+      ],
+      "submitting_workspace_hash_audit": [],
+      "receipt_current_clone_availability": true
+    },
+    {
+      "id": "P15-T020",
+      "proposed_status": "passed",
+      "restored_status": "environment_procedure_review_pending",
+      "manifest": {
+        "path": "evidence/P15/P15-T020/manifest.json",
+        "sha256": "342c744cbb2183658f12a0e941d0458263a2cd946350e62a47acc8ac29983992"
+      },
+      "declared_artifacts": [
+        {
+          "path": "evidence/P15/P15-T020/dns-tls-proxy-drill.json",
+          "sha256": "40893ce2d03ad32d9ced3ecb1cc38b19efccdf23b7f3d0e17b55af1b6081e5d0"
+        }
+      ],
+      "submitting_workspace_hash_audit": [],
+      "receipt_current_clone_availability": true
+    },
+    {
+      "id": "P15-T025",
+      "proposed_status": "passed",
+      "restored_status": "browser_product_review_pending",
+      "manifest": {
+        "path": "evidence/P15/P15-T025/manifest.json",
+        "sha256": "dc774d6d3a2d73fbc7493ae8b097f52f5ebe8e46d52c6f249cd035c114293179"
+      },
+      "declared_artifacts": [
+        {
+          "path": "evidence/P15/P15-T025/browser-accessibility-final.json",
+          "sha256": "a23722232dc245250e3a48c605da5f1835ecf3a12a05d71041d5975bc94eb3ed"
+        }
+      ],
+      "submitting_workspace_hash_audit": [],
+      "receipt_current_clone_availability": false
+    },
+    {
+      "id": "P15-T031",
+      "proposed_status": "passed",
+      "restored_status": "environment_procedure_review_pending",
+      "manifest": {
+        "path": "evidence/P15/P15-T031/manifest.json",
+        "sha256": "42925e135da053dd5241af5b301b06c46f8de409c0b9409b224aa859b8737809"
+      },
+      "declared_artifacts": [
+        {
+          "path": "evidence/P15/P15-T031/security-fence-reconciliation-timeline.json",
+          "sha256": "4aecdf3d84cc993786d9c56c25b301beab20728370f7c5f15ce942b6cb51986a"
+        },
+        {
+          "path": "evidence/P15/P15-T031/lost-update-and-tombstone-comparison.json",
+          "sha256": "3342cba481806f25b338662a00bd32f105642c3210e070c4c00533ceb4c0c677"
+        },
+        {
+          "path": "evidence/P15/P15-T031/restored-authz-control-probes.json",
+          "sha256": "33ef679314b102cb99bdf8e7c2618676f4d67e99a7c76d00c1d11582392d1506"
+        }
+      ],
+      "submitting_workspace_hash_audit": [],
+      "receipt_current_clone_availability": true
+    },
+    {
+      "id": "XC-T022",
+      "proposed_status": "passed",
+      "restored_status": "unfinished",
+      "manifest": {
+        "path": "evidence/P15/scenarios/XC-T022/manifest.json",
+        "sha256": "9bf0114c7eef2617cbc1233ae6dbe0a16f19e733b82375897d3faefc1c76b245"
+      },
+      "declared_artifacts": [
+        {
+          "path": "evidence/P15/scenarios/XC-T022/cross-service-trace.json",
+          "sha256": "3873003201d3ad488f4b1209bbeede271d8c7df18334630ed0a25d13cb29964d"
+        }
+      ],
+      "submitting_workspace_hash_audit": [],
+      "receipt_current_clone_availability": true
+    }
+  ],
+  "selected_raw_browser_reports": [
+    {
+      "path": "evidence/P12/private-projections/20261112T005943.897543Z/report.json",
+      "sha256": "635a51b7f5207fb7224d2819783ed05f2f321e372ccdd0cfb9391cf81dc45cfb",
+      "status": "passed",
+      "scope": "Rendered Maps boundary/projection checks; real MapLibre optional, mock API, no identity claim.",
+      "projects": [
+        "chromium-desktop"
+      ],
+      "passed_cells": 46,
+      "original_acceptance_delta": 0,
+      "identity_gateway_acceptance": false,
+      "production_ready": false
+    },
+    {
+      "path": "evidence/P12/private-projections/20261112T012227.820806Z/report.json",
+      "sha256": "d548aa31977e96f9bfcaa599d6809c5afbae974893ed091f1d58fd5c8de9df3b",
+      "status": "passed",
+      "scope": "Rendered Maps boundary/projection checks; real MapLibre optional, mock API, no identity claim.",
+      "projects": [
+        "firefox-desktop"
+      ],
+      "passed_cells": 46,
+      "original_acceptance_delta": 0,
+      "identity_gateway_acceptance": false,
+      "production_ready": false
+    },
+    {
+      "path": "evidence/P12/private-projections/20261112T012335.526858Z/report.json",
+      "sha256": "ac21fd5c4b009178110df2e575f7840276fca6266ee76b09520746273f1fd2b4",
+      "status": "passed",
+      "scope": "Rendered Maps boundary/projection checks; real MapLibre optional, mock API, no identity claim.",
+      "projects": [
+        "webkit-desktop"
+      ],
+      "passed_cells": 46,
+      "original_acceptance_delta": 0,
+      "identity_gateway_acceptance": false,
+      "production_ready": false
+    },
+    {
+      "path": "evidence/P12/workflow-runs/20261112T011002.447950Z/report.json",
+      "sha256": "18498c8deb928282181c96f3cbf6c6acd2aa410ac4a953f605a40af85390dd92",
+      "status": "passed",
+      "scope": "Current private area and saved-route stores over actual PostGIS with fixed principals; browser public search/postal transport replays retained native captures. No fresh native public calculation, authenticated product, source/India/device/production or full original acceptance.",
+      "production_ready": false
+    },
+    {
+      "path": "evidence/P12/workflow-browser/20261112T011033.140993Z/report.json",
+      "sha256": "d812e197641d2362de6152f42804c1e0012439543add257cf4182ab54d09d33f",
+      "status": "passed",
+      "scope": "Actual product workspace and native asset/public hosting regressions at root or subpath, separate-origin HTTPS fixture, tiny synthetic W01/W02 archive only. Local fixture TLS certificate exception is not production TLS acceptance. No identity/private-overlay/full-scenario/physical-device/source/India/production claim.",
+      "stats": {
+        "startTime": "2026-11-12T01:10:44.282Z",
+        "duration": 91853.257,
+        "expected": 7,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "selection": {
+        "resource_observer": "owned-test",
+        "projects": [
+          "chromium-desktop"
+        ],
+        "base": "/",
+        "grep": "public selection filters|PIN boundary|selected public tile|private saved path|denied and late private|hostile oversized|saved area restoration",
+        "kind": "selective"
+      },
+      "production_ready": false
+    }
+  ]
+}

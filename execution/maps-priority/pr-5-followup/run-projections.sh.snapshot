@@ -1,0 +1,21 @@
+#!/bin/bash
+set -euo pipefail
+engine="$1"
+shift
+fixture=maps-pr5-followup-"$engine"-$$
+docker run --detach --pull never --name "$fixture" --label maps.review=pr5-followup \
+  --publish '127.0.0.1::3000' --read-only --cap-drop ALL --security-opt no-new-privileges \
+  --tmpfs /tmp:rw,exec,nosuid,size=512m --tmpfs /reviewhome:rw,nosuid,size=128m \
+  --shm-size 768m --memory 2g --pids-limit 448 \
+  -e HOME=/reviewhome \
+  -v "$PWD/tests/e2e/node_modules:/pw/node_modules:ro" \
+  --entrypoint node mcr.microsoft.com/playwright@sha256:f609973e8fd93f38a5ddfd706a65805294247dae8d81b2541c0afe2787746197 /pw/node_modules/playwright/cli.js run-server --host 0.0.0.0 --port 3000 --path /maps-review --max-clients 1 >/dev/null
+trap 'docker rm -f "$fixture" >/dev/null' EXIT
+for attempt in {1..40}; do
+  if docker logs "$fixture" 2>&1 | rg -q 'Listening on'; then break; fi
+  if [[ "$attempt" = 40 ]]; then docker logs "$fixture"; exit 1; fi
+  sleep .25
+done
+port="$(docker port "$fixture" 3000/tcp)"
+PW_TEST_CONNECT_WS_ENDPOINT="ws://$port/maps-review" PW_TEST_CONNECT_EXPOSE_NETWORK='<loopback>' \
+  python3 scripts/e2e/private_projections.py --project "$engine-desktop" "$@"
