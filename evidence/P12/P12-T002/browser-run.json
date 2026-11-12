@@ -103,7 +103,7 @@
     "apps/web/src/metadata/useMetadata.tsx": "f8112ce412d364103c06746c52c1b52c5468c3468b202111ecaa5972ddb5a3f1",
     "tests/e2e/maps-live/fixtures.ts": "b61121dcc6a0446f6ec99335f8911af5f49410ed640e7ce113ffae94c3a4493f",
     "tests/e2e/maps-live/overlays.spec.ts": "1dd9386a6e87c957e36e461c5d96c35fdd50583fcef439202e0860643d21a6d9",
-    "tests/e2e/maps-live/selection.spec.ts": "1cd8c351d198d49fd0cd37b9662a9feb5831a3669ce0dabcd65ef0c534f61504",
+    "tests/e2e/maps-live/selection.spec.ts": "a6430a64382d64f7800b9554180110d3bb4d9aa31573d775a0a457129bb5b81c",
     "tests/e2e/maps-live/boundaries.spec.ts": "884a7f68de37400e0ebe2462cc793cf30ee1e7788fd47abfc6f270d0bb20b658",
     "tests/e2e/maps-live/workflows.spec.ts": "1f9bbf0934a54b9002658e5bb21ea35c72f49d5979f01afcf96fe25a4d4e2880",
     "tests/e2e/maps-live/lifecycle.spec.ts": "efd04bbd8e2f840095f1ae987f23c084e243ba921824c44a1e8ff8a29702e43d",
@@ -208,11 +208,11 @@
     "analysis-optimise": "sha256:4b7515921be11c539bf8016c0df77ef4042d8cc2873d7019ca65c6fabfafa717"
   },
   "served_web_sha256": {
-    "index.html": "31b5f0f291e34c9f04bf26e5b581a24ba8fa4589ac53f9fdb85a5e475f2d962e",
+    "index.html": "ad03212227b5d57b234b5898763048c41f274a8fe4c5c14e75a750c76206a702",
     "owned-overlay-client/index.html": "2659bf2ed300047b8b9bc2e802acaf0832343a54d79878ed38bbcba8e1257ce1",
     "owned-overlay-client/config.json": "04848a0d4ae05df5ea96f8e22cf89d0060103b5b1f76b640ecc89dbe445e71c5",
     "assets/maplibre-gl-worker.mjs": "1c69066368331aae63967ed24a9affcf962cf55fcc6d8f532a8b040f736dbcfa",
-    "assets/index-D9qGxYma.js": "2b8949b78c405a011300f37eb04803c6e31a4340b7cee28111d067686f74a9be",
+    "assets/index-BLSudJDd.js": "7a6ad23c4c8a4b294b78a7a81f5c576128b898cd7dbde3d391dda73d199d38ce",
     "assets/maplibre-gl-shared.mjs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "assets/index-CmWPTApW.css": "980c334acbef93af4f3d6c65784bb4a3ea807f4ccdb5e26cb289bb49b4f8ac75",
     "owned-overlay-client/assets/maplibre-gl-worker.mjs": "1c69066368331aae63967ed24a9affcf962cf55fcc6d8f532a8b040f736dbcfa",

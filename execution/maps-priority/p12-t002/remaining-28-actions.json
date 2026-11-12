@@ -2343,5 +2343,8 @@
         "remaining": "Actualidentity/gateway/native-browserintegrationandfulloriginalassertionsremainrequired."
       }
     }
-  ]
+  ],
+  "current_ledger": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
+  "current_ledger_sha256": "cd0d2f4b0c886b9f7bfe352899a0c70e69b1c467ef70ad49ea146d8621b385d0",
+  "derived_at_utc": "2026-11-12T23:48:24.033478+00:00"
 }

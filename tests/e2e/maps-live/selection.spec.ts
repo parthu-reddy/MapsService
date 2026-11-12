@@ -2,6 +2,7 @@ import {test,expect,type Page,type BrowserContext} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
+import {PNG} from 'pngjs';
 import {root,origin,phone,authority,uuid,sql,fixtureOwner,signIn,session,logout} from './fixtures';
 import {observeResources,resourceCounts} from '../areas/resources';
 
@@ -9,9 +10,8 @@ const sha=(v:Buffer|string)=>createHash('sha256').update(v).digest('hex');
 async function mapReady(page:Page,theme='Streets'){await expect(page.getByRole('status',{name:'Map status',exact:true})).toHaveText(theme+' map ready.',{timeout:25000});}
 async function enableTerrain(page:Page){
  await expect(page.getByRole('status',{name:'Elevation status',exact:true})).toContainText('Elevation available',{timeout:25000});
- await page.getByRole('checkbox',{name:'Hillshade',exact:true}).check();
  await page.getByRole('checkbox',{name:'Terrain',exact:true}).check();
- await expect(page.getByRole('status',{name:'Elevation display',exact:true})).toHaveText('Terrain and hillshade shown.',{timeout:25000});
+ await expect(page.getByRole('status',{name:'Elevation display',exact:true})).toHaveText('Terrain shown.',{timeout:25000});
 }
 
 const secondPhone='9000'+String((Number(phone.slice(4))+1)%1000000).padStart(6,'0');
@@ -58,26 +58,23 @@ test('original P12-T002 selection persists across style changes and reload', asy
  let stage = 'sign-in', actorA = '', actorB = '', spatialActors = false, routingActors = false;
  let areaId: string | undefined, routeId: string | undefined, sectionId: string | undefined;
  let terrainPNG = 0, terrainCredentials = false;
+ const terrainHeaders:Promise<void>[]=[];
 
  function observe(actor: string, tab: Page) {
   tab.on('pageerror', () => failures.push(actor + ':' + stage + ':page_error'));
   tab.on('request', request => {
-   if (new URL(request.url()).pathname.startsWith('/terrain/')) {
-    const headers = request.headers();
-    if (headers.cookie || headers.authorization || headers['x-csrf-token']) terrainCredentials = true;
-   }
+   if (!new URL(request.url()).pathname.startsWith('/terrain/'))return;
+   terrainHeaders.push(request.allHeaders().then(headers=>{
+    if(headers.cookie||headers.authorization||headers['x-csrf-token'])terrainCredentials=true;
+   }).catch(()=>{failures.push(actor+':'+stage+':terrain_headers_unavailable');}));
   });
   tab.on('response', response => {
    const url = new URL(response.url());
    if (url.origin !== origin) return;
-   if (url.pathname.startsWith('/terrain/') && url.pathname.endsWith('.png') && response.status() === 200) terrainPNG++;
+   if (url.pathname.startsWith('/terrain/') && url.pathname.includes('/dem/') && url.pathname.endsWith('.png') && response.status() === 200) terrainPNG++;
    if (response.status() < 500) return;
    if (url.pathname.startsWith('/terrain/') || url.pathname.startsWith('/api/v1/terrain/')) {
     optionalResponses.push({actor, stage, status: response.status()});
-    return;
-   }
-   if (response.status() === 503 && (url.pathname.startsWith('/api/v1/maps-session/') || url.pathname.includes('/areas/'))) {
-    optionalResponses.push({actor, stage, status: 503});
     return;
    }
    const op = url.pathname.split('/').slice(3, 4).join('') || 'map';
@@ -85,42 +82,55 @@ test('original P12-T002 selection persists across style changes and reload', asy
   });
  }
 
- async function safeSignIn(tab: Page, userPhone = phone) {
-  for (let attempt = 0; attempt < 3; attempt++) {
-   try {
-    for (let i = 0; i < 5; i++) {
-     const checkBtn = tab.getByRole('button', {name: 'Check account access', exact: true});
-     if (await checkBtn.isVisible().catch(() => false)) {
-      await checkBtn.click().catch(() => {});
-      await tab.waitForTimeout(500);
-     }
-     const signInBtn = tab.getByRole('button', {name: 'Sign in', exact: true});
-     if (await signInBtn.isVisible().catch(() => false)) break;
-     await tab.waitForTimeout(1000);
-    }
-    await signIn(tab, userPhone);
-    return;
-   } catch (err) {
-    if (attempt < 2) {
-     await tab.waitForTimeout(1500);
-     const cancelBtn = tab.getByRole('button', {name: 'Cancel', exact: true});
-     if (await cancelBtn.isVisible().catch(() => false)) {
-      await cancelBtn.click().catch(() => {});
-      await tab.waitForTimeout(500);
-     }
-     continue;
-    }
-    throw err;
-   }
-  }
- }
-
- async function getMapResources(tab: Page) {
-  return await tab.evaluate(() => {
-   const snap = (window as unknown as {__mapsResourceSnapshot?: () => Array<{role: string; sources: number; layers: number; listeners: number}>}).__mapsResourceSnapshot?.();
-   return snap && snap.length > 0 ? snap[0] : null;
+ type MapResources={role:string;sources:number;layers:number;listeners:number};
+ async function getMapResources() {
+  const snapshot = await page.evaluate(() => {
+   const read=(window as Window & {__mapsResourceSnapshot?:()=>MapResources[]}).__mapsResourceSnapshot;
+   return read?.();
   });
+  expect(snapshot,'The owned build must expose real map resource measurements').toBeDefined();
+  const workspace=snapshot!.filter(row=>row.role==='workspace');
+  expect(workspace).toHaveLength(1);
+  const current=workspace[0];
+  expect(current.sources).toBeGreaterThan(0);
+  expect(current.layers).toBeGreaterThan(0);
+  expect(current.listeners).toBeGreaterThan(0);
+  return current;
  }
+ const measurements:unknown[]=[];
+ let variantTerrainBefore=0;
+ const overlayColors:Record<string,number[]>={custom_area:[18,90,85],road_metadata:[192,77,22],saved_route:[161,63,130]};
+ async function overlayPixels(tab:Page,color:number[]){
+  const image=PNG.sync.read(await tab.locator('.map-canvas canvas').screenshot({animations:'disabled'}));
+  let count=0;
+  for(let i=0;i<image.data.length;i+=4){
+   if(color.every((channel,index)=>Math.abs(image.data[i+index]-channel)<4))count++;
+  }
+  return count;
+ }
+ async function measure(transition:string){
+  const resources=await getMapResources();
+  const color=overlayColors[stage];
+  if(color)await expect.poll(()=>overlayPixels(page,color),{message:stage+' overlay at '+transition,timeout:12000}).toBeGreaterThan(20);
+  measurements.push({variant:stage,transition,resources,...(color?{overlay_pixels:await overlayPixels(page,color)}:{}),...(transition==='terrain'?{tile_responses:terrainPNG-variantTerrainBefore}:{})});
+ }
+ async function streets(){
+  await page.getByRole('button',{name:'Streets',exact:true}).click();
+  await mapReady(page);
+  variantTerrainBefore=terrainPNG;
+  await measure('streets');
+ }
+ async function dark(){
+  await page.getByRole('button',{name:'Dark',exact:true}).click();
+  await mapReady(page,'Dark');
+  await measure('dark');
+ }
+ async function terrain(){
+  await enableTerrain(page);
+  await expect.poll(()=>terrainPNG).toBeGreaterThan(variantTerrainBefore);
+  await measure('terrain');
+ }
+ function denied(response:{status:()=>number}){expect([403,404]).toContain(response.status());}
 
  const other = await browser.newContext({ignoreHTTPSErrors: false, viewport: {width: 1280, height: 1000}});
  const comparison = await other.newPage();
@@ -132,23 +142,26 @@ test('original P12-T002 selection persists across style changes and reload', asy
   await observeResources(page);
   await page.goto(origin + '/');
   await mapReady(page);
-  await safeSignIn(page);
+  await signIn(page);
   actorA = (await session(context)).subject;
 
   await comparison.goto(origin + '/');
   await mapReady(comparison);
-  await safeSignIn(comparison, secondPhone);
+  await signIn(comparison, secondPhone);
   actorB = (await session(other)).subject;
+  expect(actorA).toMatch(uuid);
+  expect(actorB).toMatch(uuid);
+  expect(actorA).not.toBe(actorB);
 
-  await sql(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${actorA}','editor',true) ON CONFLICT (issuer,subject) DO UPDATE SET role='editor',approved=true,active=true,epoch=spatial.actor_authorities.epoch+1;`);
+  await sql(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${actorA}','editor',true),('${authority}','${actorB}','viewer',true);`);
   spatialActors = true;
   await sql(`BEGIN;
-   INSERT INTO routing.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${actorA}','editor',true);
+   INSERT INTO routing.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${actorA}','editor',true),('${authority}','${actorB}','editor',true);
    INSERT INTO routing.resource_grants(resource_id,issuer,subject,permissions) VALUES('${road}','${authority}','${actorA}',ARRAY['read','edit']);
    COMMIT;`);
   routingActors = true;
 
-  const baselineResources = await getMapResources(page);
+  await getMapResources();
 
   // 1. PIN Selection Journey
   stage = 'pin';
@@ -164,23 +177,20 @@ test('original P12-T002 selection persists across style changes and reload', asy
   await postal.getByLabel('Include corner contacts', {exact: true}).check();
   await mapReady(page);
 
-  // Style: Dark
-  await page.getByRole('button', {name: 'Dark', exact: true}).click();
-  await mapReady(page, 'Dark');
+  await streets();
+  await dark();
   await expect(postal.getByRole('heading', {name: 'PIN 123456', exact: true})).toBeVisible();
   await expect(postal.getByRole('button', {name: 'Select PIN 234567', exact: true})).toBeVisible();
   await expect(postal.getByLabel('Include corner contacts', {exact: true})).toBeChecked();
 
   // Terrain
-  const pinTerrainBefore = terrainPNG;
-  await enableTerrain(page);
-  expect(terrainPNG).toBeGreaterThan(pinTerrainBefore);
-  expect(terrainCredentials).toBe(false);
+  await terrain();
   await expect(postal.getByRole('heading', {name: 'PIN 123456', exact: true})).toBeVisible();
   await expect(postal.getByRole('button', {name: 'Select PIN 234567', exact: true})).toBeVisible();
 
   // Reload
   let restoredPinData: any;
+  const restoredGeometryRead=page.waitForResponse(r=>new URL(r.url()).pathname.endsWith('/postal-codes/123456/geometry')&&r.status()===200);
   const restorePINRead = page.waitForResponse(async r => {
    if (new URL(r.url()).pathname.endsWith('/postal-codes/123456') && r.status() === 200) {
     try { restoredPinData = await r.json(); return true; } catch { return false; }
@@ -190,15 +200,22 @@ test('original P12-T002 selection persists across style changes and reload', asy
   await page.reload();
   await mapReady(page, 'Dark');
   await restorePINRead;
-  expect(restoredPinData.release_id).toBe(pinData.release_id);
+  expect(restoredPinData.postal_code).toBe('123456');
+  expect(restoredPinData.release.release_id).toMatch(uuid);
+  expect(restoredPinData.release.boundary_release_id).toMatch(uuid);
+  expect(restoredPinData.release.release_id).toBe(pinData.release.release_id);
+  expect(restoredPinData.release.boundary_release_id).toBe(pinData.release.boundary_release_id);
+  const geometry=await (await restoredGeometryRead).json();
+  expect(geometry.id).toBe('IN:123456');
+  expect(geometry.properties.boundary_release_id).toBe(pinData.release.boundary_release_id);
   await expect(postal.getByRole('heading', {name: 'PIN 123456', exact: true})).toBeVisible();
   await expect(postal.getByRole('button', {name: 'Select PIN 234567', exact: true})).toBeVisible();
   await expect(postal.getByLabel('Include corner contacts', {exact: true})).toBeChecked();
 
-  // Reset to Streets
+  await measure('reload');
   await page.getByRole('button', {name: 'Streets', exact: true}).click();
   await mapReady(page, 'Streets');
-  steps.push({variant: 'pin', code: '123456', release: pinData.release_id, transitions: 'verified'});
+  steps.push({variant:'pin',code:restoredPinData.postal_code,release:restoredPinData.release.release_id,boundary:restoredPinData.release.boundary_release_id,reload_status:(await restorePINRead).status()});
 
   // 2. POI Selection Journey
   stage = 'poi';
@@ -208,19 +225,17 @@ test('original P12-T002 selection persists across style changes and reload', asy
   await search.getByRole('button', {name: 'Search places', exact: true}).click();
   const searchResp = await searchRead;
   const searchData = await searchResp.json();
-  const targetPoi = searchData.features[0];
-  const poiId = targetPoi.id;
+  const poiId = 'osm:node:101';
+  expect(searchData.features.map((feature:{id:string})=>feature.id)).toContain(poiId);
   await expect(search.getByRole('button', {name: 'Select ' + poiId, exact: true})).toBeVisible();
   await search.getByRole('button', {name: 'Select ' + poiId, exact: true}).click();
   await expect(search.getByLabel('Selected search detail', {exact: true})).toContainText('Meridian Test Cafe');
 
-  // Style: Dark
-  await page.getByRole('button', {name: 'Dark', exact: true}).click();
-  await mapReady(page, 'Dark');
+  await streets();
+  await dark();
   await expect(search.getByLabel('Selected search detail', {exact: true})).toContainText('Meridian Test Cafe');
 
-  // Terrain
-  await enableTerrain(page);
+  await terrain();
   await expect(search.getByLabel('Selected search detail', {exact: true})).toContainText('Meridian Test Cafe');
 
   // Reload
@@ -236,14 +251,15 @@ test('original P12-T002 selection persists across style changes and reload', asy
   await mapReady(page, 'Dark');
   await restorePoiRead;
   expect(restoredPoiData.release.release_id).toBe(searchData.release.release_id);
+  expect(restoredPoiData.release.index_release).toBe(searchData.release.index_release);
   expect(restoredPoiData.features[0].id).toBe(poiId);
   await expect(search.getByLabel('Selected search detail', {exact: true})).toContainText('Meridian Test Cafe');
   await expect(search.getByRole('status', {name: 'Search status', exact: true})).toContainText('Public selection restored from its current source response.');
 
-  // Reset to Streets
+  await measure('reload');
   await page.getByRole('button', {name: 'Streets', exact: true}).click();
   await mapReady(page, 'Streets');
-  steps.push({variant: 'poi', id: poiId, release: searchData.release.release_id, transitions: 'verified'});
+  steps.push({variant:'poi',id:restoredPoiData.features[0].id,release:restoredPoiData.release.release_id,index:restoredPoiData.release.index_release,reload_status:(await restorePoiRead).status()});
 
   // 3. Custom Area Journey
   stage = 'custom_area';
@@ -253,13 +269,11 @@ test('original P12-T002 selection persists across style changes and reload', asy
   await mapReady(page);
   await expect(page.getByRole('status', {name: 'Area overlay status', exact: true})).toHaveText('Saved area shown · revision 1.');
 
-  // Style: Dark
-  await page.getByRole('button', {name: 'Dark', exact: true}).click();
-  await mapReady(page, 'Dark');
+  await streets();
+  await dark();
   await expect(page.getByRole('status', {name: 'Area overlay status', exact: true})).toHaveText('Saved area shown · revision 1.');
 
-  // Terrain
-  await enableTerrain(page);
+  await terrain();
   await expect(page.getByRole('status', {name: 'Area overlay status', exact: true})).toHaveText('Saved area shown · revision 1.');
 
   // Reload
@@ -290,12 +304,14 @@ test('original P12-T002 selection persists across style changes and reload', asy
 
   // Ungranted actor authorization check
   const ungrantedAreaResp = await other.request.get(origin + '/api/v1/areas/' + areaId);
-  expect([401, 403, 404]).toContain(ungrantedAreaResp.status());
+  denied(ungrantedAreaResp);
+  await measure('reload');
+  expect(await overlayPixels(comparison,overlayColors.custom_area)).toBe(0);
 
   // Reset to Streets
   await page.getByRole('button', {name: 'Streets', exact: true}).click();
   await mapReady(page, 'Streets');
-  steps.push({variant: 'custom_area', id: areaId, revision: 1, transitions: 'verified', ungranted_status: ungrantedAreaResp.status()});
+  steps.push({variant:'custom_area',id:restoredArea.id,revision:restoredArea.revision,reload_status:(await restoreAreaRead).status(),ungranted_status:ungrantedAreaResp.status()});
 
   // 4. Road Metadata Journey
   stage = 'road_metadata';
@@ -314,6 +330,14 @@ test('original P12-T002 selection persists across style changes and reload', asy
   await expect(roads.getByRole('status', {name: 'Road selection status', exact: true})).toContainText('Saved private road section');
   sectionId = await roads.getByLabel('Saved section reference', {exact: true}).inputValue();
   expect(sectionId).toMatch(uuid);
+  const initialSection=await context.request.get(origin+'/api/v1/roads/sections/'+sectionId);
+  expect(initialSection.status()).toBe(200);
+  const section=(await initialSection.json()) as {id:string;revision:number;document_json:string};
+  expect(section.id).toBe(sectionId);
+  expect(section.revision).toBe(1);
+  const binding=JSON.parse(section.document_json);
+  expect(binding.graph_release).toMatch(/^sha256:[a-f0-9]{64}$/);
+  expect(binding.selection.spans[0]).toMatchObject({from_ppm:251234,to_ppm:748765});
 
   const metadata = roads.getByRole('region', {name: 'Metadata editor', exact: true});
   await metadata.getByRole('button', {name: 'New metadata record', exact: true}).click();
@@ -321,19 +345,19 @@ test('original P12-T002 selection persists across style changes and reload', asy
   await metadata.getByRole('button', {name: 'Save metadata', exact: true}).click();
   await expect(metadata.getByRole('status', {name: 'Metadata status', exact: true})).toContainText('Saved metadata revision 1');
 
+  const metadataId=await metadata.getByLabel('Metadata record',{exact:true}).inputValue();
+  expect(metadataId).toMatch(uuid);
   const roadInspector = roads.getByRole('region', {name: 'Selected road metadata', exact: true});
   await roadInspector.getByRole('button', {name: 'Inspect matching metadata', exact: true}).click();
   await expect(roadInspector).toContainText('0.98765432109876543210987654321');
   await expect(roadInspector).toContainText('Owned road note');
 
-  // Style: Dark
-  await page.getByRole('button', {name: 'Dark', exact: true}).click();
-  await mapReady(page, 'Dark');
+  await streets();
+  await dark();
   await expect(roads.getByLabel('Saved section reference', {exact: true})).toHaveValue(sectionId);
   await expect(roadInspector).toContainText('Owned road note');
 
-  // Terrain
-  await enableTerrain(page);
+  await terrain();
   await expect(roads.getByLabel('Saved section reference', {exact: true})).toHaveValue(sectionId);
   await expect(roadInspector).toContainText('Owned road note');
 
@@ -347,6 +371,10 @@ test('original P12-T002 selection persists across style changes and reload', asy
   await mapReady(page, 'Streets');
   const restoredSection = await restoreSectionRead;
   expect(restoredSection.status()).toBe(200);
+  const restoredSectionBody=await restoredSection.json();
+  expect(restoredSectionBody.id).toBe(section.id);
+  expect(restoredSectionBody.revision).toBe(section.revision);
+  expect(restoredSectionBody.document_json).toBe(section.document_json);
   await expect(roads.getByRole('status', {name: 'Road selection status', exact: true})).toContainText('Saved section restored from reference.');
   await expect(roads.getByLabel('Saved section reference', {exact: true})).toHaveValue(sectionId);
   await roadInspector.getByRole('button', {name: 'Inspect matching metadata', exact: true}).click();
@@ -355,13 +383,16 @@ test('original P12-T002 selection persists across style changes and reload', asy
 
   // Ungranted actor authorization check
   const ungrantedSectionResp = await other.request.get(origin + '/api/v1/roads/sections/' + sectionId);
-  expect([401, 403, 404]).toContain(ungrantedSectionResp.status());
+  denied(ungrantedSectionResp);
   const ungrantedMetaResp = await other.request.get(origin + '/api/v1/inspection/road-sections/' + sectionId + '/1');
-  expect([401, 403, 404]).toContain(ungrantedMetaResp.status());
+  denied(ungrantedMetaResp);
+  await measure('reload');
+  expect(await overlayPixels(comparison,overlayColors.road_metadata)).toBe(0);
 
   // Close road selector
   await roads.getByRole('button', {name: 'Close road selector', exact: true}).click();
-  steps.push({variant: 'road_metadata', id: sectionId, revision: 1, transitions: 'verified', ungranted_status: ungrantedSectionResp.status()});
+  await expect.poll(()=>overlayPixels(page,overlayColors.road_metadata)).toBe(0);
+  steps.push({variant:'road_metadata',id:restoredSectionBody.id,revision:restoredSectionBody.revision,graph:binding.graph_release,metadata_id:metadataId,reload_status:restoredSection.status(),ungranted_status:ungrantedSectionResp.status(),metadata_denial:ungrantedMetaResp.status(),cleared_pixels:await overlayPixels(page,overlayColors.road_metadata)});
 
   // 5. Saved Route Journey
   stage = 'saved_route';
@@ -408,14 +439,12 @@ test('original P12-T002 selection persists across style changes and reload', asy
   await routeNotes.getByRole('button', {name: 'Inspect matching metadata', exact: true}).click();
   await expect(routeNotes).toContainText('0.12345678901234567890123456789');
 
-  // Style: Dark
-  await page.getByRole('button', {name: 'Dark', exact: true}).click();
-  await mapReady(page, 'Dark');
+  await streets();
+  await dark();
   await expect(savedRoute.getByLabel('Saved route identity', {exact: true})).toContainText('Owned native route');
   await expect(savedRoute.getByLabel('Saved route identity', {exact: true})).toContainText('revision 2');
 
-  // Terrain
-  await enableTerrain(page);
+  await terrain();
   await expect(savedRoute.getByLabel('Saved route identity', {exact: true})).toContainText('Owned native route');
   await expect(savedRoute.getByRole('list', {name: 'Saved path annotations', exact: true})).toContainText('Owned path note');
 
@@ -424,6 +453,9 @@ test('original P12-T002 selection persists across style changes and reload', asy
   await mapReady(page, 'Streets');
 
   // Reload
+  let recalculations=0;
+  const watchCalculation=(request:import('@playwright/test').Request)=>{if(new URL(request.url()).pathname.endsWith('/directions'))recalculations++;};
+  page.on('request',watchCalculation);
   const restoreRouteRead = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/saved-routes/' + routeId && r.request().method() === 'GET' && r.status() === 200);
   await page.reload();
   await mapReady(page, 'Streets');
@@ -432,7 +464,9 @@ test('original P12-T002 selection persists across style changes and reload', asy
   await expect(savedRoute.getByLabel('Saved route identity', {exact: true})).toContainText('Owned native route');
   await expect(savedRoute.getByLabel('Saved route identity', {exact: true})).toContainText('revision 2');
   await expect(savedRoute.getByRole('list', {name: 'Saved path annotations', exact: true})).toContainText('Owned path note');
-  const reloadedRoute = await (await context.request.get(origin + '/api/v1/saved-routes/' + routeId)).json();
+  const reloadedRoute = await restoredRouteResp.json();
+  expect(reloadedRoute.id).toBe(routeId);
+  expect(reloadedRoute.revision).toBe(2);
   expect(reloadedRoute.path_sha256).toBe(savedPathSha);
   expect(reloadedRoute.annotations).toHaveLength(1);
   await routeNotes.getByRole('button', {name: 'Inspect matching metadata', exact: true}).click();
@@ -440,7 +474,11 @@ test('original P12-T002 selection persists across style changes and reload', asy
 
   // Ungranted actor authorization check
   const ungrantedRouteResp = await other.request.get(origin + '/api/v1/saved-routes/' + routeId);
-  expect([401, 403, 404]).toContain(ungrantedRouteResp.status());
+  denied(ungrantedRouteResp);
+  await measure('reload');
+  expect(await overlayPixels(comparison,overlayColors.saved_route)).toBe(0);
+  page.off('request',watchCalculation);
+  expect(recalculations).toBe(0);
 
   // Archive saved route
   if (await savedRoute.getByRole('button', {name: 'Archive saved route', exact: true}).isVisible()) {
@@ -450,28 +488,28 @@ test('original P12-T002 selection persists across style changes and reload', asy
    await expect(savedRoute.getByRole('status', {name: 'Saved route status', exact: true})).toContainText('archived');
   }
 
-  steps.push({variant: 'saved_route', id: routeId, revision: 2, path_sha256: savedPathSha, transitions: 'verified', ungranted_status: ungrantedRouteResp.status()});
+  await expect.poll(()=>overlayPixels(page,overlayColors.saved_route)).toBe(0);
+  steps.push({variant:'saved_route',id:reloadedRoute.id,revision:reloadedRoute.revision,path_sha256:reloadedRoute.path_sha256,reload_status:restoredRouteResp.status(),ungranted_status:ungrantedRouteResp.status(),recalculations,cleared_pixels:await overlayPixels(page,overlayColors.saved_route)});
 
   // 6. Resource Accumulation & Stale Sources Check
   stage = 'resource_check';
-  for (let cycle = 0; cycle < 4; cycle++) {
-   const theme = cycle % 2 === 0 ? 'Dark' : 'Streets';
-   await page.getByRole('button', {name: theme, exact: true}).click();
-   await mapReady(page, theme);
-  }
-  await page.getByRole('button', {name: 'Streets', exact: true}).click();
-  await mapReady(page, 'Streets');
-  const finalResources = await getMapResources(page);
-  if (baselineResources && finalResources) {
-   expect(finalResources.sources).toBeLessThanOrEqual(baselineResources.sources + 8);
-   expect(finalResources.layers).toBeLessThanOrEqual(baselineResources.layers + 12);
-   expect(finalResources.listeners).toBeLessThanOrEqual(baselineResources.listeners + 10);
+  const steady=await getMapResources();
+  const cycles=[];
+  for (let cycle = 0; cycle < 3; cycle++) {
+   await page.getByRole('button',{name:'Dark',exact:true}).click();
+   await mapReady(page,'Dark');
+   await page.getByRole('button',{name:'Streets',exact:true}).click();
+   await mapReady(page);
+   await expect.poll(getMapResources).toEqual(steady);
+   cycles.push(await getMapResources());
   }
   const domCounts = await resourceCounts(page);
   expect(domCounts.webgl).toBeLessThanOrEqual(2);
   expect(domCounts.canvases).toBeLessThanOrEqual(2);
-  steps.push({stage: 'resource_accumulation', baseline: baselineResources, final: finalResources, dom: domCounts});
+  steps.push({stage: 'resource_accumulation', baseline: steady, cycles, dom: domCounts});
 
+  await Promise.all(terrainHeaders);
+  expect(terrainCredentials).toBe(false);
   stage = 'complete';
  } catch (error) {
   firstFailure = error;
@@ -488,7 +526,7 @@ test('original P12-T002 selection persists across style changes and reload', asy
   if (spatialActors) await cleanupStep(failures, 'spatial_authority_cleanup_failed', () => sql(`UPDATE spatial.actor_authorities SET approved=false,active=false,epoch=epoch+1 WHERE issuer='${authority}' AND subject IN('${actorA}','${actorB}');`));
   await cleanupStep(failures, 'comparison_context_cleanup_failed', () => other.close());
   await info.attach('selection-style-roundtrip-observations', {
-   body: Buffer.from(JSON.stringify({scenario: 'P12-T002', stage, steps, failures, optionalResponses}, null, 2)),
+   body: Buffer.from(JSON.stringify({scenario: 'P12-T002', stage, steps, measurements, failures, optionalResponses}, null, 2)),
    contentType: 'application/json'
   });
  }
