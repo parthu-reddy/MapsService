@@ -1,0 +1,256 @@
+{
+  "scenario": "P12-T003",
+  "stage": "complete",
+  "steps": [
+    {
+      "stage": "pinned_tile",
+      "xyz": "14/11723/7596",
+      "path": "/public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/tiles/14/11723/7596.mvt",
+      "sha256": "e2984030450f34a1019b4266890bddc19bde8f340f1cbe89b9df188c2d3faeca",
+      "style": {
+        "path": "/assets/c5f1eab004b4ed47fa12dbec76cf8b976fab7222f435d682887573f35ec994c9/styles/streets.json",
+        "sha256": "aa86cf0d6df66737e0b53ac9a28a38d084f616aeaa6a5b0244f27fafd2fa9453"
+      },
+      "expected": {
+        "land": [
+          "osm:way:301"
+        ],
+        "water": [
+          "osm:relation:1"
+        ],
+        "roads": [
+          "osm:way:1",
+          "osm:way:2",
+          "osm:way:9007199254740993"
+        ],
+        "buildings": [
+          "osm:way:401"
+        ],
+        "boundaries": [
+          "osm:way:501"
+        ],
+        "labels": [
+          "osm:node:1",
+          "osm:node:3",
+          "osm:node:5"
+        ],
+        "pois": [
+          "osm:node:2",
+          "osm:way:401"
+        ]
+      },
+      "observed": {
+        "boundaries": [
+          "osm:way:501"
+        ],
+        "buildings": [
+          "osm:way:401"
+        ],
+        "labels": [
+          "osm:node:1",
+          "osm:node:3",
+          "osm:node:5"
+        ],
+        "land": [
+          "osm:way:301"
+        ],
+        "pois": [
+          "osm:node:2",
+          "osm:way:401"
+        ],
+        "roads": [
+          "osm:way:1",
+          "osm:way:2",
+          "osm:way:9007199254740993"
+        ],
+        "water": [
+          "osm:relation:1"
+        ]
+      }
+    },
+    {
+      "sequence": "sequence_1",
+      "observed": [
+        "osm:node:1",
+        "osm:node:2",
+        "osm:node:3",
+        "osm:node:5",
+        "osm:relation:1",
+        "osm:way:1",
+        "osm:way:2",
+        "osm:way:301",
+        "osm:way:401",
+        "osm:way:501",
+        "osm:way:9007199254740993"
+      ],
+      "private": {
+        "owner": [
+          "0e9e8981-cb9f-8344-8490-8b488ec67a7d"
+        ],
+        "ungranted": []
+      }
+    },
+    {
+      "sequence": "sequence_2",
+      "observed": [
+        "osm:node:1",
+        "osm:node:2",
+        "osm:node:3",
+        "osm:node:5",
+        "osm:relation:1",
+        "osm:way:1",
+        "osm:way:2",
+        "osm:way:301",
+        "osm:way:401",
+        "osm:way:501",
+        "osm:way:9007199254740993"
+      ],
+      "private": {
+        "owner": [
+          "0e9e8981-cb9f-8344-8490-8b488ec67a7d"
+        ],
+        "ungranted": []
+      }
+    },
+    {
+      "selection": "poi",
+      "feature": "osm:node:2",
+      "state": "osm:way:501",
+      "primary_visible": false,
+      "expected": [
+        "osm:node:1",
+        "osm:node:2",
+        "osm:node:3",
+        "osm:node:5",
+        "osm:relation:1",
+        "osm:way:2",
+        "osm:way:301",
+        "osm:way:401",
+        "osm:way:501",
+        "osm:way:9007199254740993"
+      ],
+      "post_edit_visible": [
+        "osm:node:1",
+        "osm:node:2",
+        "osm:node:3",
+        "osm:node:5",
+        "osm:relation:1",
+        "osm:way:2",
+        "osm:way:301",
+        "osm:way:401",
+        "osm:way:501",
+        "osm:way:9007199254740993"
+      ],
+      "private": {
+        "owner": [
+          "0e9e8981-cb9f-8344-8490-8b488ec67a7d"
+        ],
+        "ungranted": []
+      }
+    },
+    {
+      "selection": "pin",
+      "code": "123456",
+      "state": "osm:way:501",
+      "roads_visible": false,
+      "expected": [
+        "osm:node:1",
+        "osm:node:2",
+        "osm:node:3",
+        "osm:node:4",
+        "osm:way:301",
+        "osm:way:401",
+        "osm:way:501"
+      ],
+      "post_edit_visible": [
+        "osm:node:1",
+        "osm:node:2",
+        "osm:node:3",
+        "osm:node:4",
+        "osm:way:301",
+        "osm:way:401",
+        "osm:way:501"
+      ],
+      "private": {
+        "owner": [
+          "0e9e8981-cb9f-8344-8490-8b488ec67a7d"
+        ],
+        "ungranted": []
+      }
+    },
+    {
+      "stage": "independent_client",
+      "owner": {
+        "publicIDs": {
+          "pois": [
+            "osm:node:2",
+            "osm:node:4",
+            "osm:way:401"
+          ],
+          "labels": [
+            "osm:node:1",
+            "osm:node:3",
+            "osm:node:5"
+          ],
+          "roads": [
+            "osm:way:1",
+            "osm:way:2",
+            "osm:way:9007199254740993"
+          ],
+          "boundaries": [
+            "osm:way:501"
+          ],
+          "buildings": [
+            "osm:way:401"
+          ],
+          "water": [
+            "osm:relation:1"
+          ],
+          "land": [
+            "osm:way:301"
+          ]
+        },
+        "privateIDs": [
+          "0e9e8981-cb9f-8344-8490-8b488ec67a7d"
+        ]
+      },
+      "ungranted": {
+        "publicIDs": {
+          "pois": [
+            "osm:node:2",
+            "osm:node:4",
+            "osm:way:401"
+          ],
+          "labels": [
+            "osm:node:1",
+            "osm:node:3",
+            "osm:node:5"
+          ],
+          "roads": [
+            "osm:way:1",
+            "osm:way:2",
+            "osm:way:9007199254740993"
+          ],
+          "boundaries": [
+            "osm:way:501"
+          ],
+          "buildings": [
+            "osm:way:401"
+          ],
+          "water": [
+            "osm:relation:1"
+          ],
+          "land": [
+            "osm:way:301"
+          ]
+        },
+        "privateIDs": []
+      }
+    }
+  ],
+  "failures": [],
+  "optionalResponses": [],
+  "status": "passed",
+  "run_id": "20261112T142438.764885Z",
+  "duration_ms": 98555
+}

@@ -3,7 +3,7 @@
   "status": "implementation_in_progress",
   "active_unit_id": "OG10",
   "current_work_package_id": "P06-W05",
-  "updated_at_utc": "2026-11-12T10:46:11.730577+00:00",
+  "updated_at_utc": "2026-11-12T13:20:14.441689+00:00",
   "work_packages": {
     "P00-W01": {
       "id": "P00-W01",
@@ -47591,7 +47591,7 @@
   "current_routing_acceptance_checkpoint": "evidence/P09/routing-acceptance/20261103T111836.249238Z/CURRENT-RUN.json",
   "current_P09_T030_final_checks": "evidence/P09/routing-acceptance/20261103T111836.249238Z/final-checks.json",
   "current_maps_preintegration": "evidence/acceptance/maps-preintegration/20261103T120349.931197Z/CURRENT-RUN.json",
-  "current_maps_remaining_projection": "execution/maps-priority/p06-t018/remaining-31-actions.json",
+  "current_maps_remaining_projection": "execution/maps-priority/p12-t003-t004/remaining-29-actions.json",
   "current_boundary_real_map_work": "evidence/acceptance/boundary-map-workflows/20261103T123840.865864Z/CURRENT-RUN.json",
   "current_maps_save_admission": "evidence/acceptance/save-admission/20261103T135708.239102Z/CURRENT-RUN.json",
   "current_maps_procedure_delivery": {
@@ -47599,20 +47599,21 @@
     "pr_5_followup_review": "execution/maps-priority/pr-5-followup/DECISIONS.md",
     "pr_3_4_revalidation": "execution/maps-priority/pr-3-4-revalidation-20261111T134134.995653Z/DECISIONS.md",
     "pr_2_revalidation": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/DECISIONS.md",
-    "checkpoint": "execution/maps-priority/p06-t018/CHECKPOINT.json",
+    "checkpoint": "execution/maps-priority/p12-t003-t004/CHECKPOINT.json",
     "closed": [
-      "P06-T018"
+      "P12-T003",
+      "P12-T004"
     ],
-    "original_delta": 1,
-    "current_passed": 412,
-    "new_passed": 73,
-    "remaining": 95,
-    "maps_remaining": 31,
+    "original_delta": 2,
+    "current_passed": 414,
+    "new_passed": 75,
+    "remaining": 93,
+    "maps_remaining": 29,
     "clone_root": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync",
     "priority": "Maps procedures first; deferred integration only for actual dependencies",
     "next_review": [
-      "P12-T003",
-      "P12-T004"
+      "P12-T002",
+      "P12-T029"
     ]
   }
 }

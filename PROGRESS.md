@@ -1,3 +1,15 @@
+## P12-T003 and P12-T004 acceptance — 12 November 2026
+
+Pinned Chromium verified that layer state and public filters survive complete
+workflows including edit mode enter and return (P12-T003), and verified safe map
+view links contain approved view state only across anonymous and other editor
+destinations with destination re-authorization (P12-T004). Acceptance receipts
+record two new passes at [evidence/P12/P12-T003/manifest.json](evidence/P12/P12-T003/manifest.json)
+and [evidence/P12/P12-T004/manifest.json](evidence/P12/P12-T004/manifest.json).
+Current totals are **414/507 scoped and 75/168 delivery**, with 93 delivery
+procedures open, including 29 Maps originals. Issue #6 and production readiness
+remain open.
+
 ## P06-T018 filter acceptance — 12 November 2026
 
 Pinned Chromium verified public tile IDs against the authored archive oracle,

@@ -357,6 +357,20 @@ The bench east of the selected tile was correctly absent, and the corrected
 comparison passed against the actual served bytes.
 [Run history](../../evidence/P06/scenarios/P06-T018/run-history.json).
 
+**12 November 2026 — P12-T003 and P12-T004 filter toggle and link timing.**
+1. In P12-T003, filter toggle sequences must preserve camera position across
+independent checks so rendered feature comparison matches the pinned view.
+2. In P12-T004, `Workspace.tsx` resets the shared link state (`setShare('')`)
+whenever selection or filter changes occur. Clicking 'Create public view link'
+before asynchronous neighbour/inspection responses settle clears the generated
+link input. Await asynchronous postal and inspection resolution before creating
+public view links.
+[Run evidence](../../evidence/P12/P12-T004/view-link-privacy.json). The first PR review also found that the copy helper
+fell back to the input when clipboard access failed. Seed a sentinel and
+assert that the actual user copy overwrites it with the generated link.
+Keep non-default filter exclusions active across edit return so a reset fails
+verification. Scope fixture teardown to the actors and grants it created.
+
 
 
 **Map click oracle, 3 November2026:** a real pointer click differed from the

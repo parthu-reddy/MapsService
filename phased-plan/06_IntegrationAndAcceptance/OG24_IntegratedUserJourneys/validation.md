@@ -73,7 +73,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t003"></a>
 ### P12-T003 — Layer state and public filters survive complete workflows
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P12. **Work:** P12-W01, P12-W06. **Coverage:** R06, R10, R35, U08, U09, U15.
+**Status:** passed with the pinned local synthetic archive, two real local identity sessions, synthetic private area fixture, AreaStudio edit return and independent MapLibre client. [Receipt](../../../evidence/P12/P12-T003/manifest.json). **Category:** compatibility. **Stable milestone:** P12. **Work:** P12-W01, P12-W06. **Coverage:** R06, R10, R35, U08, U09, U15.
 
 **Preconditions**
 
@@ -90,13 +90,13 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 
 **Planned evidence**
 
-- `Planned: evidence/P12/P12-T003/manifest.json`
-- `Planned: evidence/P12/P12-T003/workflow-filter-state.json`
+- `Verified: evidence/P12/P12-T003/manifest.json`
+- `Verified: evidence/P12/P12-T003/workflow-filter-state.json`
 
 <a id="p12-t004"></a>
 ### P12-T004 — Safe map view links contain approved view state only
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P12. **Work:** P12-W01. **Coverage:** R14, R17, R34, U30, U34, U36.
+**Status:** passed with pinned Chromium, real user copy workflow, anonymous and second editor destination reauthorization, frozen URL allowlist and private sharing pause. [Receipt](../../../evidence/P12/P12-T004/manifest.json). **Category:** security. **Stable milestone:** P12. **Work:** P12-W01. **Coverage:** R14, R17, R34, U30, U34, U36.
 
 **Preconditions**
 
@@ -113,8 +113,8 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 
 **Planned evidence**
 
-- `Planned: evidence/P12/P12-T004/manifest.json`
-- `Planned: evidence/P12/P12-T004/view-link-privacy.json`
+- `Verified: evidence/P12/P12-T004/manifest.json`
+- `Verified: evidence/P12/P12-T004/view-link-privacy.json`
 
 <a id="p12-t005"></a>
 ### P12-T005 — Deep-link values are bounded and untrusted
