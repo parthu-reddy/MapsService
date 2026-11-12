@@ -2,6 +2,38 @@
 
 28 October 2026. Authorized delivery target: all 168 active core procedures left by the handoff. Baseline: 339/507 passed. No acceptance is advanced by this plan. Existing dirty work and historical failures are preserved.
 
+## PR #5 integration handoff — 12 November 2026
+
+The owner authorised merging the reviewed Maps changes so remaining work can
+continue from `main`. The active ledger has **411/507 scoped passes and
+72/168 delivery passes**, with 96 delivery procedures open, including 32
+Maps originals. PR #5 adds zero acceptance passes and
+`production_ready=false`. The later 14-pass claim used component results
+and earlier receipts that did not demonstrate the complete original procedures.
+Those 14 rows remain open in the same batch.
+
+| Pending work in [Issue #6](https://github.com/parthu-reddy/MapsService/issues/6) | Original procedures | Next evidence |
+| --- | --- | --- |
+| Rendered Maps workflows | P06-T018, P12-T002, P12-T003, P12-T004, P12-T029 | Match independent API, decoded tile and rendered results. Exercise each required selection and filter, copied-link authorisation, and the real-dependency Chromium, Firefox and WebKit matrix. |
+| Quotas, telemetry and hostile input | P09-T029, P14-T019, P15-T008, XC-T022 | Exercise the named operations and actors through the actual ingress. Inspect deployed telemetry and cross-service projections with the required privacy and hostile-input canaries. |
+| Builder isolation and capacity | P13-T011, P14-T004, P14-T005, P14-T006, P14-T007, P14-T017, P14-T018, P14-T020, P14-T021, P14-T023 | Retain the failed local arrival-timing run. Prepare the applicable staging workload and measured limits. Execute the original mixed smoke, rated load, stress, soak, cache failure, builder exhaustion and replica drills when their prerequisites are ready. Derive capacity and cost from measurements and retain eligible A/B workload evidence. |
+| Trusted transport and recovery | P15-T020, P15-T012, P15-T031 | Verify the deployed proxy and certificate lifecycle. Run actual PITR with both current-authority and missing-history reconciliation, including scoped reopening and compatible graph binding. |
+
+The 22 IDs above retain their exact criteria and dependencies in the
+[active batch](../../execution/CURRENT-BATCH.json). Follow the
+[per-procedure findings](../../execution/maps-priority/pr-5-followup/DECISIONS.md)
+to reuse the scoped checks and select dependency-ready Maps work. Diagnose the
+intermittent same-origin session 503 from the retained browser failures before
+crediting the affected overlay acceptance. Keep sustained load and soak in the
+[final validation stage](../implementation-plan/17-DEFERRED-LONG-RUNS-AND-JAVA.md).
+
+The PR #3 carryover **XC-T020** stays open in Issue #6. Select it in a delivery
+batch before running the cross-service restore. **P15-T002** (supply-chain
+review) and **P15-T025** (accessibility) also remain open in the
+[active ledger](../../execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json).
+The Java owner supplies the IdentityService and ApiGateway changes and proof
+required by the [Java handoff](../integration/JAVA-CHANGE-REQUIREMENTS.md).
+
 ## Execution order
 
 1. **One current inventory and coverage review.** Use the exact 168 IDs, original procedures, current scope amendments, owner plans and dependency graph in the delivery ledger. Review candidate proof once per exact input/toolchain/artifact closure. Old audit categories are navigation, not current readiness. Correct the four old physical-device labels to browser-scope review without removing their product/ACL/workload requirements.

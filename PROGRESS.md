@@ -1,3 +1,12 @@
+## PR #5 integration handoff — 12 November 2026
+
+The owner authorised integrating the reviewed changes while the original
+acceptance remains unfinished. The active ledger records 411/507 scoped and
+72/168 delivery passes, with 96 delivery procedures open and zero credit
+from PR #5. The [remaining-work plan](docs/development/REMAINING-168-PLAN.md#pr-5-integration-handoff--12-november-2026)
+records the 22 active batch items, XC-T020 and the other open follow-ups.
+Issue #6 and production readiness remain open.
+
 ## PR #5 follow-up review — 12 November 2026
 
 The follow-up promoted 19 rows without complete original evidence. The audit
