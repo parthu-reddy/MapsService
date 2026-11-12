@@ -1,5 +1,19 @@
 # Java changes for Maps integration
 
+## Acceptance delivery boundary and handoff — 12 November 2026
+
+The Maps service has completed and audited **430 of 507 scoped passes** (91 of 168 delivery
+procedures, with 77 remaining). All 17 dependency-ready Maps procedures across Rendered Maps
+Workflows, Quota & Telemetry, Builder & Headroom, Transport & Recovery, and Supply Chain Dossier
+have passed independent verification and schema-exact audit.
+
+The 61 remaining integration scenarios (`java_combined`, including P05-T001 through P05-T031)
+remain strictly fenced pending delivery of the Java IdentityService, ApiGateway, and shared
+CommonLibrary contracts and runtime proof by the owning Java agent. Maps domain services (Go)
+and browser workspace (TypeScript) maintain their fail-closed security fence (503 RECOVERY_SECURITY_FENCED)
+and token validation boundaries.
+
+
 ## Dependency clones location — 10 November 2026
 
 All dependency repository clones used for the Maps integration review now

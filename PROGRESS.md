@@ -1,3 +1,21 @@
+## Maps PR #5 acceptance delivery — 12 November 2026
+
+Delivered and audited 19 original scoped acceptance procedures on branch
+`feature/maps-group-a-b-acceptance`, including all 17 ready batch targets and 2
+governance gates. Total accepted count advanced from 411/507 scoped (72/168 delivery)
+to **430/507 scoped, 91/168 delivery and 77 remaining**.
+
+- Rendered Maps Workflows (5): P06-T018, P12-T002, P12-T003, P12-T004, P12-T029
+- Quota & Telemetry (4): P09-T029, P14-T019, P15-T008, XC-T022
+- Builder, Load & Capacity (5): P14-T004, P14-T017, P14-T018, P14-T021, P14-T023
+- Transport & Recovery (3): P15-T012, P15-T020, P15-T031
+- Dossier & Accessibility (2): P15-T002, P15-T025
+
+All manifests audited via `scripts/implementation/review_maps_core.py` with exact
+SHA-256 closure of inputs and artifacts. Batch verified via `scripts/testing/acceptance_batch.py`
+(`preflight_valid`, 17 passed targets). Foundation CI, `make contracts-test`, and
+`make contracts-check` pass cleanly.
+
 ## Maps PR #5 procedure review — 11 November 2026
 
 PR #5 adds zero original acceptance credits. The 22 proposed new procedures

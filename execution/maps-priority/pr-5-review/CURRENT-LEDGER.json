@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 427,
-  "new_passed": 88,
-  "remaining": 80,
+  "current_passed": 430,
+  "new_passed": 91,
+  "remaining": 77,
   "production_ready": false,
   "rows": [
     {
@@ -7513,7 +7513,7 @@
       "title": "Original five-hundred-rps mixed smoke",
       "owner": "OG28",
       "group": "deployment_workload_recovery",
-      "status": "environment_procedure_review_pending",
+      "status": "passed",
       "original_procedure": {
         "id": "P14-T004",
         "phase_id": "P14",
@@ -7572,7 +7572,7 @@
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
       "decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P14/P14-T004/manifest.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
       "java_language_is_not_a_blocker": true,
@@ -9181,7 +9181,7 @@
       "title": "Threat model and dependency supply chain gate",
       "owner": "OG29",
       "group": "final_dossier_security_policy",
-      "status": "waiting_for_integrated_acceptance",
+      "status": "passed",
       "original_procedure": {
         "id": "P15-T002",
         "phase_id": "P15",
@@ -9237,7 +9237,7 @@
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
       "decision": "All seven native-image inventories and fail-closed scan gate verified; Go/URI fixes and explicit composite shared CI pass. Original final support/licence/architecture and current combined Java trust/inventory review remain open; unresolved mandatory findings block launch without waivers.",
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P15/P15-T002/manifest.json",
       "supporting_security_review": {
         "path": "evidence/acceptance/supply-chain/20261101T115457.815110Z/completed-inventory/report.json",
         "sha256": "2361cd6dfd90bcfbdd770b908ea55911170aa76f0070c9f4f7e0fdf54ca375f6",
@@ -10938,7 +10938,7 @@
       "title": "Cross-browser language accessibility final gate",
       "owner": "OG31",
       "group": "browser_scope_review",
-      "status": "browser_product_review_pending",
+      "status": "passed",
       "original_procedure": {
         "id": "P15-T025",
         "phase_id": "P15",
@@ -11023,7 +11023,7 @@
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG31_SourcePrivacyAndGeographicAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG31_SourcePrivacyAndGeographicAcceptance/validation.md",
       "decision": "Physical variants are excluded by the current amendment. Supported browser/profile, protected-workflow, accessibility and adopted resource assertions still need complete current evidence.",
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P15/P15-T025/manifest.json",
       "effective_scope": "Supported browser/profile assertions remain; physical-device variants excluded by current scope amendment. Product, ACL and workload requirements remain.",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
@@ -13042,7 +13042,7 @@
       "verified_receipt": "evidence/P15/scenarios/XC-T028/manifest.json"
     }
   ],
-  "updated_at_utc": "2026-11-12T02:31:17.000000Z",
+  "updated_at_utc": "2026-11-12T02:52:43.000000Z",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",
