@@ -704,7 +704,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t029"></a>
 ### P09-T029 — Routing quotas and sensitive location telemetry
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P09. **Work:** P09-W02. **Coverage:** R14, R16, R22, R24, U29, U34, U44.
+**Status:** passed within the declared procedure; [reviewed evidence](../../../evidence/P09/P09-T029/manifest.json). **Category:** security. **Stable milestone:** P09. **Work:** P09-W02. **Coverage:** R14, R16, R22, R24, U29, U34, U44.
 
 **Preconditions**
 
@@ -721,8 +721,8 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 
 **Planned evidence**
 
-- `Planned: evidence/P09/P09-T029/manifest.json`
-- `Planned: evidence/P09/P09-T029/quota-and-redaction-report.json`
+- Reviewed: [evidence/P09/P09-T029/manifest.json](../../../evidence/P09/P09-T029/manifest.json)
+- Reviewed: [evidence/P09/P09-T029/quota-and-redaction-report.json](../../../evidence/P09/P09-T029/quota-and-redaction-report.json)
 
 <a id="p09-t030"></a>
 ### P09-T030 — Reviewed India corpus and long-route resource envelope

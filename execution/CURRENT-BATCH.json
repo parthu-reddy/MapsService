@@ -1,78 +1,77 @@
 {
   "schema_version": 1,
-  "batch_id": "20261111-maps-pr5-procedure-review",
-  "status": "unfinished",
+  "batch_id": "20261113-maps-nine-delivery",
+  "status": "complete",
   "ledger_path": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
   "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
   "baseline_ledger": {
-    "path": "execution/maps-priority/pr-2-revalidation-20261111T082722.482541Z/CURRENT-LEDGER.json",
-    "sha256": "a5a8e83d967eb5dd8d46dbc6ac0b37c0bd082a1f091885f787120a69789b7bdb"
+    "path": "execution/maps-priority/baseline-68e0675a/CURRENT-LEDGER.json",
+    "sha256": "cd0d2f4b0c886b9f7bfe352899a0c70e69b1c467ef70ad49ea146d8621b385d0"
   },
   "baseline_counts": {
-    "current_passed": 411,
-    "new_passed": 72,
-    "remaining": 96
+    "current_passed": 415,
+    "new_passed": 76,
+    "remaining": 92
   },
   "verification": {
     "heavy_concurrency": 1,
-    "shared_gates": "once_after_related_changes",
-    "scope": "Audit each original against the proposed evidence. Verify portable product fixes and rerun affected owned acceptance separately.",
-    "expected_runtime": "Foundation checks take several minutes. Owned browser replay takes a few minutes. Rated and operator drills have separate prerequisites and durations."
+    "shared_gates": "once_after_related_changes"
   },
   "targets": [
     {
-      "scenario_id": "P06-T018",
-      "owner": "OG09",
+      "scenario_id": "P03-T008",
+      "owner": "OG04",
       "original_procedure": {
-        "id": "P06-T018",
-        "phase_id": "P06",
-        "title": "Filter changes agree with decoded allowed feature sets",
-        "category": "data_quality",
+        "id": "P03-T008",
+        "phase_id": "P03",
+        "title": "Transient dependency outage recovers without permission bypass",
+        "category": "recovery",
         "requirement_ids": [
-          "R06"
+          "R14",
+          "R23",
+          "R24"
         ],
         "requested_feature_ids": [
-          "U08",
-          "U09"
+          "U46"
         ],
         "work_package_ids": [
-          "P06-W04"
+          "P03-W03"
         ],
         "preconditions": [
-          "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client.",
-          "Use known PIN/custom/POI/highway/state fixture IDs and stable administrative IDs.",
+          "Use an isolated fresh checkout/environment and record the platform, toolchain and image digests; preserve an independent sentinel user-data volume.",
+          "Use a ready stack and temporarily stop identity/database in the isolated environment.",
           "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
         ],
         "steps": [
-          "Toggle each filter and compare API/MVT/visible selected IDs with oracle."
+          "Observe readiness/request errors; restore dependencies."
         ],
         "expected": [
-          "Only declared presentation subset changes; state IDs are exact and ACL filtering cannot be disabled."
+          "Affected work fails safely; checks remain enforced; readiness recovers without manual data deletion."
         ],
         "evidence": [
-          "evidence/P06/scenarios/P06-T018/manifest.json",
-          "evidence/P06/scenarios/P06-T018/filter-content-report.json"
+          "evidence/P03/scenarios/P03-T008/manifest.json",
+          "evidence/P03/scenarios/P03-T008/dependency-recovery-report.json"
         ],
         "status": "planned",
         "applicability": "core"
       },
-      "original_procedure_sha256": "a5180938bdee3a8e3d2183b10c36da7706aa27935ea65c7db31d41059d8aa748",
+      "original_procedure_sha256": "8a453db3c3b8d0fe0774f6fb7c9ffe96e894cb5af9342bcea5ae4342b1f093a8",
       "dependencies": {
-        "P06-W04": [
-          "P06-W02",
-          "P06-W03"
+        "P03-W03": [
+          "P03-W01",
+          "P02-W01"
         ]
       },
-      "implementation_scope": "Use the owning procedure and the following existing partial coverage or runner: tests/map/workflows.test.mjs and tests/e2e/maps-live/overlays.spec.ts. See the PR #5 review for the evidence gap before executing the original.",
+      "implementation_scope": "Complete original P03-T008 procedure against the live product stack with verified real dependencies.",
       "acceptance_mapping": {
         "preconditions:0": {
           "remaining_checks": [
-            "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client."
+            "Use an isolated fresh checkout/environment and record the platform, toolchain and image digests; preserve an independent sentinel user-data volume."
           ]
         },
         "preconditions:1": {
           "remaining_checks": [
-            "Use known PIN/custom/POI/highway/state fixture IDs and stable administrative IDs."
+            "Use a ready stack and temporarily stop identity/database in the isolated environment."
           ]
         },
         "preconditions:2": {
@@ -82,18 +81,570 @@
         },
         "steps:0": {
           "remaining_checks": [
-            "Toggle each filter and compare API/MVT/visible selected IDs with oracle."
+            "Observe readiness/request errors; restore dependencies."
           ]
         },
         "expected:0": {
           "remaining_checks": [
-            "Only declared presentation subset changes; state IDs are exact and ACL filtering cannot be disabled."
+            "Affected work fails safely; checks remain enforced; readiness recovers without manual data deletion."
           ]
         }
       },
       "remaining_work": [
-        "Toggle each filter and compare API/MVT/visible selected IDs with oracle.",
-        "Only declared presentation subset changes; state IDs are exact and ACL filtering cannot be disabled."
+        "Observe readiness/request errors; restore dependencies.",
+        "Affected work fails safely; checks remain enforced; readiness recovers without manual data deletion."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P03-T010",
+      "owner": "OG04",
+      "original_procedure": {
+        "id": "P03-T010",
+        "phase_id": "P03",
+        "title": "Untrusted forwarded headers cannot select external origin",
+        "category": "security",
+        "requirement_ids": [
+          "R23",
+          "R33"
+        ],
+        "requested_feature_ids": [
+          "U46"
+        ],
+        "work_package_ids": [
+          "P03-W03"
+        ],
+        "preconditions": [
+          "Use an isolated fresh checkout/environment and record the platform, toolchain and image digests; preserve an independent sentinel user-data volume.",
+          "Use an untrusted client with forged Host/X-Forwarded-Host/Proto.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Request generated asset URLs and authentication redirects."
+        ],
+        "expected": [
+          "Only trusted proxy headers/configured origins are used; attacker origin is rejected and no credential redirect is generated."
+        ],
+        "evidence": [
+          "evidence/P03/scenarios/P03-T010/manifest.json",
+          "evidence/P03/scenarios/P03-T010/proxy-header-security-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "a7f568b8abcf34ce85512164dfb5e0d2f3d10cd7c59212e7c7169ca069f267aa",
+      "dependencies": {
+        "P03-W03": [
+          "P03-W01",
+          "P02-W01"
+        ]
+      },
+      "implementation_scope": "Complete original P03-T010 procedure against the live product stack with verified real dependencies.",
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Use an isolated fresh checkout/environment and record the platform, toolchain and image digests; preserve an independent sentinel user-data volume."
+          ]
+        },
+        "preconditions:1": {
+          "remaining_checks": [
+            "Use an untrusted client with forged Host/X-Forwarded-Host/Proto."
+          ]
+        },
+        "preconditions:2": {
+          "remaining_checks": [
+            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          ]
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Request generated asset URLs and authentication redirects."
+          ]
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "Only trusted proxy headers/configured origins are used; attacker origin is rejected and no credential redirect is generated."
+          ]
+        }
+      },
+      "remaining_work": [
+        "Request generated asset URLs and authentication redirects.",
+        "Only trusted proxy headers/configured origins are used; attacker origin is rejected and no credential redirect is generated."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P05-T001",
+      "owner": "OG05",
+      "original_procedure": {
+        "id": "P05-T001",
+        "phase_id": "P05",
+        "title": "Anonymous browsing remains public and writes are denied",
+        "category": "security",
+        "requirement_ids": [
+          "R14",
+          "R29"
+        ],
+        "requested_feature_ids": [
+          "U29",
+          "U49"
+        ],
+        "work_package_ids": [
+          "P05-W02"
+        ],
+        "preconditions": [
+          "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+          "Use anonymous requests to a public map/PIN route and a create-area mutation.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Read public fixtures; submit a valid mutation without identity."
+        ],
+        "expected": [
+          "Public reads succeed under quota; mutation returns 401 and creates no row/outbox/audit mutation."
+        ],
+        "evidence": [
+          "evidence/P05/scenarios/P05-T001/manifest.json",
+          "evidence/P05/scenarios/P05-T001/anonymous-access-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "64abb7beec45fcb4a2eb0a350efb1974f2c89d380b69251c64a20a826d8b814b",
+      "dependencies": {
+        "P05-W02": [
+          "P05-W01",
+          "P00-W02"
+        ]
+      },
+      "implementation_scope": "Complete original P05-T001 procedure against the live product stack with verified real dependencies.",
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records."
+          ]
+        },
+        "preconditions:1": {
+          "remaining_checks": [
+            "Use anonymous requests to a public map/PIN route and a create-area mutation."
+          ]
+        },
+        "preconditions:2": {
+          "remaining_checks": [
+            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          ]
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Read public fixtures; submit a valid mutation without identity."
+          ]
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "Public reads succeed under quota; mutation returns 401 and creates no row/outbox/audit mutation."
+          ]
+        }
+      },
+      "remaining_work": [
+        "Read public fixtures; submit a valid mutation without identity.",
+        "Public reads succeed under quota; mutation returns 401 and creates no row/outbox/audit mutation."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P05-T003",
+      "owner": "OG05",
+      "original_procedure": {
+        "id": "P05-T003",
+        "phase_id": "P05",
+        "title": "Owner edit does not imply editing another owner",
+        "category": "security",
+        "requirement_ids": [
+          "R14"
+        ],
+        "requested_feature_ids": [
+          "U29",
+          "U30"
+        ],
+        "work_package_ids": [
+          "P05-W02"
+        ],
+        "preconditions": [
+          "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+          "Use editor A\u2019s area and no grant to B.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Attempt ordinary A-owned edit and B\u2019s direct-ID edit."
+        ],
+        "expected": [
+          "A may edit with current revision; B receives the non-disclosing denial and neither resource content nor revision changes."
+        ],
+        "evidence": [
+          "evidence/P05/scenarios/P05-T003/manifest.json",
+          "evidence/P05/scenarios/P05-T003/owner-grant-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "8f63c17a5518a296395dd6781a31d3c72d7fcdcfe442ae7e14fe57ccd6ce2439",
+      "dependencies": {
+        "P05-W02": [
+          "P05-W01",
+          "P00-W02"
+        ]
+      },
+      "implementation_scope": "Complete original P05-T003 procedure against the live product stack with verified real dependencies.",
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records."
+          ]
+        },
+        "preconditions:1": {
+          "remaining_checks": [
+            "Use editor A\u2019s area and no grant to B."
+          ]
+        },
+        "preconditions:2": {
+          "remaining_checks": [
+            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          ]
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Attempt ordinary A-owned edit and B\u2019s direct-ID edit."
+          ]
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "A may edit with current revision; B receives the non-disclosing denial and neither resource content nor revision changes."
+          ]
+        }
+      },
+      "remaining_work": [
+        "Attempt ordinary A-owned edit and B\u2019s direct-ID edit.",
+        "A may edit with current revision; B receives the non-disclosing denial and neither resource content nor revision changes."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P05-T014",
+      "owner": "OG05",
+      "original_procedure": {
+        "id": "P05-T014",
+        "phase_id": "P05",
+        "title": "API direct-ID lookup does not disclose private existence",
+        "category": "security",
+        "requirement_ids": [
+          "R14"
+        ],
+        "requested_feature_ids": [
+          "U30"
+        ],
+        "work_package_ids": [
+          "P05-W03"
+        ],
+        "preconditions": [
+          "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+          "Use B querying A-private ID and an unknown ID.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Compare status, safe error shape and private response data."
+        ],
+        "expected": [
+          "Both follow the non-disclosure contract; neither reveals A\u2019s geometry, metadata, ownership or history."
+        ],
+        "evidence": [
+          "evidence/P05/scenarios/P05-T014/manifest.json",
+          "evidence/P05/scenarios/P05-T014/api-nondisclosure-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "8253ddc04fd9cf4f903add2fcd99ad4225ba0135aea8a70894091393fb472c28",
+      "dependencies": {
+        "P05-W03": [
+          "P05-W02"
+        ]
+      },
+      "implementation_scope": "Complete original P05-T014 procedure against the live product stack with verified real dependencies.",
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records."
+          ]
+        },
+        "preconditions:1": {
+          "remaining_checks": [
+            "Use B querying A-private ID and an unknown ID."
+          ]
+        },
+        "preconditions:2": {
+          "remaining_checks": [
+            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          ]
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Compare status, safe error shape and private response data."
+          ]
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "Both follow the non-disclosure contract; neither reveals A\u2019s geometry, metadata, ownership or history."
+          ]
+        }
+      },
+      "remaining_work": [
+        "Compare status, safe error shape and private response data.",
+        "Both follow the non-disclosure contract; neither reveals A\u2019s geometry, metadata, ownership or history."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P06-T013",
+      "owner": "OG08",
+      "original_procedure": {
+        "id": "P06-T013",
+        "phase_id": "P06",
+        "title": "Unapproved origin cannot receive private credentialed overlays",
+        "category": "security",
+        "requirement_ids": [
+          "R14",
+          "R33"
+        ],
+        "requested_feature_ids": [
+          "U30"
+        ],
+        "work_package_ids": [
+          "P06-W02",
+          "P06-W05"
+        ],
+        "preconditions": [
+          "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client.",
+          "Use a hostile-origin client plus a legitimate editor session cookie.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Issue preflight and overlay requests; inspect decoded data and headers."
+        ],
+        "expected": [
+          "Private credentialed response is not exposed to the origin; public CORS does not grant private resource access."
+        ],
+        "evidence": [
+          "evidence/P06/scenarios/P06-T013/manifest.json",
+          "evidence/P06/scenarios/P06-T013/private-cors-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "c6f5f812c09468eef9a025ad8024f17558000e49fecf8f7a34249d5dd21645c0",
+      "dependencies": {
+        "P06-W02": [
+          "P06-W01",
+          "P03-W03"
+        ],
+        "P06-W05": [
+          "P06-W04",
+          "P05-W05"
+        ]
+      },
+      "implementation_scope": "Complete original P06-T013 procedure against the live product stack with verified real dependencies.",
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client."
+          ]
+        },
+        "preconditions:1": {
+          "remaining_checks": [
+            "Use a hostile-origin client plus a legitimate editor session cookie."
+          ]
+        },
+        "preconditions:2": {
+          "remaining_checks": [
+            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          ]
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Issue preflight and overlay requests; inspect decoded data and headers."
+          ]
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "Private credentialed response is not exposed to the origin; public CORS does not grant private resource access."
+          ]
+        }
+      },
+      "remaining_work": [
+        "Issue preflight and overlay requests; inspect decoded data and headers.",
+        "Private credentialed response is not exposed to the origin; public CORS does not grant private resource access."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P06-T020",
+      "owner": "OG08",
+      "original_procedure": {
+        "id": "P06-T020",
+        "phase_id": "P06",
+        "title": "Equivalent filter order produces equivalent cache identity",
+        "category": "concurrency",
+        "requirement_ids": [
+          "R06",
+          "R22"
+        ],
+        "requested_feature_ids": [
+          "U08",
+          "U09",
+          "U44"
+        ],
+        "work_package_ids": [
+          "P06-W02",
+          "P06-W04"
+        ],
+        "preconditions": [
+          "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client.",
+          "Use two query strings expressing the same allowed filter set in different orders.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Request concurrently and compare decoded IDs/headers/cache keys."
+        ],
+        "expected": [
+          "Results are semantically identical and cache normalization is canonical; unrelated filters do not collide."
+        ],
+        "evidence": [
+          "evidence/P06/scenarios/P06-T020/manifest.json",
+          "evidence/P06/scenarios/P06-T020/filter-cache-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "9a124fa8c77f957ba93e89e2d648d3b87d4b9949bbfc0a818347e0bd48b73c4e",
+      "dependencies": {
+        "P06-W02": [
+          "P06-W01",
+          "P03-W03"
+        ],
+        "P06-W04": [
+          "P06-W02",
+          "P06-W03"
+        ]
+      },
+      "implementation_scope": "Complete original P06-T020 procedure against the live product stack with verified real dependencies.",
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client."
+          ]
+        },
+        "preconditions:1": {
+          "remaining_checks": [
+            "Use two query strings expressing the same allowed filter set in different orders."
+          ]
+        },
+        "preconditions:2": {
+          "remaining_checks": [
+            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          ]
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Request concurrently and compare decoded IDs/headers/cache keys."
+          ]
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "Results are semantically identical and cache normalization is canonical; unrelated filters do not collide."
+          ]
+        }
+      },
+      "remaining_work": [
+        "Request concurrently and compare decoded IDs/headers/cache keys.",
+        "Results are semantically identical and cache normalization is canonical; unrelated filters do not collide."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P07-T034",
+      "owner": "OG12",
+      "original_procedure": {
+        "id": "P07-T034",
+        "phase_id": "P07",
+        "title": "Ad-hoc analysis rejects unauthorised private candidate discovery",
+        "category": "security",
+        "requirement_ids": [
+          "R08",
+          "R14"
+        ],
+        "requested_feature_ids": [
+          "U30",
+          "U52"
+        ],
+        "work_package_ids": [
+          "P07-W06"
+        ],
+        "preconditions": [
+          "Use canonical unsimplified synthetic postal polygons with independently recorded relation/length oracles, directory-only codes and a pinned postal/adjacency release pair.",
+          "Use anonymous actor and editor B naming A-private geometry/candidate IDs.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Attempt explicit/source-candidate relation analysis and ID enumeration."
+        ],
+        "expected": [
+          "Anonymous admission is rejected where authentication is required; B cannot read/infer A\u2019s private shape or relation."
+        ],
+        "evidence": [
+          "evidence/P07/scenarios/P07-T034/manifest.json",
+          "evidence/P07/scenarios/P07-T034/adhoc-authz-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "15ad9f959ee2958a586e3dcc84bca4a58f1198b70461eac8cfe67deba40a3bde",
+      "dependencies": {
+        "P07-W06": [
+          "P07-W01",
+          "P07-W02",
+          "P05-W05"
+        ]
+      },
+      "implementation_scope": "Complete original P07-T034 procedure against the live product stack with verified real dependencies.",
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Use canonical unsimplified synthetic postal polygons with independently recorded relation/length oracles, directory-only codes and a pinned postal/adjacency release pair."
+          ]
+        },
+        "preconditions:1": {
+          "remaining_checks": [
+            "Use anonymous actor and editor B naming A-private geometry/candidate IDs."
+          ]
+        },
+        "preconditions:2": {
+          "remaining_checks": [
+            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          ]
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Attempt explicit/source-candidate relation analysis and ID enumeration."
+          ]
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "Anonymous admission is rejected where authentication is required; B cannot read/infer A\u2019s private shape or relation."
+          ]
+        }
+      },
+      "remaining_work": [
+        "Attempt explicit/source-candidate relation analysis and ID enumeration.",
+        "Anonymous admission is rejected where authentication is required; B cannot read/infer A\u2019s private shape or relation."
       ],
       "supporting_reports": []
     },
@@ -143,7 +694,7 @@
           "P05-W05"
         ]
       },
-      "implementation_scope": "Use the owning procedure and the following existing partial coverage or runner: internal/platform/httpapi/telemetry_test.go and internal/routing/analysis.go. See the PR #5 review for the evidence gap before executing the original.",
+      "implementation_scope": "Complete original P09-T029 procedure against the live product stack with verified real dependencies.",
       "acceptance_mapping": {
         "preconditions:0": {
           "remaining_checks": [
@@ -172,1726 +723,7 @@
         "Raw coordinates/traces, tokens and private route metadata do not enter ordinary logs/metric labels."
       ],
       "supporting_reports": []
-    },
-    {
-      "scenario_id": "P12-T002",
-      "owner": "OG24",
-      "original_procedure": {
-        "id": "P12-T002",
-        "phase_id": "P12",
-        "title": "Selection persists across style changes and reload",
-        "category": "happy_path",
-        "requirement_ids": [
-          "R05",
-          "R10",
-          "R15",
-          "R17",
-          "R34"
-        ],
-        "requested_feature_ids": [
-          "U10",
-          "U15",
-          "U26",
-          "U31",
-          "U36"
-        ],
-        "work_package_ids": [
-          "P12-W01",
-          "P12-W06"
-        ],
-        "preconditions": [
-          "PIN, custom area, road metadata, POI and saved-route selections are available."
-        ],
-        "steps": [
-          "Select each type; switch streets/dark/terrain, reload and restore approved view state."
-        ],
-        "expected": [
-          "Selected stable identity and permitted overlay state remain correct where contract promises persistence.",
-          "No duplicate map listeners/layers or stale source IDs accumulate."
-        ],
-        "evidence": [
-          "Planned: evidence/P12/P12-T002/manifest.json",
-          "Planned: evidence/P12/P12-T002/selection-style-roundtrip.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "fe825e67eaa4a6b1fcd63d7e87b439e036d0c67ca251d49c2f3f37200eeec2c0",
-      "dependencies": {
-        "P12-W01": [
-          "P07-W04",
-          "P08-W05",
-          "P09-W05",
-          "P10-W05",
-          "P11-W05"
-        ],
-        "P12-W06": [
-          "P12-W01",
-          "P12-W02",
-          "P12-W03",
-          "P12-W04",
-          "P12-W05",
-          "P10-W07",
-          "P07-W06"
-        ]
-      },
-      "implementation_scope": "Use the owning procedure and the following existing partial coverage or runner: tests/map/workflows.test.mjs and tests/e2e/maps-live/lifecycle.spec.ts. See the PR #5 review for the evidence gap before executing the original.",
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "PIN, custom area, road metadata, POI and saved-route selections are available."
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Select each type; switch streets/dark/terrain, reload and restore approved view state."
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "Selected stable identity and permitted overlay state remain correct where contract promises persistence."
-          ]
-        },
-        "expected:1": {
-          "remaining_checks": [
-            "No duplicate map listeners/layers or stale source IDs accumulate."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Select each type; switch streets/dark/terrain, reload and restore approved view state.",
-        "Selected stable identity and permitted overlay state remain correct where contract promises persistence.",
-        "No duplicate map listeners/layers or stale source IDs accumulate."
-      ],
-      "supporting_reports": []
-    },
-    {
-      "scenario_id": "P12-T003",
-      "owner": "OG24",
-      "original_procedure": {
-        "id": "P12-T003",
-        "phase_id": "P12",
-        "title": "Layer state and public filters survive complete workflows",
-        "category": "compatibility",
-        "requirement_ids": [
-          "R06",
-          "R10",
-          "R35"
-        ],
-        "requested_feature_ids": [
-          "U08",
-          "U09",
-          "U15"
-        ],
-        "work_package_ids": [
-          "P12-W01",
-          "P12-W06"
-        ],
-        "preconditions": [
-          "State/highway/POI/PIN/custom-border filters have decoded-content fixtures."
-        ],
-        "steps": [
-          "Toggle filters in varied order; select a PIN/POI and return from edit mode."
-        ],
-        "expected": [
-          "UI filter state agrees with rendered/decoded source features and selected admin identifiers.",
-          "Presentation filtering never substitutes for private-resource authorisation."
-        ],
-        "evidence": [
-          "Planned: evidence/P12/P12-T003/manifest.json",
-          "Planned: evidence/P12/P12-T003/workflow-filter-state.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "ab67f0d7228b61ccb5688b95a0d58e01121540e847ec3bf9a3edbf5fdf823dfb",
-      "dependencies": {
-        "P12-W01": [
-          "P07-W04",
-          "P08-W05",
-          "P09-W05",
-          "P10-W05",
-          "P11-W05"
-        ],
-        "P12-W06": [
-          "P12-W01",
-          "P12-W02",
-          "P12-W03",
-          "P12-W04",
-          "P12-W05",
-          "P10-W07",
-          "P07-W06"
-        ]
-      },
-      "implementation_scope": "Use the owning procedure and the following existing partial coverage or runner: tests/map/workflows.test.mjs and tests/e2e/maps-live/overlays.spec.ts. See the PR #5 review for the evidence gap before executing the original.",
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "State/highway/POI/PIN/custom-border filters have decoded-content fixtures."
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Toggle filters in varied order; select a PIN/POI and return from edit mode."
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "UI filter state agrees with rendered/decoded source features and selected admin identifiers."
-          ]
-        },
-        "expected:1": {
-          "remaining_checks": [
-            "Presentation filtering never substitutes for private-resource authorisation."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Toggle filters in varied order; select a PIN/POI and return from edit mode.",
-        "UI filter state agrees with rendered/decoded source features and selected admin identifiers.",
-        "Presentation filtering never substitutes for private-resource authorisation."
-      ],
-      "supporting_reports": []
-    },
-    {
-      "scenario_id": "P12-T004",
-      "owner": "OG24",
-      "original_procedure": {
-        "id": "P12-T004",
-        "phase_id": "P12",
-        "title": "Safe map view links contain approved view state only",
-        "category": "security",
-        "requirement_ids": [
-          "R14",
-          "R17",
-          "R34"
-        ],
-        "requested_feature_ids": [
-          "U30",
-          "U34",
-          "U36"
-        ],
-        "work_package_ids": [
-          "P12-W01"
-        ],
-        "preconditions": [
-          "Public view state and private resource selections exist; URL schema is frozen."
-        ],
-        "steps": [
-          "Create/copy/open view links from each selection as anonymous and another editor."
-        ],
-        "expected": [
-          "Only approved bounds/zoom/style and safe public identifiers are encoded.",
-          "No session token, raw private geometry, personal search history or private metadata leaks; destination re-authorises resources."
-        ],
-        "evidence": [
-          "Planned: evidence/P12/P12-T004/manifest.json",
-          "Planned: evidence/P12/P12-T004/view-link-privacy.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "258298e8e437cb455727e17ca4792c7db68ea54fd19a46c51bec1d608a79cdd7",
-      "dependencies": {
-        "P12-W01": [
-          "P07-W04",
-          "P08-W05",
-          "P09-W05",
-          "P10-W05",
-          "P11-W05"
-        ]
-      },
-      "implementation_scope": "Use the owning procedure and the following existing partial coverage or runner: tests/map/workflows.test.mjs. See the PR #5 review for the evidence gap before executing the original.",
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "Public view state and private resource selections exist; URL schema is frozen."
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Create/copy/open view links from each selection as anonymous and another editor."
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "Only approved bounds/zoom/style and safe public identifiers are encoded."
-          ]
-        },
-        "expected:1": {
-          "remaining_checks": [
-            "No session token, raw private geometry, personal search history or private metadata leaks; destination re-authorises resources."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Create/copy/open view links from each selection as anonymous and another editor.",
-        "Only approved bounds/zoom/style and safe public identifiers are encoded.",
-        "No session token, raw private geometry, personal search history or private metadata leaks; destination re-authorises resources."
-      ],
-      "supporting_reports": []
-    },
-    {
-      "scenario_id": "P12-T029",
-      "owner": "OG25",
-      "original_procedure": {
-        "id": "P12-T029",
-        "phase_id": "P12",
-        "title": "Chromium Firefox WebKit workflow compatibility",
-        "category": "compatibility",
-        "requirement_ids": [
-          "R30",
-          "R33",
-          "R34"
-        ],
-        "requested_feature_ids": [
-          "U11",
-          "U23",
-          "U34",
-          "U45"
-        ],
-        "work_package_ids": [
-          "P12-W05",
-          "P12-W06"
-        ],
-        "preconditions": [
-          "Pinned browser builds, permitted independent origin and real-dependency staging exist."
-        ],
-        "steps": [
-          "Run full public/editor workflows including downloads, private overlays, styles, copy link and conditional asset loading."
-        ],
-        "expected": [
-          "Each supported browser passes the same data/ACL assertions or a compatibility gate remains open.",
-          "A headless screenshot alone cannot certify real-mobile GPU/performance acceptance."
-        ],
-        "evidence": [
-          "Planned: evidence/P12/P12-T029/manifest.json",
-          "Planned: evidence/P12/P12-T029/cross-browser-e2e-matrix.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "2a4ad950e894b08e17e12b0d29cde6b4ad2b6cae94f17b7adba5beb04f14e27e",
-      "dependencies": {
-        "P12-W05": [
-          "P12-W01"
-        ],
-        "P12-W06": [
-          "P12-W01",
-          "P12-W02",
-          "P12-W03",
-          "P12-W04",
-          "P12-W05",
-          "P10-W07",
-          "P07-W06"
-        ]
-      },
-      "implementation_scope": "Use the owning procedure and the following existing partial coverage or runner: tests/e2e/compatibility/client.spec.ts. See the PR #5 review for the evidence gap before executing the original.",
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "Pinned browser builds, permitted independent origin and real-dependency staging exist."
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Run full public/editor workflows including downloads, private overlays, styles, copy link and conditional asset loading."
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "Each supported browser passes the same data/ACL assertions or a compatibility gate remains open."
-          ]
-        },
-        "expected:1": {
-          "remaining_checks": [
-            "A headless screenshot alone cannot certify real-mobile GPU/performance acceptance."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Run full public/editor workflows including downloads, private overlays, styles, copy link and conditional asset loading.",
-        "Each supported browser passes the same data/ACL assertions or a compatibility gate remains open.",
-        "A headless screenshot alone cannot certify real-mobile GPU/performance acceptance."
-      ],
-      "supporting_reports": []
-    },
-    {
-      "scenario_id": "P13-T011",
-      "owner": "OG07",
-      "original_procedure": {
-        "id": "P13-T011",
-        "phase_id": "P13",
-        "title": "Build disk memory and worker limits protect serving",
-        "category": "performance",
-        "requirement_ids": [
-          "R22",
-          "R23",
-          "R24",
-          "R32"
-        ],
-        "requested_feature_ids": [
-          "U44",
-          "U46",
-          "U48"
-        ],
-        "work_package_ids": [
-          "P13-W02"
-        ],
-        "preconditions": [
-          "Heavy candidate build has explicit CPU/RAM/scratch quotas separate from serving pools."
-        ],
-        "steps": [
-          "Exhaust candidate resources during concurrent rated browsing/routing."
-        ],
-        "expected": [
-          "Candidate fails/pauses visibly within quota; active data remains intact.",
-          "Serving interference stays within adopted bound and no unbounded retry fills disk again."
-        ],
-        "evidence": [
-          "Planned: evidence/P13/P13-T011/manifest.json",
-          "Planned: evidence/P13/P13-T011/build-isolation-metrics.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "5d68c93426504a0df6c2865950f9f0ce14b43d3fba8e4589b981c307508c7228",
-      "dependencies": {
-        "P13-W02": [
-          "P13-W01",
-          "P04-W06"
-        ]
-      },
-      "implementation_scope": "Use the owning procedure and the following existing partial coverage or runner: scripts/testing/review_rated_build_isolation.py and the OG07 rated-load test window record. See the PR #5 review for the evidence gap before executing the original.",
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "Heavy candidate build has explicit CPU/RAM/scratch quotas separate from serving pools."
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Exhaust candidate resources during concurrent rated browsing/routing."
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "Candidate fails/pauses visibly within quota; active data remains intact."
-          ]
-        },
-        "expected:1": {
-          "remaining_checks": [
-            "Serving interference stays within adopted bound and no unbounded retry fills disk again."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Exhaust candidate resources during concurrent rated browsing/routing.",
-        "Candidate fails/pauses visibly within quota; active data remains intact.",
-        "Serving interference stays within adopted bound and no unbounded retry fills disk again."
-      ],
-      "supporting_reports": []
-    },
-    {
-      "scenario_id": "P14-T004",
-      "owner": "OG28",
-      "original_procedure": {
-        "id": "P14-T004",
-        "phase_id": "P14",
-        "title": "Original five-hundred-rps mixed smoke",
-        "category": "performance",
-        "requirement_ids": [
-          "R22",
-          "R25"
-        ],
-        "requested_feature_ids": [
-          "U44",
-          "U45"
-        ],
-        "work_package_ids": [
-          "P14-W01",
-          "P14-W03"
-        ],
-        "preconditions": [
-          "Declared source mixture is 425 tiles/50 postal/20 routes/5 authenticated writes per second for 60 seconds."
-        ],
-        "steps": [
-          "Execute open-arrival-rate 500-rps smoke against actual staging dependencies and record dropped iterations."
-        ],
-        "expected": [
-          "Report the exact mix, total achieved/attempted rates, errors and sampled data/ACL correctness.",
-          "Source zero-5xx smoke condition is assessed honestly; this run alone does not prove soak/availability or every other mix."
-        ],
-        "evidence": [
-          "Planned: evidence/P14/P14-T004/manifest.json",
-          "Planned: evidence/P14/P14-T004/500rps-smoke-report.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "bb84c31e22dc1af176bb591fae81c6c30cbf545335e84f95d7e781e45529bf14",
-      "dependencies": {
-        "P14-W01": [
-          "P12-W06",
-          "P13-W06"
-        ],
-        "P14-W03": [
-          "P14-W02",
-          "P14-W04"
-        ]
-      },
-      "implementation_scope": "Use the owning procedure and the following existing partial coverage or runner: scripts/performance/open-arrival.mjs. See the PR #5 review for the evidence gap before executing the original.",
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "Declared source mixture is 425 tiles/50 postal/20 routes/5 authenticated writes per second for 60 seconds."
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Execute open-arrival-rate 500-rps smoke against actual staging dependencies and record dropped iterations."
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "Report the exact mix, total achieved/attempted rates, errors and sampled data/ACL correctness."
-          ]
-        },
-        "expected:1": {
-          "remaining_checks": [
-            "Source zero-5xx smoke condition is assessed honestly; this run alone does not prove soak/availability or every other mix."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Execute open-arrival-rate 500-rps smoke against actual staging dependencies and record dropped iterations.",
-        "Report the exact mix, total achieved/attempted rates, errors and sampled data/ACL correctness.",
-        "Source zero-5xx smoke condition is assessed honestly; this run alone does not prove soak/availability or every other mix."
-      ],
-      "supporting_reports": []
-    },
-    {
-      "scenario_id": "P14-T005",
-      "owner": "OG28",
-      "original_procedure": {
-        "id": "P14-T005",
-        "phase_id": "P14",
-        "title": "Thirty-minute rated mixed load",
-        "category": "performance",
-        "requirement_ids": [
-          "R22",
-          "R23"
-        ],
-        "requested_feature_ids": [
-          "U44",
-          "U45"
-        ],
-        "work_package_ids": [
-          "P14-W01",
-          "P14-W03"
-        ],
-        "preconditions": [
-          "Rated tier, dynamic operation mixture and representative India release are adopted."
-        ],
-        "steps": [
-          "Run 30 minutes after recorded warmup with distinct actors and broad geography."
-        ],
-        "expected": [
-          "p50/p95/p99/max and 4xx/429/5xx/timeouts are recorded per endpoint; adopted latency/error budgets pass or remain failed.",
-          "Missing India-sized data/hardware/workload agreement blocks capacity rating rather than substituting tiny fixtures."
-        ],
-        "evidence": [
-          "Planned: evidence/P14/P14-T005/manifest.json",
-          "Planned: evidence/P14/P14-T005/rated-load-histograms.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "b9462c86aa387b82aef2d4d5822c3ee29d4481062a7c306898bee1b7c80ebf3f",
-      "dependencies": {
-        "P14-W01": [
-          "P12-W06",
-          "P13-W06"
-        ],
-        "P14-W03": [
-          "P14-W02",
-          "P14-W04"
-        ]
-      },
-      "implementation_scope": "Use the owning procedure and the following existing partial coverage or runner: scripts/performance/mixed-public-load.mjs and config/operator/production-workload.v1.json. See the PR #5 review for the evidence gap before executing the original.",
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "Rated tier, dynamic operation mixture and representative India release are adopted."
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Run 30 minutes after recorded warmup with distinct actors and broad geography."
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "p50/p95/p99/max and 4xx/429/5xx/timeouts are recorded per endpoint; adopted latency/error budgets pass or remain failed."
-          ]
-        },
-        "expected:1": {
-          "remaining_checks": [
-            "Missing India-sized data/hardware/workload agreement blocks capacity rating rather than substituting tiny fixtures."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Run 30 minutes after recorded warmup with distinct actors and broad geography.",
-        "p50/p95/p99/max and 4xx/429/5xx/timeouts are recorded per endpoint; adopted latency/error budgets pass or remain failed.",
-        "Missing India-sized data/hardware/workload agreement blocks capacity rating rather than substituting tiny fixtures."
-      ],
-      "supporting_reports": []
-    },
-    {
-      "scenario_id": "P14-T006",
-      "owner": "OG28",
-      "original_procedure": {
-        "id": "P14-T006",
-        "phase_id": "P14",
-        "title": "Step stress saturation backpressure and recovery",
-        "category": "recovery",
-        "requirement_ids": [
-          "R22",
-          "R23",
-          "R24"
-        ],
-        "requested_feature_ids": [
-          "U44",
-          "U45"
-        ],
-        "work_package_ids": [
-          "P14-W03"
-        ],
-        "preconditions": [
-          "Baseline rated workload and safe test-environment limits are frozen."
-        ],
-        "steps": [
-          "Increase open arrival rate to saturation, hold briefly and return to baseline."
-        ],
-        "expected": [
-          "Queue/in-flight/connection limits stay bounded and 429/backpressure is explicit.",
-          "Latency/resource usage recovers to adopted baseline within recorded budget; no acknowledged write lost or private response mixed."
-        ],
-        "evidence": [
-          "Planned: evidence/P14/P14-T006/manifest.json",
-          "Planned: evidence/P14/P14-T006/step-stress-recovery.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "7d9d6834167cf4636237a6101fc2ee536704fb76d7d383a0da8a6072055e4dad",
-      "dependencies": {
-        "P14-W03": [
-          "P14-W02",
-          "P14-W04"
-        ]
-      },
-      "implementation_scope": "Use the owning procedure and the following existing partial coverage or runner: scripts/performance/open-arrival.mjs. See the PR #5 review for the evidence gap before executing the original.",
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "Baseline rated workload and safe test-environment limits are frozen."
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Increase open arrival rate to saturation, hold briefly and return to baseline."
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "Queue/in-flight/connection limits stay bounded and 429/backpressure is explicit."
-          ]
-        },
-        "expected:1": {
-          "remaining_checks": [
-            "Latency/resource usage recovers to adopted baseline within recorded budget; no acknowledged write lost or private response mixed."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Increase open arrival rate to saturation, hold briefly and return to baseline.",
-        "Queue/in-flight/connection limits stay bounded and 429/backpressure is explicit.",
-        "Latency/resource usage recovers to adopted baseline within recorded budget; no acknowledged write lost or private response mixed."
-      ],
-      "supporting_reports": []
-    },
-    {
-      "scenario_id": "P14-T007",
-      "owner": "OG28",
-      "original_procedure": {
-        "id": "P14-T007",
-        "phase_id": "P14",
-        "title": "Eight-hour soak detects growth and recurring failures",
-        "category": "performance",
-        "requirement_ids": [
-          "R22",
-          "R24"
-        ],
-        "requested_feature_ids": [
-          "U44",
-          "U45"
-        ],
-        "work_package_ids": [
-          "P14-W03"
-        ],
-        "preconditions": [
-          "Representative fixed workload, rotating valid actors and disk/memory budgets exist."
-        ],
-        "steps": [
-          "Run eight-hour soak with periodic critical-journey/correctness probes."
-        ],
-        "expected": [
-          "Memory, scratch disk, connections, queues and retry state have no unexplained unbounded growth.",
-          "Full-window error/latency and invariant results are preserved; a shorter test cannot be labelled eight-hour soak."
-        ],
-        "evidence": [
-          "Planned: evidence/P14/P14-T007/manifest.json",
-          "Planned: evidence/P14/P14-T007/eight-hour-soak-report.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "d37a77c93668922bd216244fdb11895ad13cf48b6a9d5ee9554b57505c73b41a",
-      "dependencies": {
-        "P14-W03": [
-          "P14-W02",
-          "P14-W04"
-        ]
-      },
-      "implementation_scope": "Use the owning procedure and the following existing partial coverage or runner: scripts/performance/benchmark_evidence.py. See the PR #5 review for the evidence gap before executing the original.",
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "Representative fixed workload, rotating valid actors and disk/memory budgets exist."
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Run eight-hour soak with periodic critical-journey/correctness probes."
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "Memory, scratch disk, connections, queues and retry state have no unexplained unbounded growth."
-          ]
-        },
-        "expected:1": {
-          "remaining_checks": [
-            "Full-window error/latency and invariant results are preserved; a shorter test cannot be labelled eight-hour soak."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Run eight-hour soak with periodic critical-journey/correctness probes.",
-        "Memory, scratch disk, connections, queues and retry state have no unexplained unbounded growth.",
-        "Full-window error/latency and invariant results are preserved; a shorter test cannot be labelled eight-hour soak."
-      ],
-      "supporting_reports": []
-    },
-    {
-      "scenario_id": "P14-T017",
-      "owner": "OG28",
-      "original_procedure": {
-        "id": "P14-T017",
-        "phase_id": "P14",
-        "title": "Cache failure and stampede do not overwhelm database",
-        "category": "recovery",
-        "requirement_ids": [
-          "R09",
-          "R22",
-          "R24"
-        ],
-        "requested_feature_ids": [
-          "U20",
-          "U44"
-        ],
-        "work_package_ids": [
-          "P14-W02",
-          "P14-W03"
-        ],
-        "preconditions": [
-          "Fallback limits and rate-limited refill strategy are frozen; cache can fail."
-        ],
-        "steps": [
-          "Drop cache and synchronise many hotspot misses during rated traffic."
-        ],
-        "expected": [
-          "Equivalent answers remain correct within admission capacity; excess work is shed explicitly.",
-          "Connection/retry flood cannot collapse DB and recovery avoids stale private/public cache mixing."
-        ],
-        "evidence": [
-          "Planned: evidence/P14/P14-T017/manifest.json",
-          "Planned: evidence/P14/P14-T017/cache-stampede-drill.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "6744e785a8ea46f560d75e1595f86f38c8195d87637538148784da95473861ba",
-      "dependencies": {
-        "P14-W02": [
-          "P14-W01"
-        ],
-        "P14-W03": [
-          "P14-W02",
-          "P14-W04"
-        ]
-      },
-      "implementation_scope": "Use the owning procedure and the following existing partial coverage or runner: internal/postal/page_test.go and scripts/postalcache/probe.py. See the PR #5 review for the evidence gap before executing the original.",
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "Fallback limits and rate-limited refill strategy are frozen; cache can fail."
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Drop cache and synchronise many hotspot misses during rated traffic."
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "Equivalent answers remain correct within admission capacity; excess work is shed explicitly."
-          ]
-        },
-        "expected:1": {
-          "remaining_checks": [
-            "Connection/retry flood cannot collapse DB and recovery avoids stale private/public cache mixing."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Drop cache and synchronise many hotspot misses during rated traffic.",
-        "Equivalent answers remain correct within admission capacity; excess work is shed explicitly.",
-        "Connection/retry flood cannot collapse DB and recovery avoids stale private/public cache mixing."
-      ],
-      "supporting_reports": []
-    },
-    {
-      "scenario_id": "P14-T018",
-      "owner": "OG28",
-      "original_procedure": {
-        "id": "P14-T018",
-        "phase_id": "P14",
-        "title": "Builders and ingestion cannot consume serving capacity invisibly",
-        "category": "performance",
-        "requirement_ids": [
-          "R03",
-          "R22",
-          "R23"
-        ],
-        "requested_feature_ids": [
-          "U44",
-          "U46"
-        ],
-        "work_package_ids": [
-          "P14-W02",
-          "P14-W06"
-        ],
-        "preconditions": [
-          "Production-sized build storage/CPU/RAM requirements and isolation controls are measured."
-        ],
-        "steps": [
-          "Run allowed candidate build alongside serving workload and then resource-exhaust builder."
-        ],
-        "expected": [
-          "Serving interference is bounded by adopted architecture and candidate failures leave active release intact.",
-          "Capacity/cost report includes scratch peak, indexes, replicas and retained rollback artefacts."
-        ],
-        "evidence": [
-          "Planned: evidence/P14/P14-T018/manifest.json",
-          "Planned: evidence/P14/P14-T018/build-serving-interference.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "1e24cde7e93bbecca08e287dfeebb94b6b8bdb32c9d6b9e669db08ccd850189c",
-      "dependencies": {
-        "P14-W02": [
-          "P14-W01"
-        ],
-        "P14-W06": [
-          "P14-W03",
-          "P14-W04",
-          "P14-W05"
-        ]
-      },
-      "implementation_scope": "Use the owning procedure and the following existing partial coverage or runner: scripts/testing/review_rated_build_isolation.py. See the PR #5 review for the evidence gap before executing the original.",
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "Production-sized build storage/CPU/RAM requirements and isolation controls are measured."
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Run allowed candidate build alongside serving workload and then resource-exhaust builder."
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "Serving interference is bounded by adopted architecture and candidate failures leave active release intact."
-          ]
-        },
-        "expected:1": {
-          "remaining_checks": [
-            "Capacity/cost report includes scratch peak, indexes, replicas and retained rollback artefacts."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Run allowed candidate build alongside serving workload and then resource-exhaust builder.",
-        "Serving interference is bounded by adopted architecture and candidate failures leave active release intact.",
-        "Capacity/cost report includes scratch peak, indexes, replicas and retained rollback artefacts."
-      ],
-      "supporting_reports": []
-    },
-    {
-      "scenario_id": "P14-T019",
-      "owner": "OG28",
-      "original_procedure": {
-        "id": "P14-T019",
-        "phase_id": "P14",
-        "title": "Per-endpoint heavy quotas cannot be bypassed",
-        "category": "security",
-        "requirement_ids": [
-          "R21",
-          "R22",
-          "R23"
-        ],
-        "requested_feature_ids": [
-          "U35",
-          "U40",
-          "U41",
-          "U42",
-          "U44"
-        ],
-        "work_package_ids": [
-          "P14-W03",
-          "P14-W06"
-        ],
-        "preconditions": [
-          "Separate route/matrix/trace/isochrone/export limits exist for anonymous and scoped clients."
-        ],
-        "steps": [
-          "Alternate identities/options/path encodings to exceed intended concurrency and work budgets."
-        ],
-        "expected": [
-          "Canonical limit enforcement prevents bypass and responds with documented 429/413/422.",
-          "Clients cannot acquire unbounded work merely by changing query ordering or connection reuse."
-        ],
-        "evidence": [
-          "Planned: evidence/P14/P14-T019/manifest.json",
-          "Planned: evidence/P14/P14-T019/quota-bypass-test.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "cb5505ce2ebd50fbdb161da1c9d28cb906c533d59e1ab8ae5fa7eb0def8fcec6",
-      "dependencies": {
-        "P14-W03": [
-          "P14-W02",
-          "P14-W04"
-        ],
-        "P14-W06": [
-          "P14-W03",
-          "P14-W04",
-          "P14-W05"
-        ]
-      },
-      "implementation_scope": "Use the owning procedure and the following existing partial coverage or runner: internal/platform/server/admission_test.go and internal/routing/analysis.go. See the PR #5 review for the evidence gap before executing the original.",
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "Separate route/matrix/trace/isochrone/export limits exist for anonymous and scoped clients."
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Alternate identities/options/path encodings to exceed intended concurrency and work budgets."
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "Canonical limit enforcement prevents bypass and responds with documented 429/413/422."
-          ]
-        },
-        "expected:1": {
-          "remaining_checks": [
-            "Clients cannot acquire unbounded work merely by changing query ordering or connection reuse."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Alternate identities/options/path encodings to exceed intended concurrency and work budgets.",
-        "Canonical limit enforcement prevents bypass and responds with documented 429/413/422.",
-        "Clients cannot acquire unbounded work merely by changing query ordering or connection reuse."
-      ],
-      "supporting_reports": []
-    },
-    {
-      "scenario_id": "P14-T020",
-      "owner": "OG28",
-      "original_procedure": {
-        "id": "P14-T020",
-        "phase_id": "P14",
-        "title": "Scaling loss and autoscale oscillation preserve invariants",
-        "category": "recovery",
-        "requirement_ids": [
-          "R22",
-          "R23",
-          "R24"
-        ],
-        "requested_feature_ids": [
-          "U44",
-          "U46"
-        ],
-        "work_package_ids": [
-          "P14-W03",
-          "P14-W06"
-        ],
-        "preconditions": [
-          "Multi-instance candidate capacity plan has min/max scale and warm-readiness constraints."
-        ],
-        "steps": [
-          "Add/remove instances under load; terminate one; vary load around threshold."
-        ],
-        "expected": [
-          "Only warmed graph/data-compatible instances receive traffic; in-flight effects follow documented retry/idempotency.",
-          "Scaling stabilises within policy and never disables ACLs or duplicates acknowledged writes."
-        ],
-        "evidence": [
-          "Planned: evidence/P14/P14-T020/manifest.json",
-          "Planned: evidence/P14/P14-T020/scale-failure-drill.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "66ecf55353b4bb5dbd62389209ac856f957f3243980319f0081ac326558a4a46",
-      "dependencies": {
-        "P14-W03": [
-          "P14-W02",
-          "P14-W04"
-        ],
-        "P14-W06": [
-          "P14-W03",
-          "P14-W04",
-          "P14-W05"
-        ]
-      },
-      "implementation_scope": "Use the owning procedure and the following existing partial coverage or runner: internal/platform/server/admission_test.go. See the PR #5 review for the evidence gap before executing the original.",
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "Multi-instance candidate capacity plan has min/max scale and warm-readiness constraints."
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Add/remove instances under load; terminate one; vary load around threshold."
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "Only warmed graph/data-compatible instances receive traffic; in-flight effects follow documented retry/idempotency."
-          ]
-        },
-        "expected:1": {
-          "remaining_checks": [
-            "Scaling stabilises within policy and never disables ACLs or duplicates acknowledged writes."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Add/remove instances under load; terminate one; vary load around threshold.",
-        "Only warmed graph/data-compatible instances receive traffic; in-flight effects follow documented retry/idempotency.",
-        "Scaling stabilises within policy and never disables ACLs or duplicates acknowledged writes."
-      ],
-      "supporting_reports": []
-    },
-    {
-      "scenario_id": "P14-T021",
-      "owner": "OG28",
-      "original_procedure": {
-        "id": "P14-T021",
-        "phase_id": "P14",
-        "title": "Measured capacity and cost envelope is explicit",
-        "category": "data_quality",
-        "requirement_ids": [
-          "R22",
-          "R24"
-        ],
-        "requested_feature_ids": [
-          "U44"
-        ],
-        "work_package_ids": [
-          "P14-W06"
-        ],
-        "preconditions": [
-          "Raw build/load/browser/storage/egress measurements and actual operator budget exist."
-        ],
-        "steps": [
-          "Compute rated throughput/headroom/cost per chosen tier and failure reserve."
-        ],
-        "expected": [
-          "Published rating names hardware, regions, data size, operation mix, availability assumptions and limits.",
-          "No fixed national RAM/cost or funded HA claim is inferred from tiny fixtures or a 60-second smoke."
-        ],
-        "evidence": [
-          "Planned: evidence/P14/P14-T021/manifest.json",
-          "Planned: evidence/P14/P14-T021/capacity-cost-envelope.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "9369e5d2b8574c23473bb77efd843a5ebf49a666a8c0db55dfa48412c37b3d94",
-      "dependencies": {
-        "P14-W06": [
-          "P14-W03",
-          "P14-W04",
-          "P14-W05"
-        ]
-      },
-      "implementation_scope": "Use the owning procedure and the following existing partial coverage or runner: config/operator/production-workload.v1.json. See the PR #5 review for the evidence gap before executing the original.",
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "Raw build/load/browser/storage/egress measurements and actual operator budget exist."
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Compute rated throughput/headroom/cost per chosen tier and failure reserve."
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "Published rating names hardware, regions, data size, operation mix, availability assumptions and limits."
-          ]
-        },
-        "expected:1": {
-          "remaining_checks": [
-            "No fixed national RAM/cost or funded HA claim is inferred from tiny fixtures or a 60-second smoke."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Compute rated throughput/headroom/cost per chosen tier and failure reserve.",
-        "Published rating names hardware, regions, data size, operation mix, availability assumptions and limits.",
-        "No fixed national RAM/cost or funded HA claim is inferred from tiny fixtures or a 60-second smoke."
-      ],
-      "supporting_reports": []
-    },
-    {
-      "scenario_id": "P14-T023",
-      "owner": "OG28",
-      "original_procedure": {
-        "title": "Post-tuning load result cannot reuse old binary/config proof",
-        "preconditions": [
-          "A rated/soak run passed on version A; tuning changes code, DB plan or cache configuration to B.",
-          "Real feature/fixtures and a recorded invocation are required before execution; these procedures are planned and not executed."
-        ],
-        "steps": [
-          "Submit the A evidence as the B final capacity result.",
-          "Run the impacted final workload on B and retain both runs."
-        ],
-        "expected": [
-          "A is rejected as stale for the changed inputs; B needs current evidence or the gate remains blocked. No rerun is forced when input hashes and applicability genuinely did not change."
-        ],
-        "id": "P14-T023",
-        "phase_id": "P14",
-        "category": "performance",
-        "status": "planned",
-        "evidence": [
-          "evidence/P14/P14-T023/manifest.json",
-          "evidence/P14/P14-T023/observations.json"
-        ],
-        "requirement_ids": [
-          "R22",
-          "R25"
-        ],
-        "requested_feature_ids": [
-          "U44",
-          "U45",
-          "U47"
-        ],
-        "work_package_ids": [
-          "P14-W03",
-          "P14-W04",
-          "P14-W06"
-        ],
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "9531450d4f6b5c59bb41aff1e43c79c777e9a3b2d2f987685b861ce8c75d1566",
-      "dependencies": {
-        "P14-W03": [
-          "P14-W02",
-          "P14-W04"
-        ],
-        "P14-W04": [
-          "P14-W02"
-        ],
-        "P14-W06": [
-          "P14-W03",
-          "P14-W04",
-          "P14-W05"
-        ]
-      },
-      "implementation_scope": "Use the owning procedure and the following existing partial coverage or runner: scripts/performance/benchmark_evidence.py. See the PR #5 review for the evidence gap before executing the original.",
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "A rated/soak run passed on version A; tuning changes code, DB plan or cache configuration to B."
-          ]
-        },
-        "preconditions:1": {
-          "remaining_checks": [
-            "Real feature/fixtures and a recorded invocation are required before execution; these procedures are planned and not executed."
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Submit the A evidence as the B final capacity result."
-          ]
-        },
-        "steps:1": {
-          "remaining_checks": [
-            "Run the impacted final workload on B and retain both runs."
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "A is rejected as stale for the changed inputs; B needs current evidence or the gate remains blocked. No rerun is forced when input hashes and applicability genuinely did not change."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Submit the A evidence as the B final capacity result.",
-        "Run the impacted final workload on B and retain both runs.",
-        "A is rejected as stale for the changed inputs; B needs current evidence or the gate remains blocked. No rerun is forced when input hashes and applicability genuinely did not change."
-      ],
-      "supporting_reports": []
-    },
-    {
-      "scenario_id": "P15-T008",
-      "owner": "OG29",
-      "original_procedure": {
-        "id": "P15-T008",
-        "phase_id": "P15",
-        "title": "Telemetry secrets and location retention audit",
-        "category": "security",
-        "requirement_ids": [
-          "R20",
-          "R24",
-          "R28"
-        ],
-        "requested_feature_ids": [
-          "U28",
-          "U34",
-          "U50"
-        ],
-        "work_package_ids": [
-          "P15-W01",
-          "P15-W04"
-        ],
-        "preconditions": [
-          "Production log/trace/metric retention/access policy is adopted."
-        ],
-        "steps": [
-          "Exercise private routes/addresses/metadata and induced errors; inspect normal telemetry and export."
-        ],
-        "expected": [
-          "Tokens, raw private coordinates/traces, addresses and arbitrary metadata are redacted from ordinary output.",
-          "Metric labels are bounded/non-sensitive; retained diagnostic exceptions follow explicit access/expiry policy."
-        ],
-        "evidence": [
-          "Planned: evidence/P15/P15-T008/manifest.json",
-          "Planned: evidence/P15/P15-T008/privacy-telemetry-audit.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "34016207785a1cd35fa2f7fb7178b966ad70827e1e6ec9ff2cc8cb7d7b686cdc",
-      "dependencies": {
-        "P15-W01": [
-          "P12-W06"
-        ],
-        "P15-W04": [
-          "P01-W05",
-          "P07-W05",
-          "P09-W06",
-          "P10-W06",
-          "P11-W04"
-        ]
-      },
-      "implementation_scope": "Use the owning procedure and the following existing partial coverage or runner: internal/platform/httpapi/telemetry_test.go. See the PR #5 review for the evidence gap before executing the original.",
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "Production log/trace/metric retention/access policy is adopted."
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Exercise private routes/addresses/metadata and induced errors; inspect normal telemetry and export."
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "Tokens, raw private coordinates/traces, addresses and arbitrary metadata are redacted from ordinary output."
-          ]
-        },
-        "expected:1": {
-          "remaining_checks": [
-            "Metric labels are bounded/non-sensitive; retained diagnostic exceptions follow explicit access/expiry policy."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Exercise private routes/addresses/metadata and induced errors; inspect normal telemetry and export.",
-        "Tokens, raw private coordinates/traces, addresses and arbitrary metadata are redacted from ordinary output.",
-        "Metric labels are bounded/non-sensitive; retained diagnostic exceptions follow explicit access/expiry policy."
-      ],
-      "supporting_reports": []
-    },
-    {
-      "scenario_id": "P15-T012",
-      "owner": "OG30",
-      "original_procedure": {
-        "id": "P15-T012",
-        "phase_id": "P15",
-        "title": "Restore rechecks ACL and graph metadata binding",
-        "category": "security",
-        "requirement_ids": [
-          "R14",
-          "R18",
-          "R19",
-          "R20",
-          "R24"
-        ],
-        "requested_feature_ids": [
-          "U30",
-          "U37",
-          "U38",
-          "U50"
-        ],
-        "work_package_ids": [
-          "P15-W02"
-        ],
-        "preconditions": [
-          "Backup spans grant revocation, published withdrawal and graph-binding updates."
-        ],
-        "steps": [
-          "Restore selected point; run public/editor map/route/history/export tests and inspect release context.",
-          "Before protected responses resume, apply the recovery security fence and lost-revocation/withdrawal reconciliation in P15-T031; include a restore point predating a lost security update."
-        ],
-        "expected": [
-          "Recovered data is internally consistent and no previously revoked/private record becomes current public data unintentionally.",
-          "Bindings refer to restored compatible graph or explicitly require review; restore is not passed before these checks.",
-          "PITR success/RPO compliance never authorises stale grants: protected serving remains fenced until durable security tombstones/current identity authority and effective withdrawals are reconciled, or administrator reapproval establishes safe resource scope as specified in P15-T031."
-        ],
-        "evidence": [
-          "Planned: evidence/P15/P15-T012/manifest.json",
-          "Planned: evidence/P15/P15-T012/restore-acl-binding-report.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "fad183406bbfc789b7abaade26f22b6457e0f7a540d41369c18f04f04fd57a5e",
-      "dependencies": {
-        "P15-W02": [
-          "P13-W06"
-        ]
-      },
-      "implementation_scope": "Use the owning procedure and the following existing partial coverage or runner: internal/releases/backup_road_binding_fixture_test.go. See the PR #5 review for the evidence gap before executing the original.",
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "Backup spans grant revocation, published withdrawal and graph-binding updates."
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Restore selected point; run public/editor map/route/history/export tests and inspect release context."
-          ]
-        },
-        "steps:1": {
-          "remaining_checks": [
-            "Before protected responses resume, apply the recovery security fence and lost-revocation/withdrawal reconciliation in P15-T031; include a restore point predating a lost security update."
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "Recovered data is internally consistent and no previously revoked/private record becomes current public data unintentionally."
-          ]
-        },
-        "expected:1": {
-          "remaining_checks": [
-            "Bindings refer to restored compatible graph or explicitly require review; restore is not passed before these checks."
-          ]
-        },
-        "expected:2": {
-          "remaining_checks": [
-            "PITR success/RPO compliance never authorises stale grants: protected serving remains fenced until durable security tombstones/current identity authority and effective withdrawals are reconciled, or administrator reapproval establishes safe resource scope as specified in P15-T031."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Restore selected point; run public/editor map/route/history/export tests and inspect release context.",
-        "Before protected responses resume, apply the recovery security fence and lost-revocation/withdrawal reconciliation in P15-T031; include a restore point predating a lost security update.",
-        "Recovered data is internally consistent and no previously revoked/private record becomes current public data unintentionally.",
-        "Bindings refer to restored compatible graph or explicitly require review; restore is not passed before these checks.",
-        "PITR success/RPO compliance never authorises stale grants: protected serving remains fenced until durable security tombstones/current identity authority and effective withdrawals are reconciled, or administrator reapproval establishes safe resource scope as specified in P15-T031."
-      ],
-      "supporting_reports": []
-    },
-    {
-      "scenario_id": "P15-T020",
-      "owner": "OG30",
-      "original_procedure": {
-        "id": "P15-T020",
-        "phase_id": "P15",
-        "title": "DNS TLS proxy base path and certificate renewal",
-        "category": "compatibility",
-        "requirement_ids": [
-          "R23",
-          "R24",
-          "R33"
-        ],
-        "requested_feature_ids": [
-          "U01",
-          "U46"
-        ],
-        "work_package_ids": [
-          "P15-W03"
-        ],
-        "preconditions": [
-          "External host/base path/HTTPS forwarding and certificate renewal environment exist."
-        ],
-        "steps": [
-          "Exercise redirects, conditional/range assets, API callbacks and renewal/expiry alert drill behind real proxy."
-        ],
-        "expected": [
-          "Generated URLs use correct public protocol/host/path with no mixed content or open redirect.",
-          "Renewal/recovery and alert are demonstrated; invalid TLS does not fall back to insecure protected traffic."
-        ],
-        "evidence": [
-          "Planned: evidence/P15/P15-T020/manifest.json",
-          "Planned: evidence/P15/P15-T020/dns-tls-proxy-drill.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "74f1326e7b8d7052098b1dbe598992ab99aefa3d9e4c768a83b13cb06655021d",
-      "dependencies": {
-        "P15-W03": [
-          "P15-W02",
-          "P14-W06"
-        ]
-      },
-      "implementation_scope": "Use the owning procedure and the following existing partial coverage or runner: deploy/Caddyfile.production.example. See the PR #5 review for the evidence gap before executing the original.",
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "External host/base path/HTTPS forwarding and certificate renewal environment exist."
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Exercise redirects, conditional/range assets, API callbacks and renewal/expiry alert drill behind real proxy."
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "Generated URLs use correct public protocol/host/path with no mixed content or open redirect."
-          ]
-        },
-        "expected:1": {
-          "remaining_checks": [
-            "Renewal/recovery and alert are demonstrated; invalid TLS does not fall back to insecure protected traffic."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Exercise redirects, conditional/range assets, API callbacks and renewal/expiry alert drill behind real proxy.",
-        "Generated URLs use correct public protocol/host/path with no mixed content or open redirect.",
-        "Renewal/recovery and alert are demonstrated; invalid TLS does not fall back to insecure protected traffic."
-      ],
-      "supporting_reports": []
-    },
-    {
-      "scenario_id": "P15-T031",
-      "owner": "OG30",
-      "original_procedure": {
-        "id": "P15-T031",
-        "phase_id": "P15",
-        "title": "PITR lost security updates keep protected serving fenced",
-        "category": "recovery",
-        "requirement_ids": [
-          "R14",
-          "R19",
-          "R20",
-          "R23",
-          "R24",
-          "R32",
-          "R37"
-        ],
-        "requested_feature_ids": [
-          "U29",
-          "U30",
-          "U38",
-          "U39",
-          "U49",
-          "U50"
-        ],
-        "work_package_ids": [
-          "P15-W02",
-          "P15-W03"
-        ],
-        "preconditions": [
-          "An isolated recovery drill has database backup/PITR point T0, an acknowledged grant revocation, publication withdrawal and routing-control withdrawal at T1, then loss at T2. T1 is within the adopted RPO lost-write window, so restoring T0 legitimately omits the security updates.",
-          "Variant A retains an independently durable security tombstone/authorisation journal and current identity-provider authority beyond T0. Variant B deliberately makes all or part of that current history unavailable. Pre-loss browser sessions, scoped machine credentials, warmed private caches and queued projection jobs exist.",
-          "Recovery ingress/domain controls can fence protected and policy-dependent serving while allowing verified public immutable map assets to remain available. Required security history sources, administrator reapproval process and session/key invalidation procedures are defined."
-        ],
-        "steps": [
-          "Seed private records/grants/publications and a known routing-control path, perform and acknowledge the T1 revocation/withdrawals, then restore only the T0 database. Record the missing security updates and the achieved data RPO separately.",
-          "Keep protected API/tile/search/export/history/route-metadata and affected policy-dependent route responses fenced. Replay pre-loss sessions/keys and warm-cache URLs before security reconciliation; probe the independent public immutable map.",
-          "For Variant A, reconcile independently durable revocation/publication/control tombstones and current identity authority against restored resource revisions. Rebuild effective ACL/authorisation epochs, public projections and approved control-withdrawal state; invalidate pre-loss sessions/keys and stale caches/queued results under the recovery policy.",
-          "Repeat authorisation and two-corridor control tests using old and fresh identities. Release the fence only after effective revocations/withdrawals, session/key invalidation and current resource authorisation are independently verified for the affected serving scope.",
-          "For Variant B, withhold a required tombstone/history source or introduce an unprovable gap. Attempt automated fence removal and then perform explicit administrator reapproval of affected resources/scopes using established current authority. Leave unprovable resources fenced."
-        ],
-        "expected": [
-          "A database restore within its permitted RPO is not considered proof of current security state. Until reconciliation completes, pre-loss sessions/keys and recovered stale grants cannot yield protected data or revive withdrawn public metadata/controls; responses are typed unavailable/denied under the documented fence.",
-          "Verified public immutable map assets may continue serving independently. This exception cannot include private overlays, withdrawn metadata, sensitive catalogue entries or a route result that silently uses a stale required control state.",
-          "Variant A applies durable tombstones/current identity authority idempotently and monotonically: revoked grants stay revoked, withdrawn publications stay absent, withdrawn controls are rebuilt/rechecked as withdrawn, and effective authorisation epochs reflect the reconciled state across all instances, caches and queued jobs.",
-          "Pre-loss sessions and affected credentials/keys are invalidated according to the recovery security policy; successful login alone cannot revive a restored stale resource grant. Current grants are checked again before each newly released protected response projection.",
-          "Only independently verified affected scopes can reopen after the fence. Repeating reconciliation produces no duplicate state changes or resurrection, and old cache/queued responses cannot publish data under an earlier authorisation epoch.",
-          "Variant B cannot infer safety from the absence of a revocation in the restored database or from an RPO target. Missing/unprovable security history requires explicit administrator resource/scope reapproval using current authority; all unresolved resources remain fenced and stale grants are never reopened automatically.",
-          "Evidence records the exact lost security updates, recovery point, independent reconciliation authorities/tombstone checksums, session/key invalidation, scope-specific fence timing and denied/allowed probes. Data RPO/RTO and the security-reconciliation delay remain separate measured results; no application pass is claimed during planning."
-        ],
-        "evidence": [
-          "Planned: evidence/P15/P15-T031/manifest.json",
-          "Planned: evidence/P15/P15-T031/security-fence-reconciliation-timeline.json",
-          "Planned: evidence/P15/P15-T031/lost-update-and-tombstone-comparison.json",
-          "Planned: evidence/P15/P15-T031/restored-authz-control-probes.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "99a7f3d2aa908960978a47190bcb076e4dac837ee85d717ef9f6bd3852aba86f",
-      "dependencies": {
-        "P15-W02": [
-          "P13-W06"
-        ],
-        "P15-W03": [
-          "P15-W02",
-          "P14-W06"
-        ]
-      },
-      "implementation_scope": "Use the owning procedure and the following existing partial coverage or runner: internal/releases/backup_security_fixture_test.go and internal/recoveryfence/fence_test.go. See the PR #5 review for the evidence gap before executing the original.",
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "An isolated recovery drill has database backup/PITR point T0, an acknowledged grant revocation, publication withdrawal and routing-control withdrawal at T1, then loss at T2. T1 is within the adopted RPO lost-write window, so restoring T0 legitimately omits the security updates."
-          ]
-        },
-        "preconditions:1": {
-          "remaining_checks": [
-            "Variant A retains an independently durable security tombstone/authorisation journal and current identity-provider authority beyond T0. Variant B deliberately makes all or part of that current history unavailable. Pre-loss browser sessions, scoped machine credentials, warmed private caches and queued projection jobs exist."
-          ]
-        },
-        "preconditions:2": {
-          "remaining_checks": [
-            "Recovery ingress/domain controls can fence protected and policy-dependent serving while allowing verified public immutable map assets to remain available. Required security history sources, administrator reapproval process and session/key invalidation procedures are defined."
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Seed private records/grants/publications and a known routing-control path, perform and acknowledge the T1 revocation/withdrawals, then restore only the T0 database. Record the missing security updates and the achieved data RPO separately."
-          ]
-        },
-        "steps:1": {
-          "remaining_checks": [
-            "Keep protected API/tile/search/export/history/route-metadata and affected policy-dependent route responses fenced. Replay pre-loss sessions/keys and warm-cache URLs before security reconciliation; probe the independent public immutable map."
-          ]
-        },
-        "steps:2": {
-          "remaining_checks": [
-            "For Variant A, reconcile independently durable revocation/publication/control tombstones and current identity authority against restored resource revisions. Rebuild effective ACL/authorisation epochs, public projections and approved control-withdrawal state; invalidate pre-loss sessions/keys and stale caches/queued results under the recovery policy."
-          ]
-        },
-        "steps:3": {
-          "remaining_checks": [
-            "Repeat authorisation and two-corridor control tests using old and fresh identities. Release the fence only after effective revocations/withdrawals, session/key invalidation and current resource authorisation are independently verified for the affected serving scope."
-          ]
-        },
-        "steps:4": {
-          "remaining_checks": [
-            "For Variant B, withhold a required tombstone/history source or introduce an unprovable gap. Attempt automated fence removal and then perform explicit administrator reapproval of affected resources/scopes using established current authority. Leave unprovable resources fenced."
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "A database restore within its permitted RPO is not considered proof of current security state. Until reconciliation completes, pre-loss sessions/keys and recovered stale grants cannot yield protected data or revive withdrawn public metadata/controls; responses are typed unavailable/denied under the documented fence."
-          ]
-        },
-        "expected:1": {
-          "remaining_checks": [
-            "Verified public immutable map assets may continue serving independently. This exception cannot include private overlays, withdrawn metadata, sensitive catalogue entries or a route result that silently uses a stale required control state."
-          ]
-        },
-        "expected:2": {
-          "remaining_checks": [
-            "Variant A applies durable tombstones/current identity authority idempotently and monotonically: revoked grants stay revoked, withdrawn publications stay absent, withdrawn controls are rebuilt/rechecked as withdrawn, and effective authorisation epochs reflect the reconciled state across all instances, caches and queued jobs."
-          ]
-        },
-        "expected:3": {
-          "remaining_checks": [
-            "Pre-loss sessions and affected credentials/keys are invalidated according to the recovery security policy; successful login alone cannot revive a restored stale resource grant. Current grants are checked again before each newly released protected response projection."
-          ]
-        },
-        "expected:4": {
-          "remaining_checks": [
-            "Only independently verified affected scopes can reopen after the fence. Repeating reconciliation produces no duplicate state changes or resurrection, and old cache/queued responses cannot publish data under an earlier authorisation epoch."
-          ]
-        },
-        "expected:5": {
-          "remaining_checks": [
-            "Variant B cannot infer safety from the absence of a revocation in the restored database or from an RPO target. Missing/unprovable security history requires explicit administrator resource/scope reapproval using current authority; all unresolved resources remain fenced and stale grants are never reopened automatically."
-          ]
-        },
-        "expected:6": {
-          "remaining_checks": [
-            "Evidence records the exact lost security updates, recovery point, independent reconciliation authorities/tombstone checksums, session/key invalidation, scope-specific fence timing and denied/allowed probes. Data RPO/RTO and the security-reconciliation delay remain separate measured results; no application pass is claimed during planning."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Seed private records/grants/publications and a known routing-control path, perform and acknowledge the T1 revocation/withdrawals, then restore only the T0 database. Record the missing security updates and the achieved data RPO separately.",
-        "Keep protected API/tile/search/export/history/route-metadata and affected policy-dependent route responses fenced. Replay pre-loss sessions/keys and warm-cache URLs before security reconciliation; probe the independent public immutable map.",
-        "For Variant A, reconcile independently durable revocation/publication/control tombstones and current identity authority against restored resource revisions. Rebuild effective ACL/authorisation epochs, public projections and approved control-withdrawal state; invalidate pre-loss sessions/keys and stale caches/queued results under the recovery policy.",
-        "Repeat authorisation and two-corridor control tests using old and fresh identities. Release the fence only after effective revocations/withdrawals, session/key invalidation and current resource authorisation are independently verified for the affected serving scope.",
-        "For Variant B, withhold a required tombstone/history source or introduce an unprovable gap. Attempt automated fence removal and then perform explicit administrator reapproval of affected resources/scopes using established current authority. Leave unprovable resources fenced.",
-        "A database restore within its permitted RPO is not considered proof of current security state. Until reconciliation completes, pre-loss sessions/keys and recovered stale grants cannot yield protected data or revive withdrawn public metadata/controls; responses are typed unavailable/denied under the documented fence.",
-        "Verified public immutable map assets may continue serving independently. This exception cannot include private overlays, withdrawn metadata, sensitive catalogue entries or a route result that silently uses a stale required control state.",
-        "Variant A applies durable tombstones/current identity authority idempotently and monotonically: revoked grants stay revoked, withdrawn publications stay absent, withdrawn controls are rebuilt/rechecked as withdrawn, and effective authorisation epochs reflect the reconciled state across all instances, caches and queued jobs.",
-        "Pre-loss sessions and affected credentials/keys are invalidated according to the recovery security policy; successful login alone cannot revive a restored stale resource grant. Current grants are checked again before each newly released protected response projection.",
-        "Only independently verified affected scopes can reopen after the fence. Repeating reconciliation produces no duplicate state changes or resurrection, and old cache/queued responses cannot publish data under an earlier authorisation epoch.",
-        "Variant B cannot infer safety from the absence of a revocation in the restored database or from an RPO target. Missing/unprovable security history requires explicit administrator resource/scope reapproval using current authority; all unresolved resources remain fenced and stale grants are never reopened automatically.",
-        "Evidence records the exact lost security updates, recovery point, independent reconciliation authorities/tombstone checksums, session/key invalidation, scope-specific fence timing and denied/allowed probes. Data RPO/RTO and the security-reconciliation delay remain separate measured results; no application pass is claimed during planning."
-      ],
-      "supporting_reports": []
-    },
-    {
-      "scenario_id": "XC-T022",
-      "owner": "OG29",
-      "original_procedure": {
-        "id": "XC-T022",
-        "phase_id": "P15",
-        "title": "Malicious custom data across every representation",
-        "category": "security",
-        "requirement_ids": [
-          "R14",
-          "R20",
-          "R28",
-          "R33"
-        ],
-        "requested_feature_ids": [
-          "U28",
-          "U30",
-          "U50"
-        ],
-        "work_package_ids": [
-          "P10-W03",
-          "P10-W05",
-          "P11-W02",
-          "P15-W01"
-        ],
-        "preconditions": [
-          "Save Unicode/prototype-like keys, script/HTML-looking strings and unsafe URL schemes as allowed plain text or rejected typed URLs.",
-          "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
-        ],
-        "steps": [
-          "View map popup, route panel, search, export and independent client projections.",
-          "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
-        ],
-        "expected": [
-          "Custom content remains inert/escaped and server projections respect ACL; no arbitrary fetch, HTML execution, query injection or engine option forwarding.",
-          "Values are preserved or rejected by declared type rules without covert construction-specific coercion."
-        ],
-        "evidence": [
-          "evidence/P15/scenarios/XC-T022/manifest.json",
-          "evidence/P15/scenarios/XC-T022/cross-service-trace.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "58e57aa294a84553526e439fbc62996ae8847c2c5fecd3e41924db86a60ec116",
-      "dependencies": {
-        "P10-W03": [
-          "P10-W01",
-          "P06-W04"
-        ],
-        "P10-W05": [
-          "P10-W02",
-          "P10-W03",
-          "P10-W04"
-        ],
-        "P11-W02": [
-          "P11-W01",
-          "P07-W01",
-          "P05-W05"
-        ],
-        "P15-W01": [
-          "P12-W06"
-        ]
-      },
-      "implementation_scope": "Use the owning procedure and the following existing partial coverage or runner: tests/map/workflows.test.mjs and tests/e2e/private-projections/projections.spec.ts. See the PR #5 review for the evidence gap before executing the original.",
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "Save Unicode/prototype-like keys, script/HTML-looking strings and unsafe URL schemes as allowed plain text or rejected typed URLs."
-          ]
-        },
-        "preconditions:1": {
-          "remaining_checks": [
-            "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "View map popup, route panel, search, export and independent client projections."
-          ]
-        },
-        "steps:1": {
-          "remaining_checks": [
-            "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "Custom content remains inert/escaped and server projections respect ACL; no arbitrary fetch, HTML execution, query injection or engine option forwarding."
-          ]
-        },
-        "expected:1": {
-          "remaining_checks": [
-            "Values are preserved or rejected by declared type rules without covert construction-specific coercion."
-          ]
-        }
-      },
-      "remaining_work": [
-        "View map popup, route panel, search, export and independent client projections.",
-        "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry.",
-        "Custom content remains inert/escaped and server projections respect ACL; no arbitrary fetch, HTML execution, query injection or engine option forwarding.",
-        "Values are preserved or rejected by declared type rules without covert construction-specific coercion."
-      ],
-      "supporting_reports": []
     }
-  ]
+  ],
+  "completed_at_utc": "2026-11-13T01:41:20.353048+00:00"
 }
