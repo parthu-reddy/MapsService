@@ -1,0 +1,28 @@
+{
+  "status": "unfinished",
+  "batch_id": "20261113-maps-pr12-review",
+  "closed": [
+    "P07-T034"
+  ],
+  "original_passes_added": 1,
+  "counts": {
+    "current_passed": 417,
+    "new_passed": 78,
+    "remaining": 90
+  },
+  "remaining_targets": [
+    "P05-T001",
+    "P05-T003",
+    "P05-T014",
+    "P05-T015",
+    "P05-T021",
+    "P08-T026",
+    "P08-T032",
+    "P08-T033"
+  ],
+  "maps_remaining": 28,
+  "remaining_projection": "execution/maps-priority/pr-10-review/remaining-28-actions.json",
+  "decision": "execution/maps-priority/pr-12-review/DECISIONS.md",
+  "verified_receipt": "evidence/P07/scenarios/P07-T034/manifest.json",
+  "production_ready": false
+}

@@ -1,0 +1,10 @@
+
+Running 2 tests using 1 worker
+
+
+
+[1/2] [chromium-desktop] › maps-live/boundaries.spec.ts:133:1 › original P07-T034 rejects private relation enumeration on the pinned postal pair
+[2/2] [chromium-desktop] › maps-live/overlays.spec.ts:298:1 › original P06-T027 T028 T029 use real actors for overlay isolation committed refresh and pending style recovery
+  2 passed (1.6m)
+(node:97607) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

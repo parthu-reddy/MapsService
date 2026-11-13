@@ -631,3 +631,16 @@ checks their advice against current shared source and refines the existing
 34 requirements. The Java owner should return module/artifact choices,
 SERVICE-versus-human credential handling, effective configuration, exact retry
 semantics and actual security-profile evidence using the expanded response form.
+
+## PR #12 remaining shared acceptance fixtures — 13 November 2026
+
+The existing ordinary-OTP contract supports the scoped private relation case.
+For the five selected OG05 procedures (P05-T001/T003/T014/T015/T021), return the
+actual privileged publisher and independent machine-client fixture capabilities
+required by their shared preconditions. For the three OG13 procedures
+(P08-T026/T032/T033), return the separate publisher under the current privileged
+authentication contract. Supply the owning versioned routes, authority scope,
+MFA/credential lifecycle policy and isolated runtime verification. Maps owns
+current area grants, revisions and product projections. Keep the combined
+procedures open until the complete original fixture and observations exist.
+See [PR #12 decisions](../../execution/maps-priority/pr-12-review/DECISIONS.md).

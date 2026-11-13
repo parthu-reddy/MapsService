@@ -4037,3 +4037,28 @@ handler context from the request and register its cancellation within the
 fence generation so closing it cancels admitted work before returning. Extend
 the existing delayed-response test to check the deadline, context value,
 cancellation and discarded private response together.
+
+**CP-006 acceptance receipt recurrence, 13 November 2026:** PR #12's local
+finish accepted nine reports whose commands depended on ignored runtime paths.
+The clean archive failed digest validation. The producer also treated buffered
+HTTP bytes and a capabilities status as observed browser clearing and rendering.
+Review the actual assertion and transport, require committed safe evidence for
+receipt validation, and keep the runner separate from acceptance decisions.
+Retain the original bytes and clean-checkout failure under
+`execution/maps-priority/pr-12-review/`.
+
+**CP-021 conditional command recurrence, 13 November 2026:** the saved-area
+create, replace, archive and restore handler selected the first repeated
+conditional or idempotency header. The focused red check reached the repository
+and returned 200. Reject repeated command headers before decoding or persistence
+and preserve the single-header revision and exact-retry contracts. The named red
+and passing Go race check are in `execution/maps-priority/pr-12-review/`.
+
+**CP-044 queued validation recurrence, 13 November 2026:** the browser could
+apply a held private overlay revision while its newer access validation waited
+for the same in-flight job. Ignore the superseded result while the queued request
+runs. Preserve the visible-tab deadline, render and account-change fences. The
+first run rendered revision 2 from the superseded response. The retry verified
+that the revision stayed hidden, the denial removed existing private pixels, and
+the selected account, deadline and style cases passed. Review records are in
+`execution/maps-priority/pr-12-review/`.

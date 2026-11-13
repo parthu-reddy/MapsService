@@ -1,0 +1,89 @@
+{
+  "status": "unfinished",
+  "batch_complete": false,
+  "targets": [
+    {
+      "scenario_id": "P05-T001",
+      "status": "blocked_unfinished",
+      "remaining_work": [
+        "Owner-supplied publisher and machine-client capabilities for the mandatory OG05 fixture remain unavailable.",
+        "Freeze the full shared fixture including publisher and machine client. Prove an under-quota public map/PIN read and valid anonymous create refusal with request-specific row/outbox/audit invariance."
+      ]
+    },
+    {
+      "scenario_id": "P05-T003",
+      "status": "blocked_unfinished",
+      "remaining_work": [
+        "Owner-supplied publisher and machine-client capabilities for the mandatory OG05 fixture remain unavailable.",
+        "Use the complete shared fixture and verify owner commit and exact document/revision invariance under ungranted editor and malformed control attempts."
+      ]
+    },
+    {
+      "scenario_id": "P05-T014",
+      "status": "blocked_unfinished",
+      "remaining_work": [
+        "Owner-supplied publisher and machine-client capabilities for the mandatory OG05 fixture remain unavailable.",
+        "Use the complete shared fixture and compare the denied-private and nonexistent-ID response bodies and safe headers after normalizing only request correlation."
+      ]
+    },
+    {
+      "scenario_id": "P05-T015",
+      "status": "blocked_unfinished",
+      "remaining_work": [
+        "Owner-supplied publisher and machine-client capabilities for the mandatory OG05 fixture remain unavailable.",
+        "Exercise tile request through API, direct Martin catalogue guesses and forged role query. Verify decoded B and public output contains no private ID or properties and private source inventory is inaccessible."
+      ]
+    },
+    {
+      "scenario_id": "P05-T021",
+      "status": "blocked_unfinished",
+      "remaining_work": [
+        "Owner-supplied publisher and machine-client capabilities for the mandatory OG05 fixture remain unavailable.",
+        "Allow B a private resource, prime API, tile, search, and history caches and then revoke. Verify new server reads deny the resource immediately with no cached response or 304 surviving revocation."
+      ]
+    },
+    {
+      "scenario_id": "P07-T034",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P08-T026",
+      "status": "blocked_unfinished",
+      "remaining_work": [
+        "The mandatory separate OG13 publisher cannot be exercised through the currently supplied ordinary Java OTP contract.",
+        "Use the canonical OG13 fixture and an active granted reader. Verify archive visibility through lists, tiles, point and authorized product history, with frozen revision and geometry expectations corroborated by native DB observations."
+      ]
+    },
+    {
+      "scenario_id": "P08-T032",
+      "status": "blocked_unfinished",
+      "remaining_work": [
+        "The mandatory separate OG13 publisher cannot be exercised through the currently supplied ordinary Java OTP contract.",
+        "Use the canonical OG13 fixture. Observe the exact committed revision immediately in the rendered owner detail and overlay, confirm isolation in B\u2019s viewport, and hash the served immutable basemap before and after."
+      ]
+    },
+    {
+      "scenario_id": "P08-T033",
+      "status": "blocked_unfinished",
+      "remaining_work": [
+        "The mandatory separate OG13 publisher cannot be exercised through the currently supplied ordinary Java OTP contract.",
+        "Use the canonical OG13 fixture with approved editor B. Deliver a genuinely held overlay response after observing grant revocation and epoch refresh. Measure browser removal, no reappearance and fresh server refusal."
+      ]
+    }
+  ],
+  "acceptance_passes_added": 1,
+  "counts": {
+    "current_passed": 417,
+    "new_passed": 78,
+    "remaining": 90
+  },
+  "net_acceptance_count_change": 1,
+  "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "finish",
+  "run_id": "df71ca8c8154b18915a8edee4f4c52e0",
+  "duration_seconds": 0.013903667000704445,
+  "error_kind": "original_acceptance_unfinished"
+}

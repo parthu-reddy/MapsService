@@ -319,11 +319,30 @@ async function myAreas(page:Page){await page.getByRole('checkbox',{name:'My area
 async function moveOverlayMap(page:Page){const canvas=page.locator('.maplibregl-canvas');await canvas.focus();await canvas.press('ArrowRight');}
 test('private overlay access check awaits a queued viewport refresh and revocation clears real pixels',async({page,audit})=>{
  const state=await fixture(page,'overlay');await myAreas(page);await expect.poll(()=>coloredPixels(page,[245,206,225])).toBeGreaterThan(20);
- let release!:()=>void,captured!:()=>void;const held=new Promise<void>(r=>release=r),got=new Promise<void>(r=>captured=r);let calls=0;
- await page.route('**/api/v1/areas/overlay/**',async request=>{calls++;if(calls===1){captured();await held;try{await request.fulfill({headers:{'Cache-Control':'private, no-store','Content-Type':'application/geo+json'},body:JSON.stringify(overlayCollection())});}catch{/* cancelled old read */}}else await request.fulfill({status:404,json:{code:'RESOURCE_UNAVAILABLE'}});});
- await moveOverlayMap(page);await got;await page.getByRole('button',{name:'Check fixture access'}).click();
- const finishedBeforeProjection=await expect(page.getByLabel('Completed fixture access checks')).toHaveText('1',{timeout:250}).then(()=>true,()=>false);expect(finishedBeforeProjection).toBe(false);
- release();await expect(page.getByLabel('Completed fixture access checks')).toHaveText('1');await expect(page.getByRole('list',{name:'Private areas',exact:true}).getByRole('listitem')).toHaveCount(0);await expect.poll(()=>sourceFeatures(page,'authorized-private-areas')).toBe(0);await expect.poll(()=>coloredPixels(page,[245,206,225])).toBe(0);expect(calls).toBe(2);await page.unroute('**/api/v1/areas/overlay/**');state.denied=true;await page.getByRole('button',{name:'Switch fixture map style'}).click();await expect.poll(()=>sourceFeatures(page,'authorized-private-areas')).toBe(0);
+ let releaseOld!:()=>void,captureOld!:()=>void,releaseFresh!:()=>void,captureFresh!:()=>void;
+ const oldHeld=new Promise<void>(r=>releaseOld=r),oldStarted=new Promise<void>(r=>captureOld=r);
+ const freshHeld=new Promise<void>(r=>releaseFresh=r),freshStarted=new Promise<void>(r=>captureFresh=r);
+ let calls=0;
+ await page.route('**/api/v1/areas/overlay/**',async request=>{
+  calls++;
+  if(calls===1){
+   captureOld();await oldHeld;
+   await request.fulfill({headers:{'Cache-Control':'private, no-store','Content-Type':'application/geo+json'},body:JSON.stringify(overlayCollection(id,2))});
+  }else{
+   captureFresh();await freshHeld;
+   await request.fulfill({status:404,json:{code:'RESOURCE_UNAVAILABLE'}});
+  }
+ });
+ try{
+  await moveOverlayMap(page);await oldStarted;await page.getByRole('button',{name:'Check fixture access'}).click();
+  const checks=page.getByLabel('Completed fixture access checks');
+  const finishedBeforeProjection=await expect(checks).toHaveText('1',{timeout:250}).then(()=>true,()=>false);expect(finishedBeforeProjection).toBe(false);
+  releaseOld();await freshStarted;
+  await expect(page.getByRole('list',{name:'Private areas',exact:true})).toContainText('revision 1');
+  releaseFresh();await expect(checks).toHaveText('1');
+  await expect(page.getByRole('list',{name:'Private areas',exact:true}).getByRole('listitem')).toHaveCount(0);await expect.poll(()=>sourceFeatures(page,'authorized-private-areas')).toBe(0);await expect.poll(()=>coloredPixels(page,[245,206,225])).toBe(0);expect(calls).toBe(2);
+ }finally{releaseOld();releaseFresh();await page.unroute('**/api/v1/areas/overlay/**');}
+ state.denied=true;await page.getByRole('button',{name:'Switch fixture map style'}).click();await expect.poll(()=>sourceFeatures(page,'authorized-private-areas')).toBe(0);
 });
 test('private overlay account changes do not share pending refresh state or restore a late old actor',async({page,audit})=>{
  const state=await fixture(page,'overlay');await myAreas(page);let release!:()=>void,captured!:()=>void;const held=new Promise<void>(r=>release=r),got=new Promise<void>(r=>captured=r);let first=true;

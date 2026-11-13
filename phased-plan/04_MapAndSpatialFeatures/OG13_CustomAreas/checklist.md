@@ -75,14 +75,14 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P08-T023` — Missing If-Match cannot overwrite current area; execute all variants.
 - [x] `P08-T024` — Simultaneous edits yield one commit and recoverable stale draft; execute all variants.
 - [x] `P08-T025` — Reload and service restart preserve acknowledged revisions; execute all variants.
-- [x] `P08-T026` — Archive removes current discovery without deleting history; execute all variants.
+- [ ] `P08-T026` — Archive removes current discovery without deleting history; execute all variants.
 - [x] `P08-T027` — Restore obeys permissions and concurrency; execute all variants.
 - [x] `P08-T028` — Point lookup includes boundary but excludes hole interior; execute all variants.
 - [x] `P08-T029` — Point lookup never reveals another owner’s containing area; execute all variants.
 - [x] `P08-T030` — History and export require current object permission; execute all variants.
 - [x] `P08-T031` — Publication projects only permitted records; execute all variants.
-- [x] `P08-T032` — Edit read-your-write refreshes only permitted live overlays; execute all variants.
-- [x] `P08-T033` — Revocation during pending overlay response cannot resurrect area; execute all variants.
+- [ ] `P08-T032` — Edit read-your-write refreshes only permitted live overlays; execute all variants.
+- [ ] `P08-T033` — Revocation during pending overlay response cannot resurrect area; execute all variants.
 - [x] `P08-T034` — Undo redo and vertex dragging preserve editable geometry; execute all variants.
 - [x] `P08-T035` — Style switch and out-of-order responses do not discard draft; execute all variants.
 - [ ] `P08-T036` — Session expiry retains draft without public disclosure; execute all variants.

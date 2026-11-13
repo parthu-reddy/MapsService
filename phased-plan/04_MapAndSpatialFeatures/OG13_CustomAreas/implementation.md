@@ -877,3 +877,14 @@ Read current owner plan/checklist/validation and current same-account command/qu
 ### Canonical saved-area export and private name discovery verified on 4 November 2026
 
 Current read/export grants guard the exact committed document and same-snapshot ETag. Native PostGIS and rendered export/discovery passed, including grant denial, one-connection scope and independently rotated cursor bytes. The original keyboard export used a modified unsaved draft and verified committed bytes. Native name selection used the existing pointer selection path. [Run report](../../../evidence/P08/saved-runs/20261103T202648.537598Z/report.json).
+
+## 13 November 2026 — saved-area transport and private overlay review
+
+The saved-area handler rejects repeated conditional and idempotency headers before
+repository work. Queuing a newer access check fences publication of an older
+private overlay result. Existing Go and browser checks were extended for the
+reproduced ambiguity and stale-rendering failures. CP-006, CP-018, CP-021,
+CP-033 and CP-044 apply. The native revision/archive/recovery checks, four scoped
+Chromium component cells and the actual Java-backed P06-T027/T028/T029 overlay
+journey are supporting evidence. The OG13 original procedures remain open under
+their shared fixture and required rendered assertions. [Review and proof](../../../execution/maps-priority/pr-12-review/DECISIONS.md)

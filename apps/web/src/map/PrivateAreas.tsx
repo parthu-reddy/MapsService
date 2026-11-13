@@ -42,7 +42,9 @@ export function PrivateAreas({map}:{map:MapGL|null}){
        const raw=await boundedResponse(response,combined,524288);return privateAreas(JSON.parse(raw));
       }catch(error){if(disposed&&lifetime.signal.aborted)return emptyAreas();throw error;}
      });
-     if(disposed||token!==epoch.current)continue;
+     // A newer authority or viewport check queued while this response was in
+     // flight. Wait for that check before publishing any new private content.
+     if(disposed||queued||token!==epoch.current)continue;
      const choice=result.features.some(f=>f.id===latest.current.selected)?latest.current.selected:'';latest.current={collection:result,selected:choice};setCollection(result);setSelected(choice);pending.current=true;map.triggerRepaint();setMessage(result.features.length?`${result.features.length} private areas checked.`:'No permitted private areas in this view.');
     }catch{
      queued=false;if(disposed)return;

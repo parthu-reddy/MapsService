@@ -212,6 +212,24 @@ func TestSavedTransportRefusesBeforeRepositoryWork(t *testing.T) {
 			}
 		})
 	}
+	for _, tc := range []struct{ method, path, body, header, duplicate string }{
+		{"POST", "/api/v1/areas", savedHTTPDocument, "Idempotency-Key", "other-http-contract-0002"},
+		{"PUT", "/api/v1/areas/" + savedHTTPID, savedHTTPDocument, "If-Match", `"area:` + savedHTTPID + `:2"`},
+		{"POST", "/api/v1/areas/" + savedHTTPID + "/archive", `{}`, "If-Match", `"area:` + savedHTTPID + `:2"`},
+		{"POST", "/api/v1/areas/" + savedHTTPID + "/restore", `{}`, "Idempotency-Key", "other-http-contract-0002"},
+	} {
+		t.Run("duplicate "+tc.header+" on "+tc.method+" "+tc.path, func(t *testing.T) {
+			repo := &savedHTTPRepository{}
+			r := savedHTTPRequest(tc.method, tc.path, tc.body)
+			r.Header.Add(tc.header, tc.duplicate)
+			w := httptest.NewRecorder()
+			SavedHandler(repo, func(*http.Request) access.Identity { return replacementPrincipal{} }).ServeHTTP(w, r)
+			if w.Code != 400 || repo.calls != 0 || !strings.Contains(w.Body.String(), `"code":"MALFORMED_REQUEST"`) {
+				t.Fatalf("ambiguous command reached repository: status=%d calls=%d", w.Code, repo.calls)
+			}
+		})
+	}
+
 	repo := &savedHTTPRepository{}
 	r := savedHTTPRequest("GET", "/api/v1/areas/"+savedHTTPID, "")
 	r.Header.Set("X-User-ID", "forged")

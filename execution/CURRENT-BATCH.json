@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "batch_id": "20261113-maps-nine-batch-verified",
-  "status": "complete",
+  "batch_id": "20261113-maps-pr12-review",
+  "status": "unfinished",
   "ledger_path": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
   "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
   "baseline_ledger": {
@@ -17,7 +17,7 @@
     "heavy_concurrency": 1,
     "shared_gates": "once_after_related_changes"
   },
-  "review": "execution/maps-priority/pr-11-review/DECISIONS.md",
+  "review": "execution/maps-priority/pr-12-review/DECISIONS.md",
   "targets": [
     {
       "scenario_id": "P05-T001",
@@ -64,7 +64,7 @@
         ]
       },
       "implementation_scope": [
-        "Complete the owning product work and acceptance assertions recorded in the PR #11 review."
+        "Use the owning existing Maps and Java runtime paths and complete the remaining original criteria in the PR #12 review."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
@@ -94,9 +94,17 @@
         }
       },
       "remaining_work": [
+        "Owner-supplied publisher and machine-client capabilities for the mandatory OG05 fixture remain unavailable.",
         "Freeze the full shared fixture including publisher and machine client. Prove an under-quota public map/PIN read and valid anonymous create refusal with request-specific row/outbox/audit invariance."
       ],
-      "supporting_reports": []
+      "supporting_reports": [],
+      "blocker": {
+        "reason": "Owner-supplied publisher and machine-client capabilities for the mandatory OG05 fixture remain unavailable.",
+        "affected_criteria": [
+          "preconditions:0"
+        ],
+        "evidence_path": "docs/integration/java-identity-runtime/README.md"
+      }
     },
     {
       "scenario_id": "P05-T003",
@@ -142,7 +150,7 @@
         ]
       },
       "implementation_scope": [
-        "Complete the owning product work and acceptance assertions recorded in the PR #11 review."
+        "Use the owning existing Maps and Java runtime paths and complete the remaining original criteria in the PR #12 review."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
@@ -172,9 +180,17 @@
         }
       },
       "remaining_work": [
+        "Owner-supplied publisher and machine-client capabilities for the mandatory OG05 fixture remain unavailable.",
         "Use the complete shared fixture and verify owner commit and exact document/revision invariance under ungranted editor and malformed control attempts."
       ],
-      "supporting_reports": []
+      "supporting_reports": [],
+      "blocker": {
+        "reason": "Owner-supplied publisher and machine-client capabilities for the mandatory OG05 fixture remain unavailable.",
+        "affected_criteria": [
+          "preconditions:0"
+        ],
+        "evidence_path": "docs/integration/java-identity-runtime/README.md"
+      }
     },
     {
       "scenario_id": "P05-T014",
@@ -218,7 +234,7 @@
         ]
       },
       "implementation_scope": [
-        "Complete the owning product work and acceptance assertions recorded in the PR #11 review."
+        "Use the owning existing Maps and Java runtime paths and complete the remaining original criteria in the PR #12 review."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
@@ -248,9 +264,17 @@
         }
       },
       "remaining_work": [
+        "Owner-supplied publisher and machine-client capabilities for the mandatory OG05 fixture remain unavailable.",
         "Use the complete shared fixture and compare the denied-private and nonexistent-ID response bodies and safe headers after normalizing only request correlation."
       ],
-      "supporting_reports": []
+      "supporting_reports": [],
+      "blocker": {
+        "reason": "Owner-supplied publisher and machine-client capabilities for the mandatory OG05 fixture remain unavailable.",
+        "affected_criteria": [
+          "preconditions:0"
+        ],
+        "evidence_path": "docs/integration/java-identity-runtime/README.md"
+      }
     },
     {
       "scenario_id": "P05-T015",
@@ -296,7 +320,7 @@
         ]
       },
       "implementation_scope": [
-        "Complete the owning product work and acceptance assertions recorded in the PR #11 review."
+        "Use the owning existing Maps and Java runtime paths and complete the remaining original criteria in the PR #12 review."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
@@ -326,9 +350,17 @@
         }
       },
       "remaining_work": [
+        "Owner-supplied publisher and machine-client capabilities for the mandatory OG05 fixture remain unavailable.",
         "Exercise tile request through API, direct Martin catalogue guesses and forged role query. Verify decoded B and public output contains no private ID or properties and private source inventory is inaccessible."
       ],
-      "supporting_reports": []
+      "supporting_reports": [],
+      "blocker": {
+        "reason": "Owner-supplied publisher and machine-client capabilities for the mandatory OG05 fixture remain unavailable.",
+        "affected_criteria": [
+          "preconditions:0"
+        ],
+        "evidence_path": "docs/integration/java-identity-runtime/README.md"
+      }
     },
     {
       "scenario_id": "P05-T021",
@@ -375,7 +407,7 @@
         ]
       },
       "implementation_scope": [
-        "Complete the owning product work and acceptance assertions recorded in the PR #11 review."
+        "Use the owning existing Maps and Java runtime paths and complete the remaining original criteria in the PR #12 review."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
@@ -405,9 +437,17 @@
         }
       },
       "remaining_work": [
+        "Owner-supplied publisher and machine-client capabilities for the mandatory OG05 fixture remain unavailable.",
         "Allow B a private resource, prime API, tile, search, and history caches and then revoke. Verify new server reads deny the resource immediately with no cached response or 304 surviving revocation."
       ],
-      "supporting_reports": []
+      "supporting_reports": [],
+      "blocker": {
+        "reason": "Owner-supplied publisher and machine-client capabilities for the mandatory OG05 fixture remain unavailable.",
+        "affected_criteria": [
+          "preconditions:0"
+        ],
+        "evidence_path": "docs/integration/java-identity-runtime/README.md"
+      }
     },
     {
       "scenario_id": "P07-T034",
@@ -455,39 +495,49 @@
         ]
       },
       "implementation_scope": [
-        "Complete the owning product work and acceptance assertions recorded in the PR #11 review."
+        "Use the owning existing Maps and Java runtime paths and complete the remaining original criteria in the PR #12 review."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
-          "remaining_checks": [
-            "Use canonical unsimplified synthetic postal polygons with independently recorded relation/length oracles, directory-only codes and a pinned postal/adjacency release pair."
+          "existing_coverage": [
+            "evidence/P07/scenarios/P07-T034/adhoc-authz-report.json",
+            "evidence/P07/scenarios/P07-T034/manifest.json"
           ]
         },
         "preconditions:1": {
-          "remaining_checks": [
-            "Use anonymous actor and editor B naming A-private geometry/candidate IDs."
+          "existing_coverage": [
+            "evidence/P07/scenarios/P07-T034/adhoc-authz-report.json",
+            "evidence/P07/scenarios/P07-T034/manifest.json"
           ]
         },
         "preconditions:2": {
-          "remaining_checks": [
-            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          "existing_coverage": [
+            "evidence/P07/scenarios/P07-T034/adhoc-authz-report.json",
+            "evidence/P07/scenarios/P07-T034/manifest.json"
           ]
         },
         "steps:0": {
-          "remaining_checks": [
-            "Attempt explicit/source-candidate relation analysis and ID enumeration."
+          "existing_coverage": [
+            "evidence/P07/scenarios/P07-T034/adhoc-authz-report.json",
+            "evidence/P07/scenarios/P07-T034/manifest.json"
           ]
         },
         "expected:0": {
-          "remaining_checks": [
-            "Anonymous admission is rejected where authentication is required; B cannot read/infer A\u2019s private shape or relation."
+          "existing_coverage": [
+            "evidence/P07/scenarios/P07-T034/adhoc-authz-report.json",
+            "evidence/P07/scenarios/P07-T034/manifest.json"
           ]
         }
       },
       "remaining_work": [
-        "Bind the canonical unsimplified postal/adjacency pair, directory-only codes and independent relation/length oracles. Execute both anonymous attempts and editor B candidate enumeration through the current guarded transport with positive controls."
+        "Verified all original preconditions, procedure and pass assertions. See the canonical receipt and full observations."
       ],
-      "supporting_reports": []
+      "supporting_reports": [
+        {
+          "path": "evidence/P07/scenarios/P07-T034/adhoc-authz-report.json",
+          "sha256": "14e15b8be3993c11985e4f9a0cb414bf4a132fc684db81d80df7a2e90c51a74a"
+        }
+      ]
     },
     {
       "scenario_id": "P08-T026",
@@ -534,7 +584,7 @@
         ]
       },
       "implementation_scope": [
-        "Complete the owning product work and acceptance assertions recorded in the PR #11 review."
+        "Use the owning existing Maps and Java runtime paths and complete the remaining original criteria in the PR #12 review."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
@@ -564,9 +614,17 @@
         }
       },
       "remaining_work": [
+        "The mandatory separate OG13 publisher cannot be exercised through the currently supplied ordinary Java OTP contract.",
         "Use the canonical OG13 fixture and an active granted reader. Verify archive visibility through lists, tiles, point and authorized product history, with frozen revision and geometry expectations corroborated by native DB observations."
       ],
-      "supporting_reports": []
+      "supporting_reports": [],
+      "blocker": {
+        "reason": "The mandatory separate OG13 publisher cannot be exercised through the currently supplied ordinary Java OTP contract.",
+        "affected_criteria": [
+          "preconditions:0"
+        ],
+        "evidence_path": "docs/integration/java-identity-runtime/README.md"
+      }
     },
     {
       "scenario_id": "P08-T032",
@@ -614,7 +672,7 @@
         ]
       },
       "implementation_scope": [
-        "Complete the owning product work and acceptance assertions recorded in the PR #11 review."
+        "Use the owning existing Maps and Java runtime paths and complete the remaining original criteria in the PR #12 review."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
@@ -644,9 +702,17 @@
         }
       },
       "remaining_work": [
+        "The mandatory separate OG13 publisher cannot be exercised through the currently supplied ordinary Java OTP contract.",
         "Use the canonical OG13 fixture. Observe the exact committed revision immediately in the rendered owner detail and overlay, confirm isolation in B\u2019s viewport, and hash the served immutable basemap before and after."
       ],
-      "supporting_reports": []
+      "supporting_reports": [],
+      "blocker": {
+        "reason": "The mandatory separate OG13 publisher cannot be exercised through the currently supplied ordinary Java OTP contract.",
+        "affected_criteria": [
+          "preconditions:0"
+        ],
+        "evidence_path": "docs/integration/java-identity-runtime/README.md"
+      }
     },
     {
       "scenario_id": "P08-T033",
@@ -694,7 +760,7 @@
         ]
       },
       "implementation_scope": [
-        "Complete the owning product work and acceptance assertions recorded in the PR #11 review."
+        "Use the owning existing Maps and Java runtime paths and complete the remaining original criteria in the PR #12 review."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
@@ -724,9 +790,17 @@
         }
       },
       "remaining_work": [
+        "The mandatory separate OG13 publisher cannot be exercised through the currently supplied ordinary Java OTP contract.",
         "Use the canonical OG13 fixture with approved editor B. Deliver a genuinely held overlay response after observing grant revocation and epoch refresh. Measure browser removal, no reappearance and fresh server refusal."
       ],
-      "supporting_reports": []
+      "supporting_reports": [],
+      "blocker": {
+        "reason": "The mandatory separate OG13 publisher cannot be exercised through the currently supplied ordinary Java OTP contract.",
+        "affected_criteria": [
+          "preconditions:0"
+        ],
+        "evidence_path": "docs/integration/java-identity-runtime/README.md"
+      }
     }
   ]
 }

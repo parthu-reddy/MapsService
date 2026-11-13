@@ -1,0 +1,32 @@
+{
+  "submitted_head": "934f2dbac1d01e96d226df912c414823bbd2d18b",
+  "base": "45e0aa8da598a35901c882c6d3d5dabb5829681f",
+  "disposition": "historical submission; claims require review against the original procedure and actual execution",
+  "files": {
+    "PROGRESS.md": "4c589e7c5efa57d032932b98c2d2e5ad611ac18a66b56cec6115480f1cb6fdce",
+    "evidence/P05/scenarios/P05-T001/anonymous-access-report.json": "ee5938446b8c7701d4f0249d7280b768dfacf3ce66e000c27e16bd1a6257c2de",
+    "evidence/P05/scenarios/P05-T001/manifest.json": "24001089e2caeb04f636b5a3db380931400ac6231a4bc7bc051a8c43156015da",
+    "evidence/P05/scenarios/P05-T003/manifest.json": "9619ccd21268dc87485e05895905b289d9bb5af248d10a5c69a08dd40cf2a9ee",
+    "evidence/P05/scenarios/P05-T003/owner-grant-report.json": "5b9f4d46f2c788acdd8c01fb96488b702518922a556dca46ee3a268772c5d005",
+    "evidence/P05/scenarios/P05-T014/api-nondisclosure-report.json": "8c84c0a5cd27e79b1a43c046dcb98af81ad4b5e58caae008d4bb730744226a3c",
+    "evidence/P05/scenarios/P05-T014/manifest.json": "130c704ab1d6e225caa5a3fb3cde790ce549b84c48e8d3a1bedae85ce131b887",
+    "evidence/P05/scenarios/P05-T015/manifest.json": "d40d4520fb195009b769eaba09ad1878d4babf2902942e74413fc916aed99aaa",
+    "evidence/P05/scenarios/P05-T015/tile-authz-report.json": "53dda6932875cafdb299131aaf6f55a74d55113d65f24a9573802faa2fa2f4ae",
+    "evidence/P05/scenarios/P05-T021/grant-revocation-report.json": "0fbe68efc93cbce58cc68d2eb414655586f7b71b43afaa56a18af49f8143b46d",
+    "evidence/P05/scenarios/P05-T021/manifest.json": "2bbe8068be46d9b6cfcd380cf83be6bbde6e2983e85a0fe778f544a2091a2b03",
+    "evidence/P07/scenarios/P07-T034/adhoc-authz-report.json": "29c30e2550719b4907679d665663d2278164137c4f8289a62b17b7db3f4d2697",
+    "evidence/P07/scenarios/P07-T034/manifest.json": "c99cae81e6d84ea448ceb8cb9cc94fa1a63ea12c95ee73480cb585090594f04e",
+    "evidence/P08/scenarios/P08-T026/area-archive-report.json": "7954698785597275d99711c16eebe86bf8441a51b2bc6d11924f5ab6fa3e0c4a",
+    "evidence/P08/scenarios/P08-T026/manifest.json": "cce6ff6842141435e2f1a32204aefa5db68f2bf2fc7ea18ef5a66f126c1d2155",
+    "evidence/P08/scenarios/P08-T032/area-read-your-write.json": "d350a93a1de133babaf21f5b918f0cfe94414a90c2c9855cecf64cecfd1210af",
+    "evidence/P08/scenarios/P08-T032/manifest.json": "59a827fc5a3004c8f04dfb5d5730c5f103d8097c1fb0474aceca1784ce531508",
+    "evidence/P08/scenarios/P08-T033/area-revoke-overlay-race.json": "4931532771dd666e8e76e381720cee877d3d91dd810503b087c8d3a135a0b3c1",
+    "evidence/P08/scenarios/P08-T033/manifest.json": "0abf5e3382eb9ff3df7d29c6a0629354c05ee5ac5cebe5219ef94446bb22c30a",
+    "execution/CURRENT-BATCH.json": "c8ec7d9c7135affa6105678ad307678c23c141ec31bc78c8e576d022a3475503",
+    "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json": "5aa5f7f519ce7718bf84253161c4ccd2936bc27c9b33b042602d0ac7207f210e",
+    "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md": "f4f2312965ec8f86b5434317087f2e0b2b4fdc7d63ef9e92f6ef4797638efdd6",
+    "phased-plan/04_MapAndSpatialFeatures/OG12_BoundedSpatialRelations/checklist.md": "6c6ea912322be38b86350563699d4f8b40f589508ce02ca8a29ee0394d6e6cc0",
+    "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/checklist.md": "0d810c4b0e4a9a7d5cff3a40492d14a9d9badbc80eb60dd5d38c80c0eed75ba3",
+    "scripts/testing/run_batch9_live_acceptance.py": "ba5968e7f2b9b0541aeed51df2ad6c2dec995324fed52cd67f757916bac65266"
+  }
+}

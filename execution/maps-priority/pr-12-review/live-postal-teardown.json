@@ -1,0 +1,61 @@
+{
+  "browser_exit": 0,
+  "stack_exit": 0,
+  "before-cleanup": {
+    "row_counts": [
+      "2",
+      "2",
+      "0"
+    ]
+  },
+  "cleanup": {
+    "volume": 0,
+    "network": 0,
+    "containers": 0
+  },
+  "ready": {
+    "project": "maps-review-pr12",
+    "edge_image": "sha256:47b2db1f162db7b1e1bc291813c03775ebb76399d71514c6a85398b82972a978"
+  },
+  "service-diagnostics": [
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    }
+  ]
+}

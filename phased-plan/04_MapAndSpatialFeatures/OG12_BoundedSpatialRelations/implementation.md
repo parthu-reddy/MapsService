@@ -112,3 +112,14 @@ application scenario, phase, source admission or production gate advances.
 Read owner plan/checklist/full validation, exact P07-W01/W02/P05-W05 prerequisites and OG01 lessons. CP-001/002/005/006/017/018/023/028/033 apply. Preflight `evidence/acceptance/session/20261027T053759.450866Z/spatial-http-preflight.json` maps seven candidate procedures to the existing native inventories and the missing POST layer. Implement a reusable fail-closed candidate handler with caller-supplied trusted actor resolution; keep the product route unmounted and Java authentication/private adapters deferred. Extend existing actual PostGIS tests through real TLS instead of a new duplicate domain fixture. Bound request/response/context and retain every old independent oracle/privilege/cache/cancellation assertion. Expected1-2minutes, serial, current pinned images and unchanged resource caps.
 
 Passed candidate TLS/native reports `evidence/P07/relations-runs/20261027T082617.376894Z/report.json` and expanded explicit empty/wildcard POST follow-up `20261027T082735.144485Z/report.json`. Seven complete declared procedures reviewed at candidate fixed-principal scope; no Java session/private T034 or whole-unit acceptance. Both owned runtimes removed after success, source snapshots and all original oracles retained.
+
+## 13 November 2026 — original P07-T034
+
+Extended the existing live boundary suite with a distinct relation POST case
+and reused the native topology oracles. Actual Java sign-in and Go/PostGIS
+proved anonymous refusal and identical protected error shapes for hidden and
+unknown targets/candidates. Exact explicit, private and pinned postal analysis
+matched the independent WGS84 shared-length expectation. Applicable pitfalls
+include CP-001, CP-002, CP-006, CP-014, CP-018 and CP-033. The evidence and two
+fixture assertion corrections are linked in the [review](../../../execution/maps-priority/pr-12-review/DECISIONS.md).
+Production and whole-unit gates remain open.

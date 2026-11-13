@@ -1,0 +1,57 @@
+
+Running 1 test using 1 worker
+
+
+
+[1/1] [chromium-desktop] › tests/e2e/private-projections/projections.spec.ts:320:1 › private overlay access check awaits a queued viewport refresh and revocation clears real pixels
+  1) [chromium-desktop] › tests/e2e/private-projections/projections.spec.ts:320:1 › private overlay access check awaits a queued viewport refresh and revocation clears real pixels
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('list', { name: 'Private areas', exact: true })
+    Expected substring: "revision 1"
+    Received string:    ""
+    Timeout: 7000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('list', { name: 'Private areas', exact: true }) with timeout 7000ms
+      - waiting for getByRole('list', { name: 'Private areas', exact: true })
+        10 × locator resolved to <ul aria-label="Private areas">…</ul>
+           - unexpected value "PRIVATE_PROJECTION_CANARY · revision 2"
+        8 × locator resolved to <ul aria-label="Private areas"></ul>
+          - unexpected value ""
+
+
+      339 |   const finishedBeforeProjection=await expect(checks).toHaveText('1',{timeout:250}).then(()=>true,()=>false);expect(finishedBeforeProjection).toBe(false);
+      340 |   releaseOld();await freshStarted;
+    > 341 |   await expect(page.getByRole('list',{name:'Private areas',exact:true})).toContainText('revision 1');
+          |                                                                          ^
+      342 |   releaseFresh();await expect(checks).toHaveText('1');
+      343 |   await expect(page.getByRole('list',{name:'Private areas',exact:true}).getByRole('listitem')).toHaveCount(0);await expect.poll(()=>sourceFeatures(page,'authorized-private-areas')).toBe(0);await expect.poll(()=>coloredPixels(page,[245,206,225])).toBe(0);expect(calls).toBe(2);
+      344 |  }finally{releaseOld();releaseFresh();await page.unroute('**/api/v1/areas/overlay/**');}
+        at /Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-batch9/tests/e2e/private-projections/projections.spec.ts:341:74
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    evidence/P12/private-projections/20261113T142636.351352Z/artifacts/projections-private-overla-373e7-vocation-clears-real-pixels-chromium-desktop/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: video (video/webm) ──────────────────────────────────────────────────────────────
+    evidence/P12/private-projections/20261113T142636.351352Z/artifacts/projections-private-overla-373e7-vocation-clears-real-pixels-chromium-desktop/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: evidence/P12/private-projections/20261113T142636.351352Z/artifacts/projections-private-overla-373e7-vocation-clears-real-pixels-chromium-desktop/error-context.md
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    evidence/P12/private-projections/20261113T142636.351352Z/artifacts/projections-private-overla-373e7-vocation-clears-real-pixels-chromium-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace evidence/P12/private-projections/20261113T142636.351352Z/artifacts/projections-private-overla-373e7-vocation-clears-real-pixels-chromium-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+Testing stopped early after 1 maximum allowed failures.
+
+  1 failed
+    [chromium-desktop] › tests/e2e/private-projections/projections.spec.ts:320:1 › private overlay access check awaits a queued viewport refresh and revocation clears real pixels
+  1 error was not a part of any test, see above for details

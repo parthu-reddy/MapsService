@@ -1,0 +1,116 @@
+{
+  "scope": "Accepted receipts preserve their original bytes and declare the earlier runtime they observed. Current verification is recorded separately.",
+  "receipts": {
+    "evidence/P06/scenarios/P06-T013/manifest.json": {
+      "apps/web/src/map/PrivateAreas.tsx": {
+        "sha256": "f5e05c2fdb9fae55a9b7e45f0abb7c0119b7071ad3055c5ff6ca3a068f4a2b0a",
+        "commit": "45e0aa8da598a35901c882c6d3d5dabb5829681f",
+        "recovery_command": [
+          "git",
+          "show",
+          "45e0aa8da598a35901c882c6d3d5dabb5829681f:apps/web/src/map/PrivateAreas.tsx"
+        ]
+      },
+      "tests/e2e/maps-live/boundaries.spec.ts": {
+        "sha256": "06e8a1a1ca9d36d700dc61acf6a55deba7ae8a93251c599ae38c1e75e0d5d3a9",
+        "commit": "45e0aa8da598a35901c882c6d3d5dabb5829681f",
+        "recovery_command": [
+          "git",
+          "show",
+          "45e0aa8da598a35901c882c6d3d5dabb5829681f:tests/e2e/maps-live/boundaries.spec.ts"
+        ]
+      }
+    },
+    "evidence/P06/scenarios/P06-T018/manifest.json": {
+      "apps/web/src/map/PrivateAreas.tsx": {
+        "sha256": "f5e05c2fdb9fae55a9b7e45f0abb7c0119b7071ad3055c5ff6ca3a068f4a2b0a",
+        "commit": "45e0aa8da598a35901c882c6d3d5dabb5829681f",
+        "recovery_command": [
+          "git",
+          "show",
+          "45e0aa8da598a35901c882c6d3d5dabb5829681f:apps/web/src/map/PrivateAreas.tsx"
+        ]
+      },
+      "tests/e2e/maps-live/boundaries.spec.ts": {
+        "sha256": "884a7f68de37400e0ebe2462cc793cf30ee1e7788fd47abfc6f270d0bb20b658",
+        "commit": "6d961c39a4d66f9aacc96b255c23643cc0feabab",
+        "recovery_command": [
+          "git",
+          "show",
+          "6d961c39a4d66f9aacc96b255c23643cc0feabab:tests/e2e/maps-live/boundaries.spec.ts"
+        ]
+      }
+    },
+    "evidence/P11/P11-T007/manifest.json": {
+      "tests/e2e/maps-live/boundaries.spec.ts": {
+        "sha256": "0d3f677e5d718b9a5112bb909443f3bb96bc687de3521d272271d249d7076d63",
+        "commit": "3e8ab6feecb412dd03512b7ec56c2e71bad0db10",
+        "recovery_command": [
+          "git",
+          "show",
+          "3e8ab6feecb412dd03512b7ec56c2e71bad0db10:tests/e2e/maps-live/boundaries.spec.ts"
+        ]
+      }
+    },
+    "evidence/P12/P12-T002/manifest.json": {
+      "apps/web/src/map/PrivateAreas.tsx": {
+        "sha256": "f5e05c2fdb9fae55a9b7e45f0abb7c0119b7071ad3055c5ff6ca3a068f4a2b0a",
+        "commit": "45e0aa8da598a35901c882c6d3d5dabb5829681f",
+        "recovery_command": [
+          "git",
+          "show",
+          "45e0aa8da598a35901c882c6d3d5dabb5829681f:apps/web/src/map/PrivateAreas.tsx"
+        ]
+      },
+      "tests/e2e/maps-live/boundaries.spec.ts": {
+        "sha256": "884a7f68de37400e0ebe2462cc793cf30ee1e7788fd47abfc6f270d0bb20b658",
+        "commit": "6d961c39a4d66f9aacc96b255c23643cc0feabab",
+        "recovery_command": [
+          "git",
+          "show",
+          "6d961c39a4d66f9aacc96b255c23643cc0feabab:tests/e2e/maps-live/boundaries.spec.ts"
+        ]
+      }
+    },
+    "evidence/P12/P12-T003/manifest.json": {
+      "apps/web/src/map/PrivateAreas.tsx": {
+        "sha256": "f5e05c2fdb9fae55a9b7e45f0abb7c0119b7071ad3055c5ff6ca3a068f4a2b0a",
+        "commit": "45e0aa8da598a35901c882c6d3d5dabb5829681f",
+        "recovery_command": [
+          "git",
+          "show",
+          "45e0aa8da598a35901c882c6d3d5dabb5829681f:apps/web/src/map/PrivateAreas.tsx"
+        ]
+      },
+      "tests/e2e/maps-live/boundaries.spec.ts": {
+        "sha256": "884a7f68de37400e0ebe2462cc793cf30ee1e7788fd47abfc6f270d0bb20b658",
+        "commit": "6d961c39a4d66f9aacc96b255c23643cc0feabab",
+        "recovery_command": [
+          "git",
+          "show",
+          "6d961c39a4d66f9aacc96b255c23643cc0feabab:tests/e2e/maps-live/boundaries.spec.ts"
+        ]
+      }
+    },
+    "evidence/P12/P12-T004/manifest.json": {
+      "apps/web/src/map/PrivateAreas.tsx": {
+        "sha256": "f5e05c2fdb9fae55a9b7e45f0abb7c0119b7071ad3055c5ff6ca3a068f4a2b0a",
+        "commit": "45e0aa8da598a35901c882c6d3d5dabb5829681f",
+        "recovery_command": [
+          "git",
+          "show",
+          "45e0aa8da598a35901c882c6d3d5dabb5829681f:apps/web/src/map/PrivateAreas.tsx"
+        ]
+      },
+      "tests/e2e/maps-live/boundaries.spec.ts": {
+        "sha256": "884a7f68de37400e0ebe2462cc793cf30ee1e7788fd47abfc6f270d0bb20b658",
+        "commit": "6d961c39a4d66f9aacc96b255c23643cc0feabab",
+        "recovery_command": [
+          "git",
+          "show",
+          "6d961c39a4d66f9aacc96b255c23643cc0feabab:tests/e2e/maps-live/boundaries.spec.ts"
+        ]
+      }
+    }
+  }
+}
