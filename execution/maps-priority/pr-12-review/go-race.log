@@ -1,0 +1,9 @@
+ok  	mapsservice.local/maps/internal/areas	16.951s
+ok  	mapsservice.local/maps/internal/access	1.491s
+?   	mapsservice.local/maps/internal/delivery	[no test files]
+ok  	mapsservice.local/maps/internal/relations	1.624s
+ok  	mapsservice.local/maps/internal/edge	1.542s
+ok  	mapsservice.local/maps/internal/identity	6.168s
+ok  	mapsservice.local/maps/internal/privateareas	1.540s
+ok  	mapsservice.local/maps/internal/publicmaps	1.473s
+ok  	mapsservice.local/maps/internal/platform/httpapi	1.770s

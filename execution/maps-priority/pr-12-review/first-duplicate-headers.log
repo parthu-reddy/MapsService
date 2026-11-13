@@ -1,0 +1,12 @@
+--- FAIL: TestSavedTransportRefusesBeforeRepositoryWork (0.01s)
+    --- FAIL: TestSavedTransportRefusesBeforeRepositoryWork/duplicate_Idempotency-Key_on_POST_/api/v1/areas (0.00s)
+        saved_http_test.go:228: ambiguous command reached repository: status=200 calls=2
+    --- FAIL: TestSavedTransportRefusesBeforeRepositoryWork/duplicate_If-Match_on_PUT_/api/v1/areas/11111111-1111-4111-8111-111111111111 (0.00s)
+        saved_http_test.go:228: ambiguous command reached repository: status=200 calls=2
+    --- FAIL: TestSavedTransportRefusesBeforeRepositoryWork/duplicate_If-Match_on_POST_/api/v1/areas/11111111-1111-4111-8111-111111111111/archive (0.00s)
+        saved_http_test.go:228: ambiguous command reached repository: status=200 calls=2
+    --- FAIL: TestSavedTransportRefusesBeforeRepositoryWork/duplicate_Idempotency-Key_on_POST_/api/v1/areas/11111111-1111-4111-8111-111111111111/restore (0.00s)
+        saved_http_test.go:228: ambiguous command reached repository: status=200 calls=2
+FAIL
+FAIL	mapsservice.local/maps/internal/areas	0.840s
+FAIL

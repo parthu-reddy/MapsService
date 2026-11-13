@@ -1,0 +1,43 @@
+{
+  "go_version": "go1.27.3",
+  "edge_linux_arm64_sha256": "806023a065b50019aea8a3caca844470c45638bd8fd0457a101f4578ebd6a04b",
+  "edge_image": "sha256:47b2db1f162db7b1e1bc291813c03775ebb76399d71514c6a85398b82972a978",
+  "edge_build": [
+    "go",
+    "build",
+    "-trimpath",
+    "-o",
+    "maps-edge",
+    "./cmd/maps-edge"
+  ],
+  "edge_build_env": {
+    "CGO_ENABLED": "0",
+    "GOOS": "linux",
+    "GOARCH": "arm64",
+    "GOTOOLCHAIN": "local",
+    "GOFLAGS": "-mod=readonly"
+  },
+  "maps_files_match_composed_checkout": true,
+  "fixture_origin": "https://maps-review.test",
+  "verified_tls": true,
+  "native_area_report": "execution/maps-priority/pr-12-review/area-native-report.json",
+  "native_relations_report": "execution/maps-priority/pr-12-review/relations-native-report.json",
+  "component_chromium_report": "execution/maps-priority/pr-12-review/projection-browser-report.json",
+  "live_overlay_report": "execution/maps-priority/pr-12-review/overlay-browser-report.json",
+  "live_postal_report": "execution/maps-priority/pr-12-review/live-postal-browser.json",
+  "live_postal_graph": "execution/maps-priority/pr-12-review/overlay-postal-graph.json",
+  "clean_fixture": {
+    "volume": 0,
+    "network": 0,
+    "containers": 0
+  },
+  "first_failures": [
+    "execution/maps-priority/pr-12-review/submitted-finish-clean.json",
+    "execution/maps-priority/pr-12-review/first-duplicate-headers.log",
+    "execution/maps-priority/pr-12-review/browser-first-run.log",
+    "execution/maps-priority/pr-12-review/first-stale-overlay.log",
+    "execution/maps-priority/pr-12-review/first-live-postal.log",
+    "execution/maps-priority/pr-12-review/second-live-postal.log"
+  ],
+  "production_ready": false
+}

@@ -1,0 +1,13 @@
+{
+  "status": "invalid",
+  "batch_complete": false,
+  "errors": [
+    "targets already passed; finish/archive before another campaign"
+  ],
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "preflight",
+  "run_id": "a53520ee641486c5f117c8b34a3ea3e6",
+  "duration_seconds": 0.010572416998911649,
+  "error_kind": "invalid_delivery_contract"
+}

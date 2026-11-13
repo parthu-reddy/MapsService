@@ -1,0 +1,19 @@
+{
+  "postal": "195ba853-a3af-5f31-9322-8cb6b641c21d",
+  "boundary": "195ba853-a3af-5f31-9322-8cb6b641c21d",
+  "adjacency": "5fb255f8-0954-8f7d-8ede-3cb2534a710a",
+  "algorithm": "postal-exact-wgs84-v1",
+  "relationship": [
+    {
+      "de9im": "FF2F11212",
+      "code_low": "123456",
+      "relation": "EDGE_NEIGHBOUR",
+      "code_high": "234567",
+      "distance_m": null,
+      "shared_border_m": 1106.302737306615
+    }
+  ],
+  "result_sha256": "5fb255f809545f7dcede3cb2534a710af89117241177510c387bbfd764e3e491",
+  "candidate_count": 1,
+  "canonical_sha256": "6ea401fa39bfba5e10ba1bec35d697a2e2a3fc6e4bc436994979c16f7a15f33a"
+}

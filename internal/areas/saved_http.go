@@ -245,6 +245,10 @@ func SavedHandler(repo SavedRepository, resolve func(*http.Request) access.Ident
 			fail(issue(413, "PAYLOAD_TOO_LARGE"))
 			return
 		}
+		if len(r.Header.Values("If-Match")) > 1 || len(r.Header.Values("Idempotency-Key")) > 1 {
+			fail(issue(400, "MALFORMED_REQUEST"))
+			return
+		}
 		key := r.Header.Get("Idempotency-Key")
 		if !keyPattern.MatchString(key) {
 			fail(issue(400, "MALFORMED_REQUEST"))
@@ -252,10 +256,7 @@ func SavedHandler(repo SavedRepository, resolve func(*http.Request) access.Ident
 		}
 		var preview string
 		if action == "repair" {
-			if len(r.Header.Values("If-Repair-Match")) > 1 ||
-				len(r.Header.Values("If-Match")) > 1 ||
-				len(r.Header.Values("Idempotency-Key")) > 1 ||
-				id == "" && r.Header.Get("If-Match") != "" {
+			if len(r.Header.Values("If-Repair-Match")) > 1 || id == "" && r.Header.Get("If-Match") != "" {
 				fail(issue(400, "MALFORMED_REQUEST"))
 				return
 			}

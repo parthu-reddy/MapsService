@@ -1,0 +1,34 @@
+
+Running 2 tests using 1 worker
+
+
+
+[1/2] [chromium-desktop] › maps-live/boundaries.spec.ts:133:1 › original P07-T034 rejects private relation enumeration on the pinned postal pair
+  1) [chromium-desktop] › maps-live/boundaries.spec.ts:133:1 › original P07-T034 rejects private relation enumeration on the pinned postal pair
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "no-store"
+    Received: "private, no-store"
+
+      194 |    expect(requestID).toMatch(/^[a-f0-9]{32}$/);
+      195 |    expect(body).toEqual({error:{code,message:'Spatial analysis could not be completed.',request_id:requestID}});
+    > 196 |    expect(response.headers()['cache-control']).toBe('no-store');
+          |                                                ^
+      197 |    return {status:response.status(),code,request_id:requestID};
+      198 |   };
+      199 |   stage='private-enumeration';
+        at denial (/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr12-live/tests/e2e/maps-live/boundaries.spec.ts:196:48)
+        at /Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr12-live/tests/e2e/maps-live/boundaries.spec.ts:201:39
+
+    Error Context: ../../evidence/integration/java-identity/browser/20261113T143413.095942Z/artifacts/boundaries-original-P07-T0-4b92c-n-on-the-pinned-postal-pair-chromium-desktop/error-context.md
+
+
+Testing stopped early after 1 maximum allowed failures.
+
+  1 failed
+    [chromium-desktop] › maps-live/boundaries.spec.ts:133:1 › original P07-T034 rejects private relation enumeration on the pinned postal pair
+  1 did not run
+  1 error was not a part of any test, see above for details
+(node:97472) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

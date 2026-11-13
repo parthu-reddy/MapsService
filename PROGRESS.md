@@ -1,3 +1,14 @@
+## PR #12 backend and acceptance review — 13 November 2026
+
+Fixed ambiguous saved-area mutation headers and a browser overlay race that
+could show a superseded private revision while a fresh access check was pending.
+Native revision and relations suites and affected Chromium checks passed.
+The full original **P07-T034** passed in the owned Java-backed synthetic scope.
+The other eight submitted originals remain open. Current totals are
+**417/507 scoped and 78/168 delivery**, with **90** open. Production readiness
+and Issue #6 remain open. [Per-procedure review](execution/maps-priority/pr-12-review/DECISIONS.md) ·
+[Canonical receipt](evidence/P07/scenarios/P07-T034/manifest.json)
+
 ## PR #11 backend and acceptance review — 13 November 2026
 
 Removed false-positive identity and release readiness checks, bounded secret

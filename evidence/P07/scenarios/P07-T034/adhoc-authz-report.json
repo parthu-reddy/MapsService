@@ -1,0 +1,67 @@
+{
+  "stage": "assertions-complete",
+  "observations": {
+    "releases": {
+      "postal": "195ba853-a3af-5f31-9322-8cb6b641c21d",
+      "adjacency": "5fb255f8-0954-8f7d-8ede-3cb2534a710a",
+      "algorithm": "postal-exact-wgs84-v1",
+      "sources": [
+        {
+          "role": "boundaries",
+          "sha256": "3630121416605b4a49d4cce993009e1f1523e8c39a236590fbd0bbf01aa09ab7"
+        },
+        {
+          "role": "coverage",
+          "sha256": "5bc5182df6de061bc52176846ddc4b6c3eaddc44d3e43b20b8a91439ac65b0b9"
+        },
+        {
+          "role": "directory",
+          "sha256": "3d5b751bc2695f7f4eb2048675cff675cc84c333fa87817bad660c2c11c34b64"
+        }
+      ],
+      "expected_shared_m": 1106.3027373064385,
+      "official_shared_m": 1106.302737306615
+    },
+    "anonymous": {
+      "explicit": 401,
+      "postal": 401,
+      "private": 401
+    },
+    "denials": {
+      "hidden_target": {
+        "status": 404,
+        "code": "SOURCE_UNAVAILABLE",
+        "request_id": "cfaf9c13eca6cab8bdf915b4638f837d"
+      },
+      "unknown_target": {
+        "status": 404,
+        "code": "SOURCE_UNAVAILABLE",
+        "request_id": "f84e4118dcbeee2e72e58744288e264b"
+      },
+      "hidden_candidate": {
+        "status": 404,
+        "code": "SOURCE_UNAVAILABLE",
+        "request_id": "8284c825d181a508f866eaddfdf9faef"
+      },
+      "unknown_candidate": {
+        "status": 404,
+        "code": "SOURCE_UNAVAILABLE",
+        "request_id": "a0883095495e2dbfa6fe7527213caa4a"
+      },
+      "directory_only": {
+        "status": 404,
+        "code": "GEOMETRY_UNAVAILABLE",
+        "request_id": "90435fe619d879d0906780f7633d1460"
+      }
+    },
+    "authorized": {
+      "private_relation": "EDGE_NEIGHBOUR",
+      "private_shared_m": 1106.302737306615,
+      "explicit_relation": "EDGE_NEIGHBOUR",
+      "explicit_shared_m": 1106.302737306615,
+      "postal_relation": "EDGE_NEIGHBOUR",
+      "postal_shared_m": 1106.302737306615
+    }
+  },
+  "cleanup_errors": []
+}

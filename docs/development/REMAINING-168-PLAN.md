@@ -2,6 +2,16 @@
 
 28 October 2026. Authorized delivery target: all 168 active core procedures left by the handoff. Baseline: 339/507 passed. No acceptance is advanced by this plan. Existing dirty work and historical failures are preserved.
 
+## PR #12 backend review — 13 November 2026
+
+P07-T034 passed through the actual Java/Go ingress with the pinned synthetic
+postal/adjacency pair and independent relation and length oracles. The active
+ledger records **417/507 scoped and 78/168 delivery**, with **90** open.
+Eight selected originals remain open for the shared OG05 or OG13 fixture and
+remaining representation assertions. The existing 28-procedure Maps projection
+retains its prior scope. [Decisions](../../execution/maps-priority/pr-12-review/DECISIONS.md) ·
+[Batch checkpoint](../../execution/maps-priority/pr-12-review/CHECKPOINT.json)
+
 ## PR #10 backend review — 13 November 2026
 
 The submitted nine-procedure claim relied on local, untracked receipts and

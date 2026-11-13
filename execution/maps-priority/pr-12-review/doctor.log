@@ -1,0 +1,72 @@
+python3 scripts/dev/lifecycle.py doctor
+{
+  "status": "passed",
+  "evidence": "evidence/P03/lifecycle-commands/20261113T142805.206297Z",
+  "errors": [],
+  "doctor": {
+    "go": {
+      "ok": true,
+      "observed": "go version go1.27.3 darwin/arm64",
+      "expected": "go1.27.3",
+      "remediation": "Run python3 scripts/technology/bootstrap_go.py for the checksum-pinned SDK."
+    },
+    "node": {
+      "ok": true,
+      "observed": "v24.16.0",
+      "expected": "v24.16.0",
+      "remediation": "Install the exact Node version in config/toolchain/foundation.json."
+    },
+    "npm": {
+      "ok": true,
+      "observed": "11.13.0",
+      "expected": "11.13.0",
+      "remediation": "Use the exact npm version in config/toolchain/foundation.json."
+    },
+    "git": {
+      "ok": true,
+      "observed": "git version 2.54.0 (Apple Git-157)",
+      "expected": null,
+      "remediation": "Install Git."
+    },
+    "compose": {
+      "ok": true,
+      "observed": "5.6.1",
+      "expected": null,
+      "remediation": "Start local Docker Desktop with Compose."
+    },
+    "docker_endpoint": {
+      "ok": true,
+      "observed": "unix:///Users/parthureddy/.docker/run/docker.sock",
+      "expected": null,
+      "remediation": "Select a local Unix Docker context; remote engines are not admitted."
+    },
+    "disk": {
+      "ok": true,
+      "available_bytes": 120422400000,
+      "required_bytes": 5000000000,
+      "path": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-batch9",
+      "measured_path": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-batch9",
+      "remediation": "Free space on this filesystem without deleting acknowledged data or evidence; then retry the same command."
+    },
+    "runtime_disk": {
+      "ok": true,
+      "available_bytes": 120422400000,
+      "required_bytes": 5000000000,
+      "path": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-batch9/.tools/dev/local",
+      "measured_path": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-batch9/.tools",
+      "remediation": "Free space on this filesystem without deleting acknowledged data or evidence; then retry the same command."
+    },
+    "memory": {
+      "ok": true,
+      "available_bytes": 8319504384,
+      "required_bytes": 2000000000,
+      "remediation": "Allocate at least the required RAM to local Docker; unknown is not admitted."
+    },
+    "platform": {
+      "ok": true,
+      "observed": "Darwin/arm64",
+      "remediation": "This local stack currently has a verified macOS arm64 toolchain only."
+    }
+  },
+  "owner": null
+}

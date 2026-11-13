@@ -28,7 +28,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 
 - [x] `P07-T032` — Ad-hoc valid shared-edge analysis returns exact relation; execute all variants.
 - [x] `P07-T033` — Ad-hoc corner overlap and gap keep exact distinctions; execute all variants.
-- [ ] `P07-T034` — Ad-hoc analysis rejects unauthorised private candidate discovery; execute all variants.
+- [x] `P07-T034` — Ad-hoc analysis rejects unauthorised private candidate discovery in the declared owned synthetic scope. [Receipt](../../../evidence/P07/scenarios/P07-T034/manifest.json).
 - [x] `P07-T035` — Ad-hoc invalid topology and mixed CRS fail specifically; execute all variants.
 - [x] `P07-T036` — Ad-hoc vertex candidate and computation bounds prevent joins; execute all variants.
 - [x] `P07-T037` — Ad-hoc cancellation leaves no orphan computation; execute all variants.
