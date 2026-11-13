@@ -4,6 +4,7 @@ import (
 	"io"
 	"os"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -51,7 +52,9 @@ func Configured(kind string) (*Monitor, func()) {
 }
 
 func secretFile(path string) (string, error) {
-	f, err := os.Open(path)
+	// Open without waiting for a writer if a misconfigured mount is a FIFO.
+	// Verify the opened descriptor so replaced paths cannot bypass the check.
+	f, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NONBLOCK, 0)
 	if err != nil {
 		return "", ErrUnavailable
 	}

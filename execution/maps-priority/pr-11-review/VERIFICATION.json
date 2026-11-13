@@ -1,0 +1,253 @@
+{
+  "scope": "PR #11 Go readiness, authorization and dependency regression review. The native fixture injects DB/cache checks and does not demonstrate original P03-T008 or production readiness.",
+  "toolchain": "go1.27.3 darwin/arm64; isolated Docker linux/arm64 for the native test",
+  "focused_go_race": {
+    "flags": [
+      "-race",
+      "-mod=readonly",
+      "-count=1",
+      "-p=2",
+      "-timeout=100s"
+    ],
+    "packages_passed": [
+      "mapsservice.local/maps/internal/platform/readiness",
+      "mapsservice.local/maps/internal/platform/server",
+      "mapsservice.local/maps/internal/platform/httpapi",
+      "mapsservice.local/maps/internal/identity",
+      "mapsservice.local/maps/internal/edge",
+      "mapsservice.local/maps/internal/privateareas",
+      "mapsservice.local/maps/internal/areas",
+      "mapsservice.local/maps/internal/access",
+      "mapsservice.local/maps/internal/relations",
+      "mapsservice.local/maps/cmd/maps-graph"
+    ],
+    "packages_compiled_without_tests": [
+      "mapsservice.local/maps/internal/delivery",
+      "mapsservice.local/maps/cmd/maps-edge",
+      "mapsservice.local/maps/cmd/maps-spatial",
+      "mapsservice.local/maps/cmd/maps-routing",
+      "mapsservice.local/maps/cmd/maps-discovery"
+    ],
+    "exit_code": 0
+  },
+  "fifo_negative_control": {
+    "exit_code": 1,
+    "test": "TestSecretsAndTransportFailClosed",
+    "observation": "The same test with main’s config.go overlaid timed out opening the FIFO. The corrected code passed the focused race suite."
+  },
+  "native": {
+    "command": [
+      "python3",
+      "scripts/implementation/probe_readiness.py"
+    ],
+    "exit_code": 0,
+    "report_path": "evidence/P03/readiness-recovery/20261113T084126.175803Z/report.json",
+    "report_sha256": "4d31111784235f40373159fb47163e4e58f295352bba1a33d414271a05402883",
+    "started_at_utc": "2026-11-13T08:41:26.180364+00:00",
+    "finished_at_utc": "2026-11-13T08:42:25.070827+00:00",
+    "binary_sha256": "68cd3c27568ba89ce2fcb99f70ddd193e4628d227a1569141a5fffee7d38cec7",
+    "image_pins": {
+      "scope": "Local ARM64 development/fixtures; native PostGIS. Original AMD64 production/compatibility candidates remain separate.",
+      "postgis": "mapsservice/postgis:18.6-3.6.4-arm64@sha256:0795fed364c3e293ece17ed8d4ff05884407f43a14a29068fd5afb98b7f0abdf",
+      "gateway": "docker.io/caddy:2-alpine@sha256:84058f1a0e5beb97664a9b79dcfd267b594c033d5bb88d8463cdfb59c0779197",
+      "cache": "docker.io/valkey/valkey:9-alpine@sha256:eb5a657e070199befde516f47a1015338b752f083e09c7736cb8c07d9ec99bdd",
+      "resolution_evidence": "evidence/P03/image-resolution/20261019T103635.847224Z",
+      "postgis_platform": "linux/arm64"
+    },
+    "database_sentinel_preserved": true,
+    "invalid_credentials_rejected": true,
+    "phases": [
+      {
+        "adapter_readiness_http": 200,
+        "checks": [
+          {
+            "name": "database",
+            "available": true
+          },
+          {
+            "name": "cache",
+            "available": true
+          }
+        ],
+        "infrastructure_ready": true,
+        "liveness_http": 200,
+        "phase": "initial",
+        "product_postal_http": 503
+      },
+      {
+        "adapter_readiness_http": 503,
+        "checks": [
+          {
+            "name": "database",
+            "available": false
+          },
+          {
+            "name": "cache",
+            "available": true
+          }
+        ],
+        "infrastructure_ready": false,
+        "liveness_http": 200,
+        "phase": "database-down",
+        "product_postal_http": 503
+      },
+      {
+        "adapter_readiness_http": 200,
+        "checks": [
+          {
+            "name": "database",
+            "available": true
+          },
+          {
+            "name": "cache",
+            "available": true
+          }
+        ],
+        "infrastructure_ready": true,
+        "liveness_http": 200,
+        "phase": "database-up",
+        "product_postal_http": 503
+      },
+      {
+        "adapter_readiness_http": 503,
+        "checks": [
+          {
+            "name": "database",
+            "available": true
+          },
+          {
+            "name": "cache",
+            "available": false
+          }
+        ],
+        "infrastructure_ready": false,
+        "liveness_http": 200,
+        "phase": "cache-down",
+        "product_postal_http": 503
+      },
+      {
+        "adapter_readiness_http": 200,
+        "checks": [
+          {
+            "name": "database",
+            "available": true
+          },
+          {
+            "name": "cache",
+            "available": true
+          }
+        ],
+        "infrastructure_ready": true,
+        "liveness_http": 200,
+        "phase": "cache-up",
+        "product_postal_http": 503
+      },
+      {
+        "adapter_readiness_http": 503,
+        "checks": [
+          {
+            "name": "database",
+            "available": true
+          },
+          {
+            "name": "cache",
+            "available": true
+          }
+        ],
+        "infrastructure_ready": false,
+        "liveness_http": 200,
+        "phase": "cancelled",
+        "product_postal_http": 503
+      }
+    ],
+    "transitions": [
+      {
+        "stage": "database",
+        "run_id": "TSGZWQQWEW3JYGIJPY3PQG7BVZ",
+        "duration_seconds": 0.002133417,
+        "error_kind": "dependency_unavailable"
+      },
+      {
+        "stage": "database",
+        "run_id": "RAMJGKC4KLCYA4UYNTGXRTOHT3",
+        "duration_seconds": 0.044384709,
+        "error_kind": "none"
+      },
+      {
+        "stage": "cache",
+        "run_id": "AQYOFKPPVYQK3VKDTN6JTG4GIL",
+        "duration_seconds": 0.801254292,
+        "error_kind": "deadline_exceeded"
+      },
+      {
+        "stage": "cache",
+        "run_id": "5CKNSYPLQ2CDGWBSDX6LK25EFQ",
+        "duration_seconds": 0.0048585,
+        "error_kind": "dependency_unavailable"
+      },
+      {
+        "stage": "cache",
+        "run_id": "6G65QZTKOWHV3STGNB2YOWFQRT",
+        "duration_seconds": 0.008671125,
+        "error_kind": "none"
+      }
+    ],
+    "cleanup": {
+      "cleanup-owned-client": 0,
+      "cleanup-owned-stack": 0
+    },
+    "no_resources_remain_with_run_label": true,
+    "disposable_runtime_removed": true
+  },
+  "contracts_test": {
+    "first_exit_code": 2,
+    "first_failure": "The clone lacked the ignored P00 manifest.",
+    "retained_manifest_sha256": "f57a1a60288d27872e17978c1c7b236ace164b1d43d55731a3cb937dc338c7b4",
+    "retry_exit_code": 0,
+    "cases_passed": 16
+  },
+  "contracts_check": {
+    "exit_code": 0
+  },
+  "doctor": {
+    "first_exit_code": 2,
+    "first_failure": "Pinned Go SDK was absent from the clone.",
+    "retry_with_retained_sdk_exit_code": 0
+  },
+  "batch": {
+    "preflight_exit_code": 0,
+    "finish_exit_code": 2,
+    "originals_passed": [],
+    "counts": {
+      "current_passed": 416,
+      "new_passed": 77,
+      "remaining": 91
+    }
+  },
+  "inputs_sha256": {
+    "go.mod": "52210dd66c6b0852c9df8bde935a7a3f5ce924029f4386bf1819b335adc89af5",
+    "go.sum": "45d87bef57b37b8f654e33797cb7f14ebb7138d97e8d13d1a3d61e3c0689f1e7",
+    "execution/CURRENT-BATCH.json": "0e2f51777a67ab9c3bfe9725897322a1a8aea031fb8ea8eafd90e887fdf00db0",
+    "scripts/implementation/probe_readiness.py": "82581e711383e5a3b2d96af2d5401f25123d6df5255fd477064fa3eeec4b573e",
+    "config/toolchain/stack-images.json": "c7f48fb651917157a17b80304afdf1b87b94723026090d5df3cf5246e4d0978d",
+    "internal/platform/readiness/config.go": "b7afafd1da5e79e27b5d1a22ee5d1da41ebf547bd682a767ea2305122ac34220",
+    "internal/platform/readiness/dependencies.go": "03d9185207f3cab383810b8d7c90fd4df14ae254f11a02b9a41a30cf9dff8d0a",
+    "internal/platform/readiness/dependencies_test.go": "f72d9db389ed0e036ef485ae9acea7f5e0e85d4a2dbc277d96347fce4abb823d",
+    "internal/platform/readiness/monitor.go": "41aecff5d6a7fbd46b8aaa0ea3544fc4802af031c2960ebc7d356385cab14a4a",
+    "internal/platform/readiness/monitor_test.go": "18826056e5624a948d46ef3236f707d253140f1ac4855e60614084935d8c991c",
+    "internal/platform/readiness/native_integration_test.go": "e22abef2f2bec3ad2bfe7ba2f14f1e297c0809d596f75da12a70a98b508a3b29"
+  },
+  "local_output_sha256": {
+    "contracts-check.log": "9bc1bb1a5129172ec2abe6bacf2fc3d2f50e3a20aaa8045ae47b7dc9c132bb72",
+    "contracts-test-retry.log": "b5e162ed0ca7763bad34347dc3ddd823387a46f9fe9e6c5157050041451c12f2",
+    "contracts-test.log": "9e78c53f96c7bb57c9a7220e7b8870efebe2eee7264e962d82b0b9d423f1bb8d",
+    "doctor-retry.log": "8c26ccac2dc257406ab144f42bc1a4f84d50e9bbe71a163fd2867c35a8c1a48f",
+    "doctor.log": "850690d9d31570624b91b4f3847fbf2c1b83e6ab555047fbafd55485251eaa09",
+    "fifo-negative-control.log": "240d2dfe7da3baa4213ea07c65a333bdb4b8ffb7c363dcdfe15fc9517cefdb08",
+    "finish.log": "46ca2253e074965a4c4d9d12dc8f5b4520233b7e600d37623f9c6836e979f381",
+    "go-race.log": "5745796cbec6591428c77faf78bac5cf6018c370216421b18e3b431bdd4a9dd5",
+    "native.log": "04542d377a7553a594f66dc985a37e0226f9151fa3b32019b7f6263620180e14",
+    "preflight.log": "045d563e0605514b8fa2787bdafabb026e76c5cfe655a80ecbe246d43bad7f80"
+  },
+  "production_ready": false
+}

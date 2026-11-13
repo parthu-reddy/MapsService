@@ -1,3 +1,12 @@
+## PR #11 backend and acceptance review — 13 November 2026
+
+Removed false-positive identity and release readiness checks, bounded secret
+file opening and added safe dependency failure/recovery logs. Isolated native
+PostGIS and Valkey outage checks passed. The nine submitted procedures remain
+open after review of the original criteria and runner. Current totals are
+**416/507 scoped and 77/168 delivery**, with **91** open. Production gates remain
+open. [Review and remaining assertions](execution/maps-priority/pr-11-review/DECISIONS.md)
+
 ## PR #10 backend and acceptance review — 13 November 2026
 
 The Go edge now refuses foreign, null and duplicate Origin headers on private

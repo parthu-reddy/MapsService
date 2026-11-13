@@ -1,5 +1,16 @@
 # OG04 — Actual engineering foundation progress
 
+## PR #11 readiness correction — 13 November 2026
+
+Removed probes that could promote a rejected identity call or a release
+identifier to readiness. The configured scaffold retains the required checks
+and refuses readiness until its owning identity/release contracts are available.
+Secret paths pointing to FIFOs fail promptly. Polling records correlated, safe
+failure and recovery transitions. Existing race and isolated native database/cache
+recovery checks passed. P03-T008 still needs actual ready data and identity
+recovery. P03-T010 still needs the asset and authentication return cases.
+[Review, regression selection and evidence](../../../execution/maps-priority/pr-11-review/DECISIONS.md)
+
 ## Parallel prerequisite audit — 23 October 2026
 
 Supporting P03-W05 tooling is verified: the separate

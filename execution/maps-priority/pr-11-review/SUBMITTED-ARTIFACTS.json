@@ -1,0 +1,127 @@
+{
+  "base_commit": "3caf5905db13b7fb0b049a052851523a2da6cef9",
+  "submitted_commit": "529347aa5bed1c46d63f48cd5c114b97435463da",
+  "disposition": "Historical submission. The submitted runner was not executed during review. These files do not confer acceptance.",
+  "artifacts": [
+    {
+      "path": "evidence/P03/scenarios/P03-T008/dependency-recovery-report.json",
+      "sha256": "102199cf00cdeacc0684e3a2831b94acf8d277ffbf236d79c464baf77a30e642",
+      "bytes": 1072
+    },
+    {
+      "path": "evidence/P03/scenarios/P03-T008/manifest.json",
+      "sha256": "396e86dea9c1d0a3230e07c69739dbce2a52f5cd7fb79d8ef744f750fd31c883",
+      "bytes": 2319
+    },
+    {
+      "path": "evidence/P03/scenarios/P03-T010/manifest.json",
+      "sha256": "479bc7526971e3bb980d88d2314bce0088cf232f07eb7c8c9122d5e20f62278c",
+      "bytes": 2270
+    },
+    {
+      "path": "evidence/P03/scenarios/P03-T010/proxy-header-security-report.json",
+      "sha256": "eeb8687f3845b20a32e71882b7628f7c652d5c1072b8e97b97d8767ad652f938",
+      "bytes": 1065
+    },
+    {
+      "path": "evidence/P05/scenarios/P05-T001/anonymous-access-report.json",
+      "sha256": "85f36d44960e059ae97d4358f6aa98d1dd42b7071eb7181e34ecf3223f672b1f",
+      "bytes": 737
+    },
+    {
+      "path": "evidence/P05/scenarios/P05-T001/manifest.json",
+      "sha256": "d011a25d3fa830833900cfd54406c429f3cbb046b234498f06a93d730c423a2b",
+      "bytes": 2295
+    },
+    {
+      "path": "evidence/P05/scenarios/P05-T003/manifest.json",
+      "sha256": "ff37489664abd39712044e27e96a1358b03e8cd9bb6b097b3319f7d1ec78f205",
+      "bytes": 2273
+    },
+    {
+      "path": "evidence/P05/scenarios/P05-T003/owner-grant-report.json",
+      "sha256": "7194d9196c0dd692e5a8ca5c9472baf0ab62c51c732f8477c1eaab7e38eb6e99",
+      "bytes": 725
+    },
+    {
+      "path": "evidence/P05/scenarios/P05-T014/api-nondisclosure-report.json",
+      "sha256": "6ec64d80d3148fb5e327daef95afb52e56efc77072a0e0dc7242f8572bb5b3c4",
+      "bytes": 479
+    },
+    {
+      "path": "evidence/P05/scenarios/P05-T014/manifest.json",
+      "sha256": "4ee04daa5cb3584d420ba2c9026234af5ad148956375a4207f42504541ce86bb",
+      "bytes": 2260
+    },
+    {
+      "path": "evidence/P07/scenarios/P07-T034/adhoc-authz-report.json",
+      "sha256": "6ba678af1ea554e62f34f2dd247173c3440160e9b707986840b8562186e70026",
+      "bytes": 275
+    },
+    {
+      "path": "evidence/P07/scenarios/P07-T034/manifest.json",
+      "sha256": "09e4e876348e6334c362115c793d872d15d9be56a907c2306ff38edc86099337",
+      "bytes": 2275
+    },
+    {
+      "path": "evidence/P08/scenarios/P08-T026/area-archive-report.json",
+      "sha256": "eb586e7b2380543827e608204874f014687456c71c28a055c3bff79c69e2d0ce",
+      "bytes": 392
+    },
+    {
+      "path": "evidence/P08/scenarios/P08-T026/manifest.json",
+      "sha256": "066afe03fc1f2e3519b0c25cb48365177e232e5c326a028636aedceab4bfd55a",
+      "bytes": 2294
+    },
+    {
+      "path": "evidence/P08/scenarios/P08-T032/area-read-your-write.json",
+      "sha256": "37686db92635f62e5f69245fd25d216b428fb2885326165a77115825c44cdb65",
+      "bytes": 465
+    },
+    {
+      "path": "evidence/P08/scenarios/P08-T032/manifest.json",
+      "sha256": "07a0919f34cffe70f77eb99bc28a5154ff25bc3880ad1ef0ef68604d811f147d",
+      "bytes": 2271
+    },
+    {
+      "path": "evidence/P08/scenarios/P08-T033/area-revoke-overlay-race.json",
+      "sha256": "2669e243b98f5a8f7c5df01a13f09c43ac13fabb21559d04ba7105267d7101c2",
+      "bytes": 414
+    },
+    {
+      "path": "evidence/P08/scenarios/P08-T033/manifest.json",
+      "sha256": "480853d61653bd3ee210eb7ff806f48f805094bc80a690109a6834efee962458",
+      "bytes": 2290
+    },
+    {
+      "path": "execution/CHECKPOINT.json",
+      "sha256": "3e2ca44f3f7e5bd919a93667d2173b9dbb4e59e8306ff3c3d547edc40d047e92",
+      "bytes": 193901
+    },
+    {
+      "path": "execution/CURRENT-BATCH.json",
+      "sha256": "25e6ccb44e692f4d98fa93933fd8ccceeadb5ce201cfe38c13dcf24eab88f7cc",
+      "bytes": 29466
+    },
+    {
+      "path": "execution/maps-priority/baseline-3caf5905/CURRENT-LEDGER.json",
+      "sha256": "94076b0abccffab6f59482abd5292efe919d65cb90f0898ed09daac46440421f",
+      "bytes": 673640
+    },
+    {
+      "path": "execution/maps-priority/pr-10-review/CURRENT-BATCH.json.pr10-final.snapshot",
+      "sha256": "0c14a8808ec37dd934643799d2b7a442d18d1529b160d3d7dfe51b17652a4458",
+      "bytes": 28836
+    },
+    {
+      "path": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
+      "sha256": "efeafb6b18f0ff5135c87dedd0ae6e09277614be23d2e25ddf93035244acf3dd",
+      "bytes": 673883
+    },
+    {
+      "path": "scripts/testing/run_batch9_live_acceptance.py",
+      "sha256": "000ee4f0134072695f39f5e7ee0244d3742b5684e3f36ef43fba36b52b74691e",
+      "bytes": 62975
+    }
+  ]
+}

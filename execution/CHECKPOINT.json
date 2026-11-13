@@ -2972,5 +2972,29 @@
       "P12-T029"
     ],
     "pr_10_review": "execution/maps-priority/pr-10-review/DECISIONS.md"
+  },
+  "pr_11_review": {
+    "status": "unfinished",
+    "review": "execution/maps-priority/pr-11-review/DECISIONS.md",
+    "batch": "execution/CURRENT-BATCH.json",
+    "verification": "execution/maps-priority/pr-11-review/VERIFICATION.json",
+    "original_passes_added": 0,
+    "remaining_targets": [
+      "P03-T008",
+      "P03-T010",
+      "P05-T001",
+      "P05-T003",
+      "P05-T014",
+      "P07-T034",
+      "P08-T026",
+      "P08-T032",
+      "P08-T033"
+    ],
+    "counts": {
+      "current_passed": 416,
+      "new_passed": 77,
+      "remaining": 91
+    },
+    "production_ready": false
   }
 }
