@@ -1,0 +1,13 @@
+{
+  "status": "invalid",
+  "batch_complete": false,
+  "errors": [
+    "missing or escaped evidence: evidence/P03/scenarios/P03-T008/manifest.json"
+  ],
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "finish",
+  "run_id": "57c5029cf9a87d4debc97e76ad3837d6",
+  "duration_seconds": 0.02201366692315787,
+  "error_kind": "invalid_delivery_contract"
+}

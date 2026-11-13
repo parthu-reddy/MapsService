@@ -1036,6 +1036,15 @@ history. Emit a new corrected receipt and retain old bytes/source snapshots.
 The owner record distinguishes the failed collector control from a passed
 exact-current recorder refusal control; no runtime outcome is promoted.
 
+### 13 November 2026 — CP-006 acceptance evidence recurrence
+
+PR #10's finish audit passed in the submitting checkout using ignored files
+and failed from the committed tree. Several reported observations also exceeded
+what the runner asserted. Check the submitted revision from a clean tree with
+its deliverable evidence, and compare each observation to the original
+procedure and actual runner. Preserve both the local and clean-tree outcomes.
+See [the PR #10 review](../../execution/maps-priority/pr-10-review/DECISIONS.md).
+
 ## CP-007: Refresh tracking and coverage in order
 
 **Partial execution identity recurrence, 1 November2026:** the final current-state check found that existing P15-W01 had statusin_progress but omitted id. Preserve `evidence/acceptance/non-java-browser/20261101T094107.391428Z/current-integrity/report.json` and `tracking-correction.json`. Add only the stable task id, keep status/scope/evidence unchanged, and rerun affected metadata/new-receipt integrity. Partial records need the same identity fields as completed records; a missing id is not a failed application test or permission to rerun unchanged native/browser suites.

@@ -22,6 +22,10 @@ authorisation; malformed/repeated IDs refuse. Browser IDs remain untrusted.
 Domain work stays in process rather than forwarding a claimed human header.
 Database/engine spans and a remote collector remain later integration work.
 
+Ordinary routing worker contention records the fixed `ROUTING_BUSY` completion
+class in request logs, spans, and bounded metric labels. The class carries no
+request input or engine details.
+
 ## Dependency failure diagnostics
 
 The configured public host emits `public_startup` operation records with a

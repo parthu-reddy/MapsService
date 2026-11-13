@@ -250,7 +250,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p03-t008"></a>
 ### P03-T008 — Transient dependency outage recovers without permission bypass
 
-**Status:** passed within the declared procedure; [reviewed evidence](../../../evidence/P03/scenarios/P03-T008/manifest.json). **Category:** recovery. **Stable milestone:** P03. **Work:** P03-W03. **Coverage:** R14, R23, R24, U46.
+**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P03. **Work:** P03-W03. **Coverage:** R14, R23, R24, U46.
 
 **Preconditions**
 
@@ -298,7 +298,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p03-t010"></a>
 ### P03-T010 — Untrusted forwarded headers cannot select external origin
 
-**Status:** passed within the declared procedure; [reviewed evidence](../../../evidence/P03/scenarios/P03-T010/manifest.json). **Category:** security. **Stable milestone:** P03. **Work:** P03-W03. **Coverage:** R23, R33, U46.
+**Status:** planned / not run. **Category:** security. **Stable milestone:** P03. **Work:** P03-W03. **Coverage:** R23, R33, U46.
 
 **Preconditions**
 

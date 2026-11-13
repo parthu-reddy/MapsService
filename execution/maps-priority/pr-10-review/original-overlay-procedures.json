@@ -1,0 +1,269 @@
+{
+  "scope": "Actual Java sessions and bounded owned synthetic archive; no production/source admission",
+  "completed": {
+    "P06-T027": {
+      "status": "passed",
+      "same_xyz": "0/0/0",
+      "alternations": 3,
+      "private_cache": "private, no-store",
+      "vary": [
+        "Cookie",
+        "Authorization"
+      ],
+      "role_query_and_headers_refused": true,
+      "clientA": {
+        "public_ids": {
+          "pois": [
+            "osm:node:2",
+            "osm:node:4",
+            "osm:way:401"
+          ],
+          "labels": [
+            "osm:node:1",
+            "osm:node:3",
+            "osm:node:5"
+          ],
+          "roads": [
+            "osm:way:1",
+            "osm:way:2",
+            "osm:way:9007199254740993"
+          ],
+          "boundaries": [
+            "osm:way:501"
+          ],
+          "buildings": [
+            "osm:way:401"
+          ],
+          "water": [
+            "osm:relation:1"
+          ],
+          "land": [
+            "osm:way:301"
+          ]
+        },
+        "private_ids": [
+          "4f15fa4f-ff55-80cd-950d-5eb35b0f8f54"
+        ],
+        "topology": {
+          "sources": 1,
+          "layers": 1,
+          "idle_listeners": 1,
+          "style_listeners": 2
+        },
+        "actual_rendered": true
+      },
+      "clientB": {
+        "public_ids": {
+          "pois": [
+            "osm:node:2",
+            "osm:node:4",
+            "osm:way:401"
+          ],
+          "labels": [
+            "osm:node:1",
+            "osm:node:3",
+            "osm:node:5"
+          ],
+          "roads": [
+            "osm:way:1",
+            "osm:way:2",
+            "osm:way:9007199254740993"
+          ],
+          "boundaries": [
+            "osm:way:501"
+          ],
+          "buildings": [
+            "osm:way:401"
+          ],
+          "water": [
+            "osm:relation:1"
+          ],
+          "land": [
+            "osm:way:301"
+          ]
+        },
+        "private_ids": [],
+        "topology": {
+          "sources": 1,
+          "layers": 1,
+          "idle_listeners": 1,
+          "style_listeners": 2
+        },
+        "actual_rendered": true
+      }
+    },
+    "P06-T028": {
+      "status": "passed",
+      "revision_before": 1,
+      "revision_after": 2,
+      "edited_longitude": 77.59999,
+      "canonical_matches": true,
+      "overlay_matches": true,
+      "archive_unchanged": true,
+      "independent": {
+        "public_ids": {
+          "pois": [
+            "osm:node:2",
+            "osm:node:4",
+            "osm:way:401"
+          ],
+          "labels": [
+            "osm:node:1",
+            "osm:node:3",
+            "osm:node:5"
+          ],
+          "roads": [
+            "osm:way:1",
+            "osm:way:2",
+            "osm:way:9007199254740993"
+          ],
+          "boundaries": [
+            "osm:way:501"
+          ],
+          "buildings": [
+            "osm:way:401"
+          ],
+          "water": [
+            "osm:relation:1"
+          ],
+          "land": [
+            "osm:way:301"
+          ]
+        },
+        "private_ids": [
+          "4f15fa4f-ff55-80cd-950d-5eb35b0f8f54"
+        ],
+        "topology": {
+          "sources": 1,
+          "layers": 1,
+          "idle_listeners": 1,
+          "style_listeners": 2
+        },
+        "actual_rendered": true
+      }
+    },
+    "P06-T029": {
+      "status": "passed",
+      "styles": [
+        "Dark",
+        "Streets",
+        "Dark",
+        "Streets",
+        "Dark"
+      ],
+      "postal": "123456",
+      "filter_roads": false,
+      "held_actual_response": true,
+      "grant_revoked": true,
+      "no_stale_pixels": true,
+      "dom_listener_counts": {
+        "owned": {
+          "window": 11,
+          "document": 4,
+          "canvas": 3,
+          "container": 1
+        },
+        "all": {
+          "window": 11,
+          "document": 4,
+          "canvas": 3,
+          "container": 1
+        },
+        "other": {}
+      },
+      "archive_unchanged": true
+    }
+  },
+  "stage": "cleanup",
+  "httpFailures": [],
+  "consoleFailures": [],
+  "topologySamples": [
+    {
+      "owned": {
+        "window": 11,
+        "document": 4,
+        "canvas": 3,
+        "container": 1
+      },
+      "all": {
+        "window": 11,
+        "document": 4,
+        "canvas": 3,
+        "container": 1
+      },
+      "other": {}
+    },
+    {
+      "owned": {
+        "window": 11,
+        "document": 4,
+        "canvas": 3,
+        "container": 1
+      },
+      "all": {
+        "window": 24,
+        "document": 4,
+        "canvas": 3,
+        "container": 1
+      },
+      "other": {
+        "window:anonymous": 13
+      }
+    },
+    {
+      "owned": {
+        "window": 11,
+        "document": 4,
+        "canvas": 3,
+        "container": 1
+      },
+      "all": {
+        "window": 24,
+        "document": 4,
+        "canvas": 3,
+        "container": 1
+      },
+      "other": {
+        "window:anonymous": 13
+      }
+    },
+    {
+      "owned": {
+        "window": 11,
+        "document": 4,
+        "canvas": 3,
+        "container": 1
+      },
+      "all": {
+        "window": 24,
+        "document": 4,
+        "canvas": 3,
+        "container": 1
+      },
+      "other": {
+        "window:anonymous": 13
+      }
+    }
+  ],
+  "cleanupErrors": [],
+  "archive_before": {
+    "basemap.mbtiles": {
+      "sha256": "025668308d4aedc22de08838c10a276f92fa3d510b276b3517d7e54a591b4ae2",
+      "bytes": 36864,
+      "mtime_ms": 1793528029561.8538,
+      "birth_ms": 1793528029561.8538
+    },
+    "manifest.json": {
+      "sha256": "79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c",
+      "bytes": 6800,
+      "mtime_ms": 1793528029562.969,
+      "birth_ms": 1793528029562.969
+    }
+  },
+  "diagnostics": {
+    "page_errors": 0,
+    "console_errors": 0
+  },
+  "cleanup_passed": true,
+  "raw_authentication_retained": false
+}

@@ -338,7 +338,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t013"></a>
 ### P06-T013 — Unapproved origin cannot receive private credentialed overlays
 
-**Status:** passed within the declared procedure; [reviewed evidence](../../../evidence/P06/scenarios/P06-T013/manifest.json). **Category:** security. **Stable milestone:** P06. **Work:** P06-W02, P06-W05. **Coverage:** R14, R33, U30.
+**Status:** passed within the owned local pinned fixture scope. [Acceptance receipt](../../../evidence/P06/scenarios/P06-T013/manifest.json). **Category:** security. **Stable milestone:** P06. **Work:** P06-W02, P06-W05. **Coverage:** R14, R33, U30.
 
 **Preconditions**
 
@@ -458,7 +458,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t020"></a>
 ### P06-T020 — Equivalent filter order produces equivalent cache identity
 
-**Status:** passed within the declared procedure; [reviewed evidence](../../../evidence/P06/scenarios/P06-T020/manifest.json). **Category:** concurrency. **Stable milestone:** P06. **Work:** P06-W02, P06-W04. **Coverage:** R06, R22, U08, U09, U44.
+**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P06. **Work:** P06-W02, P06-W04. **Coverage:** R06, R22, U08, U09, U44.
 
 **Preconditions**
 

@@ -80,7 +80,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p07-t034"></a>
 ### P07-T034 — Ad-hoc analysis rejects unauthorised private candidate discovery
 
-**Status:** passed within the declared procedure; [reviewed evidence](../../../evidence/P07/scenarios/P07-T034/manifest.json). **Category:** security. **Stable milestone:** P07. **Work:** P07-W06. **Coverage:** R08, R14, U30, U52.
+**Status:** planned / not run. **Category:** security. **Stable milestone:** P07. **Work:** P07-W06. **Coverage:** R08, R14, U30, U52.
 
 **Preconditions**
 

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "batch_id": "20261113-maps-nine-delivery",
-  "status": "complete",
+  "status": "unfinished",
   "ledger_path": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
   "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
   "baseline_ledger": {
@@ -62,7 +62,9 @@
           "P02-W01"
         ]
       },
-      "implementation_scope": "Complete original P03-T008 procedure against the live product stack with verified real dependencies.",
+      "implementation_scope": [
+        "Reconcile the submitted evidence with the original criteria and verify the owning product boundary with isolated fixtures."
+      ],
       "acceptance_mapping": {
         "preconditions:0": {
           "remaining_checks": [
@@ -91,8 +93,7 @@
         }
       },
       "remaining_work": [
-        "Observe readiness/request errors; restore dependencies.",
-        "Affected work fails safely; checks remain enforced; readiness recovers without manual data deletion."
+        "Prove actual edge readiness and a valid protected request before, during, and after each dependency outage in an isolated project. Verify an independent sentinel volume and acknowledged state; record any manual intervention separately."
       ],
       "supporting_reports": []
     },
@@ -139,7 +140,9 @@
           "P02-W01"
         ]
       },
-      "implementation_scope": "Complete original P03-T010 procedure against the live product stack with verified real dependencies.",
+      "implementation_scope": [
+        "Reconcile the submitted evidence with the original criteria and verify the owning product boundary with isolated fixtures."
+      ],
       "acceptance_mapping": {
         "preconditions:0": {
           "remaining_checks": [
@@ -168,8 +171,7 @@
         }
       },
       "remaining_work": [
-        "Request generated asset URLs and authentication redirects.",
-        "Only trusted proxy headers/configured origins are used; attacker origin is rejected and no credential redirect is generated."
+        "Probe the actual authentication return behavior and exact generated origins, scheme and base path through the real trusted proxy with attacker and positive controls."
       ],
       "supporting_reports": []
     },
@@ -217,7 +219,9 @@
           "P00-W02"
         ]
       },
-      "implementation_scope": "Complete original P05-T001 procedure against the live product stack with verified real dependencies.",
+      "implementation_scope": [
+        "Reconcile the submitted evidence with the original criteria and verify the owning product boundary with isolated fixtures."
+      ],
       "acceptance_mapping": {
         "preconditions:0": {
           "remaining_checks": [
@@ -246,8 +250,7 @@
         }
       },
       "remaining_work": [
-        "Read public fixtures; submit a valid mutation without identity.",
-        "Public reads succeed under quota; mutation returns 401 and creates no row/outbox/audit mutation."
+        "Verify shared OG05 preconditions in an owned project and exact public map/PIN and mutation effects on the built product."
       ],
       "supporting_reports": []
     },
@@ -271,11 +274,11 @@
         ],
         "preconditions": [
           "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
-          "Use editor A\u2019s area and no grant to B.",
+          "Use editor A’s area and no grant to B.",
           "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
         ],
         "steps": [
-          "Attempt ordinary A-owned edit and B\u2019s direct-ID edit."
+          "Attempt ordinary A-owned edit and B’s direct-ID edit."
         ],
         "expected": [
           "A may edit with current revision; B receives the non-disclosing denial and neither resource content nor revision changes."
@@ -294,7 +297,9 @@
           "P00-W02"
         ]
       },
-      "implementation_scope": "Complete original P05-T003 procedure against the live product stack with verified real dependencies.",
+      "implementation_scope": [
+        "Reconcile the submitted evidence with the original criteria and verify the owning product boundary with isolated fixtures."
+      ],
       "acceptance_mapping": {
         "preconditions:0": {
           "remaining_checks": [
@@ -303,7 +308,7 @@
         },
         "preconditions:1": {
           "remaining_checks": [
-            "Use editor A\u2019s area and no grant to B."
+            "Use editor A’s area and no grant to B."
           ]
         },
         "preconditions:2": {
@@ -313,7 +318,7 @@
         },
         "steps:0": {
           "remaining_checks": [
-            "Attempt ordinary A-owned edit and B\u2019s direct-ID edit."
+            "Attempt ordinary A-owned edit and B’s direct-ID edit."
           ]
         },
         "expected:0": {
@@ -323,8 +328,7 @@
         }
       },
       "remaining_work": [
-        "Attempt ordinary A-owned edit and B\u2019s direct-ID edit.",
-        "A may edit with current revision; B receives the non-disclosing denial and neither resource content nor revision changes."
+        "Verify shared OG05 preconditions, compare the complete persisted snapshot and denied edit envelope against a negative control, and retain isolated fixture cleanup."
       ],
       "supporting_reports": []
     },
@@ -354,7 +358,7 @@
           "Compare status, safe error shape and private response data."
         ],
         "expected": [
-          "Both follow the non-disclosure contract; neither reveals A\u2019s geometry, metadata, ownership or history."
+          "Both follow the non-disclosure contract; neither reveals A’s geometry, metadata, ownership or history."
         ],
         "evidence": [
           "evidence/P05/scenarios/P05-T014/manifest.json",
@@ -369,7 +373,9 @@
           "P05-W02"
         ]
       },
-      "implementation_scope": "Complete original P05-T014 procedure against the live product stack with verified real dependencies.",
+      "implementation_scope": [
+        "Reconcile the submitted evidence with the original criteria and verify the owning product boundary with isolated fixtures."
+      ],
       "acceptance_mapping": {
         "preconditions:0": {
           "remaining_checks": [
@@ -393,13 +399,12 @@
         },
         "expected:0": {
           "remaining_checks": [
-            "Both follow the non-disclosure contract; neither reveals A\u2019s geometry, metadata, ownership or history."
+            "Both follow the non-disclosure contract; neither reveals A’s geometry, metadata, ownership or history."
           ]
         }
       },
       "remaining_work": [
-        "Compare status, safe error shape and private response data.",
-        "Both follow the non-disclosure contract; neither reveals A\u2019s geometry, metadata, ownership or history."
+        "Verify shared OG05 preconditions and compare the complete safe envelope and headers apart from valid per-request correlation. Use actual private-value canaries from the saved record."
       ],
       "supporting_reports": []
     },
@@ -451,7 +456,9 @@
           "P05-W05"
         ]
       },
-      "implementation_scope": "Complete original P06-T013 procedure against the live product stack with verified real dependencies.",
+      "implementation_scope": [
+        "Reconcile the submitted evidence with the original criteria and verify the owning product boundary with isolated fixtures."
+      ],
       "acceptance_mapping": {
         "preconditions:0": {
           "remaining_checks": [
@@ -480,8 +487,7 @@
         }
       },
       "remaining_work": [
-        "Issue preflight and overlay requests; inspect decoded data and headers.",
-        "Private credentialed response is not exposed to the origin; public CORS does not grant private resource access."
+        "Use the pinned product archive, two real actors and the independent MapLibre oracle. Probe hostile and trusted origins on protected overlays and verify public tile CORS independently."
       ],
       "supporting_reports": []
     },
@@ -535,7 +541,9 @@
           "P06-W03"
         ]
       },
-      "implementation_scope": "Complete original P06-T020 procedure against the live product stack with verified real dependencies.",
+      "implementation_scope": [
+        "Reconcile the submitted evidence with the original criteria and verify the owning product boundary with isolated fixtures."
+      ],
       "acceptance_mapping": {
         "preconditions:0": {
           "remaining_checks": [
@@ -564,8 +572,7 @@
         }
       },
       "remaining_work": [
-        "Request concurrently and compare decoded IDs/headers/cache keys.",
-        "Results are semantically identical and cache normalization is canonical; unrelated filters do not collide."
+        "Resolve the actual server-side filtered cache boundary against the existing immutable-tile product contract. Exercise concurrent equivalent and distinct requests and capture real cache identity, headers and decoded IDs."
       ],
       "supporting_reports": []
     },
@@ -597,7 +604,7 @@
           "Attempt explicit/source-candidate relation analysis and ID enumeration."
         ],
         "expected": [
-          "Anonymous admission is rejected where authentication is required; B cannot read/infer A\u2019s private shape or relation."
+          "Anonymous admission is rejected where authentication is required; B cannot read/infer A’s private shape or relation."
         ],
         "evidence": [
           "evidence/P07/scenarios/P07-T034/manifest.json",
@@ -614,7 +621,9 @@
           "P05-W05"
         ]
       },
-      "implementation_scope": "Complete original P07-T034 procedure against the live product stack with verified real dependencies.",
+      "implementation_scope": [
+        "Reconcile the submitted evidence with the original criteria and verify the owning product boundary with isolated fixtures."
+      ],
       "acceptance_mapping": {
         "preconditions:0": {
           "remaining_checks": [
@@ -638,13 +647,12 @@
         },
         "expected:0": {
           "remaining_checks": [
-            "Anonymous admission is rejected where authentication is required; B cannot read/infer A\u2019s private shape or relation."
+            "Anonymous admission is rejected where authentication is required; B cannot read/infer A’s private shape or relation."
           ]
         }
       },
       "remaining_work": [
-        "Attempt explicit/source-candidate relation analysis and ID enumeration.",
-        "Anonymous admission is rejected where authentication is required; B cannot read/infer A\u2019s private shape or relation."
+        "Verify pinned postal and adjacency source fixtures, private selectors and explicit/source-candidate attempts with independent geometry and relation-length expectations."
       ],
       "supporting_reports": []
     },
@@ -694,7 +702,9 @@
           "P05-W05"
         ]
       },
-      "implementation_scope": "Complete original P09-T029 procedure against the live product stack with verified real dependencies.",
+      "implementation_scope": [
+        "Reconcile the submitted evidence with the original criteria and verify the owning product boundary with isolated fixtures."
+      ],
       "acceptance_mapping": {
         "preconditions:0": {
           "remaining_checks": [
@@ -718,9 +728,7 @@
         }
       },
       "remaining_work": [
-        "Exceed route/concurrency quotas; inspect logs, traces, metrics and errors.",
-        "429/backpressure occurs at documented boundary without bypass via arbitrary options.",
-        "Raw coordinates/traces, tokens and private route metadata do not enter ordinary logs/metric labels."
+        "Freeze actual anonymous/editor admission policy and exercise valid concurrent native directions via ingress, including true quota refusal, option bypass and observed log, trace, metric and error canaries."
       ],
       "supporting_reports": []
     }

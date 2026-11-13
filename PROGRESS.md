@@ -1,22 +1,16 @@
-## Maps acceptance 9-procedure delivery batch — 13 November 2026
+## PR #10 backend and acceptance review — 13 November 2026
 
-Completed a unified delivery batch of nine original Maps acceptance procedures
-against the live containerized stack, executing native domain logic, Spring Cloud
-Gateway, PostGIS, Martin, and Java IdentityService dependencies:
-- P03-T008: Transient dependency outage (identity and DB) recovery without permission bypass, preserving sentinel data integrity ([manifest](evidence/P03/scenarios/P03-T008/manifest.json)).
-- P03-T010: Untrusted forwarded headers (Host, X-Forwarded-Host, X-Forwarded-Proto) rejected with credential redirect isolation and trusted positive control ([manifest](evidence/P03/scenarios/P03-T010/manifest.json)).
-- P05-T001: Anonymous browsing remains public under quota; mutation rejected with 401 without domain/outbox/audit mutation ([manifest](evidence/P05/scenarios/P05-T001/manifest.json)).
-- P05-T003: Owner edit succeeds at current revision; ungranted editor B receives non-disclosing 404 denial without mutating document/revision ([manifest](evidence/P05/scenarios/P05-T003/manifest.json)).
-- P05-T014: Editor B direct-ID lookup of private ID vs unknown ID yields identical non-disclosing 404 response shape; authorised positive control confirmed ([manifest](evidence/P05/scenarios/P05-T014/manifest.json)).
-- P06-T013: Protected overlay rejects hostile-origin CORS preflight and request; trusted positive control verified ([manifest](evidence/P06/scenarios/P06-T013/manifest.json)).
-- P06-T020: Permuted filter sets produce canonical identical cache identity and decoded feature IDs; distinct filter sets do not collide ([manifest](evidence/P06/scenarios/P06-T020/manifest.json)).
-- P07-T034: Bounded spatial relations enforce authentication for private selection; ungranted enumeration attempts receive non-disclosing denials ([manifest](evidence/P07/scenarios/P07-T034/manifest.json)).
-- P09-T029: Native routing quota and concurrency enforcement (429/backpressure); log/trace/metric redaction of coordinates, traces, credentials, and private route metadata canaries verified ([manifest](evidence/P09/P09-T029/manifest.json)).
+The Go edge now refuses foreign, null and duplicate Origin headers on private
+routes before resolving identity. Routing worker contention keeps its own safe
+telemetry classification. The original **P06-T013** procedure passed on the
+isolated, pinned synthetic release through the real Java Gateway, IdentityService
+and Go overlay, with two actors and independent MapLibre rendering.
+[Acceptance receipt](evidence/P06/scenarios/P06-T013/manifest.json).
 
-The delivery batch finished cleanly with `batch_complete=true` via `acceptance_batch.py --finish`.
-Current totals are **424/507 scoped and 85/168 delivery**, with **83 delivery
-procedures open**, including **19 Maps originals**. Issue #6 and production readiness
-remain open (`production_ready=false`).
+Current totals are **416/507 scoped and 77/168 delivery**, with **91** open.
+Eight other submitted procedures remain open. The 28-procedure Maps projection
+tracks its prior scope. Issue #6 remains open and production readiness is false.
+[Per-procedure review](execution/maps-priority/pr-10-review/DECISIONS.md).
 
 ## P12-T002 selection persistence acceptance — 13 November 2026
 

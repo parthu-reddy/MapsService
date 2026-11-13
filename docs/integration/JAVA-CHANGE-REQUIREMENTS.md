@@ -13,6 +13,25 @@ not compile, ownership/PR rules, and verification hashes. Future agents:
 use those clones for cross-repo reference and PR preparation; never edit
 the originals under `Food Delivery.nosync`.
 
+## P09-T029 editor routing admission — 13 November 2026
+
+The Maps Gateway route inventory classifies ordinary calculate and directions
+as public. The public filter removes cookies and Authorization before forwarding
+to routing. The Go native directions handler has worker backpressure. The
+opt-in Maps operation limiter has no product mount that can distinguish the
+current editor and anonymous callers on this path.
+
+The Java owner must supply a versioned route and authority contract that keeps
+ordinary public directions available independently and lets the trusted Maps
+adapter apply the documented editor budget to current verified authority.
+Freeze the canonical operation and alias mapping, coarse ingress budget,
+credential handling, deadline and unavailable behavior. Provide exact gateway
+revision/configuration and live positive and denial probes. With that contract,
+mount the existing Go limiter at the trusted boundary and verify valid native
+directions, actual 429 and retry behavior, spoofed options and headers, and
+request-correlated redaction. See [the backend review](../../execution/maps-priority/pr-10-review/DECISIONS.md)
+and [Revision 5 quota identity](java-identity-gateway/05-PERMISSIONS-AND-MACHINE-CLIENTS.md#canonical-quota-identity-and-aliases).
+
 ## Restore authority handoff — 11 November 2026
 
 The Maps-side fence is ready for trusted composition. P15-T031 still requires

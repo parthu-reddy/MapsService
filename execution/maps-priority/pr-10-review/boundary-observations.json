@@ -1,0 +1,79 @@
+{
+  "status": "passed",
+  "scope": "Owned synthetic fixture; real Java sign-ins; operator permission setup separately labelled",
+  "point": [
+    77.62,
+    12.975
+  ],
+  "postal_codes": [
+    "123456",
+    "234567"
+  ],
+  "custom_ids": [
+    "9dee2052-4977-8db2-ae29-c5ccd8891d7d",
+    "9a8e9c12-4069-8d2f-9437-0808ea6b60d4"
+  ],
+  "completed": [
+    "owner-search-reverse-click",
+    "granted-viewer-search-reverse-click",
+    "anonymous-public-only",
+    "P11-T007"
+  ],
+  "requests": [
+    {
+      "operation": "custom-boundary",
+      "status": 200
+    },
+    {
+      "operation": "custom-boundary",
+      "status": 200
+    },
+    {
+      "operation": "reverse",
+      "status": 200
+    },
+    {
+      "operation": "custom-boundary",
+      "status": 200
+    },
+    {
+      "operation": "reverse",
+      "status": 200
+    },
+    {
+      "operation": "custom-boundary",
+      "status": 200
+    },
+    {
+      "operation": "custom-boundary",
+      "status": 200
+    },
+    {
+      "operation": "custom-boundary",
+      "status": 200
+    },
+    {
+      "operation": "reverse",
+      "status": 200
+    },
+    {
+      "operation": "custom-boundary",
+      "status": 200
+    },
+    {
+      "operation": "reverse",
+      "status": 200
+    },
+    {
+      "operation": "custom-boundary",
+      "status": 200
+    },
+    {
+      "operation": "custom-boundary",
+      "status": 200
+    }
+  ],
+  "cleanupErrors": [],
+  "cleanup_passed": true,
+  "raw_authentication_retained": false
+}

@@ -1,0 +1,25 @@
+{
+  "commit": "68e0675a089d1f16729c269a6cc324e0710912f4",
+  "inputs": {
+    "internal/identity/java_relay.go": {
+      "baseline_git_blob": "b3423da2274d491dba3071285ea911753b4d1293",
+      "baseline_sha256": "33fd0a4008472c1e2ae5dcc4087bd15cff9d49079deab43ee4a884cc866103a9"
+    },
+    "internal/areas/overlay.go": {
+      "baseline_git_blob": "0099762a1ba8f34c925c27a8f7c26614ba7a07bc",
+      "baseline_sha256": "e0b01c185ff3529529599b54b2bf13e663bb0da9cd7948814e85561451ac4332"
+    },
+    "internal/platform/httpapi/telemetry.go": {
+      "baseline_git_blob": "4d8d91b9963a266c9df95fbf55d993a735b32478",
+      "baseline_sha256": "7548b2d9556bd5d2b62d6cad5f695ecebfaef874b2d7654edf382dc5e3f9a76a"
+    },
+    "tests/e2e/maps-live/boundaries.spec.ts": {
+      "baseline_git_blob": "f1e42b8ca865727287e8ba35c577049ac02fab2b",
+      "baseline_sha256": "884a7f68de37400e0ebe2462cc793cf30ee1e7788fd47abfc6f270d0bb20b658"
+    },
+    "tests/e2e/maps-live/overlays.spec.ts": {
+      "baseline_git_blob": "b5f1f7ce0c3a25f80599fc7bb5af038b160bbafc",
+      "baseline_sha256": "1dd9386a6e87c957e36e461c5d96c35fdd50583fcef439202e0860643d21a6d9"
+    }
+  }
+}

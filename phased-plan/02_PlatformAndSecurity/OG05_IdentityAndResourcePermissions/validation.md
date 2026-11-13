@@ -68,7 +68,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t001"></a>
 ### P05-T001 — Anonymous browsing remains public and writes are denied
 
-**Status:** passed within the declared procedure; [reviewed evidence](../../../evidence/P05/scenarios/P05-T001/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W02. **Coverage:** R14, R29, U29, U49.
+**Status:** planned / not run. **Category:** security. **Stable milestone:** P05. **Work:** P05-W02. **Coverage:** R14, R29, U29, U49.
 
 **Preconditions**
 
@@ -116,7 +116,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t003"></a>
 ### P05-T003 — Owner edit does not imply editing another owner
 
-**Status:** passed within the declared procedure; [reviewed evidence](../../../evidence/P05/scenarios/P05-T003/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W02. **Coverage:** R14, U29, U30.
+**Status:** planned / not run. **Category:** security. **Stable milestone:** P05. **Work:** P05-W02. **Coverage:** R14, U29, U30.
 
 **Preconditions**
 
@@ -380,7 +380,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t014"></a>
 ### P05-T014 — API direct-ID lookup does not disclose private existence
 
-**Status:** passed within the declared procedure; [reviewed evidence](../../../evidence/P05/scenarios/P05-T014/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W03. **Coverage:** R14, U30.
+**Status:** planned / not run. **Category:** security. **Stable milestone:** P05. **Work:** P05-W03. **Coverage:** R14, U30.
 
 **Preconditions**
 

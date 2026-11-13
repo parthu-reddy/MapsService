@@ -47,9 +47,23 @@ func TestJavaGuardComposesSavedAreaTransportWithoutHeaderAuthority(t *testing.T)
 	before := f.calls.Load()
 	w := httptest.NewRecorder()
 	r := peerRequest(f, a, "GET", path, cookie)
+	r.Header.Set("Origin", a.config.PublicOrigin)
 	handler.ServeHTTP(w, r)
 	if w.Code != 200 || repo.calls != 1 || f.calls.Load() != before+1 || !strings.Contains(w.Body.String(), "permitted-native-wire") {
 		t.Fatal("saved representation did not reuse one current trusted decision", w.Code, repo.calls)
+	}
+	for _, origins := range [][]string{{"https://foreign.test"}, {"null"}, {a.config.PublicOrigin, a.config.PublicOrigin}} {
+		w = httptest.NewRecorder()
+		r = peerRequest(f, a, "GET", path, cookie)
+		r.Header["Origin"] = origins
+		before = f.calls.Load()
+		handler.ServeHTTP(w, r)
+		if w.Code != 403 || repo.calls != 1 || f.calls.Load() != before {
+			t.Fatal("invalid origin reached current authority or the private area handler", w.Code)
+		}
+		if w.Header().Get("Cache-Control") != "private, no-store" || w.Header().Get("Access-Control-Allow-Origin") != "" {
+			t.Fatal("origin refusal changed the private response contract")
+		}
 	}
 	w = httptest.NewRecorder()
 	r = peerRequest(f, a, "GET", path, cookie)

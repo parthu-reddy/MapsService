@@ -76,9 +76,9 @@ Exact scope, commands, first failures and final observations:
 - [x] `P03-T005` — Database and cache are unreachable from public network; execute all variants.
 - [x] `P03-T006` — Services cannot write another domain schema; execute all variants.
 - [x] `P03-T007` — Readiness distinguishes live process from missing graph/data; execute all variants.
-- [x] `P03-T008` — Transient dependency outage recovers without permission bypass; execute all variants.
+- [ ] `P03-T008` — Transient dependency outage recovers without permission bypass; execute all variants.
 - [x] `P03-T009` — External TLS host and base path remain correct behind proxy; execute all variants.
-- [x] `P03-T010` — Untrusted forwarded headers cannot select external origin; execute all variants.
+- [ ] `P03-T010` — Untrusted forwarded headers cannot select external origin; execute all variants.
 - [x] `P03-T011` — Clean database migrates once and repeat invocation is safe; execute all variants.
 - [x] `P03-T012` — Failed migration retains recoverable prior schema; execute all variants.
 - [x] `P03-T013` — Fixture seed is idempotent and clearly synthetic; execute all variants.

@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 424,
-  "new_passed": 85,
-  "remaining": 83,
+  "current_passed": 416,
+  "new_passed": 77,
+  "remaining": 91,
   "production_ready": false,
   "rows": [
     {
@@ -213,7 +213,7 @@
       "title": "Transient dependency outage recovers without permission bypass",
       "owner": "OG04",
       "group": "java_combined",
-      "status": "passed",
+      "status": "waiting_for_maps_stage",
       "original_procedure": {
         "id": "P03-T008",
         "phase_id": "P03",
@@ -269,14 +269,14 @@
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG04_EngineeringFoundation/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG04_EngineeringFoundation/validation.md",
       "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": "evidence/P03/scenarios/P03-T008/manifest.json"
+      "verified_receipt": null
     },
     {
       "scenario_id": "P03-T010",
       "title": "Untrusted forwarded headers cannot select external origin",
       "owner": "OG04",
       "group": "java_combined",
-      "status": "passed",
+      "status": "waiting_for_maps_stage",
       "original_procedure": {
         "id": "P03-T010",
         "phase_id": "P03",
@@ -329,14 +329,14 @@
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG04_EngineeringFoundation/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG04_EngineeringFoundation/validation.md",
       "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": "evidence/P03/scenarios/P03-T010/manifest.json"
+      "verified_receipt": null
     },
     {
       "scenario_id": "P05-T001",
       "title": "Anonymous browsing remains public and writes are denied",
       "owner": "OG05",
       "group": "java_combined",
-      "status": "passed",
+      "status": "waiting_for_maps_stage",
       "original_procedure": {
         "id": "P05-T001",
         "phase_id": "P05",
@@ -389,7 +389,7 @@
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
       "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T001/manifest.json"
+      "verified_receipt": null
     },
     {
       "scenario_id": "P05-T002",
@@ -456,7 +456,7 @@
       "title": "Owner edit does not imply editing another owner",
       "owner": "OG05",
       "group": "java_combined",
-      "status": "passed",
+      "status": "waiting_for_maps_stage",
       "original_procedure": {
         "id": "P05-T003",
         "phase_id": "P05",
@@ -508,7 +508,7 @@
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
       "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T003/manifest.json"
+      "verified_receipt": null
     },
     {
       "scenario_id": "P05-T004",
@@ -1129,7 +1129,7 @@
       "title": "API direct-ID lookup does not disclose private existence",
       "owner": "OG05",
       "group": "java_combined",
-      "status": "passed",
+      "status": "waiting_for_maps_stage",
       "original_procedure": {
         "id": "P05-T014",
         "phase_id": "P05",
@@ -1179,7 +1179,7 @@
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
       "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T014/manifest.json"
+      "verified_receipt": null
     },
     {
       "scenario_id": "P05-T015",
@@ -2351,7 +2351,7 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/validation.md",
-      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
+      "decision": "Verified original local pinned fixture through actual Java Gateway, IdentityService and Go overlay with two actors and independent MapLibre.",
       "verified_receipt": "evidence/P06/scenarios/P06-T013/manifest.json"
     },
     {
@@ -2614,7 +2614,7 @@
       "title": "Equivalent filter order produces equivalent cache identity",
       "owner": "OG08",
       "group": "java_combined",
-      "status": "passed",
+      "status": "waiting_for_maps_stage",
       "original_procedure": {
         "id": "P06-T020",
         "phase_id": "P06",
@@ -2679,7 +2679,7 @@
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/validation.md",
       "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": "evidence/P06/scenarios/P06-T020/manifest.json"
+      "verified_receipt": null
     },
     {
       "scenario_id": "P06-T021",
@@ -3239,7 +3239,7 @@
       "title": "Ad-hoc analysis rejects unauthorised private candidate discovery",
       "owner": "OG12",
       "group": "java_combined",
-      "status": "passed",
+      "status": "waiting_for_maps_stage",
       "original_procedure": {
         "id": "P07-T034",
         "phase_id": "P07",
@@ -3297,7 +3297,7 @@
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG12_BoundedSpatialRelations/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG12_BoundedSpatialRelations/validation.md",
       "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": "evidence/P07/scenarios/P07-T034/manifest.json"
+      "verified_receipt": null
     },
     {
       "scenario_id": "P08-T014",
@@ -4100,7 +4100,7 @@
       "title": "Routing quotas and sensitive location telemetry",
       "owner": "OG14",
       "group": "procedure_review",
-      "status": "passed",
+      "status": "unreviewed_current_procedure",
       "original_procedure": {
         "id": "P09-T029",
         "phase_id": "P09",
@@ -4161,7 +4161,7 @@
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG14_RoutingAndDirections/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG14_RoutingAndDirections/validation.md",
       "decision": null,
-      "verified_receipt": "evidence/P09/P09-T029/manifest.json",
+      "verified_receipt": null,
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -13450,7 +13450,7 @@
     "remaining_assertions_for_selected_targets": [],
     "full_unit_remaining": "Full P14 package prerequisites, representative/ratedload,tuning,30min/8h,performance budgets and deployment/source/operator acceptance remain open."
   },
-  "current_remaining_projection": "execution/maps-priority/p12-t002/remaining-28-actions.json",
+  "current_remaining_projection": "execution/maps-priority/pr-10-review/remaining-28-actions.json",
   "physical_backup_acceptance": {
     "status": "verified_original_procedures",
     "scenario_ids_closed": [
