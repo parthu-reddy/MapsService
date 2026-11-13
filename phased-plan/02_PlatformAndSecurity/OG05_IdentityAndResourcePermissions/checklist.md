@@ -59,9 +59,9 @@ These checked rows record the old Go/Keycloak/shared-primitive scope. They are p
 
 ## Primary scenario execution
 
-- [ ] `P05-T001` — Anonymous browsing remains public and writes are denied; execute all variants.
+- [x] `P05-T001` — Anonymous browsing remains public and writes are denied; execute all variants.
 - [ ] `P05-T002` — Unapproved viewer cannot self-elevate to editor; execute all variants.
-- [ ] `P05-T003` — Owner edit does not imply editing another owner; execute all variants.
+- [x] `P05-T003` — Owner edit does not imply editing another owner; execute all variants.
 - [ ] `P05-T004` — Publish permission is distinct from create/edit; execute all variants.
 - [ ] `P05-T005` — Incorrect JWT issuer is rejected; execute all variants.
 - [ ] `P05-T006` — Incorrect JWT audience is rejected; execute all variants.
@@ -72,14 +72,14 @@ These checked rows record the old Go/Keycloak/shared-primitive scope. They are p
 - [ ] `P05-T011` — Privileged login requires the configured MFA; execute all variants.
 - [ ] `P05-T012` — Cookie mutation rejects missing or foreign CSRF proof; execute all variants.
 - [ ] `P05-T013` — Credentialed CORS allows only configured origins; execute all variants.
-- [ ] `P05-T014` — API direct-ID lookup does not disclose private existence; execute all variants.
-- [ ] `P05-T015` — Private tile path cannot bypass API resource grants; execute all variants.
+- [x] `P05-T014` — API direct-ID lookup does not disclose private existence; execute all variants.
+- [x] `P05-T015` — Private tile path cannot bypass API resource grants; execute all variants.
 - [ ] `P05-T016` — Search and list pagination filter private resources before return; execute all variants.
 - [ ] `P05-T017` — Export and revision history reauthorise each request; execute all variants.
 - [ ] `P05-T018` — Queued job permissions are checked when work executes; execute all variants.
 - [ ] `P05-T019` — Machine credential cannot substitute for private user grants; execute all variants.
 - [ ] `P05-T020` — Machine expiry rotation and revocation are effective; execute all variants.
-- [ ] `P05-T021` — Grant revocation takes effect on next server read; execute all variants.
+- [x] `P05-T021` — Grant revocation takes effect on next server read; execute all variants.
 - [ ] `P05-T022` — Permission cache never crosses actors or tenant context; execute all variants.
 - [ ] `P05-T023` — Concurrent revoke and edit serialise without unauthorised write; execute all variants.
 - [ ] `P05-T024` — Inactive account loses protected access without public outage; execute all variants.

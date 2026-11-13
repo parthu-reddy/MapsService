@@ -1,0 +1,16 @@
+{
+  "scenario_id": "P05-T014",
+  "status": "passed",
+  "private_id_status": 404,
+  "unknown_id_status": 404,
+  "safe_error_code": "NOT_FOUND",
+  "zero_canary_leakage": true,
+  "canaries_verified_absent": [
+    "SecretFacility_807b9cd9",
+    "secure_vault",
+    "8f0a5bdc-d74e-465e-acf5-092d98147d46"
+  ],
+  "authorized_owner_read_status": 200,
+  "started_at_utc": "2026-11-13T12:52:09.129552+00:00",
+  "finished_at_utc": "2026-11-13T12:52:09.777601+00:00"
+}

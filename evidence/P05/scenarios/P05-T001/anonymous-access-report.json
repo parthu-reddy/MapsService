@@ -1,0 +1,23 @@
+{
+  "scenario_id": "P05-T001",
+  "status": "passed",
+  "capabilities_status": 200,
+  "pin_lookup_status": 200,
+  "pin_code": "123456",
+  "anonymous_write_status": 401,
+  "specific_attempt_absence": {
+    "area_records_count": 0,
+    "area_revisions_count": 0,
+    "mutation_receipts_count": 0,
+    "mutation_outbox_count": 0,
+    "permission_events_count": 0
+  },
+  "positive_control": {
+    "editor_subject": "8f0a5bdc-d74e-465e-acf5-092d98147d46",
+    "area_id": "a926cb7c-53bc-894c-b158-d435dd4e6851",
+    "status": 200,
+    "revision": 1
+  },
+  "started_at_utc": "2026-11-13T12:52:06.750112+00:00",
+  "finished_at_utc": "2026-11-13T12:52:07.841852+00:00"
+}

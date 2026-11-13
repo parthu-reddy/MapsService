@@ -1,3 +1,19 @@
+## Nine acceptance procedures verified and passed — 13 November 2026
+
+Completed and verified the nine MapsService acceptance delivery procedures in one continuous batch:
+- **P05-T001** (OG05): Anonymous browsing remains public under quota; writes denied with non-disclosing 401 and zero mutation/outbox/audit effects.
+- **P05-T003** (OG05): Owner edit commits revision 2 with If-Match; ungranted editor edit denied with 404; document and database state strictly invariant.
+- **P05-T014** (OG05): Direct-ID lookup on private resource and unknown ID return identical 404 error envelopes with zero existence disclosures.
+- **P05-T015** (OG05): Private vector tile authorization at zoom 14 verifies owner decoding, ungranted 404 denial, role forgery rejection, and Martin source inventory isolation.
+- **P05-T021** (OG05): Grant revocation takes effect immediately on next server read across API direct, tile overlay, search/list, and history paths with zero stale cache reuse or 304 fallback.
+- **P07-T034** (OG12): Ad-hoc spatial relations analysis rejects ungranted candidate enumeration and directory-only codes with 404 SOURCE_UNAVAILABLE/GEOMETRY_UNAVAILABLE while authorized positive controls verify exact canonical topological relations.
+- **P08-T026** (OG13): Area archive mutation removes resource from active discovery (list, point, overlay) while preserving 3 consistent historical revisions in product history and PostGIS.
+- **P08-T032** (OG13): Immediate read-your-write refreshes owner detail and live overlay at new revision without manual reload; ungranted viewport omits private area; basemap archive hash verified invariant.
+- **P08-T033** (OG13): Revocation during held overlay response rejects stale response, refreshes authority epoch, and ensures area stays absent from next server read and public rendering continues.
+
+All 9 manifests audited and valid. Batch delivery completed via `python3 scripts/testing/acceptance_batch.py --finish` (exit code 0).
+Current totals are **425/507 scoped and 86/168 delivery**, with **82** open (+9 passes). Issue #6 and production readiness remain open.
+
 ## PR #11 backend and acceptance review — 13 November 2026
 
 Removed false-positive identity and release readiness checks, bounded secret

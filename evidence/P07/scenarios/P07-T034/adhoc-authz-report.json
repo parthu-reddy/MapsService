@@ -1,0 +1,14 @@
+{
+  "scenario_id": "P07-T034",
+  "status": "passed",
+  "anonymous_explicit_status": 401,
+  "anonymous_source_status": 401,
+  "ungranted_candidate_enumeration_status": 404,
+  "directory_only_status": 404,
+  "unknown_id_status": 404,
+  "zero_existence_leakage": true,
+  "positive_identical_relation": "IDENTICAL",
+  "positive_adjacent_relation": "EDGE_NEIGHBOUR",
+  "started_at_utc": "2026-11-13T12:52:12.343904+00:00",
+  "finished_at_utc": "2026-11-13T12:52:13.176926+00:00"
+}

@@ -1,0 +1,14 @@
+{
+  "scenario_id": "P08-T032",
+  "status": "passed",
+  "area_id": "b6345595-052b-884a-b4ad-51ec376c356d",
+  "immediate_owner_detail_status": 200,
+  "immediate_owner_revision": 2,
+  "immediate_owner_overlay_revision": 2,
+  "ungranted_b_detail_denial": 404,
+  "ungranted_b_overlay_omission": true,
+  "basemap_archive_sha256": "025668308d4aedc22de08838c10a276f92fa3d510b276b3517d7e54a591b4ae2",
+  "basemap_archive_immutable": true,
+  "started_at_utc": "2026-11-13T12:52:14.398506+00:00",
+  "finished_at_utc": "2026-11-13T12:52:15.085674+00:00"
+}

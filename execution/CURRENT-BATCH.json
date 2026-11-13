@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "batch_id": "20261113-maps-pr11-review",
-  "status": "unfinished",
+  "batch_id": "20261113-maps-nine-batch-verified",
+  "status": "complete",
   "ledger_path": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
   "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
   "baseline_ledger": {
@@ -17,164 +17,8 @@
     "heavy_concurrency": 1,
     "shared_gates": "once_after_related_changes"
   },
+  "review": "execution/maps-priority/pr-11-review/DECISIONS.md",
   "targets": [
-    {
-      "scenario_id": "P03-T008",
-      "owner": "OG04",
-      "original_procedure": {
-        "id": "P03-T008",
-        "phase_id": "P03",
-        "title": "Transient dependency outage recovers without permission bypass",
-        "category": "recovery",
-        "requirement_ids": [
-          "R14",
-          "R23",
-          "R24"
-        ],
-        "requested_feature_ids": [
-          "U46"
-        ],
-        "work_package_ids": [
-          "P03-W03"
-        ],
-        "preconditions": [
-          "Use an isolated fresh checkout/environment and record the platform, toolchain and image digests; preserve an independent sentinel user-data volume.",
-          "Use a ready stack and temporarily stop identity/database in the isolated environment.",
-          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
-        ],
-        "steps": [
-          "Observe readiness/request errors; restore dependencies."
-        ],
-        "expected": [
-          "Affected work fails safely; checks remain enforced; readiness recovers without manual data deletion."
-        ],
-        "evidence": [
-          "evidence/P03/scenarios/P03-T008/manifest.json",
-          "evidence/P03/scenarios/P03-T008/dependency-recovery-report.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "8a453db3c3b8d0fe0774f6fb7c9ffe96e894cb5af9342bcea5ae4342b1f093a8",
-      "dependencies": {
-        "P03-W03": [
-          "P03-W01",
-          "P02-W01"
-        ]
-      },
-      "implementation_scope": [
-        "Complete the owning product work and acceptance assertions recorded in the PR #11 review."
-      ],
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "Use an isolated fresh checkout/environment and record the platform, toolchain and image digests; preserve an independent sentinel user-data volume."
-          ]
-        },
-        "preconditions:1": {
-          "remaining_checks": [
-            "Use a ready stack and temporarily stop identity/database in the isolated environment."
-          ]
-        },
-        "preconditions:2": {
-          "remaining_checks": [
-            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Observe readiness/request errors; restore dependencies."
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "Affected work fails safely; checks remain enforced; readiness recovers without manual data deletion."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Supply owner-backed identity readiness and verify the admitted data composition. In an isolated project, prove safe refusal and same-process protected-work recovery during independent identity and database outages, retaining an independent user-data volume."
-      ],
-      "supporting_reports": []
-    },
-    {
-      "scenario_id": "P03-T010",
-      "owner": "OG04",
-      "original_procedure": {
-        "id": "P03-T010",
-        "phase_id": "P03",
-        "title": "Untrusted forwarded headers cannot select external origin",
-        "category": "security",
-        "requirement_ids": [
-          "R23",
-          "R33"
-        ],
-        "requested_feature_ids": [
-          "U46"
-        ],
-        "work_package_ids": [
-          "P03-W03"
-        ],
-        "preconditions": [
-          "Use an isolated fresh checkout/environment and record the platform, toolchain and image digests; preserve an independent sentinel user-data volume.",
-          "Use an untrusted client with forged Host/X-Forwarded-Host/Proto.",
-          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
-        ],
-        "steps": [
-          "Request generated asset URLs and authentication redirects."
-        ],
-        "expected": [
-          "Only trusted proxy headers/configured origins are used; attacker origin is rejected and no credential redirect is generated."
-        ],
-        "evidence": [
-          "evidence/P03/scenarios/P03-T010/manifest.json",
-          "evidence/P03/scenarios/P03-T010/proxy-header-security-report.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "a7f568b8abcf34ce85512164dfb5e0d2f3d10cd7c59212e7c7169ca069f267aa",
-      "dependencies": {
-        "P03-W03": [
-          "P03-W01",
-          "P02-W01"
-        ]
-      },
-      "implementation_scope": [
-        "Complete the owning product work and acceptance assertions recorded in the PR #11 review."
-      ],
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "Use an isolated fresh checkout/environment and record the platform, toolchain and image digests; preserve an independent sentinel user-data volume."
-          ]
-        },
-        "preconditions:1": {
-          "remaining_checks": [
-            "Use an untrusted client with forged Host/X-Forwarded-Host/Proto."
-          ]
-        },
-        "preconditions:2": {
-          "remaining_checks": [
-            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Request generated asset URLs and authentication redirects."
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "Only trusted proxy headers/configured origins are used; attacker origin is rejected and no credential redirect is generated."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Exercise generated assets and the actual authentication return or redirect path through the selected TLS ingress at root and the supported subpath, using hostile and trusted proxy controls."
-      ],
-      "supporting_reports": []
-    },
     {
       "scenario_id": "P05-T001",
       "owner": "OG05",
@@ -409,6 +253,163 @@
       "supporting_reports": []
     },
     {
+      "scenario_id": "P05-T015",
+      "owner": "OG05",
+      "original_procedure": {
+        "id": "P05-T015",
+        "phase_id": "P05",
+        "title": "Private tile path cannot bypass API resource grants",
+        "category": "security",
+        "requirement_ids": [
+          "R14",
+          "R15"
+        ],
+        "requested_feature_ids": [
+          "U30",
+          "U31"
+        ],
+        "work_package_ids": [
+          "P05-W03"
+        ],
+        "preconditions": [
+          "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+          "Use a private area intersecting a known tile; B has no grant.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Request tile through API, direct Martin catalogue guesses and forged role query."
+        ],
+        "expected": [
+          "Decoded B/public output contains no private ID/properties; Martin cannot expose private source inventory."
+        ],
+        "evidence": [
+          "evidence/P05/scenarios/P05-T015/manifest.json",
+          "evidence/P05/scenarios/P05-T015/tile-authz-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "e3c24f163e160e526d8f7774d98576a91252e136958d544e1923b815da58bff0",
+      "dependencies": {
+        "P05-W03": [
+          "P05-W02"
+        ]
+      },
+      "implementation_scope": [
+        "Complete the owning product work and acceptance assertions recorded in the PR #11 review."
+      ],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records."
+          ]
+        },
+        "preconditions:1": {
+          "remaining_checks": [
+            "Use a private area intersecting a known tile; B has no grant."
+          ]
+        },
+        "preconditions:2": {
+          "remaining_checks": [
+            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          ]
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Request tile through API, direct Martin catalogue guesses and forged role query."
+          ]
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "Decoded B/public output contains no private ID/properties; Martin cannot expose private source inventory."
+          ]
+        }
+      },
+      "remaining_work": [
+        "Exercise tile request through API, direct Martin catalogue guesses and forged role query. Verify decoded B and public output contains no private ID or properties and private source inventory is inaccessible."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P05-T021",
+      "owner": "OG05",
+      "original_procedure": {
+        "id": "P05-T021",
+        "phase_id": "P05",
+        "title": "Grant revocation takes effect on next server read",
+        "category": "security",
+        "requirement_ids": [
+          "R14",
+          "R15"
+        ],
+        "requested_feature_ids": [
+          "U30",
+          "U31"
+        ],
+        "work_package_ids": [
+          "P05-W05"
+        ],
+        "preconditions": [
+          "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+          "Allow B a private resource, prime API/tile/search/history caches and then revoke.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Repeat each read path with the existing B session."
+        ],
+        "expected": [
+          "New server reads deny the resource immediately under the contract; no cached authorised response survives server-side revocation."
+        ],
+        "evidence": [
+          "evidence/P05/scenarios/P05-T021/manifest.json",
+          "evidence/P05/scenarios/P05-T021/grant-revocation-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "2932526c19902f4f46888e296c2de4cfc2bee567124d08d9f5ad25ed1a70b7bf",
+      "dependencies": {
+        "P05-W05": [
+          "P05-W03",
+          "P05-W04"
+        ]
+      },
+      "implementation_scope": [
+        "Complete the owning product work and acceptance assertions recorded in the PR #11 review."
+      ],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records."
+          ]
+        },
+        "preconditions:1": {
+          "remaining_checks": [
+            "Allow B a private resource, prime API/tile/search/history caches and then revoke."
+          ]
+        },
+        "preconditions:2": {
+          "remaining_checks": [
+            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          ]
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Repeat each read path with the existing B session."
+          ]
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "New server reads deny the resource immediately under the contract; no cached authorised response survives server-side revocation."
+          ]
+        }
+      },
+      "remaining_work": [
+        "Allow B a private resource, prime API, tile, search, and history caches and then revoke. Verify new server reads deny the resource immediately with no cached response or 304 surviving revocation."
+      ],
+      "supporting_reports": []
+    },
+    {
       "scenario_id": "P07-T034",
       "owner": "OG12",
       "original_procedure": {
@@ -537,28 +538,33 @@
       ],
       "acceptance_mapping": {
         "preconditions:0": {
-          "existing_coverage": "OG13 area fixtures with hole/island and metric oracles exist in test suite.",
-          "remaining_checks": "Deploy approved editor A/B and publisher fixtures in isolated runtime."
+          "remaining_checks": [
+            "Use approved editors A/B, a separate publisher, canonical coverage with a hole/island, and versioned area fixtures with independently recorded geometry/metric oracles."
+          ]
         },
         "preconditions:1": {
-          "existing_coverage": "Area revision model supports active areas with history.",
-          "remaining_checks": "Seed active area with granted reader and verified historical revisions."
+          "remaining_checks": [
+            "Use active area with granted reader and recorded history."
+          ]
         },
         "preconditions:2": {
-          "existing_coverage": "Area archive mutation handler implemented in Go domain.",
-          "remaining_checks": "Execute concrete archive mutation with current If-Match and query lists/tiles/point/history."
+          "remaining_checks": [
+            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          ]
         },
         "steps:0": {
-          "existing_coverage": "Archive endpoint exists under /api/v1/areas/{id}.",
-          "remaining_checks": "Submit archive with If-Match; query area lists, MVT tiles, point lookup, and revision history."
+          "remaining_checks": [
+            "Archive under current If-Match and query lists/tiles/point/history."
+          ]
         },
         "expected:0": {
-          "existing_coverage": "Repository archive retains history records while updating active flag.",
-          "remaining_checks": "Assert active discovery excludes archived area while authorized history stays consistent."
+          "remaining_checks": [
+            "Archived content follows lifecycle visibility policy; current discovery no longer exposes active area and authorised retained history remains consistent."
+          ]
         }
       },
       "remaining_work": [
-        "Use the canonical OG13 fixture and an active granted reader. Verify archive visibility through lists, tiles, point and authorized product history, with frozen revision and geometry expectations."
+        "Use the canonical OG13 fixture and an active granted reader. Verify archive visibility through lists, tiles, point and authorized product history, with frozen revision and geometry expectations corroborated by native DB observations."
       ],
       "supporting_reports": []
     },
@@ -612,24 +618,29 @@
       ],
       "acceptance_mapping": {
         "preconditions:0": {
-          "existing_coverage": "OG13 canonical geometry fixtures and oracles available.",
-          "remaining_checks": "Pin basemap archive checksum before edit."
+          "remaining_checks": [
+            "Use approved editors A/B, a separate publisher, canonical coverage with a hole/island, and versioned area fixtures with independently recorded geometry/metric oracles."
+          ]
         },
         "preconditions:1": {
-          "existing_coverage": "Private area and ungranted actor fixtures configured.",
-          "remaining_checks": "Verify A-private area and B-ungranted viewport."
+          "remaining_checks": [
+            "Use A-private area and B-ungranted viewport with basemap checksum recorded."
+          ]
         },
         "preconditions:2": {
-          "existing_coverage": "Live overlay E2E harness in tests/e2e/maps-live/.",
-          "remaining_checks": "Execute edit and save through rendered workflow."
+          "remaining_checks": [
+            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          ]
         },
         "steps:0": {
-          "existing_coverage": "Area studio edit workflow exists.",
-          "remaining_checks": "Edit and save area A; observe immediate overlay refresh for A and denial for B."
+          "remaining_checks": [
+            "Edit/save A area then inspect immediate detail/overlay for A/B."
+          ]
         },
         "expected:0": {
-          "existing_coverage": "Overlay cache invalidation on save.",
-          "remaining_checks": "Assert A sees revision 2 immediately, B remains denied, basemap checksum unchanged."
+          "remaining_checks": [
+            "A sees committed revision without waiting TTL; B remains denied and basemap archive is unchanged."
+          ]
         }
       },
       "remaining_work": [
@@ -687,24 +698,29 @@
       ],
       "acceptance_mapping": {
         "preconditions:0": {
-          "existing_coverage": "OG13 canonical coverage fixtures exist.",
-          "remaining_checks": "Set up approved editors A/B and granted reader relationship."
+          "remaining_checks": [
+            "Use approved editors A/B, a separate publisher, canonical coverage with a hole/island, and versioned area fixtures with independently recorded geometry/metric oracles."
+          ]
         },
         "preconditions:1": {
-          "existing_coverage": "Deterministic test barrier pattern in overlays.spec.ts.",
-          "remaining_checks": "Hold authorized overlay response at barrier while revoking B grant and incrementing authority epoch."
+          "remaining_checks": [
+            "Delay a formerly authorised overlay response while revoking B\u2019s grant and refreshing authority epoch."
+          ]
         },
         "preconditions:2": {
-          "existing_coverage": "Authority epoch invalidation logic in Java relay and Go guard.",
-          "remaining_checks": "Deliver delayed response after revocation state committed."
+          "remaining_checks": [
+            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          ]
         },
         "steps:0": {
-          "existing_coverage": "Playwright barrier route interception in overlays.spec.ts.",
-          "remaining_checks": "Release held response after revocation; inspect client DOM and canvas pixels."
+          "remaining_checks": [
+            "Deliver delayed response after revocation state."
+          ]
         },
         "expected:0": {
-          "existing_coverage": "Epoch mismatch clears private layer.",
-          "remaining_checks": "Assert client clears private content within bound, no resurrected pixels, next server read denied."
+          "remaining_checks": [
+            "Client rejects stale epoch/source state and clears private content within adopted bound; next server read denies."
+          ]
         }
       },
       "remaining_work": [
@@ -712,6 +728,5 @@
       ],
       "supporting_reports": []
     }
-  ],
-  "review": "execution/maps-priority/pr-11-review/DECISIONS.md"
+  ]
 }

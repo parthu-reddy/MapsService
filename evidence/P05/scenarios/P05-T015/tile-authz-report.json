@@ -1,0 +1,15 @@
+{
+  "scenario_id": "P05-T015",
+  "status": "passed",
+  "owner_overlay_features_count": 1,
+  "owner_resource_tile_bytes": 100,
+  "ungranted_b_overlay_features_count": 0,
+  "ungranted_b_direct_tile_status": 404,
+  "query_shortcuts_refused_400": true,
+  "forged_headers_refused": true,
+  "martin_catalog_guesses_refused": true,
+  "network_boundary": "public proxy reverse_proxy gateway:8080 terminating at edge",
+  "source_inventory_isolated": true,
+  "started_at_utc": "2026-11-13T12:52:09.779773+00:00",
+  "finished_at_utc": "2026-11-13T12:52:11.015894+00:00"
+}

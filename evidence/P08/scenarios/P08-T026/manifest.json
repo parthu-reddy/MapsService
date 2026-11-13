@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "P08-T026",
+  "status": "passed",
+  "scope": "Area archive lifecycle verification: complete removal from active discovery while preserving consistent historical revisions.",
+  "command": [
+    "python3",
+    "scripts/testing/run_batch9_live_acceptance.py",
+    "--scenario",
+    "P08-T026"
+  ],
+  "started_at_utc": "2026-11-13T12:52:13.179170+00:00",
+  "finished_at_utc": "2026-11-13T12:52:14.396044+00:00",
+  "inputs_sha256": {
+    "scripts/testing/run_batch9_live_acceptance.py": "ba5968e7f2b9b0541aeed51df2ad6c2dec995324fed52cd67f757916bac65266",
+    "scripts/dev/local_identity_client.py": "7b9505478f6ae3089d0cee1dc3c8b78bc42aabb987bf1ec2bd91192f63b9970f",
+    "tests/fixtures/local-stack/postal/directory.json": "3d5b751bc2695f7f4eb2048675cff675cc84c333fa87817bad660c2c11c34b64",
+    "tests/fixtures/local-stack/postal/boundaries.json": "3630121416605b4a49d4cce993009e1f1523e8c39a236590fbd0bbf01aa09ab7",
+    "tests/fixtures/local-stack/postal/coverage.json": "5bc5182df6de061bc52176846ddc4b6c3eaddc44d3e43b20b8a91439ac65b0b9",
+    ".tools/local-identity/public-maps/snapshot/basemap.mbtiles": "025668308d4aedc22de08838c10a276f92fa3d510b276b3517d7e54a591b4ae2",
+    ".tools/local-identity/public-maps/snapshot/manifest.json": "79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c",
+    ".tools/local-identity/private/java-adapter.json": "dd14e342aad6ce249a1363e3e270236da4b25b7c2c308cb5e35381f09ef13319",
+    "deploy/compose.local-identity.json": "50fef4182c4bf1e6c40cb6a0b2fe2a26ddace582f3723c5e1231a54bb095b82a",
+    "deploy/compose.production.json": "e7872e49ae8707293d5d261e3f7496e2db5c587e9a7845a3c4c4af70db5eb500"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P08/scenarios/P08-T026/area-archive-report.json",
+      "sha256": "7954698785597275d99711c16eebe86bf8441a51b2bc6d11924f5ab6fa3e0c4a"
+    }
+  ],
+  "limitations": [
+    "Local pinned synthetic fixture and verified-TLS local composition. Production deployment and broader integration acceptance remain open."
+  ]
+}

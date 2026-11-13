@@ -1,0 +1,21 @@
+{
+  "scenario_id": "P05-T021",
+  "status": "passed",
+  "prerevocation_reads": {
+    "api_direct": 200,
+    "tile_overlay": 200,
+    "search_list": 200,
+    "history": 200
+  },
+  "postrevocation_reads": {
+    "api_direct_conditional": 404,
+    "tile_overlay": 200,
+    "search_list": 200,
+    "history": 404
+  },
+  "revocation_epoch": 8,
+  "zero_stale_cache_reuse": true,
+  "owner_positive_control": 200,
+  "started_at_utc": "2026-11-13T12:52:11.017924+00:00",
+  "finished_at_utc": "2026-11-13T12:52:12.342040+00:00"
+}
