@@ -1,118 +1,28 @@
 package readiness
 
 import (
-	"encoding/json"
 	"io"
 	"os"
 	"strings"
+	"syscall"
 	"time"
 )
 
-// Configured sets up process-owned probes for current identity, database, and release.
-// When unconfigured, missing checks fail closed to Unavailable.
+// Configured never equates dependency success with a usable/admitted release.
+// The future domain owners must supply actual release and identity checks. There
+// is deliberately no READY=true switch or manifest-file shortcut in this scaffold.
 func Configured(kind string) (*Monitor, func()) {
 	insecure := os.Getenv("MAPS_LOCAL_INSECURE_DEPENDENCIES") == "true"
-	releaseCheck := Unavailable
-	rel := os.Getenv("MAPS_DOMAIN_RELEASE")
-	if rel == "" {
-		rel = os.Getenv("MAPS_REQUIRED_RELEASE")
-	}
-	if rel == "" {
-		rel = os.Getenv("MAPS_POSTAL_RELEASE_ID")
-	}
-	if rel == "" {
-		rel = os.Getenv("MAPS_SYNTHETIC_ROUTING_RELEASE")
-	}
-	if rel == "" {
-		rel = os.Getenv("MAPS_SYNTHETIC_POSTAL_RELEASE")
-	}
-	relFile := os.Getenv("MAPS_DOMAIN_RELEASE_FILE")
-	if relFile == "" {
-		relFile = os.Getenv("MAPS_RELEASE_FILE")
-	}
-	if rel == "" && relFile == "" {
-		if areasPath := os.Getenv("MAPS_PRIVATE_AREAS_CONFIG"); areasPath != "" {
-			if raw, err := os.ReadFile(areasPath); err == nil {
-				var parsed struct {
-					CoverageRelease string `json:"coverage_release"`
-				}
-				if json.Unmarshal(raw, &parsed) == nil && parsed.CoverageRelease != "" {
-					rel = parsed.CoverageRelease
-				}
-			}
-		}
-	}
-	if rel != "" || relFile != "" {
-		releaseCheck = DomainRelease(rel, relFile)
-	}
-	checks := []Check{{Name: "domain_release", Run: releaseCheck}}
+	checks := []Check{{Name: "domain_release", Run: Unavailable}}
 	closeDB := func() {}
 	if kind == "edge" {
-		identityCheck := Unavailable
-		if javaConfigPath := os.Getenv("MAPS_JAVA_IDENTITY_CONFIG"); javaConfigPath != "" {
-			if raw, err := os.ReadFile(javaConfigPath); err == nil {
-				var parsed struct {
-					Identity struct {
-						URL             string `json:"url"`
-						Audience        string `json:"audience"`
-						CAFile          string `json:"ca_file"`
-						CertificateFile string `json:"certificate_file"`
-						KeyFile         string `json:"key_file"`
-					} `json:"identity"`
-				}
-				if json.Unmarshal(raw, &parsed) == nil && parsed.Identity.URL != "" {
-					if probe, err := IdentityService(parsed.Identity.URL, parsed.Identity.CAFile, parsed.Identity.CertificateFile, parsed.Identity.KeyFile, parsed.Identity.Audience, insecure); err == nil {
-						identityCheck = probe
-					}
-				}
-			}
-		} else if identityURL := os.Getenv("MAPS_IDENTITY_READINESS_URL"); identityURL != "" {
-			if probe, err := Service(identityURL, "identity", insecure); err == nil {
-				identityCheck = probe
-			}
-		}
-		checks = append(checks, Check{Name: "identity", Run: identityCheck})
+		checks = append(checks, Check{Name: "identity", Run: Unavailable})
 		for _, service := range []string{"spatial", "routing"} {
-			serviceURL := os.Getenv("MAPS_" + strings.ToUpper(service) + "_READINESS_URL")
-			if serviceURL != "" {
-				check, err := Service(serviceURL, service, insecure)
-				if err != nil {
-					check = Unavailable
-				}
-				checks = append(checks, Check{Name: service, Run: check})
+			check, err := Service(os.Getenv("MAPS_"+strings.ToUpper(service)+"_READINESS_URL"), service, insecure)
+			if err != nil {
+				check = Unavailable
 			}
-		}
-		dbDSN := ""
-		if dsn, err := secretFile(os.Getenv("MAPS_DATABASE_DSN_FILE")); err == nil {
-			dbDSN = dsn
-		} else if javaConfigPath := os.Getenv("MAPS_JAVA_IDENTITY_CONFIG"); javaConfigPath != "" {
-			if raw, err := os.ReadFile(javaConfigPath); err == nil {
-				var parsed struct {
-					RelayDSNFile string `json:"relay_dsn_file"`
-				}
-				if json.Unmarshal(raw, &parsed) == nil && parsed.RelayDSNFile != "" {
-					if dsn, err := secretFile(parsed.RelayDSNFile); err == nil {
-						dbDSN = dsn
-					}
-				}
-			}
-		} else if areasConfigPath := os.Getenv("MAPS_PRIVATE_AREAS_CONFIG"); areasConfigPath != "" {
-			if raw, err := os.ReadFile(areasConfigPath); err == nil {
-				var parsed struct {
-					DatabaseFile string `json:"database_file"`
-				}
-				if json.Unmarshal(raw, &parsed) == nil && parsed.DatabaseFile != "" {
-					if dsn, err := secretFile(parsed.DatabaseFile); err == nil {
-						dbDSN = dsn
-					}
-				}
-			}
-		}
-		if dbDSN != "" {
-			if probe, close, err := Database(dbDSN, insecure); err == nil {
-				checks = append(checks, Check{Name: "database", Run: probe})
-				closeDB = close
-			}
+			checks = append(checks, Check{Name: service, Run: check})
 		}
 	} else {
 		check := Unavailable
@@ -142,7 +52,9 @@ func Configured(kind string) (*Monitor, func()) {
 }
 
 func secretFile(path string) (string, error) {
-	f, err := os.Open(path)
+	// Open without waiting for a writer if a misconfigured mount is a FIFO.
+	// Verify the opened descriptor so replaced paths cannot bypass the check.
+	f, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NONBLOCK, 0)
 	if err != nil {
 		return "", ErrUnavailable
 	}

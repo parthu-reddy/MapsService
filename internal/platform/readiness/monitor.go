@@ -3,6 +3,7 @@ package readiness
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"log/slog"
 	"sync"
@@ -65,17 +66,28 @@ func (m *Monitor) Run(ctx context.Context) {
 		defer m.mu.Unlock()
 		m.checked = time.Time{}
 	}()
+	previous := make([]string, len(m.checks))
 	for ctx.Err() == nil {
+		started := time.Now()
 		round, cancel := context.WithTimeout(ctx, m.timeout)
 		states := make([]State, len(m.checks))
+		causes := make([]string, len(m.checks))
 		for i, check := range m.checks {
 			states[i] = State{Name: check.Name}
-			if round.Err() == nil {
-				err := check.Run(round)
-				states[i].Available = err == nil && round.Err() == nil
-				if err != nil {
-					slog.Warn("readiness check failed", "check", check.Name, "error", err)
-				}
+			if round.Err() != nil {
+				causes[i] = "round_budget_exhausted"
+				continue
+			}
+			err := check.Run(round)
+			switch {
+			case errors.Is(round.Err(), context.DeadlineExceeded), errors.Is(err, context.DeadlineExceeded):
+				causes[i] = "deadline_exceeded"
+			case errors.Is(err, context.Canceled):
+				causes[i] = "cancelled"
+			case err != nil:
+				causes[i] = "dependency_unavailable"
+			default:
+				states[i].Available = round.Err() == nil
 			}
 		}
 		complete := round.Err() == nil
@@ -87,12 +99,35 @@ func (m *Monitor) Run(ctx context.Context) {
 			m.checked = time.Now()
 		}
 		m.mu.Unlock()
+		if ctx.Err() != nil {
+			return
+		}
+		logTransitions(states, previous, causes, time.Since(started))
 		timer := time.NewTimer(m.interval)
 		select {
 		case <-ctx.Done():
 			timer.Stop()
 		case <-timer.C:
 		}
+	}
+}
+
+func logTransitions(states []State, previous, causes []string, duration time.Duration) {
+	var runID string
+	for i, cause := range causes {
+		if cause == previous[i] {
+			continue
+		}
+		previous[i] = cause
+		if runID == "" {
+			runID = rand.Text()
+		}
+		level, message := slog.LevelWarn, "dependency readiness check failed"
+		if cause == "" {
+			level, message, cause = slog.LevelInfo, "dependency readiness check recovered", "none"
+		}
+		slog.Log(context.Background(), level, message, "operation", "dependency_readiness",
+			"stage", states[i].Name, "run_id", runID, "duration_seconds", duration.Seconds(), "error_kind", cause)
 	}
 }
 

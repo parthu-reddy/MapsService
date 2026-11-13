@@ -2,6 +2,12 @@ package readiness
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
+	"io"
+	"log/slog"
+	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -39,6 +45,10 @@ func start(t *testing.T, m *Monitor) context.CancelFunc {
 }
 
 func TestMonitorRecoveryAndRequestIsolation(t *testing.T) {
+	logs := &transitionLog{}
+	prior := slog.Default()
+	slog.SetDefault(slog.New(slog.NewJSONHandler(logs, nil)))
+	t.Cleanup(func() { slog.SetDefault(prior) })
 	var available atomic.Bool
 	var calls atomic.Int32
 	probe := func(context.Context) error {
@@ -46,7 +56,7 @@ func TestMonitorRecoveryAndRequestIsolation(t *testing.T) {
 		if available.Load() {
 			return nil
 		}
-		return ErrUnavailable
+		return errors.New("private-diagnostic-canary")
 	}
 	m, err := New([]Check{{"database", probe}}, 10*time.Millisecond, 10*time.Millisecond, 30*time.Millisecond)
 	if err != nil {
@@ -56,7 +66,7 @@ func TestMonitorRecoveryAndRequestIsolation(t *testing.T) {
 		t.Fatal("ready before first observation")
 	}
 	cancel := start(t, m)
-	await(t, func() bool { return calls.Load() > 0 })
+	await(t, func() bool { return calls.Load() >= 3 })
 	if m.Ready() {
 		t.Fatal("unavailable dependency admitted")
 	}
@@ -72,6 +82,30 @@ func TestMonitorRecoveryAndRequestIsolation(t *testing.T) {
 	await(t, func() bool { return !m.Ready() })
 	available.Store(true)
 	await(t, m.Ready)
+	await(t, func() bool { return logs.count() == 4 })
+	decoder := json.NewDecoder(strings.NewReader(logs.text()))
+	correlations := map[string]bool{}
+	for _, want := range []string{"dependency_unavailable", "none", "dependency_unavailable", "none"} {
+		var record struct {
+			Operation string   `json:"operation"`
+			Stage     string   `json:"stage"`
+			RunID     string   `json:"run_id"`
+			Duration  *float64 `json:"duration_seconds"`
+			ErrorKind string   `json:"error_kind"`
+		}
+		if err := decoder.Decode(&record); err != nil {
+			t.Fatal("could not decode readiness transition", err)
+		}
+		if record.Operation != "dependency_readiness" || record.Stage != "database" ||
+			record.RunID == "" || correlations[record.RunID] ||
+			record.Duration == nil || *record.Duration < 0 || record.ErrorKind != want {
+			t.Fatal("invalid readiness transition")
+		}
+		correlations[record.RunID] = true
+	}
+	if decoder.Decode(new(any)) != io.EOF || strings.Contains(logs.text(), "private-diagnostic-canary") {
+		t.Fatal("duplicate transition or raw probe error in log")
+	}
 	cancel()
 	await(t, func() bool { return !m.Ready() })
 	before := calls.Load()
@@ -82,6 +116,25 @@ func TestMonitorRecoveryAndRequestIsolation(t *testing.T) {
 		t.Fatal("requests launch dependency work")
 	}
 }
+
+type transitionLog struct {
+	mu     sync.Mutex
+	buffer strings.Builder
+}
+
+func (l *transitionLog) Write(p []byte) (int, error) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.buffer.Write(p)
+}
+
+func (l *transitionLog) text() string {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return strings.Clone(l.buffer.String())
+}
+
+func (l *transitionLog) count() int { return strings.Count(l.text(), "\n") }
 
 func TestDeadlineAndStalePositiveCannotStayReady(t *testing.T) {
 	var calls atomic.Int32

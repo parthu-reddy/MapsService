@@ -438,6 +438,16 @@ Until this package exists, this Maps agent continues independent Go/TypeScript
 and source engineering. It must not implement a substitute Java authority or
 mark the combined procedures passed.
 
+For P03-T008, include the supported way for the Go edge to observe current
+identity authority readiness on the private network. Specify authenticated
+transport, exact success and failure semantics, which backing dependencies the
+signal covers, and the expected deadline. Provide isolated identity outage and
+recovery proof with a valid protected request before, during and after the
+outage. A validation call with an invalid credential only observes a rejection.
+For P03-T010, the ingress and credential return/redirect contract needs the
+selected public origin and base path, supported return targets, proxy-header
+trust rules and hostile forwarded-header controls through the actual route.
+
 ## Next-nine acceptance return requirements — 1 November 2026
 
 The current Maps batch is `maps-next-nine-20261101T073038.306428Z`.

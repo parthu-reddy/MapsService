@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "batch_id": "20261113-maps-nine-delivery",
+  "batch_id": "20261113-maps-pr11-review",
   "status": "unfinished",
   "ledger_path": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
   "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
@@ -63,7 +63,7 @@
         ]
       },
       "implementation_scope": [
-        "Reconcile the submitted evidence with the original criteria and verify the owning product boundary with isolated fixtures."
+        "Complete the owning product work and acceptance assertions recorded in the PR #11 review."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
@@ -93,7 +93,7 @@
         }
       },
       "remaining_work": [
-        "Prove actual edge readiness and a valid protected request before, during, and after each dependency outage in an isolated project. Verify an independent sentinel volume and acknowledged state; record any manual intervention separately."
+        "Supply owner-backed identity readiness and verify the admitted data composition. In an isolated project, prove safe refusal and same-process protected-work recovery during independent identity and database outages, retaining an independent user-data volume."
       ],
       "supporting_reports": []
     },
@@ -141,7 +141,7 @@
         ]
       },
       "implementation_scope": [
-        "Reconcile the submitted evidence with the original criteria and verify the owning product boundary with isolated fixtures."
+        "Complete the owning product work and acceptance assertions recorded in the PR #11 review."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
@@ -171,7 +171,7 @@
         }
       },
       "remaining_work": [
-        "Probe the actual authentication return behavior and exact generated origins, scheme and base path through the real trusted proxy with attacker and positive controls."
+        "Exercise generated assets and the actual authentication return or redirect path through the selected TLS ingress at root and the supported subpath, using hostile and trusted proxy controls."
       ],
       "supporting_reports": []
     },
@@ -220,7 +220,7 @@
         ]
       },
       "implementation_scope": [
-        "Reconcile the submitted evidence with the original criteria and verify the owning product boundary with isolated fixtures."
+        "Complete the owning product work and acceptance assertions recorded in the PR #11 review."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
@@ -250,7 +250,7 @@
         }
       },
       "remaining_work": [
-        "Verify shared OG05 preconditions in an owned project and exact public map/PIN and mutation effects on the built product."
+        "Freeze the full shared fixture including publisher and machine client. Prove an under-quota public map/PIN read and valid anonymous create refusal with request-specific row/outbox/audit invariance."
       ],
       "supporting_reports": []
     },
@@ -298,7 +298,7 @@
         ]
       },
       "implementation_scope": [
-        "Reconcile the submitted evidence with the original criteria and verify the owning product boundary with isolated fixtures."
+        "Complete the owning product work and acceptance assertions recorded in the PR #11 review."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
@@ -328,7 +328,7 @@
         }
       },
       "remaining_work": [
-        "Verify shared OG05 preconditions, compare the complete persisted snapshot and denied edit envelope against a negative control, and retain isolated fixture cleanup."
+        "Use the complete shared fixture and verify owner commit and exact document/revision invariance under ungranted editor and malformed control attempts."
       ],
       "supporting_reports": []
     },
@@ -374,7 +374,7 @@
         ]
       },
       "implementation_scope": [
-        "Reconcile the submitted evidence with the original criteria and verify the owning product boundary with isolated fixtures."
+        "Complete the owning product work and acceptance assertions recorded in the PR #11 review."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
@@ -404,7 +404,7 @@
         }
       },
       "remaining_work": [
-        "Verify shared OG05 preconditions and compare the complete safe envelope and headers apart from valid per-request correlation. Use actual private-value canaries from the saved record."
+        "Use the complete shared fixture and compare the denied-private and nonexistent-ID response bodies and safe headers after normalizing only request correlation."
       ],
       "supporting_reports": []
     },
@@ -454,7 +454,7 @@
         ]
       },
       "implementation_scope": [
-        "Reconcile the submitted evidence with the original criteria and verify the owning product boundary with isolated fixtures."
+        "Complete the owning product work and acceptance assertions recorded in the PR #11 review."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
@@ -484,7 +484,7 @@
         }
       },
       "remaining_work": [
-        "Verify pinned postal and adjacency source fixtures, private selectors and explicit/source-candidate attempts with independent geometry and relation-length expectations."
+        "Bind the canonical unsimplified postal/adjacency pair, directory-only codes and independent relation/length oracles. Execute both anonymous attempts and editor B candidate enumeration through the current guarded transport with positive controls."
       ],
       "supporting_reports": []
     },
@@ -532,7 +532,9 @@
           "P08-W02"
         ]
       },
-      "implementation_scope": "Reversible area archive via mutation API with optimistic concurrency (If-Match), verification of removal from active discovery/tiles/point lookup, and retention of historical revisions.",
+      "implementation_scope": [
+        "Complete the owning product work and acceptance assertions recorded in the PR #11 review."
+      ],
       "acceptance_mapping": {
         "preconditions:0": {
           "existing_coverage": "OG13 area fixtures with hole/island and metric oracles exist in test suite.",
@@ -556,7 +558,7 @@
         }
       },
       "remaining_work": [
-        "Archive active area under current If-Match; verify removal from lists, tiles, and point lookup while authorized history is preserved."
+        "Use the canonical OG13 fixture and an active granted reader. Verify archive visibility through lists, tiles, point and authorized product history, with frozen revision and geometry expectations."
       ],
       "supporting_reports": []
     },
@@ -605,7 +607,9 @@
           "P06-W05"
         ]
       },
-      "implementation_scope": "Immediate read-your-write private overlay refresh for editing actor without TTL wait, denial/empty for ungranted actors, and basemap checksum immutability.",
+      "implementation_scope": [
+        "Complete the owning product work and acceptance assertions recorded in the PR #11 review."
+      ],
       "acceptance_mapping": {
         "preconditions:0": {
           "existing_coverage": "OG13 canonical geometry fixtures and oracles available.",
@@ -629,7 +633,7 @@
         }
       },
       "remaining_work": [
-        "Verify immediate private overlay refresh for editor A upon area edit/save, denial for B, and basemap archive checksum immutability."
+        "Use the canonical OG13 fixture. Observe the exact committed revision immediately in the rendered owner detail and overlay, confirm isolation in B\u2019s viewport, and hash the served immutable basemap before and after."
       ],
       "supporting_reports": []
     },
@@ -678,7 +682,9 @@
           "P06-W05"
         ]
       },
-      "implementation_scope": "Revocation race safety: delayed response delivery after authority revocation and epoch increment cannot resurrect private area or retain pixels.",
+      "implementation_scope": [
+        "Complete the owning product work and acceptance assertions recorded in the PR #11 review."
+      ],
       "acceptance_mapping": {
         "preconditions:0": {
           "existing_coverage": "OG13 canonical coverage fixtures exist.",
@@ -702,9 +708,10 @@
         }
       },
       "remaining_work": [
-        "Verify late overlay response delivery after authority epoch revocation cannot resurrect area, clears map pixels, and next read denies."
+        "Use the canonical OG13 fixture with approved editor B. Deliver a genuinely held overlay response after observing grant revocation and epoch refresh. Measure browser removal, no reappearance and fresh server refusal."
       ],
       "supporting_reports": []
     }
-  ]
+  ],
+  "review": "execution/maps-priority/pr-11-review/DECISIONS.md"
 }

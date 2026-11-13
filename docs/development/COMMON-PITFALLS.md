@@ -1045,6 +1045,13 @@ its deliverable evidence, and compare each observation to the original
 procedure and actual runner. Preserve both the local and clean-tree outcomes.
 See [the PR #10 review](../../execution/maps-priority/pr-10-review/DECISIONS.md).
 
+PR #11's submitted receipts were present and passed the structural audit. One
+report still recorded rejection of a delayed overlay response without holding
+or delivering a response. Bind each reported outcome to an executed assertion
+and the original fixture. For dependency probes, a rejected identity request
+or a release identifier is insufficient to prove availability. See
+[the PR #11 review](../../execution/maps-priority/pr-11-review/DECISIONS.md).
+
 ## CP-007: Refresh tracking and coverage in order
 
 **Partial execution identity recurrence, 1 November2026:** the final current-state check found that existing P15-W01 had statusin_progress but omitted id. Preserve `evidence/acceptance/non-java-browser/20261101T094107.391428Z/current-integrity/report.json` and `tracking-correction.json`. Add only the stable task id, keep status/scope/evidence unchanged, and rerun affected metadata/new-receipt integrity. Partial records need the same identity fields as completed records; a missing id is not a failed application test or permission to rerun unchanged native/browser suites.
