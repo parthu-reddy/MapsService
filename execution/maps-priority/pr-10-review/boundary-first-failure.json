@@ -1,0 +1,16 @@
+{
+  "status": "failed",
+  "procedure": "P11-T007",
+  "stage": "anonymous map-click reverse response body",
+  "observation": "Chromium Network.getResponseBody lost the response before the deferred test read. Prior owner and granted-viewer stages had completed. The remaining selected tests did not run.",
+  "artifacts_sha256": {
+    "evidence/integration/java-identity/browser/20261113T023410.342005Z/report.json": "2c55508f4533890c2bd71b116b8b260d99cbd31c7b18e468bbc4e2bbd2a485b7",
+    "evidence/integration/java-identity/browser/20261113T023410.342005Z/browser.log": "5b96ca9749a04944f978bb5e46ca278d3fd7ab36769e6c695015841fdeb499aa",
+    "evidence/integration/java-identity/browser/20261113T023410.342005Z/artifacts/boundaries-original-P11-T0-d1da1-everse-and-map-click-inputs-chromium-desktop/boundary-progress.jsonl": "92168cd90e68029f97aa37d215be6e9864574b4dbf0c4cf33760003cbfbd73ee"
+  },
+  "cleanup": {
+    "volume": 0,
+    "network": 0,
+    "containers": 0
+  }
+}

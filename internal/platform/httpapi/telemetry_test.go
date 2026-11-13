@@ -43,6 +43,12 @@ func TestTelemetryNativeHTTPPrivacy(t *testing.T) {
 	telemetry := httpapi.NewTelemetry("edge", &logs)
 	mux := http.NewServeMux()
 	mux.Handle("/api/v1/routes/", routing.Handler())
+	// Exercise the response/telemetry boundary for an existing fixed domain
+	// classification. Actual native slot contention belongs to the routing suite.
+	mux.HandleFunc("/api/v1/routes/fixture-busy", func(w http.ResponseWriter, r *http.Request) {
+		httpapi.Observe(r, httpapi.CalculateRoute)
+		httpapi.Fail(w, r, http.StatusTooManyRequests, "ROUTING_BUSY", "The routing worker is busy. Retry later.")
+	})
 	mux.Handle("/api/v1/postal-codes/", spatial.Handler())
 	mux.Handle("/api/v1/countries/", spatial.Handler())
 	mux.Handle("/", edge.Handler())
@@ -63,6 +69,7 @@ func TestTelemetryNativeHTTPPrivacy(t *testing.T) {
 		{"GET", "/api/v1/countries/IN/postal-codes/123456/neighbors", "", "", "postal_neighbors", "DATA_RELEASE_UNAVAILABLE", 503},
 		{"GET", "/api/v1/postal-codes/at-point?lon=77.1234567&lat=12.7654321&private_metadata_key_9271=private_metadata_value_9271", "", "", "postal_point", "MALFORMED_REQUEST", 400},
 		{"POST", "/api/v1/routes/calculate", valid, "application/json", "calculate_route", "GRAPH_UNAVAILABLE", 503},
+		{"POST", "/api/v1/routes/fixture-busy", valid, "application/json", "calculate_route", "ROUTING_BUSY", 429},
 		{"POST", "/api/v1/routes/calculate", private, "application/json", "calculate_route", "MALFORMED_REQUEST", 400},
 		{"POST", "/api/v1/routes/calculate", private[:len(private)-1], "application/json", "calculate_route", "MALFORMED_REQUEST", 400},
 		{"POST", "/api/v1/routes/calculate", private, "text/plain", "calculate_route", "UNSUPPORTED_MEDIA_TYPE", 415},

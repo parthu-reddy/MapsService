@@ -1,0 +1,15 @@
+{
+  "status": "failed",
+  "stage": "isolated native routing startup",
+  "browser_started": false,
+  "observed": "The owned routing container exited 1 before gateway and browser startup. Its exact cause was not retained in the first diagnostic capture.",
+  "artifacts_sha256": {
+    "evidence/reviews/20261113T044231.689119Z-p12-live/stack.log": "49d6d45bbf6e3975c6bdc0dfeb83423bee1cef7091f7a8c984a97d715522ac7d",
+    "evidence/reviews/20261113T044231.689119Z-p12-live/result.json": "626db1170418f418d55d1d864d6dd09c5907c0f64c3027a007a4ff05c4e9eadc"
+  },
+  "cleanup": {
+    "volume": 0,
+    "network": 0,
+    "containers": 0
+  }
+}

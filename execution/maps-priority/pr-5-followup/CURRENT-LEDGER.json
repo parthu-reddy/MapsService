@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 415,
-  "new_passed": 76,
-  "remaining": 92,
+  "current_passed": 416,
+  "new_passed": 77,
+  "remaining": 91,
   "production_ready": false,
   "rows": [
     {
@@ -2292,7 +2292,7 @@
       "title": "Unapproved origin cannot receive private credentialed overlays",
       "owner": "OG08",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P06-T013",
         "phase_id": "P06",
@@ -2351,8 +2351,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/validation.md",
-      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "decision": "Verified original local pinned fixture through actual Java Gateway, IdentityService and Go overlay with two actors and independent MapLibre.",
+      "verified_receipt": "evidence/P06/scenarios/P06-T013/manifest.json"
     },
     {
       "scenario_id": "P06-T017",
@@ -13450,7 +13450,7 @@
     "remaining_assertions_for_selected_targets": [],
     "full_unit_remaining": "Full P14 package prerequisites, representative/ratedload,tuning,30min/8h,performance budgets and deployment/source/operator acceptance remain open."
   },
-  "current_remaining_projection": "execution/maps-priority/p12-t002/remaining-28-actions.json",
+  "current_remaining_projection": "execution/maps-priority/pr-10-review/remaining-28-actions.json",
   "physical_backup_acceptance": {
     "status": "verified_original_procedures",
     "scenario_ids_closed": [

@@ -1,0 +1,179 @@
+{
+  "scenario": "P06-T013",
+  "status": "passed",
+  "scope": "Owned pinned synthetic Maps release, real local Java Gateway/IdentityService and PostGIS, and independently rendered pinned Chromium.",
+  "tile_and_style": {
+    "stage": "pinned_tile",
+    "xyz": "14/11723/7596",
+    "path": "/public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/tiles/14/11723/7596.mvt",
+    "sha256": "e2984030450f34a1019b4266890bddc19bde8f340f1cbe89b9df188c2d3faeca",
+    "style": {
+      "path": "/assets/c5f1eab004b4ed47fa12dbec76cf8b976fab7222f435d682887573f35ec994c9/styles/streets.json",
+      "sha256": "aa86cf0d6df66737e0b53ac9a28a38d084f616aeaa6a5b0244f27fafd2fa9453"
+    },
+    "expected": {
+      "land": [
+        "osm:way:301"
+      ],
+      "water": [
+        "osm:relation:1"
+      ],
+      "roads": [
+        "osm:way:1",
+        "osm:way:2",
+        "osm:way:9007199254740993"
+      ],
+      "buildings": [
+        "osm:way:401"
+      ],
+      "boundaries": [
+        "osm:way:501"
+      ],
+      "labels": [
+        "osm:node:1",
+        "osm:node:3",
+        "osm:node:5"
+      ],
+      "pois": [
+        "osm:node:2",
+        "osm:way:401"
+      ]
+    },
+    "observed": {
+      "boundaries": [
+        "osm:way:501"
+      ],
+      "buildings": [
+        "osm:way:401"
+      ],
+      "labels": [
+        "osm:node:1",
+        "osm:node:3",
+        "osm:node:5"
+      ],
+      "land": [
+        "osm:way:301"
+      ],
+      "pois": [
+        "osm:node:2",
+        "osm:way:401"
+      ],
+      "roads": [
+        "osm:way:1",
+        "osm:way:2",
+        "osm:way:9007199254740993"
+      ],
+      "water": [
+        "osm:relation:1"
+      ]
+    }
+  },
+  "ingress_cors": {
+    "stage": "private_cors",
+    "preflight": 405,
+    "hostile": 403,
+    "trusted": 200,
+    "foreign_public": 403,
+    "public_tile": 200,
+    "public_cors": "*",
+    "private": {
+      "owner": [
+        "67e14125-8c12-8d75-a552-9f87a471df11"
+      ],
+      "ungranted": []
+    }
+  },
+  "independent_client": {
+    "stage": "independent_client",
+    "owner": {
+      "public_ids": {
+        "pois": [
+          "osm:node:2",
+          "osm:node:4",
+          "osm:way:401"
+        ],
+        "labels": [
+          "osm:node:1",
+          "osm:node:3",
+          "osm:node:5"
+        ],
+        "roads": [
+          "osm:way:1",
+          "osm:way:2",
+          "osm:way:9007199254740993"
+        ],
+        "boundaries": [
+          "osm:way:501"
+        ],
+        "buildings": [
+          "osm:way:401"
+        ],
+        "water": [
+          "osm:relation:1"
+        ],
+        "land": [
+          "osm:way:301"
+        ]
+      },
+      "private_ids": [
+        "67e14125-8c12-8d75-a552-9f87a471df11"
+      ],
+      "topology": {
+        "sources": 1,
+        "layers": 1,
+        "idle_listeners": 1,
+        "style_listeners": 2
+      },
+      "actual_rendered": true
+    },
+    "ungranted": {
+      "public_ids": {
+        "pois": [
+          "osm:node:2",
+          "osm:node:4",
+          "osm:way:401"
+        ],
+        "labels": [
+          "osm:node:1",
+          "osm:node:3",
+          "osm:node:5"
+        ],
+        "roads": [
+          "osm:way:1",
+          "osm:way:2",
+          "osm:way:9007199254740993"
+        ],
+        "boundaries": [
+          "osm:way:501"
+        ],
+        "buildings": [
+          "osm:way:401"
+        ],
+        "water": [
+          "osm:relation:1"
+        ],
+        "land": [
+          "osm:way:301"
+        ]
+      },
+      "private_ids": [],
+      "topology": {
+        "sources": 1,
+        "layers": 1,
+        "idle_listeners": 1,
+        "style_listeners": 2
+      },
+      "actual_rendered": true
+    }
+  },
+  "browser_cell": {
+    "status": "passed",
+    "duration_ms": 54697,
+    "observation": "execution/maps-priority/pr-10-review/filter-content-observations.json"
+  },
+  "cleanup": {
+    "volume": 0,
+    "network": 0,
+    "containers": 0
+  }
+}

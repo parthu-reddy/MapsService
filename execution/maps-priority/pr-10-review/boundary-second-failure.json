@@ -1,0 +1,16 @@
+{
+  "status": "failed",
+  "procedure": "P11-T007",
+  "stage": "granted viewer map-click reverse response body",
+  "observation": "Immediate response capture also failed with the Chromium inspector body unavailable. The selective retry verifies the actual browser response status/URL and rendered result and separately reads the exact same backend URL.",
+  "artifacts_sha256": {
+    "evidence/integration/java-identity/browser/20261113T023802.077082Z/report.json": "72eebcebf3ed7fcf6cf9766d40e66d8ed48e4e7fe41b24262f713c164871fec9",
+    "evidence/integration/java-identity/browser/20261113T023802.077082Z/browser.log": "c2c61c27eae5bdb67cc66f305d283d15cdc58e746e837a329c519444984ad045",
+    "evidence/integration/java-identity/browser/20261113T023802.077082Z/artifacts/boundaries-original-P11-T0-d1da1-everse-and-map-click-inputs-chromium-desktop/boundary-progress.jsonl": "2ad5a82d00bc28fd477b6553431454c7ddd2db4ad3f45ce0210dd23ad3294f37"
+  },
+  "cleanup": {
+    "volume": 0,
+    "network": 0,
+    "containers": 0
+  }
+}

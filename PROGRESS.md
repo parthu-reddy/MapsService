@@ -1,3 +1,17 @@
+## PR #10 backend and acceptance review — 13 November 2026
+
+The Go edge now refuses foreign, null and duplicate Origin headers on private
+routes before resolving identity. Routing worker contention keeps its own safe
+telemetry classification. The original **P06-T013** procedure passed on the
+isolated, pinned synthetic release through the real Java Gateway, IdentityService
+and Go overlay, with two actors and independent MapLibre rendering.
+[Acceptance receipt](evidence/P06/scenarios/P06-T013/manifest.json).
+
+Current totals are **416/507 scoped and 77/168 delivery**, with **91** open.
+Eight other submitted procedures remain open. The 28-procedure Maps projection
+tracks its prior scope. Issue #6 remains open and production readiness is false.
+[Per-procedure review](execution/maps-priority/pr-10-review/DECISIONS.md).
+
 ## P12-T002 selection persistence acceptance — 13 November 2026
 
 Pinned Chromium verified that selection persists across Streets, Dark, active

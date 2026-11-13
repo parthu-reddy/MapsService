@@ -1,0 +1,81 @@
+{
+  "status": "unfinished",
+  "batch_complete": false,
+  "targets": [
+    {
+      "scenario_id": "P03-T008",
+      "status": "unfinished",
+      "remaining_work": [
+        "Prove actual edge readiness and a valid protected request before, during, and after each dependency outage in an isolated project. Verify an independent sentinel volume and acknowledged state; record any manual intervention separately."
+      ]
+    },
+    {
+      "scenario_id": "P03-T010",
+      "status": "unfinished",
+      "remaining_work": [
+        "Probe the actual authentication return behavior and exact generated origins, scheme and base path through the real trusted proxy with attacker and positive controls."
+      ]
+    },
+    {
+      "scenario_id": "P05-T001",
+      "status": "unfinished",
+      "remaining_work": [
+        "Verify shared OG05 preconditions in an owned project and exact public map/PIN and mutation effects on the built product."
+      ]
+    },
+    {
+      "scenario_id": "P05-T003",
+      "status": "unfinished",
+      "remaining_work": [
+        "Verify shared OG05 preconditions, compare the complete persisted snapshot and denied edit envelope against a negative control, and retain isolated fixture cleanup."
+      ]
+    },
+    {
+      "scenario_id": "P05-T014",
+      "status": "unfinished",
+      "remaining_work": [
+        "Verify shared OG05 preconditions and compare the complete safe envelope and headers apart from valid per-request correlation. Use actual private-value canaries from the saved record."
+      ]
+    },
+    {
+      "scenario_id": "P06-T013",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P06-T020",
+      "status": "unfinished",
+      "remaining_work": [
+        "Resolve the actual server-side filtered cache boundary against the existing immutable-tile product contract. Exercise concurrent equivalent and distinct requests and capture real cache identity, headers and decoded IDs."
+      ]
+    },
+    {
+      "scenario_id": "P07-T034",
+      "status": "unfinished",
+      "remaining_work": [
+        "Verify pinned postal and adjacency source fixtures, private selectors and explicit/source-candidate attempts with independent geometry and relation-length expectations."
+      ]
+    },
+    {
+      "scenario_id": "P09-T029",
+      "status": "unfinished",
+      "remaining_work": [
+        "Freeze actual anonymous/editor admission policy and exercise valid concurrent native directions via ingress, including true quota refusal, option bypass and observed log, trace, metric and error canaries."
+      ]
+    }
+  ],
+  "acceptance_passes_added": 1,
+  "counts": {
+    "current_passed": 416,
+    "new_passed": 77,
+    "remaining": 91
+  },
+  "net_acceptance_count_change": 1,
+  "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "finish",
+  "run_id": "6f61c2595c357400d6e71294a9b7ecde",
+  "duration_seconds": 0.024126707925461233,
+  "error_kind": "original_acceptance_unfinished"
+}

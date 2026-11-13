@@ -338,7 +338,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t013"></a>
 ### P06-T013 — Unapproved origin cannot receive private credentialed overlays
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P06. **Work:** P06-W02, P06-W05. **Coverage:** R14, R33, U30.
+**Status:** passed within the owned local pinned fixture scope. [Acceptance receipt](../../../evidence/P06/scenarios/P06-T013/manifest.json). **Category:** security. **Stable milestone:** P06. **Work:** P06-W02, P06-W05. **Coverage:** R14, R33, U30.
 
 **Preconditions**
 

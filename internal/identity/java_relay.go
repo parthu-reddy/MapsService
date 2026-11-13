@@ -333,6 +333,11 @@ func (a *JavaAdapter) Wrap(next http.Handler) http.Handler {
 func (a *JavaAdapter) Guard(next http.Handler) http.Handler {
 	return a.Wrap(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "private, no-store")
+		w.Header().Add("Vary", "Origin")
+		if origins := r.Header.Values("Origin"); len(origins) > 0 && (len(origins) != 1 || origins[0] != a.config.PublicOrigin) {
+			deny(w, http.StatusForbidden)
+			return
+		}
 		p, err := a.Resolve(r)
 		if err != nil {
 			a.fail(w, err)

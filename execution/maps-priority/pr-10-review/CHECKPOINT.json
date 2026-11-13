@@ -1,0 +1,26 @@
+{
+  "status": "unfinished",
+  "closed": [
+    "P06-T013"
+  ],
+  "original_passes_added": 1,
+  "counts": {
+    "current_passed": 416,
+    "new_passed": 77,
+    "remaining": 91
+  },
+  "maps_remaining": 28,
+  "remaining_projection": "execution/maps-priority/pr-10-review/remaining-28-actions.json",
+  "remaining_targets": [
+    "P03-T008",
+    "P03-T010",
+    "P05-T001",
+    "P05-T003",
+    "P05-T014",
+    "P06-T020",
+    "P07-T034",
+    "P09-T029"
+  ],
+  "verified_receipt": "evidence/P06/scenarios/P06-T013/manifest.json",
+  "production_ready": false
+}

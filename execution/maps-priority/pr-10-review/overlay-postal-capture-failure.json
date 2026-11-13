@@ -1,0 +1,30 @@
+{
+  "status": "failed",
+  "stage": "PIN geometry response capture",
+  "observation": "Private CORS and independent rendered assertions completed before Chromium discarded the PIN geometry inspector body. The PIN checks were rerun against the exact browser-generated URLs.",
+  "completed_cors": {
+    "stage": "private_cors",
+    "preflight": 405,
+    "hostile": 403,
+    "trusted": 200,
+    "foreign_public": 403,
+    "public_tile": 200,
+    "public_cors": "*",
+    "private": {
+      "owner": [
+        "9ceaf720-08e8-8c33-885b-96f12fa7b6da"
+      ],
+      "ungranted": []
+    }
+  },
+  "artifacts_sha256": {
+    "evidence/integration/java-identity/browser/20261113T024338.682381Z/report.json": "42b3ef5a5604f95ee7d990c93fa785b3338843ed57c0a6524009f781671625ee",
+    "evidence/integration/java-identity/browser/20261113T024338.682381Z/browser.log": "6b09092df8f7bc083edfdffae6899a4d3a471e3e62444055d009c5b2f839b5a2",
+    "evidence/integration/java-identity/browser/20261113T024338.682381Z/playwright.json": "99ed2bf5d04004ee8eface913ddf3116e2371294fb9f0d228b6d3115a87f4d5a"
+  },
+  "cleanup": {
+    "volume": 0,
+    "network": 0,
+    "containers": 0
+  }
+}

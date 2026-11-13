@@ -43,7 +43,7 @@ is claimed by this scheduling amendment.
 - [x] `P06-T010` — MVT encoding negotiation does not double compress; execute all variants.
 - [x] `P06-T011` — Conditional asset request returns correct 304 identity; execute all variants.
 - [x] `P06-T012` — Independent second-origin client loads complete asset chain; execute all variants.
-- [ ] `P06-T013` — Unapproved origin cannot receive private credentialed overlays; execute all variants.
+- [x] `P06-T013` — Unapproved origin cannot receive private credentialed overlays; execute all variants.
 - [x] `P06-T014` — Public Martin catalogue exposes no private sources or credentials; execute all variants.
 - [x] `P06-T015` — Styles and required Indian scripts render from local assets; execute all variants.
 - [x] `P06-T016` — Missing glyph or sprite shows explicit recoverable failure; execute all variants.

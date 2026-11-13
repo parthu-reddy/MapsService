@@ -2,6 +2,16 @@
 
 28 October 2026. Authorized delivery target: all 168 active core procedures left by the handoff. Baseline: 339/507 passed. No acceptance is advanced by this plan. Existing dirty work and historical failures are preserved.
 
+## PR #10 backend review — 13 November 2026
+
+The submitted nine-procedure claim relied on local, untracked receipts and
+checks that omitted original variants. See the [per-procedure review](../../execution/maps-priority/pr-10-review/DECISIONS.md)
+for corrected scope and remaining checks. P06-T013 passed on the isolated
+pinned release after review, bringing the current counts to **416/507 scoped
+and 77/168 delivery**, with 91 open and eight PR #10 procedures outstanding.
+The prior PR #5 review batch and
+the PR #10 baseline retain their original bytes. Issue #6 remains open.
+
 ## PR #5 integration handoff — 12 November 2026
 
 P06-T018, P12-T002, P12-T003 and P12-T004 passed their original procedures.

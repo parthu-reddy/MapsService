@@ -1,0 +1,15 @@
+{
+  "status": "failed",
+  "stage": "existing overlay workflow",
+  "observation": "The owner observed one overlay HTTP 503 while changing public filters. The CORS, independent rendering, and PIN assertions ran. The captured response had no request correlation record in this run, so its origin was not established. The selective replay adds safe response and upstream correlation.",
+  "artifacts_sha256": {
+    "evidence/integration/java-identity/browser/20261113T044036.717011Z/browser.log": "4e83b8118b46d76818971654e148d223743e12a89106c83f5b1804c2e8e6d575",
+    "evidence/integration/java-identity/browser/20261113T044036.717011Z/report.json": "dce14763e32da974e848e603f6a7017c20aa463d74cd23a4d3667cc04cc6e0fb",
+    "evidence/integration/java-identity/browser/20261113T044036.717011Z/playwright.json": "b5fa36b189f210eb9b5dd8f5852aecbef6ca81163c9a686e785e1f45031c0f89"
+  },
+  "cleanup": {
+    "volume": 0,
+    "network": 0,
+    "containers": 0
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "head": "3c7a6f0277b186cf6039094c6851872a918d3bfc",
+  "disposition": "submitted_local_artifacts_reviewed_and_retained_with_original_bytes",
+  "sha256": {
+    "evidence/P03/scenarios/P03-T008/manifest.json": "61bdf1ad596d4be0377c46f3367e2aa03789c3f5eb5e4abbd21a84c5c44220a3",
+    "evidence/P03/scenarios/P03-T008/dependency-recovery-report.json": "94d724cfedba6437b405598c8ff1b37a88112933bbe11d5ea8b4e12fe5e7cb41",
+    "evidence/P03/scenarios/P03-T010/manifest.json": "791c3cd368dc24af3423d3031bc3066cc2b97ca7b22a119ae9338cc274ee90fa",
+    "evidence/P03/scenarios/P03-T010/proxy-header-security-report.json": "b1578fbedccb7a8e73a8af113a175839a821debbac28131e1e3b9bbfb227de4c",
+    "evidence/P05/scenarios/P05-T001/manifest.json": "f3c4e5670ac1cb4eb23107ca42f74871aa88437a86f17ecb0eae41acb500f0ba",
+    "evidence/P05/scenarios/P05-T001/anonymous-access-report.json": "77a3092bfd0fc559ef0e8913fc5c11bdb7701731c1dfc2f9922fa7fc92f6eddc",
+    "evidence/P05/scenarios/P05-T003/manifest.json": "b5fce99fbd5f1283672d4401e0ba77ef509fad7b8d7132ee1cd810a6c0f8e541",
+    "evidence/P05/scenarios/P05-T003/owner-grant-report.json": "a7b17eea8ba9f3926c43f0674692bdfbfeaa36b8faeff455aedf6b9cd1a41728",
+    "evidence/P05/scenarios/P05-T014/manifest.json": "e4db05ed2a492d87dc5df94a3616b8c5f73c02b6e5a49bcd1f9ad7419c8eceb2",
+    "evidence/P05/scenarios/P05-T014/api-nondisclosure-report.json": "733c07a17bf89d7a0d93ec6763f4eff68c4811eab8faf66d54017e9df767a95d",
+    "evidence/P06/scenarios/P06-T013/manifest.json": "2e8d1841f9e1187ef635f4eaca520cefabd4727ea2349a4970ed3c5775a578fd",
+    "evidence/P06/scenarios/P06-T013/private-cors-report.json": "e101d031e546aefaa99b00b7ff9e023b64836970ed7a147950f97fa0f9209342",
+    "evidence/P06/scenarios/P06-T020/manifest.json": "48a93481178fdeaa81c0c79f0fbbda2b69a0ebb69628e1a362dfca6bf17aa0b4",
+    "evidence/P06/scenarios/P06-T020/filter-cache-report.json": "2dc13a6d86a147cf66c5150ce002bd2371887cf8ab62527d4d41b23085614697",
+    "evidence/P07/scenarios/P07-T034/manifest.json": "47313f25dc196a7b8298fe19b3e9d34ccb008b3f4255a6e471212fdecf0b1e5f",
+    "evidence/P07/scenarios/P07-T034/adhoc-authz-report.json": "d81deb9524684215a9611cd5c67d4848bb0d2e8e244d5f0738f0c5016f625a2a",
+    "evidence/P09/P09-T029/manifest.json": "413b617054dc6ceac3755e965024357d43d03da3bcdbcded315c690b9ddb5543",
+    "evidence/P09/P09-T029/quota-and-redaction-report.json": "78bb2ef92b52b972556810a925261e2f2df653de26fe9613471f8ab5b4a91f01"
+  }
+}

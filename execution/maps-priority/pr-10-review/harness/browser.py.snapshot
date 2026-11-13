@@ -1,0 +1,57 @@
+import json,os,re,subprocess,sys,time
+from pathlib import Path
+
+ctl=Path('/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr5/.tools/pr10-review/live/control')
+image='mcr.microsoft.com/playwright@sha256:f609973e8fd93f38a5ddfd706a65805294247dae8d81b2541c0afe2787746197'
+browser='maps-review-pr10-chromium'
+def wait(check,seconds,kind):
+    end=time.monotonic()+seconds
+    while not check():
+        if time.monotonic()>end:raise RuntimeError(kind)
+        time.sleep(1)
+def call(*args,**opts):return subprocess.run(list(map(str,args)),capture_output=True,text=True,**opts)
+def check_image():return call('docker','image','inspect','--format','{{.Id}}',image,timeout=5).returncode==0
+wait(lambda:(ctl/'ready.json').is_file(),250,'review stack startup')
+wait(check_image,450,'pinned Chromium image unavailable')
+assert (ctl/'active-origin').read_text()=='https://maps-review.test'
+cert=ctl/'browser-test-ca.crt'
+copy=call('docker','cp','maps-review-pr10-proxy-1:/data/caddy/pki/authorities/local/root.crt',cert)
+assert copy.returncode==0 and 'BEGIN CERTIFICATE' in cert.read_text()
+modules=Path('tests/e2e/node_modules').resolve()
+script='''set -eux
+mkdir -p /reviewhome/.pki/nssdb
+dpkg-deb -x /fixture/certutil.deb /tmp/nss
+env -u NODE_EXTRA_CA_CERTS node -e "fetch('https://maps-review.test/').then(() => process.exit(1), e => { if(!['UNABLE_TO_VERIFY_LEAF_SIGNATURE','UNABLE_TO_GET_ISSUER_CERT_LOCALLY','SELF_SIGNED_CERT_IN_CHAIN'].includes(e.cause?.code)) { console.error('Expected trust rejection, observed',e.cause?.code); process.exit(2) } })"
+/tmp/nss/usr/bin/certutil -N --empty-password -d sql:/reviewhome/.pki/nssdb
+/tmp/nss/usr/bin/certutil -A -d sql:/reviewhome/.pki/nssdb -n maps-review-test-root -t 'C,,' -i /fixture/root.crt
+node -e "async function w(){ for(let i=0;i<40;i++){ try{ const [r1,r2]=await Promise.all([fetch('https://maps-review.test/'),fetch('https://maps-review.test/api/v1/maps-session/session')]); if(r1.status===200&&r2.status===200) process.exit(0); }catch(e){} await new Promise(r=>setTimeout(r,1000)); } process.exit(1); } w();"
+exec node /fixture/browser.cjs
+'''
+started=call('docker','run','-d','--name',browser,'--label','maps.local.feature=pr5-review-browser',
+    '--network','maps-review-pr10_ingress','--publish','127.0.0.1::3000','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges',
+    '--tmpfs','/tmp:rw,exec,nosuid,size=256m','--tmpfs','/reviewhome:rw,nosuid,size=64m','--shm-size','768m','--cpus','2.5','--memory','2g','--pids-limit','448',
+    '-e','HOME=/reviewhome','-e','NODE_EXTRA_CA_CERTS=/fixture/root.crt',
+    '-v',str(cert)+':/fixture/root.crt:ro','-v','/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr5/.tools/pr10-review/live/maps-pr2-certutil.deb:/fixture/certutil.deb:ro',
+    '-v','/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr5/.tools/pr10-review/live/maps-pr2-chromium.cjs:/fixture/browser.cjs:ro','-v',str(modules)+':/pw/node_modules:ro',
+    '--entrypoint','/bin/sh',image,'-c',script)
+if started.returncode:
+    raise RuntimeError('Unable to start review browser container')
+try:
+    def ready():
+        r=call('docker','logs',browser,timeout=5)
+        if r.returncode: raise RuntimeError('Browser container stopped before it was ready')
+        if 'Review browser ready' in r.stdout:return True
+        if call('docker','inspect','--format','{{.State.Running}}',browser).stdout.strip()=='false':
+            print((r.stdout+r.stderr)[-4000:],flush=True)
+            raise RuntimeError('Browser container setup failed')
+        return False
+    wait(ready,30,'Review browser TLS setup timed out')
+    port=call('docker','port',browser,'3000/tcp',check=True).stdout.strip()
+    assert re.fullmatch(r'127\.0\.0\.1:[0-9]+',port)
+    print('Isolated pinned Chromium ready with a verified local certificate',flush=True)
+    env=dict(os.environ,PW_TEST_CONNECT_WS_ENDPOINT=f'ws://{port}/maps-review',MAPS_LIVE_COMPOSE_PROJECT='maps-review-pr10')
+    grep=sys.argv[1] if len(sys.argv)>1 else 'original P12-T003|original P12-T004'
+    result=subprocess.run(['python3','scripts/e2e/maps_session.py','--origin','https://maps-review.test','--live-stack','--project','chromium-desktop','--grep',grep],env=env,timeout=400)
+    raise SystemExit(result.returncode)
+finally:
+    call('docker','rm','-f',browser)

@@ -77,6 +77,7 @@ test('original P06-T018 compares public filters and private access to the fixtur
  const comparison=await other.newPage();
  const steps:unknown[]=[];
  const failures:string[]=[];
+ const failedResponses:{actor:string;stage:string;operation:string;status:number;at:string;request_id?:string}[]=[];
  const optionalResponses:{actor:string;stage:string;status:number}[]=[];
  let firstFailure:unknown;
  let id:string|undefined, stage='sign-in';
@@ -93,6 +94,9 @@ test('original P06-T018 compares public filters and private access to the fixtur
    }
    const operation=url.pathname.startsWith('/api/v1/maps-session/')?'session':
     url.pathname.includes('/areas/overlay/')?'overlay':url.pathname.includes('/postal-codes/')?'postal':'map';
+   const id=response.headers()['x-request-id'];
+   failedResponses.push({actor,stage,operation,status:response.status(),at:new Date().toISOString(),
+    request_id:/^[a-f0-9-]{32,36}$/.test(id??'')?id:undefined});
    failures.push([actor,stage,operation,response.status()].join(':'));
   });
  }
@@ -208,6 +212,34 @@ test('original P06-T018 compares public filters and private access to the fixtur
   expect((await spoof.json()).features).toEqual([]);
   steps.push({filter:'private areas shown',rendered_owner_pixels:await pink(page),private:await privateAccess(),bypass_status:[badQuery.status(),spoof.status()]});
 
+  stage='private_cors';
+  const hostileOrigin='https://untrusted.example.test';
+  const overlayURL=origin+'/api/v1/areas/overlay/0/0/0';
+  const preflight=await context.request.fetch(overlayURL,{method:'OPTIONS',headers:{Origin:hostileOrigin,'Access-Control-Request-Method':'GET'}});
+  const hostile=await context.request.get(overlayURL,{headers:{Origin:hostileOrigin}});
+  const trusted=await context.request.get(overlayURL,{headers:{Origin:origin}});
+  const refusedPublic=await other.request.get(tileResponse.url(),{headers:{Origin:hostileOrigin}});
+  const publicTile=await other.request.get(tileResponse.url());
+  expect(preflight.status()).toBe(405);
+  expect(hostile.status()).toBe(403);
+  for(const response of [preflight,hostile]){
+   expect(response.headers()['access-control-allow-origin']).toBeUndefined();
+   expect(response.headers()['access-control-allow-credentials']).toBeUndefined();
+  }
+  expect(await hostile.text()).toBe('');
+  expect(trusted.status()).toBe(200);
+  expect(trusted.headers()['cache-control']).toBe('private, no-store');
+  expect((await trusted.json()).features.map((feature:{id:string})=>feature.id)).toEqual([id]);
+  expect(refusedPublic.status()).toBe(403);
+  expect(refusedPublic.headers()['access-control-allow-origin']).toBeUndefined();
+  expect(publicTile.status()).toBe(200);
+  expect(publicTile.headers()['access-control-allow-origin']).toBe('*');
+  expect(publicTile.headers()['access-control-allow-credentials']).toBeUndefined();
+  expect(sha(await publicTile.body())).toBe(sha(raw));
+  steps.push({stage:'private_cors',preflight:preflight.status(),hostile:hostile.status(),trusted:trusted.status(),
+   foreign_public:refusedPublic.status(),public_tile:publicTile.status(),
+   public_cors:publicTile.headers()['access-control-allow-origin'],private:await privateAccess()});
+
   stage='independent_client';
   const publicOracle={roads:[primary],pois:[cafe],boundaries:[state]};
   steps.push({stage,owner:await independent(context,[id],publicOracle),ungranted:await independent(other,[],publicOracle)});
@@ -218,16 +250,23 @@ test('original P06-T018 compares public filters and private access to the fixtur
    await postal.getByLabel('Indian PIN',{exact:true}).fill(pin);
    const geometry=page.waitForResponse(response=>new URL(response.url()).pathname.endsWith('/postal-codes/'+pin+'/geometry'));
    const adjacency=page.waitForResponse(response=>new URL(response.url()).pathname.endsWith('/postal-codes/'+pin+'/neighbors'));
-   await postal.getByRole('button',{name:'Search PIN',exact:true}).click();
-   const result=await geometry;
+   const [geometryRequest,adjacencyRequest]=await Promise.all([
+    geometry,adjacency,postal.getByRole('button',{name:'Search PIN',exact:true}).click(),
+   ]);
+   expect(geometryRequest.status()).toBe(200);
+   expect(adjacencyRequest.status()).toBe(200);
+   // Chromium can discard the inspector bodies. Check the browser requests
+   // above and read the exact same URLs from the live backend.
+   const [result,adjacencyResponse]=await Promise.all([
+    context.request.get(geometryRequest.url()),context.request.get(adjacencyRequest.url()),
+   ]);
    expect(result.status()).toBe(200);
+   expect(adjacencyResponse.status()).toBe(200);
    const body=await result.json();
    expect(body.properties.postal_code).toBe(pin);
    const selected=postal.getByRole('heading',{name:'PIN '+pin,exact:true});
    await expect(selected).toBeVisible();
    const neighbour=expectedPINs.find(code=>code!==pin)!;
-   const adjacencyResponse=await adjacency;
-   expect(adjacencyResponse.status()).toBe(200);
    const adjacent=(await adjacencyResponse.json()).features.map((feature:{properties:{postal_code:string;relation:string}})=>({
     pin:feature.properties.postal_code,relation:feature.properties.relation,
    }));
@@ -249,7 +288,7 @@ test('original P06-T018 compares public filters and private access to the fixtur
     if(results.some(result=>result.status==='rejected'))failures.push('session_cleanup_failed');
    });
    await other.close();
-   await info.attach('filter-content-observations',{body:Buffer.from(JSON.stringify({scenario:'P06-T018',stage,steps,failures,optionalResponses})),contentType:'application/json'});
+   await info.attach('filter-content-observations',{body:Buffer.from(JSON.stringify({scenario:'P06-T018',stage,steps,failures,failedResponses,optionalResponses})),contentType:'application/json'});
   }
  }
  if(firstFailure)throw firstFailure;

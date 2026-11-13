@@ -82,7 +82,7 @@ func (s Repository) Overlay(parent context.Context, p access.Identity, z, x, y i
 func OverlayHandler(repo Repository, resolve func(*http.Request) access.Identity) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "private, no-store")
-		w.Header().Set("Vary", "Cookie, Authorization")
+		w.Header().Add("Vary", "Cookie, Authorization")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		httpapi.Observe(r, httpapi.AreaRead)
 		if !httpapi.Method(w, r, "GET") {

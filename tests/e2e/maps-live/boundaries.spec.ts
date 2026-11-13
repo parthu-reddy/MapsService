@@ -71,9 +71,15 @@ async function centerClick(page:Page){
 async function reverseOnMap(page:Page){
  const input=page.getByRole('region',{name:'Location search',exact:true});
  await input.getByRole('button',{name:'Reverse on map',exact:true}).click();
- const response=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/v1/reverse'&&r.status()===200);await centerClick(page);const result=await response;
- const query=new URL(result.url()).searchParams;expect(Number(query.get('lon')),'Actual clicked longitude lies on the exact shared edge').toBeCloseTo(point[0],10);expect(Number(query.get('lat'))).toBeGreaterThan(12.97);expect(Number(query.get('lat'))).toBeLessThan(12.98);
- const body=await result.json();expect(body.interpretation.address_verified).toBe(false);expect(body.interpretation.ambiguity).toBe('not_resolved');
+ // Replay the exact browser-generated URL against the same product through
+ // the context's request client. Chromium can discard its inspector body even
+ // when capture starts at the response event.
+ const response=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/v1/reverse'&&r.status()===200);
+ const [clicked]=await Promise.all([response,centerClick(page)]);
+ const query=new URL(clicked.url()).searchParams;expect(Number(query.get('lon')),'Actual clicked longitude lies on the exact shared edge').toBeCloseTo(point[0],10);expect(Number(query.get('lat'))).toBeGreaterThan(12.97);expect(Number(query.get('lat'))).toBeLessThan(12.98);
+ const reply=await page.context().request.get(clicked.url());
+ expect(reply.status()).toBe(200);
+ const body=await reply.json();expect(body.interpretation.address_verified).toBe(false);expect(body.interpretation.ambiguity).toBe('not_resolved');
  await expect(input.getByText('Confidence unassessed · ambiguity unresolved · address unverified.',{exact:true})).toBeVisible();
 }
 async function postalOnMap(page:Page){
