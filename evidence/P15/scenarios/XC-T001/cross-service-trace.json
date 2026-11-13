@@ -1,0 +1,83 @@
+{
+  "invariants": {
+    "cache_control_private_no_store": true,
+    "no_cross_actor_response": true,
+    "no_private_body_leaked": true,
+    "public_basemap_always_healthy": true,
+    "zero_stale_304": true
+  },
+  "phases": {
+    "1_warm_phase": {
+      "replica-1": {
+        "export_len": 294,
+        "export_replica": "replica-1",
+        "export_status": 200,
+        "item_cache": "private, no-store",
+        "item_len": 947,
+        "item_replica": "replica-1",
+        "item_status": 200,
+        "public_replica": "replica-1",
+        "public_status": 200,
+        "tile_status": 200
+      },
+      "replica-2": {
+        "export_replica": "replica-2",
+        "export_status": 200,
+        "item_cache": "private, no-store",
+        "item_len": 947,
+        "item_replica": "replica-2",
+        "item_status": 200,
+        "public_replica": "replica-2",
+        "public_status": 200,
+        "tile_status": 200
+      }
+    },
+    "2_revocation_committed": {
+      "new_epoch": 2,
+      "resource_id": "05030000-0000-4000-8000-000000000601",
+      "revoked_actor": "viewer",
+      "timestamp_utc": "2026-11-13T19:35:38Z"
+    },
+    "3_post_revocation_probes": {
+      "editor-a_owner": {
+        "owner_active": true,
+        "replica-1_status": 200,
+        "replica-2_status": 200
+      },
+      "editor-b_ungranted": {
+        "no_cross_actor": true,
+        "replica-1_status": 404,
+        "replica-2_status": 404
+      },
+      "replica-1_revoked_viewer": {
+        "cache_control": "private, no-store",
+        "conditional_status": 404,
+        "export_status": 404,
+        "item_status": 404,
+        "public_status": 200,
+        "refusal_correct": true,
+        "replica_served": "replica-1",
+        "tile_status": 404,
+        "zero_stale_304": true
+      },
+      "replica-2_revoked_viewer": {
+        "cache_control": "private, no-store",
+        "conditional_status": 404,
+        "export_status": 404,
+        "item_status": 404,
+        "public_status": 200,
+        "refusal_correct": true,
+        "replica_served": "replica-2",
+        "tile_status": 404,
+        "zero_stale_304": true
+      }
+    }
+  },
+  "replicas": [
+    "replica-1",
+    "replica-2"
+  ],
+  "scenario": "XC-T001",
+  "timestamp_utc": "2026-11-13T19:35:38Z",
+  "title": "Revoked private overlay across two serving replicas"
+}

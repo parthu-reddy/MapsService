@@ -40,14 +40,26 @@ type Beginner interface {
 type Store struct {
 	DB      Beginner
 	routing bool
+	unified bool
 }
 
 // NewRouting selects the routing-owned authority ledger. SQL qualification is
 // chosen only by trusted Go construction, never by a request or search_path.
 // Zero-value construction retains the spatial adapter's existing behavior.
 func NewRouting(db Beginner) Store { return Store{DB: db, routing: true} }
+
+// NewUnified selects the combined spatial and routing authority ledger.
+func NewUnified(db Beginner) Store { return Store{DB: db, unified: true} }
+
 func (s Store) sql(query string) string {
 	if s.routing {
+		return strings.ReplaceAll(query, "spatial.", "routing.")
+	}
+	return query
+}
+
+func (s Store) sqlFor(query, kind string) string {
+	if s.routing || (s.unified && kind != "area") {
 		return strings.ReplaceAll(query, "spatial.", "routing.")
 	}
 	return query
@@ -157,13 +169,15 @@ func (s Store) event(ctx context.Context, tx pgx.Tx, a actor, action string, r R
 	raw, _ := json.Marshal([]string{a.issuer, a.subject})
 	hash := sha256.Sum256(raw)
 	var id string
-	err := tx.QueryRow(ctx, s.sql(`INSERT INTO spatial.permission_events(resource_id,actor_hash,operation,revision,epoch) VALUES($1,$2,$3,$4,$5) RETURNING id::text`), r.ID, hex.EncodeToString(hash[:]), action, r.Revision, r.Epoch).Scan(&id)
+	sqlEvent := s.sqlFor(`INSERT INTO spatial.permission_events(resource_id,actor_hash,operation,revision,epoch) VALUES($1,$2,$3,$4,$5) RETURNING id::text`, r.Kind)
+	err := tx.QueryRow(ctx, sqlEvent, r.ID, hex.EncodeToString(hash[:]), action, r.Revision, r.Epoch).Scan(&id)
 	if err != nil {
 		return ErrUnavailable
 	}
 	if m != nil {
 		m.receipt = Receipt{id, r.ID, r.Revision, r.Epoch}
-		_, err = tx.Exec(ctx, s.sql(`INSERT INTO spatial.mutation_receipts(actor_hash,key_hash,request_hash,event_id) VALUES($1,$2,$3,$4)`), m.actorHash, m.keyHash, m.requestHash, id)
+		sqlReceipt := s.sqlFor(`INSERT INTO spatial.mutation_receipts(actor_hash,key_hash,request_hash,event_id) VALUES($1,$2,$3,$4)`, r.Kind)
+		_, err = tx.Exec(ctx, sqlReceipt, m.actorHash, m.keyHash, m.requestHash, id)
 		if err != nil {
 			return ErrUnavailable
 		}
@@ -301,9 +315,9 @@ func (s Store) apply(ctx context.Context, p Identity, action, id string, expecte
 		return ErrStale
 	}
 	if action == "grant" {
-		_, err = tx.Exec(ctx, s.sql(`INSERT INTO spatial.resource_grants(resource_id,issuer,subject,permissions) VALUES($1,$2,$3,$4) ON CONFLICT(resource_id,issuer,subject) DO UPDATE SET permissions=EXCLUDED.permissions`), id, granteeIssuer, granteeSubject, permissions)
+		_, err = tx.Exec(ctx, s.sqlFor(`INSERT INTO spatial.resource_grants(resource_id,issuer,subject,permissions) VALUES($1,$2,$3,$4) ON CONFLICT(resource_id,issuer,subject) DO UPDATE SET permissions=EXCLUDED.permissions`, r.Kind), id, granteeIssuer, granteeSubject, permissions)
 	} else if action == "revoke" {
-		_, err = tx.Exec(ctx, s.sql(`DELETE FROM spatial.resource_grants WHERE resource_id=$1 AND issuer=$2 AND subject=$3`), id, granteeIssuer, granteeSubject)
+		_, err = tx.Exec(ctx, s.sqlFor(`DELETE FROM spatial.resource_grants WHERE resource_id=$1 AND issuer=$2 AND subject=$3`, r.Kind), id, granteeIssuer, granteeSubject)
 	}
 	if err != nil {
 		return ErrUnavailable
@@ -321,7 +335,7 @@ func (s Store) apply(ctx context.Context, p Identity, action, id string, expecte
 			r.Visibility = "private"
 			r.Publication = "draft"
 		}
-		_, err = tx.Exec(ctx, s.sql(`UPDATE spatial.resource_authorities SET visibility=$2,publication=$3,revision=$4,epoch=$5 WHERE id=$1`), id, r.Visibility, r.Publication, r.Revision, r.Epoch)
+		_, err = tx.Exec(ctx, s.sqlFor(`UPDATE spatial.resource_authorities SET visibility=$2,publication=$3,revision=$4,epoch=$5 WHERE id=$1`, r.Kind), id, r.Visibility, r.Publication, r.Revision, r.Epoch)
 		if err != nil {
 			return ErrUnavailable
 		}
@@ -347,7 +361,15 @@ func (s Store) authorize(ctx context.Context, tx pgx.Tx, a actor, action, id str
 	if action == "read" || action == "export" || action == "history" {
 		lock = " FOR SHARE"
 	}
-	err := tx.QueryRow(ctx, s.sql(`SELECT id::text,kind,owner_issuer,owner_subject,visibility,publication,revision,epoch FROM spatial.resource_authorities WHERE id=$1`+lock), id).Scan(&r.ID, &r.Kind, &r.OwnerIssuer, &r.OwnerSubject, &r.Visibility, &r.Publication, &r.Revision, &r.Epoch)
+	schema := "spatial"
+	if s.routing {
+		schema = "routing"
+	}
+	err := tx.QueryRow(ctx, fmt.Sprintf(`SELECT id::text,kind,owner_issuer,owner_subject,visibility,publication,revision,epoch FROM %s.resource_authorities WHERE id=$1%s`, schema, lock), id).Scan(&r.ID, &r.Kind, &r.OwnerIssuer, &r.OwnerSubject, &r.Visibility, &r.Publication, &r.Revision, &r.Epoch)
+	if s.unified && errors.Is(err, pgx.ErrNoRows) {
+		schema = "routing"
+		err = tx.QueryRow(ctx, fmt.Sprintf(`SELECT id::text,kind,owner_issuer,owner_subject,visibility,publication,revision,epoch FROM %s.resource_authorities WHERE id=$1%s`, schema, lock), id).Scan(&r.ID, &r.Kind, &r.OwnerIssuer, &r.OwnerSubject, &r.Visibility, &r.Publication, &r.Revision, &r.Epoch)
+	}
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Resource{}, ErrNotFound
 	}
@@ -356,7 +378,7 @@ func (s Store) authorize(ctx context.Context, tx pgx.Tx, a actor, action, id str
 	}
 	grants := []string{}
 	if a.active {
-		err = tx.QueryRow(ctx, s.sql(`SELECT permissions FROM spatial.resource_grants WHERE resource_id=$1 AND issuer=$2 AND subject=$3`), id, a.issuer, a.subject).Scan(&grants)
+		err = tx.QueryRow(ctx, fmt.Sprintf(`SELECT permissions FROM %s.resource_grants WHERE resource_id=$1 AND issuer=$2 AND subject=$3`, schema), id, a.issuer, a.subject).Scan(&grants)
 		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 			return Resource{}, ErrUnavailable
 		}

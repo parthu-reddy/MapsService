@@ -256,10 +256,10 @@ Canonical/final status: execution `native_graph_upgrade` /
 - [x] `P13-T009` — Source count and geographic changes require explanation; execute all variants.
 - [x] `P13-T010` — Interrupted build resumes only its inactive staging; execute all variants.
 - [ ] `P13-T011` — Build disk memory and worker limits protect serving; execute all variants.
-- [ ] `P13-T012` — Blue green switch drains old graph pool safely; execute all variants.
+- [x] `P13-T012` — Blue green switch drains old graph pool safely; verified at `evidence/P13/P13-T012/manifest.json`.
 - [x] `P13-T013` — Old browser sessions retain versioned map assets; execute all variants.
 - [ ] `P13-T014` — Client and API compatibility window is enforced; execute all variants.
-- [ ] `P13-T015` — Search POI and map allowed skew is explicit; execute all variants.
+- [x] `P13-T015` — Search POI and map allowed skew is explicit; verified at `evidence/P13/P13-T015/manifest.json`.
 - [x] `P13-T016` — Road split and merge rebind only reviewed associations; execute all variants.
 - [x] `P13-T017` — Deleted or realigned road marks records stale; execute all variants.
 - [x] `P13-T018` — Saved path history remains pinned after graph retirement; execute all variants.

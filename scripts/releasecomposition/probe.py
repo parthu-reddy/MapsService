@@ -179,16 +179,19 @@ def main():
         return stdout, code
 
     def observe(path):
-        path = path.resolve()
-        relative = str(path.relative_to(ROOT))
-        digest = sha(path)
+        try:
+            relative = str(path.relative_to(ROOT))
+        except ValueError:
+            relative = str(path.resolve().relative_to(ROOT.resolve()))
+        path_for_read = path.resolve()
+        digest = sha(path_for_read)
         if relative in report["inputs_sha256"] and report["inputs_sha256"][relative] != digest:
             raise ValueError("input drift while observing " + relative)
         report["inputs_sha256"][relative] = digest
         snapshot = out / "sources" / (relative + ".snapshot")
         snapshot.parent.mkdir(parents=True, exist_ok=True)
         if not snapshot.exists():
-            shutil.copyfile(path, snapshot)
+            shutil.copyfile(path_for_read, snapshot)
         if sha(snapshot) != digest:
             raise ValueError("source snapshot drift " + relative)
 

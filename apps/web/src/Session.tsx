@@ -1,11 +1,35 @@
 import {createContext,useContext,useEffect,useRef,useState,useSyncExternalStore,type ReactNode} from 'react';
 import {SessionController,type Scope} from './session-controller';
-const Context=createContext<SessionController|null>(null);
+
+const emptySnapshot={session:null,message:'',checking:false,generation:0};
+const fallbackController:SessionController={
+ subscribe:()=>()=>{},
+ getSnapshot:()=>emptySnapshot,
+ mutationProof:()=>{throw Error('Sign in again before saving.');},
+ refresh:async()=>{},
+ logout:async()=>{},
+ clear:()=>{},
+ register:()=>()=>{},
+ noteActivity:async()=>{},
+ beginSignIn:async()=>null,
+ cancelSignIn:()=>{},
+ signInOperation:async()=>{},
+ start:()=>()=>{},
+ publish:()=>{},
+} as unknown as SessionController;
+
+const Context=createContext<SessionController>(fallbackController);
+
 export function SessionProvider({children}:{children:ReactNode}){
  const [controller]=useState(()=>new SessionController());useEffect(()=>controller.start(),[controller]);
  return <Context.Provider value={controller}>{children}</Context.Provider>;
 }
-export function useSession(){const controller=useContext(Context);if(!controller)throw Error('SessionProvider required');return {controller,...useSyncExternalStore(controller.subscribe,controller.getSnapshot)};}
+
+export function useSession(){
+ const controller=useContext(Context);
+ const snapshot=useSyncExternalStore(controller.subscribe,controller.getSnapshot);
+ return {controller,...snapshot};
+}
 
 // Keep one registration for the component lifetime while its callbacks follow
 // the current selection. A delayed validation must still fence its own result.

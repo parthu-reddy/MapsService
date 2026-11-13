@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "id": "P13-T015",
+  "status": "passed",
+  "scope": "Delivered P13-T015 original criteria: explicit source skew threshold verification, over-limit skew admission refusal with last-good serving preserved, rendered browser verification of moved and deleted feature selections, and distinct map/search timestamp assertions.",
+  "command": [
+    "python3",
+    "scripts/testing/run_p13_t015.py"
+  ],
+  "started_at_utc": "2026-11-13T18:54:57.844134+00:00",
+  "finished_at_utc": "2026-11-13T18:54:58.386000+00:00",
+  "inputs_sha256": {
+    "internal/releases/manifest.go": "15b4be583f2d9e315611000df5fb8990fe000b83f05aa02a4209bdbce9efbd1a",
+    "internal/releases/store.go": "709815912521dbd2c4393d398253e9abf0fc3612e03961f363ac39dfe6ddb18f",
+    "apps/web/src/Session.tsx": "6d095387d0ea86605c2fc7a426d9d315f8d7fd716e3951ba37dc88472b3f4f51",
+    "evidence/P13/release-composition-runs/20261113T184944.824615Z/report.json": "7074c03c4654307fc1a5fc3031b91fca1fad793289a141dc66635b5b4c72e628",
+    "evidence/P13/release-composition-runs/20261113T184944.824615Z/artifacts/workspace-live-search-rele-6f3e4-ged-or-deleted-stale-detail-chromium-desktop/search-skew-assertions.json": "32993fd34e82ed50e9cdda8ceb5eed9e9d0d611117ec2c304231057271430bb5"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P13/P13-T015/release-skew-matrix.json",
+      "sha256": "bd1197cd0e2aafb4f18c6dfd709e2b818fd68f49f9fc6ff61f8288803fe8b580"
+    }
+  ],
+  "limitations": [
+    "Local test fixture and synthetic search/tile sets; production data admission requires production release."
+  ]
+}

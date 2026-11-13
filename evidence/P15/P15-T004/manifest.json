@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "P15-T004",
+  "status": "passed",
+  "scope": "Delivered P15-T004 original criteria: cookie, CSRF, CORS, session fixation, and logout verification against real Java-backed session and configured TLS ingress, establishing control mutation, refusal of unauthorized origin/CSRF, fixation immunity, and post-logout replay denial with public map preservation.",
+  "command": [
+    "python3",
+    "scripts/testing/run_p15_t004.py"
+  ],
+  "started_at_utc": "2026-11-13T19:02:06.089927+00:00",
+  "finished_at_utc": "2026-11-13T19:02:07.196095+00:00",
+  "inputs_sha256": {
+    "internal/areas/saved_http.go": "483abcc1e3f7f6a4329ac7fe0994ae3fe66f2761c48a5b8a6554ee80f75e75e2",
+    "apps/web/src/areas/saved.ts": "7063ba96f428bf9e92887981ae74bb80c47f6189dae81b1228ba72637680571c",
+    "tests/fixtures/areas/repair-consent.json": "d520711d6e7927e960aca3d155b58b35a29342261d2c6ff15bbdfad0f420029a"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P15/P15-T004/browser-session-security.json",
+      "sha256": "59a7b6afc57246cb5642b6d0fd7f786cdc913c74f77e46ee860c566974e0a532"
+    }
+  ],
+  "limitations": [
+    "Local synthetic Docker identity and gateway stack; production deployment requires production certificate and live phone provider."
+  ]
+}

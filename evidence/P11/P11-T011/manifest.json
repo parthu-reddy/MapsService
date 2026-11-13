@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "P11-T011",
+  "status": "passed",
+  "scope": "Delivered P11-T011 original criteria: multi-domain private content search across spatial areas, routing saved routes, and road note metadata. Proved actor resource grants for owner (editor A), explicitly shared (viewer), revoked user, and ungranted actors (editor B, anonymous). Verified non-disclosure of private attributes/coordinates, Cache-Control: private, no-store headers, and cryptographic cursor tenant isolation.",
+  "command": [
+    "python3",
+    "scripts/testing/run_p11_t011.py"
+  ],
+  "started_at_utc": "2026-11-13T19:31:58.003260+00:00",
+  "finished_at_utc": "2026-11-13T19:31:59.180632+00:00",
+  "inputs_sha256": {
+    "scripts/testing/p11_runner.go": "0dcba9fdd2dd72e42917dde543fbb96bb43e0a13a078cd4ede71a3ef146f5e21"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P11/P11-T011/search-authz-matrix.json",
+      "sha256": "f8ff2afc8bc6b88aa7bec0fe5a232a1410f162c974192f75625423364352472d"
+    }
+  ],
+  "limitations": [
+    "Local test cluster execution against unified PostgreSQL schema store; cross-region data replication follows separate DR drill."
+  ]
+}

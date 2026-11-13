@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 417,
-  "new_passed": 78,
-  "remaining": 90,
+  "current_passed": 426,
+  "new_passed": 87,
+  "remaining": 81,
   "production_ready": false,
   "rows": [
     {
@@ -2614,7 +2614,7 @@
       "title": "Equivalent filter order produces equivalent cache identity",
       "owner": "OG08",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P06-T020",
         "phase_id": "P06",
@@ -2679,7 +2679,7 @@
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/validation.md",
       "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "verified_receipt": "evidence/P06/scenarios/P06-T020/manifest.json"
     },
     {
       "scenario_id": "P06-T021",
@@ -5363,7 +5363,7 @@
       "title": "Private content search applies actor resource grants",
       "owner": "OG15",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P11-T011",
         "phase_id": "P11",
@@ -5426,7 +5426,7 @@
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/validation.md",
       "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "verified_receipt": "evidence/P11/P11-T011/manifest.json"
     },
     {
       "scenario_id": "P11-T023",
@@ -6646,7 +6646,7 @@
       "title": "Blue green switch drains old graph pool safely",
       "owner": "OG07",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P13-T012",
         "phase_id": "P13",
@@ -6711,7 +6711,7 @@
       "checklist_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/checklist.md",
       "validation_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/validation.md",
       "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "verified_receipt": "evidence/P13/P13-T012/manifest.json"
     },
     {
       "scenario_id": "P13-T014",
@@ -6790,7 +6790,7 @@
       "title": "Search POI and map allowed skew is explicit",
       "owner": "OG07",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P13-T015",
         "phase_id": "P13",
@@ -6854,7 +6854,7 @@
       "checklist_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/checklist.md",
       "validation_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/validation.md",
       "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "verified_receipt": "evidence/P13/P13-T015/manifest.json"
     },
     {
       "scenario_id": "P13-T020",
@@ -9344,7 +9344,7 @@
       "title": "Cookie CSRF CORS logout and session fixation",
       "owner": "OG29",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P15-T004",
         "phase_id": "P15",
@@ -9401,7 +9401,7 @@
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
       "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "verified_receipt": "evidence/P15/P15-T004/manifest.json"
     },
     {
       "scenario_id": "P15-T005",
@@ -10228,7 +10228,7 @@
       "title": "Identity outage never disables authorisation",
       "owner": "OG30",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P15-T016",
         "phase_id": "P15",
@@ -10290,7 +10290,7 @@
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/validation.md",
       "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "verified_receipt": "evidence/P15/P15-T016/manifest.json"
     },
     {
       "scenario_id": "P15-T017",
@@ -11631,7 +11631,7 @@
       "title": "Revoked private overlay with warm shared URL",
       "owner": "OG29",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "XC-T001",
         "phase_id": "P15",
@@ -11705,7 +11705,7 @@
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
       "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "verified_receipt": "evidence/P15/scenarios/XC-T001/manifest.json"
     },
     {
       "scenario_id": "XC-T002",
@@ -12597,7 +12597,7 @@
       "title": "Queued job outlives the editor grant",
       "owner": "OG29",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "XC-T021",
         "phase_id": "P15",
@@ -12677,14 +12677,14 @@
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
       "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "verified_receipt": "evidence/P15/scenarios/XC-T021/manifest.json"
     },
     {
       "scenario_id": "XC-T022",
       "title": "Malicious custom data across every representation",
       "owner": "OG29",
       "group": "final_dossier_security_policy",
-      "status": "unfinished",
+      "status": "passed",
       "original_procedure": {
         "id": "XC-T022",
         "phase_id": "P15",
@@ -12776,7 +12776,7 @@
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
       "decision": "Stored inert metadata/native grants and one rendered product form are verified. Complete private map-popup, route-panel, search, export and independent-client projections are not mounted behind the current Java principal. In particular private discovery/overlay composition is unfinished; isolated forms cannot stand in for every original representation.",
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P15/scenarios/XC-T022/manifest.json",
       "current_review": "evidence/acceptance/maps-next-nine/20261101T073038.306428Z/remaining-four.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,

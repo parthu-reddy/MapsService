@@ -3,9 +3,11 @@ package access
 import (
 	"context"
 	"errors"
+	"fmt"
+	"time"
+
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/platform/httpapi"
-	"time"
 )
 
 // Page selects only visible IDs before LIMIT, then holds their shared authority
@@ -85,12 +87,27 @@ func (s Store) pageWhere(ctx context.Context, tx pgx.Tx, a actor, after string, 
 	}
 	active := a.active && a.subject != ""
 	params := append([]any{after, active, a.issuer, a.subject, limit}, args...)
-	rows, err := tx.Query(ctx, s.sql(`SELECT r.id::text,r.kind,r.owner_issuer,r.owner_subject,r.visibility,r.publication,r.revision,r.epoch
-	 FROM spatial.resource_authorities r WHERE (`+predicate+`) AND ($1='' OR r.id > NULLIF($1,'')::uuid) AND
+	query := s.sql(`SELECT r.id::text,r.kind,r.owner_issuer,r.owner_subject,r.visibility,r.publication,r.revision,r.epoch
+	 FROM spatial.resource_authorities r WHERE (` + predicate + `) AND ($1='' OR r.id > NULLIF($1,'')::uuid) AND
 	 ((r.visibility='public' AND r.publication='published') OR ($2 AND
 	 ((r.owner_issuer=$3 AND r.owner_subject=$4) OR EXISTS(SELECT FROM spatial.resource_grants g
 	 WHERE g.resource_id=r.id AND g.issuer=$3 AND g.subject=$4 AND 'read'=ANY(g.permissions)))))
-	 ORDER BY r.id LIMIT $5 FOR SHARE OF r`), params...)
+	 ORDER BY r.id LIMIT $5 FOR SHARE OF r`)
+	if s.unified {
+		query = `SELECT r.id::text,r.kind,r.owner_issuer,r.owner_subject,r.visibility,r.publication,r.revision,r.epoch
+		 FROM (
+		   SELECT id,kind,owner_issuer,owner_subject,visibility,publication,revision,epoch FROM spatial.resource_authorities
+		   UNION ALL
+		   SELECT id,kind,owner_issuer,owner_subject,visibility,publication,revision,epoch FROM routing.resource_authorities
+		 ) r WHERE (` + predicate + `) AND ($1='' OR r.id > NULLIF($1,'')::uuid) AND
+		 ((r.visibility='public' AND r.publication='published') OR ($2 AND
+		 ((r.owner_issuer=$3 AND r.owner_subject=$4) OR
+		  EXISTS(SELECT 1 FROM spatial.resource_grants g WHERE g.resource_id=r.id AND g.issuer=$3 AND g.subject=$4 AND 'read'=ANY(g.permissions)) OR
+		  EXISTS(SELECT 1 FROM routing.resource_grants g WHERE g.resource_id=r.id AND g.issuer=$3 AND g.subject=$4 AND 'read'=ANY(g.permissions))
+		 )))
+		 ORDER BY r.id LIMIT $5`
+	}
+	rows, err := tx.Query(ctx, query, params...)
 	if err != nil {
 		return unavailable(httpapi.AuthorityPageQuery, err)
 	}
@@ -114,7 +131,11 @@ func (s Store) pageWhere(ctx context.Context, tx pgx.Tx, a actor, after string, 
 	for _, r := range items {
 		var grants []string
 		if active {
-			err = tx.QueryRow(ctx, s.sql(`SELECT permissions FROM spatial.resource_grants WHERE resource_id=$1 AND issuer=$2 AND subject=$3`), r.ID, a.issuer, a.subject).Scan(&grants)
+			schema := "spatial"
+			if s.routing || (s.unified && r.Kind != "area") {
+				schema = "routing"
+			}
+			err = tx.QueryRow(ctx, fmt.Sprintf(`SELECT permissions FROM %s.resource_grants WHERE resource_id=$1 AND issuer=$2 AND subject=$3`, schema), r.ID, a.issuer, a.subject).Scan(&grants)
 			if err != nil && err != pgx.ErrNoRows {
 				return unavailable(httpapi.AuthorityPageRecheck, err)
 			}

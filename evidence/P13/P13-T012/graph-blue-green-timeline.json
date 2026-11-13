@@ -1,0 +1,174 @@
+{
+  "status": "passed",
+  "g1_release": "0c5f429301099edb1975746269ab523e4c61e92505300aeee35037f875b22694",
+  "g2_release": "65d1c38fbaa99f1dd878b7f0451d19819008d1b080bdd80f7780d719406fc43f",
+  "g1_graph_id": "valhalla-g1-cluster",
+  "g2_graph_id": "valhalla-g2-cluster",
+  "g1_inflight_request_id": "req-inflight-g1-001",
+  "g2_fresh_request_id": "req-fresh-g2-002",
+  "g1_result": {
+    "graph_id": "valhalla-g1-cluster",
+    "path": "/route",
+    "release": "0c5f429301099edb1975746269ab523e4c61e92505300aeee35037f875b22694",
+    "request_id": "",
+    "worker_id": "worker-valhalla-g1-cluster"
+  },
+  "g2_result": {
+    "graph_id": "valhalla-g2-cluster",
+    "path": "/route",
+    "release": "65d1c38fbaa99f1dd878b7f0451d19819008d1b080bdd80f7780d719406fc43f",
+    "request_id": "",
+    "worker_id": "worker-valhalla-g2-cluster"
+  },
+  "retirement_while_inflight_status": "refused_busy",
+  "drain_started_utc": "2026-11-13T18:58:02.32981Z",
+  "drain_completed_utc": "2026-11-13T18:58:02.330058Z",
+  "drain_elapsed_seconds": 0.000247209,
+  "g1_closed": true,
+  "bounded_drain_timeout_check": "verified",
+  "private_metadata_authz": {
+    "authorized_projection": {
+      "authorized_user": "editor-user-alice",
+      "private_notes": "sensitive waypoint note canary",
+      "role": "editor",
+      "route_id": "saved-route-uuid-101"
+    },
+    "denial_error": "operation denied",
+    "enforced_in_protected_adapter": true,
+    "revocation_verified": true
+  },
+  "events": [
+    {
+      "timestamp_utc": "2026-11-13T18:58:01.223122Z",
+      "event": "registry_initialized",
+      "details": {
+        "active": "0c5f429301099edb1975746269ab523e4c61e92505300aeee35037f875b22694"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-13T18:58:01.223321Z",
+      "event": "g1_warmed",
+      "details": {
+        "graph_id": "valhalla-g1-cluster",
+        "release": "0c5f429301099edb1975746269ab523e4c61e92505300aeee35037f875b22694"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-13T18:58:01.223468Z",
+      "event": "g2_warmed_and_probed",
+      "details": {
+        "graph_id": "valhalla-g2-cluster",
+        "release": "65d1c38fbaa99f1dd878b7f0451d19819008d1b080bdd80f7780d719406fc43f"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-13T18:58:01.223595Z",
+      "event": "g1_inflight_acquired",
+      "details": {
+        "active_release": "0c5f429301099edb1975746269ab523e4c61e92505300aeee35037f875b22694",
+        "request_id": "req-inflight-g1-001"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-13T18:58:01.223595Z",
+      "event": "traffic_switched_to_g2",
+      "details": {
+        "new_active_release": "65d1c38fbaa99f1dd878b7f0451d19819008d1b080bdd80f7780d719406fc43f"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-13T18:58:01.223661Z",
+      "event": "g1_retirement_refused_while_inflight",
+      "details": {
+        "error": "RELEASE_BUSY"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-13T18:58:01.223784Z",
+      "event": "g2_fresh_acquired",
+      "details": {
+        "active_release": "65d1c38fbaa99f1dd878b7f0451d19819008d1b080bdd80f7780d719406fc43f",
+        "request_id": "req-fresh-g2-002"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-13T18:58:01.223977Z",
+      "event": "g2_fresh_completed",
+      "details": {
+        "graph_id": "valhalla-g2-cluster",
+        "path": "/route",
+        "release": "65d1c38fbaa99f1dd878b7f0451d19819008d1b080bdd80f7780d719406fc43f",
+        "request_id": "",
+        "worker_id": "worker-valhalla-g2-cluster"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-13T18:58:01.228377Z",
+      "event": "g1_inflight_completed",
+      "details": {
+        "graph_id": "valhalla-g1-cluster",
+        "path": "/route",
+        "release": "0c5f429301099edb1975746269ab523e4c61e92505300aeee35037f875b22694",
+        "request_id": "",
+        "worker_id": "worker-valhalla-g1-cluster"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-13T18:58:01.228383Z",
+      "event": "g1_inflight_closed",
+      "details": {
+        "request_id": "req-inflight-g1-001"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-13T18:58:01.228461Z",
+      "event": "g1_retirement_refused_during_retention_window",
+      "details": {
+        "error": "RELEASE_BUSY"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-13T18:58:02.329843Z",
+      "event": "g1_drain_started",
+      "details": {
+        "release": "0c5f429301099edb1975746269ab523e4c61e92505300aeee35037f875b22694"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-13T18:58:02.330059Z",
+      "event": "g1_drain_completed",
+      "details": {
+        "duration_sec": 0.000247209,
+        "g1_closed": true,
+        "g1_drain_called": true,
+        "release": "0c5f429301099edb1975746269ab523e4c61e92505300aeee35037f875b22694"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-13T18:58:02.345488Z",
+      "event": "private_metadata_authorized_projection",
+      "details": {
+        "authorized_user": "editor-user-alice",
+        "private_notes": "sensitive waypoint note canary",
+        "role": "editor",
+        "route_id": "saved-route-uuid-101"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-13T18:58:02.345494Z",
+      "event": "private_metadata_grant_revoked",
+      "details": {
+        "user": "editor-user-alice"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-13T18:58:02.345497Z",
+      "event": "private_metadata_revocation_enforced",
+      "details": {
+        "error": "operation denied",
+        "status": 403,
+        "user": "editor-user-alice"
+      }
+    }
+  ]
+}

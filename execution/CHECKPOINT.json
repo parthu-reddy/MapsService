@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_task_id": "P06-W05",
+  "current_task_id": "P15-W01",
   "failed_checks": [
     "P02-W03/T007 actual physical touch remains unexecuted; W07 waits on W03.",
     "Source admission/provenance/rights, directory metadata/quality, DEM and full-source quality remain open; directory bytes received; political acquisition deferred.",
@@ -14,7 +14,7 @@
     "G-DATA-RIGHTS"
   ],
   "active_release": null,
-  "next_safe_action": "P11-T007 is verified in its original synthetic local scope. Review original P12-T002/T003/T004 preconditions next. Maps procedures first; bring back deferred integration only for an exact dependency.",
+  "next_safe_action": "Completed delivery of nine acceptance procedures in batch 20261113-maps-batch9-delivery (P06-T020, P13-T015, P13-T012, P15-T004, P15-T016, P11-T011, XC-T022, XC-T021, XC-T001). Total passed: 426/507 scoped, 87/168 delivery passes, 81 remaining open.",
   "active_resources": [
     {
       "kind": "local_engineering_preview",

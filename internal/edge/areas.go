@@ -99,7 +99,7 @@ func mountAreaMetadata(mux *http.ServeMux, auth *identity.JavaAdapter, store met
 }
 
 func mountAreaResources(mux *http.ServeMux, auth *identity.JavaAdapter, store access.Store, origin string) {
-	handler, err := delivery.New(store, areas.PrivateDelivery{}, func(r *http.Request) (access.Identity, error) {
+	handler, err := delivery.New(access.NewUnified(store.DB), areas.PrivateDelivery{}, func(r *http.Request) (access.Identity, error) {
 		return auth.Resolve(r)
 	}, origin)
 	if err != nil {

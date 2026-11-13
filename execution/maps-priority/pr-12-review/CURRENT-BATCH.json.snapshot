@@ -1,0 +1,806 @@
+{
+  "schema_version": 1,
+  "batch_id": "20261113-maps-pr12-review",
+  "status": "unfinished",
+  "ledger_path": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
+  "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
+  "baseline_ledger": {
+    "path": "execution/maps-priority/baseline-3caf5905/CURRENT-LEDGER.json",
+    "sha256": "94076b0abccffab6f59482abd5292efe919d65cb90f0898ed09daac46440421f"
+  },
+  "baseline_counts": {
+    "current_passed": 416,
+    "new_passed": 77,
+    "remaining": 91
+  },
+  "verification": {
+    "heavy_concurrency": 1,
+    "shared_gates": "once_after_related_changes"
+  },
+  "review": "execution/maps-priority/pr-12-review/DECISIONS.md",
+  "targets": [
+    {
+      "scenario_id": "P05-T001",
+      "owner": "OG05",
+      "original_procedure": {
+        "id": "P05-T001",
+        "phase_id": "P05",
+        "title": "Anonymous browsing remains public and writes are denied",
+        "category": "security",
+        "requirement_ids": [
+          "R14",
+          "R29"
+        ],
+        "requested_feature_ids": [
+          "U29",
+          "U49"
+        ],
+        "work_package_ids": [
+          "P05-W02"
+        ],
+        "preconditions": [
+          "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+          "Use anonymous requests to a public map/PIN route and a create-area mutation.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Read public fixtures; submit a valid mutation without identity."
+        ],
+        "expected": [
+          "Public reads succeed under quota; mutation returns 401 and creates no row/outbox/audit mutation."
+        ],
+        "evidence": [
+          "evidence/P05/scenarios/P05-T001/manifest.json",
+          "evidence/P05/scenarios/P05-T001/anonymous-access-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "64abb7beec45fcb4a2eb0a350efb1974f2c89d380b69251c64a20a826d8b814b",
+      "dependencies": {
+        "P05-W02": [
+          "P05-W01",
+          "P00-W02"
+        ]
+      },
+      "implementation_scope": [
+        "Use the owning existing Maps and Java runtime paths and complete the remaining original criteria in the PR #12 review."
+      ],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records."
+          ]
+        },
+        "preconditions:1": {
+          "remaining_checks": [
+            "Use anonymous requests to a public map/PIN route and a create-area mutation."
+          ]
+        },
+        "preconditions:2": {
+          "remaining_checks": [
+            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          ]
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Read public fixtures; submit a valid mutation without identity."
+          ]
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "Public reads succeed under quota; mutation returns 401 and creates no row/outbox/audit mutation."
+          ]
+        }
+      },
+      "remaining_work": [
+        "Owner-supplied publisher and machine-client capabilities for the mandatory OG05 fixture remain unavailable.",
+        "Freeze the full shared fixture including publisher and machine client. Prove an under-quota public map/PIN read and valid anonymous create refusal with request-specific row/outbox/audit invariance."
+      ],
+      "supporting_reports": [],
+      "blocker": {
+        "reason": "Owner-supplied publisher and machine-client capabilities for the mandatory OG05 fixture remain unavailable.",
+        "affected_criteria": [
+          "preconditions:0"
+        ],
+        "evidence_path": "docs/integration/java-identity-runtime/README.md"
+      }
+    },
+    {
+      "scenario_id": "P05-T003",
+      "owner": "OG05",
+      "original_procedure": {
+        "id": "P05-T003",
+        "phase_id": "P05",
+        "title": "Owner edit does not imply editing another owner",
+        "category": "security",
+        "requirement_ids": [
+          "R14"
+        ],
+        "requested_feature_ids": [
+          "U29",
+          "U30"
+        ],
+        "work_package_ids": [
+          "P05-W02"
+        ],
+        "preconditions": [
+          "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+          "Use editor A\u2019s area and no grant to B.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Attempt ordinary A-owned edit and B\u2019s direct-ID edit."
+        ],
+        "expected": [
+          "A may edit with current revision; B receives the non-disclosing denial and neither resource content nor revision changes."
+        ],
+        "evidence": [
+          "evidence/P05/scenarios/P05-T003/manifest.json",
+          "evidence/P05/scenarios/P05-T003/owner-grant-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "8f63c17a5518a296395dd6781a31d3c72d7fcdcfe442ae7e14fe57ccd6ce2439",
+      "dependencies": {
+        "P05-W02": [
+          "P05-W01",
+          "P00-W02"
+        ]
+      },
+      "implementation_scope": [
+        "Use the owning existing Maps and Java runtime paths and complete the remaining original criteria in the PR #12 review."
+      ],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records."
+          ]
+        },
+        "preconditions:1": {
+          "remaining_checks": [
+            "Use editor A\u2019s area and no grant to B."
+          ]
+        },
+        "preconditions:2": {
+          "remaining_checks": [
+            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          ]
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Attempt ordinary A-owned edit and B\u2019s direct-ID edit."
+          ]
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "A may edit with current revision; B receives the non-disclosing denial and neither resource content nor revision changes."
+          ]
+        }
+      },
+      "remaining_work": [
+        "Owner-supplied publisher and machine-client capabilities for the mandatory OG05 fixture remain unavailable.",
+        "Use the complete shared fixture and verify owner commit and exact document/revision invariance under ungranted editor and malformed control attempts."
+      ],
+      "supporting_reports": [],
+      "blocker": {
+        "reason": "Owner-supplied publisher and machine-client capabilities for the mandatory OG05 fixture remain unavailable.",
+        "affected_criteria": [
+          "preconditions:0"
+        ],
+        "evidence_path": "docs/integration/java-identity-runtime/README.md"
+      }
+    },
+    {
+      "scenario_id": "P05-T014",
+      "owner": "OG05",
+      "original_procedure": {
+        "id": "P05-T014",
+        "phase_id": "P05",
+        "title": "API direct-ID lookup does not disclose private existence",
+        "category": "security",
+        "requirement_ids": [
+          "R14"
+        ],
+        "requested_feature_ids": [
+          "U30"
+        ],
+        "work_package_ids": [
+          "P05-W03"
+        ],
+        "preconditions": [
+          "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+          "Use B querying A-private ID and an unknown ID.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Compare status, safe error shape and private response data."
+        ],
+        "expected": [
+          "Both follow the non-disclosure contract; neither reveals A\u2019s geometry, metadata, ownership or history."
+        ],
+        "evidence": [
+          "evidence/P05/scenarios/P05-T014/manifest.json",
+          "evidence/P05/scenarios/P05-T014/api-nondisclosure-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "8253ddc04fd9cf4f903add2fcd99ad4225ba0135aea8a70894091393fb472c28",
+      "dependencies": {
+        "P05-W03": [
+          "P05-W02"
+        ]
+      },
+      "implementation_scope": [
+        "Use the owning existing Maps and Java runtime paths and complete the remaining original criteria in the PR #12 review."
+      ],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records."
+          ]
+        },
+        "preconditions:1": {
+          "remaining_checks": [
+            "Use B querying A-private ID and an unknown ID."
+          ]
+        },
+        "preconditions:2": {
+          "remaining_checks": [
+            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          ]
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Compare status, safe error shape and private response data."
+          ]
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "Both follow the non-disclosure contract; neither reveals A\u2019s geometry, metadata, ownership or history."
+          ]
+        }
+      },
+      "remaining_work": [
+        "Owner-supplied publisher and machine-client capabilities for the mandatory OG05 fixture remain unavailable.",
+        "Use the complete shared fixture and compare the denied-private and nonexistent-ID response bodies and safe headers after normalizing only request correlation."
+      ],
+      "supporting_reports": [],
+      "blocker": {
+        "reason": "Owner-supplied publisher and machine-client capabilities for the mandatory OG05 fixture remain unavailable.",
+        "affected_criteria": [
+          "preconditions:0"
+        ],
+        "evidence_path": "docs/integration/java-identity-runtime/README.md"
+      }
+    },
+    {
+      "scenario_id": "P05-T015",
+      "owner": "OG05",
+      "original_procedure": {
+        "id": "P05-T015",
+        "phase_id": "P05",
+        "title": "Private tile path cannot bypass API resource grants",
+        "category": "security",
+        "requirement_ids": [
+          "R14",
+          "R15"
+        ],
+        "requested_feature_ids": [
+          "U30",
+          "U31"
+        ],
+        "work_package_ids": [
+          "P05-W03"
+        ],
+        "preconditions": [
+          "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+          "Use a private area intersecting a known tile; B has no grant.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Request tile through API, direct Martin catalogue guesses and forged role query."
+        ],
+        "expected": [
+          "Decoded B/public output contains no private ID/properties; Martin cannot expose private source inventory."
+        ],
+        "evidence": [
+          "evidence/P05/scenarios/P05-T015/manifest.json",
+          "evidence/P05/scenarios/P05-T015/tile-authz-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "e3c24f163e160e526d8f7774d98576a91252e136958d544e1923b815da58bff0",
+      "dependencies": {
+        "P05-W03": [
+          "P05-W02"
+        ]
+      },
+      "implementation_scope": [
+        "Use the owning existing Maps and Java runtime paths and complete the remaining original criteria in the PR #12 review."
+      ],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records."
+          ]
+        },
+        "preconditions:1": {
+          "remaining_checks": [
+            "Use a private area intersecting a known tile; B has no grant."
+          ]
+        },
+        "preconditions:2": {
+          "remaining_checks": [
+            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          ]
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Request tile through API, direct Martin catalogue guesses and forged role query."
+          ]
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "Decoded B/public output contains no private ID/properties; Martin cannot expose private source inventory."
+          ]
+        }
+      },
+      "remaining_work": [
+        "Owner-supplied publisher and machine-client capabilities for the mandatory OG05 fixture remain unavailable.",
+        "Exercise tile request through API, direct Martin catalogue guesses and forged role query. Verify decoded B and public output contains no private ID or properties and private source inventory is inaccessible."
+      ],
+      "supporting_reports": [],
+      "blocker": {
+        "reason": "Owner-supplied publisher and machine-client capabilities for the mandatory OG05 fixture remain unavailable.",
+        "affected_criteria": [
+          "preconditions:0"
+        ],
+        "evidence_path": "docs/integration/java-identity-runtime/README.md"
+      }
+    },
+    {
+      "scenario_id": "P05-T021",
+      "owner": "OG05",
+      "original_procedure": {
+        "id": "P05-T021",
+        "phase_id": "P05",
+        "title": "Grant revocation takes effect on next server read",
+        "category": "security",
+        "requirement_ids": [
+          "R14",
+          "R15"
+        ],
+        "requested_feature_ids": [
+          "U30",
+          "U31"
+        ],
+        "work_package_ids": [
+          "P05-W05"
+        ],
+        "preconditions": [
+          "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+          "Allow B a private resource, prime API/tile/search/history caches and then revoke.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Repeat each read path with the existing B session."
+        ],
+        "expected": [
+          "New server reads deny the resource immediately under the contract; no cached authorised response survives server-side revocation."
+        ],
+        "evidence": [
+          "evidence/P05/scenarios/P05-T021/manifest.json",
+          "evidence/P05/scenarios/P05-T021/grant-revocation-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "2932526c19902f4f46888e296c2de4cfc2bee567124d08d9f5ad25ed1a70b7bf",
+      "dependencies": {
+        "P05-W05": [
+          "P05-W03",
+          "P05-W04"
+        ]
+      },
+      "implementation_scope": [
+        "Use the owning existing Maps and Java runtime paths and complete the remaining original criteria in the PR #12 review."
+      ],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records."
+          ]
+        },
+        "preconditions:1": {
+          "remaining_checks": [
+            "Allow B a private resource, prime API/tile/search/history caches and then revoke."
+          ]
+        },
+        "preconditions:2": {
+          "remaining_checks": [
+            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          ]
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Repeat each read path with the existing B session."
+          ]
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "New server reads deny the resource immediately under the contract; no cached authorised response survives server-side revocation."
+          ]
+        }
+      },
+      "remaining_work": [
+        "Owner-supplied publisher and machine-client capabilities for the mandatory OG05 fixture remain unavailable.",
+        "Allow B a private resource, prime API, tile, search, and history caches and then revoke. Verify new server reads deny the resource immediately with no cached response or 304 surviving revocation."
+      ],
+      "supporting_reports": [],
+      "blocker": {
+        "reason": "Owner-supplied publisher and machine-client capabilities for the mandatory OG05 fixture remain unavailable.",
+        "affected_criteria": [
+          "preconditions:0"
+        ],
+        "evidence_path": "docs/integration/java-identity-runtime/README.md"
+      }
+    },
+    {
+      "scenario_id": "P07-T034",
+      "owner": "OG12",
+      "original_procedure": {
+        "id": "P07-T034",
+        "phase_id": "P07",
+        "title": "Ad-hoc analysis rejects unauthorised private candidate discovery",
+        "category": "security",
+        "requirement_ids": [
+          "R08",
+          "R14"
+        ],
+        "requested_feature_ids": [
+          "U30",
+          "U52"
+        ],
+        "work_package_ids": [
+          "P07-W06"
+        ],
+        "preconditions": [
+          "Use canonical unsimplified synthetic postal polygons with independently recorded relation/length oracles, directory-only codes and a pinned postal/adjacency release pair.",
+          "Use anonymous actor and editor B naming A-private geometry/candidate IDs.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Attempt explicit/source-candidate relation analysis and ID enumeration."
+        ],
+        "expected": [
+          "Anonymous admission is rejected where authentication is required; B cannot read/infer A\u2019s private shape or relation."
+        ],
+        "evidence": [
+          "evidence/P07/scenarios/P07-T034/manifest.json",
+          "evidence/P07/scenarios/P07-T034/adhoc-authz-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "15ad9f959ee2958a586e3dcc84bca4a58f1198b70461eac8cfe67deba40a3bde",
+      "dependencies": {
+        "P07-W06": [
+          "P07-W01",
+          "P07-W02",
+          "P05-W05"
+        ]
+      },
+      "implementation_scope": [
+        "Use the owning existing Maps and Java runtime paths and complete the remaining original criteria in the PR #12 review."
+      ],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "existing_coverage": [
+            "evidence/P07/scenarios/P07-T034/adhoc-authz-report.json",
+            "evidence/P07/scenarios/P07-T034/manifest.json"
+          ]
+        },
+        "preconditions:1": {
+          "existing_coverage": [
+            "evidence/P07/scenarios/P07-T034/adhoc-authz-report.json",
+            "evidence/P07/scenarios/P07-T034/manifest.json"
+          ]
+        },
+        "preconditions:2": {
+          "existing_coverage": [
+            "evidence/P07/scenarios/P07-T034/adhoc-authz-report.json",
+            "evidence/P07/scenarios/P07-T034/manifest.json"
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": [
+            "evidence/P07/scenarios/P07-T034/adhoc-authz-report.json",
+            "evidence/P07/scenarios/P07-T034/manifest.json"
+          ]
+        },
+        "expected:0": {
+          "existing_coverage": [
+            "evidence/P07/scenarios/P07-T034/adhoc-authz-report.json",
+            "evidence/P07/scenarios/P07-T034/manifest.json"
+          ]
+        }
+      },
+      "remaining_work": [
+        "Verified all original preconditions, procedure and pass assertions. See the canonical receipt and full observations."
+      ],
+      "supporting_reports": [
+        {
+          "path": "evidence/P07/scenarios/P07-T034/adhoc-authz-report.json",
+          "sha256": "14e15b8be3993c11985e4f9a0cb414bf4a132fc684db81d80df7a2e90c51a74a"
+        }
+      ]
+    },
+    {
+      "scenario_id": "P08-T026",
+      "owner": "OG13",
+      "original_procedure": {
+        "id": "P08-T026",
+        "phase_id": "P08",
+        "title": "Archive removes current discovery without deleting history",
+        "category": "happy_path",
+        "requirement_ids": [
+          "R11",
+          "R14",
+          "R15"
+        ],
+        "requested_feature_ids": [
+          "U26",
+          "U30"
+        ],
+        "work_package_ids": [
+          "P08-W04"
+        ],
+        "preconditions": [
+          "Use approved editors A/B, a separate publisher, canonical coverage with a hole/island, and versioned area fixtures with independently recorded geometry/metric oracles.",
+          "Use active area with granted reader and recorded history.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Archive under current If-Match and query lists/tiles/point/history."
+        ],
+        "expected": [
+          "Archived content follows lifecycle visibility policy; current discovery no longer exposes active area and authorised retained history remains consistent."
+        ],
+        "evidence": [
+          "evidence/P08/scenarios/P08-T026/manifest.json",
+          "evidence/P08/scenarios/P08-T026/area-archive-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "c10fc1ceab0a5b24090d639750c98fe2617b4ffd96c6b8db0c11bd06300c2049",
+      "dependencies": {
+        "P08-W04": [
+          "P08-W02"
+        ]
+      },
+      "implementation_scope": [
+        "Use the owning existing Maps and Java runtime paths and complete the remaining original criteria in the PR #12 review."
+      ],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Use approved editors A/B, a separate publisher, canonical coverage with a hole/island, and versioned area fixtures with independently recorded geometry/metric oracles."
+          ]
+        },
+        "preconditions:1": {
+          "remaining_checks": [
+            "Use active area with granted reader and recorded history."
+          ]
+        },
+        "preconditions:2": {
+          "remaining_checks": [
+            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          ]
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Archive under current If-Match and query lists/tiles/point/history."
+          ]
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "Archived content follows lifecycle visibility policy; current discovery no longer exposes active area and authorised retained history remains consistent."
+          ]
+        }
+      },
+      "remaining_work": [
+        "The mandatory separate OG13 publisher cannot be exercised through the currently supplied ordinary Java OTP contract.",
+        "Use the canonical OG13 fixture and an active granted reader. Verify archive visibility through lists, tiles, point and authorized product history, with frozen revision and geometry expectations corroborated by native DB observations."
+      ],
+      "supporting_reports": [],
+      "blocker": {
+        "reason": "The mandatory separate OG13 publisher cannot be exercised through the currently supplied ordinary Java OTP contract.",
+        "affected_criteria": [
+          "preconditions:0"
+        ],
+        "evidence_path": "docs/integration/java-identity-runtime/README.md"
+      }
+    },
+    {
+      "scenario_id": "P08-T032",
+      "owner": "OG13",
+      "original_procedure": {
+        "id": "P08-T032",
+        "phase_id": "P08",
+        "title": "Edit read-your-write refreshes only permitted live overlays",
+        "category": "happy_path",
+        "requirement_ids": [
+          "R14",
+          "R15"
+        ],
+        "requested_feature_ids": [
+          "U07",
+          "U31"
+        ],
+        "work_package_ids": [
+          "P08-W05"
+        ],
+        "preconditions": [
+          "Use approved editors A/B, a separate publisher, canonical coverage with a hole/island, and versioned area fixtures with independently recorded geometry/metric oracles.",
+          "Use A-private area and B-ungranted viewport with basemap checksum recorded.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Edit/save A area then inspect immediate detail/overlay for A/B."
+        ],
+        "expected": [
+          "A sees committed revision without waiting TTL; B remains denied and basemap archive is unchanged."
+        ],
+        "evidence": [
+          "evidence/P08/scenarios/P08-T032/manifest.json",
+          "evidence/P08/scenarios/P08-T032/area-read-your-write.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "4f9869c08292545cbf623cb8f4be7cd7f83503e9c885bf67d8068a73414c7c39",
+      "dependencies": {
+        "P08-W05": [
+          "P08-W03",
+          "P08-W04",
+          "P06-W05"
+        ]
+      },
+      "implementation_scope": [
+        "Use the owning existing Maps and Java runtime paths and complete the remaining original criteria in the PR #12 review."
+      ],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Use approved editors A/B, a separate publisher, canonical coverage with a hole/island, and versioned area fixtures with independently recorded geometry/metric oracles."
+          ]
+        },
+        "preconditions:1": {
+          "remaining_checks": [
+            "Use A-private area and B-ungranted viewport with basemap checksum recorded."
+          ]
+        },
+        "preconditions:2": {
+          "remaining_checks": [
+            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          ]
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Edit/save A area then inspect immediate detail/overlay for A/B."
+          ]
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "A sees committed revision without waiting TTL; B remains denied and basemap archive is unchanged."
+          ]
+        }
+      },
+      "remaining_work": [
+        "The mandatory separate OG13 publisher cannot be exercised through the currently supplied ordinary Java OTP contract.",
+        "Use the canonical OG13 fixture. Observe the exact committed revision immediately in the rendered owner detail and overlay, confirm isolation in B\u2019s viewport, and hash the served immutable basemap before and after."
+      ],
+      "supporting_reports": [],
+      "blocker": {
+        "reason": "The mandatory separate OG13 publisher cannot be exercised through the currently supplied ordinary Java OTP contract.",
+        "affected_criteria": [
+          "preconditions:0"
+        ],
+        "evidence_path": "docs/integration/java-identity-runtime/README.md"
+      }
+    },
+    {
+      "scenario_id": "P08-T033",
+      "owner": "OG13",
+      "original_procedure": {
+        "id": "P08-T033",
+        "phase_id": "P08",
+        "title": "Revocation during pending overlay response cannot resurrect area",
+        "category": "concurrency",
+        "requirement_ids": [
+          "R14",
+          "R15"
+        ],
+        "requested_feature_ids": [
+          "U30",
+          "U31"
+        ],
+        "work_package_ids": [
+          "P08-W05"
+        ],
+        "preconditions": [
+          "Use approved editors A/B, a separate publisher, canonical coverage with a hole/island, and versioned area fixtures with independently recorded geometry/metric oracles.",
+          "Delay a formerly authorised overlay response while revoking B\u2019s grant and refreshing authority epoch.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Deliver delayed response after revocation state."
+        ],
+        "expected": [
+          "Client rejects stale epoch/source state and clears private content within adopted bound; next server read denies."
+        ],
+        "evidence": [
+          "evidence/P08/scenarios/P08-T033/manifest.json",
+          "evidence/P08/scenarios/P08-T033/area-revoke-overlay-race.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "5daf67d8278fbcfff1a00fc0ff8d3be6cae04b2e65f8c7897123700044bacd02",
+      "dependencies": {
+        "P08-W05": [
+          "P08-W03",
+          "P08-W04",
+          "P06-W05"
+        ]
+      },
+      "implementation_scope": [
+        "Use the owning existing Maps and Java runtime paths and complete the remaining original criteria in the PR #12 review."
+      ],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Use approved editors A/B, a separate publisher, canonical coverage with a hole/island, and versioned area fixtures with independently recorded geometry/metric oracles."
+          ]
+        },
+        "preconditions:1": {
+          "remaining_checks": [
+            "Delay a formerly authorised overlay response while revoking B\u2019s grant and refreshing authority epoch."
+          ]
+        },
+        "preconditions:2": {
+          "remaining_checks": [
+            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          ]
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Deliver delayed response after revocation state."
+          ]
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "Client rejects stale epoch/source state and clears private content within adopted bound; next server read denies."
+          ]
+        }
+      },
+      "remaining_work": [
+        "The mandatory separate OG13 publisher cannot be exercised through the currently supplied ordinary Java OTP contract.",
+        "Use the canonical OG13 fixture with approved editor B. Deliver a genuinely held overlay response after observing grant revocation and epoch refresh. Measure browser removal, no reappearance and fresh server refusal."
+      ],
+      "supporting_reports": [],
+      "blocker": {
+        "reason": "The mandatory separate OG13 publisher cannot be exercised through the currently supplied ordinary Java OTP contract.",
+        "affected_criteria": [
+          "preconditions:0"
+        ],
+        "evidence_path": "docs/integration/java-identity-runtime/README.md"
+      }
+    }
+  ]
+}

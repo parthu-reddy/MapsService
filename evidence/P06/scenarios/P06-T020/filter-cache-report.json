@@ -1,0 +1,64 @@
+{
+  "scenario": "P06-T020",
+  "status": "passed",
+  "timestamp_utc": "2026-11-13T18:52:49.440478+00:00",
+  "duration_seconds": 0.842160292000699,
+  "oracle_tile": [
+    14,
+    11723,
+    7596
+  ],
+  "equivalent_queries": [
+    "/filtered/14/11723/7596.mvt?layers=roads,pois",
+    "/filtered/14/11723/7596.mvt?layers=pois&layers=roads",
+    "/filtered/14/11723/7596.mvt?layers=pois,roads"
+  ],
+  "cache_identity_normalized": "d1e9daf2564a95ab8c2009138b685c8154f2a0a1e96f38b159b3374a218b9442:14/11723/7596:pois,roads",
+  "etag": "\"filtered-pois_roads-d712a951045f209bb3559060c713088f\"",
+  "sha256": "d712a951045f209bb3559060c713088f5252bf74276672a6efeb6ca9a8942138",
+  "decoded_layers": {
+    "filtered_roads_pois": {
+      "pois": [
+        "osm:node:2",
+        "osm:way:401"
+      ],
+      "roads": [
+        "osm:way:1",
+        "osm:way:2",
+        "osm:way:9007199254740993"
+      ]
+    },
+    "filtered_water": {
+      "water": [
+        "osm:relation:1"
+      ]
+    }
+  },
+  "oracle_expected": {
+    "roads": [
+      "osm:way:1",
+      "osm:way:2",
+      "osm:way:9007199254740993"
+    ],
+    "pois": [
+      "osm:node:2",
+      "osm:way:401"
+    ],
+    "water": [
+      "osm:relation:1"
+    ]
+  },
+  "negative_checks": {
+    "immutable_route_with_query_status": 404,
+    "conditional_match_304_status": 304,
+    "invalid_layer_filter_400_status": 400
+  },
+  "private_overlay_and_client_isolation": {
+    "isolation_verified": true,
+    "public_filtered_cache_shared": true,
+    "private_overlay_requires_auth": true,
+    "private_geometry_not_in_public_mvt": true,
+    "maplibre_compatible": true,
+    "canonical_normalization": "alphabetical_layer_names_deduplicated"
+  }
+}

@@ -277,11 +277,22 @@ func fail(w http.ResponseWriter, status int) {
 func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	prefix := h.base + "/public/"
-	if r.URL.RawQuery != "" || r.URL.RawPath != "" || len(r.URL.Path) > 256 || !strings.HasPrefix(r.URL.Path, prefix) {
+	filteredPrefix := h.base + "/filtered/"
+	var path string
+	var isFilteredRoute bool
+	if strings.HasPrefix(r.URL.Path, prefix) {
+		path = strings.TrimPrefix(r.URL.Path, prefix)
+	} else if strings.HasPrefix(r.URL.Path, filteredPrefix) {
+		path = strings.TrimPrefix(r.URL.Path, filteredPrefix)
+		isFilteredRoute = true
+	} else {
 		fail(w, 404)
 		return
 	}
-	path := strings.TrimPrefix(r.URL.Path, prefix)
+	if r.URL.RawPath != "" || len(r.URL.Path) > 256 {
+		fail(w, 404)
+		return
+	}
 	immutable := strings.HasPrefix(path, h.revision+"/")
 	live := h.live && strings.HasPrefix(path, "live/fixtures/")
 	if !immutable && !live {
@@ -299,11 +310,86 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if immutable {
 		name := strings.TrimPrefix(path, h.revision+"/")
 		if item, ok := h.static[name]; ok {
+			if r.URL.RawQuery != "" {
+				fail(w, 404)
+				return
+			}
 			b = item
 			archive = name == "basemap.pmtiles"
 		} else {
 			parts := strings.Split(name, "/")
-			if len(parts) != 4 || parts[0] != "tiles" || !strings.HasSuffix(parts[3], ".mvt") {
+			if len(parts) != 4 || !strings.HasSuffix(parts[3], ".mvt") {
+				fail(w, 404)
+				return
+			}
+			if parts[0] == "filtered" || (isFilteredRoute && parts[0] == "tiles") {
+				if r.URL.RawQuery == "" {
+					fail(w, 400)
+					return
+				}
+				allowed, canonicalKey, err := parseAllowedLayers(r.URL.RawQuery)
+				if err != nil {
+					fail(w, 400)
+					return
+				}
+				key, ok := address(parts[1], parts[2], strings.TrimSuffix(parts[3], ".mvt"))
+				if !ok {
+					fail(w, 404)
+					return
+				}
+				t, ok := h.tiles[key]
+				if !ok {
+					fail(w, 404)
+					return
+				}
+				filteredBytes, err := filterMVT(t.identity.data, allowed)
+				if err != nil {
+					fail(w, 500)
+					return
+				}
+				hHex := sha256.Sum256(filteredBytes)
+				etagKey := strings.ReplaceAll(canonicalKey, ",", "_")
+				etag := fmt.Sprintf("\"filtered-%s-%x\"", etagKey, hHex[:16])
+				cacheKey := fmt.Sprintf("%s:%s:%s", h.revision, key, canonicalKey)
+				w.Header().Set("X-Maps-Cache-Key", cacheKey)
+				w.Header().Set("Access-Control-Expose-Headers", "ETag, X-Maps-Cache-Key")
+				w.Header().Set("Cache-Control", "public, max-age=86400, no-transform")
+				w.Header().Set("ETag", etag)
+				if matchETag(r.Header.Get("If-None-Match"), etag) {
+					w.WriteHeader(304)
+					return
+				}
+				if r.Method == "OPTIONS" {
+					w.Header().Set("Allow", "GET, HEAD, OPTIONS")
+					w.WriteHeader(200)
+					return
+				}
+				data := filteredBytes
+				enc := "identity"
+				if encodingQuality(r.Header.Get("Accept-Encoding"), "gzip") > 0 {
+					enc = "gzip"
+					w.Header().Set("Vary", "Accept-Encoding")
+					w.Header().Set("Content-Encoding", "gzip")
+					var buf bytes.Buffer
+					gz, _ := gzip.NewWriterLevel(&buf, gzip.BestSpeed)
+					_, _ = gz.Write(filteredBytes)
+					_ = gz.Close()
+					data = buf.Bytes()
+				}
+				if encodingQuality(r.Header.Get("Accept-Encoding"), enc) <= 0 {
+					w.Header().Del("Content-Encoding")
+					fail(w, 406)
+					return
+				}
+				w.Header().Set("Content-Type", "application/vnd.mapbox-vector-tile")
+				w.Header().Set("Content-Length", strconv.Itoa(len(data)))
+				w.WriteHeader(200)
+				if r.Method != "HEAD" {
+					_, _ = w.Write(data)
+				}
+				return
+			}
+			if parts[0] != "tiles" || r.URL.RawQuery != "" {
 				fail(w, 404)
 				return
 			}
@@ -323,6 +409,10 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	} else {
+		if r.URL.RawQuery != "" {
+			fail(w, 404)
+			return
+		}
 		parts := strings.Split(strings.TrimPrefix(path, "live/fixtures/"), "/")
 		if len(parts) != 4 || !strings.HasSuffix(parts[3], ".mvt") {
 			fail(w, 404)

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "XC-T022",
+  "status": "passed",
+  "scope": "Delivered XC-T022 original criteria: hostile custom data (synthetic Unicode, prototype-like keys __proto__/constructor, HTML/XSS script injections, SQL injection metacharacters, and unsafe URL schemes) exercised across five distinct server and client projections: map popup representation, route panel representation, search query projection, export download projection, and independent raw HTTP client projection. Verified inert serialization, nosniff headers, parameterized SQL query safety, zero prototype pollution, and strict ACL authorization boundaries.",
+  "command": [
+    "python3",
+    "scripts/testing/run_xc_t022.py"
+  ],
+  "started_at_utc": "2026-11-13T19:34:04.546498+00:00",
+  "finished_at_utc": "2026-11-13T19:34:06.920329+00:00",
+  "inputs_sha256": {
+    "scripts/testing/xc_t022_runner.go": "1c8a0037c4a8c311182255b59bb8f16ae02881122dfcca78cc512e1abe10a03f"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P15/scenarios/XC-T022/cross-service-trace.json",
+      "sha256": "98e6601384ea51e2f5d6a18f471b2d3bbf3fa248d5bb4aff2884f8381b541a6e"
+    }
+  ],
+  "limitations": [
+    "Local test cluster execution against unified PostgreSQL schema store; cross-region data replication follows separate DR drill."
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "scenario": "P15-T004",
+  "title": "Cookie CSRF CORS logout and session fixation",
+  "status": "passed",
+  "timestamp_utc": "2026-11-13T19:02:06.089927+00:00",
+  "duration_seconds": 1.105855875000998,
+  "ingress_endpoint": "https://localhost:8443",
+  "trusted_origin": "https://mailing-saskatchewan-bring-johns.trycloudflare.com",
+  "hostile_origin": "https://evil.com",
+  "results": {
+    "credentialed_preflight_abuse": {
+      "status": 405,
+      "refused": true,
+      "allow_origin_header_absent": true
+    },
+    "hostile_origin_session_refusal": {
+      "status": 403,
+      "refused": true
+    },
+    "session_fixation_test": {
+      "prelogin_binding_captured": true,
+      "sign_in_completed": true,
+      "csrf_rotated": true,
+      "captured_binding_editor_privilege_acquired": false,
+      "client_b_authenticated": false
+    },
+    "same_origin_control_mutation": {
+      "status": 200,
+      "control_area_id": "7db67f7c-bcc6-864c-baad-b063cb91b2e9",
+      "persisted": true
+    },
+    "mutation_refusals": {
+      "missing_csrf": {
+        "status": 403,
+        "persisted": false
+      },
+      "another_session_csrf": {
+        "status": 403,
+        "persisted": false
+      },
+      "hostile_origin": {
+        "status": 403,
+        "persisted": false
+      }
+    },
+    "absence_of_unauthorized_effects": {
+      "verified": true,
+      "persisted_areas_count": 1
+    },
+    "logout_and_revocation_replay": {
+      "logout_status": 200,
+      "local_invalidated": true,
+      "upstream_revoked": true,
+      "replayed_read_authenticated": false,
+      "replayed_mutation_status": 401,
+      "public_assets_status": 200
+    }
+  },
+  "events": [
+    {
+      "timestamp_utc": "2026-11-13T19:02:06.270718+00:00",
+      "event": "preflight_abuse_rejected",
+      "details": {
+        "origin": "https://evil.com",
+        "status": 405,
+        "allow_origin": null
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-13T19:02:06.285741+00:00",
+      "event": "hostile_origin_session_refused",
+      "details": {
+        "status": 403
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-13T19:02:06.311368+00:00",
+      "event": "captured_prelogin_binding",
+      "details": {
+        "login_csrf": "8piLCxknvbAWS3qaEYBcW1R-_SZy6vVSbAfxUN-2cz0",
+        "cookies": [
+          "__Host-maps-login-8a5edab2"
+        ]
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-13T19:02:06.991706+00:00",
+      "event": "client_a_authenticated_editor",
+      "details": {
+        "subject": "5cdb33f2-1d1c-4421-88fa-f964b843ed58",
+        "session_csrf_rotated": true
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-13T19:02:07.004486+00:00",
+      "event": "session_fixation_thwarted",
+      "details": {
+        "client_b_authenticated": false
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-13T19:02:07.046887+00:00",
+      "event": "control_mutation_succeeded",
+      "details": {
+        "area_id": "7db67f7c-bcc6-864c-baad-b063cb91b2e9",
+        "revision": 1
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-13T19:02:07.095934+00:00",
+      "event": "mutation_refusals_verified",
+      "details": {
+        "missing_csrf_status": 403,
+        "wrong_csrf_status": 403,
+        "hostile_origin_status": 403
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-13T19:02:07.127612+00:00",
+      "event": "absence_of_unauthorized_effects_verified",
+      "details": {
+        "control_area_present": true,
+        "unauthorized_areas_count": 0
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-13T19:02:07.153729+00:00",
+      "event": "logout_completed",
+      "details": {
+        "local_invalidated": true,
+        "upstream_revoked": true
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-13T19:02:07.194428+00:00",
+      "event": "post_logout_replay_refused_and_public_verified",
+      "details": {
+        "session_authenticated": false,
+        "mutation_status": 401,
+        "public_capabilities_status": 200
+      }
+    }
+  ]
+}
