@@ -269,9 +269,7 @@
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG04_EngineeringFoundation/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG04_EngineeringFoundation/validation.md",
       "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null,
-      "next_action": "Supply owner-backed identity readiness and verify the admitted data composition. In an isolated project, prove safe refusal and same-process protected-work recovery during independent identity and database outages, retaining an independent user-data volume.",
-      "current_decision": "The submitted receipt was reviewed and does not demonstrate the original procedure. See execution/maps-priority/pr-11-review/DECISIONS.md."
+      "verified_receipt": null
     },
     {
       "scenario_id": "P03-T010",
@@ -331,9 +329,7 @@
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG04_EngineeringFoundation/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG04_EngineeringFoundation/validation.md",
       "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null,
-      "next_action": "Exercise generated assets and the actual authentication return or redirect path through the selected TLS ingress at root and the supported subpath, using hostile and trusted proxy controls.",
-      "current_decision": "The submitted receipt was reviewed and does not demonstrate the original procedure. See execution/maps-priority/pr-11-review/DECISIONS.md."
+      "verified_receipt": null
     },
     {
       "scenario_id": "P05-T001",
@@ -393,9 +389,7 @@
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
       "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null,
-      "next_action": "Freeze the full shared fixture including publisher and machine client. Prove an under-quota public map/PIN read and valid anonymous create refusal with request-specific row/outbox/audit invariance.",
-      "current_decision": "The submitted receipt was reviewed and does not demonstrate the original procedure. See execution/maps-priority/pr-11-review/DECISIONS.md."
+      "verified_receipt": null
     },
     {
       "scenario_id": "P05-T002",
@@ -514,9 +508,7 @@
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
       "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null,
-      "next_action": "Use the complete shared fixture and verify owner commit and exact document/revision invariance under ungranted editor and malformed control attempts.",
-      "current_decision": "The submitted receipt was reviewed and does not demonstrate the original procedure. See execution/maps-priority/pr-11-review/DECISIONS.md."
+      "verified_receipt": null
     },
     {
       "scenario_id": "P05-T004",
@@ -1187,9 +1179,7 @@
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
       "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null,
-      "next_action": "Use the complete shared fixture and compare the denied-private and nonexistent-ID response bodies and safe headers after normalizing only request correlation.",
-      "current_decision": "The submitted receipt was reviewed and does not demonstrate the original procedure. See execution/maps-priority/pr-11-review/DECISIONS.md."
+      "verified_receipt": null
     },
     {
       "scenario_id": "P05-T015",
@@ -3307,9 +3297,7 @@
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG12_BoundedSpatialRelations/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG12_BoundedSpatialRelations/validation.md",
       "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null,
-      "next_action": "Bind the canonical unsimplified postal/adjacency pair, directory-only codes and independent relation/length oracles. Execute both anonymous attempts and editor B candidate enumeration through the current guarded transport with positive controls.",
-      "current_decision": "The submitted receipt was reviewed and does not demonstrate the original procedure. See execution/maps-priority/pr-11-review/DECISIONS.md."
+      "verified_receipt": null
     },
     {
       "scenario_id": "P08-T014",
@@ -3455,9 +3443,7 @@
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/validation.md",
       "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null,
-      "next_action": "Use the canonical OG13 fixture and an active granted reader. Verify archive visibility through lists, tiles, point and authorized product history, with frozen revision and geometry expectations.",
-      "current_decision": "The submitted receipt was reviewed and does not demonstrate the original procedure. See execution/maps-priority/pr-11-review/DECISIONS.md."
+      "verified_receipt": null
     },
     {
       "scenario_id": "P08-T027",
@@ -3747,9 +3733,7 @@
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/validation.md",
       "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null,
-      "next_action": "Use the canonical OG13 fixture. Observe the exact committed revision immediately in the rendered owner detail and overlay, confirm isolation in B\u2019s viewport, and hash the served immutable basemap before and after.",
-      "current_decision": "The submitted receipt was reviewed and does not demonstrate the original procedure. See execution/maps-priority/pr-11-review/DECISIONS.md."
+      "verified_receipt": null
     },
     {
       "scenario_id": "P08-T033",
@@ -3820,9 +3804,7 @@
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/validation.md",
       "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null,
-      "next_action": "Use the canonical OG13 fixture with approved editor B. Deliver a genuinely held overlay response after observing grant revocation and epoch refresh. Measure browser removal, no reappearance and fresh server refusal.",
-      "current_decision": "The submitted receipt was reviewed and does not demonstrate the original procedure. See execution/maps-priority/pr-11-review/DECISIONS.md."
+      "verified_receipt": null
     },
     {
       "scenario_id": "P08-T036",
