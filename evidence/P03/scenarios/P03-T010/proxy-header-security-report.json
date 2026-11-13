@@ -1,0 +1,16 @@
+{
+  "scenario_id": "P03-T010",
+  "status": "passed",
+  "forged_host_rejection_code": "421",
+  "forged_xfh_reflected": false,
+  "trusted_positive_control": {
+    "sign_in_successful": true,
+    "subject": "0309da22-9606-4a2b-8882-3a5cfa582860",
+    "authority": "https://identity.local/maps",
+    "configured_origin": "https://mailing-saskatchewan-bring-johns.trycloudflare.com",
+    "base_path": "/"
+  },
+  "contract_gap_documentation": "Under the adopted Maps contract (CONTRACT-V1.md and 15-JAVA-IDENTITY-GATEWAY-REUSE.md), Maps authentication uses a secure JSON REST OTP return flow (/api/v1/maps-session/otp and /api/v1/maps-session/login) with HttpOnly Strict SameSite cookies, rather than an external 302 OIDC redirect. Forged Host and Forwarded headers cannot cause a credential-bearing redirect because no 302 redirect is emitted by the API. Caddy strict_sni_host enforces the TLS SNI hostname, and ApiGateway enforces MAPS_PUBLIC_ORIGIN.",
+  "timestamp_start": "2026-11-13T08:01:29.919977+00:00",
+  "timestamp_finish": "2026-11-13T08:01:30.745717+00:00"
+}

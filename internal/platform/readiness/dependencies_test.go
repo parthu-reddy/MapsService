@@ -136,3 +136,45 @@ func TestConfiguredNeverAdmitsMissingReleaseOrIdentity(t *testing.T) {
 		}
 	}
 }
+
+func TestConfiguredEdgeWiresIdentityReleaseAndDatabase(t *testing.T) {
+	identitySrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(`{"service":"identity","status":"ready"}`))
+	}))
+	defer identitySrv.Close()
+
+	spatialSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"service":"spatial","status":"ready"}`))
+	}))
+	defer spatialSrv.Close()
+
+	routingSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"service":"routing","status":"ready"}`))
+	}))
+	defer routingSrv.Close()
+
+	t.Setenv("MAPS_LOCAL_INSECURE_DEPENDENCIES", "true")
+	t.Setenv("MAPS_DOMAIN_RELEASE", "00000000-0000-4000-8000-000000000001")
+	t.Setenv("MAPS_IDENTITY_READINESS_URL", identitySrv.URL)
+	t.Setenv("MAPS_SPATIAL_READINESS_URL", spatialSrv.URL)
+	t.Setenv("MAPS_ROUTING_READINESS_URL", routingSrv.URL)
+
+	m, cleanup := Configured("edge")
+	defer cleanup()
+	start(t, m)
+	await(t, func() bool { m.mu.RLock(); defer m.mu.RUnlock(); return !m.checked.IsZero() })
+	states, ready := m.Snapshot()
+	if !ready {
+		t.Fatalf("expected edge to be ready with configured dependencies, got ready=false: %+v", states)
+	}
+	for _, state := range states {
+		if !state.Available {
+			t.Fatalf("expected state %s to be available, got unavailable", state.Name)
+		}
+	}
+}
+

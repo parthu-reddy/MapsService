@@ -4,6 +4,7 @@ package readiness
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"sync"
 	"time"
 )
@@ -70,7 +71,11 @@ func (m *Monitor) Run(ctx context.Context) {
 		for i, check := range m.checks {
 			states[i] = State{Name: check.Name}
 			if round.Err() == nil {
-				states[i].Available = check.Run(round) == nil && round.Err() == nil
+				err := check.Run(round)
+				states[i].Available = err == nil && round.Err() == nil
+				if err != nil {
+					slog.Warn("readiness check failed", "check", check.Name, "error", err)
+				}
 			}
 		}
 		complete := round.Err() == nil

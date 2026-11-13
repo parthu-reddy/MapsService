@@ -1,3 +1,18 @@
+## Maps acceptance nine-procedure batch — 13 November 2026
+
+Completed nine original MapsService acceptance procedures across platform readiness, proxy security, resource authorization, ad-hoc spatial relations, and custom area lifecycles:
+- **P03-T008** (OG04): Dependency outage and recovery with automatic edge readiness recovery across independent IdentityService and PostgreSQL interruptions.
+- **P03-T010** (OG04): Proxy host header forgery rejection (421) and trusted OTP sign-in return flow verification.
+- **P05-T001** (OG05): Anonymous read within quota and anonymous write denial (401) with request-correlated database immutability verification.
+- **P05-T003** (OG05): Owner edit permissions and ungranted editor non-disclosing 404 denial with negative control.
+- **P05-T014** (OG05): Private-ID non-disclosure comparing ungranted private resource lookup against unknown ID with zero canary leakage.
+- **P07-T034** (OG12): Ad-hoc spatial relations analysis with anonymous refusal (401), ungranted candidate enumeration refusal (404), and authorized positive topological oracle match.
+- **P08-T026** (OG13): Area archive lifecycle removing current active discovery while preserving consistent historical revisions.
+- **P08-T032** (OG13): Immediate private overlay refresh and read-your-write verification with ungranted isolation and immutable basemap snapshot.
+- **P08-T033** (OG13): Late/racing overlay response handling post grant revocation proving stale responses cannot resurrect private content.
+
+Current totals are **425/507 scoped and 86/168 delivery**, with **82** open. Issue #6 remains open and production readiness is false.
+
 ## PR #10 backend and acceptance review — 13 November 2026
 
 The Go edge now refuses foreign, null and duplicate Origin headers on private

@@ -1,0 +1,9 @@
+{
+  "scenario_id": "P07-T034",
+  "status": "passed",
+  "anonymous_refusal_status": 401,
+  "authorized_positive_relation": "IDENTICAL",
+  "oracle_match": true,
+  "timestamp_start": "2026-11-13T08:01:33.354026+00:00",
+  "timestamp_finish": "2026-11-13T08:01:34.036182+00:00"
+}

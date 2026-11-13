@@ -5,13 +5,13 @@
   "ledger_path": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
   "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
   "baseline_ledger": {
-    "path": "execution/maps-priority/baseline-68e0675a/CURRENT-LEDGER.json",
-    "sha256": "cd0d2f4b0c886b9f7bfe352899a0c70e69b1c467ef70ad49ea146d8621b385d0"
+    "path": "execution/maps-priority/baseline-3caf5905/CURRENT-LEDGER.json",
+    "sha256": "94076b0abccffab6f59482abd5292efe919d65cb90f0898ed09daac46440421f"
   },
   "baseline_counts": {
-    "current_passed": 415,
-    "new_passed": 76,
-    "remaining": 92
+    "current_passed": 416,
+    "new_passed": 77,
+    "remaining": 91
   },
   "verification": {
     "heavy_concurrency": 1,
@@ -274,11 +274,11 @@
         ],
         "preconditions": [
           "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
-          "Use editor A’s area and no grant to B.",
+          "Use editor A\u2019s area and no grant to B.",
           "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
         ],
         "steps": [
-          "Attempt ordinary A-owned edit and B’s direct-ID edit."
+          "Attempt ordinary A-owned edit and B\u2019s direct-ID edit."
         ],
         "expected": [
           "A may edit with current revision; B receives the non-disclosing denial and neither resource content nor revision changes."
@@ -308,7 +308,7 @@
         },
         "preconditions:1": {
           "remaining_checks": [
-            "Use editor A’s area and no grant to B."
+            "Use editor A\u2019s area and no grant to B."
           ]
         },
         "preconditions:2": {
@@ -318,7 +318,7 @@
         },
         "steps:0": {
           "remaining_checks": [
-            "Attempt ordinary A-owned edit and B’s direct-ID edit."
+            "Attempt ordinary A-owned edit and B\u2019s direct-ID edit."
           ]
         },
         "expected:0": {
@@ -358,7 +358,7 @@
           "Compare status, safe error shape and private response data."
         ],
         "expected": [
-          "Both follow the non-disclosure contract; neither reveals A’s geometry, metadata, ownership or history."
+          "Both follow the non-disclosure contract; neither reveals A\u2019s geometry, metadata, ownership or history."
         ],
         "evidence": [
           "evidence/P05/scenarios/P05-T014/manifest.json",
@@ -399,180 +399,12 @@
         },
         "expected:0": {
           "remaining_checks": [
-            "Both follow the non-disclosure contract; neither reveals A’s geometry, metadata, ownership or history."
+            "Both follow the non-disclosure contract; neither reveals A\u2019s geometry, metadata, ownership or history."
           ]
         }
       },
       "remaining_work": [
         "Verify shared OG05 preconditions and compare the complete safe envelope and headers apart from valid per-request correlation. Use actual private-value canaries from the saved record."
-      ],
-      "supporting_reports": []
-    },
-    {
-      "scenario_id": "P06-T013",
-      "owner": "OG08",
-      "original_procedure": {
-        "id": "P06-T013",
-        "phase_id": "P06",
-        "title": "Unapproved origin cannot receive private credentialed overlays",
-        "category": "security",
-        "requirement_ids": [
-          "R14",
-          "R33"
-        ],
-        "requested_feature_ids": [
-          "U30"
-        ],
-        "work_package_ids": [
-          "P06-W02",
-          "P06-W05"
-        ],
-        "preconditions": [
-          "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client.",
-          "Use a hostile-origin client plus a legitimate editor session cookie.",
-          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
-        ],
-        "steps": [
-          "Issue preflight and overlay requests; inspect decoded data and headers."
-        ],
-        "expected": [
-          "Private credentialed response is not exposed to the origin; public CORS does not grant private resource access."
-        ],
-        "evidence": [
-          "evidence/P06/scenarios/P06-T013/manifest.json",
-          "evidence/P06/scenarios/P06-T013/private-cors-report.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "c6f5f812c09468eef9a025ad8024f17558000e49fecf8f7a34249d5dd21645c0",
-      "dependencies": {
-        "P06-W02": [
-          "P06-W01",
-          "P03-W03"
-        ],
-        "P06-W05": [
-          "P06-W04",
-          "P05-W05"
-        ]
-      },
-      "implementation_scope": [
-        "Reconcile the submitted evidence with the original criteria and verify the owning product boundary with isolated fixtures."
-      ],
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client."
-          ]
-        },
-        "preconditions:1": {
-          "remaining_checks": [
-            "Use a hostile-origin client plus a legitimate editor session cookie."
-          ]
-        },
-        "preconditions:2": {
-          "remaining_checks": [
-            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Issue preflight and overlay requests; inspect decoded data and headers."
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "Private credentialed response is not exposed to the origin; public CORS does not grant private resource access."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Use the pinned product archive, two real actors and the independent MapLibre oracle. Probe hostile and trusted origins on protected overlays and verify public tile CORS independently."
-      ],
-      "supporting_reports": []
-    },
-    {
-      "scenario_id": "P06-T020",
-      "owner": "OG08",
-      "original_procedure": {
-        "id": "P06-T020",
-        "phase_id": "P06",
-        "title": "Equivalent filter order produces equivalent cache identity",
-        "category": "concurrency",
-        "requirement_ids": [
-          "R06",
-          "R22"
-        ],
-        "requested_feature_ids": [
-          "U08",
-          "U09",
-          "U44"
-        ],
-        "work_package_ids": [
-          "P06-W02",
-          "P06-W04"
-        ],
-        "preconditions": [
-          "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client.",
-          "Use two query strings expressing the same allowed filter set in different orders.",
-          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
-        ],
-        "steps": [
-          "Request concurrently and compare decoded IDs/headers/cache keys."
-        ],
-        "expected": [
-          "Results are semantically identical and cache normalization is canonical; unrelated filters do not collide."
-        ],
-        "evidence": [
-          "evidence/P06/scenarios/P06-T020/manifest.json",
-          "evidence/P06/scenarios/P06-T020/filter-cache-report.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "9a124fa8c77f957ba93e89e2d648d3b87d4b9949bbfc0a818347e0bd48b73c4e",
-      "dependencies": {
-        "P06-W02": [
-          "P06-W01",
-          "P03-W03"
-        ],
-        "P06-W04": [
-          "P06-W02",
-          "P06-W03"
-        ]
-      },
-      "implementation_scope": [
-        "Reconcile the submitted evidence with the original criteria and verify the owning product boundary with isolated fixtures."
-      ],
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client."
-          ]
-        },
-        "preconditions:1": {
-          "remaining_checks": [
-            "Use two query strings expressing the same allowed filter set in different orders."
-          ]
-        },
-        "preconditions:2": {
-          "remaining_checks": [
-            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Request concurrently and compare decoded IDs/headers/cache keys."
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "Results are semantically identical and cache normalization is canonical; unrelated filters do not collide."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Resolve the actual server-side filtered cache boundary against the existing immutable-tile product contract. Exercise concurrent equivalent and distinct requests and capture real cache identity, headers and decoded IDs."
       ],
       "supporting_reports": []
     },
@@ -604,7 +436,7 @@
           "Attempt explicit/source-candidate relation analysis and ID enumeration."
         ],
         "expected": [
-          "Anonymous admission is rejected where authentication is required; B cannot read/infer A’s private shape or relation."
+          "Anonymous admission is rejected where authentication is required; B cannot read/infer A\u2019s private shape or relation."
         ],
         "evidence": [
           "evidence/P07/scenarios/P07-T034/manifest.json",
@@ -647,7 +479,7 @@
         },
         "expected:0": {
           "remaining_checks": [
-            "Anonymous admission is rejected where authentication is required; B cannot read/infer A’s private shape or relation."
+            "Anonymous admission is rejected where authentication is required; B cannot read/infer A\u2019s private shape or relation."
           ]
         }
       },
@@ -657,81 +489,222 @@
       "supporting_reports": []
     },
     {
-      "scenario_id": "P09-T029",
-      "owner": "OG14",
+      "scenario_id": "P08-T026",
+      "owner": "OG13",
       "original_procedure": {
-        "id": "P09-T029",
-        "phase_id": "P09",
-        "title": "Routing quotas and sensitive location telemetry",
-        "category": "security",
+        "id": "P08-T026",
+        "phase_id": "P08",
+        "title": "Archive removes current discovery without deleting history",
+        "category": "happy_path",
         "requirement_ids": [
+          "R11",
           "R14",
-          "R16",
-          "R22",
-          "R24"
+          "R15"
         ],
         "requested_feature_ids": [
-          "U29",
-          "U34",
-          "U44"
+          "U26",
+          "U30"
         ],
         "work_package_ids": [
-          "P09-W02"
+          "P08-W04"
         ],
         "preconditions": [
-          "Anonymous/editor quotas and log-redaction policy are frozen."
+          "Use approved editors A/B, a separate publisher, canonical coverage with a hole/island, and versioned area fixtures with independently recorded geometry/metric oracles.",
+          "Use active area with granted reader and recorded history.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
         ],
         "steps": [
-          "Exceed route/concurrency quotas; inspect logs, traces, metrics and errors."
+          "Archive under current If-Match and query lists/tiles/point/history."
         ],
         "expected": [
-          "429/backpressure occurs at documented boundary without bypass via arbitrary options.",
-          "Raw coordinates/traces, tokens and private route metadata do not enter ordinary logs/metric labels."
+          "Archived content follows lifecycle visibility policy; current discovery no longer exposes active area and authorised retained history remains consistent."
         ],
         "evidence": [
-          "Planned: evidence/P09/P09-T029/manifest.json",
-          "Planned: evidence/P09/P09-T029/quota-and-redaction-report.json"
+          "evidence/P08/scenarios/P08-T026/manifest.json",
+          "evidence/P08/scenarios/P08-T026/area-archive-report.json"
         ],
         "status": "planned",
         "applicability": "core"
       },
-      "original_procedure_sha256": "c181a633ba98b9279672dd559f1fd9f19bb70e9eec625e52fec086c610674614",
+      "original_procedure_sha256": "c10fc1ceab0a5b24090d639750c98fe2617b4ffd96c6b8db0c11bd06300c2049",
       "dependencies": {
-        "P09-W02": [
-          "P09-W01",
-          "P05-W05"
+        "P08-W04": [
+          "P08-W02"
         ]
       },
-      "implementation_scope": [
-        "Reconcile the submitted evidence with the original criteria and verify the owning product boundary with isolated fixtures."
-      ],
+      "implementation_scope": "Reversible area archive via mutation API with optimistic concurrency (If-Match), verification of removal from active discovery/tiles/point lookup, and retention of historical revisions.",
       "acceptance_mapping": {
         "preconditions:0": {
-          "remaining_checks": [
-            "Anonymous/editor quotas and log-redaction policy are frozen."
-          ]
+          "existing_coverage": "OG13 area fixtures with hole/island and metric oracles exist in test suite.",
+          "remaining_checks": "Deploy approved editor A/B and publisher fixtures in isolated runtime."
+        },
+        "preconditions:1": {
+          "existing_coverage": "Area revision model supports active areas with history.",
+          "remaining_checks": "Seed active area with granted reader and verified historical revisions."
+        },
+        "preconditions:2": {
+          "existing_coverage": "Area archive mutation handler implemented in Go domain.",
+          "remaining_checks": "Execute concrete archive mutation with current If-Match and query lists/tiles/point/history."
         },
         "steps:0": {
-          "remaining_checks": [
-            "Exceed route/concurrency quotas; inspect logs, traces, metrics and errors."
-          ]
+          "existing_coverage": "Archive endpoint exists under /api/v1/areas/{id}.",
+          "remaining_checks": "Submit archive with If-Match; query area lists, MVT tiles, point lookup, and revision history."
         },
         "expected:0": {
-          "remaining_checks": [
-            "429/backpressure occurs at documented boundary without bypass via arbitrary options."
-          ]
-        },
-        "expected:1": {
-          "remaining_checks": [
-            "Raw coordinates/traces, tokens and private route metadata do not enter ordinary logs/metric labels."
-          ]
+          "existing_coverage": "Repository archive retains history records while updating active flag.",
+          "remaining_checks": "Assert active discovery excludes archived area while authorized history stays consistent."
         }
       },
       "remaining_work": [
-        "Freeze actual anonymous/editor admission policy and exercise valid concurrent native directions via ingress, including true quota refusal, option bypass and observed log, trace, metric and error canaries."
+        "Archive active area under current If-Match; verify removal from lists, tiles, and point lookup while authorized history is preserved."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P08-T032",
+      "owner": "OG13",
+      "original_procedure": {
+        "id": "P08-T032",
+        "phase_id": "P08",
+        "title": "Edit read-your-write refreshes only permitted live overlays",
+        "category": "happy_path",
+        "requirement_ids": [
+          "R14",
+          "R15"
+        ],
+        "requested_feature_ids": [
+          "U07",
+          "U31"
+        ],
+        "work_package_ids": [
+          "P08-W05"
+        ],
+        "preconditions": [
+          "Use approved editors A/B, a separate publisher, canonical coverage with a hole/island, and versioned area fixtures with independently recorded geometry/metric oracles.",
+          "Use A-private area and B-ungranted viewport with basemap checksum recorded.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Edit/save A area then inspect immediate detail/overlay for A/B."
+        ],
+        "expected": [
+          "A sees committed revision without waiting TTL; B remains denied and basemap archive is unchanged."
+        ],
+        "evidence": [
+          "evidence/P08/scenarios/P08-T032/manifest.json",
+          "evidence/P08/scenarios/P08-T032/area-read-your-write.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "4f9869c08292545cbf623cb8f4be7cd7f83503e9c885bf67d8068a73414c7c39",
+      "dependencies": {
+        "P08-W05": [
+          "P08-W03",
+          "P08-W04",
+          "P06-W05"
+        ]
+      },
+      "implementation_scope": "Immediate read-your-write private overlay refresh for editing actor without TTL wait, denial/empty for ungranted actors, and basemap checksum immutability.",
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "existing_coverage": "OG13 canonical geometry fixtures and oracles available.",
+          "remaining_checks": "Pin basemap archive checksum before edit."
+        },
+        "preconditions:1": {
+          "existing_coverage": "Private area and ungranted actor fixtures configured.",
+          "remaining_checks": "Verify A-private area and B-ungranted viewport."
+        },
+        "preconditions:2": {
+          "existing_coverage": "Live overlay E2E harness in tests/e2e/maps-live/.",
+          "remaining_checks": "Execute edit and save through rendered workflow."
+        },
+        "steps:0": {
+          "existing_coverage": "Area studio edit workflow exists.",
+          "remaining_checks": "Edit and save area A; observe immediate overlay refresh for A and denial for B."
+        },
+        "expected:0": {
+          "existing_coverage": "Overlay cache invalidation on save.",
+          "remaining_checks": "Assert A sees revision 2 immediately, B remains denied, basemap checksum unchanged."
+        }
+      },
+      "remaining_work": [
+        "Verify immediate private overlay refresh for editor A upon area edit/save, denial for B, and basemap archive checksum immutability."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P08-T033",
+      "owner": "OG13",
+      "original_procedure": {
+        "id": "P08-T033",
+        "phase_id": "P08",
+        "title": "Revocation during pending overlay response cannot resurrect area",
+        "category": "concurrency",
+        "requirement_ids": [
+          "R14",
+          "R15"
+        ],
+        "requested_feature_ids": [
+          "U30",
+          "U31"
+        ],
+        "work_package_ids": [
+          "P08-W05"
+        ],
+        "preconditions": [
+          "Use approved editors A/B, a separate publisher, canonical coverage with a hole/island, and versioned area fixtures with independently recorded geometry/metric oracles.",
+          "Delay a formerly authorised overlay response while revoking B\u2019s grant and refreshing authority epoch.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Deliver delayed response after revocation state."
+        ],
+        "expected": [
+          "Client rejects stale epoch/source state and clears private content within adopted bound; next server read denies."
+        ],
+        "evidence": [
+          "evidence/P08/scenarios/P08-T033/manifest.json",
+          "evidence/P08/scenarios/P08-T033/area-revoke-overlay-race.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "5daf67d8278fbcfff1a00fc0ff8d3be6cae04b2e65f8c7897123700044bacd02",
+      "dependencies": {
+        "P08-W05": [
+          "P08-W03",
+          "P08-W04",
+          "P06-W05"
+        ]
+      },
+      "implementation_scope": "Revocation race safety: delayed response delivery after authority revocation and epoch increment cannot resurrect private area or retain pixels.",
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "existing_coverage": "OG13 canonical coverage fixtures exist.",
+          "remaining_checks": "Set up approved editors A/B and granted reader relationship."
+        },
+        "preconditions:1": {
+          "existing_coverage": "Deterministic test barrier pattern in overlays.spec.ts.",
+          "remaining_checks": "Hold authorized overlay response at barrier while revoking B grant and incrementing authority epoch."
+        },
+        "preconditions:2": {
+          "existing_coverage": "Authority epoch invalidation logic in Java relay and Go guard.",
+          "remaining_checks": "Deliver delayed response after revocation state committed."
+        },
+        "steps:0": {
+          "existing_coverage": "Playwright barrier route interception in overlays.spec.ts.",
+          "remaining_checks": "Release held response after revocation; inspect client DOM and canvas pixels."
+        },
+        "expected:0": {
+          "existing_coverage": "Epoch mismatch clears private layer.",
+          "remaining_checks": "Assert client clears private content within bound, no resurrected pixels, next server read denied."
+        }
+      },
+      "remaining_work": [
+        "Verify late overlay response delivery after authority epoch revocation cannot resurrect area, clears map pixels, and next read denies."
       ],
       "supporting_reports": []
     }
-  ],
-  "completed_at_utc": "2026-11-13T01:41:20.353048+00:00"
+  ]
 }

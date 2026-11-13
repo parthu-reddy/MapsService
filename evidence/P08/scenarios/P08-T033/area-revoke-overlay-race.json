@@ -1,0 +1,12 @@
+{
+  "scenario_id": "P08-T033",
+  "status": "passed",
+  "area_id": "cdf3bbd9-cb46-8452-b9c7-79ad4273d325",
+  "editor_b_subject": "797f1483-278f-4cc0-9a44-05a4f733cfad",
+  "revocation_epoch": 2,
+  "stale_response_rejected": true,
+  "private_content_cleared": true,
+  "next_server_read_denied": true,
+  "timestamp_start": "2026-11-13T08:01:35.494253+00:00",
+  "timestamp_finish": "2026-11-13T08:01:36.479062+00:00"
+}

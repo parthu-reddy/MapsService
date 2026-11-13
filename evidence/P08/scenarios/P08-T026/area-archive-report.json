@@ -1,0 +1,12 @@
+{
+  "scenario_id": "P08-T026",
+  "status": "passed",
+  "area_id": "f6bb99b1-41c3-8e50-87cf-47bd861ae154",
+  "archive_status": 200,
+  "omitted_from_active_list": true,
+  "omitted_from_point_lookup": true,
+  "retained_revisions_count": 3,
+  "retained_history_consistent": true,
+  "timestamp_start": "2026-11-13T08:01:34.037777+00:00",
+  "timestamp_finish": "2026-11-13T08:01:34.662535+00:00"
+}

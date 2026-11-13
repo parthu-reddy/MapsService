@@ -1,0 +1,21 @@
+{
+  "scenario_id": "P05-T003",
+  "status": "passed",
+  "editor_a_subject": "1ff2b0aa-ef14-4f38-a89e-f509b7e5adbb",
+  "editor_b_subject": "2ab914f1-5a48-4266-8eba-61f9e7c88cf0",
+  "area_id": "8f22c09c-e4ff-889f-8eb9-aa0fd2d26cab",
+  "editor_a_creation_rev": 1,
+  "editor_a_update_rev": 2,
+  "editor_b_edit_denial_status": 404,
+  "editor_b_safe_error": {
+    "error": {
+      "code": "NOT_FOUND",
+      "message": "The saved area request could not be completed.",
+      "request_id": "d35c5f753c4b380bd2b3da47a611ef35"
+    }
+  },
+  "persisted_state_identical": true,
+  "negative_control_bad_input_status": 400,
+  "timestamp_start": "2026-11-13T08:01:31.546887+00:00",
+  "timestamp_finish": "2026-11-13T08:01:32.567865+00:00"
+}

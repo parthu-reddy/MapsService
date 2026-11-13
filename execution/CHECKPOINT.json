@@ -2972,5 +2972,21 @@
       "P12-T029"
     ],
     "pr_10_review": "execution/maps-priority/pr-10-review/DECISIONS.md"
+  },
+  "completed_targets": [
+    "P03-T008",
+    "P03-T010",
+    "P05-T001",
+    "P05-T003",
+    "P05-T014",
+    "P07-T034",
+    "P08-T026",
+    "P08-T032",
+    "P08-T033"
+  ],
+  "counts": {
+    "current_passed": 425,
+    "new_passed": 86,
+    "remaining": 82
   }
 }

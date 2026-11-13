@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/tls"
+	"crypto/x509"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -12,6 +13,8 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -167,3 +170,86 @@ func Service(endpoint, kind string, allowInsecure bool) (func(context.Context) e
 		return nil
 	}, nil
 }
+
+// DomainRelease checks that the configured release identifier or release manifest is valid and present.
+func DomainRelease(release, releaseFile string) func(context.Context) error {
+	if release == "" && releaseFile == "" {
+		return Unavailable
+	}
+	return func(ctx context.Context) error {
+		if ctx.Err() != nil {
+			return ErrUnavailable
+		}
+		if releaseFile != "" {
+			info, err := os.Stat(releaseFile)
+			if err != nil || info.IsDir() || info.Size() == 0 || info.Size() > 65536 {
+				return ErrUnavailable
+			}
+		}
+		if release != "" {
+			if len(release) < 8 || len(release) > 128 {
+				return ErrUnavailable
+			}
+		}
+		return nil
+	}
+}
+
+// IdentityService probes the Java IdentityService mTLS endpoint to verify process health and authority.
+func IdentityService(endpoint, caFile, certFile, keyFile, audience string, allowInsecure bool) (func(context.Context) error, error) {
+	u, err := url.Parse(endpoint)
+	if err != nil || u.Hostname() == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || (u.Scheme != "https" && !(allowInsecure && u.Scheme == "http")) {
+		return nil, ErrUnavailable
+	}
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	transport.Proxy = nil
+	transport.MaxConnsPerHost = 1
+	transport.ResponseHeaderTimeout = time.Second
+	if u.Scheme == "https" && caFile != "" && certFile != "" && keyFile != "" {
+		caPEM, err := os.ReadFile(caFile)
+		if err != nil {
+			return nil, ErrUnavailable
+		}
+		pool := x509.NewCertPool()
+		if !pool.AppendCertsFromPEM(caPEM) {
+			return nil, ErrUnavailable
+		}
+		cert, err := tls.LoadX509KeyPair(certFile, keyFile)
+		if err != nil {
+			return nil, ErrUnavailable
+		}
+		transport.TLSClientConfig = &tls.Config{
+			RootCAs:            pool,
+			Certificates:       []tls.Certificate{cert},
+			MinVersion:         tls.VersionTLS12,
+			InsecureSkipVerify: false,
+		}
+	} else if u.Scheme == "https" && allowInsecure {
+		transport.TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
+	}
+	client := &http.Client{Transport: transport, Timeout: time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	if audience == "" {
+		audience = "maps-client"
+	}
+	return func(ctx context.Context) error {
+		body := fmt.Sprintf(`{"version":1,"audience":%q,"nonce":"probe-nonce-0000000000000000000000000000000","credential":"probe-credential-inactive"}`, audience)
+		req, err := http.NewRequestWithContext(ctx, "POST", endpoint+"/internal/maps/v1/validate", strings.NewReader(body))
+		if err != nil {
+			return ErrUnavailable
+		}
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Accept", "application/json")
+		req.Header.Set("X-Request-ID", "00000000000000000000000000000001")
+		resp, err := client.Do(req)
+		if err != nil {
+			return ErrUnavailable
+		}
+		defer resp.Body.Close()
+		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 4096))
+		if resp.StatusCode >= 500 {
+			return ErrUnavailable
+		}
+		return nil
+	}, nil
+}
+

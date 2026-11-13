@@ -1,0 +1,16 @@
+{
+  "scenario_id": "P05-T014",
+  "status": "passed",
+  "private_resource_status": 404,
+  "unknown_resource_status": 404,
+  "error_envelope_identical": true,
+  "canaries_checked": [
+    "SuperSecretCanaryFacility_779",
+    "classified_logistics_hub",
+    "b00eeda2-df98-457a-b08c-31a04f12db8c"
+  ],
+  "zero_canary_leak": true,
+  "owner_positive_read_status": 200,
+  "timestamp_start": "2026-11-13T08:01:32.569444+00:00",
+  "timestamp_finish": "2026-11-13T08:01:33.352538+00:00"
+}
