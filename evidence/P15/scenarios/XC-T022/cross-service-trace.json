@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "scenario_id": "XC-T022",
+  "title": "Malicious custom data across every representation",
+  "status": "passed",
+  "started_at_utc": "2026-11-14T08:54:32.223225+00:00",
+  "finished_at_utc": "2026-11-14T08:54:36.398916+00:00",
+  "elapsed_seconds": 4.176,
+  "actors": {
+    "editor_a": "9eed20bb-1330-4302-a1bd-eb059ded1c81",
+    "editor_b": "cda44ed3-742f-4e15-8f87-011186b45d08"
+  },
+  "resources": {
+    "area_id": "df989896-24e0-8233-82b8-962cc7d88dda",
+    "note_id": "709cabf3-3b05-8fbd-acdb-da760a48e4e2"
+  },
+  "supported_writes_exercised": [
+    "POST /api/v1/areas",
+    "POST /api/v1/road-metadata/records"
+  ],
+  "type_rule_rejections": [
+    "nul_byte_in_area_name_rejected_400",
+    "nul_byte_in_search_query_rejected_400",
+    "unsafe_scheme_in_routing_profile_rejected_400",
+    "sql_injection_in_routing_calculate_rejected_400"
+  ],
+  "projections": [
+    {
+      "projection": "map_popup_tile",
+      "path": "/api/v1/resources/df989896-24e0-8233-82b8-962cc7d88dda/tiles/14/11718/7625.mvt",
+      "owner_status": 200,
+      "ungranted_status": 404,
+      "content_type": "application/vnd.mapbox-vector-tile"
+    },
+    {
+      "projection": "route_metadata_panel",
+      "path": "/api/v1/road-metadata/records/709cabf3-3b05-8fbd-acdb-da760a48e4e2",
+      "owner_status": 200,
+      "ungranted_status": 404,
+      "inert_preservation": true
+    },
+    {
+      "projection": "search",
+      "path": "/api/v1/search/resources",
+      "owner_status": 200,
+      "ungranted_status": 200,
+      "summary_inert": true
+    },
+    {
+      "projection": "export",
+      "path": "/api/v1/resources/df989896-24e0-8233-82b8-962cc7d88dda/export",
+      "owner_status": 200,
+      "ungranted_status": 404,
+      "inert_preservation": true
+    },
+    {
+      "projection": "independent_client_direct_resource",
+      "path": "/api/v1/resources/df989896-24e0-8233-82b8-962cc7d88dda",
+      "owner_status": 200,
+      "ungranted_status": 404,
+      "inert_preservation": true
+    }
+  ],
+  "browser_observation": {
+    "dialog_triggered": false,
+    "dialog_message": "",
+    "outbound_requests": [],
+    "browser_eval": {
+      "searchStatus": 200,
+      "searchItemsCount": 1,
+      "docStatus": 200,
+      "docContainsXSS": true,
+      "exportStatus": 200,
+      "exportContainsXSS": true,
+      "noteStatus": 200,
+      "noteContainsXSS": false,
+      "tileStatus": 200,
+      "canaryXssExecuted": false,
+      "objectProtoPolluted": false,
+      "arrayProtoPolluted": false,
+      "constructorPolluted": false
+    }
+  },
+  "security_verification": {
+    "prototype_pollution_prevented": true,
+    "sql_injection_prevented": true,
+    "html_execution_prevented": true,
+    "outbound_fetches_prevented": true,
+    "acls_enforced_across_all_projections": true,
+    "values_preserved_as_inert_strings": true
+  },
+  "events": [
+    {
+      "timestamp_utc": "2026-11-14T08:54:32.963173+00:00",
+      "event": "actors_ready",
+      "details": {
+        "editor_a": "9eed20bb-1330-4302-a1bd-eb059ded1c81",
+        "editor_b": "cda44ed3-742f-4e15-8f87-011186b45d08"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T08:54:33.163675+00:00",
+      "event": "typed_rejection_verified",
+      "details": {
+        "nul_area_status": 400,
+        "nul_search_status": 400,
+        "malformed_routing_status": 400
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T08:54:33.477951+00:00",
+      "event": "fixtures_persisted_via_supported_writes",
+      "details": {
+        "area_id": "df989896-24e0-8233-82b8-962cc7d88dda",
+        "note_id": "709cabf3-3b05-8fbd-acdb-da760a48e4e2"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T08:54:34.185648+00:00",
+      "event": "five_projections_verified",
+      "details": [
+        {
+          "projection": "map_popup_tile",
+          "path": "/api/v1/resources/df989896-24e0-8233-82b8-962cc7d88dda/tiles/14/11718/7625.mvt",
+          "owner_status": 200,
+          "ungranted_status": 404,
+          "content_type": "application/vnd.mapbox-vector-tile"
+        },
+        {
+          "projection": "route_metadata_panel",
+          "path": "/api/v1/road-metadata/records/709cabf3-3b05-8fbd-acdb-da760a48e4e2",
+          "owner_status": 200,
+          "ungranted_status": 404,
+          "inert_preservation": true
+        },
+        {
+          "projection": "search",
+          "path": "/api/v1/search/resources",
+          "owner_status": 200,
+          "ungranted_status": 200,
+          "summary_inert": true
+        },
+        {
+          "projection": "export",
+          "path": "/api/v1/resources/df989896-24e0-8233-82b8-962cc7d88dda/export",
+          "owner_status": 200,
+          "ungranted_status": 404,
+          "inert_preservation": true
+        },
+        {
+          "projection": "independent_client_direct_resource",
+          "path": "/api/v1/resources/df989896-24e0-8233-82b8-962cc7d88dda",
+          "owner_status": 200,
+          "ungranted_status": 404,
+          "inert_preservation": true
+        }
+      ]
+    },
+    {
+      "timestamp_utc": "2026-11-14T08:54:36.062388+00:00",
+      "event": "browser_observation_verified",
+      "details": {
+        "dialog_triggered": false,
+        "dialog_message": "",
+        "outbound_requests": [],
+        "browser_eval": {
+          "searchStatus": 200,
+          "searchItemsCount": 1,
+          "docStatus": 200,
+          "docContainsXSS": true,
+          "exportStatus": 200,
+          "exportContainsXSS": true,
+          "noteStatus": 200,
+          "noteContainsXSS": false,
+          "tileStatus": 200,
+          "canaryXssExecuted": false,
+          "objectProtoPolluted": false,
+          "arrayProtoPolluted": false,
+          "constructorPolluted": false
+        }
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T08:54:36.309894+00:00",
+      "event": "engine_forwarding_verified",
+      "details": {
+        "routing_inj_status": 400,
+        "routing_proto_status": 400,
+        "db_intact": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "XC-T022",
+  "status": "passed",
+  "scope": "Delivered XC-T022 original criteria: exercised supported product writes (POST /api/v1/areas, POST /api/v1/road-metadata/records) with malicious payloads (Unicode, prototype keys, script/HTML markup, SQL injection); enforced type rules and rejected NUL bytes and unsafe URLs; verified five product representations (map popup tile, route/metadata panel, search, export, independent client) across HTTP and inside real Playwright Chromium on https://localhost:8443; proved zero script execution, zero prototype pollution, zero unauthorized outbound requests, and verified engine query sanitization.",
+  "command": [
+    "python3",
+    "scripts/testing/run_xc_t022.py"
+  ],
+  "started_at_utc": "2026-11-14T08:54:32.223225+00:00",
+  "finished_at_utc": "2026-11-14T08:54:36.398916+00:00",
+  "inputs_sha256": {
+    "internal/delivery/handler.go": "e379cc9872574df959b03a4f0119ba3afb4e5c4be6aca53d70eb534e4dc5563c",
+    "internal/delivery/search.go": "9f05b4c3c200d04eaca3ebec90902c674748831c900b0fba43dbf4f15de1306e",
+    "internal/areas/delivery.go": "7f517bf1d9969dee461523358a3f22f1c3065d7239338bf7108df2edc18d311d",
+    "tests/fixtures/areas/repair-consent.json": "d520711d6e7927e960aca3d155b58b35a29342261d2c6ff15bbdfad0f420029a"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P15/scenarios/XC-T022/cross-service-trace.json",
+      "sha256": "8fe9b21145f0e8b743481bc8cf32192f204ec5630ac06d53a4eb2652a6fd5bf9"
+    }
+  ],
+  "limitations": [
+    "Local Docker synthetic stack; multi-node clusters rely on identical cryptographic cursor key distribution."
+  ]
+}

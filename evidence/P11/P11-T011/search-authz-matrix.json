@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "scenario_id": "P11-T011",
+  "title": "Private content search applies actor resource grants",
+  "status": "passed",
+  "started_at_utc": "2026-11-14T08:42:12.589172+00:00",
+  "finished_at_utc": "2026-11-14T08:42:24.380916+00:00",
+  "elapsed_seconds": 11.792,
+  "actors": {
+    "editor_a": "3b9b4388-8c04-4344-802c-d6a8f38e3977",
+    "viewer": "9a6390ae-8ce8-4c86-a294-379078c437f0",
+    "editor_b": "eabfbe7c-258c-40da-8460-0c1dd987a03f",
+    "anonymous": null
+  },
+  "resources": {
+    "area": {
+      "id": "c9cc6386-7c53-88ee-831d-1d97a2c7175a",
+      "name": "CanaryArea-be71cf8c",
+      "secret": "secret_area_canary_be71cf8c"
+    },
+    "road_note": {
+      "id": "d9c9677d-1831-8c65-a7c6-140b15dd9f79",
+      "title": "CanaryRoadNote-be71cf8c",
+      "secret": "secret_note_canary_be71cf8c"
+    }
+  },
+  "search_matrix": [
+    {
+      "query_type": "name_canary",
+      "query": "CanaryArea-be71cf8c",
+      "expected_id": "c9cc6386-7c53-88ee-831d-1d97a2c7175a",
+      "editor_a_found": true,
+      "viewer_found": true,
+      "editor_b_found": false,
+      "anonymous_status": 401
+    },
+    {
+      "query_type": "name_canary",
+      "query": "CanaryRoadNote-be71cf8c",
+      "expected_id": "d9c9677d-1831-8c65-a7c6-140b15dd9f79",
+      "editor_a_found": true,
+      "viewer_found": true,
+      "editor_b_found": false,
+      "anonymous_status": 401
+    },
+    {
+      "query_type": "custom_field_canary",
+      "query": "secret_area_canary_be71cf8c",
+      "expected_id": "c9cc6386-7c53-88ee-831d-1d97a2c7175a",
+      "editor_a_found": true,
+      "attribute_not_leaked_in_summary": true,
+      "viewer_found": true,
+      "editor_b_found": false,
+      "anonymous_status": 401
+    },
+    {
+      "query_type": "custom_field_canary",
+      "query": "secret_note_canary_be71cf8c",
+      "expected_id": "d9c9677d-1831-8c65-a7c6-140b15dd9f79",
+      "editor_a_found": true,
+      "attribute_not_leaked_in_summary": true,
+      "viewer_found": true,
+      "editor_b_found": false,
+      "anonymous_status": 401
+    },
+    {
+      "query_type": "direct_id",
+      "query": "c9cc6386-7c53-88ee-831d-1d97a2c7175a",
+      "editor_a_found": true,
+      "viewer_found": true,
+      "editor_b_found": false,
+      "anonymous_status": 401
+    },
+    {
+      "query_type": "direct_id",
+      "query": "d9c9677d-1831-8c65-a7c6-140b15dd9f79",
+      "editor_a_found": true,
+      "viewer_found": true,
+      "editor_b_found": false,
+      "anonymous_status": 401
+    }
+  ],
+  "domain_detail_checks": [
+    {
+      "path": "/api/v1/resources/c9cc6386-7c53-88ee-831d-1d97a2c7175a",
+      "editor_a_status": 200,
+      "viewer_status": 200,
+      "editor_b_status": 404,
+      "anonymous_status": 401
+    },
+    {
+      "path": "/api/v1/areas/c9cc6386-7c53-88ee-831d-1d97a2c7175a",
+      "editor_a_status": 200,
+      "viewer_status": 200,
+      "editor_b_status": 404,
+      "anonymous_status": 401
+    },
+    {
+      "path": "/api/v1/road-metadata/records/d9c9677d-1831-8c65-a7c6-140b15dd9f79",
+      "editor_a_status": 200,
+      "viewer_status": 200,
+      "editor_b_status": 404,
+      "anonymous_status": 401
+    }
+  ],
+  "events": [
+    {
+      "timestamp_utc": "2026-11-14T08:42:16.672679+00:00",
+      "event": "actors_provisioned",
+      "details": {
+        "editor_a": {
+          "subject": "3b9b4388-8c04-4344-802c-d6a8f38e3977",
+          "role": "editor"
+        },
+        "viewer": {
+          "subject": "9a6390ae-8ce8-4c86-a294-379078c437f0",
+          "role": "viewer"
+        },
+        "editor_b": {
+          "subject": "eabfbe7c-258c-40da-8460-0c1dd987a03f",
+          "role": "editor"
+        }
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T08:42:16.877340+00:00",
+      "event": "area_created",
+      "details": {
+        "id": "c9cc6386-7c53-88ee-831d-1d97a2c7175a",
+        "name": "CanaryArea-be71cf8c",
+        "secret": "secret_area_canary_be71cf8c"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T08:42:17.307601+00:00",
+      "event": "road_note_created",
+      "details": {
+        "id": "d9c9677d-1831-8c65-a7c6-140b15dd9f79",
+        "title": "CanaryRoadNote-be71cf8c",
+        "secret": "secret_note_canary_be71cf8c"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T08:42:18.312041+00:00",
+      "event": "viewer_grants_configured",
+      "details": {
+        "viewer_subject": "9a6390ae-8ce8-4c86-a294-379078c437f0"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T08:42:21.637373+00:00",
+      "event": "cursor_continuation_verified",
+      "details": {
+        "p1_kind": "area",
+        "p2_kind": "metadata",
+        "cross_actor_replay_rejected": true
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T08:42:22.781565+00:00",
+      "event": "domain_detail_paths_verified",
+      "details": [
+        {
+          "path": "/api/v1/resources/c9cc6386-7c53-88ee-831d-1d97a2c7175a",
+          "editor_a_status": 200,
+          "viewer_status": 200,
+          "editor_b_status": 404,
+          "anonymous_status": 401
+        },
+        {
+          "path": "/api/v1/areas/c9cc6386-7c53-88ee-831d-1d97a2c7175a",
+          "editor_a_status": 200,
+          "viewer_status": 200,
+          "editor_b_status": 404,
+          "anonymous_status": 401
+        },
+        {
+          "path": "/api/v1/road-metadata/records/d9c9677d-1831-8c65-a7c6-140b15dd9f79",
+          "editor_a_status": 200,
+          "viewer_status": 200,
+          "editor_b_status": 404,
+          "anonymous_status": 401
+        }
+      ]
+    },
+    {
+      "timestamp_utc": "2026-11-14T08:42:23.983704+00:00",
+      "event": "grant_revocation_verified",
+      "details": {
+        "area_id": "c9cc6386-7c53-88ee-831d-1d97a2c7175a",
+        "note_id": "d9c9677d-1831-8c65-a7c6-140b15dd9f79",
+        "viewer_search_excluded": true,
+        "viewer_detail_denied": true
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T08:42:24.222528+00:00",
+      "event": "session_revocation_verified",
+      "details": {
+        "post_logout_search_status": 401,
+        "post_logout_detail_status": 401
+      }
+    }
+  ]
+}

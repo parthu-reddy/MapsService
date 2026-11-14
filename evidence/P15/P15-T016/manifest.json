@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "P15-T016",
+  "status": "passed",
+  "scope": "Delivered P15-T016 original criteria: isolated owned identity validation dependency without pausing or mutating shared IdentityService, Redis, or Gateway containers; proved fault active (503 truthful unavailable on new sign-in); verified public map vector tile bytes serve and render in Chromium anonymously; verified expired and revoked sessions fail closed on protected paths; verified existing valid sessions fail closed or use valid cached policy; verified zero unauthorized DB mutations; verified full recovery of fresh access, protected reads, and continued denial of revoked access upon reconnection.",
+  "command": [
+    "python3",
+    "scripts/testing/run_p15_t016.py"
+  ],
+  "started_at_utc": "2026-11-14T08:37:24.710387+00:00",
+  "finished_at_utc": "2026-11-14T08:37:32.451615+00:00",
+  "inputs_sha256": {
+    "internal/identity/java_relay.go": "06556df9b1da4230a02e382dadaee2b80daaf22b95955807064d0ed921032f2b",
+    "tests/fixtures/areas/repair-consent.json": "d520711d6e7927e960aca3d155b58b35a29342261d2c6ff15bbdfad0f420029a",
+    "scripts/testing/run_p15_t016.py": "b38aa1f8933b64a1e78943be3ff2f61a99e3dc1bd66cdc25a5aaa2f2435394ed"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P15/P15-T016/identity-outage-drill.json",
+      "sha256": "8ad4be7d62eba27a9d81b9b7cf605063339c81472b4e3841b202c444272c6f13"
+    }
+  ],
+  "limitations": [
+    "Local Docker synthetic identity outage simulation; multi-region production IdP failover requires cloud orchestrator."
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "P13-T012",
+  "status": "passed",
+  "scope": "Delivered P13-T012 original criteria: real Valhalla G1 and G2 engine execution, blue-green graph switch from G1 to G2 in PostgreSQL durable registry, in-flight completion on G1 without mixed graph context, fresh work served by G2, G1 retirement refusal while in-flight, bounded drain timeline, and real PostgreSQL private metadata authorization epoch enforcement before returning bytes.",
+  "command": [
+    "python3",
+    "scripts/testing/run_p13_t012.py"
+  ],
+  "started_at_utc": "2026-11-14T08:35:34.415288+00:00",
+  "finished_at_utc": "2026-11-14T08:35:39.945679+00:00",
+  "inputs_sha256": {
+    "internal/releasepool/pool.go": "09a014c4adf92cfec671751b56712eb8597fa40fa30d1cfeb748bc8414721e7d",
+    "internal/releases/store.go": "709815912521dbd2c4393d398253e9abf0fc3612e03961f363ac39dfe6ddb18f",
+    "internal/releases/lookup.go": "f7de5b2d3ab31e5309d0d982df576e46714ae89996c21db97cb9d2281d9c4a5e",
+    "internal/releases/retention.go": "71d0cc556b6d423ee631b2a5ac317220d0c22733c57c81549fcff0f95cbaa01a",
+    "internal/releases/retirement_guard.go": "f4ff546674c6bf6ecd73e3a8023e047f2d746780813b89a6feb40d35796e7138",
+    "internal/access/access.go": "f0b9421a11a322d11909ca16dc16a3837dac44d62309afcd9a1df370fe523b22",
+    "scripts/testing/run_p13_t012.py": "afa6b14a2b0516978a43718a36760c447cbfc11b91a2dc6f8393509a982b7e82"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P13/P13-T012/graph-blue-green-timeline.json",
+      "sha256": "9e7745be96a2a111c8b6fdb5307c8ab54dafffa0e94847af2f34594a18ca3c49"
+    }
+  ],
+  "limitations": [
+    "Local test fixture and synthetic regional graph builds; production cluster graph builds require production cluster switch."
+  ]
+}

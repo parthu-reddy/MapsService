@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "batch_id": "20261114-maps-pr16-review",
+  "batch_id": "20261114-maps-eight-procedures",
   "status": "unfinished",
   "ledger_path": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
   "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
   "baseline_ledger": {
-    "path": "execution/maps-priority/baseline-e7b3b7e2/CURRENT-LEDGER.json",
-    "sha256": "45100b2222d1c579812c72d7d8303bede67de5e096ac145cd17b0e134bb0164f"
+    "path": "execution/maps-priority/baseline-a878038c/CURRENT-LEDGER.json",
+    "sha256": "7367b709a5499a53ef8f612ac4dd4542e8e49a1545b76beb06baef6971d3759d"
   },
   "baseline_counts": {
-    "current_passed": 418,
-    "new_passed": 79,
-    "remaining": 89
+    "current_passed": 419,
+    "new_passed": 80,
+    "remaining": 88
   },
   "verification": {
     "heavy_concurrency": 1,
@@ -19,96 +19,6 @@
   },
   "review": "execution/maps-priority/pr-16-review/DECISIONS.md",
   "targets": [
-    {
-      "scenario_id": "P06-T020",
-      "owner": "OG08",
-      "original_procedure": {
-        "id": "P06-T020",
-        "phase_id": "P06",
-        "title": "Equivalent filter order produces equivalent cache identity",
-        "category": "concurrency",
-        "requirement_ids": [
-          "R06",
-          "R22"
-        ],
-        "requested_feature_ids": [
-          "U08",
-          "U09",
-          "U44"
-        ],
-        "work_package_ids": [
-          "P06-W02",
-          "P06-W04"
-        ],
-        "preconditions": [
-          "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client.",
-          "Use two query strings expressing the same allowed filter set in different orders.",
-          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
-        ],
-        "steps": [
-          "Request concurrently and compare decoded IDs/headers/cache keys."
-        ],
-        "expected": [
-          "Results are semantically identical and cache normalization is canonical; unrelated filters do not collide."
-        ],
-        "evidence": [
-          "evidence/P06/scenarios/P06-T020/manifest.json",
-          "evidence/P06/scenarios/P06-T020/filter-cache-report.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "9a124fa8c77f957ba93e89e2d648d3b87d4b9949bbfc0a818347e0bd48b73c4e",
-      "dependencies": {
-        "P06-W02": [
-          "P06-W01",
-          "P03-W03"
-        ],
-        "P06-W04": [
-          "P06-W02",
-          "P06-W03"
-        ]
-      },
-      "implementation_scope": [
-        "Verify the original procedure and review the affected Maps product paths. See execution/maps-priority/pr-16-review/DECISIONS.md."
-      ],
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "existing_coverage": [
-            "Pinned authored archive and style, two live Java-backed actor sessions, and observed independent MapLibre public/private IDs."
-          ]
-        },
-        "preconditions:1": {
-          "existing_coverage": [
-            "Equivalent layers=roads,pois and layers=pois&layers=roads plus distinct water control."
-          ]
-        },
-        "preconditions:2": {
-          "existing_coverage": [
-            "Recorded native Maps host with tested Gateway commit and tracked Chromium spec; owned run and teardown are identified."
-          ]
-        },
-        "steps:0": {
-          "existing_coverage": [
-            "Concurrent decoded live response IDs and safe header and canonical key observations."
-          ]
-        },
-        "expected:0": {
-          "existing_coverage": [
-            "Equivalent decoded identities, validators and canonical keys; distinct water control and verified 304 for the equivalent variant."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Original scoped acceptance complete on owned synthetic input."
-      ],
-      "supporting_reports": [
-        {
-          "path": "evidence/P06/scenarios/P06-T020/review-run.json",
-          "sha256": "ba042130d1c6dff2956d4fa922cf357a4e4ce2922bfdd694831abf00109dcf16"
-        }
-      ]
-    },
     {
       "scenario_id": "P13-T012",
       "owner": "OG07",

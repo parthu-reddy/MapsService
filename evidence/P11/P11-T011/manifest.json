@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "P11-T011",
+  "status": "passed",
+  "scope": "Delivered P11-T011 original criteria: multi-actor composed search (Editor A, Viewer, Editor B, Anonymous) across names, custom field secrets, and direct ID using supported product write paths (POST /api/v1/areas, POST /api/v1/road-metadata/records); custom attribute secrets concealed in summaries; domain detail paths enforced; cursor continuation across domains; same-session revocation immediately denied with no-store.",
+  "command": [
+    "python3",
+    "scripts/testing/run_p11_t011.py"
+  ],
+  "started_at_utc": "2026-11-14T08:42:12.589172+00:00",
+  "finished_at_utc": "2026-11-14T08:42:24.380916+00:00",
+  "inputs_sha256": {
+    "internal/delivery/handler.go": "e379cc9872574df959b03a4f0119ba3afb4e5c4be6aca53d70eb534e4dc5563c",
+    "internal/delivery/search.go": "9f05b4c3c200d04eaca3ebec90902c674748831c900b0fba43dbf4f15de1306e",
+    "internal/areas/delivery.go": "7f517bf1d9969dee461523358a3f22f1c3065d7239338bf7108df2edc18d311d",
+    "internal/roads/search.go": "2ab112a0c72a5c26e47932c71e9a9acd4e1ac2223b891da8f208c78e32084554",
+    "tests/fixtures/areas/repair-consent.json": "d520711d6e7927e960aca3d155b58b35a29342261d2c6ff15bbdfad0f420029a",
+    "scripts/testing/run_p11_t011.py": "e3df66f26fcd260443a6f2e5a3f9a54f3dc04db79e35e27f457864e4a324a5d9"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P11/P11-T011/search-authz-matrix.json",
+      "sha256": "549739ae3d175d1acd25088bfbc41fa21cb0057982f4463737f553097e56e59e"
+    }
+  ],
+  "limitations": [
+    "production_ready: false",
+    "bounded_local_identity_fixture",
+    "serial_heavy_execution: 1"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "id": "XC-T021",
+  "status": "passed",
+  "scope": "XC-T021",
+  "command": "python3 scripts/testing/run_xc_t021.py",
+  "started_at_utc": "2026-11-14T08:58:44.164711+00:00",
+  "finished_at_utc": "2026-11-14T08:58:46.402832+00:00",
+  "inputs_sha256": {
+    "internal/delivery/handler.go": "e379cc9872574df959b03a4f0119ba3afb4e5c4be6aca53d70eb534e4dc5563c",
+    "internal/delivery/jobs.go": "2591e68f33ab1cb30653abca1cd7b6b49ddb254925358b506f16715f2798ef40",
+    "internal/delivery/person_jobs.go": "7a55c48a2e3c4ca8d61dee719fced5465e5f3c9789239f0a5ecf07499fc05c5b",
+    "internal/edge/areas.go": "21e13f5d429c8e736b9bf9e488fa8ef9906271b89e43c892cf7cfeb1fed297ff",
+    "internal/access/access.go": "f0b9421a11a322d11909ca16dc16a3837dac44d62309afcd9a1df370fe523b22",
+    "tests/fixtures/areas/repair-consent.json": "d520711d6e7927e960aca3d155b58b35a29342261d2c6ff15bbdfad0f420029a"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P15/scenarios/XC-T021/cross-service-trace.json",
+      "sha256": "29f05de7c01a0758d1a6441c8db350c60ae96d3c3b0fe9ce5b3775717494f78b"
+    }
+  ],
+  "limitations": [
+    "production_ready: false",
+    "bounded_local_identity_fixture",
+    "serial_heavy_execution: 1"
+  ]
+}

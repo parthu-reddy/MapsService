@@ -1,0 +1,191 @@
+{
+  "status": "passed",
+  "g1_release": "d108a77f8715d93908c7a371736c04cf48466f36f7dc9690b693ff3220028343",
+  "g2_release": "21d67bd1cd3a2e5287686a6ef28b8460911ec630c8f90a9962a4d6bd3033664a",
+  "g1_graph_id": "valhalla-g1-worker",
+  "g2_graph_id": "valhalla-g2-worker",
+  "g1_inflight_request_id": "req-inflight-g1-001",
+  "g2_fresh_request_id": "req-fresh-g2-002",
+  "g1_result": {
+    "graph_id": "valhalla-g1-worker",
+    "length_km": 1.735,
+    "path": "/route",
+    "release": "d108a77f8715d93908c7a371736c04cf48466f36f7dc9690b693ff3220028343",
+    "request_id": "req-inflight-g1-001",
+    "status_message": null,
+    "time_sec": 208.323,
+    "trip_found": true,
+    "worker_id": "worker-valhalla-g1"
+  },
+  "g2_result": {
+    "graph_id": "valhalla-g2-worker",
+    "length_km": 1.734,
+    "path": "/route",
+    "release": "21d67bd1cd3a2e5287686a6ef28b8460911ec630c8f90a9962a4d6bd3033664a",
+    "request_id": "req-fresh-g2-002",
+    "status_message": null,
+    "time_sec": 208.171,
+    "trip_found": true,
+    "worker_id": "worker-valhalla-g2"
+  },
+  "retirement_while_inflight_status": "refused_busy",
+  "drain_started_utc": "2026-11-14T08:35:39.8001Z",
+  "drain_completed_utc": "2026-11-14T08:35:39.822801Z",
+  "drain_elapsed_seconds": 0.022701042,
+  "g1_closed": true,
+  "bounded_drain_timeout_check": "verified",
+  "private_metadata_authz": {
+    "authorized_projection": {
+      "authorization_epoch": 2,
+      "authorized_user": "p13-bob-1794645338319286000",
+      "private_notes": "sensitive waypoint note canary",
+      "projected_name": "P13 Protected Test Area",
+      "role": "reader",
+      "route_id": "4054eef0-b001-4000-8000-000000000001"
+    },
+    "denial_error": "resource unavailable",
+    "enforced_in_protected_adapter": true,
+    "epoch_after_revocation": 3,
+    "revocation_verified": true
+  },
+  "events": [
+    {
+      "timestamp_utc": "2026-11-14T08:35:38.428812Z",
+      "event": "real_registry_initialized",
+      "details": {
+        "active": "d108a77f8715d93908c7a371736c04cf48466f36f7dc9690b693ff3220028343",
+        "g1_graph": "e74f20d33b39e1d1841134c6011e205f2146cb89a79c3c571984cbcf0deab559",
+        "g2_graph": "973bdd203f99715f7f21c9c5eaa7b6d52c0151257eecadef7016ee5cf87b4d08"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T08:35:38.441568Z",
+      "event": "g1_warmed",
+      "details": {
+        "graph_id": "valhalla-g1-worker",
+        "release": "d108a77f8715d93908c7a371736c04cf48466f36f7dc9690b693ff3220028343"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T08:35:38.452256Z",
+      "event": "g2_warmed_and_probed",
+      "details": {
+        "graph_id": "valhalla-g2-worker",
+        "release": "21d67bd1cd3a2e5287686a6ef28b8460911ec630c8f90a9962a4d6bd3033664a"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T08:35:38.459754Z",
+      "event": "g1_inflight_acquired",
+      "details": {
+        "active_release": "d108a77f8715d93908c7a371736c04cf48466f36f7dc9690b693ff3220028343",
+        "request_id": "req-inflight-g1-001"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T08:35:38.472737Z",
+      "event": "traffic_switched_to_g2",
+      "details": {
+        "active_revision": 14,
+        "new_active_release": "21d67bd1cd3a2e5287686a6ef28b8460911ec630c8f90a9962a4d6bd3033664a"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T08:35:38.482533Z",
+      "event": "g1_retirement_refused_while_inflight",
+      "details": {
+        "error": "RELEASE_BUSY"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T08:35:38.488088Z",
+      "event": "g2_fresh_acquired",
+      "details": {
+        "active_release": "21d67bd1cd3a2e5287686a6ef28b8460911ec630c8f90a9962a4d6bd3033664a",
+        "request_id": "req-fresh-g2-002"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T08:35:38.577235Z",
+      "event": "g2_fresh_completed",
+      "details": {
+        "graph_id": "valhalla-g2-worker",
+        "length_km": 1.734,
+        "path": "/route",
+        "release": "21d67bd1cd3a2e5287686a6ef28b8460911ec630c8f90a9962a4d6bd3033664a",
+        "request_id": "req-fresh-g2-002",
+        "status_message": null,
+        "time_sec": 208.171,
+        "trip_found": true,
+        "worker_id": "worker-valhalla-g2"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T08:35:38.699413Z",
+      "event": "g1_inflight_closed",
+      "details": {
+        "request_id": "req-inflight-g1-001"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T08:35:38.699488Z",
+      "event": "g1_inflight_completed",
+      "details": {
+        "graph_id": "valhalla-g1-worker",
+        "length_km": 1.735,
+        "path": "/route",
+        "release": "d108a77f8715d93908c7a371736c04cf48466f36f7dc9690b693ff3220028343",
+        "request_id": "req-inflight-g1-001",
+        "status_message": null,
+        "time_sec": 208.323,
+        "trip_found": true,
+        "worker_id": "worker-valhalla-g1"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T08:35:39.800118Z",
+      "event": "g1_drain_started",
+      "details": {
+        "release": "d108a77f8715d93908c7a371736c04cf48466f36f7dc9690b693ff3220028343"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T08:35:39.822809Z",
+      "event": "g1_drain_completed",
+      "details": {
+        "duration_sec": 0.022701042,
+        "g1_closed": true,
+        "release": "d108a77f8715d93908c7a371736c04cf48466f36f7dc9690b693ff3220028343"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T08:35:39.88098Z",
+      "event": "private_metadata_authorized_projection",
+      "details": {
+        "authorization_epoch": 2,
+        "authorized_user": "p13-bob-1794645338319286000",
+        "private_notes": "sensitive waypoint note canary",
+        "projected_name": "P13 Protected Test Area",
+        "role": "reader",
+        "route_id": "4054eef0-b001-4000-8000-000000000001"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T08:35:39.889011Z",
+      "event": "private_metadata_grant_revoked",
+      "details": {
+        "new_epoch": 3,
+        "user": "p13-bob-1794645338319286000"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T08:35:39.892974Z",
+      "event": "private_metadata_revocation_enforced",
+      "details": {
+        "error": "resource unavailable",
+        "status": 403,
+        "user": "p13-bob-1794645338319286000"
+      }
+    }
+  ]
+}
