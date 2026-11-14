@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/ingestion"
 	"mapsservice.local/maps/internal/platform/database"
 	"mapsservice.local/maps/internal/platform/httpapi"
@@ -38,6 +39,7 @@ type Config struct {
 	Catalog      *CatalogPin `json:"catalog,omitempty"`
 }
 type Runtime struct {
+	Authority      access.Store
 	Saved          savedroutes.Store
 	Selections     *savedroutes.Selections
 	Roads          *roads.Store
@@ -94,7 +96,7 @@ func Open(parent context.Context, c Config) (runtime *Runtime, close func(), err
 	if _, err = database.CheckSchema(ctx, pool); err != nil {
 		return nil, close, err
 	}
-	runtime = &Runtime{Saved: savedroutes.NewStore(pool), Selections: savedroutes.NewSharedSelections(pool)}
+	runtime = &Runtime{Authority: access.NewRouting(pool), Saved: savedroutes.NewStore(pool), Selections: savedroutes.NewSharedSelections(pool)}
 	if c.Catalog != nil {
 		stage = "synthetic_source"
 		sourceRaw, e := runtimefile.Read(c.Catalog.SourceManifestFile, 1048576, false)

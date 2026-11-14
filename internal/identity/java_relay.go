@@ -815,18 +815,8 @@ func (a *JavaAdapter) localRelay(r *http.Request) (string, RelayState, error) {
 	}
 	return id, state, nil
 }
-func emptyBody(r *http.Request) bool {
-	if r.ContentLength == 0 {
-		return true
-	}
-	if r.ContentLength > 0 || r.Body == nil {
-		return false
-	}
-	body, err := io.ReadAll(io.LimitReader(r.Body, 1))
-	return err == nil && len(body) == 0
-}
 func (a *JavaAdapter) logoutProof(w http.ResponseWriter, r *http.Request) {
-	if r.Method != "POST" || len(r.Header.Values("Origin")) != 1 || r.Header.Get("Origin") != a.config.PublicOrigin || !emptyBody(r) {
+	if r.Method != "POST" || len(r.Header.Values("Origin")) != 1 || r.Header.Get("Origin") != a.config.PublicOrigin || !httpapi.EmptyBody(r) {
 		deny(w, 403)
 		return
 	}
@@ -897,7 +887,7 @@ func (a *JavaAdapter) logoutStatus(w http.ResponseWriter, r *http.Request) {
 	httpapi.JSON(w, 200, map[string]bool{"local_invalidated": state.PendingLogout, "upstream_revoked": state.UpstreamRevoked})
 }
 func (a *JavaAdapter) logout(w http.ResponseWriter, r *http.Request) {
-	if r.Method != "POST" || !emptyBody(r) {
+	if r.Method != "POST" || !httpapi.EmptyBody(r) {
 		deny(w, 405)
 		return
 	}
@@ -960,7 +950,7 @@ func identityQuota(r *http.Request) (string, int) {
 }
 
 func (a *JavaAdapter) refresh(w http.ResponseWriter, r *http.Request) {
-	if r.Method != "POST" || !emptyBody(r) {
+	if r.Method != "POST" || !httpapi.EmptyBody(r) {
 		deny(w, 405)
 		return
 	}
@@ -1018,7 +1008,7 @@ func (a *JavaAdapter) refresh(w http.ResponseWriter, r *http.Request) {
 	httpapi.JSON(w, 200, map[string]bool{"refreshed": true})
 }
 func (a *JavaAdapter) activity(w http.ResponseWriter, r *http.Request) {
-	if r.Method != "POST" || !emptyBody(r) {
+	if r.Method != "POST" || !httpapi.EmptyBody(r) {
 		deny(w, 405)
 		return
 	}

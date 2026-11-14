@@ -32,7 +32,7 @@ Current local result: P15-T009, P15-T010 and P15-T013 pass their complete declar
 - [x] `P15-T013` — Corrupted backup and missing WAL segment detected; execute all variants.
 - [x] `P15-T014` — Primary database failover and transaction ambiguity; execute all variants.
 - [ ] `P15-T015` — Node loss drains work without losing acknowledged state; execute all variants.
-- [x] `P15-T016` — Identity outage never disables authorisation; verified at `evidence/P15/P15-T016/manifest.json`.
+- [ ] `P15-T016` — Identity outage never disables authorisation; execute all variants.
 - [x] `P15-T017` — Cache outage keeps semantics and avoids stampede; execute all variants.
 - [x] `P15-T018` — Engine and search outage preserve independent map service; execute all variants.
 - [x] `P15-T019` — Object storage graph or archive corruption uses verified rollback; execute all variants.

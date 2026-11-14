@@ -175,6 +175,10 @@ test('search release skew preserves selected source across actual publication an
  await open(page);await expect.poll(()=>color(page,[177,107,41])).toBeGreaterThan(20);
  const find=async(q:string)=>{await page.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill(q);await page.getByRole('button',{name:'Search places',exact:true}).click();await expect(page.getByRole('status',{name:'Search status',exact:true})).toContainText('Choose a source result');};
  await find('Earlier Synthetic Cafe');
+ await page.getByText('Map availability',{exact:true}).click();
+ await expect(page.getByLabel('Basemap source date')).toHaveText('Basemap source date '+review.review.map_source_time);
+ await expect(page.locator('.search-provenance')).toContainText('Search source date: '+review.review.s1_source_time);
+ const sourceTimes={tiles:review.review.map_source_time,search:review.review.s1_source_time};
  const first=audit.find(r=>r.url.includes('/search/search?')&&r.status===200)!;const s1=JSON.parse(first.body).release;
  expect(s1.source_sha256).toBe(review.review.s1_source_sha256);expect(first.headers['x-maps-release']).toBe(hashes[0]);
  // Hold delivery of the actual selected detail request, then publish the actual
@@ -201,6 +205,6 @@ test('search release skew preserves selected source across actual publication an
  await find('Synthetic Cafe');await page.getByRole('button',{name:'Select osm:node:2',exact:true}).click();await expect(page.getByLabel('Selected search detail')).toContainText('Synthetic Cafe');await page.getByRole('button',{name:'Use as destination',exact:true}).click();await expect(page.getByLabel('Stop 2 longitude',{exact:true})).toHaveValue('77.5965');await expect(page.getByLabel('Stop 2 latitude',{exact:true})).toHaveValue('12.9745');
  await expect(page.locator('.search-provenance')).toContainText(s2.index_release);
  for(const row of audit.filter(r=>r.url.includes('/v1/sets/'))){expect(row.headers['x-maps-release']).toBe(row.url.includes(hashes[0])?hashes[0]:hashes[1]);expect(row.headers['x-maps-contract']).toBe('1');}
- await writeFile(info.outputPath('search-skew-assertions.json'),JSON.stringify({review,s1,s2,retained_endpoint:[77.597,12.975],explicit_fresh_endpoint:[77.5965,12.9745],deleted_refused:true,source_substitution:false},null,2));
+ await writeFile(info.outputPath('search-skew-assertions.json'),JSON.stringify({review,s1,s2,source_times:sourceTimes,retained_endpoint:[77.597,12.975],explicit_fresh_endpoint:[77.5965,12.9745],deleted_refused:true,source_substitution:false},null,2));
  await page.screenshot({path:info.outputPath('skew-new-explicit-selection.png'),animations:'disabled',scale:'css'});
 });

@@ -1,0 +1,83 @@
+{
+  "status": "unfinished",
+  "batch_complete": false,
+  "targets": [
+    {
+      "scenario_id": "P06-T020",
+      "status": "unfinished",
+      "remaining_work": [
+        "Compare exact authored tile IDs, encoding and canonical keys through the pinned serving route with two current private actors and an independent MapLibre client."
+      ]
+    },
+    {
+      "scenario_id": "P13-T015",
+      "status": "unfinished",
+      "remaining_work": [
+        "Bind actual allowed/refused publication and last-good serving to the same admitted map and search/POI source pair and verify rendered moved/deleted detail with independent dates."
+      ]
+    },
+    {
+      "scenario_id": "P13-T012",
+      "status": "unfinished",
+      "remaining_work": [
+        "Record two real graph workers, long route/match across switch, in-flight deadline and retention, and fresh authorization of protected metadata."
+      ]
+    },
+    {
+      "scenario_id": "P15-T004",
+      "status": "unfinished",
+      "remaining_work": [
+        "Verify cookie attributes and credentialed CORS in a browser on owned Java ingress, including fixation and logout replay mutations with independent no-effects evidence."
+      ]
+    },
+    {
+      "scenario_id": "P15-T016",
+      "status": "unfinished",
+      "remaining_work": [
+        "Run an owned identity outage with real expired/revoked replays, existing/new session checks, map bytes, correlated writes and recovery."
+      ]
+    },
+    {
+      "scenario_id": "P11-T011",
+      "status": "unfinished",
+      "remaining_work": [
+        "Run the exact multi-actor composed search, domain detail and cursor/caching matrix under current Java and domain roles."
+      ]
+    },
+    {
+      "scenario_id": "XC-T022",
+      "status": "unfinished",
+      "remaining_work": [
+        "Verify supported writes, five rendered/transport projections, unsafe URL and engine-option refusal, and script/fetch/prototype canaries."
+      ]
+    },
+    {
+      "scenario_id": "XC-T021",
+      "status": "unfinished",
+      "remaining_work": [
+        "Verify adopted worker execution, ID/list/download and actor/job/revision audit under current product authority and both grant-loss timings."
+      ]
+    },
+    {
+      "scenario_id": "XC-T001",
+      "status": "unfinished",
+      "remaining_work": [
+        "Use two independently running replicas and stale browser context, exact revocation/conditional/epoch checks, public map rendering and bounded private-source clearing."
+      ]
+    }
+  ],
+  "acceptance_passes_added": 0,
+  "counts": {
+    "current_passed": 417,
+    "new_passed": 78,
+    "remaining": 90
+  },
+  "net_acceptance_count_change": 0,
+  "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "finish",
+  "run_id": "2ffa26d6503c65e2ebfbb1964f564246",
+  "duration_seconds": 0.009883124999760184,
+  "error_kind": "original_acceptance_unfinished"
+}

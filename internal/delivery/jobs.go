@@ -64,7 +64,7 @@ func (h *Handler) enqueue(w http.ResponseWriter, r *http.Request, p access.Ident
 		fail(w, r, access.ErrUnauthenticated)
 		return
 	}
-	if r.ContentLength != 0 {
+	if !httpapi.EmptyBody(r) {
 		malformed(w, r)
 		return
 	}

@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"mapsservice.local/maps/internal/platform/httpapi"
 	"math"
 	"net/http"
 	"net/url"
@@ -277,22 +278,11 @@ func fail(w http.ResponseWriter, status int) {
 func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	prefix := h.base + "/public/"
-	filteredPrefix := h.base + "/filtered/"
-	var path string
-	var isFilteredRoute bool
-	if strings.HasPrefix(r.URL.Path, prefix) {
-		path = strings.TrimPrefix(r.URL.Path, prefix)
-	} else if strings.HasPrefix(r.URL.Path, filteredPrefix) {
-		path = strings.TrimPrefix(r.URL.Path, filteredPrefix)
-		isFilteredRoute = true
-	} else {
+	if r.URL.RawPath != "" || len(r.URL.Path) > 256 || !strings.HasPrefix(r.URL.Path, prefix) {
 		fail(w, 404)
 		return
 	}
-	if r.URL.RawPath != "" || len(r.URL.Path) > 256 {
-		fail(w, 404)
-		return
-	}
+	path := strings.TrimPrefix(r.URL.Path, prefix)
 	immutable := strings.HasPrefix(path, h.revision+"/")
 	live := h.live && strings.HasPrefix(path, "live/fixtures/")
 	if !immutable && !live {
@@ -305,8 +295,9 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var b blob
-	var gzipAllowed bool
-	var archive bool
+	var tiles tileData
+	var gzipAllowed, archive bool
+	var cacheKey, layers string
 	if immutable {
 		name := strings.TrimPrefix(path, h.revision+"/")
 		if item, ok := h.static[name]; ok {
@@ -322,74 +313,20 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				fail(w, 404)
 				return
 			}
-			if parts[0] == "filtered" || (isFilteredRoute && parts[0] == "tiles") {
-				if r.URL.RawQuery == "" {
-					fail(w, 400)
+			switch parts[0] {
+			case "tiles":
+				if r.URL.RawQuery != "" {
+					fail(w, 404)
 					return
 				}
-				allowed, canonicalKey, err := parseAllowedLayers(r.URL.RawQuery)
+			case "filtered":
+				var err error
+				layers, err = parseAllowedLayers(r.URL.RawQuery)
 				if err != nil {
 					fail(w, 400)
 					return
 				}
-				key, ok := address(parts[1], parts[2], strings.TrimSuffix(parts[3], ".mvt"))
-				if !ok {
-					fail(w, 404)
-					return
-				}
-				t, ok := h.tiles[key]
-				if !ok {
-					fail(w, 404)
-					return
-				}
-				filteredBytes, err := filterMVT(t.identity.data, allowed)
-				if err != nil {
-					fail(w, 500)
-					return
-				}
-				hHex := sha256.Sum256(filteredBytes)
-				etagKey := strings.ReplaceAll(canonicalKey, ",", "_")
-				etag := fmt.Sprintf("\"filtered-%s-%x\"", etagKey, hHex[:16])
-				cacheKey := fmt.Sprintf("%s:%s:%s", h.revision, key, canonicalKey)
-				w.Header().Set("X-Maps-Cache-Key", cacheKey)
-				w.Header().Set("Access-Control-Expose-Headers", "ETag, X-Maps-Cache-Key")
-				w.Header().Set("Cache-Control", "public, max-age=86400, no-transform")
-				w.Header().Set("ETag", etag)
-				if matchETag(r.Header.Get("If-None-Match"), etag) {
-					w.WriteHeader(304)
-					return
-				}
-				if r.Method == "OPTIONS" {
-					w.Header().Set("Allow", "GET, HEAD, OPTIONS")
-					w.WriteHeader(200)
-					return
-				}
-				data := filteredBytes
-				enc := "identity"
-				if encodingQuality(r.Header.Get("Accept-Encoding"), "gzip") > 0 {
-					enc = "gzip"
-					w.Header().Set("Vary", "Accept-Encoding")
-					w.Header().Set("Content-Encoding", "gzip")
-					var buf bytes.Buffer
-					gz, _ := gzip.NewWriterLevel(&buf, gzip.BestSpeed)
-					_, _ = gz.Write(filteredBytes)
-					_ = gz.Close()
-					data = buf.Bytes()
-				}
-				if encodingQuality(r.Header.Get("Accept-Encoding"), enc) <= 0 {
-					w.Header().Del("Content-Encoding")
-					fail(w, 406)
-					return
-				}
-				w.Header().Set("Content-Type", "application/vnd.mapbox-vector-tile")
-				w.Header().Set("Content-Length", strconv.Itoa(len(data)))
-				w.WriteHeader(200)
-				if r.Method != "HEAD" {
-					_, _ = w.Write(data)
-				}
-				return
-			}
-			if parts[0] != "tiles" || r.URL.RawQuery != "" {
+			default:
 				fail(w, 404)
 				return
 			}
@@ -398,14 +335,14 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				fail(w, 404)
 				return
 			}
-			t, ok := h.tiles[key]
+			tiles, ok = h.tiles[key]
 			if !ok {
-				t = representations(nil)
+				fail(w, 404)
+				return
 			}
-			b = t.identity
 			gzipAllowed = true
-			if encodingQuality(r.Header.Get("Accept-Encoding"), "gzip") > 0 {
-				b = t.gzip
+			if layers != "" {
+				cacheKey = h.revision + ":" + key + ":" + layers
 			}
 		}
 	} else {
@@ -438,7 +375,11 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	w.Header().Set("Access-Control-Allow-Origin", "*")
-	w.Header().Set("Access-Control-Expose-Headers", "ETag, Content-Range, Accept-Ranges, Content-Encoding")
+	exposed := "ETag, Content-Range, Accept-Ranges, Content-Encoding"
+	if cacheKey != "" {
+		exposed += ", X-Maps-Cache-Key"
+	}
+	w.Header().Set("Access-Control-Expose-Headers", exposed)
 	if r.Method == "OPTIONS" {
 		method := r.Header.Get("Access-Control-Request-Method")
 		if method != "GET" && method != "HEAD" {
@@ -459,11 +400,26 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(204)
 		return
 	}
+	if layers != "" {
+		started := time.Now()
+		data, err := filterMVT(tiles.identity.data, layers)
+		if err != nil {
+			httpapi.DependencyFailure(r.Context(), httpapi.PublicTileFilter, started, err)
+			fail(w, 500)
+			return
+		}
+		tiles = representations(data)
+		for _, item := range []*blob{&tiles.identity, &tiles.gzip} {
+			item.etag = `"` + hash([]byte(cacheKey+"\n"+item.etag)) + `"`
+		}
+	}
 	enc := "identity"
 	if gzipAllowed {
+		b = tiles.identity
 		w.Header().Set("Vary", "Accept-Encoding")
 		if encodingQuality(r.Header.Get("Accept-Encoding"), "gzip") > 0 {
 			enc = "gzip"
+			b = tiles.gzip
 			w.Header().Set("Content-Encoding", "gzip")
 		}
 	}
@@ -475,6 +431,9 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", b.contentType)
 	if live {
 		w.Header().Set("Cache-Control", "no-store")
+	} else if cacheKey != "" {
+		w.Header().Set("X-Maps-Cache-Key", cacheKey)
+		w.Header().Set("Cache-Control", "public, max-age=86400, no-transform")
 	} else {
 		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable, no-transform")
 	}

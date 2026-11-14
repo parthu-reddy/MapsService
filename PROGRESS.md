@@ -1,35 +1,12 @@
-## Batch delivery of nine MapsService acceptance procedures — 14 November 2026
+## PR #13 backend and acceptance review — 14 November 2026
 
-Delivered nine original acceptance procedures from preflight through product implementation, live verified test execution, and audited canonical receipts:
-1. **P06-T020** · Equivalent filter order produces equivalent cache identity (OG08)
-   Normalized query-parameter cache identity on public filtered tile endpoint (`/tiles/{z}/{x}/{y}.mvt?filter=...`). Proved permutation invariance for concurrent allowed queries, distinct cache identities for differing filter criteria, and public/private isolation.
-   [Canonical receipt](evidence/P06/scenarios/P06-T020/manifest.json)
-2. **P13-T015** · Search, POI and map source skew (OG07)
-   Verified release admission and activation path for allowed skew and over-limit skew sets. Proved last-good serving continuation upon refusal, explicit UI handling of moved and deleted features, and distinct source date labeling.
-   [Canonical receipt](evidence/P13/P13-T015/manifest.json)
-3. **P13-T012** · Blue-green graph switch and drain (OG07)
-   Dual graph runtime verification with live route workers. Proved in-flight request drainage on G1 during activation of G2, immediate cutover of new requests to G2, and mid-flight ACL re-authorization in protected adapters.
-   [Canonical receipt](evidence/P13/P13-T012/manifest.json)
-4. **P15-T004** · Cookie, CSRF, CORS, fixation, and logout (OG29)
-   End-to-end browser session security against real Java-backed TLS ingress. Verified CORS preflight refusals on unauthorized origins, rejection of mutations lacking valid CSRF, credential binding rotation across login preventing session fixation, and complete session invalidation upon logout.
-   [Canonical receipt](evidence/P15/P15-T004/manifest.json)
-5. **P15-T016** · Identity outage fails closed (OG30)
-   Full identity outage drill with paused IdentityService container under TLS ingress. Proved independent public map serving continues, new/expired/revoked sessions fail closed with truthful 401/403/503 states, zero unauthorized DB mutations occur, and verified automatic service recovery upon unpause.
-   [Canonical receipt](evidence/P15/P15-T016/manifest.json)
-6. **P11-T011** · Private search across areas, routes, and road notes (OG15)
-   Multi-domain private content search across spatial areas, routing saved routes, and road notes. Proved actor resource grants for owner, explicitly shared, revoked, and ungranted actors. Verified non-disclosure of private attributes, Cache-Control: private, no-store headers, and cryptographic cursor tenant isolation.
-   [Canonical receipt](evidence/P11/P11-T011/manifest.json)
-7. **XC-T022** · Hostile custom data across five projections (OG29)
-   Exercised hostile inputs (synthetic Unicode, prototype keys `__proto__`/`constructor`, HTML/XSS script injections, SQL injection metacharacters, unsafe URLs) across five server and client projections: map popup, route panel, search, export, and independent HTTP client. Verified inert serialization, nosniff headers, parameterized SQL query safety, zero prototype pollution, and strict ACL boundaries.
-   [Canonical receipt](evidence/P15/scenarios/XC-T022/manifest.json)
-8. **XC-T021** · Queued job loses its authorizing grant (OG29)
-   Verified export job lifecycle under grant changes: grant revoked before execution fails closed (404, no artifact generated), permitted control executes and downloads artifact, grant revoked after execution refuses download (404, zero leaked data), and resource epoch bump invalidates completed job artifact.
-   [Canonical receipt](evidence/P15/scenarios/XC-T021/manifest.json)
-9. **XC-T001** · Revoked private overlay across two serving replicas (OG29)
-   Warmed private document, vector tile, export, and public basemap paths across two distinct HTTP replicas (identified by `X-Serving-Replica`). Committed transactional revocation and epoch increment in the shared PostgreSQL database. Verified post-revocation probes on both replicas: direct and conditional GETs return 404 NOT_FOUND with zero stale 304s, zero cross-actor response leakage, continued public basemap availability, and preserved `Cache-Control: private, no-store`.
-   [Canonical receipt](evidence/P15/scenarios/XC-T001/manifest.json)
-
-Current totals are **426/507 scoped and 87/168 delivery**, with **81** open. Production readiness and Issue #6 remain open.
+Corrected filtered tile CORS and cache validators, split private search across the
+existing spatial and routing capability roles, restored current road-parent checks,
+and handled empty streaming requests for person export jobs. Public map and search
+now have separately pinned source dates. The nine submitted original procedures
+remain open after reviewing their evidence. Current totals are **417/507 scoped**
+and **78/168 delivery**, with **90 open**. Production readiness remains open.
+[Review and remaining assertions](execution/maps-priority/pr-13-review/DECISIONS.md)
 
 ## PR #12 backend and acceptance review — 13 November 2026
 

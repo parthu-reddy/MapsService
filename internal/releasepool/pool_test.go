@@ -432,6 +432,9 @@ func TestHTTPConditionalCredentialsVersionsAndBoundedResponses(t *testing.T) {
 			_, _ = w.Write(make([]byte, MaxResponseBytes+1))
 			return
 		}
+		if strings.HasPrefix(r.URL.Path, "/public/tile-hash/filtered/") {
+			w.Header().Set("X-Maps-Cache-Key", "tile-hash:0/0/0:"+r.URL.Query().Get("layers"))
+		}
 		if r.URL.Path == "/encoding" {
 			w.Header().Set("Content-Encoding", "unsupported-private-canary")
 		}
@@ -532,6 +535,16 @@ func TestHTTPConditionalCredentialsVersionsAndBoundedResponses(t *testing.T) {
 		head := request("HEAD", path, map[string]string{"Accept-Encoding": "gzip"})
 		if head.Code != 200 || head.Body.Len() != 0 || head.Header().Get("Content-Length") != fmt.Sprint(encoded.Body.Len()) {
 			t.Fatal("encoded HEAD", head)
+		}
+		filtered := strings.TrimSuffix(path, "tile") + "public/tile-hash/filtered/0/0/0.mvt?layers="
+		roads := request("GET", filtered+"roads", nil)
+		water := request("GET", filtered+"water", map[string]string{"If-None-Match": roads.Header().Get("ETag")})
+		revalidated := request("GET", filtered+"roads", map[string]string{"If-None-Match": roads.Header().Get("ETag")})
+		if roads.Code != 200 || water.Code != 200 || revalidated.Code != 304 || roads.Body.String() != water.Body.String() ||
+			roads.Header().Get("ETag") == water.Header().Get("ETag") ||
+			roads.Header().Get("X-Maps-Cache-Key") != s.SHA256+":tile-hash:0/0/0:roads" ||
+			!strings.Contains(roads.Header().Get("Access-Control-Expose-Headers"), "X-Maps-Cache-Key") {
+			t.Fatal("release pool collapsed filtered representations", roads, water, revalidated)
 		}
 		archive := strings.TrimSuffix(path, "tile") + "archive"
 		full := request("GET", archive, nil)

@@ -14,12 +14,20 @@ import (
 	"mapsservice.local/maps/internal/identity"
 	"mapsservice.local/maps/internal/inspection"
 	"mapsservice.local/maps/internal/metadata"
+	"mapsservice.local/maps/internal/privaterouting"
 	"mapsservice.local/maps/internal/relations"
+	"mapsservice.local/maps/internal/savedroutes"
 )
 
 // HandlerWithAreas only mounts explicitly configured private area repositories.
 // The current Java identity boundary owns each read and mutation.
 func HandlerWithAreas(auth *identity.JavaAdapter, repo *areas.Repository, origin string) http.Handler {
+	return HandlerWithAreasAndRoutingSearch(auth, repo, origin, nil)
+}
+
+// HandlerWithAreasAndRoutingSearch mounts routing projections only when their
+// own capability role and runtime were explicitly configured.
+func HandlerWithAreasAndRoutingSearch(auth *identity.JavaAdapter, repo *areas.Repository, origin string, routing *privaterouting.Runtime) http.Handler {
 	if auth == nil {
 		return Handler()
 	}
@@ -43,7 +51,7 @@ func HandlerWithAreas(auth *identity.JavaAdapter, repo *areas.Repository, origin
 		mux.Handle("/api/v1/area-editor/"+action, editor)
 	}
 	mountAreaMetadata(mux, auth, metadata.SpatialStore{Authority: repo.Authority}, resolve)
-	mountAreaResources(mux, auth, repo.Authority, origin)
+	mountAreaResources(mux, auth, repo.Authority, origin, routing)
 	var relationKey [32]byte
 	if _, err := rand.Read(relationKey[:]); err == nil {
 		if pool, ok := repo.Authority.DB.(*pgxpool.Pool); ok {
@@ -98,12 +106,19 @@ func mountAreaMetadata(mux *http.ServeMux, auth *identity.JavaAdapter, store met
 	}
 }
 
-func mountAreaResources(mux *http.ServeMux, auth *identity.JavaAdapter, store access.Store, origin string) {
-	handler, err := delivery.New(access.NewUnified(store.DB), areas.PrivateDelivery{}, func(r *http.Request) (access.Identity, error) {
+func mountAreaResources(mux *http.ServeMux, auth *identity.JavaAdapter, store access.Store, origin string, routing *privaterouting.Runtime) {
+	handler, err := delivery.New(store, areas.PrivateDelivery{}, func(r *http.Request) (access.Identity, error) {
 		return auth.Resolve(r)
 	}, origin)
 	if err != nil {
 		return
+	}
+	if routing != nil && routing.Authority.DB != nil {
+		search := &delivery.RoutingSearch{Store: routing.Authority, SavedRoute: savedroutes.SearchSummary}
+		if routing.Roads != nil {
+			search.RoadNote = routing.Roads.SearchNoteSummary
+		}
+		handler.RoutingSearch = search
 	}
 	handler.CurrentPersonJobs = true
 	handler.AuthorizeMutation = auth.AuthorizeMutation

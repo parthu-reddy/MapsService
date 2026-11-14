@@ -190,8 +190,6 @@ func New(parent context.Context, c Config) (*Adapter, error) {
 			}
 		case strings.HasPrefix(r.URL.Path, "/public/"+public.Revision()+"/"):
 			public.ServeHTTP(w, req)
-		case strings.HasPrefix(r.URL.Path, "/filtered/"+public.Revision()+"/"):
-			public.ServeHTTP(w, req)
 		case strings.HasPrefix(r.URL.Path, "/assets/"+assets.Revision()+"/"):
 			assets.ServeHTTP(w, req)
 		default:

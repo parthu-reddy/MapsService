@@ -1,0 +1,86 @@
+{
+  "acceptance_passes_added": 0,
+  "production_ready": false,
+  "runs": [
+    {
+      "name": "submitted_foundation_push",
+      "path": "https://github.com/parthu-reddy/MapsService/actions/runs/43528316234",
+      "status": "failed"
+    },
+    {
+      "name": "submitted_foundation_pr",
+      "path": "https://github.com/parthu-reddy/MapsService/actions/runs/43528390831",
+      "status": "failed"
+    },
+    {
+      "name": "saved_route_search",
+      "path": "evidence/P10/saved-route-runs/20261113T235006.454634Z/report.json",
+      "status": "passed",
+      "scope": "routing role, current annotation/path, grant revocation, restart",
+      "sha256": "528e3b251bb7646068561ee889f27b555f32850d4225e59b9b8d490b4ce0a362"
+    },
+    {
+      "name": "road_note_search",
+      "path": "evidence/P10/road-runs/20261113T235040.943158Z/report.json",
+      "status": "passed",
+      "scope": "routing role and current parent authorization, restart; before the final title type restriction",
+      "sha256": "5c852bb13ce338c924bd2c82b797a2a1f5e9ceb7fac05b207f3740ba5cc37067"
+    },
+    {
+      "name": "first_skew_browser",
+      "path": "evidence/P13/release-composition-runs/20261113T235312.419662Z/report.json",
+      "status": "failed",
+      "scope": "Chromium launch and input drift",
+      "sha256": "89823ad09222a02c246db8f02893a68d16e7022f62cfbfbe8d08fefd2ffe0542"
+    },
+    {
+      "name": "skew_cache_path",
+      "path": "evidence/P13/release-composition-runs/20261113T235611.285382Z/report.json",
+      "status": "failed",
+      "scope": "generated Go cache file resolved outside the clone",
+      "sha256": "54e4644c058a6aaef1d2c4a12230127fb45c2db89fd4b67ec93b04da776e2218"
+    },
+    {
+      "name": "skew_first_rendered",
+      "path": "evidence/P13/release-composition-runs/20261113T235710.881545Z/report.json",
+      "status": "failed",
+      "scope": "source dates missing from context response, plus input drift",
+      "sha256": "9719d948dd67af7eefb3fa3e2112bc536060812bd87b0a3372084266e47e0e6e"
+    },
+    {
+      "name": "skew_browser_fixed",
+      "path": "evidence/P13/release-composition-runs/20261113T235921.165902Z/report.json",
+      "status": "passed",
+      "scope": "native Nominatim, Martin and Valhalla fixture with one Chromium case and verified cleanup",
+      "sha256": "ec752bee7ebbf2e126f65c93cb09a72ac39bc7181239d4826b149ab26f234771"
+    },
+    {
+      "name": "skew_browser_assertions",
+      "path": "evidence/P13/release-composition-runs/20261113T235921.165902Z/artifacts/workspace-live-search-rele-6f3e4-ged-or-deleted-stale-detail-chromium-desktop/search-skew-assertions.json",
+      "status": "passed",
+      "scope": "distinct source dates and actual selected detail before and after switch",
+      "sha256": "518fbd5ab82b986f97395b0d36dcb3a3658cc6551bf9fd442adb0857598bdd53"
+    },
+    {
+      "name": "durable_releases_first",
+      "path": "evidence/P13/releases-native/20261113T235849.758547Z/report.json",
+      "status": "failed",
+      "scope": "duplicate test variable at integration compile",
+      "sha256": "687279a813dc1d66d7003b00bf317b39f2c5844588a64b857cf297c0da4fd4f2"
+    },
+    {
+      "name": "durable_releases_fixed",
+      "path": "evidence/P13/releases-native/20261114T000022.504699Z/report.json",
+      "status": "passed",
+      "scope": "allowed threshold and publication, over-limit refusal without state effects, restart",
+      "sha256": "05634ecf03cf407ff1eeddeb39e6b9806db46b1dc68d58aa43e1c609ce746dca"
+    },
+    {
+      "name": "foundation_first",
+      "path": "evidence/P03/ci-runs/20261113T235607.365352Z/public-summary.json",
+      "status": "failed",
+      "scope": "same integration compile error",
+      "sha256": "e98af5cffdd3eec407068b41a851c66649758e549621abe2c9e61717f5a63cae"
+    }
+  ]
+}

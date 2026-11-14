@@ -21,7 +21,7 @@ func (h *Handler) personExecute(w http.ResponseWriter, r *http.Request, p access
 		fail(w, r, access.ErrNotFound)
 		return
 	}
-	if r.ContentLength != 0 {
+	if !httpapi.EmptyBody(r) {
 		malformed(w, r)
 		return
 	}

@@ -24,7 +24,7 @@ func TestPublicSnapshotGuards(t *testing.T) {
 		vectorLayers = append(vectorLayers, map[string]any{"id": name, "fields": map[string]string{"feature_ref": "String"}, "minzoom": 0, "maxzoom": 14})
 	}
 	schema, _ := json.Marshal(map[string]any{"common_required": map[string]string{"feature_ref": "string"}, "layers": layers})
-	tile := []byte{0x1a, 0x00}
+	tile := bytes.Join([][]byte{roadLayer, poiLayer, waterLayer}, nil)
 	for n, b := range map[string][]byte{"basemap.pmtiles": archive, "schema.json": schema} {
 		if err := os.WriteFile(filepath.Join(dir, n), b, 0600); err != nil {
 			t.Fatal(err)
@@ -94,6 +94,53 @@ func TestPublicSnapshotGuards(t *testing.T) {
 		h.ServeHTTP(w, r)
 		if w.Code != 304 || w.Body.Len() != 0 {
 			t.Fatal("conditional response")
+		}
+	})
+	t.Run("FilteredTileTransport", func(t *testing.T) {
+		type result struct {
+			status                          int
+			key, etag, encoding, vary, cors string
+			body                            []byte
+		}
+		request := func(method, query, encoding, validator, preflight string) result {
+			r := httptest.NewRequest(method, url+"filtered/0/0/0.mvt?"+query, nil)
+			r.Header.Set("Origin", "https://public.example")
+			r.Header.Set("Accept-Encoding", encoding)
+			r.Header.Set("If-None-Match", validator)
+			r.Header.Set("Access-Control-Request-Method", "GET")
+			r.Header.Set("Access-Control-Request-Headers", preflight)
+			w := httptest.NewRecorder()
+			h.ServeHTTP(w, r)
+			head := w.Header()
+			if head.Get("Access-Control-Allow-Credentials") != "" {
+				t.Error("public tile allowed credentialed CORS")
+			}
+			return result{w.Code, head.Get("X-Maps-Cache-Key"), head.Get("ETag"), head.Get("Content-Encoding"), head.Get("Vary"), head.Get("Access-Control-Allow-Origin"), w.Body.Bytes()}
+		}
+		a, b := make(chan result, 1), make(chan result, 1)
+		go func() { a <- request("GET", "layers=roads,pois", "", "", "") }()
+		go func() { b <- request("GET", "layer=pois&layers=roads", "", "", "") }()
+		first, second := <-a, <-b
+		if first.status != 200 || second.status != 200 || first.key == "" || first.key != second.key || first.etag != second.etag ||
+			!bytes.Equal(first.body, bytes.Join([][]byte{roadLayer, poiLayer}, nil)) || !bytes.Equal(first.body, second.body) || first.vary != "Accept-Encoding" || first.cors != "*" {
+			t.Fatal("equivalent filters changed content or cache identity", first, second)
+		}
+		for _, query := range []string{"layers=water", "layers=water,land"} {
+			other := request("GET", query, "", first.etag, "")
+			if other.status != 200 || other.key == first.key || other.etag == first.etag || !bytes.Equal(other.body, waterLayer) {
+				t.Fatal("distinct filter collided", other)
+			}
+			first.key, first.etag = other.key, other.etag
+		}
+		zipped := request("GET", "layers=water,land", "gzip", first.etag, "")
+		cached := request("HEAD", "layers=land,water", "gzip", zipped.etag, "")
+		unsupported := request("GET", "layers=water,land", "gzip;q=0,identity;q=0", first.etag, "")
+		allowed := request("OPTIONS", "layers=roads", "", "", "If-None-Match")
+		denied := request("OPTIONS", "layers=roads", "", "", "Authorization")
+		if zipped.status != 200 || zipped.etag == first.etag || zipped.encoding != "gzip" || cached.status != 304 ||
+			cached.vary != "Accept-Encoding" || cached.cors != "*" || len(cached.body) != 0 || unsupported.status != 406 ||
+			allowed.status != 204 || allowed.cors != "*" || denied.status != 403 {
+			t.Fatal("filtered HTTP transport changed", zipped, cached, unsupported, allowed, denied)
 		}
 	})
 	t.Run("RangeAndCredentiallessCORS", func(t *testing.T) {

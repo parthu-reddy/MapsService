@@ -236,3 +236,16 @@ func BoundBody(w http.ResponseWriter, r *http.Request, wireLimit, expandedLimit 
 	r.Header.Del("Content-Encoding")
 	return true
 }
+
+// EmptyBody accepts a known empty request or a streaming request that reaches
+// EOF before sending a byte. Limit the read to one byte before any mutation.
+func EmptyBody(r *http.Request) bool {
+	if r.ContentLength == 0 {
+		return true
+	}
+	if r.ContentLength > 0 || r.Body == nil {
+		return false
+	}
+	body, err := io.ReadAll(io.LimitReader(r.Body, 1))
+	return err == nil && len(body) == 0
+}

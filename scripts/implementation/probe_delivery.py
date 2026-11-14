@@ -58,7 +58,7 @@ def main():
         call('database-ready',['docker','exec',names['database'],'pg_isready','-U','maps_bootstrap','-d','maps'])
         call('native',[go,'test','-race','-tags','integration','-run','^TestNativeRepresentationPermissions$','-count=1','-v','./internal/identity','-timeout','165s'],timeout=180)
         report['cases_passed']=[line.split('TestNativeRepresentationPermissions/')[1].split(' (')[0] for line in (run/'native.stdout').read_text().splitlines() if line.startswith('    --- PASS: TestNativeRepresentationPermissions/')]
-        if len(report['cases_passed'])!=13:raise ValueError('incomplete case inventory')
+        if len(report['cases_passed'])!=14:raise ValueError('incomplete case inventory')
         for key in names:call(key+'-stats',['docker','stats','--no-stream','--format','{{json .}}',names[key]])
         after,_=call('resources-after',['docker','ps','--all','--quiet','--no-trunc'])
         if not set(before.splitlines())<=set(after.splitlines()):raise ValueError('unrelated resource disappeared')

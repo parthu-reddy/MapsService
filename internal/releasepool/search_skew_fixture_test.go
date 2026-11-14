@@ -228,7 +228,8 @@ func serveSearchSkew(t *testing.T, ctx context.Context, graphContext releasegrap
 			ref.SHA256 = compositionDigest(raw)
 			manifest.Components[kind] = ref
 		}
-		if e := releases.Compatible(manifest, decodeCompositionDescriptors(t, descriptors)); e != nil {
+		verified := decodeCompositionDescriptors(t, descriptors)
+		if e := releases.Compatible(manifest, verified); e != nil {
 			t.Fatal(e)
 		}
 		narrow := func(kinds ...string) map[string][]byte {
@@ -291,7 +292,9 @@ func serveSearchSkew(t *testing.T, ctx context.Context, graphContext releasegrap
 			}}
 		}
 		r.all[hash] = releases.Snapshot{Revision: 1, SHA256: hash, Manifest: &manifest, Synthetic: true}
-		if e := manager.Warm(ctx, hash, map[string]releasepool.Backend{"graph": graph.Backend(), "tiles": tiles.Backend(), "search": search, "postal": postalAdapter.Backend()}); e != nil {
+		tileBackend := tiles.Backend()
+		tileBackend.SourceTime, search.SourceTime = verified["map_source"].SourceTime, verified["search_source"].SourceTime
+		if e := manager.Warm(ctx, hash, map[string]releasepool.Backend{"graph": graph.Backend(), "tiles": tileBackend, "search": search, "postal": postalAdapter.Backend()}); e != nil {
 			t.Fatal(e)
 		}
 		hashes = append(hashes, hash)

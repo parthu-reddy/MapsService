@@ -266,6 +266,29 @@ func TestNativeSavedRoutes(t *testing.T) {
 		}
 		t.Log("actual TLS response dropped after commit; inactive same/changed replay404 without disclosure; restored changed replay409; identical receipt200; revision/audit/outbox counts unchanged")
 	})
+	checkSearch := func(t *testing.T, who access.Identity, id, query, label string) {
+		t.Helper()
+		found := false
+		err := auth.PageWhere(ctx, who, "", 1, "r.kind='saved_route' AND r.id=$6", []any{id}, func(ctx context.Context, tx pgx.Tx, resources []access.Resource) error {
+			for _, resource := range resources {
+				raw, err := SearchSummary(ctx, tx, resource, query)
+				if err != nil {
+					return err
+				}
+				if raw != nil {
+					var result struct{ ID, Kind, Label string }
+					if json.Unmarshal(raw, &result) != nil || result.ID != id || result.Kind != "saved_route" || result.Label != label {
+						t.Fatalf("unexpected bounded search projection: %s", raw)
+					}
+					found = true
+				}
+			}
+			return nil
+		})
+		if err != nil || found != (label != "") {
+			t.Fatalf("routing-role search found=%t want=%t error=%v", found, label != "", err)
+		}
+	}
 	t.Run("WholePointSegmentAnnotationsAndMetadataOnlyEdits", func(t *testing.T) {
 		path := fixturePath(t, 0, 2)
 		r := create("saved-annotations-01", path)
@@ -301,10 +324,14 @@ func TestNativeSavedRoutes(t *testing.T) {
 		if x := read(r.ResourceID, 0); x.PathRevision != 1 || !bytes.Equal(x.Path.JSON(), path.JSON()) || x.Name != "Updated label" || len(x.Annotations) != 3 {
 			t.Fatal("metadata replaced path")
 		}
+		checkSearch(t, a, r.ResourceID, note.ID, "Updated label")
+		checkSearch(t, a, r.ResourceID, "0.123456789012345", "Updated label")
 		r, e = s.RemoveAnnotation(ctx, a, r.ResourceID, note.ID, "saved-note-remove-01", r.Revision)
 		if e != nil || len(read(r.ResourceID, 0).Annotations) != 2 {
 			t.Fatal("explicit remove", e)
 		}
+		checkSearch(t, a, r.ResourceID, note.ID, "")
+		checkSearch(t, a, r.ResourceID, r.ResourceID, "Updated label")
 		if len(read(r.ResourceID, 4).Annotations) != 3 {
 			t.Fatal("history lost")
 		}
@@ -318,6 +345,7 @@ func TestNativeSavedRoutes(t *testing.T) {
 			t.Fatal(e)
 		}
 		old := read(r.ResourceID, 0)
+		checkSearch(t, a, r.ResourceID, "old path", old.Name)
 		for i, next := range []Path{reversedPath(t), fixturePath(t, -.002, 2), fixturePath(t, 0, 5), graphChangedPath(t), path, path} {
 			r, e = s.ReplacePath(ctx, a, r.ResourceID, "saved-new-path-000"+intString(int64(i)), r.Revision, next)
 			if e != nil {
@@ -328,6 +356,7 @@ func TestNativeSavedRoutes(t *testing.T) {
 				t.Fatal("silent carry-forward")
 			}
 		}
+		checkSearch(t, a, r.ResourceID, "old path", "")
 		if _, err := s.RemoveAnnotation(ctx, a, r.ResourceID, old.Annotations[0].ID, "saved-remove-old-path", r.Revision); !errors.Is(err, ErrPath) {
 			t.Fatal("historical note removed through current path", err)
 		}
@@ -350,6 +379,8 @@ func TestNativeSavedRoutes(t *testing.T) {
 		if e := auth.Grant(ctx, a, r.ResourceID, r.Revision, "urn:owned-saved-route", "B", []string{"read", "edit"}); e != nil {
 			t.Fatal(e)
 		}
+		checkSearch(t, b, r.ResourceID, r.ResourceID, "Chosen route")
+		checkSearch(t, nil, r.ResourceID, r.ResourceID, "")
 		written, e := s.Rename(ctx, b, r.ResourceID, "saved-grantee-write-1", r.Revision, "B edit")
 		if e != nil {
 			t.Fatal(e)
@@ -357,6 +388,7 @@ func TestNativeSavedRoutes(t *testing.T) {
 		if e := auth.Revoke(ctx, a, r.ResourceID, written.Revision, "urn:owned-saved-route", "B"); e != nil {
 			t.Fatal(e)
 		}
+		checkSearch(t, b, r.ResourceID, r.ResourceID, "")
 		if _, e := s.Rename(ctx, b, r.ResourceID, "saved-grantee-write-1", r.Revision, "B edit"); !errors.Is(e, access.ErrNotFound) {
 			t.Fatal("replay after revoke", e)
 		}

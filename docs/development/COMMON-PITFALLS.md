@@ -4062,3 +4062,17 @@ first run rendered revision 2 from the superseded response. The retry verified
 that the revision stayed hidden, the denial removed existing private pixels, and
 the selected account, deadline and style cases passed. Review records are in
 `execution/maps-priority/pr-12-review/`.
+
+**CP-014 / CP-044 recurrence — private search roles and revocation, 14 November 2026.**
+A combined authority query passed under the bootstrap role but used the spatial
+runtime credential for routing and dropped the per-resource read lock. A note
+grant also bypassed the road and section checks. Keep domain pools and locks,
+match only current searchable revisions, and prove the projection with each
+service role and a parent-grant refusal. See the PR #13 review record.
+
+**CP-006 / CP-018 recurrence — submitted runner and acceptance evidence, 14 November 2026.**
+Standalone Go mains in one package broke recursive hosted checks. Format/hash
+verification accepted reports with unexecuted browser assertions and a local-only
+input. Run the whole configured compile gate and compare each recorded assertion
+with its producer on the actual product boundary. Retain submitted bytes in Git
+and keep bounded engineering observations separate from original passes.

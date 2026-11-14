@@ -121,6 +121,12 @@ func (l *Lease) serveContract(w http.ResponseWriter, r *http.Request, service st
 		fail(w, ErrUnavailable)
 		return
 	}
+	cacheKey := ""
+	if service == "tiles" && strings.HasPrefix(r.URL.Path, "/public/") && strings.Contains(r.URL.Path, "/filtered/") && out.status == 200 {
+		if value := out.header.Get("X-Maps-Cache-Key"); len(value) <= 180 {
+			cacheKey = value
+		}
+	}
 	if service == "tiles" {
 		// Only public transport metadata is projected. Backend credentials,
 		// redirects, cookies and arbitrary headers remain outside this boundary.
@@ -134,7 +140,11 @@ func (l *Lease) serveContract(w http.ResponseWriter, r *http.Request, service st
 		}
 		if out.header.Get("Access-Control-Allow-Origin") == "*" {
 			w.Header().Set("Access-Control-Allow-Origin", "*")
-			w.Header().Set("Access-Control-Expose-Headers", "ETag, Content-Range, Accept-Ranges, Content-Encoding, X-Maps-Release, X-Maps-Contract")
+			exposed := "ETag, Content-Range, Accept-Ranges, Content-Encoding, X-Maps-Release, X-Maps-Contract"
+			if cacheKey != "" {
+				exposed += ", X-Maps-Cache-Key"
+			}
+			w.Header().Set("Access-Control-Expose-Headers", exposed)
 			if r.Method == "OPTIONS" && out.status == 204 {
 				if out.header.Get("Access-Control-Allow-Methods") == "GET, HEAD, OPTIONS" {
 					w.Header().Set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS")
@@ -146,7 +156,12 @@ func (l *Lease) serveContract(w http.ResponseWriter, r *http.Request, service st
 		}
 	}
 	if service == "tiles" && (r.Method == "GET" || r.Method == "HEAD") && (out.status == 0 || out.status == 200) {
-		etagBytes := sha256.Sum256(append([]byte(hash+"\n"), out.body.Bytes()...))
+		identity := hash + "\n"
+		if cacheKey != "" {
+			identity += cacheKey + "\n"
+			w.Header().Set("X-Maps-Cache-Key", hash+":"+cacheKey)
+		}
+		etagBytes := sha256.Sum256(append([]byte(identity), out.body.Bytes()...))
 		etag := `"` + hex.EncodeToString(etagBytes[:]) + `"`
 		w.Header().Set("ETag", etag)
 		w.Header().Set("Cache-Control", "public, max-age=0, must-revalidate")
@@ -329,12 +344,20 @@ func (m *Manager) Handler(base string) (http.Handler, error) {
 			}
 			h := l.entry.snapshot.SHA256
 			urls := map[string]string{}
-			for service := range l.entry.backends {
+			sourceTimes := map[string]string{}
+			for service, backend := range l.entry.backends {
 				urls[service] = base + protocol + "/sets/" + h + "/" + service + "/"
+				if (service == "tiles" || service == "search") && backend.SourceTime != "" {
+					sourceTimes[service] = backend.SourceTime
+				}
 			}
 			w.Header().Set("Cache-Control", "no-store")
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(map[string]any{"contract": contract, "release": h, "expires_at_utc": m.clock().Add(m.window).UTC().Format(time.RFC3339Nano), "services": urls, "synthetic": l.entry.snapshot.Synthetic})
+			body := map[string]any{"contract": contract, "release": h, "expires_at_utc": m.clock().Add(m.window).UTC().Format(time.RFC3339Nano), "services": urls, "synthetic": l.entry.snapshot.Synthetic}
+			if len(sourceTimes) != 0 {
+				body["source_times"] = sourceTimes
+			}
+			_ = json.NewEncoder(w).Encode(body)
 			return
 		}
 		if contract == 0 {
