@@ -40380,6 +40380,12 @@
     }
   },
   "scenarios": {
+    "P06-T020": {
+      "status": "passed",
+      "scope": "Original P06-T020 with two current Java-backed actors, rendered independent Chromium public and private views, pinned synthetic archive/style, and concurrent filtered tile IDs, headers, canonical keys, distinct-control and conditional request.",
+      "evidence_path": "evidence/P06/scenarios/P06-T020/manifest.json",
+      "run_id": "20261114T064601.045972Z"
+    },
     "P00-T001": {
       "status": "passed",
       "scope": "engineering_contract",

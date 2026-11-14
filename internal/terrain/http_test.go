@@ -107,8 +107,19 @@ func TestHTTPPathFootprintAndSafeFailuresBeforeNativeWork(t *testing.T) {
 	if w.Code != 403 {
 		t.Fatal("credentialed preflight", w.Code)
 	}
-	if strings.Contains(log.String(), "PRIVATE-CANARY") || strings.Contains(log.String(), "2928") || strings.Contains(log.String(), "maps.example") {
-		t.Fatal("raw path/location/credential entered log")
+	for _, line := range strings.Split(strings.TrimSpace(log.String()), "\n") {
+		var fields map[string]json.RawMessage
+		if err := json.Unmarshal([]byte(line), &fields); err != nil {
+			t.Fatal("invalid diagnostic", err)
+		}
+		// A random correlation ID or timestamp can contain a tile digit sequence.
+		delete(fields, "request_id")
+		delete(fields, "time")
+		delete(fields, "duration_seconds")
+		raw, err := json.Marshal(fields)
+		if err != nil || bytes.Contains(raw, []byte("PRIVATE-CANARY")) || bytes.Contains(raw, []byte("2928")) || bytes.Contains(raw, []byte("maps.example")) {
+			t.Fatal("raw path/location/credential entered log")
+		}
 	}
 	for _, key := range []string{"operation", "stage", "request_id", "duration_seconds", "error_kind"} {
 		if !strings.Contains(log.String(), `"`+key+`"`) {

@@ -1,3 +1,14 @@
+## PR #16 backend and acceptance review — 14 November 2026
+
+`P06-T020` passed through a real owned Chromium, Go, and Java-backed fixture.
+Equivalent filtered tile requests shared decoded features and canonical
+keys. The different filter stayed distinct, and the independent renderer
+showed the correct private overlay for each actor. Fixed export job
+authorization and failure handling, and supplied the Gateway routes for
+the job list and filtered tile paths for Java review. Eight batch targets
+remain open. Current totals are **419/507 scoped**, **80/168 delivery** and
+**88 open**. [Per-procedure review](execution/maps-priority/pr-16-review/DECISIONS.md)
+
 ## Cross-repository integration workflow — 14 November 2026
 
 Agents can implement and test Java-side changes needed by Maps procedures on

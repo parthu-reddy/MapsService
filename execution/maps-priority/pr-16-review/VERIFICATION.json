@@ -1,0 +1,176 @@
+{
+  "submitted": "d115c97cd41b229b130baeef905c60ca519995dd",
+  "go_delivery": {
+    "command": "make delivery-test",
+    "run": "evidence/P05/delivery-runs/20261114T063935.768227Z",
+    "report_sha256": "f925b6a205858b1f2345f062a15bedf00529a08707138f166bf1cfe795b97846",
+    "status": "passed",
+    "cases": [
+      "DirectIDAndAlternateRepresentationsDenyWithoutDisclosure",
+      "PublicProjectionAndDecodedTilesExcludePrivateProperties",
+      "ExplicitGrantsAndHistoryReauthorize",
+      "VisibilityFilteredPaginationCursorIsolationAndSearch",
+      "ForgedRolesIdentifiersPathsAndConditionalRequestsDoNotGrant",
+      "JobsRecheckAtExecutionAndNeverProduceRevokedArtifacts",
+      "JobCompletionRetryDownloadAndEpochReauthorization",
+      "CurrentPersonJobsUseFreshAuthorityAndAcceptEmptyStreamingCommands",
+      "MachineScopeCannotReadUserDataOrMixCookies",
+      "MachineRotationExpiryRevocationAndSharedQuota",
+      "ServiceRolesCannotDiscoverPrivateSourcesOrProvisionMachines",
+      "CurrentInactiveActorAndExpiredQueuedIdentityFailClosed",
+      "ResponseAuthorizationSerializesBothRevokeOrders",
+      "QueueRequiresCSRFAndResponseFailureRollsBack"
+    ],
+    "inputs_sha256": {
+      "internal/access/export.go": "a28e88335265f6871f1b151c7104d0ea067e10463eaa715f7bb9b77a1fc58aca",
+      "internal/delivery/handler.go": "e379cc9872574df959b03a4f0119ba3afb4e5c4be6aca53d70eb534e4dc5563c",
+      "internal/delivery/job_list.go": "8fd7044a25ca812c94dd32b80d88184684736792b742b4a7bcc40bfe1df8fedb",
+      "internal/delivery/jobs.go": "2591e68f33ab1cb30653abca1cd7b6b49ddb254925358b506f16715f2798ef40",
+      "internal/delivery/person_jobs.go": "7a55c48a2e3c4ca8d61dee719fced5465e5f3c9789239f0a5ecf07499fc05c5b",
+      "internal/identity/java_relay.go": "06556df9b1da4230a02e382dadaee2b80daaf22b95955807064d0ed921032f2b",
+      "internal/identity/delivery_integration_test.go": "208d50cb8937ba0beb0cf2d1b78c363bc0d0d53ba637bc57d9b6924a12e7342c",
+      "config/contracts/delivery.v1.json": "2ba92cab54242d44c46a0c80f6179586ccb48967e02ae9fb1c8daea789c81d95"
+    },
+    "start": "2026-11-14T06:39:35.777939+00:00",
+    "finish": "2026-11-14T06:40:58.681483+00:00",
+    "native_stdout_sha256": "4ef4318ddf3698396f908d8c9f8d45c0717d415cca46d23dbdcf8ebda8b6cb19",
+    "cleanup": {
+      "cleanup-provider": 0,
+      "cleanup-database": 0
+    }
+  },
+  "gateway": {
+    "commit": "6715c0256c31fb6462c9d9dd43c36b96f4a14509",
+    "pr": "https://github.com/parthu-reddy/ApiGateway/pull/3",
+    "comment": "https://github.com/parthu-reddy/ApiGateway/pull/3#issuecomment-6873265319",
+    "command": "mvn -o -B -q test package",
+    "jdk": "21",
+    "passed": 136,
+    "failed": 0,
+    "test_log_sha256": "b31e30c70a4b53700da0b07b84f7dfc2be34dc2a7d1b1f4f0c610f1feb2dfa13",
+    "jar_sha256": "0bbeccabcc2bc20f9e4a6c09585c22a5947258fd81ed62ed9cd5d0560b187c56"
+  },
+  "identity": {
+    "commit": "0a22ab27a711cd6df4b1fa7e1709ec7e67603829",
+    "jar_sha256": "ca4011f47986a32d76fa95d11dda8e233a3b557c7c48af9cf855a2770ab57341"
+  },
+  "terrain": {
+    "command": "go test -race -count=150 ./internal/terrain -run ^TestHTTPPathFootprintAndSafeFailuresBeforeNativeWork$",
+    "status": "passed",
+    "repetitions": 150,
+    "prior_hosted_failure": "https://github.com/parthu-reddy/MapsService/actions/runs/43557169868/attempts/1"
+  },
+  "browser_launches": [
+    {
+      "run": "evidence/reviews/20261114T064021.104298Z-p16-live",
+      "result_sha256": "f5f3fb442e71a5f534152614a873df3040d19d5896435528608dfe5b52d3c492",
+      "stack_sha256": "5e58f46452a41fa0e5e1e51059b43633995b8a153f79d6e0bebdf7ee33c9d1c7",
+      "browser_exit": null,
+      "stack_exit": 1,
+      "cleanup": null,
+      "ready": null,
+      "service_causes": []
+    },
+    {
+      "run": "evidence/reviews/20261114T064107.420988Z-p16-live",
+      "result_sha256": "b2305ed752b98b4b21a4415898f979cb24b2b3bab618b4580d870072780157aa",
+      "stack_sha256": "f7ad13cfa0dd2a7e7d6121094fdcbafefbb9fd37b9b8bcbdb1f13377c82e8e10",
+      "browser_exit": 1,
+      "stack_exit": 0,
+      "cleanup": {
+        "volume": 0,
+        "network": 0,
+        "containers": 0
+      },
+      "ready": {
+        "project": "maps-review-pr16",
+        "edge_image": "sha256:f886f40d1baeda04b8f8693cf14852a3b5683c0cdaa776f1ef1b41a1280a8f6f"
+      },
+      "service_causes": [
+        {
+          "service": "identity"
+        }
+      ]
+    },
+    {
+      "run": "evidence/reviews/20261114T064411.921313Z-p16-live",
+      "result_sha256": "34c5295fa4b7e625593d96d36097f46933a54a642b8cbf9f046a3b7379eb567c",
+      "stack_sha256": "8bce3348bde479d9629f49ddf8d43fe265bfd72a959e99ecaa7988236845aaa6",
+      "browser_exit": 0,
+      "stack_exit": 0,
+      "cleanup": {
+        "volume": 0,
+        "network": 0,
+        "containers": 0
+      },
+      "ready": {
+        "project": "maps-review-pr16",
+        "edge_image": "sha256:f886f40d1baeda04b8f8693cf14852a3b5683c0cdaa776f1ef1b41a1280a8f6f"
+      },
+      "service_causes": [
+        {
+          "service": "identity"
+        },
+        {
+          "service": "identity"
+        },
+        {
+          "service": "identity"
+        },
+        {
+          "service": "identity"
+        },
+        {
+          "service": "identity"
+        },
+        {
+          "service": "identity"
+        },
+        {
+          "service": "identity"
+        },
+        {
+          "service": "identity"
+        },
+        {
+          "service": "identity"
+        },
+        {
+          "service": "identity"
+        },
+        {
+          "service": "identity"
+        },
+        {
+          "service": "identity"
+        },
+        {
+          "service": "identity"
+        }
+      ]
+    }
+  ],
+  "production_ready": false,
+  "browser_first_failures": [
+    {
+      "run": "evidence/reviews/20261114T064021.104298Z-p16-live",
+      "observed": "Compose provenance guard rejected a retained fixture recipe missing expected labels. No review fixture was started."
+    },
+    {
+      "run": "evidence/integration/java-identity/browser/20261114T064314.536610Z",
+      "observed": "The initial real browser run missed its six-second expected tile response while checking public map resources. The existing map readiness budget was 25 seconds.",
+      "browser_log_sha256": "01ee903a1bd5b7e823a48f541075a580cb888783a6a5728eb5fcafe260913a72"
+    }
+  ],
+  "browser_final": "evidence/P06/scenarios/P06-T020/review-run.json",
+  "plan_validation": {
+    "checks": 75,
+    "pre_existing_failure_groups": [
+      "human_responsibility_folders_have_checklists",
+      "human_responsibility_execution_paths_current",
+      "local_markdown_links_resolve",
+      "scenario_ids_present_in_own_validation_or_crosscutting_index"
+    ],
+    "new_failures": {}
+  }
+}

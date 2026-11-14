@@ -83,6 +83,10 @@
     "cmd/maps-graph/main_test.go": "a8152f6d719d0f58e6f104053cc5219112bca594ea097484d78394f035622b8b",
     "docs/testing/AUTOMATION.md": "f804e0b0cc355c1b33e36adc84514ba926064399c01a2bd3d8d650f8d8cd90dd",
     "evidence/P13/P13-T015/tested-AGENTS.md.snapshot": "87d15cb19106cf4610aeaacd3f406db492051894cff9700e6fe7bf694d5ccee0",
+    "evidence/P13/P13-T015/tested-source/internal/delivery/handler.go.snapshot": "2f431a40e9ea87d12412abd9b74b7c247e67b7a753eff891642e4446eaad1130",
+    "evidence/P13/P13-T015/tested-source/internal/delivery/jobs.go.snapshot": "657a87c87e6e81a6984abf49a6b84f5f31846de7b219e7dde9476192accd58b3",
+    "evidence/P13/P13-T015/tested-source/internal/delivery/person_jobs.go.snapshot": "8b9a9af99e82fbc54c672e154a35465d48bacdd2712c5c92923b881e857446ab",
+    "evidence/P13/P13-T015/tested-source/internal/platform/httpapi/diagnostic.go.snapshot": "b3313924ee2ed08d53ad0b0a4ac8420bcc9c8de4bb010963b8d1278de4a1228e",
     "go.mod": "52210dd66c6b0852c9df8bde935a7a3f5ce924029f4386bf1819b335adc89af5",
     "go.sum": "45d87bef57b37b8f654e33797cb7f14ebb7138d97e8d13d1a3d61e3c0689f1e7",
     "internal/access/access.go": "f0b9421a11a322d11909ca16dc16a3837dac44d62309afcd9a1df370fe523b22",
@@ -136,9 +140,6 @@
     "internal/countryrouting/country_test.go": "1131811da55949df66b73f372bc7143a7a2d335f6d803bf35b242151c6828a60",
     "internal/countrysearch/country.go": "5e8adabf4a33bc09ca697a3c7415d91c4faf45b7203f6b350e84275159404b24",
     "internal/countrysearch/country_test.go": "08168159bd1c28b0aff26151a20d2850f051e5504f5da7579530df5242430826",
-    "internal/delivery/handler.go": "2f431a40e9ea87d12412abd9b74b7c247e67b7a753eff891642e4446eaad1130",
-    "internal/delivery/jobs.go": "657a87c87e6e81a6984abf49a6b84f5f31846de7b219e7dde9476192accd58b3",
-    "internal/delivery/person_jobs.go": "8b9a9af99e82fbc54c672e154a35465d48bacdd2712c5c92923b881e857446ab",
     "internal/delivery/search.go": "9f05b4c3c200d04eaca3ebec90902c674748831c900b0fba43dbf4f15de1306e",
     "internal/discovery/binding.go": "9ba0307dc32a04e971a3cd1fe3bfd7dcb1a733c4e8ad0b4ef7eeba310bc3729b",
     "internal/discovery/browser_native_integration_test.go": "f17632c9908dfd04cbd38545257037e5c6a708d2a86786bbacd3bb3f3b551746",
@@ -275,7 +276,6 @@
     "internal/platform/httpapi/controls.go": "b3a1aec67179317b2d9b1fdadcc618a2537303bce75c98d2e000b25f7e1b246a",
     "internal/platform/httpapi/controls_test.go": "23f4beb460c25432c62adb5c89a1be54bf60c47e756b849f57887f430ac04836",
     "internal/platform/httpapi/coordinate.go": "edf09e9076978e88d4d523329616c3f0b6e4a5895da51fde638341189e2fd18a",
-    "internal/platform/httpapi/diagnostic.go": "b3313924ee2ed08d53ad0b0a4ac8420bcc9c8de4bb010963b8d1278de4a1228e",
     "internal/platform/httpapi/http.go": "1ee3ac187c405bc5620c117ae77d3156b1af76ce2e4730dd79faaf9fd75e3799",
     "internal/platform/httpapi/query.go": "c4de43ac0f104a1581d88d94ad8995f429586d6aec7b8aa1113a7999f3389663",
     "internal/platform/httpapi/road.go": "e73c41c9298adea7a983b9285ec276792b43d39f4a3772dde908837dcd20a1a0",
@@ -571,6 +571,7 @@
     "Local disposable engineering registry with admitted self-authored synthetic artifacts only.",
     "No production data rights, publisher identity, deployed, nationwide, device, or whole-unit claim.",
     "Sealed input bytes and exact prerequisites are listed in the retained run record. Native services, database reads and Chromium ran fresh.",
-    "The tested AGENTS.md is preserved byte-for-byte from the PR #14 merge as tested-AGENTS.md.snapshot. The later branch-workflow change updates instructions only."
+    "The tested AGENTS.md is preserved byte-for-byte from the PR #14 merge as tested-AGENTS.md.snapshot. The later branch-workflow change updates instructions only.",
+    "Preserved the PR #14 tested source versions changed by the later person-export list review. The original release-skew runtime result is unchanged."
   ]
 }

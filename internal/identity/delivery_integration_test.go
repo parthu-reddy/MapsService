@@ -410,8 +410,33 @@ func TestNativeRepresentationPermissions(t *testing.T) {
 		}
 		post(route(key, "/export-jobs"), "x", 400)
 		j := post(route(key, "/export-jobs"), "", 202)
+		jobsPath := "/api/v1/resource-jobs"
+		listed := func(who, want string) {
+			t.Helper()
+			raw := request(t, who, "GET", jobsPath, "", 200)
+			var jobs []map[string]string
+			if json.Unmarshal(raw, &jobs) != nil || jobs == nil {
+				t.Fatalf("invalid job list: %s", raw)
+			}
+			for _, row := range jobs {
+				if row["id"] == j {
+					if want == "" || row["state"] != want || row["resource_id"] != key {
+						t.Fatalf("job list exposed wrong summary: %v", row)
+					}
+					return
+				}
+			}
+			if want != "" {
+				t.Fatalf("expected job in state %s, got %s", want, raw)
+			}
+		}
+		listed("viewer", "queued")
+		listed("editor-a", "")
+		request(t, "anonymous", "GET", jobsPath, "", 401)
+		request(t, "viewer", "GET", jobsPath+"?subject=other", "", 400)
 		post(paths(j)+"/execute", "x", 400)
 		revoke(t, key, "viewer")
+		listed("viewer", "")
 		post(paths(j)+"/execute", "", 404)
 		request(t, "viewer", "GET", paths(j), "", 404)
 		request(t, "viewer", "GET", paths(j)+"/download", "", 404)
@@ -432,17 +457,47 @@ func TestNativeRepresentationPermissions(t *testing.T) {
 		status("queued")
 		post(paths(j)+"/execute", "", 200)
 		status("complete")
+		listed("viewer", "complete")
 		request(t, "viewer", "GET", paths(j)+"/download", "", 200)
 		revoke(t, key, "viewer")
+		listed("viewer", "")
 		request(t, "viewer", "GET", paths(j), "", 404)
 		request(t, "viewer", "GET", paths(j)+"/download", "", 404)
 		grant(t, key, "viewer", "export")
 		status("queued")
+		listed("viewer", "queued")
 		request(t, "viewer", "GET", paths(j)+"/download", "", 404)
 		post(paths(j)+"/execute", "", 200)
 		status("complete")
 		request(t, "viewer", "GET", paths(j)+"/download", "", 200)
+		lock, err := admin.Begin(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer lock.Rollback(ctx)
+		if _, err := lock.Exec(ctx, `SELECT 1 FROM spatial.delivery_jobs WHERE id=$1 FOR UPDATE`, j); err != nil {
+			t.Fatal(err)
+		}
+		unavailable := request(t, "viewer", "GET", jobsPath, "", 503)
+		if strings.Contains(string(unavailable), j) {
+			t.Fatal("partial job data escaped on dependency failure")
+		}
+		if err := lock.Rollback(ctx); err != nil {
+			t.Fatal(err)
+		}
+		listed("viewer", "complete")
+		exec(t, `UPDATE spatial.delivery_jobs SET expires_at=clock_timestamp()-interval '1 second' WHERE id=$1`, j)
+		listed("viewer", "")
 		revoke(t, key, "viewer")
+		publicJob := post(route(pub, "/export-jobs"), "", 202)
+		exec(t, `UPDATE spatial.actor_authorities SET active=false WHERE issuer=$1 AND subject=$2`, c.Issuer, material.Subjects["viewer"])
+		request(t, "viewer", "GET", jobsPath, "", 403)
+		request(t, "viewer", "GET", paths(publicJob), "", 403)
+		request(t, "viewer", "GET", paths(publicJob)+"/download", "", 403)
+		post(paths(publicJob)+"/execute", "", 403)
+		post(route(pub, "/export-jobs"), "", 403)
+		request(t, "anonymous", "GET", route(pub, "/export"), "", 200)
+		exec(t, `UPDATE spatial.actor_authorities SET active=true WHERE issuer=$1 AND subject=$2`, c.Issuer, material.Subjects["viewer"])
 	})
 	t.Run("MachineScopeCannotReadUserDataOrMixCookies", func(t *testing.T) {
 		for _, path := range []string{route(key, ""), route(key, "/history"), "/api/v1/resources", "/api/v1/resource-jobs/" + id(950)} {

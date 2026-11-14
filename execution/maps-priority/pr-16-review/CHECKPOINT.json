@@ -1,0 +1,26 @@
+{
+  "status": "unfinished",
+  "batch_id": "20261114-maps-pr16-review",
+  "counts": {
+    "current_passed": 419,
+    "new_passed": 80,
+    "remaining": 88
+  },
+  "original_passes_added": 1,
+  "closed_targets": [
+    "P06-T020"
+  ],
+  "remaining_targets": [
+    "P13-T012",
+    "P15-T004",
+    "P15-T016",
+    "P11-T011",
+    "P05-T016",
+    "XC-T022",
+    "XC-T021",
+    "XC-T001"
+  ],
+  "remaining_projection": "execution/maps-priority/pr-16-review/REMAINING.json",
+  "decision": "execution/maps-priority/pr-16-review/DECISIONS.md",
+  "production_ready": false
+}

@@ -47,7 +47,11 @@ Cursors bind issuer/subject, references and actual target/candidate bytes.
 
 POST /api/v1/resources/{uuid}/export-jobs accepts an empty body and returns202
 {id,state:queued}. POST /api/v1/resource-jobs/{uuid}/execute accepts an empty body
-and returns200 {state:complete}. GET the job returns {id,state}; GET its download
+and returns200 {state:complete}. GET /api/v1/resource-jobs returns up to 50
+unexpired, currently authorized summaries for the active creator. It returns
+only job ID, resource ID and current state in resource/job ID order and fails
+the response if the authority database is unavailable. GET the job returns
+{id,state}; GET its download
 returns the canonical export JSON with private,no-store. Each request uses fresh
 Java authority. Enqueue/execute require exact Origin/CSRF. The stored15-minute
 expiry is retention, never delegated authority. A different user cannot execute

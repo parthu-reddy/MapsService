@@ -80,7 +80,7 @@ func (h *Handler) enqueue(w http.ResponseWriter, r *http.Request, p access.Ident
 		fail(w, r, access.ErrUnavailable)
 		return
 	}
-	err = h.Store.Apply(r.Context(), p, "export", id, 0, func(ctx context.Context, tx pgx.Tx, res access.Resource) error {
+	err = h.inspectJobResource(r.Context(), p, id, func(ctx context.Context, tx pgx.Tx, res access.Resource) error {
 		_, e := tx.Exec(ctx, `INSERT INTO spatial.delivery_jobs(id,resource_id,issuer,subject,mfa,expires_at) VALUES($1,$2,$3,$4,$5,$6)`, jid, id, issuer, subject, mfa, expires)
 		return e
 	})
@@ -89,82 +89,6 @@ func (h *Handler) enqueue(w http.ResponseWriter, r *http.Request, p access.Ident
 		return
 	}
 	httpapi.JSON(w, 202, map[string]string{"id": jid, "state": "queued"})
-}
-
-func (h *Handler) listJobs(w http.ResponseWriter, r *http.Request, p access.Identity) {
-	if !httpapi.Method(w, r, "GET") || httpapi.RejectQuery(w, r) {
-		return
-	}
-	if p == nil {
-		fail(w, r, access.ErrUnauthenticated)
-		return
-	}
-	issuer, subject, _, expires := p.Authority()
-	if issuer == "" || subject == "" || !time.Now().Before(expires) {
-		fail(w, r, access.ErrUnauthenticated)
-		return
-	}
-	tx, err := h.Store.DB.Begin(r.Context())
-	if err != nil {
-		fail(w, r, access.ErrUnavailable)
-		return
-	}
-	defer tx.Rollback(r.Context())
-	rows, err := tx.Query(r.Context(), `SELECT id, resource_id::text, state, COALESCE(result_type,''), result_epoch, expires_at FROM spatial.delivery_jobs WHERE issuer=$1 AND subject=$2 ORDER BY id DESC LIMIT 50`, issuer, subject)
-	if err != nil {
-		fail(w, r, access.ErrUnavailable)
-		return
-	}
-	type rawCandidate struct {
-		jid, resID, state, resType string
-		epoch                      *int64
-		deadline                   time.Time
-	}
-	var candidates []rawCandidate
-	for rows.Next() {
-		var c rawCandidate
-		if err := rows.Scan(&c.jid, &c.resID, &c.state, &c.resType, &c.epoch, &c.deadline); err != nil {
-			rows.Close()
-			fail(w, r, access.ErrUnavailable)
-			return
-		}
-		candidates = append(candidates, c)
-	}
-	rows.Close()
-	_ = tx.Rollback(r.Context())
-
-	type jobSummary struct {
-		ID         string `json:"id"`
-		ResourceID string `json:"resource_id"`
-		State      string `json:"state"`
-	}
-	jobs := make([]jobSummary, 0)
-	for _, c := range candidates {
-		if h.CurrentPersonJobs && !time.Now().Before(c.deadline) {
-			continue
-		}
-		resID := c.resID
-		jid := c.jid
-		state := c.state
-		epoch := c.epoch
-		authErr := h.Store.Apply(r.Context(), p, "export", resID, 0, func(ctx context.Context, tx pgx.Tx, res access.Resource) error {
-			currentResult := state == "complete" && epoch != nil && *epoch == res.Epoch
-			if h.CurrentPersonJobs && state == "complete" && !currentResult {
-				state = "queued"
-			}
-			jobs = append(jobs, jobSummary{
-				ID:         jid,
-				ResourceID: resID,
-				State:      state,
-			})
-			return nil
-		})
-		if authErr != nil {
-			continue
-		}
-	}
-	raw, _ := json.Marshal(jobs)
-	send(w, r, Payload{"application/json", raw}, nil)
 }
 
 func (h *Handler) job(w http.ResponseWriter, r *http.Request, p access.Identity) {
@@ -198,7 +122,7 @@ func (h *Handler) job(w http.ResponseWriter, r *http.Request, p access.Identity)
 		return
 	}
 	var out Payload
-	err = h.Store.Apply(r.Context(), p, "export", j.resource, 0, func(ctx context.Context, tx pgx.Tx, res access.Resource) error {
+	err = h.inspectJobResource(r.Context(), p, j.resource, func(ctx context.Context, tx pgx.Tx, res access.Resource) error {
 		var epoch *int64
 		var deadline time.Time
 		e := tx.QueryRow(ctx, `SELECT state,result,COALESCE(result_type,''),result_epoch,expires_at FROM spatial.delivery_jobs WHERE id=$1 AND issuer=$2 AND subject=$3 FOR SHARE`, j.id, issuer, subject).Scan(&j.state, &j.result, &j.resultType, &epoch, &deadline)
@@ -219,9 +143,8 @@ func (h *Handler) job(w http.ResponseWriter, r *http.Request, p access.Identity)
 			out = Payload{j.resultType, j.result}
 		} else {
 			state := j.state
-			if h.CurrentPersonJobs && state == "complete" && !currentResult {
-				// The requester can execute again under the current resource epoch.
-				state = "queued"
+			if h.CurrentPersonJobs {
+				state = currentJobState(state, epoch, res.Epoch)
 			}
 			raw, _ := json.Marshal(map[string]string{"id": j.id, "state": state})
 			out = Payload{"application/json", raw}
@@ -229,6 +152,13 @@ func (h *Handler) job(w http.ResponseWriter, r *http.Request, p access.Identity)
 		return nil
 	})
 	send(w, r, out, err)
+}
+
+func (h *Handler) inspectJobResource(ctx context.Context, p access.Identity, id string, effect access.Effect) error {
+	if h.CurrentPersonJobs {
+		return h.Store.InspectExport(ctx, p, id, effect)
+	}
+	return h.Store.Apply(ctx, p, "export", id, 0, effect)
 }
 
 // execute authenticates the original server-captured user again against current

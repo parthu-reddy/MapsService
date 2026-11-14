@@ -940,7 +940,7 @@ func identityQuota(r *http.Request) (string, int) {
 	if strings.Contains(p, "/export") {
 		return "export", 60
 	}
-	if strings.Contains(p, "/resource-jobs/") {
+	if p == "/api/v1/resource-jobs" || strings.Contains(p, "/resource-jobs/") {
 		return "job", 60
 	}
 	if r.Method == "GET" || r.Method == "HEAD" {
