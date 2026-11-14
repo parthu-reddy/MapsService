@@ -83,3 +83,11 @@ on current-resource/identity loss and fetch again when Download is chosen; a
 previously read Blob is not a reusable permission bypass. Legacy fixture worker
 coverage remains separate from current Java/person proof. Publication/machine
 modes remain outside the ordinary-OTP contract.
+
+Migration 0033 adds the append-only export job audit. Queue and completion
+receipts commit with the corresponding job write and record the job UUID,
+hashed initiating issuer/subject, resource revision, authorization epoch and
+event time. The spatial service can insert audit events. Operators can inspect
+them. Re-execution at the same completed epoch returns the existing result
+without appending a duplicate event. The scoped machine handler commits its
+credential check, quota, result and audit through one outer transaction.

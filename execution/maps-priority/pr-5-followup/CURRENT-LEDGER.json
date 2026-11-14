@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 419,
-  "new_passed": 80,
-  "remaining": 88,
+  "current_passed": 420,
+  "new_passed": 81,
+  "remaining": 87,
   "production_ready": false,
   "rows": [
     {
@@ -474,11 +474,11 @@
         ],
         "preconditions": [
           "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
-          "Use editor A\u2019s area and no grant to B.",
+          "Use editor A’s area and no grant to B.",
           "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
         ],
         "steps": [
-          "Attempt ordinary A-owned edit and B\u2019s direct-ID edit."
+          "Attempt ordinary A-owned edit and B’s direct-ID edit."
         ],
         "expected": [
           "A may edit with current revision; B receives the non-disclosing denial and neither resource content nor revision changes."
@@ -541,7 +541,7 @@
           "Attempt publish through each identity."
         ],
         "expected": [
-          "Editor\u2019s create scope cannot publish; authorised publication is audited and public fields follow the declared policy."
+          "Editor’s create scope cannot publish; authorised publication is audited and public fields follow the declared policy."
         ],
         "evidence": [
           "evidence/P05/scenarios/P05-T004/manifest.json",
@@ -662,7 +662,7 @@
           "Present it to the first-party protected endpoint."
         ],
         "expected": [
-          "401 is returned; a token valid elsewhere does not confer this application\u2019s access."
+          "401 is returned; a token valid elsewhere does not confer this application’s access."
         ],
         "evidence": [
           "evidence/P05/scenarios/P05-T006/manifest.json",
@@ -1153,7 +1153,7 @@
           "Compare status, safe error shape and private response data."
         ],
         "expected": [
-          "Both follow the non-disclosure contract; neither reveals A\u2019s geometry, metadata, ownership or history."
+          "Both follow the non-disclosure contract; neither reveals A’s geometry, metadata, ownership or history."
         ],
         "evidence": [
           "evidence/P05/scenarios/P05-T014/manifest.json",
@@ -1295,7 +1295,7 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Run both actual private search and list with public, granted and hidden fixtures under the original isolated actor/client precondition. Assert exact returned order, terminal cursors and no record/count/snippet/cursor disclosure. Review: execution/maps-priority/pr-16-review/DECISIONS.md.",
+      "decision": "Exercise exact ordered search and list through terminal cursors in the composed original actor/client fixture, with valid published and granted areas, hidden interleaving and independent no-disclosure assertions. Review: execution/maps-priority/pr-17-review/DECISIONS.md.",
       "verified_receipt": null
     },
     {
@@ -1621,7 +1621,7 @@
           "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
         ],
         "steps": [
-          "Read identical URLs in A\u2192B\u2192A and organisation-switch order."
+          "Read identical URLs in A→B→A and organisation-switch order."
         ],
         "expected": [
           "Each response is actor/resource authorised; DB pool context resets and no private canary crosses to B/other tenant."
@@ -1679,7 +1679,7 @@
         ],
         "preconditions": [
           "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
-          "Use an existing grant and authorisation epoch; pause B\u2019s valid edit after initial request authorisation but before its transaction commit, and synchronise a concurrent grant revocation.",
+          "Use an existing grant and authorisation epoch; pause B’s valid edit after initial request authorisation but before its transaction commit, and synchronise a concurrent grant revocation.",
           "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
         ],
         "steps": [
@@ -1993,7 +1993,7 @@
         ],
         "preconditions": [
           "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
-          "Use compressed and uncompressed bodies at L\u22121, L and L+1 byte limits.",
+          "Use compressed and uncompressed bodies at L−1, L and L+1 byte limits.",
           "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
         ],
         "steps": [
@@ -2838,7 +2838,7 @@
         ],
         "preconditions": [
           "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client.",
-          "Prime A\u2019s overlay then request identical XYZ/filter as ungranted B.",
+          "Prime A’s overlay then request identical XYZ/filter as ungranted B.",
           "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
         ],
         "steps": [
@@ -3265,7 +3265,7 @@
           "Attempt explicit/source-candidate relation analysis and ID enumeration."
         ],
         "expected": [
-          "Anonymous admission is rejected where authentication is required; B cannot read/infer A\u2019s private shape or relation."
+          "Anonymous admission is rejected where authentication is required; B cannot read/infer A’s private shape or relation."
         ],
         "evidence": [
           "evidence/P07/scenarios/P07-T034/manifest.json",
@@ -3518,14 +3518,14 @@
     },
     {
       "scenario_id": "P08-T029",
-      "title": "Point lookup never reveals another owner\u2019s containing area",
+      "title": "Point lookup never reveals another owner’s containing area",
       "owner": "OG13",
       "group": "java_combined",
       "status": "passed",
       "original_procedure": {
         "id": "P08-T029",
         "phase_id": "P08",
-        "title": "Point lookup never reveals another owner\u2019s containing area",
+        "title": "Point lookup never reveals another owner’s containing area",
         "category": "security",
         "requirement_ids": [
           "R14",
@@ -3761,7 +3761,7 @@
         ],
         "preconditions": [
           "Use approved editors A/B, a separate publisher, canonical coverage with a hole/island, and versioned area fixtures with independently recorded geometry/metric oracles.",
-          "Delay a formerly authorised overlay response while revoking B\u2019s grant and refreshing authority epoch.",
+          "Delay a formerly authorised overlay response while revoking B’s grant and refreshing authority epoch.",
           "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
         ],
         "steps": [
@@ -3842,7 +3842,7 @@
           "Save; follow reauthentication and resume using safe documented draft handling."
         ],
         "expected": [
-          "Mutation fails safely until authenticated; draft is recoverable without public URLs/storage or another user\u2019s session inheriting it."
+          "Mutation fails safely until authenticated; draft is recoverable without public URLs/storage or another user’s session inheriting it."
         ],
         "evidence": [
           "evidence/P08/scenarios/P08-T036/manifest.json",
@@ -5425,7 +5425,7 @@
       ],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/validation.md",
-      "decision": "Run the exact multi-actor composed search, domain detail and cursor/caching matrix under current Java and domain roles. Review: execution/maps-priority/pr-16-review/DECISIONS.md.",
+      "decision": "Create a saved route using the supported native save flow. Exercise exact names, custom fields, direct IDs, grant/revoke, continuations and cache isolation across areas, saved routes and road notes for all actors. Review: execution/maps-priority/pr-17-review/DECISIONS.md.",
       "verified_receipt": null
     },
     {
@@ -6710,7 +6710,7 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/checklist.md",
       "validation_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/validation.md",
-      "decision": "Record two real graph workers, long route/match across switch, in-flight deadline and retention, and fresh authorization of protected metadata. Review: execution/maps-priority/pr-16-review/DECISIONS.md.",
+      "decision": "Run route and match requests already in flight at cutover on owned real workers. Observe the recorded deadline, retirement guard and actual protected metadata before and after revocation. Review: execution/maps-priority/pr-17-review/DECISIONS.md.",
       "verified_receipt": null
     },
     {
@@ -9095,7 +9095,7 @@
           "P15-W07"
         ],
         "preconditions": [
-          "R01\u2013R37 and U01\u2013U52 mapping, actual execution evidence and explicit future/scope decisions exist."
+          "R01–R37 and U01–U52 mapping, actual execution evidence and explicit future/scope decisions exist."
         ],
         "steps": [
           "Traverse every core row to work package, scenario, raw run and reviewer; inspect future/blocked classifications."
@@ -9344,7 +9344,7 @@
       "title": "Cookie CSRF CORS logout and session fixation",
       "owner": "OG29",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P15-T004",
         "phase_id": "P15",
@@ -9400,8 +9400,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Verify cookie attributes and credentialed CORS in a browser on owned Java ingress, including fixation and logout replay mutations with independent no-effects evidence. Review: execution/maps-priority/pr-16-review/DECISIONS.md.",
-      "verified_receipt": null
+      "decision": "Actual Chromium, current Java Identity and Gateway, and Go Maps edge in a disposable HTTPS stack. Verified host cookie, browser CORS and CSRF, fixed-session refusal, real logout replay and exact persisted effects.",
+      "verified_receipt": "evidence/P15/P15-T004/manifest.json"
     },
     {
       "scenario_id": "P15-T005",
@@ -9432,7 +9432,7 @@
           "P15-W04"
         ],
         "preconditions": [
-          "Actor\u00d7operation\u00d7visibility matrix covers direct/list/tile/search/export/history/route/rebinding/jobs."
+          "Actor×operation×visibility matrix covers direct/list/tile/search/export/history/route/rebinding/jobs."
         ],
         "steps": [
           "Enumerate IDs and change tenant/resource context for all actor types."
@@ -9800,7 +9800,7 @@
           "P15-W02"
         ],
         "preconditions": [
-          "Acknowledged writes have timestamps; WAL/PITR target and RPO\u226415min proposal or adopted replacement exist."
+          "Acknowledged writes have timestamps; WAL/PITR target and RPO≤15min proposal or adopted replacement exist."
         ],
         "steps": [
           "Choose recovery point across snapshot/WAL boundaries; restore and compare acknowledgements."
@@ -9867,7 +9867,7 @@
           "Restore dependencies and compatible data/graph/assets; run public/editor critical journeys from declared incident start."
         ],
         "expected": [
-          "RTO includes useful service/data/ACL recovery, not just container start; proposed\u22644h or adopted bound is assessed.",
+          "RTO includes useful service/data/ACL recovery, not just container start; proposed≤4h or adopted bound is assessed.",
           "Missing keys/object/identity recovery remains a failed/blocked gate with explicit next action."
         ],
         "evidence": [
@@ -10289,7 +10289,7 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/validation.md",
-      "decision": "Run an owned identity outage with real expired/revoked replays, existing/new session checks, map bytes, correlated writes and recovery. Review: execution/maps-priority/pr-16-review/DECISIONS.md.",
+      "decision": "Verify repeated fresh Java validation and normal new-login, protected write and stale credential refusal after recovery. The owned outage safety and rendered public checks are separately observed. Review: execution/maps-priority/pr-17-review/DECISIONS.md.",
       "verified_receipt": null
     },
     {
@@ -11704,7 +11704,7 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Use two independently running replicas and stale browser context, exact revocation/conditional/epoch checks, public map rendering and bounded private-source clearing. Review: execution/maps-priority/pr-16-review/DECISIONS.md.",
+      "decision": "Verify two owned serving replicas, supported grant revocation and cached/conditional replays, with the original browser proving bounded private renderer clearing and continued public rendering. Review: execution/maps-priority/pr-17-review/DECISIONS.md.",
       "verified_receipt": null
     },
     {
@@ -12676,7 +12676,7 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Verify adopted worker execution, ID/list/download and actor/job/revision audit under current product authority and both grant-loss timings. Review: execution/maps-priority/pr-16-review/DECISIONS.md.",
+      "decision": "Mount an adopted background worker with scoped service identity and fresh originating-user Java authority. Observe both grant-loss timings with real status/list/download and committed actor/job/revision audit. Review: execution/maps-priority/pr-17-review/DECISIONS.md.",
       "verified_receipt": null
     },
     {
@@ -12775,7 +12775,7 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Verify supported writes, five rendered/transport projections, unsafe URL and engine-option refusal, and script/fetch/prototype canaries. Review: execution/maps-priority/pr-16-review/DECISIONS.md.",
+      "decision": "Open the real map popup, route panel, search, export and independent client after supported writes. Verify typed unsafe URL rejection and actual engine input, with execution/fetch/prototype canaries. Review: execution/maps-priority/pr-17-review/DECISIONS.md.",
       "verified_receipt": null,
       "current_review": "evidence/acceptance/maps-next-nine/20261101T073038.306428Z/remaining-four.json",
       "depends_on_identity_gateway": true,

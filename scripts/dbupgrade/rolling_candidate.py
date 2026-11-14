@@ -33,7 +33,7 @@ INSERT INTO platform.rolling_checkpoint VALUES(true,'00000000-0000-0000-0000-000
 
 def prepare(root, runtime, evidence, sha):
     version = len(list((root/'internal/platform/database/sql/migrations').glob('*.sql'))) + 1
-    if version != 33:
+    if version != 34:
         raise ValueError('rolling_fixture_requires_review_of_current_catalogue')
     expansion_name = f'{version:04d}_rolling_area_expand.sql'
     contract_name = f'{version+1:04d}_rolling_area_contract.sql'
@@ -101,4 +101,4 @@ ALTER TABLE spatial.area_records ADD CONSTRAINT area_current_snapshot FOREIGN KE
         trees[phase]=dict(directory=str(tree.relative_to(runtime)),source_sha256=inventory,application_sql_changes=changes,window=window)
     return trees,dict(expansion_version=version,contract_version=version+1,trees=trees,
                       expansion_sql_sha256=__import__('hashlib').sha256(EXPAND.encode()).hexdigest(),contract_sql_sha256=__import__('hashlib').sha256(contract.encode()).hexdigest(),
-                      scope='Three confined derived current Go applications with explicit32/33/34schema windows and actual area-store SQL changes. No historical shipped-release, installed migration or Java integration claim.')
+                      scope=f'Three confined derived current Go applications with explicit {version-1}/{version}/{version+1} schema windows and actual area-store SQL changes. No historical shipped-release, installed migration or Java integration claim.')

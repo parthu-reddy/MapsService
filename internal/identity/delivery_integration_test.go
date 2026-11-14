@@ -348,6 +348,20 @@ func TestNativeRepresentationPermissions(t *testing.T) {
 	execute := func(t *testing.T, j, token string, want int) {
 		request(t, "anonymous", "POST", "/api/v1/machine/resource-jobs/"+j+"/execute", token, want)
 	}
+	checkJobAudit := func(t *testing.T, j string, queued, completed int) {
+		t.Helper()
+		var counts, completions int
+		var revisionsValid, actorsMatch bool
+		actor, _ := json.Marshal([]string{c.Issuer, material.Subjects["viewer"]})
+		sum := sha256.Sum256(actor)
+		e := admin.QueryRow(ctx, `SELECT count(*) FILTER (WHERE event='queued'),
+			count(*) FILTER (WHERE event='completed'), bool_and(revision=1 AND epoch>0), bool_and(actor_hash=$2)
+			FROM spatial.delivery_job_audit WHERE job_id=$1`, j, hex.EncodeToString(sum[:])).
+			Scan(&counts, &completions, &revisionsValid, &actorsMatch)
+		if e != nil || counts != queued || completions != completed || !revisionsValid || !actorsMatch {
+			t.Fatal("job audit missing or inconsistent", counts, completions, revisionsValid, actorsMatch, e)
+		}
+	}
 	t.Run("JobsRecheckAtExecutionAndNeverProduceRevokedArtifacts", func(t *testing.T) {
 		grant(t, key, "viewer", "export")
 		j := enqueue(t, "viewer", key)
@@ -359,6 +373,7 @@ func TestNativeRepresentationPermissions(t *testing.T) {
 		if e := admin.QueryRow(ctx, `SELECT count(*) FROM spatial.delivery_jobs WHERE id=$1 AND result IS NOT NULL`, j).Scan(&count); e != nil || count != 0 {
 			t.Fatal("revoked job artifact exists")
 		}
+		checkJobAudit(t, j, 1, 0)
 	})
 	t.Run("JobCompletionRetryDownloadAndEpochReauthorization", func(t *testing.T) {
 		grant(t, key, "viewer", "export")
@@ -367,6 +382,7 @@ func TestNativeRepresentationPermissions(t *testing.T) {
 		request(t, "viewer", "GET", "/api/v1/resource-jobs/"+j+"/download", "", 404)
 		execute(t, j, token, 200)
 		execute(t, j, token, 200)
+		checkJobAudit(t, j, 1, 1)
 		raw := request(t, "viewer", "GET", "/api/v1/resource-jobs/"+j+"/download", "", 200)
 		if !strings.Contains(string(raw), "PRIVATE_CANARY_") {
 			t.Fatal("job oracle")
@@ -378,6 +394,7 @@ func TestNativeRepresentationPermissions(t *testing.T) {
 		request(t, "viewer", "GET", "/api/v1/resource-jobs/"+j+"/download", "", 404)
 		execute(t, j, token, 200)
 		request(t, "viewer", "GET", "/api/v1/resource-jobs/"+j+"/download", "", 200)
+		checkJobAudit(t, j, 1, 2)
 	})
 	t.Run("CurrentPersonJobsUseFreshAuthorityAndAcceptEmptyStreamingCommands", func(t *testing.T) {
 		h.CurrentPersonJobs = true
@@ -444,6 +461,7 @@ func TestNativeRepresentationPermissions(t *testing.T) {
 		if e := admin.QueryRow(ctx, `SELECT result IS NOT NULL FROM spatial.delivery_jobs WHERE id=$1`, j).Scan(&resultPresent); e != nil || resultPresent {
 			t.Fatal("revoked person job produced an artifact", e)
 		}
+		checkJobAudit(t, j, 1, 0)
 		grant(t, key, "viewer", "export")
 		j = post(route(key, "/export-jobs"), "", 202)
 		status := func(want string) {
@@ -456,6 +474,8 @@ func TestNativeRepresentationPermissions(t *testing.T) {
 		}
 		status("queued")
 		post(paths(j)+"/execute", "", 200)
+		post(paths(j)+"/execute", "", 200)
+		checkJobAudit(t, j, 1, 1)
 		status("complete")
 		listed("viewer", "complete")
 		request(t, "viewer", "GET", paths(j)+"/download", "", 200)
@@ -470,6 +490,7 @@ func TestNativeRepresentationPermissions(t *testing.T) {
 		post(paths(j)+"/execute", "", 200)
 		status("complete")
 		request(t, "viewer", "GET", paths(j)+"/download", "", 200)
+		checkJobAudit(t, j, 1, 2)
 		lock, err := admin.Begin(ctx)
 		if err != nil {
 			t.Fatal(err)
@@ -505,6 +526,43 @@ func TestNativeRepresentationPermissions(t *testing.T) {
 		}
 		request(t, "viewer", "POST", "/api/v1/machine/resource-jobs/"+id(950)+"/execute", token, 401)
 		request(t, "anonymous", "POST", "/api/v1/machine/resource-jobs/"+id(950)+"/execute", "", 401)
+	})
+	t.Run("JobAuditWriteFailureRollsBackJob", func(t *testing.T) {
+		// The application role can append, while the operator alone can
+		// inspect receipts and inject a database failure on this owned fixture.
+		if _, err := pool.Exec(ctx, `SELECT * FROM spatial.delivery_job_audit`); err == nil {
+			t.Fatal("application role can read the audit ledger")
+		}
+		j := enqueue(t, "editor-a", key)
+		exec(t, `REVOKE INSERT ON spatial.delivery_job_audit FROM maps_spatial`)
+		defer exec(t, `GRANT INSERT ON spatial.delivery_job_audit TO maps_spatial`)
+		request(t, "editor-a", "POST", route(key, "/export-jobs"), "", 503)
+		execute(t, j, token, 503)
+		var queued, finished int
+		err := admin.QueryRow(ctx, `SELECT count(*), count(result) FROM spatial.delivery_jobs
+			WHERE id=$1 OR id NOT IN (SELECT job_id FROM spatial.delivery_job_audit WHERE event='queued')`, j).Scan(&queued, &finished)
+		if err != nil || queued != 1 || finished != 0 {
+			t.Fatal("job without its audit committed", queued, finished, err)
+		}
+	})
+	t.Run("MachineExpiryDuringExecutionRollsBackResultAndAudit", func(t *testing.T) {
+		grant(t, key, "viewer", "export")
+		j := enqueue(t, "viewer", key)
+		// PostgreSQL injects bounded delay after result generation, while
+		// the real machine request still holds its credential and job locks.
+		exec(t, `CREATE FUNCTION spatial.delay_job_audit() RETURNS trigger LANGUAGE plpgsql AS $$
+			BEGIN IF NEW.event='completed' THEN PERFORM pg_sleep(2); END IF; RETURN NEW; END $$;
+			CREATE TRIGGER integration_delay_job_audit BEFORE INSERT ON spatial.delivery_job_audit
+			FOR EACH ROW EXECUTE FUNCTION spatial.delay_job_audit()`)
+		defer exec(t, `DROP TRIGGER integration_delay_job_audit ON spatial.delivery_job_audit; DROP FUNCTION spatial.delay_job_audit()`)
+		expiresSoon := machineToken(t, client, time.Now().Add(time.Second))
+		started := time.Now()
+		execute(t, j, expiresSoon, 401)
+		if time.Since(started) < 2*time.Second {
+			t.Fatal("machine credential expired before the intended write boundary")
+		}
+		request(t, "viewer", "GET", "/api/v1/resource-jobs/"+j+"/download", "", 404)
+		checkJobAudit(t, j, 1, 0)
 	})
 	t.Run("MachineRotationExpiryRevocationAndSharedQuota", func(t *testing.T) {
 		client := id(501)
@@ -657,7 +715,7 @@ func TestNativeRepresentationPermissions(t *testing.T) {
 			t.Fatal("unbounded response")
 		}
 	})
-	t.Log("14 shared representation inventories: real BFF, SQL transactions, native decoded MVT, durable jobs and scoped machine lifecycle. No live routes or data release activated.")
+	t.Log("16 shared representation inventories exercise real BFF, native decoded MVT, transactional jobs and audit, and scoped machine lifecycle.")
 }
 
 type deliveryFixtureDomain struct{ oversize bool }

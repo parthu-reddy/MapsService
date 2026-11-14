@@ -227,6 +227,10 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 		for i := int32(0); i < pc.MaxConns; i++ {
 			connection, e := db.Acquire(ctx)
 			if e != nil {
+				if errors.Is(e, database.ErrSchemaCompatibility) {
+					stage = "schema_compatibility"
+					return e
+				}
 				return releasepool.ErrUnavailable
 			}
 			held = append(held, connection)

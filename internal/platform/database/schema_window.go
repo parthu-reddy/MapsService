@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"io"
 	"log/slog"
+	"os"
 	"regexp"
 	"time"
 
@@ -43,6 +44,8 @@ type schemaWindow struct {
 // Separate two-int advisory namespace. A connection owns its shared consumer
 // lock until it closes; a contract owns exclusive locks until commit/rollback.
 const schemaConsumerNamespace int32 = 0x4d415043
+
+var schemaDiagnostics = slog.New(slog.NewJSONHandler(os.Stderr, nil))
 
 func parseWindow(raw []byte, installed []migration) (schemaWindow, []migration, error) {
 	var w schemaWindow
@@ -102,7 +105,7 @@ func ProtectPool(config *pgxpool.Config) {
 		refuse := func(stage, cause string) error {
 			var id [16]byte
 			_, _ = rand.Read(id[:])
-			slog.Error("schema_connection_refused", "operation", "application_schema", "stage", stage, "run_id", hex.EncodeToString(id[:]), "duration_seconds", time.Since(started).Seconds(), "error_kind", cause)
+			schemaDiagnostics.Error("schema_connection_refused", "operation", "application_schema", "stage", stage, "run_id", hex.EncodeToString(id[:]), "duration_seconds", time.Since(started).Seconds(), "error_kind", cause)
 			return ErrSchemaCompatibility
 		}
 		w, _, err := compiledWindow()

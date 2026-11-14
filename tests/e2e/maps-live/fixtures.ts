@@ -25,6 +25,19 @@ export async function sql(input:string){
   child.stdin.on('error',()=>{});child.stdin.end(input);
  });
 }
+export async function scalar(input:string){
+ return command(['exec',container('database'),'psql','-X','-At','-v','ON_ERROR_STOP=1','-U','maps_bootstrap','-d','maps','-c',input]);
+}
+export async function identityFault(action:'pause'|'unpause'){
+ const service=container('identity');
+ if(!project.startsWith('maps-review-')||
+    await command(['inspect','--format','{{index .Config.Labels "com.docker.compose.project"}}',service])!==project||
+    await command(['inspect','--format','{{index .Config.Labels "com.docker.compose.service"}}',service])!=='identity'){
+  throw Error('Owned review Identity service required');
+ }
+ await command([action,service]);
+ return await command(['inspect','--format','{{.State.Paused}}',service])==='true';
+}
 export async function fixtureOwner(){
  for(const service of ['database','identity-cache']){
   const label=await command(['inspect','--format','{{index .Config.Labels "com.docker.compose.project"}}',container(service)]);

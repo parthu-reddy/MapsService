@@ -41,8 +41,12 @@ func (h *Handler) loadJob(ctx context.Context, id string) (job, error) {
 		return job{}, access.ErrUnavailable
 	}
 	defer tx.Rollback(ctx)
+	return readJob(ctx, tx, id)
+}
+
+func readJob(ctx context.Context, tx pgx.Tx, id string) (job, error) {
 	j := job{id: id}
-	err = tx.QueryRow(ctx, `SELECT resource_id::text,issuer,subject,mfa,expires_at FROM spatial.delivery_jobs WHERE id=$1`, id).Scan(&j.resource, &j.actor.issuer, &j.actor.subject, &j.actor.mfa, &j.actor.expires)
+	err := tx.QueryRow(ctx, `SELECT resource_id::text,issuer,subject,mfa,expires_at FROM spatial.delivery_jobs WHERE id=$1`, id).Scan(&j.resource, &j.actor.issuer, &j.actor.subject, &j.actor.mfa, &j.actor.expires)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return j, access.ErrNotFound
 	}
@@ -80,11 +84,17 @@ func (h *Handler) enqueue(w http.ResponseWriter, r *http.Request, p access.Ident
 		fail(w, r, access.ErrUnavailable)
 		return
 	}
+	started := time.Now()
 	err = h.inspectJobResource(r.Context(), p, id, func(ctx context.Context, tx pgx.Tx, res access.Resource) error {
-		_, e := tx.Exec(ctx, `INSERT INTO spatial.delivery_jobs(id,resource_id,issuer,subject,mfa,expires_at) VALUES($1,$2,$3,$4,$5,$6)`, jid, id, issuer, subject, mfa, expires)
-		return e
+		if _, err := tx.Exec(ctx, `INSERT INTO spatial.delivery_jobs(id,resource_id,issuer,subject,mfa,expires_at) VALUES($1,$2,$3,$4,$5,$6)`, jid, id, issuer, subject, mfa, expires); err != nil {
+			return err
+		}
+		return recordJobEvent(ctx, tx, jid, issuer, subject, res, "queued")
 	})
 	if err != nil {
+		if !errors.Is(err, access.ErrNotFound) && !errors.Is(err, access.ErrDenied) && !errors.Is(err, access.ErrUnauthenticated) {
+			httpapi.DependencyFailure(r.Context(), httpapi.DeliveryJobEnqueue, started, err)
+		}
 		fail(w, r, err)
 		return
 	}
@@ -161,14 +171,15 @@ func (h *Handler) inspectJobResource(ctx context.Context, p access.Identity, id 
 	return h.Store.Apply(ctx, p, "export", id, 0, effect)
 }
 
-// execute authenticates the original server-captured user again against current
-// actor/grants, not the worker's scope. Stored identity expiry bounds delegation.
-func (h *Handler) execute(ctx context.Context, id string) error {
-	j, err := h.loadJob(ctx, id)
+// execute rechecks the initiating actor. The savepoint keeps job and audit
+// writes inside the outer machine-authority and quota transaction.
+func (h *Handler) execute(ctx context.Context, machineTx pgx.Tx, id string) error {
+	j, err := readJob(ctx, machineTx, id)
 	if err != nil {
 		return err
 	}
-	return h.Store.Apply(ctx, j.actor, "export", j.resource, 0, func(ctx context.Context, tx pgx.Tx, res access.Resource) error {
+	store := access.Store{DB: machineTx}
+	return store.InspectExport(ctx, j.actor, j.resource, func(ctx context.Context, tx pgx.Tx, res access.Resource) error {
 		var epoch *int64
 		if e := tx.QueryRow(ctx, `SELECT state,result_epoch FROM spatial.delivery_jobs WHERE id=$1 FOR UPDATE`, j.id).Scan(&j.state, &epoch); e != nil {
 			return access.ErrUnavailable
@@ -183,8 +194,10 @@ func (h *Handler) execute(ctx context.Context, id string) error {
 		if !safe(out) {
 			return access.ErrUnavailable
 		}
-		_, e = tx.Exec(ctx, `UPDATE spatial.delivery_jobs SET state='complete',result=$2,result_type=$3,result_epoch=$4 WHERE id=$1`, j.id, out.Data, out.Type, res.Epoch)
-		return e
+		if _, e = tx.Exec(ctx, `UPDATE spatial.delivery_jobs SET state='complete',result=$2,result_type=$3,result_epoch=$4 WHERE id=$1`, j.id, out.Data, out.Type, res.Epoch); e != nil {
+			return e
+		}
+		return recordJobEvent(ctx, tx, j.id, j.actor.issuer, j.actor.subject, res, "completed")
 	})
 }
 func (h *Handler) machine(w http.ResponseWriter, r *http.Request) {
@@ -210,14 +223,20 @@ func (h *Handler) machine(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, access.ErrUnauthenticated)
 		return
 	}
-	err := h.withMachine(r.Context(), auth[0][7:], func() error { return h.execute(r.Context(), parts[0]) })
+	started := time.Now()
+	err := h.withMachine(r.Context(), auth[0][7:], func(tx pgx.Tx) error {
+		return h.execute(r.Context(), tx, parts[0])
+	})
 	if err != nil {
+		if !errors.Is(err, access.ErrNotFound) && !errors.Is(err, access.ErrDenied) && !errors.Is(err, access.ErrUnauthenticated) && !errors.Is(err, errRate) {
+			httpapi.DependencyFailure(r.Context(), httpapi.DeliveryJobExecute, started, err)
+		}
 		fail(w, r, err)
 		return
 	}
 	httpapi.JSON(w, 200, map[string]string{"state": "complete"})
 }
-func (h *Handler) withMachine(ctx context.Context, token string, work func() error) error {
+func (h *Handler) withMachine(ctx context.Context, token string, work func(pgx.Tx) error) error {
 	sum := sha256.Sum256([]byte(token))
 	hash := hex.EncodeToString(sum[:])
 	tx, err := h.Store.DB.Begin(ctx)
@@ -261,7 +280,7 @@ func (h *Handler) withMachine(ctx context.Context, token string, work func() err
 	if _, err = tx.Exec(ctx, `UPDATE spatial.machine_clients SET window_start=$2,used=$3 WHERE id=$1`, client, window, used+1); err != nil {
 		return access.ErrUnavailable
 	}
-	result := work()
+	result := work(tx)
 	if !time.Now().Before(expires) {
 		return access.ErrUnauthenticated
 	}

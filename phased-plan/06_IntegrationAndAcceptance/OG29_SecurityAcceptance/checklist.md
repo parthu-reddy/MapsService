@@ -20,7 +20,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 
 - [ ] `P15-T002` — Threat model and dependency supply chain gate; execute all variants.
 - [ ] `P15-T003` — Invalid issuer audience key and expired session rejection; execute all variants.
-- [ ] `P15-T004` — Cookie CSRF CORS logout and session fixation; execute all variants.
+- [x] `P15-T004` — Cookie CSRF CORS logout and session fixation; execute all variants.
 - [ ] `P15-T005` — Private resource path matrix includes every derivative; execute all variants.
 - [x] `P15-T006` — Injection stored content archive and URL import attacks; execute all variants.
 - [ ] `P15-T007` — Public tile and private source direct-access boundary; execute all variants.

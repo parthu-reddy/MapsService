@@ -1,114 +1,24 @@
 {
   "schema_version": 1,
-  "batch_id": "20261114-maps-pr16-review",
+  "batch_id": "20261114-maps-eight-procedures",
   "status": "unfinished",
   "ledger_path": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
   "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
   "baseline_ledger": {
-    "path": "execution/maps-priority/baseline-e7b3b7e2/CURRENT-LEDGER.json",
-    "sha256": "45100b2222d1c579812c72d7d8303bede67de5e096ac145cd17b0e134bb0164f"
+    "path": "execution/maps-priority/baseline-a878038c/CURRENT-LEDGER.json",
+    "sha256": "7367b709a5499a53ef8f612ac4dd4542e8e49a1545b76beb06baef6971d3759d"
   },
   "baseline_counts": {
-    "current_passed": 418,
-    "new_passed": 79,
-    "remaining": 89
+    "current_passed": 419,
+    "new_passed": 80,
+    "remaining": 88
   },
   "verification": {
     "heavy_concurrency": 1,
     "shared_gates": "once_after_related_changes"
   },
-  "review": "execution/maps-priority/pr-16-review/DECISIONS.md",
+  "review": "execution/maps-priority/pr-17-review/DECISIONS.md",
   "targets": [
-    {
-      "scenario_id": "P06-T020",
-      "owner": "OG08",
-      "original_procedure": {
-        "id": "P06-T020",
-        "phase_id": "P06",
-        "title": "Equivalent filter order produces equivalent cache identity",
-        "category": "concurrency",
-        "requirement_ids": [
-          "R06",
-          "R22"
-        ],
-        "requested_feature_ids": [
-          "U08",
-          "U09",
-          "U44"
-        ],
-        "work_package_ids": [
-          "P06-W02",
-          "P06-W04"
-        ],
-        "preconditions": [
-          "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client.",
-          "Use two query strings expressing the same allowed filter set in different orders.",
-          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
-        ],
-        "steps": [
-          "Request concurrently and compare decoded IDs/headers/cache keys."
-        ],
-        "expected": [
-          "Results are semantically identical and cache normalization is canonical; unrelated filters do not collide."
-        ],
-        "evidence": [
-          "evidence/P06/scenarios/P06-T020/manifest.json",
-          "evidence/P06/scenarios/P06-T020/filter-cache-report.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "9a124fa8c77f957ba93e89e2d648d3b87d4b9949bbfc0a818347e0bd48b73c4e",
-      "dependencies": {
-        "P06-W02": [
-          "P06-W01",
-          "P03-W03"
-        ],
-        "P06-W04": [
-          "P06-W02",
-          "P06-W03"
-        ]
-      },
-      "implementation_scope": [
-        "Verify the original procedure and review the affected Maps product paths. See execution/maps-priority/pr-16-review/DECISIONS.md."
-      ],
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "existing_coverage": [
-            "Pinned authored archive and style, two live Java-backed actor sessions, and observed independent MapLibre public/private IDs."
-          ]
-        },
-        "preconditions:1": {
-          "existing_coverage": [
-            "Equivalent layers=roads,pois and layers=pois&layers=roads plus distinct water control."
-          ]
-        },
-        "preconditions:2": {
-          "existing_coverage": [
-            "Recorded native Maps host with tested Gateway commit and tracked Chromium spec; owned run and teardown are identified."
-          ]
-        },
-        "steps:0": {
-          "existing_coverage": [
-            "Concurrent decoded live response IDs and safe header and canonical key observations."
-          ]
-        },
-        "expected:0": {
-          "existing_coverage": [
-            "Equivalent decoded identities, validators and canonical keys; distinct water control and verified 304 for the equivalent variant."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Original scoped acceptance complete on owned synthetic input."
-      ],
-      "supporting_reports": [
-        {
-          "path": "evidence/P06/scenarios/P06-T020/review-run.json",
-          "sha256": "ba042130d1c6dff2956d4fa922cf357a4e4ce2922bfdd694831abf00109dcf16"
-        }
-      ]
-    },
     {
       "scenario_id": "P13-T012",
       "owner": "OG07",
@@ -187,7 +97,7 @@
         }
       },
       "remaining_work": [
-        "Record two real graph workers, long route/match across switch, in-flight deadline and retention, and fresh authorization of protected metadata."
+        "Run route and match requests already in flight at cutover on owned real workers. Observe the recorded deadline, retirement guard and actual protected metadata before and after revocation."
       ],
       "supporting_reports": []
     },
@@ -239,30 +149,35 @@
       ],
       "acceptance_mapping": {
         "preconditions:0": {
-          "remaining_checks": [
-            "Trusted/untrusted origins and cookie/session lifecycle policy exist."
+          "existing_coverage": [
+            "Current private same-origin Gateway policy and issued host-bound Secure/HttpOnly/SameSite=Strict cookie attributes."
           ]
         },
         "steps:0": {
-          "remaining_checks": [
-            "Attempt cross-origin mutation, credentialed preflight abuse, fixed session reuse and post-logout replay."
+          "existing_coverage": [
+            "Rendered synthetic login, live authenticated hostile fetch and ingress preflight, captured pre-login attacker cookie and saved pre-logout cookie replay."
           ]
         },
         "expected:0": {
-          "remaining_checks": [
-            "Unauthorised origins/CSRF cannot mutate content; correct CORS credentials policy is applied."
+          "existing_coverage": [
+            "Browser blocks the authenticated hostile fetch, ingress gives no credentialed CORS grant, missing/forged/old CSRF and explicit hostile Origin are refused. Only the legitimate write persisted."
           ]
         },
         "expected:1": {
-          "remaining_checks": [
-            "Logout/revocation invalidates applicable new access and session fixation attempt cannot acquire editor permissions."
+          "existing_coverage": [
+            "Fixed pre-login context never obtains editor authority. The same credential that read the saved area before logout is refused for read and write after logout."
           ]
         }
       },
       "remaining_work": [
-        "Verify cookie attributes and credentialed CORS in a browser on owned Java ingress, including fixation and logout replay mutations with independent no-effects evidence."
+        "Actual Chromium, current Java Identity and Gateway, and Go Maps edge in a disposable HTTPS stack. Verified host cookie, browser CORS and CSRF, fixed-session refusal, real logout replay and exact persisted effects."
       ],
-      "supporting_reports": []
+      "supporting_reports": [
+        {
+          "path": "evidence/P15/P15-T004/browser-session-security.json",
+          "sha256": "c96ea8a9fd8345c9e7f5fbc9cafea42f8af7dbb4cc12e35270633630c19bb332"
+        }
+      ]
     },
     {
       "scenario_id": "P15-T016",
@@ -335,7 +250,7 @@
         }
       },
       "remaining_work": [
-        "Run an owned identity outage with real expired/revoked replays, existing/new session checks, map bytes, correlated writes and recovery."
+        "Verify repeated fresh Java validation and normal new-login, protected write and stale credential refusal after recovery. The owned outage safety and rendered public checks are separately observed."
       ],
       "supporting_reports": []
     },
@@ -413,7 +328,7 @@
         }
       },
       "remaining_work": [
-        "Run the exact multi-actor composed search, domain detail and cursor/caching matrix under current Java and domain roles."
+        "Create a saved route using the supported native save flow. Exercise exact names, custom fields, direct IDs, grant/revoke, continuations and cache isolation across areas, saved routes and road notes for all actors."
       ],
       "supporting_reports": []
     },
@@ -490,7 +405,7 @@
         }
       },
       "remaining_work": [
-        "Run both actual private search and list with public, granted and hidden fixtures under the original isolated actor/client precondition. Assert exact returned order, terminal cursors and no record/count/snippet/cursor disclosure."
+        "Exercise exact ordered search and list through terminal cursors in the composed original actor/client fixture, with valid published and granted areas, hidden interleaving and independent no-disclosure assertions."
       ],
       "supporting_reports": []
     },
@@ -594,7 +509,7 @@
         }
       },
       "remaining_work": [
-        "Verify supported writes, five rendered/transport projections, unsafe URL and engine-option refusal, and script/fetch/prototype canaries."
+        "Open the real map popup, route panel, search, export and independent client after supported writes. Verify typed unsafe URL rejection and actual engine input, with execution/fetch/prototype canaries."
       ],
       "supporting_reports": []
     },
@@ -694,7 +609,7 @@
         }
       },
       "remaining_work": [
-        "Verify adopted worker execution, ID/list/download and actor/job/revision audit under current product authority and both grant-loss timings."
+        "Mount an adopted background worker with scoped service identity and fresh originating-user Java authority. Observe both grant-loss timings with real status/list/download and committed actor/job/revision audit."
       ],
       "supporting_reports": []
     },
@@ -790,7 +705,7 @@
         }
       },
       "remaining_work": [
-        "Use two independently running replicas and stale browser context, exact revocation/conditional/epoch checks, public map rendering and bounded private-source clearing."
+        "Verify two owned serving replicas, supported grant revocation and cached/conditional replays, with the original browser proving bounded private renderer clearing and continued public rendering."
       ],
       "supporting_reports": []
     }

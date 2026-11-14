@@ -1,3 +1,13 @@
+## PR #17 backend and acceptance review — 14 November 2026
+
+`P15-T004` passed on an owned Chromium, Go and current Java stack, including
+real hostile-origin browser enforcement, captured cookie replay and an
+independent persisted-write count. Export job writes now commit with redacted
+durable audit events, and machine credential expiry rolls back the export and
+its audit. Seven batch originals remain open. The current ledger records
+**420/507 scoped**, **81/168 delivery**, and **87 open**. Production readiness
+remains false. [Procedure review](execution/maps-priority/pr-17-review/DECISIONS.md)
+
 ## PR #16 backend and acceptance review — 14 November 2026
 
 `P06-T020` passed through a real owned Chromium, Go, and Java-backed fixture.

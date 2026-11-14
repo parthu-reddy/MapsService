@@ -1,0 +1,74 @@
+{
+  "status": "unfinished",
+  "batch_complete": false,
+  "targets": [
+    {
+      "scenario_id": "P13-T012",
+      "status": "unfinished",
+      "remaining_work": [
+        "Run route and match requests already in flight at cutover on owned real workers. Observe the recorded deadline, retirement guard and actual protected metadata before and after revocation."
+      ]
+    },
+    {
+      "scenario_id": "P15-T004",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P15-T016",
+      "status": "unfinished",
+      "remaining_work": [
+        "Verify repeated fresh Java validation and normal new-login, protected write and stale credential refusal after recovery. The owned outage safety and rendered public checks are separately observed."
+      ]
+    },
+    {
+      "scenario_id": "P11-T011",
+      "status": "unfinished",
+      "remaining_work": [
+        "Create a saved route using the supported native save flow. Exercise exact names, custom fields, direct IDs, grant/revoke, continuations and cache isolation across areas, saved routes and road notes for all actors."
+      ]
+    },
+    {
+      "scenario_id": "P05-T016",
+      "status": "unfinished",
+      "remaining_work": [
+        "Exercise exact ordered search and list through terminal cursors in the composed original actor/client fixture, with valid published and granted areas, hidden interleaving and independent no-disclosure assertions."
+      ]
+    },
+    {
+      "scenario_id": "XC-T022",
+      "status": "unfinished",
+      "remaining_work": [
+        "Open the real map popup, route panel, search, export and independent client after supported writes. Verify typed unsafe URL rejection and actual engine input, with execution/fetch/prototype canaries."
+      ]
+    },
+    {
+      "scenario_id": "XC-T021",
+      "status": "unfinished",
+      "remaining_work": [
+        "Mount an adopted background worker with scoped service identity and fresh originating-user Java authority. Observe both grant-loss timings with real status/list/download and committed actor/job/revision audit."
+      ]
+    },
+    {
+      "scenario_id": "XC-T001",
+      "status": "unfinished",
+      "remaining_work": [
+        "Verify two owned serving replicas, supported grant revocation and cached/conditional replays, with the original browser proving bounded private renderer clearing and continued public rendering."
+      ]
+    }
+  ],
+  "acceptance_passes_added": 1,
+  "counts": {
+    "current_passed": 420,
+    "new_passed": 81,
+    "remaining": 87
+  },
+  "net_acceptance_count_change": 1,
+  "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "finish",
+  "run_id": "f7b96ef1f82297ac5b922a8b56f55a1d",
+  "duration_seconds": 0.01580662500055041,
+  "error_kind": "original_acceptance_unfinished"
+}
