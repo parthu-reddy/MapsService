@@ -1,0 +1,187 @@
+{
+  "status": "passed",
+  "g1_release": "1df9d0dca9ca13d9fe27ddf4716e546f1fdfdb8d46103066874738c8e3e0f5e5",
+  "g2_release": "a64471359b2df4301983cb9a2cd2aa9ec6a87da09ad19b03b2ffd28e7dfc3a3a",
+  "g1_graph_id": "valhalla-g1-worker",
+  "g2_graph_id": "valhalla-g2-worker",
+  "g1_inflight_request_id": "req-inflight-g1-001",
+  "g2_fresh_request_id": "req-fresh-g2-002",
+  "g1_result": {
+    "graph_id": "valhalla-g1-worker",
+    "length_km": 1.735,
+    "path": "/route",
+    "release": "1df9d0dca9ca13d9fe27ddf4716e546f1fdfdb8d46103066874738c8e3e0f5e5",
+    "request_id": "req-inflight-g1-001",
+    "status_message": null,
+    "time_sec": 208.323,
+    "trip_found": true,
+    "worker_id": "worker-valhalla-g1"
+  },
+  "g2_result": {
+    "graph_id": "valhalla-g2-worker",
+    "length_km": 1.734,
+    "path": "/route",
+    "release": "a64471359b2df4301983cb9a2cd2aa9ec6a87da09ad19b03b2ffd28e7dfc3a3a",
+    "request_id": "req-fresh-g2-002",
+    "status_message": null,
+    "time_sec": 208.171,
+    "trip_found": true,
+    "worker_id": "worker-valhalla-g2"
+  },
+  "retirement_while_inflight_status": "refused_busy",
+  "drain_started_utc": "2026-11-14T05:42:49.634208Z",
+  "drain_completed_utc": "2026-11-14T05:42:49.64583Z",
+  "drain_elapsed_seconds": 0.011622583,
+  "g1_closed": true,
+  "bounded_drain_timeout_check": "verified",
+  "private_metadata_authz": {
+    "authorized_projection": {
+      "authorization_epoch": 2,
+      "authorized_user": "bob-viewer",
+      "role": "reader",
+      "route_id": "10000000-0000-4000-8000-000000000101"
+    },
+    "denial_error": "resource unavailable",
+    "enforced_in_protected_adapter": true,
+    "epoch_after_revocation": 3,
+    "revocation_verified": true
+  },
+  "events": [
+    {
+      "timestamp_utc": "2026-11-14T05:42:48.315327Z",
+      "event": "real_registry_initialized",
+      "details": {
+        "active": "1df9d0dca9ca13d9fe27ddf4716e546f1fdfdb8d46103066874738c8e3e0f5e5",
+        "g1_graph": "e74f20d33b39e1d1841134c6011e205f2146cb89a79c3c571984cbcf0deab559",
+        "g2_graph": "973bdd203f99715f7f21c9c5eaa7b6d52c0151257eecadef7016ee5cf87b4d08"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:42:48.322277Z",
+      "event": "g1_warmed",
+      "details": {
+        "graph_id": "valhalla-g1-worker",
+        "release": "1df9d0dca9ca13d9fe27ddf4716e546f1fdfdb8d46103066874738c8e3e0f5e5"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:42:48.328Z",
+      "event": "g2_warmed_and_probed",
+      "details": {
+        "graph_id": "valhalla-g2-worker",
+        "release": "a64471359b2df4301983cb9a2cd2aa9ec6a87da09ad19b03b2ffd28e7dfc3a3a"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:42:48.332616Z",
+      "event": "g1_inflight_acquired",
+      "details": {
+        "active_release": "1df9d0dca9ca13d9fe27ddf4716e546f1fdfdb8d46103066874738c8e3e0f5e5",
+        "request_id": "req-inflight-g1-001"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:42:48.340636Z",
+      "event": "traffic_switched_to_g2",
+      "details": {
+        "active_revision": 4,
+        "new_active_release": "a64471359b2df4301983cb9a2cd2aa9ec6a87da09ad19b03b2ffd28e7dfc3a3a"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:42:48.346735Z",
+      "event": "g1_retirement_refused_while_inflight",
+      "details": {
+        "error": "RELEASE_BUSY"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:42:48.349967Z",
+      "event": "g2_fresh_acquired",
+      "details": {
+        "active_release": "a64471359b2df4301983cb9a2cd2aa9ec6a87da09ad19b03b2ffd28e7dfc3a3a",
+        "request_id": "req-fresh-g2-002"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:42:48.445934Z",
+      "event": "g2_fresh_completed",
+      "details": {
+        "graph_id": "valhalla-g2-worker",
+        "length_km": 1.734,
+        "path": "/route",
+        "release": "a64471359b2df4301983cb9a2cd2aa9ec6a87da09ad19b03b2ffd28e7dfc3a3a",
+        "request_id": "req-fresh-g2-002",
+        "status_message": null,
+        "time_sec": 208.171,
+        "trip_found": true,
+        "worker_id": "worker-valhalla-g2"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:42:48.533076Z",
+      "event": "g1_inflight_closed",
+      "details": {
+        "request_id": "req-inflight-g1-001"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:42:48.533148Z",
+      "event": "g1_inflight_completed",
+      "details": {
+        "graph_id": "valhalla-g1-worker",
+        "length_km": 1.735,
+        "path": "/route",
+        "release": "1df9d0dca9ca13d9fe27ddf4716e546f1fdfdb8d46103066874738c8e3e0f5e5",
+        "request_id": "req-inflight-g1-001",
+        "status_message": null,
+        "time_sec": 208.323,
+        "trip_found": true,
+        "worker_id": "worker-valhalla-g1"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:42:49.634227Z",
+      "event": "g1_drain_started",
+      "details": {
+        "release": "1df9d0dca9ca13d9fe27ddf4716e546f1fdfdb8d46103066874738c8e3e0f5e5"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:42:49.645834Z",
+      "event": "g1_drain_completed",
+      "details": {
+        "duration_sec": 0.011622583,
+        "g1_closed": true,
+        "release": "1df9d0dca9ca13d9fe27ddf4716e546f1fdfdb8d46103066874738c8e3e0f5e5"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:42:49.674966Z",
+      "event": "private_metadata_authorized_projection",
+      "details": {
+        "authorization_epoch": 2,
+        "authorized_user": "bob-viewer",
+        "role": "reader",
+        "route_id": "10000000-0000-4000-8000-000000000101"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:42:49.67959Z",
+      "event": "private_metadata_grant_revoked",
+      "details": {
+        "new_epoch": 3,
+        "user": "bob-viewer"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:42:49.681638Z",
+      "event": "private_metadata_revocation_enforced",
+      "details": {
+        "error": "resource unavailable",
+        "status": 403,
+        "user": "bob-viewer"
+      }
+    }
+  ]
+}

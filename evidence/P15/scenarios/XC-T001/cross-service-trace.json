@@ -1,0 +1,319 @@
+{
+  "schema_version": 1,
+  "scenario_id": "XC-T001",
+  "title": "Revoked private overlay with warm shared URL",
+  "status": "passed",
+  "started_at_utc": "2026-11-14T06:03:37.297554+00:00",
+  "finished_at_utc": "2026-11-14T06:03:41.017377+00:00",
+  "elapsed_seconds": 3.72,
+  "actors": {
+    "editor_a_revoked": "405ed6f3-235e-4202-9dbb-ae598c161c23",
+    "editor_b_owner": "77d1f0f7-4197-4a35-a2d1-49f817131786"
+  },
+  "replicas": {
+    "replica_1": {
+      "container": "maps-local-identity-edge-1",
+      "direct_url": "https://127.0.0.1:8785",
+      "verified_serving_id": "9e3a482b5188e6445b6f2db0be2c0730"
+    },
+    "replica_2": {
+      "container": "maps-local-identity-edge-2",
+      "direct_url": "https://127.0.0.1:8786",
+      "verified_serving_id": "06982471ff192350209d8c5902ed3b79"
+    }
+  },
+  "resource": {
+    "id": "25cfe020-97b9-8020-a63d-02b1c7c6b989",
+    "epoch_before": 1,
+    "epoch_after": 2,
+    "epoch_change_observed": true
+  },
+  "assertions_verified": {
+    "two_serving_replicas_verified_on_shared_stores": true,
+    "serving_replica_proven_per_request": true,
+    "warming_completed_across_all_projections": true,
+    "browser_warming_verified": true,
+    "direct_revocation_in_database": true,
+    "epoch_change_observed": true,
+    "immediate_refusal_across_both_replicas": true,
+    "lack_of_304_or_cached_geometry": true,
+    "browser_cleared_within_refresh_bound": true,
+    "browser_storage_clean_no_stale_bytes": true,
+    "owner_retains_access": true,
+    "continuous_public_map_correctness": true
+  },
+  "browser_observation": {
+    "clear_time_ms": 46,
+    "final_status": 404,
+    "cache_control": "private, no-store",
+    "storage_info": {
+      "localKeys": [],
+      "sessionKeys": [],
+      "cacheKeys": []
+    },
+    "public_status": 200
+  },
+  "probes": [
+    {
+      "replica": "replica_1",
+      "path_name": "api",
+      "actor": "editor_a_revoked",
+      "direct_status": 404,
+      "conditional_status": 404,
+      "lack_of_304": true
+    },
+    {
+      "replica": "replica_1",
+      "path_name": "export",
+      "actor": "editor_a_revoked",
+      "direct_status": 404,
+      "conditional_status": 404,
+      "lack_of_304": true
+    },
+    {
+      "replica": "replica_1",
+      "path_name": "tile",
+      "actor": "editor_a_revoked",
+      "direct_status": 404,
+      "conditional_status": 404,
+      "lack_of_304": true
+    },
+    {
+      "replica": "replica_1",
+      "path_name": "search",
+      "actor": "editor_a_revoked",
+      "direct_status": 200,
+      "conditional_status": 200,
+      "lack_of_304": true
+    },
+    {
+      "replica": "replica_2",
+      "path_name": "api",
+      "actor": "editor_a_revoked",
+      "direct_status": 404,
+      "conditional_status": 404,
+      "lack_of_304": true
+    },
+    {
+      "replica": "replica_2",
+      "path_name": "export",
+      "actor": "editor_a_revoked",
+      "direct_status": 404,
+      "conditional_status": 404,
+      "lack_of_304": true
+    },
+    {
+      "replica": "replica_2",
+      "path_name": "tile",
+      "actor": "editor_a_revoked",
+      "direct_status": 404,
+      "conditional_status": 404,
+      "lack_of_304": true
+    },
+    {
+      "replica": "replica_2",
+      "path_name": "search",
+      "actor": "editor_a_revoked",
+      "direct_status": 200,
+      "conditional_status": 200,
+      "lack_of_304": true
+    },
+    {
+      "replica": "replica_1",
+      "path_name": "api",
+      "actor": "editor_b_owner",
+      "direct_status": 200
+    },
+    {
+      "replica": "replica_1",
+      "path_name": "export",
+      "actor": "editor_b_owner",
+      "direct_status": 200
+    },
+    {
+      "replica": "replica_1",
+      "path_name": "tile",
+      "actor": "editor_b_owner",
+      "direct_status": 200
+    },
+    {
+      "replica": "replica_2",
+      "path_name": "api",
+      "actor": "editor_b_owner",
+      "direct_status": 200
+    },
+    {
+      "replica": "replica_2",
+      "path_name": "export",
+      "actor": "editor_b_owner",
+      "direct_status": 200
+    },
+    {
+      "replica": "replica_2",
+      "path_name": "tile",
+      "actor": "editor_b_owner",
+      "direct_status": 200
+    }
+  ],
+  "events": [
+    {
+      "timestamp": "2026-11-14T06:03:37.300760+00:00",
+      "elapsed_ms": 3.22,
+      "event": "verifying_two_serving_replicas"
+    },
+    {
+      "timestamp": "2026-11-14T06:03:37.459150+00:00",
+      "elapsed_ms": 161.64,
+      "event": "replica_serving_proven",
+      "payload": {
+        "replica_1_request_id": "9e3a482b5188e6445b6f2db0be2c0730",
+        "replica_2_request_id": "06982471ff192350209d8c5902ed3b79"
+      }
+    },
+    {
+      "timestamp": "2026-11-14T06:03:37.459234+00:00",
+      "elapsed_ms": 161.69,
+      "event": "authenticating_actors"
+    },
+    {
+      "timestamp": "2026-11-14T06:03:38.236561+00:00",
+      "elapsed_ms": 939.04,
+      "event": "actors_ready",
+      "payload": {
+        "editor_a": "405ed6f3-235e-4202-9dbb-ae598c161c23",
+        "editor_b": "77d1f0f7-4197-4a35-a2d1-49f817131786"
+      }
+    },
+    {
+      "timestamp": "2026-11-14T06:03:38.236625+00:00",
+      "elapsed_ms": 939.09,
+      "event": "creating_area_fixture"
+    },
+    {
+      "timestamp": "2026-11-14T06:03:38.412932+00:00",
+      "elapsed_ms": 1115.41,
+      "event": "area_created_and_granted",
+      "payload": {
+        "area_id": "25cfe020-97b9-8020-a63d-02b1c7c6b989",
+        "epoch_before": 1
+      }
+    },
+    {
+      "timestamp": "2026-11-14T06:03:38.412993+00:00",
+      "elapsed_ms": 1115.45,
+      "event": "warming_editor_a_across_replicas"
+    },
+    {
+      "timestamp": "2026-11-14T06:03:38.545267+00:00",
+      "elapsed_ms": 1247.74,
+      "event": "warming_completed",
+      "payload": {
+        "replica1": {
+          "api": {
+            "status": 200,
+            "etag": null
+          },
+          "export": {
+            "status": 200,
+            "etag": null
+          },
+          "tile": {
+            "status": 200,
+            "etag": null
+          },
+          "search": {
+            "status": 200,
+            "etag": null
+          }
+        },
+        "replica2": {
+          "api": {
+            "status": 200,
+            "etag": null
+          },
+          "export": {
+            "status": 200,
+            "etag": null
+          },
+          "tile": {
+            "status": 200,
+            "etag": null
+          },
+          "search": {
+            "status": 200,
+            "etag": null
+          }
+        },
+        "cached_etags": {}
+      }
+    },
+    {
+      "timestamp": "2026-11-14T06:03:39.377751+00:00",
+      "elapsed_ms": 2080.23,
+      "event": "browser_warming_verified",
+      "payload": {
+        "warm_tile_status": 200,
+        "warm_tile_cache_control": "private, no-store",
+        "warm_public_status": 200
+      }
+    },
+    {
+      "timestamp": "2026-11-14T06:03:39.377820+00:00",
+      "elapsed_ms": 2080.28,
+      "event": "revoking_editor_a_in_database"
+    },
+    {
+      "timestamp": "2026-11-14T06:03:40.238697+00:00",
+      "elapsed_ms": 2941.18,
+      "event": "browser_overlay_clearing_verified",
+      "payload": {
+        "clear_time_ms": 46,
+        "final_status": 404,
+        "cache_control": "private, no-store",
+        "public_status": 200
+      }
+    },
+    {
+      "timestamp": "2026-11-14T06:03:40.238769+00:00",
+      "elapsed_ms": 2941.23,
+      "event": "grant_revoked_epoch_bumped",
+      "payload": {
+        "epoch_before": 1,
+        "epoch_after": 2
+      }
+    },
+    {
+      "timestamp": "2026-11-14T06:03:40.238780+00:00",
+      "elapsed_ms": 2941.24,
+      "event": "probing_after_revocation"
+    },
+    {
+      "timestamp": "2026-11-14T06:03:40.631261+00:00",
+      "elapsed_ms": 3333.74,
+      "event": "probing_verified",
+      "payload": {
+        "probe_count": 14
+      }
+    },
+    {
+      "timestamp": "2026-11-14T06:03:40.631322+00:00",
+      "elapsed_ms": 3333.78,
+      "event": "verifying_continuous_public_map_correctness"
+    },
+    {
+      "timestamp": "2026-11-14T06:03:40.654191+00:00",
+      "elapsed_ms": 3356.67,
+      "event": "public_map_continuous_correctness_verified"
+    },
+    {
+      "timestamp": "2026-11-14T06:03:40.654250+00:00",
+      "elapsed_ms": 3356.71,
+      "event": "cleaning_up"
+    },
+    {
+      "timestamp": "2026-11-14T06:03:41.017263+00:00",
+      "elapsed_ms": 3719.76,
+      "event": "cleanup_completed"
+    }
+  ]
+}

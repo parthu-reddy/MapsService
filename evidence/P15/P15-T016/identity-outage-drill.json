@@ -1,0 +1,153 @@
+{
+  "scenario": "P15-T016",
+  "title": "Identity outage never disables authorisation",
+  "status": "passed",
+  "timestamp_utc": "2026-11-14T05:49:22.973498+00:00",
+  "duration_seconds": 6.27483800000482,
+  "drill": {
+    "outage_started_utc": "2026-11-14T05:49:23.843207+00:00",
+    "isolated_dependency": "maps-local-identity-edge-1 egress to identity:8446",
+    "isolation_method": "docker network disconnect maps-local-identity_identity_egress maps-local-identity-edge-1",
+    "shared_containers_untouched": {
+      "maps-local-identity-identity-1": "running, unpaused",
+      "maps-local-identity-identity-cache-1": "running, unpaused, unmutated",
+      "maps-local-identity-gateway-1": "running, unpaused, unmutated"
+    },
+    "fault_proven_active": true,
+    "cleanup_guaranteed": true,
+    "public_map_independent": true,
+    "outage_observations": {
+      "public_map_tile": {
+        "path": "/public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/tiles/14/11723/7596.mvt",
+        "status": 200,
+        "bytes_length": 1675,
+        "content_type": "application/vnd.mapbox-vector-tile",
+        "etag": "\"e2984030450f34a1019b4266890bddc19bde8f340f1cbe89b9df188c2d3faeca\"",
+        "served_anonymously_during_outage": true,
+        "rendered_in_chromium": true
+      },
+      "revoked_session_replay": {
+        "authenticated": false,
+        "refused": true
+      },
+      "expired_session_replay": {
+        "authenticated": false,
+        "refused": true
+      },
+      "new_login_under_outage": {
+        "status": 503,
+        "fault_proven_active": true,
+        "truthful_unavailable": true
+      },
+      "existing_session_under_outage": {
+        "read_status": 503,
+        "fails_closed": true,
+        "write_status": 503,
+        "zero_unauthorized_effects": true
+      }
+    },
+    "recovery_verified": true,
+    "zero_unauthorized_db_effects": true
+  },
+  "events": [
+    {
+      "timestamp_utc": "2026-11-14T05:49:23.378859+00:00",
+      "event": "valid_editor_session_established",
+      "details": {
+        "subject": "55da993d-21de-4b15-b0a9-91ba0b0ee20e"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:49:23.524807+00:00",
+      "event": "revoked_session_prepared",
+      "details": {
+        "subject": "71527bbd-3e38-4975-a6d1-575cd9ad3270"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:49:23.765045+00:00",
+      "event": "expired_session_prepared",
+      "details": {
+        "subject": "9bea7b90-a754-4233-9986-233523873ead"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:49:23.994985+00:00",
+      "event": "identity_outage_started",
+      "details": {
+        "isolated_dependency": "maps-local-identity-edge-1 egress to identity:8446",
+        "method": "docker network disconnect maps-local-identity_identity_egress"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:49:24.706040+00:00",
+      "event": "public_map_tile_served_during_outage",
+      "details": {
+        "path": "/public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/tiles/14/11723/7596.mvt",
+        "status": 200,
+        "bytes_length": 1675,
+        "content_type": "application/vnd.mapbox-vector-tile",
+        "etag": "\"e2984030450f34a1019b4266890bddc19bde8f340f1cbe89b9df188c2d3faeca\"",
+        "served_anonymously_during_outage": true,
+        "rendered_in_chromium": true
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:49:24.716112+00:00",
+      "event": "revoked_session_replay_refused",
+      "details": {
+        "authenticated": false,
+        "refused": true
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:49:24.723538+00:00",
+      "event": "expired_session_replay_refused",
+      "details": {
+        "authenticated": false,
+        "refused": true
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:49:26.751230+00:00",
+      "event": "new_login_during_outage",
+      "details": {
+        "status": 503,
+        "fault_proven_active": true,
+        "truthful_unavailable": true
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:49:26.890195+00:00",
+      "event": "existing_session_during_outage",
+      "details": {
+        "read_status": 503,
+        "fails_closed": true,
+        "write_status": 503,
+        "zero_unauthorized_effects": true
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:49:29.008255+00:00",
+      "event": "identity_egress_restored",
+      "details": {
+        "container": "maps-local-identity-edge-1"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:49:29.151808+00:00",
+      "event": "fresh_login_after_recovery_verified",
+      "details": {
+        "subject": "91d0b3e4-c367-4f8d-b7d9-0633217bfe5d"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:49:29.245939+00:00",
+      "event": "zero_unauthorized_db_effects_verified",
+      "details": {
+        "before": 106,
+        "after": 106
+      }
+    }
+  ]
+}

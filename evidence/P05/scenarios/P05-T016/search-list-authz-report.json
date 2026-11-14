@@ -1,0 +1,108 @@
+{
+  "scenario": "P05-T016",
+  "title": "Search and list pagination filter private resources before return",
+  "status": "passed",
+  "timestamp_utc": "2026-11-14T05:56:10.527896+00:00",
+  "duration_seconds": 1.0495202919992153,
+  "interleaved_fixture": {
+    "search_prefix": "P05Test-2120f724",
+    "total_areas": 5,
+    "a_private": [
+      "a399a222-9d73-8206-a5e4-d10799545295",
+      "31632ea7-4984-87e3-913f-7492e6d89079",
+      "8cf6ca0c-c308-8aaf-b4e5-b8e49945f0a2"
+    ],
+    "b_granted": [
+      "1790ece7-2903-840d-aea9-601395ce4a1c",
+      "7d99966d-923f-8533-a634-e0bb4a9ddd22"
+    ]
+  },
+  "search_pagination": {
+    "pages": [
+      {
+        "page_index": 0,
+        "cursor_in": "",
+        "items_count": 1,
+        "items": [
+          "1790ece7-2903-840d-aea9-601395ce4a1c"
+        ],
+        "cursor_out": "96zVMFQG2zGMT7ZsDCjRl4gKOlEARgTexZ0i_AtzrSXHLy2khQZu_17fQjuAPZtp-7VrZu64H00Pg-XKoAuv8i8F9LoSnO_Yg7EfSSQECHk2MA1CL-J3az_SP3XE-HNUf3D5osaFLMLRdxjj7ELQ96Q76ee-J1jrmHd0SRZiLv_fwVIBeuvxfjFXFA_DQo9YqsPz0sTyq7AjRs3SNU6kCcTGNtmNCshGMB3OopatnnqrhapMkVU5zwQ71De-yR1PW57fq_dgsch-330QJoESKPLm6M413xpdxbkwTOrq5TaErpSMvAxpLmK1KP9b36twb3tdJbRssh-R4__HDc3W7m76wq8iD0iosumJJ4S2ae_kfI8hNPbARw"
+      },
+      {
+        "page_index": 1,
+        "cursor_in": "96zVMFQG2zGMT7ZsDCjRl4gKOlEARgTexZ0i_AtzrSXHLy2khQZu_17fQjuAPZtp-7VrZu64H00Pg-XKoAuv8i8F9LoSnO_Yg7EfSSQECHk2MA1CL-J3az_SP3XE-HNUf3D5osaFLMLRdxjj7ELQ96Q76ee-J1jrmHd0SRZiLv_fwVIBeuvxfjFXFA_DQo9YqsPz0sTyq7AjRs3SNU6kCcTGNtmNCshGMB3OopatnnqrhapMkVU5zwQ71De-yR1PW57fq_dgsch-330QJoESKPLm6M413xpdxbkwTOrq5TaErpSMvAxpLmK1KP9b36twb3tdJbRssh-R4__HDc3W7m76wq8iD0iosumJJ4S2ae_kfI8hNPbARw",
+        "items_count": 1,
+        "items": [
+          "7d99966d-923f-8533-a634-e0bb4a9ddd22"
+        ],
+        "cursor_out": "bf8ILypsJ-GFgOc7Pi-NZr6w3ljtlajlRrTrH-t4pBDB0Z56wDLEIOEWMbPTZcsR5YnSj6VJKbx-IvT5TQbxMBB5ybngNn7fnrxUCmWzuTgfMktKIDDigk7ELo528d13G8iMG0hbpmIrZMEcAtLwAI-vv8SxjHs5JysqQkuyRiaN6B6t9vLxTvOtqywFw5Q_YoOXzGBzGEGOTz5pNO2SkxNgkVm-BJWxLBwXFQ2zQvTWfncb7ejJsljFvMFl-3RQAazbJufnuPnk_ZvG1ik_xSmRu4XbaZaI3XEdmNuVaT8RMA7ctm2hvzobzUASdIiPXz5nQ4_Q3W88M2C2dVx_pZ4goguSwgmgtongNEKwreXSnroc9kZ4SA"
+      },
+      {
+        "page_index": 2,
+        "cursor_in": "bf8ILypsJ-GFgOc7Pi-NZr6w3ljtlajlRrTrH-t4pBDB0Z56wDLEIOEWMbPTZcsR5YnSj6VJKbx-IvT5TQbxMBB5ybngNn7fnrxUCmWzuTgfMktKIDDigk7ELo528d13G8iMG0hbpmIrZMEcAtLwAI-vv8SxjHs5JysqQkuyRiaN6B6t9vLxTvOtqywFw5Q_YoOXzGBzGEGOTz5pNO2SkxNgkVm-BJWxLBwXFQ2zQvTWfncb7ejJsljFvMFl-3RQAazbJufnuPnk_ZvG1ik_xSmRu4XbaZaI3XEdmNuVaT8RMA7ctm2hvzobzUASdIiPXz5nQ4_Q3W88M2C2dVx_pZ4goguSwgmgtongNEKwreXSnroc9kZ4SA",
+        "items_count": 0,
+        "items": [],
+        "cursor_out": ""
+      }
+    ],
+    "visible_matches_oracle": true,
+    "private_leaked_count": 0
+  },
+  "list_pagination": {
+    "pages_traversed": 3,
+    "terminal_reached": true,
+    "private_leaked_count": 0
+  },
+  "cursor_security": {
+    "tampered_rejected_status": 400,
+    "cross_actor_rejected": true,
+    "resurrection_impossible": true
+  },
+  "events": [
+    {
+      "timestamp_utc": "2026-11-14T05:56:11.140828+00:00",
+      "event": "actors_provisioned",
+      "details": {
+        "editor_a": "71882c0d-c6a6-488f-9e9a-2617dbd29705",
+        "editor_b": "4f35dfdc-2d45-4c85-9098-12cbbb3abbe5"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:56:11.381704+00:00",
+      "event": "fixtures_interleaved",
+      "details": {
+        "search_prefix": "P05Test-2120f724",
+        "a_private_count": 3,
+        "b_granted_count": 2,
+        "total_created": 5
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:56:11.420413+00:00",
+      "event": "search_pagination_verified",
+      "details": {
+        "pages_traversed": 3,
+        "items_returned": 2,
+        "matches_oracle": true,
+        "private_leaked": false
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:56:11.468529+00:00",
+      "event": "list_pagination_verified",
+      "details": {
+        "pages_traversed": 3,
+        "terminal_reached": true,
+        "private_leaked": false
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:56:11.488675+00:00",
+      "event": "cursor_security_verified",
+      "details": {
+        "tampered_cursor_rejected": true,
+        "cross_actor_resurrection_refused": true
+      }
+    }
+  ]
+}

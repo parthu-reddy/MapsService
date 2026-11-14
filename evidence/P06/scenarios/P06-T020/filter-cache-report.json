@@ -1,0 +1,238 @@
+{
+  "scenario": "P06-T020",
+  "status": "passed",
+  "timestamp_utc": "2026-11-14T05:30:17.826060+00:00",
+  "duration_seconds": 3.1761160410023876,
+  "oracle_tile": [
+    14,
+    11723,
+    7596
+  ],
+  "equivalent_queries": [
+    "http://127.0.0.1:8792/public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/filtered/14/11723/7596.mvt?layers=roads,pois",
+    "http://127.0.0.1:8792/public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/filtered/14/11723/7596.mvt?layers=pois&layers=roads",
+    "http://127.0.0.1:8792/public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/filtered/14/11723/7596.mvt?layers=pois,roads"
+  ],
+  "cache_identity_normalized": "79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c:14/11723/7596:pois,roads",
+  "etag": "\"74b9e322902fcc4ef25ab3746046d13b9a65e5300011a95d00fbab2d22132c33\"",
+  "sha256": "d712a951045f209bb3559060c713088f5252bf74276672a6efeb6ca9a8942138",
+  "decoded_layers": {
+    "filtered_roads_pois": {
+      "pois": [
+        "osm:node:2",
+        "osm:way:401"
+      ],
+      "roads": [
+        "osm:way:1",
+        "osm:way:2",
+        "osm:way:9007199254740993"
+      ]
+    },
+    "filtered_water": {
+      "water": [
+        "osm:relation:1"
+      ]
+    }
+  },
+  "oracle_coverage": {
+    "tile_11723": {
+      "boundaries": [
+        "osm:way:501"
+      ],
+      "buildings": [
+        "osm:way:401"
+      ],
+      "labels": [
+        "osm:node:1",
+        "osm:node:3",
+        "osm:node:5"
+      ],
+      "land": [
+        "osm:way:301"
+      ],
+      "pois": [
+        "osm:node:2",
+        "osm:way:401"
+      ],
+      "roads": [
+        "osm:way:1",
+        "osm:way:2",
+        "osm:way:9007199254740993"
+      ],
+      "water": [
+        "osm:relation:1"
+      ]
+    },
+    "tile_11724": {
+      "boundaries": [
+        "osm:way:501"
+      ],
+      "labels": [
+        "osm:node:3"
+      ],
+      "land": [
+        "osm:way:301"
+      ],
+      "pois": [
+        "osm:node:4"
+      ],
+      "roads": [
+        "osm:way:1",
+        "osm:way:2",
+        "osm:way:9007199254740993"
+      ]
+    },
+    "combined_pois": [
+      "osm:node:2",
+      "osm:node:4",
+      "osm:way:401"
+    ],
+    "oracle_z14_references": {
+      "land": [
+        "osm:way:301"
+      ],
+      "water": [
+        "osm:relation:1"
+      ],
+      "roads": [
+        "osm:way:1",
+        "osm:way:2",
+        "osm:way:9007199254740993"
+      ],
+      "buildings": [
+        "osm:way:401"
+      ],
+      "boundaries": [
+        "osm:way:501"
+      ],
+      "labels": [
+        "osm:node:1",
+        "osm:node:3",
+        "osm:node:5"
+      ],
+      "pois": [
+        "osm:node:2",
+        "osm:node:4",
+        "osm:way:401"
+      ]
+    },
+    "discrepancy_resolved": "Node 4 (77.616, 12.977) resides in tile (14, 11724, 7596); tile (14, 11723, 7596) contains Node 2 and Way 401. Combined archive coverage accounts for all 3 oracle POIs without omission."
+  },
+  "negative_checks": {
+    "immutable_with_query": 404,
+    "conditional_match_304": 304,
+    "unknown_layer_filter": 400
+  },
+  "serving_cache_boundary": {
+    "measured_samples_ms": [
+      1.73,
+      1.06,
+      1.36,
+      1.01,
+      1.07
+    ],
+    "average_ms": 1.246,
+    "cache_hit_verified": true,
+    "canonical_cache_key": "79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c:14/11723/7596:pois,roads",
+    "distinct_cache_key": "79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c:14/11723/7596:water",
+    "no_collision": true
+  },
+  "two_private_actors": {
+    "actor_a_subject": "57a81898-da13-48c1-bd22-3b49c60799a7",
+    "actor_b_subject": "d3b76177-7296-4e47-b755-e2302c3408e4",
+    "actor_a_area": "c7a30827-fc9e-8dc7-a810-a66d2d311b4f",
+    "actor_b_area": "d9e724b8-3291-8958-a035-0d163902d23b",
+    "actor_a_overlay_count": 1,
+    "actor_b_overlay_count": 1,
+    "cache_control": "private, no-store",
+    "cross_actor_isolated": true
+  },
+  "independent_maplibre_client": {
+    "playwright_output": {
+      "title": "Independent public map",
+      "status": "client_loaded",
+      "actual_rendered": true,
+      "oracle_match": true,
+      "actor_a_isolated": true,
+      "actor_b_isolated": true
+    },
+    "rendered_features_match_oracle": true,
+    "actual_renderer_verified": true
+  },
+  "events": [
+    {
+      "event": "inspect_oracle_and_pinned_archive",
+      "details": {},
+      "timestamp_utc": "2026-11-14T05:30:17.826308+00:00"
+    },
+    {
+      "event": "query_real_pinned_serving_route",
+      "details": {},
+      "timestamp_utc": "2026-11-14T05:30:17.827386+00:00"
+    },
+    {
+      "event": "query_distinct_filter",
+      "details": {},
+      "timestamp_utc": "2026-11-14T05:30:17.851134+00:00"
+    },
+    {
+      "event": "execute_negative_checks",
+      "details": {},
+      "timestamp_utc": "2026-11-14T05:30:17.852638+00:00"
+    },
+    {
+      "event": "measure_serving_cache",
+      "details": {},
+      "timestamp_utc": "2026-11-14T05:30:17.856012+00:00"
+    },
+    {
+      "event": "serving_cache_measured",
+      "details": {
+        "samples_ms": [
+          1.73,
+          1.06,
+          1.36,
+          1.01,
+          1.07
+        ],
+        "avg_ms": 1.246
+      },
+      "timestamp_utc": "2026-11-14T05:30:17.862309+00:00"
+    },
+    {
+      "event": "exercise_two_private_overlay_actors",
+      "details": {},
+      "timestamp_utc": "2026-11-14T05:30:17.862317+00:00"
+    },
+    {
+      "event": "two_actors_isolated",
+      "details": {
+        "actor_a_features": 1,
+        "actor_b_features": 1
+      },
+      "timestamp_utc": "2026-11-14T05:30:18.943903+00:00"
+    },
+    {
+      "event": "execute_independent_maplibre_client",
+      "details": {},
+      "timestamp_utc": "2026-11-14T05:30:18.943931+00:00"
+    },
+    {
+      "event": "playwright_verification_complete",
+      "details": {
+        "title": "Independent public map",
+        "status": "client_loaded",
+        "actual_rendered": true,
+        "oracle_match": true,
+        "actor_a_isolated": true,
+        "actor_b_isolated": true
+      },
+      "timestamp_utc": "2026-11-14T05:30:21.001866+00:00"
+    },
+    {
+      "event": "save_canonical_artifacts",
+      "details": {},
+      "timestamp_utc": "2026-11-14T05:30:21.001895+00:00"
+    }
+  ]
+}

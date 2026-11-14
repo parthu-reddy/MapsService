@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "scenario_id": "XC-T022",
+  "title": "Malicious custom data across every representation",
+  "status": "passed",
+  "started_at_utc": "2026-11-14T05:58:36.398341+00:00",
+  "finished_at_utc": "2026-11-14T05:58:39.915484+00:00",
+  "elapsed_seconds": 3.517,
+  "actors": {
+    "editor_a": "1b445f86-2e9b-48d1-b032-a2ed13964588",
+    "editor_b": "278695f9-392d-4eed-bda9-2d18effae70f"
+  },
+  "resources": {
+    "area_id": "ccafe26a-1d4d-8d5c-be60-c11533f7e2b9",
+    "route_id": "2312a4aa-f3ae-4832-b52f-047c6b9885e0"
+  },
+  "hostile_inputs_tested": [
+    "unicode_rtl_override_and_zero_width_space",
+    "prototype_pollution_keys (__proto__, constructor, prototype)",
+    "script_and_html_injection_markup",
+    "sql_metacharacters_and_drop_table",
+    "unsafe_url_schemes_and_nul_byte_rejection"
+  ],
+  "projections": [
+    {
+      "projection": "map_popup_tile",
+      "path": "/api/v1/resources/ccafe26a-1d4d-8d5c-be60-c11533f7e2b9/tiles/14/11718/7625.mvt",
+      "owner_status": 200,
+      "ungranted_status": 404,
+      "content_type": "application/vnd.mapbox-vector-tile"
+    },
+    {
+      "projection": "route_panel",
+      "path": "/api/v1/saved-routes/2312a4aa-f3ae-4832-b52f-047c6b9885e0",
+      "owner_status": 200,
+      "ungranted_status": 404,
+      "inert_preservation": true
+    },
+    {
+      "projection": "search",
+      "path": "/api/v1/search/resources",
+      "owner_status": 200,
+      "ungranted_status": 200,
+      "sql_safe": true,
+      "summary_inert": true
+    },
+    {
+      "projection": "export",
+      "path": "/api/v1/resources/ccafe26a-1d4d-8d5c-be60-c11533f7e2b9/export",
+      "owner_status": 200,
+      "ungranted_status": 404,
+      "inert_preservation": true
+    },
+    {
+      "projection": "independent_client_direct_resource",
+      "path": "/api/v1/resources/ccafe26a-1d4d-8d5c-be60-c11533f7e2b9",
+      "owner_status": 200,
+      "ungranted_status": 404,
+      "inert_preservation": true
+    }
+  ],
+  "browser_observation": {
+    "dialog_triggered": false,
+    "dialog_message": "",
+    "outbound_requests": [],
+    "browser_eval": {
+      "popupText": "HostileArea-0084d8af-\u202e\u200b\ud83d\ude00",
+      "routeText": "<script>alert('xss')</script><img src=x onerror=alert(1)>",
+      "searchText": "' OR 1=1; DROP TABLE platform.browser_identity_relays; --",
+      "exportText": "Unicode\ufeff\u200d\u200b\u202e-Payload",
+      "objectProtoPolluted": false,
+      "arrayProtoPolluted": false,
+      "windowPolluted": false
+    }
+  },
+  "security_verification": {
+    "prototype_pollution_prevented": true,
+    "sql_injection_prevented": true,
+    "html_execution_prevented": true,
+    "outbound_fetches_prevented": true,
+    "acls_enforced_across_all_projections": true,
+    "values_preserved_as_inert_strings": true
+  },
+  "events": [
+    {
+      "timestamp_utc": "2026-11-14T05:58:37.127018+00:00",
+      "event": "actors_ready",
+      "details": {
+        "editor_a": "1b445f86-2e9b-48d1-b032-a2ed13964588",
+        "editor_b": "278695f9-392d-4eed-bda9-2d18effae70f"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:58:37.288611+00:00",
+      "event": "typed_rejection_verified",
+      "details": {
+        "nul_area_status": 400,
+        "nul_search_status": 400
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:58:37.759012+00:00",
+      "event": "fixtures_persisted",
+      "details": {
+        "area_id": "ccafe26a-1d4d-8d5c-be60-c11533f7e2b9",
+        "route_id": "2312a4aa-f3ae-4832-b52f-047c6b9885e0"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:58:38.657964+00:00",
+      "event": "five_projections_verified",
+      "details": [
+        {
+          "projection": "map_popup_tile",
+          "path": "/api/v1/resources/ccafe26a-1d4d-8d5c-be60-c11533f7e2b9/tiles/14/11718/7625.mvt",
+          "owner_status": 200,
+          "ungranted_status": 404,
+          "content_type": "application/vnd.mapbox-vector-tile"
+        },
+        {
+          "projection": "route_panel",
+          "path": "/api/v1/saved-routes/2312a4aa-f3ae-4832-b52f-047c6b9885e0",
+          "owner_status": 200,
+          "ungranted_status": 404,
+          "inert_preservation": true
+        },
+        {
+          "projection": "search",
+          "path": "/api/v1/search/resources",
+          "owner_status": 200,
+          "ungranted_status": 200,
+          "sql_safe": true,
+          "summary_inert": true
+        },
+        {
+          "projection": "export",
+          "path": "/api/v1/resources/ccafe26a-1d4d-8d5c-be60-c11533f7e2b9/export",
+          "owner_status": 200,
+          "ungranted_status": 404,
+          "inert_preservation": true
+        },
+        {
+          "projection": "independent_client_direct_resource",
+          "path": "/api/v1/resources/ccafe26a-1d4d-8d5c-be60-c11533f7e2b9",
+          "owner_status": 200,
+          "ungranted_status": 404,
+          "inert_preservation": true
+        }
+      ]
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:58:39.550124+00:00",
+      "event": "browser_observation_verified",
+      "details": {
+        "dialog_triggered": false,
+        "dialog_message": "",
+        "outbound_requests": [],
+        "browser_eval": {
+          "popupText": "HostileArea-0084d8af-\u202e\u200b\ud83d\ude00",
+          "routeText": "<script>alert('xss')</script><img src=x onerror=alert(1)>",
+          "searchText": "' OR 1=1; DROP TABLE platform.browser_identity_relays; --",
+          "exportText": "Unicode\ufeff\u200d\u200b\u202e-Payload",
+          "objectProtoPolluted": false,
+          "arrayProtoPolluted": false,
+          "windowPolluted": false
+        }
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T05:58:39.726850+00:00",
+      "event": "routing_dispatch_boundary_verified",
+      "details": {
+        "routing_inj_status": 400,
+        "routing_proto_status": 400
+      }
+    }
+  ]
+}

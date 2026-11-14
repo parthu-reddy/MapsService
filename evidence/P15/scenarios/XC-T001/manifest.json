@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "XC-T001",
+  "status": "passed",
+  "scope": "XC-T001",
+  "command": "python3 scripts/testing/run_xc_t001.py",
+  "started_at_utc": "2026-11-14T06:03:37.297554+00:00",
+  "finished_at_utc": "2026-11-14T06:03:41.017377+00:00",
+  "inputs_sha256": {
+    "internal/delivery/handler.go": "37708e5fe7016b5c77e34c406c81384066ec3381a49b72394f27150b3442492e",
+    "internal/identity/java_relay.go": "7d904679ed63be4a991c63e385a93ed911c58e72a9026738186d9be7f9ae448d",
+    "internal/access/access.go": "f0b9421a11a322d11909ca16dc16a3837dac44d62309afcd9a1df370fe523b22",
+    "internal/areas/delivery.go": "7f517bf1d9969dee461523358a3f22f1c3065d7239338bf7108df2edc18d311d",
+    "tests/fixtures/areas/repair-consent.json": "d520711d6e7927e960aca3d155b58b35a29342261d2c6ff15bbdfad0f420029a"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P15/scenarios/XC-T001/cross-service-trace.json",
+      "sha256": "93819428f274e74544218d2b86b03eb04206209c5b2d8eb4a1e95a978af54c6f"
+    }
+  ],
+  "limitations": [
+    "production_ready: false",
+    "bounded_local_identity_fixture",
+    "serial_heavy_execution: 1"
+  ]
+}

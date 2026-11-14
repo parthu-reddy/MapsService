@@ -1,0 +1,24 @@
+{
+  "status": "in_progress",
+  "batch_id": "20261114-maps-batch-nine-verified",
+  "counts": {
+    "current_passed": 418,
+    "new_passed": 79,
+    "remaining": 89
+  },
+  "original_passes_added": 0,
+  "closed_targets": [],
+  "remaining_targets": [
+    "P06-T020",
+    "P13-T012",
+    "P15-T004",
+    "P15-T016",
+    "P11-T011",
+    "P05-T016",
+    "XC-T022",
+    "XC-T021",
+    "XC-T001"
+  ],
+  "previous_checkpoint": "execution/maps-priority/pr-14-review/CHECKPOINT.json",
+  "production_ready": false
+}

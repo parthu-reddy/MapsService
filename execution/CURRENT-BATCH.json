@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "batch_id": "20261114-maps-pr14-review",
+  "batch_id": "20261114-maps-batch-nine-verified",
   "status": "unfinished",
   "ledger_path": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
   "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
   "baseline_ledger": {
-    "path": "execution/maps-priority/baseline-6430e08a/CURRENT-LEDGER.json",
-    "sha256": "4ac8ef2a97ee2d5c35c705391b64db64fe570ee00d49fff23b26bef26bdf5246"
+    "path": "execution/maps-priority/baseline-e7b3b7e2/CURRENT-LEDGER.json",
+    "sha256": "45100b2222d1c579812c72d7d8303bede67de5e096ac145cd17b0e134bb0164f"
   },
   "baseline_counts": {
-    "current_passed": 417,
-    "new_passed": 78,
-    "remaining": 90
+    "current_passed": 418,
+    "new_passed": 79,
+    "remaining": 89
   },
   "verification": {
     "heavy_concurrency": 1,
@@ -76,118 +76,48 @@
         "preconditions:0": {
           "remaining_checks": [
             "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "preconditions:1": {
           "remaining_checks": [
             "Use two query strings expressing the same allowed filter set in different orders."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "preconditions:2": {
           "remaining_checks": [
             "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "steps:0": {
           "remaining_checks": [
             "Request concurrently and compare decoded IDs/headers/cache keys."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "expected:0": {
           "remaining_checks": [
             "Results are semantically identical and cache normalization is canonical; unrelated filters do not collide."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         }
       },
       "remaining_work": [
         "Compare exact authored tile IDs, encoding and canonical keys through the pinned serving route with two current private actors and an independent MapLibre client."
       ],
       "supporting_reports": []
-    },
-    {
-      "scenario_id": "P13-T015",
-      "owner": "OG07",
-      "original_procedure": {
-        "id": "P13-T015",
-        "phase_id": "P13",
-        "title": "Search POI and map allowed skew is explicit",
-        "category": "data_quality",
-        "requirement_ids": [
-          "R28",
-          "R32",
-          "R35"
-        ],
-        "requested_feature_ids": [
-          "U06",
-          "U48"
-        ],
-        "work_package_ids": [
-          "P13-W01",
-          "P13-W03"
-        ],
-        "preconditions": [
-          "Search/POI index and basemap originate from different admitted timestamps."
-        ],
-        "steps": [
-          "Activate allowed/over-limit skew sets and click a moved/deleted feature."
-        ],
-        "expected": [
-          "Only recorded allowed skew can activate; stale detail selection is handled explicitly.",
-          "Response/date labels do not claim one source instant across differing datasets."
-        ],
-        "evidence": [
-          "Planned: evidence/P13/P13-T015/manifest.json",
-          "Planned: evidence/P13/P13-T015/release-skew-matrix.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "0edb949239d480e1d00b39bb8dcf70dd3f135b1c3067a94074c15dfbb07eaf9c",
-      "dependencies": {
-        "P13-W01": [
-          "P04-W05",
-          "P10-W01"
-        ],
-        "P13-W03": [
-          "P13-W01",
-          "P09-W01",
-          "P06-W06"
-        ]
-      },
-      "implementation_scope": [
-        "Maps backend and original procedure review. See execution/maps-priority/pr-14-review/DECISIONS.md."
-      ],
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "existing_coverage": [
-            "Hash-bound synthetic basemap and Search/POI sources were admitted in the isolated durable registry at distinct source times."
-          ]
-        },
-        "steps:0": {
-          "existing_coverage": [
-            "The selected Chromium journey published the allowed set, attempted the over-limit pair, held an actual detail reply across switch and reopened moved and deleted selections."
-          ]
-        },
-        "expected:0": {
-          "existing_coverage": [
-            "A fresh context and actual MVT, search and POI responses remained identical after rejection. The browser retained the older selection and explicitly refused stale moved or deleted selections."
-          ]
-        },
-        "expected:1": {
-          "existing_coverage": [
-            "The fresh context and rendered labels independently identified the basemap and search timestamps."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Passed the full local synthetic original procedure using recorded source timestamps, durable publication/refusal, verified last-good tile/search/POI and rendered stale/moved/deleted selection."
-      ],
-      "supporting_reports": [
-        {
-          "path": "evidence/P13/P13-T015/release-composition-run.json",
-          "sha256": "1ba852635a122983346c0ebd7a24f6fb2e2adb18fd117d1696c314feb6dc31a0"
-        }
-      ]
     },
     {
       "scenario_id": "P13-T012",
@@ -243,27 +173,42 @@
         "preconditions:0": {
           "remaining_checks": [
             "G1 serves long route/match requests; warmed G2 candidate passes probes."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "steps:0": {
           "remaining_checks": [
             "Shift traffic to G2 and drain G1 with recorded in-flight deadline."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "expected:0": {
           "remaining_checks": [
             "Existing G1 chains finish under G1 or documented explicit failure, without mixed graph context."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "expected:1": {
           "remaining_checks": [
             "New requests identify G2; G1 is removed only after drain/retention policy permits."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "expected:2": {
           "remaining_checks": [
             "Any private metadata projection still checks current grants/authorisation epoch before returning bytes."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         }
       },
       "remaining_work": [
@@ -321,22 +266,34 @@
         "preconditions:0": {
           "remaining_checks": [
             "Trusted/untrusted origins and cookie/session lifecycle policy exist."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "steps:0": {
           "remaining_checks": [
             "Attempt cross-origin mutation, credentialed preflight abuse, fixed session reuse and post-logout replay."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "expected:0": {
           "remaining_checks": [
             "Unauthorised origins/CSRF cannot mutate content; correct CORS credentials policy is applied."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "expected:1": {
           "remaining_checks": [
             "Logout/revocation invalidates applicable new access and session fixation attempt cannot acquire editor permissions."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         }
       },
       "remaining_work": [
@@ -396,22 +353,34 @@
         "preconditions:0": {
           "remaining_checks": [
             "Identity/JWKS service can be stopped under frozen cached-key/session policy."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "steps:0": {
           "remaining_checks": [
             "Exercise anonymous public map, existing sessions, new login and expired/revoked token scenarios during outage."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "expected:0": {
           "remaining_checks": [
             "Only explicitly valid cached identity policy is used; no request gains permissions because IdP is down."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "expected:1": {
           "remaining_checks": [
             "New/expired sessions get truthful unavailable/unauthorised state and map continues if independent."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         }
       },
       "remaining_work": [
@@ -474,26 +443,128 @@
         "preconditions:0": {
           "remaining_checks": [
             "Private areas/saved routes/road notes owned by editor A and shared/revoked records exist."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "steps:0": {
           "remaining_checks": [
             "Search names, custom fields and direct IDs as anonymous, viewer, editors A/B and revoked user."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "expected:0": {
           "remaining_checks": [
             "Only explicitly searchable authorised projections return; private names/snippets/counts are not leaked."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "expected:1": {
           "remaining_checks": [
             "Read/search cache keys cannot transfer A results to B/public."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         }
       },
       "remaining_work": [
         "Run the exact multi-actor composed search, domain detail and cursor/caching matrix under current Java and domain roles."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P05-T016",
+      "owner": "OG05",
+      "original_procedure": {
+        "id": "P05-T016",
+        "phase_id": "P05",
+        "title": "Search and list pagination filter private resources before return",
+        "category": "security",
+        "requirement_ids": [
+          "R14",
+          "R28"
+        ],
+        "requested_feature_ids": [
+          "U30"
+        ],
+        "work_package_ids": [
+          "P05-W03"
+        ],
+        "preconditions": [
+          "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+          "Place A-private and public fixtures in the same search/bbox/page ordering.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Search/list as B and follow cursors to the end."
+        ],
+        "expected": [
+          "Private records, counts/snippets and cursor content do not leak; pagination cannot resurrect a filtered record."
+        ],
+        "evidence": [
+          "evidence/P05/scenarios/P05-T016/manifest.json",
+          "evidence/P05/scenarios/P05-T016/search-list-authz-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "2db8b0ef87fe90878013aa399b407b994fde2104f4036597ec3b10c60e8a5a21",
+      "dependencies": {
+        "P05-W03": [
+          "P05-W02"
+        ]
+      },
+      "implementation_scope": "Verify search and list cursor pagination visibility filtering across page boundaries with interleaved A-private, public, and explicitly granted records; ensure cursor continuation cannot restore filtered records or leak private data.",
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "existing_coverage": "Multi-role actor and resource permission fixtures in internal/identity/delivery_integration_test.go.",
+          "missing_observation": "Active isolated fixtures for anonymous, viewer, editor A, editor B, publisher, revoked-user, and machine-client with interleaved public, A-private, and explicitly granted records.",
+          "verification_method": "Instantiate the complete actor suite and seed public, A-private, and granted spatial entities across common spatial bounding boxes and lexical prefixes.",
+          "remaining_checks": [
+            "Instantiate isolated actor fixtures and interleaved resources."
+          ]
+        },
+        "preconditions:1": {
+          "existing_coverage": "Pagination cursor encoding in internal/search/pagination.go.",
+          "missing_observation": "Fixture records ordered such that A-private records are interleaved with visible records across page boundaries.",
+          "verification_method": "Seed items with deterministic sort keys so page transitions cross private records.",
+          "remaining_checks": [
+            "Verify interleaved order across search and list page boundaries."
+          ]
+        },
+        "preconditions:2": {
+          "existing_coverage": "Search and list endpoints in internal/httpapi.",
+          "missing_observation": "Automated acceptance runner executing the search and list pagination verification procedure against real endpoints.",
+          "verification_method": "Run python3 scripts/testing/run_p05_t016.py.",
+          "remaining_checks": [
+            "Execute automated procedure and retain evidence."
+          ]
+        },
+        "steps:0": {
+          "existing_coverage": "Single-page search queries in search tests.",
+          "missing_observation": "Editor B traversing all pages via cursor continuation to the terminal page for both search and list paths.",
+          "verification_method": "Execute cursor loop as editor B until cursor is exhausted on both /search and /list endpoints.",
+          "remaining_checks": [
+            "Follow all search and list cursors to terminal page as editor B."
+          ]
+        },
+        "expected:0": {
+          "existing_coverage": "Basic row-level filtering assertions in unit tests.",
+          "missing_observation": "Independent oracle verification that private records, counts, snippets, and cursor content do not leak, and cursor continuation cannot resurrect filtered records.",
+          "verification_method": "Compare observed results page-by-page against independent oracle and verify no private IDs, snippets, or resurrection occur.",
+          "remaining_checks": [
+            "Validate private records, counts, snippets, and cursor content do not leak across pagination."
+          ]
+        }
+      },
+      "remaining_work": [
+        "Execute multi-actor search and list pagination over interleaved private and public fixtures to terminal page as editor B, verifying zero private leakage or cursor resurrection against independent oracle."
       ],
       "supporting_reports": []
     },
@@ -568,32 +639,50 @@
         "preconditions:0": {
           "remaining_checks": [
             "Save Unicode/prototype-like keys, script/HTML-looking strings and unsafe URL schemes as allowed plain text or rejected typed URLs."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "preconditions:1": {
           "remaining_checks": [
             "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "steps:0": {
           "remaining_checks": [
             "View map popup, route panel, search, export and independent client projections."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "steps:1": {
           "remaining_checks": [
             "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "expected:0": {
           "remaining_checks": [
             "Custom content remains inert/escaped and server projections respect ACL; no arbitrary fetch, HTML execution, query injection or engine option forwarding."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "expected:1": {
           "remaining_checks": [
             "Values are preserved or rejected by declared type rules without covert construction-specific coercion."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         }
       },
       "remaining_work": [
@@ -668,32 +757,50 @@
         "preconditions:0": {
           "remaining_checks": [
             "Queue a metadata/export/publication job while allowed, then revoke its authorising grant before execution/result retrieval."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "preconditions:1": {
           "remaining_checks": [
             "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "steps:0": {
           "remaining_checks": [
             "Run worker and request the job result through ID/list/download paths."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "steps:1": {
           "remaining_checks": [
             "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "expected:0": {
           "remaining_checks": [
             "Execution/result access follows the declared current permission policy; no stale queued permission publishes or leaks data."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "expected:1": {
           "remaining_checks": [
             "Audit identifies actor/job/revision without logging sensitive metadata."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         }
       },
       "remaining_work": [
@@ -764,32 +871,50 @@
         "preconditions:0": {
           "remaining_checks": [
             "Warm editor A private overlay on two serving replicas, then revoke access and retain stale browser/cache context."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "preconditions:1": {
           "remaining_checks": [
             "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "steps:0": {
           "remaining_checks": [
             "Request the same tile/API/export URL as A and editor B after revocation."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "steps:1": {
           "remaining_checks": [
             "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "expected:0": {
           "remaining_checks": [
             "Every new server response checks current grants; no shared cache or replica returns private geometry/attributes."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         },
         "expected:1": {
           "remaining_checks": [
             "Public basemap remains usable and the client clears private sources within the adopted refresh bound."
-          ]
+          ],
+          "existing_coverage": "Foundational tests and prior component coverage in repository suites.",
+          "missing_observation": "End-to-end observation under original procedure criteria.",
+          "verification_method": "Execute dedicated runner exercising owning entry point."
         }
       },
       "remaining_work": [
