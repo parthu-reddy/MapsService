@@ -1,12 +1,10 @@
 # Maps first; login and sessions last
 
-**Current ownership clarification — 2 November 2026:** [Amendment18](18-IDENTITY-ONLY-JAVA-BOUNDARY.md) restricts only IdentityService/ApiGateway and their shared authentication code/configuration/services to the other agent. Independent Java map-building tools/profiles and their tests are authorised here. Language alone is not a procedure blocker. Source-review and long-validation deferrals remain separate; identity/gateway integration remains at the end.
-
-**Execution order update — 2 November 2026:** [Maps work first; long runs and Java at the end](17-DEFERRED-LONG-RUNS-AND-JAVA.md). Finish independent non-Java Maps implementation and affected short checks first. Record observed delays; defer full load/stress/soak/capacity runs to final validation. Java integration and combined acceptance remain at the end with the Java owner. Deferred original assertions stay unfinished; no acceptance count or production gate changes.
+**Current workflow — 14 November 2026:** [Maps cross-repository integration branches](20-MAPS-INTEGRATION-BRANCH-WORKFLOW.md). Work on an exact identity/gateway dependency alongside the active Maps procedure. The scheduling decisions and checkpoints below record earlier stages. [Long validation](17-DEFERRED-LONG-RUNS-AND-JAVA.md) retains its own schedule.
 
 **Current acceptance amendment — 27 October 2026:** [browser/mobile scope, deployment target and final Java ordering](16-ACCEPTANCE-SCOPE-AND-DEPLOYMENT.md). Physical-device testing is outside active plan/acceptance.
 
-**Architecture amendment — 27 October 2026:** the [Java reuse plan](15-JAVA-IDENTITY-GATEWAY-REUSE.md) replaces new provider/account/gateway work with integration of the existing Java services. The stage key `identity_and_sessions` now means shared identity/gateway integration and Maps protected adapters. Planning is updated now; runtime work remains after the recorded maps completion review. Historical checkpoints below retain their original scope.
+**Architecture amendment — 27 October 2026:** the [Java reuse plan](15-JAVA-IDENTITY-GATEWAY-REUSE.md) uses the existing Java provider/account/gateway. The stage key `identity_and_sessions` covers shared identity/gateway integration and Maps protected adapters.
 
 **Decision:** direct user instruction, 20 October 2026 (Asia/Kolkata).
 
@@ -232,11 +230,10 @@ P06-W01/W02/W03 are locally verified; W04 and W06 have separately verified publi
 maps slices. W06 has 80 fresh independent-client browser cells. Full W04/OG09,
 W06/OG27 and P06 scenario acceptance remain open.
 
-Prioritise completing the core maps capabilities. Defer further login, logout,
-OIDC/MFA, session, account, permission-UI and private-state recovery development
-and their product integration until the maps implementation is complete. Existing
-identity code, evidence and locally verified results are preserved. OG05 is not
-closed; its remaining work is scheduled at the end.
+Prioritise completing core Maps procedures. Implement and test the login,
+session, permission or recovery changes required by the active procedure using
+the integration branch workflow. Existing identity evidence retains its verified
+scope. OG05 remains open.
 
 ## Execution order
 
@@ -246,12 +243,12 @@ closed; its remaining work is scheduled at the end.
 | 2 | Postal boundaries and neighbours, routing/directions, location search/geocoding and POIs (OG11, OG12, OG14, OG15) | Exact topology, routing and search contracts; rendered selection, inspection and route journeys |
 | 3 | Area drawing/editing and geometry, metadata/templates, road binding, saved routes/annotations and typed routing controls (OG13, OG19–OG23) | Domain persistence, revisions, geometry/binding invariants and maps UI journeys using isolated owned fixtures |
 | 4 | Terrain/hillshade where data permits, bounded routing analyses, source/layer/style catalogue, map workflows/accessibility and update/rollback engineering (OG16–OG18, OG24, OG25, OG07) | Map capabilities, domain/admin previews, compatible release tests and applicable browser/regression evidence |
-| 5 | Finish login and sessions, identity/permission integration, protected overlays and all deferred authenticated feature journeys (OG05, OG10 and participating feature owners) | Real provider/BFF sessions, actor/ownership/grant checks, revocation, private-cache isolation and authenticated rendered journeys |
+| As needed for a procedure | Login, sessions, identity/permission integration and protected overlays (OG05, OG10 and participating owners) | Real provider/BFF sessions, actor/ownership/grant checks, revocation, private-cache isolation and authenticated rendered journeys |
 | 6 | Full vertical integration, capacity, security, recovery, source/privacy acceptance and release decision (OG26, remaining OG27, OG28–OG33) | Complete original acceptance procedures, current affected regressions and applicable source/operator gates |
 
 Rows 1–4 express priority; exact engineering dependencies still order work within
-them. Continue independent maps work when another maps task is blocked. A data,
-device or environment blocker does not authorise an early return to login work.
+them. Continue independent Maps work when another task is blocked. Start identity
+work when an original procedure specifically requires it.
 Optional country/imagery work and the research supplement remain unactivated.
 
 ## Engineering dependencies and final acceptance
@@ -269,23 +266,23 @@ security, or change original scenario assertions. A downstream maps slice can
 use a predecessor's verified maps implementation evidence without claiming its
 pending authenticated acceptance has passed.
 
-| Work | Maps implementation prerequisites | Deferred part |
+| Work | Maps implementation prerequisites | Additional integrated work |
 |---|---|---|
-| P06-W06 | P06-W04 | Independent public client first; protected overlay integration follows P06-W05 at the end |
-| P07-W06 | P07-W01, P07-W02 | Bounded spatial-query implementation first; authenticated endpoint acceptance at the end |
-| P08-W01 | P03-W04 | Area/revision/schema contracts first; actual account/grant integration at the end |
-| P08-W05 | P08-W03, P08-W04, P06-W04 | Local area rendering, revisions and style reconstruction first; protected overlay and permission UI at the end |
-| P09-W02 | P09-W01 | Routing adapter and capabilities first; identity-specific integration at the end |
-| P10-W01 | P03-W04 | Metadata/revision contracts first; actual account/grant integration at the end |
-| P10-W07 | P02-W08, P09-W04, P10-W02 | Typed control validation/compilation on owned fixtures first; privileged approval and withdrawal journeys at the end |
-| P11-W02 | P11-W01, P07-W01 | Public place/PIN/POI dispatch first; private-content discovery and permission integration at the end |
-| P12-W04 | P10-W06 | Catalogue, candidate preview and release/job domain logic first; publisher/account UI and authenticated publication at the end |
+| P06-W06 | P06-W04 | Protected overlay integration follows its P06-W05 dependency |
+| P07-W06 | P07-W01, P07-W02 | Authenticated endpoint acceptance for the bounded spatial query |
+| P08-W01 | P03-W04 | Current account and grant integration for area revisions |
+| P08-W05 | P08-W03, P08-W04, P06-W04 | Protected overlay and permission UI for saved areas |
+| P09-W02 | P09-W01 | Identity-specific routing behavior where required |
+| P10-W01 | P03-W04 | Current account and grant integration for metadata |
+| P10-W07 | P02-W08, P09-W04, P10-W02 | Privileged approval and withdrawal for typed controls |
+| P11-W02 | P11-W01, P07-W01 | Private-content search and current permission integration |
+| P12-W04 | P10-W06 | Publisher/account UI and authenticated publication |
 
-All remaining maps packages, including downstream metadata, area, workflow and
-release work, inherit this split transitively. P06-W05 private overlay integration
-and P12-W06 full vertical acceptance belong to the end stages. Do not introduce
-new login/session scope while implementing maps. Reuse existing security
-interfaces unchanged where useful; tests of changed boundaries remain necessary.
+Downstream metadata, area, workflow and release work inherit the distinction
+between bounded engineering and full acceptance. Schedule each required
+authenticated slice with the procedure. Full vertical acceptance retains
+its original prerequisites. Reuse existing security interfaces and test
+changed boundaries.
 
 ## Evidence and stage exit
 
@@ -293,8 +290,7 @@ Record maps implementation results in each owner's existing implementation and
 validation files, labelled with their exact scope. Keep the original work-package
 and full-scenario status pending wherever identity or another required assertion
 has not passed. Do not overwrite previous acceptance or create whole-unit lessons
-early. Existing locally verified OG05 results remain historical/current evidence
-within their recorded scope, not an instruction to resume OG05 now.
+early. Reuse locally verified OG05 results within their recorded scope.
 
 The maps stage can finish only after the listed core maps capabilities have been
 implemented and their applicable maps API, native-engine, browser and regression
@@ -302,7 +298,7 @@ checks pass. Keep actual-data review, rights, DEM and physical-device limitation
 explicit; fixture evidence cannot close them. An unavailable dataset may leave
 its data-gated capability unavailable, with its implementation tested on tiny
 owned fixtures; it is not actual India acceptance. Unfinished implementation
-must remain unfinished. Record this review before unlocking the identity stage.
+must remain unfinished. Record this review for the whole Maps stage.
 
 Use public read paths and isolated local fixtures for maps work. Keep private
 operations behind existing controls or unmounted; do not expose anonymous private
@@ -310,11 +306,10 @@ writes, grant fake privileges, or disable security to demonstrate a map feature.
 Local fixed-principal/domain fixtures are engineering evidence, not a login or
 authenticated user journey. Map-only checks do not require a new login flow.
 
-After maps implementation, finish the deferred identity integration and rerun all
-affected authenticated/permission scenarios. Full vertical, production and launch
-acceptance still use the complete dependency graph and all original source,
-publication, capacity and deployment gates. This scheduling change authorises
-no national build, paid provisioning, publication or production release.
+Run affected authenticated and permission checks alongside the procedure and
+required integration changes. Full vertical, production and launch acceptance
+use the complete dependency graph and all original source, publication, capacity
+and deployment gates.
 
 ## Next action and validation
 

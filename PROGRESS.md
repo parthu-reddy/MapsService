@@ -1,3 +1,11 @@
+## Cross-repository integration workflow — 14 November 2026
+
+Agents can implement and test Java-side changes needed by Maps procedures on
+`codex/maps-production-integration` in the four named repositories. Each
+change goes through the Java agent's PR review with a detailed commit body
+and a per-commit explanation in the PR conversation. Use exact branch builds
+for combined testing. [Branch workflow](docs/implementation-plan/20-MAPS-INTEGRATION-BRANCH-WORKFLOW.md)
+
 ## PR #14 backend and acceptance review — 14 November 2026
 
 Verified **P13-T015** in the owned native release registry and Chromium.

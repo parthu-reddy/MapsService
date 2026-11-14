@@ -1,8 +1,13 @@
 # Identity/gateway-only Java boundary — 2 November 2026
 
+**Historical decision.** The [14 November branch workflow](20-MAPS-INTEGRATION-BRANCH-WORKFLOW.md)
+supersedes this document's Java owner-only edit restriction and end-stage
+scheduling. The Planetiler authorization and independent gate distinctions
+still apply.
+
 Direct user instruction: fix Java code unrelated to Java identity/gateway services, and do not block unrelated procedures because of Java. Only the Java identity/gateway services remain with the other agent and at the end.
 
-## Effective ownership
+## Ownership at the 2 November checkpoint
 
 - This Maps agent may implement and test Planetiler map-building profiles, recipes and other Java tooling unrelated to IdentityService/ApiGateway. Maps domain services remain Go and the browser TypeScript.
 - IdentityService, ApiGateway and their shared authentication/signing libraries, configuration and running services remain owned by the other Java agent. Do not change those components. Combined protected workflows need their actual supplied contract and evidence.

@@ -1,18 +1,23 @@
 # Maps service implementation
 
-## Java identity/gateway ownership — clarified by user, 2 November 2026
+## Maps cross-repository integration — updated by user, 14 November 2026
 
-Only Java IdentityService, ApiGateway and their shared authentication/signing
-libraries, configuration and running services belong to the other Java agent.
-This Maps agent must not change those components. Maintain their handoff in
-`docs/integration/JAVA-CHANGE-REQUIREMENTS.md`; keep their integration and
-combined acceptance pending until the owning agent supplies contract and proof.
+Any implementing agent may make and test Maps-required changes on
+`codex/maps-production-integration` in IdentityService, ApiGateway,
+FoodDeliveryCommonLibrary and FoodDeliveryAppUI. Continue work when the exact
+procedure needs a change. Create the branch if needed, test the actual branch
+commits in an owned fixture, push and open or update the review PR. The Java
+agent reviews it. Each commit needs a detailed body, and each push needs a
+top-level PR conversation comment explaining each new commit and the tested
+versions. Follow the [branch workflow](docs/implementation-plan/20-MAPS-INTEGRATION-BRANCH-WORKFLOW.md)
+and maintain [the handoff](docs/integration/JAVA-CHANGE-REQUIREMENTS.md).
+Default-branch merges and production operations follow their existing authority.
 
 The user explicitly authorised fixing Java map-building code that is unrelated
 to identity/gateway services, including the Planetiler map profile and its tests.
 Do not block a Maps procedure merely because an unrelated tool uses Java.
-Inspect actual dependencies: only an actual identity/gateway requirement is an
-identity/gateway blocker. Source, operator and resource gates remain independent.
+Inspect actual dependencies and act on implementable identity/gateway needs.
+Source, operator and resource gates remain independent.
 Source/data-quality reviews resumed by explicit user reply on2November2026.
 The user separately approved the exact bounded local Bengaluru DEM use recorded
 in OG02 HumanResponsibility. These decisions do not grant general source/production

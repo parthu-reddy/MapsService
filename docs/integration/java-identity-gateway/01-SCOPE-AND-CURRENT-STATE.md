@@ -48,9 +48,13 @@ Those fixtures use mocked browser transport or fixed native principals at their
 declared boundaries. The Java owner supplies actual authentication and current
 session proof. Maps will execute the combined original journeys afterwards.
 
-## Java-owner assessment first
+## Assess the current branch before implementing
 
-Return the current revision, relevant dirty diff, service/runtime versions,
+Follow the [integration branch workflow](../../implementation-plan/20-MAPS-INTEGRATION-BRANCH-WORKFLOW.md).
+The implementing agent checks the current supported capability, makes the
+required branch changes and verifies the combined behavior for the procedure.
+
+Record the current revision, relevant diff, service/runtime versions,
 shared-library versions and exact tests inspected. Mark each source observation
 confirmed, changed or unresolved. A changed implementation may already satisfy
 a requirement. Link that proof before adding another path.

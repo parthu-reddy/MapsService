@@ -3172,6 +3172,12 @@ native/browser/shared evidence is named by the final ready-35 session receipt.
 
 ## CP-037: Separate prerequisite readiness from remaining work
 
+**Java branch workflow, 14 November 2026:** check the current contract on the
+authorized branch before treating a Java dependency as blocked. If a procedure
+requires a cross-repo fix, implement and test it there, and submit the exact
+commits with detailed PR conversation notes for Java review. Continue ready
+Maps work. See the [branch workflow](../implementation-plan/20-MAPS-INTEGRATION-BRANCH-WORKFLOW.md).
+
 **Stale implementation notes,3November2026:** three current private-overlay rows
 still said 'not started' although their owning OG10 record and current adapter
 show implemented isolated native/browser behavior. Correct the current projection

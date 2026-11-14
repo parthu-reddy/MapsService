@@ -1,17 +1,26 @@
 # Java changes for Maps integration
 
-## Dependency clones location — 10 November 2026
+## Current implementation and review workflow — 14 November 2026
 
-All dependency repository clones used for the Maps integration review now
-live permanently at `/Users/parthureddy/Documents/MapsDependenciesClones/`
+Any implementing agent may make and verify necessary changes under the
+[four-repository integration workflow](../implementation-plan/20-MAPS-INTEGRATION-BRANCH-WORKFLOW.md).
+Record the exact assertion, current contract or gap, branch heads, linked PRs,
+component and combined verification, and remaining dependencies here or in the
+owning procedure checkpoint. Work on branch implementations and tests can
+proceed while the Java agent reviews earlier changes. Default-branch merge
+and production activation remain separate decisions.
+
+## Historical dependency clone move — 10 November 2026
+
+At that checkpoint dependency repository clones moved to
+`/Users/parthureddy/Documents/MapsDependenciesClones/`
 (moved from `/private/tmp/maps-integration-review-20261105/`). All pending
 local work there was committed and pushed to
 `codex/maps-integration-review-fixes` (never main) on 2026-11-10 and every
 repo was replaced by a verified fresh clone. See that folder's `README.md`
-for per-repo branch tips, the interrupted IdentityService rename that does
-not compile, ownership/PR rules, and verification hashes. Future agents:
-use those clones for cross-repo reference and PR preparation; never edit
-the originals under `Food Delivery.nosync`.
+for the historical tips, interrupted IdentityService rename and verification
+hashes. Current clones and worktrees belong under
+`/Users/parthureddy/Documents/MapsDependenciesClones.nosync/`.
 
 ## P09-T029 editor routing admission — 13 November 2026
 
@@ -21,8 +30,8 @@ to routing. The Go native directions handler has worker backpressure. The
 opt-in Maps operation limiter has no product mount that can distinguish the
 current editor and anonymous callers on this path.
 
-The Java owner must supply a versioned route and authority contract that keeps
-ordinary public directions available independently and lets the trusted Maps
+When tackling this procedure, implement and verify a versioned route and
+authority contract that keeps ordinary public directions available independently and lets the trusted Maps
 adapter apply the documented editor budget to current verified authority.
 Freeze the canonical operation and alias mapping, coarse ingress budget,
 credential handling, deadline and unavailable behavior. Provide exact gateway
@@ -62,8 +71,8 @@ baseline.
 ## Historical observations and checkpoints
 
 The sections below retain earlier source observations and delivery history.
-The revision-5 packet controls the current design and interpretation of
-superseded proposals. Exact pre-rewrite bytes are retained in the
+Revision 5 controls the design, and the 14 November workflow controls
+implementation and review authority. Exact pre-rewrite bytes are retained in the
 [revision baseline](../../evidence/integration/java-plan-rewrite/20261104T041657.273387Z/before/docs/integration/JAVA-CHANGE-REQUIREMENTS.md.snapshot).
 
 ## Local integration checkpoint — 7 November 2026
@@ -138,15 +147,9 @@ session invalidation, private projection, map renderer or recovery evidence.
 No IdentityService/ApiGateway/shared-signing source, configuration or service
 was changed by this Maps delivery. No repeated contract question is due now.
 
-**Ownership update — 2 November 2026:** [Identity/gateway-only Java boundary](../implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md). The user explicitly authorises this Maps agent to fix/test unrelated Java map-building code. Earlier blanket Java restrictions and the Java-owner-only disposition of JAVA-COUNTRY-01 are superseded. IdentityService/ApiGateway and shared authentication code/services remain with their owner at the end; source reviews and long validation retain their separate deferrals.
-
-**Current ownership, clarified 2 November 2026:** IdentityService, ApiGateway and their shared authentication/signing code, configuration and services are assigned to the other agent. This Maps agent may modify unrelated Java map-building code and tests. The numbered identity/gateway handoff remains applicable; the earlier blanket Java restriction is superseded.
-
-28 October 2026. **No Java source, configuration or running service has been
-changed by this Maps continuation.** The user will review Java change requests
-here. Continue independent Maps implementation in Go and TypeScript. Java
-implementation remains after independent Maps work and requires the user's
-review of these requirements; no approval is inferred from this document.
+The [2 November ownership decision](../implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md)
+records the original Planetiler authorization. Its identity/gateway scheduling
+and edit restrictions were superseded on 14 November.
 
 Reuse the existing Food Delivery IdentityService, ApiGateway and IdentitySigning.
 Do not create a Maps account system, token issuer, refresh/session authority or a
@@ -197,7 +200,7 @@ for this Maps agent. This file remains the identity/gateway implementation hando
 Read-only identity inspection and requirements maintenance are permitted. This
 does not activate shared Food Delivery accounts, production services or deployment.
 
-The Java agent must follow its own repository instructions, inspect current
+The implementing agent must follow each repository's instructions, inspect current
 source and existing test bodies, and preserve default Food Delivery behavior.
 The earlier inspected files are evidence of observed gaps, not permission to
 replace working identity/session/entitlement code.

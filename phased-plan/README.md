@@ -183,9 +183,7 @@ unit lessons are due. P13 timing stays deferred; Java identity/gateway is untouc
 
 # Original implementation plan — feature and work folders
 
-**Ownership update — 2 November 2026:** [Identity/gateway-only Java boundary](../docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md). The user explicitly authorises this Maps agent to fix/test unrelated Java map-building code. Earlier blanket Java restrictions and the Java-owner-only disposition of JAVA-COUNTRY-01 are superseded. IdentityService/ApiGateway and shared authentication code/services remain with their owner at the end; source reviews and long validation retain their separate deferrals.
-
-**Execution order update — 2 November 2026:** [Maps work first; long runs and Java at the end](../docs/implementation-plan/17-DEFERRED-LONG-RUNS-AND-JAVA.md). Finish independent non-Java Maps implementation and affected short checks first. Record observed delays; defer full load/stress/soak/capacity runs to final validation. Java integration and combined acceptance remain at the end with the Java owner. Deferred original assertions stay unfinished; no acceptance count or production gate changes.
+**Integration workflow — 14 November 2026:** [Maps cross-repository integration branches](../docs/implementation-plan/20-MAPS-INTEGRATION-BRANCH-WORKFLOW.md). The implementing agent can fix and test the exact Java-side dependency when a Maps procedure needs it. The Java agent reviews the branch changes through PRs. Independent Maps work and short checks continue. [Full load, stress, soak and capacity runs](../docs/implementation-plan/17-DEFERRED-LONG-RUNS-AND-JAVA.md) stay in final validation.
 
 **Current acceptance amendment — 27 October 2026:** [browser/mobile scope, deployment target and final Java ordering](../docs/implementation-plan/16-ACCEPTANCE-SCOPE-AND-DEPLOYMENT.md). Physical-device testing is outside active plan/acceptance.
 
@@ -564,7 +562,7 @@ pagination, stale comparison and routing-template ownership. See [progress](../P
 and [OG19](05_MetadataAndSavedRoutes/OG19_GenericMetadataAndTemplates/implementation.md).
 The verified counts below retain their earlier historical evidence and scope.
 
-**Current execution priority — 24 October 2026:** [Core maps first; login and sessions last](../docs/implementation-plan/13-MAPS-FIRST-EXECUTION.md).
+**Historical execution checkpoint — 24 October 2026:** [Core maps implementation](../docs/implementation-plan/13-MAPS-FIRST-EXECUTION.md).
 Use the tracker `maps_first_execution` policy for maps implementation slices.
 The exact dependencies below remain full completion/acceptance gates; identity
 integration is deferred until core maps implementation finishes. Preserve existing
