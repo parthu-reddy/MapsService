@@ -77,7 +77,7 @@
   "production_ready": false,
   "operation": "acceptance_batch",
   "stage": "preflight",
-  "run_id": "478a7e08350afd6b23c1de579481e872",
-  "duration_seconds": 0.011286166001809761,
+  "run_id": "01cf17ca3c624faccc2bca6798720070",
+  "duration_seconds": 0.009231624993844889,
   "error_kind": "none"
 }

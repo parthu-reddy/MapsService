@@ -551,8 +551,8 @@
       "sha256": "8b4421be6b5ef82ff0cf0de775728cc22f53cd40a610e372af744b398e50dfa1"
     },
     {
-      "path": "evidence/P13/P13-T015/workspace-network.json",
-      "sha256": "91cc7237208c7d9995df94d8c6b0ec569857c492388769a22c54787d2b22de2a"
+      "path": "evidence/P13/P13-T015/workspace-network-summary.json",
+      "sha256": "3685ca43599baf30b969c32d5959917c8b705646545d270b92de418ef344c903"
     },
     {
       "path": "evidence/P13/P13-T015/skew-new-explicit-selection.png",
@@ -564,7 +564,7 @@
     },
     {
       "path": "evidence/P13/P13-T015/release-composition-run.json",
-      "sha256": "fbf7ba19d55ff86da311f32b4b4ea5239e02fda1e85cd38807ba9f0e9251f0d3"
+      "sha256": "1ba852635a122983346c0ebd7a24f6fb2e2adb18fd117d1696c314feb6dc31a0"
     }
   ],
   "limitations": [

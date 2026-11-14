@@ -699,7 +699,6 @@
     "evidence/P13/P13-T015/skew-review.json": "66b0feef3d039864e540feb86e3f3e562463dcf2c4b60f3ad8ca1ef739015eb9",
     "evidence/P13/P13-T015/search-skew-manifests.json": "1b1986b4d83fcef4d1ff945b621c27f43fe2ed7a90243179f44e847be0e8c4f3",
     "evidence/P13/P13-T015/release-skew-matrix.json": "8b4421be6b5ef82ff0cf0de775728cc22f53cd40a610e372af744b398e50dfa1",
-    "evidence/P13/P13-T015/workspace-network.json": "91cc7237208c7d9995df94d8c6b0ec569857c492388769a22c54787d2b22de2a",
     "evidence/P13/P13-T015/skew-new-explicit-selection.png": "7da3198390ad744d64415b1d993d63e60a3d2cb94451ab3f4638f5a93e7f81f0",
     "evidence/P13/P13-T015/skew-retained-selection.png": "e46dc388043317370b5a55e8970a14404f36bf7d9c1463d9a3e79fd12ad2e66c"
   },
@@ -728,5 +727,11 @@
       "name": "cleanup-maps-release-composition-2605ee974e-net",
       "exit_code": 0
     }
-  ]
+  ],
+  "derived_runtime_artifacts": {
+    "evidence/P13/P13-T015/workspace-network-summary.json": {
+      "sha256": "3685ca43599baf30b969c32d5959917c8b705646545d270b92de418ef344c903",
+      "raw_sha256": "91cc7237208c7d9995df94d8c6b0ec569857c492388769a22c54787d2b22de2a"
+    }
+  }
 }
