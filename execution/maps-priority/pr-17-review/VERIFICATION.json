@@ -1,0 +1,1857 @@
+{
+  "submitted": "1f5f93bc17f797033bdf3f0366fcad7435f5a3d4",
+  "base": "a878038c698f9de903d4dd4d8435f6095bf9428c",
+  "delivery": {
+    "command": [
+      "make",
+      "delivery-test"
+    ],
+    "status": "passed",
+    "cases_passed": [
+      "DirectIDAndAlternateRepresentationsDenyWithoutDisclosure",
+      "PublicProjectionAndDecodedTilesExcludePrivateProperties",
+      "ExplicitGrantsAndHistoryReauthorize",
+      "VisibilityFilteredPaginationCursorIsolationAndSearch",
+      "ForgedRolesIdentifiersPathsAndConditionalRequestsDoNotGrant",
+      "JobsRecheckAtExecutionAndNeverProduceRevokedArtifacts",
+      "JobCompletionRetryDownloadAndEpochReauthorization",
+      "CurrentPersonJobsUseFreshAuthorityAndAcceptEmptyStreamingCommands",
+      "MachineScopeCannotReadUserDataOrMixCookies",
+      "JobAuditWriteFailureRollsBackJob",
+      "MachineExpiryDuringExecutionRollsBackResultAndAudit",
+      "MachineRotationExpiryRevocationAndSharedQuota",
+      "ServiceRolesCannotDiscoverPrivateSourcesOrProvisionMachines",
+      "CurrentInactiveActorAndExpiredQueuedIdentityFailClosed",
+      "ResponseAuthorizationSerializesBothRevokeOrders",
+      "QueueRequiresCSRFAndResponseFailureRollsBack"
+    ],
+    "report": {
+      "path": "evidence/P05/delivery-runs/20261114T121909.178603Z/report.json",
+      "sha256": "b9b0a717283b0ec39a8cd17c909bf7fc08417f744a7618349beb4a5999543ee4"
+    },
+    "native_output": {
+      "path": "evidence/P05/delivery-runs/20261114T121909.178603Z/native.stdout",
+      "sha256": "44a9e205abd69a97b0bfa4e9c9f60d56eb324a6934316c375e642c8295151669"
+    },
+    "inputs_sha256": {
+      "scripts/implementation/probe_delivery.py": "ae9190f6fd537471245ad3008a11ebdc12329e04049c261639f91d7d8418c553",
+      "scripts/implementation/identity_fixture.py": "3f6b41d23c5630790151a46fe4183190ab5f4a85ef34d71d03ca621aff1f809d",
+      "go.mod": "52210dd66c6b0852c9df8bde935a7a3f5ce924029f4386bf1819b335adc89af5",
+      "go.sum": "45d87bef57b37b8f654e33797cb7f14ebb7138d97e8d13d1a3d61e3c0689f1e7",
+      "config/identity/toolchain.json": "804f0db86d688d7b1f9c6b4ebaeaaebc2561af340052b9b732ddc8220caf30c2",
+      "config/toolchain/stack-images.json": "c7f48fb651917157a17b80304afdf1b87b94723026090d5df3cf5246e4d0978d",
+      "config/contracts/permissions.v1.json": "b635fd0065cb014efae301dd10bb79ddade7b81a5d63b7db17878c5f0264f4f7",
+      "config/contracts/delivery.v1.json": "2ba92cab54242d44c46a0c80f6179586ccb48967e02ae9fb1c8daea789c81d95",
+      "docs/development/DELIVERY-AUTHORIZATION.md": "ebb1556471c354bd263e38f86064b8013fb3508d613fd3b2fbe7688af63ea05c",
+      "internal/access/access_test.go": "51620ec35aad3b990d5b2e3bb7a40f0b9cbcac2f26624a7dbbecbe4628770daa",
+      "internal/access/export.go": "a28e88335265f6871f1b151c7104d0ea067e10463eaa715f7bb9b77a1fc58aca",
+      "internal/access/page.go": "75d97194644881a6244aedfd806f3c6697be577c0daeb3cc03af9a4ad9a7d965",
+      "internal/access/access.go": "f0b9421a11a322d11909ca16dc16a3837dac44d62309afcd9a1df370fe523b22",
+      "internal/access/mutation.go": "422bdb3acae8f57245132463f2419c0b35628324c67685813e10101f4e7e6b64",
+      "internal/access/account.go": "d024ca911196883e62d46c17f1bf30df71edf36b82a8143a174e1012b2a9bb78",
+      "internal/identity/java_test.go": "4810450d3a4db20d0ee429cd16015bdb5b888b7225dc572e24ecebfc0ca47a41",
+      "internal/identity/native_integration_test.go": "e90022e145298e4dd8bc53c5241ef9a8c33320e8ef0d5d78d2509142c770e4e3",
+      "internal/identity/bff_test.go": "d100b99170f13c6e235051c9665502f94e81502ed2cfa5e7334afb9e276dfbc2",
+      "internal/identity/java_contract_test.go": "f022a3fba69378543fe352ecf8183b057e6e6284f02408a555544d81ff8c42f9",
+      "internal/identity/config.go": "2fbfdbae0f678e051d27e49878c83aba07dead92c9b45e70083d990d75f0f31f",
+      "internal/identity/permissions_integration_test.go": "aac075821ceabb74ee2a78570ea8038729d6fe4582786859e9fdb0d1cf34961d",
+      "internal/identity/bff.go": "09467e77a9345982cd18a95283c8b3dc496b009add742ac05fe0b890ac839aa0",
+      "internal/identity/java_area_contract_test.go": "7f93a7ad7a9af7867de6d9f3134e65434953429e6b88dd7b9b12a6c5aa89aa7b",
+      "internal/identity/java_keyring.go": "9fe280d38dc47d06456b511595e0c8210cbdfc5163392dcfb92b2a3dafd1254f",
+      "internal/identity/principal.go": "c06db90b29c97d535da712a38416ae721f662655b2b007fa8242b16eb296f67c",
+      "internal/identity/java_diagnostics.go": "6ddea604ba02068bff273cb2df83c8cd48971632fb98f8296468d550ef2498cd",
+      "internal/identity/java_store.go": "54ea034d51892c79005e06a76447512c1f4e87c2de54860e5fd1c299c99e755d",
+      "internal/identity/java_client.go": "e088c9b67c10f48d387f4d6ffc8f1c60d7cbeddd5409c4ed1ef29799450b7fac",
+      "internal/identity/java_keyring_test.go": "978c51819c6585d98549c1e64268d7b1d38b5bc0d7d244cf650e6529a741f3a6",
+      "internal/identity/delivery_integration_test.go": "5c061ece74b32f293a0a3f9ea3f0409a323cbaa13c92aaa77959e4effdccc06c",
+      "internal/identity/mutation.go": "c21e784e6916e652a8d929b7f167121d02e80bc287749c54e19f101a5fd0c692",
+      "internal/identity/configured.go": "9ddc9e7b490425b6aa2e7ac49657a8c11c85440af39e15df1096d116d2577640",
+      "internal/identity/java_relay.go": "06556df9b1da4230a02e382dadaee2b80daaf22b95955807064d0ed921032f2b",
+      "internal/identity/java_store_native_test.go": "80ce98642eeee89ca9e5417b79e6277cb5809da3bcfad81b91fa7b95626cf178",
+      "internal/identity/session_integration_test.go": "7dbfb6fd1ec15f1cade6a6ef35d9297ec76286db32c57e6552e39fd227aacd24",
+      "internal/identity/controls_integration_test.go": "765d6b46ec00a3d83cca616efd21a546e2b808a28465cd28f2f8a35afc0200f0",
+      "internal/identity/java_diagnostics_test.go": "0634825ebb4c1233c75819c84b5abbb87803ca574dd826a27c4a19d71b028441",
+      "internal/delivery/handler.go": "e379cc9872574df959b03a4f0119ba3afb4e5c4be6aca53d70eb534e4dc5563c",
+      "internal/delivery/person_jobs.go": "24ff7d0eed3b4c352e03d274aab6c4da5ac795c7e13124d8e06d03cc8c20c85e",
+      "internal/delivery/search.go": "9f05b4c3c200d04eaca3ebec90902c674748831c900b0fba43dbf4f15de1306e",
+      "internal/delivery/jobs.go": "ce2d0761235eff09b1b40656b1853c9724100a41cd7ac2ad0307e865200181d1",
+      "internal/delivery/job_audit.go": "7c6e3caa52e16d01fcbd2b100776bfad7e475a1b69f4db735f07218e6d4b2719",
+      "internal/delivery/job_list.go": "8fd7044a25ca812c94dd32b80d88184684736792b742b4a7bcc40bfe1df8fedb",
+      "internal/edge/handler.go": "bfe195e61ee138bc2d1e91fbe64c9369ed5bb5eaa97413971e57bb5a1d8223fe",
+      "internal/edge/areas_test.go": "c7bc27707ea087a1ee4ea75bab6e6312fc8948cccd0cb686e194b586e3dce2db",
+      "internal/edge/terrain.go": "9b105200bdc2528b6338045ca76b857ef00ef70fe55f0c7a5f2e7e27bf426798",
+      "internal/edge/areas.go": "21e13f5d429c8e736b9bf9e488fa8ef9906271b89e43c892cf7cfeb1fed297ff",
+      "internal/edge/resources_test.go": "19c67491e095fd9ab91ba3c9e8c0ad70eb115d4e68b5ef215fed7e26037c030b",
+      "internal/edge/routing_test.go": "80e9443ae8299cb5942ed7cc7f341d10e5787f3b1d5f91ba542dd70ff91df96f",
+      "internal/edge/terrain_test.go": "d79dfb3bb47ab6e992aae46905e526e44bc2fb670101a7fee4d213f7b1487d9f",
+      "internal/edge/routing.go": "5a528afd3fd5251af56cd0b4940d0bbfa8fc924fdf70d9855d15b8ab7a548072",
+      "internal/edge/area_resources_test.go": "8c7670ce8c0f9cd4a38dd28487f0adc3f70fded69d89ca535de06153afadb998",
+      "internal/platform/database/native_integration_test.go": "5085beac6c40c9ca1f09e0f6c180c75325441e3497d8fe1b341900b3044cac56",
+      "internal/platform/database/rolling_native_integration_test.go": "7f7027c499ef5b0236f59d451783daa4ddf4e3969d190566725c36bef670f7dd",
+      "internal/platform/database/spatial.go": "9261ee3db398759d72c3b97f355d0d4bf866437eab4ec83321383ed3f965419d",
+      "internal/platform/database/consumers_native_integration_test.go": "deb64004fc196e7065d5cf20f3376d930f47bf172b23c67064fa21a3cfa1b02b",
+      "internal/platform/database/schema_window.go": "9bdb88b810539bac04de839cfc1ca41f75d0e39587c2cc2ec370c5dd05e41973",
+      "internal/platform/database/database.go": "2e234065d43e4f8eacf7d2fb204a734ee4018fbf6c9a79566f8b33a5c2b4b0de",
+      "internal/platform/database/routing_test.go": "619ae64e9f0013d39d5216040a8c1d453b48134801fd65cde9b8205b9f177e27",
+      "internal/platform/database/database_test.go": "f4f88d89487b34603ba75fc9e08c9adc8c95fb381b18c960c4a511bef2858cf7",
+      "internal/platform/database/routing.go": "5eef3c2524562bdc642ca44ea5e205ea704b2840ab2473ba5a44c2e1b7505ed6",
+      "internal/platform/database/schema.go": "6776d995a33a98764dd6a165934f1a52345ce942349297e3d388e90778f8520d",
+      "internal/platform/database/schema_window_test.go": "6a2d1d3c323d1c9f6840c4d917a71cfe71f0f2ae109d18308ab99fe788fc4600",
+      "internal/platform/database/upgrade_fixture/contract.sql": "4cdef5463ff944ac57e6d11ff10b17f00c0dff508622649354c550828173bf8e",
+      "internal/platform/database/upgrade_fixture/expand.sql": "af88a2b7b335ed5d96386f56390f9c4faaefcedceeefd5e16f5c9033996147e0",
+      "internal/platform/database/upgrade_fixture/prepare.sql": "8532cd4aa4986f3ca292da1b06b2aed3fc239d5ccd8cd65dc69fc08ab20d6206",
+      "internal/platform/database/sql/fixtures.sql": "6f33328fc026341452704cf6c3545f92c5ba98d0a1ae87fc50ef87278ed5ee9d",
+      "internal/platform/database/sql/bootstrap.sql": "68bbdd4314d11a5515dffb7bfb332e16bfc35d931032a1a5888bedd132378545",
+      "internal/platform/database/sql/migrations/0022_layer_catalogue.sql": "1f3e9b7f8edd16aef5a03def754ed38f18bc421fad6edcae06f25e0e0a8c87b2",
+      "internal/platform/database/sql/migrations/0033_delivery_job_audit.sql": "2191116868f4bb1b59670df65b23467017636afa3f317d66104762f28358afd4",
+      "internal/platform/database/sql/migrations/0025_road_metadata_reasons.sql": "272e2195f4d529545582e5850564db9eb127e0cc7eb14796ca59904b8bfaf355",
+      "internal/platform/database/sql/migrations/0016_road_sections.sql": "057f960e96357c4ce0ba1179d80faf9ab8ddfc559ee69eeae1ea1f5a392029ea",
+      "internal/platform/database/sql/migrations/0026_routing_metadata_templates.sql": "cfdb5a012d444f75cb1ae3835aceab5f5ebb28ad26abcb95c00380cfe872a4a1",
+      "internal/platform/database/sql/migrations/0020_road_corrections.sql": "1ba930d606c2a5972348d76a993d35052f5bf0cbd32fa45e41055b8f331257b3",
+      "internal/platform/database/sql/migrations/0031_application_schema.sql": "fc7e80fb79c97f94243ef920d694065f4975607336ef432644b836c24c6ad2b7",
+      "internal/platform/database/sql/migrations/0027_regional_osm_staging.sql": "0e83d856686c74131a18b080d9ed9d6a0600bbc079f236a1e5f03461c13fb114",
+      "internal/platform/database/sql/migrations/0017_metadata_lifecycle.sql": "3d7fa2b7f1f5d9ed6b7b04821426611c270e5860bd323208176a9b2802170c0e",
+      "internal/platform/database/sql/migrations/0006_delivery_jobs_and_machines.sql": "c97b088288711e6f004f351d42a76b0cb13b2a48d917e3d924dc87e2e01b130e",
+      "internal/platform/database/sql/migrations/0018_saved_routes.sql": "48b1242cf6a94b728c68af8b7cf8a94a86751dfc49ac430f8c18f33d8f81d2fa",
+      "internal/platform/database/sql/migrations/0004_osm_candidates.sql": "eba6c9cdae468438c8796e8506d7bb2e969fb6379ea7d5eaa42e9203463d7142",
+      "internal/platform/database/sql/migrations/0013_area_drafts.sql": "9cbe289b1d58b8f2827a7c9b54e3e33425e8b43ad3429f8df5f2442fe1967fde",
+      "internal/platform/database/sql/migrations/0032_browser_identity_relays.sql": "99076fc61bd95c74d3d226ab162f04cc3615d63a582ab8852c13b50ddb7debac",
+      "internal/platform/database/sql/migrations/0029_reviewed_area_publication.sql": "370e98193b30ad6f1e7a707550c472caef273e45d442e1c0a23d342ea3cc473d",
+      "internal/platform/database/sql/migrations/0015_metadata_contracts.sql": "8967f44e824f7fdbf74510a83a44c946362aad0048d77cb2ee67bc2ce131dd9c",
+      "internal/platform/database/sql/migrations/0005_resource_permissions.sql": "c13989805f1d4981df3aaeaf77ee73991cfd7e3d52e74f68494a7e638500f77a",
+      "internal/platform/database/sql/migrations/0002_ingestion_staging.sql": "e3cf95801eba3a84e7188a7efd0369044631f17c3b59971de1c12b371b428eca",
+      "internal/platform/database/sql/migrations/0021_typed_routing_controls.sql": "4837090f821e3766356df83ad47990f8ca7fb1fe05ff42e2b429d4ff7073274f",
+      "internal/platform/database/sql/migrations/0030_native_release_retirements.sql": "f338880a9e8693f0a654866c61549ff952118b7ddd3626df9c98c1ab982e753a",
+      "internal/platform/database/sql/migrations/0023_compatible_releases.sql": "2db2cce3d961af7fab04f7afcacb36a5811edc440ea6ccf41ecfa215ecd1e104",
+      "internal/platform/database/sql/migrations/0019_road_metadata.sql": "24f4ab10d2cd89e993acf21cbb44c49ae54ecc10ee212f63189565586a477d4f",
+      "internal/platform/database/sql/migrations/0014_area_revisions.sql": "d639cda5ae2b65ecb04de6f5a7f211400a7697cffd8a120a635f22795e40c0fc",
+      "internal/platform/database/sql/migrations/0009_postal_read_models.sql": "74ce9798fcdd18d4e27f30b98dec8e0026348662c423eeda5fe0182bbc30334a",
+      "internal/platform/database/sql/migrations/0010_postal_graph_builds.sql": "eb3ead4a2b309a9931c74d09930e29ba76f73a2c8c91ea7e4ea5a7c27b669af8",
+      "internal/platform/database/sql/migrations/0012_public_discovery.sql": "b90c6511dc02fcfa02db1b60ba1a15889bb4101521af5c754cf0099419f00e47",
+      "internal/platform/database/sql/migrations/0007_audit_outbox_and_retries.sql": "734afdf34d90647d07f53c4f1950ee05d534487747927898b08e8cb39abd2a62",
+      "internal/platform/database/sql/migrations/0028_area_repair_consents.sql": "8f647105fe65f0969f9671c6447186e08d810509954ac8962406e512fef9993a",
+      "internal/platform/database/sql/migrations/0008_public_fixture_tiles.sql": "2296396f29e94f5471735c75f310c0727b468bac8d6eeb680ee01622f98db02d",
+      "internal/platform/database/sql/migrations/0003_postal_candidates.sql": "6831260e92ff075e89161c67049afcc0dbdfdbc4543762ba2e1a741ad1b25847",
+      "internal/platform/database/sql/migrations/0011_spatial_relation_read.sql": "1b9e99a7a30f9050723df8c319904c76aeed3074a73b6ac06ff1031436194ba9",
+      "internal/platform/database/sql/migrations/0024_graph_upgrade_reviews.sql": "3145bf94766a712ef1d6edd43284077d4bdd24f23b12f5d609da023bbf434b72",
+      "internal/platform/database/sql/migrations/0001_fixture_tables.sql": "2ba091239d909a2d9c463fb8e85b7494a496133c4f117b8340869464c41b8f71"
+    }
+  },
+  "database": {
+    "command": [
+      "make",
+      "database-test"
+    ],
+    "status": "passed_database_foundation",
+    "report": {
+      "path": "evidence/P03/database-runs/20261114T122013.014826Z/report.json",
+      "sha256": "59f6c99019f98a796bc7c2cb1afacaf883b24a5040e0d756a00be5a407ac6879"
+    },
+    "native_output": {
+      "path": "evidence/P03/database-runs/20261114T122013.014826Z/native-integration.stdout",
+      "sha256": "7df16a208980867b09cc85ed17e163c48f16fc7c70c4feadd5b77db2e7c9bfbe"
+    },
+    "inputs_sha256": {
+      "scripts/implementation/probe_database.py": "06db0f4f683195b926194df74cc3b8378436fac023eed50e41832c4c4a964a73",
+      "go.mod": "52210dd66c6b0852c9df8bde935a7a3f5ce924029f4386bf1819b335adc89af5",
+      "go.sum": "45d87bef57b37b8f654e33797cb7f14ebb7138d97e8d13d1a3d61e3c0689f1e7",
+      "deploy/compose.json": "63e94b0bc8aed72b149187ceef3fd61f62f269adefafd4f1fc3ac2877573aeac",
+      "config/toolchain/stack-images.json": "c7f48fb651917157a17b80304afdf1b87b94723026090d5df3cf5246e4d0978d",
+      "config/technology/P02-candidates.json": "e014259c4e59fe3a08ba0ce014e33c730d5ef84116915b4194d71e1dc6a5f7cc",
+      "cmd/maps-db/main.go": "4785cb4c12980aa9872bfd53c4740bb324b24e6c9e01e4f6d9682a7f50698dd8",
+      "cmd/maps-db/main_test.go": "b239335394257e58550b0b81b0d8834326a4b97bfa592cf4f28b45a38fcd678f",
+      "internal/platform/database/native_integration_test.go": "5085beac6c40c9ca1f09e0f6c180c75325441e3497d8fe1b341900b3044cac56",
+      "internal/platform/database/rolling_native_integration_test.go": "7f7027c499ef5b0236f59d451783daa4ddf4e3969d190566725c36bef670f7dd",
+      "internal/platform/database/spatial.go": "9261ee3db398759d72c3b97f355d0d4bf866437eab4ec83321383ed3f965419d",
+      "internal/platform/database/consumers_native_integration_test.go": "deb64004fc196e7065d5cf20f3376d930f47bf172b23c67064fa21a3cfa1b02b",
+      "internal/platform/database/schema_window.go": "9bdb88b810539bac04de839cfc1ca41f75d0e39587c2cc2ec370c5dd05e41973",
+      "internal/platform/database/database.go": "2e234065d43e4f8eacf7d2fb204a734ee4018fbf6c9a79566f8b33a5c2b4b0de",
+      "internal/platform/database/routing_test.go": "619ae64e9f0013d39d5216040a8c1d453b48134801fd65cde9b8205b9f177e27",
+      "internal/platform/database/database_test.go": "f4f88d89487b34603ba75fc9e08c9adc8c95fb381b18c960c4a511bef2858cf7",
+      "internal/platform/database/routing.go": "5eef3c2524562bdc642ca44ea5e205ea704b2840ab2473ba5a44c2e1b7505ed6",
+      "internal/platform/database/schema.go": "6776d995a33a98764dd6a165934f1a52345ce942349297e3d388e90778f8520d",
+      "internal/platform/database/schema_window_test.go": "6a2d1d3c323d1c9f6840c4d917a71cfe71f0f2ae109d18308ab99fe788fc4600",
+      "internal/platform/database/schema_window.json": "f6ee19d3422ef08613f42fc00c93c1d6eaff37fd3ef5f9e30cfe59aa9374e65c",
+      "internal/platform/database/upgrade_fixture/contract.sql": "4cdef5463ff944ac57e6d11ff10b17f00c0dff508622649354c550828173bf8e",
+      "internal/platform/database/upgrade_fixture/expand.sql": "af88a2b7b335ed5d96386f56390f9c4faaefcedceeefd5e16f5c9033996147e0",
+      "internal/platform/database/upgrade_fixture/prepare.sql": "8532cd4aa4986f3ca292da1b06b2aed3fc239d5ccd8cd65dc69fc08ab20d6206",
+      "internal/platform/database/sql/fixtures.sql": "6f33328fc026341452704cf6c3545f92c5ba98d0a1ae87fc50ef87278ed5ee9d",
+      "internal/platform/database/sql/bootstrap.sql": "68bbdd4314d11a5515dffb7bfb332e16bfc35d931032a1a5888bedd132378545",
+      "internal/platform/database/sql/migrations/0022_layer_catalogue.sql": "1f3e9b7f8edd16aef5a03def754ed38f18bc421fad6edcae06f25e0e0a8c87b2",
+      "internal/platform/database/sql/migrations/0033_delivery_job_audit.sql": "2191116868f4bb1b59670df65b23467017636afa3f317d66104762f28358afd4",
+      "internal/platform/database/sql/migrations/0025_road_metadata_reasons.sql": "272e2195f4d529545582e5850564db9eb127e0cc7eb14796ca59904b8bfaf355",
+      "internal/platform/database/sql/migrations/0016_road_sections.sql": "057f960e96357c4ce0ba1179d80faf9ab8ddfc559ee69eeae1ea1f5a392029ea",
+      "internal/platform/database/sql/migrations/0026_routing_metadata_templates.sql": "cfdb5a012d444f75cb1ae3835aceab5f5ebb28ad26abcb95c00380cfe872a4a1",
+      "internal/platform/database/sql/migrations/0020_road_corrections.sql": "1ba930d606c2a5972348d76a993d35052f5bf0cbd32fa45e41055b8f331257b3",
+      "internal/platform/database/sql/migrations/0031_application_schema.sql": "fc7e80fb79c97f94243ef920d694065f4975607336ef432644b836c24c6ad2b7",
+      "internal/platform/database/sql/migrations/0027_regional_osm_staging.sql": "0e83d856686c74131a18b080d9ed9d6a0600bbc079f236a1e5f03461c13fb114",
+      "internal/platform/database/sql/migrations/0017_metadata_lifecycle.sql": "3d7fa2b7f1f5d9ed6b7b04821426611c270e5860bd323208176a9b2802170c0e",
+      "internal/platform/database/sql/migrations/0006_delivery_jobs_and_machines.sql": "c97b088288711e6f004f351d42a76b0cb13b2a48d917e3d924dc87e2e01b130e",
+      "internal/platform/database/sql/migrations/0018_saved_routes.sql": "48b1242cf6a94b728c68af8b7cf8a94a86751dfc49ac430f8c18f33d8f81d2fa",
+      "internal/platform/database/sql/migrations/0004_osm_candidates.sql": "eba6c9cdae468438c8796e8506d7bb2e969fb6379ea7d5eaa42e9203463d7142",
+      "internal/platform/database/sql/migrations/0013_area_drafts.sql": "9cbe289b1d58b8f2827a7c9b54e3e33425e8b43ad3429f8df5f2442fe1967fde",
+      "internal/platform/database/sql/migrations/0032_browser_identity_relays.sql": "99076fc61bd95c74d3d226ab162f04cc3615d63a582ab8852c13b50ddb7debac",
+      "internal/platform/database/sql/migrations/0029_reviewed_area_publication.sql": "370e98193b30ad6f1e7a707550c472caef273e45d442e1c0a23d342ea3cc473d",
+      "internal/platform/database/sql/migrations/0015_metadata_contracts.sql": "8967f44e824f7fdbf74510a83a44c946362aad0048d77cb2ee67bc2ce131dd9c",
+      "internal/platform/database/sql/migrations/0005_resource_permissions.sql": "c13989805f1d4981df3aaeaf77ee73991cfd7e3d52e74f68494a7e638500f77a",
+      "internal/platform/database/sql/migrations/0002_ingestion_staging.sql": "e3cf95801eba3a84e7188a7efd0369044631f17c3b59971de1c12b371b428eca",
+      "internal/platform/database/sql/migrations/0021_typed_routing_controls.sql": "4837090f821e3766356df83ad47990f8ca7fb1fe05ff42e2b429d4ff7073274f",
+      "internal/platform/database/sql/migrations/0030_native_release_retirements.sql": "f338880a9e8693f0a654866c61549ff952118b7ddd3626df9c98c1ab982e753a",
+      "internal/platform/database/sql/migrations/0023_compatible_releases.sql": "2db2cce3d961af7fab04f7afcacb36a5811edc440ea6ccf41ecfa215ecd1e104",
+      "internal/platform/database/sql/migrations/0019_road_metadata.sql": "24f4ab10d2cd89e993acf21cbb44c49ae54ecc10ee212f63189565586a477d4f",
+      "internal/platform/database/sql/migrations/0014_area_revisions.sql": "d639cda5ae2b65ecb04de6f5a7f211400a7697cffd8a120a635f22795e40c0fc",
+      "internal/platform/database/sql/migrations/0009_postal_read_models.sql": "74ce9798fcdd18d4e27f30b98dec8e0026348662c423eeda5fe0182bbc30334a",
+      "internal/platform/database/sql/migrations/0010_postal_graph_builds.sql": "eb3ead4a2b309a9931c74d09930e29ba76f73a2c8c91ea7e4ea5a7c27b669af8",
+      "internal/platform/database/sql/migrations/0012_public_discovery.sql": "b90c6511dc02fcfa02db1b60ba1a15889bb4101521af5c754cf0099419f00e47",
+      "internal/platform/database/sql/migrations/0007_audit_outbox_and_retries.sql": "734afdf34d90647d07f53c4f1950ee05d534487747927898b08e8cb39abd2a62",
+      "internal/platform/database/sql/migrations/0028_area_repair_consents.sql": "8f647105fe65f0969f9671c6447186e08d810509954ac8962406e512fef9993a",
+      "internal/platform/database/sql/migrations/0008_public_fixture_tiles.sql": "2296396f29e94f5471735c75f310c0727b468bac8d6eeb680ee01622f98db02d",
+      "internal/platform/database/sql/migrations/0003_postal_candidates.sql": "6831260e92ff075e89161c67049afcc0dbdfdbc4543762ba2e1a741ad1b25847",
+      "internal/platform/database/sql/migrations/0011_spatial_relation_read.sql": "1b9e99a7a30f9050723df8c319904c76aeed3074a73b6ac06ff1031436194ba9",
+      "internal/platform/database/sql/migrations/0024_graph_upgrade_reviews.sql": "3145bf94766a712ef1d6edd43284077d4bdd24f23b12f5d609da023bbf434b72",
+      "internal/platform/database/sql/migrations/0001_fixture_tables.sql": "2ba091239d909a2d9c463fb8e85b7494a496133c4f117b8340869464c41b8f71"
+    }
+  },
+  "downgrade": {
+    "command": [
+      "python3",
+      "scripts/dbupgrade/probe.py",
+      "--schema-downgrade"
+    ],
+    "status": "passed_database_upgrade_rehearsal",
+    "candidate_version": 34,
+    "first_failure": {
+      "path": "evidence/P13/upgrade-native/20261114T123825.720897Z/TestNativeSchemaDowngrade.stdout",
+      "sha256": "b2810512bb65db7ed67ea648474aa3d6051a84fe40c95d4f5fd298b622142af9"
+    },
+    "report": {
+      "path": "evidence/P13/upgrade-native/20261114T123957.481651Z/report.json",
+      "sha256": "84d803b31d3aede308cbaee5ce57cbede5041187943790998b01a4586f36d40d"
+    },
+    "verification": {
+      "path": "evidence/P13/upgrade-native/20261114T123957.481651Z/native/schema-downgrade.json",
+      "sha256": "78d652468975134298fb4de5527cdf3d32949fe03a5721273862d017f610c30b"
+    }
+  },
+  "browser": {
+    "command": [
+      "python3",
+      "scripts/e2e/maps_session.py",
+      "--origin",
+      "https://maps-review.test",
+      "--live-stack",
+      "--project",
+      "chromium-desktop",
+      "--grep",
+      "original P15-T004|P15-T016 outage safety"
+    ],
+    "status": "passed",
+    "passed_cells": 2,
+    "browser_stats": {
+      "startTime": "2026-11-14T12:43:53.743Z",
+      "duration": 93112.905,
+      "expected": 2,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "report": {
+      "path": "evidence/integration/java-identity/browser/20261114T124348.269225Z/report.json",
+      "sha256": "7d76c0f6fe9af67ef241fbee8dab079e0d16b871ca2009f887048688220d1dd4"
+    },
+    "test_report": {
+      "path": "evidence/integration/java-identity/browser/20261114T124348.269225Z/playwright.json",
+      "sha256": "adc49a62affe17d5084c317336a737685a902babea79d56a380b5053688d246f"
+    },
+    "fixture_tool_inputs": [
+      {
+        "path": ".tools/pr17-review/stack.py",
+        "sha256": "7bd541d83868a114cb0353034fc1365f99c2de2090e0df37a41ec79817142e6a"
+      },
+      {
+        "path": ".tools/pr17-review/browser.py",
+        "sha256": "e2d5b25c2e8133ea8b591b87426e27c2e50d166c6167d1f20f5f8303aa069793"
+      },
+      {
+        "path": ".tools/pr17-review/run.py",
+        "sha256": "00ce76bcf7a6fa78df2f5086356f33df3f0f803d80485fd95f6b09c035a20600"
+      }
+    ],
+    "owned_stack_attempts": [
+      {
+        "run": "20261114T121221.017048Z-p17-live",
+        "sha256": "626db1170418f418d55d1d864d6dd09c5907c0f64c3027a007a4ff05c4e9eadc",
+        "result": {
+          "browser_exit": null,
+          "stack_exit": 1,
+          "cleanup": {
+            "volume": 0,
+            "network": 0,
+            "containers": 0
+          },
+          "service-diagnostics": []
+        }
+      },
+      {
+        "run": "20261114T121326.709644Z-p17-live",
+        "sha256": "a06490a393b6327251a7f89f7b14bfacf1ff2d077ca123a12af4c16d5cdb8645",
+        "result": {
+          "browser_exit": 1,
+          "stack_exit": 0,
+          "before-cleanup": {
+            "row_counts": [
+              "0",
+              "0",
+              "0"
+            ]
+          },
+          "cleanup": {
+            "volume": 0,
+            "network": 0,
+            "containers": 0
+          },
+          "ready": {
+            "project": "maps-review-pr17",
+            "edge_image": "sha256:c422c20201b082585d4f17862bdd2fe2d1c5358432090c4a02f2f57b2e7edf14"
+          },
+          "service-diagnostics": [
+            {
+              "service": "identity"
+            }
+          ]
+        }
+      },
+      {
+        "run": "20261114T121549.844340Z-p17-live",
+        "sha256": "e3842285c10174cc2d826e0305c08a74a596658ea297baea25a25851d09d93be",
+        "result": {
+          "browser_exit": 0,
+          "stack_exit": 0,
+          "before-cleanup": {
+            "row_counts": [
+              "1",
+              "1",
+              "0"
+            ]
+          },
+          "cleanup": {
+            "volume": 0,
+            "network": 0,
+            "containers": 0
+          },
+          "ready": {
+            "project": "maps-review-pr17",
+            "edge_image": "sha256:c422c20201b082585d4f17862bdd2fe2d1c5358432090c4a02f2f57b2e7edf14"
+          },
+          "service-diagnostics": [
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            }
+          ]
+        }
+      },
+      {
+        "run": "20261114T122143.021999Z-p17-live",
+        "sha256": "829773b81ae1499e2e230383e498789ec0779061234bea40886056d6328f021a",
+        "result": {
+          "browser_exit": 1,
+          "stack_exit": 0,
+          "before-cleanup": {
+            "row_counts": [
+              "3",
+              "2",
+              "0"
+            ]
+          },
+          "cleanup": {
+            "volume": 0,
+            "network": 0,
+            "containers": 0
+          },
+          "ready": {
+            "project": "maps-review-pr17",
+            "edge_image": "sha256:642b7df7c2fc5a3df83ffc509c13160953f293d096fa848188ca16b1bf8701a6"
+          },
+          "service-diagnostics": [
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "validate",
+              "stage": "transport",
+              "cause": "dependency_unavailable",
+              "request_id": "f71cdc0060439c67cf834b70126d4733"
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "resolve",
+              "stage": "current_authority",
+              "cause": "dependency_unavailable",
+              "request_id": "f71cdc0060439c67cf834b70126d4733"
+            },
+            {
+              "service": "edge",
+              "event": "request",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "f71cdc0060439c67cf834b70126d4733",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "span",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "f71cdc0060439c67cf834b70126d4733",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "validate",
+              "stage": "transport",
+              "cause": "dependency_unavailable",
+              "request_id": "f3e4c9218b9b3c95a95d1a7db47554dd"
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "resolve",
+              "stage": "current_authority",
+              "cause": "dependency_unavailable",
+              "request_id": "f3e4c9218b9b3c95a95d1a7db47554dd"
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "domain",
+              "stage": "request",
+              "cause": "dependency_unavailable",
+              "request_id": "f3e4c9218b9b3c95a95d1a7db47554dd"
+            },
+            {
+              "service": "edge",
+              "event": "request",
+              "operation": "unmatched",
+              "code": "OTHER_ERROR",
+              "request_id": "f3e4c9218b9b3c95a95d1a7db47554dd",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "span",
+              "operation": "unmatched",
+              "code": "OTHER_ERROR",
+              "request_id": "f3e4c9218b9b3c95a95d1a7db47554dd",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "otp",
+              "stage": "transport",
+              "cause": "dependency_unavailable",
+              "request_id": "2991e314872bc143e1ffbb5ded2b5b7a"
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "otp",
+              "stage": "request",
+              "cause": "dependency_unavailable",
+              "request_id": "2991e314872bc143e1ffbb5ded2b5b7a"
+            },
+            {
+              "service": "edge",
+              "event": "request",
+              "operation": "unmatched",
+              "code": "OTHER_ERROR",
+              "request_id": "2991e314872bc143e1ffbb5ded2b5b7a",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "span",
+              "operation": "unmatched",
+              "code": "OTHER_ERROR",
+              "request_id": "2991e314872bc143e1ffbb5ded2b5b7a",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "resolve",
+              "stage": "relay_load",
+              "cause": "dependency_unavailable",
+              "request_id": "0b25ba72ddd6da0b2bb6d21d7c34dd49"
+            },
+            {
+              "service": "edge",
+              "event": "request",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "0b25ba72ddd6da0b2bb6d21d7c34dd49",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "span",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "0b25ba72ddd6da0b2bb6d21d7c34dd49",
+              "status": 503
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            }
+          ]
+        }
+      },
+      {
+        "run": "20261114T122533.712230Z-p17-live",
+        "sha256": "0b30d6a838b82d5aeb7cf7c66db82ccd195a5709175a7008426b4f478d574111",
+        "result": {
+          "browser_exit": 1,
+          "stack_exit": 0,
+          "before-cleanup": {
+            "row_counts": [
+              "3",
+              "2",
+              "0"
+            ]
+          },
+          "cleanup": {
+            "volume": 0,
+            "network": 0,
+            "containers": 0
+          },
+          "ready": {
+            "project": "maps-review-pr17",
+            "edge_image": "sha256:642b7df7c2fc5a3df83ffc509c13160953f293d096fa848188ca16b1bf8701a6"
+          },
+          "service-diagnostics": [
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "validate",
+              "stage": "transport",
+              "cause": "dependency_unavailable",
+              "request_id": "f24a06e5ea9694148acb97463781c563"
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "resolve",
+              "stage": "current_authority",
+              "cause": "dependency_unavailable",
+              "request_id": "f24a06e5ea9694148acb97463781c563"
+            },
+            {
+              "service": "edge",
+              "event": "request",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "f24a06e5ea9694148acb97463781c563",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "span",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "f24a06e5ea9694148acb97463781c563",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "validate",
+              "stage": "transport",
+              "cause": "dependency_unavailable",
+              "request_id": "4f06ec325f7335f3e963ed93e057d0a8"
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "resolve",
+              "stage": "current_authority",
+              "cause": "dependency_unavailable",
+              "request_id": "4f06ec325f7335f3e963ed93e057d0a8"
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "domain",
+              "stage": "request",
+              "cause": "dependency_unavailable",
+              "request_id": "4f06ec325f7335f3e963ed93e057d0a8"
+            },
+            {
+              "service": "edge",
+              "event": "request",
+              "operation": "unmatched",
+              "code": "OTHER_ERROR",
+              "request_id": "4f06ec325f7335f3e963ed93e057d0a8",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "span",
+              "operation": "unmatched",
+              "code": "OTHER_ERROR",
+              "request_id": "4f06ec325f7335f3e963ed93e057d0a8",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "otp",
+              "stage": "transport",
+              "cause": "dependency_unavailable",
+              "request_id": "728061a962213e6e6f3db6bd2fcb9538"
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "otp",
+              "stage": "request",
+              "cause": "dependency_unavailable",
+              "request_id": "728061a962213e6e6f3db6bd2fcb9538"
+            },
+            {
+              "service": "edge",
+              "event": "request",
+              "operation": "unmatched",
+              "code": "OTHER_ERROR",
+              "request_id": "728061a962213e6e6f3db6bd2fcb9538",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "span",
+              "operation": "unmatched",
+              "code": "OTHER_ERROR",
+              "request_id": "728061a962213e6e6f3db6bd2fcb9538",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "resolve",
+              "stage": "relay_load",
+              "cause": "dependency_unavailable",
+              "request_id": "9135bb3a9b8287fca971d75fc2e053d2"
+            },
+            {
+              "service": "edge",
+              "event": "request",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "9135bb3a9b8287fca971d75fc2e053d2",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "span",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "9135bb3a9b8287fca971d75fc2e053d2",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "resolve",
+              "stage": "relay_load",
+              "cause": "dependency_unavailable",
+              "request_id": "703dd81abb28c8358b883b3fcf1bbd1e"
+            },
+            {
+              "service": "edge",
+              "event": "request",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "703dd81abb28c8358b883b3fcf1bbd1e",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "span",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "703dd81abb28c8358b883b3fcf1bbd1e",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "session",
+              "stage": "transport",
+              "cause": "dependency_unavailable",
+              "request_id": "17f05bd2d05594048178420667f513ae"
+            },
+            {
+              "service": "edge",
+              "event": "request",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "17f05bd2d05594048178420667f513ae",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "span",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "17f05bd2d05594048178420667f513ae",
+              "status": 503
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            }
+          ]
+        }
+      },
+      {
+        "run": "20261114T122902.749665Z-p17-live",
+        "sha256": "b908a9d950394646cbbdabe7bddebc7a494b5188844b882f2b95741d464dc029",
+        "result": {
+          "browser_exit": 1,
+          "stack_exit": 0,
+          "before-cleanup": {
+            "row_counts": [
+              "3",
+              "2",
+              "0"
+            ]
+          },
+          "cleanup": {
+            "volume": 0,
+            "network": 0,
+            "containers": 0
+          },
+          "ready": {
+            "project": "maps-review-pr17",
+            "edge_image": "sha256:642b7df7c2fc5a3df83ffc509c13160953f293d096fa848188ca16b1bf8701a6"
+          },
+          "service-diagnostics": [
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "validate",
+              "stage": "transport",
+              "cause": "dependency_unavailable",
+              "request_id": "917f300b5027ed6a6a315e87d7456757"
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "resolve",
+              "stage": "current_authority",
+              "cause": "dependency_unavailable",
+              "request_id": "917f300b5027ed6a6a315e87d7456757"
+            },
+            {
+              "service": "edge",
+              "event": "request",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "917f300b5027ed6a6a315e87d7456757",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "span",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "917f300b5027ed6a6a315e87d7456757",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "validate",
+              "stage": "transport",
+              "cause": "dependency_unavailable",
+              "request_id": "3c941986b61e5e551d78c1ef6604f53d"
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "resolve",
+              "stage": "current_authority",
+              "cause": "dependency_unavailable",
+              "request_id": "3c941986b61e5e551d78c1ef6604f53d"
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "domain",
+              "stage": "request",
+              "cause": "dependency_unavailable",
+              "request_id": "3c941986b61e5e551d78c1ef6604f53d"
+            },
+            {
+              "service": "edge",
+              "event": "request",
+              "operation": "unmatched",
+              "code": "OTHER_ERROR",
+              "request_id": "3c941986b61e5e551d78c1ef6604f53d",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "span",
+              "operation": "unmatched",
+              "code": "OTHER_ERROR",
+              "request_id": "3c941986b61e5e551d78c1ef6604f53d",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "otp",
+              "stage": "transport",
+              "cause": "dependency_unavailable",
+              "request_id": "ab2723de22cfb1e48e86207b6370c2f3"
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "otp",
+              "stage": "request",
+              "cause": "dependency_unavailable",
+              "request_id": "ab2723de22cfb1e48e86207b6370c2f3"
+            },
+            {
+              "service": "edge",
+              "event": "request",
+              "operation": "unmatched",
+              "code": "OTHER_ERROR",
+              "request_id": "ab2723de22cfb1e48e86207b6370c2f3",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "span",
+              "operation": "unmatched",
+              "code": "OTHER_ERROR",
+              "request_id": "ab2723de22cfb1e48e86207b6370c2f3",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "resolve",
+              "stage": "relay_load",
+              "cause": "dependency_unavailable",
+              "request_id": "64a5dd191bae7c54fa17ccf8bc3e252f"
+            },
+            {
+              "service": "edge",
+              "event": "request",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "64a5dd191bae7c54fa17ccf8bc3e252f",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "span",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "64a5dd191bae7c54fa17ccf8bc3e252f",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "resolve",
+              "stage": "relay_load",
+              "cause": "dependency_unavailable",
+              "request_id": "e988812d1e5e557b9c668f2c3fd0ab14"
+            },
+            {
+              "service": "edge",
+              "event": "request",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "e988812d1e5e557b9c668f2c3fd0ab14",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "span",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "e988812d1e5e557b9c668f2c3fd0ab14",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "otp",
+              "stage": "transport",
+              "cause": "dependency_unavailable",
+              "request_id": "cbf2e3d4dfacf0373a7fee342ce2ecfe"
+            },
+            {
+              "service": "edge",
+              "event": "request",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "cbf2e3d4dfacf0373a7fee342ce2ecfe",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "span",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "cbf2e3d4dfacf0373a7fee342ce2ecfe",
+              "status": 503
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            }
+          ]
+        }
+      },
+      {
+        "run": "20261114T123216.883167Z-p17-live",
+        "sha256": "c950794dfb09bef489c370cfa772366ac999d7bd5003ac4c1672746ede3ef1a6",
+        "result": {
+          "browser_exit": 1,
+          "stack_exit": 0,
+          "before-cleanup": {
+            "row_counts": [
+              "3",
+              "2",
+              "0"
+            ]
+          },
+          "cleanup": {
+            "volume": 0,
+            "network": 0,
+            "containers": 0
+          },
+          "ready": {
+            "project": "maps-review-pr17",
+            "edge_image": "sha256:642b7df7c2fc5a3df83ffc509c13160953f293d096fa848188ca16b1bf8701a6"
+          },
+          "service-diagnostics": [
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "validate",
+              "stage": "transport",
+              "cause": "dependency_unavailable",
+              "request_id": "7b8d7a8e27b0776c35a20554ca5e064b"
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "resolve",
+              "stage": "current_authority",
+              "cause": "dependency_unavailable",
+              "request_id": "7b8d7a8e27b0776c35a20554ca5e064b"
+            },
+            {
+              "service": "edge",
+              "event": "request",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "7b8d7a8e27b0776c35a20554ca5e064b",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "span",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "7b8d7a8e27b0776c35a20554ca5e064b",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "validate",
+              "stage": "transport",
+              "cause": "dependency_unavailable",
+              "request_id": "532dd3f423ee531448cf967372a167bb"
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "resolve",
+              "stage": "current_authority",
+              "cause": "dependency_unavailable",
+              "request_id": "532dd3f423ee531448cf967372a167bb"
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "domain",
+              "stage": "request",
+              "cause": "dependency_unavailable",
+              "request_id": "532dd3f423ee531448cf967372a167bb"
+            },
+            {
+              "service": "edge",
+              "event": "request",
+              "operation": "unmatched",
+              "code": "OTHER_ERROR",
+              "request_id": "532dd3f423ee531448cf967372a167bb",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "span",
+              "operation": "unmatched",
+              "code": "OTHER_ERROR",
+              "request_id": "532dd3f423ee531448cf967372a167bb",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "otp",
+              "stage": "transport",
+              "cause": "dependency_unavailable",
+              "request_id": "31b389665e62e600504be5976e1552d0"
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "otp",
+              "stage": "request",
+              "cause": "dependency_unavailable",
+              "request_id": "31b389665e62e600504be5976e1552d0"
+            },
+            {
+              "service": "edge",
+              "event": "request",
+              "operation": "unmatched",
+              "code": "OTHER_ERROR",
+              "request_id": "31b389665e62e600504be5976e1552d0",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "span",
+              "operation": "unmatched",
+              "code": "OTHER_ERROR",
+              "request_id": "31b389665e62e600504be5976e1552d0",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "resolve",
+              "stage": "relay_load",
+              "cause": "dependency_unavailable",
+              "request_id": "0e8181c2998402872e26c992ad5fd533"
+            },
+            {
+              "service": "edge",
+              "event": "request",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "0e8181c2998402872e26c992ad5fd533",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "span",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "0e8181c2998402872e26c992ad5fd533",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "resolve",
+              "stage": "relay_load",
+              "cause": "dependency_unavailable",
+              "request_id": "8ab10232726c9e7b23833eccf2d4b15b"
+            },
+            {
+              "service": "edge",
+              "event": "request",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "8ab10232726c9e7b23833eccf2d4b15b",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "span",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "8ab10232726c9e7b23833eccf2d4b15b",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "resolve",
+              "stage": "relay_load",
+              "cause": "dependency_unavailable",
+              "request_id": "9d682a89e0e33300784a93df0f2a775e"
+            },
+            {
+              "service": "edge",
+              "event": "request",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "9d682a89e0e33300784a93df0f2a775e",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "span",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "9d682a89e0e33300784a93df0f2a775e",
+              "status": 503
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            }
+          ]
+        }
+      },
+      {
+        "run": "20261114T123618.216897Z-p17-live",
+        "sha256": "b5321063097fe99899c5a456178cf122b6c64d24729fac07587304694c3d3676",
+        "result": {
+          "browser_exit": null,
+          "stack_exit": 1,
+          "cleanup": {
+            "volume": 0,
+            "network": 0,
+            "containers": 0
+          },
+          "service-diagnostics": [
+            {
+              "service": "identity"
+            }
+          ]
+        }
+      },
+      {
+        "run": "20261114T124122.181654Z-p17-live",
+        "sha256": "c9d7e933c19adeba778fd2896a011605272b1fc9d79c9135a8206f33c830d173",
+        "result": {
+          "browser_exit": 0,
+          "stack_exit": 0,
+          "before-cleanup": {
+            "row_counts": [
+              "3",
+              "2",
+              "0"
+            ]
+          },
+          "cleanup": {
+            "volume": 0,
+            "network": 0,
+            "containers": 0
+          },
+          "ready": {
+            "project": "maps-review-pr17",
+            "edge_image": "sha256:af1041691dae334bb6f961fe52f86a63898b40dc91d32532d3af22a354ae67a5"
+          },
+          "service-diagnostics": [
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "validate",
+              "stage": "transport",
+              "cause": "dependency_unavailable",
+              "request_id": "f3249f9a5c6a40a5c8dcb6c9530622a9"
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "resolve",
+              "stage": "current_authority",
+              "cause": "dependency_unavailable",
+              "request_id": "f3249f9a5c6a40a5c8dcb6c9530622a9"
+            },
+            {
+              "service": "edge",
+              "event": "request",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "f3249f9a5c6a40a5c8dcb6c9530622a9",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "span",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "f3249f9a5c6a40a5c8dcb6c9530622a9",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "validate",
+              "stage": "transport",
+              "cause": "dependency_unavailable",
+              "request_id": "8bc0def5a36b20b895c313f015250a12"
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "resolve",
+              "stage": "current_authority",
+              "cause": "dependency_unavailable",
+              "request_id": "8bc0def5a36b20b895c313f015250a12"
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "domain",
+              "stage": "request",
+              "cause": "dependency_unavailable",
+              "request_id": "8bc0def5a36b20b895c313f015250a12"
+            },
+            {
+              "service": "edge",
+              "event": "request",
+              "operation": "unmatched",
+              "code": "OTHER_ERROR",
+              "request_id": "8bc0def5a36b20b895c313f015250a12",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "span",
+              "operation": "unmatched",
+              "code": "OTHER_ERROR",
+              "request_id": "8bc0def5a36b20b895c313f015250a12",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "otp",
+              "stage": "transport",
+              "cause": "dependency_unavailable",
+              "request_id": "8f075990d3c18cdac046fe9f34ee2a77"
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "otp",
+              "stage": "request",
+              "cause": "dependency_unavailable",
+              "request_id": "8f075990d3c18cdac046fe9f34ee2a77"
+            },
+            {
+              "service": "edge",
+              "event": "request",
+              "operation": "unmatched",
+              "code": "OTHER_ERROR",
+              "request_id": "8f075990d3c18cdac046fe9f34ee2a77",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "span",
+              "operation": "unmatched",
+              "code": "OTHER_ERROR",
+              "request_id": "8f075990d3c18cdac046fe9f34ee2a77",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "resolve",
+              "stage": "relay_load",
+              "cause": "dependency_unavailable",
+              "request_id": "f915abe5d1d2778b94ee95eb74f236fa"
+            },
+            {
+              "service": "edge",
+              "event": "request",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "f915abe5d1d2778b94ee95eb74f236fa",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "span",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "f915abe5d1d2778b94ee95eb74f236fa",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "maps_identity",
+              "operation": "resolve",
+              "stage": "relay_load",
+              "cause": "dependency_unavailable",
+              "request_id": "c9240fd2d18c038d8a82cabdf50232b8"
+            },
+            {
+              "service": "edge",
+              "event": "request",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "c9240fd2d18c038d8a82cabdf50232b8",
+              "status": 503
+            },
+            {
+              "service": "edge",
+              "event": "span",
+              "operation": "unmatched",
+              "code": "REQUEST_CANCELLED",
+              "request_id": "c9240fd2d18c038d8a82cabdf50232b8",
+              "status": 503
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            },
+            {
+              "service": "identity"
+            }
+          ]
+        }
+      }
+    ],
+    "runtime_source": {
+      "identity": {
+        "commit": "0a22ab27a711cd6df4b1fa7e1709ec7e67603829",
+        "jar_sha256": "ca4011f47986a32d76fa95d11dda8e233a3b557c7c48af9cf855a2770ab57341"
+      },
+      "gateway": {
+        "commit": "6715c0256c31fb6462c9d9dd43c36b96f4a14509",
+        "pr": "https://github.com/parthu-reddy/ApiGateway/pull/3",
+        "comment": "https://github.com/parthu-reddy/ApiGateway/pull/3#issuecomment-6873265319",
+        "command": "mvn -o -B -q test package",
+        "jdk": "21",
+        "passed": 136,
+        "failed": 0,
+        "test_log_sha256": "b31e30c70a4b53700da0b07b84f7dfc2be34dc2a7d1b1f4f0c610f1feb2dfa13",
+        "jar_sha256": "0bbeccabcc2bc20f9e4a6c09585c22a5947258fd81ed62ed9cd5d0560b187c56"
+      }
+    },
+    "compiled_go_binaries": [
+      {
+        "path": ".tools/pr17-review/maps-edge",
+        "sha256": "349766eb80fd4a1b9bdb51893c9d5465e859c49ab072d5dc057037dacc19b076"
+      },
+      {
+        "path": ".tools/pr17-review/maps-graph",
+        "sha256": "0432bd69ad2c61a36c56a7966e9d3b6b911d63aa7ba1046c8b0c674571f639ab"
+      },
+      {
+        "path": ".tools/pr17-review/maps-public",
+        "sha256": "12f3931ef8beb961b1c6f711976b042f0556c3ffc889678f0ecaad6d9fd8fc0d"
+      },
+      {
+        "path": ".tools/pr17-review/maps-discovery",
+        "sha256": "10bb380da571d4f49a9578e03b4c9925db0fa3bb4b79fd9f323d74a11093b3e6"
+      }
+    ]
+  },
+  "browser_first_failures": [
+    {
+      "stage": "review image build",
+      "observation": "Docker buildx could not write its activity file. The first Compose start therefore had no rebuilt public image. Rebasing the same compiled binaries into disposable tagged fixture images allowed startup."
+    },
+    {
+      "stage": "session explicit input readiness",
+      "observation": "Playwright timed out clicking Sign in during map startup. The retry waited for the actual rendered map-ready control.",
+      "run": "20261114T121516.054884Z"
+    },
+    {
+      "stage": "outage status assertion",
+      "observation": "Protected read was 503 and a later revoked or expired credential write was 401. Both are documented fail-closed outcomes. The failed harness required equal codes across separate requests. The retry checks the adopted refusal on each request.",
+      "run": "20261114T122322.539512Z"
+    },
+    {
+      "stage": "recovery sign-in",
+      "observation": "The first immediate fresh browser sign-in after the outage could not confirm. The subsequent drill retries the same new-login OTP operation and verifies current protected reads and writes.",
+      "run": "20261114T122657.185561Z"
+    },
+    {
+      "stage": "first post-unpause OTP request",
+      "observation": "Current protected read recovered with 200. A separate immediate OTP retry still returned 503 at the edge transport. The original outage criteria require truthful failure for new login during the outage. The fresh-login recovery follow-up remains open.",
+      "run": "20261114T123030.098217Z"
+    },
+    {
+      "stage": "post-unpause protected write",
+      "observation": "A current protected read returned 200 immediately after unpausing Identity. The subsequent current protected write returned 503. P15-T016 remains open. Retain the narrower safety and rendered-public observation separately.",
+      "run": "20261114T123350.250205Z"
+    },
+    {
+      "stage": "owned-stack startup",
+      "observation": "The next isolated stack did not bring the routing fixture to readiness. Found no review containers, volumes, or networks after cleanup.",
+      "run": "20261114T123618.216897Z-p17-live"
+    }
+  ],
+  "outage_safety_run": {
+    "path": "evidence/integration/java-identity/browser/20261114T124348.269225Z/report.json",
+    "sha256": "7d76c0f6fe9af67ef241fbee8dab079e0d16b871ca2009f887048688220d1dd4",
+    "original_acceptance": "open",
+    "observed": {
+      "during": {
+        "current_read": 503,
+        "current_write": 503,
+        "new_login": 503,
+        "replay": {
+          "expired": {
+            "read": 503,
+            "write": 401
+          },
+          "revoked": {
+            "read": 503,
+            "write": 401
+          }
+        },
+        "rendered": {
+          "pois": [
+            "osm:node:2",
+            "osm:node:4",
+            "osm:way:401"
+          ],
+          "labels": [
+            "osm:node:1",
+            "osm:node:3",
+            "osm:node:5"
+          ],
+          "roads": [
+            "osm:way:1",
+            "osm:way:2",
+            "osm:way:9007199254740993"
+          ],
+          "boundaries": [
+            "osm:way:501"
+          ],
+          "buildings": [
+            "osm:way:401"
+          ],
+          "water": [
+            "osm:relation:1"
+          ],
+          "land": [
+            "osm:way:301"
+          ]
+        },
+        "persisted": 2
+      },
+      "fixture_restored": true
+    }
+  },
+  "plan_validation": {
+    "checks": 75,
+    "pre_existing_failure_groups": [
+      "human_responsibility_execution_paths_current",
+      "human_responsibility_folders_have_checklists",
+      "local_markdown_links_resolve",
+      "scenario_ids_present_in_own_validation_or_crosscutting_index"
+    ],
+    "new_failures": {}
+  },
+  "production_ready": false
+}
