@@ -1,0 +1,13 @@
+{
+  "status": "invalid",
+  "batch_complete": false,
+  "errors": [
+    "acceptance receipt audit failed: Missing file: .tools/local-identity/public-maps/snapshot/basemap.mbtiles; Missing file: .tools/local-identity/public-maps/snapshot/basemap.pmtiles"
+  ],
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "finish",
+  "run_id": "d98293555442b920013189d5c4a47893",
+  "duration_seconds": 0.009504083995125256,
+  "error_kind": "invalid_delivery_contract"
+}

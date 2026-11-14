@@ -161,6 +161,40 @@ test('saved area export downloads exact committed bytes and refuses a denied cur
  const downloaded=page.waitForEvent('download');await page.getByRole('button',{name:'Download saved area JSON',exact:true}).click();const download=await downloaded;expect(download.suggestedFilename()).toBe(`area-${id}-r1.json`);const stream=await download.createReadStream();expect(stream).not.toBeNull();const chunks:Buffer[]=[];for await(const chunk of stream!)chunks.push(Buffer.from(chunk));const raw=Buffer.concat(chunks).toString('utf8');expect(raw).toBe(`{"format":"maps-area-v1","crs":"EPSG:4326","document":${areaDocument}}`);expect(raw).toContain('0.12345678901234567890123456789');
  let late=0;page.on('download',()=>late++);state.denied=true;await page.getByRole('button',{name:'Download saved area JSON',exact:true}).click();await expect(page.getByLabel('Saved area revision')).toHaveCount(0);await expect(page.getByLabel('Loaded private area draft')).toHaveText('');await expect(page.getByRole('button',{name:'Download saved area JSON',exact:true})).toHaveCount(0);expect(late).toBe(0);
 });
+test('person export job clears completion when the current result epoch changes',async({page,audit})=>{
+ await fixture(page,'export-job',false);
+ let state='queued',reads=0;
+ const headers={'Cache-Control':'private, no-store'};
+ await page.route('**/api/v1/resources/'+id+'/export-jobs',route=>{
+  expect(route.request().method()).toBe('POST');
+  state='queued';return route.fulfill({status:202,headers,json:{id:other,state}});
+ });
+ await page.route('**/api/v1/resource-jobs/'+other,route=>route.fulfill({headers,json:{id:other,state}}));
+ await page.route('**/api/v1/resource-jobs/'+other+'/execute',route=>{
+  expect(route.request().method()).toBe('POST');
+  state='complete';return route.fulfill({headers,json:{state}});
+ });
+ await page.route('**/api/v1/resource-jobs/'+other+'/download',route=>{
+  reads++;return route.fulfill({headers,json:{name:canary}});
+ });
+ for(const readResult of [false,true]){
+  await page.getByRole('button',{name:'Create export request',exact:true}).click();
+  await page.getByRole('button',{name:'Generate export',exact:true}).click();
+  const read=page.getByRole('button',{name:'Read export result',exact:true});
+  await expect(read).toBeEnabled();
+  if(readResult){
+   await read.click();
+   await expect(page.getByLabel('Generated export JSON')).toHaveValue(JSON.stringify({name:canary}));
+  }
+  state='queued';
+  await page.getByRole('button',{name:'Check fixture access',exact:true}).click();
+  await expect(page.getByRole('status',{name:'Export job status'})).toContainText('Private export cleared');
+  await expect(read).toHaveCount(0);
+  await expect(page.getByLabel('Generated export JSON')).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
+  expect(reads).toBe(readResult?1:0);
+ }
+});
 test('saved area export fences a delayed attachment after an account change',async({page,audit})=>{
  const state=await fixture(page,'area',false);await page.getByRole('button',{name:'Refresh saved areas',exact:true}).click();await page.getByLabel('Saved area',{exact:true}).selectOption(id);await page.getByRole('button',{name:'Load selected area',exact:true}).click();await expect(page.getByLabel('Saved area revision')).toBeVisible();let release!:()=>void,captured!:()=>void;const held=new Promise<void>(r=>release=r),got=new Promise<void>(r=>captured=r);let downloads=0;page.on('download',()=>downloads++);
  await page.route('**/api/v1/areas/'+id+'/export',async r=>{captured();await held;try{await r.fulfill({headers:{'Cache-Control':'private, no-store','Content-Type':'application/json','ETag':savedArea.etag,'Content-Disposition':`attachment; filename="area-${id}.json"`},body:`{"format":"maps-area-v1","crs":"EPSG:4326","document":${areaDocument}}`});}catch{/* retired account export */}});

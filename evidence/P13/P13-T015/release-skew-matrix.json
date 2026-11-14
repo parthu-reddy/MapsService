@@ -1,64 +1,134 @@
 {
-  "scenario_id": "P13-T015",
-  "title": "Search POI and map allowed skew is explicit",
-  "evaluation_utc": "2026-11-14T01:21:40.728766+00:00",
-  "durable_registry_verification": {
-    "allowed_skew_test": {
-      "map_source_time": "2026-10-26T00:00:00Z",
-      "search_source_time": "2026-10-25T00:00:00Z",
-      "observed_skew_seconds": 86400,
-      "max_source_skew_seconds": 86400,
-      "status": "admitted",
-      "active_pointer": "release-allowed"
+  "review": {
+    "hashes": [
+      "c193456076ff4152f2a1e86d6e3639a3db08e357e4399b3ebf04db21ad4aeb4b",
+      "069d01baa360a2eee99461dbefdb83ffb8aeef15a9079436306464443fae0b2f"
+    ],
+    "new_binding": {
+      "version": 1,
+      "release": {
+        "release_id": "00000000-0000-4000-8000-000000001401",
+        "index_release": "sha256:5bb23849df5f084aadc661fd601b4567a534bdc4fd1eaa462b3a289af58a51f3",
+        "source_id": "synthetic-search-skew-s2",
+        "source_sha256": "678157c00451594d156652539d4cf9e6708e3f85a975bd061afa8eb8b73806f1",
+        "prepared_sha256": "b60c3d66d6d429099a9cde1eec73c3bd27ca87644da5e5c72d09acd389e26d46",
+        "coverage_release_id": "00000000-0000-4000-8000-000000001401",
+        "source_effective_at": null,
+        "production_admitted": false
+      },
+      "rows": 14,
+      "read_model_sha256": "f1befe101dd8ee00929d9df5a2a8817d5de14e0f24058ad3515fea565481e35d"
     },
-    "overlimit_skew_test": {
-      "map_source_time": "2026-10-26T00:00:00Z",
-      "search_source_time": "2026-10-20T00:00:00Z",
-      "observed_skew_seconds": 518400,
-      "max_source_skew_seconds": 86400,
-      "status": "refused_compatibility",
-      "error": "incompatible release set",
-      "refusal_preserves_active_pointer": "release-allowed",
-      "last_good_serving_continued": true
+    "old_binding": {
+      "version": 1,
+      "release": {
+        "release_id": "00000000-0000-4000-8000-000000001401",
+        "index_release": "sha256:bafbbe8dcae95adcef52f75be04cc4cce1ea5cd9bb3b65ca4fafd5f485c5f0e6",
+        "source_id": "synthetic-search-skew-s1",
+        "source_sha256": "212736890ec5e067c10dfb5d2285321e390c07c9e7235318f2db60f850077540",
+        "prepared_sha256": "b261bfe9c70dc048cf9dc071013d76bd1db1ff870f93efee408b0310b9056e4f",
+        "coverage_release_id": "00000000-0000-4000-8000-000000001401",
+        "source_effective_at": null,
+        "production_admitted": false
+      },
+      "rows": 15,
+      "read_model_sha256": "227f3b4b5cafd9049dc22278fc5f0f206cc373a79816f0e3ebd34e6d28660491"
     },
-    "boundary_checks": {
-      "86399s_limit_for_86400s_delta_rejected": true,
-      "86401s_limit_for_86400s_delta_allowed": true
-    }
-  },
-  "browser_verification": {
-    "browser_run_report": "evidence/P13/release-composition-runs/20261114T011307.870289Z/report.json",
-    "source_datasets": {
+    "review": {
+      "scope": "Self-authored local permitted S1search/T2tiles skew only",
+      "s1_source_sha256": "212736890ec5e067c10dfb5d2285321e390c07c9e7235318f2db60f850077540",
+      "s2_source_sha256": "678157c00451594d156652539d4cf9e6708e3f85a975bd061afa8eb8b73806f1",
       "map_source_time": "2026-10-26T00:00:00Z",
-      "search_source_time": "2026-10-25T00:00:00Z",
-      "distinct_timestamps_verified": true,
-      "labels_do_not_claim_single_instant": true
-    },
-    "feature_interaction_trace": {
-      "moved_feature": {
+      "s1_source_time": "2026-10-25T00:00:00Z",
+      "max_skew_seconds": 86400,
+      "changed": {
         "id": "osm:node:2",
         "old_name": "Earlier Synthetic Cafe",
-        "new_name": "Synthetic Cafe",
-        "retained_endpoint_on_old_pin": [
+        "old_point": [
           77.597,
           12.975
         ],
-        "fresh_endpoint_on_s2": [
+        "new_name": "Synthetic Cafe",
+        "new_point": [
           77.5965,
           12.9745
-        ],
-        "source_substitution_prevented": true
+        ]
       },
-      "deleted_feature": {
+      "deleted": {
         "id": "osm:node:9102",
-        "present_in_s2": false,
-        "stale_detail_selection_refused": true,
-        "handled_explicitly": true
-      }
-    },
-    "screenshots": [
-      "evidence/P13/release-composition-runs/20261114T011307.870289Z/artifacts/workspace-live-search-rele-6f3e4-ged-or-deleted-stale-detail-chromium-desktop/skew-retained-selection.png",
-      "evidence/P13/release-composition-runs/20261114T011307.870289Z/artifacts/workspace-live-search-rele-6f3e4-ged-or-deleted-stale-detail-chromium-desktop/skew-new-explicit-selection.png"
+        "old_point": [
+          77.598,
+          12.976
+        ],
+        "present_in_s2": false
+      },
+      "tile_archive_sha256": "ec452eb6535ce8eeb6f0fd44f3fc3d15c5761a1962a906745ac67a1a29e4d72a",
+      "archive_source_report": "evidence/P06/archive-runs/20261020T044240.680458Z/build-a/report.json",
+      "policy": "Keep retained S1 result/detail/endpoint geometry on original pin; current S2 changed/deleted identity cannot silently replace it",
+      "source_admitted": false
+    }
+  },
+  "s1": {
+    "release_id": "00000000-0000-4000-8000-000000001401",
+    "index_release": "sha256:bafbbe8dcae95adcef52f75be04cc4cce1ea5cd9bb3b65ca4fafd5f485c5f0e6",
+    "source_id": "synthetic-search-skew-s1",
+    "source_sha256": "212736890ec5e067c10dfb5d2285321e390c07c9e7235318f2db60f850077540",
+    "prepared_sha256": "b261bfe9c70dc048cf9dc071013d76bd1db1ff870f93efee408b0310b9056e4f",
+    "coverage_release_id": "00000000-0000-4000-8000-000000001401",
+    "source_effective_at": null,
+    "production_admitted": false
+  },
+  "s2": {
+    "release_id": "00000000-0000-4000-8000-000000001401",
+    "index_release": "sha256:5bb23849df5f084aadc661fd601b4567a534bdc4fd1eaa462b3a289af58a51f3",
+    "source_id": "synthetic-search-skew-s2",
+    "source_sha256": "678157c00451594d156652539d4cf9e6708e3f85a975bd061afa8eb8b73806f1",
+    "prepared_sha256": "b60c3d66d6d429099a9cde1eec73c3bd27ca87644da5e5c72d09acd389e26d46",
+    "coverage_release_id": "00000000-0000-4000-8000-000000001401",
+    "source_effective_at": null,
+    "production_admitted": false
+  },
+  "source_times": {
+    "tiles": "2026-10-26T00:00:00Z",
+    "search": "2026-10-25T00:00:00Z"
+  },
+  "allowed": {
+    "event": "663f52863ca5541da32486ecd4e8783b13b1aa74d767f394601b0b15ab99c46a",
+    "release": "c193456076ff4152f2a1e86d6e3639a3db08e357e4399b3ebf04db21ad4aeb4b",
+    "revision": 3
+  },
+  "refused": {
+    "active": "c193456076ff4152f2a1e86d6e3639a3db08e357e4399b3ebf04db21ad4aeb4b",
+    "events": 6,
+    "limit_seconds": 86399,
+    "observed_seconds": 86400,
+    "reason": "source_skew_limit",
+    "revision": 3
+  },
+  "switched": {
+    "event": "928c409a0ace4f8e6bdbf0fe344baae85140396be5318dc7a82183cd99e5885a",
+    "release": "069d01baa360a2eee99461dbefdb83ffb8aeef15a9079436306464443fae0b2f",
+    "revision": 4
+  },
+  "last_good": {
+    "release": "c193456076ff4152f2a1e86d6e3639a3db08e357e4399b3ebf04db21ad4aeb4b",
+    "tile_sha256": "6f6dbecc60f25ac0c908aeb4123501762d6052816a0937d033191f2a06c966f3",
+    "search_ids": [
+      "osm:node:2"
+    ],
+    "poi_ids": [
+      "osm:node:2",
+      "osm:node:9102"
     ]
-  }
+  },
+  "retained_endpoint": [
+    77.597,
+    12.975
+  ],
+  "explicit_fresh_endpoint": [
+    77.5965,
+    12.9745
+  ],
+  "deleted_refused": true,
+  "source_substitution": false
 }

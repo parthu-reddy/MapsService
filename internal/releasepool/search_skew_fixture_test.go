@@ -338,7 +338,7 @@ func serveSearchSkew(t *testing.T, ctx context.Context, admin *pgx.Conn, db *pgx
 		if err != nil {
 			return releases.Receipt{}, err
 		}
-		return registry.Switch(call, startupPrincipal("publisher"), "skew-publish-"+strconv.FormatInt(current.Revision, 10), hash, current.Revision, false)
+		return registry.Switch(call, startupPrincipal("publisher"), "search-skew-publish-"+strconv.FormatInt(current.Revision, 10), hash, current.Revision, false)
 	}
 	if _, err := publish(ctx, hashes[1]); err != nil {
 		t.Fatal("establish initial matched-source release", err)

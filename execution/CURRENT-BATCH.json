@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "batch_id": "20261114-maps-pr13-review",
+  "batch_id": "20261114-maps-pr14-review",
   "status": "unfinished",
   "ledger_path": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
   "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
@@ -17,7 +17,7 @@
     "heavy_concurrency": 1,
     "shared_gates": "once_after_related_changes"
   },
-  "review": "execution/maps-priority/pr-13-review/DECISIONS.md",
+  "review": "execution/maps-priority/pr-14-review/DECISIONS.md",
   "targets": [
     {
       "scenario_id": "P06-T020",
@@ -70,7 +70,7 @@
         ]
       },
       "implementation_scope": [
-        "Maps-owned backend and acceptance evidence review. See execution/maps-priority/pr-13-review/DECISIONS.md."
+        "Maps backend and original procedure review. See execution/maps-priority/pr-14-review/DECISIONS.md."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
@@ -155,34 +155,39 @@
         ]
       },
       "implementation_scope": [
-        "Maps-owned backend and acceptance evidence review. See execution/maps-priority/pr-13-review/DECISIONS.md."
+        "Maps backend and original procedure review. See execution/maps-priority/pr-14-review/DECISIONS.md."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
-          "remaining_checks": [
-            "Search/POI index and basemap originate from different admitted timestamps."
+          "existing_coverage": [
+            "Hash-bound synthetic basemap and Search/POI sources were admitted in the isolated durable registry at distinct source times."
           ]
         },
         "steps:0": {
-          "remaining_checks": [
-            "Activate allowed/over-limit skew sets and click a moved/deleted feature."
+          "existing_coverage": [
+            "The selected Chromium journey published the allowed set, attempted the over-limit pair, held an actual detail reply across switch and reopened moved and deleted selections."
           ]
         },
         "expected:0": {
-          "remaining_checks": [
-            "Only recorded allowed skew can activate; stale detail selection is handled explicitly."
+          "existing_coverage": [
+            "A fresh context and actual MVT, search and POI responses remained identical after rejection. The browser retained the older selection and explicitly refused stale moved or deleted selections."
           ]
         },
         "expected:1": {
-          "remaining_checks": [
-            "Response/date labels do not claim one source instant across differing datasets."
+          "existing_coverage": [
+            "The fresh context and rendered labels independently identified the basemap and search timestamps."
           ]
         }
       },
       "remaining_work": [
-        "Bind actual allowed/refused publication and last-good serving to the same admitted map and search/POI source pair and verify rendered moved/deleted detail with independent dates."
+        "Passed the full local synthetic original procedure using recorded source timestamps, durable publication/refusal, verified last-good tile/search/POI and rendered stale/moved/deleted selection."
       ],
-      "supporting_reports": []
+      "supporting_reports": [
+        {
+          "path": "evidence/P13/P13-T015/release-composition-run.json",
+          "sha256": "fbf7ba19d55ff86da311f32b4b4ea5239e02fda1e85cd38807ba9f0e9251f0d3"
+        }
+      ]
     },
     {
       "scenario_id": "P13-T012",
@@ -232,7 +237,7 @@
         ]
       },
       "implementation_scope": [
-        "Maps-owned backend and acceptance evidence review. See execution/maps-priority/pr-13-review/DECISIONS.md."
+        "Maps backend and original procedure review. See execution/maps-priority/pr-14-review/DECISIONS.md."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
@@ -310,7 +315,7 @@
         ]
       },
       "implementation_scope": [
-        "Maps-owned backend and acceptance evidence review. See execution/maps-priority/pr-13-review/DECISIONS.md."
+        "Maps backend and original procedure review. See execution/maps-priority/pr-14-review/DECISIONS.md."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
@@ -385,7 +390,7 @@
         ]
       },
       "implementation_scope": [
-        "Maps-owned backend and acceptance evidence review. See execution/maps-priority/pr-13-review/DECISIONS.md."
+        "Maps backend and original procedure review. See execution/maps-priority/pr-14-review/DECISIONS.md."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
@@ -463,7 +468,7 @@
         ]
       },
       "implementation_scope": [
-        "Maps-owned backend and acceptance evidence review. See execution/maps-priority/pr-13-review/DECISIONS.md."
+        "Maps backend and original procedure review. See execution/maps-priority/pr-14-review/DECISIONS.md."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
@@ -557,7 +562,7 @@
         ]
       },
       "implementation_scope": [
-        "Maps-owned backend and acceptance evidence review. See execution/maps-priority/pr-13-review/DECISIONS.md."
+        "Maps backend and original procedure review. See execution/maps-priority/pr-14-review/DECISIONS.md."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
@@ -657,7 +662,7 @@
         ]
       },
       "implementation_scope": [
-        "Maps-owned backend and acceptance evidence review. See execution/maps-priority/pr-13-review/DECISIONS.md."
+        "Maps backend and original procedure review. See execution/maps-priority/pr-14-review/DECISIONS.md."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
@@ -753,7 +758,7 @@
         ]
       },
       "implementation_scope": [
-        "Maps-owned backend and acceptance evidence review. See execution/maps-priority/pr-13-review/DECISIONS.md."
+        "Maps backend and original procedure review. See execution/maps-priority/pr-14-review/DECISIONS.md."
       ],
       "acceptance_mapping": {
         "preconditions:0": {

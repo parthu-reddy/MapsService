@@ -43804,6 +43804,12 @@
       "evidence_path": "evidence/P13/P13-T021/manifest.json",
       "run_id": "20261030T024926.829231Z"
     },
+    "P13-T015": {
+      "status": "passed",
+      "scope": "Original P13-T015 in an owned synthetic Maps release registry and Chromium desktop. Two source timestamps, real Martin tile bytes and Nominatim/PostGIS search and POI, durable allowed and refused publication, unchanged last-good serving and rendered moved/deleted feature behavior.",
+      "evidence_path": "evidence/P13/P13-T015/manifest.json",
+      "run_id": "20261114T032627.026449Z"
+    },
     "P13-T014": {
       "status": "passed",
       "scope": "Complete original P13-T014 on separately compiled schema31/32/33Go domain applications and actual prior/current TypeScript ReleaseClient builds, with compiled contracts1/2,5supportedclient/API cells,3unsupportedversion refusals, fields/units/null/false/Unicode/currentprivateACL/revision semantics and immutable old pins during actual data activation. Owned native PostGIS/fixed trusted principals and synthetic dimensional public backend payloads; current configured native/browser regression is separate. No Java sign-in, historical shipped release, protocol2 native/source/deployment admission or production claim.",

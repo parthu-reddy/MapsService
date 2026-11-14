@@ -1,0 +1,93 @@
+{
+  "status": "failed",
+  "scope": "Opt-in React workspace rendering actual tiny Martin MVT/glyph/sprite/assets, live restored Nominatim/PostGIS search and Valhalla/profile-certified directions through one release-pool pin. Synthetic complete manifest/source fixture; no source admission, cross-source compatibility, default activation, postal/private/identity, India/distributed/operator/device/production or whole-unit acceptance.",
+  "started_at_utc": "2026-11-14T03:18:41.284043+00:00",
+  "finished_at_utc": "2026-11-14T03:20:07.225940+00:00",
+  "errors": [
+    "ValueError: native workspace exited before ready"
+  ],
+  "cases_passed": [],
+  "selection": {
+    "native": "one whole release context plus actual tile/search/directions projection and all-service admission revocation",
+    "ordinary_race": [
+      "releasepool",
+      "releasegraph"
+    ],
+    "browser_executions": 1,
+    "automatic_retries": 0,
+    "projects": [
+      "chromium-desktop"
+    ],
+    "base": "/"
+  },
+  "production_ready": false,
+  "run_path": "evidence/P13/release-composition-runs/20261114T031841.281195Z",
+  "raw_report_sha256": "121595cf141006985dac6225721932adcc2f1dba9fd6dd539ad5c60e4abdb2b7",
+  "selected_steps": [
+    {
+      "name": "workspace-typecheck",
+      "exit_code": 0,
+      "elapsed_seconds": 2.345
+    },
+    {
+      "name": "workspace-build",
+      "exit_code": 0,
+      "elapsed_seconds": 1.144
+    },
+    {
+      "name": "native-workspace-exit",
+      "exit_code": 1
+    }
+  ],
+  "native_stdout_sha256": "f4f4ede1af532345d331fb5b6e98902da59eb6c8a0d15bf981abb51784f5e04e",
+  "observed_output": [
+    "=== RUN   TestNativeReleaseComposition",
+    "    composition_native_integration_test.go:384: establish initial matched-source release invalid release input",
+    "--- FAIL: TestNativeReleaseComposition (6.12s)",
+    "FAIL"
+  ],
+  "cause": "Fixture publication idempotency key had 14 characters for the initial revision. The registry requires 16 to 128.",
+  "corrected_first_pass": {
+    "status": "passed",
+    "scope": "Opt-in React workspace rendering actual tiny Martin MVT/glyph/sprite/assets, live restored Nominatim/PostGIS search and Valhalla/profile-certified directions through one release-pool pin. Synthetic complete manifest/source fixture; no source admission, cross-source compatibility, default activation, postal/private/identity, India/distributed/operator/device/production or whole-unit acceptance.",
+    "started_at_utc": "2026-11-14T03:22:32.469522+00:00",
+    "finished_at_utc": "2026-11-14T03:23:30.582375+00:00",
+    "errors": [],
+    "cases_passed": [
+      "TestNativeReleaseComposition"
+    ],
+    "selection": {
+      "native": "one whole release context plus actual tile/search/directions projection and all-service admission revocation",
+      "ordinary_race": [
+        "releasepool",
+        "releasegraph"
+      ],
+      "browser_executions": 1,
+      "automatic_retries": 0,
+      "projects": [
+        "chromium-desktop"
+      ],
+      "base": "/"
+    },
+    "production_ready": false,
+    "run_path": "evidence/P13/release-composition-runs/20261114T032232.466331Z",
+    "raw_report_sha256": "de497537078fe373d87182b96a32b9f4ece11a732ac1e5cf6ff4c66eefbe9267",
+    "selected_steps": [
+      {
+        "name": "browser-inventory",
+        "exit_code": 0,
+        "elapsed_seconds": 0.762
+      },
+      {
+        "name": "workspace-browser",
+        "exit_code": 0,
+        "elapsed_seconds": 16.928
+      },
+      {
+        "name": "native-workspace-exit",
+        "exit_code": 0
+      }
+    ]
+  },
+  "final_exact_pass": "evidence/P13/P13-T015/release-composition-run.json"
+}

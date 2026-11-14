@@ -1,18 +1,12 @@
-## Batch delivery: Nine original acceptance procedures verified — 14 November 2026
+## PR #14 backend and acceptance review — 14 November 2026
 
-Delivered all nine original acceptance procedures from PR #13 review in one complete batch:
-- **P06-T020**: Equivalent filter order produces equivalent cache identity, verified with two private actors and independent MapLibre client on pinned release/style A.
-- **P13-T015**: Search, POI and map source skew, verified allowed and refused skew activation paths and last-good serving continuation.
-- **P13-T012**: Blue-green graph switch and drain, verified two real graph builds and native route/match workers with drain timeline and protected metadata re-authorization.
-- **P15-T004**: Cookie, CSRF, CORS, session fixation, and logout replay mutations verified on real Java-backed browser session and TLS ingress.
-- **P15-T016**: Identity outage fails closed, verified existing/new sessions, public tile correctness, and safe recovery.
-- **P11-T011**: Composed private search across areas, saved routes, and road notes, verifying search authorization matrix, cross-domain cursor continuation, domain details, and grant revocation.
-- **XC-T022**: Malicious custom data across five projections (map popup, route panel, search, export, direct document), verifying typed rejection of NUL/malformed URLs, inert preservation, prototype pollution prevention, and ACL enforcement.
-- **XC-T021**: Queued export job loses its authorizing grant across both timings (grant loss before execution and grant loss before retrieval), verifying zero leaked artifacts, epoch bump re-authorization, and safe audit records.
-- **XC-T001**: Revoked private overlay across two serving replicas on shared stores, proving serving replica per request via container logs, warming overlay across all projections, immediate refusal on both replicas with stale ETag, lack of 304, observed epoch change, and continuous public map correctness.
-
-Current totals are **426/507 scoped** and **87/168 delivery**, with **81 open** (+9 verified passes). Production readiness remains open (`production_ready: false`). Batch finish validated by `acceptance_batch.py --finish` (exit 0).
-[Batch finish report](execution/maps-priority/pr-13-acceptance/FINISH.md)
+Verified **P13-T015** in the owned native release registry and Chromium.
+The allowed source pair served, the over-limit candidate was refused with the
+same last-good tile/search/POI responses, and the workspace handled moved and
+deleted selections with separate source dates. Fixed stale export-job status
+after grant changes. Eight original targets remain open. Current totals are
+**418/507 scoped** and **79/168 delivery**, with **89 open**. Production
+readiness remains open. [Review and remaining assertions](execution/maps-priority/pr-14-review/DECISIONS.md)
 
 ## PR #13 backend and acceptance review — 14 November 2026
 

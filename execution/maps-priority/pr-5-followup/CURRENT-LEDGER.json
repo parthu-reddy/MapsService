@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 426,
-  "new_passed": 87,
-  "remaining": 81,
+  "current_passed": 418,
+  "new_passed": 79,
+  "remaining": 89,
   "production_ready": false,
   "rows": [
     {
@@ -2614,7 +2614,7 @@
       "title": "Equivalent filter order produces equivalent cache identity",
       "owner": "OG08",
       "group": "java_combined",
-      "status": "passed",
+      "status": "waiting_for_maps_stage",
       "original_procedure": {
         "id": "P06-T020",
         "phase_id": "P06",
@@ -2678,8 +2678,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/validation.md",
-      "decision": "Compare exact authored tile IDs, encoding and canonical keys through the pinned serving route with two current private actors and an independent MapLibre client. Review: execution/maps-priority/pr-13-review/DECISIONS.md.",
-      "verified_receipt": "evidence/P06/scenarios/P06-T020/manifest.json"
+      "decision": "Compare exact authored tile IDs, encoding and canonical keys through the pinned serving route with two current private actors and an independent MapLibre client. Review: execution/maps-priority/pr-14-review/DECISIONS.md.",
+      "verified_receipt": null
     },
     {
       "scenario_id": "P06-T021",
@@ -5363,7 +5363,7 @@
       "title": "Private content search applies actor resource grants",
       "owner": "OG15",
       "group": "java_combined",
-      "status": "passed",
+      "status": "waiting_for_maps_stage",
       "original_procedure": {
         "id": "P11-T011",
         "phase_id": "P11",
@@ -5425,8 +5425,8 @@
       ],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/validation.md",
-      "decision": "Run the exact multi-actor composed search, domain detail and cursor/caching matrix under current Java and domain roles. Review: execution/maps-priority/pr-13-review/DECISIONS.md.",
-      "verified_receipt": "evidence/P11/P11-T011/manifest.json"
+      "decision": "Run the exact multi-actor composed search, domain detail and cursor/caching matrix under current Java and domain roles. Review: execution/maps-priority/pr-14-review/DECISIONS.md.",
+      "verified_receipt": null
     },
     {
       "scenario_id": "P11-T023",
@@ -6646,7 +6646,7 @@
       "title": "Blue green switch drains old graph pool safely",
       "owner": "OG07",
       "group": "java_combined",
-      "status": "passed",
+      "status": "waiting_for_maps_stage",
       "original_procedure": {
         "id": "P13-T012",
         "phase_id": "P13",
@@ -6710,8 +6710,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/checklist.md",
       "validation_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/validation.md",
-      "decision": "Record two real graph workers, long route/match across switch, in-flight deadline and retention, and fresh authorization of protected metadata. Review: execution/maps-priority/pr-13-review/DECISIONS.md.",
-      "verified_receipt": "evidence/P13/P13-T012/manifest.json"
+      "decision": "Record two real graph workers, long route/match across switch, in-flight deadline and retention, and fresh authorization of protected metadata. Review: execution/maps-priority/pr-14-review/DECISIONS.md.",
+      "verified_receipt": null
     },
     {
       "scenario_id": "P13-T014",
@@ -6853,7 +6853,7 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/checklist.md",
       "validation_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/validation.md",
-      "decision": "Bind actual allowed/refused publication and last-good serving to the same admitted map and search/POI source pair and verify rendered moved/deleted detail with independent dates. Review: execution/maps-priority/pr-13-review/DECISIONS.md.",
+      "decision": "Passed the full local synthetic original procedure using recorded source timestamps, durable publication/refusal, verified last-good tile/search/POI and rendered stale/moved/deleted selection. Review: execution/maps-priority/pr-14-review/DECISIONS.md.",
       "verified_receipt": "evidence/P13/P13-T015/manifest.json"
     },
     {
@@ -9344,7 +9344,7 @@
       "title": "Cookie CSRF CORS logout and session fixation",
       "owner": "OG29",
       "group": "java_combined",
-      "status": "passed",
+      "status": "waiting_for_maps_stage",
       "original_procedure": {
         "id": "P15-T004",
         "phase_id": "P15",
@@ -9400,8 +9400,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Verify cookie attributes and credentialed CORS in a browser on owned Java ingress, including fixation and logout replay mutations with independent no-effects evidence. Review: execution/maps-priority/pr-13-review/DECISIONS.md.",
-      "verified_receipt": "evidence/P15/P15-T004/manifest.json"
+      "decision": "Verify cookie attributes and credentialed CORS in a browser on owned Java ingress, including fixation and logout replay mutations with independent no-effects evidence. Review: execution/maps-priority/pr-14-review/DECISIONS.md.",
+      "verified_receipt": null
     },
     {
       "scenario_id": "P15-T005",
@@ -10228,7 +10228,7 @@
       "title": "Identity outage never disables authorisation",
       "owner": "OG30",
       "group": "java_combined",
-      "status": "passed",
+      "status": "waiting_for_maps_stage",
       "original_procedure": {
         "id": "P15-T016",
         "phase_id": "P15",
@@ -10289,8 +10289,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/validation.md",
-      "decision": "Run an owned identity outage with real expired/revoked replays, existing/new session checks, map bytes, correlated writes and recovery. Review: execution/maps-priority/pr-13-review/DECISIONS.md.",
-      "verified_receipt": "evidence/P15/P15-T016/manifest.json"
+      "decision": "Run an owned identity outage with real expired/revoked replays, existing/new session checks, map bytes, correlated writes and recovery. Review: execution/maps-priority/pr-14-review/DECISIONS.md.",
+      "verified_receipt": null
     },
     {
       "scenario_id": "P15-T017",
@@ -11631,7 +11631,7 @@
       "title": "Revoked private overlay with warm shared URL",
       "owner": "OG29",
       "group": "java_combined",
-      "status": "passed",
+      "status": "waiting_for_maps_stage",
       "original_procedure": {
         "id": "XC-T001",
         "phase_id": "P15",
@@ -11704,8 +11704,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Use two independently running replicas and stale browser context, exact revocation/conditional/epoch checks, public map rendering and bounded private-source clearing. Review: execution/maps-priority/pr-13-review/DECISIONS.md.",
-      "verified_receipt": "evidence/P15/scenarios/XC-T001/manifest.json"
+      "decision": "Use two independently running replicas and stale browser context, exact revocation/conditional/epoch checks, public map rendering and bounded private-source clearing. Review: execution/maps-priority/pr-14-review/DECISIONS.md.",
+      "verified_receipt": null
     },
     {
       "scenario_id": "XC-T002",
@@ -12597,7 +12597,7 @@
       "title": "Queued job outlives the editor grant",
       "owner": "OG29",
       "group": "java_combined",
-      "status": "passed",
+      "status": "waiting_for_maps_stage",
       "original_procedure": {
         "id": "XC-T021",
         "phase_id": "P15",
@@ -12676,15 +12676,15 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Verify adopted worker execution, ID/list/download and actor/job/revision audit under current product authority and both grant-loss timings. Review: execution/maps-priority/pr-13-review/DECISIONS.md.",
-      "verified_receipt": "evidence/P15/scenarios/XC-T021/manifest.json"
+      "decision": "Verify adopted worker execution, ID/list/download and actor/job/revision audit under current product authority and both grant-loss timings. Review: execution/maps-priority/pr-14-review/DECISIONS.md.",
+      "verified_receipt": null
     },
     {
       "scenario_id": "XC-T022",
       "title": "Malicious custom data across every representation",
       "owner": "OG29",
       "group": "final_dossier_security_policy",
-      "status": "passed",
+      "status": "unfinished",
       "original_procedure": {
         "id": "XC-T022",
         "phase_id": "P15",
@@ -12775,8 +12775,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Verify supported writes, five rendered/transport projections, unsafe URL and engine-option refusal, and script/fetch/prototype canaries. Review: execution/maps-priority/pr-13-review/DECISIONS.md.",
-      "verified_receipt": "evidence/P15/scenarios/XC-T022/manifest.json",
+      "decision": "Verify supported writes, five rendered/transport projections, unsafe URL and engine-option refusal, and script/fetch/prototype canaries. Review: execution/maps-priority/pr-14-review/DECISIONS.md.",
+      "verified_receipt": null,
       "current_review": "evidence/acceptance/maps-next-nine/20261101T073038.306428Z/remaining-four.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
@@ -13120,7 +13120,7 @@
       "remaining": "Retained/multi-engine ownership, complete physical/source/shared/saved/session/in-flight references, effective reserve and policy-bound physical collector/deployed acceptance."
     }
   ],
-  "checkpoint_at_utc": "2026-10-29T22:24:51.505307+00:00",
+  "checkpoint_at_utc": "2026-11-14T03:27:41.468717+00:00",
   "checkpoint": "P13-T026 complete in owned tiny native scope;352/507scoped passes,13/168deliverycomplete,155unfinished=91Maps+61deferredJava+3parkedlanguage.",
   "checks_report": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/xc-shared-checks.json",
   "handoff_path": "evidence/acceptance/pending-maps/20261103T014753.566120Z/HANDOFF.md",
@@ -13253,7 +13253,7 @@
     "full_scenario_passed": false,
     "completion_summary": "evidence/acceptance/maps93/inspector-gap-20261029T120527.231480Z/completion-summary.json"
   },
-  "current_checkpoint": "execution/maps-priority/pr-13-review/CHECKPOINT.json",
+  "current_checkpoint": "execution/maps-priority/pr-14-review/CHECKPOINT.json",
   "native_inventory_extension": "evidence/P13/native-retention-config/20261029T123447.102595Z/completion-summary.json",
   "native_reader_leases": {
     "status": "engineering_verified_unmounted",
@@ -13452,7 +13452,7 @@
     "remaining_assertions_for_selected_targets": [],
     "full_unit_remaining": "Full P14 package prerequisites, representative/ratedload,tuning,30min/8h,performance budgets and deployment/source/operator acceptance remain open."
   },
-  "current_remaining_projection": "execution/maps-priority/pr-13-review/REMAINING.json",
+  "current_remaining_projection": "execution/maps-priority/pr-14-review/REMAINING.json",
   "physical_backup_acceptance": {
     "status": "verified_original_procedures",
     "scenario_ids_closed": [

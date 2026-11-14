@@ -1,5 +1,0 @@
-# PR #13 original acceptance continuation
-
-The nine original targets and their exact dependency edges are in the active batch. The prior review records the submitted evidence and the unresolved checks. Start at merged main c8c6243ea41fc943690dc1144c2563d6d3fccf5a. Keep earlier artifacts, first failures and unrelated running stacks. CP-002, CP-006, CP-018, CP-023, CP-033, CP-036, CP-037 and CP-044 apply.
-
-For P13-T015 the existing native two-index Chromium suite already checks the moved and deleted detail, pinned result and independent labels. Replace its in-memory registry with the normal durable release store in the same owned PostGIS instance. Reuse the actual S1/S2 sealed sources by full verified closure. Check the same source pair against its adopted limit and one second below it, compare the real active pointer and event count, then read basemap/search/POI through that pointer. Keep the existing browser assertions. Run tagged compile and a single selected Chromium case, roughly one minute with reused source bytes. Public synthetic release admission is scoped to this fixture. Other originals remain active with the prior recorded missing assertions.

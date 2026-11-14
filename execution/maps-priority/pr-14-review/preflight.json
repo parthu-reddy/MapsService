@@ -13,7 +13,7 @@
       "scenario_id": "P13-T015",
       "status": "ready_for_implementation",
       "remaining_work": [
-        "Bind actual allowed/refused publication and last-good serving to the same admitted map and search/POI source pair and verify rendered moved/deleted detail with independent dates."
+        "Passed the full local synthetic original procedure using recorded source timestamps, durable publication/refusal, verified last-good tile/search/POI and rendered stale/moved/deleted selection."
       ]
     },
     {
@@ -66,18 +66,18 @@
       ]
     }
   ],
-  "acceptance_passes_added": 0,
+  "acceptance_passes_added": 1,
   "counts": {
-    "current_passed": 417,
-    "new_passed": 78,
-    "remaining": 90
+    "current_passed": 418,
+    "new_passed": 79,
+    "remaining": 89
   },
-  "net_acceptance_count_change": 0,
+  "net_acceptance_count_change": 1,
   "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
   "production_ready": false,
   "operation": "acceptance_batch",
   "stage": "preflight",
-  "run_id": "ada4a3ce586fd88ce5bc95dea11d463b",
-  "duration_seconds": 0.01036308300535893,
+  "run_id": "478a7e08350afd6b23c1de579481e872",
+  "duration_seconds": 0.011286166001809761,
   "error_kind": "none"
 }

@@ -273,6 +273,9 @@ def main():
         if args.workspace:
             report['scope'] = 'Opt-in React workspace rendering actual tiny Martin MVT/glyph/sprite/assets, live restored Nominatim/PostGIS search and Valhalla/profile-certified directions through one release-pool pin. Synthetic complete manifest/source fixture; no source admission, cross-source compatibility, default activation, postal/private/identity, India/distributed/operator/device/production or whole-unit acceptance.'
             report['selection'].update(browser_executions=len(projects), projects=projects, base=args.base)
+            if args.search_skew:
+                report['scope'] = 'Owned synthetic release registry, Martin basemap and two Nominatim/PostGIS search and POI snapshots. Chromium observes allowed and over-limit skew, last-good serving, separate source dates and moved/deleted selection. Production source rights, deployment, private identity, India coverage and whole-unit acceptance remain open.'
+                report['selection']['native'] = 'Durable fixture publication and over-limit refusal with last-good map, search and POI serving'
             for folder in ['apps/web/src', 'tests/e2e/releasepool']:
                 for path in (ROOT / folder).rglob('*'):
                     if path.is_file():
