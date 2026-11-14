@@ -44585,8 +44585,9 @@
     "policy_path": "docs/implementation-plan/13-MAPS-FIRST-EXECUTION.md",
     "tracker_key": "maps_first_execution",
     "active_stage": "maps_core",
-    "identity_work_status": "deferred_until_maps_core_complete",
-    "decision_date": "2026-10-20",
+    "identity_work_status": "procedure_dependency_driven",
+    "decision_date": "2026-11-14",
+    "cross_repository_workflow_path": "docs/implementation-plan/20-MAPS-INTEGRATION-BRANCH-WORKFLOW.md",
     "identity_scope": "Reuse existing Java IdentityService/ApiGateway; one Maps adapter plus existing resource grants and protected product integration; no duplicate accounts/provider/token issuer/generic gateway."
   },
   "basemap_archive_evidence": "evidence/P06/archive-runs/20261020T044240.680458Z/report.json",

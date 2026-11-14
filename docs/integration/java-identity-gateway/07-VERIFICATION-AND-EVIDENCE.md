@@ -9,8 +9,10 @@ coverage. Map each requested assertion to a current test. Extend an existing
 test where clear. Add a separate test for a distinct boundary, fault or useful
 failure diagnosis. Return this selection and expected runtime before a heavy run.
 
-The Java owner first proves its actual contract and component behavior. Maps
-then wires the returned contract and runs actual Java-to-Go-to-browser journeys.
+The implementing agent proves component behavior on the branch builds and
+runs the actual Java-to-Go-to-browser journeys for the affected Maps procedure.
+Record exact branch SHAs and review results using the
+[integration workflow](../../implementation-plan/20-MAPS-INTEGRATION-BRANCH-WORKFLOW.md).
 A mocked response or fixed principal can support a component test while the
 combined assertion stays pending.
 

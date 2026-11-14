@@ -1,8 +1,6 @@
 # Current acceptance scope — 27 October 2026
 
-**Current ownership clarification — 2 November 2026:** [Amendment18](18-IDENTITY-ONLY-JAVA-BOUNDARY.md) restricts only IdentityService/ApiGateway and their shared authentication code/configuration/services to the other agent. Independent Java map-building tools/profiles and their tests are authorised here. Language alone is not a procedure blocker. Source-review and long-validation deferrals remain separate; identity/gateway integration remains at the end.
-
-**Execution order update — 2 November 2026:** [Maps work first; long runs and Java at the end](17-DEFERRED-LONG-RUNS-AND-JAVA.md). Finish independent non-Java Maps implementation and affected short checks first. Record observed delays; defer full load/stress/soak/capacity runs to final validation. Java integration and combined acceptance remain at the end with the Java owner. Deferred original assertions stay unfinished; no acceptance count or production gate changes.
+**Current workflow — 14 November 2026:** [Maps cross-repository integration branches](20-MAPS-INTEGRATION-BRANCH-WORKFLOW.md). Implement and test the identity/gateway changes needed by individual Maps procedures. Full load, stress, soak and capacity runs remain part of [final validation](17-DEFERRED-LONG-RUNS-AND-JAVA.md).
 
 Direct user instruction supersedes physical-device requirements in the earlier
 plan. Functional acceptance uses supported desktop browsers and Android/iPhone
@@ -25,10 +23,9 @@ P12-T029 and P06-T033 move to the separate checklist. All applicable browser,
 geometry, ACL, resource-bound and rendering assertions remain required. No
 removed physical requirement is marked passed.
 
-Complete maps and all independent non-Java acceptance first. Integrate the
-existing Java IdentityService/ApiGateway at the end, then run combined identity,
-private-workflow, security and recovery acceptance. Physical testing follows
-separately. Do not start Java work early or recreate these services.
+Continue independent Maps acceptance and integrate the existing Java
+IdentityService/ApiGateway as each combined identity, private-workflow, security
+or recovery procedure requires. Physical testing follows separately.
 
 First verify functional application/browser behavior on the current development
 machine using measured local limits. Adapt and verify the deployment configuration

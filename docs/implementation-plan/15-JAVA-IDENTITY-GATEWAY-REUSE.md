@@ -15,8 +15,10 @@ contract between the owning agents.
 The inspected Java repositories are IdentityService, ApiGateway and
 IdentitySigning under /Users/parthureddy/Documents/Food Delivery.nosync.
 CommonLibrary and its actual module dependencies are reused where appropriate.
-The Java owner controls these identity/gateway/shared-auth components. Go
-remains responsible for Maps domains, and TypeScript for the browser.
+Use the [14 November integration branch workflow](20-MAPS-INTEGRATION-BRANCH-WORKFLOW.md)
+to implement and test required cross-repo changes and submit them to the Java
+agent for review. Go remains responsible for Maps domains, and TypeScript for
+the browser.
 
 ## Detailed requirement folders
 

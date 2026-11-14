@@ -1,5 +1,12 @@
 # Existing Maps input and decision records
 
+## Cross-repository Maps implementation — 14 November 2026
+
+The user authorized implementing agents to make and test necessary Maps changes
+on `codex/maps-production-integration` in four named repos and submit them for
+Java-agent PR review. Use the [branch workflow](../implementation-plan/20-MAPS-INTEGRATION-BRANCH-WORKFLOW.md).
+Branch implementation and owned testing can proceed as the procedure requires.
+
 ## Maps procedures first — 7 November 2026
 
 The owner directed resuming original Maps procedures as the priority. Defer
@@ -52,11 +59,9 @@ remaining unknown and doing derivable agent work first.
 | Postal mathematical references | [Agent-prepared review](../../phased-plan/04_MapAndSpatialFeatures/OG11_PostalBoundaryExplorer/HumanResponsibility/resources/india-postal-pair-review.json) | Six source-relative comparisons; calculate/verify instead of requesting user-authored neighbour answers. |
 | Routing examples | [Agent-prepared stratified references](../../phased-plan/04_MapAndSpatialFeatures/OG14_RoutingAndDirections/HumanResponsibility/resources/stratified-source-route-references-2026-11-03.json) | 216 short source cases over 54 roads/six windows/four profiles; no current-law, admitted-source, full workload or national-capacity claim. |
 
-Only Java IdentityService/ApiGateway and shared authentication/signing components
-remain with the other owner. Unrelated Java Maps work is authorised. Source
-reviews are active; long-running tests remain deferred. These boundaries are
-recorded in AGENTS.md and execution/CURRENT-BATCH.json, not inferred anew from
-an old summary or a programming language.
+AGENTS.md records the integration branch authorization and Java-agent review.
+Use execution/CURRENT-BATCH.json for the exact original procedure criteria.
+Source reviews are active and long-running tests remain deferred.
 
 
 Current full postal source review: `evidence/acceptance/independent-nine/20261103T034933.394320Z/source-quality-review.json` checks all19,312original features and56,901intersectingpairs;5tinyoverlapsareindependentlyconfirmedandcorrectlyclassifiedbyproductSQL. Reuse this exact-source/index/tool evidence rather than repeating the full parse. Current review-only manifest and full distributorCC0text are at `evidence/acceptance/independent-nine/20261103T034933.394320Z/current-source-manifest.json` and `source-metadata-reconciliation.json`. Exact distributor origin/version/bytes, sourceCRSdeclaration, licence-text provision and geometric review are provided. Official upstream binding/effective date/rights applicability and canonical quality treatment remain separate admission facts, not requests for repeated user confirmation/uploads.

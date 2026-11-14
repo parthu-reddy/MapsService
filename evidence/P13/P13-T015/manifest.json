@@ -7,7 +7,6 @@
   "started_at_utc": "2026-11-14T03:26:27.030031+00:00",
   "finished_at_utc": "2026-11-14T03:27:41.468717+00:00",
   "inputs_sha256": {
-    "AGENTS.md": "87d15cb19106cf4610aeaacd3f406db492051894cff9700e6fe7bf694d5ccee0",
     "apps/web/index.html": "4a77bb3a9a7e5dea7a0ba290d5cc6e5a659a34780d77bb34068fb8bca1fd4a4f",
     "apps/web/package-lock.json": "c2b3bd6f817cbb102fb4172f9dd7b4122c2e1aa9d8a781c9dc6330a3b9f7f9f8",
     "apps/web/package.json": "d09da15c28ca7db0595171c53adfd1128f15e43cbdaf1bc681d70b09ae4bd6d2",
@@ -83,6 +82,7 @@
     "cmd/maps-graph/main.go": "3607187b969a384d944f0ec188d064aa4753e0e6dd4e9aafc057b538c33424e4",
     "cmd/maps-graph/main_test.go": "a8152f6d719d0f58e6f104053cc5219112bca594ea097484d78394f035622b8b",
     "docs/testing/AUTOMATION.md": "f804e0b0cc355c1b33e36adc84514ba926064399c01a2bd3d8d650f8d8cd90dd",
+    "evidence/P13/P13-T015/tested-AGENTS.md.snapshot": "87d15cb19106cf4610aeaacd3f406db492051894cff9700e6fe7bf694d5ccee0",
     "go.mod": "52210dd66c6b0852c9df8bde935a7a3f5ce924029f4386bf1819b335adc89af5",
     "go.sum": "45d87bef57b37b8f654e33797cb7f14ebb7138d97e8d13d1a3d61e3c0689f1e7",
     "internal/access/access.go": "f0b9421a11a322d11909ca16dc16a3837dac44d62309afcd9a1df370fe523b22",
@@ -570,6 +570,7 @@
   "limitations": [
     "Local disposable engineering registry with admitted self-authored synthetic artifacts only.",
     "No production data rights, publisher identity, deployed, nationwide, device, or whole-unit claim.",
-    "Sealed input bytes and exact prerequisites are listed in the retained run record. Native services, database reads and Chromium ran fresh."
+    "Sealed input bytes and exact prerequisites are listed in the retained run record. Native services, database reads and Chromium ran fresh.",
+    "The tested AGENTS.md is preserved byte-for-byte from the PR #14 merge as tested-AGENTS.md.snapshot. The later branch-workflow change updates instructions only."
   ]
 }

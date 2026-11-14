@@ -1,13 +1,11 @@
 # OG05 — IdentityAndResourcePermissions
 
-**Scope amendment — 27 October 2026:** [Reuse the existing Java IdentityService and ApiGateway](../../../docs/implementation-plan/15-JAVA-IDENTITY-GATEWAY-REUSE.md). P05-W01–W05 now own integration and Maps permissions; duplicate provider/account/token/gateway construction is removed. Historical scoped passes remain retained; the revised Java path is unverified. The maps-first runtime schedule remains in force.
+**Integration workflow — 14 November 2026:** [Implement and test required identity/gateway changes on the review branches](../../../docs/implementation-plan/20-MAPS-INTEGRATION-BRANCH-WORKFLOW.md)
+when a Maps procedure needs them. Apply the exact P05 dependency graph and
+preserve prior scoped proof. Combined acceptance needs the actual contract,
+current runtime evidence and completion of the original procedure.
 
-**Scheduling decision — 20 October 2026:** remaining login/session/account work
-and product identity/permission integration are **deferred until core maps
-implementation finishes**. Follow [the maps-first schedule](../../../docs/implementation-plan/13-MAPS-FIRST-EXECUTION.md).
-Preserve historical W01–W05 locally verified results and evidence; full feature/scenario and
-whole-unit acceptance remain open. Do not resume this work merely because a maps
-task is blocked.
+**Scope amendment — 27 October 2026:** [Reuse the existing Java IdentityService and ApiGateway](../../../docs/implementation-plan/15-JAVA-IDENTITY-GATEWAY-REUSE.md). P05-W01–W05 own integration and Maps permissions. Full feature, scenario and whole-unit acceptance remain open.
 
 
 **Type:** work_type. **Scope:** core. **Status:** revised integration pending; old W01–W05 shared engineering is historical; Java integration, feature adapters and whole-unit acceptance remain open. **Milestones:** P05.

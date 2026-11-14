@@ -1,10 +1,12 @@
 # Self-hosted maps platform — implementation plan
 
+**Current integration workflow — 14 November 2026:** [Maps cross-repository integration branches](docs/implementation-plan/20-MAPS-INTEGRATION-BRANCH-WORKFLOW.md). Implement and test required identity, gateway, shared-library and Food Delivery UI changes as each procedure needs them. Hand tested commits to the Java agent through review PRs.
+
 **Current architecture amendment — 27 October 2026:** [Reuse existing Java IdentityService and ApiGateway](docs/implementation-plan/15-JAVA-IDENTITY-GATEWAY-REUSE.md). Duplicate account/provider/token/gateway construction is removed; remaining identity work is integration plus Maps permissions and combined acceptance. Historical evidence is retained. The maps-first runtime schedule and separate supplemental scope remain unchanged.
 
 **Execution amendment — 20 October 2026:** [Maps first; login and sessions last](docs/implementation-plan/13-MAPS-FIRST-EXECUTION.md).
-Core maps implementation takes priority. Remaining identity/session work and
-product permission integration move to the end, before full acceptance/release.
+Core maps implementation takes priority. Run affected identity/session and
+product permission work alongside a procedure when its exact criteria require it.
 The stable milestone numbers below identify scope, not the current schedule.
 
 
@@ -92,14 +94,14 @@ These are recommended planning decisions. Material deviations from the source br
 | P03 | Reproducible repository/platform foundation | P00 and sufficient P02 evidence |
 | P04 | Versioned data ingestion and quality pipeline | P01, P03 |
 | P06 | First usable self-hosted map and tile pipeline | P02, P03, sample P04 |
-| P07 | Postal topology API and neighbour explorer | Postal P04 and P06; authenticated integration at the end |
-| P08 | Custom-area editing, metadata and revisions; protected integration at the end | P06 and geometry/schema prerequisites |
-| P09 | Validated routing, profiles and instructions | Routing P04 and P06; identity integration at the end |
+| P07 | Postal topology API and neighbour explorer | Postal P04 and P06; current identity where protected |
+| P08 | Custom-area editing, metadata and revisions | P06 and geometry/schema prerequisites; current identity where protected |
+| P09 | Validated routing, profiles and instructions | Routing P04 and P06; current identity where protected |
 | P10 | Extensible road/route metadata, route enrichment, saved paths and graph rebinding | P09 and road-binding experiment |
-| P11 | Core location search, geocoding and POI discovery; advanced autocomplete separately gated | P04 search inputs and postal identity; private-content integration at the end |
+| P11 | Core location search, geocoding and POI discovery; advanced autocomplete separately gated | P04 search inputs and postal identity; current identity for private content |
 | P12 | Complete workflows, terrain and bounded advanced routing | P07–P11 |
 | P13 | Automated release/update/migration and rollback procedures | Stable P04–P12 contracts |
-| P05 (end stage) | Finish identity, login/sessions and product permission integration | Core maps implementation complete; retained P03/P05 engineering evidence |
+| P05 | Identity, login/sessions and product permission integration | Exact affected procedure and work-package dependencies; retained P03/P05 engineering evidence |
 | P14 | Capacity, browser performance and failure behaviour | Representative India data and P13 |
 | P15 | Security, recovery, India acceptance and production decision | Mandatory P00–P14 evidence |
 | P16 | Country onboarding proof and later scale expansion | Stable core architecture |

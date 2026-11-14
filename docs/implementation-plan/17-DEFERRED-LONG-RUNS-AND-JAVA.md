@@ -1,6 +1,6 @@
-# Maps work first; long runs and identity/gateway at the end
+# Maps work first; long runs at final validation
 
-**Ownership update — 2 November 2026:** [Identity/gateway-only Java boundary](18-IDENTITY-ONLY-JAVA-BOUNDARY.md). The user explicitly authorises this Maps agent to fix/test unrelated Java map-building code. Earlier blanket Java restrictions and the Java-owner-only disposition of JAVA-COUNTRY-01 are superseded. IdentityService/ApiGateway and shared authentication code/services remain with their owner at the end; source reviews and long validation retain their separate deferrals.
+**Workflow updated 14 November 2026:** [Implement and test Java changes as a Maps procedure needs them](20-MAPS-INTEGRATION-BRANCH-WORKFLOW.md). Route branch changes to the Java agent for review. Full long-running validation stays deferred as described below.
 
 Direct user instruction, **2 November 2026**: record the observed delays, defer
 long-running tasks until the remaining Maps work is ready, and include Java work
@@ -18,16 +18,12 @@ at the end. This updates execution order, not the original acceptance results.
    final applicable inputs. Recheck measured host resources before execution;
    run heavy fixtures serially. Retain the original rates, durations, latency,
    correctness, resource and interference requirements.
-3. Leave Java IdentityService/ApiGateway work and Maps integration to the Java
-   owner at the end. Then execute the combined identity, private-workflow,
-   security and recovery checks, including long runs whose actual prerequisites
-   require Java. Independent Maps performance work does not establish combined
-   Java acceptance. Physical-device checks remain separate under amendment 16.
-
-The Maps agent must not modify IdentityService/ApiGateway Java source,
-configuration, shared authentication/signing libraries or their running services. Maintain [the Java handoff](../integration/JAVA-CHANGE-REQUIREMENTS.md)
-and follow [the reuse plan](15-JAVA-IDENTITY-GATEWAY-REUSE.md). This scheduling
-instruction does not start Java work now or change the exact dependency graph.
+3. Implement and test the affected identity/gateway slice when a current
+   procedure requires it. Use the integration branches and maintain
+   [the Java handoff](../integration/JAVA-CHANGE-REQUIREMENTS.md). Run combined
+   checks on the actual branch builds where required. Full sustained runs still
+   follow their original prerequisites. Physical-device checks remain separate
+   under amendment 16.
 
 ## Deferred performance work
 

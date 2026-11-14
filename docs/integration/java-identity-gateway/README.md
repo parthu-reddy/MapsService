@@ -10,9 +10,10 @@ folders. There is no separate review document to apply.
 
 The plan uses the existing Java IdentityService, ApiGateway and shared security
 components, with a narrow Maps adapter and current resource authorization in Go.
-The Java agent first assesses existing capabilities and returns alternatives
-where the proposed design needs adjustment. Both owners then freeze one usable
-contract and implement against it.
+The implementing agent assesses existing capabilities and implements needed
+producer and consumer changes with exact branch verification. Follow the
+[integration branch workflow](../../implementation-plan/20-MAPS-INTEGRATION-BRANCH-WORKFLOW.md)
+for Java-agent review and evidence handoff.
 
 ## Requirement and Implementation folders
 

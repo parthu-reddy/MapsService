@@ -2,12 +2,17 @@
 
 Revision 5, 4 November 2026.
 
+Execution workflow updated 14 November 2026. Follow the
+[cross-repository branch and review workflow](../../implementation-plan/20-MAPS-INTEGRATION-BRANCH-WORKFLOW.md)
+when a procedure requires a change outside Maps.
+
 This document is the complete execution plan. Follow its delivery sequence and
 use the linked Requirement and Implementation folders for each boundary's
 schemas, source references, detailed behavior and tests. All design obligations
-are incorporated here and in those folders. The Java owner returns supported
-capabilities and compatible alternatives, both owners freeze a contract, and
-implementation proceeds against that contract.
+are incorporated here and in those folders. The implementing agent inspects the
+current branch contract and may implement compatible changes in the integration
+branches. Record proposed decisions for review and coordinate producer and
+consumer contracts through their linked PRs.
 
 Required outcomes are mandatory. Named endpoint paths, transport mechanisms and
 wire fields identified as proposed remain negotiable until D01–D10 are agreed.
@@ -38,10 +43,11 @@ not create a second account/token service or replace the gateway.
 | Maps browser owner | Session display, sign-out intent, private cleanup, current-resource probes and explicit uncertain-write recovery |
 | Operator/policy owner | Deployment origin, credential custody, privileged policy, funded capacity and independent operating evidence |
 
-Only the owning Java agent changes IdentityService, ApiGateway and shared
-identity/authentication/signing configuration or services. Maps maintains this
-handoff and its own adapters. This documentation does not authorize cross-owner
-changes or deployment.
+Any implementing agent may change the four authorized repositories on
+`codex/maps-production-integration` and exercise those commits in owned
+fixtures. The Java agent reviews the resulting PRs. The responsibility table
+defines which component owns a decision at runtime. Production deployment
+and default-branch merges follow their existing authorization.
 
 Use [the source inventory](source-inventory.json) for exact inspected paths and
 hashes, [the reuse assessment](11-EXISTING-PRACTICES-AND-COMMONLIBRARY.md) for actual
@@ -562,9 +568,9 @@ stable P05-W01–W05 dependencies and original scenario criteria.
 
 | Batch | Input and owner | Required exit |
 | --- | --- | --- |
-| J0 | Java owner, current source/tests and this packet | All 34 capabilities, source drift, shared modules and exact unsupported scopes assessed |
-| J1 | Both owners, J0 | One versioned contract covering D01–D10, mounted-route ownership, time/freshness, relay, quotas and action policy |
-| J2 | Java owner, J1 | Current validation, two actors, trust/negative checks, revoke/refresh/failure consistency, component cost and default-profile compatibility |
+| J0 | Implementing agent, current branch source/tests and this packet | All 34 capabilities, source drift, shared modules and exact unsupported scopes assessed |
+| J1 | Producer and consumer contracts, J0 | One versioned contract covering D01–D10, mounted-route ownership, time/freshness, relay, quotas and action policy |
+| J2 | Implementing agent, J1, Java PR review | Current validation, two actors, trust/negative checks, revoke/refresh/failure consistency, component cost and default-profile compatibility |
 | M1 | Maps owner, usable J2 build | Strict request-local principal, relay concurrency, bounded current decision and actual Java-to-Go current-grant proof |
 | J3 | Both owners, J2/M1 | Actual browser login/refresh/logout, passive checks, failed-sign-out states, alias/actor quotas, root/subpath, public transport and uncertain-write recovery |
 | J4 | Both owners, supported challenge/client contract | Publisher policy/freshness, independent-client scope and current job delegation with local-client/pool transition |
@@ -607,9 +613,9 @@ separately owned. External DNS/TLS and independent operator rehearsal need their
 own evidence. Production readiness does not follow from documentation or ordinary
 identity integration.
 
-The other agent's next deliverable is the completed response template with the
-smallest supported ordinary-editor contract, exact build/fixture commands,
-constraints and next owner. OIDC-specific P05-T032 remains conditional on choosing
+Use the response template for procedure-specific changes to document the
+supported contract, exact tested branch revisions, build/fixture commands and
+review handoff. OIDC-specific P05-T032 remains conditional on choosing
 OIDC; the default Java OTP/session design still requires challenge replay,
 actor/session binding, safe return paths and current denial. Original completion
 counts change only when complete original procedures pass.

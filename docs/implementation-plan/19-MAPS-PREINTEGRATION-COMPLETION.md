@@ -1,5 +1,9 @@
 # Maps completion before identity/gateway integration — 3 November 2026
 
+**Current workflow — 14 November 2026:** [Maps cross-repository integration branches](20-MAPS-INTEGRATION-BRANCH-WORKFLOW.md).
+Implement and test the exact cross-repo work a current Maps procedure needs.
+The older wait-for-handoff instruction below is historical.
+
 ## Current priority — user instruction, 7 November 2026
 
 Maps original procedures are the delivery priority from now on. Resume the

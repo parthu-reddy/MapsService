@@ -5,9 +5,14 @@ individual Requirement/Implementation folders. Each batch delivers a usable
 capability with evidence. Original scenario completion requires the complete
 original preconditions, steps and assertions, not just these component exits.
 
+The [branch workflow](../../implementation-plan/20-MAPS-INTEGRATION-BRANCH-WORKFLOW.md)
+authorizes the implementing agent to make and test exact required changes
+during a Maps procedure. Use the batch exits for the affected capabilities
+and retain the full integration criteria for their eventual delivery.
+
 ## J0 Capability and source review
 
-The Java owner inspects current source, effective configuration, dependency graph
+The implementing agent inspects current source, effective configuration, dependency graph
 and existing tests, then fills all 34 requirement rows and D01–D10. Return drift
 from the inventory, actual controller mounts, usable API schemas and exact shared
 artifacts. Identify SERVICE-versus-human propagation, opaque-cookie route handling,
