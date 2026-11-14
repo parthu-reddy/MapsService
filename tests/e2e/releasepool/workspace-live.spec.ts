@@ -171,7 +171,13 @@ test('search release skew preserves selected source across actual publication an
  const review=await (await request.get(origin+'/_fixture/skew-review')).json();
  expect(review.review.max_skew_seconds).toBe(86400);expect(review.review.changed.id).toBe('osm:node:2');expect(review.review.deleted.present_in_s2).toBe(false);
  const hashes=review.hashes as string[];
- await request.post(origin+'/_fixture/skew?set=s1');
+ const allowed=await request.post(origin+'/_fixture/skew?set=s1');
+ expect(allowed.status()).toBe(200);
+ const allowedBody=await allowed.json();
+ expect(allowedBody).toMatchObject({release:hashes[0],revision:expect.any(Number),event:expect.stringMatching(/^[0-9a-f]{64}$/)});
+ const activeURL=origin+prefix+'v1/context';
+ const activeBefore=await request.get(activeURL);expect(activeBefore.status()).toBe(200);
+ const active=await activeBefore.json();expect(active.release).toBe(hashes[0]);
  await open(page);await expect.poll(()=>color(page,[177,107,41])).toBeGreaterThan(20);
  const find=async(q:string)=>{await page.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill(q);await page.getByRole('button',{name:'Search places',exact:true}).click();await expect(page.getByRole('status',{name:'Search status',exact:true})).toContainText('Choose a source result');};
  await find('Earlier Synthetic Cafe');
@@ -181,13 +187,39 @@ test('search release skew preserves selected source across actual publication an
  const sourceTimes={tiles:review.review.map_source_time,search:review.review.s1_source_time};
  const first=audit.find(r=>r.url.includes('/search/search?')&&r.status===200)!;const s1=JSON.parse(first.body).release;
  expect(s1.source_sha256).toBe(review.review.s1_source_sha256);expect(first.headers['x-maps-release']).toBe(hashes[0]);
+ const tile=audit.find(r=>r.url.includes('/tiles/public/')&&r.url.endsWith('.mvt')&&r.status===200&&r.bytes>0);
+ expect(tile).toBeDefined();
+ const poiPath='pois?category=amenity:cafe&bbox=77.59,12.97,77.62,12.99&limit=50';
+ const readLastGood=async()=>{
+  const responses=await Promise.all([tile!.url,first.url,origin+active.services.search+poiPath].map(url=>request.get(url)));
+  for(const response of responses){
+   expect(response.status()).toBe(200);
+   expect(response.headers()['x-maps-release']).toBe(hashes[0]);
+  }
+  const [tileBytes,search,poi]=await Promise.all([responses[0].body(),responses[1].json(),responses[2].json()]);
+  expect(tileBytes.length).toBeGreaterThan(0);
+  expect(search.release.source_sha256).toBe(review.review.s1_source_sha256);
+  expect(poi.release.source_sha256).toBe(review.review.s1_source_sha256);
+  expect(poi.features.map((feature:{id:string})=>feature.id)).toContain('osm:node:2');
+  return {tile_sha256:createHash('sha256').update(tileBytes).digest('hex'),search,poi};
+ };
+ const lastGood=await readLastGood();
+ const over=await request.post(origin+'/_fixture/skew?set=over-limit');expect(over.status()).toBe(409);
+ const overBody=await over.json();
+ expect(overBody).toMatchObject({reason:'source_skew_limit',observed_seconds:86400,limit_seconds:86399,active:hashes[0],revision:allowedBody.revision,events:expect.any(Number)});
+ const activeAfter=await request.get(activeURL);expect(activeAfter.status()).toBe(200);
+ expect(await activeAfter.json()).toMatchObject({release:active.release,services:active.services,source_times:sourceTimes});
+ expect(await readLastGood()).toEqual(lastGood);
  // Hold delivery of the actual selected detail request, then publish the actual
  // successor. No result bytes or application state are injected.
  let entered!:()=>void,release!:()=>void;const arrived=new Promise<void>(r=>entered=r),resume=new Promise<void>(r=>release=r);
  const detailURL=origin+prefix+'v1/sets/'+hashes[0]+'/search/features/osm:node:2?lang=en';
  await page.route(detailURL,async route=>{entered();await resume;await route.fallback();},{times:1});
  const selection=page.getByRole('button',{name:'Select osm:node:2',exact:true}).click();await arrived;
- const changed=await request.post(origin+'/_fixture/skew?set=s2');expect((await changed.json()).release).toBe(hashes[1]);release();await selection;
+ const changed=await request.post(origin+'/_fixture/skew?set=s2');
+ expect(changed.status()).toBe(200);
+ const switched=await changed.json();expect(switched).toMatchObject({release:hashes[1],revision:allowedBody.revision+1,event:expect.stringMatching(/^[0-9a-f]{64}$/)});
+ release();await selection;
  await expect(page.getByLabel('Selected search detail')).toContainText('Earlier Synthetic Cafe');
  await expect(page.locator('.search-provenance')).toContainText(s1.index_release);
  await page.getByRole('button',{name:'Load source detail',exact:true}).click();await expect(page.getByRole('status',{name:'Source feature status',exact:true})).toHaveText('Source detail loaded from this map version.');
@@ -205,6 +237,6 @@ test('search release skew preserves selected source across actual publication an
  await find('Synthetic Cafe');await page.getByRole('button',{name:'Select osm:node:2',exact:true}).click();await expect(page.getByLabel('Selected search detail')).toContainText('Synthetic Cafe');await page.getByRole('button',{name:'Use as destination',exact:true}).click();await expect(page.getByLabel('Stop 2 longitude',{exact:true})).toHaveValue('77.5965');await expect(page.getByLabel('Stop 2 latitude',{exact:true})).toHaveValue('12.9745');
  await expect(page.locator('.search-provenance')).toContainText(s2.index_release);
  for(const row of audit.filter(r=>r.url.includes('/v1/sets/'))){expect(row.headers['x-maps-release']).toBe(row.url.includes(hashes[0])?hashes[0]:hashes[1]);expect(row.headers['x-maps-contract']).toBe('1');}
- await writeFile(info.outputPath('search-skew-assertions.json'),JSON.stringify({review,s1,s2,source_times:sourceTimes,retained_endpoint:[77.597,12.975],explicit_fresh_endpoint:[77.5965,12.9745],deleted_refused:true,source_substitution:false},null,2));
+ await writeFile(info.outputPath('search-skew-assertions.json'),JSON.stringify({review,s1,s2,source_times:sourceTimes,allowed:allowedBody,refused:overBody,switched,last_good:{release:active.release,tile_sha256:lastGood.tile_sha256,search_ids:lastGood.search.features.map((row:{id:string})=>row.id),poi_ids:lastGood.poi.features.map((row:{id:string})=>row.id)},retained_endpoint:[77.597,12.975],explicit_fresh_endpoint:[77.5965,12.9745],deleted_refused:true,source_substitution:false},null,2));
  await page.screenshot({path:info.outputPath('skew-new-explicit-selection.png'),animations:'disabled',scale:'css'});
 });

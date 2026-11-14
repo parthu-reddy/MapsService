@@ -1,0 +1,252 @@
+{
+  "config": {
+    "argv": [
+      "/usr/local/bin/node",
+      "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr14-review/tests/e2e/node_modules/@playwright/test/cli.js",
+      "test",
+      "--config",
+      "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr14-review/tests/e2e/release-workspace-live.config.ts",
+      "--project",
+      "chromium-desktop",
+      "--grep",
+      "search release skew"
+    ],
+    "configFile": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr14-review/tests/e2e/release-workspace-live.config.ts",
+    "rootDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr14-review/tests/e2e/releasepool",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 240000,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 1,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr14-review/evidence/P13/release-composition-runs/20261114T032627.026449Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-desktop",
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr14-review/tests/e2e/releasepool",
+        "testIgnore": [],
+        "testMatch": [
+          "workspace-live.spec.ts"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr14-review/evidence/P13/release-composition-runs/20261114T032627.026449Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "firefox-desktop",
+        "name": "firefox-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr14-review/tests/e2e/releasepool",
+        "testIgnore": [],
+        "testMatch": [
+          "workspace-live.spec.ts"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr14-review/evidence/P13/release-composition-runs/20261114T032627.026449Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit-desktop",
+        "name": "webkit-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr14-review/tests/e2e/releasepool",
+        "testIgnore": [],
+        "testMatch": [
+          "workspace-live.spec.ts"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr14-review/evidence/P13/release-composition-runs/20261114T032627.026449Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-android-emulated",
+        "name": "chromium-android-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr14-review/tests/e2e/releasepool",
+        "testIgnore": [],
+        "testMatch": [
+          "workspace-live.spec.ts"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr14-review/evidence/P13/release-composition-runs/20261114T032627.026449Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit-ios-emulated",
+        "name": "webkit-ios-emulated",
+        "testDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr14-review/tests/e2e/releasepool",
+        "testIgnore": [],
+        "testMatch": [
+          "workspace-live.spec.ts"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr14-review/evidence/P13/release-composition-runs/20261114T032627.026449Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr14-review/tests/e2e/releasepool",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr14-review/tests/e2e/releasepool",
+        "testIgnore": [],
+        "testMatch": "workspace-live.spec.ts",
+        "timeout": 60000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true,
+            "args": [
+              "--use-gl=angle",
+              "--use-angle=swiftshader"
+            ]
+          },
+          "browserName": "chromium",
+          "channel": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium-desktop"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr14-review/evidence/P13/release-composition-runs/20261114T032627.026449Z/playwright.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr14-review/evidence/P13/release-composition-runs/20261114T032627.026449Z/junit.xml"
+        }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr14-review/evidence/P13/release-composition-runs/20261114T032627.026449Z/html",
+          "open": "never"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "workspace-live.spec.ts",
+      "file": "workspace-live.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "search release skew preserves selected source across actual publication and refuses changed or deleted stale detail",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-desktop",
+              "projectName": "chromium-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 21602,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-14T03:27:16.650Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "workspace-network",
+                      "contentType": "application/json",
+                      "path": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr14-review/evidence/P13/release-composition-runs/20261114T032627.026449Z/artifacts/workspace-live-search-rele-6f3e4-ged-or-deleted-stale-detail-chromium-desktop/attachments/workspace-network-9fc7ecd6a1948a28b32dfa222d201f579d031453.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d63e1affa558f8b8641a-c5d61123c7729502c60b",
+          "file": "workspace-live.spec.ts",
+          "line": 169,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-14T03:27:16.289Z",
+    "duration": 23059.606,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

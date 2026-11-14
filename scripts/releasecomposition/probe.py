@@ -273,6 +273,9 @@ def main():
         if args.workspace:
             report['scope'] = 'Opt-in React workspace rendering actual tiny Martin MVT/glyph/sprite/assets, live restored Nominatim/PostGIS search and Valhalla/profile-certified directions through one release-pool pin. Synthetic complete manifest/source fixture; no source admission, cross-source compatibility, default activation, postal/private/identity, India/distributed/operator/device/production or whole-unit acceptance.'
             report['selection'].update(browser_executions=len(projects), projects=projects, base=args.base)
+            if args.search_skew:
+                report['scope'] = 'Owned synthetic release registry, Martin basemap and two Nominatim/PostGIS search and POI snapshots. Chromium observes allowed and over-limit skew, last-good serving, separate source dates and moved/deleted selection. Production source rights, deployment, private identity, India coverage and whole-unit acceptance remain open.'
+                report['selection']['native'] = 'Durable fixture publication and over-limit refusal with last-good map, search and POI serving'
             for folder in ['apps/web/src', 'tests/e2e/releasepool']:
                 for path in (ROOT / folder).rglob('*'):
                     if path.is_file():
@@ -526,7 +529,7 @@ def main():
         if args.search_skew:
             results=out/'results';results.mkdir(mode=0o777);results.chmod(0o777)
             search_args[2:2]=['--mount','type=bind,src='+str(results)+',dst=/results']
-            search_args[2:2]=['--env','MAPS_SEARCH_SKEW=owned-disposable','--env','MAPS_SKEW_PEER=http://'+prefix+'-skew-peer:8782','--mount','type=bind,src='+str(review)+',dst=/skew-review.json,readonly']
+            search_args[2:2]=['--env','MAPS_SEARCH_SKEW=owned-disposable','--env','MAPS_SKEW_PEER=http://'+prefix+'-skew-peer:8782','--mount','type=bind,src='+str(review)+',dst=/skew-review.json,readonly','--mount','type=bind,src='+str(ROOT/'tests/fixtures/basemap/region.osm')+',dst=/skew-map-source.osm,readonly']
             peer_args=list(search_args)
             peer_args[peer_args.index('--name')+1]=prefix+'-skew-peer'
             # Peer is internal only, has its own PostgreSQL/loopback native

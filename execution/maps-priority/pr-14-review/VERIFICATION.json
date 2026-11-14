@@ -1,0 +1,99 @@
+{
+  "submitted_head": "df1ad554895e0ab92700ef1345e7b31e5a259fd4",
+  "original_passes": [
+    "P13-T015"
+  ],
+  "canonical_receipt": "evidence/P13/P13-T015/manifest.json",
+  "export_delivery_native": {
+    "status": "passed",
+    "scope": "W03 shared Go representation handler with actual pinned Keycloak/HTTPS BFF sessions, least-privilege PostGIS, decoded MVT fixtures, actor-bound pagination, exports/history, durable execution/download reauthorization, and scoped machine credential lifecycle/quotas. SQL domain projection is a tiny isolated fixture; no rendered journey, source admission or live release.",
+    "started_at_utc": "2026-11-14T03:23:43.327432+00:00",
+    "finished_at_utc": "2026-11-14T03:24:37.943506+00:00",
+    "errors": [],
+    "cases_passed": [
+      "DirectIDAndAlternateRepresentationsDenyWithoutDisclosure",
+      "PublicProjectionAndDecodedTilesExcludePrivateProperties",
+      "ExplicitGrantsAndHistoryReauthorize",
+      "VisibilityFilteredPaginationCursorIsolationAndSearch",
+      "ForgedRolesIdentifiersPathsAndConditionalRequestsDoNotGrant",
+      "JobsRecheckAtExecutionAndNeverProduceRevokedArtifacts",
+      "JobCompletionRetryDownloadAndEpochReauthorization",
+      "CurrentPersonJobsUseFreshAuthorityAndAcceptEmptyStreamingCommands",
+      "MachineScopeCannotReadUserDataOrMixCookies",
+      "MachineRotationExpiryRevocationAndSharedQuota",
+      "ServiceRolesCannotDiscoverPrivateSourcesOrProvisionMachines",
+      "CurrentInactiveActorAndExpiredQueuedIdentityFailClosed",
+      "ResponseAuthorizationSerializesBothRevokeOrders",
+      "QueueRequiresCSRFAndResponseFailureRollsBack"
+    ],
+    "production_ready": false,
+    "run_path": "evidence/P05/delivery-runs/20261114T032343.321904Z",
+    "raw_report_sha256": "00ddb0a3d8279de5d0635c08bc959d2465021751af77d0f11173d0982b5214dc",
+    "selected_steps": [
+      {
+        "name": "unit-race",
+        "exit_code": 0
+      },
+      {
+        "name": "vet",
+        "exit_code": 0
+      },
+      {
+        "name": "native",
+        "exit_code": 0
+      },
+      {
+        "name": "cleanup-provider",
+        "exit_code": 0
+      },
+      {
+        "name": "cleanup-database",
+        "exit_code": 0
+      }
+    ]
+  },
+  "export_browser_component": {
+    "status": "passed",
+    "scope": "Rendered Maps boundary/projection checks; real MapLibre optional, mock API, no identity claim.",
+    "started_at_utc": "2026-11-14T03:25:58.370657+00:00",
+    "finished_at_utc": "2026-11-14T03:26:09.997380+00:00",
+    "errors": [],
+    "production_ready": false,
+    "run_path": "evidence/P12/private-projections/20261114T032558.353891Z",
+    "raw_report_sha256": "1520e6608e4771248205d8e37fba7f612be727011f1ba7fca00ae55602733a89",
+    "selected_steps": [
+      {
+        "name": "build",
+        "exit_code": 0,
+        "elapsed_seconds": 0.8950728329946287
+      },
+      {
+        "name": "discovery",
+        "exit_code": 0,
+        "elapsed_seconds": 0.790141624995158
+      },
+      {
+        "name": "browser",
+        "exit_code": 0,
+        "elapsed_seconds": 9.745651416000328
+      }
+    ],
+    "command": "python3 scripts/e2e/private_projections.py --project chromium-desktop --grep \"person export job clears completion\"",
+    "stats": {
+      "startTime": "2026-11-14T03:26:00.633Z",
+      "duration": 9290.242,
+      "expected": 1,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "playwright_report_sha256": "2c6b2c29c307132988013975bf6b5642df24c6364a3c89b847c5942c899f6896"
+  },
+  "production_ready": false,
+  "clean_committed_tree_audit": "finish.json",
+  "e2e_typescript": {
+    "command": "node tests/e2e/node_modules/typescript/bin/tsc --project tests/e2e/tsconfig.json",
+    "exit_code": 0
+  },
+  "plan_comparison": "plan-validation.json"
+}

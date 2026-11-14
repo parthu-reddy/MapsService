@@ -1,0 +1,12 @@
+{
+  "passed": false,
+  "checked_git_candidates": 2700,
+  "findings": [
+    {
+      "path": "evidence/P13/P13-T015/workspace-network.json",
+      "code": "LARGE_SOURCE_ARTIFACT"
+    }
+  ],
+  "scope": "Source/secret signature guard; possible content never emitted; not a complete credential or supply-chain audit",
+  "resolution": "Retain the raw audited network log in its original run. Track the observed rows with body digests and lengths."
+}

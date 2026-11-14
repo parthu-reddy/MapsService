@@ -1,3 +1,13 @@
+## PR #14 backend and acceptance review — 14 November 2026
+
+Verified **P13-T015** in the owned native release registry and Chromium.
+The allowed source pair served, the over-limit candidate was refused with the
+same last-good tile/search/POI responses, and the workspace handled moved and
+deleted selections with separate source dates. Fixed stale export-job status
+after grant changes. Eight original targets remain open. Current totals are
+**418/507 scoped** and **79/168 delivery**, with **89 open**. Production
+readiness remains open. [Review and remaining assertions](execution/maps-priority/pr-14-review/DECISIONS.md)
+
 ## PR #13 backend and acceptance review — 14 November 2026
 
 Corrected filtered tile CORS and cache validators, split private search across the

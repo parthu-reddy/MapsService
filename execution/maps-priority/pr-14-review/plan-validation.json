@@ -1,0 +1,25 @@
+{
+  "baseline_checks": 75,
+  "review_checks": 75,
+  "baseline_failures": {
+    "human_responsibility_folders_have_checklists": 9,
+    "human_responsibility_execution_paths_current": 4,
+    "local_markdown_links_resolve": 1568,
+    "scenario_ids_present_in_own_validation_or_crosscutting_index": 3,
+    "scenario_coverage_report_source_hashes_current": ""
+  },
+  "review_failures": {
+    "human_responsibility_folders_have_checklists": 9,
+    "human_responsibility_execution_paths_current": 4,
+    "local_markdown_links_resolve": 1563,
+    "scenario_ids_present_in_own_validation_or_crosscutting_index": 3
+  },
+  "new_failed_checks": [],
+  "new_failure_details": {},
+  "corrected_first_review_failure": {
+    "scenario_ids_present_in_own_validation_or_crosscutting_index": [
+      "P13-T015: full primary procedure does not match catalogue"
+    ]
+  },
+  "correction": "Retained verbatim original procedure and planned evidence entries. Scoped result lives in the status line, checklist and receipt."
+}

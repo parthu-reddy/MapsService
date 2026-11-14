@@ -1,0 +1,33 @@
+{
+  "scope": "Self-authored local permitted S1search/T2tiles skew only",
+  "s1_source_sha256": "212736890ec5e067c10dfb5d2285321e390c07c9e7235318f2db60f850077540",
+  "s2_source_sha256": "678157c00451594d156652539d4cf9e6708e3f85a975bd061afa8eb8b73806f1",
+  "map_source_time": "2026-10-26T00:00:00Z",
+  "s1_source_time": "2026-10-25T00:00:00Z",
+  "max_skew_seconds": 86400,
+  "changed": {
+    "id": "osm:node:2",
+    "old_name": "Earlier Synthetic Cafe",
+    "old_point": [
+      77.597,
+      12.975
+    ],
+    "new_name": "Synthetic Cafe",
+    "new_point": [
+      77.5965,
+      12.9745
+    ]
+  },
+  "deleted": {
+    "id": "osm:node:9102",
+    "old_point": [
+      77.598,
+      12.976
+    ],
+    "present_in_s2": false
+  },
+  "tile_archive_sha256": "ec452eb6535ce8eeb6f0fd44f3fc3d15c5761a1962a906745ac67a1a29e4d72a",
+  "archive_source_report": "evidence/P06/archive-runs/20261020T044240.680458Z/build-a/report.json",
+  "policy": "Keep retained S1 result/detail/endpoint geometry on original pin; current S2 changed/deleted identity cannot silently replace it",
+  "source_admitted": false
+}

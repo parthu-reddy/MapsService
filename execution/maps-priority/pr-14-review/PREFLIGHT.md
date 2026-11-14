@@ -1,0 +1,7 @@
+# PR #14 review preflight
+
+Review submitted df1ad554895e0ab92700ef1345e7b31e5a259fd4 against base c8c6243ea41fc943690dc1144c2563d6d3fccf5a. Preserve the author checkout and submitted Git objects. Compare the nine original procedures in the active batch to the actual runner and evidence. CP-006, CP-018, CP-023, CP-033, CP-036, CP-044 and CP-045 apply.
+
+Reuse only the verified sealed S1/S2 input closure and named read-only prerequisites. Extend the existing selected native Chromium case to retain its actual durable activation receipts, fresh context, basemap bytes, search and POI responses after over-limit rejection. This exercises a distinct original assertion in the existing browser journey. Estimate one to two minutes after cached setup. A clean archive must validate the canonical receipt without .tools or ignored evidence. Use one separate foundation run after edits, with hosted exact-head verification. Review the native person job regression for the current artifact epoch and job-status contract. Do not execute fault tests on the shared preview.
+
+Reuse the native person-job case for queued, revoked, restored and regenerated status. A single focused Chromium component test exercises the distinct UI case where the same session sees a stale job whose bytes have or have not been read. Use the existing private projection harness with controlled HTTP responses. This is component evidence for XC-T021. Keep the native delivery and Chromium fixture runs serial.

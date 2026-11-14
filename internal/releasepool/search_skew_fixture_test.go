@@ -6,12 +6,14 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"net"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
 	"os"
+	"strconv"
 	"sync"
 	"testing"
 	"time"
@@ -160,7 +162,7 @@ func TestNativeSearchSkewPeer(t *testing.T) {
 	}
 }
 
-func serveSearchSkew(t *testing.T, ctx context.Context, graphContext releasegraph.Context, graphPool *routinggraph.Pool, nativeHandler http.Handler, store *discovery.Store, binding discovery.Binding, postalStore *postal.Store, postalBinding postal.Binding, index searchindex.Manifest, searchRoot *os.Root) {
+func serveSearchSkew(t *testing.T, ctx context.Context, admin *pgx.Conn, db *pgxpool.Pool, graphContext releasegraph.Context, graphPool *routinggraph.Pool, nativeHandler http.Handler, store *discovery.Store, binding discovery.Binding, postalStore *postal.Store, postalBinding postal.Binding, index searchindex.Manifest, searchRoot *os.Root) {
 	t.Helper()
 	client := &http.Client{Timeout: 20 * time.Second}
 	peer := os.Getenv("MAPS_SKEW_PEER")
@@ -185,8 +187,24 @@ func serveSearchSkew(t *testing.T, ctx context.Context, graphContext releasegrap
 	if json.Unmarshal(review, &oracle) != nil || oracle.S1 != index.Files["source.osm"] || oracle.S2 != remote.Index.Files["source.osm"] {
 		t.Fatal("actual source skew lineage")
 	}
-	r := &compositionRegistry{all: map[string]releases.Snapshot{}, denied: map[string]bool{}}
-	manager, e := releasepool.New(r, 10*time.Minute, 20*time.Second)
+	execSQL := func(query string, args ...any) {
+		t.Helper()
+		if _, err := admin.Exec(ctx, query, args...); err != nil {
+			t.Fatal("owned source admission fixture", err)
+		}
+	}
+	execSQL(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved)
+		VALUES('urn:startup-fixture','author','editor',true),('urn:startup-fixture','publisher','publisher',true)`)
+	mapSource, e := os.ReadFile("/skew-map-source.osm")
+	if e != nil || compositionDigest(mapSource) != oracle.S2 {
+		t.Fatal("basemap source bytes do not match the archived lineage", e)
+	}
+	localSource, e := searchRoot.ReadFile("source.osm")
+	if e != nil || compositionDigest(localSource) != oracle.S1 {
+		t.Fatal("first search source bytes do not match the index", e)
+	}
+	registry := releases.Store{DB: db, Engineering: true}
+	manager, e := releasepool.New(registry, 10*time.Minute, 20*time.Second)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -197,7 +215,11 @@ func serveSearchSkew(t *testing.T, ctx context.Context, graphContext releasegrap
 		if number == 1 {
 			idx, b = remote.Index, remote.Binding
 		}
-		manifest, descriptors, _ := compositionManifest(t, graphContext, idx, b, postalBinding)
+		manifest, descriptors, payloads := compositionManifest(t, graphContext, idx, b, postalBinding)
+		payloads["map_source"], payloads["search_source"] = mapSource, localSource
+		if number == 1 {
+			payloads["search_source"] = mapSource
+		}
 		manifest.Name = []string{"search_s1_tiles_t2", "search_s2_tiles_t2"}[number]
 		manifest.MaxSourceSkewSeconds = 86400
 		manifest.SkewEvidenceSHA256 = compositionDigest(review)
@@ -257,8 +279,20 @@ func serveSearchSkew(t *testing.T, ctx context.Context, graphContext releasegrap
 		if e != nil {
 			t.Fatal(e)
 		}
-		raw, _ := json.Marshal(manifest)
-		hash := compositionDigest(raw)
+		for kind, raw := range descriptors {
+			execSQL(`INSERT INTO platform.release_artifacts(sha256,document,payload,payload_sha256,eligible,synthetic,evidence_sha256)
+				VALUES($1,$2,$3,$4,true,true,$5) ON CONFLICT(sha256) DO NOTHING`, manifest.Components[kind].SHA256, raw, payloads[kind], verified[kind].PayloadSHA256, manifest.SkewEvidenceSHA256)
+		}
+		suffix := strconv.Itoa(number)
+		prepared, err := registry.Prepare(ctx, startupPrincipal("author"), "skew-prepare-000"+suffix, manifest)
+		if err != nil {
+			t.Fatal("prepare actual source pair", err)
+		}
+		admitted, err := registry.Review(ctx, startupPrincipal("publisher"), "skew-admit-00000"+suffix, prepared.SHA256, prepared.CandidateRevision, true, manifest.SkewEvidenceSHA256)
+		if err != nil {
+			t.Fatal("admit actual source pair", err)
+		}
+		hash := admitted.SHA256
 		var search releasepool.Backend
 		if number == 0 {
 			a, e := releasesearch.New(ctx, releasesearch.Config{Manifest: manifest, Descriptors: narrow("search", "poi"), Store: store, Native: discovery.Native{Root: searchRoot, Expected: index.Release}})
@@ -291,7 +325,6 @@ func serveSearchSkew(t *testing.T, ctx context.Context, graphContext releasegrap
 				return nil
 			}}
 		}
-		r.all[hash] = releases.Snapshot{Revision: 1, SHA256: hash, Manifest: &manifest, Synthetic: true}
 		tileBackend := tiles.Backend()
 		tileBackend.SourceTime, search.SourceTime = verified["map_source"].SourceTime, verified["search_source"].SourceTime
 		if e := manager.Warm(ctx, hash, map[string]releasepool.Backend{"graph": graph.Backend(), "tiles": tileBackend, "search": search, "postal": postalAdapter.Backend()}); e != nil {
@@ -300,14 +333,17 @@ func serveSearchSkew(t *testing.T, ctx context.Context, graphContext releasegrap
 		hashes = append(hashes, hash)
 		manifests = append(manifests, manifest)
 	}
-	publish := func(hash string) {
-		r.mu.Lock()
-		defer r.mu.Unlock()
-		revision := r.current.Revision + 1
-		r.current = r.all[hash]
-		r.current.Revision = revision
+	publish := func(call context.Context, hash string) (releases.Receipt, error) {
+		current, err := registry.Current(call)
+		if err != nil {
+			return releases.Receipt{}, err
+		}
+		return registry.Switch(call, startupPrincipal("publisher"), "search-skew-publish-"+strconv.FormatInt(current.Revision, 10), hash, current.Revision, false)
 	}
-	publish(hashes[0])
+	if _, err := publish(ctx, hashes[1]); err != nil {
+		t.Fatal("establish initial matched-source release", err)
+	}
+
 	handler, e := manager.Handler(os.Getenv("MAPS_POOL_BASE"))
 	if e != nil {
 		t.Fatal(e)
@@ -317,12 +353,51 @@ func serveSearchSkew(t *testing.T, ctx context.Context, graphContext releasegrap
 	}
 	wrapped := http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 		if req.URL.Path == "/_fixture/skew" && req.Method == "POST" {
-			n := 0
-			if req.URL.Query().Get("set") == "s2" {
-				n = 1
+			switch req.URL.Query().Get("set") {
+			case "s1", "s2":
+				n := 0
+				if req.URL.Query().Get("set") == "s2" {
+					n = 1
+				}
+				receipt, err := publish(req.Context(), hashes[n])
+				if err != nil {
+					t.Error("publish actual source pair", err)
+					w.WriteHeader(503)
+					return
+				}
+				_ = json.NewEncoder(w).Encode(map[string]any{"release": receipt.SHA256, "revision": receipt.ActiveRevision, "event": receipt.EventID})
+			case "over-limit":
+				call := req.Context()
+				before, err := registry.Current(call)
+				if err != nil || before.SHA256 != hashes[0] {
+					t.Error("missing active allowed skew set", err)
+					w.WriteHeader(503)
+					return
+				}
+				count := func() int {
+					var rows int
+					if err := db.QueryRow(call, `SELECT count(*) FROM platform.release_events`).Scan(&rows); err != nil {
+						t.Error("publication inventory", err)
+						return -1
+					}
+					return rows
+				}
+				events := count()
+				over := manifests[0]
+				over.Name = "search_s1_tiles_t2_over_limit"
+				over.MaxSourceSkewSeconds--
+				_, rejected := registry.Prepare(call, startupPrincipal("author"), "skew-over-limit-0001", over)
+				after, err := registry.Current(call)
+				if !errors.Is(rejected, releases.ErrCompatibility) || err != nil || before.SHA256 != after.SHA256 || before.Revision != after.Revision || events < 0 || count() != events {
+					t.Error("over-limit candidate changed durable serving state", rejected, err)
+					w.WriteHeader(503)
+					return
+				}
+				w.WriteHeader(409)
+				_ = json.NewEncoder(w).Encode(map[string]any{"reason": "source_skew_limit", "observed_seconds": manifests[0].MaxSourceSkewSeconds, "limit_seconds": over.MaxSourceSkewSeconds, "active": after.SHA256, "revision": after.Revision, "events": events})
+			default:
+				w.WriteHeader(400)
 			}
-			publish(hashes[n])
-			_ = json.NewEncoder(w).Encode(map[string]any{"release": hashes[n], "source_index": []string{index.Release, remote.Index.Release}[n]})
 			return
 		}
 		if req.URL.Path == "/_fixture/skew-review" {
@@ -331,7 +406,7 @@ func serveSearchSkew(t *testing.T, ctx context.Context, graphContext releasegrap
 		}
 		handler.ServeHTTP(w, req)
 	})
-	serveCompositionWorkspace(t, wrapped, r, hashes[0], os.Getenv("MAPS_POOL_BASE"), nil)
+	serveCompositionWorkspace(t, wrapped, nil, hashes[0], os.Getenv("MAPS_POOL_BASE"), nil)
 }
 func mustSkewJSON(v any) []byte {
 	raw, e := json.MarshalIndent(v, "", "  ")

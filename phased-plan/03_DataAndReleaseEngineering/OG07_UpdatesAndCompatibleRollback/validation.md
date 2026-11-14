@@ -525,7 +525,7 @@ browser/product/source and all original procedures below remain open.
 <a id="p13-t015"></a>
 ### P13-T015 — Search POI and map allowed skew is explicit
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P13. **Work:** P13-W01, P13-W03. **Coverage:** R28, R32, R35, U06, U48.
+**Status:** passed in the owned synthetic release registry and Chromium desktop. [Reviewed evidence](../../../evidence/P13/P13-T015/manifest.json). **Category:** data_quality. **Stable milestone:** P13. **Work:** P13-W01, P13-W03. **Coverage:** R28, R32, R35, U06, U48.
 
 **Preconditions**
 

@@ -15,8 +15,11 @@ export function ResourceExport({id,revision}:{id:string;revision:number}){
  }
  function parse(raw:string):Job{const value=JSON.parse(raw);if(typeof value?.id!=='string'||!uuid.test(value.id)||!['queued','complete'].includes(value.state))throw Error('Invalid export response');return {id:value.id,state:value.state};}
  const controller=usePrivateScope({clear,validate:async signal=>{
-  const selected=latest.current.job;if(!selected)return;
-  const value=parse(await request('resource-jobs/'+selected.id,signal));if(value.id!==selected.id)throw Error('Export identity changed');
+  const selected=latest.current.job,token=epoch.current;if(!selected)return;
+  const value=parse(await request('resource-jobs/'+selected.id,signal));
+  if(token!==epoch.current||latest.current.job!==selected||signal.aborted)return;
+  if(value.id!==selected.id)throw Error('Export identity changed');
+  if(selected.state==='complete'&&value.state!=='complete'){clear();return;}
   if(latest.current.text)await request('resource-jobs/'+selected.id+'/download',signal);
  }},'saved_area');
  useEffect(()=>{clear();return()=>{epoch.current++;pending.current?.abort();if(blob.current)URL.revokeObjectURL(blob.current);};},[id,revision]);

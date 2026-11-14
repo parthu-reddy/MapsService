@@ -134,13 +134,19 @@ func (h *Handler) job(w http.ResponseWriter, r *http.Request, p access.Identity)
 		if h.CurrentPersonJobs && !time.Now().Before(deadline) {
 			return access.ErrNotFound
 		}
+		currentResult := j.state == "complete" && epoch != nil && *epoch == res.Epoch
 		if len(parts) == 2 {
-			if j.state != "complete" || epoch == nil || *epoch != res.Epoch {
+			if !currentResult {
 				return access.ErrNotFound
 			}
 			out = Payload{j.resultType, j.result}
 		} else {
-			raw, _ := json.Marshal(map[string]string{"id": j.id, "state": j.state})
+			state := j.state
+			if h.CurrentPersonJobs && state == "complete" && !currentResult {
+				// The requester can execute again under the current resource epoch.
+				state = "queued"
+			}
+			raw, _ := json.Marshal(map[string]string{"id": j.id, "state": state})
 			out = Payload{"application/json", raw}
 		}
 		return nil

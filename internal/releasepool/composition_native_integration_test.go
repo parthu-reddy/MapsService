@@ -381,7 +381,7 @@ func TestNativeReleaseComposition(t *testing.T) {
 		t.Fatal(err)
 	}
 	if os.Getenv("MAPS_SEARCH_SKEW") == "owned-disposable" {
-		serveSearchSkew(t, ctx, graphContext, pool, candidateHandler, store, binding, postalStore, postalBinding, index, searchRoot)
+		serveSearchSkew(t, ctx, admin, db, graphContext, pool, candidateHandler, store, binding, postalStore, postalBinding, index, searchRoot)
 		return
 	}
 	manifest, descriptors, payloads := compositionManifest(t, graphContext, index, binding, postalBinding)

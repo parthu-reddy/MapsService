@@ -18,9 +18,11 @@ import (
 // /v1 operations use the actual warmed adapters built by the native inventory.
 func serveCompositionWorkspace(t *testing.T, public http.Handler, registry *compositionRegistry, release, base string, admission func(bool)) {
 	t.Helper()
-	registry.mu.Lock()
-	registry.denied[release] = false
-	registry.mu.Unlock()
+	if registry != nil {
+		registry.mu.Lock()
+		registry.denied[release] = false
+		registry.mu.Unlock()
+	}
 	assets := os.Getenv("MAPS_RELEASE_WORKSPACE_ASSETS")
 	uiBase := base
 	if os.Getenv("MAPS_RELEASE_STARTUP") == "owned-disposable" {
@@ -41,15 +43,17 @@ func serveCompositionWorkspace(t *testing.T, public http.Handler, registry *comp
 			_ = json.NewEncoder(w).Encode(compositionRecoveryState())
 		})
 	}
-	mux.HandleFunc("POST /_fixture/admission", func(w http.ResponseWriter, r *http.Request) {
-		registry.mu.Lock()
-		registry.denied[release] = r.URL.Query().Get("deny") == "1"
-		registry.mu.Unlock()
-		if admission != nil {
-			admission(r.URL.Query().Get("deny") == "1")
-		}
-		w.WriteHeader(http.StatusNoContent)
-	})
+	if registry != nil {
+		mux.HandleFunc("POST /_fixture/admission", func(w http.ResponseWriter, r *http.Request) {
+			registry.mu.Lock()
+			registry.denied[release] = r.URL.Query().Get("deny") == "1"
+			registry.mu.Unlock()
+			if admission != nil {
+				admission(r.URL.Query().Get("deny") == "1")
+			}
+			w.WriteHeader(http.StatusNoContent)
+		})
+	}
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if admission != nil {
 			if r.URL.Path == uiBase {

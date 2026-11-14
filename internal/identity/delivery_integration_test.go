@@ -421,12 +421,27 @@ func TestNativeRepresentationPermissions(t *testing.T) {
 		}
 		grant(t, key, "viewer", "export")
 		j = post(route(key, "/export-jobs"), "", 202)
+		status := func(want string) {
+			t.Helper()
+			raw := request(t, "viewer", "GET", paths(j), "", 200)
+			var result map[string]string
+			if json.Unmarshal(raw, &result) != nil || result["id"] != j || result["state"] != want {
+				t.Fatalf("job status = %s, want %s", raw, want)
+			}
+		}
+		status("queued")
 		post(paths(j)+"/execute", "", 200)
+		status("complete")
 		request(t, "viewer", "GET", paths(j)+"/download", "", 200)
 		revoke(t, key, "viewer")
+		request(t, "viewer", "GET", paths(j), "", 404)
 		request(t, "viewer", "GET", paths(j)+"/download", "", 404)
 		grant(t, key, "viewer", "export")
+		status("queued")
 		request(t, "viewer", "GET", paths(j)+"/download", "", 404)
+		post(paths(j)+"/execute", "", 200)
+		status("complete")
+		request(t, "viewer", "GET", paths(j)+"/download", "", 200)
 		revoke(t, key, "viewer")
 	})
 	t.Run("MachineScopeCannotReadUserDataOrMixCookies", func(t *testing.T) {
