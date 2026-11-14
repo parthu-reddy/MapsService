@@ -87,6 +87,7 @@
     "evidence/P13/P13-T015/tested-source/internal/delivery/jobs.go.snapshot": "657a87c87e6e81a6984abf49a6b84f5f31846de7b219e7dde9476192accd58b3",
     "evidence/P13/P13-T015/tested-source/internal/delivery/person_jobs.go.snapshot": "8b9a9af99e82fbc54c672e154a35465d48bacdd2712c5c92923b881e857446ab",
     "evidence/P13/P13-T015/tested-source/internal/platform/httpapi/diagnostic.go.snapshot": "b3313924ee2ed08d53ad0b0a4ac8420bcc9c8de4bb010963b8d1278de4a1228e",
+    "evidence/P13/P13-T015/tested-source/internal/terrain/http_test.go.snapshot": "65d6045320c04e208f35c041afca8af123c3db7414cfb7e26e304963a635a8e6",
     "go.mod": "52210dd66c6b0852c9df8bde935a7a3f5ce924029f4386bf1819b335adc89af5",
     "go.sum": "45d87bef57b37b8f654e33797cb7f14ebb7138d97e8d13d1a3d61e3c0689f1e7",
     "internal/access/access.go": "f0b9421a11a322d11909ca16dc16a3837dac44d62309afcd9a1df370fe523b22",
@@ -502,7 +503,6 @@
     "internal/searchindex/native.go": "a8831fb6e6ad1149f2013ac852e8a55c83b78d95b64d800c823aecaeba4e484d",
     "internal/terrain/http.go": "1bdd15352578d090ea390d1b14c85b50cc7315f6fad265478765a236e9694370",
     "internal/terrain/http_fixture_test.go": "68fc2633d5c6b9901814881abf6cf5cd854fd024d7915ba87dfd35a3fab4652b",
-    "internal/terrain/http_test.go": "65d6045320c04e208f35c041afca8af123c3db7414cfb7e26e304963a635a8e6",
     "internal/terrain/raster.go": "59f1456ee59eb0076533383bcefe8aa6a2ba1451d9c9601bd45620af9b6fccbb",
     "internal/terrain/raster_test.go": "0011e1b150e63367b628146332fab2505345c89134652e93ccc7bf36ba208e07",
     "internal/terrain/runtime.go": "8bfbb828de8c6322ffba3d598823a4f74453cd150f2f84c074b62ac7dd4b5f6c",
@@ -572,6 +572,6 @@
     "No production data rights, publisher identity, deployed, nationwide, device, or whole-unit claim.",
     "Sealed input bytes and exact prerequisites are listed in the retained run record. Native services, database reads and Chromium ran fresh.",
     "The tested AGENTS.md is preserved byte-for-byte from the PR #14 merge as tested-AGENTS.md.snapshot. The later branch-workflow change updates instructions only.",
-    "Preserved the PR #14 tested source versions changed by the later person-export list review. The original release-skew runtime result is unchanged."
+    "Preserved the PR #14 tested source versions changed by the later export list and terrain test review. The original release-skew runtime result is unchanged."
   ]
 }
