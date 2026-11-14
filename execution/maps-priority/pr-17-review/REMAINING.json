@@ -1,0 +1,138 @@
+{
+  "counts": {
+    "current_passed": 420,
+    "new_passed": 81,
+    "remaining": 87
+  },
+  "source_projection": "execution/maps-priority/pr-16-review/REMAINING.json",
+  "source_projection_sha256": "6b9513cfc68f40e77abd6dc3b9d5face4b45aa67ec79c61d114ca42751a11ded",
+  "reviewed_procedures": [
+    {
+      "scenario_id": "P05-T016",
+      "owner": "OG05",
+      "status": "waiting_for_maps_stage",
+      "next_action": "Exercise exact ordered search and list through terminal cursors in the composed original actor/client fixture, with valid published and granted areas, hidden interleaving and independent no-disclosure assertions. Review: execution/maps-priority/pr-17-review/DECISIONS.md.",
+      "dependencies": {
+        "P05-W03": [
+          "P05-W02"
+        ]
+      }
+    },
+    {
+      "scenario_id": "P11-T011",
+      "owner": "OG15",
+      "status": "waiting_for_maps_stage",
+      "next_action": "Create a saved route using the supported native save flow. Exercise exact names, custom fields, direct IDs, grant/revoke, continuations and cache isolation across areas, saved routes and road notes for all actors. Review: execution/maps-priority/pr-17-review/DECISIONS.md.",
+      "dependencies": {
+        "P11-W02": [
+          "P11-W01",
+          "P07-W01",
+          "P05-W05"
+        ]
+      }
+    },
+    {
+      "scenario_id": "P13-T012",
+      "owner": "OG07",
+      "status": "waiting_for_maps_stage",
+      "next_action": "Run route and match requests already in flight at cutover on owned real workers. Observe the recorded deadline, retirement guard and actual protected metadata before and after revocation. Review: execution/maps-priority/pr-17-review/DECISIONS.md.",
+      "dependencies": {
+        "P13-W03": [
+          "P13-W01",
+          "P09-W01",
+          "P06-W06"
+        ]
+      }
+    },
+    {
+      "scenario_id": "P15-T004",
+      "owner": "OG29",
+      "status": "passed",
+      "next_action": "Actual Chromium, current Java Identity and Gateway, and Go Maps edge in a disposable HTTPS stack. Verified host cookie, browser CORS and CSRF, fixed-session refusal, real logout replay and exact persisted effects.",
+      "dependencies": {
+        "P15-W01": [
+          "P12-W06"
+        ]
+      }
+    },
+    {
+      "scenario_id": "P15-T016",
+      "owner": "OG30",
+      "status": "waiting_for_maps_stage",
+      "next_action": "Verify repeated fresh Java validation and normal new-login, protected write and stale credential refusal after recovery. The owned outage safety and rendered public checks are separately observed. Review: execution/maps-priority/pr-17-review/DECISIONS.md.",
+      "dependencies": {
+        "P15-W03": [
+          "P15-W02",
+          "P14-W06"
+        ]
+      }
+    },
+    {
+      "scenario_id": "XC-T001",
+      "owner": "OG29",
+      "status": "waiting_for_maps_stage",
+      "next_action": "Verify two owned serving replicas, supported grant revocation and cached/conditional replays, with the original browser proving bounded private renderer clearing and continued public rendering. Review: execution/maps-priority/pr-17-review/DECISIONS.md.",
+      "dependencies": {
+        "P05-W05": [
+          "P05-W03",
+          "P05-W04"
+        ],
+        "P06-W05": [
+          "P06-W04",
+          "P05-W05"
+        ],
+        "P15-W01": [
+          "P12-W06"
+        ]
+      }
+    },
+    {
+      "scenario_id": "XC-T021",
+      "owner": "OG29",
+      "status": "waiting_for_maps_stage",
+      "next_action": "Mount an adopted background worker with scoped service identity and fresh originating-user Java authority. Observe both grant-loss timings with real status/list/download and committed actor/job/revision audit. Review: execution/maps-priority/pr-17-review/DECISIONS.md.",
+      "dependencies": {
+        "P05-W05": [
+          "P05-W03",
+          "P05-W04"
+        ],
+        "P10-W06": [
+          "P10-W05"
+        ],
+        "P12-W04": [
+          "P10-W06",
+          "P05-W05"
+        ],
+        "P15-W01": [
+          "P12-W06"
+        ]
+      }
+    },
+    {
+      "scenario_id": "XC-T022",
+      "owner": "OG29",
+      "status": "unfinished",
+      "next_action": "Open the real map popup, route panel, search, export and independent client after supported writes. Verify typed unsafe URL rejection and actual engine input, with execution/fetch/prototype canaries. Review: execution/maps-priority/pr-17-review/DECISIONS.md.",
+      "dependencies": {
+        "P10-W03": [
+          "P10-W01",
+          "P06-W04"
+        ],
+        "P10-W05": [
+          "P10-W02",
+          "P10-W03",
+          "P10-W04"
+        ],
+        "P11-W02": [
+          "P11-W01",
+          "P07-W01",
+          "P05-W05"
+        ],
+        "P15-W01": [
+          "P12-W06"
+        ]
+      }
+    }
+  ],
+  "production_ready": false
+}

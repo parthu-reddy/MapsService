@@ -44171,6 +44171,12 @@
       "scope": "original_acceptance_procedure",
       "evidence_path": "evidence/P06/scenarios/P06-T013/manifest.json",
       "completed_at_utc": "2026-11-13T04:48:43.635769+00:00"
+    },
+    "P15-T004": {
+      "status": "passed",
+      "scope": "Actual Chromium, current Java Identity and Gateway, and Go Maps edge in a disposable HTTPS stack. Verified host cookie, browser CORS and CSRF, fixed-session refusal, real logout replay and exact persisted effects.",
+      "evidence_path": "evidence/P15/P15-T004/manifest.json",
+      "run_id": "20261114T123350.250205Z"
     }
   },
   "external_gates": {

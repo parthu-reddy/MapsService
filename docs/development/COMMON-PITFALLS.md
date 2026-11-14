@@ -3242,6 +3242,16 @@ common-pitfalls rule, not an automated validator or a new source-admission gate.
 
 **Batch-boundary correction,29October2026:** several prerequisite-native checkpoints left the same original P13-T026 procedure open. User required fixing execution batching. Name complete original procedures and all remaining assertions before coding, continue ready work through their closure, share expensive gates after related changes, and treat component success as an internal checkpoint. The new read-only acceptance guard refuses a finish claim for partial rows, missing/hash-invalid receipts or inconsistent counts; the campaign requires explicit affected suites/full-run reason. Nine foundation contracts verify the boundary. Evidence: `evidence/planning/acceptance-batching/20261029T173816.474225Z/preflight.json`; current delivery contract: `execution/CURRENT-BATCH.json`.
 
+**Acceptance evidence recurrence, 14 November 2026:** Run the batch finish
+guard after examining how each scenario result is derived. It audits ledger
+rows and receipt digests. Review needs to trace each claimed result to the
+actual state change or observation. A tile HTTP refusal times server
+authorization. Private overlay clearing requires an observation of the
+previously warmed renderer. A job table snapshot shows stored state. Durable
+audit needs a separately persisted event correlated to actor, job and revision.
+Keep the submitted reports as historical evidence and use distinct receipts for
+the corrected observations. See [PR #17 review](../../execution/maps-priority/pr-17-review/DECISIONS.md).
+
 **Delivery-row recurrence,29October2026:** updating a latest engineering checkpoint left the current P13-T026 row and older checklist text claiming that verified composed/retained startup was unfinished. Reconcile the scenario row, checklist and current remaining projection together; preserve historical queues and counts until the complete original procedure passes. Evidence: `evidence/acceptance/maps93/acceptance-status-review/20261029T173037.030381Z/report.json`.
 
 **Observed, OG04, 26 October 2026:** after the independent engineering review,

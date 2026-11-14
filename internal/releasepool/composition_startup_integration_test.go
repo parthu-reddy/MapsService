@@ -256,6 +256,11 @@ func compositionProduct(t *testing.T, admin *pgx.Conn, db *pgxpool.Pool, m relea
 			return hex.EncodeToString(sum[:])
 		}
 		before := state("revision")
+		var baselineVersion int
+		if err := admin.QueryRow(ctx, `SELECT max(version) FROM maps_migrations.versions`).Scan(&baselineVersion); err != nil {
+			t.Fatal("baseline migration identity unavailable", err)
+		}
+		candidateVersion := baselineVersion + 1
 		operator := filepath.Join(dir, "schema-operator")
 		write(operator, []byte("postgres://nominatim@localhost/maps?host=/var/run/postgresql&sslmode=disable"))
 		migration := exec.CommandContext(ctx, "/maps-db-candidate", "--dsn-file", operator, "--local-insecure", "migrate")
@@ -267,7 +272,7 @@ func compositionProduct(t *testing.T, admin *pgx.Conn, db *pgxpool.Pool, m relea
 			Applied  []int `json:"applied"`
 			Versions int   `json:"versions"`
 		}
-		if json.Unmarshal(output, &applied) != nil || applied.Versions != 32 || len(applied.Applied) != 1 || applied.Applied[0] != 32 {
+		if json.Unmarshal(output, &applied) != nil || applied.Versions != candidateVersion || len(applied.Applied) != 1 || applied.Applied[0] != candidateVersion {
 			t.Fatal("wrong candidate migration")
 		}
 		refused("incompatible candidate schema")
@@ -294,7 +299,7 @@ func compositionProduct(t *testing.T, admin *pgx.Conn, db *pgxpool.Pool, m relea
 		if after := state("generation_v2"); before != after {
 			t.Fatal("compatible recovery changed user/authority/history/publication state")
 		}
-		proof := map[string]any{"status": "passed", "schema_version": 32, "state_sha256": before, "baseline_refused": true, "compatible_native_serving": true, "compatible_process_restart": true, "services": []string{"graph", "tiles", "search", "postal"}, "down_migration": false}
+		proof := map[string]any{"status": "passed", "schema_version": candidateVersion, "state_sha256": before, "baseline_refused": true, "compatible_native_serving": true, "compatible_process_restart": true, "services": []string{"graph", "tiles", "search", "postal"}, "down_migration": false}
 		raw, _ := json.MarshalIndent(proof, "", "  ")
 		if err := os.WriteFile("/schema-proof/native-restoration.json", raw, 0600); err != nil {
 			t.Fatal(err)

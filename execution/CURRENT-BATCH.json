@@ -17,7 +17,7 @@
     "heavy_concurrency": 1,
     "shared_gates": "once_after_related_changes"
   },
-  "review": "execution/maps-priority/pr-16-review/DECISIONS.md",
+  "review": "execution/maps-priority/pr-17-review/DECISIONS.md",
   "targets": [
     {
       "scenario_id": "P13-T012",
@@ -97,7 +97,7 @@
         }
       },
       "remaining_work": [
-        "Record two real graph workers, long route/match across switch, in-flight deadline and retention, and fresh authorization of protected metadata."
+        "Run route and match requests already in flight at cutover on owned real workers. Observe the recorded deadline, retirement guard and actual protected metadata before and after revocation."
       ],
       "supporting_reports": []
     },
@@ -149,30 +149,35 @@
       ],
       "acceptance_mapping": {
         "preconditions:0": {
-          "remaining_checks": [
-            "Trusted/untrusted origins and cookie/session lifecycle policy exist."
+          "existing_coverage": [
+            "Current private same-origin Gateway policy and issued host-bound Secure/HttpOnly/SameSite=Strict cookie attributes."
           ]
         },
         "steps:0": {
-          "remaining_checks": [
-            "Attempt cross-origin mutation, credentialed preflight abuse, fixed session reuse and post-logout replay."
+          "existing_coverage": [
+            "Rendered synthetic login, live authenticated hostile fetch and ingress preflight, captured pre-login attacker cookie and saved pre-logout cookie replay."
           ]
         },
         "expected:0": {
-          "remaining_checks": [
-            "Unauthorised origins/CSRF cannot mutate content; correct CORS credentials policy is applied."
+          "existing_coverage": [
+            "Browser blocks the authenticated hostile fetch, ingress gives no credentialed CORS grant, missing/forged/old CSRF and explicit hostile Origin are refused. Only the legitimate write persisted."
           ]
         },
         "expected:1": {
-          "remaining_checks": [
-            "Logout/revocation invalidates applicable new access and session fixation attempt cannot acquire editor permissions."
+          "existing_coverage": [
+            "Fixed pre-login context never obtains editor authority. The same credential that read the saved area before logout is refused for read and write after logout."
           ]
         }
       },
       "remaining_work": [
-        "Verify cookie attributes and credentialed CORS in a browser on owned Java ingress, including fixation and logout replay mutations with independent no-effects evidence."
+        "Actual Chromium, current Java Identity and Gateway, and Go Maps edge in a disposable HTTPS stack. Verified host cookie, browser CORS and CSRF, fixed-session refusal, real logout replay and exact persisted effects."
       ],
-      "supporting_reports": []
+      "supporting_reports": [
+        {
+          "path": "evidence/P15/P15-T004/browser-session-security.json",
+          "sha256": "a8a2c853d6f8f4d2fa21ca963bb374f7643546a724057df32ab9f3fda79648eb"
+        }
+      ]
     },
     {
       "scenario_id": "P15-T016",
@@ -245,7 +250,7 @@
         }
       },
       "remaining_work": [
-        "Run an owned identity outage with real expired/revoked replays, existing/new session checks, map bytes, correlated writes and recovery."
+        "Verify repeated fresh Java validation and normal new-login, protected write and stale credential refusal after recovery. The owned outage safety and rendered public checks are separately observed."
       ],
       "supporting_reports": []
     },
@@ -323,7 +328,7 @@
         }
       },
       "remaining_work": [
-        "Run the exact multi-actor composed search, domain detail and cursor/caching matrix under current Java and domain roles."
+        "Create a saved route using the supported native save flow. Exercise exact names, custom fields, direct IDs, grant/revoke, continuations and cache isolation across areas, saved routes and road notes for all actors."
       ],
       "supporting_reports": []
     },
@@ -400,7 +405,7 @@
         }
       },
       "remaining_work": [
-        "Run both actual private search and list with public, granted and hidden fixtures under the original isolated actor/client precondition. Assert exact returned order, terminal cursors and no record/count/snippet/cursor disclosure."
+        "Exercise exact ordered search and list through terminal cursors in the composed original actor/client fixture, with valid published and granted areas, hidden interleaving and independent no-disclosure assertions."
       ],
       "supporting_reports": []
     },
@@ -504,7 +509,7 @@
         }
       },
       "remaining_work": [
-        "Verify supported writes, five rendered/transport projections, unsafe URL and engine-option refusal, and script/fetch/prototype canaries."
+        "Open the real map popup, route panel, search, export and independent client after supported writes. Verify typed unsafe URL rejection and actual engine input, with execution/fetch/prototype canaries."
       ],
       "supporting_reports": []
     },
@@ -604,7 +609,7 @@
         }
       },
       "remaining_work": [
-        "Verify adopted worker execution, ID/list/download and actor/job/revision audit under current product authority and both grant-loss timings."
+        "Mount an adopted background worker with scoped service identity and fresh originating-user Java authority. Observe both grant-loss timings with real status/list/download and committed actor/job/revision audit."
       ],
       "supporting_reports": []
     },
@@ -700,7 +705,7 @@
         }
       },
       "remaining_work": [
-        "Use two independently running replicas and stale browser context, exact revocation/conditional/epoch checks, public map rendering and bounded private-source clearing."
+        "Verify two owned serving replicas, supported grant revocation and cached/conditional replays, with the original browser proving bounded private renderer clearing and continued public rendering."
       ],
       "supporting_reports": []
     }

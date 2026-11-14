@@ -10,6 +10,20 @@ owning procedure checkpoint. Work on branch implementations and tests can
 proceed while the Java agent reviews earlier changes. Default-branch merge
 and production activation remain separate decisions.
 
+## PR #17 worker and publication review — 14 November 2026
+
+`XC-T021` has a transactional job audit and a native worker regression in
+Maps. The current Java-backed Maps route continues to require a fresh
+person decision. ApiGateway `6715c0256c31fb6462c9d9dd43c36b96f4a14509`
+and IdentityService `0a22ab27a711cd6df4b1fa7e1709ec7e67603829` supply
+that existing local fixture contract. Adopt a scoped worker identity and a
+fresh decision about the originating person's current authority before
+mounting a delegated worker route. Retest both revocation timings and
+result paths on the exact adopted branch builds. `P05-T016` also still
+needs applicable publication authority in the original fixture scope.
+Use the existing IdentityService and ApiGateway review PRs if code changes
+are needed. [Procedure review](../../execution/maps-priority/pr-17-review/DECISIONS.md)
+
 ## Historical dependency clone move — 10 November 2026
 
 At that checkpoint dependency repository clones moved to

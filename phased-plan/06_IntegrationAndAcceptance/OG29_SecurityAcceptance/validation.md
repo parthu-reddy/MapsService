@@ -89,7 +89,7 @@ No acceptance-count increase is claimed.
 <a id="p15-t004"></a>
 ### P15-T004 — Cookie CSRF CORS logout and session fixation
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P15. **Work:** P15-W01. **Coverage:** R14, R23, U29, U30, U49.
+**Status:** passed in the owned local Chromium/Java/Go fixture. [Original procedure evidence](../../../evidence/P15/P15-T004/manifest.json). **Category:** security. **Stable milestone:** P15. **Work:** P15-W01. **Coverage:** R14, R23, U29, U30, U49.
 
 **Preconditions**
 

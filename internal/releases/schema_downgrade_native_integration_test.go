@@ -40,6 +40,10 @@ func TestNativeSchemaDowngrade(t *testing.T) {
 	if _, err = database.CheckSchema(ctx, pool); err != database.ErrSchemaCompatibility {
 		t.Fatal("unsupported schema accepted", err)
 	}
+	var installedVersion int
+	if err = admin.QueryRow(ctx, `SELECT max(version) FROM maps_migrations.versions`).Scan(&installedVersion); err != nil {
+		t.Fatal("candidate migration identity unavailable", err)
+	}
 	// Independent negative control: bypassing the new gate cannot interpret the
 	// candidate's real durable publication schema with the baseline reader.
 	if _, err = (&Store{DB: pool, Engineering: true}).Current(ctx); err == nil {
@@ -106,7 +110,7 @@ func TestNativeSchemaDowngrade(t *testing.T) {
 		}
 		if prefix == "candidate" {
 			var result database.Result
-			if json.Unmarshal(output, &result) != nil || result.Versions != 32 || result.Action != "schema-check" {
+			if json.Unmarshal(output, &result) != nil || result.Versions != installedVersion || result.Action != "schema-check" {
 				t.Fatal("compatible operator identity")
 			}
 		} else {

@@ -1,0 +1,25 @@
+{
+  "status": "unfinished",
+  "batch_id": "20261114-maps-eight-procedures",
+  "counts": {
+    "current_passed": 420,
+    "new_passed": 81,
+    "remaining": 87
+  },
+  "original_passes_added": 1,
+  "closed_targets": [
+    "P15-T004"
+  ],
+  "remaining_targets": [
+    "P05-T016",
+    "P11-T011",
+    "P13-T012",
+    "P15-T016",
+    "XC-T001",
+    "XC-T021",
+    "XC-T022"
+  ],
+  "remaining_projection": "execution/maps-priority/pr-17-review/REMAINING.json",
+  "decision": "execution/maps-priority/pr-17-review/DECISIONS.md",
+  "production_ready": false
+}
