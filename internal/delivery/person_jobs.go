@@ -96,6 +96,9 @@ func (h *Handler) executePerson(ctx context.Context, id string, p access.Identit
 		if _, err := tx.Exec(ctx, `UPDATE spatial.delivery_jobs SET state='complete',result=$2,result_type=$3,result_epoch=$4 WHERE id=$1`, j.id, out.Data, out.Type, res.Epoch); err != nil {
 			return access.ErrUnavailable
 		}
+		if err := recordJobEvent(ctx, tx, id, issuer, subject, res, "completed"); err != nil {
+			return access.ErrUnavailable
+		}
 		return nil
 	})
 }

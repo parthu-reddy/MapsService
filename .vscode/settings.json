@@ -1,7 +1,0 @@
-{
-  "python.analysis.extraPaths": [
-    "./scripts/implementation",
-    "./scripts/dev",
-    "./scripts/testing"
-  ]
-}

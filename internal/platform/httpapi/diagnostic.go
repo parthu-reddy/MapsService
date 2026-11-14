@@ -71,6 +71,7 @@ const (
 	DeliveryJobList
 	DeliveryJobListQuery
 	DeliveryJobListRecheck
+	DeliveryJobEnqueue
 )
 
 var diagnosticStages = [...]string{"validation_configuration", "validation_context", "validation_begin", "validation_settings", "coverage_context", "coverage_inventory", "coverage_union", "geometry_topology", "geometry_measurement", "geometry_encoding", "geometry_round_trip", "geometry_repair", "authority_page_begin", "authority_page_subject", "authority_page_guard", "authority_page_query", "authority_page_scan", "authority_page_recheck", "authority_page_projection", "authority_page_commit", "routing_template_operation", "routing_template_authority", "routing_template_read", "routing_template_insert", "routing_template_head", "routing_template_integrity", "road_metadata_export", "road_metadata_import", "road_metadata_correction", "road_metadata_read", "road_metadata_review", "road_metadata_integrity", "routing_control_compile", "routing_analysis_match", "routing_analysis_isochrone"}
@@ -176,6 +177,8 @@ func DependencyFailure(ctx context.Context, stage DiagnosticStage, started time.
 		operation, name = "resource_job", "execute"
 	}
 	switch stage {
+	case DeliveryJobEnqueue:
+		operation, name = "resource_job", "enqueue"
 	case DeliveryJobList:
 		operation, name = "resource_job", "list"
 	case DeliveryJobListQuery:
@@ -204,7 +207,7 @@ func DependencyFailure(ctx context.Context, stage DiagnosticStage, started time.
 	if stage == AreaRepairConsentWrite {
 		operation, name = "area_mutation", "area_repair_consent_write"
 	}
-	if stage == DeliveryJobExecute || stage == AreaRepairConsentWrite || stage == AreaPublicationWrite || stage == AreaPublicationProjectionRead || stage == RoutingProfileGraph || stage == RoutingProfileCoverage || stage == HeavyOperationResolve {
+	if stage == DeliveryJobExecute || stage == DeliveryJobEnqueue || stage == AreaRepairConsentWrite || stage == AreaPublicationWrite || stage == AreaPublicationProjectionRead || stage == RoutingProfileGraph || stage == RoutingProfileCoverage || stage == HeavyOperationResolve {
 		if id == "" {
 			var entropy [16]byte
 			if _, err := rand.Read(entropy[:]); err == nil {
