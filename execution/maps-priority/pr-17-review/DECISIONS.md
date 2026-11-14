@@ -25,6 +25,10 @@ objects. The review removed shared-state runners from the active tree.
 - The additive schema migration has the project's exact application schema
   window. Upgrade the database and use binaries that support migration 0033
   together. A binary pinned to schema 0032 will refuse the new schema.
+- The native downgrade rehearsal exposed unstructured pool refusal logs and
+  a startup stage that hid the schema compatibility cause. Both boundaries
+  now report the schema refusal with safe structured correlation. The
+  compatible candidate reaches its next known startup boundary.
 
 ## Original acceptance review
 
