@@ -80,7 +80,7 @@ func (h *Handler) enqueue(w http.ResponseWriter, r *http.Request, p access.Ident
 		fail(w, r, access.ErrUnavailable)
 		return
 	}
-	err = h.Store.Apply(r.Context(), p, "export", id, 0, func(ctx context.Context, tx pgx.Tx, res access.Resource) error {
+	err = h.inspectJobResource(r.Context(), p, id, func(ctx context.Context, tx pgx.Tx, res access.Resource) error {
 		_, e := tx.Exec(ctx, `INSERT INTO spatial.delivery_jobs(id,resource_id,issuer,subject,mfa,expires_at) VALUES($1,$2,$3,$4,$5,$6)`, jid, id, issuer, subject, mfa, expires)
 		return e
 	})
@@ -90,6 +90,7 @@ func (h *Handler) enqueue(w http.ResponseWriter, r *http.Request, p access.Ident
 	}
 	httpapi.JSON(w, 202, map[string]string{"id": jid, "state": "queued"})
 }
+
 func (h *Handler) job(w http.ResponseWriter, r *http.Request, p access.Identity) {
 	if h.CurrentPersonJobs && strings.HasSuffix(r.URL.Path, "/execute") {
 		h.personExecute(w, r, p)
@@ -121,7 +122,7 @@ func (h *Handler) job(w http.ResponseWriter, r *http.Request, p access.Identity)
 		return
 	}
 	var out Payload
-	err = h.Store.Apply(r.Context(), p, "export", j.resource, 0, func(ctx context.Context, tx pgx.Tx, res access.Resource) error {
+	err = h.inspectJobResource(r.Context(), p, j.resource, func(ctx context.Context, tx pgx.Tx, res access.Resource) error {
 		var epoch *int64
 		var deadline time.Time
 		e := tx.QueryRow(ctx, `SELECT state,result,COALESCE(result_type,''),result_epoch,expires_at FROM spatial.delivery_jobs WHERE id=$1 AND issuer=$2 AND subject=$3 FOR SHARE`, j.id, issuer, subject).Scan(&j.state, &j.result, &j.resultType, &epoch, &deadline)
@@ -142,9 +143,8 @@ func (h *Handler) job(w http.ResponseWriter, r *http.Request, p access.Identity)
 			out = Payload{j.resultType, j.result}
 		} else {
 			state := j.state
-			if h.CurrentPersonJobs && state == "complete" && !currentResult {
-				// The requester can execute again under the current resource epoch.
-				state = "queued"
+			if h.CurrentPersonJobs {
+				state = currentJobState(state, epoch, res.Epoch)
 			}
 			raw, _ := json.Marshal(map[string]string{"id": j.id, "state": state})
 			out = Payload{"application/json", raw}
@@ -152,6 +152,13 @@ func (h *Handler) job(w http.ResponseWriter, r *http.Request, p access.Identity)
 		return nil
 	})
 	send(w, r, out, err)
+}
+
+func (h *Handler) inspectJobResource(ctx context.Context, p access.Identity, id string, effect access.Effect) error {
+	if h.CurrentPersonJobs {
+		return h.Store.InspectExport(ctx, p, id, effect)
+	}
+	return h.Store.Apply(ctx, p, "export", id, 0, effect)
 }
 
 // execute authenticates the original server-captured user again against current

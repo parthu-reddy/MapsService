@@ -458,7 +458,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p06-t020"></a>
 ### P06-T020 — Equivalent filter order produces equivalent cache identity
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P06. **Work:** P06-W02, P06-W04. **Coverage:** R06, R22, U08, U09, U44.
+**Status:** passed in the owned local Java/Go/Chromium fixture. [Reviewed evidence](../../../evidence/P06/scenarios/P06-T020/manifest.json). **Category:** concurrency. **Stable milestone:** P06. **Work:** P06-W02, P06-W04. **Coverage:** R06, R22, U08, U09, U44.
 
 **Preconditions**
 

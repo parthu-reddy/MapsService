@@ -131,6 +131,7 @@ func mountAreaResources(mux *http.ServeMux, auth *identity.JavaAdapter, store ac
 		"GET /api/v1/resources/{id}/export",
 		"GET /api/v1/resources/{id}/tiles/{z}/{x}/{y}",
 		"POST /api/v1/resources/{id}/export-jobs",
+		"GET /api/v1/resource-jobs",
 		"GET /api/v1/resource-jobs/{id}",
 		"GET /api/v1/resource-jobs/{id}/download",
 		"POST /api/v1/resource-jobs/{id}/execute",

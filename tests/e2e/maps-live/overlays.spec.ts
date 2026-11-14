@@ -64,6 +64,40 @@ async function archive(context:BrowserContext,id:string){
  const me=await session(context);const response=await context.request.post(origin+'/api/v1/areas/'+id+'/archive',{data:{},headers:{Origin:origin,'X-CSRF-Token':me.csrf,'If-Match':value.etag,'Idempotency-Key':crypto.randomUUID()}});if(response.status()!==200)throw Error('Owned area cleanup refused with status '+response.status());
 }
 
+async function observeFilteredTiles(owner:BrowserContext, outsider:BrowserContext, tileURL:string, xyz:string, oracle:Record<string,string[]>){
+ const path=new URL(tileURL).pathname.replace('/tiles/','/filtered/');
+ const cases=[
+  {actor:owner,query:'layers=roads,pois',layers:['pois','roads']},
+  {actor:outsider,query:'layers=pois&layers=roads',layers:['pois','roads']},
+  {actor:outsider,query:'layers=water',layers:['water']},
+ ];
+ const observations=await Promise.all(cases.map(async ({actor,query,layers})=>{
+  const response=await actor.request.get(origin+path+'?'+query,{headers:{'Accept-Encoding':'identity'}});
+  expect(response.status()).toBe(200);
+  const headers=response.headers(),body=await response.body(),tile=new VectorTile(new PbfReader(body));
+  const decoded=Object.fromEntries(Object.entries(tile.layers).map(([name,layer])=>[
+   name,[...new Set(Array.from({length:layer.length},(_,i)=>layer.feature(i).properties.feature_ref))].sort(),
+  ]));
+  expect(decoded).toEqual(Object.fromEntries(layers.map(layer=>[layer,oracle[layer]])));
+  const revision=path.split('/').at(2);
+  const key=headers['x-maps-cache-key'];
+  expect(key).toBe(revision+':'+xyz+':'+layers.join(','));
+  expect(headers.etag).toMatch(/^"[0-9a-f]{64}"$/);
+  expect(headers['access-control-allow-origin']).toBe('*');
+  expect(headers['access-control-allow-credentials']).toBeUndefined();
+  expect(headers.vary?.toLowerCase().split(/,\s*/)).toContain('accept-encoding');
+  return {query,key,etag:headers.etag,vary:headers.vary,sha256:sha(body),decoded};
+ }));
+ const [first,equivalent,different]=observations;
+ expect(equivalent).toMatchObject({key:first.key,etag:first.etag,sha256:first.sha256,decoded:first.decoded});
+ expect(different.key).not.toBe(first.key);
+ expect(different.etag).not.toBe(first.etag);
+ expect(different.sha256).not.toBe(first.sha256);
+ const conditional=await outsider.request.get(origin+path+'?'+equivalent.query,{headers:{'Accept-Encoding':'identity','If-None-Match':first.etag}});
+ expect(conditional.status()).toBe(304);
+ return {path,observations,conditional:conditional.status()};
+}
+
 test('original P06-T018 compares public filters and private access to the fixture oracle',async({page,context,browser},info)=>{
  test.setTimeout(180000);
  await fixtureOwner();
@@ -116,12 +150,9 @@ test('original P06-T018 compares public filters and private access to the fixtur
  }
  try{
   const xyz=basemap.point.tile.join('/');
-  const requested=page.waitForResponse(response=>response.status()===200&&new URL(response.url()).pathname.endsWith('/tiles/'+xyz+'.mvt'));
-  const requestedStyle=page.waitForResponse(response=>response.status()===200&&new URL(response.url()).pathname.endsWith('/styles/streets.json'));
-  await page.goto(origin+'/');
-  await mapReady(page);
-  const tileResponse=await requested;
-  const style=await requestedStyle;
+  const requested=page.waitForResponse(response=>response.status()===200&&new URL(response.url()).pathname.endsWith('/tiles/'+xyz+'.mvt'),{timeout:30000});
+  const requestedStyle=page.waitForResponse(response=>response.status()===200&&new URL(response.url()).pathname.endsWith('/styles/streets.json'),{timeout:30000});
+  const [tileResponse,style]=await Promise.all([requested,requestedStyle,page.goto(origin+'/'),mapReady(page)]);
   const raw=await tileResponse.body();
   const tile=new VectorTile(new PbfReader(raw));
   const decoded=Object.fromEntries(Object.entries(tile.layers).map(([name,layer])=>[
@@ -243,6 +274,29 @@ test('original P06-T018 compares public filters and private access to the fixtur
   stage='independent_client';
   const publicOracle={roads:[primary],pois:[cafe],boundaries:[state]};
   steps.push({stage,owner:await independent(context,[id],publicOracle),ungranted:await independent(other,[],publicOracle)});
+  if(process.env.MAPS_REVIEW_FILTER_IDENTITY==='1'){
+   stage='filtered_tile_identity';
+   const result=await observeFilteredTiles(context,other,tileResponse.url(),xyz,expected);
+   const rendered=steps.find(row=>typeof row==='object'&&row!==null&&'stage' in row&&row.stage==='independent_client');
+   await info.attach('p06-t020-filter-cache-report',{body:Buffer.from(JSON.stringify({archive:await archiveIdentity(),xyz,oracle:expected,rendered,...result},null,2)),contentType:'application/json'});
+   stage='export_job_ingress';
+   const jobsURL=origin+'/api/v1/resource-jobs';
+   expect((await page.request.get(jobsURL,{headers:{Origin:origin}})).status()).toBe(200);
+   const me=await session(context);
+   const queued=await context.request.post(origin+'/api/v1/resources/'+id+'/export-jobs',{headers:{Origin:origin,'X-CSRF-Token':me.csrf}});
+   expect(queued.status()).toBe(202);
+   const job=await queued.json();
+   expect(job.id).toMatch(uuid);
+   const ownerJobs=await context.request.get(jobsURL);
+   const outsiderJobs=await other.request.get(jobsURL);
+   for(const response of [ownerJobs,outsiderJobs]){
+    expect(response.status()).toBe(200);
+    expect(response.headers()['cache-control']).toBe('private, no-store');
+   }
+   expect(await ownerJobs.json()).toContainEqual({id:job.id,resource_id:id,state:'queued'});
+   expect(await outsiderJobs.json()).toEqual([]);
+   await info.attach('resource-job-list-ingress',{body:Buffer.from(JSON.stringify({queue:queued.status(),owner:ownerJobs.status(),outsider:outsiderJobs.status(),owned_job_visible:true,unrelated_actor_empty:true})),contentType:'application/json'});
+  }
 
   stage='postal_filter';
   const postal=page.getByRole('region',{name:'Postal explorer',exact:true});

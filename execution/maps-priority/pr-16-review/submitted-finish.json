@@ -1,0 +1,65 @@
+{
+  "status": "complete",
+  "batch_complete": true,
+  "targets": [
+    {
+      "scenario_id": "P06-T020",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P13-T012",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P15-T004",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P15-T016",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P11-T011",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P05-T016",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "XC-T022",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "XC-T021",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "XC-T001",
+      "status": "passed",
+      "remaining_work": []
+    }
+  ],
+  "acceptance_passes_added": 9,
+  "counts": {
+    "current_passed": 427,
+    "new_passed": 88,
+    "remaining": 80
+  },
+  "net_acceptance_count_change": 9,
+  "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "finish",
+  "run_id": "ba6cf82965c0be5ce76f5671765efea1",
+  "duration_seconds": 0.02447083400329575,
+  "error_kind": "none"
+}

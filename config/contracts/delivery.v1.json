@@ -35,6 +35,7 @@
     "retention_seconds": 900,
     "stored_expiry_is_authority": false,
     "execute": "POST /api/v1/resource-jobs/{uuid}/execute; empty body; current Java decision, exact Origin/CSRF, creator issuer/subject and current export grant",
+    "list": "GET /api/v1/resource-jobs; at most 50 currently visible unexpired job summaries for the active creator, ordered by resource and job ID; no query parameters or total count",
     "download": "GET /api/v1/resource-jobs/{uuid}/download; current creator and export grant; exact current resource epoch",
     "machine_execution": "unavailable; current-person handler independently refuses historical machine path"
   }

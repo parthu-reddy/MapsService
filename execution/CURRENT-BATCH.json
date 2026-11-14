@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
-  "batch_id": "20261114-maps-pr14-review",
+  "batch_id": "20261114-maps-pr16-review",
   "status": "unfinished",
   "ledger_path": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
   "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
   "baseline_ledger": {
-    "path": "execution/maps-priority/baseline-6430e08a/CURRENT-LEDGER.json",
-    "sha256": "4ac8ef2a97ee2d5c35c705391b64db64fe570ee00d49fff23b26bef26bdf5246"
+    "path": "execution/maps-priority/baseline-e7b3b7e2/CURRENT-LEDGER.json",
+    "sha256": "45100b2222d1c579812c72d7d8303bede67de5e096ac145cd17b0e134bb0164f"
   },
   "baseline_counts": {
-    "current_passed": 417,
-    "new_passed": 78,
-    "remaining": 90
+    "current_passed": 418,
+    "new_passed": 79,
+    "remaining": 89
   },
   "verification": {
     "heavy_concurrency": 1,
     "shared_gates": "once_after_related_changes"
   },
-  "review": "execution/maps-priority/pr-14-review/DECISIONS.md",
+  "review": "execution/maps-priority/pr-16-review/DECISIONS.md",
   "targets": [
     {
       "scenario_id": "P06-T020",
@@ -70,122 +70,42 @@
         ]
       },
       "implementation_scope": [
-        "Maps backend and original procedure review. See execution/maps-priority/pr-14-review/DECISIONS.md."
+        "Verify the original procedure and review the affected Maps product paths. See execution/maps-priority/pr-16-review/DECISIONS.md."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
-          "remaining_checks": [
-            "Use a pinned fixture archive/style release A with hand-authored expected feature IDs, two private-overlay actors and an independent minimal MapLibre client."
+          "existing_coverage": [
+            "Pinned authored archive and style, two live Java-backed actor sessions, and observed independent MapLibre public/private IDs."
           ]
         },
         "preconditions:1": {
-          "remaining_checks": [
-            "Use two query strings expressing the same allowed filter set in different orders."
+          "existing_coverage": [
+            "Equivalent layers=roads,pois and layers=pois&layers=roads plus distinct water control."
           ]
         },
         "preconditions:2": {
-          "remaining_checks": [
-            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Request concurrently and compare decoded IDs/headers/cache keys."
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "Results are semantically identical and cache normalization is canonical; unrelated filters do not collide."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Compare exact authored tile IDs, encoding and canonical keys through the pinned serving route with two current private actors and an independent MapLibre client."
-      ],
-      "supporting_reports": []
-    },
-    {
-      "scenario_id": "P13-T015",
-      "owner": "OG07",
-      "original_procedure": {
-        "id": "P13-T015",
-        "phase_id": "P13",
-        "title": "Search POI and map allowed skew is explicit",
-        "category": "data_quality",
-        "requirement_ids": [
-          "R28",
-          "R32",
-          "R35"
-        ],
-        "requested_feature_ids": [
-          "U06",
-          "U48"
-        ],
-        "work_package_ids": [
-          "P13-W01",
-          "P13-W03"
-        ],
-        "preconditions": [
-          "Search/POI index and basemap originate from different admitted timestamps."
-        ],
-        "steps": [
-          "Activate allowed/over-limit skew sets and click a moved/deleted feature."
-        ],
-        "expected": [
-          "Only recorded allowed skew can activate; stale detail selection is handled explicitly.",
-          "Response/date labels do not claim one source instant across differing datasets."
-        ],
-        "evidence": [
-          "Planned: evidence/P13/P13-T015/manifest.json",
-          "Planned: evidence/P13/P13-T015/release-skew-matrix.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "0edb949239d480e1d00b39bb8dcf70dd3f135b1c3067a94074c15dfbb07eaf9c",
-      "dependencies": {
-        "P13-W01": [
-          "P04-W05",
-          "P10-W01"
-        ],
-        "P13-W03": [
-          "P13-W01",
-          "P09-W01",
-          "P06-W06"
-        ]
-      },
-      "implementation_scope": [
-        "Maps backend and original procedure review. See execution/maps-priority/pr-14-review/DECISIONS.md."
-      ],
-      "acceptance_mapping": {
-        "preconditions:0": {
           "existing_coverage": [
-            "Hash-bound synthetic basemap and Search/POI sources were admitted in the isolated durable registry at distinct source times."
+            "Recorded native Maps host with tested Gateway commit and tracked Chromium spec; owned run and teardown are identified."
           ]
         },
         "steps:0": {
           "existing_coverage": [
-            "The selected Chromium journey published the allowed set, attempted the over-limit pair, held an actual detail reply across switch and reopened moved and deleted selections."
+            "Concurrent decoded live response IDs and safe header and canonical key observations."
           ]
         },
         "expected:0": {
           "existing_coverage": [
-            "A fresh context and actual MVT, search and POI responses remained identical after rejection. The browser retained the older selection and explicitly refused stale moved or deleted selections."
-          ]
-        },
-        "expected:1": {
-          "existing_coverage": [
-            "The fresh context and rendered labels independently identified the basemap and search timestamps."
+            "Equivalent decoded identities, validators and canonical keys; distinct water control and verified 304 for the equivalent variant."
           ]
         }
       },
       "remaining_work": [
-        "Passed the full local synthetic original procedure using recorded source timestamps, durable publication/refusal, verified last-good tile/search/POI and rendered stale/moved/deleted selection."
+        "Original scoped acceptance complete on owned synthetic input."
       ],
       "supporting_reports": [
         {
-          "path": "evidence/P13/P13-T015/release-composition-run.json",
-          "sha256": "1ba852635a122983346c0ebd7a24f6fb2e2adb18fd117d1696c314feb6dc31a0"
+          "path": "evidence/P06/scenarios/P06-T020/review-run.json",
+          "sha256": "ba042130d1c6dff2956d4fa922cf357a4e4ce2922bfdd694831abf00109dcf16"
         }
       ]
     },
@@ -237,7 +157,7 @@
         ]
       },
       "implementation_scope": [
-        "Maps backend and original procedure review. See execution/maps-priority/pr-14-review/DECISIONS.md."
+        "Verify the original procedure and review the affected Maps product paths. See execution/maps-priority/pr-16-review/DECISIONS.md."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
@@ -315,7 +235,7 @@
         ]
       },
       "implementation_scope": [
-        "Maps backend and original procedure review. See execution/maps-priority/pr-14-review/DECISIONS.md."
+        "Verify the original procedure and review the affected Maps product paths. See execution/maps-priority/pr-16-review/DECISIONS.md."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
@@ -390,7 +310,7 @@
         ]
       },
       "implementation_scope": [
-        "Maps backend and original procedure review. See execution/maps-priority/pr-14-review/DECISIONS.md."
+        "Verify the original procedure and review the affected Maps product paths. See execution/maps-priority/pr-16-review/DECISIONS.md."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
@@ -468,7 +388,7 @@
         ]
       },
       "implementation_scope": [
-        "Maps backend and original procedure review. See execution/maps-priority/pr-14-review/DECISIONS.md."
+        "Verify the original procedure and review the affected Maps product paths. See execution/maps-priority/pr-16-review/DECISIONS.md."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
@@ -494,6 +414,83 @@
       },
       "remaining_work": [
         "Run the exact multi-actor composed search, domain detail and cursor/caching matrix under current Java and domain roles."
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P05-T016",
+      "owner": "OG05",
+      "original_procedure": {
+        "id": "P05-T016",
+        "phase_id": "P05",
+        "title": "Search and list pagination filter private resources before return",
+        "category": "security",
+        "requirement_ids": [
+          "R14",
+          "R28"
+        ],
+        "requested_feature_ids": [
+          "U30"
+        ],
+        "work_package_ids": [
+          "P05-W03"
+        ],
+        "preconditions": [
+          "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+          "Place A-private and public fixtures in the same search/bbox/page ordering.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Search/list as B and follow cursors to the end."
+        ],
+        "expected": [
+          "Private records, counts/snippets and cursor content do not leak; pagination cannot resurrect a filtered record."
+        ],
+        "evidence": [
+          "evidence/P05/scenarios/P05-T016/manifest.json",
+          "evidence/P05/scenarios/P05-T016/search-list-authz-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "2db8b0ef87fe90878013aa399b407b994fde2104f4036597ec3b10c60e8a5a21",
+      "dependencies": {
+        "P05-W03": [
+          "P05-W02"
+        ]
+      },
+      "implementation_scope": [
+        "Verify the original procedure and review the affected Maps product paths. See execution/maps-priority/pr-16-review/DECISIONS.md."
+      ],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "remaining_checks": [
+            "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records."
+          ]
+        },
+        "preconditions:1": {
+          "remaining_checks": [
+            "Place A-private and public fixtures in the same search/bbox/page ordering."
+          ]
+        },
+        "preconditions:2": {
+          "remaining_checks": [
+            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          ]
+        },
+        "steps:0": {
+          "remaining_checks": [
+            "Search/list as B and follow cursors to the end."
+          ]
+        },
+        "expected:0": {
+          "remaining_checks": [
+            "Private records, counts/snippets and cursor content do not leak; pagination cannot resurrect a filtered record."
+          ]
+        }
+      },
+      "remaining_work": [
+        "Run both actual private search and list with public, granted and hidden fixtures under the original isolated actor/client precondition. Assert exact returned order, terminal cursors and no record/count/snippet/cursor disclosure."
       ],
       "supporting_reports": []
     },
@@ -562,7 +559,7 @@
         ]
       },
       "implementation_scope": [
-        "Maps backend and original procedure review. See execution/maps-priority/pr-14-review/DECISIONS.md."
+        "Verify the original procedure and review the affected Maps product paths. See execution/maps-priority/pr-16-review/DECISIONS.md."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
@@ -662,7 +659,7 @@
         ]
       },
       "implementation_scope": [
-        "Maps backend and original procedure review. See execution/maps-priority/pr-14-review/DECISIONS.md."
+        "Verify the original procedure and review the affected Maps product paths. See execution/maps-priority/pr-16-review/DECISIONS.md."
       ],
       "acceptance_mapping": {
         "preconditions:0": {
@@ -758,7 +755,7 @@
         ]
       },
       "implementation_scope": [
-        "Maps backend and original procedure review. See execution/maps-priority/pr-14-review/DECISIONS.md."
+        "Verify the original procedure and review the affected Maps product paths. See execution/maps-priority/pr-16-review/DECISIONS.md."
       ],
       "acceptance_mapping": {
         "preconditions:0": {

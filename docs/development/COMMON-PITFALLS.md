@@ -1059,6 +1059,12 @@ owned services for fault injection and exercise the normal release publication
 contract in fixture setup. The [review](../../execution/maps-priority/pr-14-review/DECISIONS.md)
 records the first failures and the corrected verification.
 
+In PR #16 all nine manifests passed the structural check, including receipts
+whose browser observers skipped actual rendering. A page title or a fresh
+browser's HTTP denial cannot establish renderer output or stale private-layer
+clearing. Observe actual renderer features and preserve each browser identity
+and its state across the transition. See the [PR #16 review](../../execution/maps-priority/pr-16-review/DECISIONS.md).
+
 ## CP-007: Refresh tracking and coverage in order
 
 **Partial execution identity recurrence, 1 November2026:** the final current-state check found that existing P15-W01 had statusin_progress but omitted id. Preserve `evidence/acceptance/non-java-browser/20261101T094107.391428Z/current-integrity/report.json` and `tracking-correction.json`. Add only the stable task id, keep status/scope/evidence unchanged, and rerun affected metadata/new-receipt integrity. Partial records need the same identity fields as completed records; a missing id is not a failed application test or permission to rerun unchanged native/browser suites.

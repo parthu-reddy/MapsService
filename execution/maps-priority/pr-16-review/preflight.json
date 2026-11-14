@@ -1,0 +1,83 @@
+{
+  "status": "preflight_valid",
+  "batch_complete": false,
+  "targets": [
+    {
+      "scenario_id": "P06-T020",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Original scoped acceptance complete on owned synthetic input."
+      ]
+    },
+    {
+      "scenario_id": "P13-T012",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Record two real graph workers, long route/match across switch, in-flight deadline and retention, and fresh authorization of protected metadata."
+      ]
+    },
+    {
+      "scenario_id": "P15-T004",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verify cookie attributes and credentialed CORS in a browser on owned Java ingress, including fixation and logout replay mutations with independent no-effects evidence."
+      ]
+    },
+    {
+      "scenario_id": "P15-T016",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Run an owned identity outage with real expired/revoked replays, existing/new session checks, map bytes, correlated writes and recovery."
+      ]
+    },
+    {
+      "scenario_id": "P11-T011",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Run the exact multi-actor composed search, domain detail and cursor/caching matrix under current Java and domain roles."
+      ]
+    },
+    {
+      "scenario_id": "P05-T016",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Run both actual private search and list with public, granted and hidden fixtures under the original isolated actor/client precondition. Assert exact returned order, terminal cursors and no record/count/snippet/cursor disclosure."
+      ]
+    },
+    {
+      "scenario_id": "XC-T022",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verify supported writes, five rendered/transport projections, unsafe URL and engine-option refusal, and script/fetch/prototype canaries."
+      ]
+    },
+    {
+      "scenario_id": "XC-T021",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verify adopted worker execution, ID/list/download and actor/job/revision audit under current product authority and both grant-loss timings."
+      ]
+    },
+    {
+      "scenario_id": "XC-T001",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Use two independently running replicas and stale browser context, exact revocation/conditional/epoch checks, public map rendering and bounded private-source clearing."
+      ]
+    }
+  ],
+  "acceptance_passes_added": 1,
+  "counts": {
+    "current_passed": 419,
+    "new_passed": 80,
+    "remaining": 88
+  },
+  "net_acceptance_count_change": 1,
+  "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "preflight",
+  "run_id": "a933d4d937aa7ec6d4fc6e2517b93278",
+  "duration_seconds": 0.015498665998165961,
+  "error_kind": "none"
+}

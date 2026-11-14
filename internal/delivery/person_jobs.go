@@ -68,7 +68,7 @@ func (h *Handler) executePerson(ctx context.Context, id string, p access.Identit
 	if issuer != j.actor.issuer || subject != j.actor.subject || !time.Now().Before(j.actor.expires) {
 		return access.ErrNotFound
 	}
-	return h.Store.Apply(ctx, p, "export", j.resource, 0, func(ctx context.Context, tx pgx.Tx, res access.Resource) error {
+	return h.Store.InspectExport(ctx, p, j.resource, func(ctx context.Context, tx pgx.Tx, res access.Resource) error {
 		var epoch *int64
 		var deadline time.Time
 		if err := tx.QueryRow(ctx, `SELECT state,result_epoch,expires_at FROM spatial.delivery_jobs WHERE id=$1 AND issuer=$2 AND subject=$3 FOR UPDATE`, j.id, issuer, subject).Scan(&j.state, &epoch, &deadline); err != nil {

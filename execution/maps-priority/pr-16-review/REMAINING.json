@@ -1,0 +1,139 @@
+{
+  "counts": {
+    "current_passed": 419,
+    "new_passed": 80,
+    "remaining": 88
+  },
+  "source_projection": "execution/maps-priority/pr-14-review/REMAINING.json",
+  "source_projection_sha256": "cb563e1196c3550deb3aedaae4d24ee70e823114d8c5877dd7a4d755f6d6c430",
+  "prior_maps_projection_count": 28,
+  "scope": "Unfinished original targets in the nine-procedure batch. Refer to the prior projection for other Maps work.",
+  "reviewed_procedures": [
+    {
+      "scenario_id": "P05-T016",
+      "owner": "OG05",
+      "status": "waiting_for_maps_stage",
+      "next_action": "Run both actual private search and list with public, granted and hidden fixtures under the original isolated actor/client precondition. Assert exact returned order, terminal cursors and no record/count/snippet/cursor disclosure.",
+      "dependencies": {
+        "P05-W03": [
+          "P05-W02"
+        ]
+      }
+    },
+    {
+      "scenario_id": "P11-T011",
+      "owner": "OG15",
+      "status": "waiting_for_maps_stage",
+      "next_action": "Run the exact multi-actor composed search, domain detail and cursor/caching matrix under current Java and domain roles.",
+      "dependencies": {
+        "P11-W02": [
+          "P11-W01",
+          "P07-W01",
+          "P05-W05"
+        ]
+      }
+    },
+    {
+      "scenario_id": "P13-T012",
+      "owner": "OG07",
+      "status": "waiting_for_maps_stage",
+      "next_action": "Record two real graph workers, long route/match across switch, in-flight deadline and retention, and fresh authorization of protected metadata.",
+      "dependencies": {
+        "P13-W03": [
+          "P13-W01",
+          "P09-W01",
+          "P06-W06"
+        ]
+      }
+    },
+    {
+      "scenario_id": "P15-T004",
+      "owner": "OG29",
+      "status": "waiting_for_maps_stage",
+      "next_action": "Verify cookie attributes and credentialed CORS in a browser on owned Java ingress, including fixation and logout replay mutations with independent no-effects evidence.",
+      "dependencies": {
+        "P15-W01": [
+          "P12-W06"
+        ]
+      }
+    },
+    {
+      "scenario_id": "P15-T016",
+      "owner": "OG30",
+      "status": "waiting_for_maps_stage",
+      "next_action": "Run an owned identity outage with real expired/revoked replays, existing/new session checks, map bytes, correlated writes and recovery.",
+      "dependencies": {
+        "P15-W03": [
+          "P15-W02",
+          "P14-W06"
+        ]
+      }
+    },
+    {
+      "scenario_id": "XC-T001",
+      "owner": "OG29",
+      "status": "waiting_for_maps_stage",
+      "next_action": "Use two independently running replicas and stale browser context, exact revocation/conditional/epoch checks, public map rendering and bounded private-source clearing.",
+      "dependencies": {
+        "P05-W05": [
+          "P05-W03",
+          "P05-W04"
+        ],
+        "P06-W05": [
+          "P06-W04",
+          "P05-W05"
+        ],
+        "P15-W01": [
+          "P12-W06"
+        ]
+      }
+    },
+    {
+      "scenario_id": "XC-T021",
+      "owner": "OG29",
+      "status": "waiting_for_maps_stage",
+      "next_action": "Verify adopted worker execution, ID/list/download and actor/job/revision audit under current product authority and both grant-loss timings.",
+      "dependencies": {
+        "P05-W05": [
+          "P05-W03",
+          "P05-W04"
+        ],
+        "P10-W06": [
+          "P10-W05"
+        ],
+        "P12-W04": [
+          "P10-W06",
+          "P05-W05"
+        ],
+        "P15-W01": [
+          "P12-W06"
+        ]
+      }
+    },
+    {
+      "scenario_id": "XC-T022",
+      "owner": "OG29",
+      "status": "unfinished",
+      "next_action": "Verify supported writes, five rendered/transport projections, unsafe URL and engine-option refusal, and script/fetch/prototype canaries.",
+      "dependencies": {
+        "P10-W03": [
+          "P10-W01",
+          "P06-W04"
+        ],
+        "P10-W05": [
+          "P10-W02",
+          "P10-W03",
+          "P10-W04"
+        ],
+        "P11-W02": [
+          "P11-W01",
+          "P07-W01",
+          "P05-W05"
+        ],
+        "P15-W01": [
+          "P12-W06"
+        ]
+      }
+    }
+  ]
+}
