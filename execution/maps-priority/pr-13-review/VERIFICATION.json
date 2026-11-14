@@ -81,6 +81,34 @@
       "status": "failed",
       "scope": "same integration compile error",
       "sha256": "e98af5cffdd3eec407068b41a851c66649758e549621abe2c9e61717f5a63cae"
+    },
+    {
+      "name": "foundation_fixed",
+      "path": "evidence/P03/ci-runs/20261114T000022.499561Z/public-summary.json",
+      "status": "passed",
+      "sha256": "43702653b308f7846e1a2db2bed3edf9b5a79362153bb6a4a29eac41bf1bf28a",
+      "scope": "All 15 local foundation stages passed."
+    },
+    {
+      "name": "delivery_jobs",
+      "path": "evidence/P05/delivery-runs/20261114T000119.737347Z/report.json",
+      "status": "passed",
+      "sha256": "357e6ebce75d0eccfcc7ce9a4b03f68094baf7bf9ac2b465fcaa19b583e6ac55",
+      "scope": "All 14 native representation cases passed, including current-person streaming and revocation. The identity provider is the isolated OIDC fixture."
+    },
+    {
+      "name": "road_note_search_final",
+      "path": "evidence/P10/road-runs/20261114T000247.344555Z/report.json",
+      "status": "passed",
+      "sha256": "424ed5652ce0ed5f3edc9769294d1d0c6ed12c97c5329bb7b0f9a527a31b79ed",
+      "scope": "Final least-privilege PostGIS search, parent ACL, and restart checks passed."
+    },
+    {
+      "name": "composed_search",
+      "path": "evidence/P10/saved-route-runs/20261114T000437.937268Z/report.json",
+      "status": "passed",
+      "sha256": "fbdaa9640ff7d1db45a2c729acf98ce5bba86c7c893164fd132f653fe35a30b1",
+      "scope": "HTTP search through separate real PostgreSQL roles, cross-domain continuation and actor/kind binding. Fixed principal and minimal area oracle."
     }
   ]
 }

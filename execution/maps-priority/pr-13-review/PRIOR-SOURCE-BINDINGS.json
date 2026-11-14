@@ -1,0 +1,163 @@
+{
+  "scope": "Historical accepted receipts retain the original input bytes and scope.",
+  "receipts": {
+    "evidence/P06/scenarios/P06-T013/manifest.json": {
+      "apps/web/src/Session.tsx": {
+        "sha256": "793fa8be1710ae6b033033622711f69afe8104bc11d4ef28d9cb8aa6cf4c3292",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      },
+      "apps/web/src/main.tsx": {
+        "sha256": "dfe7fdd9e17dc0e43fdd0537593058e095501fa2cf1b98b7e6934595480db564",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      },
+      "apps/web/src/map/SearchPanel.tsx": {
+        "sha256": "3bffe3ac47e1372e4e8f4557a1a95ef7630108d4ef3970ddc9239f751ab9bcc0",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      },
+      "apps/web/src/map/Workspace.tsx": {
+        "sha256": "a01b3d0358bbf235990a884b12889765baff930c2491359d92409f712a72b9ea",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      },
+      "apps/web/src/map/private-boundaries.ts": {
+        "sha256": "81a874ed9ee1d2327af79a1bb3450cb3df4c02921cf45f4bb0717f4ec2518db4",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      },
+      "apps/web/src/map/release.ts": {
+        "sha256": "bd5cccb91f94b0df33ba75b1117e983cd150fbe6915527ec0b582d6670e39ad6",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      },
+      "internal/edge/areas.go": {
+        "sha256": "144b8daf5e0ccdce5043a69c28aa43d1a44089f241631de8563c76503aa2622c",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      },
+      "internal/identity/java_relay.go": {
+        "sha256": "fb6fe52159031a6c43ce686f0ba0424a224b8f22a51ce4d5e28ff4f156d75c61",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      }
+    },
+    "evidence/P06/scenarios/P06-T018/manifest.json": {
+      "apps/web/src/Session.tsx": {
+        "sha256": "793fa8be1710ae6b033033622711f69afe8104bc11d4ef28d9cb8aa6cf4c3292",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      },
+      "apps/web/src/main.tsx": {
+        "sha256": "dfe7fdd9e17dc0e43fdd0537593058e095501fa2cf1b98b7e6934595480db564",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      },
+      "apps/web/src/map/SearchPanel.tsx": {
+        "sha256": "3bffe3ac47e1372e4e8f4557a1a95ef7630108d4ef3970ddc9239f751ab9bcc0",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      },
+      "apps/web/src/map/Workspace.tsx": {
+        "sha256": "a01b3d0358bbf235990a884b12889765baff930c2491359d92409f712a72b9ea",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      },
+      "apps/web/src/map/private-boundaries.ts": {
+        "sha256": "81a874ed9ee1d2327af79a1bb3450cb3df4c02921cf45f4bb0717f4ec2518db4",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      },
+      "apps/web/src/map/release.ts": {
+        "sha256": "bd5cccb91f94b0df33ba75b1117e983cd150fbe6915527ec0b582d6670e39ad6",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      }
+    },
+    "evidence/P07/scenarios/P07-T034/manifest.json": {
+      "internal/edge/areas.go": {
+        "sha256": "144b8daf5e0ccdce5043a69c28aa43d1a44089f241631de8563c76503aa2622c",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      },
+      "internal/identity/java_relay.go": {
+        "sha256": "fb6fe52159031a6c43ce686f0ba0424a224b8f22a51ce4d5e28ff4f156d75c61",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      }
+    },
+    "evidence/P11/P11-T007/manifest.json": {
+      "apps/web/src/map/SearchPanel.tsx": {
+        "sha256": "3bffe3ac47e1372e4e8f4557a1a95ef7630108d4ef3970ddc9239f751ab9bcc0",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      },
+      "internal/identity/java_relay.go": {
+        "sha256": "33fd0a4008472c1e2ae5dcc4087bd15cff9d49079deab43ee4a884cc866103a9",
+        "commit": "3e8ab6feecb412dd03512b7ec56c2e71bad0db10"
+      }
+    },
+    "evidence/P12/P12-T002/manifest.json": {
+      "apps/web/src/Session.tsx": {
+        "sha256": "793fa8be1710ae6b033033622711f69afe8104bc11d4ef28d9cb8aa6cf4c3292",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      },
+      "apps/web/src/main.tsx": {
+        "sha256": "dfe7fdd9e17dc0e43fdd0537593058e095501fa2cf1b98b7e6934595480db564",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      },
+      "apps/web/src/map/SearchPanel.tsx": {
+        "sha256": "3bffe3ac47e1372e4e8f4557a1a95ef7630108d4ef3970ddc9239f751ab9bcc0",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      },
+      "apps/web/src/map/Workspace.tsx": {
+        "sha256": "a01b3d0358bbf235990a884b12889765baff930c2491359d92409f712a72b9ea",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      },
+      "apps/web/src/map/private-boundaries.ts": {
+        "sha256": "81a874ed9ee1d2327af79a1bb3450cb3df4c02921cf45f4bb0717f4ec2518db4",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      },
+      "apps/web/src/map/release.ts": {
+        "sha256": "bd5cccb91f94b0df33ba75b1117e983cd150fbe6915527ec0b582d6670e39ad6",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      }
+    },
+    "evidence/P12/P12-T003/manifest.json": {
+      "apps/web/src/Session.tsx": {
+        "sha256": "793fa8be1710ae6b033033622711f69afe8104bc11d4ef28d9cb8aa6cf4c3292",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      },
+      "apps/web/src/main.tsx": {
+        "sha256": "dfe7fdd9e17dc0e43fdd0537593058e095501fa2cf1b98b7e6934595480db564",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      },
+      "apps/web/src/map/SearchPanel.tsx": {
+        "sha256": "3bffe3ac47e1372e4e8f4557a1a95ef7630108d4ef3970ddc9239f751ab9bcc0",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      },
+      "apps/web/src/map/Workspace.tsx": {
+        "sha256": "a01b3d0358bbf235990a884b12889765baff930c2491359d92409f712a72b9ea",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      },
+      "apps/web/src/map/private-boundaries.ts": {
+        "sha256": "81a874ed9ee1d2327af79a1bb3450cb3df4c02921cf45f4bb0717f4ec2518db4",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      },
+      "apps/web/src/map/release.ts": {
+        "sha256": "bd5cccb91f94b0df33ba75b1117e983cd150fbe6915527ec0b582d6670e39ad6",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      }
+    },
+    "evidence/P12/P12-T004/manifest.json": {
+      "apps/web/src/Session.tsx": {
+        "sha256": "793fa8be1710ae6b033033622711f69afe8104bc11d4ef28d9cb8aa6cf4c3292",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      },
+      "apps/web/src/main.tsx": {
+        "sha256": "dfe7fdd9e17dc0e43fdd0537593058e095501fa2cf1b98b7e6934595480db564",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      },
+      "apps/web/src/map/SearchPanel.tsx": {
+        "sha256": "3bffe3ac47e1372e4e8f4557a1a95ef7630108d4ef3970ddc9239f751ab9bcc0",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      },
+      "apps/web/src/map/Workspace.tsx": {
+        "sha256": "a01b3d0358bbf235990a884b12889765baff930c2491359d92409f712a72b9ea",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      },
+      "apps/web/src/map/private-boundaries.ts": {
+        "sha256": "81a874ed9ee1d2327af79a1bb3450cb3df4c02921cf45f4bb0717f4ec2518db4",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      },
+      "apps/web/src/map/release.ts": {
+        "sha256": "bd5cccb91f94b0df33ba75b1117e983cd150fbe6915527ec0b582d6670e39ad6",
+        "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+      }
+    }
+  }
+}

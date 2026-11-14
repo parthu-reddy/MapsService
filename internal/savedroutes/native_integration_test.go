@@ -10,6 +10,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"strings"
 	"sync"
@@ -20,6 +21,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/delivery"
 	"mapsservice.local/maps/internal/metadata"
 	"mapsservice.local/maps/internal/platform/database"
 	"mapsservice.local/maps/internal/routinggraph"
@@ -57,6 +59,15 @@ func record(t *testing.T, id string, revision int64, attrs string) metadata.Docu
 	return d
 }
 func intString(v int64) string { b, _ := json.Marshal(v); return string(b) }
+
+// The composed HTTP check below uses real least-privilege stores for both
+// domains. Its tiny spatial label oracle needs no area geometry.
+type searchFixtureArea struct{ delivery.Domain }
+
+func (searchFixtureArea) Summary(_ context.Context, _ pgx.Tx, resource access.Resource, _ string) (json.RawMessage, error) {
+	return delivery.SearchSummary(resource, "Spatial search control")
+}
+
 func TestNativeSavedRoutes(t *testing.T) {
 	owned(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 110*time.Second)
@@ -403,6 +414,70 @@ func TestNativeSavedRoutes(t *testing.T) {
 		if before == counts() {
 			t.Fatal("fixture did not exercise mutations")
 		}
+	})
+	t.Run("ComposedSearchUsesSeparateRolesAndActorBoundContinuation", func(t *testing.T) {
+		spatialPool, err := pgxpool.New(ctx, dsn(t, "spatial"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer spatialPool.Close()
+		spatial := access.Store{DB: spatialPool}
+		issuer, subject, _, _ := a.Authority()
+		exec(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES($1,$2,'editor',true)`, issuer, subject)
+		const areaID = "50505050-5555-4555-8555-555555555555"
+		if err := spatial.Create(ctx, a, areaID, "area", nil); err != nil {
+			t.Fatal(err)
+		}
+		route := create("saved-search-http-001", fixturePath(t, 0, 2))
+		var actor access.Identity = a
+		handler, err := delivery.New(spatial, searchFixtureArea{}, func(*http.Request) (access.Identity, error) { return actor, nil }, "https://owned.test")
+		if err != nil {
+			t.Fatal(err)
+		}
+		handler.RoutingSearch = &delivery.RoutingSearch{Store: auth, SavedRoute: SearchSummary}
+		type result struct {
+			Items []struct{ ID, Kind, Label string }
+			Next  string `json:"next_cursor"`
+		}
+		search := func(who access.Identity, q url.Values, status int) result {
+			t.Helper()
+			actor = who
+			out := httptest.NewRecorder()
+			handler.ServeHTTP(out, httptest.NewRequest("GET", "/api/v1/search/resources?"+q.Encode(), nil))
+			if out.Code != status || out.Header().Get("Cache-Control") != "private, no-store" || out.Header().Get("ETag") != "" {
+				t.Fatal("search transport policy", out.Code, out.Header())
+			}
+			var page result
+			if status == 200 && json.Unmarshal(out.Body.Bytes(), &page) != nil {
+				t.Fatal("invalid search result")
+			}
+			return page
+		}
+		query := url.Values{"limit": {"1"}}
+		first := search(a, query, 200)
+		if len(first.Items) != 1 || first.Items[0].ID != areaID || first.Items[0].Kind != "area" || first.Next == "" {
+			t.Fatal("spatial search page or continuation")
+		}
+		query.Set("cursor", first.Next)
+		next := search(a, query, 200)
+		if len(next.Items) != 1 || next.Items[0].Kind != "saved_route" || next.Next == "" {
+			t.Fatal("routing continuation failed under its own credential")
+		}
+		search(b, query, 400)
+		search(nil, query, 400)
+		query = url.Values{"kind": {"saved_route"}, "q": {route.ResourceID}, "limit": {"1"}}
+		owner := search(a, query, 200)
+		if len(owner.Items) != 1 || owner.Items[0].ID != route.ResourceID || owner.Items[0].Label != "Chosen route" || owner.Next == "" {
+			t.Fatal("direct ID search identity or label")
+		}
+		for _, who := range []access.Identity{b, nil} {
+			if page := search(who, query, 200); len(page.Items) != 0 || page.Next != "" {
+				t.Fatal("hidden route changed search output")
+			}
+		}
+		query.Set("kind", "area")
+		query.Set("cursor", owner.Next)
+		search(a, query, 400)
 	})
 	t.Run("EnrichmentChecksCurrentGrantAfterPinnedGeometry", func(t *testing.T) {
 		r := create("enrichment-saved-01", fixturePath(t, 0, 2))
