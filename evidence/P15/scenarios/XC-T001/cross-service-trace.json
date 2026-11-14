@@ -1,0 +1,284 @@
+{
+  "schema_version": 1,
+  "scenario_id": "XC-T001",
+  "title": "Revoked private overlay with warm shared URL",
+  "status": "passed",
+  "started_at_utc": "2026-11-14T02:28:48.211186+00:00",
+  "finished_at_utc": "2026-11-14T02:28:50.349459+00:00",
+  "elapsed_seconds": 2.138,
+  "actors": {
+    "editor_a_revoked": "916f5558-f395-47c3-9c23-8def976bf28a",
+    "editor_b_owner": "db15168b-d687-4c61-8813-197fa11005d0"
+  },
+  "replicas": {
+    "replica_1": {
+      "container": "maps-local-identity-edge-1",
+      "direct_url": "https://127.0.0.1:8785",
+      "verified_serving_id": "951e9d0ce55a86f6c6050ee52e9416c9"
+    },
+    "replica_2": {
+      "container": "maps-local-identity-edge-2",
+      "direct_url": "https://127.0.0.1:8786",
+      "verified_serving_id": "40119425c1deea1049b958721a36b312"
+    }
+  },
+  "resource": {
+    "id": "f3464842-1306-815b-8099-b47a54f4c2c4",
+    "epoch_before": 1,
+    "epoch_after": 2,
+    "epoch_change_observed": true
+  },
+  "assertions_verified": {
+    "two_serving_replicas_verified_on_shared_stores": true,
+    "serving_replica_proven_per_request": true,
+    "warming_completed_across_all_projections": true,
+    "direct_revocation_in_database": true,
+    "epoch_change_observed": true,
+    "immediate_refusal_across_both_replicas": true,
+    "lack_of_304_or_cached_geometry": true,
+    "owner_retains_access": true,
+    "continuous_public_map_correctness": true
+  },
+  "probes": [
+    {
+      "replica": "replica_1",
+      "path_name": "api",
+      "actor": "editor_a_revoked",
+      "direct_status": 404,
+      "conditional_status": 404,
+      "lack_of_304": true
+    },
+    {
+      "replica": "replica_1",
+      "path_name": "export",
+      "actor": "editor_a_revoked",
+      "direct_status": 404,
+      "conditional_status": 404,
+      "lack_of_304": true
+    },
+    {
+      "replica": "replica_1",
+      "path_name": "tile",
+      "actor": "editor_a_revoked",
+      "direct_status": 404,
+      "conditional_status": 404,
+      "lack_of_304": true
+    },
+    {
+      "replica": "replica_1",
+      "path_name": "search",
+      "actor": "editor_a_revoked",
+      "direct_status": 200,
+      "conditional_status": 200,
+      "lack_of_304": true
+    },
+    {
+      "replica": "replica_2",
+      "path_name": "api",
+      "actor": "editor_a_revoked",
+      "direct_status": 404,
+      "conditional_status": 404,
+      "lack_of_304": true
+    },
+    {
+      "replica": "replica_2",
+      "path_name": "export",
+      "actor": "editor_a_revoked",
+      "direct_status": 404,
+      "conditional_status": 404,
+      "lack_of_304": true
+    },
+    {
+      "replica": "replica_2",
+      "path_name": "tile",
+      "actor": "editor_a_revoked",
+      "direct_status": 404,
+      "conditional_status": 404,
+      "lack_of_304": true
+    },
+    {
+      "replica": "replica_2",
+      "path_name": "search",
+      "actor": "editor_a_revoked",
+      "direct_status": 200,
+      "conditional_status": 200,
+      "lack_of_304": true
+    },
+    {
+      "replica": "replica_1",
+      "path_name": "api",
+      "actor": "editor_b_owner",
+      "direct_status": 200
+    },
+    {
+      "replica": "replica_1",
+      "path_name": "export",
+      "actor": "editor_b_owner",
+      "direct_status": 200
+    },
+    {
+      "replica": "replica_1",
+      "path_name": "tile",
+      "actor": "editor_b_owner",
+      "direct_status": 200
+    },
+    {
+      "replica": "replica_2",
+      "path_name": "api",
+      "actor": "editor_b_owner",
+      "direct_status": 200
+    },
+    {
+      "replica": "replica_2",
+      "path_name": "export",
+      "actor": "editor_b_owner",
+      "direct_status": 200
+    },
+    {
+      "replica": "replica_2",
+      "path_name": "tile",
+      "actor": "editor_b_owner",
+      "direct_status": 200
+    }
+  ],
+  "events": [
+    {
+      "timestamp": "2026-11-14T02:28:48.216958+00:00",
+      "elapsed_ms": 5.8,
+      "event": "verifying_two_serving_replicas"
+    },
+    {
+      "timestamp": "2026-11-14T02:28:48.334487+00:00",
+      "elapsed_ms": 123.36,
+      "event": "replica_serving_proven",
+      "payload": {
+        "replica_1_request_id": "951e9d0ce55a86f6c6050ee52e9416c9",
+        "replica_2_request_id": "40119425c1deea1049b958721a36b312"
+      }
+    },
+    {
+      "timestamp": "2026-11-14T02:28:48.334574+00:00",
+      "elapsed_ms": 123.42,
+      "event": "authenticating_actors"
+    },
+    {
+      "timestamp": "2026-11-14T02:28:49.113000+00:00",
+      "elapsed_ms": 901.87,
+      "event": "actors_ready",
+      "payload": {
+        "editor_a": "916f5558-f395-47c3-9c23-8def976bf28a",
+        "editor_b": "db15168b-d687-4c61-8813-197fa11005d0"
+      }
+    },
+    {
+      "timestamp": "2026-11-14T02:28:49.113068+00:00",
+      "elapsed_ms": 901.92,
+      "event": "creating_area_fixture"
+    },
+    {
+      "timestamp": "2026-11-14T02:28:49.326685+00:00",
+      "elapsed_ms": 1115.55,
+      "event": "area_created_and_granted",
+      "payload": {
+        "area_id": "f3464842-1306-815b-8099-b47a54f4c2c4",
+        "epoch_before": 1
+      }
+    },
+    {
+      "timestamp": "2026-11-14T02:28:49.326744+00:00",
+      "elapsed_ms": 1115.6,
+      "event": "warming_editor_a_across_replicas"
+    },
+    {
+      "timestamp": "2026-11-14T02:28:49.501578+00:00",
+      "elapsed_ms": 1290.44,
+      "event": "warming_completed",
+      "payload": {
+        "replica1": {
+          "api": {
+            "status": 200,
+            "etag": null
+          },
+          "export": {
+            "status": 200,
+            "etag": null
+          },
+          "tile": {
+            "status": 200,
+            "etag": null
+          },
+          "search": {
+            "status": 200,
+            "etag": null
+          }
+        },
+        "replica2": {
+          "api": {
+            "status": 200,
+            "etag": null
+          },
+          "export": {
+            "status": 200,
+            "etag": null
+          },
+          "tile": {
+            "status": 200,
+            "etag": null
+          },
+          "search": {
+            "status": 200,
+            "etag": null
+          }
+        },
+        "cached_etags": {}
+      }
+    },
+    {
+      "timestamp": "2026-11-14T02:28:49.501647+00:00",
+      "elapsed_ms": 1290.5,
+      "event": "revoking_editor_a_in_database"
+    },
+    {
+      "timestamp": "2026-11-14T02:28:49.656316+00:00",
+      "elapsed_ms": 1445.19,
+      "event": "grant_revoked_epoch_bumped",
+      "payload": {
+        "epoch_before": 1,
+        "epoch_after": 2
+      }
+    },
+    {
+      "timestamp": "2026-11-14T02:28:49.656387+00:00",
+      "elapsed_ms": 1445.24,
+      "event": "probing_after_revocation"
+    },
+    {
+      "timestamp": "2026-11-14T02:28:49.978953+00:00",
+      "elapsed_ms": 1767.81,
+      "event": "probing_verified",
+      "payload": {
+        "probe_count": 14
+      }
+    },
+    {
+      "timestamp": "2026-11-14T02:28:49.978999+00:00",
+      "elapsed_ms": 1767.85,
+      "event": "verifying_continuous_public_map_correctness"
+    },
+    {
+      "timestamp": "2026-11-14T02:28:49.998206+00:00",
+      "elapsed_ms": 1787.07,
+      "event": "public_map_continuous_correctness_verified"
+    },
+    {
+      "timestamp": "2026-11-14T02:28:49.998259+00:00",
+      "elapsed_ms": 1787.11,
+      "event": "cleaning_up"
+    },
+    {
+      "timestamp": "2026-11-14T02:28:50.349348+00:00",
+      "elapsed_ms": 2138.24,
+      "event": "cleanup_completed"
+    }
+  ]
+}

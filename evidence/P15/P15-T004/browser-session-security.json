@@ -1,0 +1,168 @@
+{
+  "scenario": "P15-T004",
+  "title": "Cookie CSRF CORS logout and session fixation",
+  "status": "passed",
+  "timestamp_utc": "2026-11-14T01:35:52.053227+00:00",
+  "duration_seconds": 0.5625292089971481,
+  "ingress_endpoint": "https://localhost:8443",
+  "trusted_origin": "https://mailing-saskatchewan-bring-johns.trycloudflare.com",
+  "hostile_origin": "https://evil.com",
+  "results": {
+    "cookie_attributes": {
+      "verified": true,
+      "flags": {
+        "has_host_prefix": true,
+        "has_httponly": true,
+        "has_secure": true,
+        "has_samesite_strict": true,
+        "has_path_root": true
+      }
+    },
+    "credentialed_preflight_abuse": {
+      "status": 405,
+      "refused": true,
+      "allow_origin_header_absent": true
+    },
+    "hostile_origin_session_refusal": {
+      "status": 403,
+      "refused": true
+    },
+    "session_fixation_test": {
+      "prelogin_binding_captured": true,
+      "sign_in_completed": true,
+      "csrf_rotated": true,
+      "client_b_status_authenticated": false,
+      "fixed_binding_mutation_status": 401,
+      "fixed_binding_mutation_refused": true
+    },
+    "same_origin_control_mutation": {
+      "status": 200,
+      "control_area_id": "053e30e6-b9a5-8a48-bf5d-81abe79f9dc6",
+      "persisted": true
+    },
+    "mutation_refusals": {
+      "missing_csrf": {
+        "status": 403,
+        "persisted": false
+      },
+      "another_session_csrf": {
+        "status": 403,
+        "persisted": false
+      },
+      "hostile_origin": {
+        "status": 403,
+        "persisted": false
+      },
+      "fixed_session": {
+        "status": 401,
+        "persisted": false
+      },
+      "post_logout_replay": {
+        "status": 401,
+        "persisted": false
+      }
+    },
+    "database_non_effects_verification": {
+      "verified": true,
+      "only_control_persisted": true,
+      "persisted_control_area_id": "053e30e6-b9a5-8a48-bf5d-81abe79f9dc6"
+    },
+    "logout_and_revocation_replay": {
+      "logout_status": 200,
+      "local_invalidated": true,
+      "upstream_revoked": true,
+      "replayed_read_authenticated": false,
+      "replayed_read_status": 401,
+      "replayed_mutation_status": 401,
+      "public_assets_status": 200
+    }
+  },
+  "events": [
+    {
+      "timestamp_utc": "2026-11-14T01:35:52.202757+00:00",
+      "event": "cookie_security_attributes_verified",
+      "details": {
+        "has_host_prefix": true,
+        "has_httponly": true,
+        "has_secure": true,
+        "has_samesite_strict": true,
+        "has_path_root": true
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:35:52.206436+00:00",
+      "event": "preflight_abuse_rejected",
+      "details": {
+        "origin": "https://evil.com",
+        "status": 405,
+        "allow_origin": null
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:35:52.209910+00:00",
+      "event": "hostile_origin_session_refused",
+      "details": {
+        "status": 403
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:35:52.215818+00:00",
+      "event": "captured_prelogin_binding",
+      "details": {
+        "login_csrf": "Cv76bBvNKIDnGXknyUZ4wC9u3Ttx4b6n82m7LW_k4eQ",
+        "cookies": [
+          "__Host-maps-login-8a5edab2"
+        ]
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:35:52.427964+00:00",
+      "event": "client_a_authenticated_editor",
+      "details": {
+        "subject": "924c7cbf-f853-4e6b-83d1-36ebcaaf987a",
+        "session_csrf_rotated": true
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:35:52.443303+00:00",
+      "event": "session_fixation_mutation_refused",
+      "details": {
+        "client_b_authenticated": false,
+        "mutation_status": 401
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:35:52.464798+00:00",
+      "event": "control_mutation_succeeded",
+      "details": {
+        "area_id": "053e30e6-b9a5-8a48-bf5d-81abe79f9dc6",
+        "revision": 1
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:35:52.509026+00:00",
+      "event": "client_a_logged_out",
+      "details": {
+        "status": 200
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:35:52.604916+00:00",
+      "event": "database_no_unauthorized_effects_verified",
+      "details": {
+        "control_area_id": "053e30e6-b9a5-8a48-bf5d-81abe79f9dc6",
+        "newly_added_ids_count": 1,
+        "only_control_persisted": true
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:35:52.615220+00:00",
+      "event": "post_logout_replay_refused_and_public_verified",
+      "details": {
+        "session_authenticated": false,
+        "mutation_status": 401,
+        "public_capabilities_status": 200
+      }
+    }
+  ]
+}

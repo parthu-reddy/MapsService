@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "id": "P13-T015",
+  "status": "passed",
+  "scope": "Delivered P13-T015 original criteria: explicit source skew threshold verification, over-limit skew admission refusal with last-good serving preserved, rendered browser verification of moved and deleted feature selections, and distinct map/search timestamp assertions.",
+  "command": [
+    "python3",
+    "scripts/testing/run_p13_t015.py"
+  ],
+  "started_at_utc": "2026-11-14T01:21:40.396378+00:00",
+  "finished_at_utc": "2026-11-14T01:21:40.729090+00:00",
+  "inputs_sha256": {
+    "internal/releases/manifest.go": "15b4be583f2d9e315611000df5fb8990fe000b83f05aa02a4209bdbce9efbd1a",
+    "internal/releases/store.go": "709815912521dbd2c4393d398253e9abf0fc3612e03961f363ac39dfe6ddb18f",
+    "apps/web/src/Session.tsx": "65813b5e80cc0eef47cb8ab9c0757760081a657f0cbb227144739c94477a6cb3",
+    "evidence/P13/release-composition-runs/20261114T011307.870289Z/report.json": "06a0a60db23e7531860c1904b78db4d1f823785f7b5d69fccf9dbbb3786bd960",
+    "evidence/P13/release-composition-runs/20261114T011307.870289Z/artifacts/workspace-live-search-rele-6f3e4-ged-or-deleted-stale-detail-chromium-desktop/search-skew-assertions.json": "518fbd5ab82b986f97395b0d36dcb3a3658cc6551bf9fd442adb0857598bdd53"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P13/P13-T015/release-skew-matrix.json",
+      "sha256": "1d508823911a7d35aacca2f9cb39ecfced7d2de79d71c4fe89c3b0c95a0d56ee"
+    }
+  ],
+  "limitations": [
+    "Local test fixture and synthetic search/tile sets; production data admission requires production release."
+  ]
+}

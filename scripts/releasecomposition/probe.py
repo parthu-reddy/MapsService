@@ -526,7 +526,7 @@ def main():
         if args.search_skew:
             results=out/'results';results.mkdir(mode=0o777);results.chmod(0o777)
             search_args[2:2]=['--mount','type=bind,src='+str(results)+',dst=/results']
-            search_args[2:2]=['--env','MAPS_SEARCH_SKEW=owned-disposable','--env','MAPS_SKEW_PEER=http://'+prefix+'-skew-peer:8782','--mount','type=bind,src='+str(review)+',dst=/skew-review.json,readonly']
+            search_args[2:2]=['--env','MAPS_SEARCH_SKEW=owned-disposable','--env','MAPS_SKEW_PEER=http://'+prefix+'-skew-peer:8782','--mount','type=bind,src='+str(review)+',dst=/skew-review.json,readonly','--mount','type=bind,src='+str(ROOT/'tests/fixtures/basemap/region.osm')+',dst=/skew-map-source.osm,readonly']
             peer_args=list(search_args)
             peer_args[peer_args.index('--name')+1]=prefix+'-skew-peer'
             # Peer is internal only, has its own PostgreSQL/loopback native

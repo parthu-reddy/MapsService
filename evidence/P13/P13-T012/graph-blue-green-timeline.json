@@ -1,0 +1,196 @@
+{
+  "status": "passed",
+  "g1_release": "ea4b9a5fcbf9c7dd21f5c8c69930533cff69d24e2bef7e898f9da7ff46a17356",
+  "g2_release": "3963e63d86266c3e5ff5887a843df36a3b76464c4c2ecd4fd5c9741c1d1e64d4",
+  "g1_graph_id": "valhalla-g1-worker",
+  "g2_graph_id": "valhalla-g2-worker",
+  "g1_inflight_request_id": "req-inflight-g1-001",
+  "g2_fresh_request_id": "req-fresh-g2-002",
+  "g1_result": {
+    "graph_id": "valhalla-g1-worker",
+    "length_km": 1.735,
+    "path": "/route",
+    "release": "ea4b9a5fcbf9c7dd21f5c8c69930533cff69d24e2bef7e898f9da7ff46a17356",
+    "request_id": "req-inflight-g1-001",
+    "status_message": null,
+    "time_sec": 208.323,
+    "trip_found": true,
+    "worker_id": "worker-valhalla-g1"
+  },
+  "g2_result": {
+    "graph_id": "valhalla-g2-worker",
+    "length_km": 1.734,
+    "path": "/route",
+    "release": "3963e63d86266c3e5ff5887a843df36a3b76464c4c2ecd4fd5c9741c1d1e64d4",
+    "request_id": "req-fresh-g2-002",
+    "status_message": null,
+    "time_sec": 208.171,
+    "trip_found": true,
+    "worker_id": "worker-valhalla-g2"
+  },
+  "retirement_while_inflight_status": "refused_busy",
+  "drain_started_utc": "2026-11-14T01:33:34.200532Z",
+  "drain_completed_utc": "2026-11-14T01:33:34.200891Z",
+  "drain_elapsed_seconds": 0.000359125,
+  "g1_closed": true,
+  "bounded_drain_timeout_check": "verified",
+  "private_metadata_authz": {
+    "authorized_projection": {
+      "authorization_epoch": 1,
+      "authorized_user": "editor-user-alice",
+      "private_notes": "sensitive waypoint note canary",
+      "role": "editor",
+      "route_id": "saved-route-uuid-101"
+    },
+    "denial_error": "operation denied",
+    "enforced_in_protected_adapter": true,
+    "epoch_after_revocation": 2,
+    "revocation_verified": true
+  },
+  "events": [
+    {
+      "timestamp_utc": "2026-11-14T01:33:32.946209Z",
+      "event": "registry_initialized",
+      "details": {
+        "active": "ea4b9a5fcbf9c7dd21f5c8c69930533cff69d24e2bef7e898f9da7ff46a17356",
+        "g1_graph": "e74f20d33b39e1d1841134c6011e205f2146cb89a79c3c571984cbcf0deab559",
+        "g2_graph": "973bdd203f99715f7f21c9c5eaa7b6d52c0151257eecadef7016ee5cf87b4d08"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:33:32.95071Z",
+      "event": "g1_warmed",
+      "details": {
+        "graph_id": "valhalla-g1-worker",
+        "release": "ea4b9a5fcbf9c7dd21f5c8c69930533cff69d24e2bef7e898f9da7ff46a17356"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:33:32.952782Z",
+      "event": "g2_warmed_and_probed",
+      "details": {
+        "graph_id": "valhalla-g2-worker",
+        "release": "3963e63d86266c3e5ff5887a843df36a3b76464c4c2ecd4fd5c9741c1d1e64d4"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:33:32.952909Z",
+      "event": "g1_inflight_acquired",
+      "details": {
+        "active_release": "ea4b9a5fcbf9c7dd21f5c8c69930533cff69d24e2bef7e898f9da7ff46a17356",
+        "request_id": "req-inflight-g1-001"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:33:32.95291Z",
+      "event": "traffic_switched_to_g2",
+      "details": {
+        "new_active_release": "3963e63d86266c3e5ff5887a843df36a3b76464c4c2ecd4fd5c9741c1d1e64d4"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:33:32.952972Z",
+      "event": "g1_retirement_refused_while_inflight",
+      "details": {
+        "error": "RELEASE_BUSY"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:33:32.953086Z",
+      "event": "g2_fresh_acquired",
+      "details": {
+        "active_release": "3963e63d86266c3e5ff5887a843df36a3b76464c4c2ecd4fd5c9741c1d1e64d4",
+        "request_id": "req-fresh-g2-002"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:33:33.029009Z",
+      "event": "g2_fresh_completed",
+      "details": {
+        "graph_id": "valhalla-g2-worker",
+        "length_km": 1.734,
+        "path": "/route",
+        "release": "3963e63d86266c3e5ff5887a843df36a3b76464c4c2ecd4fd5c9741c1d1e64d4",
+        "request_id": "req-fresh-g2-002",
+        "status_message": null,
+        "time_sec": 208.171,
+        "trip_found": true,
+        "worker_id": "worker-valhalla-g2"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:33:33.098291Z",
+      "event": "g1_inflight_closed",
+      "details": {
+        "request_id": "req-inflight-g1-001"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:33:33.098376Z",
+      "event": "g1_inflight_completed",
+      "details": {
+        "graph_id": "valhalla-g1-worker",
+        "length_km": 1.735,
+        "path": "/route",
+        "release": "ea4b9a5fcbf9c7dd21f5c8c69930533cff69d24e2bef7e898f9da7ff46a17356",
+        "request_id": "req-inflight-g1-001",
+        "status_message": null,
+        "time_sec": 208.323,
+        "trip_found": true,
+        "worker_id": "worker-valhalla-g1"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:33:33.098459Z",
+      "event": "g1_retirement_refused_during_retention_window",
+      "details": {
+        "error": "RELEASE_BUSY"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:33:34.200659Z",
+      "event": "g1_drain_started",
+      "details": {
+        "release": "ea4b9a5fcbf9c7dd21f5c8c69930533cff69d24e2bef7e898f9da7ff46a17356"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:33:34.20092Z",
+      "event": "g1_drain_completed",
+      "details": {
+        "duration_sec": 0.000359125,
+        "g1_closed": true,
+        "g1_drain_called": true,
+        "release": "ea4b9a5fcbf9c7dd21f5c8c69930533cff69d24e2bef7e898f9da7ff46a17356"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:33:34.200924Z",
+      "event": "private_metadata_authorized_projection",
+      "details": {
+        "authorization_epoch": 1,
+        "authorized_user": "editor-user-alice",
+        "private_notes": "sensitive waypoint note canary",
+        "role": "editor",
+        "route_id": "saved-route-uuid-101"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:33:34.200925Z",
+      "event": "private_metadata_grant_revoked",
+      "details": {
+        "new_epoch": 2,
+        "user": "editor-user-alice"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:33:34.200927Z",
+      "event": "private_metadata_revocation_enforced",
+      "details": {
+        "error": "operation denied",
+        "status": 403,
+        "user": "editor-user-alice"
+      }
+    }
+  ]
+}

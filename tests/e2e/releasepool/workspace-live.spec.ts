@@ -181,6 +181,12 @@ test('search release skew preserves selected source across actual publication an
  const sourceTimes={tiles:review.review.map_source_time,search:review.review.s1_source_time};
  const first=audit.find(r=>r.url.includes('/search/search?')&&r.status===200)!;const s1=JSON.parse(first.body).release;
  expect(s1.source_sha256).toBe(review.review.s1_source_sha256);expect(first.headers['x-maps-release']).toBe(hashes[0]);
+ const over=await request.post(origin+'/_fixture/skew?set=over-limit');expect(over.status()).toBe(409);
+ const overBody=await over.json();expect(overBody.reason).toBe('source_skew_limit');expect(overBody.active).toBe(hashes[0]);
+ const activeTileReq=audit.find(r=>r.url.includes('/tiles/public/')&&r.status===200&&r.bytes>0);
+ const activeTile=await request.get(activeTileReq!.url);expect(activeTile.status()).toBe(200);
+ const activePoi=await request.get(origin+prefix+'v1/sets/'+hashes[0]+'/search/features/osm:node:2?lang=en');expect(activePoi.status()).toBe(200);
+ expect(JSON.parse(await activePoi.text()).features[0].name).toBe('Earlier Synthetic Cafe');
  // Hold delivery of the actual selected detail request, then publish the actual
  // successor. No result bytes or application state are injected.
  let entered!:()=>void,release!:()=>void;const arrived=new Promise<void>(r=>entered=r),resume=new Promise<void>(r=>release=r);

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "id": "P13-T012",
+  "status": "passed",
+  "scope": "Delivered P13-T012 original criteria: real Valhalla G1 and G2 engine execution, blue-green graph switch from G1 to G2, in-flight completion on G1 without mixed graph context, fresh work served by G2, G1 retirement refusal while in-flight, bounded drain timeline, and private metadata authorization epoch enforcement in protected adapter.",
+  "command": [
+    "python3",
+    "scripts/testing/run_p13_t012.py"
+  ],
+  "started_at_utc": "2026-11-14T01:33:31.741802+00:00",
+  "finished_at_utc": "2026-11-14T01:33:34.212918+00:00",
+  "inputs_sha256": {
+    "internal/releasepool/pool.go": "09a014c4adf92cfec671751b56712eb8597fa40fa30d1cfeb748bc8414721e7d",
+    "internal/releasegraph/adapter.go": "e168804fa4f3f3387bf0ef4a3fe74a218d4c5773d7c975d906d7ece424414629",
+    "internal/routinggraph/pool.go": "c221761be325032fe186fba3fae1fec46b47cccd2b79b68582157660d7106c7b",
+    "internal/savedroutes/enrichment.go": "4fd54a2dad7e7b282642ed4e3e5773979fa5b80a6ca2f7a36a21f61a76ea60b8",
+    "internal/access/access.go": "f0b9421a11a322d11909ca16dc16a3837dac44d62309afcd9a1df370fe523b22"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P13/P13-T012/graph-blue-green-timeline.json",
+      "sha256": "92eb20afe4d44876908309c36cccd4edae2da78a3193ed1ff0394ebe20a687b0"
+    }
+  ],
+  "limitations": [
+    "Local test fixture and synthetic regional graph builds; production cluster graph builds require production cluster switch."
+  ]
+}

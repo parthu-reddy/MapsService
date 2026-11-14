@@ -1,0 +1,143 @@
+{
+  "scenario": "P15-T016",
+  "title": "Identity outage never disables authorisation",
+  "status": "passed",
+  "timestamp_utc": "2026-11-14T01:38:39.554786+00:00",
+  "duration_seconds": 12.820609458001854,
+  "drill": {
+    "outage_started_utc": "2026-11-14T01:38:40.420701+00:00",
+    "outage_target": "maps-local-identity-identity-1",
+    "cleanup_guaranteed": true,
+    "public_map_independent": true,
+    "outage_observations": {
+      "public_map_tile": {
+        "path": "/public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/tiles/14/11723/7596.mvt",
+        "status": 200,
+        "bytes_length": 1675,
+        "content_type": "application/vnd.mapbox-vector-tile",
+        "etag": "\"e2984030450f34a1019b4266890bddc19bde8f340f1cbe89b9df188c2d3faeca\"",
+        "served_anonymously_during_outage": true
+      },
+      "revoked_session_replay": {
+        "authenticated": false,
+        "refused": true
+      },
+      "expired_session_replay": {
+        "authenticated": false,
+        "refused": true
+      },
+      "new_login_under_outage": {
+        "status": 403,
+        "truthful_unavailable": true
+      },
+      "existing_session_under_outage": {
+        "read_status": 503,
+        "write_status": 503,
+        "fails_closed_or_valid_cached": true,
+        "zero_unauthorized_effects": true
+      }
+    },
+    "recovery_verified": true,
+    "zero_unauthorized_db_effects": true
+  },
+  "events": [
+    {
+      "timestamp_utc": "2026-11-14T01:38:39.954607+00:00",
+      "event": "valid_editor_session_established",
+      "details": {
+        "subject": "4076e132-6d9c-416f-941d-181fe31173ab"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:38:40.096670+00:00",
+      "event": "revoked_session_prepared",
+      "details": {
+        "subject": "6949befd-30cf-4339-a46a-af09e5d67231"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:38:40.344710+00:00",
+      "event": "expired_session_prepared",
+      "details": {
+        "subject": "631bdad7-d121-45d5-913b-f83253ec3d77"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:38:40.455536+00:00",
+      "event": "identity_outage_started",
+      "details": {
+        "target_container": "maps-local-identity-identity-1"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:38:40.471084+00:00",
+      "event": "public_map_tile_served_during_outage",
+      "details": {
+        "path": "/public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/tiles/14/11723/7596.mvt",
+        "status": 200,
+        "bytes_length": 1675,
+        "content_type": "application/vnd.mapbox-vector-tile",
+        "etag": "\"e2984030450f34a1019b4266890bddc19bde8f340f1cbe89b9df188c2d3faeca\"",
+        "served_anonymously_during_outage": true
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:38:40.479364+00:00",
+      "event": "revoked_session_replay_refused",
+      "details": {
+        "authenticated": false,
+        "refused": true
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:38:40.486625+00:00",
+      "event": "expired_session_replay_refused",
+      "details": {
+        "authenticated": false,
+        "refused": true
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:38:40.497263+00:00",
+      "event": "new_login_during_outage",
+      "details": {
+        "status": 403,
+        "truthful_unavailable": true
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:38:42.531534+00:00",
+      "event": "existing_session_during_outage",
+      "details": {
+        "read_status": 503,
+        "write_status": 503,
+        "fails_closed_or_valid_cached": true,
+        "zero_unauthorized_effects": true
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:38:51.849260+00:00",
+      "event": "identity_service_restored",
+      "details": {
+        "target_container": "maps-local-identity-identity-1"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:38:52.294619+00:00",
+      "event": "recovery_verified",
+      "details": {
+        "status": 200,
+        "available": true,
+        "authenticated": true
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-14T01:38:52.374562+00:00",
+      "event": "zero_unauthorized_db_effects_verified",
+      "details": {
+        "before": 82,
+        "after": 82
+      }
+    }
+  ]
+}

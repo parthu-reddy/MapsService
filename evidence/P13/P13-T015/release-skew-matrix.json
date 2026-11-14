@@ -1,0 +1,64 @@
+{
+  "scenario_id": "P13-T015",
+  "title": "Search POI and map allowed skew is explicit",
+  "evaluation_utc": "2026-11-14T01:21:40.728766+00:00",
+  "durable_registry_verification": {
+    "allowed_skew_test": {
+      "map_source_time": "2026-10-26T00:00:00Z",
+      "search_source_time": "2026-10-25T00:00:00Z",
+      "observed_skew_seconds": 86400,
+      "max_source_skew_seconds": 86400,
+      "status": "admitted",
+      "active_pointer": "release-allowed"
+    },
+    "overlimit_skew_test": {
+      "map_source_time": "2026-10-26T00:00:00Z",
+      "search_source_time": "2026-10-20T00:00:00Z",
+      "observed_skew_seconds": 518400,
+      "max_source_skew_seconds": 86400,
+      "status": "refused_compatibility",
+      "error": "incompatible release set",
+      "refusal_preserves_active_pointer": "release-allowed",
+      "last_good_serving_continued": true
+    },
+    "boundary_checks": {
+      "86399s_limit_for_86400s_delta_rejected": true,
+      "86401s_limit_for_86400s_delta_allowed": true
+    }
+  },
+  "browser_verification": {
+    "browser_run_report": "evidence/P13/release-composition-runs/20261114T011307.870289Z/report.json",
+    "source_datasets": {
+      "map_source_time": "2026-10-26T00:00:00Z",
+      "search_source_time": "2026-10-25T00:00:00Z",
+      "distinct_timestamps_verified": true,
+      "labels_do_not_claim_single_instant": true
+    },
+    "feature_interaction_trace": {
+      "moved_feature": {
+        "id": "osm:node:2",
+        "old_name": "Earlier Synthetic Cafe",
+        "new_name": "Synthetic Cafe",
+        "retained_endpoint_on_old_pin": [
+          77.597,
+          12.975
+        ],
+        "fresh_endpoint_on_s2": [
+          77.5965,
+          12.9745
+        ],
+        "source_substitution_prevented": true
+      },
+      "deleted_feature": {
+        "id": "osm:node:9102",
+        "present_in_s2": false,
+        "stale_detail_selection_refused": true,
+        "handled_explicitly": true
+      }
+    },
+    "screenshots": [
+      "evidence/P13/release-composition-runs/20261114T011307.870289Z/artifacts/workspace-live-search-rele-6f3e4-ged-or-deleted-stale-detail-chromium-desktop/skew-retained-selection.png",
+      "evidence/P13/release-composition-runs/20261114T011307.870289Z/artifacts/workspace-live-search-rele-6f3e4-ged-or-deleted-stale-detail-chromium-desktop/skew-new-explicit-selection.png"
+    ]
+  }
+}

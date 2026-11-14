@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "P15-T016",
+  "status": "passed",
+  "scope": "Delivered P15-T016 original criteria: identity outage drill interrupting real IdentityService container under TLS ingress, verifying public map vector tile bytes continue without disruption, genuinely expired and revoked sessions fail closed, new login attempts yield truthful unavailable error, existing session writes fail closed with zero unauthorized DB mutations, and full recovery upon unpause.",
+  "command": [
+    "python3",
+    "scripts/testing/run_p15_t016.py"
+  ],
+  "started_at_utc": "2026-11-14T01:38:39.554786+00:00",
+  "finished_at_utc": "2026-11-14T01:38:52.376263+00:00",
+  "inputs_sha256": {
+    "tests/fixtures/areas/repair-consent.json": "d520711d6e7927e960aca3d155b58b35a29342261d2c6ff15bbdfad0f420029a"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P15/P15-T016/identity-outage-drill.json",
+      "sha256": "d2ab62e5bed289c492d731f64c9d5de19804cfb54aa13e049adc7ef177029c62"
+    }
+  ],
+  "limitations": [
+    "Local Docker synthetic identity outage simulation; multi-region production IdP failover requires cloud orchestrator."
+  ]
+}
