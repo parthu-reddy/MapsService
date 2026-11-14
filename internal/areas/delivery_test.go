@@ -2,6 +2,7 @@ package areas
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"strings"
 	"testing"
@@ -13,7 +14,15 @@ import (
 
 func TestDeliveryLabelAndUnsupportedProjectionBoundaries(t *testing.T) {
 	for _, text := range []string{strings.Repeat("x", 255), strings.Repeat("x", 256), strings.Repeat("x", 257), strings.Repeat("ಕ", 86), strings.Repeat("x", 255) + "👋"} {
-		label, cut := displayLabel(text)
+		raw, err := delivery.SearchSummary(access.Resource{}, text)
+		var summary struct {
+			Label     string
+			Truncated bool `json:"label_truncated"`
+		}
+		if err != nil || json.Unmarshal(raw, &summary) != nil {
+			t.Fatal("search summary")
+		}
+		label, cut := summary.Label, summary.Truncated
 		if len(label) > 256 || !utf8.ValidString(label) || !strings.HasPrefix(text, label) || cut != (len(text) > 256) {
 			t.Fatal("label byte/Unicode boundary")
 		}

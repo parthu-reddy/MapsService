@@ -14,7 +14,7 @@
     "G-DATA-RIGHTS"
   ],
   "active_release": null,
-  "next_safe_action": "P11-T007 is verified in its original synthetic local scope. Review original P12-T002/T003/T004 preconditions next. Maps procedures first; bring back deferred integration only for an exact dependency.",
+  "next_safe_action": "Continue the nine open PR #13 procedures with the owned fixtures and exact remaining assertions in execution/maps-priority/pr-13-review/DECISIONS.md.",
   "active_resources": [
     {
       "kind": "local_engineering_preview",

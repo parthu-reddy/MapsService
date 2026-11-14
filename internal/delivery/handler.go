@@ -17,6 +17,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
@@ -42,11 +43,21 @@ type Domain interface {
 	Project(context.Context, pgx.Tx, access.Resource, View) (Payload, error)
 	Summary(context.Context, pgx.Tx, access.Resource, string) (json.RawMessage, error)
 }
+
+// RoutingSearch holds the routing-owned store and bounded projections. It is
+// used only for search. Resource and export job paths retain their own stores.
+type RoutingSearch struct {
+	Store      access.Store
+	SavedRoute func(context.Context, pgx.Tx, access.Resource, string) (json.RawMessage, error)
+	RoadNote   func(context.Context, pgx.Tx, access.Identity, access.Resource, string) (json.RawMessage, error)
+}
+
 type Resolve func(*http.Request) (access.Identity, error)
 type Handler struct {
 	Controls          *httpapi.Controls
 	Store             access.Store
 	Domain            Domain
+	RoutingSearch     *RoutingSearch
 	Resolve           Resolve
 	Origin            string
 	AuthorizeMutation func(*http.Request) bool
@@ -146,7 +157,7 @@ func (h *Handler) serveHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	p, err := h.Resolve(r)
 	if err != nil {
-		fail(w, r, access.ErrUnavailable)
+		fail(w, r, err)
 		return
 	}
 	if p != nil {
@@ -212,9 +223,10 @@ func (h *Handler) serveHTTP(w http.ResponseWriter, r *http.Request) {
 }
 
 type cursor struct {
-	After, Issuer, Subject, Query, Path string
-	Limit                               int
-	Until                               int64
+	After, Issuer, Subject, Query, Path, Kind string
+	Routing                                   bool
+	Limit                                     int
+	Until                                     int64
 }
 
 func (h *Handler) seal(c cursor) string {
@@ -226,7 +238,7 @@ func (h *Handler) seal(c cursor) string {
 	return base64.RawURLEncoding.EncodeToString(h.cursor.Seal(nonce, nonce, raw, []byte("resource-page-v1")))
 }
 func (h *Handler) page(w http.ResponseWriter, r *http.Request, p access.Identity) {
-	if !httpapi.Method(w, r, "GET") || httpapi.RejectQuery(w, r, "cursor", "limit", "q") {
+	if !httpapi.Method(w, r, "GET") || httpapi.RejectQuery(w, r, "cursor", "limit", "q", "kind") {
 		return
 	}
 	limit := 20
@@ -235,7 +247,16 @@ func (h *Handler) page(w http.ResponseWriter, r *http.Request, p access.Identity
 		limit, err = strconv.Atoi(s)
 	}
 	query := r.URL.Query().Get("q")
-	if err != nil || limit < 1 || limit > 50 || len(query) > 128 || r.URL.Path == "/api/v1/resources" && query != "" {
+	kind := r.URL.Query().Get("kind")
+	search := r.URL.Path == "/api/v1/search/resources"
+	if err != nil || limit < 1 || limit > 50 || len(query) > 128 || !utf8.ValidString(query) ||
+		strings.ContainsRune(query, 0) || !search && (query != "" || kind != "") {
+		malformed(w, r)
+		return
+	}
+	switch kind {
+	case "", "area", "saved_route", "metadata":
+	default:
 		malformed(w, r)
 		return
 	}
@@ -243,7 +264,9 @@ func (h *Handler) page(w http.ResponseWriter, r *http.Request, p access.Identity
 	if p != nil {
 		issuer, subject, _, _ = p.Authority()
 	}
-	c := cursor{Issuer: issuer, Subject: subject, Query: query, Path: r.URL.Path, Limit: limit, Until: time.Now().Add(5 * time.Minute).Unix()}
+	c := cursor{Issuer: issuer, Subject: subject, Query: query, Path: r.URL.Path, Kind: kind, Limit: limit, Until: time.Now().Add(5 * time.Minute).Unix()}
+	c.Routing = kind == "saved_route" || kind == "metadata"
+	canSearchRouting := search && kind != "area" && h.RoutingSearch != nil && (kind != "metadata" || h.RoutingSearch.RoadNote != nil)
 	after := ""
 	if token := r.URL.Query().Get("cursor"); token != "" {
 		raw, e := base64.RawURLEncoding.DecodeString(token)
@@ -254,10 +277,11 @@ func (h *Handler) page(w http.ResponseWriter, r *http.Request, p access.Identity
 		}
 		raw, e = h.cursor.Open(nil, raw[:n], raw[n:], []byte("resource-page-v1"))
 		var old cursor
-		if e != nil || json.Unmarshal(raw, &old) != nil || old.Issuer != issuer || old.Subject != subject || old.Query != query || old.Limit != limit || old.Path != r.URL.Path || old.Until <= time.Now().Unix() || !uuid.MatchString(old.After) {
+		if e != nil || json.Unmarshal(raw, &old) != nil || old.Issuer != issuer || old.Subject != subject || old.Query != query || old.Kind != kind || old.Limit != limit || old.Path != r.URL.Path || old.Until <= time.Now().Unix() || !uuid.MatchString(old.After) {
 			malformed(w, r)
 			return
 		}
+		c.Routing = old.Routing
 		after = old.After
 	}
 	items := []json.RawMessage{}
@@ -268,10 +292,34 @@ func (h *Handler) page(w http.ResponseWriter, r *http.Request, p access.Identity
 	for scan := 0; scan < 100; scan++ {
 		last := ""
 		count := 0
-		err = h.Store.Page(r.Context(), p, after, limit, func(ctx context.Context, tx pgx.Tx, resources []access.Resource) error {
+		store, predicate := h.Store, "true"
+		if kind == "area" {
+			predicate = "r.kind='area'"
+		}
+		if c.Routing {
+			if !canSearchRouting {
+				break
+			}
+			store, predicate = h.RoutingSearch.Store, "r.kind='saved_route'"
+			if kind == "metadata" {
+				predicate = "r.kind='metadata'"
+			} else if kind == "" && h.RoutingSearch.RoadNote != nil {
+				predicate = "r.kind IN ('saved_route','metadata')"
+			}
+		}
+		err = store.PageWhere(r.Context(), p, after, limit, predicate, nil, func(ctx context.Context, tx pgx.Tx, resources []access.Resource) error {
 			count = len(resources)
 			for _, res := range resources {
-				summary, e := h.Domain.Summary(ctx, tx, res, query)
+				var summary json.RawMessage
+				var e error
+				switch {
+				case !c.Routing:
+					summary, e = h.Domain.Summary(ctx, tx, res, query)
+				case res.Kind == "saved_route":
+					summary, e = h.RoutingSearch.SavedRoute(ctx, tx, res, query)
+				case res.Kind == "metadata":
+					summary, e = h.RoutingSearch.RoadNote(ctx, tx, p, res, query)
+				}
 				if e != nil {
 					return e
 				}
@@ -294,13 +342,17 @@ func (h *Handler) page(w http.ResponseWriter, r *http.Request, p access.Identity
 			next = h.seal(c)
 			break
 		}
-		if count == 0 {
+		if count == 0 && (c.Routing || !canSearchRouting) {
 			break
 		}
-		after = last
 		if scan == 99 {
 			httpapi.Fail(w, r, 422, "TOO_COMPLEX", "Narrow the search.")
 			return
+		}
+		if count == 0 {
+			c.Routing, after = true, ""
+		} else {
+			after = last
 		}
 	}
 	raw, _ := json.Marshal(struct {

@@ -3,7 +3,7 @@
 export type Service = 'graph' | 'tiles' | 'search' | 'postal';
 type Services = Record<Exclude<Service,'postal'>,string> & Partial<Record<'postal',string>>;
 export type ReleasePin = Readonly<{contract: 1|2; release: string; expires_at_utc: string;
-  synthetic: boolean; services: Readonly<Services>}>;
+  synthetic: boolean; services: Readonly<Services>; source_times?: Readonly<Partial<Record<"tiles"|"search",string>>>}>;
 export class ReleaseError extends Error {
   readonly code: string;
   constructor(code: string) { super(code); this.code = code; }
@@ -66,10 +66,20 @@ export class ReleaseClient {
         if(typeof p.services.postal!=='string'||new URL(p.services.postal,this.#base).href!==expected.href)throw new ReleaseError('RELEASE_CONTEXT_MISMATCH');
         services.postal=expected.href;
       }
+      const sourceTimes:Partial<Record<'tiles'|'search',string>>={};
+      if(p.source_times!==undefined){
+        if(!p.source_times||typeof p.source_times!=='object'||Array.isArray(p.source_times))throw new ReleaseError('INVALID_RELEASE_CONTEXT');
+        for(const key of ['tiles','search'] as const){
+          const value=p.source_times[key];
+          if(value===undefined)continue;
+          if(typeof value!=='string'||value.length>40||!Number.isFinite(Date.parse(value)))throw new ReleaseError('INVALID_RELEASE_CONTEXT');
+          sourceTimes[key]=value;
+        }
+      }
       // Concurrent connects may finish out of order across a switch. First pin wins
       // for this client; no later response can replace a renderer's chosen set.
       this.#pin ??= Object.freeze({contract: this.#contract, release: p.release, expires_at_utc: p.expires_at_utc,
-        synthetic: p.synthetic, services: Object.freeze(services)});
+        synthetic: p.synthetic, services: Object.freeze(services),...(p.source_times===undefined?{}:{source_times:Object.freeze(sourceTimes)})});
       return this.#pin;
     } catch(error) {
       this.#diagnostic(error instanceof ReleaseError ? error.code : 'INVALID_RELEASE_CONTEXT','context_identity',response,started);

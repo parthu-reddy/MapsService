@@ -1,8 +1,8 @@
 import {createContext,useContext,useEffect,useRef,useState,useSyncExternalStore,type ReactNode} from 'react';
 import {SessionController,type Scope} from './session-controller';
 const Context=createContext<SessionController|null>(null);
-export function SessionProvider({children}:{children:ReactNode}){
- const [controller]=useState(()=>new SessionController());useEffect(()=>controller.start(),[controller]);
+export function SessionProvider({children,publicOnly=false}:{children:ReactNode;publicOnly?:boolean}){
+ const [controller]=useState(()=>new SessionController());useEffect(()=>{if(!publicOnly)return controller.start();},[controller,publicOnly]);
  return <Context.Provider value={controller}>{children}</Context.Provider>;
 }
 export function useSession(){const controller=useContext(Context);if(!controller)throw Error('SessionProvider required');return {controller,...useSyncExternalStore(controller.subscribe,controller.getSnapshot)};}

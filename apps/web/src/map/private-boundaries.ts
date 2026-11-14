@@ -30,7 +30,7 @@ export function resourcePage(value:any):ResourceMatches{
 }
 export async function resourceMatches(query:string,cursor:string|undefined,signal:AbortSignal):Promise<ResourceMatches>{
  if(new TextEncoder().encode(query).length>128||cursor!==undefined&&!/^[A-Za-z0-9_-]{1,5500}$/.test(cursor))throw Error('Use a shorter private search.');
- const params=new URLSearchParams({q:query,limit:'20',...(cursor?{cursor}:{})});
+ const params=new URLSearchParams({q:query,kind:'area',limit:'20',...(cursor?{cursor}:{})});
  const response=await fetch(new URL('api/v1/search/resources?'+params,new URL(import.meta.env.BASE_URL,location.origin)),{signal,credentials:'same-origin',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{Accept:'application/json'}});
  const policy=response.headers.get('Cache-Control')?.toLowerCase().split(',').map(v=>v.trim())??[];
  if(response.ok&&(!policy.includes('private')||!policy.includes('no-store'))){await response.body?.cancel();throw Error('Private search cache policy unavailable.');}

@@ -60,7 +60,7 @@ func main() {
 			os.Exit(1)
 		}
 		defer closeTerrain()
-		handler := edge.HandlerWithTerrain(auth, elevation, edge.HandlerWithRouting(auth, routing, edge.HandlerWithAreas(auth, repo, config.PublicOrigin)))
+		handler := edge.HandlerWithTerrain(auth, elevation, edge.HandlerWithRouting(auth, routing, edge.HandlerWithAreasAndRoutingSearch(auth, repo, config.PublicOrigin, routing)))
 		server.RunMutualTLS("edge", handler, "127.0.0.1:8780", transport, auth.RunReconciler)
 		return
 	}

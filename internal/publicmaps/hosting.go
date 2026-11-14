@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"mapsservice.local/maps/internal/platform/httpapi"
 	"math"
 	"net/http"
 	"net/url"
@@ -277,7 +278,7 @@ func fail(w http.ResponseWriter, status int) {
 func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	prefix := h.base + "/public/"
-	if r.URL.RawQuery != "" || r.URL.RawPath != "" || len(r.URL.Path) > 256 || !strings.HasPrefix(r.URL.Path, prefix) {
+	if r.URL.RawPath != "" || len(r.URL.Path) > 256 || !strings.HasPrefix(r.URL.Path, prefix) {
 		fail(w, 404)
 		return
 	}
@@ -294,16 +295,38 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var b blob
-	var gzipAllowed bool
-	var archive bool
+	var tiles tileData
+	var gzipAllowed, archive bool
+	var cacheKey, layers string
 	if immutable {
 		name := strings.TrimPrefix(path, h.revision+"/")
 		if item, ok := h.static[name]; ok {
+			if r.URL.RawQuery != "" {
+				fail(w, 404)
+				return
+			}
 			b = item
 			archive = name == "basemap.pmtiles"
 		} else {
 			parts := strings.Split(name, "/")
-			if len(parts) != 4 || parts[0] != "tiles" || !strings.HasSuffix(parts[3], ".mvt") {
+			if len(parts) != 4 || !strings.HasSuffix(parts[3], ".mvt") {
+				fail(w, 404)
+				return
+			}
+			switch parts[0] {
+			case "tiles":
+				if r.URL.RawQuery != "" {
+					fail(w, 404)
+					return
+				}
+			case "filtered":
+				var err error
+				layers, err = parseAllowedLayers(r.URL.RawQuery)
+				if err != nil {
+					fail(w, 400)
+					return
+				}
+			default:
 				fail(w, 404)
 				return
 			}
@@ -312,17 +335,21 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				fail(w, 404)
 				return
 			}
-			t, ok := h.tiles[key]
+			tiles, ok = h.tiles[key]
 			if !ok {
-				t = representations(nil)
+				fail(w, 404)
+				return
 			}
-			b = t.identity
 			gzipAllowed = true
-			if encodingQuality(r.Header.Get("Accept-Encoding"), "gzip") > 0 {
-				b = t.gzip
+			if layers != "" {
+				cacheKey = h.revision + ":" + key + ":" + layers
 			}
 		}
 	} else {
+		if r.URL.RawQuery != "" {
+			fail(w, 404)
+			return
+		}
 		parts := strings.Split(strings.TrimPrefix(path, "live/fixtures/"), "/")
 		if len(parts) != 4 || !strings.HasSuffix(parts[3], ".mvt") {
 			fail(w, 404)
@@ -348,7 +375,11 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	w.Header().Set("Access-Control-Allow-Origin", "*")
-	w.Header().Set("Access-Control-Expose-Headers", "ETag, Content-Range, Accept-Ranges, Content-Encoding")
+	exposed := "ETag, Content-Range, Accept-Ranges, Content-Encoding"
+	if cacheKey != "" {
+		exposed += ", X-Maps-Cache-Key"
+	}
+	w.Header().Set("Access-Control-Expose-Headers", exposed)
 	if r.Method == "OPTIONS" {
 		method := r.Header.Get("Access-Control-Request-Method")
 		if method != "GET" && method != "HEAD" {
@@ -369,11 +400,26 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(204)
 		return
 	}
+	if layers != "" {
+		started := time.Now()
+		data, err := filterMVT(tiles.identity.data, layers)
+		if err != nil {
+			httpapi.DependencyFailure(r.Context(), httpapi.PublicTileFilter, started, err)
+			fail(w, 500)
+			return
+		}
+		tiles = representations(data)
+		for _, item := range []*blob{&tiles.identity, &tiles.gzip} {
+			item.etag = `"` + hash([]byte(cacheKey+"\n"+item.etag)) + `"`
+		}
+	}
 	enc := "identity"
 	if gzipAllowed {
+		b = tiles.identity
 		w.Header().Set("Vary", "Accept-Encoding")
 		if encodingQuality(r.Header.Get("Accept-Encoding"), "gzip") > 0 {
 			enc = "gzip"
+			b = tiles.gzip
 			w.Header().Set("Content-Encoding", "gzip")
 		}
 	}
@@ -385,6 +431,9 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", b.contentType)
 	if live {
 		w.Header().Set("Cache-Control", "no-store")
+	} else if cacheKey != "" {
+		w.Header().Set("X-Maps-Cache-Key", cacheKey)
+		w.Header().Set("Cache-Control", "public, max-age=86400, no-transform")
 	} else {
 		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable, no-transform")
 	}

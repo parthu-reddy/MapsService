@@ -56,6 +56,9 @@ type DurableRegistry interface {
 // real readiness; a matching descriptor alone cannot attest native semantics.
 type Backend struct {
 	Components map[string]releases.Ref
+	// SourceTime is the verified effective time of the adapter's own source.
+	// It is optional for older adapters without this published provenance.
+	SourceTime string
 	Probe      func(context.Context) error
 	Handler    http.Handler
 	// Drain must stop and reap owned external readers before returning success.

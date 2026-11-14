@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"time"
-	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/access"
@@ -68,7 +67,8 @@ func (PrivateDelivery) Summary(ctx context.Context, tx pgx.Tx, resource access.R
 		SELECT document->>'name'
 		FROM spatial.area_revisions
 		WHERE area_id=$1 AND revision=$2 AND lifecycle='active' AND geometry_state='validated'
-		  AND strpos(lower(document->>'name'),lower($3))>0`,
+		  AND (area_id::text = $3 OR strpos(lower(document->>'name'), lower($3)) > 0
+		       OR strpos(lower((document->'attributes')::text), lower($3)) > 0)`,
 		resource.ID, resource.Revision, query).Scan(&name)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
@@ -77,25 +77,7 @@ func (PrivateDelivery) Summary(ctx context.Context, tx pgx.Tx, resource access.R
 		httpapi.DependencyFailure(ctx, httpapi.AreaRevisionRead, started, err)
 		return nil, access.ErrUnavailable
 	}
-	label, truncated := displayLabel(name)
-	return json.Marshal(struct {
-		ID             string `json:"id"`
-		Kind           string `json:"kind"`
-		Revision       int64  `json:"revision"`
-		Label          string `json:"label"`
-		LabelTruncated bool   `json:"label_truncated,omitempty"`
-	}{resource.ID, "area", resource.Revision, label, truncated})
-}
-
-func displayLabel(name string) (string, bool) {
-	if len(name) <= 256 {
-		return name, false
-	}
-	label := name[:256]
-	for !utf8.ValidString(label) {
-		label = label[:len(label)-1]
-	}
-	return label, true
+	return delivery.SearchSummary(resource, name)
 }
 
 func privateAreaTile(ctx context.Context, tx pgx.Tx, resource access.Resource, view delivery.View) (delivery.Payload, error) {

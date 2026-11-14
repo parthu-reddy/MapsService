@@ -298,7 +298,17 @@ func TestNativeReleases(t *testing.T) {
 	var raceExpected int64
 	t.Run("ConcurrentPublishCASAndDurableRetry", func(t *testing.T) {
 		publish(r1)
-		rev := current().Revision
+		active, beforeSkew := current(), counts()
+		overLimit := m2
+		overLimit.Name = "over-limit-skew"
+		overLimit.MaxSourceSkewSeconds = 86399
+		if _, err := s.Prepare(ctx, a, next(), overLimit); !errors.Is(err, ErrCompatibility) {
+			t.Fatal("over-limit candidate reached durable publication workflow", err)
+		}
+		if after := current(); after.SHA256 != active.SHA256 || after.Revision != active.Revision || counts() != beforeSkew {
+			t.Fatal("over-limit skew changed active state or audit counts")
+		}
+		rev := active.Revision
 		raceExpected = rev
 		var reading atomic.Bool
 		reading.Store(true)

@@ -379,6 +379,56 @@ func TestNativeRepresentationPermissions(t *testing.T) {
 		execute(t, j, token, 200)
 		request(t, "viewer", "GET", "/api/v1/resource-jobs/"+j+"/download", "", 200)
 	})
+	t.Run("CurrentPersonJobsUseFreshAuthorityAndAcceptEmptyStreamingCommands", func(t *testing.T) {
+		h.CurrentPersonJobs = true
+		defer func() { h.CurrentPersonJobs = false }()
+		grant(t, key, "viewer", "export")
+		paths := func(j string) string { return "/api/v1/resource-jobs/" + j }
+		post := func(path string, body string, want int) string {
+			t.Helper()
+			r, err := http.NewRequest("POST", f.origin+path, io.NopCloser(strings.NewReader(body)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			r.ContentLength = -1
+			r.Header.Set("Origin", f.origin)
+			r.Header.Set("X-CSRF-Token", f.view(t, browsers["viewer"]).CSRF)
+			response, err := browsers["viewer"].client.Do(r)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer response.Body.Close()
+			raw, err := io.ReadAll(io.LimitReader(response.Body, 4096))
+			if err != nil || response.StatusCode != want {
+				t.Fatalf("streamed job command got %d want %d: %s", response.StatusCode, want, raw)
+			}
+			var result map[string]string
+			if want == 202 && (json.Unmarshal(raw, &result) != nil || result["id"] == "") {
+				t.Fatal("job identity missing")
+			}
+			return result["id"]
+		}
+		post(route(key, "/export-jobs"), "x", 400)
+		j := post(route(key, "/export-jobs"), "", 202)
+		post(paths(j)+"/execute", "x", 400)
+		revoke(t, key, "viewer")
+		post(paths(j)+"/execute", "", 404)
+		request(t, "viewer", "GET", paths(j), "", 404)
+		request(t, "viewer", "GET", paths(j)+"/download", "", 404)
+		var resultPresent bool
+		if e := admin.QueryRow(ctx, `SELECT result IS NOT NULL FROM spatial.delivery_jobs WHERE id=$1`, j).Scan(&resultPresent); e != nil || resultPresent {
+			t.Fatal("revoked person job produced an artifact", e)
+		}
+		grant(t, key, "viewer", "export")
+		j = post(route(key, "/export-jobs"), "", 202)
+		post(paths(j)+"/execute", "", 200)
+		request(t, "viewer", "GET", paths(j)+"/download", "", 200)
+		revoke(t, key, "viewer")
+		request(t, "viewer", "GET", paths(j)+"/download", "", 404)
+		grant(t, key, "viewer", "export")
+		request(t, "viewer", "GET", paths(j)+"/download", "", 404)
+		revoke(t, key, "viewer")
+	})
 	t.Run("MachineScopeCannotReadUserDataOrMixCookies", func(t *testing.T) {
 		for _, path := range []string{route(key, ""), route(key, "/history"), "/api/v1/resources", "/api/v1/resource-jobs/" + id(950)} {
 			request(t, "anonymous", "GET", path, token, 401)
@@ -537,7 +587,7 @@ func TestNativeRepresentationPermissions(t *testing.T) {
 			t.Fatal("unbounded response")
 		}
 	})
-	t.Log("13 shared representation inventories: real BFF, SQL transactions, native decoded MVT, durable jobs and scoped machine lifecycle. No live routes or data release activated.")
+	t.Log("14 shared representation inventories: real BFF, SQL transactions, native decoded MVT, durable jobs and scoped machine lifecycle. No live routes or data release activated.")
 }
 
 type deliveryFixtureDomain struct{ oversize bool }

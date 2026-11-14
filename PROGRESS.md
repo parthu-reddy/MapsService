@@ -1,3 +1,13 @@
+## PR #13 backend and acceptance review — 14 November 2026
+
+Corrected filtered tile CORS and cache validators, split private search across the
+existing spatial and routing capability roles, restored current road-parent checks,
+and handled empty streaming requests for person export jobs. Public map and search
+now have separately pinned source dates. The nine submitted original procedures
+remain open after reviewing their evidence. Current totals are **417/507 scoped**
+and **78/168 delivery**, with **90 open**. Production readiness remains open.
+[Review and remaining assertions](execution/maps-priority/pr-13-review/DECISIONS.md)
+
 ## PR #12 backend and acceptance review — 13 November 2026
 
 Fixed ambiguous saved-area mutation headers and a browser overlay race that

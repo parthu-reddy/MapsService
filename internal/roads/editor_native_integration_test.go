@@ -66,6 +66,42 @@ func runRoadMetadataEditor(t *testing.T, ctx context.Context, admin *pgx.Conn, s
 	if !bytes.Contains(raw, []byte("0.123456789012345678901")) {
 		t.Fatal("lost exact values")
 	}
+	checkSearch := func(actor access.Identity, query string, want bool) {
+		t.Helper()
+		found := false
+		err := s.authority.PageWhere(ctx, actor, "", 1, "r.kind='metadata' AND r.id=$6", []any{id}, func(ctx context.Context, tx pgx.Tx, resources []access.Resource) error {
+			for _, resource := range resources {
+				raw, err := s.SearchNoteSummary(ctx, tx, actor, resource, query)
+				if err != nil {
+					return err
+				}
+				if raw != nil {
+					var row struct{ ID, Kind, Label string }
+					if json.Unmarshal(raw, &row) != nil || row.ID != id || row.Kind != "metadata" || row.Label != id || bytes.Contains(raw, []byte("0.123456")) {
+						t.Fatal("road note search returned an invalid summary")
+					}
+					found = true
+				}
+			}
+			return nil
+		})
+		if err != nil || found != want {
+			t.Fatalf("road note search found=%t want=%t error=%v", found, want, err)
+		}
+	}
+	checkSearch(a, "0.123456789012345678901", true)
+	checkSearch(a, id, true)
+	checkSearch(b, id, false)
+	checkSearch(nil, id, false)
+	bIssuer, bSubject, _, _ := b.Authority()
+	if err := s.authority.Grant(ctx, a, id, 1, bIssuer, bSubject, []string{"read"}); err != nil {
+		t.Fatal(err)
+	}
+	// The note grant alone cannot bypass the road section's current ACL.
+	checkSearch(b, id, false)
+	if err := s.authority.Revoke(ctx, a, id, 1, bIssuer, bSubject); err != nil {
+		t.Fatal(err)
+	}
 	var v map[string]any
 	json.Unmarshal(call("GET", "sections/"+section, "", "", "", "", 200), &v)
 	if len(v["items"].([]any)) != 1 {

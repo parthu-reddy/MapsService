@@ -445,7 +445,10 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 		if managedBackend != nil {
 			graphBackend.Drain = managedBackend.stop
 		}
-		return map[string]releasepool.Backend{"graph": graphBackend, "tiles": tiles.Backend(), "search": search.Backend(), "postal": postalAdapter.Backend()}, nil
+		tileBackend, searchBackend := tiles.Backend(), search.Backend()
+		tileBackend.SourceTime = decoded["map_source"].SourceTime
+		searchBackend.SourceTime = decoded["search_source"].SourceTime
+		return map[string]releasepool.Backend{"graph": graphBackend, "tiles": tileBackend, "search": searchBackend, "postal": postalAdapter.Backend()}, nil
 	}
 	activeConfig := c
 	if configured, ok := c.Retained[snapshot.SHA256]; ok {

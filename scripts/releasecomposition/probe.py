@@ -179,16 +179,21 @@ def main():
         return stdout, code
 
     def observe(path):
-        path = path.resolve()
-        relative = str(path.relative_to(ROOT))
-        digest = sha(path)
+        # A clone may explicitly reuse the pinned Go binary through .tools.
+        # Every other source retains the existing resolved-workspace check.
+        resolved = path.resolve()
+        if path == go:
+            relative = str(go.relative_to(ROOT))
+        else:
+            relative = str(resolved.relative_to(ROOT))
+        digest = sha(resolved)
         if relative in report["inputs_sha256"] and report["inputs_sha256"][relative] != digest:
             raise ValueError("input drift while observing " + relative)
         report["inputs_sha256"][relative] = digest
         snapshot = out / "sources" / (relative + ".snapshot")
         snapshot.parent.mkdir(parents=True, exist_ok=True)
         if not snapshot.exists():
-            shutil.copyfile(path, snapshot)
+            shutil.copyfile(resolved, snapshot)
         if sha(snapshot) != digest:
             raise ValueError("source snapshot drift " + relative)
 
@@ -255,7 +260,7 @@ def main():
             if directory.is_relative_to(ROOT) and doc.get("Module", {}).get("Main"):
                 for name in doc.get("GoFiles", []) + doc.get("TestGoFiles", []) + doc.get("EmbedFiles", []):
                     path = directory / name
-                    if path.is_file():
+                    if path.resolve().is_relative_to(ROOT) and path.is_file():
                         observe(path)
         for folder in ["internal/releasepool", "internal/releasegraph", "internal/releasetiles", "internal/releasesearch", "internal/releases", "internal/routing", "internal/routinggraph", "internal/discovery", "internal/searchindex", "internal/ingestion", "internal/publicmaps", "internal/mapassets", "internal/platform/database"]:
             for path in (ROOT / folder).rglob("*.go"):
