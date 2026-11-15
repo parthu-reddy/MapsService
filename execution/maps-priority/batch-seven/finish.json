@@ -4,10 +4,8 @@
   "targets": [
     {
       "scenario_id": "P13-T012",
-      "status": "unfinished",
-      "remaining_work": [
-        "Exercise real protected metadata reads in the release-composed switch. Assert authorization succeeds with the current grant, revoke it while a graph context remains pinned, then prove both old and new paths deny bytes with current authorization epoch. The native route/match and retention assertions already passed."
-      ]
+      "status": "passed",
+      "remaining_work": []
     },
     {
       "scenario_id": "P15-T016",
@@ -44,18 +42,18 @@
       "remaining_work": []
     }
   ],
-  "acceptance_passes_added": 4,
+  "acceptance_passes_added": 5,
   "counts": {
-    "current_passed": 424,
-    "new_passed": 85,
-    "remaining": 83
+    "current_passed": 425,
+    "new_passed": 86,
+    "remaining": 82
   },
-  "net_acceptance_count_change": 4,
+  "net_acceptance_count_change": 5,
   "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
   "production_ready": false,
   "operation": "acceptance_batch",
   "stage": "finish",
-  "run_id": "720302e5c27bc55a3459998eab0b4521",
-  "duration_seconds": 0.02087766700424254,
+  "run_id": "d3a4d67f9dcaaf6c85808bd8dd194594",
+  "duration_seconds": 0.02080062500317581,
   "error_kind": "original_acceptance_unfinished"
 }

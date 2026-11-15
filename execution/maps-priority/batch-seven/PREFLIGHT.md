@@ -25,3 +25,12 @@ and the retained G1/G2 native release test, one heavy runner at a time.
 The three paths test distinct risks and use the same verified synthetic
 prerequisites wherever possible. Expect two to four minutes for each owned
 Chromium startup and run, and up to three minutes per native command.
+
+The P13-T012 continuation extends its existing native cutover inventory once.
+It adds one temporary PostGIS container and real spatial metadata handling in
+the same run as both Valhalla workers. It uses the prior sealed graph bytes
+and does not launch a browser. The missing assertion is a live viewer grant
+at G1 and G2, committed revoke while G1 is still in flight, and immediate
+redaction under both contexts while the owner remains authorized. Run the
+native cutover inventory with CP-018, CP-037 and CP-045. Expected runtime is
+one to three minutes within the serial heavy-test budget.

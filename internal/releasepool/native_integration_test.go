@@ -26,9 +26,10 @@ func TestNativePoolGraphChains(t *testing.T) {
 	if os.Getenv("MAPS_POOL_FIXTURE") != "owned-disposable" {
 		t.Skip("owned native fixture required")
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 35*time.Second)
 	defer cancel()
 	m, r, ss := setup(t)
+	readMetadata, revokeMetadata := seedCutoverMetadata(t, ctx)
 	var pools []*routinggraph.Pool
 	var outages []*atomic.Bool
 	// Hold a successful native G1 reply at the transport boundary. The
@@ -172,6 +173,7 @@ func TestNativePoolGraphChains(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer old.Close()
+	readMetadata(old, "viewer", 200)
 	released := false
 	defer func() {
 		if !released {
@@ -245,6 +247,11 @@ func TestNativePoolGraphChains(t *testing.T) {
 	greenMatch := httptest.NewRecorder()
 	green.Serve(greenMatch, httptest.NewRequest("GET", "/match", nil), "graph")
 	assertMatch(greenMatch, ss[1].SHA256, 13.07)
+	readMetadata(green, "viewer", 200)
+	revokeMetadata()
+	readMetadata(old, "viewer", 404)
+	readMetadata(green, "viewer", 404)
+	readMetadata(green, "owner", 200)
 	for _, result := range []<-chan *httptest.ResponseRecorder{oldResponse, oldMatch} {
 		select {
 		case <-result:

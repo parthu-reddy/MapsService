@@ -44201,6 +44201,12 @@
       "scope": "Two independently serving owned Go replicas through their Java Gateways. Same-page browser revocation with a bounded private renderer clear, cache-conditional denial, domain audit and continued public map.",
       "evidence_path": "evidence/P15/scenarios/XC-T001/manifest.json",
       "run_id": "20261115T024622.945865Z"
+    },
+    "P13-T012": {
+      "status": "passed",
+      "scope": "Same owned native cutover with two pinned Valhalla graph engines and actual protected PostGIS metadata projections. Fixed test identities represent viewer and owner. Exercised graph lifecycle, metadata ACL and epoch in one bounded run.",
+      "evidence_path": "evidence/P13/P13-T012/manifest.json",
+      "run_id": "20261115T032221.674564Z"
     }
   },
   "external_gates": {

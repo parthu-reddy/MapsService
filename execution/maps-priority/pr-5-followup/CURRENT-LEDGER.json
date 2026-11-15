@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 424,
-  "new_passed": 85,
-  "remaining": 83,
+  "current_passed": 425,
+  "new_passed": 86,
+  "remaining": 82,
   "production_ready": false,
   "rows": [
     {
@@ -6650,7 +6650,7 @@
       "title": "Blue green switch drains old graph pool safely",
       "owner": "OG07",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P13-T012",
         "phase_id": "P13",
@@ -6714,8 +6714,10 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/checklist.md",
       "validation_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/validation.md",
-      "decision": "Exercise real protected metadata reads in the release-composed switch. Assert authorization succeeds with the current grant, revoke it while a graph context remains pinned, then prove both old and new paths deny bytes with current authorization epoch. The native route/match and retention assertions already passed.",
-      "verified_receipt": null
+      "decision": "Same owned native cutover with two pinned Valhalla graph engines and actual protected PostGIS metadata projections. Fixed test identities represent viewer and owner. Exercised graph lifecycle, metadata ACL and epoch in one bounded run.",
+      "verified_receipt": "evidence/P13/P13-T012/manifest.json",
+      "verified_report": "evidence/P13/P13-T012/graph-blue-green-timeline.json",
+      "verified_review": "execution/maps-priority/batch-seven/DECISIONS.md"
     },
     {
       "scenario_id": "P13-T014",

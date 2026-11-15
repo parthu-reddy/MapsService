@@ -72,37 +72,37 @@
       "acceptance_mapping": {
         "preconditions:0": {
           "existing_coverage": [
-            "Owned native G1/G2 path executed actual route and match responses held across publication, verified warmed G2 and the request and retention deadlines."
+            "Hash-checked G1 and G2 graph and profile artifacts. G1 native routes and trace matches both reached the controlled response barrier. G2 warmed on its own live engine after corrupt graph/source and readiness failures were rejected."
           ]
         },
         "steps:0": {
           "existing_coverage": [
-            "Owned native G1/G2 path executed actual route and match responses held across publication, verified warmed G2 and the request and retention deadlines."
+            "Publish G2 while both G1 native responses remain held. Acquire G2 and observe independent route and match controls. The shared lease deadline was 15000 ms and the cutover assertions completed in 30 ms."
           ]
         },
         "expected:0": {
           "existing_coverage": [
-            "Owned native G1/G2 path executed actual route and match responses held across publication, verified warmed G2 and the request and retention deadlines."
+            "Released G1 route reports the original graph-release and profile. Released G1 native trace reports the original lease and independently expected corridor coordinates and source way."
           ]
         },
         "expected:1": {
           "existing_coverage": [
-            "Owned native G1/G2 path executed actual route and match responses held across publication, verified warmed G2 and the request and retention deadlines."
+            "New route and trace use G2 graph and profile. Retirement refused while G1 was in flight and during the 60000 ms retention window after drain. After the controlled clock advance, retirement succeeded and the old URL required reload."
           ]
         },
         "expected:2": {
-          "remaining_checks": [
-            "Any private metadata projection still checks current grants/authorisation epoch before returning bytes."
+          "existing_coverage": [
+            "The actual protected HTTP handler gave the granted viewer 200 with the exact canary and private no-store under G1 and G2. A real owner revoke committed epoch 3, from grant epoch 2. Conditional viewer requests then gave 404 without the canary under both live contexts while the owner still got 200. The audit independently observed the committed revision and epoch."
           ]
         }
       },
       "remaining_work": [
-        "Exercise real protected metadata reads in the release-composed switch. Assert authorization succeeds with the current grant, revoke it while a graph context remains pinned, then prove both old and new paths deny bytes with current authorization epoch. The native route/match and retention assertions already passed."
+        "Same owned native cutover with two pinned Valhalla graph engines and actual protected PostGIS metadata projections. Fixed test identities represent viewer and owner. Exercised graph lifecycle, metadata ACL and epoch in one bounded run."
       ],
       "supporting_reports": [
         {
-          "path": "execution/maps-priority/batch-seven/P13-T012-native-switch.json",
-          "sha256": "a77300e62d022e1d1bab585330ccb6a2d0998452f660eb0c922e0706a2e2019e"
+          "path": "evidence/P13/P13-T012/graph-blue-green-timeline.json",
+          "sha256": "4212bc578f2e2fc3e74f9a8ee58ee5c3844b58f73602a6da42afae91313e8d4e"
         }
       ]
     },

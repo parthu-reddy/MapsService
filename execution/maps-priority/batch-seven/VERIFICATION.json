@@ -107,8 +107,25 @@
     },
     {
       "status": "unfinished_exit_2",
-      "path": "execution/maps-priority/batch-seven/finish.json",
+      "path": "execution/maps-priority/batch-seven/finish-four-pass.json",
       "sha256": "7002b0be0f266fcfcf598f5b1a3d35844f77f4b98c2b9976d64ab82468ff203d"
+    },
+    {
+      "path": "evidence/P13/P13-T012/graph-blue-green-timeline.json",
+      "sha256": "4212bc578f2e2fc3e74f9a8ee58ee5c3844b58f73602a6da42afae91313e8d4e",
+      "status": "passed",
+      "procedure": "P13-T012"
+    },
+    {
+      "path": "execution/maps-priority/batch-seven/finish.json",
+      "sha256": "5701313dd206481a8a3f51ee987cf862d7808cd9dbee09f3120e2e6f699a3f18",
+      "status": "unfinished_exit_2",
+      "verified_originals": 5
+    },
+    {
+      "path": "execution/maps-priority/batch-seven/preflight-after-cutover.json",
+      "sha256": "17d967ceaaec14760414edf5cc5e82bc9a081c460f6298ef33968d3f88fb5936",
+      "status": "passed"
     }
   ],
   "plan_validator": {

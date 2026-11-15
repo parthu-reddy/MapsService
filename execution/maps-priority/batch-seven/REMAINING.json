@@ -1,8 +1,8 @@
 {
   "counts": {
-    "current_passed": 424,
-    "new_passed": 85,
-    "remaining": 83
+    "current_passed": 425,
+    "new_passed": 86,
+    "remaining": 82
   },
   "source_projection": "execution/maps-priority/pr-17-review/REMAINING.json",
   "source_projection_sha256": "2de1ab64018bcfb1d08a299e17c02c3741fa6d5fc3f5970e6c808174c21bf568",
@@ -10,9 +10,9 @@
     {
       "scenario_id": "P13-T012",
       "owner": "OG07",
-      "status": "waiting_for_maps_stage",
-      "next_action": "Exercise real protected metadata reads in the release-composed switch. Assert authorization succeeds with the current grant, revoke it while a graph context remains pinned, then prove both old and new paths deny bytes with current authorization epoch. The native route/match and retention assertions already passed.",
-      "verified_receipt": null,
+      "status": "passed",
+      "next_action": null,
+      "verified_receipt": "evidence/P13/P13-T012/manifest.json",
       "dependencies": {
         "P13-W03": [
           "P13-W01",

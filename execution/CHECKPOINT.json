@@ -14,7 +14,7 @@
     "G-DATA-RIGHTS"
   ],
   "active_release": null,
-  "next_safe_action": "Continue P13-T012, XC-T021 and XC-T022 from the exact outstanding assertions in execution/maps-priority/batch-seven/REMAINING.json.",
+  "next_safe_action": "Continue XC-T021 and XC-T022 from the exact outstanding assertions in execution/maps-priority/batch-seven/REMAINING.json.",
   "active_resources": [
     {
       "kind": "local_engineering_preview",
@@ -1896,11 +1896,11 @@
     "completed_original_ids": [
       "P05-T016",
       "P11-T011",
+      "P13-T012",
       "P15-T016",
       "XC-T001"
     ],
     "unfinished_original_ids": [
-      "P13-T012",
       "XC-T021",
       "XC-T022"
     ],
@@ -2966,14 +2966,14 @@
     "closed": [
       "P05-T016",
       "P11-T011",
+      "P13-T012",
       "P15-T016",
       "XC-T001"
     ],
-    "current_passed": 424,
-    "delivery_passed": 85,
-    "remaining": 83,
+    "current_passed": 425,
+    "delivery_passed": 86,
+    "remaining": 82,
     "next_review": [
-      "P13-T012",
       "XC-T021",
       "XC-T022"
     ],
