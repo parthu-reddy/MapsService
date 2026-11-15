@@ -4114,3 +4114,10 @@ and verify repeated fresh decisions, new login and a persisted write after
 recovery. A subsequent Gateway run inherited the baseline entrypoint despite a
 new image tag. Verify the running entrypoint and exact JAR as well as the image
 digest. The batch verification retains the failed attempts and passing runs.
+
+**CP-018 and CP-045 recurrence, 15 November 2026.** The hostile-content
+browser test observed real Valhalla traffic and initially expected the full
+directions envelope on every /route request. The smaller graph readiness
+probe also uses /route. Require an observed directions envelope independently
+and validate both known shapes against the exact transport fields. Preserve
+the denied request count, outbound canary and first failing trace.

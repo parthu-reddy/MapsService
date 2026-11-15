@@ -14,7 +14,7 @@
     "G-DATA-RIGHTS"
   ],
   "active_release": null,
-  "next_safe_action": "Continue XC-T021 and XC-T022 from the exact outstanding assertions in execution/maps-priority/batch-seven/REMAINING.json.",
+  "next_safe_action": "Continue the delegated worker implementation and both revocation timings in XC-T021 from execution/maps-priority/batch-seven/REMAINING.json.",
   "active_resources": [
     {
       "kind": "local_engineering_preview",
@@ -1898,11 +1898,11 @@
       "P11-T011",
       "P13-T012",
       "P15-T016",
-      "XC-T001"
+      "XC-T001",
+      "XC-T022"
     ],
     "unfinished_original_ids": [
-      "XC-T021",
-      "XC-T022"
+      "XC-T021"
     ],
     "completion_summary": "execution/maps-priority/batch-seven/CHECKPOINT.json",
     "finish_report": "execution/maps-priority/batch-seven/finish.json"
@@ -2968,14 +2968,14 @@
       "P11-T011",
       "P13-T012",
       "P15-T016",
-      "XC-T001"
-    ],
-    "current_passed": 425,
-    "delivery_passed": 86,
-    "remaining": 82,
-    "next_review": [
-      "XC-T021",
+      "XC-T001",
       "XC-T022"
+    ],
+    "current_passed": 426,
+    "delivery_passed": 87,
+    "remaining": 81,
+    "next_review": [
+      "XC-T021"
     ],
     "pr_5_review": "execution/maps-priority/pr-5-review/DECISIONS.md",
     "pr_5_followup_review": "execution/maps-priority/pr-5-followup/DECISIONS.md",

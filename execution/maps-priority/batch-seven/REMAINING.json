@@ -1,8 +1,8 @@
 {
   "counts": {
-    "current_passed": 425,
-    "new_passed": 86,
-    "remaining": 82
+    "current_passed": 426,
+    "new_passed": 87,
+    "remaining": 81
   },
   "source_projection": "execution/maps-priority/pr-17-review/REMAINING.json",
   "source_projection_sha256": "2de1ab64018bcfb1d08a299e17c02c3741fa6d5fc3f5970e6c808174c21bf568",
@@ -63,9 +63,9 @@
     {
       "scenario_id": "XC-T022",
       "owner": "OG29",
-      "status": "unfinished",
-      "next_action": "Use one hostile payload on the real saved route panel, search, export and independent client. Capture persisted Unicode and prototype-like keys, reject typed unsafe URLs through the actual application and observe actual engine payloads and fetch/execution/cache canaries. The private MapLibre popup and revocation assertions already passed.",
-      "verified_receipt": null,
+      "status": "passed",
+      "next_action": null,
+      "verified_receipt": "evidence/P15/scenarios/XC-T022/manifest.json",
       "dependencies": {
         "P10-W03": [
           "P10-W01",

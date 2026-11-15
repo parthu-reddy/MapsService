@@ -420,46 +420,43 @@
       ],
       "acceptance_mapping": {
         "preconditions:0": {
-          "remaining_checks": [
-            "Save Unicode/prototype-like keys, script/HTML-looking strings and unsafe URL schemes as allowed plain text or rejected typed URLs."
+          "existing_coverage": [
+            "Supported area, saved-route annotation and area metadata writes preserved Unicode, prototype-like keys, HTML and URL-looking text. A typed URL field rejected three disallowed schemes."
           ]
         },
         "preconditions:1": {
-          "remaining_checks": [
-            "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+          "existing_coverage": [
+            "Owned Java/Gateway, Go, native Valhalla, PostGIS, Chromium, and independent public and private map readers were observed with pinned inputs and real controls."
           ]
         },
         "steps:0": {
-          "remaining_checks": [
-            "Carry the adversarial data through the actual route panel, search, export and independent client."
-          ],
           "existing_coverage": [
-            "Actual MapLibre popup rendered Unicode and hostile markup literally with zero fetches and removed it after revoke."
+            "The actual private MapLibre popup, route panel, private search panel, queued export result, and independent renderer executed. An unrelated signed-in account and an anonymous context exercised protected refusals."
           ]
         },
         "steps:1": {
-          "remaining_checks": [
-            "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+          "existing_coverage": [
+            "Saved results and canonical document/path hashes were compared, the area row was independently read back, and controlled ingress and real native-engine requests were counted."
           ]
         },
         "expected:0": {
-          "remaining_checks": [
-            "Custom content remains inert/escaped and server projections respect ACL; no arbitrary fetch, HTML execution, query injection or engine option forwarding."
+          "existing_coverage": [
+            "Browser text did not create runnable nodes or pollution. Search injection returned no matches. Unauthorized detail, search, export and overlay responses withheld private values. The monitored route received no payload-triggered fetches. Actual Valhalla received only supported fields and no new engine request followed the unsupported option."
           ]
         },
         "expected:1": {
-          "remaining_checks": [
-            "Values are preserved or rejected by declared type rules without covert construction-specific coercion."
+          "existing_coverage": [
+            "Persisted and export values matched the authored input, including Unicode, exact large string, false, zero and null. The declared URL type rejected javascript, file and data schemes with TEMPLATE_MISMATCH and preserved a valid HTTPS value."
           ]
         }
       },
       "remaining_work": [
-        "Use one hostile payload on the real saved route panel, search, export and independent client. Capture persisted Unicode and prototype-like keys, reject typed unsafe URLs through the actual application and observe actual engine payloads and fetch/execution/cache canaries. The private MapLibre popup and revocation assertions already passed."
+        "Owned Java, Go, Valhalla, PostGIS, browser and independent client. Real adversarial writes, protected representations, current ACL, literal browser rendering, typed URL policy, and actual native route request observation."
       ],
       "supporting_reports": [
         {
-          "path": "evidence/P15/scenarios/XC-T001/cross-service-trace.json",
-          "sha256": "350e7311cf8e0ec3a30786ae9b38aa2e4c31e72a8f22f081686e3d1699665781"
+          "path": "evidence/P15/scenarios/XC-T022/cross-service-trace.json",
+          "sha256": "4a05555be5c23e4018e6a6082629b1f84a0e099ca46d0a8b671188659a13a1b2"
         }
       ]
     },

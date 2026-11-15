@@ -34,3 +34,22 @@ at G1 and G2, committed revoke while G1 is still in flight, and immediate
 redaction under both contexts while the owner remains authorized. Run the
 native cutover inventory with CP-018, CP-037 and CP-045. Expected runtime is
 one to three minutes within the serial heavy-test budget.
+
+XC-T022 reuses the existing Java/Go/Chromium fixture and the production area,
+search, saved-route, job and metadata transports. Its distinct assertion is
+the same adversarial data across rendered paths, persisted JSON, ACL checks
+and an independent map. The Valhalla observer runs for at most 120 seconds in
+the owned routing container's network namespace and emits only synthetic route
+envelope fields and hashes. Run one Chromium worker with the native engine,
+within the existing serial heavy-run budget.
+
+To rerun the hostile-content case, use the owned local HTTPS composition and
+mount the independent client at /owned-overlay-client/index.html with the
+existing authorized overlay URL. Include the checked
+tests/fixtures/local-stack/hostile-content-caddy.conf directives in the
+fixture Caddy site. Run
+`python3 scripts/e2e/maps_session.py --origin https://maps-review.test --live-stack --project chromium-desktop --grep 'original XC-T022'`
+with the owned Compose project and trusted browser endpoint configured. The
+spec verifies the Caddy fixture and starts its bounded observer against the
+exact routing container image. A positive unrelated request establishes the
+canary before the hostile payload is written.

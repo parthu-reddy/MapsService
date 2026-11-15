@@ -327,7 +327,7 @@ No acceptance-count increase is claimed.
 <a id="xc-t022"></a>
 ### XC-T022 — Malicious custom data across every representation
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P15. **Work:** P10-W03, P10-W05, P11-W02, P15-W01. **Coverage:** R14, R20, R28, R33, U28, U30, U50.
+**Status:** passed in the owned composed fixture. [Original procedure evidence](../../../evidence/P15/scenarios/XC-T022/manifest.json). **Category:** security. **Stable milestone:** P15. **Work:** P10-W03, P10-W05, P11-W02, P15-W01. **Coverage:** R14, R20, R28, R33, U28, U30, U50.
 
 **Preconditions**
 

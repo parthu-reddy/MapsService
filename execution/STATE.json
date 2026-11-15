@@ -44207,6 +44207,12 @@
       "scope": "Same owned native cutover with two pinned Valhalla graph engines and actual protected PostGIS metadata projections. Fixed test identities represent viewer and owner. Exercised graph lifecycle, metadata ACL and epoch in one bounded run.",
       "evidence_path": "evidence/P13/P13-T012/manifest.json",
       "run_id": "20261115T032221.674564Z"
+    },
+    "XC-T022": {
+      "status": "passed",
+      "scope": "Owned Java, Go, Valhalla, PostGIS, browser and independent client. Real adversarial writes, protected representations, current ACL, literal browser rendering, typed URL policy, and actual native route request observation.",
+      "evidence_path": "evidence/P15/scenarios/XC-T022/manifest.json",
+      "run_id": "20261115T145413.123974Z"
     }
   },
   "external_gates": {

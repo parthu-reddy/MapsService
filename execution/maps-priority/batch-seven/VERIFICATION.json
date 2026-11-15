@@ -67,6 +67,34 @@
       "sha256": "1d2ce5a8faacdbad0815c4494283c2a550020b021f579fe1648fec0d9df7bacd",
       "run": "20261115T024224.428737Z",
       "observation": "The search matrix passed. The overlay fixture reused login offsets and encountered duplicate synthetic actor rows. Its run also observed fixture code drift, so no canonical row used it."
+    },
+    {
+      "status": "failed",
+      "path": "evidence/integration/java-identity/browser/20261115T033028.248773Z/browser.log",
+      "sha256": "e61f12b6f712a3b15833cfc4659232ee88b1ae57fadad85a684cdc041a898c2a",
+      "run": "20261115T033028.248773Z",
+      "observation": "The test read the wrong saved-area response field. The product area write and read had succeeded."
+    },
+    {
+      "status": "failed",
+      "path": "evidence/integration/java-identity/browser/20261115T033255.262886Z/browser.log",
+      "sha256": "155e3856d7d448127b19e6a0049867280ac1404c1d5c97a554a9b492af3492bd",
+      "run": "20261115T033255.262886Z",
+      "observation": "The popup and typed URL policy passed. The locator expected the saved-area controls before the open-studio action."
+    },
+    {
+      "status": "failed",
+      "path": "evidence/integration/java-identity/browser/20261115T144737.158211Z/browser.log",
+      "sha256": "3f7a862601418dab22128252cbd62cf52d59ab745b010fe597257bfef92ec9f0",
+      "run": "20261115T144737.158211Z",
+      "observation": "The private search and export paths passed. The engine observer captured separate legitimate readiness and directions envelopes; the first assertion expected only the directions shape."
+    },
+    {
+      "status": "failed",
+      "path": "evidence/integration/java-identity/browser/20261115T145049.223991Z/browser.log",
+      "sha256": "311f0eecbd5c05cd30025883eccce8f724db55d7b25a418f3e14321ef698c6cd",
+      "run": "20261115T145049.223991Z",
+      "observation": "The browser fixture login timed out with a correlated Identity session 503. The final case establishes both real Java sessions through the existing HTTP OTP transport before rendering the protected pages."
     }
   ],
   "verified": [
@@ -117,7 +145,7 @@
       "procedure": "P13-T012"
     },
     {
-      "path": "execution/maps-priority/batch-seven/finish.json",
+      "path": "execution/maps-priority/batch-seven/finish-five-pass.json",
       "sha256": "5701313dd206481a8a3f51ee987cf862d7808cd9dbee09f3120e2e6f699a3f18",
       "status": "unfinished_exit_2",
       "verified_originals": 5
@@ -126,6 +154,27 @@
       "path": "execution/maps-priority/batch-seven/preflight-after-cutover.json",
       "sha256": "17d967ceaaec14760414edf5cc5e82bc9a081c460f6298ef33968d3f88fb5936",
       "status": "passed"
+    },
+    {
+      "path": "evidence/P15/scenarios/XC-T022/cross-service-trace.json",
+      "sha256": "4a05555be5c23e4018e6a6082629b1f84a0e099ca46d0a8b671188659a13a1b2",
+      "status": "passed",
+      "procedure": "XC-T022"
+    },
+    {
+      "status": "passed",
+      "path": "evidence/integration/java-identity/browser/20261115T145413.123974Z/report.json",
+      "sha256": "31c0159587e221dea4a24010f6d34bae7bdbb43d2d7695f969da2534cd9e3b2c"
+    },
+    {
+      "status": "unfinished_exit_2",
+      "path": "execution/maps-priority/batch-seven/finish.json",
+      "sha256": "71c57b9ee181091647781fd4ec3cfbdb309d04f433e5b4a0072084aadeffd89f"
+    },
+    {
+      "status": "passed",
+      "path": "execution/maps-priority/batch-seven/preflight-after-hostile-content.json",
+      "sha256": "0bab33b721ff20193c92e674dc878fae6e5bfd0fc1d16b281875e9bae50fd649"
     }
   ],
   "plan_validator": {

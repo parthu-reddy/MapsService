@@ -1,0 +1,59 @@
+{
+  "status": "unfinished",
+  "batch_complete": false,
+  "targets": [
+    {
+      "scenario_id": "P13-T012",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P15-T016",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P11-T011",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P05-T016",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "XC-T022",
+      "status": "unfinished",
+      "remaining_work": [
+        "Use one hostile payload on the real saved route panel, search, export and independent client. Capture persisted Unicode and prototype-like keys, reject typed unsafe URLs through the actual application and observe actual engine payloads and fetch/execution/cache canaries. The private MapLibre popup and revocation assertions already passed."
+      ]
+    },
+    {
+      "scenario_id": "XC-T021",
+      "status": "unfinished",
+      "remaining_work": [
+        "Implement the scoped background-worker authority in the Java/Go composition with a fresh originating-user decision. Exercise revoke before worker execution and revoke after execution before retrieval. Check ID/list/download, persisted effects and redacted transactional audit for both."
+      ]
+    },
+    {
+      "scenario_id": "XC-T001",
+      "status": "passed",
+      "remaining_work": []
+    }
+  ],
+  "acceptance_passes_added": 5,
+  "counts": {
+    "current_passed": 425,
+    "new_passed": 86,
+    "remaining": 82
+  },
+  "net_acceptance_count_change": 5,
+  "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "finish",
+  "run_id": "d3a4d67f9dcaaf6c85808bd8dd194594",
+  "duration_seconds": 0.02080062500317581,
+  "error_kind": "original_acceptance_unfinished"
+}

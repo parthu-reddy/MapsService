@@ -1,16 +1,14 @@
 ## Seven-procedure delivery after PR #17 — 15 November 2026
 
-Verified five original procedures with the evidence saved in the owning
+Verified six original procedures with the evidence saved in the owning
 validation files. P05-T016 passed exact authorization-filtered list and search
 pagination. P11-T011 passed the area, saved route and road metadata actor matrix.
 P15-T016 passed real Identity outage and recovery. XC-T001 passed warmed
 two-replica revocation, browser overlay and popup clearing, and retained public
-rendering. The ledger is **425/507 scoped**, **86/168 delivery** and **82 open**.
+rendering. The ledger is **426/507 scoped**, **87/168 delivery** and **81 open**.
 
 P13-T012 passed native G1/G2 route, match and drain checks with the live
-protected metadata grant and epoch verified during the same switch. XC-T022 has a real inert
-private popup and still needs the other product projections and engine
-observation. XC-T021 still needs a current-authority delegated worker in the
+protected metadata grant and epoch verified during the same switch. XC-T022 passed the adversarial product representations and native routing observation. XC-T021 still needs a current-authority delegated worker in the
 composed stack. [Batch checkpoint](execution/maps-priority/batch-seven/CHECKPOINT.json)
 
 ## PR #17 backend and acceptance review — 14 November 2026
