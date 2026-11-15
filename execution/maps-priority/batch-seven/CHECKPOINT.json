@@ -1,0 +1,25 @@
+{
+  "status": "unfinished",
+  "batch_id": "maps-seven-after-pr17",
+  "counts": {
+    "current_passed": 424,
+    "new_passed": 85,
+    "remaining": 83
+  },
+  "original_passes_added": 4,
+  "closed_targets": [
+    "P05-T016",
+    "P11-T011",
+    "P15-T016",
+    "XC-T001"
+  ],
+  "remaining_targets": [
+    "P13-T012",
+    "XC-T021",
+    "XC-T022"
+  ],
+  "remaining_projection": "execution/maps-priority/batch-seven/REMAINING.json",
+  "decision": "execution/maps-priority/batch-seven/DECISIONS.md",
+  "verification": "execution/maps-priority/batch-seven/VERIFICATION.json",
+  "production_ready": false
+}

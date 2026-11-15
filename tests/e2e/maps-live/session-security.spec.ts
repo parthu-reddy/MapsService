@@ -108,8 +108,8 @@ test('original P15-T004 browser refuses cross-origin, fixed-session and logout r
  }
 });
 
-test('P15-T016 outage safety and public rendering on the owned Identity stack',async({browser},info)=>{
- test.setTimeout(170000);
+test('original P15-T016 Identity outage fails closed and recovers on the owned stack',async({browser},info)=>{
+ test.setTimeout(210000);
  await fixtureOwner();
  const endpoint=origin+'/api/v1/areas',sessionEndpoint=origin+'/api/v1/maps-session/';
  const contexts:BrowserContext[]=[],observations:Record<string,unknown>={};
@@ -185,10 +185,45 @@ test('P15-T016 outage safety and public rendering on the owned Identity stack',a
   }
   await map.reload();
   await expect(map.getByRole('status',{name:'Map status',exact:true})).toHaveText('Public map ready.',{timeout:25000});
-  observations.during={current_read:failedRead.status(),current_write:failedWrite.status(),new_login:login.status(),replay,rendered:await rendered(),persisted:await count()};
+  observations.during={current_read:failedRead.status(),current_write:failedWrite.status(),new_login:login.status(),replay,rendered:await rendered(),persisted_before:before,persisted:await count()};
   expect(await count()).toBe(before);
+  const resumed=performance.now(),readAttempts:{status:number;elapsed_ms:number}[]=[];
+  observations.recovery={read_attempts:readAttempts};
   expect(await identityFault('unpause')).toBe(false);mayBePaused=false;
-  observations.fixture_restored=true;
+  // A successful response immediately after unpause didn't prove stability
+  // in PR #17. Check independent current decisions without retrying writes.
+  let consecutive=0;
+  await expect.poll(async()=>{
+   await current.ctx.addCookies([{...current.credential,expires:-1}]);
+   const read=await current.ctx.request.get(protectedURL);
+   readAttempts.push({status:read.status(),elapsed_ms:Math.round(performance.now()-resumed)});
+   if(read.status()===200){
+    expect((await read.json()).id).toBe(id);
+    consecutive++;
+   }else{
+    expect(read.status()).toBe(503);
+    consecutive=0;
+   }
+   return consecutive;
+  },{timeout:19000,intervals:[500,1200,1500]}).toBeGreaterThanOrEqual(3);
+  const recovered=await signInActor(5);
+  await sql(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${recovered.current.subject}','editor',true)`);
+  const recoveryWrite=await write(recovered.ctx,recovered.current.csrf,'Outage recovered write');
+  expect(recoveryWrite.status()).toBe(200);
+  const recoveryID=(await recoveryWrite.json()).id;
+  expect(recoveryID).toMatch(uuid);
+  const readBack=await recovered.ctx.request.get(endpoint+'/'+recoveryID);
+  expect(readBack.status()).toBe(200);
+  expect((await readBack.json()).id).toBe(recoveryID);
+  const denied:Record<string,number>={};
+  for(const [name,actor] of Object.entries({expired,revoked})){
+   await actor.ctx.addCookies([{...actor.credential,expires:-1}]);
+   const replay=await actor.ctx.request.get(protectedURL);
+   expect(replay.status()).toBe(401);
+   denied[name]=replay.status();
+  }
+  expect(await count()).toBe(before+1);
+  observations.recovery={read_attempts:readAttempts,new_login:true,write:recoveryWrite.status(),read_back:readBack.status(),denied,persisted:await count()};
  }finally{
   if(mayBePaused)await identityFault('unpause');
   for(const context of contexts)await context.close();

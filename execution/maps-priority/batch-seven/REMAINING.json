@@ -1,0 +1,134 @@
+{
+  "counts": {
+    "current_passed": 424,
+    "new_passed": 85,
+    "remaining": 83
+  },
+  "source_projection": "execution/maps-priority/pr-17-review/REMAINING.json",
+  "source_projection_sha256": "2de1ab64018bcfb1d08a299e17c02c3741fa6d5fc3f5970e6c808174c21bf568",
+  "reviewed_procedures": [
+    {
+      "scenario_id": "P13-T012",
+      "owner": "OG07",
+      "status": "waiting_for_maps_stage",
+      "next_action": "Exercise real protected metadata reads in the release-composed switch. Assert authorization succeeds with the current grant, revoke it while a graph context remains pinned, then prove both old and new paths deny bytes with current authorization epoch. The native route/match and retention assertions already passed.",
+      "verified_receipt": null,
+      "dependencies": {
+        "P13-W03": [
+          "P13-W01",
+          "P09-W01",
+          "P06-W06"
+        ]
+      }
+    },
+    {
+      "scenario_id": "P15-T016",
+      "owner": "OG30",
+      "status": "passed",
+      "next_action": null,
+      "verified_receipt": "evidence/P15/P15-T016/manifest.json",
+      "dependencies": {
+        "P15-W03": [
+          "P15-W02",
+          "P14-W06"
+        ]
+      }
+    },
+    {
+      "scenario_id": "P11-T011",
+      "owner": "OG15",
+      "status": "passed",
+      "next_action": null,
+      "verified_receipt": "evidence/P11/P11-T011/manifest.json",
+      "dependencies": {
+        "P11-W02": [
+          "P11-W01",
+          "P07-W01",
+          "P05-W05"
+        ]
+      }
+    },
+    {
+      "scenario_id": "P05-T016",
+      "owner": "OG05",
+      "status": "passed",
+      "next_action": null,
+      "verified_receipt": "evidence/P05/scenarios/P05-T016/manifest.json",
+      "dependencies": {
+        "P05-W03": [
+          "P05-W02"
+        ]
+      }
+    },
+    {
+      "scenario_id": "XC-T022",
+      "owner": "OG29",
+      "status": "unfinished",
+      "next_action": "Use one hostile payload on the real saved route panel, search, export and independent client. Capture persisted Unicode and prototype-like keys, reject typed unsafe URLs through the actual application and observe actual engine payloads and fetch/execution/cache canaries. The private MapLibre popup and revocation assertions already passed.",
+      "verified_receipt": null,
+      "dependencies": {
+        "P10-W03": [
+          "P10-W01",
+          "P06-W04"
+        ],
+        "P10-W05": [
+          "P10-W02",
+          "P10-W03",
+          "P10-W04"
+        ],
+        "P11-W02": [
+          "P11-W01",
+          "P07-W01",
+          "P05-W05"
+        ],
+        "P15-W01": [
+          "P12-W06"
+        ]
+      }
+    },
+    {
+      "scenario_id": "XC-T021",
+      "owner": "OG29",
+      "status": "waiting_for_maps_stage",
+      "next_action": "Implement the scoped background-worker authority in the Java/Go composition with a fresh originating-user decision. Exercise revoke before worker execution and revoke after execution before retrieval. Check ID/list/download, persisted effects and redacted transactional audit for both.",
+      "verified_receipt": null,
+      "dependencies": {
+        "P05-W05": [
+          "P05-W03",
+          "P05-W04"
+        ],
+        "P10-W06": [
+          "P10-W05"
+        ],
+        "P12-W04": [
+          "P10-W06",
+          "P05-W05"
+        ],
+        "P15-W01": [
+          "P12-W06"
+        ]
+      }
+    },
+    {
+      "scenario_id": "XC-T001",
+      "owner": "OG29",
+      "status": "passed",
+      "next_action": null,
+      "verified_receipt": "evidence/P15/scenarios/XC-T001/manifest.json",
+      "dependencies": {
+        "P05-W05": [
+          "P05-W03",
+          "P05-W04"
+        ],
+        "P06-W05": [
+          "P06-W04",
+          "P05-W05"
+        ],
+        "P15-W01": [
+          "P12-W06"
+        ]
+      }
+    }
+  ],
+  "production_ready": false
+}

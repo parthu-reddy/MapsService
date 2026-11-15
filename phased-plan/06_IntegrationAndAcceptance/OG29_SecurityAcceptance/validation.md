@@ -227,7 +227,7 @@ No acceptance-count increase is claimed.
 <a id="xc-t001"></a>
 ### XC-T001 — Revoked private overlay with warm shared URL
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P15. **Work:** P05-W05, P06-W05, P15-W01. **Coverage:** R14, R15, R33, U29, U30, U31.
+**Status:** passed in the owned local fixture. [Original procedure evidence](../../../evidence/P15/scenarios/XC-T001/manifest.json). **Category:** security. **Stable milestone:** P15. **Work:** P05-W05, P06-W05, P15-W01. **Coverage:** R14, R15, R33, U29, U30, U31.
 
 **Preconditions**
 

@@ -1,0 +1,69 @@
+{
+  "status": "preflight_valid",
+  "batch_complete": false,
+  "targets": [
+    {
+      "scenario_id": "P13-T012",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Exercise real protected metadata reads in the release-composed switch. Assert authorization succeeds with the current grant, revoke it while a graph context remains pinned, then prove both old and new paths deny bytes with current authorization epoch. The native route/match and retention assertions already passed."
+      ]
+    },
+    {
+      "scenario_id": "P15-T016",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Owned Java Identity, Gateway, Go and pinned Chromium. Real credential expiry, revocation, independently rendered anonymous public features during Identity pause and protected read, fresh login and authorized write after recovery."
+      ]
+    },
+    {
+      "scenario_id": "P11-T011",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Owned Java, Go, PostgreSQL, native routing and Chromium fixture. Real area, saved route and road note paths with owner, viewer, separate editor, anonymous and revoked sessions."
+      ]
+    },
+    {
+      "scenario_id": "P05-T016",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Shared delivery handler with independently authenticated HTTPS Keycloak/BFF and native least-privilege PostGIS. The original fixture uses common bbox geometry, transactionally published public records, explicit grants, distinct revoked and anonymous users, and a scoped machine client."
+      ]
+    },
+    {
+      "scenario_id": "XC-T022",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Use one hostile payload on the real saved route panel, search, export and independent client. Capture persisted Unicode and prototype-like keys, reject typed unsafe URLs through the actual application and observe actual engine payloads and fetch/execution/cache canaries. The private MapLibre popup and revocation assertions already passed."
+      ]
+    },
+    {
+      "scenario_id": "XC-T021",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Implement the scoped background-worker authority in the Java/Go composition with a fresh originating-user decision. Exercise revoke before worker execution and revoke after execution before retrieval. Check ID/list/download, persisted effects and redacted transactional audit for both."
+      ]
+    },
+    {
+      "scenario_id": "XC-T001",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Two independently serving owned Go replicas through their Java Gateways. Same-page browser revocation with a bounded private renderer clear, cache-conditional denial, domain audit and continued public map."
+      ]
+    }
+  ],
+  "acceptance_passes_added": 4,
+  "counts": {
+    "current_passed": 424,
+    "new_passed": 85,
+    "remaining": 83
+  },
+  "net_acceptance_count_change": 4,
+  "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "preflight",
+  "run_id": "25964557461641d15893b1f47bb49b58",
+  "duration_seconds": 0.02917337500548456,
+  "error_kind": "none"
+}

@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "P05-T016",
+  "status": "passed",
+  "scope": "Shared delivery handler with independently authenticated HTTPS Keycloak/BFF and native least-privilege PostGIS. The original fixture uses common bbox geometry, transactionally published public records, explicit grants, distinct revoked and anonymous users, and a scoped machine client.",
+  "command": [
+    "make",
+    "delivery-test"
+  ],
+  "started_at_utc": "2026-11-15T02:43:33.732507+00:00",
+  "finished_at_utc": "2026-11-15T02:44:27.315837+00:00",
+  "inputs_sha256": {
+    "scripts/implementation/probe_delivery.py": "1946794bd272a3a8615bcef57c047ba03d0d31a75e1e55f5b369f92b53b54fb6",
+    "scripts/implementation/identity_fixture.py": "186e377c3c30b606030251a5f56fa630f24a563a80dcfa787c93bb774ab8298c",
+    "internal/identity/delivery_integration_test.go": "9c17ace1055dde7dab738256edd932cd247206f141b7e07b11dec160a5010955",
+    "internal/delivery/handler.go": "96b621249268cec686691d1db1e5108890929ff43d1a5e597e63fa69ee466564",
+    "internal/access/page.go": "75d97194644881a6244aedfd806f3c6697be577c0daeb3cc03af9a4ad9a7d965",
+    "internal/access/access.go": "f0b9421a11a322d11909ca16dc16a3837dac44d62309afcd9a1df370fe523b22",
+    "config/contracts/delivery.v1.json": "2ba92cab54242d44c46a0c80f6179586ccb48967e02ae9fb1c8daea789c81d95"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P05/scenarios/P05-T016/search-list-authz-report.json",
+      "sha256": "5e0a0fc19e296a1015f57db6fa807b8c5c85ad58e3123720b80deeb299d1db29"
+    }
+  ],
+  "limitations": [
+    "Original shared authorization fixture only. Java ordinary OTP publication and the Maps product public publication flow are outside this evidence."
+  ]
+}

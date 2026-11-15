@@ -12,18 +12,18 @@
     "--project",
     "chromium-desktop",
     "--grep",
-    "original P15-T004|P15-T016 outage safety"
+    "original P15-T004|original P15-T016"
   ],
-  "started_at_utc": "2026-11-14T12:43:54.564000+00:00",
-  "finished_at_utc": "2026-11-14T12:44:16.944000+00:00",
+  "started_at_utc": "2026-11-15T02:49:38.055000+00:00",
+  "finished_at_utc": "2026-11-15T02:49:52.532000+00:00",
   "inputs_sha256": {
     "scripts/e2e/maps_session.py": "b2de2b57a91fa5486e447854ffbb228201b7fba9f8a75598ef68d9fb68a2e57e",
     "tests/e2e/independent-vite.config.ts": "496c6f540695ec00d57a6b6ff0a80140155a708360b7a7ca9b9545e674aeac9f",
-    "internal/identity/java_relay.go": "06556df9b1da4230a02e382dadaee2b80daaf22b95955807064d0ed921032f2b",
+    "internal/identity/java_relay.go": "9146fdd7cb86692d4e775350ff20e7275dc1dfd221cc3c65716583780a1f8ab4",
     "internal/identity/java_client.go": "e088c9b67c10f48d387f4d6ffc8f1c60d7cbeddd5409c4ed1ef29799450b7fac",
-    "internal/edge/areas.go": "21e13f5d429c8e736b9bf9e488fa8ef9906271b89e43c892cf7cfeb1fed297ff",
-    "tests/e2e/maps-live/session-security.spec.ts": "b7b32eba519522b0cd8a1ad5b73df327d1a5eb252575b5f737680cdec63e8802",
-    "tests/e2e/maps-live/fixtures.ts": "27181b82cbbfa8466d1a5065ef0823398feaf4b544e955675abd9bf400327b3c",
+    "internal/edge/areas.go": "54c0f29515c0f2f9d618291514895902ea7d1aa567fa0724955f299ca94f8013",
+    "tests/e2e/maps-live/session-security.spec.ts": "f1f0e7876c6e188deff1cbb252c8345203b675bb5b87649c4bd562ce4450af2c",
+    "tests/e2e/maps-live/fixtures.ts": "87bcb1f1a4eb9543224337c926785a2a4b5913e90850abbbda5fe168514b3a2a",
     "tests/e2e/maps-live.config.ts": "3aa482795c82f2dddd7e663829549dded1d39f2c3883a46697484e5209f8e16b",
     "tests/e2e/package-lock.json": "8ba1f2fb683e58eb66b19d3234d774f39cd14fe0290047bce745c8f0e56938d9",
     "examples/public-map-client/main.ts": "611a5a632a3a1f4403091b6d86ffdb08c150a300b32c94071be383cdf1788a9f",
@@ -32,7 +32,7 @@
   "artifacts": [
     {
       "path": "evidence/P15/P15-T004/browser-session-security.json",
-      "sha256": "c96ea8a9fd8345c9e7f5fbc9cafea42f8af7dbb4cc12e35270633630c19bb332"
+      "sha256": "da00ab94983354ba68be2f6862e8d058abbe1e37715ef5d964b1ef8221abed3b"
     }
   ],
   "limitations": [

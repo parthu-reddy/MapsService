@@ -12,7 +12,7 @@ def main():
     rid=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
     run=ROOT/'evidence/P05/delivery-runs'/rid;run.mkdir(parents=True)
     runtime=ROOT/'.tools/P05/delivery'/rid
-    ip,bp,dp=port(),port(),port();material=create(runtime,ip,f'https://127.0.0.1:{bp}')
+    ip,bp,dp=port(),port(),port();material=create(runtime,ip,f'https://127.0.0.1:{bp}',extra_users=('revoked-viewer',))
     passwords={k:secrets.token_hex(32) for k in ['operator','spatial','martin','ingest','routing']}
     dsns={k:f'postgres://'+('maps_bootstrap' if k=='operator' else 'permission_'+k)+':'+v+f'@127.0.0.1:{dp}/maps?sslmode=disable' for k,v in passwords.items()}
     material.update(operator_dsn=dsns['operator'],spatial_dsn=dsns['spatial'],denied_dsns={k:dsns[k] for k in ['martin','ingest','routing']})
@@ -58,7 +58,7 @@ def main():
         call('database-ready',['docker','exec',names['database'],'pg_isready','-U','maps_bootstrap','-d','maps'])
         call('native',[go,'test','-race','-tags','integration','-run','^TestNativeRepresentationPermissions$','-count=1','-v','./internal/identity','-timeout','165s'],timeout=180)
         report['cases_passed']=[line.split('TestNativeRepresentationPermissions/')[1].split(' (')[0] for line in (run/'native.stdout').read_text().splitlines() if line.startswith('    --- PASS: TestNativeRepresentationPermissions/')]
-        if len(report['cases_passed'])!=16:raise ValueError('incomplete case inventory')
+        if len(report['cases_passed'])!=17:raise ValueError('incomplete case inventory')
         for key in names:call(key+'-stats',['docker','stats','--no-stream','--format','{{json .}}',names[key]])
         after,_=call('resources-after',['docker','ps','--all','--quiet','--no-trunc'])
         if not set(before.splitlines())<=set(after.splitlines()):raise ValueError('unrelated resource disappeared')

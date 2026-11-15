@@ -12,8 +12,11 @@ const container=(service:string)=>project+'-'+service+'-1';
 export const phone=process.env.MAPS_LIVE_TEST_PHONE!,authority='https://identity.local/maps';
 if(!/^9000[0-9]{6}$/.test(phone))throw Error('Use the runner-owned synthetic account');
 export const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-export async function command(args:string[]){
- try{return (await runFile('docker',args,{timeout:15000,maxBuffer:65536})).stdout.trim();}
+export async function command(args:string[],includeStderr=false){
+ try{
+  const output=await runFile('docker',args,{timeout:15000,maxBuffer:65536});
+  return (includeStderr?output.stdout+'\n'+output.stderr:output.stdout).trim();
+ }
  catch{throw Error('Owned Docker fixture operation failed');}
 }
 export async function sql(input:string){

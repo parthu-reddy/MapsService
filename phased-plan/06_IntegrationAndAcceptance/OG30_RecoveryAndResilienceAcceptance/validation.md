@@ -219,7 +219,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p15-t016"></a>
 ### P15-T016 — Identity outage never disables authorisation
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P15. **Work:** P15-W03. **Coverage:** R14, R23, R24, U29, U30, U49.
+**Status:** passed in the owned local fixture. [Original procedure evidence](../../../evidence/P15/P15-T016/manifest.json). **Category:** security. **Stable milestone:** P15. **Work:** P15-W03. **Coverage:** R14, R23, R24, U29, U30, U49.
 
 **Preconditions**
 

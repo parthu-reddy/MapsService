@@ -44176,7 +44176,31 @@
       "status": "passed",
       "scope": "Actual Chromium, current Java Identity and Gateway, and Go Maps edge in a disposable HTTPS stack. Verified host cookie, browser CORS and CSRF, fixed-session refusal, real logout replay and exact persisted effects.",
       "evidence_path": "evidence/P15/P15-T004/manifest.json",
-      "run_id": "20261114T124348.269225Z"
+      "run_id": "20261115T024935.651175Z"
+    },
+    "P15-T016": {
+      "status": "passed",
+      "scope": "Owned Java Identity, Gateway, Go and pinned Chromium. Real credential expiry, revocation, independently rendered anonymous public features during Identity pause and protected read, fresh login and authorized write after recovery.",
+      "evidence_path": "evidence/P15/P15-T016/manifest.json",
+      "run_id": "20261115T024935.651175Z"
+    },
+    "P05-T016": {
+      "status": "passed",
+      "scope": "Shared delivery handler with independently authenticated HTTPS Keycloak/BFF and native least-privilege PostGIS. The original fixture uses common bbox geometry, transactionally published public records, explicit grants, distinct revoked and anonymous users, and a scoped machine client.",
+      "evidence_path": "evidence/P05/scenarios/P05-T016/manifest.json",
+      "run_id": "20261115T024333.726673Z"
+    },
+    "P11-T011": {
+      "status": "passed",
+      "scope": "Owned Java, Go, PostgreSQL, native routing and Chromium fixture. Real area, saved route and road note paths with owner, viewer, separate editor, anonymous and revoked sessions.",
+      "evidence_path": "evidence/P11/P11-T011/manifest.json",
+      "run_id": "20261115T024622.945865Z"
+    },
+    "XC-T001": {
+      "status": "passed",
+      "scope": "Two independently serving owned Go replicas through their Java Gateways. Same-page browser revocation with a bounded private renderer clear, cache-conditional denial, domain audit and continued public map.",
+      "evidence_path": "evidence/P15/scenarios/XC-T001/manifest.json",
+      "run_id": "20261115T024622.945865Z"
     }
   },
   "external_gates": {

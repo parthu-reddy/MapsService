@@ -1,6 +1,6 @@
 import {boundedResponse} from '../areas/response';
 import {useEffect,useRef,useState} from 'react';
-import type {Map as MapGL,GeoJSONSource} from 'maplibre-gl';
+import {Popup,type Map as MapGL,type GeoJSONSource} from 'maplibre-gl';
 import {useSession} from '../Session';
 import {emptyAreas,overlayTile,privateAreas,type PrivateAreas as Collection} from './private-areas';
 
@@ -9,7 +9,21 @@ export function PrivateAreas({map}:{map:MapGL|null}){
  const {controller,session}=useSession(),[enabled,setEnabled]=useState(false),[message,setMessage]=useState('Sign in to show your private areas.'),[collection,setCollection]=useState<Collection>(emptyAreas),[selected,setSelected]=useState(''),[retry,setRetry]=useState(0);
  const latest=useRef({collection,selected});latest.current={collection,selected};
  const epoch=useRef(0),pending=useRef(true),refreshRef=useRef<((signal?:AbortSignal)=>Promise<void>)|null>(null);
- const clearRef=useRef(()=>{});clearRef.current=()=>{epoch.current++;latest.current={collection:emptyAreas(),selected:''};setCollection(latest.current.collection);setSelected('');pending.current=true;try{(map?.getSource(SOURCE) as GeoJSONSource|undefined)?.setData(latest.current.collection);}catch{/* Removed maps have no visible private state. */}setMessage('Private areas cleared. Check access to show them again.');};
+ const popup=useRef<Popup|null>(null);
+ function showArea(id:string){
+  const area=latest.current.collection.features.find(feature=>feature.properties.id===id);
+  if(!map||!area)return;
+  const [polygon]=area.geometry.type==='Polygon'?[area.geometry.coordinates]:area.geometry.coordinates;
+  const [longitude,latitude]=polygon[0][0];
+  popup.current?.remove();
+  popup.current=new Popup({className:'private-area-popup'})
+   .setLngLat([longitude,latitude])
+   .setText(area.properties.name)
+   .addTo(map);
+  latest.current.selected=id;
+  setSelected(id);
+ }
+ const clearRef=useRef(()=>{});clearRef.current=()=>{epoch.current++;popup.current?.remove();popup.current=null;latest.current={collection:emptyAreas(),selected:''};setCollection(latest.current.collection);setSelected('');pending.current=true;try{(map?.getSource(SOURCE) as GeoJSONSource|undefined)?.setData(latest.current.collection);}catch{/* Removed maps have no visible private state. */}setMessage('Private areas cleared. Check access to show them again.');};
  useEffect(()=>controller.register({clear:()=>clearRef.current(),validate:async signal=>{await refreshRef.current?.(signal);}}),[controller]);
  useEffect(()=>{
   if(!map)return;
@@ -20,7 +34,7 @@ export function PrivateAreas({map}:{map:MapGL|null}){
    if(map.getStyle().layers?.at(-1)?.id!==LINE)map.moveLayer(LINE);
    if(pending.current){pending.current=false;source.setData(value.collection);map.setPaintProperty(LINE,'line-width',['case',['==',['get','id'],value.selected],5,2]);}
   };
-  map.on('idle',draw);map.on('style.load',draw);draw();return()=>{map.off('idle',draw);map.off('style.load',draw);};
+  map.on('idle',draw);map.on('style.load',draw);draw();return()=>{map.off('idle',draw);map.off('style.load',draw);popup.current?.remove();popup.current=null;};
  },[map]);
  useEffect(()=>{pending.current=true;if(map?.isStyleLoaded())map.triggerRepaint();},[map,collection,selected]);
  useEffect(()=>{
@@ -45,7 +59,11 @@ export function PrivateAreas({map}:{map:MapGL|null}){
      // A newer authority or viewport check queued while this response was in
      // flight. Wait for that check before publishing any new private content.
      if(disposed||queued||token!==epoch.current)continue;
-     const choice=result.features.some(f=>f.id===latest.current.selected)?latest.current.selected:'';latest.current={collection:result,selected:choice};setCollection(result);setSelected(choice);pending.current=true;map.triggerRepaint();setMessage(result.features.length?`${result.features.length} private areas checked.`:'No permitted private areas in this view.');
+     const currentArea=result.features.find(f=>f.properties.id===latest.current.selected);
+     if(!currentArea){popup.current?.remove();popup.current=null;}
+     else if(popup.current?.isOpen())popup.current.setText(currentArea.properties.name);
+     const choice=currentArea?.properties.id??'';
+     latest.current={collection:result,selected:choice};setCollection(result);setSelected(choice);pending.current=true;map.triggerRepaint();setMessage(result.features.length?`${result.features.length} private areas checked.`:'No permitted private areas in this view.');
     }catch{
      queued=false;if(disposed)return;
      console.info(JSON.stringify({operation:'private_projection',projection:'private_areas',stage:'refresh',run_id:run,elapsed_ms:Math.max(0,Math.round(performance.now()-started)),error_kind:'access_unavailable'}));
@@ -71,5 +89,5 @@ export function PrivateAreas({map}:{map:MapGL|null}){
   const changed=()=>{epoch.current++;background();};map.on('moveend',changed);window.addEventListener('maps-private-areas-changed',changed);background();
   return()=>{disposed=true;queued=false;lifetime.abort();epoch.current++;if(refreshRef.current===refresh)refreshRef.current=null;map.off('moveend',changed);window.removeEventListener('maps-private-areas-changed',changed);};
  },[map,enabled,session?.authenticated,session?.subject,controller,retry]);
- return <><label><input type="checkbox" checked={enabled} disabled={!session?.authenticated} onChange={e=>setEnabled(e.target.checked)}/>My areas <small>{session?.authenticated?'Current permitted saved areas':'Sign in required'}</small></label>{enabled&&<><button onClick={()=>setRetry(n=>n+1)}>Refresh private areas</button><p role="status" aria-label="Private areas status">{message}</p><ul aria-label="Private areas">{collection.features.map(f=><li key={f.properties.id}><button data-area-id={f.properties.id} aria-pressed={selected===f.properties.id} onClick={()=>setSelected(f.properties.id)}>{f.properties.name} · revision {f.properties.revision}</button></li>)}</ul></>}</>;
+ return <><label><input type="checkbox" checked={enabled} disabled={!session?.authenticated} onChange={e=>setEnabled(e.target.checked)}/>My areas <small>{session?.authenticated?'Current permitted saved areas':'Sign in required'}</small></label>{enabled&&<><button onClick={()=>setRetry(n=>n+1)}>Refresh private areas</button><p role="status" aria-label="Private areas status">{message}</p><ul aria-label="Private areas">{collection.features.map(f=><li key={f.properties.id}><button data-area-id={f.properties.id} aria-pressed={selected===f.properties.id} onClick={()=>showArea(f.properties.id)}>{f.properties.name} · revision {f.properties.revision}</button></li>)}</ul></>}</>;
 }

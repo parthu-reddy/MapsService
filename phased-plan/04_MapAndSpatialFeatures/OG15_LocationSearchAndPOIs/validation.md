@@ -406,7 +406,7 @@ first failures and explicit limits.
 <a id="p11-t011"></a>
 ### P11-T011 — Private content search applies actor resource grants
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P11. **Work:** P11-W02. **Coverage:** R14, R20, R28, U28, U29, U30, U49, U50.
+**Status:** passed in the owned local fixture. [Original procedure evidence](../../../evidence/P11/P11-T011/manifest.json). **Category:** security. **Stable milestone:** P11. **Work:** P11-W02. **Coverage:** R14, R20, R28, U28, U29, U30, U49, U50.
 
 **Preconditions**
 

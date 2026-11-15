@@ -10,6 +10,15 @@ owning procedure checkpoint. Work on branch implementations and tests can
 proceed while the Java agent reviews earlier changes. Default-branch merge
 and production activation remain separate decisions.
 
+## Owner-authorized resource sharing — 15 November 2026
+
+ApiGateway `9dfb3140952d08893da7100883bad6ed4e998861` admits the exact
+protected owner grant/revoke route for area, saved route and road metadata
+under the root and `/maps-service/` integration aliases. Go retains Origin, CSRF,
+current resource authorization, revision, idempotency and audit ownership.
+Review the [ApiGateway integration PR](https://github.com/parthu-reddy/ApiGateway/pull/3).
+IdentityService and the shared signing library use their existing contracts.
+
 ## PR #17 worker and publication review — 14 November 2026
 
 `XC-T021` has a transactional job audit and a native worker regression in

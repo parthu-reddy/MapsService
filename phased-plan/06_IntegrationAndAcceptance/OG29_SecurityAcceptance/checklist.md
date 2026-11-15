@@ -26,7 +26,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [ ] `P15-T007` — Public tile and private source direct-access boundary; execute all variants.
 - [ ] `P15-T008` — Telemetry secrets and location retention audit; execute all variants.
 - [ ] `P15-T024` — Independent client hosting and machine credential lifecycle; execute all variants.
-- [ ] `XC-T001` — Revoked private overlay with warm shared URL; execute all variants.
+- [x] `XC-T001` — Revoked private overlay with warm shared URL; execute all variants.
 - [x] `XC-T011` — Compressed request crosses uncompressed limit; execute all variants.
 - [ ] `XC-T013` — Reverse proxy host and forwarded header poisoning; execute all variants.
 - [ ] `XC-T021` — Queued job outlives the editor grant; execute all variants.

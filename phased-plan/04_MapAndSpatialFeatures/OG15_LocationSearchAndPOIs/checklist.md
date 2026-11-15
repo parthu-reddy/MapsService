@@ -70,7 +70,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [ ] `P11-T008` — Multilingual corpus quality is stratified; execute all variants.
 - [ ] `P11-T009` — Language preference fallback retains identity; execute all variants.
 - [x] `P11-T010` — Typos and same-name ambiguity avoid silent certainty; execute all variants.
-- [ ] `P11-T011` — Private content search applies actor resource grants; execute all variants.
+- [x] `P11-T011` — Private content search applies actor resource grants; execute all variants.
 - [x] `P11-T012` — Malformed and hostile search text stays bounded; execute all variants.
 - [x] `P11-T013` — Location and query privacy in logs and links; execute all variants.
 - [x] `P11-T014` — POI category and area limits are enforced; execute all variants.

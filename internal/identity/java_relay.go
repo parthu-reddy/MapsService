@@ -320,7 +320,12 @@ func (a *JavaAdapter) Wrap(next http.Handler) http.Handler {
 		}
 		ctx, cancel := context.WithTimeout(r.Context(), javaOperationLimit)
 		defer cancel()
-		_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(javaCallLimit))
+		// Only requests with a body need an upload deadline. Setting a
+		// connection read deadline on a bodyless request can interrupt the
+		// server's disconnect watcher on a reused HTTP/1 connection.
+		if r.Body != nil && r.Body != http.NoBody {
+			_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(javaCallLimit))
+		}
 		r = r.WithContext(context.WithValue(ctx, javaRequestKey{}, &javaRequestState{}))
 		next.ServeHTTP(w, r)
 	})

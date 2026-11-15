@@ -1,0 +1,124 @@
+{
+  "frozen_maps_head": "019c21e2496eb4f42dcc00d6eac8803e538a6247",
+  "adopted_java": {
+    "identity": "0a22ab27a711cd6df4b1fa7e1709ec7e67603829",
+    "gateway": "9dfb3140952d08893da7100883bad6ed4e998861",
+    "gateway_review": "https://github.com/parthu-reddy/ApiGateway/pull/3#issuecomment-6888084519",
+    "gateway_verify": [
+      "JDK 21",
+      "mvn -o -B -q test package",
+      "137 passing cases"
+    ],
+    "gateway_image": "sha256:87f9ca0cb06669d8d6ed7c888884bceff91c47b9520f059579566fed61686e6e"
+  },
+  "browser_runtime": {
+    "fixture": "Owned maps-review-seven compose project, local test CA only, pinned Chromium desktop",
+    "browser_cases": [
+      "P11-T011",
+      "XC-T001",
+      "P15-T004 (regression)",
+      "P15-T016"
+    ],
+    "review_edge_image": "sha256:35d8d1d5bff516a34a88585b18f40b3f7a81a0c48a71f70532e35042e1addfb9",
+    "replicas": [
+      "edge+gateway",
+      "edge-b+gateway-b"
+    ],
+    "gateway_entrypoint": "exec java $JAVA_OPTS -jar /maps-seven.jar",
+    "stack_results": [
+      {
+        "status": "cleaned",
+        "path": "evidence/reviews/20261115T024448.701980Z-seven-live/result.json",
+        "sha256": "47a2701d0225ddc3a150e84aa7852d06e361a9f069056903013acaf35e6de5a7"
+      },
+      {
+        "status": "cleaned",
+        "path": "evidence/reviews/20261115T024808.061328Z-seven-live/result.json",
+        "sha256": "22c74db456a1949a4e173d9b26ac14123c3c3642807c3dfe3bdc7b3150230e46"
+      }
+    ],
+    "original_pass_scope": "Synthetic local data and desktop browser"
+  },
+  "failed_attempts": [
+    {
+      "status": "failed",
+      "path": "evidence/integration/java-identity/browser/20261115T022334.505578Z/browser.log",
+      "sha256": "e3ec9e5a9ae45d6a430bb26ebad2e761eced2617f294a0b60d6892844a6285db",
+      "run": "20261115T022334.505578Z",
+      "observation": "First P15-T016 recovery failed with alternating successful and cancelled protected requests."
+    },
+    {
+      "status": "failed",
+      "path": "evidence/integration/java-identity/browser/20261115T023513.024345Z/browser.log",
+      "sha256": "1a2f2a1eaf6f94cd9a890c6776c63e319687235543612cc97835ca588b61edf3",
+      "run": "20261115T023513.024345Z",
+      "observation": "Inherited Gateway entrypoint launched the baseline JAR and returned 404 for the grant route."
+    },
+    {
+      "status": "failed",
+      "path": "evidence/integration/java-identity/browser/20261115T024000.932175Z/browser.log",
+      "sha256": "53a80ead6fa0a211cac053b8b71cfdd5092d792de3de30700505bb777be6380b",
+      "run": "20261115T024000.932175Z",
+      "observation": "Exact Gateway launched and grant/revoke calls were reached. Shared proxy address hit its real rate limit during the search matrix."
+    },
+    {
+      "status": "failed",
+      "path": "evidence/integration/java-identity/browser/20261115T024224.428737Z/browser.log",
+      "sha256": "1d2ce5a8faacdbad0815c4494283c2a550020b021f579fe1648fec0d9df7bacd",
+      "run": "20261115T024224.428737Z",
+      "observation": "The search matrix passed. The overlay fixture reused login offsets and encountered duplicate synthetic actor rows. Its run also observed fixture code drift, so no canonical row used it."
+    }
+  ],
+  "verified": [
+    {
+      "path": "evidence/P03/ci-runs/20261115T025240.789116Z/report.json",
+      "sha256": "ae41db64fe06cc61b243f4161710e4e18d63f0dcb3b5d3db3c72161cc9727d9a",
+      "status": "passed",
+      "stages": 15,
+      "command": [
+        "python3",
+        "scripts/dev/ci.py"
+      ]
+    },
+    {
+      "status": "passed",
+      "path": "evidence/P05/delivery-runs/20261115T024333.726673Z/report.json",
+      "sha256": "9d2bb75385bd05894ea19e354a75ce82392d181a5dfef9ec5ae4ef4ad8a762e6"
+    },
+    {
+      "status": "passed",
+      "path": "evidence/integration/java-identity/browser/20261115T024622.945865Z/report.json",
+      "sha256": "247b4567540098d5f85fdd8bbc68b448489cb079073053e79933a9d57dd461e3"
+    },
+    {
+      "status": "passed",
+      "path": "evidence/integration/java-identity/browser/20261115T024935.651175Z/report.json",
+      "sha256": "bbc3c4ee04b83cb541c09665917e532e69525b85c6559b66a4c1346e9709bac4"
+    },
+    {
+      "status": "supporting_pass",
+      "path": "execution/maps-priority/batch-seven/P13-T012-native-switch.json",
+      "sha256": "a77300e62d022e1d1bab585330ccb6a2d0998452f660eb0c922e0706a2e2019e"
+    },
+    {
+      "status": "passed",
+      "path": "execution/maps-priority/batch-seven/preflight-current.json",
+      "sha256": "9fd1b87bdc30cb878cd6a95687bd523937b0756e200fb0f57c8dd3604a09010b"
+    },
+    {
+      "status": "unfinished_exit_2",
+      "path": "execution/maps-priority/batch-seven/finish.json",
+      "sha256": "7002b0be0f266fcfcf598f5b1a3d35844f77f4b98c2b9976d64ab82468ff203d"
+    }
+  ],
+  "plan_validator": {
+    "unchanged_failing_checks": [
+      "human_responsibility_folders_have_checklists",
+      "human_responsibility_execution_paths_current",
+      "local_markdown_links_resolve",
+      "scenario_ids_present_in_own_validation_or_crosscutting_index"
+    ],
+    "new_failure_details": 0
+  },
+  "production_ready": false
+}

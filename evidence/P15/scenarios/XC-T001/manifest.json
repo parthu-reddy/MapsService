@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "XC-T001",
+  "status": "passed",
+  "scope": "Two independently serving owned Go replicas through their Java Gateways. Same-page browser revocation with a bounded private renderer clear, cache-conditional denial, domain audit and continued public map.",
+  "command": [
+    "python3",
+    "scripts/e2e/maps_session.py",
+    "--origin",
+    "https://maps-review.test",
+    "--live-stack",
+    "--project",
+    "chromium-desktop",
+    "--grep",
+    "original XC-T001|original P11-T011"
+  ],
+  "started_at_utc": "2026-11-15T02:47:05.917000+00:00",
+  "finished_at_utc": "2026-11-15T02:47:44.290000+00:00",
+  "inputs_sha256": {
+    "tests/e2e/maps-live/revocation.spec.ts": "c068dcaba3faa407b99052e80cd59cd4c0caf1f923177e5494d39b85c9d1a495",
+    "scripts/e2e/maps_session.py": "b2de2b57a91fa5486e447854ffbb228201b7fba9f8a75598ef68d9fb68a2e57e",
+    "tests/e2e/maps-live/fixtures.ts": "87bcb1f1a4eb9543224337c926785a2a4b5913e90850abbbda5fe168514b3a2a",
+    "tests/e2e/package-lock.json": "8ba1f2fb683e58eb66b19d3234d774f39cd14fe0290047bce745c8f0e56938d9"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P15/scenarios/XC-T001/cross-service-trace.json",
+      "sha256": "350e7311cf8e0ec3a30786ae9b38aa2e4c31e72a8f22f081686e3d1699665781"
+    }
+  ],
+  "limitations": [
+    "Local owned synthetic sources and desktop Chromium. Broader deployment and physical device gates remain independent."
+  ]
+}
