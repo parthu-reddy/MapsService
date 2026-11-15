@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 420,
-  "new_passed": 81,
-  "remaining": 87,
+  "current_passed": 426,
+  "new_passed": 87,
+  "remaining": 81,
   "production_ready": false,
   "rows": [
     {
@@ -1245,7 +1245,7 @@
       "title": "Search and list pagination filter private resources before return",
       "owner": "OG05",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P05-T016",
         "phase_id": "P05",
@@ -1295,8 +1295,10 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Exercise exact ordered search and list through terminal cursors in the composed original actor/client fixture, with valid published and granted areas, hidden interleaving and independent no-disclosure assertions. Review: execution/maps-priority/pr-17-review/DECISIONS.md.",
-      "verified_receipt": null
+      "decision": "Shared delivery handler with independently authenticated HTTPS Keycloak/BFF and native least-privilege PostGIS. The original fixture uses common bbox geometry, transactionally published public records, explicit grants, distinct revoked and anonymous users, and a scoped machine client.",
+      "verified_receipt": "evidence/P05/scenarios/P05-T016/manifest.json",
+      "verified_report": "evidence/P05/scenarios/P05-T016/search-list-authz-report.json",
+      "verified_review": "execution/maps-priority/batch-seven/DECISIONS.md"
     },
     {
       "scenario_id": "P05-T017",
@@ -5363,7 +5365,7 @@
       "title": "Private content search applies actor resource grants",
       "owner": "OG15",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P11-T011",
         "phase_id": "P11",
@@ -5425,8 +5427,10 @@
       ],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/validation.md",
-      "decision": "Create a saved route using the supported native save flow. Exercise exact names, custom fields, direct IDs, grant/revoke, continuations and cache isolation across areas, saved routes and road notes for all actors. Review: execution/maps-priority/pr-17-review/DECISIONS.md.",
-      "verified_receipt": null
+      "decision": "Owned Java, Go, PostgreSQL, native routing and Chromium fixture. Real area, saved route and road note paths with owner, viewer, separate editor, anonymous and revoked sessions.",
+      "verified_receipt": "evidence/P11/P11-T011/manifest.json",
+      "verified_report": "evidence/P11/P11-T011/search-authz-matrix.json",
+      "verified_review": "execution/maps-priority/batch-seven/DECISIONS.md"
     },
     {
       "scenario_id": "P11-T023",
@@ -6646,7 +6650,7 @@
       "title": "Blue green switch drains old graph pool safely",
       "owner": "OG07",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P13-T012",
         "phase_id": "P13",
@@ -6710,8 +6714,10 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/checklist.md",
       "validation_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/validation.md",
-      "decision": "Run route and match requests already in flight at cutover on owned real workers. Observe the recorded deadline, retirement guard and actual protected metadata before and after revocation. Review: execution/maps-priority/pr-17-review/DECISIONS.md.",
-      "verified_receipt": null
+      "decision": "Same owned native cutover with two pinned Valhalla graph engines and actual protected PostGIS metadata projections. Fixed test identities represent viewer and owner. Exercised graph lifecycle, metadata ACL and epoch in one bounded run.",
+      "verified_receipt": "evidence/P13/P13-T012/manifest.json",
+      "verified_report": "evidence/P13/P13-T012/graph-blue-green-timeline.json",
+      "verified_review": "execution/maps-priority/batch-seven/DECISIONS.md"
     },
     {
       "scenario_id": "P13-T014",
@@ -10228,7 +10234,7 @@
       "title": "Identity outage never disables authorisation",
       "owner": "OG30",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P15-T016",
         "phase_id": "P15",
@@ -10289,8 +10295,10 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/validation.md",
-      "decision": "Verify repeated fresh Java validation and normal new-login, protected write and stale credential refusal after recovery. The owned outage safety and rendered public checks are separately observed. Review: execution/maps-priority/pr-17-review/DECISIONS.md.",
-      "verified_receipt": null
+      "decision": "Owned Java Identity, Gateway, Go and pinned Chromium. Real credential expiry, revocation, independently rendered anonymous public features during Identity pause and protected read, fresh login and authorized write after recovery.",
+      "verified_receipt": "evidence/P15/P15-T016/manifest.json",
+      "verified_report": "evidence/P15/P15-T016/identity-outage-drill.json",
+      "verified_review": "execution/maps-priority/batch-seven/DECISIONS.md"
     },
     {
       "scenario_id": "P15-T017",
@@ -11631,7 +11639,7 @@
       "title": "Revoked private overlay with warm shared URL",
       "owner": "OG29",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "XC-T001",
         "phase_id": "P15",
@@ -11704,8 +11712,10 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Verify two owned serving replicas, supported grant revocation and cached/conditional replays, with the original browser proving bounded private renderer clearing and continued public rendering. Review: execution/maps-priority/pr-17-review/DECISIONS.md.",
-      "verified_receipt": null
+      "decision": "Two independently serving owned Go replicas through their Java Gateways. Same-page browser revocation with a bounded private renderer clear, cache-conditional denial, domain audit and continued public map.",
+      "verified_receipt": "evidence/P15/scenarios/XC-T001/manifest.json",
+      "verified_report": "evidence/P15/scenarios/XC-T001/cross-service-trace.json",
+      "verified_review": "execution/maps-priority/batch-seven/DECISIONS.md"
     },
     {
       "scenario_id": "XC-T002",
@@ -12676,7 +12686,7 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Mount an adopted background worker with scoped service identity and fresh originating-user Java authority. Observe both grant-loss timings with real status/list/download and committed actor/job/revision audit. Review: execution/maps-priority/pr-17-review/DECISIONS.md.",
+      "decision": "Implement the scoped background-worker authority in the Java/Go composition with a fresh originating-user decision. Exercise revoke before worker execution and revoke after execution before retrieval. Check ID/list/download, persisted effects and redacted transactional audit for both.",
       "verified_receipt": null
     },
     {
@@ -12684,7 +12694,7 @@
       "title": "Malicious custom data across every representation",
       "owner": "OG29",
       "group": "final_dossier_security_policy",
-      "status": "unfinished",
+      "status": "passed",
       "original_procedure": {
         "id": "XC-T022",
         "phase_id": "P15",
@@ -12775,8 +12785,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Open the real map popup, route panel, search, export and independent client after supported writes. Verify typed unsafe URL rejection and actual engine input, with execution/fetch/prototype canaries. Review: execution/maps-priority/pr-17-review/DECISIONS.md.",
-      "verified_receipt": null,
+      "decision": "Owned Java, Go, Valhalla, PostGIS, browser and independent client. Real adversarial writes, protected representations, current ACL, literal browser rendering, typed URL policy, and actual native route request observation.",
+      "verified_receipt": "evidence/P15/scenarios/XC-T022/manifest.json",
       "current_review": "evidence/acceptance/maps-next-nine/20261101T073038.306428Z/remaining-four.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
@@ -12842,7 +12852,9 @@
           }
         ],
         "original_closed": false
-      }
+      },
+      "verified_report": "evidence/P15/scenarios/XC-T022/cross-service-trace.json",
+      "verified_review": "execution/maps-priority/batch-seven/DECISIONS.md"
     },
     {
       "scenario_id": "XC-T026",

@@ -13,6 +13,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -25,6 +26,7 @@ import (
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/delivery"
 	"mapsservice.local/maps/internal/platform/database"
+	"mapsservice.local/maps/internal/platform/httpapi"
 )
 
 // Actual shared W03 HTTP handler with a tiny SQL fixture domain projection.
@@ -87,7 +89,7 @@ func TestNativeRepresentationPermissions(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	for name, role := range map[string]string{"viewer": "viewer", "editor-a": "editor", "editor-b": "editor", "publisher": "publisher"} {
+	for name, role := range map[string]string{"viewer": "viewer", "revoked-viewer": "viewer", "editor-a": "editor", "editor-b": "editor", "publisher": "publisher"} {
 		exec(t, `INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES($1,$2,$3,$4)`, c.Issuer, material.Subjects[name], role, role != "viewer")
 	}
 	pool, e := pgxpool.New(ctx, material.SpatialDSN)
@@ -118,7 +120,7 @@ func TestNativeRepresentationPermissions(t *testing.T) {
 	f := &nativeFixture{b: b, server: server, origin: c.PublicOrigin, password: material.Password, otp: material.OTP, subjects: material.Subjects}
 	browsers := map[string]*nativeBrowser{"anonymous": f.browser(t)}
 	principals := map[string]Principal{}
-	for _, name := range []string{"viewer", "editor-a", "editor-b", "publisher"} {
+	for _, name := range []string{"viewer", "editor-a", "editor-b", "revoked-viewer", "publisher"} {
 		if name == "publisher" && time.Now().Unix()%30 > 21 {
 			select {
 			case <-time.After(time.Duration(31-time.Now().Unix()%30) * time.Second):
@@ -262,44 +264,80 @@ func TestNativeRepresentationPermissions(t *testing.T) {
 			request(t, "viewer", "GET", route(key, suffix), "", 404)
 		}
 	})
+	client := id(500)
+	exec(t, `INSERT INTO spatial.machine_clients(id,requests_per_minute) VALUES($1,100)`, client)
+	token := machineToken(t, client, time.Now().Add(time.Hour))
 	t.Run("VisibilityFilteredPaginationCursorIsolationAndSearch", func(t *testing.T) {
-		for n := 3; n < 9; n++ {
+		for _, n := range []int{3, 4, 6, 7, 8} {
 			create(t, "editor-a", n)
 		}
-		grant(t, id(6), "editor-b", "read")
-		path := "/api/v1/resources?limit=1"
-		seen := []string{}
-		first := ""
-		for n := 0; n < 6; n++ {
-			raw := request(t, "editor-b", "GET", path, "", 200)
-			var p struct {
-				Items []struct {
-					ID string `json:"id"`
-				} `json:"items"`
-				Next string `json:"next_cursor"`
-			}
-			if json.Unmarshal(raw, &p) != nil {
-				t.Fatal("page")
-			}
-			for _, v := range p.Items {
-				seen = append(seen, v.ID)
-			}
-			if p.Next == "" {
-				break
-			}
-			if first == "" {
-				first = p.Next
-			}
-			path = "/api/v1/resources?limit=1&cursor=" + url.QueryEscape(p.Next)
+		interleavedPublic := create(t, "publisher", 5)
+		if err := s.Apply(ctx, principals["publisher"], "publish", interleavedPublic, 1, nil); err != nil {
+			t.Fatal(err)
 		}
-		if strings.Join(seen, ",") != pub+","+id(6) {
-			t.Fatal("filtered sequence", seen)
+		grant(t, id(6), "editor-b", "read")
+		grant(t, id(6), "revoked-viewer", "read")
+		request(t, "revoked-viewer", "GET", route(id(6), ""), "", 200)
+		revoke(t, id(6), "revoked-viewer")
+		request(t, "revoked-viewer", "GET", route(id(6), ""), "", 404)
+		traverse := func(actor, base string, expected []string) string {
+			t.Helper()
+			path, first := base, ""
+			var seen []string
+			for n := 0; n < 6; n++ {
+				raw := request(t, actor, "GET", path, "", 200)
+				for _, hidden := range []string{key, id(3), id(4), id(7), id(8), "PRIVATE_CANARY", "Visible-002", "Visible-003", "Visible-004", "Visible-007", "Visible-008"} {
+					if strings.Contains(string(raw), hidden) {
+						t.Fatal("hidden resource disclosed by pagination")
+					}
+				}
+				var p struct {
+					Items []struct {
+						ID    string `json:"id"`
+						Label string `json:"label"`
+					} `json:"items"`
+					Next string `json:"next_cursor"`
+				}
+				if err := httpapi.StrictObject(raw, &p); err != nil || p.Items == nil {
+					t.Fatal("invalid filtered page")
+				}
+				for _, v := range p.Items {
+					if v.Label != map[string]string{pub: "Visible-001", interleavedPublic: "Visible-005", id(6): "Visible-006"}[v.ID] {
+						t.Fatal("unexpected summary fields", v)
+					}
+					seen = append(seen, v.ID)
+				}
+				if p.Next == "" {
+					if !slices.Equal(seen, expected) {
+						t.Fatal("filtered sequence", seen)
+					}
+					return first
+				}
+				if first == "" {
+					first = p.Next
+				}
+				path = base + "&cursor=" + url.QueryEscape(p.Next)
+			}
+			t.Fatal("filtered page did not reach an actual terminal cursor")
+			return ""
+		}
+		listPath, searchPath := "/api/v1/resources?limit=1", "/api/v1/search/resources?q=Visible-&limit=1"
+		expected := []string{pub, interleavedPublic, id(6)}
+		first := traverse("editor-b", listPath, expected)
+		traverse("editor-b", searchPath, expected)
+		for _, actor := range []string{"revoked-viewer", "anonymous"} {
+			traverse(actor, listPath, expected[:2])
+			traverse(actor, searchPath, expected[:2])
+		}
+		for _, path := range []string{listPath, searchPath} {
+			request(t, "anonymous", "GET", path, token, 401)
 		}
 		if strings.Contains(first, key) {
 			t.Fatal("cursor plaintext")
 		}
-		for _, q := range []string{"/api/v1/resources?limit=1&cursor=" + first, "/api/v1/resources?limit=2&cursor=" + first, "/api/v1/search/resources?limit=1&cursor=" + first} {
-			request(t, "viewer", "GET", q, "", 400)
+		request(t, "viewer", "GET", listPath+"&cursor="+first, "", 400)
+		for _, path := range []string{"/api/v1/resources?limit=2", searchPath} {
+			request(t, "editor-b", "GET", path+"&cursor="+first, "", 400)
 		}
 		request(t, "editor-b", "GET", "/api/v1/resources?limit=1&cursor="+first[:len(first)-2]+"XX", "", 400)
 		raw := request(t, "editor-b", "GET", "/api/v1/search/resources?q=Visible-002&limit=1", "", 200)
@@ -311,6 +349,7 @@ func TestNativeRepresentationPermissions(t *testing.T) {
 		if strings.Contains(string(raw), id(6)) {
 			t.Fatal("cursor restored revoked grant")
 		}
+		t.Logf("original P05-T016: editor B ordered list and search %v, terminal response; anonymous and separately revoked %v; scoped machine denied; all fixtures use the same bounds", expected, expected[:2])
 	})
 	t.Run("ForgedRolesIdentifiersPathsAndConditionalRequestsDoNotGrant", func(t *testing.T) {
 		for _, n := range []int{0, 1, 50, 51} {
@@ -342,9 +381,6 @@ func TestNativeRepresentationPermissions(t *testing.T) {
 			request(t, "anonymous", "GET", path, "", want)
 		}
 	})
-	client := id(500)
-	exec(t, `INSERT INTO spatial.machine_clients(id,requests_per_minute) VALUES($1,100)`, client)
-	token := machineToken(t, client, time.Now().Add(time.Hour))
 	execute := func(t *testing.T, j, token string, want int) {
 		request(t, "anonymous", "POST", "/api/v1/machine/resource-jobs/"+j+"/execute", token, want)
 	}
@@ -519,6 +555,51 @@ func TestNativeRepresentationPermissions(t *testing.T) {
 		post(route(pub, "/export-jobs"), "", 403)
 		request(t, "anonymous", "GET", route(pub, "/export"), "", 200)
 		exec(t, `UPDATE spatial.actor_authorities SET active=true WHERE issuer=$1 AND subject=$2`, c.Issuer, material.Subjects["viewer"])
+	})
+	t.Run("OwnerGrantChangesAreBoundedIdempotentAndReauthorizeReads", func(t *testing.T) {
+		h.CurrentPersonJobs = true
+		defer func() { h.CurrentPersonJobs = false }()
+		resource := create(t, "editor-a", 115)
+		change := func(who, kind, key, command string, status int) []byte {
+			t.Helper()
+			r, err := http.NewRequest("POST", f.origin+"/api/v1/resource-grants/"+kind+"/"+resource, strings.NewReader(command))
+			if err != nil {
+				t.Fatal(err)
+			}
+			r.Header.Set("Content-Type", "application/json")
+			r.Header.Set("Origin", f.origin)
+			r.Header.Set("X-CSRF-Token", f.view(t, browsers[who]).CSRF)
+			r.Header.Set("Idempotency-Key", key)
+			res, err := browsers[who].client.Do(r)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer res.Body.Close()
+			raw, err := io.ReadAll(io.LimitReader(res.Body, 4096))
+			if err != nil || res.StatusCode != status {
+				t.Fatalf("grant mutation status %d want %d", res.StatusCode, status)
+			}
+			return raw
+		}
+		grant := fmt.Sprintf(`{"action":"grant","subject":%q,"revision":1,"permissions":["read"]}`, material.Subjects["viewer"])
+		revoke := fmt.Sprintf(`{"action":"revoke","subject":%q,"revision":1}`, material.Subjects["viewer"])
+		change("editor-b", "area", "non-owner-write-01", grant, 404)
+		change("editor-a", "saved_route", "wrong-kind-write-01", grant, 404)
+		change("editor-a", "area", "stale-owner-write-01", strings.Replace(grant, `"revision":1`, `"revision":2`, 1), 412)
+		change("editor-a", "area", "foreign-authority-01", strings.Replace(grant, `"revision":1`, `"revision":1,"issuer":"not-selected-by-client"`, 1), 400)
+		first := change("editor-a", "area", "owner-grant-write-01", grant, 200)
+		if retry := change("editor-a", "area", "owner-grant-write-01", grant, 200); string(first) != string(retry) {
+			t.Fatal("grant retry did not reuse the receipt")
+		}
+		change("editor-a", "area", "owner-grant-write-01", revoke, 409)
+		request(t, "viewer", "GET", route(resource, ""), "", 200)
+		change("editor-a", "area", "owner-revoke-write-01", revoke, 200)
+		request(t, "viewer", "GET", route(resource, ""), "", 404)
+		var events int
+		err := admin.QueryRow(ctx, `SELECT count(*) FROM spatial.permission_events WHERE resource_id=$1 AND operation IN ('grant','revoke')`, resource).Scan(&events)
+		if err != nil || events != 2 {
+			t.Fatal("wrong number of audited grant mutations", events, err)
+		}
 	})
 	t.Run("MachineScopeCannotReadUserDataOrMixCookies", func(t *testing.T) {
 		for _, path := range []string{route(key, ""), route(key, "/history"), "/api/v1/resources", "/api/v1/resource-jobs/" + id(950)} {

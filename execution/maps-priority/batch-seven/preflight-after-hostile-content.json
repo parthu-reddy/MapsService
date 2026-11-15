@@ -1,0 +1,69 @@
+{
+  "status": "preflight_valid",
+  "batch_complete": false,
+  "targets": [
+    {
+      "scenario_id": "P13-T012",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Same owned native cutover with two pinned Valhalla graph engines and actual protected PostGIS metadata projections. Fixed test identities represent viewer and owner. Exercised graph lifecycle, metadata ACL and epoch in one bounded run."
+      ]
+    },
+    {
+      "scenario_id": "P15-T016",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Owned Java Identity, Gateway, Go and pinned Chromium. Real credential expiry, revocation, independently rendered anonymous public features during Identity pause and protected read, fresh login and authorized write after recovery."
+      ]
+    },
+    {
+      "scenario_id": "P11-T011",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Owned Java, Go, PostgreSQL, native routing and Chromium fixture. Real area, saved route and road note paths with owner, viewer, separate editor, anonymous and revoked sessions."
+      ]
+    },
+    {
+      "scenario_id": "P05-T016",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Shared delivery handler with independently authenticated HTTPS Keycloak/BFF and native least-privilege PostGIS. The original fixture uses common bbox geometry, transactionally published public records, explicit grants, distinct revoked and anonymous users, and a scoped machine client."
+      ]
+    },
+    {
+      "scenario_id": "XC-T022",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Owned Java, Go, Valhalla, PostGIS, browser and independent client. Real adversarial writes, protected representations, current ACL, literal browser rendering, typed URL policy, and actual native route request observation."
+      ]
+    },
+    {
+      "scenario_id": "XC-T021",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Implement the scoped background-worker authority in the Java/Go composition with a fresh originating-user decision. Exercise revoke before worker execution and revoke after execution before retrieval. Check ID/list/download, persisted effects and redacted transactional audit for both."
+      ]
+    },
+    {
+      "scenario_id": "XC-T001",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Two independently serving owned Go replicas through their Java Gateways. Same-page browser revocation with a bounded private renderer clear, cache-conditional denial, domain audit and continued public map."
+      ]
+    }
+  ],
+  "acceptance_passes_added": 6,
+  "counts": {
+    "current_passed": 426,
+    "new_passed": 87,
+    "remaining": 81
+  },
+  "net_acceptance_count_change": 6,
+  "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "preflight",
+  "run_id": "c5a320dbf2c4b53d8b681c24b974e7e9",
+  "duration_seconds": 0.04960874997777864,
+  "error_kind": "none"
+}

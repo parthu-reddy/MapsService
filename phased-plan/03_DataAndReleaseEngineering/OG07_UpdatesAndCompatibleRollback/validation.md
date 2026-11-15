@@ -455,7 +455,7 @@ browser/product/source and all original procedures below remain open.
 <a id="p13-t012"></a>
 ### P13-T012 — Blue green switch drains old graph pool safely
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P13. **Work:** P13-W03. **Coverage:** R16, R24, R32, U32, U35, U48.
+**Status:** passed in the owned native fixture. [Original procedure evidence](../../../evidence/P13/P13-T012/manifest.json). **Category:** concurrency. **Stable milestone:** P13. **Work:** P13-W03. **Coverage:** R16, R24, R32, U32, U35, U48.
 
 **Preconditions**
 

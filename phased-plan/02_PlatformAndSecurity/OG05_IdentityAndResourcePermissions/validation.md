@@ -428,7 +428,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t016"></a>
 ### P05-T016 — Search and list pagination filter private resources before return
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P05. **Work:** P05-W03. **Coverage:** R14, R28, U30.
+**Status:** passed in the owned original shared authorization fixture. [Original procedure evidence](../../../evidence/P05/scenarios/P05-T016/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W03. **Coverage:** R14, R28, U30.
 
 **Preconditions**
 

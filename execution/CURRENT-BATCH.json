@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
-  "batch_id": "20261114-maps-eight-procedures",
+  "batch_id": "maps-seven-after-pr17",
   "status": "unfinished",
   "ledger_path": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
   "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
   "baseline_ledger": {
-    "path": "execution/maps-priority/baseline-a878038c/CURRENT-LEDGER.json",
-    "sha256": "7367b709a5499a53ef8f612ac4dd4542e8e49a1545b76beb06baef6971d3759d"
+    "path": "execution/maps-priority/baseline-019c21e2/CURRENT-LEDGER.json",
+    "sha256": "34f553fdc3d8579f2cfd9d97fbaf16025c7b13c9386b08a232048ee85f2f0b77"
   },
   "baseline_counts": {
-    "current_passed": 419,
-    "new_passed": 80,
-    "remaining": 88
+    "current_passed": 420,
+    "new_passed": 81,
+    "remaining": 87
   },
   "verification": {
     "heavy_concurrency": 1,
     "shared_gates": "once_after_related_changes"
   },
-  "review": "execution/maps-priority/pr-17-review/DECISIONS.md",
+  "review": "execution/maps-priority/batch-seven/DECISIONS.md",
   "targets": [
     {
       "scenario_id": "P13-T012",
@@ -71,111 +71,38 @@
       ],
       "acceptance_mapping": {
         "preconditions:0": {
-          "remaining_checks": [
-            "G1 serves long route/match requests; warmed G2 candidate passes probes."
+          "existing_coverage": [
+            "Hash-checked G1 and G2 graph and profile artifacts. G1 native routes and trace matches both reached the controlled response barrier. G2 warmed on its own live engine after corrupt graph/source and readiness failures were rejected."
           ]
         },
         "steps:0": {
-          "remaining_checks": [
-            "Shift traffic to G2 and drain G1 with recorded in-flight deadline."
+          "existing_coverage": [
+            "Publish G2 while both G1 native responses remain held. Acquire G2 and observe independent route and match controls. The shared lease deadline was 15000 ms and the cutover assertions completed in 30 ms."
           ]
         },
         "expected:0": {
-          "remaining_checks": [
-            "Existing G1 chains finish under G1 or documented explicit failure, without mixed graph context."
+          "existing_coverage": [
+            "Released G1 route reports the original graph-release and profile. Released G1 native trace reports the original lease and independently expected corridor coordinates and source way."
           ]
         },
         "expected:1": {
-          "remaining_checks": [
-            "New requests identify G2; G1 is removed only after drain/retention policy permits."
+          "existing_coverage": [
+            "New route and trace use G2 graph and profile. Retirement refused while G1 was in flight and during the 60000 ms retention window after drain. After the controlled clock advance, retirement succeeded and the old URL required reload."
           ]
         },
         "expected:2": {
-          "remaining_checks": [
-            "Any private metadata projection still checks current grants/authorisation epoch before returning bytes."
+          "existing_coverage": [
+            "The actual protected HTTP handler gave the granted viewer 200 with the exact canary and private no-store under G1 and G2. A real owner revoke committed epoch 3, from grant epoch 2. Conditional viewer requests then gave 404 without the canary under both live contexts while the owner still got 200. The audit independently observed the committed revision and epoch."
           ]
         }
       },
       "remaining_work": [
-        "Run route and match requests already in flight at cutover on owned real workers. Observe the recorded deadline, retirement guard and actual protected metadata before and after revocation."
-      ],
-      "supporting_reports": []
-    },
-    {
-      "scenario_id": "P15-T004",
-      "owner": "OG29",
-      "original_procedure": {
-        "id": "P15-T004",
-        "phase_id": "P15",
-        "title": "Cookie CSRF CORS logout and session fixation",
-        "category": "security",
-        "requirement_ids": [
-          "R14",
-          "R23"
-        ],
-        "requested_feature_ids": [
-          "U29",
-          "U30",
-          "U49"
-        ],
-        "work_package_ids": [
-          "P15-W01"
-        ],
-        "preconditions": [
-          "Trusted/untrusted origins and cookie/session lifecycle policy exist."
-        ],
-        "steps": [
-          "Attempt cross-origin mutation, credentialed preflight abuse, fixed session reuse and post-logout replay."
-        ],
-        "expected": [
-          "Unauthorised origins/CSRF cannot mutate content; correct CORS credentials policy is applied.",
-          "Logout/revocation invalidates applicable new access and session fixation attempt cannot acquire editor permissions."
-        ],
-        "evidence": [
-          "Planned: evidence/P15/P15-T004/manifest.json",
-          "Planned: evidence/P15/P15-T004/browser-session-security.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "09d2b78f55795f6ecb622a0d2eab04e653b588c13a34e432ebf44786a2d253c2",
-      "dependencies": {
-        "P15-W01": [
-          "P12-W06"
-        ]
-      },
-      "implementation_scope": [
-        "Verify the original procedure and review the affected Maps product paths. See execution/maps-priority/pr-16-review/DECISIONS.md."
-      ],
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "existing_coverage": [
-            "Current private same-origin Gateway policy and issued host-bound Secure/HttpOnly/SameSite=Strict cookie attributes."
-          ]
-        },
-        "steps:0": {
-          "existing_coverage": [
-            "Rendered synthetic login, live authenticated hostile fetch and ingress preflight, captured pre-login attacker cookie and saved pre-logout cookie replay."
-          ]
-        },
-        "expected:0": {
-          "existing_coverage": [
-            "Browser blocks the authenticated hostile fetch, ingress gives no credentialed CORS grant, missing/forged/old CSRF and explicit hostile Origin are refused. Only the legitimate write persisted."
-          ]
-        },
-        "expected:1": {
-          "existing_coverage": [
-            "Fixed pre-login context never obtains editor authority. The same credential that read the saved area before logout is refused for read and write after logout."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Actual Chromium, current Java Identity and Gateway, and Go Maps edge in a disposable HTTPS stack. Verified host cookie, browser CORS and CSRF, fixed-session refusal, real logout replay and exact persisted effects."
+        "Same owned native cutover with two pinned Valhalla graph engines and actual protected PostGIS metadata projections. Fixed test identities represent viewer and owner. Exercised graph lifecycle, metadata ACL and epoch in one bounded run."
       ],
       "supporting_reports": [
         {
-          "path": "evidence/P15/P15-T004/browser-session-security.json",
-          "sha256": "c96ea8a9fd8345c9e7f5fbc9cafea42f8af7dbb4cc12e35270633630c19bb332"
+          "path": "evidence/P13/P13-T012/graph-blue-green-timeline.json",
+          "sha256": "4212bc578f2e2fc3e74f9a8ee58ee5c3844b58f73602a6da42afae91313e8d4e"
         }
       ]
     },
@@ -229,30 +156,35 @@
       ],
       "acceptance_mapping": {
         "preconditions:0": {
-          "remaining_checks": [
-            "Identity/JWKS service can be stopped under frozen cached-key/session policy."
+          "existing_coverage": [
+            "Pinned Java current-authority policy and short real credential lifetime. Observed owned Docker pause and resume."
           ]
         },
         "steps:0": {
-          "remaining_checks": [
-            "Exercise anonymous public map, existing sessions, new login and expired/revoked token scenarios during outage."
+          "existing_coverage": [
+            "Current authenticated reads and writes, actual stale and revoked credential replays, a new login attempt and active Chromium map rendering were observed during the outage."
           ]
         },
         "expected:0": {
-          "remaining_checks": [
-            "Only explicitly valid cached identity policy is used; no request gains permissions because IdP is down."
+          "existing_coverage": [
+            "Current reads/writes and new login failed closed. The separately checked persisted count was unchanged."
           ]
         },
         "expected:1": {
-          "remaining_checks": [
-            "New/expired sessions get truthful unavailable/unauthorised state and map continues if independent."
+          "existing_coverage": [
+            "Public roads and POIs rendered while Identity was paused. Three independent post-resume reads passed, a fresh sign-in wrote once, and stale replays still returned 401."
           ]
         }
       },
       "remaining_work": [
-        "Verify repeated fresh Java validation and normal new-login, protected write and stale credential refusal after recovery. The owned outage safety and rendered public checks are separately observed."
+        "Owned Java Identity, Gateway, Go and pinned Chromium. Real credential expiry, revocation, independently rendered anonymous public features during Identity pause and protected read, fresh login and authorized write after recovery."
       ],
-      "supporting_reports": []
+      "supporting_reports": [
+        {
+          "path": "evidence/P15/P15-T016/identity-outage-drill.json",
+          "sha256": "c8753ee8b1a9a4803cbb6294fa888ad81b1f2bedb6c59c38a2ab9cc03acfe030"
+        }
+      ]
     },
     {
       "scenario_id": "P11-T011",
@@ -307,30 +239,35 @@
       ],
       "acceptance_mapping": {
         "preconditions:0": {
-          "remaining_checks": [
-            "Private areas/saved routes/road notes owned by editor A and shared/revoked records exist."
+          "existing_coverage": [
+            "Supported creates produced private area, native saved route with annotation, and road note fixtures with real grants and revocations."
           ]
         },
         "steps:0": {
-          "remaining_checks": [
-            "Search names, custom fields and direct IDs as anonymous, viewer, editors A/B and revoked user."
+          "existing_coverage": [
+            "Queried exact labels, custom fields and IDs, including continued cross-domain pages and direct domain details."
           ]
         },
         "expected:0": {
-          "remaining_checks": [
-            "Only explicitly searchable authorised projections return; private names/snippets/counts are not leaked."
+          "existing_coverage": [
+            "Observed only permitted summaries and no private field/snippet disclosure. Full exact visible sequence reached a real terminal page."
           ]
         },
         "expected:1": {
-          "remaining_checks": [
-            "Read/search cache keys cannot transfer A results to B/public."
+          "existing_coverage": [
+            "Same URI and conditional probes yielded independently authorized responses for each actor, including denied revoked and anonymous reads."
           ]
         }
       },
       "remaining_work": [
-        "Create a saved route using the supported native save flow. Exercise exact names, custom fields, direct IDs, grant/revoke, continuations and cache isolation across areas, saved routes and road notes for all actors."
+        "Owned Java, Go, PostgreSQL, native routing and Chromium fixture. Real area, saved route and road note paths with owner, viewer, separate editor, anonymous and revoked sessions."
       ],
-      "supporting_reports": []
+      "supporting_reports": [
+        {
+          "path": "evidence/P11/P11-T011/search-authz-matrix.json",
+          "sha256": "d8fdae3137db10ea7edf6fe2f2d5b1b61240f0d59e3ec2c4a4b92b4a58199bf5"
+        }
+      ]
     },
     {
       "scenario_id": "P05-T016",
@@ -379,35 +316,40 @@
       ],
       "acceptance_mapping": {
         "preconditions:0": {
-          "remaining_checks": [
-            "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records."
+          "existing_coverage": [
+            "Separate anonymous, viewer, editor A, editor B, MFA publisher, revoked viewer and machine credentials. Exact access transaction creates and publishes two public resources. Editor A owns five hidden resources and separately grants read on the shared resource."
           ]
         },
         "preconditions:1": {
-          "remaining_checks": [
-            "Place A-private and public fixtures in the same search/bbox/page ordering."
+          "existing_coverage": [
+            "All synthetic resources use the same polygon. Visible-001 and Visible-005 are public, Visible-006 is explicitly granted to editor B, and five private resources surround them in the same UUID and Visible- prefix ordering."
           ]
         },
         "preconditions:2": {
-          "remaining_checks": [
-            "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          "existing_coverage": [
+            "make delivery-test used actual HTTPS with pinned Keycloak credentials, Go delivery and isolated PostGIS under the spatial service role. An owned SQL domain adapter supplied the small search documents."
           ]
         },
         "steps:0": {
-          "remaining_checks": [
-            "Search/list as B and follow cursors to the end."
+          "existing_coverage": [
+            "Editor B traversed both list and search with limit one and independently compared each label and the full ordered ID sequence. Both reached a response with no next cursor. Anonymous and revoked viewer each exercised both paths with their public-only controls."
           ]
         },
         "expected:0": {
-          "remaining_checks": [
-            "Private records, counts/snippets and cursor content do not leak; pagination cannot resurrect a filtered record."
+          "existing_coverage": [
+            "Strict registered summary fields, no unauthorized ID/label/canary, no count or snippet, no opened cursor plaintext, private no-store with conditional requests, tamper rejection, actor/query/limit binding, denial to machine credentials on both paths, and denial after reusing a cursor obtained before revoke."
           ]
         }
       },
       "remaining_work": [
-        "Exercise exact ordered search and list through terminal cursors in the composed original actor/client fixture, with valid published and granted areas, hidden interleaving and independent no-disclosure assertions."
+        "Shared delivery handler with independently authenticated HTTPS Keycloak/BFF and native least-privilege PostGIS. The original fixture uses common bbox geometry, transactionally published public records, explicit grants, distinct revoked and anonymous users, and a scoped machine client."
       ],
-      "supporting_reports": []
+      "supporting_reports": [
+        {
+          "path": "evidence/P05/scenarios/P05-T016/search-list-authz-report.json",
+          "sha256": "5e0a0fc19e296a1015f57db6fa807b8c5c85ad58e3123720b80deeb299d1db29"
+        }
+      ]
     },
     {
       "scenario_id": "XC-T022",
@@ -478,40 +420,45 @@
       ],
       "acceptance_mapping": {
         "preconditions:0": {
-          "remaining_checks": [
-            "Save Unicode/prototype-like keys, script/HTML-looking strings and unsafe URL schemes as allowed plain text or rejected typed URLs."
+          "existing_coverage": [
+            "Supported area, saved-route annotation and area metadata writes preserved Unicode, prototype-like keys, HTML and URL-looking text. A typed URL field rejected three disallowed schemes."
           ]
         },
         "preconditions:1": {
-          "remaining_checks": [
-            "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+          "existing_coverage": [
+            "Owned Java/Gateway, Go, native Valhalla, PostGIS, Chromium, and independent public and private map readers were observed with pinned inputs and real controls."
           ]
         },
         "steps:0": {
-          "remaining_checks": [
-            "View map popup, route panel, search, export and independent client projections."
+          "existing_coverage": [
+            "The actual private MapLibre popup, route panel, private search panel, queued export result, and independent renderer executed. An unrelated signed-in account and an anonymous context exercised protected refusals."
           ]
         },
         "steps:1": {
-          "remaining_checks": [
-            "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+          "existing_coverage": [
+            "Saved results and canonical document/path hashes were compared, the area row was independently read back, and controlled ingress and real native-engine requests were counted."
           ]
         },
         "expected:0": {
-          "remaining_checks": [
-            "Custom content remains inert/escaped and server projections respect ACL; no arbitrary fetch, HTML execution, query injection or engine option forwarding."
+          "existing_coverage": [
+            "Browser text did not create runnable nodes or pollution. Search injection returned no matches. Unauthorized detail, search, export and overlay responses withheld private values. The monitored route received no payload-triggered fetches. Actual Valhalla received only supported fields and no new engine request followed the unsupported option."
           ]
         },
         "expected:1": {
-          "remaining_checks": [
-            "Values are preserved or rejected by declared type rules without covert construction-specific coercion."
+          "existing_coverage": [
+            "Persisted and export values matched the authored input, including Unicode, exact large string, false, zero and null. The declared URL type rejected javascript, file and data schemes with TEMPLATE_MISMATCH and preserved a valid HTTPS value."
           ]
         }
       },
       "remaining_work": [
-        "Open the real map popup, route panel, search, export and independent client after supported writes. Verify typed unsafe URL rejection and actual engine input, with execution/fetch/prototype canaries."
+        "Owned Java, Go, Valhalla, PostGIS, browser and independent client. Real adversarial writes, protected representations, current ACL, literal browser rendering, typed URL policy, and actual native route request observation."
       ],
-      "supporting_reports": []
+      "supporting_reports": [
+        {
+          "path": "evidence/P15/scenarios/XC-T022/cross-service-trace.json",
+          "sha256": "4a05555be5c23e4018e6a6082629b1f84a0e099ca46d0a8b671188659a13a1b2"
+        }
+      ]
     },
     {
       "scenario_id": "XC-T021",
@@ -609,7 +556,7 @@
         }
       },
       "remaining_work": [
-        "Mount an adopted background worker with scoped service identity and fresh originating-user Java authority. Observe both grant-loss timings with real status/list/download and committed actor/job/revision audit."
+        "Implement the scoped background-worker authority in the Java/Go composition with a fresh originating-user decision. Exercise revoke before worker execution and revoke after execution before retrieval. Check ID/list/download, persisted effects and redacted transactional audit for both."
       ],
       "supporting_reports": []
     },
@@ -674,40 +621,45 @@
       ],
       "acceptance_mapping": {
         "preconditions:0": {
-          "remaining_checks": [
-            "Warm editor A private overlay on two serving replicas, then revoke access and retain stale browser/cache context."
+          "existing_coverage": [
+            "Warmed one real editor grant on both replicas and the same browser document. Owner revoked using the supported audited endpoint."
           ]
         },
         "preconditions:1": {
-          "remaining_checks": [
-            "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+          "existing_coverage": [
+            "Owned isolated Java and Go composition, pinned Chromium and independent allowed geometry/public feature oracles."
           ]
         },
         "steps:0": {
-          "remaining_checks": [
-            "Request the same tile/API/export URL as A and editor B after revocation."
+          "existing_coverage": [
+            "Each replica received the same private tile/document/export URIs and conditional wildcard under both current editor identities."
           ]
         },
         "steps:1": {
-          "remaining_checks": [
-            "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+          "existing_coverage": [
+            "Captured real response status, private cache policy, correlated replica request IDs, audit revision/epoch and renderer pixels."
           ]
         },
         "expected:0": {
-          "remaining_checks": [
-            "Every new server response checks current grants; no shared cache or replica returns private geometry/attributes."
+          "existing_coverage": [
+            "All revoked and ungranted responses denied private representations. The rightful owner retained access."
           ]
         },
         "expected:1": {
-          "remaining_checks": [
-            "Public basemap remains usable and the client clears private sources within the adopted refresh bound."
+          "existing_coverage": [
+            "Same-page private pixels disappeared within the adopted bound. Public features still rendered."
           ]
         }
       },
       "remaining_work": [
-        "Verify two owned serving replicas, supported grant revocation and cached/conditional replays, with the original browser proving bounded private renderer clearing and continued public rendering."
+        "Two independently serving owned Go replicas through their Java Gateways. Same-page browser revocation with a bounded private renderer clear, cache-conditional denial, domain audit and continued public map."
       ],
-      "supporting_reports": []
+      "supporting_reports": [
+        {
+          "path": "evidence/P15/scenarios/XC-T001/cross-service-trace.json",
+          "sha256": "350e7311cf8e0ec3a30786ae9b38aa2e4c31e72a8f22f081686e3d1699665781"
+        }
+      ]
     }
   ]
 }

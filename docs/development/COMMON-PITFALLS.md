@@ -4105,3 +4105,19 @@ verification accepted reports with unexecuted browser assertions and a local-onl
 input. Run the whole configured compile gate and compare each recorded assertion
 with its producer on the actual product boundary. Retain submitted bytes in Git
 and keep bounded engineering observations separate from original passes.
+
+**CP-023 and CP-045 recurrence, 15 November 2026.** After resuming Identity,
+alternating protected reads returned 200 and 503 on reused HTTP/1 connections.
+Applying the upload read deadline to bodyless requests could interrupt the
+server's disconnect watcher. Keep the deadline scoped to requests with a body
+and verify repeated fresh decisions, new login and a persisted write after
+recovery. A subsequent Gateway run inherited the baseline entrypoint despite a
+new image tag. Verify the running entrypoint and exact JAR as well as the image
+digest. The batch verification retains the failed attempts and passing runs.
+
+**CP-018 and CP-045 recurrence, 15 November 2026.** The hostile-content
+browser test observed real Valhalla traffic and initially expected the full
+directions envelope on every /route request. The smaller graph readiness
+probe also uses /route. Require an observed directions envelope independently
+and validate both known shapes against the exact transport fields. Preserve
+the denied request count, outbound canary and first failing trace.

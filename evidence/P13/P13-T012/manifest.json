@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "P13-T012",
+  "status": "passed",
+  "scope": "Same owned native cutover with two pinned Valhalla graph engines and actual protected PostGIS metadata projections. Fixed test identities represent viewer and owner. Exercised graph lifecycle, metadata ACL and epoch in one bounded run.",
+  "command": [
+    "python3",
+    "scripts/releasepool/native.py"
+  ],
+  "started_at_utc": "2026-11-15T03:22:21.675440+00:00",
+  "finished_at_utc": "2026-11-15T03:22:41.640476+00:00",
+  "inputs_sha256": {
+    "scripts/releasepool/native.py": "370fc95e6304c92e728e0beaec324a4b5a13a98f8311d1c3ec76c74a3c03775b",
+    "internal/releasepool/native_integration_test.go": "447d14f8a96a52321d8f7f0d012ef67f2bef36a900f4131a99991825f680c923",
+    "internal/releasepool/native_metadata_integration_test.go": "b590b0764af37ef48ebcb77fa504bf137e39cbf7940619acb62e749e1c34e0c4",
+    "internal/releasepool/pool.go": "09a014c4adf92cfec671751b56712eb8597fa40fa30d1cfeb748bc8414721e7d",
+    "internal/releasepool/http.go": "05376e4c90deb9e08c7d972aeca2a0b0c8dcd5b11be9430c1b953f4695707e6c",
+    "internal/metadata/store.go": "a4d67ea5f312f58f652cf15687cabb5d4cb367ca05c552af63e811da83e8a0c7",
+    "internal/metadata/http.go": "2524cec3de7fb9c0108459c78bb44cbc978c01621790b7c56481f4181a5c9d7d",
+    "internal/access/access.go": "f0b9421a11a322d11909ca16dc16a3837dac44d62309afcd9a1df370fe523b22",
+    "config/toolchain/stack-images.json": "c7f48fb651917157a17b80304afdf1b87b94723026090d5df3cf5246e4d0978d"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P13/P13-T012/graph-blue-green-timeline.json",
+      "sha256": "4212bc578f2e2fc3e74f9a8ee58ee5c3844b58f73602a6da42afae91313e8d4e"
+    }
+  ],
+  "limitations": [
+    "Owned synthetic graph and release authority. Retention uses the controlled clock and actors are fixed by the local fixture."
+  ]
+}

@@ -5,6 +5,8 @@ package releasepool
 import (
 	"context"
 	"encoding/json"
+	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/http/httputil"
@@ -24,11 +26,16 @@ func TestNativePoolGraphChains(t *testing.T) {
 	if os.Getenv("MAPS_POOL_FIXTURE") != "owned-disposable" {
 		t.Skip("owned native fixture required")
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 35*time.Second)
 	defer cancel()
 	m, r, ss := setup(t)
+	readMetadata, revokeMetadata := seedCutoverMetadata(t, ctx)
 	var pools []*routinggraph.Pool
 	var outages []*atomic.Bool
+	// Hold a successful native G1 reply at the transport boundary. The
+	// application's request and lease must stay live across publication.
+	var holdG1 atomic.Bool
+	reachedG1, allowG1 := make(chan string, 2), make(chan struct{})
 	for i, name := range []string{"g1", "g2"} {
 		root, err := os.OpenRoot("/fixtures/" + name)
 		if err != nil {
@@ -45,6 +52,18 @@ func TestNativePoolGraphChains(t *testing.T) {
 		outages = append(outages, outage)
 		proxy := httputil.NewSingleHostReverseProxy(target)
 		proxy.ErrorHandler = func(w http.ResponseWriter, _ *http.Request, _ error) { w.WriteHeader(503) }
+		proxy.ModifyResponse = func(response *http.Response) error {
+			path := response.Request.URL.Path
+			if i == 0 && (path == "/route" || path == "/trace_attributes") && response.StatusCode == 200 && holdG1.Load() {
+				reachedG1 <- path
+				select {
+				case <-allowG1:
+				case <-response.Request.Context().Done():
+					return response.Request.Context().Err()
+				}
+			}
+			return nil
+		}
 		transport := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 			if outage.Load() {
 				w.WriteHeader(503)
@@ -71,6 +90,30 @@ func TestNativePoolGraphChains(t *testing.T) {
 			lat = 13.07
 		}
 		v.Handler = http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			if req.URL.Path == "/match" {
+				trace := fmt.Sprintf(`{"shape":[{"lon":77.592,"lat":%f},{"lon":77.6,"lat":%f},{"lon":77.608,"lat":%f}],"costing":"auto","shape_match":"map_snap","filters":{"action":"include","attributes":["edge.way_id","matched.point","matched.type"]}}`, lat, lat, lat)
+				match, err := http.NewRequestWithContext(req.Context(), "POST", transport.URL+"/trace_attributes", strings.NewReader(trace))
+				if err != nil {
+					http.Error(w, "native input unavailable", 503)
+					return
+				}
+				match.Header.Set("Content-Type", "application/json")
+				result, err := transport.Client().Do(match)
+				if err != nil {
+					http.Error(w, "native unavailable", 503)
+					return
+				}
+				defer result.Body.Close()
+				raw, err := io.ReadAll(io.LimitReader(result.Body, 65537))
+				if err != nil || len(raw) > 65536 {
+					http.Error(w, "invalid native reply", 503)
+					return
+				}
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(result.StatusCode)
+				_, _ = w.Write(raw)
+				return
+			}
 			route, err := lease.RouteAuto(req.Context(), []routinggraph.Point{{Lon: 77.592, Lat: lat}, {Lon: 77.608, Lat: lat}})
 			if err != nil {
 				http.Error(w, "native unavailable", 503)
@@ -130,12 +173,116 @@ func TestNativePoolGraphChains(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer old.Close()
+	readMetadata(old, "viewer", 200)
+	released := false
+	defer func() {
+		if !released {
+			close(allowG1)
+		}
+	}()
+	holdG1.Store(true)
+	started := time.Now()
+	inflight := func(path string) <-chan *httptest.ResponseRecorder {
+		result := make(chan *httptest.ResponseRecorder, 1)
+		go func() {
+			record := httptest.NewRecorder()
+			old.Serve(record, httptest.NewRequest("GET", path, nil), "graph")
+			result <- record
+		}()
+		return result
+	}
+	oldResponse, oldMatch := inflight("/route"), inflight("/match")
+	held := map[string]bool{}
+	for range 2 {
+		select {
+		case path := <-reachedG1:
+			held[path] = true
+		case <-ctx.Done():
+			t.Fatal("real G1 route and match did not reach the reply barrier before switch", held)
+		}
+	}
+	if !held["/route"] || !held["/trace_attributes"] {
+		t.Fatal("both native operations must reach the reply barrier", held)
+	}
+
 	r.publish(ss[1].SHA256)
 	green, err := m.Acquire(ctx, "")
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer green.Close()
+	var g2 routinggraph.Route
+	greenProbe := httptest.NewRecorder()
+	green.Serve(greenProbe, httptest.NewRequest("GET", "/route", nil), "graph")
+	g2Pin, err := pools[1].Pin("")
+	if err != nil || greenProbe.Code != 200 || json.Unmarshal(greenProbe.Body.Bytes(), &g2) != nil || g2.GraphRelease != g2Pin.GraphRelease {
+		t.Fatal("fresh route failed to bind G2 while G1 response remained held", err)
+	}
+	assertMatch := func(response *httptest.ResponseRecorder, graph string, lat float64) {
+		t.Helper()
+		var match struct {
+			Edges []struct {
+				Way int `json:"way_id"`
+			} `json:"edges"`
+			Points []struct {
+				Lat  float64 `json:"lat"`
+				Type string  `json:"type"`
+			} `json:"matched_points"`
+		}
+		if response.Code != 200 || response.Header().Get("X-Maps-Release") != graph ||
+			json.Unmarshal(response.Body.Bytes(), &match) != nil || len(match.Edges) == 0 || len(match.Points) != 3 {
+			t.Fatal("actual native trace response missing", response.Code, response.Body.String())
+		}
+		for _, edge := range match.Edges {
+			if edge.Way != 101 {
+				t.Fatal("trace diverged from independently authored corridor", edge.Way)
+			}
+		}
+		for _, point := range match.Points {
+			if point.Type != "matched" || point.Lat < lat-0.0001 || point.Lat > lat+0.0001 {
+				t.Fatal("trace point used a different corridor", point)
+			}
+		}
+	}
+	greenMatch := httptest.NewRecorder()
+	green.Serve(greenMatch, httptest.NewRequest("GET", "/match", nil), "graph")
+	assertMatch(greenMatch, ss[1].SHA256, 13.07)
+	readMetadata(green, "viewer", 200)
+	revokeMetadata()
+	readMetadata(old, "viewer", 404)
+	readMetadata(green, "viewer", 404)
+	readMetadata(green, "owner", 200)
+	for _, result := range []<-chan *httptest.ResponseRecorder{oldResponse, oldMatch} {
+		select {
+		case <-result:
+			t.Fatal("G1 returned while its actual native response was held")
+		default:
+		}
+	}
+	if err := m.Retire(ctx, ss[0].SHA256); err != ErrBusy {
+		t.Fatal("retirement accepted with an active G1 chain", err)
+	}
+	holdG1.Store(false)
+	close(allowG1)
+	released = true
+	select {
+	case response := <-oldResponse:
+		var g1 routinggraph.Route
+		g1Pin, err := pools[0].Pin("")
+		if err != nil || response.Code != 200 || json.Unmarshal(response.Body.Bytes(), &g1) != nil ||
+			g1.GraphRelease != g1Pin.GraphRelease || g1.GraphRelease == g2.GraphRelease {
+			t.Fatal("in-flight real G1 route did not retain its native graph", err)
+		}
+	case <-ctx.Done():
+		t.Fatal("held G1 chain did not return")
+	}
+	select {
+	case response := <-oldMatch:
+		assertMatch(response, ss[0].SHA256, 12.97)
+	case <-ctx.Done():
+		t.Fatal("held G1 match did not return")
+	}
+	t.Logf("Actual G1 route and match held across publication; fresh G2 completed; retirement refused while G1 was held. elapsed_ms=%d request_deadline_ms=%d", time.Since(started).Milliseconds(), m.requestLimit.Milliseconds())
 	for i, l := range []*Lease{old, green} {
 		w := httptest.NewRecorder()
 		l.Serve(w, httptest.NewRequest("GET", "/route", nil), "graph")
@@ -194,4 +341,17 @@ func TestNativePoolGraphChains(t *testing.T) {
 	t.Logf("NativeG2canary/outage→verifiedG1rollback elapsed_ms=%d budget_ms=3000; actualgraphroute andsynthetictile/searchprotocolcontextsallG1", time.Since(rollbackStarted).Milliseconds())
 	outages[1].Store(false)
 	r.publish(ss[1].SHA256)
+	old.Close()
+	if err := m.Retire(ctx, ss[0].SHA256); err != ErrBusy {
+		t.Fatal("retirement must still respect the session window after G1 drains", err)
+	}
+	now := m.clock()
+	m.clock = func() time.Time { return now.Add(m.window + time.Second) }
+	if err := m.Retire(ctx, ss[0].SHA256); err != nil {
+		t.Fatal("retirement failed after the session window and drain", err)
+	}
+	if stale := get(t, h, "/v1/sets/"+ss[0].SHA256+"/graph/route"); stale.Code != 409 {
+		t.Fatal("retired G1 pin did not request explicit reload", stale.Code)
+	}
+	t.Logf("Drained G1 retained for session_window_ms=%d, removed after controlled clock advance", m.window.Milliseconds())
 }

@@ -170,6 +170,10 @@ func (h *Handler) serveHTTP(w http.ResponseWriter, r *http.Request) {
 		h.page(w, r, p)
 		return
 	}
+	if h.CurrentPersonJobs && strings.HasPrefix(path, "/api/v1/resource-grants/") {
+		h.changeGrant(w, r, p)
+		return
+	}
 	if h.CurrentPersonJobs && path == "/api/v1/resource-jobs" {
 		h.listJobs(w, r, p)
 		return

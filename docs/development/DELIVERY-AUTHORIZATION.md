@@ -63,6 +63,19 @@ their owners. Source and publication gates remain open; this shared boundary
 does not activate protected content, engine catalogues or any data release.
 
 
+## Current Java-backed resource sharing
+
+`POST /api/v1/resource-grants/{kind}/{uuid}` uses the current protected session,
+exact Origin and CSRF, and one `Idempotency-Key`. The accepted kinds are `area`,
+`saved_route` and `metadata`. An approved owner supplies `action` (`grant` or
+`revoke`), a same-issuer user UUID in `subject`, and the current `revision`.
+A grant replaces that subject's permissions with the supplied `read`, `edit`
+or `export` set. A revoke takes no permissions. Permission changes increment
+the security epoch and commit with the audit and idempotency receipt. The
+response contains the resulting revision, epoch and event identifier.
+Permissions on a dependent resource still require access to its parent when
+the owning domain specifies it.
+
 ## Current Java-backed person exports — 6 November2026
 
 The explicitly configured saved-area handler enables CurrentPersonJobs. The

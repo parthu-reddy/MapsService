@@ -2,10 +2,10 @@
 from pathlib import Path
 import json,secrets,uuid
 
-def create(runtime,issuer_port,origin,base='/'):
+def create(runtime,issuer_port,origin,base='/',extra_users=()):
     runtime.mkdir(parents=True,exist_ok=True);runtime.chmod(0o700)
     password=secrets.token_urlsafe(32);secret=secrets.token_urlsafe(32)
-    names=['viewer','editor-a','editor-b','publisher','privileged-weak']
+    names=['viewer','editor-a','editor-b','publisher','privileged-weak',*extra_users]
     projects=['chromium-desktop','firefox-desktop','webkit-desktop','chromium-android-emulated','webkit-ios-emulated']
     names += [kind+'-'+project for project in projects for kind in ['viewer','publisher']]
     users={name:str(uuid.uuid5(uuid.NAMESPACE_URL,'maps-fixture:'+name)) for name in names}

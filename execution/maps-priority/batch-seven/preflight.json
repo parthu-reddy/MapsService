@@ -1,0 +1,69 @@
+{
+  "status": "preflight_valid",
+  "batch_complete": false,
+  "targets": [
+    {
+      "scenario_id": "P13-T012",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Run route and match requests already in flight at cutover on owned real workers. Observe the recorded deadline, retirement guard and actual protected metadata before and after revocation."
+      ]
+    },
+    {
+      "scenario_id": "P15-T016",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verify repeated fresh Java validation and normal new-login, protected write and stale credential refusal after recovery. The owned outage safety and rendered public checks are separately observed."
+      ]
+    },
+    {
+      "scenario_id": "P11-T011",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Create a saved route using the supported native save flow. Exercise exact names, custom fields, direct IDs, grant/revoke, continuations and cache isolation across areas, saved routes and road notes for all actors."
+      ]
+    },
+    {
+      "scenario_id": "P05-T016",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Exercise exact ordered search and list through terminal cursors in the composed original actor/client fixture, with valid published and granted areas, hidden interleaving and independent no-disclosure assertions."
+      ]
+    },
+    {
+      "scenario_id": "XC-T022",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Open the real map popup, route panel, search, export and independent client after supported writes. Verify typed unsafe URL rejection and actual engine input, with execution/fetch/prototype canaries."
+      ]
+    },
+    {
+      "scenario_id": "XC-T021",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Mount an adopted background worker with scoped service identity and fresh originating-user Java authority. Observe both grant-loss timings with real status/list/download and committed actor/job/revision audit."
+      ]
+    },
+    {
+      "scenario_id": "XC-T001",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verify two owned serving replicas, supported grant revocation and cached/conditional replays, with the original browser proving bounded private renderer clearing and continued public rendering."
+      ]
+    }
+  ],
+  "acceptance_passes_added": 0,
+  "counts": {
+    "current_passed": 420,
+    "new_passed": 81,
+    "remaining": 87
+  },
+  "net_acceptance_count_change": 0,
+  "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "preflight",
+  "run_id": "9cf1b5d8192f6501ed0c2a7cee146882",
+  "duration_seconds": 0.01221162499859929,
+  "error_kind": "none"
+}

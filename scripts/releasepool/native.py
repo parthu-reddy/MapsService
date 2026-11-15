@@ -2,7 +2,7 @@
 """Actual retained native G1/G2 engines behind bounded whole-release leases."""
 from pathlib import Path
 import argparse
-import datetime as dt,hashlib,json,os,secrets,subprocess,sys,shutil
+import datetime as dt,hashlib,json,os,secrets,subprocess,sys,shutil,time
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'scripts/dev'))
 from owned_process import run as owned_run,install_cancellation
@@ -10,16 +10,18 @@ from owned_process import run as owned_run,install_cancellation
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
  rid=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');out=ROOT/'evidence/P13/pool-native'/rid;out.mkdir(parents=True);runtime=ROOT/'.tools/P13/pool-native'/rid;runtime.mkdir(parents=True)
- report=dict(status='running',commands=[],errors=[],started_at_utc=dt.datetime.now(dt.timezone.utc).isoformat(),scope='Actual pinned Valhalla G1/G2 graph/readiness/routes behind whole-set leases; synthetic registry/tile/search adapters. Native source admission and complete cross-service production integration remain open.',production_ready=False)
+ report=dict(status='running',commands=[],errors=[],started_at_utc=dt.datetime.now(dt.timezone.utc).isoformat(),scope='Actual pinned Valhalla G1/G2 behind whole-set leases and live PostGIS grant checks in the same switch. Release authority and tile/search adapters are owned fixtures.',production_ready=False)
  env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS='2',GOFLAGS='-mod=readonly -p=2',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
- files=[Path(__file__),ROOT/'scripts/dev/owned_process.py',ROOT/'go.mod',ROOT/'go.sum',ROOT/'config/technology/P02-candidates.json']+[p for folder in ['internal/releasepool','internal/releases','internal/routinggraph'] for p in (ROOT/folder).glob('*.go')]
+ files=[Path(__file__),ROOT/'scripts/dev/owned_process.py',ROOT/'go.mod',ROOT/'go.sum',ROOT/'config/technology/P02-candidates.json',ROOT/'config/toolchain/stack-images.json']+[p for folder in ['internal/releasepool','internal/releases','internal/routinggraph'] for p in (ROOT/folder).glob('*.go')]
  sys.path.insert(0,str(ROOT/'scripts/testing'))
  from go_closure import project_inputs
  files=sorted(set(files+project_inputs(ROOT,ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go',env,['./internal/releasepool'],report)))
  inputs={str(p.relative_to(ROOT)):sha(p) for p in files};report['inputs_sha256']=inputs
+ for migration in (ROOT/'internal/platform/database/sql/migrations').glob('*.sql'):
+  inputs[str(migration.relative_to(ROOT))]=sha(migration)
  for n in inputs:
   p=out/'inputs'/(n+'.snapshot');p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes((ROOT/n).read_bytes())
- go=ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go';prefix='maps-release-pools-'+secrets.token_hex(5);label='mapsservice.p13.pools.run='+rid;network=prefix+'-net';owned=[]
+ go=ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go';prefix='maps-release-pools-'+secrets.token_hex(5);label='mapsservice.p13.pools.run='+rid;network=prefix+'-net';owned=[];db_secret=runtime/'database-password'
  def call(name,argv,timeout=120,custom=None,required=True):
   p=owned_run([str(x) for x in argv],cwd=ROOT,env=custom or env,timeout=timeout);(out/(name+'.stdout')).write_text(p.stdout);(out/(name+'.stderr')).write_text(p.stderr);report['commands'].append(dict(name=name,argv=[str(x) for x in argv],exit_code=p.returncode))
   if p.returncode and required:raise ValueError(name+' failed')
@@ -49,8 +51,23 @@ def main():
   call('network',['docker','network','create','--internal','--label',label,network]);owned.append(('network',network))
   for name in ['g1','g2']:
    container=prefix+'-'+name;owned.append(('container',container));call('start-'+name,['docker','run','--detach','--name',container,'--label',label,'--network',network,'--platform','linux/arm64','--pull','never','--memory','512m','--memory-swap','512m','--cpus','1','--pids-limit','128','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--tmpfs','/tmp:rw,size=32m','--mount','type=bind,src='+str(graphs/name)+',dst=/data,readonly',image,'valhalla_service','/data/valhalla.json','1'])
+  database=json.loads((ROOT/'config/toolchain/stack-images.json').read_text())
+  db_secret.write_text(secrets.token_hex(32));db_secret.chmod(0o444)
+  db=prefix+'-db';owned.append(('container',db))
+  report['database_image']=database['postgis']
+  call('start-database',['docker','run','--detach','--name',db,'--label',label,'--network',network,
+       '--platform',database['postgis_platform'],'--pull','never','--memory','768m','--memory-swap','768m','--cpus','1',
+       '--pids-limit','128','--security-opt','no-new-privileges:true','--env','POSTGRES_USER=maps_bootstrap',
+       '--env','POSTGRES_DB=maps','--env','POSTGRES_PASSWORD_FILE=/run/secrets/password',
+       '--mount','type=bind,src='+str(db_secret)+',dst=/run/secrets/password,readonly',database['postgis']])
+  deadline=time.monotonic()+35
+  while True:
+   ready=call('database-ready',['docker','exec',db,'pg_isready','-h','127.0.0.1','-U','maps_bootstrap','-d','maps'],timeout=5,required=False)
+   if ready.returncode==0:break
+   if time.monotonic()>=deadline:raise ValueError('Owned PostGIS readiness deadline')
+   time.sleep(.25)
   name=prefix+'-client';owned.append(('container',name))
-  call('native-chains',['docker','run','--name',name,'--label',label,'--network',network,'--platform','linux/arm64','--pull','never','--memory','256m','--memory-swap','256m','--cpus','1','--pids-limit','96','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--env','MAPS_POOL_FIXTURE=owned-disposable','--env','MAPS_GRAPH_PREFIX='+prefix,'--mount','type=bind,src='+str(graphs)+',dst=/fixtures,readonly','--mount','type=bind,src='+str(corrupt)+',dst=/corruption,readonly','--mount','type=bind,src='+str(runtime/'pools.test')+',dst=/pools.test,readonly',image,'/pools.test','-test.v','-test.run','^TestNativePoolGraphChains$','-test.timeout','40s'],timeout=55)
+  call('native-chains',['docker','run','--name',name,'--label',label,'--network',network,'--platform','linux/arm64','--pull','never','--memory','256m','--memory-swap','256m','--cpus','1','--pids-limit','96','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--env','MAPS_POOL_FIXTURE=owned-disposable','--env','MAPS_GRAPH_PREFIX='+prefix,'--mount','type=bind,src='+str(db_secret)+',dst=/fixture-db/password,readonly','--mount','type=bind,src='+str(graphs)+',dst=/fixtures,readonly','--mount','type=bind,src='+str(corrupt)+',dst=/corruption,readonly','--mount','type=bind,src='+str(runtime/'pools.test')+',dst=/pools.test,readonly',image,'/pools.test','-test.v','-test.run','^TestNativePoolGraphChains$','-test.timeout','40s'],timeout=55)
   if '--- PASS: TestNativePoolGraphChains (' not in (out/'native-chains.stdout').read_text():raise ValueError('Native graph inventory missing')
   for _,name in owned[1:]:call('bounds-'+name,['docker','inspect','--format','{{json .State}} memory={{.HostConfig.Memory}} cpus={{.HostConfig.NanoCpus}} pids={{.HostConfig.PidsLimit}}',name])
   after=call('preexisting-after',['docker','ps','--all','--quiet','--no-trunc']).stdout.splitlines()
@@ -64,8 +81,9 @@ def main():
     p=call('owner-'+name,['docker',kind,'inspect','--format',fmt,name],required=False)
     if p.stdout.strip()!=rid:raise ValueError('Owner mismatch '+name)
     if kind=='container':call('logs-'+name,['docker','logs','--tail','50',name],required=False)
-    call('cleanup-'+name,['docker',kind,'rm',*(['--force'] if kind=='container' else []),name])
+    call('cleanup-'+name,['docker',kind,'rm',*(['--force','--volumes'] if kind=='container' else []),name])
    except Exception as e:report['errors'].append(str(e))
+  db_secret.unlink(missing_ok=True)
   if any(sha(ROOT/n)!=h for n,h in inputs.items()):report['errors'].append('Input drift')
   if report['errors']:report['status']='failed'
   report['finished_at_utc']=dt.datetime.now(dt.timezone.utc).isoformat();report['artifacts_sha256']={str(p.relative_to(out)):sha(p) for p in out.rglob('*') if p.is_file()};(out/'report.json').write_text(json.dumps(report,indent=2)+'\n')

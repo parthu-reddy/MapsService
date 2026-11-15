@@ -74,7 +74,7 @@ These checked rows record the old Go/Keycloak/shared-primitive scope. They are p
 - [ ] `P05-T013` — Credentialed CORS allows only configured origins; execute all variants.
 - [ ] `P05-T014` — API direct-ID lookup does not disclose private existence; execute all variants.
 - [ ] `P05-T015` — Private tile path cannot bypass API resource grants; execute all variants.
-- [ ] `P05-T016` — Search and list pagination filter private resources before return; execute all variants.
+- [x] `P05-T016` — Search and list pagination filter private resources before return; execute all variants.
 - [ ] `P05-T017` — Export and revision history reauthorise each request; execute all variants.
 - [ ] `P05-T018` — Queued job permissions are checked when work executes; execute all variants.
 - [ ] `P05-T019` — Machine credential cannot substitute for private user grants; execute all variants.

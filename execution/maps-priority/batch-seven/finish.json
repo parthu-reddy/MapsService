@@ -1,0 +1,57 @@
+{
+  "status": "unfinished",
+  "batch_complete": false,
+  "targets": [
+    {
+      "scenario_id": "P13-T012",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P15-T016",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P11-T011",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P05-T016",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "XC-T022",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "XC-T021",
+      "status": "unfinished",
+      "remaining_work": [
+        "Implement the scoped background-worker authority in the Java/Go composition with a fresh originating-user decision. Exercise revoke before worker execution and revoke after execution before retrieval. Check ID/list/download, persisted effects and redacted transactional audit for both."
+      ]
+    },
+    {
+      "scenario_id": "XC-T001",
+      "status": "passed",
+      "remaining_work": []
+    }
+  ],
+  "acceptance_passes_added": 6,
+  "counts": {
+    "current_passed": 426,
+    "new_passed": 87,
+    "remaining": 81
+  },
+  "net_acceptance_count_change": 6,
+  "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "finish",
+  "run_id": "27fa998b941eeeb97aca483015de5450",
+  "duration_seconds": 0.03755683300551027,
+  "error_kind": "original_acceptance_unfinished"
+}
