@@ -1,3 +1,16 @@
+## Nine P05 authorization procedures after PR #18 — 16 November 2026
+
+Verified P05-T001, T003, T010, T012, T014, T015, T017, T021 and T025 from one
+owned Java/Go run (IdentityService `0a22ab27`, ApiGateway `9dfb3140`, pinned
+Chromium), with `make delivery-test` supplying the MFA publisher and executing
+machine client. Anonymous access, owner/foreign edits, session rotation and
+logout replay, CSRF and origin, direct-ID non-disclosure, tile and Martin
+exposure, export/history replay after revoke, immediate grant revocation and the
+Identity outage all passed their original assertions. No product change was
+needed. The ledger is **435/507 scoped**, **96/168 delivery** and **72 open**.
+XC-T021 stays open with P05-T018/T019/T020.
+[Batch checkpoint](execution/maps-priority/batch-p05-nine/CHECKPOINT.json)
+
 ## Seven-procedure delivery after PR #17 — 15 November 2026
 
 Verified six original procedures with the evidence saved in the owning

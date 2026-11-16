@@ -4121,3 +4121,21 @@ directions envelope on every /route request. The smaller graph readiness
 probe also uses /route. Require an observed directions envelope independently
 and validate both known shapes against the exact transport fields. Preserve
 the denied request count, outbound canary and first failing trace.
+
+**CP-018 and CP-045 recurrence, 16 November 2026.** Nine P05 browser
+procedures first failed on test assumptions rather than product defects:
+- ApiGateway refuses mixed credentials before Go.
+- Caddy serves the web app for non-release paths.
+- Martin's `public_fixture` requires its revision parameter.
+- Job status is metadata only, and artefacts are bound to the resource epoch.
+- One owned harness recreated a service login `NOINHERIT` although the source
+  role inherits.
+- All browser contexts in one container share the Gateway's per-client
+  admission bucket.
+
+Read the Gateway, ingress, Martin and handler source before writing each
+expectation. Copy role attributes from the source stack. Pace actor matrices
+under the documented admission limit. Attach observations incrementally, so
+a failure keeps its diagnosis. Record batch evidence under a batch-specific
+folder where other workspaces keep untracked historical scenario evidence.
+See `execution/maps-priority/batch-p05-nine/VERIFICATION.json`.

@@ -16,7 +16,7 @@
     "docs/implementation-plan/SCENARIOS-DOMAINS.json": "02a09fea42f1576e944c6c8d93f6592c71a8ca468db1addde6f85857e4f25da9",
     "docs/implementation-plan/SCENARIOS-CROSSCUTTING.json": "f15c26f5f945b05b185dcd50c1453649585f347de6d34f34029abc60cce68faa",
     "phased-plan/OWNERSHIP.json": "19443475154089a55baa9c16203dedbf1b6d63609659e32cdaa925e330bf0757",
-    "execution/STATE.json": "f23921b48210402e0a740af588e00688d7434f406b7a8e86e457bc25871368ce"
+    "execution/STATE.json": "a75320f23003cff1aa60b0a5e7d7f55fce7c765cefdedaf79d0a4d2ef8989b21"
   },
   "counts": {
     "requirements": 37,
