@@ -1,0 +1,9 @@
+{
+  "source_base": "bee19c9d811a22aaf9b4d476a59a5ad514f8d0c9",
+  "command": "go test -count=1 -timeout=25s ./internal/identity -run ^TestJavaDiagnosticsCarryServerCorrelationAndExcludePrivateValues$",
+  "go_version": "1.27.3",
+  "exit_code": 1,
+  "test": "TestJavaDiagnosticsCarryServerCorrelationAndExcludePrivateValues",
+  "observed": "The protected request returned 503 AUTHORITY_UNAVAILABLE. The correlated validate transport event reported a generic dependency failure where the client had observed a deadline.",
+  "failure": "Java transport deadline was indistinguishable from other dependency failures"
+}

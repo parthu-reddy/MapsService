@@ -1,5 +1,7 @@
 # Nine original P05 procedures after Maps PR #18
 
+> Submitted assessment retained for history. [PR #19 review](../pr-19-review/DECISIONS.md) controls current acceptance status.
+
 Baseline: Maps main `2bef195e`, 426/507 scoped, 87/168 delivery, 81 open.
 Result: P05-T001, T003, T010, T012, T014, T015, T017, T021 and T025 passed
 from one owned run on identical inputs. The ledger is 435/507 scoped, 96/168

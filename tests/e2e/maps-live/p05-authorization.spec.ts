@@ -332,16 +332,17 @@ test.describe('original P05 shared actors',()=>{
    expect(ownOverlay.status()).toBe(200);
    expect((await ownOverlay.json()).features.map((f:any)=>f.id)).toContain(created.id);
    const forged={'X-User-ID':A.subject,'X-User-Roles':'publisher,owner','X-Role':'publisher','X-Maps-Subject':A.subject};
-   const probes:Record<string,{status:number;request_id:string|null;code?:string|null;decoded_private?:boolean;features?:number}>={};
+   const probes:Record<string,{status:number;request_id:string|null;code?:string|null;decoded_private?:boolean;tile_features?:number;features?:number}>={};
    observations.probes=probes; // retained on failure too
    const probe=async(label:string,ctx:BrowserContext,url:string,headers:Record<string,string>={})=>{
     const response=await ctx.request.get(url,{headers});
     const raw=await body(response);
     expect(leaks(raw,secrets),label).toEqual([]);
-    const entry:{status:number;request_id:string|null;code?:string|null;decoded_private?:boolean;features?:number}={status:response.status(),request_id:requestID(response)};
+    const entry:{status:number;request_id:string|null;code?:string|null;decoded_private?:boolean;tile_features?:number;features?:number}={status:response.status(),request_id:requestID(response)};
     if(response.status()>=400)entry.code=errorCode(raw);
     if(response.status()===200&&(response.headers()['content-type']??'').includes('vector-tile')){
      const layers=decode(raw);
+     entry.tile_features=Object.values(layers).reduce((sum,layer)=>sum+layer.properties.length,0);
      entry.decoded_private=Object.values(layers).some(l=>l.properties.some(p=>Object.values(p).some(v=>secrets.includes(String(v)))));
      expect(entry.decoded_private,label).toBe(false);
     }
@@ -368,9 +369,14 @@ test.describe('original P05 shared actors',()=>{
    expect(probes['anonymous resource tile'].status).toBe(401);
    expect(probes['anonymous overlay'].status).toBe(401);
    const pub=await publicFixture(anonymous);
-   const publicTile=await probe('anonymous public snapshot tile',anonymous,origin+'/public/'+pub.revision+'/tiles/'+pub.tile.z+'/'+pub.tile.x+'/'+pub.tile.y+'.mvt',{'Accept-Encoding':'identity'});
-   expect(publicTile.status()).toBe(200);
-   await probe('editor-b public snapshot tile',B.ctx,origin+'/public/'+pub.revision+'/tiles/'+pub.tile.z+'/'+pub.tile.x+'/'+pub.tile.y+'.mvt',{'Accept-Encoding':'identity'});
+   const publicTileURL=origin+'/public/'+pub.revision+'/tiles/'+pub.tile.z+'/'+pub.tile.x+'/'+pub.tile.y+'.mvt';
+   for(const [who,ctx] of [['anonymous',anonymous],['editor-b',B.ctx]] as const){
+    const label=who+' public snapshot tile';
+    const response=await probe(label,ctx,publicTileURL,{'Accept-Encoding':'identity'});
+    expect(response.status(),label).toBe(200);
+    expect(probes[label].tile_features,label).toBeGreaterThan(0);
+    expect(probes[label].decoded_private,label).toBe(false);
+   }
    // Ingress exposure: Martin is never routed; guessed sources stay closed.
    const ingress:Record<string,{status:number;content_type:string|null;martin_catalogue:boolean}>={};
    for(const guess of ['/catalog','/public_fixture/0/0/0','/area_revisions/0/0/0','/spatial.area_revisions/0/0/0','/public/'+pub.revision+'/catalog','/public/'+pub.revision+'/public_fixture/0/0/0.mvt','/public/'+pub.revision+'/areas/0/0/0.mvt','/public/live/fixtures/0/0/0.mvt']){
@@ -712,15 +718,19 @@ test('original P05-T025 Identity outage never downgrades protected reads to anon
    const r=await actor.ctx.request.get(origin+url,{timeout:20000});
    const elapsed_ms=Math.round(performance.now()-sent);
    const raw=await body(r);
+   const code=errorCode(raw),cacheControl=r.headers()['cache-control'];
+   during[url.replace(created.id,'<id>')]={status:r.status(),elapsed_ms,code,cache_control:cacheControl??null,bytes:raw.length,request_id:requestID(r)};
    expect(r.status(),url).toBe(503);
+   expect(code,url).toBe('AUTHORITY_UNAVAILABLE');
+   expect(cacheControl,url).toMatch(/\bno-store\b/);
    expect(leaks(raw,secrets),url).toEqual([]);
-   let code:string|null=null;try{const v=JSON.parse(raw.toString());code=v.code??v.error?.code??null;}catch{}
-   expect(code).toBe('AUTHORITY_UNAVAILABLE');
-   during[url.replace(created.id,'<id>')]={status:r.status(),elapsed_ms,code,cache_control:r.headers()['cache-control']??null,bytes:raw.length,request_id:requestID(r)};
+   expect(elapsed_ms,url).toBeLessThan(6000);
   }
   const anonymousProtected=await anonymous.request.get(origin+protectedURLs[1]);
   const anonymousRaw=await body(anonymousProtected);
-  expect(anonymousProtected.status()).not.toBe(200);
+  expect(anonymousProtected.status()).toBe(401);
+  expect(errorCode(anonymousRaw)).toBe('SIGN_IN_REQUIRED');
+  expect(anonymousProtected.headers()['cache-control']).toMatch(/\bno-store\b/);
   expect(leaks(anonymousRaw,secrets)).toEqual([]);
   const publicDuring:Record<string,number>={};
   for(const url of publicAssets){const r=await anonymous.request.get(url,{headers:{'Accept-Encoding':'identity'}});expect(r.status(),url).toBe(200);publicDuring[new URL(url).pathname.replace(/[0-9a-f]{64}/g,'<release>')]=r.status();}

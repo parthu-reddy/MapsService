@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 435,
-  "new_passed": 96,
-  "remaining": 72,
+  "current_passed": 426,
+  "new_passed": 87,
+  "remaining": 81,
   "production_ready": false,
   "rows": [
     {
@@ -336,7 +336,7 @@
       "title": "Anonymous browsing remains public and writes are denied",
       "owner": "OG05",
       "group": "java_combined",
-      "status": "passed",
+      "status": "waiting_for_maps_stage",
       "original_procedure": {
         "id": "P05-T001",
         "phase_id": "P05",
@@ -388,8 +388,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Owned Java/Go stack behind Caddy: anonymous public snapshot, style and PIN reads through the Gateway, an anonymous area create, and editor A's authorised create as the positive control.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T001/maps-p05-nine/manifest.json"
+      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
+      "verified_receipt": null
     },
     {
       "scenario_id": "P05-T002",
@@ -456,7 +456,7 @@
       "title": "Owner edit does not imply editing another owner",
       "owner": "OG05",
       "group": "java_combined",
-      "status": "passed",
+      "status": "waiting_for_maps_stage",
       "original_procedure": {
         "id": "P05-T003",
         "phase_id": "P05",
@@ -507,8 +507,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Owned Java/Go stack: editor A's If-Match/CSRF edit, then editor B's own-session direct-ID PUT of A's area and of an unknown ID.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T003/maps-p05-nine/manifest.json"
+      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
+      "verified_receipt": null
     },
     {
       "scenario_id": "P05-T004",
@@ -885,7 +885,7 @@
       "title": "Login regenerates session and logout prevents replay",
       "owner": "OG05",
       "group": "java_combined",
-      "status": "passed",
+      "status": "waiting_for_maps_stage",
       "original_procedure": {
         "id": "P05-T010",
         "phase_id": "P05",
@@ -939,8 +939,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Owned Java IdentityService 0a22ab27 / ApiGateway 9dfb3140 / branch-built Go edge behind Caddy, pinned Chromium with the rendered OTP sign-in. Pre-login identifier, rotated post-login credential, separate-jar replays before and after logout, persisted write check.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T010/maps-p05-nine/manifest.json"
+      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
+      "verified_receipt": null
     },
     {
       "scenario_id": "P05-T011",
@@ -1009,7 +1009,7 @@
       "title": "Cookie mutation rejects missing or foreign CSRF proof",
       "owner": "OG05",
       "group": "java_combined",
-      "status": "passed",
+      "status": "waiting_for_maps_stage",
       "original_procedure": {
         "id": "P05-T012",
         "phase_id": "P05",
@@ -1059,8 +1059,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Owned Java/Go stack behind Caddy with two real editor OTP sessions and a hostile same-site origin page in pinned Chromium. Gateway origin enforcement and Go session-bound CSRF exercised; persisted tables counted directly.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T012/maps-p05-nine/manifest.json"
+      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
+      "verified_receipt": null
     },
     {
       "scenario_id": "P05-T013",
@@ -1129,7 +1129,7 @@
       "title": "API direct-ID lookup does not disclose private existence",
       "owner": "OG05",
       "group": "java_combined",
-      "status": "passed",
+      "status": "waiting_for_maps_stage",
       "original_procedure": {
         "id": "P05-T014",
         "phase_id": "P05",
@@ -1178,15 +1178,15 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Owned Java/Go stack: editor B requested A's private area and an unknown ID across six area and resource representations; A read each to prove existence.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T014/maps-p05-nine/manifest.json"
+      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
+      "verified_receipt": null
     },
     {
       "scenario_id": "P05-T015",
       "title": "Private tile path cannot bypass API resource grants",
       "owner": "OG05",
       "group": "java_combined",
-      "status": "passed",
+      "status": "waiting_for_maps_stage",
       "original_procedure": {
         "id": "P05-T015",
         "phase_id": "P05",
@@ -1237,8 +1237,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Owned Java/Go stack plus the owned Martin instance: A's polygon in independently computed tile 14/11723/7596, B and anonymous tile/overlay requests with forged headers and role queries, ingress guesses for Martin paths, and a direct probe of Martin's catalogue from its private network.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T015/maps-p05-nine/manifest.json"
+      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
+      "verified_receipt": null
     },
     {
       "scenario_id": "P05-T016",
@@ -1305,7 +1305,7 @@
       "title": "Export and revision history reauthorise each request",
       "owner": "OG05",
       "group": "java_combined",
-      "status": "passed",
+      "status": "waiting_for_maps_stage",
       "original_procedure": {
         "id": "P05-T017",
         "phase_id": "P05",
@@ -1355,8 +1355,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Owned Java/Go stack: A-private area with three revisions and a real export job artefact; B's ungranted requests; grant, capture of B's authorised URLs, revoke, then replay of the same URLs.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T017/maps-p05-nine/manifest.json"
+      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
+      "verified_receipt": null
     },
     {
       "scenario_id": "P05-T018",
@@ -1540,7 +1540,7 @@
       "title": "Grant revocation takes effect on next server read",
       "owner": "OG05",
       "group": "java_combined",
-      "status": "passed",
+      "status": "waiting_for_maps_stage",
       "original_procedure": {
         "id": "P05-T021",
         "phase_id": "P05",
@@ -1594,8 +1594,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Owned Java/Go stack: A granted B read/export on a private area, B warmed document, tile, history and search, A revoked through the owner grant route, and B immediately repeated each read with the same session, including conditional requests.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T021/maps-p05-nine/manifest.json"
+      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
+      "verified_receipt": null
     },
     {
       "scenario_id": "P05-T022",
@@ -1791,7 +1791,7 @@
       "title": "Identity outage never downgrades protected reads to anonymous permission",
       "owner": "OG05",
       "group": "java_combined",
-      "status": "passed",
+      "status": "waiting_for_maps_stage",
       "original_procedure": {
         "id": "P05-T025",
         "phase_id": "P05",
@@ -1845,8 +1845,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Owned Java/Go stack with the owned IdentityService container paused and resumed, three protected representations, an anonymous comparison, independent public assets and the independently built public map client in pinned Chromium.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T025/maps-p05-nine/manifest.json"
+      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
+      "verified_receipt": null
     },
     {
       "scenario_id": "P05-T026",

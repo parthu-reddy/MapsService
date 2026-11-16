@@ -617,6 +617,8 @@ repository-wide rule enforcing snapshot suffixes; the naming rule requires care.
 
 ## CP-006: Separate current inputs from historical artifacts
 
+**P05 fixture composition, 16 November 2026:** PR #19 had passing Java/Go browser journeys and a Keycloak delivery fixture with MFA publisher and machine execution. The Java publisher had ordinary OTP, and the machine path was refused. Keep each result tied to the boundary that exercised it. The owning Java reuse amendment requires the shared actor fixture for combined acceptance. Preserve the submitted evidence and use the [review disposition](../../execution/maps-priority/pr-19-review/DECISIONS.md) for current status.
+
 **In-flight input edit, 3 November 2026:** an intermediate overlay browser run
 passed three cells against its frozen build, but a further source fix was written
 before the runner completed its final input audit. The runner correctly refused
@@ -2532,6 +2534,8 @@ record; this entry does not establish all-domain retry auditing or full product
 acceptance.
 
 ## CP-023: Log actionable safe failure context
+
+**Java validation timeout, 16 November 2026:** a protected refusal returned the expected 503, while the Java client mapped its transport failure to generic dependency unavailability before the diagnostic classifier ran. Preserve the observed cancellation or deadline for structured logging and keep the external failure envelope. Retain the [first failing assertion](../../execution/maps-priority/pr-19-review/first-failure.json) and correlate the safe diagnostic with the browser response.
 
 **Do not promote the first plausible bottleneck, OG07,2November2026:** asynchronous fixture logging, larger WAL buffer, decoded metadata, pool warmup, bounded initial admission, proxy reuse and Linux generator/storage improved supporting measurements, but none alone supplied complete original acceptance. Live PG samples often waited on the client and generator counters showed no memory-limit events; cause remains unknown. Source/evidence/false-causal-claim distinctions are retained in `evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/implementation-record.json`.
 

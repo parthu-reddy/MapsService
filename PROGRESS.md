@@ -1,15 +1,13 @@
-## Nine P05 authorization procedures after PR #18 — 16 November 2026
+## PR #19 P05 authorization review — 16 November 2026
 
-Verified P05-T001, T003, T010, T012, T014, T015, T017, T021 and T025 from one
-owned Java/Go run (IdentityService `0a22ab27`, ApiGateway `9dfb3140`, pinned
-Chromium), with `make delivery-test` supplying the MFA publisher and executing
-machine client. Anonymous access, owner/foreign edits, session rotation and
-logout replay, CSRF and origin, direct-ID non-disclosure, tile and Martin
-exposure, export/history replay after revoke, immediate grant revocation and the
-Identity outage all passed their original assertions. No product change was
-needed. The ledger is **435/507 scoped**, **96/168 delivery** and **72 open**.
-XC-T021 stays open with P05-T018/T019/T020.
-[Batch checkpoint](execution/maps-priority/batch-p05-nine/CHECKPOINT.json)
+Nine scoped P05 journeys exercise the Java/Go stack. The shared precondition
+still needs a Java-authenticated MFA publisher and a scoped machine executor
+in that composition. The independent Keycloak run retains its Maps permission
+coverage. The ledger remains **426/507 scoped**, **87/168 delivery** and **81 open**.
+The Go edge now distinguishes Java timeouts in correlated diagnostics, and the
+browser suite checks decoded public tiles and exact fail-closed outage responses.
+XC-T021 remains open with P05-T018/T019/T020.
+[Review](execution/maps-priority/pr-19-review/DECISIONS.md)
 
 ## Seven-procedure delivery after PR #17 — 15 November 2026
 
