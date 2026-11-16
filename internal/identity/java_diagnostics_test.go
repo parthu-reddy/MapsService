@@ -91,6 +91,31 @@ func TestJavaDiagnosticsCarryServerCorrelationAndExcludePrivateValues(t *testing
 	if response.Code != 503 || !hasIdentityRecord(identityRecords(t, sink.String()), "resolve", "relay_load", "dependency_unavailable") {
 		t.Fatal("store failure lost its stage")
 	}
+
+	sink.Reset()
+	store.unavailable = false
+	f.handle = func(_ http.ResponseWriter, r *http.Request, _ map[string]any) bool {
+		<-r.Context().Done()
+		return true
+	}
+	f.client.http.Timeout = 50 * time.Millisecond
+	response = httptest.NewRecorder()
+	handler.ServeHTTP(response, peerRequest(f, a, "GET", "/api/v1/resources", cookie))
+	if response.Code != 503 || !strings.Contains(response.Body.String(), `"code":"AUTHORITY_UNAVAILABLE"`) {
+		t.Fatal("timeout did not preserve the fail-closed response")
+	}
+	records = identityRecords(t, sink.String())
+	if !hasIdentityRecord(records, "validate", "transport", "deadline_exceeded") {
+		t.Fatal("Java transport deadline was indistinguishable from other dependency failures")
+	}
+	for _, record := range records {
+		if record["request_id"] != response.Header().Get("X-Request-ID") {
+			t.Fatal("timeout lost the request correlation")
+		}
+	}
+	if strings.Contains(sink.String(), state.Credential) || strings.Contains(sink.String(), cookie) {
+		t.Fatal("timeout diagnostic leaked a credential")
+	}
 }
 func TestJavaReconcilerReportsFailureAndRecoveryWithoutClaimingRevocation(t *testing.T) {
 	f, a, store, cookie, state := adapterFixture(t)

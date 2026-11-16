@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
+	"net"
 	"time"
 
 	"mapsservice.local/maps/internal/access"
@@ -32,12 +33,13 @@ func javaCorrelation(ctx context.Context) string {
 	return value
 }
 func javaCause(err error) string {
+	var networkErr net.Error
 	switch {
 	case err == nil:
 		return "completed"
 	case errors.Is(err, context.Canceled):
 		return "cancelled"
-	case errors.Is(err, context.DeadlineExceeded):
+	case errors.Is(err, context.DeadlineExceeded), errors.As(err, &networkErr) && networkErr.Timeout():
 		return "deadline_exceeded"
 	case errors.Is(err, ErrIdentityOverload):
 		return "overloaded"

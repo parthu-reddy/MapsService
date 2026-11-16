@@ -617,6 +617,8 @@ repository-wide rule enforcing snapshot suffixes; the naming rule requires care.
 
 ## CP-006: Separate current inputs from historical artifacts
 
+**P05 fixture composition, 16 November 2026:** PR #19 had passing Java/Go browser journeys and a Keycloak delivery fixture with MFA publisher and machine execution. The Java publisher had ordinary OTP, and the machine path was refused. Keep each result tied to the boundary that exercised it. The owning Java reuse amendment requires the shared actor fixture for combined acceptance. Preserve the submitted evidence and use the [review disposition](../../execution/maps-priority/pr-19-review/DECISIONS.md) for current status.
+
 **In-flight input edit, 3 November 2026:** an intermediate overlay browser run
 passed three cells against its frozen build, but a further source fix was written
 before the runner completed its final input audit. The runner correctly refused
@@ -2533,6 +2535,8 @@ acceptance.
 
 ## CP-023: Log actionable safe failure context
 
+**Java validation timeout, 16 November 2026:** a protected refusal returned the expected 503, while the Java client mapped its transport failure to generic dependency unavailability before the diagnostic classifier ran. Preserve the observed cancellation or deadline for structured logging and keep the external failure envelope. Retain the [first failing assertion](../../execution/maps-priority/pr-19-review/first-failure.json) and correlate the safe diagnostic with the browser response.
+
 **Do not promote the first plausible bottleneck, OG07,2November2026:** asynchronous fixture logging, larger WAL buffer, decoded metadata, pool warmup, bounded initial admission, proxy reuse and Linux generator/storage improved supporting measurements, but none alone supplied complete original acceptance. Live PG samples often waited on the client and generator counters showed no memory-limit events; cause remains unknown. Source/evidence/false-causal-claim distinctions are retained in `evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/implementation-record.json`.
 
 
@@ -4121,3 +4125,21 @@ directions envelope on every /route request. The smaller graph readiness
 probe also uses /route. Require an observed directions envelope independently
 and validate both known shapes against the exact transport fields. Preserve
 the denied request count, outbound canary and first failing trace.
+
+**CP-018 and CP-045 recurrence, 16 November 2026.** Nine P05 browser
+procedures first failed on test assumptions rather than product defects:
+- ApiGateway refuses mixed credentials before Go.
+- Caddy serves the web app for non-release paths.
+- Martin's `public_fixture` requires its revision parameter.
+- Job status is metadata only, and artefacts are bound to the resource epoch.
+- One owned harness recreated a service login `NOINHERIT` although the source
+  role inherits.
+- All browser contexts in one container share the Gateway's per-client
+  admission bucket.
+
+Read the Gateway, ingress, Martin and handler source before writing each
+expectation. Copy role attributes from the source stack. Pace actor matrices
+under the documented admission limit. Attach observations incrementally, so
+a failure keeps its diagnosis. Record batch evidence under a batch-specific
+folder where other workspaces keep untracked historical scenario evidence.
+See `execution/maps-priority/batch-p05-nine/VERIFICATION.json`.

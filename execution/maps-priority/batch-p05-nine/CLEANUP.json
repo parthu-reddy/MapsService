@@ -1,0 +1,23 @@
+{
+ "date_utc": "2026-11-16",
+ "owned_project": "maps-review-pnine",
+ "stack_teardown": "each run.py stack removed with docker compose down -v; recorded cleanup 0 containers, 0 networks, 0 volumes",
+ "removed": [
+  "image maps-pnine-public:review sha256:34d87b0d5eb1",
+  "image maps-pnine-edge:review sha256:7c9afc8b4bfe",
+  "image maps-pnine-gateway:review sha256:16a52663c7f3",
+  "image maps-pnine-identity:review sha256:e7e72788ce95",
+  "/private/tmp/maps-pnine-go-build (191M Go build cache)"
+ ],
+ "remaining_after": {
+  "containers": 0,
+  "networks": 0,
+  "volumes": 0,
+  "images": 0
+ },
+ "retained": [
+  "failed and passing browser/stack/delivery/CI run directories under evidence/ (local, git-ignored)",
+  "source stack maps-local-identity (not owned by this batch)"
+ ],
+ "global_audit": "scripts/maintenance/cleanup.py --docker not applied: disk 14% used, and the audit needs workspace-local P00 evidence absent in this fresh clone (evidence/maintenance/cleanup-runs/20261116T123500.610713Z)."
+}

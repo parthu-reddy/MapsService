@@ -46408,7 +46408,7 @@
     "completion_summary": "evidence/acceptance/maps93/inspector-gap-20261029T120527.231480Z/completion-summary.json",
     "active_http_report": "evidence/acceptance/maps93/20261029T102726.387626Z/active-http-20261029T121035.588702Z/report.json"
   },
-  "next_safe_action": "P11-T007 is verified in its original synthetic local scope. Review original P12-T002/T003/T004 preconditions next. Maps procedures first; bring back deferred integration only for an exact dependency.",
+  "next_safe_action": "Obtain the current Java Maps publisher MFA and scoped machine actor contracts and verify the shared P05 fixture. Continue independent procedures. XC-T021 remains open in batch-seven.",
   "maps_current_completion_summary": "evidence/P09/routing-acceptance/20261103T111836.249238Z/CURRENT-RUN.json",
   "native_inventory_extension": {
     "status": "engineering_verified",
@@ -47675,5 +47675,14 @@
       "P12-T029"
     ],
     "pr_10_review": "execution/maps-priority/pr-10-review/DECISIONS.md"
+  },
+  "current_maps_p05_nine": {
+    "status": "unfinished",
+    "checkpoint": "execution/maps-priority/batch-p05-nine/CHECKPOINT.json",
+    "counts": {
+      "current_passed": 426,
+      "new_passed": 87,
+      "remaining": 81
+    }
   }
 }

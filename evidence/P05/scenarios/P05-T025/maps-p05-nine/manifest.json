@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "P05-T025",
+  "status": "passed",
+  "scope": "Owned Java/Go stack with the owned IdentityService container paused and resumed, three protected representations, an anonymous comparison, independent public assets and the independently built public map client in pinned Chromium.",
+  "command": [
+    "python3",
+    "scripts/e2e/maps_session.py",
+    "--origin",
+    "https://maps-review.test",
+    "--live-stack",
+    "--project",
+    "chromium-desktop",
+    "--grep",
+    "original P05-T0(10|12|25) "
+  ],
+  "started_at_utc": "2026-11-16T12:22:48.610000+00:00",
+  "finished_at_utc": "2026-11-16T12:22:59.683000+00:00",
+  "inputs_sha256": {
+    "tests/e2e/maps-live/p05-authorization.spec.ts": "4f8ed91fe91827c7318733ed9950202e1ad517b9b4da1715bb42a7a5e9dc1fe7",
+    "tests/e2e/maps-live/fixtures.ts": "87bcb1f1a4eb9543224337c926785a2a4b5913e90850abbbda5fe168514b3a2a",
+    "scripts/e2e/maps_session.py": "b2de2b57a91fa5486e447854ffbb228201b7fba9f8a75598ef68d9fb68a2e57e",
+    "tests/e2e/package-lock.json": "8ba1f2fb683e58eb66b19d3234d774f39cd14fe0290047bce745c8f0e56938d9"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P05/scenarios/P05-T025/maps-p05-nine/identity-outage-report.json",
+      "sha256": "eac6c98db20f89b9e2ed7ef6a0635a7b7e9a216a131c11b63e8d3208d2eb13a9"
+    }
+  ],
+  "limitations": [
+    "Local owned synthetic stack and desktop Chromium. A pause models an unreachable dependency; network partition variants and production gates remain independent.",
+    "One prior run timed out at 6 s on the second outage read before diagnostics kept timestamps; its cause is unverified. The recorded run measured 2.0 s per refusal, matching the edge's 2 s Java call limit."
+  ]
+}

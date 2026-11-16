@@ -1,3 +1,14 @@
+## PR #19 P05 authorization review — 16 November 2026
+
+Nine scoped P05 journeys exercise the Java/Go stack. The shared precondition
+still needs a Java-authenticated MFA publisher and a scoped machine executor
+in that composition. The independent Keycloak run retains its Maps permission
+coverage. The ledger remains **426/507 scoped**, **87/168 delivery** and **81 open**.
+The Go edge now distinguishes Java timeouts in correlated diagnostics, and the
+browser suite checks decoded public tiles and exact fail-closed outage responses.
+XC-T021 remains open with P05-T018/T019/T020.
+[Review](execution/maps-priority/pr-19-review/DECISIONS.md)
+
 ## Seven-procedure delivery after PR #17 — 15 November 2026
 
 Verified six original procedures with the evidence saved in the owning

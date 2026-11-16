@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "P05-T014",
+  "status": "passed",
+  "scope": "Owned Java/Go stack: editor B requested A's private area and an unknown ID across six area and resource representations; A read each to prove existence.",
+  "command": [
+    "python3",
+    "scripts/e2e/maps_session.py",
+    "--origin",
+    "https://maps-review.test",
+    "--live-stack",
+    "--project",
+    "chromium-desktop",
+    "--grep",
+    "original P05-T0(01|03|14|15|17|21) "
+  ],
+  "started_at_utc": "2026-11-16T12:22:26.229000+00:00",
+  "finished_at_utc": "2026-11-16T12:22:27.924000+00:00",
+  "inputs_sha256": {
+    "tests/e2e/maps-live/p05-authorization.spec.ts": "4f8ed91fe91827c7318733ed9950202e1ad517b9b4da1715bb42a7a5e9dc1fe7",
+    "tests/e2e/maps-live/fixtures.ts": "87bcb1f1a4eb9543224337c926785a2a4b5913e90850abbbda5fe168514b3a2a",
+    "scripts/e2e/maps_session.py": "b2de2b57a91fa5486e447854ffbb228201b7fba9f8a75598ef68d9fb68a2e57e",
+    "tests/e2e/package-lock.json": "8ba1f2fb683e58eb66b19d3234d774f39cd14fe0290047bce745c8f0e56938d9"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P05/scenarios/P05-T014/maps-p05-nine/api-nondisclosure-report.json",
+      "sha256": "a318ed54800043fd5c30d7f78f9e0f6c49ff86b6dc44f62e23d1f4926ba74d91"
+    }
+  ],
+  "limitations": [
+    "Local owned synthetic stack and desktop Chromium. Deployment TLS/DNS, physical devices and production gates remain independent."
+  ]
+}

@@ -1,0 +1,117 @@
+{
+ "maps_base": "2bef195e53be641d21b78fec78767ae53757cd34",
+ "java": {
+  "identity": {
+   "head": "0a22ab27a711cd6df4b1fa7e1709ec7e67603829",
+   "jar_sha256": "e8462ad9b79b38eda60769fcee0666f154bb663f86984d6f93525356a6d160db",
+   "image_id": "sha256:e7e72788ce953c46931d06c42db7eead5108d1095b6360ff34b4e66639dc1bf6",
+   "entrypoint": [
+    "sh",
+    "-c",
+    "java $JAVA_OPTS org.springframework.boot.loader.launch.JarLauncher"
+   ]
+  },
+  "gateway": {
+   "head": "9dfb3140952d08893da7100883bad6ed4e998861",
+   "jar_sha256": "acc09b093bbcc2f5aa8a13b118771492ae3ce572a7c498e8ae215d3ad9b66da8",
+   "image_id": "sha256:16a52663c7f3de4abd29faa47cc2207840490e2a02aafd6ca1ec46f45d2eb69c",
+   "entrypoint": [
+    "sh",
+    "-c",
+    "java $JAVA_OPTS org.springframework.boot.loader.launch.JarLauncher"
+   ]
+  }
+ },
+ "go": {
+  "edge": {
+   "binary_sha256": "574b4240a2dc7d90ec031d5778e581d34bf7e6ae411e971ec45fbcc0784b41e3",
+   "image_id": "sha256:7c9afc8b4bfe444863ed02fe0cfce99291f94eab2a2d25a56f5b4906f3d5a0db",
+   "rebuilt_from_final_tree_matches": true
+  },
+  "public": {
+   "binary_sha256": "da50450e5362b51fd2ac82099a26cab709eb9bff2b10724abce6825b5fc66bdf",
+   "image_id": "sha256:34d87b0d5eb1d5102959ce35a7e15e680f23a3b12d256f1b7cf9f9b5438ae89d",
+   "rebuilt_from_final_tree_matches": true
+  }
+ },
+ "recorded_run": {
+  "stack": {
+   "path": "evidence/reviews/20261116T122055.609793Z-pnine-live/result.json",
+   "sha256": "be1c7f8962c7ffdf31fefcf78e67831b76329f2b5a2cc25961f943f6f05d7000"
+  },
+  "group_reads_writes": {
+   "path": "evidence/integration/java-identity/browser/20261116T122214.882739Z/report.json",
+   "sha256": "1557b89853bcdd8705654bc38b1ea3bf62fc4651a5be8a7c278e8ae3c6274788"
+  },
+  "group_sessions": {
+   "path": "evidence/integration/java-identity/browser/20261116T122238.375608Z/report.json",
+   "sha256": "04666949be5d94cf54d705096088c964224665ac46fd3c3529a9ddad209f678f"
+  },
+  "note": "One owned maps-review-pnine stack; both Chromium groups exited 0 on the first attempt; Identity outage ran last; cleanup 0 containers, networks and volumes."
+ },
+ "shared_controls": {
+  "command": [
+   "make",
+   "delivery-test"
+  ],
+  "report": {
+   "path": "evidence/P05/delivery-runs/20261116T122320.094549Z/report.json",
+   "sha256": "332ef45b28797fde4a6f269b5ee622a071aa9658304558febaff955b80c2b02f"
+  },
+  "status": "passed"
+ },
+ "failed_attempts": [
+  {
+   "run": "20261116T044111.508748Z",
+   "observation": "Test assumed a Bearer person read reaches Go; ApiGateway refuses mixed credentials with 400 MIXED_CREDENTIAL_REFUSED (MapsGatewayFilter). Assertion corrected."
+  },
+  {
+   "run": "20261116T044433.790228Z",
+   "observation": "T015 expected 404 for an anonymous resource tile; the contract is 401 SIGN_IN_REQUIRED. Assertion corrected; unknown-ID equality added."
+  },
+  {
+   "run": "20261116T045621.940137Z",
+   "observation": "T015 ingress guess /public/live/... is not a 64-hex release path, so Caddy serves the web app index.html. Only release-shaped paths must 404."
+  },
+  {
+   "run": "20261116T050143.999757Z",
+   "observation": "Martin public_fixture probe sent no ?revision=; migration 0008 refuses (500 revision required, confirmed in the source stack Martin log)."
+  },
+  {
+   "run": "20261116T051527.463052Z",
+   "observation": "429 ADMISSION_EXCEEDED from the Gateway: all actors share the Chromium container address and the private per-client limit is 30/s. Shared-group requests are now paced at 25/s."
+  },
+  {
+   "run": "20261116T113801.670760Z",
+   "observation": "Owned harness created fixture_martin NOINHERIT while the source stack role inherits maps_martin; Martin could not read tiles_public.engineering_fixtures. Harness now copies each role inherit flag."
+  },
+  {
+   "run": "20261116T114059.494817Z",
+   "observation": "T017 expected the job status URL to contain revision 3; it returns only {id,state} (internal/delivery/jobs.go). Owner artefact after revoke is epoch-bound, now asserted 404/queued."
+  },
+  {
+   "run": "20261116T121711.318450Z",
+   "observation": "First final run: T025 second outage read exceeded the 6 s request timeout; edge logged 503 dependency_unavailable for it. Cause unverified (no timestamps retained). Diagnostic and final runs measured 2.0 s per refusal."
+  }
+ ],
+ "product_changes": [],
+ "java_changes": [],
+ "scope": "Synthetic local data, owned Java/Go composition and desktop Chromium.",
+ "production_ready": false,
+ "shared_ci": {
+  "command": [
+   "python3",
+   "scripts/dev/ci.py"
+  ],
+  "passed": {
+   "path": "evidence/P03/ci-runs/20261116T123309.074239Z/report.json",
+   "sha256": "62c934ac6dd7fcd749f938c992a715e00337d3b1de3f8f9b7f1bc1f63438a6d8"
+  },
+  "stages_passed": 15,
+  "first_attempt": {
+   "run": "evidence/P03/ci-runs/20261116T122931.955136Z",
+   "failed_stage": "api-types",
+   "cause": "fresh clone lacked tools/api-types/node_modules (MODULE_NOT_FOUND openapi-typescript); installed from an identical lockfile clone, no source change"
+  }
+ }
+}

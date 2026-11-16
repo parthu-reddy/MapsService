@@ -1,665 +1,948 @@
 {
-  "schema_version": 1,
-  "batch_id": "maps-seven-after-pr17",
-  "status": "unfinished",
-  "ledger_path": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
-  "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
-  "baseline_ledger": {
-    "path": "execution/maps-priority/baseline-019c21e2/CURRENT-LEDGER.json",
-    "sha256": "34f553fdc3d8579f2cfd9d97fbaf16025c7b13c9386b08a232048ee85f2f0b77"
-  },
-  "baseline_counts": {
-    "current_passed": 420,
-    "new_passed": 81,
-    "remaining": 87
-  },
-  "verification": {
-    "heavy_concurrency": 1,
-    "shared_gates": "once_after_related_changes"
-  },
-  "review": "execution/maps-priority/batch-seven/DECISIONS.md",
-  "targets": [
-    {
-      "scenario_id": "P13-T012",
-      "owner": "OG07",
-      "original_procedure": {
-        "id": "P13-T012",
-        "phase_id": "P13",
-        "title": "Blue green switch drains old graph pool safely",
-        "category": "concurrency",
-        "requirement_ids": [
-          "R16",
-          "R24",
-          "R32"
-        ],
-        "requested_feature_ids": [
-          "U32",
-          "U35",
-          "U48"
-        ],
-        "work_package_ids": [
-          "P13-W03"
-        ],
-        "preconditions": [
-          "G1 serves long route/match requests; warmed G2 candidate passes probes."
-        ],
-        "steps": [
-          "Shift traffic to G2 and drain G1 with recorded in-flight deadline."
-        ],
-        "expected": [
-          "Existing G1 chains finish under G1 or documented explicit failure, without mixed graph context.",
-          "New requests identify G2; G1 is removed only after drain/retention policy permits.",
-          "Any private metadata projection still checks current grants/authorisation epoch before returning bytes."
-        ],
-        "evidence": [
-          "Planned: evidence/P13/P13-T012/manifest.json",
-          "Planned: evidence/P13/P13-T012/graph-blue-green-timeline.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "ae297afd9ae4772dc46d9109b46ed9e2e0ef468bf4fdc5b7ffa113305b983fd1",
-      "dependencies": {
-        "P13-W03": [
-          "P13-W01",
-          "P09-W01",
-          "P06-W06"
-        ]
-      },
-      "implementation_scope": [
-        "Verify the original procedure and review the affected Maps product paths. See execution/maps-priority/pr-16-review/DECISIONS.md."
-      ],
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "existing_coverage": [
-            "Hash-checked G1 and G2 graph and profile artifacts. G1 native routes and trace matches both reached the controlled response barrier. G2 warmed on its own live engine after corrupt graph/source and readiness failures were rejected."
-          ]
-        },
-        "steps:0": {
-          "existing_coverage": [
-            "Publish G2 while both G1 native responses remain held. Acquire G2 and observe independent route and match controls. The shared lease deadline was 15000 ms and the cutover assertions completed in 30 ms."
-          ]
-        },
-        "expected:0": {
-          "existing_coverage": [
-            "Released G1 route reports the original graph-release and profile. Released G1 native trace reports the original lease and independently expected corridor coordinates and source way."
-          ]
-        },
-        "expected:1": {
-          "existing_coverage": [
-            "New route and trace use G2 graph and profile. Retirement refused while G1 was in flight and during the 60000 ms retention window after drain. After the controlled clock advance, retirement succeeded and the old URL required reload."
-          ]
-        },
-        "expected:2": {
-          "existing_coverage": [
-            "The actual protected HTTP handler gave the granted viewer 200 with the exact canary and private no-store under G1 and G2. A real owner revoke committed epoch 3, from grant epoch 2. Conditional viewer requests then gave 404 without the canary under both live contexts while the owner still got 200. The audit independently observed the committed revision and epoch."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Same owned native cutover with two pinned Valhalla graph engines and actual protected PostGIS metadata projections. Fixed test identities represent viewer and owner. Exercised graph lifecycle, metadata ACL and epoch in one bounded run."
-      ],
-      "supporting_reports": [
-        {
-          "path": "evidence/P13/P13-T012/graph-blue-green-timeline.json",
-          "sha256": "4212bc578f2e2fc3e74f9a8ee58ee5c3844b58f73602a6da42afae91313e8d4e"
-        }
-      ]
+ "schema_version": 1,
+ "batch_id": "maps-p05-nine-after-pr18",
+ "status": "unfinished",
+ "ledger_path": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
+ "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
+ "baseline_ledger": {
+  "path": "execution/maps-priority/baseline-2bef195e/CURRENT-LEDGER.json",
+  "sha256": "8c8112840d035787f7a2068e3aef5a0c81b062ef79a3e88388f3b0b9d0aa6ecc"
+ },
+ "baseline_counts": {
+  "current_passed": 426,
+  "new_passed": 87,
+  "remaining": 81
+ },
+ "baseline_main": "2bef195e53be641d21b78fec78767ae53757cd34",
+ "previous_batch": {
+  "plan": "execution/maps-priority/batch-seven/CURRENT-BATCH.json",
+  "checkpoint": "execution/maps-priority/batch-seven/CHECKPOINT.json",
+  "open_targets": [
+   "XC-T021"
+  ],
+  "note": "XC-T021 stays open; its delegated worker contract belongs with P05-T018/T019/T020."
+ },
+ "verification": {
+  "heavy_concurrency": 1,
+  "shared_gates": "once_after_related_changes"
+ },
+ "review": "execution/maps-priority/pr-19-review/PREFLIGHT.md",
+ "targets": [
+  {
+   "scenario_id": "P05-T001",
+   "owner": "OG05",
+   "original_procedure": {
+    "id": "P05-T001",
+    "phase_id": "P05",
+    "title": "Anonymous browsing remains public and writes are denied",
+    "category": "security",
+    "requirement_ids": [
+     "R14",
+     "R29"
+    ],
+    "requested_feature_ids": [
+     "U29",
+     "U49"
+    ],
+    "work_package_ids": [
+     "P05-W02"
+    ],
+    "preconditions": [
+     "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+     "Use anonymous requests to a public map/PIN route and a create-area mutation.",
+     "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+    ],
+    "steps": [
+     "Read public fixtures; submit a valid mutation without identity."
+    ],
+    "expected": [
+     "Public reads succeed under quota; mutation returns 401 and creates no row/outbox/audit mutation."
+    ],
+    "evidence": [
+     "evidence/P05/scenarios/P05-T001/manifest.json",
+     "evidence/P05/scenarios/P05-T001/anonymous-access-report.json"
+    ],
+    "status": "planned",
+    "applicability": "core"
+   },
+   "original_procedure_sha256": "64abb7beec45fcb4a2eb0a350efb1974f2c89d380b69251c64a20a826d8b814b",
+   "dependencies": {
+    "P05-W02": [
+     "P05-W01",
+     "P00-W02"
+    ]
+   },
+   "implementation_scope": [
+    "Add the original assertion to tests/e2e/maps-live/p05-authorization.spec.ts against actual ingress and fix any Go edge, Gateway or browser defect it exposes.",
+    "Record the composition that proves each criterion; reuse the shared delivery fixture for MFA publisher and machine controls."
+   ],
+   "acceptance_mapping": {
+    "preconditions:0": {
+     "existing_coverage": [
+      "Owned Java/Go run: anonymous, viewer, two editors, ordinary OTP publisher account, revoked account, public/private/granted records and machine credential refusal at ingress.",
+      "Independent Keycloak/PostGIS delivery run: actual MFA publisher and scoped machine execution."
+     ],
+     "remaining_checks": [
+      "Return a supported MFA publisher for the Java Maps session and a scoped independent machine client on the applicable Java/Go composition. Reverify the shared actor matrix with the retained scenario-specific checks."
+     ]
     },
-    {
-      "scenario_id": "P15-T016",
-      "owner": "OG30",
-      "original_procedure": {
-        "id": "P15-T016",
-        "phase_id": "P15",
-        "title": "Identity outage never disables authorisation",
-        "category": "security",
-        "requirement_ids": [
-          "R14",
-          "R23",
-          "R24"
-        ],
-        "requested_feature_ids": [
-          "U29",
-          "U30",
-          "U49"
-        ],
-        "work_package_ids": [
-          "P15-W03"
-        ],
-        "preconditions": [
-          "Identity/JWKS service can be stopped under frozen cached-key/session policy."
-        ],
-        "steps": [
-          "Exercise anonymous public map, existing sessions, new login and expired/revoked token scenarios during outage."
-        ],
-        "expected": [
-          "Only explicitly valid cached identity policy is used; no request gains permissions because IdP is down.",
-          "New/expired sessions get truthful unavailable/unauthorised state and map continues if independent."
-        ],
-        "evidence": [
-          "Planned: evidence/P15/P15-T016/manifest.json",
-          "Planned: evidence/P15/P15-T016/identity-outage-drill.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "263607559645582a1fa8dfc126670217662887fd83b79c4e3b60f1659d99ec0e",
-      "dependencies": {
-        "P15-W03": [
-          "P15-W02",
-          "P14-W06"
-        ]
-      },
-      "implementation_scope": [
-        "Verify the original procedure and review the affected Maps product paths. See execution/maps-priority/pr-16-review/DECISIONS.md."
-      ],
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "existing_coverage": [
-            "Pinned Java current-authority policy and short real credential lifetime. Observed owned Docker pause and resume."
-          ]
-        },
-        "steps:0": {
-          "existing_coverage": [
-            "Current authenticated reads and writes, actual stale and revoked credential replays, a new login attempt and active Chromium map rendering were observed during the outage."
-          ]
-        },
-        "expected:0": {
-          "existing_coverage": [
-            "Current reads/writes and new login failed closed. The separately checked persisted count was unchanged."
-          ]
-        },
-        "expected:1": {
-          "existing_coverage": [
-            "Public roads and POIs rendered while Identity was paused. Three independent post-resume reads passed, a fresh sign-in wrote once, and stale replays still returned 401."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Owned Java Identity, Gateway, Go and pinned Chromium. Real credential expiry, revocation, independently rendered anonymous public features during Identity pause and protected read, fresh login and authorized write after recovery."
-      ],
-      "supporting_reports": [
-        {
-          "path": "evidence/P15/P15-T016/identity-outage-drill.json",
-          "sha256": "c8753ee8b1a9a4803cbb6294fa888ad81b1f2bedb6c59c38a2ab9cc03acfe030"
-        }
-      ]
+    "preconditions:1": {
+     "existing_coverage": [
+      "Anonymous context requested /public/<release>/tiles/14/11723/7596.mvt, basemap.json, schema.json, the streets style and the PIN 123456 lookup, geometry and at-point routes, and POST /api/v1/areas with a valid body."
+     ]
     },
-    {
-      "scenario_id": "P11-T011",
-      "owner": "OG15",
-      "original_procedure": {
-        "id": "P11-T011",
-        "phase_id": "P11",
-        "title": "Private content search applies actor resource grants",
-        "category": "security",
-        "requirement_ids": [
-          "R14",
-          "R20",
-          "R28"
-        ],
-        "requested_feature_ids": [
-          "U28",
-          "U29",
-          "U30",
-          "U49",
-          "U50"
-        ],
-        "work_package_ids": [
-          "P11-W02"
-        ],
-        "preconditions": [
-          "Private areas/saved routes/road notes owned by editor A and shared/revoked records exist."
-        ],
-        "steps": [
-          "Search names, custom fields and direct IDs as anonymous, viewer, editors A/B and revoked user."
-        ],
-        "expected": [
-          "Only explicitly searchable authorised projections return; private names/snippets/counts are not leaked.",
-          "Read/search cache keys cannot transfer A results to B/public."
-        ],
-        "evidence": [
-          "Planned: evidence/P11/P11-T011/manifest.json",
-          "Planned: evidence/P11/P11-T011/search-authz-matrix.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "07219210eb6609953a3a37526895654ce62b4943057f6b6c6fe5d6d04f373951",
-      "dependencies": {
-        "P11-W02": [
-          "P11-W01",
-          "P07-W01",
-          "P05-W05"
-        ]
-      },
-      "implementation_scope": [
-        "Verify the original procedure and review the affected Maps product paths. See execution/maps-priority/pr-16-review/DECISIONS.md."
-      ],
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "existing_coverage": [
-            "Supported creates produced private area, native saved route with annotation, and road note fixtures with real grants and revocations."
-          ]
-        },
-        "steps:0": {
-          "existing_coverage": [
-            "Queried exact labels, custom fields and IDs, including continued cross-domain pages and direct domain details."
-          ]
-        },
-        "expected:0": {
-          "existing_coverage": [
-            "Observed only permitted summaries and no private field/snippet disclosure. Full exact visible sequence reached a real terminal page."
-          ]
-        },
-        "expected:1": {
-          "existing_coverage": [
-            "Same URI and conditional probes yielded independently authorized responses for each actor, including denied revoked and anonymous reads."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Owned Java, Go, PostgreSQL, native routing and Chromium fixture. Real area, saved route and road note paths with owner, viewer, separate editor, anonymous and revoked sessions."
-      ],
-      "supporting_reports": [
-        {
-          "path": "evidence/P11/P11-T011/search-authz-matrix.json",
-          "sha256": "d8fdae3137db10ea7edf6fe2f2d5b1b61240f0d59e3ec2c4a4b92b4a58199bf5"
-        }
-      ]
+    "preconditions:2": {
+     "existing_coverage": [
+      "Executable assertion tests/e2e/maps-live/p05-authorization.spec.ts 'original P05-T001' run by scripts/e2e/maps_session.py on the owned maps-review-pnine stack."
+     ]
     },
-    {
-      "scenario_id": "P05-T016",
-      "owner": "OG05",
-      "original_procedure": {
-        "id": "P05-T016",
-        "phase_id": "P05",
-        "title": "Search and list pagination filter private resources before return",
-        "category": "security",
-        "requirement_ids": [
-          "R14",
-          "R28"
-        ],
-        "requested_feature_ids": [
-          "U30"
-        ],
-        "work_package_ids": [
-          "P05-W03"
-        ],
-        "preconditions": [
-          "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
-          "Place A-private and public fixtures in the same search/bbox/page ordering.",
-          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
-        ],
-        "steps": [
-          "Search/list as B and follow cursors to the end."
-        ],
-        "expected": [
-          "Private records, counts/snippets and cursor content do not leak; pagination cannot resurrect a filtered record."
-        ],
-        "evidence": [
-          "evidence/P05/scenarios/P05-T016/manifest.json",
-          "evidence/P05/scenarios/P05-T016/search-list-authz-report.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "2db8b0ef87fe90878013aa399b407b994fde2104f4036597ec3b10c60e8a5a21",
-      "dependencies": {
-        "P05-W03": [
-          "P05-W02"
-        ]
-      },
-      "implementation_scope": [
-        "Verify the original procedure and review the affected Maps product paths. See execution/maps-priority/pr-16-review/DECISIONS.md."
-      ],
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "existing_coverage": [
-            "Separate anonymous, viewer, editor A, editor B, MFA publisher, revoked viewer and machine credentials. Exact access transaction creates and publishes two public resources. Editor A owns five hidden resources and separately grants read on the shared resource."
-          ]
-        },
-        "preconditions:1": {
-          "existing_coverage": [
-            "All synthetic resources use the same polygon. Visible-001 and Visible-005 are public, Visible-006 is explicitly granted to editor B, and five private resources surround them in the same UUID and Visible- prefix ordering."
-          ]
-        },
-        "preconditions:2": {
-          "existing_coverage": [
-            "make delivery-test used actual HTTPS with pinned Keycloak credentials, Go delivery and isolated PostGIS under the spatial service role. An owned SQL domain adapter supplied the small search documents."
-          ]
-        },
-        "steps:0": {
-          "existing_coverage": [
-            "Editor B traversed both list and search with limit one and independently compared each label and the full ordered ID sequence. Both reached a response with no next cursor. Anonymous and revoked viewer each exercised both paths with their public-only controls."
-          ]
-        },
-        "expected:0": {
-          "existing_coverage": [
-            "Strict registered summary fields, no unauthorized ID/label/canary, no count or snippet, no opened cursor plaintext, private no-store with conditional requests, tamper rejection, actor/query/limit binding, denial to machine credentials on both paths, and denial after reusing a cursor obtained before revoke."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Shared delivery handler with independently authenticated HTTPS Keycloak/BFF and native least-privilege PostGIS. The original fixture uses common bbox geometry, transactionally published public records, explicit grants, distinct revoked and anonymous users, and a scoped machine client."
-      ],
-      "supporting_reports": [
-        {
-          "path": "evidence/P05/scenarios/P05-T016/search-list-authz-report.json",
-          "sha256": "5e0a0fc19e296a1015f57db6fa807b8c5c85ad58e3123720b80deeb299d1db29"
-        }
-      ]
+    "steps:0": {
+     "existing_coverage": [
+      "Read eight public fixtures at about 8 requests per second (documented public quota 100 per second per client), then submitted the valid create without identity, then editor A's same-origin create with CSRF."
+     ]
     },
-    {
-      "scenario_id": "XC-T022",
-      "owner": "OG29",
-      "original_procedure": {
-        "id": "XC-T022",
-        "phase_id": "P15",
-        "title": "Malicious custom data across every representation",
-        "category": "security",
-        "requirement_ids": [
-          "R14",
-          "R20",
-          "R28",
-          "R33"
-        ],
-        "requested_feature_ids": [
-          "U28",
-          "U30",
-          "U50"
-        ],
-        "work_package_ids": [
-          "P10-W03",
-          "P10-W05",
-          "P11-W02",
-          "P15-W01"
-        ],
-        "preconditions": [
-          "Save Unicode/prototype-like keys, script/HTML-looking strings and unsafe URL schemes as allowed plain text or rejected typed URLs.",
-          "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
-        ],
-        "steps": [
-          "View map popup, route panel, search, export and independent client projections.",
-          "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
-        ],
-        "expected": [
-          "Custom content remains inert/escaped and server projections respect ACL; no arbitrary fetch, HTML execution, query injection or engine option forwarding.",
-          "Values are preserved or rejected by declared type rules without covert construction-specific coercion."
-        ],
-        "evidence": [
-          "evidence/P15/scenarios/XC-T022/manifest.json",
-          "evidence/P15/scenarios/XC-T022/cross-service-trace.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "58e57aa294a84553526e439fbc62996ae8847c2c5fecd3e41924db86a60ec116",
-      "dependencies": {
-        "P10-W03": [
-          "P10-W01",
-          "P06-W04"
-        ],
-        "P10-W05": [
-          "P10-W02",
-          "P10-W03",
-          "P10-W04"
-        ],
-        "P11-W02": [
-          "P11-W01",
-          "P07-W01",
-          "P05-W05"
-        ],
-        "P15-W01": [
-          "P12-W06"
-        ]
-      },
-      "implementation_scope": [
-        "Verify the original procedure and review the affected Maps product paths. See execution/maps-priority/pr-16-review/DECISIONS.md."
-      ],
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "existing_coverage": [
-            "Supported area, saved-route annotation and area metadata writes preserved Unicode, prototype-like keys, HTML and URL-looking text. A typed URL field rejected three disallowed schemes."
-          ]
-        },
-        "preconditions:1": {
-          "existing_coverage": [
-            "Owned Java/Gateway, Go, native Valhalla, PostGIS, Chromium, and independent public and private map readers were observed with pinned inputs and real controls."
-          ]
-        },
-        "steps:0": {
-          "existing_coverage": [
-            "The actual private MapLibre popup, route panel, private search panel, queued export result, and independent renderer executed. An unrelated signed-in account and an anonymous context exercised protected refusals."
-          ]
-        },
-        "steps:1": {
-          "existing_coverage": [
-            "Saved results and canonical document/path hashes were compared, the area row was independently read back, and controlled ingress and real native-engine requests were counted."
-          ]
-        },
-        "expected:0": {
-          "existing_coverage": [
-            "Browser text did not create runnable nodes or pollution. Search injection returned no matches. Unauthorized detail, search, export and overlay responses withheld private values. The monitored route received no payload-triggered fetches. Actual Valhalla received only supported fields and no new engine request followed the unsupported option."
-          ]
-        },
-        "expected:1": {
-          "existing_coverage": [
-            "Persisted and export values matched the authored input, including Unicode, exact large string, false, zero and null. The declared URL type rejected javascript, file and data schemes with TEMPLATE_MISMATCH and preserved a valid HTTPS value."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Owned Java, Go, Valhalla, PostGIS, browser and independent client. Real adversarial writes, protected representations, current ACL, literal browser rendering, typed URL policy, and actual native route request observation."
-      ],
-      "supporting_reports": [
-        {
-          "path": "evidence/P15/scenarios/XC-T022/cross-service-trace.json",
-          "sha256": "4a05555be5c23e4018e6a6082629b1f84a0e099ca46d0a8b671188659a13a1b2"
-        }
-      ]
-    },
-    {
-      "scenario_id": "XC-T021",
-      "owner": "OG29",
-      "original_procedure": {
-        "id": "XC-T021",
-        "phase_id": "P15",
-        "title": "Queued job outlives the editor grant",
-        "category": "security",
-        "requirement_ids": [
-          "R14",
-          "R20",
-          "R36"
-        ],
-        "requested_feature_ids": [
-          "U28",
-          "U29",
-          "U30"
-        ],
-        "work_package_ids": [
-          "P05-W05",
-          "P10-W06",
-          "P12-W04",
-          "P15-W01"
-        ],
-        "preconditions": [
-          "Queue a metadata/export/publication job while allowed, then revoke its authorising grant before execution/result retrieval.",
-          "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
-        ],
-        "steps": [
-          "Run worker and request the job result through ID/list/download paths.",
-          "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
-        ],
-        "expected": [
-          "Execution/result access follows the declared current permission policy; no stale queued permission publishes or leaks data.",
-          "Audit identifies actor/job/revision without logging sensitive metadata."
-        ],
-        "evidence": [
-          "evidence/P15/scenarios/XC-T021/manifest.json",
-          "evidence/P15/scenarios/XC-T021/cross-service-trace.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "503aa2ce55852eed9ccc8be260441a1420fddb2851972878db293addeffca610",
-      "dependencies": {
-        "P05-W05": [
-          "P05-W03",
-          "P05-W04"
-        ],
-        "P10-W06": [
-          "P10-W05"
-        ],
-        "P12-W04": [
-          "P10-W06",
-          "P05-W05"
-        ],
-        "P15-W01": [
-          "P12-W06"
-        ]
-      },
-      "implementation_scope": [
-        "Verify the original procedure and review the affected Maps product paths. See execution/maps-priority/pr-16-review/DECISIONS.md."
-      ],
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "Queue a metadata/export/publication job while allowed, then revoke its authorising grant before execution/result retrieval."
-          ]
-        },
-        "preconditions:1": {
-          "remaining_checks": [
-            "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Run worker and request the job result through ID/list/download paths."
-          ]
-        },
-        "steps:1": {
-          "remaining_checks": [
-            "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "Execution/result access follows the declared current permission policy; no stale queued permission publishes or leaks data."
-          ]
-        },
-        "expected:1": {
-          "remaining_checks": [
-            "Audit identifies actor/job/revision without logging sensitive metadata."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Implement the scoped background-worker authority in the Java/Go composition with a fresh originating-user decision. Exercise revoke before worker execution and revoke after execution before retrieval. Check ID/list/download, persisted effects and redacted transactional audit for both."
-      ],
-      "supporting_reports": []
-    },
-    {
-      "scenario_id": "XC-T001",
-      "owner": "OG29",
-      "original_procedure": {
-        "id": "XC-T001",
-        "phase_id": "P15",
-        "title": "Revoked private overlay with warm shared URL",
-        "category": "security",
-        "requirement_ids": [
-          "R14",
-          "R15",
-          "R33"
-        ],
-        "requested_feature_ids": [
-          "U29",
-          "U30",
-          "U31"
-        ],
-        "work_package_ids": [
-          "P05-W05",
-          "P06-W05",
-          "P15-W01"
-        ],
-        "preconditions": [
-          "Warm editor A private overlay on two serving replicas, then revoke access and retain stale browser/cache context.",
-          "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
-        ],
-        "steps": [
-          "Request the same tile/API/export URL as A and editor B after revocation.",
-          "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
-        ],
-        "expected": [
-          "Every new server response checks current grants; no shared cache or replica returns private geometry/attributes.",
-          "Public basemap remains usable and the client clears private sources within the adopted refresh bound."
-        ],
-        "evidence": [
-          "evidence/P15/scenarios/XC-T001/manifest.json",
-          "evidence/P15/scenarios/XC-T001/cross-service-trace.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "6dad9475ada9388e94c83aa8cb88407ae261696a289a33a447a9fab2f6586003",
-      "dependencies": {
-        "P05-W05": [
-          "P05-W03",
-          "P05-W04"
-        ],
-        "P06-W05": [
-          "P06-W04",
-          "P05-W05"
-        ],
-        "P15-W01": [
-          "P12-W06"
-        ]
-      },
-      "implementation_scope": [
-        "Verify the original procedure and review the affected Maps product paths. See execution/maps-priority/pr-16-review/DECISIONS.md."
-      ],
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "existing_coverage": [
-            "Warmed one real editor grant on both replicas and the same browser document. Owner revoked using the supported audited endpoint."
-          ]
-        },
-        "preconditions:1": {
-          "existing_coverage": [
-            "Owned isolated Java and Go composition, pinned Chromium and independent allowed geometry/public feature oracles."
-          ]
-        },
-        "steps:0": {
-          "existing_coverage": [
-            "Each replica received the same private tile/document/export URIs and conditional wildcard under both current editor identities."
-          ]
-        },
-        "steps:1": {
-          "existing_coverage": [
-            "Captured real response status, private cache policy, correlated replica request IDs, audit revision/epoch and renderer pixels."
-          ]
-        },
-        "expected:0": {
-          "existing_coverage": [
-            "All revoked and ungranted responses denied private representations. The rightful owner retained access."
-          ]
-        },
-        "expected:1": {
-          "existing_coverage": [
-            "Same-page private pixels disappeared within the adopted bound. Public features still rendered."
-          ]
-        }
-      },
-      "remaining_work": [
-        "Two independently serving owned Go replicas through their Java Gateways. Same-page browser revocation with a bounded private renderer clear, cache-conditional denial, domain audit and continued public map."
-      ],
-      "supporting_reports": [
-        {
-          "path": "evidence/P15/scenarios/XC-T001/cross-service-trace.json",
-          "sha256": "350e7311cf8e0ec3a30786ae9b38aa2e4c31e72a8f22f081686e3d1699665781"
-        }
-      ]
+    "expected:0": {
+     "existing_coverage": [
+      "All eight public reads returned 200 and the tile matched the manifest hash. The anonymous create returned 401 SIGN_IN_REQUIRED and changed none of area_records, area_revisions, permission_events, mutation_outbox, mutation_receipts, resource_authorities or resource_grants; the authorised control returned 200 and added one row to each of the first six."
+     ]
     }
-  ]
+   },
+   "remaining_work": [
+    "Return a supported MFA publisher for the Java Maps session and a scoped independent machine client on the applicable Java/Go composition. Reverify the shared actor matrix with the retained scenario-specific checks."
+   ],
+   "existing_evidence": {
+    "existing_test_keys": [
+     "internal/identity/permissions_integration_test.go::TestNativeResourcePermissions"
+    ],
+    "inherited_gap": "Apply the revised Java trusted-principal/session contract to actual Maps product endpoints; old Keycloak/shared-domain assertions do not accept the combined path."
+   },
+   "supporting_reports": [
+    {
+     "path": "evidence/P05/scenarios/P05-T001/maps-p05-nine/anonymous-access-report.json",
+     "sha256": "302e94302a39ebdf0fa82af6aadddb57d64535b294dbc8d1eb944c1ba5a5e007"
+    }
+   ],
+   "blocker": {
+    "reason": "Return a supported MFA publisher for the Java Maps session and a scoped independent machine client on the applicable Java/Go composition. Reverify the shared actor matrix with the retained scenario-specific checks.",
+    "affected_criteria": [
+     "preconditions:0"
+    ],
+    "evidence_path": "docs/integration/JAVA-CHANGE-REQUIREMENTS.md"
+   }
+  },
+  {
+   "scenario_id": "P05-T003",
+   "owner": "OG05",
+   "original_procedure": {
+    "id": "P05-T003",
+    "phase_id": "P05",
+    "title": "Owner edit does not imply editing another owner",
+    "category": "security",
+    "requirement_ids": [
+     "R14"
+    ],
+    "requested_feature_ids": [
+     "U29",
+     "U30"
+    ],
+    "work_package_ids": [
+     "P05-W02"
+    ],
+    "preconditions": [
+     "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+     "Use editor A’s area and no grant to B.",
+     "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+    ],
+    "steps": [
+     "Attempt ordinary A-owned edit and B’s direct-ID edit."
+    ],
+    "expected": [
+     "A may edit with current revision; B receives the non-disclosing denial and neither resource content nor revision changes."
+    ],
+    "evidence": [
+     "evidence/P05/scenarios/P05-T003/manifest.json",
+     "evidence/P05/scenarios/P05-T003/owner-grant-report.json"
+    ],
+    "status": "planned",
+    "applicability": "core"
+   },
+   "original_procedure_sha256": "8f63c17a5518a296395dd6781a31d3c72d7fcdcfe442ae7e14fe57ccd6ce2439",
+   "dependencies": {
+    "P05-W02": [
+     "P05-W01",
+     "P00-W02"
+    ]
+   },
+   "implementation_scope": [
+    "Add the original assertion to tests/e2e/maps-live/p05-authorization.spec.ts against actual ingress and fix any Go edge, Gateway or browser defect it exposes.",
+    "Record the composition that proves each criterion; reuse the shared delivery fixture for MFA publisher and machine controls."
+   ],
+   "acceptance_mapping": {
+    "preconditions:0": {
+     "existing_coverage": [
+      "Owned Java/Go run: anonymous, viewer, two editors, ordinary OTP publisher account, revoked account, public/private/granted records and machine credential refusal at ingress.",
+      "Independent Keycloak/PostGIS delivery run: actual MFA publisher and scoped machine execution."
+     ],
+     "remaining_checks": [
+      "Return a supported MFA publisher for the Java Maps session and a scoped independent machine client on the applicable Java/Go composition. Reverify the shared actor matrix with the retained scenario-specific checks."
+     ]
+    },
+    "preconditions:1": {
+     "existing_coverage": [
+      "A-owned area with no grant to B; B used its own valid session and CSRF proof and A's current If-Match value."
+     ]
+    },
+    "preconditions:2": {
+     "existing_coverage": [
+      "Executable assertion tests/e2e/maps-live/p05-authorization.spec.ts 'original P05-T003' run by scripts/e2e/maps_session.py on the owned maps-review-pnine stack."
+     ]
+    },
+    "steps:0": {
+     "existing_coverage": [
+      "A replaced the area with the current revision; B sent the same PUT to A's ID and to an unknown ID."
+     ]
+    },
+    "expected:0": {
+     "existing_coverage": [
+      "A's edit returned 200 at revision 2. B's PUT and the unknown-ID PUT both returned 404 NOT_FOUND with identical normalised bodies. Revision, name and document hash were unchanged, all seven persisted counts had delta 0, and B had no permission event on the resource. A still read revision 2."
+     ]
+    }
+   },
+   "remaining_work": [
+    "Return a supported MFA publisher for the Java Maps session and a scoped independent machine client on the applicable Java/Go composition. Reverify the shared actor matrix with the retained scenario-specific checks."
+   ],
+   "existing_evidence": {
+    "existing_test_keys": [
+     "internal/identity/permissions_integration_test.go::TestNativeResourcePermissions"
+    ],
+    "inherited_gap": "Apply the revised Java trusted-principal/session contract to actual Maps product endpoints; old Keycloak/shared-domain assertions do not accept the combined path."
+   },
+   "supporting_reports": [
+    {
+     "path": "evidence/P05/scenarios/P05-T003/maps-p05-nine/owner-grant-report.json",
+     "sha256": "0eab075f8ea30d2d81ef2481388b001eb516bc10f474d14ec7825759416d0a38"
+    }
+   ],
+   "blocker": {
+    "reason": "Return a supported MFA publisher for the Java Maps session and a scoped independent machine client on the applicable Java/Go composition. Reverify the shared actor matrix with the retained scenario-specific checks.",
+    "affected_criteria": [
+     "preconditions:0"
+    ],
+    "evidence_path": "docs/integration/JAVA-CHANGE-REQUIREMENTS.md"
+   }
+  },
+  {
+   "scenario_id": "P05-T010",
+   "owner": "OG05",
+   "original_procedure": {
+    "id": "P05-T010",
+    "phase_id": "P05",
+    "title": "Login regenerates session and logout prevents replay",
+    "category": "security",
+    "requirement_ids": [
+     "R14",
+     "R23"
+    ],
+    "requested_feature_ids": [
+     "U29"
+    ],
+    "work_package_ids": [
+     "P05-W01"
+    ],
+    "preconditions": [
+     "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+     "Use a pre-login session identifier and a captured post-login test cookie.",
+     "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+    ],
+    "steps": [
+     "Authenticate; inspect cookie/session identity; logout; replay the old cookie."
+    ],
+    "expected": [
+     "Session fixation is prevented; logout invalidates server access; cookies follow secure/HttpOnly/SameSite contract."
+    ],
+    "evidence": [
+     "evidence/P05/scenarios/P05-T010/manifest.json",
+     "evidence/P05/scenarios/P05-T010/session-lifecycle-report.json"
+    ],
+    "status": "planned",
+    "applicability": "core"
+   },
+   "original_procedure_sha256": "1dc830900b347db300531dabb0e862bead245d99d36a109d2a4d8865d691e0d2",
+   "dependencies": {
+    "P05-W01": [
+     "P03-W02",
+     "P03-W03"
+    ]
+   },
+   "implementation_scope": [
+    "Add the original assertion to tests/e2e/maps-live/p05-authorization.spec.ts against actual ingress and fix any Go edge, Gateway or browser defect it exposes.",
+    "Record the composition that proves each criterion; reuse the shared delivery fixture for MFA publisher and machine controls."
+   ],
+   "acceptance_mapping": {
+    "preconditions:0": {
+     "existing_coverage": [
+      "Owned Java/Go run: anonymous, viewer, two editors, ordinary OTP publisher account, revoked account, public/private/granted records and machine credential refusal at ingress.",
+      "Independent Keycloak/PostGIS delivery run: actual MFA publisher and scoped machine execution."
+     ],
+     "remaining_checks": [
+      "Return a supported MFA publisher for the Java Maps session and a scoped independent machine client on the applicable Java/Go composition. Reverify the shared actor matrix with the retained scenario-specific checks."
+     ]
+    },
+    "preconditions:1": {
+     "existing_coverage": [
+      "Captured the real pre-login __Host-maps-login- cookie before rendered sign-in and the post-login __Host-maps- credential after it; values kept in memory, reported as 12-hex SHA-256 fingerprints."
+     ]
+    },
+    "preconditions:2": {
+     "existing_coverage": [
+      "Executable assertion tests/e2e/maps-live/p05-authorization.spec.ts 'original P05-T010' run by scripts/e2e/maps_session.py on the owned maps-review-pnine stack."
+     ]
+    },
+    "steps:0": {
+     "existing_coverage": [
+      "Signed in through the rendered OTP form, inspected both cookies and CSRF, replayed the pre-login cookie in a separate jar, read the protected area with the captured post-login cookie in another jar, logged out, then replayed that same credential for a protected read, session status and write."
+     ]
+    },
+    "expected:0": {
+     "existing_coverage": [
+      "The pre-login identifier was removed and differs from the post-login credential; CSRF rotated. The pre-login replay was unauthenticated and its protected read returned 401. The post-login credential is __Host-, host-only maps-review.test, path /, Secure, HttpOnly, SameSite=Strict. It read 200 before logout; after logout the same credential got 401 for the read and the write, session unauthenticated, and no row persisted."
+     ]
+    }
+   },
+   "remaining_work": [
+    "Return a supported MFA publisher for the Java Maps session and a scoped independent machine client on the applicable Java/Go composition. Reverify the shared actor matrix with the retained scenario-specific checks."
+   ],
+   "existing_evidence": {
+    "existing_test_keys": [
+     "internal/identity/bff_test.go::TestVerifiedIDTokenPolicy",
+     "internal/identity/bff_test.go::TestKeyAlgorithmAndRevocation",
+     "internal/identity/bff_test.go::TestSessionExpiryLogoutAndPolicyFailure",
+     "internal/identity/native_integration_test.go::TestNativeOIDC"
+    ],
+    "inherited_gap": "Java tokens and propagated identity currently lack the agreed Maps issuer/audience/key/freshness/MFA contract. Integrate it and rerun the listed negative/rotation/session-strength variants; old OIDC successes are not Java evidence."
+   },
+   "supporting_reports": [
+    {
+     "path": "evidence/P05/scenarios/P05-T010/maps-p05-nine/session-lifecycle-report.json",
+     "sha256": "abe457975b49f31b29fbb273c6e7c74814d08e9b427f55a5d908295cce1df2a2"
+    }
+   ],
+   "blocker": {
+    "reason": "Return a supported MFA publisher for the Java Maps session and a scoped independent machine client on the applicable Java/Go composition. Reverify the shared actor matrix with the retained scenario-specific checks.",
+    "affected_criteria": [
+     "preconditions:0"
+    ],
+    "evidence_path": "docs/integration/JAVA-CHANGE-REQUIREMENTS.md"
+   }
+  },
+  {
+   "scenario_id": "P05-T012",
+   "owner": "OG05",
+   "original_procedure": {
+    "id": "P05-T012",
+    "phase_id": "P05",
+    "title": "Cookie mutation rejects missing or foreign CSRF proof",
+    "category": "security",
+    "requirement_ids": [
+     "R14",
+     "R23"
+    ],
+    "requested_feature_ids": [
+     "U29"
+    ],
+    "work_package_ids": [
+     "P05-W04"
+    ],
+    "preconditions": [
+     "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+     "Use a valid editor cookie with absent/foreign CSRF token and a hostile origin.",
+     "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+    ],
+    "steps": [
+     "Send otherwise valid mutation; compare a valid same-site proof."
+    ],
+    "expected": [
+     "CSRF attempts are denied with no mutation; legitimate flow succeeds under the documented policy."
+    ],
+    "evidence": [
+     "evidence/P05/scenarios/P05-T012/manifest.json",
+     "evidence/P05/scenarios/P05-T012/csrf-report.json"
+    ],
+    "status": "planned",
+    "applicability": "core"
+   },
+   "original_procedure_sha256": "9264876716a365b856103bddcd1443311ccf23b720afabcfc7571d60ec272e70",
+   "dependencies": {
+    "P05-W04": [
+     "P05-W02"
+    ]
+   },
+   "implementation_scope": [
+    "Add the original assertion to tests/e2e/maps-live/p05-authorization.spec.ts against actual ingress and fix any Go edge, Gateway or browser defect it exposes.",
+    "Record the composition that proves each criterion; reuse the shared delivery fixture for MFA publisher and machine controls."
+   ],
+   "acceptance_mapping": {
+    "preconditions:0": {
+     "existing_coverage": [
+      "Owned Java/Go run: anonymous, viewer, two editors, ordinary OTP publisher account, revoked account, public/private/granted records and machine credential refusal at ingress.",
+      "Independent Keycloak/PostGIS delivery run: actual MFA publisher and scoped machine execution."
+     ],
+     "remaining_checks": [
+      "Return a supported MFA publisher for the Java Maps session and a scoped independent machine client on the applicable Java/Go composition. Reverify the shared actor matrix with the retained scenario-specific checks."
+     ]
+    },
+    "preconditions:1": {
+     "existing_coverage": [
+      "Editor A's current cookie; editor B's distinct CSRF proof as the foreign proof; https://hostile.maps-review.test as the hostile same-site origin."
+     ]
+    },
+    "preconditions:2": {
+     "existing_coverage": [
+      "Executable assertion tests/e2e/maps-live/p05-authorization.spec.ts 'original P05-T012' on the owned maps-review-pnine stack."
+     ]
+    },
+    "steps:0": {
+     "existing_coverage": [
+      "Sent otherwise valid area creates with A's cookie and: no CSRF, B's CSRF, the hostile Origin with A's correct CSRF, and no Origin. Ran a credentialed cross-origin fetch and a simple no-cors POST from the hostile page, sent the CORS preflight, then the same-origin request with A's proof."
+     ]
+    },
+    "expected:0": {
+     "existing_coverage": [
+      "All four attempts returned 403 and the hostile-origin request was refused by the Java Gateway before Go; the browser fetches were blocked and the preflight granted no origin or credentials. All seven persisted counts were unchanged by the attempts. The legitimate same-origin create returned 200 and added exactly one area record, revision, permission event, outbox row, receipt and authority."
+     ]
+    }
+   },
+   "remaining_work": [
+    "Return a supported MFA publisher for the Java Maps session and a scoped independent machine client on the applicable Java/Go composition. Reverify the shared actor matrix with the retained scenario-specific checks."
+   ],
+   "existing_evidence": {
+    "existing_test_keys": [
+     "internal/identity/controls_integration_test.go::TestNativeMutationControls"
+    ],
+    "inherited_gap": "Run the same no-effect/current-revocation/one-logical-audit assertions through the Java browser adapter and protected Maps mutations, including both response/revoke orders."
+   },
+   "supporting_reports": [
+    {
+     "path": "evidence/P05/scenarios/P05-T012/maps-p05-nine/csrf-report.json",
+     "sha256": "03055ffd6c712b7d82894655a0d47748ac42a125488bddf14a64576aa9d9d580"
+    }
+   ],
+   "blocker": {
+    "reason": "Return a supported MFA publisher for the Java Maps session and a scoped independent machine client on the applicable Java/Go composition. Reverify the shared actor matrix with the retained scenario-specific checks.",
+    "affected_criteria": [
+     "preconditions:0"
+    ],
+    "evidence_path": "docs/integration/JAVA-CHANGE-REQUIREMENTS.md"
+   }
+  },
+  {
+   "scenario_id": "P05-T014",
+   "owner": "OG05",
+   "original_procedure": {
+    "id": "P05-T014",
+    "phase_id": "P05",
+    "title": "API direct-ID lookup does not disclose private existence",
+    "category": "security",
+    "requirement_ids": [
+     "R14"
+    ],
+    "requested_feature_ids": [
+     "U30"
+    ],
+    "work_package_ids": [
+     "P05-W03"
+    ],
+    "preconditions": [
+     "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+     "Use B querying A-private ID and an unknown ID.",
+     "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+    ],
+    "steps": [
+     "Compare status, safe error shape and private response data."
+    ],
+    "expected": [
+     "Both follow the non-disclosure contract; neither reveals A’s geometry, metadata, ownership or history."
+    ],
+    "evidence": [
+     "evidence/P05/scenarios/P05-T014/manifest.json",
+     "evidence/P05/scenarios/P05-T014/api-nondisclosure-report.json"
+    ],
+    "status": "planned",
+    "applicability": "core"
+   },
+   "original_procedure_sha256": "8253ddc04fd9cf4f903add2fcd99ad4225ba0135aea8a70894091393fb472c28",
+   "dependencies": {
+    "P05-W03": [
+     "P05-W02"
+    ]
+   },
+   "implementation_scope": [
+    "Add the original assertion to tests/e2e/maps-live/p05-authorization.spec.ts against actual ingress and fix any Go edge, Gateway or browser defect it exposes.",
+    "Record the composition that proves each criterion; reuse the shared delivery fixture for MFA publisher and machine controls."
+   ],
+   "acceptance_mapping": {
+    "preconditions:0": {
+     "existing_coverage": [
+      "Owned Java/Go run: anonymous, viewer, two editors, ordinary OTP publisher account, revoked account, public/private/granted records and machine credential refusal at ingress.",
+      "Independent Keycloak/PostGIS delivery run: actual MFA publisher and scoped machine execution."
+     ],
+     "remaining_checks": [
+      "Return a supported MFA publisher for the Java Maps session and a scoped independent machine client on the applicable Java/Go composition. Reverify the shared actor matrix with the retained scenario-specific checks."
+     ]
+    },
+    "preconditions:1": {
+     "existing_coverage": [
+      "A-private area with two revisions; a random unknown UUID; B without a grant."
+     ]
+    },
+    "preconditions:2": {
+     "existing_coverage": [
+      "Executable assertion tests/e2e/maps-live/p05-authorization.spec.ts 'original P05-T014' run by scripts/e2e/maps_session.py on the owned maps-review-pnine stack."
+     ]
+    },
+    "steps:0": {
+     "existing_coverage": [
+      "B requested the area, area history, area export, resource, resource history and resource export for both IDs; A requested the same six for the private ID."
+     ]
+    },
+    "expected:0": {
+     "existing_coverage": [
+      "For each path the private and unknown responses had the same status 404, private no-store, content type, vary, no ETag and normalised body; no canary appeared. A read all six with 200."
+     ]
+    }
+   },
+   "remaining_work": [
+    "Return a supported MFA publisher for the Java Maps session and a scoped independent machine client on the applicable Java/Go composition. Reverify the shared actor matrix with the retained scenario-specific checks."
+   ],
+   "existing_evidence": {
+    "existing_test_keys": [
+     "internal/identity/delivery_integration_test.go::TestNativeRepresentationPermissions"
+    ],
+    "inherited_gap": "The shared fixture checks the representation/machine boundary; connect and exercise actual private area/metadata/route/export/job/tile routes through Java, direct-access denial and the declared response authorization point."
+   },
+   "supporting_reports": [
+    {
+     "path": "evidence/P05/scenarios/P05-T014/maps-p05-nine/api-nondisclosure-report.json",
+     "sha256": "a318ed54800043fd5c30d7f78f9e0f6c49ff86b6dc44f62e23d1f4926ba74d91"
+    }
+   ],
+   "blocker": {
+    "reason": "Return a supported MFA publisher for the Java Maps session and a scoped independent machine client on the applicable Java/Go composition. Reverify the shared actor matrix with the retained scenario-specific checks.",
+    "affected_criteria": [
+     "preconditions:0"
+    ],
+    "evidence_path": "docs/integration/JAVA-CHANGE-REQUIREMENTS.md"
+   }
+  },
+  {
+   "scenario_id": "P05-T015",
+   "owner": "OG05",
+   "original_procedure": {
+    "id": "P05-T015",
+    "phase_id": "P05",
+    "title": "Private tile path cannot bypass API resource grants",
+    "category": "security",
+    "requirement_ids": [
+     "R14",
+     "R15"
+    ],
+    "requested_feature_ids": [
+     "U30",
+     "U31"
+    ],
+    "work_package_ids": [
+     "P05-W03"
+    ],
+    "preconditions": [
+     "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+     "Use a private area intersecting a known tile; B has no grant.",
+     "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+    ],
+    "steps": [
+     "Request tile through API, direct Martin catalogue guesses and forged role query."
+    ],
+    "expected": [
+     "Decoded B/public output contains no private ID/properties; Martin cannot expose private source inventory."
+    ],
+    "evidence": [
+     "evidence/P05/scenarios/P05-T015/manifest.json",
+     "evidence/P05/scenarios/P05-T015/tile-authz-report.json"
+    ],
+    "status": "planned",
+    "applicability": "core"
+   },
+   "original_procedure_sha256": "e3c24f163e160e526d8f7774d98576a91252e136958d544e1923b815da58bff0",
+   "dependencies": {
+    "P05-W03": [
+     "P05-W02"
+    ]
+   },
+   "implementation_scope": [
+    "Add the original assertion to tests/e2e/maps-live/p05-authorization.spec.ts against actual ingress and fix any Go edge, Gateway or browser defect it exposes.",
+    "Record the composition that proves each criterion; reuse the shared delivery fixture for MFA publisher and machine controls."
+   ],
+   "acceptance_mapping": {
+    "preconditions:0": {
+     "existing_coverage": [
+      "Owned Java/Go run: anonymous, viewer, two editors, ordinary OTP publisher account, revoked account, public/private/granted records and machine credential refusal at ingress.",
+      "Independent Keycloak/PostGIS delivery run: actual MFA publisher and scoped machine execution."
+     ],
+     "remaining_checks": [
+      "Return a supported MFA publisher for the Java Maps session and a scoped independent machine client on the applicable Java/Go composition. Reverify the shared actor matrix with the retained scenario-specific checks."
+     ]
+    },
+    "preconditions:1": {
+     "existing_coverage": [
+      "A-private polygon [77.6-77.606, 12.974-12.98] in tile 14/11723/7596; A's tile decoded to one feature with the matching ID and bounds; B has no grant."
+     ]
+    },
+    "preconditions:2": {
+     "existing_coverage": [
+      "Executable assertion tests/e2e/maps-live/p05-authorization.spec.ts 'original P05-T015' run by scripts/e2e/maps_session.py on the owned maps-review-pnine stack."
+     ]
+    },
+    "steps:0": {
+     "existing_coverage": [
+      "B and anonymous requested the resource tile, an unknown resource tile, the overlay, each with forged identity headers and ?role=publisher; requested the public snapshot tile; probed ingress /catalog, Martin source paths and /public/<release>/ guesses; ran a container on the private app network that fetched Martin's /catalog, public_fixture with and without its revision and guessed private sources."
+     ]
+    },
+    "expected:0": {
+     "existing_coverage": [
+      "B got 404 NOT_FOUND for private and unknown tiles (also with forged headers), anonymous 401 SIGN_IN_REQUIRED, forged role queries 400; B's overlay decoded zero features; public tiles decoded with no private property. Ingress guesses returned the web app HTML or 404 with no catalogue. Martin's catalogue listed only basemap, packed and public_fixture (auto_publish false); guessed private sources returned 404, public_fixture without a revision was refused, and its revision tile contained no private ID. Martin is reachable only on internal networks; Caddy routes only /api, /terrain and 64-hex release paths to the Gateway."
+     ]
+    }
+   },
+   "remaining_work": [
+    "Return a supported MFA publisher for the Java Maps session and a scoped independent machine client on the applicable Java/Go composition. Reverify the shared actor matrix with the retained scenario-specific checks."
+   ],
+   "existing_evidence": {
+    "existing_test_keys": [
+     "internal/identity/delivery_integration_test.go::TestNativeRepresentationPermissions"
+    ],
+    "inherited_gap": "The shared fixture checks the representation/machine boundary; connect and exercise actual private area/metadata/route/export/job/tile routes through Java, direct-access denial and the declared response authorization point."
+   },
+   "supporting_reports": [
+    {
+     "path": "evidence/P05/scenarios/P05-T015/maps-p05-nine/tile-authz-report.json",
+     "sha256": "4e98b5e993494a5a90e7144ded4f61165f622bcf4f1fec0992402c0a2f636294"
+    }
+   ],
+   "blocker": {
+    "reason": "Return a supported MFA publisher for the Java Maps session and a scoped independent machine client on the applicable Java/Go composition. Reverify the shared actor matrix with the retained scenario-specific checks.",
+    "affected_criteria": [
+     "preconditions:0"
+    ],
+    "evidence_path": "docs/integration/JAVA-CHANGE-REQUIREMENTS.md"
+   }
+  },
+  {
+   "scenario_id": "P05-T017",
+   "owner": "OG05",
+   "original_procedure": {
+    "id": "P05-T017",
+    "phase_id": "P05",
+    "title": "Export and revision history reauthorise each request",
+    "category": "security",
+    "requirement_ids": [
+     "R14"
+    ],
+    "requested_feature_ids": [
+     "U26",
+     "U30"
+    ],
+    "work_package_ids": [
+     "P05-W03"
+    ],
+    "preconditions": [
+     "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+     "Use A-private resource with historical revisions and export artefacts.",
+     "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+    ],
+    "steps": [
+     "Request export/history as B and replay a previously authorised link after revoke."
+    ],
+    "expected": [
+     "Access is denied or non-disclosing; no public-cache or stale-link route exposes private geometry/attributes."
+    ],
+    "evidence": [
+     "evidence/P05/scenarios/P05-T017/manifest.json",
+     "evidence/P05/scenarios/P05-T017/export-history-authz-report.json"
+    ],
+    "status": "planned",
+    "applicability": "core"
+   },
+   "original_procedure_sha256": "3763d72acf94119bb02d80586fe860ec2f37cf5b6990112741bae46fd14056c0",
+   "dependencies": {
+    "P05-W03": [
+     "P05-W02"
+    ]
+   },
+   "implementation_scope": [
+    "Add the original assertion to tests/e2e/maps-live/p05-authorization.spec.ts against actual ingress and fix any Go edge, Gateway or browser defect it exposes.",
+    "Record the composition that proves each criterion; reuse the shared delivery fixture for MFA publisher and machine controls."
+   ],
+   "acceptance_mapping": {
+    "preconditions:0": {
+     "existing_coverage": [
+      "Owned Java/Go run: anonymous, viewer, two editors, ordinary OTP publisher account, revoked account, public/private/granted records and machine credential refusal at ingress.",
+      "Independent Keycloak/PostGIS delivery run: actual MFA publisher and scoped machine execution."
+     ],
+     "remaining_checks": [
+      "Return a supported MFA publisher for the Java Maps session and a scoped independent machine client on the applicable Java/Go composition. Reverify the shared actor matrix with the retained scenario-specific checks."
+     ]
+    },
+    "preconditions:1": {
+     "existing_coverage": [
+      "Three revisions, A's queued/executed/downloaded export job containing revision 3, and the area and resource history/export URLs."
+     ]
+    },
+    "preconditions:2": {
+     "existing_coverage": [
+      "Executable assertion tests/e2e/maps-live/p05-authorization.spec.ts 'original P05-T017' run by scripts/e2e/maps_session.py on the owned maps-review-pnine stack."
+     ]
+    },
+    "steps:0": {
+     "existing_coverage": [
+      "B requested history, export, A's job and download, and queued an export job without a grant; A granted read/export; B queued and executed its own job and captured six URLs; A revoked; B replayed each URL plain, with If-None-Match and with max-stale."
+     ]
+    },
+    "expected:0": {
+     "existing_coverage": [
+      "Ungranted requests and B's queue all returned 404 with no-store and no private bytes. After the grant every captured URL returned 200 with revision 3 (job status is metadata only). After revoke (epoch 4 to 5) all eighteen replays returned 404 private no-store with no canary, and no grant row remained. A kept 200 on history and export; A's earlier artefact is epoch-bound, so its download became 404 and its status reverted to queued."
+     ]
+    }
+   },
+   "remaining_work": [
+    "Return a supported MFA publisher for the Java Maps session and a scoped independent machine client on the applicable Java/Go composition. Reverify the shared actor matrix with the retained scenario-specific checks."
+   ],
+   "existing_evidence": {
+    "existing_test_keys": [
+     "internal/identity/delivery_integration_test.go::TestNativeRepresentationPermissions"
+    ],
+    "inherited_gap": "The shared fixture checks the representation/machine boundary; connect and exercise actual private area/metadata/route/export/job/tile routes through Java, direct-access denial and the declared response authorization point."
+   },
+   "supporting_reports": [
+    {
+     "path": "evidence/P05/scenarios/P05-T017/maps-p05-nine/export-history-authz-report.json",
+     "sha256": "2a5cd0127fe89ba1132ebdfa9e5ba624e4b5c2c70d868c2c88df0499cd1c5d96"
+    }
+   ],
+   "blocker": {
+    "reason": "Return a supported MFA publisher for the Java Maps session and a scoped independent machine client on the applicable Java/Go composition. Reverify the shared actor matrix with the retained scenario-specific checks.",
+    "affected_criteria": [
+     "preconditions:0"
+    ],
+    "evidence_path": "docs/integration/JAVA-CHANGE-REQUIREMENTS.md"
+   }
+  },
+  {
+   "scenario_id": "P05-T021",
+   "owner": "OG05",
+   "original_procedure": {
+    "id": "P05-T021",
+    "phase_id": "P05",
+    "title": "Grant revocation takes effect on next server read",
+    "category": "security",
+    "requirement_ids": [
+     "R14",
+     "R15"
+    ],
+    "requested_feature_ids": [
+     "U30",
+     "U31"
+    ],
+    "work_package_ids": [
+     "P05-W05"
+    ],
+    "preconditions": [
+     "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+     "Allow B a private resource, prime API/tile/search/history caches and then revoke.",
+     "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+    ],
+    "steps": [
+     "Repeat each read path with the existing B session."
+    ],
+    "expected": [
+     "New server reads deny the resource immediately under the contract; no cached authorised response survives server-side revocation."
+    ],
+    "evidence": [
+     "evidence/P05/scenarios/P05-T021/manifest.json",
+     "evidence/P05/scenarios/P05-T021/grant-revocation-report.json"
+    ],
+    "status": "planned",
+    "applicability": "core"
+   },
+   "original_procedure_sha256": "2932526c19902f4f46888e296c2de4cfc2bee567124d08d9f5ad25ed1a70b7bf",
+   "dependencies": {
+    "P05-W05": [
+     "P05-W03",
+     "P05-W04"
+    ]
+   },
+   "implementation_scope": [
+    "Add the original assertion to tests/e2e/maps-live/p05-authorization.spec.ts against actual ingress and fix any Go edge, Gateway or browser defect it exposes.",
+    "Record the composition that proves each criterion; reuse the shared delivery fixture for MFA publisher and machine controls."
+   ],
+   "acceptance_mapping": {
+    "preconditions:0": {
+     "existing_coverage": [
+      "Owned Java/Go run: anonymous, viewer, two editors, ordinary OTP publisher account, revoked account, public/private/granted records and machine credential refusal at ingress.",
+      "Independent Keycloak/PostGIS delivery run: actual MFA publisher and scoped machine execution."
+     ],
+     "remaining_checks": [
+      "Return a supported MFA publisher for the Java Maps session and a scoped independent machine client on the applicable Java/Go composition. Reverify the shared actor matrix with the retained scenario-specific checks."
+     ]
+    },
+    "preconditions:1": {
+     "existing_coverage": [
+      "B granted read/export (epoch 2); document, tile and history returned 200 with private no-store and search listed the item."
+     ]
+    },
+    "preconditions:2": {
+     "existing_coverage": [
+      "Executable assertion tests/e2e/maps-live/p05-authorization.spec.ts 'original P05-T021' run by scripts/e2e/maps_session.py on the owned maps-review-pnine stack."
+     ]
+    },
+    "steps:0": {
+     "existing_coverage": [
+      "A revoked; the committed epoch was read from the database; B repeated document, tile and history plain and with If-None-Match, then search, in the unchanged session."
+     ]
+    },
+    "expected:0": {
+     "existing_coverage": [
+      "The revoke committed operation revoke at epoch 3, equal to the response and authority epochs. Every repeated read returned 404 with no private bytes and search omitted the item, within 791 ms of the revoke. A still read document, tile and history with 200 and found the item in search."
+     ]
+    }
+   },
+   "remaining_work": [
+    "Return a supported MFA publisher for the Java Maps session and a scoped independent machine client on the applicable Java/Go composition. Reverify the shared actor matrix with the retained scenario-specific checks."
+   ],
+   "existing_evidence": {
+    "existing_test_keys": [
+     "internal/identity/session_integration_test.go::TestNativeSessionRecovery",
+     "tests/e2e/session-recovery/recovery.spec.ts::expiry outage revoke and disabled account clear private preview and isolate draft",
+     "internal/identity/delivery_integration_test.go::TestNativeRepresentationPermissions"
+    ],
+    "inherited_gap": "Verify Java logout/session/account/entitlement changes and Maps grants across real protected overlays/search/drafts/caches; the synthetic preview and old provider cannot establish the new product path."
+   },
+   "supporting_reports": [
+    {
+     "path": "evidence/P05/scenarios/P05-T021/maps-p05-nine/grant-revocation-report.json",
+     "sha256": "3e5dae3f8ff1f0c486870b239252be318dadfe60933080eba28c356989fe232c"
+    }
+   ],
+   "blocker": {
+    "reason": "Return a supported MFA publisher for the Java Maps session and a scoped independent machine client on the applicable Java/Go composition. Reverify the shared actor matrix with the retained scenario-specific checks.",
+    "affected_criteria": [
+     "preconditions:0"
+    ],
+    "evidence_path": "docs/integration/JAVA-CHANGE-REQUIREMENTS.md"
+   }
+  },
+  {
+   "scenario_id": "P05-T025",
+   "owner": "OG05",
+   "original_procedure": {
+    "id": "P05-T025",
+    "phase_id": "P05",
+    "title": "Identity outage never downgrades protected reads to anonymous permission",
+    "category": "recovery",
+    "requirement_ids": [
+     "R14",
+     "R23"
+    ],
+    "requested_feature_ids": [
+     "U29",
+     "U49"
+    ],
+    "work_package_ids": [
+     "P05-W05"
+    ],
+    "preconditions": [
+     "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+     "Make the issuer/session validation unavailable with a recorded safe cache policy.",
+     "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+    ],
+    "steps": [
+     "Request protected data and independent public map assets."
+    ],
+    "expected": [
+     "Protected access follows fail-closed documented validation policy; public paths remain usable where independent; outage is not interpreted as permission."
+    ],
+    "evidence": [
+     "evidence/P05/scenarios/P05-T025/manifest.json",
+     "evidence/P05/scenarios/P05-T025/identity-outage-report.json"
+    ],
+    "status": "planned",
+    "applicability": "core"
+   },
+   "original_procedure_sha256": "3370255d5426bdadd6f2e1884b808dcc8b4e65295e898807969f6855dc5903bd",
+   "dependencies": {
+    "P05-W05": [
+     "P05-W03",
+     "P05-W04"
+    ]
+   },
+   "implementation_scope": [
+    "Add the original assertion to tests/e2e/maps-live/p05-authorization.spec.ts against actual ingress and fix any Go edge, Gateway or browser defect it exposes.",
+    "Record the composition that proves each criterion; reuse the shared delivery fixture for MFA publisher and machine controls."
+   ],
+   "acceptance_mapping": {
+    "preconditions:0": {
+     "existing_coverage": [
+      "Owned Java/Go run: anonymous, viewer, two editors, ordinary OTP publisher account, revoked account, public/private/granted records and machine credential refusal at ingress.",
+      "Independent Keycloak/PostGIS delivery run: actual MFA publisher and scoped machine execution."
+     ],
+     "remaining_checks": [
+      "Return a supported MFA publisher for the Java Maps session and a scoped independent machine client on the applicable Java/Go composition. Reverify the shared actor matrix with the retained scenario-specific checks."
+     ]
+    },
+    "preconditions:1": {
+     "existing_coverage": [
+      "Recorded policy (internal/identity/java_client.go): no positive session cache and no retry layer, so every protected request validates the current Java authority. Identity validation was made unavailable by pausing the owned review identity container."
+     ]
+    },
+    "preconditions:2": {
+     "existing_coverage": [
+      "Executable assertion tests/e2e/maps-live/p05-authorization.spec.ts 'original P05-T025' on the owned maps-review-pnine stack, run after all healthy controls."
+     ]
+    },
+    "steps:0": {
+     "existing_coverage": [
+      "With the editor's protected area, resource document and resource tile returning 200 and the independent public client rendered, paused Identity and requested the three protected representations with the existing session, the resource anonymously, the public TileJSON, snapshot tile, style and PIN, and reloaded the public client."
+     ]
+    },
+    "expected:0": {
+     "existing_coverage": [
+      "Each protected read returned 503 AUTHORITY_UNAVAILABLE with private no-store and no private bytes; the anonymous read was 401, not a public projection. Public assets returned 200 and the reloaded client rendered the same roads and POIs. After resume the same session read 200 three consecutive times; the session was logged out and the owned stack teardown left zero containers, networks and volumes."
+     ]
+    }
+   },
+   "remaining_work": [
+    "Return a supported MFA publisher for the Java Maps session and a scoped independent machine client on the applicable Java/Go composition. Reverify the shared actor matrix with the retained scenario-specific checks."
+   ],
+   "existing_evidence": {
+    "existing_test_keys": [
+     "internal/identity/session_integration_test.go::TestNativeSessionRecovery",
+     "tests/e2e/session-recovery/recovery.spec.ts::expiry outage revoke and disabled account clear private preview and isolate draft",
+     "internal/identity/delivery_integration_test.go::TestNativeRepresentationPermissions"
+    ],
+    "inherited_gap": "Verify Java logout/session/account/entitlement changes and Maps grants across real protected overlays/search/drafts/caches; the synthetic preview and old provider cannot establish the new product path."
+   },
+   "supporting_reports": [
+    {
+     "path": "evidence/P05/scenarios/P05-T025/maps-p05-nine/identity-outage-report.json",
+     "sha256": "eac6c98db20f89b9e2ed7ef6a0635a7b7e9a216a131c11b63e8d3208d2eb13a9"
+    }
+   ],
+   "blocker": {
+    "reason": "Return a supported MFA publisher for the Java Maps session and a scoped independent machine client on the applicable Java/Go composition. Reverify the shared actor matrix with the retained scenario-specific checks.",
+    "affected_criteria": [
+     "preconditions:0"
+    ],
+    "evidence_path": "docs/integration/JAVA-CHANGE-REQUIREMENTS.md"
+   }
+  }
+ ],
+ "decision": "execution/maps-priority/pr-19-review/DECISIONS.md"
 }

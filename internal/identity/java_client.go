@@ -146,7 +146,14 @@ type javaDecision struct {
 func (c *JavaClient) call(ctx context.Context, operation string, fields map[string]any, output any) (wireNonce string, requestStarted time.Time, callErr error) {
 	ctx = javaContext(ctx)
 	startedLog, stage := time.Now(), "admission"
-	defer func() { javaDiagnostic(ctx, operation, stage, javaCause(callErr), startedLog) }()
+	var upstreamErr error
+	defer func() {
+		cause := callErr
+		if upstreamErr != nil {
+			cause = upstreamErr
+		}
+		javaDiagnostic(ctx, operation, stage, javaCause(cause), startedLog)
+	}()
 	if javaCorrelation(ctx) == "" {
 		return "", time.Time{}, access.ErrUnavailable
 	}
@@ -181,13 +188,18 @@ func (c *JavaClient) call(ctx context.Context, operation string, fields map[stri
 	started := c.now()
 	response, err := c.http.Do(r)
 	if err != nil {
+		upstreamErr = err
 		return "", time.Time{}, access.ErrUnavailable
 	}
 	defer response.Body.Close()
 	stage = "decode"
 	media, _, me := mime.ParseMediaType(response.Header.Get("Content-Type"))
 	data, re := io.ReadAll(io.LimitReader(response.Body, 16385))
-	if me != nil || media != "application/json" || re != nil || len(data) > 16384 || response.Header.Get("Content-Encoding") != "" || ctx.Err() != nil {
+	if re != nil || ctx.Err() != nil {
+		upstreamErr = errors.Join(re, ctx.Err())
+		return "", time.Time{}, access.ErrUnavailable
+	}
+	if me != nil || media != "application/json" || len(data) > 16384 || response.Header.Get("Content-Encoding") != "" {
 		return "", time.Time{}, access.ErrUnavailable
 	}
 	stage = "response"

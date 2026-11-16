@@ -1,0 +1,45 @@
+{
+ "status": "unfinished",
+ "batch_id": "maps-p05-nine-after-pr18",
+ "baseline": {
+  "maps_main": "2bef195e53be641d21b78fec78767ae53757cd34",
+  "current_passed": 426,
+  "new_passed": 87,
+  "remaining": 81
+ },
+ "counts": {
+  "current_passed": 426,
+  "new_passed": 87,
+  "remaining": 81
+ },
+ "original_passes_added": 0,
+ "closed_targets": [],
+ "remaining_targets": [
+  "P05-T001",
+  "P05-T003",
+  "P05-T010",
+  "P05-T012",
+  "P05-T014",
+  "P05-T015",
+  "P05-T017",
+  "P05-T021",
+  "P05-T025"
+ ],
+ "previous_batch_open": [
+  "XC-T021 stays in batch-seven with P05-T018/T019/T020"
+ ],
+ "finish": {
+  "path": "execution/maps-priority/pr-19-review/finish.json",
+  "exit": 2,
+  "sha256": "24b8d384ec5e42e7b8552e177d9e1653fe0539655a850ee52b5e54ae7ab979d6"
+ },
+ "decision": "execution/maps-priority/pr-19-review/DECISIONS.md",
+ "verification": "execution/maps-priority/pr-19-review/VERIFICATION.json",
+ "production_ready": false,
+ "evidence_folder": "evidence/P05/scenarios/<ID>/maps-p05-nine/",
+ "submitted_finish": {
+  "path": "execution/maps-priority/batch-p05-nine/finish.json",
+  "sha256": "0b9e7ed4080346af09695a1417014c9cc8a87ee1cfc0347a2fd09faca616fdaa",
+  "exit": 0
+ }
+}

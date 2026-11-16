@@ -10,6 +10,20 @@ owning procedure checkpoint. Work on branch implementations and tests can
 proceed while the Java agent reviews earlier changes. Default-branch merge
 and production activation remain separate decisions.
 
+## PR #19 P05 fixture review — 16 November 2026
+
+IdentityService `0a22ab27a711cd6df4b1fa7e1709ec7e67603829` returns
+`mfa=false` for current Maps OTP sessions. ApiGateway
+`9dfb3140952d08893da7100883bad6ed4e998861` reserves the machine prefix and
+refuses it. The nine P05 browser journeys verify their ordinary-session,
+revocation and outage assertions. The shared precondition remains open for
+P05-T001/T003/T010/T012/T014/T015/T017/T021/T025. Supply the versioned Maps
+publisher authentication-strength decision and the scoped machine credential
+contract, with current owner/session authority at execution, then verify both
+actors on the combined Java/Go fixture. The separate Keycloak delivery run
+retains its Maps permission-engine scope.
+[PR #19 decisions](../../execution/maps-priority/pr-19-review/DECISIONS.md)
+
 ## Owner-authorized resource sharing — 15 November 2026
 
 ApiGateway `9dfb3140952d08893da7100883bad6ed4e998861` admits the exact

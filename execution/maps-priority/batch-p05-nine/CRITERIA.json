@@ -1,0 +1,222 @@
+{
+ "_shared": "Precondition 0 is proven by two compositions. The Java/Go review stack signs in anonymous, viewer, editor A, editor B, an approved separate publisher and a session-revoked user through ordinary Java OTP, and creates a real scoped jobs:execute machine credential row. make delivery-test supplies the MFA publisher and the machine credential that the shared delivery handler actually executes with.",
+ "P05-T010": {
+  "scope": "Owned Java IdentityService 0a22ab27 / ApiGateway 9dfb3140 / branch-built Go edge behind Caddy, pinned Chromium with the rendered OTP sign-in. Pre-login identifier, rotated post-login credential, separate-jar replays before and after logout, persisted write check.",
+  "oracle": "Playwright cookie jars observed independently of the server; separate browser contexts replay only the captured cookie; spatial.area_revisions counted directly for the replayed write.",
+  "compositions": {
+   "preconditions:0": "java_go_review + make delivery-test",
+   "preconditions:1": "java_go_review",
+   "preconditions:2": "java_go_review",
+   "steps:0": "java_go_review",
+   "expected:0": "java_go_review"
+  },
+  "criteria": {
+   "preconditions:0": "Java/Go stack: anonymous, viewer, editors A and B, approved separate publisher, session-revoked user and a scoped machine credential row; public snapshot/PIN, A-private and explicitly granted areas (shared actor matrix in the same owned stack). MFA publisher and executing machine client from make delivery-test.",
+   "preconditions:1": "Captured the real pre-login __Host-maps-login- cookie before rendered sign-in and the post-login __Host-maps- credential after it; values kept in memory, reported as 12-hex SHA-256 fingerprints.",
+   "preconditions:2": "Executable assertion tests/e2e/maps-live/p05-authorization.spec.ts 'original P05-T010' run by scripts/e2e/maps_session.py on the owned maps-review-pnine stack.",
+   "steps:0": "Signed in through the rendered OTP form, inspected both cookies and CSRF, replayed the pre-login cookie in a separate jar, read the protected area with the captured post-login cookie in another jar, logged out, then replayed that same credential for a protected read, session status and write.",
+   "expected:0": "The pre-login identifier was removed and differs from the post-login credential; CSRF rotated. The pre-login replay was unauthenticated and its protected read returned 401. The post-login credential is __Host-, host-only maps-review.test, path /, Secure, HttpOnly, SameSite=Strict. It read 200 before logout; after logout the same credential got 401 for the read and the write, session unauthenticated, and no row persisted."
+  },
+  "limitations": [
+   "Local owned synthetic stack and desktop Chromium. Deployment TLS/DNS, physical devices and production gates remain independent."
+  ]
+ },
+ "P05-T012": {
+  "scope": "Owned Java/Go stack behind Caddy with two real editor OTP sessions and a hostile same-site origin page in pinned Chromium. Gateway origin enforcement and Go session-bound CSRF exercised; persisted tables counted directly.",
+  "oracle": "Direct PostgreSQL counts of area_records, area_revisions, permission_events, mutation_outbox, mutation_receipts, resource_authorities and resource_grants before and after each step; response correlation shows whether the Gateway or the Go edge refused.",
+  "compositions": {
+   "preconditions:0": "java_go_review + make delivery-test",
+   "preconditions:1": "java_go_review",
+   "preconditions:2": "java_go_review",
+   "steps:0": "java_go_review",
+   "expected:0": "java_go_review"
+  },
+  "criteria": {
+   "preconditions:0": "Java/Go stack: anonymous, viewer, editors A and B, approved separate publisher, session-revoked user and a scoped machine credential row; public snapshot/PIN, A-private and explicitly granted areas. MFA publisher and executing machine client from make delivery-test.",
+   "preconditions:1": "Editor A's current cookie; editor B's distinct CSRF proof as the foreign proof; https://hostile.maps-review.test as the hostile same-site origin.",
+   "preconditions:2": "Executable assertion tests/e2e/maps-live/p05-authorization.spec.ts 'original P05-T012' on the owned maps-review-pnine stack.",
+   "steps:0": "Sent otherwise valid area creates with A's cookie and: no CSRF, B's CSRF, the hostile Origin with A's correct CSRF, and no Origin. Ran a credentialed cross-origin fetch and a simple no-cors POST from the hostile page, sent the CORS preflight, then the same-origin request with A's proof.",
+   "expected:0": "All four attempts returned 403 and the hostile-origin request was refused by the Java Gateway before Go; the browser fetches were blocked and the preflight granted no origin or credentials. All seven persisted counts were unchanged by the attempts. The legitimate same-origin create returned 200 and added exactly one area record, revision, permission event, outbox row, receipt and authority."
+  },
+  "limitations": [
+   "Local owned synthetic stack and desktop Chromium. Deployment TLS/DNS, physical devices and production gates remain independent."
+  ]
+ },
+ "P05-T025": {
+  "scope": "Owned Java/Go stack with the owned IdentityService container paused and resumed, three protected representations, an anonymous comparison, independent public assets and the independently built public map client in pinned Chromium.",
+  "oracle": "Owned Docker pause state read back from the container; independent public client feature inventory (osm:way:1 road, osm:node:2 POI) from its own build; private canaries (ID, name, attribute) searched in every outage body.",
+  "compositions": {
+   "preconditions:0": "java_go_review + make delivery-test",
+   "preconditions:1": "java_go_review",
+   "preconditions:2": "java_go_review",
+   "steps:0": "java_go_review",
+   "expected:0": "java_go_review"
+  },
+  "criteria": {
+   "preconditions:0": "Java/Go stack: anonymous, viewer, editors A and B, approved separate publisher, session-revoked user and a scoped machine credential row; public snapshot/PIN, A-private and explicitly granted areas. MFA publisher and executing machine client from make delivery-test.",
+   "preconditions:1": "Recorded policy (internal/identity/java_client.go): no positive session cache and no retry layer, so every protected request validates the current Java authority. Identity validation was made unavailable by pausing the owned review identity container.",
+   "preconditions:2": "Executable assertion tests/e2e/maps-live/p05-authorization.spec.ts 'original P05-T025' on the owned maps-review-pnine stack, run after all healthy controls.",
+   "steps:0": "With the editor's protected area, resource document and resource tile returning 200 and the independent public client rendered, paused Identity and requested the three protected representations with the existing session, the resource anonymously, the public TileJSON, snapshot tile, style and PIN, and reloaded the public client.",
+   "expected:0": "Each protected read returned 503 AUTHORITY_UNAVAILABLE with private no-store and no private bytes; the anonymous read was 401, not a public projection. Public assets returned 200 and the reloaded client rendered the same roads and POIs. After resume the same session read 200 three consecutive times; the session was logged out and the owned stack teardown left zero containers, networks and volumes."
+  },
+  "limitations": [
+   "Local owned synthetic stack and desktop Chromium. A pause models an unreachable dependency; network partition variants and production gates remain independent.",
+   "One prior run timed out at 6 s on the second outage read before diagnostics kept timestamps; its cause is unverified. The recorded run measured 2.0 s per refusal, matching the edge's 2 s Java call limit."
+  ],
+  "prior_failures": [
+   "evidence/integration/java-identity/browser/20261116T121711.318450Z"
+  ]
+ },
+ "P05-T001": {
+  "scope": "Owned Java/Go stack behind Caddy: anonymous public snapshot, style and PIN reads through the Gateway, an anonymous area create, and editor A's authorised create as the positive control.",
+  "oracle": "Snapshot tile SHA-256 compared with the independently read local snapshot manifest; direct PostgreSQL counts of seven persisted tables before and after each mutation.",
+  "compositions": {
+   "preconditions:0": "java_go_review + make delivery-test",
+   "preconditions:1": "java_go_review",
+   "preconditions:2": "java_go_review",
+   "steps:0": "java_go_review",
+   "expected:0": "java_go_review"
+  },
+  "criteria": {
+   "preconditions:0": "Java/Go stack: anonymous, viewer, editors A and B, approved separate publisher, session-revoked user and a scoped machine credential row; public snapshot/PIN, A-private and explicitly granted areas, with the read matrix recorded (A 200/200, B 404/404, viewer 404/200, publisher 404/404, revoked user 404/200, anonymous 401/401). MFA publisher and executing machine client from make delivery-test.",
+   "preconditions:1": "Anonymous context requested /public/<release>/tiles/14/11723/7596.mvt, basemap.json, schema.json, the streets style and the PIN 123456 lookup, geometry and at-point routes, and POST /api/v1/areas with a valid body.",
+   "preconditions:2": "Executable assertion tests/e2e/maps-live/p05-authorization.spec.ts 'original P05-T001' run by scripts/e2e/maps_session.py on the owned maps-review-pnine stack.",
+   "steps:0": "Read eight public fixtures at about 8 requests per second (documented public quota 100 per second per client), then submitted the valid create without identity, then editor A's same-origin create with CSRF.",
+   "expected:0": "All eight public reads returned 200 and the tile matched the manifest hash. The anonymous create returned 401 SIGN_IN_REQUIRED and changed none of area_records, area_revisions, permission_events, mutation_outbox, mutation_receipts, resource_authorities or resource_grants; the authorised control returned 200 and added one row to each of the first six."
+  },
+  "limitations": [
+   "Local owned synthetic stack and desktop Chromium. Deployment TLS/DNS, physical devices and production gates remain independent."
+  ],
+  "prior_failures": [
+   "evidence/integration/java-identity/browser/20261116T044111.508748Z",
+   "evidence/integration/java-identity/browser/20261116T044433.790228Z"
+  ]
+ },
+ "P05-T003": {
+  "scope": "Owned Java/Go stack: editor A's If-Match/CSRF edit, then editor B's own-session direct-ID PUT of A's area and of an unknown ID.",
+  "oracle": "Stored revision, name and document_sha256 read directly from spatial.area_records/area_revisions before and after; permission_events counted by B's actor hash.",
+  "compositions": {
+   "preconditions:0": "java_go_review + make delivery-test",
+   "preconditions:1": "java_go_review",
+   "preconditions:2": "java_go_review",
+   "steps:0": "java_go_review",
+   "expected:0": "java_go_review"
+  },
+  "criteria": {
+   "preconditions:0": "Java/Go stack: anonymous, viewer, editors A and B, approved separate publisher, session-revoked user and a scoped machine credential row; public snapshot/PIN, A-private and explicitly granted areas, with the read matrix recorded (A 200/200, B 404/404, viewer 404/200, publisher 404/404, revoked user 404/200, anonymous 401/401). MFA publisher and executing machine client from make delivery-test.",
+   "preconditions:1": "A-owned area with no grant to B; B used its own valid session and CSRF proof and A's current If-Match value.",
+   "preconditions:2": "Executable assertion tests/e2e/maps-live/p05-authorization.spec.ts 'original P05-T003' run by scripts/e2e/maps_session.py on the owned maps-review-pnine stack.",
+   "steps:0": "A replaced the area with the current revision; B sent the same PUT to A's ID and to an unknown ID.",
+   "expected:0": "A's edit returned 200 at revision 2. B's PUT and the unknown-ID PUT both returned 404 NOT_FOUND with identical normalised bodies. Revision, name and document hash were unchanged, all seven persisted counts had delta 0, and B had no permission event on the resource. A still read revision 2."
+  },
+  "limitations": [
+   "Local owned synthetic stack and desktop Chromium. Deployment TLS/DNS, physical devices and production gates remain independent."
+  ],
+  "prior_failures": [
+   "evidence/integration/java-identity/browser/20261116T044111.508748Z"
+  ]
+ },
+ "P05-T014": {
+  "scope": "Owned Java/Go stack: editor B requested A's private area and an unknown ID across six area and resource representations; A read each to prove existence.",
+  "oracle": "Response status, cache-control, content-type, vary, ETag and normalised body compared field by field; private canaries (ID, name, attributes, owner subject, coordinates, revision digests) searched in each body.",
+  "compositions": {
+   "preconditions:0": "java_go_review + make delivery-test",
+   "preconditions:1": "java_go_review",
+   "preconditions:2": "java_go_review",
+   "steps:0": "java_go_review",
+   "expected:0": "java_go_review"
+  },
+  "criteria": {
+   "preconditions:0": "Java/Go stack: anonymous, viewer, editors A and B, approved separate publisher, session-revoked user and a scoped machine credential row; public snapshot/PIN, A-private and explicitly granted areas, with the read matrix recorded (A 200/200, B 404/404, viewer 404/200, publisher 404/404, revoked user 404/200, anonymous 401/401). MFA publisher and executing machine client from make delivery-test.",
+   "preconditions:1": "A-private area with two revisions; a random unknown UUID; B without a grant.",
+   "preconditions:2": "Executable assertion tests/e2e/maps-live/p05-authorization.spec.ts 'original P05-T014' run by scripts/e2e/maps_session.py on the owned maps-review-pnine stack.",
+   "steps:0": "B requested the area, area history, area export, resource, resource history and resource export for both IDs; A requested the same six for the private ID.",
+   "expected:0": "For each path the private and unknown responses had the same status 404, private no-store, content type, vary, no ETag and normalised body; no canary appeared. A read all six with 200."
+  },
+  "limitations": [
+   "Local owned synthetic stack and desktop Chromium. Deployment TLS/DNS, physical devices and production gates remain independent."
+  ],
+  "prior_failures": [
+   "evidence/integration/java-identity/browser/20261116T044111.508748Z"
+  ]
+ },
+ "P05-T015": {
+  "scope": "Owned Java/Go stack plus the owned Martin instance: A's polygon in independently computed tile 14/11723/7596, B and anonymous tile/overlay requests with forged headers and role queries, ingress guesses for Martin paths, and a direct probe of Martin's catalogue from its private network.",
+  "oracle": "Independent slippy-map tile maths and MVT decoding of A's tile (ID and bounds); private canaries searched in decoded tiles and every body; Martin catalogue read inside the app network compared with deploy/publicmaps/martin.yaml.",
+  "compositions": {
+   "preconditions:0": "java_go_review + make delivery-test",
+   "preconditions:1": "java_go_review",
+   "preconditions:2": "java_go_review",
+   "steps:0": "java_go_review",
+   "expected:0": "java_go_review"
+  },
+  "criteria": {
+   "preconditions:0": "Java/Go stack: anonymous, viewer, editors A and B, approved separate publisher, session-revoked user and a scoped machine credential row; public snapshot/PIN, A-private and explicitly granted areas, with the read matrix recorded (A 200/200, B 404/404, viewer 404/200, publisher 404/404, revoked user 404/200, anonymous 401/401). MFA publisher and executing machine client from make delivery-test.",
+   "preconditions:1": "A-private polygon [77.6-77.606, 12.974-12.98] in tile 14/11723/7596; A's tile decoded to one feature with the matching ID and bounds; B has no grant.",
+   "preconditions:2": "Executable assertion tests/e2e/maps-live/p05-authorization.spec.ts 'original P05-T015' run by scripts/e2e/maps_session.py on the owned maps-review-pnine stack.",
+   "steps:0": "B and anonymous requested the resource tile, an unknown resource tile, the overlay, each with forged identity headers and ?role=publisher; requested the public snapshot tile; probed ingress /catalog, Martin source paths and /public/<release>/ guesses; ran a container on the private app network that fetched Martin's /catalog, public_fixture with and without its revision and guessed private sources.",
+   "expected:0": "B got 404 NOT_FOUND for private and unknown tiles (also with forged headers), anonymous 401 SIGN_IN_REQUIRED, forged role queries 400; B's overlay decoded zero features; public tiles decoded with no private property. Ingress guesses returned the web app HTML or 404 with no catalogue. Martin's catalogue listed only basemap, packed and public_fixture (auto_publish false); guessed private sources returned 404, public_fixture without a revision was refused, and its revision tile contained no private ID. Martin is reachable only on internal networks; Caddy routes only /api, /terrain and 64-hex release paths to the Gateway."
+  },
+  "limitations": [
+   "Local owned synthetic stack and desktop Chromium. Deployment TLS/DNS, physical devices and production gates remain independent.",
+   "Martin's public_fixture refusal without a revision is a 500 inside the private network by design of migration 0008; it is not reachable through ingress."
+  ],
+  "prior_failures": [
+   "evidence/integration/java-identity/browser/20261116T044111.508748Z",
+   "evidence/integration/java-identity/browser/20261116T044433.790228Z",
+   "evidence/integration/java-identity/browser/20261116T045621.940137Z",
+   "evidence/integration/java-identity/browser/20261116T050143.999757Z",
+   "evidence/integration/java-identity/browser/20261116T051527.463052Z",
+   "evidence/integration/java-identity/browser/20261116T113801.670760Z"
+  ]
+ },
+ "P05-T017": {
+  "scope": "Owned Java/Go stack: A-private area with three revisions and a real export job artefact; B's ungranted requests; grant, capture of B's authorised URLs, revoke, then replay of the same URLs.",
+  "oracle": "Revision document hashes read from spatial.area_revisions; artefact bodies checked for revision 3's attribute or hash; resource_grants counted directly after revoke.",
+  "compositions": {
+   "preconditions:0": "java_go_review + make delivery-test",
+   "preconditions:1": "java_go_review",
+   "preconditions:2": "java_go_review",
+   "steps:0": "java_go_review",
+   "expected:0": "java_go_review"
+  },
+  "criteria": {
+   "preconditions:0": "Java/Go stack: anonymous, viewer, editors A and B, approved separate publisher, session-revoked user and a scoped machine credential row; public snapshot/PIN, A-private and explicitly granted areas, with the read matrix recorded (A 200/200, B 404/404, viewer 404/200, publisher 404/404, revoked user 404/200, anonymous 401/401). MFA publisher and executing machine client from make delivery-test.",
+   "preconditions:1": "Three revisions, A's queued/executed/downloaded export job containing revision 3, and the area and resource history/export URLs.",
+   "preconditions:2": "Executable assertion tests/e2e/maps-live/p05-authorization.spec.ts 'original P05-T017' run by scripts/e2e/maps_session.py on the owned maps-review-pnine stack.",
+   "steps:0": "B requested history, export, A's job and download, and queued an export job without a grant; A granted read/export; B queued and executed its own job and captured six URLs; A revoked; B replayed each URL plain, with If-None-Match and with max-stale.",
+   "expected:0": "Ungranted requests and B's queue all returned 404 with no-store and no private bytes. After the grant every captured URL returned 200 with revision 3 (job status is metadata only). After revoke (epoch 4 to 5) all eighteen replays returned 404 private no-store with no canary, and no grant row remained. A kept 200 on history and export; A's earlier artefact is epoch-bound, so its download became 404 and its status reverted to queued."
+  },
+  "limitations": [
+   "Local owned synthetic stack and desktop Chromium. Deployment TLS/DNS, physical devices and production gates remain independent."
+  ],
+  "prior_failures": [
+   "evidence/integration/java-identity/browser/20261116T044111.508748Z",
+   "evidence/integration/java-identity/browser/20261116T114059.494817Z"
+  ]
+ },
+ "P05-T021": {
+  "scope": "Owned Java/Go stack: A granted B read/export on a private area, B warmed document, tile, history and search, A revoked through the owner grant route, and B immediately repeated each read with the same session, including conditional requests.",
+  "oracle": "Committed revoke event (operation, revision, epoch) and resource_authorities.epoch read directly from PostgreSQL, independently of the API response.",
+  "compositions": {
+   "preconditions:0": "java_go_review + make delivery-test",
+   "preconditions:1": "java_go_review",
+   "preconditions:2": "java_go_review",
+   "steps:0": "java_go_review",
+   "expected:0": "java_go_review"
+  },
+  "criteria": {
+   "preconditions:0": "Java/Go stack: anonymous, viewer, editors A and B, approved separate publisher, session-revoked user and a scoped machine credential row; public snapshot/PIN, A-private and explicitly granted areas, with the read matrix recorded (A 200/200, B 404/404, viewer 404/200, publisher 404/404, revoked user 404/200, anonymous 401/401). MFA publisher and executing machine client from make delivery-test.",
+   "preconditions:1": "B granted read/export (epoch 2); document, tile and history returned 200 with private no-store and search listed the item.",
+   "preconditions:2": "Executable assertion tests/e2e/maps-live/p05-authorization.spec.ts 'original P05-T021' run by scripts/e2e/maps_session.py on the owned maps-review-pnine stack.",
+   "steps:0": "A revoked; the committed epoch was read from the database; B repeated document, tile and history plain and with If-None-Match, then search, in the unchanged session.",
+   "expected:0": "The revoke committed operation revoke at epoch 3, equal to the response and authority epochs. Every repeated read returned 404 with no private bytes and search omitted the item, within 791 ms of the revoke. A still read document, tile and history with 200 and found the item in search."
+  },
+  "limitations": [
+   "Local owned synthetic stack and desktop Chromium. Deployment TLS/DNS, physical devices and production gates remain independent."
+  ],
+  "prior_failures": [
+   "evidence/integration/java-identity/browser/20261116T044111.508748Z"
+  ]
+ }
+}
