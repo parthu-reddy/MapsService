@@ -80,8 +80,11 @@ async function enqueueExport(actor:Actor,resource:string){
 }
 async function provePublisher(publisher:Actor,otpOnly:Actor){
  const road='71000000-0000-4000-8000-000000000001';
- await sql(`INSERT INTO routing.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${publisher.subject}','publisher',true);
-  INSERT INTO routing.resource_grants(resource_id,issuer,subject,permissions) VALUES('${road}','${authority}','${publisher.subject}',ARRAY['read','edit']);`);
+ await sql(`INSERT INTO routing.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${publisher.subject}','publisher',true)
+  ON CONFLICT DO NOTHING;
+  -- The publisher is one fixed synthetic subject; a later browser group on the same stack finds these rows already present.
+  INSERT INTO routing.resource_grants(resource_id,issuer,subject,permissions) VALUES('${road}','${authority}','${publisher.subject}',ARRAY['read','edit'])
+  ON CONFLICT DO NOTHING;`);
  const sectionID=await saveSection(publisher);
  const created=await publisher.ctx.request.post(origin+'/api/v1/road-metadata/records',{
   headers:mutationHeaders(publisher.csrf),
