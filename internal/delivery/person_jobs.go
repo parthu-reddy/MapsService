@@ -65,13 +65,24 @@ func (h *Handler) executePerson(ctx context.Context, id string, p access.Identit
 	if err != nil {
 		return err
 	}
+	return h.executeCurrent(ctx, h.Store, j, p)
+}
+
+func (h *Handler) executeCurrent(ctx context.Context, store access.Store, j job, p access.Identity) error {
+	if p == nil {
+		return access.ErrUnauthenticated
+	}
+	issuer, subject, _, expires := p.Authority()
+	if issuer == "" || subject == "" || !time.Now().Before(expires) {
+		return access.ErrUnauthenticated
+	}
 	if issuer != j.actor.issuer || subject != j.actor.subject || !time.Now().Before(j.actor.expires) {
 		return access.ErrNotFound
 	}
-	return h.Store.InspectExport(ctx, p, j.resource, func(ctx context.Context, tx pgx.Tx, res access.Resource) error {
+	return store.InspectExport(ctx, p, j.resource, func(ctx context.Context, tx pgx.Tx, res access.Resource) error {
 		var epoch *int64
 		var deadline time.Time
-		if err := tx.QueryRow(ctx, `SELECT state,result_epoch,expires_at FROM spatial.delivery_jobs WHERE id=$1 AND issuer=$2 AND subject=$3 FOR UPDATE`, j.id, issuer, subject).Scan(&j.state, &epoch, &deadline); err != nil {
+		if err := tx.QueryRow(ctx, `SELECT state,result_epoch,expires_at FROM spatial.delivery_jobs WHERE id=$1 AND issuer=$2 AND subject=$3 AND COALESCE(initiating_relay,'')=$4 FOR UPDATE`, j.id, issuer, subject, j.initiatingRelay).Scan(&j.state, &epoch, &deadline); err != nil {
 			if errors.Is(err, pgx.ErrNoRows) {
 				return access.ErrNotFound
 			}
@@ -96,7 +107,7 @@ func (h *Handler) executePerson(ctx context.Context, id string, p access.Identit
 		if _, err := tx.Exec(ctx, `UPDATE spatial.delivery_jobs SET state='complete',result=$2,result_type=$3,result_epoch=$4 WHERE id=$1`, j.id, out.Data, out.Type, res.Epoch); err != nil {
 			return access.ErrUnavailable
 		}
-		if err := recordJobEvent(ctx, tx, id, issuer, subject, res, "completed"); err != nil {
+		if err := recordJobEvent(ctx, tx, j.id, issuer, subject, res, "completed"); err != nil {
 			return access.ErrUnavailable
 		}
 		return nil

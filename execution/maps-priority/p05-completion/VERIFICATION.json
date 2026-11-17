@@ -1,0 +1,233 @@
+{
+  "status": "passed",
+  "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+  "verified_procedures": [
+    "P05-T001",
+    "P05-T003",
+    "P05-T010",
+    "P05-T012",
+    "P05-T014",
+    "P05-T015",
+    "P05-T017",
+    "P05-T021",
+    "P05-T025"
+  ],
+  "runtime_source": "380cc2bf35cd30703fca749f3b299b61ee7bad5e",
+  "reviewed_go_source_sha256": {
+    "tests/e2e/maps-live/p05-authorization.spec.ts": "49e5c7cc2b6063f58798b105aeda257bb6a1c9ea2aaa5f03331c34764c5a1b2b",
+    "tests/e2e/maps-live/fixtures.ts": "87bcb1f1a4eb9543224337c926785a2a4b5913e90850abbbda5fe168514b3a2a",
+    "tests/e2e/package-lock.json": "8ba1f2fb683e58eb66b19d3234d774f39cd14fe0290047bce745c8f0e56938d9",
+    "scripts/e2e/maps_session.py": "b2de2b57a91fa5486e447854ffbb228201b7fba9f8a75598ef68d9fb68a2e57e",
+    "internal/edge/areas.go": "07bd7764e41db4a7be4397e77fc8b0f9ddef7cb320245cfa7af3d2eb80e3b1de",
+    "internal/identity/java_relay.go": "e79df2cbd8d7719c499d111175bdc3a36503307c39757ccb5a8a45d1443c2181",
+    "internal/identity/java_client.go": "e3bfff5ff95f88f791adf21d43921ed6bd0df774a8718db158cf30b046d80435",
+    "internal/delivery/handler.go": "ab794ddf99483e47fab5a2d16b21a538c778772e99f9015c7e48d9ee6b118d6c",
+    "internal/delivery/jobs.go": "07acdd3457d22a9e0c55a832b9c42e3db08f592862bc43310f43695f08bc3002",
+    "internal/delivery/person_jobs.go": "76ac7031836cc319939975f5f6c2b72566aee23388f3977e24c4ce69d590d50e",
+    "internal/delivery/delegated_jobs.go": "8a567dbd342bac1c5fcf659b267054297e612bc8fc3c098d2cb23ce76bc19618",
+    "internal/access/access.go": "f0b9421a11a322d11909ca16dc16a3837dac44d62309afcd9a1df370fe523b22",
+    "internal/access/export.go": "a28e88335265f6871f1b151c7104d0ea067e10463eaa715f7bb9b77a1fc58aca",
+    "internal/platform/database/sql/migrations/0034_delivery_job_relay.sql": "01e9c0ffcddb6b0393a714cbfb1f7edfd5a128090de3cba3838b15beab42dc4f",
+    "config/contracts/delivery.v1.json": "1d8f197710555c382d0885bc23757061973e4d5c12c493e3d5e3651a727d57f6",
+    "execution/maps-priority/p05-completion/harness/browser.py.snapshot": "2800c61b1d90da96940ebfbf1a70e546b0231e85f6f2290818064882140affef",
+    "execution/maps-priority/p05-completion/harness/images.py.snapshot": "0394c164bb504539f0a3d28996131531624b6f9ec4d397b197dbc117cb39b2fb",
+    "execution/maps-priority/p05-completion/harness/record.py.snapshot": "f43a8ed4f685ab46a351287f76de591493d70d6682b29c075fd32d353a3ab33d",
+    "execution/maps-priority/p05-completion/harness/run.py.snapshot": "6fe3ebc5687f4e9c2299702106641d6eca9eb7c2d92e8447f9fade43adf11b7d",
+    "execution/maps-priority/p05-completion/harness/stack.py.snapshot": "29e377592bff8ad7c5526a048f91d488dd04366ec9a10ef47a96e23d729a3bfb"
+  },
+  "java": {
+    "identity": {
+      "repository": "IdentityService-p10-t025",
+      "head": "c649c7e2a2c9e8eda3ee6af1b9d5b08212259239",
+      "jar_sha256": "b34cd030baa4553d6757047401b9d5ab0dafe63391991ae34879e84d84a9e65d",
+      "image": "maps-p05complete-identity:review",
+      "image_id": "sha256:478ca323a04d5ad0099b5741316476730d7edd9908cd85df4826f926a8129939",
+      "entrypoint": [
+        "sh",
+        "-c",
+        "java $JAVA_OPTS org.springframework.boot.loader.launch.JarLauncher"
+      ]
+    },
+    "gateway": {
+      "repository": "ApiGateway-p10-t025",
+      "head": "a0078c5637969dceb4e6fdc84b01a210ba285e13",
+      "jar_sha256": "b93905d3eb58ee36b52a8d43ec75ed617b85c4a4221281d6f2582abfa871c60c",
+      "image": "maps-p05complete-gateway:review",
+      "image_id": "sha256:9475ea9b6da3d819ec0fa0bbbecc860e4d9a497a2365722fd55cce69a0c627ab",
+      "entrypoint": [
+        "sh",
+        "-c",
+        "java $JAVA_OPTS org.springframework.boot.loader.launch.JarLauncher"
+      ]
+    }
+  },
+  "go": {
+    "edge": {
+      "binary_sha256": "826b7e380d238d16dbbbf0e9c7dd1e0b113441635ce32b4777391a30bed921bc",
+      "base": "maps-seven-edge:review",
+      "base_id": "sha256:35d8d1d5bff516a34a88585b18f40b3f7a81a0c48a71f70532e35042e1addfb9",
+      "image": "maps-p05complete-edge:review",
+      "image_id": "sha256:cf9ae1881b9fa5ae7899432b78976da8407062c7dad4c658c9425b70f883d126"
+    },
+    "public": {
+      "binary_sha256": "cf98539ecc05c51868d10bbe87039d400ccb3f929a60a620c51e0fb18507cf7d",
+      "base": "maps-pr17-public:review",
+      "base_id": "sha256:fd94233ef277d28b6a1214d65187e688f776dd2fa3d224716949b2d3afe8b410",
+      "image": "maps-p05complete-public:review",
+      "image_id": "sha256:d58471901034ba9855ce2c19f93f54429c91d972086f3426802bca1c73527343"
+    },
+    "routing": {
+      "binary_sha256": "188857167ee2629773c047562232919de233d01315648044fffee7c46e5c65e8",
+      "base": "maps-pr17-routing:review",
+      "base_id": "sha256:8642fc129845ce0864d12a5e84bb386a353c6ccdd300abb2159b74c168389ee6",
+      "image": "maps-p05complete-routing:review",
+      "image_id": "sha256:13a2126c4f3cb3702154346a9b1a368a31819d8087a1947706b0d7a11fe9cd53"
+    },
+    "spatial": {
+      "binary_sha256": "afce205527f3b7712f150333af08abd7c961a979f517011510cd34fbd90fc400",
+      "base": "maps-pr17-spatial:review",
+      "base_id": "sha256:f5d27d43a20928bd695b67251d8e1a34fd918972bef348106c4330e7c4b0b135",
+      "image": "maps-p05complete-spatial:review",
+      "image_id": "sha256:090636dca9b0b4f61f30dbcb3b2256af9059b14cb8cd499895c3019fab9aa85d"
+    }
+  },
+  "packaged_shared_libraries_sha256": {
+    "identity": {
+      "spring-security-crypto-6.3.0.jar": "dcce78f18b8cc2bf1cd5dc019b57d3ea43d05aa30e3d01c6be1625853f2e7f66",
+      "common-core-1.0-SNAPSHOT.jar": "bb6f7bd4377ee33f9d8834d3b3ce86062d371748067bf731a299e5f0a914330c",
+      "common-messaging-1.0-SNAPSHOT.jar": "d892ecd5a0c22be93dd9f602e89481fbf124322d9b68427e3015bdc31896e791",
+      "common-persistence-1.0-SNAPSHOT.jar": "3833cb9340c421e41684479d0a44dfa178f78cd10d18940bb9b4c7ad7edf406a",
+      "common-web-1.0-SNAPSHOT.jar": "1269b25b03c90e4aa06652e1a6a125725eb89cbed0c4e5c88a762caa232e20ec"
+    },
+    "gateway": {
+      "spring-security-crypto-6.3.0.jar": "dcce78f18b8cc2bf1cd5dc019b57d3ea43d05aa30e3d01c6be1625853f2e7f66"
+    }
+  },
+  "browser_reports": [
+    {
+      "path": "evidence/integration/java-identity/browser/20261117T042641.857336Z/report.json",
+      "sha256": "a0723152f93bbeecbf91f5329c6b8382b48a16f993ece4b0095cdef666e7921f"
+    },
+    {
+      "path": "evidence/integration/java-identity/browser/20261117T042726.385350Z/report.json",
+      "sha256": "5a08fe9182be6edf228a5754c6255740e77a4f713ffdbbb2f0c5ec9cc9564417"
+    }
+  ],
+  "browser_result_details": [
+    {
+      "path": "evidence/integration/java-identity/browser/20261117T042641.857336Z/playwright.json",
+      "sha256": "76328df816e1d80b39da7736c8255bcadafa980eb4f261fab2054078137a3419"
+    },
+    {
+      "path": "evidence/integration/java-identity/browser/20261117T042726.385350Z/playwright.json",
+      "sha256": "6f72f16515257390871d6c6ec2b78ff718049f084dfef0672a2b0b94b0312fc7"
+    }
+  ],
+  "stack_reports": [
+    {
+      "path": "evidence/reviews/20261117T042436.447232Z-p05complete-live/images.json",
+      "sha256": "d61e415b69afa77ca2ebfcd7bf087147c3d5ab82a01db21f7f0f3f5165c5ccba"
+    },
+    {
+      "path": "evidence/reviews/20261117T042436.447232Z-p05complete-live/result.json",
+      "sha256": "d96d5d5c7126d34871509581e9e015b9302b235a3f23647c0543fc801ca0be0d"
+    }
+  ],
+  "actor_matrix": {
+    "composition": "java_go_review",
+    "actors": [
+      "anonymous",
+      "viewer",
+      "editor-a",
+      "editor-b",
+      "publisher",
+      "revoked",
+      "machine"
+    ],
+    "subjects_distinct": 5,
+    "resources": {
+      "a_private": "4dc30c64-2466-8d88-be06-e081f4351888",
+      "granted": "9bd16718-e28b-8d9c-8a9a-4b15ae169a08",
+      "granted_to": [
+        "viewer",
+        "revoked"
+      ],
+      "public": "owned synthetic public snapshot and PIN 123456"
+    },
+    "read_matrix": {
+      "editor-a": {
+        "a_private": 200,
+        "granted": 200
+      },
+      "editor-b": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "viewer": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "publisher": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "revoked": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "anonymous": {
+        "a_private": 401,
+        "granted": 401
+      }
+    },
+    "revoked_session_replay": 401,
+    "publisher": {
+      "otp_only": 404,
+      "otp_and_password": 200,
+      "publication": "published",
+      "request_ids": [
+        "294b3e72b4749ac73e234c136a9a49a7",
+        "0221f2a73efe5f37a322514f770e89a8"
+      ]
+    },
+    "machine": {
+      "scope": "jobs:execute",
+      "executed": 200,
+      "request_id": "3d4d45c429677ca4d0cda2318dc01295",
+      "result_visible_to_initiator": 200,
+      "expected_document": true,
+      "mixed_credentials": 400,
+      "wrong_credential": 401,
+      "person_read": 400,
+      "person_read_code": "MIXED_CREDENTIAL_REFUSED",
+      "grant_revoked": 404,
+      "java_session_revoked": 404,
+      "denied_results": 0,
+      "successful_completion_audits": 1
+    }
+  },
+  "fixture_cleanup": {
+    "volume": 0,
+    "network": 0,
+    "containers": 0
+  },
+  "gateway_checks": {
+    "tests": 138,
+    "failures": 0
+  },
+  "retained_failures": [
+    {
+      "path": "execution/maps-priority/p05-completion/first-failure.json",
+      "sha256": "78f2dd9fb9675fb5f96ff20b4cad98a2c0888edf938d8beebbd3684435c1fbfd"
+    },
+    {
+      "path": "execution/maps-priority/p05-completion/export-oracle-retry.json",
+      "sha256": "24573902dbbf3099246ed7cab3559371b29056db4c84d107c242f154b0c5c018"
+    },
+    {
+      "path": "execution/maps-priority/p05-completion/p10-shared-fixture-retry.json",
+      "sha256": "7bf05f1a164a82b6d8261b68a97de000054df782c0a6f5f526248fdb305eddf0"
+    }
+  ],
+  "production_ready": false
+}

@@ -1,0 +1,139 @@
+{
+  "status": "passed",
+  "scope": "Both original P10-T025 variants repeated on the P05 Java/Go review builds with a fresh owned publisher fixture.",
+  "runtime_source": "380cc2bf35cd30703fca749f3b299b61ee7bad5e",
+  "java": {
+    "identity": {
+      "repository": "IdentityService-p10-t025",
+      "head": "c649c7e2a2c9e8eda3ee6af1b9d5b08212259239",
+      "jar_sha256": "b34cd030baa4553d6757047401b9d5ab0dafe63391991ae34879e84d84a9e65d",
+      "image": "maps-p05complete-identity:review",
+      "image_id": "sha256:478ca323a04d5ad0099b5741316476730d7edd9908cd85df4826f926a8129939",
+      "entrypoint": [
+        "sh",
+        "-c",
+        "java $JAVA_OPTS org.springframework.boot.loader.launch.JarLauncher"
+      ]
+    },
+    "gateway": {
+      "repository": "ApiGateway-p10-t025",
+      "head": "a0078c5637969dceb4e6fdc84b01a210ba285e13",
+      "jar_sha256": "b93905d3eb58ee36b52a8d43ec75ed617b85c4a4221281d6f2582abfa871c60c",
+      "image": "maps-p05complete-gateway:review",
+      "image_id": "sha256:9475ea9b6da3d819ec0fa0bbbecc860e4d9a497a2365722fd55cce69a0c627ab",
+      "entrypoint": [
+        "sh",
+        "-c",
+        "java $JAVA_OPTS org.springframework.boot.loader.launch.JarLauncher"
+      ]
+    }
+  },
+  "go": {
+    "edge": {
+      "binary_sha256": "826b7e380d238d16dbbbf0e9c7dd1e0b113441635ce32b4777391a30bed921bc",
+      "base": "maps-seven-edge:review",
+      "base_id": "sha256:35d8d1d5bff516a34a88585b18f40b3f7a81a0c48a71f70532e35042e1addfb9",
+      "image": "maps-p05complete-edge:review",
+      "image_id": "sha256:cf9ae1881b9fa5ae7899432b78976da8407062c7dad4c658c9425b70f883d126"
+    },
+    "public": {
+      "binary_sha256": "cf98539ecc05c51868d10bbe87039d400ccb3f929a60a620c51e0fb18507cf7d",
+      "base": "maps-pr17-public:review",
+      "base_id": "sha256:fd94233ef277d28b6a1214d65187e688f776dd2fa3d224716949b2d3afe8b410",
+      "image": "maps-p05complete-public:review",
+      "image_id": "sha256:d58471901034ba9855ce2c19f93f54429c91d972086f3426802bca1c73527343"
+    },
+    "routing": {
+      "binary_sha256": "188857167ee2629773c047562232919de233d01315648044fffee7c46e5c65e8",
+      "base": "maps-pr17-routing:review",
+      "base_id": "sha256:8642fc129845ce0864d12a5e84bb386a353c6ccdd300abb2159b74c168389ee6",
+      "image": "maps-p05complete-routing:review",
+      "image_id": "sha256:13a2126c4f3cb3702154346a9b1a368a31819d8087a1947706b0d7a11fe9cd53"
+    },
+    "spatial": {
+      "binary_sha256": "afce205527f3b7712f150333af08abd7c961a979f517011510cd34fbd90fc400",
+      "base": "maps-pr17-spatial:review",
+      "base_id": "sha256:f5d27d43a20928bd695b67251d8e1a34fd918972bef348106c4330e7c4b0b135",
+      "image": "maps-p05complete-spatial:review",
+      "image_id": "sha256:090636dca9b0b4f61f30dbcb3b2256af9059b14cb8cd499895c3019fab9aa85d"
+    }
+  },
+  "registrations": {
+    "requests": 101,
+    "recipient_after_revoke": {
+      "area_document": 404,
+      "area_history": 404,
+      "area_export": 404,
+      "area_tile": 404,
+      "area_overlay": 200,
+      "route_document": 404,
+      "route_revision": 404,
+      "route_inspection": 404,
+      "route_roads": 404,
+      "staged_route": 200,
+      "note_record": 404,
+      "note_revision": 404,
+      "note_history": 404,
+      "section_records": 200,
+      "section_inspection": 200,
+      "job_status": 404,
+      "job_download": 404,
+      "route_inspection_cursor": 404
+    },
+    "denied_representations": 13
+  },
+  "publication_withdrawal": {
+    "wrong_password": 401,
+    "otp_only_publish": 404,
+    "otp_only_withdraw": 404,
+    "publish_epoch": 2,
+    "withdraw_epoch": 3,
+    "public_warm": {
+      "request_id": "04c266a2eaacbf766fd1e7d23815f90c",
+      "status": 200,
+      "cache_control": "private, no-store"
+    },
+    "recipient_warm": {
+      "request_id": "b84f950d4821270a24acce484d4b6a33",
+      "status": 200,
+      "cache_control": "private, no-store"
+    },
+    "public_replay": {
+      "request_id": "43958a6b228b4306e9f23d20d7345c91",
+      "status": 200,
+      "cache_control": "private, no-store"
+    },
+    "recipient_replay": {
+      "request_id": "a228b99a21f3ba23623f2c337f1935f8",
+      "status": 200,
+      "cache_control": "private, no-store"
+    },
+    "owner_history": 200,
+    "public_content_removed": true
+  },
+  "runtime_reports": [
+    {
+      "path": "evidence/integration/java-identity/browser/20261117T043011.784706Z/report.json",
+      "sha256": "40655ab80e1d6c660b82026c0b15679ecc2e6d1043297291df8181e122daf01c"
+    },
+    {
+      "path": "evidence/integration/java-identity/browser/20261117T043011.784706Z/playwright.json",
+      "sha256": "155522807a1d3d42d0197ec72e9232a5af3d49225f7824b64e53dd7649d34180"
+    },
+    {
+      "path": "evidence/reviews/20261117T042843.478227Z-p05complete-live/result.json",
+      "sha256": "5cba3374e79d7caf6913cb3634f7c507bd29fdc5764d200f8801cf13c8e32655"
+    }
+  ],
+  "cleanup": {
+    "volume": 0,
+    "network": 0,
+    "containers": 0
+  },
+  "credential_budget_rehearsal": {
+    "path": "execution/maps-priority/p05-completion/p10-shared-fixture-retry.json",
+    "sha256": "7bf05f1a164a82b6d8261b68a97de000054df782c0a6f5f526248fdb305eddf0"
+  },
+  "additional_acceptance_passes": 0,
+  "production_ready": false
+}

@@ -1,0 +1,17 @@
+{
+  "status": "failed",
+  "phase": "optional P10-T025 shared-stack regression",
+  "observed": "Private grant replay checks ran. Publisher OTP issuance returned 429 during the repeated same-subject challenge sequence.",
+  "cause": "The attempted P05 setup and P10 each consumed challenges against the same synthetic publisher account. Their combined sequence exhausted per-subject admission.",
+  "correction": "Run P10 separately on the same reviewed images with an isolated publisher fixture. Retain the real rate limit.",
+  "artifacts": [
+    {
+      "path": "evidence/integration/java-identity/browser/20261117T042322.377915Z/report.json",
+      "sha256": "eeeedbea9b7b599ecf1ed335f786f5cddc6cb7cb18347825597218583d263464"
+    },
+    {
+      "path": "evidence/integration/java-identity/browser/20261117T042322.377915Z/playwright.json",
+      "sha256": "997c0ecbde6a965d459d97340e5b4e528fa5f280b661f33dd1519da89882c4a0"
+    }
+  ]
+}

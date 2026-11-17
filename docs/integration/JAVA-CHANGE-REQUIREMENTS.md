@@ -10,6 +10,20 @@ owning procedure checkpoint. Work on branch implementations and tests can
 proceed while the Java agent reviews earlier changes. Default-branch merge
 and production activation remain separate decisions.
 
+## P05 scoped worker verified on review branches — 17 November 2026
+
+[ApiGateway PR #3](https://github.com/parthu-reddy/ApiGateway/pull/3) at
+`a0078c5637969dceb4e6fdc84b01a210ba285e13` admits the scoped export worker
+on one exact execution operation. The review edge revalidates the initiating
+Java session and Maps export permission. The same owned synthetic composition
+used the approved publisher from [IdentityService PR #4](https://github.com/parthu-reddy/IdentityService/pull/4)
+at `c649c7e2a2c9e8eda3ee6af1b9d5b08212259239`.
+
+The shared actor matrix and all nine original P05 procedures passed.
+Production activation and the distinct queued-job lifecycle procedures
+P05-T018/T019/T020 and XC-T021 retain their own acceptance requirements.
+[Combined verification](../../execution/maps-priority/p05-completion/VERIFICATION.json)
+
 ## P10-T025 publication withdrawal implemented on review branches — 17 November 2026
 
 [IdentityService PR #4](https://github.com/parthu-reddy/IdentityService/pull/4)

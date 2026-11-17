@@ -14,7 +14,7 @@
     "G-DATA-RIGHTS"
   ],
   "active_release": null,
-  "next_safe_action": "Preflight P13-T025 release switch and rollback. Keep the shared P05 machine and other distinct acceptance requirements in their batch.",
+  "next_safe_action": "Preflight P13-T025 release switch and rollback. Verify the separate queued-job lifecycle procedures on the integrated scope in their own batch.",
   "active_resources": [
     {
       "kind": "local_engineering_preview",
@@ -2958,7 +2958,7 @@
   "current_P09_T030_acceptance": "evidence/P09/P09-T030/manifest.json",
   "current_P09_T030_final_checks": "evidence/P09/routing-acceptance/20261103T111836.249238Z/final-checks.json",
   "current_maps_preintegration": "evidence/acceptance/maps-preintegration/20261103T120349.931197Z/CURRENT-RUN.json",
-  "current_maps_remaining_projection": "execution/maps-priority/batch-seven/REMAINING.json",
+  "current_maps_remaining_projection": "execution/maps-priority/p05-completion/REMAINING.json",
   "current_boundary_real_map_work": "evidence/acceptance/boundary-map-workflows/20261103T123840.865864Z/CURRENT-RUN.json",
   "current_maps_save_admission": "evidence/acceptance/save-admission/20261103T135708.239102Z/CURRENT-RUN.json",
   "current_maps_procedure_delivery": {
@@ -3010,5 +3010,14 @@
     "production_ready": false
   },
   "maps_pr12_review": "execution/maps-priority/pr-12-review/CHECKPOINT.json",
-  "current_maps_acceptance_review": "execution/maps-priority/batch-seven/CHECKPOINT.json"
+  "current_maps_acceptance_review": "execution/maps-priority/batch-seven/CHECKPOINT.json",
+  "current_maps_p05_nine": {
+    "status": "complete",
+    "checkpoint": "execution/maps-priority/p05-completion/CHECKPOINT.json",
+    "counts": {
+      "current_passed": 436,
+      "new_passed": 97,
+      "remaining": 71
+    }
+  }
 }

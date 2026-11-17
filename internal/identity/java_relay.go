@@ -27,15 +27,16 @@ import (
 )
 
 type JavaAdapterConfig struct {
-	Identity         JavaClientConfig   `json:"identity"`
-	PublicOrigin     string             `json:"public_origin"`
-	BasePath         string             `json:"base_path"`
-	GatewayPeerURI   string             `json:"gateway_peer_uri"`
-	RelayDSNFile     string             `json:"relay_dsn_file"`
-	RelayKeyringFile string             `json:"relay_keyring_file,omitempty"`
-	RelayKeyFile     string             `json:"relay_key_file,omitempty"`
-	Capacity         int                `json:"capacity"`
-	Listener         JavaListenerConfig `json:"listener"`
+	Identity               JavaClientConfig   `json:"identity"`
+	PublicOrigin           string             `json:"public_origin"`
+	BasePath               string             `json:"base_path"`
+	GatewayPeerURI         string             `json:"gateway_peer_uri"`
+	RelayDSNFile           string             `json:"relay_dsn_file"`
+	RelayKeyringFile       string             `json:"relay_keyring_file,omitempty"`
+	RelayKeyFile           string             `json:"relay_key_file,omitempty"`
+	Capacity               int                `json:"capacity"`
+	ReviewedMachineExports bool               `json:"reviewed_machine_exports,omitempty"`
+	Listener               JavaListenerConfig `json:"listener"`
 }
 
 type JavaListenerConfig struct {
@@ -220,6 +221,10 @@ func (a *JavaAdapter) Close() {
 }
 
 func (a *JavaAdapter) peer(r *http.Request) bool {
+	return a.trustedPeer(r, false)
+}
+
+func (a *JavaAdapter) trustedPeer(r *http.Request, machine bool) bool {
 	if r.TLS == nil || len(r.TLS.VerifiedChains) == 0 || len(r.TLS.PeerCertificates) == 0 {
 		return false
 	}
@@ -228,7 +233,10 @@ func (a *JavaAdapter) peer(r *http.Request) bool {
 	if now.Before(leaf.NotBefore) || !now.Before(leaf.NotAfter) {
 		return false
 	}
-	for _, h := range []string{"Authorization", "X-User-Id", "X-User-Roles", "X-User-Phone", "X-Session-Id", "X-Identity-Signature", "X-Issued-At", "X-Forwarded-Client-Cert"} {
+	if !machine && len(r.Header.Values("Authorization")) != 0 {
+		return false
+	}
+	for _, h := range []string{"X-User-Id", "X-User-Roles", "X-User-Phone", "X-Session-Id", "X-Identity-Signature", "X-Issued-At", "X-Forwarded-Client-Cert"} {
 		if len(r.Header.Values(h)) != 0 {
 			return false
 		}
@@ -263,6 +271,19 @@ type javaRequestState struct {
 // Wrap creates a fresh unexported context for every request. The same once-bound
 // decision is reused by Resolve/CSRF; another request or retry gets its own check.
 func (a *JavaAdapter) Wrap(next http.Handler) http.Handler {
+	return a.wrap(next, false)
+}
+
+// WrapMachineExports keeps the same authenticated Gateway and request budget.
+// Only the mounted machine operation may pass an Authorization header.
+func (a *JavaAdapter) WrapMachineExports(next http.Handler) http.Handler {
+	if !a.MachineExportsEnabled() {
+		return http.NotFoundHandler()
+	}
+	return a.wrap(next, true)
+}
+
+func (a *JavaAdapter) wrap(next http.Handler, machine bool) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		started := time.Now()
 		parent := r.Context()
@@ -307,7 +328,7 @@ func (a *JavaAdapter) Wrap(next http.Handler) http.Handler {
 			javaDiagnostic(r.Context(), operation, "request", cause, started)
 		}()
 
-		if !a.peer(r) {
+		if !a.trustedPeer(r, machine) {
 			deny(w, 403)
 			return
 		}
@@ -422,62 +443,14 @@ func (a *JavaAdapter) Resolve(r *http.Request) (Principal, error) {
 		ctx, cancel := context.WithTimeout(r.Context(), javaCallLimit)
 		defer cancel()
 		state.id = digest(cookie)
-		stage = "relay_load"
-		relay, ok, err := a.store.Load(ctx, state.id)
-		if err != nil {
-			state.err = access.ErrUnavailable
-			return
-		}
-		if !ok || relay.PendingLogout || !a.now().Before(relay.Expires) || !a.now().Before(relay.LastActivity.Add(5*time.Minute)) {
-			state.err = access.ErrUnauthenticated
-			return
-		}
-		stage = "current_authority"
-		decision, err := a.client.validate(ctx, relay.Credential)
+		current, principal, err := a.currentRelay(ctx, state.id, &stage)
 		if err != nil {
 			state.err = err
 			return
 		}
-		// No relay lock or DB checkout was held while Java performed its checks.
-		stage = "relay_recheck"
-		current, exists, err := a.store.Load(ctx, state.id)
-		if err != nil {
-			state.err = access.ErrUnavailable
-			return
-		}
-		if !exists || current.PendingLogout || current.Subject != relay.Subject || current.SessionID != relay.SessionID ||
-			decision.subject != relay.Subject || decision.sessionID != relay.SessionID || !a.now().Before(current.Expires) || !a.now().Before(current.LastActivity.Add(5*time.Minute)) {
-			state.err = access.ErrUnauthenticated
-			return
-		}
-		// Activity moves only the idle clock and generation, so this decision still
-		// covers the current credential. A concurrent credential refresh invalidates
-		// this snapshot, not the browser session: fail closed here and let a fresh
-		// check recover.
-		if current.Credential != relay.Credential {
-			state.err = access.ErrUnavailable
-			return
-		}
-		if !decision.credentialExpiry.Equal(current.CredentialExpires) {
-			state.err = access.ErrUnauthenticated
-			return
-		}
-		expires := decision.expires
-		for _, limit := range []time.Time{current.Expires, current.LastActivity.Add(5 * time.Minute)} {
-			if limit.Before(expires) {
-				expires = limit
-			}
-		}
-		if deadline, ok := r.Context().Deadline(); ok && deadline.Before(expires) {
-			expires = deadline
-		}
-		if !a.now().Before(expires) {
-			state.err = access.ErrUnavailable
-			return
-		}
 		stage = "actor_admission"
 		operation, limit := identityQuota(r)
-		actorHash := sha256.Sum256([]byte(a.config.Identity.Authority + "\x00" + relay.Subject))
+		actorHash := sha256.Sum256([]byte(a.config.Identity.Authority + "\x00" + principal.subject))
 		admitted, err := a.store.AdmitActor(ctx, hex.EncodeToString(actorHash[:]), operation, limit)
 		if err != nil {
 			state.err = access.ErrUnavailable
@@ -487,14 +460,88 @@ func (a *JavaAdapter) Resolve(r *http.Request) (Principal, error) {
 			state.err = ErrIdentityOverload
 			return
 		}
-		if !a.now().Before(expires) {
+		if !a.now().Before(principal.expires) {
 			state.err = access.ErrUnavailable
 			return
 		}
 		state.relay = current
-		state.principal = Principal{a.config.Identity.Authority, relay.Subject, decision.mfa, expires}
+		state.principal = principal
 	})
 	return state.principal, state.err
+}
+
+// MachineExportsEnabled is consumed only by the explicitly synthetic area composition.
+func (a *JavaAdapter) MachineExportsEnabled() bool { return a.config.ReviewedMachineExports }
+
+// InitiatingRelay returns a server-held locator for an already resolved request.
+func (a *JavaAdapter) InitiatingRelay(r *http.Request) string {
+	if state := a.requestState(r); state != nil && state.principal.subject != "" {
+		return state.id
+	}
+	return ""
+}
+
+// ResolveJobInitiator obtains a fresh decision for the stored browser session.
+// The caller must independently admit the worker and bind this decision to the job.
+func (a *JavaAdapter) ResolveJobInitiator(ctx context.Context, id string) (_ Principal, err error) {
+	started, stage := time.Now(), "admission"
+	defer func() { javaDiagnostic(ctx, "delegate", stage, javaCause(err), started) }()
+	if !a.MachineExportsEnabled() {
+		return Principal{}, access.ErrNotFound
+	}
+	ctx, cancel := context.WithTimeout(ctx, javaCallLimit)
+	defer cancel()
+	_, principal, err := a.currentRelay(ctx, id, &stage)
+	return principal, err
+}
+
+func (a *JavaAdapter) currentRelay(ctx context.Context, id string, stage *string) (RelayState, Principal, error) {
+	*stage = "relay_load"
+	relay, ok, err := a.store.Load(ctx, id)
+	if err != nil {
+		return RelayState{}, Principal{}, access.ErrUnavailable
+	}
+	if !ok || relay.PendingLogout || !a.now().Before(relay.Expires) || !a.now().Before(relay.LastActivity.Add(5*time.Minute)) {
+		return RelayState{}, Principal{}, access.ErrUnauthenticated
+	}
+	*stage = "current_authority"
+	decision, err := a.client.validate(ctx, relay.Credential)
+	if err != nil {
+		return RelayState{}, Principal{}, err
+	}
+	// No relay lock or DB checkout was held while Java performed its checks.
+	*stage = "relay_recheck"
+	current, exists, err := a.store.Load(ctx, id)
+	if err != nil {
+		return RelayState{}, Principal{}, access.ErrUnavailable
+	}
+	if !exists || current.PendingLogout || current.Subject != relay.Subject || current.SessionID != relay.SessionID ||
+		decision.subject != relay.Subject || decision.sessionID != relay.SessionID || !a.now().Before(current.Expires) || !a.now().Before(current.LastActivity.Add(5*time.Minute)) {
+		return RelayState{}, Principal{}, access.ErrUnauthenticated
+	}
+	// Activity moves only the idle clock and generation, so this decision still
+	// covers the current credential. A concurrent credential refresh invalidates
+	// this snapshot, not the browser session: fail closed here and let a fresh
+	// check recover.
+	if current.Credential != relay.Credential {
+		return RelayState{}, Principal{}, access.ErrUnavailable
+	}
+	if !decision.credentialExpiry.Equal(current.CredentialExpires) {
+		return RelayState{}, Principal{}, access.ErrUnauthenticated
+	}
+	expires := decision.expires
+	for _, limit := range []time.Time{current.Expires, current.LastActivity.Add(5 * time.Minute)} {
+		if limit.Before(expires) {
+			expires = limit
+		}
+	}
+	if deadline, ok := ctx.Deadline(); ok && deadline.Before(expires) {
+		expires = deadline
+	}
+	if !a.now().Before(expires) {
+		return RelayState{}, Principal{}, access.ErrUnavailable
+	}
+	return current, Principal{a.config.Identity.Authority, current.Subject, decision.mfa, expires}, nil
 }
 
 func (a *JavaAdapter) localMutation(r *http.Request, csrf string) bool {

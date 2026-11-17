@@ -1,0 +1,154 @@
+{
+  "composition": "java_go_review",
+  "cache_policy": {
+    "source": "internal/identity/java_client.go",
+    "statement": "JavaClient has no positive session cache and no retry layer; each protected request validates the current Java authority."
+  },
+  "during": {
+    "/api/v1/areas/<id>": {
+      "status": 503,
+      "elapsed_ms": 2033,
+      "code": "AUTHORITY_UNAVAILABLE",
+      "cache_control": "private, no-store",
+      "bytes": 33,
+      "request_id": "16f6dde1a0ea4cc0a218bc74dde72507"
+    },
+    "/api/v1/resources/<id>": {
+      "status": 503,
+      "elapsed_ms": 2037,
+      "code": "AUTHORITY_UNAVAILABLE",
+      "cache_control": "private, no-store",
+      "bytes": 33,
+      "request_id": "2999324335e65c6a6e36ffa589b81b6c"
+    },
+    "/api/v1/resources/<id>/tiles/14/11723/7596.mvt": {
+      "status": 503,
+      "elapsed_ms": 2062,
+      "code": "AUTHORITY_UNAVAILABLE",
+      "cache_control": "private, no-store",
+      "bytes": 33,
+      "request_id": "030d7acc1f01f5a25d079c35f584efbe"
+    }
+  },
+  "healthy": {
+    "/api/v1/areas/<id>": 200,
+    "/api/v1/resources/<id>": 200,
+    "/api/v1/resources/<id>/tiles/14/11723/7596.mvt": 200
+  },
+  "public_features_before": {
+    "pois": [
+      "osm:node:2",
+      "osm:node:4",
+      "osm:way:401"
+    ],
+    "labels": [
+      "osm:node:1",
+      "osm:node:3",
+      "osm:node:5"
+    ],
+    "roads": [
+      "osm:way:1",
+      "osm:way:2",
+      "osm:way:9007199254740993"
+    ],
+    "boundaries": [
+      "osm:way:501"
+    ],
+    "buildings": [
+      "osm:way:401"
+    ],
+    "water": [
+      "osm:relation:1"
+    ],
+    "land": [
+      "osm:way:301"
+    ]
+  },
+  "paused_at": "2026-11-17T04:27:59.198Z",
+  "protected_during": {
+    "/api/v1/areas/<id>": {
+      "status": 503,
+      "elapsed_ms": 2033,
+      "code": "AUTHORITY_UNAVAILABLE",
+      "cache_control": "private, no-store",
+      "bytes": 33,
+      "request_id": "16f6dde1a0ea4cc0a218bc74dde72507"
+    },
+    "/api/v1/resources/<id>": {
+      "status": 503,
+      "elapsed_ms": 2037,
+      "code": "AUTHORITY_UNAVAILABLE",
+      "cache_control": "private, no-store",
+      "bytes": 33,
+      "request_id": "2999324335e65c6a6e36ffa589b81b6c"
+    },
+    "/api/v1/resources/<id>/tiles/14/11723/7596.mvt": {
+      "status": 503,
+      "elapsed_ms": 2062,
+      "code": "AUTHORITY_UNAVAILABLE",
+      "cache_control": "private, no-store",
+      "bytes": 33,
+      "request_id": "030d7acc1f01f5a25d079c35f584efbe"
+    }
+  },
+  "anonymous_protected_during": {
+    "status": 401,
+    "bytes": 28
+  },
+  "public_during": {
+    "/public/<release>/basemap.json": 200,
+    "/public/<release>/tiles/14/11723/7596.mvt": 200,
+    "/assets/<release>/styles/streets.json": 200,
+    "/api/v1/countries/IN/postal-codes/123456": 200
+  },
+  "public_features_during": {
+    "pois": [
+      "osm:node:2",
+      "osm:node:4",
+      "osm:way:401"
+    ],
+    "labels": [
+      "osm:node:1",
+      "osm:node:3",
+      "osm:node:5"
+    ],
+    "roads": [
+      "osm:way:1",
+      "osm:way:2",
+      "osm:way:9007199254740993"
+    ],
+    "boundaries": [
+      "osm:way:501"
+    ],
+    "buildings": [
+      "osm:way:401"
+    ],
+    "water": [
+      "osm:relation:1"
+    ],
+    "land": [
+      "osm:way:301"
+    ]
+  },
+  "recovery": {
+    "attempts": [
+      {
+        "status": 200,
+        "elapsed_ms": 485
+      },
+      {
+        "status": 200,
+        "elapsed_ms": 1082
+      },
+      {
+        "status": 200,
+        "elapsed_ms": 2139
+      }
+    ],
+    "consecutive_success": 3
+  },
+  "session_cleanup": {
+    "logout": 200
+  },
+  "identity_paused_after": false
+}

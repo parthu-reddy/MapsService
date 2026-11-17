@@ -4213,7 +4213,20 @@ amendment requires.
   precondition. Do not credit it by arguing that the journey doesn't use that
   actor.
 
-**Automated coverage.** None. `acceptance_batch.py --finish` audits receipt
-structure and hashes but not which composition met each criterion. Prevention
+**Observed, 17 November 2026.** The first composed P05 run reached the new
+Gateway worker route and got 403. The Go edge's browser peer guard refused
+Authorization before the worker could check it. The fixed edge applies the
+trusted Gateway certificate and request bounds independently of the credential
+shape on the exact worker route. The next run produced the expected export
+document but failed an incorrect UUID assertion. Compare the complete published
+export format and check the persisted job audit separately. The batch's
+[trial evidence](../../execution/maps-priority/p05-completion/first-failure.json)
+records the observed refusals and corrections.
+
+**Automated coverage.** The P05 shared actor suite now requires successful
+publisher and machine requests on the exact composition. The completion
+receipt tool verifies that both successful actor observations belong to the
+six-test group and that the other three tests used the same image set.
+`acceptance_batch.py --finish` audits receipt structure and hashes. Prevention
 depends on following this rule. The [CP-006 P05 fixture note](#cp-006-separate-current-inputs-from-historical-artifacts)
 records the same review observation.

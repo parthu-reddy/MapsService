@@ -1,0 +1,153 @@
+{
+ "schema_version": 1,
+ "batch_id": "maps-p10-t025-after-pr19",
+ "status": "complete",
+ "ledger_path": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
+ "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
+ "baseline_ledger": {
+  "path": "execution/maps-priority/baseline-2bef195e/CURRENT-LEDGER.json",
+  "sha256": "8c8112840d035787f7a2068e3aef5a0c81b062ef79a3e88388f3b0b9d0aa6ecc"
+ },
+ "baseline_counts": {
+  "current_passed": 426,
+  "new_passed": 87,
+  "remaining": 81
+ },
+ "baseline_main": "b195ce6e227419c2c0015215400973b7bc5a9be4",
+ "previous_batch": {
+  "plan": "execution/maps-priority/batch-p05-nine/CURRENT-BATCH.json",
+  "checkpoint": "execution/maps-priority/batch-p05-nine/CHECKPOINT.json",
+  "open_targets": [
+   "P05-T001",
+   "P05-T003",
+   "P05-T010",
+   "P05-T012",
+   "P05-T014",
+   "P05-T015",
+   "P05-T017",
+   "P05-T021",
+   "P05-T025"
+  ],
+  "note": "The nine P05 targets stay open on the shared actor precondition (PR #19 review, CP-046)."
+ },
+ "verification": {
+  "heavy_concurrency": 1,
+  "shared_gates": "once_after_related_changes"
+ },
+ "review": "execution/maps-priority/p10-t025/PREFLIGHT.md",
+ "targets": [
+  {
+   "scenario_id": "P10-T025",
+   "owner": "OG22",
+   "original_procedure": {
+    "id": "P10-T025",
+    "phase_id": "P10",
+    "title": "Revocation invalidates new route and map responses",
+    "category": "security",
+    "requirement_ids": [
+     "R14",
+     "R19",
+     "R20"
+    ],
+    "requested_feature_ids": [
+     "U30",
+     "U38",
+     "U50"
+    ],
+    "work_package_ids": [
+     "P10-W05",
+     "P10-W06"
+    ],
+    "preconditions": [
+     "Private shared record has warmed map/route/export caches."
+    ],
+    "steps": [
+     "Revoke grant or withdraw publication; issue new requests as prior recipient/public."
+    ],
+    "expected": [
+     "New responses no longer include revoked/withdrawn values within the frozen invalidation contract.",
+     "Cache keys/authorisation epochs prevent cross-user reuse; history access also rechecks permission.",
+     "Current resource authorisation epoch must pass before response projection; graph/control pinning does not grandfather private metadata access."
+    ],
+    "evidence": [
+     "Planned: evidence/P10/P10-T025/manifest.json",
+     "Planned: evidence/P10/P10-T025/revocation-cache-timeline.json"
+    ],
+    "status": "planned",
+    "applicability": "core"
+   },
+   "original_procedure_sha256": "0e9957bc4acf54f9508ba42b74e08732ba0b544fccee213e446ca4cdfffae640",
+   "dependencies": {
+    "P10-W05": [
+     "P10-W02",
+     "P10-W03",
+     "P10-W04"
+    ],
+    "P10-W06": [
+     "P10-W05"
+    ]
+   },
+   "implementation_scope": [
+    "Add tests/e2e/maps-live/metadata-revocation.spec.ts against actual ingress; reuse fixtures.ts and the P11-T011/XC-T001 patterns.",
+    "Trace and fix any Maps-owned Go/TypeScript defect it exposes, extending the existing Go regression suites; record Java-only gaps in docs/integration/JAVA-CHANGE-REQUIREMENTS.md."
+   ],
+   "acceptance_mapping": {
+    "preconditions:0": {
+     "existing_coverage": [
+      "Warm recipient reads across the 17 original private representations; anonymous and recipient warm the published native route on the same fixture."
+     ]
+    },
+    "steps:0": {
+     "existing_coverage": [
+      "Owner revokes the area, route and note grants via the product routes. An approved Java OTP+password publisher publishes and withdraws its synthetic road note through the Gateway."
+     ]
+    },
+    "expected:0": {
+     "existing_coverage": [
+      "The immediate identical private replays deny or omit the records. The first post-withdrawal public replays omit the previously visible canary and ID and carry no-store."
+     ]
+    },
+    "expected:1": {
+     "existing_coverage": [
+      "Existing cross-user controls, history checks and old validators/cursor replays pass. OTP-only publisher, wrong password, and ungranted history requests refuse."
+     ]
+    },
+    "expected:2": {
+     "existing_coverage": [
+      "The epoch advances before the first replay. The same sealed cursor, graph/path versions and staged native route do not restore revoked or withdrawn values."
+     ]
+    }
+   },
+   "remaining_work": [
+    "Both original variants verified."
+   ],
+   "existing_evidence": {
+    "existing_test_keys": [
+     "internal/metadata/native_integration_test.go::TestNativeMetadata",
+     "internal/metadata/native_integration_test.go::TestNativeMetadataRecovery",
+     "internal/roads/corrections_test.go::TestReviewReasonsAndTraceCompatibility",
+     "internal/roads/corrections_test.go::TestReviewedCurvedTraceInterior",
+     "internal/metadata/transfer_test.go::TestTransferExactValuesAndSubjects",
+     "internal/metadata/transfer_test.go::TestTransferRefusesForgedOrMalformedAuthorityAndBounds",
+     "internal/metadata/enrichment_test.go::TestEnrichmentIndependentBudgets"
+    ],
+    "inherited_gap": "Bounded enrichment/transfer/review exists; complete current Java authority on actual route/map/source contexts, multi-catalogue deployment and full original variants.",
+    "reused_patterns": [
+     "evidence/P11/P11-T011/manifest.json",
+     "evidence/P15/scenarios/XC-T001/manifest.json"
+    ]
+   },
+   "supporting_reports": [
+    {
+     "path": "execution/maps-priority/p10-t025/revocation-variant-report.json",
+     "sha256": "bfd098439f342844562850552679d808c0fd7b0bfb81eeb89174b34a69d74973"
+    },
+    {
+     "path": "execution/maps-priority/p10-t025/withdrawal-verification.json",
+     "sha256": "defcaed1897bb38a42fd08bac278706899a0e32c4983b60f5f0e557713571bfe"
+    }
+   ]
+  }
+ ],
+ "decision": "execution/maps-priority/p10-t025/DECISIONS.md"
+}

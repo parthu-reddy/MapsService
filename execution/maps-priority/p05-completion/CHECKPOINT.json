@@ -1,0 +1,26 @@
+{
+  "status": "complete",
+  "batch_id": "maps-p05-java-authorization",
+  "counts": {
+    "current_passed": 436,
+    "new_passed": 97,
+    "remaining": 71
+  },
+  "original_passes_added": 9,
+  "closed_targets": [
+    "P05-T001",
+    "P05-T003",
+    "P05-T010",
+    "P05-T012",
+    "P05-T014",
+    "P05-T015",
+    "P05-T017",
+    "P05-T021",
+    "P05-T025"
+  ],
+  "remaining_targets": [],
+  "verification": "execution/maps-priority/p05-completion/VERIFICATION.json",
+  "finish": "execution/maps-priority/p05-completion/finish.json",
+  "production_ready": false,
+  "regression_checks": "execution/maps-priority/p05-completion/CHECKS.json"
+}

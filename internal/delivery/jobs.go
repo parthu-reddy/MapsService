@@ -29,6 +29,7 @@ func (p jobIdentity) Authority() (string, string, bool, time.Time) {
 
 type job struct {
 	id, resource, state string
+	initiatingRelay     string
 	actor               jobIdentity
 	result              []byte
 	resultType          string
@@ -46,7 +47,7 @@ func (h *Handler) loadJob(ctx context.Context, id string) (job, error) {
 
 func readJob(ctx context.Context, tx pgx.Tx, id string) (job, error) {
 	j := job{id: id}
-	err := tx.QueryRow(ctx, `SELECT resource_id::text,issuer,subject,mfa,expires_at FROM spatial.delivery_jobs WHERE id=$1`, id).Scan(&j.resource, &j.actor.issuer, &j.actor.subject, &j.actor.mfa, &j.actor.expires)
+	err := tx.QueryRow(ctx, `SELECT resource_id::text,issuer,subject,mfa,expires_at,COALESCE(initiating_relay,'') FROM spatial.delivery_jobs WHERE id=$1`, id).Scan(&j.resource, &j.actor.issuer, &j.actor.subject, &j.actor.mfa, &j.actor.expires, &j.initiatingRelay)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return j, access.ErrNotFound
 	}
@@ -79,6 +80,15 @@ func (h *Handler) enqueue(w http.ResponseWriter, r *http.Request, p access.Ident
 	if h.CurrentPersonJobs {
 		expires = time.Now().Add(15 * time.Minute)
 	}
+	var relay *string
+	if h.InitiatingRelay != nil {
+		ref := h.InitiatingRelay(r)
+		if ref == "" {
+			fail(w, r, access.ErrUnavailable)
+			return
+		}
+		relay = &ref
+	}
 	jid, err := randomID()
 	if err != nil {
 		fail(w, r, access.ErrUnavailable)
@@ -86,7 +96,7 @@ func (h *Handler) enqueue(w http.ResponseWriter, r *http.Request, p access.Ident
 	}
 	started := time.Now()
 	err = h.inspectJobResource(r.Context(), p, id, func(ctx context.Context, tx pgx.Tx, res access.Resource) error {
-		if _, err := tx.Exec(ctx, `INSERT INTO spatial.delivery_jobs(id,resource_id,issuer,subject,mfa,expires_at) VALUES($1,$2,$3,$4,$5,$6)`, jid, id, issuer, subject, mfa, expires); err != nil {
+		if _, err := tx.Exec(ctx, `INSERT INTO spatial.delivery_jobs(id,resource_id,issuer,subject,mfa,expires_at,initiating_relay) VALUES($1,$2,$3,$4,$5,$6,$7)`, jid, id, issuer, subject, mfa, expires, relay); err != nil {
 			return err
 		}
 		return recordJobEvent(ctx, tx, jid, issuer, subject, res, "queued")
@@ -209,7 +219,8 @@ func (h *Handler) machine(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, access.ErrNotFound)
 		return
 	}
-	if r.Header.Get("Cookie") != "" || r.ContentLength != 0 {
+	if len(r.Header.Values("Cookie")) != 0 || !httpapi.EmptyBody(r) ||
+		h.CurrentPersonJobs && (len(r.Header.Values("Origin")) != 0 || len(r.Header.Values("X-CSRF-Token")) != 0) {
 		fail(w, r, access.ErrUnauthenticated)
 		return
 	}
@@ -224,9 +235,15 @@ func (h *Handler) machine(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	started := time.Now()
-	err := h.withMachine(r.Context(), auth[0][7:], func(tx pgx.Tx) error {
-		return h.execute(r.Context(), tx, parts[0])
-	})
+	var err error
+	token := auth[0][7:]
+	if h.CurrentPersonJobs {
+		err = h.executeDelegated(r.Context(), token, parts[0])
+	} else {
+		err = h.withMachine(r.Context(), token, func(tx pgx.Tx, _ string) error {
+			return h.execute(r.Context(), tx, parts[0])
+		})
+	}
 	if err != nil {
 		if !errors.Is(err, access.ErrNotFound) && !errors.Is(err, access.ErrDenied) && !errors.Is(err, access.ErrUnauthenticated) && !errors.Is(err, errRate) {
 			httpapi.DependencyFailure(r.Context(), httpapi.DeliveryJobExecute, started, err)
@@ -236,9 +253,29 @@ func (h *Handler) machine(w http.ResponseWriter, r *http.Request) {
 	}
 	httpapi.JSON(w, 200, map[string]string{"state": "complete"})
 }
-func (h *Handler) withMachine(ctx context.Context, token string, work func(pgx.Tx) error) error {
+
+// machineCredential locks the current scoped worker credential without logging
+// its value. Quota reservations and final execution both use this check.
+func machineCredential(ctx context.Context, tx pgx.Tx, token string) (string, time.Time, error) {
 	sum := sha256.Sum256([]byte(token))
 	hash := hex.EncodeToString(sum[:])
+	var client, scope string
+	var expires time.Time
+	var revoked bool
+	err := tx.QueryRow(ctx, `SELECT client_id::text,scope,expires_at,revoked FROM spatial.machine_credentials WHERE token_sha256=$1 FOR SHARE`, hash).Scan(&client, &scope, &expires, &revoked)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", time.Time{}, access.ErrUnauthenticated
+	}
+	if err != nil {
+		return "", time.Time{}, access.ErrUnavailable
+	}
+	if revoked || scope != "jobs:execute" || !time.Now().Before(expires) {
+		return "", time.Time{}, access.ErrUnauthenticated
+	}
+	return client, expires, nil
+}
+
+func (h *Handler) withMachine(ctx context.Context, token string, work func(pgx.Tx, string) error) error {
 	tx, err := h.Store.DB.Begin(ctx)
 	if err != nil {
 		return access.ErrUnavailable
@@ -247,18 +284,9 @@ func (h *Handler) withMachine(ctx context.Context, token string, work func(pgx.T
 	if _, err = tx.Exec(ctx, `SET LOCAL lock_timeout='3s'; SET LOCAL statement_timeout='5s'; SET LOCAL idle_in_transaction_session_timeout='10s'`); err != nil {
 		return access.ErrUnavailable
 	}
-	var client, scope string
-	var expires time.Time
-	var revoked bool
-	err = tx.QueryRow(ctx, `SELECT client_id::text,scope,expires_at,revoked FROM spatial.machine_credentials WHERE token_sha256=$1 FOR SHARE`, hash).Scan(&client, &scope, &expires, &revoked)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return access.ErrUnauthenticated
-	}
+	client, expires, err := machineCredential(ctx, tx, token)
 	if err != nil {
-		return access.ErrUnavailable
-	}
-	if revoked || scope != "jobs:execute" || !time.Now().Before(expires) {
-		return access.ErrUnauthenticated
+		return err
 	}
 	var active bool
 	var window time.Time
@@ -280,7 +308,7 @@ func (h *Handler) withMachine(ctx context.Context, token string, work func(pgx.T
 	if _, err = tx.Exec(ctx, `UPDATE spatial.machine_clients SET window_start=$2,used=$3 WHERE id=$1`, client, window, used+1); err != nil {
 		return access.ErrUnavailable
 	}
-	result := work(tx)
+	result := work(tx, client)
 	if !time.Now().Before(expires) {
 		return access.ErrUnauthenticated
 	}

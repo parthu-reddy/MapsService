@@ -1,0 +1,195 @@
+"""Validate the owned P05 browser runs and reconcile accepted procedure state."""
+import base64
+from datetime import datetime, timedelta
+import hashlib
+import json
+from pathlib import Path
+import re
+import sys
+import zipfile
+
+ROOT = Path.cwd()
+REVIEW = Path('execution/maps-priority/p05-completion')
+PLAN = Path('execution/CURRENT-BATCH.json')
+STATE = Path('execution/STATE.json')
+CHECKPOINT = Path('execution/CHECKPOINT.json')
+SCOPE = 'Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.'
+LIMITATIONS = ['Owned synthetic inputs and desktop Chromium. The reviewed worker and road publication are opt-in.']
+SPEC = 'tests/e2e/maps-live/p05-authorization.spec.ts'
+GROUPS = ['original P05-T0(01|03|14|15|17|21) ', 'original P05-T0(10|12|25) ']
+
+
+def load(path):
+    return json.loads(Path(path).read_text())
+
+
+def sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def ref(path):
+    return {'path': str(path), 'sha256': sha(path)}
+
+
+def dump(path, value, indent=2):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, indent=indent, ensure_ascii=False)+'\n')
+
+
+def specs(suites):
+    for suite in suites:
+        yield from suite.get('specs', [])
+        yield from specs(suite.get('suites', []))
+
+
+def package_provenance(images):
+    result = {}
+    for name, info in images['java'].items():
+        jar = ROOT.parent/info['repository']/'target'/(
+            {'identity': 'identity-service', 'gateway': 'api-gateway'}[name]+'-0.0.1-SNAPSHOT.jar'
+        )
+        assert sha(jar) == info['jar_sha256'], name
+        with zipfile.ZipFile(jar) as archive:
+            result[name] = {
+                Path(lib).name: hashlib.sha256(archive.read(lib)).hexdigest()
+                for lib in archive.namelist() if re.search(r'/((?:common-[^/]+|spring-security-crypto)[^/]*)\.jar$', lib)
+            }
+    return result
+
+
+def read_runs(stack, browsers, ids):
+    owned = load(stack/'result.json')
+    images = load(stack/'images.json')
+    assert owned['stack_exit'] == owned['browser_exit'] == 0
+    assert owned['cleanup'] == {'volume': 0, 'network': 0, 'containers': 0}
+    assert [run['grep'] for run in owned['browser_runs']][:2] == GROUPS
+    assert len(browsers) == 2
+    found = {}
+    for browser in browsers:
+        runtime = load(browser/'report.json')
+        assert runtime['status'] == 'passed' and not runtime['errors'] and not runtime['certificate_exception']
+        assert runtime['inputs_sha256'][SPEC] == sha(SPEC)
+        assert all(runtime['docker_images'][name] == item['image_id'] for name, item in (images['java']|images['go']).items())
+        assert runtime['browser_package_version']
+        entries = list(specs(load(browser/'playwright.json')['suites']))
+        assert runtime['passed_cells'] == len(entries)
+        for spec in entries:
+            title = spec['title']
+            sid = re.search(r'original (P05-T\d{3}) ', title).group(1)
+            assert sid in ids and sid not in found
+            test, = spec['tests']
+            result, = test['results']
+            assert result['status'] == 'passed'
+            receipt, = (a for a in result['attachments'] if a['name'] == 'p05-observations')
+            found[sid] = (result, json.loads(base64.b64decode(receipt['body'])), browser.name)
+    assert set(found) == set(ids)
+    matrices = [v[1]['fixture'] for v in found.values() if 'fixture' in v[1]]
+    assert len(matrices) == 6 and all(item == matrices[0] for item in matrices)
+    matrix = matrices[0]
+    assert set(matrix['actors']) == {'anonymous','viewer','editor-a','editor-b','publisher','revoked','machine'}
+    assert matrix['subjects_distinct'] == 5 and matrix['revoked_session_replay'] == 401
+    publisher, machine = matrix['publisher'], matrix['machine']
+    assert publisher['otp_only'] == 404 and publisher['otp_and_password'] == 200 and publisher['publication'] == 'published'
+    assert machine['scope'] == 'jobs:execute' and machine['executed'] == machine['result_visible_to_initiator'] == 200
+    assert machine['grant_revoked'] == machine['java_session_revoked'] == 404
+    assert machine['expected_document'] is True
+    assert machine['denied_results'] == 0 and machine['successful_completion_audits'] == 1
+    return owned, images, found, matrix
+
+
+def main(stack, browsers):
+    plan = load(PLAN)
+    ids = [t['scenario_id'] for t in plan['targets']]
+    owned, images, found, matrix = read_runs(stack, browsers, ids)
+    ledger_path = Path(plan['ledger_path'])
+    ledger, state, checkpoint = map(load, (ledger_path, STATE, CHECKPOINT))
+    rows = {row['scenario_id']: row for row in ledger['rows']}
+    assert all(rows[sid]['status'] != 'passed' for sid in ids)
+    assert {key: ledger[key] for key in plan['baseline_counts']} == plan['baseline_counts']
+    sources = [SPEC, 'tests/e2e/maps-live/fixtures.ts', 'tests/e2e/package-lock.json',
+               'scripts/e2e/maps_session.py','internal/edge/areas.go','internal/identity/java_relay.go',
+               'internal/identity/java_client.go','internal/delivery/handler.go','internal/delivery/jobs.go',
+               'internal/delivery/person_jobs.go','internal/delivery/delegated_jobs.go','internal/access/access.go',
+               'internal/access/export.go','internal/platform/database/sql/migrations/0034_delivery_job_relay.sql',
+               'config/contracts/delivery.v1.json']
+    sources += [str(p) for p in sorted((REVIEW/'harness').glob('*.snapshot'))]
+    inputs = {file: sha(file) for file in sources}
+    proof = REVIEW/'VERIFICATION.json'
+    dump(proof, {'status':'passed','scope':SCOPE,'verified_procedures':ids,'runtime_source':images['maps_head'],
+                 'reviewed_go_source_sha256':inputs,'java':images['java'],'go':images['go'],
+                 'packaged_shared_libraries_sha256':package_provenance(images),
+                 'browser_reports':[ref(browser/'report.json') for browser in browsers],
+                 'browser_result_details':[ref(browser/'playwright.json') for browser in browsers],
+                 'stack_reports':[ref(stack/'images.json'),ref(stack/'result.json')],
+                 'actor_matrix':matrix,'fixture_cleanup':owned['cleanup'],
+                 'gateway_checks':{'tests':138,'failures':0},
+                 'retained_failures':[ref(REVIEW/name) for name in ['first-failure.json','export-oracle-retry.json','p10-shared-fixture-retry.json']],
+                 'production_ready':False})
+    owner = Path('phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions')
+    check = owner/'checklist.md'
+    validation = owner/'validation.md'
+    checklist_text, validation_text = check.read_text(), validation.read_text()
+    profile = 'Verified original procedure using the real MFA publisher and scoped worker on the owned Java/Go fixture.'
+    for target in plan['targets']:
+        sid = target['scenario_id']
+        result, observed, run_id = found[sid]
+        evidence_dir = Path('evidence/P05/scenarios')/sid/'p05-completion'
+        observation = evidence_dir/'observations.json'
+        manifest = evidence_dir/'manifest.json'
+        assert not manifest.exists()
+        dump(observation, observed)
+        start = datetime.fromisoformat(result['startTime'].replace('Z','+00:00'))
+        dump(manifest, {'schema_version':1,'id':sid,'status':'passed','scope':SCOPE,
+                         'command':['python3','.tools/p05-complete/run.py',*GROUPS],
+                         'started_at_utc':start.isoformat(),'finished_at_utc':(start+timedelta(milliseconds=result['duration'])).isoformat(),
+                         'inputs_sha256':inputs,'artifacts':[ref(observation),ref(proof)],'limitations':LIMITATIONS})
+        rows[sid].update(status='passed',decision=SCOPE,verified_receipt=str(manifest))
+        previous = state['scenarios'].get(sid)
+        state['scenarios'][sid] = {'status':'passed','scope':SCOPE,'evidence_path':str(manifest),'run_id':run_id}
+        if previous:
+            state['scenarios'][sid]['previous_state'] = previous
+        target.pop('blocker',None)
+        target['remaining_work'] = [profile]
+        target['supporting_reports'].append(ref(proof))
+        for key, mapping in target['acceptance_mapping'].items():
+            checks = mapping.pop('remaining_checks', [])
+            if checks:
+                mapping.setdefault('existing_coverage', []).append(profile if key=='preconditions:0' else f'Current original-procedure assertions passed. See {manifest}.')
+        checklist_text, changed = re.subn(r'- \[ \] `'+sid+r'`([^\n]*)',lambda m:'- [x] `'+sid+'`'+m[1],checklist_text)
+        assert changed == 1, sid
+        validation_text, changed = re.subn(r'(### '+sid+r'[^\n]*\n\n)\*\*Status:\*\*[^\n]+?(?= \*\*Category:\*\*)',
+            lambda m:m[1]+'**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../'+str(manifest)+').',validation_text)
+        assert changed == 1, sid
+
+    count = len(ids)
+    ledger['current_passed'] += count
+    ledger['new_passed'] += count
+    ledger['remaining'] -= count
+    counts = {key: ledger[key] for key in plan['baseline_counts']}
+    assert counts == {'current_passed':436,'new_passed':97,'remaining':71}
+    projection = REVIEW/'REMAINING.json'
+    dump(projection, {'counts':counts,'ledger':str(ledger_path),
+                       'remaining_procedures':[{'scenario_id':r['scenario_id'],'owner':r['owner'],'status':r['status']}
+                                               for r in ledger['rows'] if r['status']!='passed'],
+                       'production_ready':False})
+    next_action = 'Preflight P13-T025 release switch and rollback. Verify the separate queued-job lifecycle procedures on the integrated scope in their own batch.'
+    for record in [state, checkpoint]:
+        record['current_maps_remaining_projection'] = str(projection)
+        record['next_safe_action'] = next_action
+        record['current_maps_p05_nine'] = {'status':'complete','checkpoint':str(REVIEW/'CHECKPOINT.json'),'counts':counts}
+    plan['status']='complete'
+    dump(ledger_path,ledger)
+    dump(STATE,state)
+    dump(CHECKPOINT,checkpoint)
+    dump(PLAN,plan,indent=1)
+    dump(REVIEW/'CHECKPOINT.json',{'status':'complete','batch_id':plan['batch_id'],'counts':counts,'original_passes_added':count,
+                                  'closed_targets':ids,'remaining_targets':[],'verification':str(proof),
+                                  'finish':str(REVIEW/'finish.json'),'production_ready':False})
+    check.write_text(checklist_text)
+    validation.write_text(validation_text)
+    print(json.dumps(counts))
+
+
+if __name__ == '__main__':
+    main(Path(sys.argv[1]),list(map(Path,sys.argv[2:])))

@@ -122,6 +122,13 @@ func mountAreaResources(mux *http.ServeMux, auth *identity.JavaAdapter, store ac
 	}
 	handler.CurrentPersonJobs = true
 	handler.AuthorizeMutation = auth.AuthorizeMutation
+	if auth.MachineExportsEnabled() {
+		handler.InitiatingRelay = auth.InitiatingRelay
+		handler.ResolveJobInitiator = func(ctx context.Context, ref string) (access.Identity, error) {
+			return auth.ResolveJobInitiator(ctx, ref)
+		}
+		mux.Handle("POST /api/v1/machine/resource-jobs/{id}/execute", auth.WrapMachineExports(handler))
+	}
 	guarded := auth.Guard(handler)
 	for _, route := range []string{
 		"GET /api/v1/resources",

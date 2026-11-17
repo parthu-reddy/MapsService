@@ -37,6 +37,13 @@
     "execute": "POST /api/v1/resource-jobs/{uuid}/execute; empty body; current Java decision, exact Origin/CSRF, creator issuer/subject and current export grant",
     "list": "GET /api/v1/resource-jobs; at most 50 currently visible unexpired job summaries for the active creator, ordered by resource and job ID; no query parameters or total count",
     "download": "GET /api/v1/resource-jobs/{uuid}/download; current creator and export grant; exact current resource epoch",
-    "machine_execution": "unavailable; current-person handler independently refuses historical machine path"
+    "machine_execution": "unavailable in the default Java profile"
+  },
+  "java_reviewed_machine_jobs": {
+    "mode": "opt-in owned synthetic Java composition",
+    "execute": "POST /api/v1/machine/resource-jobs/{uuid}/execute; empty body and one jobs:execute bearer",
+    "browser_credentials": "Cookie, Origin and CSRF proof refused",
+    "job_binding": "New job stores a server-held initiating Java relay digest. Worker admission and current initiating-session validation are independent.",
+    "result": "Only the completion state is returned to the worker. The initiating subject must separately authorize any artifact download."
   }
 }

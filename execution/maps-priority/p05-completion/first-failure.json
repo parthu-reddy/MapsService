@@ -1,0 +1,38 @@
+{
+  "status": "failed",
+  "go_first_failure": {
+    "command": "go test ./internal/delivery ./internal/identity ./internal/edge ./internal/platform/database",
+    "failures": [
+      "TestMigrationCatalogue",
+      "TestSchemaWindowRequiresExactReviewedFutureAndContractBounds"
+    ],
+    "cause": "The new embedded schema head is 34. The exact installed count and the first unknown-future migration arithmetic still assumed schema 33.",
+    "correction": "Advance the schema and rolling-fixture assertions together with the added migration."
+  },
+  "composed_first_failure": {
+    "status_expected": 401,
+    "status_observed": 403,
+    "phase": "shared actor setup",
+    "cause": "JavaAdapter peer validation rejected Authorization before the worker could examine it.",
+    "correction": "Apply the same trusted peer certificate and request bounds with an Authorization exception confined to the exact machine export mux route."
+  },
+  "unaffected_group": "P05-T010, P05-T012 and P05-T025 executed and passed in the other browser group.",
+  "artifacts": [
+    {
+      "path": "evidence/reviews/20261117T041721.918379Z-p05complete-live/result.json",
+      "sha256": "7e228315b453b379d47b405384830ca2fd15a563c310864044b6f7a5c8597c5e"
+    },
+    {
+      "path": "evidence/reviews/20261117T041721.918379Z-p05complete-live/images.json",
+      "sha256": "ae44f8efdbd532c606f5d5c125bbe53dae2ed399086be06d0a44d99688e60129"
+    },
+    {
+      "path": "evidence/integration/java-identity/browser/20261117T041913.948622Z/report.json",
+      "sha256": "44606cbe64937e1d96aef8f28e2109471fce145a327104126e2507a34dc6e7be"
+    },
+    {
+      "path": "evidence/integration/java-identity/browser/20261117T041913.948622Z/playwright.json",
+      "sha256": "c8a2854054757b9f135b548d38c795ccf70b5275f6df306549efaa2fef7dc31c"
+    }
+  ]
+}
