@@ -1,0 +1,67 @@
+{
+  "maps_branch": "codex/maps-p05-p03-nine",
+  "maps_head": "9b25d81932bc1bf6df448a754cbdbc5dfb869d3d",
+  "maps_dirty_paths": [],
+  "java": {
+    "identity": {
+      "repository": "IdentityService-p05-p03-nine",
+      "head": "d964ac8ca045ac91b7361a667bfae6beb9b58be5",
+      "jar_sha256": "0521ebf7ca4fdb3d777b9b672b7242612e5896a0dab2b5f6dc56437be56dde6e",
+      "image": "maps-p0503nine-identity:review",
+      "image_id": "sha256:5dd2297a714e2aff973d51e7d7a88fe50c55b7f0e06dd64a6c1eab1c22b15ba0",
+      "entrypoint": [
+        "sh",
+        "-c",
+        "java $JAVA_OPTS org.springframework.boot.loader.launch.JarLauncher"
+      ]
+    },
+    "gateway": {
+      "repository": "ApiGateway-p10-t025",
+      "head": "99344d3135fcb172d69148883badf63382ad305e",
+      "jar_sha256": "d2843e00ac899cd604144c9667937aff7cbbe41407faec8eb506da0a1041b7dc",
+      "image": "maps-p0503nine-gateway:review",
+      "image_id": "sha256:bd0bcd1644fbfb0750cc3dc5fc198349d6225417350335009cd7b7b9cefee9f1",
+      "entrypoint": [
+        "sh",
+        "-c",
+        "java $JAVA_OPTS org.springframework.boot.loader.launch.JarLauncher"
+      ]
+    }
+  },
+  "go": {
+    "edge": {
+      "binary_sha256": "7b06fed7e4e4303fe3c4957e5a2408a4f38dc79b2f38440a2adaed12f81d9347",
+      "base": "maps-seven-edge:review",
+      "base_id": "sha256:35d8d1d5bff516a34a88585b18f40b3f7a81a0c48a71f70532e35042e1addfb9",
+      "image": "maps-p0503nine-edge:review",
+      "image_id": "sha256:5daa04a21f86995c3b2ba7e7a8647894475d2ac92e1fed095269adb45add2d68"
+    },
+    "public": {
+      "binary_sha256": "c9ec2a8b9b4bf848aa23ae083bc77de4d9ae1d4fc5b6d94b32db38611255bcb4",
+      "base": "maps-pr17-public:review",
+      "base_id": "sha256:fd94233ef277d28b6a1214d65187e688f776dd2fa3d224716949b2d3afe8b410",
+      "image": "maps-p0503nine-public:review",
+      "image_id": "sha256:b2e8bfee04ca7b42f6f76707a7e9caadef828091b14a37468de6cda25f56f373"
+    },
+    "routing": {
+      "binary_sha256": "0346fe41a722a4b68a4426a4081650a81b26dd82878b60679b03d1f173cfa238",
+      "base": "maps-pr17-routing:review",
+      "base_id": "sha256:8642fc129845ce0864d12a5e84bb386a353c6ccdd300abb2159b74c168389ee6",
+      "image": "maps-p0503nine-routing:review",
+      "image_id": "sha256:aa2a961423f36b44fd9992ddd22c5eae37ec8d7ede05a0c56ebb73913ccf3e52"
+    },
+    "spatial": {
+      "binary_sha256": "bededf21a1c97f6c20d64b03f45b2a16d30efd30d9bc4e7c573e942c3e806ac9",
+      "base": "maps-pr17-spatial:review",
+      "base_id": "sha256:f5d27d43a20928bd695b67251d8e1a34fd918972bef348106c4330e7c4b0b135",
+      "image": "maps-p0503nine-spatial:review",
+      "image_id": "sha256:2cb62ccfde80d41f94beeac7c6c2fd9cb93a2a68fe23e37a3bb6ea9dd39c9bfa"
+    }
+  },
+  "fixture_tool": {
+    "path": ".tools/p0503-nine/control/identity-fixture.test",
+    "sha256": "bc9231f07a215b4f75e0dbe86cae0b284ade2e78758a7cde759c57b750965368",
+    "package": "./internal/identity",
+    "test": "TestOwnedFixtureCredentialSubstitution"
+  }
+}

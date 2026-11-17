@@ -1,0 +1,288 @@
+{
+  "browser_exit": 1,
+  "stack_exit": 0,
+  "browser_runs": [
+    {
+      "grep": "original P05-T00[5-8]|original P05-T013|original P05-T027",
+      "exit": 1
+    },
+    {
+      "grep": "original P05-T009",
+      "exit": 1
+    },
+    {
+      "grep": "original P03-T0",
+      "exit": 1
+    }
+  ],
+  "before-cleanup": {
+    "row_counts": [
+      "13",
+      "11",
+      "2"
+    ]
+  },
+  "cleanup": {
+    "volume": 0,
+    "network": 0,
+    "sentinel": 0,
+    "containers": 0
+  },
+  "ready": {
+    "project": "maps-review-p0503nine",
+    "edge_image": "sha256:cf311c513309c467f986b843781dcd4ec8aacf06cd7786bed4cbb4eacd5bd569"
+  },
+  "service-diagnostics": [
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "session",
+      "stage": "response",
+      "cause": "dependency_unavailable",
+      "request_id": "fc2c125886481e6c2c65e2030e1f9056",
+      "elapsed_ms": 494,
+      "time": "2026-11-17T15:12:41.961344346Z"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "proxy",
+      "status": 502,
+      "duration": 0.003828084
+    },
+    {
+      "service": "proxy",
+      "status": 502,
+      "duration": 0.00178925
+    }
+  ]
+}

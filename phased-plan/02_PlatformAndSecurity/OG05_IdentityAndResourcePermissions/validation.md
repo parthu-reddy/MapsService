@@ -164,7 +164,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t005"></a>
 ### P05-T005 — Incorrect JWT issuer is rejected
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P05. **Work:** P05-W01. **Coverage:** R14, R23, U29.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T005/p05-p03-nine/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W01. **Coverage:** R14, R23, U29.
 
 **Preconditions**
 
@@ -188,7 +188,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t006"></a>
 ### P05-T006 — Incorrect JWT audience is rejected
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P05. **Work:** P05-W01. **Coverage:** R14, R23, U29.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T006/p05-p03-nine/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W01. **Coverage:** R14, R23, U29.
 
 **Preconditions**
 
@@ -212,7 +212,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t007"></a>
 ### P05-T007 — Expired or not-yet-valid session cannot mutate
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P05. **Work:** P05-W01. **Coverage:** R14, R23, U29.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T007/p05-p03-nine/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W01. **Coverage:** R14, R23, U29.
 
 **Preconditions**
 
@@ -236,7 +236,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t008"></a>
 ### P05-T008 — Unknown signing key and algorithm substitution fail closed
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P05. **Work:** P05-W01. **Coverage:** R14, R23, U29.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T008/p05-p03-nine/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W01. **Coverage:** R14, R23, U29.
 
 **Preconditions**
 
@@ -260,7 +260,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t009"></a>
 ### P05-T009 — Signing-key rotation preserves valid session policy
 
-**Status:** passed within local identity/session engineering scope; [current proof](../../../evidence/P05/scenarios/P05-T009/manifest.json). **Category:** recovery. **Stable milestone:** P05. **Work:** P05-W01. **Coverage:** R14, R23, U29.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T009/p05-p03-nine/manifest.json). **Category:** recovery. **Stable milestone:** P05. **Work:** P05-W01. **Coverage:** R14, R23, U29.
 
 **Preconditions**
 
@@ -356,7 +356,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t013"></a>
 ### P05-T013 — Credentialed CORS allows only configured origins
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P05. **Work:** P05-W04. **Coverage:** R14, R33, U01, U30.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T013/p05-p03-nine/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W04. **Coverage:** R14, R33, U01, U30.
 
 **Preconditions**
 
@@ -696,7 +696,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t027"></a>
 ### P05-T027 — Rate limits cover identity network and expensive operations
 
-**Status:** planned / not run. **Category:** performance. **Stable milestone:** P05. **Work:** P05-W04. **Coverage:** R14, R22, U29, U44.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T027/p05-p03-nine/manifest.json). **Category:** performance. **Stable milestone:** P05. **Work:** P05-W04. **Coverage:** R14, R22, U29, U44.
 
 **Preconditions**
 

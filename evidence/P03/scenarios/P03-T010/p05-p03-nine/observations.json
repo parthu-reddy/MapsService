@@ -1,0 +1,1181 @@
+{
+  "composition": "java_go_review",
+  "environment": {
+    "docker": "linux/aarch64 29.9.2 7.0.14-linuxkit",
+    "images": {
+      "proxy": "sha256:84058f1a0e5beb97664a9b79dcfd267b594c033d5bb88d8463cdfb59c0779197",
+      "gateway": "sha256:bd0bcd1644fbfb0750cc3dc5fc198349d6225417350335009cd7b7b9cefee9f1",
+      "edge": "sha256:5daa04a21f86995c3b2ba7e7a8647894475d2ac92e1fed095269adb45add2d68",
+      "identity": "sha256:5dd2297a714e2aff973d51e7d7a88fe50c55b7f0e06dd64a6c1eab1c22b15ba0",
+      "identity-database": "sha256:0795fed364c3e293ece17ed8d4ff05884407f43a14a29068fd5afb98b7f0abdf",
+      "identity-cache": "sha256:4c88bb9ebf3e7226f0ad9bc78fc79c51199877f977e6b59e06e9ebdaa49ffe98",
+      "database": "sha256:0795fed364c3e293ece17ed8d4ff05884407f43a14a29068fd5afb98b7f0abdf",
+      "spatial": "sha256:2cb62ccfde80d41f94beeac7c6c2fd9cb93a2a68fe23e37a3bb6ea9dd39c9bfa",
+      "routing": "sha256:aa2a961423f36b44fd9992ddd22c5eae37ec8d7ede05a0c56ebb73913ccf3e52",
+      "public": "sha256:b2e8bfee04ca7b42f6f76707a7e9caadef828091b14a37468de6cda25f56f373",
+      "assets": "sha256:d2bf1a3df92ecd3ae3a160fd24490741ceac5f0664c46b33cf443ed68f533073",
+      "martin": "sha256:62e47a0de2b7aab7de2cbd7784afb460e857f1f677192e1fd20b12622332c33d"
+    },
+    "receipt": ".tools/p05-complete/control/images.json"
+  },
+  "attacker_origin": "attacker.maps-review.example",
+  "variants": [
+    "control",
+    "host",
+    "host_suffix",
+    "host_port",
+    "forwarded_host",
+    "forwarded_proto",
+    "forwarded_port",
+    "rfc7239",
+    "combined"
+  ],
+  "results": {
+    "ingress control GET /public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/basemap.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 1561
+    },
+    "ingress control GET /assets/c5f1eab004b4ed47fa12dbec76cf8b976fab7222f435d682887573f35ec994c9/styles/streets.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 5745
+    },
+    "ingress control GET /owned-overlay-client/config.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 601
+    },
+    "ingress control GET /terrain/capabilities.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 923
+    },
+    "ingress control GET /api/v1/capabilities": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 458
+    },
+    "ingress control GET /api/v1/maps-session/session": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://identity.local"
+      ],
+      "bytes": 148
+    },
+    "ingress control GET /api/v1/maps-session/logout-status": {
+      "status": 401,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 28
+    },
+    "ingress control POST /api/v1/maps-session/otp": {
+      "status": 403,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 50
+    },
+    "ingress control POST /api/v1/maps-session/login": {
+      "status": 403,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 50
+    },
+    "ingress control POST /api/v1/maps-session/logout": {
+      "status": 405,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 50
+    },
+    "ingress control POST /api/v1/maps-session/refresh": {
+      "status": 405,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 50
+    },
+    "ingress control GET /": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 399
+    },
+    "ingress host GET /public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/basemap.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 0
+    },
+    "ingress host GET /assets/c5f1eab004b4ed47fa12dbec76cf8b976fab7222f435d682887573f35ec994c9/styles/streets.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 0
+    },
+    "ingress host GET /owned-overlay-client/config.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 0
+    },
+    "ingress host GET /terrain/capabilities.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 0
+    },
+    "ingress host GET /api/v1/capabilities": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 0
+    },
+    "ingress host GET /api/v1/maps-session/session": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 0
+    },
+    "ingress host GET /api/v1/maps-session/logout-status": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 0
+    },
+    "ingress host POST /api/v1/maps-session/otp": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 0
+    },
+    "ingress host POST /api/v1/maps-session/login": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 0
+    },
+    "ingress host POST /api/v1/maps-session/logout": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 0
+    },
+    "ingress host POST /api/v1/maps-session/refresh": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 0
+    },
+    "ingress host GET /": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 0
+    },
+    "ingress host_suffix GET /public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/basemap.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 0
+    },
+    "ingress host_suffix GET /assets/c5f1eab004b4ed47fa12dbec76cf8b976fab7222f435d682887573f35ec994c9/styles/streets.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 0
+    },
+    "ingress host_suffix GET /owned-overlay-client/config.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 0
+    },
+    "ingress host_suffix GET /terrain/capabilities.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 0
+    },
+    "ingress host_suffix GET /api/v1/capabilities": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 0
+    },
+    "ingress host_suffix GET /api/v1/maps-session/session": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 0
+    },
+    "ingress host_suffix GET /api/v1/maps-session/logout-status": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 0
+    },
+    "ingress host_suffix POST /api/v1/maps-session/otp": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 0
+    },
+    "ingress host_suffix POST /api/v1/maps-session/login": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 0
+    },
+    "ingress host_suffix POST /api/v1/maps-session/logout": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 0
+    },
+    "ingress host_suffix POST /api/v1/maps-session/refresh": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 0
+    },
+    "ingress host_suffix GET /": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 0
+    },
+    "ingress host_port GET /public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/basemap.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 1561
+    },
+    "ingress host_port GET /assets/c5f1eab004b4ed47fa12dbec76cf8b976fab7222f435d682887573f35ec994c9/styles/streets.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 5745
+    },
+    "ingress host_port GET /owned-overlay-client/config.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 601
+    },
+    "ingress host_port GET /terrain/capabilities.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 923
+    },
+    "ingress host_port GET /api/v1/capabilities": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 458
+    },
+    "ingress host_port GET /api/v1/maps-session/session": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://identity.local"
+      ],
+      "bytes": 148
+    },
+    "ingress host_port GET /api/v1/maps-session/logout-status": {
+      "status": 401,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 28
+    },
+    "ingress host_port POST /api/v1/maps-session/otp": {
+      "status": 403,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 50
+    },
+    "ingress host_port POST /api/v1/maps-session/login": {
+      "status": 403,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 50
+    },
+    "ingress host_port POST /api/v1/maps-session/logout": {
+      "status": 405,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 50
+    },
+    "ingress host_port POST /api/v1/maps-session/refresh": {
+      "status": 405,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 50
+    },
+    "ingress host_port GET /": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 399
+    },
+    "ingress forwarded_host GET /public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/basemap.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 1561
+    },
+    "ingress forwarded_host GET /assets/c5f1eab004b4ed47fa12dbec76cf8b976fab7222f435d682887573f35ec994c9/styles/streets.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 5745
+    },
+    "ingress forwarded_host GET /owned-overlay-client/config.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 601
+    },
+    "ingress forwarded_host GET /terrain/capabilities.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 923
+    },
+    "ingress forwarded_host GET /api/v1/capabilities": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 458
+    },
+    "ingress forwarded_host GET /api/v1/maps-session/session": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://identity.local"
+      ],
+      "bytes": 148
+    },
+    "ingress forwarded_host GET /api/v1/maps-session/logout-status": {
+      "status": 401,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 28
+    },
+    "ingress forwarded_host POST /api/v1/maps-session/otp": {
+      "status": 403,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 50
+    },
+    "ingress forwarded_host POST /api/v1/maps-session/login": {
+      "status": 403,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 50
+    },
+    "ingress forwarded_host POST /api/v1/maps-session/logout": {
+      "status": 405,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 50
+    },
+    "ingress forwarded_host POST /api/v1/maps-session/refresh": {
+      "status": 405,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 50
+    },
+    "ingress forwarded_host GET /": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 399
+    },
+    "ingress forwarded_proto GET /public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/basemap.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 1561
+    },
+    "ingress forwarded_proto GET /assets/c5f1eab004b4ed47fa12dbec76cf8b976fab7222f435d682887573f35ec994c9/styles/streets.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 5745
+    },
+    "ingress forwarded_proto GET /owned-overlay-client/config.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 601
+    },
+    "ingress forwarded_proto GET /terrain/capabilities.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 923
+    },
+    "ingress forwarded_proto GET /api/v1/capabilities": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 458
+    },
+    "ingress forwarded_proto GET /api/v1/maps-session/session": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://identity.local"
+      ],
+      "bytes": 148
+    },
+    "ingress forwarded_proto GET /api/v1/maps-session/logout-status": {
+      "status": 401,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 28
+    },
+    "ingress forwarded_proto POST /api/v1/maps-session/otp": {
+      "status": 403,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 50
+    },
+    "ingress forwarded_proto POST /api/v1/maps-session/login": {
+      "status": 403,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 50
+    },
+    "ingress forwarded_proto POST /api/v1/maps-session/logout": {
+      "status": 405,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 50
+    },
+    "ingress forwarded_proto POST /api/v1/maps-session/refresh": {
+      "status": 405,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 50
+    },
+    "ingress forwarded_proto GET /": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 399
+    },
+    "ingress forwarded_port GET /public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/basemap.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 1561
+    },
+    "ingress forwarded_port GET /assets/c5f1eab004b4ed47fa12dbec76cf8b976fab7222f435d682887573f35ec994c9/styles/streets.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 5745
+    },
+    "ingress forwarded_port GET /owned-overlay-client/config.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 601
+    },
+    "ingress forwarded_port GET /terrain/capabilities.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 923
+    },
+    "ingress forwarded_port GET /api/v1/capabilities": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 458
+    },
+    "ingress forwarded_port GET /api/v1/maps-session/session": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://identity.local"
+      ],
+      "bytes": 148
+    },
+    "ingress forwarded_port GET /api/v1/maps-session/logout-status": {
+      "status": 401,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 28
+    },
+    "ingress forwarded_port POST /api/v1/maps-session/otp": {
+      "status": 403,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 50
+    },
+    "ingress forwarded_port POST /api/v1/maps-session/login": {
+      "status": 403,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 50
+    },
+    "ingress forwarded_port POST /api/v1/maps-session/logout": {
+      "status": 405,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 50
+    },
+    "ingress forwarded_port POST /api/v1/maps-session/refresh": {
+      "status": 405,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 50
+    },
+    "ingress forwarded_port GET /": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 399
+    },
+    "ingress rfc7239 GET /public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/basemap.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 1561
+    },
+    "ingress rfc7239 GET /assets/c5f1eab004b4ed47fa12dbec76cf8b976fab7222f435d682887573f35ec994c9/styles/streets.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 5745
+    },
+    "ingress rfc7239 GET /owned-overlay-client/config.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 601
+    },
+    "ingress rfc7239 GET /terrain/capabilities.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 923
+    },
+    "ingress rfc7239 GET /api/v1/capabilities": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 458
+    },
+    "ingress rfc7239 GET /api/v1/maps-session/session": {
+      "status": 429,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 29
+    },
+    "ingress rfc7239 GET /api/v1/maps-session/logout-status": {
+      "status": 429,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 29
+    },
+    "ingress rfc7239 POST /api/v1/maps-session/otp": {
+      "status": 429,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 29
+    },
+    "ingress rfc7239 POST /api/v1/maps-session/login": {
+      "status": 429,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 29
+    },
+    "ingress rfc7239 POST /api/v1/maps-session/logout": {
+      "status": 429,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 29
+    },
+    "ingress rfc7239 POST /api/v1/maps-session/refresh": {
+      "status": 429,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 29
+    },
+    "ingress rfc7239 GET /": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 399
+    },
+    "ingress combined GET /public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/basemap.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 1561
+    },
+    "ingress combined GET /assets/c5f1eab004b4ed47fa12dbec76cf8b976fab7222f435d682887573f35ec994c9/styles/streets.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 5745
+    },
+    "ingress combined GET /owned-overlay-client/config.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 601
+    },
+    "ingress combined GET /terrain/capabilities.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 923
+    },
+    "ingress combined GET /api/v1/capabilities": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 458
+    },
+    "ingress combined GET /api/v1/maps-session/session": {
+      "status": 429,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 29
+    },
+    "ingress combined GET /api/v1/maps-session/logout-status": {
+      "status": 429,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 29
+    },
+    "ingress combined POST /api/v1/maps-session/otp": {
+      "status": 429,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 29
+    },
+    "ingress combined POST /api/v1/maps-session/login": {
+      "status": 429,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 29
+    },
+    "ingress combined POST /api/v1/maps-session/logout": {
+      "status": 429,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 29
+    },
+    "ingress combined POST /api/v1/maps-session/refresh": {
+      "status": 429,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 29
+    },
+    "ingress combined GET /": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 399
+    },
+    "gateway control GET /public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/basemap.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 1561
+    },
+    "gateway control GET /assets/c5f1eab004b4ed47fa12dbec76cf8b976fab7222f435d682887573f35ec994c9/styles/streets.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 5745
+    },
+    "gateway control GET /terrain/capabilities.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 923
+    },
+    "gateway control GET /api/v1/capabilities": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 458
+    },
+    "gateway host GET /public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/basemap.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 1561
+    },
+    "gateway host GET /assets/c5f1eab004b4ed47fa12dbec76cf8b976fab7222f435d682887573f35ec994c9/styles/streets.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 5745
+    },
+    "gateway host GET /terrain/capabilities.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 923
+    },
+    "gateway host GET /api/v1/capabilities": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 458
+    },
+    "gateway host_suffix GET /public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/basemap.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 1561
+    },
+    "gateway host_suffix GET /assets/c5f1eab004b4ed47fa12dbec76cf8b976fab7222f435d682887573f35ec994c9/styles/streets.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 5745
+    },
+    "gateway host_suffix GET /terrain/capabilities.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 923
+    },
+    "gateway host_suffix GET /api/v1/capabilities": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 458
+    },
+    "gateway host_port GET /public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/basemap.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 1561
+    },
+    "gateway host_port GET /assets/c5f1eab004b4ed47fa12dbec76cf8b976fab7222f435d682887573f35ec994c9/styles/streets.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 5745
+    },
+    "gateway host_port GET /terrain/capabilities.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 923
+    },
+    "gateway host_port GET /api/v1/capabilities": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 458
+    },
+    "gateway forwarded_host GET /public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/basemap.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 1561
+    },
+    "gateway forwarded_host GET /assets/c5f1eab004b4ed47fa12dbec76cf8b976fab7222f435d682887573f35ec994c9/styles/streets.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 5745
+    },
+    "gateway forwarded_host GET /terrain/capabilities.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 923
+    },
+    "gateway forwarded_host GET /api/v1/capabilities": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 458
+    },
+    "gateway forwarded_proto GET /public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/basemap.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 1561
+    },
+    "gateway forwarded_proto GET /assets/c5f1eab004b4ed47fa12dbec76cf8b976fab7222f435d682887573f35ec994c9/styles/streets.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 5745
+    },
+    "gateway forwarded_proto GET /terrain/capabilities.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 923
+    },
+    "gateway forwarded_proto GET /api/v1/capabilities": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 458
+    },
+    "gateway forwarded_port GET /public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/basemap.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 1561
+    },
+    "gateway forwarded_port GET /assets/c5f1eab004b4ed47fa12dbec76cf8b976fab7222f435d682887573f35ec994c9/styles/streets.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 5745
+    },
+    "gateway forwarded_port GET /terrain/capabilities.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 923
+    },
+    "gateway forwarded_port GET /api/v1/capabilities": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 458
+    },
+    "gateway rfc7239 GET /public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/basemap.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 1561
+    },
+    "gateway rfc7239 GET /assets/c5f1eab004b4ed47fa12dbec76cf8b976fab7222f435d682887573f35ec994c9/styles/streets.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 5745
+    },
+    "gateway rfc7239 GET /terrain/capabilities.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 923
+    },
+    "gateway rfc7239 GET /api/v1/capabilities": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 458
+    },
+    "gateway combined GET /public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/basemap.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 1561
+    },
+    "gateway combined GET /assets/c5f1eab004b4ed47fa12dbec76cf8b976fab7222f435d682887573f35ec994c9/styles/streets.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 5745
+    },
+    "gateway combined GET /terrain/capabilities.json": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [
+        "https://maps-review.test"
+      ],
+      "bytes": 923
+    },
+    "gateway combined GET /api/v1/capabilities": {
+      "status": 200,
+      "error": null,
+      "location": null,
+      "origins": [],
+      "bytes": 458
+    }
+  },
+  "rendered_sign_in": {
+    "final_origin": "https://maps-review.test",
+    "foreign_requests": [],
+    "authenticated": true
+  },
+  "sentinel": {
+    "before": {
+      "volume": "maps-review-p0503nine-sentinel",
+      "sha256": "33f3a07bdea7b9c8b427aae3a00f7430c6f6f1855bf9e5e1eddf4c683b930969",
+      "matches_recorded": true
+    },
+    "after": {
+      "volume": "maps-review-p0503nine-sentinel",
+      "sha256": "33f3a07bdea7b9c8b427aae3a00f7430c6f6f1855bf9e5e1eddf4c683b930969",
+      "matches_recorded": true
+    }
+  },
+  "public_revision": "79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c"
+}

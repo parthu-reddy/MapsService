@@ -1,0 +1,1182 @@
+{
+  "browser_exit": 0,
+  "stack_exit": 0,
+  "browser_runs": [
+    {
+      "grep": "original P05-T00[5-7]|original P05-T013|original P05-T027",
+      "exit": 0
+    },
+    {
+      "grep": "original P05-T008",
+      "exit": 0
+    },
+    {
+      "grep": "original P05-T009",
+      "exit": 0
+    },
+    {
+      "grep": "original P03-T0",
+      "exit": 0
+    }
+  ],
+  "before-cleanup": {
+    "row_counts": [
+      "37",
+      "30",
+      "7"
+    ]
+  },
+  "cleanup": {
+    "volume": 0,
+    "network": 0,
+    "sentinel": 0,
+    "containers": 0
+  },
+  "ready": {
+    "project": "maps-review-p0503nine",
+    "edge_image": "sha256:5daa04a21f86995c3b2ba7e7a8647894475d2ac92e1fed095269adb45add2d68"
+  },
+  "service-diagnostics": [
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "validate",
+      "stage": "transport",
+      "cause": "dependency_unavailable",
+      "request_id": "13b38857b07d4f2aa58a127a5d89eecc",
+      "elapsed_ms": 8,
+      "time": "2026-11-17T15:57:19.480449377Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "resolve",
+      "stage": "current_authority",
+      "cause": "dependency_unavailable",
+      "request_id": "13b38857b07d4f2aa58a127a5d89eecc",
+      "elapsed_ms": 9,
+      "time": "2026-11-17T15:57:19.480496585Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "domain",
+      "stage": "request",
+      "cause": "dependency_unavailable",
+      "request_id": "13b38857b07d4f2aa58a127a5d89eecc",
+      "elapsed_ms": 9,
+      "time": "2026-11-17T15:57:19.480523585Z"
+    },
+    {
+      "service": "edge",
+      "event": "request",
+      "operation": "unmatched",
+      "code": "OTHER_ERROR",
+      "request_id": "13b38857b07d4f2aa58a127a5d89eecc",
+      "status": 503,
+      "time": "2026-11-17T15:57:19.48053721Z"
+    },
+    {
+      "service": "edge",
+      "event": "span",
+      "operation": "unmatched",
+      "code": "OTHER_ERROR",
+      "request_id": "13b38857b07d4f2aa58a127a5d89eecc",
+      "status": 503,
+      "time": "2026-11-17T15:57:19.48055271Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "validate",
+      "stage": "transport",
+      "cause": "dependency_unavailable",
+      "request_id": "1a9ac02029aa19db68b773d02f5c7c61",
+      "elapsed_ms": 3,
+      "time": "2026-11-17T15:57:19.612868377Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "resolve",
+      "stage": "current_authority",
+      "cause": "dependency_unavailable",
+      "request_id": "1a9ac02029aa19db68b773d02f5c7c61",
+      "elapsed_ms": 4,
+      "time": "2026-11-17T15:57:19.612897627Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "domain",
+      "stage": "request",
+      "cause": "dependency_unavailable",
+      "request_id": "1a9ac02029aa19db68b773d02f5c7c61",
+      "elapsed_ms": 4,
+      "time": "2026-11-17T15:57:19.612918002Z"
+    },
+    {
+      "service": "edge",
+      "event": "request",
+      "operation": "unmatched",
+      "code": "OTHER_ERROR",
+      "request_id": "1a9ac02029aa19db68b773d02f5c7c61",
+      "status": 503,
+      "time": "2026-11-17T15:57:19.612931502Z"
+    },
+    {
+      "service": "edge",
+      "event": "span",
+      "operation": "unmatched",
+      "code": "OTHER_ERROR",
+      "request_id": "1a9ac02029aa19db68b773d02f5c7c61",
+      "status": 503,
+      "time": "2026-11-17T15:57:19.612941585Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "validate",
+      "stage": "transport",
+      "cause": "dependency_unavailable",
+      "request_id": "13752ba83ea6d31e70a8a1249e7a3c28",
+      "elapsed_ms": 3,
+      "time": "2026-11-17T15:57:19.692792627Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "resolve",
+      "stage": "current_authority",
+      "cause": "dependency_unavailable",
+      "request_id": "13752ba83ea6d31e70a8a1249e7a3c28",
+      "elapsed_ms": 4,
+      "time": "2026-11-17T15:57:19.692819252Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "domain",
+      "stage": "request",
+      "cause": "dependency_unavailable",
+      "request_id": "13752ba83ea6d31e70a8a1249e7a3c28",
+      "elapsed_ms": 4,
+      "time": "2026-11-17T15:57:19.692841877Z"
+    },
+    {
+      "service": "edge",
+      "event": "request",
+      "operation": "unmatched",
+      "code": "OTHER_ERROR",
+      "request_id": "13752ba83ea6d31e70a8a1249e7a3c28",
+      "status": 503,
+      "time": "2026-11-17T15:57:19.692853335Z"
+    },
+    {
+      "service": "edge",
+      "event": "span",
+      "operation": "unmatched",
+      "code": "OTHER_ERROR",
+      "request_id": "13752ba83ea6d31e70a8a1249e7a3c28",
+      "status": 503,
+      "time": "2026-11-17T15:57:19.692863794Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "validate",
+      "stage": "response",
+      "cause": "dependency_unavailable",
+      "request_id": "5407a816f07e04ccd7dd047ae99c1ce1",
+      "elapsed_ms": 256,
+      "time": "2026-11-17T15:57:48.051581626Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "resolve",
+      "stage": "current_authority",
+      "cause": "dependency_unavailable",
+      "request_id": "5407a816f07e04ccd7dd047ae99c1ce1",
+      "elapsed_ms": 257,
+      "time": "2026-11-17T15:57:48.051629293Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "domain",
+      "stage": "request",
+      "cause": "dependency_unavailable",
+      "request_id": "5407a816f07e04ccd7dd047ae99c1ce1",
+      "elapsed_ms": 257,
+      "time": "2026-11-17T15:57:48.05166696Z"
+    },
+    {
+      "service": "edge",
+      "event": "request",
+      "operation": "unmatched",
+      "code": "OTHER_ERROR",
+      "request_id": "5407a816f07e04ccd7dd047ae99c1ce1",
+      "status": 503,
+      "time": "2026-11-17T15:57:48.05169671Z"
+    },
+    {
+      "service": "edge",
+      "event": "span",
+      "operation": "unmatched",
+      "code": "OTHER_ERROR",
+      "request_id": "5407a816f07e04ccd7dd047ae99c1ce1",
+      "status": 503,
+      "time": "2026-11-17T15:57:48.051720251Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "validate",
+      "stage": "response",
+      "cause": "dependency_unavailable",
+      "request_id": "86b96868ecab12dccf2bbbca90763a84",
+      "elapsed_ms": 272,
+      "time": "2026-11-17T15:57:48.476384793Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "resolve",
+      "stage": "current_authority",
+      "cause": "dependency_unavailable",
+      "request_id": "86b96868ecab12dccf2bbbca90763a84",
+      "elapsed_ms": 273,
+      "time": "2026-11-17T15:57:48.476430876Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "domain",
+      "stage": "request",
+      "cause": "dependency_unavailable",
+      "request_id": "86b96868ecab12dccf2bbbca90763a84",
+      "elapsed_ms": 273,
+      "time": "2026-11-17T15:57:48.476492501Z"
+    },
+    {
+      "service": "edge",
+      "event": "request",
+      "operation": "unmatched",
+      "code": "OTHER_ERROR",
+      "request_id": "86b96868ecab12dccf2bbbca90763a84",
+      "status": 503,
+      "time": "2026-11-17T15:57:48.476531668Z"
+    },
+    {
+      "service": "edge",
+      "event": "span",
+      "operation": "unmatched",
+      "code": "OTHER_ERROR",
+      "request_id": "86b96868ecab12dccf2bbbca90763a84",
+      "status": 503,
+      "time": "2026-11-17T15:57:48.476557126Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "validate",
+      "stage": "response",
+      "cause": "dependency_unavailable",
+      "request_id": "93613994e642005e8d76a1f9026c8cae",
+      "elapsed_ms": 273,
+      "time": "2026-11-17T15:57:48.805754543Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "resolve",
+      "stage": "current_authority",
+      "cause": "dependency_unavailable",
+      "request_id": "93613994e642005e8d76a1f9026c8cae",
+      "elapsed_ms": 274,
+      "time": "2026-11-17T15:57:48.805799168Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "domain",
+      "stage": "request",
+      "cause": "dependency_unavailable",
+      "request_id": "93613994e642005e8d76a1f9026c8cae",
+      "elapsed_ms": 274,
+      "time": "2026-11-17T15:57:48.805848127Z"
+    },
+    {
+      "service": "edge",
+      "event": "request",
+      "operation": "unmatched",
+      "code": "OTHER_ERROR",
+      "request_id": "93613994e642005e8d76a1f9026c8cae",
+      "status": 503,
+      "time": "2026-11-17T15:57:48.80587271Z"
+    },
+    {
+      "service": "edge",
+      "event": "span",
+      "operation": "unmatched",
+      "code": "OTHER_ERROR",
+      "request_id": "93613994e642005e8d76a1f9026c8cae",
+      "status": 503,
+      "time": "2026-11-17T15:57:48.805893418Z"
+    },
+    {
+      "service": "edge",
+      "event": "request",
+      "operation": "ready",
+      "code": "NOT_READY",
+      "request_id": "983e20f2154ee9758f290a1976674028",
+      "status": 503,
+      "time": "2026-11-17T15:57:59.441624465Z"
+    },
+    {
+      "service": "edge",
+      "event": "span",
+      "operation": "ready",
+      "code": "NOT_READY",
+      "request_id": "983e20f2154ee9758f290a1976674028",
+      "status": 503,
+      "time": "2026-11-17T15:57:59.441652507Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "reconcile",
+      "stage": "pending_select",
+      "cause": "dependency_unavailable",
+      "request_id": "7e7db22989897721a3bf8495e7781ea0",
+      "elapsed_ms": 4,
+      "time": "2026-11-17T15:57:59.513051965Z"
+    },
+    {
+      "service": "edge",
+      "event": "request",
+      "operation": "ready",
+      "code": "NOT_READY",
+      "request_id": "5d874938607cb5440990321d2e42ae03",
+      "status": 503,
+      "time": "2026-11-17T15:57:59.949771965Z"
+    },
+    {
+      "service": "edge",
+      "event": "span",
+      "operation": "ready",
+      "code": "NOT_READY",
+      "request_id": "5d874938607cb5440990321d2e42ae03",
+      "status": 503,
+      "time": "2026-11-17T15:57:59.949807049Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "resolve",
+      "stage": "relay_load",
+      "cause": "dependency_unavailable",
+      "request_id": "6ced6201c2a4f8dcd444a03ecf2a4d8b",
+      "elapsed_ms": 5,
+      "time": "2026-11-17T15:58:00.22989609Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "domain",
+      "stage": "request",
+      "cause": "dependency_unavailable",
+      "request_id": "6ced6201c2a4f8dcd444a03ecf2a4d8b",
+      "elapsed_ms": 5,
+      "time": "2026-11-17T15:58:00.229987757Z"
+    },
+    {
+      "service": "edge",
+      "event": "request",
+      "operation": "unmatched",
+      "code": "OTHER_ERROR",
+      "request_id": "6ced6201c2a4f8dcd444a03ecf2a4d8b",
+      "status": 503,
+      "time": "2026-11-17T15:58:00.230001715Z"
+    },
+    {
+      "service": "edge",
+      "event": "span",
+      "operation": "unmatched",
+      "code": "OTHER_ERROR",
+      "request_id": "6ced6201c2a4f8dcd444a03ecf2a4d8b",
+      "status": 503,
+      "time": "2026-11-17T15:58:00.230014049Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "resolve",
+      "stage": "relay_load",
+      "cause": "dependency_unavailable",
+      "request_id": "dae72742f34cf3bb636865f70607537e",
+      "elapsed_ms": 3,
+      "time": "2026-11-17T15:58:00.318347049Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "domain",
+      "stage": "request",
+      "cause": "dependency_unavailable",
+      "request_id": "dae72742f34cf3bb636865f70607537e",
+      "elapsed_ms": 3,
+      "time": "2026-11-17T15:58:00.318426465Z"
+    },
+    {
+      "service": "edge",
+      "event": "request",
+      "operation": "unmatched",
+      "code": "OTHER_ERROR",
+      "request_id": "dae72742f34cf3bb636865f70607537e",
+      "status": 503,
+      "time": "2026-11-17T15:58:00.318438924Z"
+    },
+    {
+      "service": "edge",
+      "event": "span",
+      "operation": "unmatched",
+      "code": "OTHER_ERROR",
+      "request_id": "dae72742f34cf3bb636865f70607537e",
+      "status": 503,
+      "time": "2026-11-17T15:58:00.318448757Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "resolve",
+      "stage": "relay_load",
+      "cause": "dependency_unavailable",
+      "request_id": "ed1fd97bff717957b5a0aa284b6227c1",
+      "elapsed_ms": 4,
+      "time": "2026-11-17T15:58:00.400616132Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "domain",
+      "stage": "request",
+      "cause": "dependency_unavailable",
+      "request_id": "ed1fd97bff717957b5a0aa284b6227c1",
+      "elapsed_ms": 4,
+      "time": "2026-11-17T15:58:00.400690215Z"
+    },
+    {
+      "service": "edge",
+      "event": "request",
+      "operation": "unmatched",
+      "code": "OTHER_ERROR",
+      "request_id": "ed1fd97bff717957b5a0aa284b6227c1",
+      "status": 503,
+      "time": "2026-11-17T15:58:00.40070434Z"
+    },
+    {
+      "service": "edge",
+      "event": "span",
+      "operation": "unmatched",
+      "code": "OTHER_ERROR",
+      "request_id": "ed1fd97bff717957b5a0aa284b6227c1",
+      "status": 503,
+      "time": "2026-11-17T15:58:00.400720215Z"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "proxy",
+      "status": 502,
+      "duration": 0.004067833
+    },
+    {
+      "service": "proxy",
+      "status": 502,
+      "duration": 0.000728083
+    },
+    {
+      "service": "proxy",
+      "status": 502,
+      "duration": 0.001636875
+    }
+  ]
+}

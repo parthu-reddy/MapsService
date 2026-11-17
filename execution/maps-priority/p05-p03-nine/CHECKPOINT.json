@@ -1,0 +1,34 @@
+{
+  "status": "complete",
+  "batch_id": "maps-p05-p03-nine",
+  "counts": {
+    "current_passed": 462,
+    "new_passed": 123,
+    "remaining": 45
+  },
+  "original_passes_added": 9,
+  "closed_targets": [
+    "P05-T005",
+    "P05-T006",
+    "P05-T007",
+    "P05-T008",
+    "P05-T009",
+    "P05-T013",
+    "P05-T027",
+    "P03-T008",
+    "P03-T010"
+  ],
+  "remaining_targets": [],
+  "verification": "execution/maps-priority/p05-p03-nine/VERIFICATION.json",
+  "finish": "execution/maps-priority/p05-p03-nine/finish.json",
+  "production_ready": false,
+  "finish_result": {
+    "status": "complete",
+    "exit": 0
+  },
+  "tested_commits": {
+    "MapsService": "9b25d81932bc1bf6df448a754cbdbc5dfb869d3d",
+    "IdentityService": "d964ac8ca045ac91b7361a667bfae6beb9b58be5",
+    "ApiGateway": "99344d3135fcb172d69148883badf63382ad305e"
+  }
+}

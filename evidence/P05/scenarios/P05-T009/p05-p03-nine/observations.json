@@ -1,0 +1,146 @@
+{
+  "fixture": {
+    "composition": "java_go_review",
+    "actors": [
+      "anonymous",
+      "viewer",
+      "editor-a",
+      "editor-b",
+      "publisher",
+      "revoked",
+      "machine"
+    ],
+    "subjects_distinct": 5,
+    "resources": {
+      "a_private": "fbcb7f35-9c8d-88a9-a2f1-e4d635fee641",
+      "granted": "9f073602-3254-8e39-a829-e5890d2cbaea",
+      "granted_to": [
+        "viewer",
+        "revoked"
+      ],
+      "public": "owned synthetic public snapshot and PIN 123456"
+    },
+    "read_matrix": {
+      "editor-a": {
+        "a_private": 200,
+        "granted": 200
+      },
+      "editor-b": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "viewer": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "publisher": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "revoked": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "anonymous": {
+        "a_private": 401,
+        "granted": 401
+      }
+    },
+    "revoked_session_replay": 401,
+    "publisher": {
+      "otp_only": 404,
+      "otp_and_password": 200,
+      "publication": "published",
+      "request_ids": [
+        "66b62e0bf36ab4e7bd83db369ea137ae",
+        "44e17493ba0ceb6652b78078c7af6540"
+      ]
+    },
+    "machine": {
+      "scope": "jobs:execute",
+      "executed": 200,
+      "request_id": "d3180b000a7ac9cd506bd593ff609aad",
+      "result_visible_to_initiator": 200,
+      "expected_document": true,
+      "mixed_credentials": 400,
+      "wrong_credential": 401,
+      "person_read": 400,
+      "person_read_code": "MIXED_CREDENTIAL_REFUSED",
+      "grant_revoked": 404,
+      "java_session_revoked": 404,
+      "denied_results": 0,
+      "successful_completion_audits": 1
+    }
+  },
+  "composition": "java_go_review",
+  "policy": {
+    "source": "IdentityService docs/maps-identity.md (Credential time, key rotation and refusal diagnostics)",
+    "states": [
+      "old-only",
+      "overlap",
+      "revoked"
+    ]
+  },
+  "states": {
+    "old-only": {
+      "old_session_kid": "local-1",
+      "old_read": 200
+    },
+    "overlap": {
+      "state": "overlap",
+      "restart_to_healthy_ms": 32762,
+      "configuration": {
+        "signing": "local-2",
+        "verification": [
+          "local-1",
+          "local-2"
+        ]
+      },
+      "old_kid": "local-1",
+      "new_kid": "local-2",
+      "old_read": 200,
+      "new_read": 200,
+      "grants": {
+        "old_on_granted": 200,
+        "fresh_on_granted": 404,
+        "fresh_on_old_private": 404,
+        "old_on_fresh_private": 404
+      }
+    },
+    "revoked": {
+      "state": "revoked",
+      "restart_to_healthy_ms": 32690,
+      "configuration": {
+        "signing": "local-2",
+        "verification": [
+          "local-2"
+        ]
+      },
+      "old_session": {
+        "read": 401,
+        "write": 401,
+        "granted": 401,
+        "verifier": [
+          "key_id"
+        ]
+      },
+      "new_session": {
+        "fresh_read": 200,
+        "fresh_on_granted": 404,
+        "fresh_on_old_private": 404
+      },
+      "relogin_kid": "local-2",
+      "table_delta": "none"
+    }
+  },
+  "restored": {
+    "state": "old-only",
+    "restart_to_healthy_ms": 36782,
+    "configuration": {
+      "signing": "local-1",
+      "verification": [
+        "local-1"
+      ]
+    }
+  }
+}

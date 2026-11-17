@@ -63,15 +63,15 @@ These checked rows record the old Go/Keycloak/shared-primitive scope. They are p
 - [x] `P05-T002` — Unapproved viewer cannot self-elevate to editor; execute all variants.
 - [x] `P05-T003` — Owner edit does not imply editing another owner; execute all variants.
 - [x] `P05-T004` — Publish permission is distinct from create/edit; execute all variants.
-- [ ] `P05-T005` — Incorrect JWT issuer is rejected; execute all variants.
-- [ ] `P05-T006` — Incorrect JWT audience is rejected; execute all variants.
-- [ ] `P05-T007` — Expired or not-yet-valid session cannot mutate; execute all variants.
-- [ ] `P05-T008` — Unknown signing key and algorithm substitution fail closed; execute all variants.
-- [ ] `P05-T009` — Signing-key rotation preserves valid session policy; execute all variants.
+- [x] `P05-T005` — Incorrect JWT issuer is rejected; execute all variants.
+- [x] `P05-T006` — Incorrect JWT audience is rejected; execute all variants.
+- [x] `P05-T007` — Expired or not-yet-valid session cannot mutate; execute all variants.
+- [x] `P05-T008` — Unknown signing key and algorithm substitution fail closed; execute all variants.
+- [x] `P05-T009` — Signing-key rotation preserves valid session policy; execute all variants.
 - [x] `P05-T010` — Login regenerates session and logout prevents replay; execute all variants.
 - [x] `P05-T011` — Privileged login requires the configured MFA; execute all variants.
 - [x] `P05-T012` — Cookie mutation rejects missing or foreign CSRF proof; execute all variants.
-- [ ] `P05-T013` — Credentialed CORS allows only configured origins; execute all variants.
+- [x] `P05-T013` — Credentialed CORS allows only configured origins; execute all variants.
 - [x] `P05-T014` — API direct-ID lookup does not disclose private existence; execute all variants.
 - [x] `P05-T015` — Private tile path cannot bypass API resource grants; execute all variants.
 - [x] `P05-T016` — Search and list pagination filter private resources before return; execute all variants.
@@ -85,7 +85,7 @@ These checked rows record the old Go/Keycloak/shared-primitive scope. They are p
 - [x] `P05-T024` — Inactive account loses protected access without public outage; execute all variants.
 - [x] `P05-T025` — Identity outage never downgrades protected reads to anonymous permission; execute all variants.
 - [x] `P05-T026` — Idempotent retry produces one redacted audit mutation; execute all variants.
-- [ ] `P05-T027` — Rate limits cover identity network and expensive operations; execute all variants.
+- [x] `P05-T027` — Rate limits cover identity network and expensive operations; execute all variants.
 - [ ] `P05-T028` — Oversized requests fail before authentication-adjacent expensive processing; execute all variants.
 - [x] `P05-T029` — Client clears private UI state after session expiry; execute all variants.
 - [x] `P05-T030` — External-service direct access cannot bypass trusted edge; execute all variants.

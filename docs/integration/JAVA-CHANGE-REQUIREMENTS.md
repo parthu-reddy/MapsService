@@ -727,3 +727,20 @@ MFA/credential lifecycle policy and isolated runtime verification. Maps owns
 current area grants, revisions and product projections. Keep the combined
 procedures open until the complete original fixture and observations exist.
 See [PR #12 decisions](../../execution/maps-priority/pr-12-review/DECISIONS.md).
+
+## Batch maps-p05-p03-nine Java returns — 17 November 2026
+
+Implemented and tested on `codex/maps-production-integration`; awaiting Java review.
+
+- **IdentityService d964ac8** ([PR #4](https://github.com/parthu-reddy/IdentityService/pull/4)): `MapsSessionTokens`
+  logs exactly one fixed line per refusal (`maps_credential operation=verify stage=<check> cause=rejected correlation=<id>`),
+  with no token text. Zero clock skew: `iat` is inclusive and `exp` exclusive. Signing-key rotation is configuration
+  (`signing-key-id`, `verification-key`, `verification-keys`) plus a restart, documented in `docs/maps-identity.md`.
+  Used by P05-T005..T009.
+- **ApiGateway 99344d3** ([PR #3](https://github.com/parthu-reddy/ApiGateway/pull/3)): public Maps routes carry one
+  `Access-Control-Allow-Origin`. The Gateway's configured-origin grant replaces a backend `*`, and each public preflight
+  grants only that route's methods. `globalcors` keeps PUT for same-origin private PUT behind the proxy. Used by P05-T013.
+- Tested set: IdentityService d964ac8, ApiGateway 99344d3, MapsService `codex/maps-p05-p03-nine` 9b25d81.
+  Receipts: [verification](../../execution/maps-priority/p05-p03-nine/VERIFICATION.json).
+- Still open for the Java owner: `OpenApiGenerationTest` (AuditEvent) fails on IdentityService base c649c7e and on d964ac8,
+  unrelated to these changes. There is no live verification-key reload; a restart is the documented rotation step.

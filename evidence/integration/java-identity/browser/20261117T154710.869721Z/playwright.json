@@ -1,0 +1,249 @@
+{
+  "config": {
+    "argv": [
+      "/usr/local/bin/node",
+      "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/tests/e2e/node_modules/@playwright/test/cli.js",
+      "test",
+      "--config",
+      "maps-live.config.ts",
+      "--project",
+      "chromium-desktop",
+      "--grep",
+      "original P05-T008"
+    ],
+    "configFile": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/tests/e2e/maps-live.config.ts",
+    "rootDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/tests/e2e/maps-live",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 1200000,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 1,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/evidence/integration/java-identity/browser/20261117T154710.869721Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-desktop",
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/evidence/integration/java-identity/browser/20261117T154710.869721Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/tests/e2e/maps-live",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 120000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "off",
+          "screenshot": "off",
+          "video": "off",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true,
+            "args": [
+              "--use-gl=angle",
+              "--use-angle=swiftshader"
+            ]
+          },
+          "ignoreHTTPSErrors": false,
+          "browserName": "chromium",
+          "channel": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium-desktop"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/evidence/integration/java-identity/browser/20261117T154710.869721Z/playwright.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/evidence/integration/java-identity/browser/20261117T154710.869721Z/junit.xml"
+        }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/evidence/integration/java-identity/browser/20261117T154710.869721Z/html",
+          "open": "never"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "p05-authorization.spec.ts",
+      "file": "p05-authorization.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "original P05 shared actors",
+          "file": "p05-authorization.spec.ts",
+          "line": 487,
+          "column": 6,
+          "specs": [
+            {
+              "title": "original P05-T008 unknown signing key and algorithm substitution fail closed",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/tests/e2e/maps-live/p05-authorization.spec.ts",
+                        "line": 487,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: Owned spatial fixture operation refused",
+                        "stack": "Error: Owned spatial fixture operation refused\n    at ChildProcess.<anonymous> (/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/tests/e2e/maps-live/fixtures.ts:27:67)",
+                        "location": {
+                          "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/tests/e2e/maps-live/fixtures.ts",
+                          "column": 67,
+                          "line": 27
+                        },
+                        "snippet": "   at fixtures.ts:27\n\n  25 |   const timer=setTimeout(()=>{child.kill('SIGTERM');fail(Error('Owned spatial fixture operation timed out'));},15000);\n  26 |   child.on('error',()=>{clearTimeout(timer);fail(Error('Owned spatial fixture unavailable'));});\n> 27 |   child.on('exit',code=>{clearTimeout(timer);code===0?done():fail(Error('Owned spatial fixture operation refused'));});\n     |                                                                   ^\n  28 |   child.stdin.on('error',()=>{});child.stdin.end(input);\n  29 |  });\n  30 | }"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/tests/e2e/maps-live/fixtures.ts",
+                            "column": 67,
+                            "line": 27
+                          },
+                          "message": "Error: Owned spatial fixture operation refused\n\n   at fixtures.ts:27\n\n  25 |   const timer=setTimeout(()=>{child.kill('SIGTERM');fail(Error('Owned spatial fixture operation timed out'));},15000);\n  26 |   child.on('error',()=>{clearTimeout(timer);fail(Error('Owned spatial fixture unavailable'));});\n> 27 |   child.on('exit',code=>{clearTimeout(timer);code===0?done():fail(Error('Owned spatial fixture operation refused'));});\n     |                                                                   ^\n  28 |   child.stdin.on('error',()=>{});child.stdin.end(input);\n  29 |  });\n  30 | }\n    at ChildProcess.<anonymous> (/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/tests/e2e/maps-live/fixtures.ts:27:67)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-17T15:47:13.284Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/tests/e2e/maps-live/p05-authorization.spec.ts",
+                            "line": 487,
+                            "column": 6
+                          }
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/evidence/integration/java-identity/browser/20261117T154710.869721Z/artifacts/p05-authorization-original-6785e-hm-substitution-fail-closed-chromium-desktop/error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/evidence/integration/java-identity/browser/20261117T154710.869721Z/artifacts/p05-authorization-original-6785e-hm-substitution-fail-closed-chromium-desktop/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/tests/e2e/maps-live/fixtures.ts",
+                        "column": 67,
+                        "line": 27
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "85a6b2c8a4afeafdc202-2b7bbe88475e26910e03",
+              "file": "p05-authorization.spec.ts",
+              "line": 2178,
+              "column": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "message": "Testing stopped early after 1 maximum allowed failures."
+    }
+  ],
+  "stats": {
+    "startTime": "2026-11-17T15:47:12.761Z",
+    "duration": 7850.798999999999,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

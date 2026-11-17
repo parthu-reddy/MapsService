@@ -1,0 +1,204 @@
+{
+  "fixture": {
+    "composition": "java_go_review",
+    "actors": [
+      "anonymous",
+      "viewer",
+      "editor-a",
+      "editor-b",
+      "publisher",
+      "revoked",
+      "machine"
+    ],
+    "subjects_distinct": 5,
+    "resources": {
+      "a_private": "44314821-574c-8cf2-8b9c-056016cf6e7b",
+      "granted": "219d604b-0576-8e4b-b718-18e1d1f59881",
+      "granted_to": [
+        "viewer",
+        "revoked"
+      ],
+      "public": "owned synthetic public snapshot and PIN 123456"
+    },
+    "read_matrix": {
+      "editor-a": {
+        "a_private": 200,
+        "granted": 200
+      },
+      "editor-b": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "viewer": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "publisher": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "revoked": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "anonymous": {
+        "a_private": 401,
+        "granted": 401
+      }
+    },
+    "revoked_session_replay": 401,
+    "publisher": {
+      "otp_only": 404,
+      "otp_and_password": 200,
+      "publication": "published",
+      "request_ids": [
+        "d44c0efb8f9791ded5a160cc7a9cd6a6",
+        "7e8313324fe7aa40e26d379621333acb"
+      ]
+    },
+    "machine": {
+      "scope": "jobs:execute",
+      "executed": 200,
+      "request_id": "cd4f40e2c6125cfe9708900f2a234584",
+      "result_visible_to_initiator": 200,
+      "expected_document": true,
+      "mixed_credentials": 400,
+      "wrong_credential": 401,
+      "person_read": 400,
+      "person_read_code": "MIXED_CREDENTIAL_REFUSED",
+      "grant_revoked": 404,
+      "java_session_revoked": 404,
+      "denied_results": 0,
+      "successful_completion_audits": 1
+    }
+  },
+  "composition": "java_go_review",
+  "results": {
+    "private-preflight-approved": {
+      "status": 405,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_methods": null,
+      "allow_headers": null,
+      "expose_headers": null,
+      "vary": null
+    },
+    "private-preflight-unapproved": {
+      "status": 405,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_methods": null,
+      "allow_headers": null,
+      "expose_headers": null,
+      "vary": null
+    },
+    "private-put-preflight-unapproved": {
+      "status": 405,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_methods": null,
+      "allow_headers": null,
+      "expose_headers": null,
+      "vary": null
+    },
+    "public-asset-preflight-approved": {
+      "status": 200,
+      "allow_origin": "https://maps-review.test",
+      "allow_credentials": null,
+      "allow_methods": "GET,HEAD",
+      "allow_headers": null,
+      "expose_headers": null,
+      "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+    },
+    "public-asset-preflight-unapproved": {
+      "status": 403,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_methods": null,
+      "allow_headers": null,
+      "expose_headers": null,
+      "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+    },
+    "public-directions-preflight-approved": {
+      "status": 403,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_methods": null,
+      "allow_headers": null,
+      "expose_headers": null,
+      "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+    },
+    "public-directions-preflight-unapproved": {
+      "status": 403,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_methods": null,
+      "allow_headers": null,
+      "expose_headers": null,
+      "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+    },
+    "private-read-approved": {
+      "status": 200,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_methods": null,
+      "allow_headers": null,
+      "expose_headers": null,
+      "vary": "Access-Control-Request-Headers, Access-Control-Request-Method, Authorization, Cookie, Origin, Accept-Encoding"
+    },
+    "private-read-unapproved": {
+      "status": 403,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_methods": null,
+      "allow_headers": null,
+      "expose_headers": null,
+      "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+    },
+    "private-write-unapproved": {
+      "status": 403,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_methods": null,
+      "allow_headers": null,
+      "expose_headers": null,
+      "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+    },
+    "session-unapproved": {
+      "status": 403,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_methods": null,
+      "allow_headers": null,
+      "expose_headers": null,
+      "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+    },
+    "public-asset-approved": {
+      "status": 200,
+      "allow_origin": "https://maps-review.test",
+      "allow_credentials": null,
+      "allow_methods": null,
+      "allow_headers": null,
+      "expose_headers": "ETag, Content-Range, Accept-Ranges, Content-Encoding",
+      "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+    },
+    "public-asset-unapproved": {
+      "status": 403,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_methods": null,
+      "allow_headers": null,
+      "expose_headers": null,
+      "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+    }
+  },
+  "public_directions_preflight_approved": {
+    "status": 403,
+    "allow_origin": null,
+    "allow_credentials": null,
+    "allow_methods": null,
+    "allow_headers": null,
+    "expose_headers": null,
+    "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+  }
+}

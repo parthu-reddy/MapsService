@@ -1,855 +1,864 @@
 {
-  "schema_version": 1,
-  "batch_id": "maps-p05-p03-nine",
-  "status": "unfinished",
-  "ledger_path": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
-  "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
-  "baseline_ledger": {
-    "path": "execution/maps-priority/p05-p03-nine/BASELINE-LEDGER.json",
-    "sha256": "8603a5313c52f0d10e92e546a6d513bbc35fa1ac47f538442710c30596dd0f1c"
-  },
-  "baseline_counts": {
-    "current_passed": 453,
-    "new_passed": 114,
-    "remaining": 54
-  },
-  "baseline_main": "b9d0fb2",
-  "previous_batch": {
-    "plan": "execution/maps-priority/p05-p08-nine/CURRENT-BATCH.json",
-    "checkpoint": "execution/maps-priority/p05-p08-nine/CHECKPOINT.json"
-  },
-  "verification": {
-    "heavy_concurrency": 1,
-    "shared_gates": "once_after_related_changes"
-  },
-  "review": "execution/maps-priority/p05-p03-nine/PREFLIGHT.md",
-  "targets": [
-    {
-      "scenario_id": "P05-T005",
-      "owner": "OG05",
-      "original_procedure": {
-        "id": "P05-T005",
-        "phase_id": "P05",
-        "title": "Incorrect JWT issuer is rejected",
-        "category": "security",
-        "requirement_ids": [
-          "R14",
-          "R23"
-        ],
-        "requested_feature_ids": [
-          "U29"
-        ],
-        "work_package_ids": [
-          "P05-W01"
-        ],
-        "preconditions": [
-          "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
-          "Create a correctly signed fixture token with an untrusted issuer.",
-          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
-        ],
-        "steps": [
-          "Present it to a protected endpoint."
-        ],
-        "expected": [
-          "401 is returned without a protected data read/write; issuer failure is safe and redacted."
-        ],
-        "evidence": [
-          "evidence/P05/scenarios/P05-T005/manifest.json",
-          "evidence/P05/scenarios/P05-T005/jwt-issuer-report.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "e09ba7e393708a9392b09cfc8610d6495da9399fdd4729f73040f3e0bec2f3a4",
-      "dependencies": {
-        "P05-W01": [
-          "P03-W02",
-          "P03-W03"
-        ]
-      },
-      "implementation_scope": [
-        "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T005 incorrect JWT issuer is rejected"
-      ],
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "Shared actor fixture (anonymous, viewer, editor A, editor B, MFA publisher with OTP+password, revoked user, scoped jobs:execute worker) created and exercised in the beforeAll of \"original P05 shared actors\" on one owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS review stack; the publisher publishes and the worker executes a job there.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T005 incorrect JWT issuer is rejected"
-          ]
-        },
-        "preconditions:1": {
-          "remaining_checks": [
-            "The owned-fixture tool internal/identity/fixture_credential_test.go re-signs a live relay's own Java claims with exactly one change and replaces the server-held credential, so the forged token reaches the real Java MapsSessionTokens verifier through Caddy, Gateway and edge. Variant issuer: correctly signed by the trusted key with iss https://untrusted-issuer.maps-review.test/maps; a re-signed valid control passes first.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T005 incorrect JWT issuer is rejected"
-          ]
-        },
-        "preconditions:2": {
-          "remaining_checks": [
-            "Implemented product paths plus the recorded command in VERIFICATION.json; any missing prerequisite fails the run instead of passing.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T005 incorrect JWT issuer is rejected"
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Present the forged credential to a protected read and write and the session endpoint.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T005 incorrect JWT issuer is rejected"
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "Read and write 401 SIGN_IN_REQUIRED with no-store and no table delta; Java logs stage=issuer for each refusal with no token text; responses carry no JWT-shaped text.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T005 incorrect JWT issuer is rejected"
-          ]
-        }
-      },
-      "remaining_work": [
-        "Verify the original procedure on the owned Java/Go stack and record its receipt."
-      ],
-      "existing_evidence": {
-        "existing_test_keys": [
-          "internal/identity/bff_test.go::TestVerifiedIDTokenPolicy",
-          "internal/identity/bff_test.go::TestKeyAlgorithmAndRevocation",
-          "internal/identity/bff_test.go::TestSessionExpiryLogoutAndPolicyFailure",
-          "internal/identity/native_integration_test.go::TestNativeOIDC"
-        ],
-        "inherited_gap": "Java tokens and propagated identity currently lack the agreed Maps issuer/audience/key/freshness/MFA contract. Integrate it and rerun the listed negative/rotation/session-strength variants; old OIDC successes are not Java evidence.",
-        "transitive_external_gates": []
-      }
+ "schema_version": 1,
+ "batch_id": "maps-p05-p03-nine",
+ "status": "unfinished",
+ "ledger_path": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
+ "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
+ "baseline_ledger": {
+  "path": "execution/maps-priority/p05-p03-nine/BASELINE-LEDGER.json",
+  "sha256": "8603a5313c52f0d10e92e546a6d513bbc35fa1ac47f538442710c30596dd0f1c"
+ },
+ "baseline_counts": {
+  "current_passed": 453,
+  "new_passed": 114,
+  "remaining": 54
+ },
+ "baseline_main": "b9d0fb2",
+ "previous_batch": {
+  "plan": "execution/maps-priority/p05-p08-nine/CURRENT-BATCH.json",
+  "checkpoint": "execution/maps-priority/p05-p08-nine/CHECKPOINT.json"
+ },
+ "verification": {
+  "heavy_concurrency": 1,
+  "shared_gates": "once_after_related_changes"
+ },
+ "review": "execution/maps-priority/p05-p03-nine/PREFLIGHT.md",
+ "targets": [
+  {
+   "scenario_id": "P05-T005",
+   "owner": "OG05",
+   "original_procedure": {
+    "id": "P05-T005",
+    "phase_id": "P05",
+    "title": "Incorrect JWT issuer is rejected",
+    "category": "security",
+    "requirement_ids": [
+     "R14",
+     "R23"
+    ],
+    "requested_feature_ids": [
+     "U29"
+    ],
+    "work_package_ids": [
+     "P05-W01"
+    ],
+    "preconditions": [
+     "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+     "Create a correctly signed fixture token with an untrusted issuer.",
+     "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+    ],
+    "steps": [
+     "Present it to a protected endpoint."
+    ],
+    "expected": [
+     "401 is returned without a protected data read/write; issuer failure is safe and redacted."
+    ],
+    "evidence": [
+     "evidence/P05/scenarios/P05-T005/manifest.json",
+     "evidence/P05/scenarios/P05-T005/jwt-issuer-report.json"
+    ],
+    "status": "planned",
+    "applicability": "core"
+   },
+   "original_procedure_sha256": "e09ba7e393708a9392b09cfc8610d6495da9399fdd4729f73040f3e0bec2f3a4",
+   "dependencies": {
+    "P05-W01": [
+     "P03-W02",
+     "P03-W03"
+    ]
+   },
+   "implementation_scope": [
+    "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T005 incorrect JWT issuer is rejected"
+   ],
+   "acceptance_mapping": {
+    "preconditions:0": {
+     "existing_coverage": [
+      "Verified original procedure on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS fixture (P05 targets with the shared MFA publisher and scoped worker matrix)."
+     ]
     },
-    {
-      "scenario_id": "P05-T006",
-      "owner": "OG05",
-      "original_procedure": {
-        "id": "P05-T006",
-        "phase_id": "P05",
-        "title": "Incorrect JWT audience is rejected",
-        "category": "security",
-        "requirement_ids": [
-          "R14",
-          "R23"
-        ],
-        "requested_feature_ids": [
-          "U29"
-        ],
-        "work_package_ids": [
-          "P05-W01"
-        ],
-        "preconditions": [
-          "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
-          "Create a valid-issuer token addressed to another service/client.",
-          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
-        ],
-        "steps": [
-          "Present it to the first-party protected endpoint."
-        ],
-        "expected": [
-          "401 is returned; a token valid elsewhere does not confer this application’s access."
-        ],
-        "evidence": [
-          "evidence/P05/scenarios/P05-T006/manifest.json",
-          "evidence/P05/scenarios/P05-T006/jwt-audience-report.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "62d53a94e3e3877307aa55ebafbbfbe52eb12d41fce210b8aa3427b8af30bdc1",
-      "dependencies": {
-        "P05-W01": [
-          "P03-W02",
-          "P03-W03"
-        ]
-      },
-      "implementation_scope": [
-        "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T006 incorrect JWT audience is rejected"
-      ],
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "Shared actor fixture (anonymous, viewer, editor A, editor B, MFA publisher with OTP+password, revoked user, scoped jobs:execute worker) created and exercised in the beforeAll of \"original P05 shared actors\" on one owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS review stack; the publisher publishes and the worker executes a job there.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T006 incorrect JWT audience is rejected"
-          ]
-        },
-        "preconditions:1": {
-          "remaining_checks": [
-            "The owned-fixture tool internal/identity/fixture_credential_test.go re-signs a live relay's own Java claims with exactly one change and replaces the server-held credential, so the forged token reaches the real Java MapsSessionTokens verifier through Caddy, Gateway and edge. Variant audience: trusted issuer and key, aud food-delivery.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T006 incorrect JWT audience is rejected"
-          ]
-        },
-        "preconditions:2": {
-          "remaining_checks": [
-            "Implemented product paths plus the recorded command in VERIFICATION.json; any missing prerequisite fails the run instead of passing.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T006 incorrect JWT audience is rejected"
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Present it to the first-party protected read and write.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T006 incorrect JWT audience is rejected"
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "401 SIGN_IN_REQUIRED, no table delta, Java stage=audience on every refusal.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T006 incorrect JWT audience is rejected"
-          ]
-        }
-      },
-      "remaining_work": [
-        "Verify the original procedure on the owned Java/Go stack and record its receipt."
-      ],
-      "existing_evidence": {
-        "existing_test_keys": [
-          "internal/identity/bff_test.go::TestVerifiedIDTokenPolicy",
-          "internal/identity/bff_test.go::TestKeyAlgorithmAndRevocation",
-          "internal/identity/bff_test.go::TestSessionExpiryLogoutAndPolicyFailure",
-          "internal/identity/native_integration_test.go::TestNativeOIDC"
-        ],
-        "inherited_gap": "Java tokens and propagated identity currently lack the agreed Maps issuer/audience/key/freshness/MFA contract. Integrate it and rerun the listed negative/rotation/session-strength variants; old OIDC successes are not Java evidence.",
-        "transitive_external_gates": []
-      }
+    "preconditions:1": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T005/p05-p03-nine/manifest.json."
+     ]
     },
-    {
-      "scenario_id": "P05-T007",
-      "owner": "OG05",
-      "original_procedure": {
-        "id": "P05-T007",
-        "phase_id": "P05",
-        "title": "Expired or not-yet-valid session cannot mutate",
-        "category": "security",
-        "requirement_ids": [
-          "R14",
-          "R23"
-        ],
-        "requested_feature_ids": [
-          "U29"
-        ],
-        "work_package_ids": [
-          "P05-W01"
-        ],
-        "preconditions": [
-          "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
-          "Use fixture times on either side of the frozen clock-skew policy.",
-          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
-        ],
-        "steps": [
-          "Send requests with expired and premature credentials."
-        ],
-        "expected": [
-          "Each outside-policy token returns 401; no implicit extension or unauthorised state mutation occurs."
-        ],
-        "evidence": [
-          "evidence/P05/scenarios/P05-T007/manifest.json",
-          "evidence/P05/scenarios/P05-T007/jwt-time-report.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "a716d9c345596f5a42403291dec65f32eb1d4e13a03c1885236ae965c315171f",
-      "dependencies": {
-        "P05-W01": [
-          "P03-W02",
-          "P03-W03"
-        ]
-      },
-      "implementation_scope": [
-        "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T007 expired or not-yet-valid session cannot mutate"
-      ],
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "Shared actor fixture (anonymous, viewer, editor A, editor B, MFA publisher with OTP+password, revoked user, scoped jobs:execute worker) created and exercised in the beforeAll of \"original P05 shared actors\" on one owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS review stack; the publisher publishes and the worker executes a job there.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T007 expired or not-yet-valid session cannot mutate"
-          ]
-        },
-        "preconditions:1": {
-          "remaining_checks": [
-            "The owned-fixture tool internal/identity/fixture_credential_test.go re-signs a live relay's own Java claims with exactly one change and replaces the server-held credential, so the forged token reaches the real Java MapsSessionTokens verifier through Caddy, Gateway and edge. Zero-skew policy: iat inclusive, exp exclusive (asserted by the Java unit test at equality); variants exp=now-1 and iat=now+30.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T007 expired or not-yet-valid session cannot mutate"
-          ]
-        },
-        "preconditions:2": {
-          "remaining_checks": [
-            "Implemented product paths plus the recorded command in VERIFICATION.json; any missing prerequisite fails the run instead of passing.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T007 expired or not-yet-valid session cannot mutate"
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Send read, write, refresh and activity requests with each credential.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T007 expired or not-yet-valid session cannot mutate"
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "Each returns 401 with Java stage=expired or premature; refresh/activity do not extend (relay credential unchanged); no table delta.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T007 expired or not-yet-valid session cannot mutate"
-          ]
-        }
-      },
-      "remaining_work": [
-        "Verify the original procedure on the owned Java/Go stack and record its receipt."
-      ],
-      "existing_evidence": {
-        "existing_test_keys": [
-          "internal/identity/bff_test.go::TestVerifiedIDTokenPolicy",
-          "internal/identity/bff_test.go::TestKeyAlgorithmAndRevocation",
-          "internal/identity/bff_test.go::TestSessionExpiryLogoutAndPolicyFailure",
-          "internal/identity/native_integration_test.go::TestNativeOIDC"
-        ],
-        "inherited_gap": "Java tokens and propagated identity currently lack the agreed Maps issuer/audience/key/freshness/MFA contract. Integrate it and rerun the listed negative/rotation/session-strength variants; old OIDC successes are not Java evidence.",
-        "transitive_external_gates": []
-      }
+    "preconditions:2": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T005/p05-p03-nine/manifest.json."
+     ]
     },
-    {
-      "scenario_id": "P05-T008",
-      "owner": "OG05",
-      "original_procedure": {
-        "id": "P05-T008",
-        "phase_id": "P05",
-        "title": "Unknown signing key and algorithm substitution fail closed",
-        "category": "security",
-        "requirement_ids": [
-          "R14",
-          "R23"
-        ],
-        "requested_feature_ids": [
-          "U29"
-        ],
-        "work_package_ids": [
-          "P05-W01"
-        ],
-        "preconditions": [
-          "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
-          "Use an unknown key ID and a token with a disallowed algorithm in isolated fixtures.",
-          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
-        ],
-        "steps": [
-          "Call protected endpoints without fetching arbitrary token-provided key URLs."
-        ],
-        "expected": [
-          "Requests are rejected; only configured issuer keys/algorithms are trusted and no arbitrary URL fetch occurs."
-        ],
-        "evidence": [
-          "evidence/P05/scenarios/P05-T008/manifest.json",
-          "evidence/P05/scenarios/P05-T008/jwt-signature-report.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "d1f938470a37fdec19dcdf76c9444c898e55c4965da6589503f1157fc2d3aa00",
-      "dependencies": {
-        "P05-W01": [
-          "P03-W02",
-          "P03-W03"
-        ]
-      },
-      "implementation_scope": [
-        "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T008 unknown signing key and algorithm substitution fail closed"
-      ],
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "Shared actor fixture (anonymous, viewer, editor A, editor B, MFA publisher with OTP+password, revoked user, scoped jobs:execute worker) created and exercised in the beforeAll of \"original P05 shared actors\" on one owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS review stack; the publisher publishes and the worker executes a job there.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T008 unknown signing key and algorithm substitution fail closed"
-          ]
-        },
-        "preconditions:1": {
-          "remaining_checks": [
-            "The owned-fixture tool internal/identity/fixture_credential_test.go re-signs a live relay's own Java claims with exactly one change and replaces the server-held credential, so the forged token reaches the real Java MapsSessionTokens verifier through Caddy, Gateway and edge. Variants unknown_kid, untrusted_key, alg none, HS256 keyed by the public key, and jku/x5u/jwk headers naming a canary key server reachable from Identity (reachability control asserted).",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T008 unknown signing key and algorithm substitution fail closed"
-          ]
-        },
-        "preconditions:2": {
-          "remaining_checks": [
-            "Implemented product paths plus the recorded command in VERIFICATION.json; any missing prerequisite fails the run instead of passing.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T008 unknown signing key and algorithm substitution fail closed"
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Call protected endpoints with each variant.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T008 unknown signing key and algorithm substitution fail closed"
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "All 401 with the expected Java stage (key_id, signature, algorithm, header); the canary records no KEY_FETCH; no table delta.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T008 unknown signing key and algorithm substitution fail closed"
-          ]
-        }
-      },
-      "remaining_work": [
-        "Verify the original procedure on the owned Java/Go stack and record its receipt."
-      ],
-      "existing_evidence": {
-        "existing_test_keys": [
-          "internal/identity/bff_test.go::TestVerifiedIDTokenPolicy",
-          "internal/identity/bff_test.go::TestKeyAlgorithmAndRevocation",
-          "internal/identity/bff_test.go::TestSessionExpiryLogoutAndPolicyFailure",
-          "internal/identity/native_integration_test.go::TestNativeOIDC"
-        ],
-        "inherited_gap": "Java tokens and propagated identity currently lack the agreed Maps issuer/audience/key/freshness/MFA contract. Integrate it and rerun the listed negative/rotation/session-strength variants; old OIDC successes are not Java evidence.",
-        "transitive_external_gates": []
-      }
+    "steps:0": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T005/p05-p03-nine/manifest.json."
+     ]
     },
-    {
-      "scenario_id": "P05-T009",
-      "owner": "OG05",
-      "original_procedure": {
-        "id": "P05-T009",
-        "phase_id": "P05",
-        "title": "Signing-key rotation preserves valid session policy",
-        "category": "recovery",
-        "requirement_ids": [
-          "R14",
-          "R23"
-        ],
-        "requested_feature_ids": [
-          "U29"
-        ],
-        "work_package_ids": [
-          "P05-W01"
-        ],
-        "preconditions": [
-          "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
-          "Use configured old/new issuer keys and documented overlap/revocation windows.",
-          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
-        ],
-        "steps": [
-          "Rotate keys; test old-valid, new-valid and revoked key sessions."
-        ],
-        "expected": [
-          "Allowed overlap behaves as documented; revoked keys fail; no indiscriminate permission bypass or token exposure occurs."
-        ],
-        "evidence": [
-          "evidence/P05/scenarios/P05-T009/manifest.json",
-          "evidence/P05/scenarios/P05-T009/key-rotation-report.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "d3a6b25bac56a84264063f271682092552c36275c730a4a2c66b32b30ed3766b",
-      "dependencies": {
-        "P05-W01": [
-          "P03-W02",
-          "P03-W03"
-        ]
-      },
-      "implementation_scope": [
-        "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T009 signing-key rotation preserves valid session policy"
-      ],
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "Shared actor fixture (anonymous, viewer, editor A, editor B, MFA publisher with OTP+password, revoked user, scoped jobs:execute worker) created and exercised in the beforeAll of \"original P05 shared actors\" on one owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS review stack; the publisher publishes and the worker executes a job there.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T009 signing-key rotation preserves valid session policy"
-          ]
-        },
-        "preconditions:1": {
-          "remaining_checks": [
-            "Owned rotation volume supplies Java Identity application-maps.yml: local-2 signs with local-1 still trusted (overlap), then local-1 removed (revoked); restart is the documented reload.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T009 signing-key rotation preserves valid session policy"
-          ]
-        },
-        "preconditions:2": {
-          "remaining_checks": [
-            "Implemented product paths plus the recorded command in VERIFICATION.json; any missing prerequisite fails the run instead of passing.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T009 signing-key rotation preserves valid session policy"
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Rotate keys; test the old-key session, a new-key session and the old session after revocation, then restore.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T009 signing-key rotation preserves valid session policy"
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "Overlap: both sessions read 200 and grants stay enforced, new logins carry kid local-2; revoked: the old session gets 401 with stage key_id and no change while the new one works; no credential text in evidence.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T009 signing-key rotation preserves valid session policy"
-          ]
-        }
-      },
-      "remaining_work": [
-        "Verify the original procedure on the owned Java/Go stack and record its receipt."
-      ],
-      "existing_evidence": {
-        "existing_test_keys": [
-          "internal/identity/bff_test.go::TestVerifiedIDTokenPolicy",
-          "internal/identity/bff_test.go::TestKeyAlgorithmAndRevocation",
-          "internal/identity/bff_test.go::TestSessionExpiryLogoutAndPolicyFailure",
-          "internal/identity/native_integration_test.go::TestNativeOIDC"
-        ],
-        "inherited_gap": "Java tokens and propagated identity currently lack the agreed Maps issuer/audience/key/freshness/MFA contract. Integrate it and rerun the listed negative/rotation/session-strength variants; old OIDC successes are not Java evidence.",
-        "transitive_external_gates": []
-      }
-    },
-    {
-      "scenario_id": "P05-T013",
-      "owner": "OG05",
-      "original_procedure": {
-        "id": "P05-T013",
-        "phase_id": "P05",
-        "title": "Credentialed CORS allows only configured origins",
-        "category": "security",
-        "requirement_ids": [
-          "R14",
-          "R33"
-        ],
-        "requested_feature_ids": [
-          "U01",
-          "U30"
-        ],
-        "work_package_ids": [
-          "P05-W04"
-        ],
-        "preconditions": [
-          "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
-          "Use approved and unapproved origins with preflight and credentialed requests.",
-          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
-        ],
-        "steps": [
-          "Inspect Access-Control headers and protected responses."
-        ],
-        "expected": [
-          "No wildcard credential exposure occurs; unapproved origin is denied and legitimate origin gets only required methods/headers."
-        ],
-        "evidence": [
-          "evidence/P05/scenarios/P05-T013/manifest.json",
-          "evidence/P05/scenarios/P05-T013/cors-policy-report.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "c0bd518d024fa09643540b6b3bc1505f70bded00e06d554ea36b380d7f23e029",
-      "dependencies": {
-        "P05-W04": [
-          "P05-W02"
-        ]
-      },
-      "implementation_scope": [
-        "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T013 credentialed CORS allows only configured origins"
-      ],
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "Shared actor fixture (anonymous, viewer, editor A, editor B, MFA publisher with OTP+password, revoked user, scoped jobs:execute worker) created and exercised in the beforeAll of \"original P05 shared actors\" on one owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS review stack; the publisher publishes and the worker executes a job there.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T013 credentialed CORS allows only configured origins"
-          ]
-        },
-        "preconditions:1": {
-          "remaining_checks": [
-            "Approved origin https://maps-review.test plus unapproved, suffix, null and http origins.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T013 credentialed CORS allows only configured origins"
-          ]
-        },
-        "preconditions:2": {
-          "remaining_checks": [
-            "Implemented product paths plus the recorded command in VERIFICATION.json; any missing prerequisite fails the run instead of passing.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T013 credentialed CORS allows only configured origins"
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Inspect preflight and credentialed responses for private, session and public paths.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T013 credentialed CORS allows only configured origins"
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "Never * and never Access-Control-Allow-Credentials on private paths; unapproved origins get no ACAO, refused preflight and 403 foreign mutations with no delta; legitimate public preflight gets only GET,HEAD.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T013 credentialed CORS allows only configured origins"
-          ]
-        }
-      },
-      "remaining_work": [
-        "Verify the original procedure on the owned Java/Go stack and record its receipt."
-      ],
-      "existing_evidence": {
-        "existing_test_keys": [
-          "internal/platform/httpapi/controls_test.go::TestControlsStreamingBodyBoundaries",
-          "internal/platform/httpapi/controls_test.go::TestControlsCorsAndPreauthRejection",
-          "internal/platform/httpapi/controls_test.go::TestControlsRealQuotaResetAndSpoofing",
-          "internal/identity/controls_integration_test.go::TestNativeMutationControls"
-        ],
-        "inherited_gap": "Compose Java ingress controls with Maps origin/CSRF/payload/operation limits and execute every exposed path; tests of the Go boundary alone do not prove combined enforcement.",
-        "transitive_external_gates": []
-      }
-    },
-    {
-      "scenario_id": "P05-T027",
-      "owner": "OG05",
-      "original_procedure": {
-        "id": "P05-T027",
-        "phase_id": "P05",
-        "title": "Rate limits cover identity network and expensive operations",
-        "category": "performance",
-        "requirement_ids": [
-          "R14",
-          "R22"
-        ],
-        "requested_feature_ids": [
-          "U29",
-          "U44"
-        ],
-        "work_package_ids": [
-          "P05-W04"
-        ],
-        "preconditions": [
-          "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
-          "Use a declared per-actor/client/IP quota with a bounded expensive endpoint.",
-          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
-        ],
-        "steps": [
-          "Exceed it across connections/header variants; then wait for the real policy reset."
-        ],
-        "expected": [
-          "429 and retry hints occur at the adopted budget; spoofed headers do not bypass limits; other actors retain fair capacity."
-        ],
-        "evidence": [
-          "evidence/P05/scenarios/P05-T027/manifest.json",
-          "evidence/P05/scenarios/P05-T027/rate-limit-report.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "cf1e612fe37b2225734724082a5101b63fd3a3e8f552b7331063d6bc2cdc60d3",
-      "dependencies": {
-        "P05-W04": [
-          "P05-W02"
-        ]
-      },
-      "implementation_scope": [
-        "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T027 rate limits cover identity network and expensive operations"
-      ],
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "Shared actor fixture (anonymous, viewer, editor A, editor B, MFA publisher with OTP+password, revoked user, scoped jobs:execute worker) created and exercised in the beforeAll of \"original P05 shared actors\" on one owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS review stack; the publisher publishes and the worker executes a job there.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T027 rate limits cover identity network and expensive operations"
-          ]
-        },
-        "preconditions:1": {
-          "remaining_checks": [
-            "Declared budgets: Go relay export 60/min per actor (fixed DB minute), Gateway 30/s per client on private routes.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T027 rate limits cover identity network and expensive operations"
-          ]
-        },
-        "preconditions:2": {
-          "remaining_checks": [
-            "Implemented product paths plus the recorded command in VERIFICATION.json; any missing prerequisite fails the run instead of passing.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T027 rate limits cover identity network and expensive operations"
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Exceed them across three connections and forged X-Forwarded-For/X-Real-IP variants; wait for the hinted reset.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T027 rate limits cover identity network and expensive operations"
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "429 ADMISSION_EXCEEDED at request 61 with Retry-After equal to the DB window reset (+-1 s); spoofed headers still 429; another actor and a bystander client unaffected; recovery after the hint.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T027 rate limits cover identity network and expensive operations"
-          ]
-        }
-      },
-      "remaining_work": [
-        "Verify the original procedure on the owned Java/Go stack and record its receipt."
-      ],
-      "existing_evidence": {
-        "existing_test_keys": [
-          "internal/platform/httpapi/controls_test.go::TestControlsStreamingBodyBoundaries",
-          "internal/platform/httpapi/controls_test.go::TestControlsCorsAndPreauthRejection",
-          "internal/platform/httpapi/controls_test.go::TestControlsRealQuotaResetAndSpoofing",
-          "internal/identity/controls_integration_test.go::TestNativeMutationControls"
-        ],
-        "inherited_gap": "Compose Java ingress controls with Maps origin/CSRF/payload/operation limits and execute every exposed path; tests of the Go boundary alone do not prove combined enforcement.",
-        "transitive_external_gates": []
-      }
-    },
-    {
-      "scenario_id": "P03-T008",
-      "owner": "OG04",
-      "original_procedure": {
-        "id": "P03-T008",
-        "phase_id": "P03",
-        "title": "Transient dependency outage recovers without permission bypass",
-        "category": "recovery",
-        "requirement_ids": [
-          "R14",
-          "R23",
-          "R24"
-        ],
-        "requested_feature_ids": [
-          "U46"
-        ],
-        "work_package_ids": [
-          "P03-W03"
-        ],
-        "preconditions": [
-          "Use an isolated fresh checkout/environment and record the platform, toolchain and image digests; preserve an independent sentinel user-data volume.",
-          "Use a ready stack and temporarily stop identity/database in the isolated environment.",
-          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
-        ],
-        "steps": [
-          "Observe readiness/request errors; restore dependencies."
-        ],
-        "expected": [
-          "Affected work fails safely; checks remain enforced; readiness recovers without manual data deletion."
-        ],
-        "evidence": [
-          "evidence/P03/scenarios/P03-T008/manifest.json",
-          "evidence/P03/scenarios/P03-T008/dependency-recovery-report.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "8a453db3c3b8d0fe0774f6fb7c9ffe96e894cb5af9342bcea5ae4342b1f093a8",
-      "dependencies": {
-        "P03-W03": [
-          "P03-W01",
-          "P02-W01"
-        ]
-      },
-      "implementation_scope": [
-        "tests/e2e/maps-live/p05-authorization.spec.ts::original P03-T008 transient dependency outage recovers without permission bypass"
-      ],
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "Fresh clean checkout of the batch commit on the owned review stack; the test records Docker platform and every service image digest, and an independent labelled sentinel volume (64 KiB random bytes plus recorded SHA-256) outside every service mount is digested before and after.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P03-T008 transient dependency outage recovers without permission bypass"
-          ]
-        },
-        "preconditions:1": {
-          "remaining_checks": [
-            "Ready stack; stop identity, identity-database and database in turn inside the owned project.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P03-T008 transient dependency outage recovers without permission bypass"
-          ]
-        },
-        "preconditions:2": {
-          "remaining_checks": [
-            "Implemented product paths plus the recorded command in VERIFICATION.json; any missing prerequisite fails the run instead of passing.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P03-T008 transient dependency outage recovers without permission bypass"
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Observe edge readiness, health and owner/ungranted/anonymous/public requests during each outage; restart and observe recovery.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P03-T008 transient dependency outage recovers without permission bypass"
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "Protected work 503 AUTHORITY_UNAVAILABLE no-store, no write, no downgrade; grants enforced after recovery; readiness returns 200 without data deletion; row state and sentinel digest unchanged.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P03-T008 transient dependency outage recovers without permission bypass"
-          ]
-        }
-      },
-      "remaining_work": [
-        "Verify the original procedure on the owned Java/Go stack and record its receipt."
-      ],
-      "existing_evidence": {
-        "existing_test_keys": [
-          "internal/platform/readiness/native_integration_test.go::TestNativeDependencyRecovery",
-          "internal/platform/readiness/monitor_test.go::TestMonitorRecoveryAndRequestIsolation",
-          "internal/platform/readiness/monitor_test.go::TestDeadlineAndStalePositiveCannotStayReady",
-          "internal/platform/readiness/monitor_test.go::TestDeadlineDiscardsLateSuccessAndSkipsRemainingChecks"
-        ],
-        "inherited_gap": "The fixture is infrastructure recovery only; a ready data release plus actual Java identity/private-permission stack has not executed the full recovery procedure.",
-        "transitive_external_gates": []
-      }
-    },
-    {
-      "scenario_id": "P03-T010",
-      "owner": "OG04",
-      "original_procedure": {
-        "id": "P03-T010",
-        "phase_id": "P03",
-        "title": "Untrusted forwarded headers cannot select external origin",
-        "category": "security",
-        "requirement_ids": [
-          "R23",
-          "R33"
-        ],
-        "requested_feature_ids": [
-          "U46"
-        ],
-        "work_package_ids": [
-          "P03-W03"
-        ],
-        "preconditions": [
-          "Use an isolated fresh checkout/environment and record the platform, toolchain and image digests; preserve an independent sentinel user-data volume.",
-          "Use an untrusted client with forged Host/X-Forwarded-Host/Proto.",
-          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
-        ],
-        "steps": [
-          "Request generated asset URLs and authentication redirects."
-        ],
-        "expected": [
-          "Only trusted proxy headers/configured origins are used; attacker origin is rejected and no credential redirect is generated."
-        ],
-        "evidence": [
-          "evidence/P03/scenarios/P03-T010/manifest.json",
-          "evidence/P03/scenarios/P03-T010/proxy-header-security-report.json"
-        ],
-        "status": "planned",
-        "applicability": "core"
-      },
-      "original_procedure_sha256": "a7f568b8abcf34ce85512164dfb5e0d2f3d10cd7c59212e7c7169ca069f267aa",
-      "dependencies": {
-        "P03-W03": [
-          "P03-W01",
-          "P02-W01"
-        ]
-      },
-      "implementation_scope": [
-        "tests/e2e/maps-live/p05-authorization.spec.ts::original P03-T010 untrusted forwarded headers cannot select external origin"
-      ],
-      "acceptance_mapping": {
-        "preconditions:0": {
-          "remaining_checks": [
-            "Fresh clean checkout of the batch commit on the owned review stack; the test records Docker platform and every service image digest, and an independent labelled sentinel volume (64 KiB random bytes plus recorded SHA-256) outside every service mount is digested before and after.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P03-T010 untrusted forwarded headers cannot select external origin"
-          ]
-        },
-        "preconditions:1": {
-          "remaining_checks": [
-            "Untrusted ingress container sends forged Host, X-Forwarded-Host/Proto/Port, Forwarded and related headers to Caddy and directly to the Gateway.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P03-T010 untrusted forwarded headers cannot select external origin"
-          ]
-        },
-        "preconditions:2": {
-          "remaining_checks": [
-            "Implemented product paths plus the recorded command in VERIFICATION.json; any missing prerequisite fails the run instead of passing.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P03-T010 untrusted forwarded headers cannot select external origin"
-          ]
-        },
-        "steps:0": {
-          "remaining_checks": [
-            "Request generated asset URLs (tilejson, style, config, capabilities) and authentication endpoints, and render sign-in with hostile return parameters.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P03-T010 untrusted forwarded headers cannot select external origin"
-          ]
-        },
-        "expected:0": {
-          "remaining_checks": [
-            "No response or header reflects the attacker origin; no redirect leaves the configured origin; generated URLs name https://maps-review.test; rendered sign-in stays on origin with no foreign request; sentinel unchanged.",
-            "tests/e2e/maps-live/p05-authorization.spec.ts::original P03-T010 untrusted forwarded headers cannot select external origin"
-          ]
-        }
-      },
-      "remaining_work": [
-        "Verify the original procedure on the owned Java/Go stack and record its receipt."
-      ],
-      "existing_evidence": {
-        "existing_test_keys": [
-          "internal/identity/bff_test.go::TestLoginBindingAndRedirectAdmission",
-          "internal/identity/bff_test.go::TestStrictConfiguration"
-        ],
-        "inherited_gap": "Execute the forwarded/host poisoning matrix through the selected Java gateway and Maps auth/return-route integration; Go-only configured-origin tests do not prove that deployed boundary.",
-        "transitive_external_gates": []
-      }
+    "expected:0": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T005/p05-p03-nine/manifest.json."
+     ]
     }
-  ]
+   },
+   "remaining_work": [
+    "Verified original procedure on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS fixture (P05 targets with the shared MFA publisher and scoped worker matrix)."
+   ],
+   "existing_evidence": {
+    "existing_test_keys": [
+     "internal/identity/bff_test.go::TestVerifiedIDTokenPolicy",
+     "internal/identity/bff_test.go::TestKeyAlgorithmAndRevocation",
+     "internal/identity/bff_test.go::TestSessionExpiryLogoutAndPolicyFailure",
+     "internal/identity/native_integration_test.go::TestNativeOIDC"
+    ],
+    "inherited_gap": "Java tokens and propagated identity currently lack the agreed Maps issuer/audience/key/freshness/MFA contract. Integrate it and rerun the listed negative/rotation/session-strength variants; old OIDC successes are not Java evidence.",
+    "transitive_external_gates": []
+   },
+   "supporting_reports": [
+    {
+     "path": "execution/maps-priority/p05-p03-nine/VERIFICATION.json",
+     "sha256": "78c55b14ae07b2573ac3d4e8e7bb94559bc3e2bc200207ec673a5ad8835ff289"
+    }
+   ]
+  },
+  {
+   "scenario_id": "P05-T006",
+   "owner": "OG05",
+   "original_procedure": {
+    "id": "P05-T006",
+    "phase_id": "P05",
+    "title": "Incorrect JWT audience is rejected",
+    "category": "security",
+    "requirement_ids": [
+     "R14",
+     "R23"
+    ],
+    "requested_feature_ids": [
+     "U29"
+    ],
+    "work_package_ids": [
+     "P05-W01"
+    ],
+    "preconditions": [
+     "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+     "Create a valid-issuer token addressed to another service/client.",
+     "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+    ],
+    "steps": [
+     "Present it to the first-party protected endpoint."
+    ],
+    "expected": [
+     "401 is returned; a token valid elsewhere does not confer this application’s access."
+    ],
+    "evidence": [
+     "evidence/P05/scenarios/P05-T006/manifest.json",
+     "evidence/P05/scenarios/P05-T006/jwt-audience-report.json"
+    ],
+    "status": "planned",
+    "applicability": "core"
+   },
+   "original_procedure_sha256": "62d53a94e3e3877307aa55ebafbbfbe52eb12d41fce210b8aa3427b8af30bdc1",
+   "dependencies": {
+    "P05-W01": [
+     "P03-W02",
+     "P03-W03"
+    ]
+   },
+   "implementation_scope": [
+    "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T006 incorrect JWT audience is rejected"
+   ],
+   "acceptance_mapping": {
+    "preconditions:0": {
+     "existing_coverage": [
+      "Verified original procedure on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS fixture (P05 targets with the shared MFA publisher and scoped worker matrix)."
+     ]
+    },
+    "preconditions:1": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T006/p05-p03-nine/manifest.json."
+     ]
+    },
+    "preconditions:2": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T006/p05-p03-nine/manifest.json."
+     ]
+    },
+    "steps:0": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T006/p05-p03-nine/manifest.json."
+     ]
+    },
+    "expected:0": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T006/p05-p03-nine/manifest.json."
+     ]
+    }
+   },
+   "remaining_work": [
+    "Verified original procedure on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS fixture (P05 targets with the shared MFA publisher and scoped worker matrix)."
+   ],
+   "existing_evidence": {
+    "existing_test_keys": [
+     "internal/identity/bff_test.go::TestVerifiedIDTokenPolicy",
+     "internal/identity/bff_test.go::TestKeyAlgorithmAndRevocation",
+     "internal/identity/bff_test.go::TestSessionExpiryLogoutAndPolicyFailure",
+     "internal/identity/native_integration_test.go::TestNativeOIDC"
+    ],
+    "inherited_gap": "Java tokens and propagated identity currently lack the agreed Maps issuer/audience/key/freshness/MFA contract. Integrate it and rerun the listed negative/rotation/session-strength variants; old OIDC successes are not Java evidence.",
+    "transitive_external_gates": []
+   },
+   "supporting_reports": [
+    {
+     "path": "execution/maps-priority/p05-p03-nine/VERIFICATION.json",
+     "sha256": "78c55b14ae07b2573ac3d4e8e7bb94559bc3e2bc200207ec673a5ad8835ff289"
+    }
+   ]
+  },
+  {
+   "scenario_id": "P05-T007",
+   "owner": "OG05",
+   "original_procedure": {
+    "id": "P05-T007",
+    "phase_id": "P05",
+    "title": "Expired or not-yet-valid session cannot mutate",
+    "category": "security",
+    "requirement_ids": [
+     "R14",
+     "R23"
+    ],
+    "requested_feature_ids": [
+     "U29"
+    ],
+    "work_package_ids": [
+     "P05-W01"
+    ],
+    "preconditions": [
+     "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+     "Use fixture times on either side of the frozen clock-skew policy.",
+     "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+    ],
+    "steps": [
+     "Send requests with expired and premature credentials."
+    ],
+    "expected": [
+     "Each outside-policy token returns 401; no implicit extension or unauthorised state mutation occurs."
+    ],
+    "evidence": [
+     "evidence/P05/scenarios/P05-T007/manifest.json",
+     "evidence/P05/scenarios/P05-T007/jwt-time-report.json"
+    ],
+    "status": "planned",
+    "applicability": "core"
+   },
+   "original_procedure_sha256": "a716d9c345596f5a42403291dec65f32eb1d4e13a03c1885236ae965c315171f",
+   "dependencies": {
+    "P05-W01": [
+     "P03-W02",
+     "P03-W03"
+    ]
+   },
+   "implementation_scope": [
+    "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T007 expired or not-yet-valid session cannot mutate"
+   ],
+   "acceptance_mapping": {
+    "preconditions:0": {
+     "existing_coverage": [
+      "Verified original procedure on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS fixture (P05 targets with the shared MFA publisher and scoped worker matrix)."
+     ]
+    },
+    "preconditions:1": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T007/p05-p03-nine/manifest.json."
+     ]
+    },
+    "preconditions:2": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T007/p05-p03-nine/manifest.json."
+     ]
+    },
+    "steps:0": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T007/p05-p03-nine/manifest.json."
+     ]
+    },
+    "expected:0": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T007/p05-p03-nine/manifest.json."
+     ]
+    }
+   },
+   "remaining_work": [
+    "Verified original procedure on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS fixture (P05 targets with the shared MFA publisher and scoped worker matrix)."
+   ],
+   "existing_evidence": {
+    "existing_test_keys": [
+     "internal/identity/bff_test.go::TestVerifiedIDTokenPolicy",
+     "internal/identity/bff_test.go::TestKeyAlgorithmAndRevocation",
+     "internal/identity/bff_test.go::TestSessionExpiryLogoutAndPolicyFailure",
+     "internal/identity/native_integration_test.go::TestNativeOIDC"
+    ],
+    "inherited_gap": "Java tokens and propagated identity currently lack the agreed Maps issuer/audience/key/freshness/MFA contract. Integrate it and rerun the listed negative/rotation/session-strength variants; old OIDC successes are not Java evidence.",
+    "transitive_external_gates": []
+   },
+   "supporting_reports": [
+    {
+     "path": "execution/maps-priority/p05-p03-nine/VERIFICATION.json",
+     "sha256": "78c55b14ae07b2573ac3d4e8e7bb94559bc3e2bc200207ec673a5ad8835ff289"
+    }
+   ]
+  },
+  {
+   "scenario_id": "P05-T008",
+   "owner": "OG05",
+   "original_procedure": {
+    "id": "P05-T008",
+    "phase_id": "P05",
+    "title": "Unknown signing key and algorithm substitution fail closed",
+    "category": "security",
+    "requirement_ids": [
+     "R14",
+     "R23"
+    ],
+    "requested_feature_ids": [
+     "U29"
+    ],
+    "work_package_ids": [
+     "P05-W01"
+    ],
+    "preconditions": [
+     "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+     "Use an unknown key ID and a token with a disallowed algorithm in isolated fixtures.",
+     "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+    ],
+    "steps": [
+     "Call protected endpoints without fetching arbitrary token-provided key URLs."
+    ],
+    "expected": [
+     "Requests are rejected; only configured issuer keys/algorithms are trusted and no arbitrary URL fetch occurs."
+    ],
+    "evidence": [
+     "evidence/P05/scenarios/P05-T008/manifest.json",
+     "evidence/P05/scenarios/P05-T008/jwt-signature-report.json"
+    ],
+    "status": "planned",
+    "applicability": "core"
+   },
+   "original_procedure_sha256": "d1f938470a37fdec19dcdf76c9444c898e55c4965da6589503f1157fc2d3aa00",
+   "dependencies": {
+    "P05-W01": [
+     "P03-W02",
+     "P03-W03"
+    ]
+   },
+   "implementation_scope": [
+    "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T008 unknown signing key and algorithm substitution fail closed"
+   ],
+   "acceptance_mapping": {
+    "preconditions:0": {
+     "existing_coverage": [
+      "Verified original procedure on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS fixture (P05 targets with the shared MFA publisher and scoped worker matrix)."
+     ]
+    },
+    "preconditions:1": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T008/p05-p03-nine/manifest.json."
+     ]
+    },
+    "preconditions:2": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T008/p05-p03-nine/manifest.json."
+     ]
+    },
+    "steps:0": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T008/p05-p03-nine/manifest.json."
+     ]
+    },
+    "expected:0": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T008/p05-p03-nine/manifest.json."
+     ]
+    }
+   },
+   "remaining_work": [
+    "Verified original procedure on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS fixture (P05 targets with the shared MFA publisher and scoped worker matrix)."
+   ],
+   "existing_evidence": {
+    "existing_test_keys": [
+     "internal/identity/bff_test.go::TestVerifiedIDTokenPolicy",
+     "internal/identity/bff_test.go::TestKeyAlgorithmAndRevocation",
+     "internal/identity/bff_test.go::TestSessionExpiryLogoutAndPolicyFailure",
+     "internal/identity/native_integration_test.go::TestNativeOIDC"
+    ],
+    "inherited_gap": "Java tokens and propagated identity currently lack the agreed Maps issuer/audience/key/freshness/MFA contract. Integrate it and rerun the listed negative/rotation/session-strength variants; old OIDC successes are not Java evidence.",
+    "transitive_external_gates": []
+   },
+   "supporting_reports": [
+    {
+     "path": "execution/maps-priority/p05-p03-nine/VERIFICATION.json",
+     "sha256": "78c55b14ae07b2573ac3d4e8e7bb94559bc3e2bc200207ec673a5ad8835ff289"
+    }
+   ]
+  },
+  {
+   "scenario_id": "P05-T009",
+   "owner": "OG05",
+   "original_procedure": {
+    "id": "P05-T009",
+    "phase_id": "P05",
+    "title": "Signing-key rotation preserves valid session policy",
+    "category": "recovery",
+    "requirement_ids": [
+     "R14",
+     "R23"
+    ],
+    "requested_feature_ids": [
+     "U29"
+    ],
+    "work_package_ids": [
+     "P05-W01"
+    ],
+    "preconditions": [
+     "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+     "Use configured old/new issuer keys and documented overlap/revocation windows.",
+     "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+    ],
+    "steps": [
+     "Rotate keys; test old-valid, new-valid and revoked key sessions."
+    ],
+    "expected": [
+     "Allowed overlap behaves as documented; revoked keys fail; no indiscriminate permission bypass or token exposure occurs."
+    ],
+    "evidence": [
+     "evidence/P05/scenarios/P05-T009/manifest.json",
+     "evidence/P05/scenarios/P05-T009/key-rotation-report.json"
+    ],
+    "status": "planned",
+    "applicability": "core"
+   },
+   "original_procedure_sha256": "d3a6b25bac56a84264063f271682092552c36275c730a4a2c66b32b30ed3766b",
+   "dependencies": {
+    "P05-W01": [
+     "P03-W02",
+     "P03-W03"
+    ]
+   },
+   "implementation_scope": [
+    "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T009 signing-key rotation preserves valid session policy"
+   ],
+   "acceptance_mapping": {
+    "preconditions:0": {
+     "existing_coverage": [
+      "Verified original procedure on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS fixture (P05 targets with the shared MFA publisher and scoped worker matrix)."
+     ]
+    },
+    "preconditions:1": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T009/p05-p03-nine/manifest.json."
+     ]
+    },
+    "preconditions:2": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T009/p05-p03-nine/manifest.json."
+     ]
+    },
+    "steps:0": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T009/p05-p03-nine/manifest.json."
+     ]
+    },
+    "expected:0": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T009/p05-p03-nine/manifest.json."
+     ]
+    }
+   },
+   "remaining_work": [
+    "Verified original procedure on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS fixture (P05 targets with the shared MFA publisher and scoped worker matrix)."
+   ],
+   "existing_evidence": {
+    "existing_test_keys": [
+     "internal/identity/bff_test.go::TestVerifiedIDTokenPolicy",
+     "internal/identity/bff_test.go::TestKeyAlgorithmAndRevocation",
+     "internal/identity/bff_test.go::TestSessionExpiryLogoutAndPolicyFailure",
+     "internal/identity/native_integration_test.go::TestNativeOIDC"
+    ],
+    "inherited_gap": "Java tokens and propagated identity currently lack the agreed Maps issuer/audience/key/freshness/MFA contract. Integrate it and rerun the listed negative/rotation/session-strength variants; old OIDC successes are not Java evidence.",
+    "transitive_external_gates": []
+   },
+   "supporting_reports": [
+    {
+     "path": "execution/maps-priority/p05-p03-nine/VERIFICATION.json",
+     "sha256": "78c55b14ae07b2573ac3d4e8e7bb94559bc3e2bc200207ec673a5ad8835ff289"
+    }
+   ]
+  },
+  {
+   "scenario_id": "P05-T013",
+   "owner": "OG05",
+   "original_procedure": {
+    "id": "P05-T013",
+    "phase_id": "P05",
+    "title": "Credentialed CORS allows only configured origins",
+    "category": "security",
+    "requirement_ids": [
+     "R14",
+     "R33"
+    ],
+    "requested_feature_ids": [
+     "U01",
+     "U30"
+    ],
+    "work_package_ids": [
+     "P05-W04"
+    ],
+    "preconditions": [
+     "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+     "Use approved and unapproved origins with preflight and credentialed requests.",
+     "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+    ],
+    "steps": [
+     "Inspect Access-Control headers and protected responses."
+    ],
+    "expected": [
+     "No wildcard credential exposure occurs; unapproved origin is denied and legitimate origin gets only required methods/headers."
+    ],
+    "evidence": [
+     "evidence/P05/scenarios/P05-T013/manifest.json",
+     "evidence/P05/scenarios/P05-T013/cors-policy-report.json"
+    ],
+    "status": "planned",
+    "applicability": "core"
+   },
+   "original_procedure_sha256": "c0bd518d024fa09643540b6b3bc1505f70bded00e06d554ea36b380d7f23e029",
+   "dependencies": {
+    "P05-W04": [
+     "P05-W02"
+    ]
+   },
+   "implementation_scope": [
+    "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T013 credentialed CORS allows only configured origins"
+   ],
+   "acceptance_mapping": {
+    "preconditions:0": {
+     "existing_coverage": [
+      "Verified original procedure on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS fixture (P05 targets with the shared MFA publisher and scoped worker matrix)."
+     ]
+    },
+    "preconditions:1": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T013/p05-p03-nine/manifest.json."
+     ]
+    },
+    "preconditions:2": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T013/p05-p03-nine/manifest.json."
+     ]
+    },
+    "steps:0": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T013/p05-p03-nine/manifest.json."
+     ]
+    },
+    "expected:0": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T013/p05-p03-nine/manifest.json."
+     ]
+    }
+   },
+   "remaining_work": [
+    "Verified original procedure on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS fixture (P05 targets with the shared MFA publisher and scoped worker matrix)."
+   ],
+   "existing_evidence": {
+    "existing_test_keys": [
+     "internal/platform/httpapi/controls_test.go::TestControlsStreamingBodyBoundaries",
+     "internal/platform/httpapi/controls_test.go::TestControlsCorsAndPreauthRejection",
+     "internal/platform/httpapi/controls_test.go::TestControlsRealQuotaResetAndSpoofing",
+     "internal/identity/controls_integration_test.go::TestNativeMutationControls"
+    ],
+    "inherited_gap": "Compose Java ingress controls with Maps origin/CSRF/payload/operation limits and execute every exposed path; tests of the Go boundary alone do not prove combined enforcement.",
+    "transitive_external_gates": []
+   },
+   "supporting_reports": [
+    {
+     "path": "execution/maps-priority/p05-p03-nine/VERIFICATION.json",
+     "sha256": "78c55b14ae07b2573ac3d4e8e7bb94559bc3e2bc200207ec673a5ad8835ff289"
+    }
+   ]
+  },
+  {
+   "scenario_id": "P05-T027",
+   "owner": "OG05",
+   "original_procedure": {
+    "id": "P05-T027",
+    "phase_id": "P05",
+    "title": "Rate limits cover identity network and expensive operations",
+    "category": "performance",
+    "requirement_ids": [
+     "R14",
+     "R22"
+    ],
+    "requested_feature_ids": [
+     "U29",
+     "U44"
+    ],
+    "work_package_ids": [
+     "P05-W04"
+    ],
+    "preconditions": [
+     "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+     "Use a declared per-actor/client/IP quota with a bounded expensive endpoint.",
+     "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+    ],
+    "steps": [
+     "Exceed it across connections/header variants; then wait for the real policy reset."
+    ],
+    "expected": [
+     "429 and retry hints occur at the adopted budget; spoofed headers do not bypass limits; other actors retain fair capacity."
+    ],
+    "evidence": [
+     "evidence/P05/scenarios/P05-T027/manifest.json",
+     "evidence/P05/scenarios/P05-T027/rate-limit-report.json"
+    ],
+    "status": "planned",
+    "applicability": "core"
+   },
+   "original_procedure_sha256": "cf1e612fe37b2225734724082a5101b63fd3a3e8f552b7331063d6bc2cdc60d3",
+   "dependencies": {
+    "P05-W04": [
+     "P05-W02"
+    ]
+   },
+   "implementation_scope": [
+    "tests/e2e/maps-live/p05-authorization.spec.ts::original P05-T027 rate limits cover identity network and expensive operations"
+   ],
+   "acceptance_mapping": {
+    "preconditions:0": {
+     "existing_coverage": [
+      "Verified original procedure on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS fixture (P05 targets with the shared MFA publisher and scoped worker matrix)."
+     ]
+    },
+    "preconditions:1": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T027/p05-p03-nine/manifest.json."
+     ]
+    },
+    "preconditions:2": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T027/p05-p03-nine/manifest.json."
+     ]
+    },
+    "steps:0": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T027/p05-p03-nine/manifest.json."
+     ]
+    },
+    "expected:0": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T027/p05-p03-nine/manifest.json."
+     ]
+    }
+   },
+   "remaining_work": [
+    "Verified original procedure on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS fixture (P05 targets with the shared MFA publisher and scoped worker matrix)."
+   ],
+   "existing_evidence": {
+    "existing_test_keys": [
+     "internal/platform/httpapi/controls_test.go::TestControlsStreamingBodyBoundaries",
+     "internal/platform/httpapi/controls_test.go::TestControlsCorsAndPreauthRejection",
+     "internal/platform/httpapi/controls_test.go::TestControlsRealQuotaResetAndSpoofing",
+     "internal/identity/controls_integration_test.go::TestNativeMutationControls"
+    ],
+    "inherited_gap": "Compose Java ingress controls with Maps origin/CSRF/payload/operation limits and execute every exposed path; tests of the Go boundary alone do not prove combined enforcement.",
+    "transitive_external_gates": []
+   },
+   "supporting_reports": [
+    {
+     "path": "execution/maps-priority/p05-p03-nine/VERIFICATION.json",
+     "sha256": "78c55b14ae07b2573ac3d4e8e7bb94559bc3e2bc200207ec673a5ad8835ff289"
+    }
+   ]
+  },
+  {
+   "scenario_id": "P03-T008",
+   "owner": "OG04",
+   "original_procedure": {
+    "id": "P03-T008",
+    "phase_id": "P03",
+    "title": "Transient dependency outage recovers without permission bypass",
+    "category": "recovery",
+    "requirement_ids": [
+     "R14",
+     "R23",
+     "R24"
+    ],
+    "requested_feature_ids": [
+     "U46"
+    ],
+    "work_package_ids": [
+     "P03-W03"
+    ],
+    "preconditions": [
+     "Use an isolated fresh checkout/environment and record the platform, toolchain and image digests; preserve an independent sentinel user-data volume.",
+     "Use a ready stack and temporarily stop identity/database in the isolated environment.",
+     "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+    ],
+    "steps": [
+     "Observe readiness/request errors; restore dependencies."
+    ],
+    "expected": [
+     "Affected work fails safely; checks remain enforced; readiness recovers without manual data deletion."
+    ],
+    "evidence": [
+     "evidence/P03/scenarios/P03-T008/manifest.json",
+     "evidence/P03/scenarios/P03-T008/dependency-recovery-report.json"
+    ],
+    "status": "planned",
+    "applicability": "core"
+   },
+   "original_procedure_sha256": "8a453db3c3b8d0fe0774f6fb7c9ffe96e894cb5af9342bcea5ae4342b1f093a8",
+   "dependencies": {
+    "P03-W03": [
+     "P03-W01",
+     "P02-W01"
+    ]
+   },
+   "implementation_scope": [
+    "tests/e2e/maps-live/p05-authorization.spec.ts::original P03-T008 transient dependency outage recovers without permission bypass"
+   ],
+   "acceptance_mapping": {
+    "preconditions:0": {
+     "existing_coverage": [
+      "Verified original procedure on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS fixture (P05 targets with the shared MFA publisher and scoped worker matrix)."
+     ]
+    },
+    "preconditions:1": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P03/scenarios/P03-T008/p05-p03-nine/manifest.json."
+     ]
+    },
+    "preconditions:2": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P03/scenarios/P03-T008/p05-p03-nine/manifest.json."
+     ]
+    },
+    "steps:0": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P03/scenarios/P03-T008/p05-p03-nine/manifest.json."
+     ]
+    },
+    "expected:0": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P03/scenarios/P03-T008/p05-p03-nine/manifest.json."
+     ]
+    }
+   },
+   "remaining_work": [
+    "Verified original procedure on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS fixture (P05 targets with the shared MFA publisher and scoped worker matrix)."
+   ],
+   "existing_evidence": {
+    "existing_test_keys": [
+     "internal/platform/readiness/native_integration_test.go::TestNativeDependencyRecovery",
+     "internal/platform/readiness/monitor_test.go::TestMonitorRecoveryAndRequestIsolation",
+     "internal/platform/readiness/monitor_test.go::TestDeadlineAndStalePositiveCannotStayReady",
+     "internal/platform/readiness/monitor_test.go::TestDeadlineDiscardsLateSuccessAndSkipsRemainingChecks"
+    ],
+    "inherited_gap": "The fixture is infrastructure recovery only; a ready data release plus actual Java identity/private-permission stack has not executed the full recovery procedure.",
+    "transitive_external_gates": []
+   },
+   "supporting_reports": [
+    {
+     "path": "execution/maps-priority/p05-p03-nine/VERIFICATION.json",
+     "sha256": "78c55b14ae07b2573ac3d4e8e7bb94559bc3e2bc200207ec673a5ad8835ff289"
+    }
+   ]
+  },
+  {
+   "scenario_id": "P03-T010",
+   "owner": "OG04",
+   "original_procedure": {
+    "id": "P03-T010",
+    "phase_id": "P03",
+    "title": "Untrusted forwarded headers cannot select external origin",
+    "category": "security",
+    "requirement_ids": [
+     "R23",
+     "R33"
+    ],
+    "requested_feature_ids": [
+     "U46"
+    ],
+    "work_package_ids": [
+     "P03-W03"
+    ],
+    "preconditions": [
+     "Use an isolated fresh checkout/environment and record the platform, toolchain and image digests; preserve an independent sentinel user-data volume.",
+     "Use an untrusted client with forged Host/X-Forwarded-Host/Proto.",
+     "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+    ],
+    "steps": [
+     "Request generated asset URLs and authentication redirects."
+    ],
+    "expected": [
+     "Only trusted proxy headers/configured origins are used; attacker origin is rejected and no credential redirect is generated."
+    ],
+    "evidence": [
+     "evidence/P03/scenarios/P03-T010/manifest.json",
+     "evidence/P03/scenarios/P03-T010/proxy-header-security-report.json"
+    ],
+    "status": "planned",
+    "applicability": "core"
+   },
+   "original_procedure_sha256": "a7f568b8abcf34ce85512164dfb5e0d2f3d10cd7c59212e7c7169ca069f267aa",
+   "dependencies": {
+    "P03-W03": [
+     "P03-W01",
+     "P02-W01"
+    ]
+   },
+   "implementation_scope": [
+    "tests/e2e/maps-live/p05-authorization.spec.ts::original P03-T010 untrusted forwarded headers cannot select external origin"
+   ],
+   "acceptance_mapping": {
+    "preconditions:0": {
+     "existing_coverage": [
+      "Verified original procedure on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS fixture (P05 targets with the shared MFA publisher and scoped worker matrix)."
+     ]
+    },
+    "preconditions:1": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P03/scenarios/P03-T010/p05-p03-nine/manifest.json."
+     ]
+    },
+    "preconditions:2": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P03/scenarios/P03-T010/p05-p03-nine/manifest.json."
+     ]
+    },
+    "steps:0": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P03/scenarios/P03-T010/p05-p03-nine/manifest.json."
+     ]
+    },
+    "expected:0": {
+     "existing_coverage": [
+      "Current original-procedure assertions passed. See evidence/P03/scenarios/P03-T010/p05-p03-nine/manifest.json."
+     ]
+    }
+   },
+   "remaining_work": [
+    "Verified original procedure on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS fixture (P05 targets with the shared MFA publisher and scoped worker matrix)."
+   ],
+   "existing_evidence": {
+    "existing_test_keys": [
+     "internal/identity/bff_test.go::TestLoginBindingAndRedirectAdmission",
+     "internal/identity/bff_test.go::TestStrictConfiguration"
+    ],
+    "inherited_gap": "Execute the forwarded/host poisoning matrix through the selected Java gateway and Maps auth/return-route integration; Go-only configured-origin tests do not prove that deployed boundary.",
+    "transitive_external_gates": []
+   },
+   "supporting_reports": [
+    {
+     "path": "execution/maps-priority/p05-p03-nine/VERIFICATION.json",
+     "sha256": "78c55b14ae07b2573ac3d4e8e7bb94559bc3e2bc200207ec673a5ad8835ff289"
+    }
+   ]
+  }
+ ]
 }

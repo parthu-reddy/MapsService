@@ -1,0 +1,117 @@
+{
+  "first_failures": [
+    {
+      "stack_run": "evidence/reviews/20261117T150858.378871Z-p0503nine-live",
+      "browser_run": null,
+      "cause": "harness: P0508_BUDGET=3000 exceeds maps_session.py maximum 1200; no test ran",
+      "correction": "budget 1200 with scoped groups"
+    },
+    {
+      "stack_run": "evidence/reviews/20261117T151057.216082Z-p0503nine-live",
+      "browser_runs": [
+        "evidence/integration/java-identity/browser/20261117T151215.561396Z",
+        "evidence/integration/java-identity/browser/20261117T151236.975072Z",
+        "evidence/integration/java-identity/browser/20261117T151243.898762Z"
+      ],
+      "observed": {
+        "P05-T005": "Credential fixture refused valid",
+        "P05-T009": "login 409 in a second browser group",
+        "P03-T008": "owner read contained its own canary"
+      },
+      "cause": [
+        "test harness: credential tool ran as root with --cap-drop ALL and could not read 0400 secrets owned by uid 65532/1000 (fixed reason later surfaced: relay store unavailable)",
+        "test design: second group re-logged the shared actors and Java returned SESSION_LIMIT 409",
+        "test defect: leak check applied to the owner reading its own area"
+      ],
+      "correction": [
+        "--network container:edge, --cap-add DAC_READ_SEARCH only; surface the tool fixed refusal string",
+        "afterAll logout of shared actors",
+        "leak check only ungranted/anonymous/failed owner reads"
+      ],
+      "playwright_sha256": {
+        "evidence/integration/java-identity/browser/20261117T151215.561396Z": "d257546475cc9f1a2f9bb0f876b7ba95c8426ed58ee31871b87485e0e7fd341f",
+        "evidence/integration/java-identity/browser/20261117T151236.975072Z": "87806c90fd4f1ce804bb67aeacc849aadbf571360b9d3bece4b27c064213236c",
+        "evidence/integration/java-identity/browser/20261117T151243.898762Z": "29f21f4edc7d6b4c64529f858724bb39b4c8de217b0501868579eef366aea215"
+      }
+    },
+    {
+      "browser_run": "evidence/integration/java-identity/browser/20261117T151901.088431Z",
+      "observed": "P05-T005 restored credential 401 after issuer refusal",
+      "cause": "test defect: the valid re-sign reused the relay current (forged) claims, so Java kept refusing on issuer (observed P05_RELAY_AFTER_REFUSAL refusals=[issuer,issuer] in evidence/integration/java-identity/browser/20261117T152556.165984Z)",
+      "correction": "replace restore with assertion that the refused session stays signed out; fresh actor per variant",
+      "playwright_sha256": "82e7b9ae477d491b9e7fa934bbde1f7160da1acc4473ccaa884e19d6bc80f253"
+    },
+    {
+      "browser_runs": [
+        "evidence/integration/java-identity/browser/20261117T152205.128242Z",
+        "evidence/integration/java-identity/browser/20261117T152228.110108Z"
+      ],
+      "observed": {
+        "P05-T005": "revival assertion",
+        "P03-T010": "401 treated as redirect"
+      },
+      "cause": [
+        "test defect (above)",
+        "test defect: status>=300 used as redirect test"
+      ],
+      "correction": [
+        "as above",
+        "only 3xx are redirects"
+      ],
+      "playwright_sha256": {
+        "evidence/integration/java-identity/browser/20261117T152205.128242Z": "8eed94c24a94504f98ab37e144cfce835405ea3d1f99007a918b13b8b45c5ff3",
+        "evidence/integration/java-identity/browser/20261117T152228.110108Z": "81fce96f7d66ee01484ef8534d44d5f0927efe88e1a1cfad9d9afb665e2c4385"
+      }
+    },
+    {
+      "browser_run": "evidence/integration/java-identity/browser/20261117T152820.065962Z",
+      "observed": "P05-T008 OTP 429",
+      "cause": "test design: Gateway sign-in budget 30 session-otp/session-login per client per hour (MapsGatewayFilter) exhausted by one group",
+      "correction": "separate client-address groups; T008 reuses its first variant actor for the control",
+      "playwright_sha256": "72f617bafbcfa622d39a34f2b598edbfd840939f1857b2e23c87cd63bcfd451e"
+    },
+    {
+      "browser_runs": [
+        "evidence/integration/java-identity/browser/20261117T153426.136349Z",
+        "evidence/integration/java-identity/browser/20261117T153506.364460Z",
+        "evidence/integration/java-identity/browser/20261117T153514.616149Z"
+      ],
+      "observed": {
+        "P05-T013": "public asset Access-Control-Allow-Origin \"https://maps-review.test, *\"; public preflight GET,HEAD,POST,PUT",
+        "P05-T008/T009": "beforeAll spatial INSERT refused in later group"
+      },
+      "cause": [
+        "product defect: ApiGateway globalcors appended the configured origin to the Go public \"*\"; preflight methods not route-specific (fixed in ApiGateway 99344d3)",
+        "test defect: provision INSERT not idempotent"
+      ],
+      "correction": [
+        "MapsCorsFilter public-route collapse and method narrowing",
+        "provision upsert"
+      ],
+      "playwright_sha256": {
+        "evidence/integration/java-identity/browser/20261117T153426.136349Z": "4108879dfe58104ed81a94aacdc2d235c4f91123a9850fc6060a0f3faca47aa5",
+        "evidence/integration/java-identity/browser/20261117T153506.364460Z": "1a5971a169d088313d0b6f18fe90618aee730da5f67997f891996e9a98cdc523",
+        "evidence/integration/java-identity/browser/20261117T153514.616149Z": "fe50a546d6523d53cbb8cda66127cd1e128f55384450bcbcaa468a818ac0b998"
+      }
+    },
+    {
+      "browser_runs": [
+        "evidence/integration/java-identity/browser/20261117T154710.869721Z",
+        "evidence/integration/java-identity/browser/20261117T154722.481047Z"
+      ],
+      "observed": "P05-T008/T009 beforeAll routing INSERT refused",
+      "cause": "test defect: provePublisher routing authority/grant INSERT not idempotent for the fixed publisher",
+      "correction": "ON CONFLICT DO NOTHING",
+      "playwright_sha256": {
+        "evidence/integration/java-identity/browser/20261117T154710.869721Z": "7cecea93b7b5d6192696d7e90317fa68dd267e9fe35a3522091694fd400de7b7",
+        "evidence/integration/java-identity/browser/20261117T154722.481047Z": "2c100ed17d61d865f663999aa01f94f6c0d1b1b1d43c839c2e0462cdbcdfaea8"
+      }
+    }
+  ],
+  "selective_retry": {
+    "regression_run": "evidence/integration/java-identity/browser/20261117T160014.680392Z",
+    "observed": "P05-T012 OTP 429 (sign-in budget; T010/T012/T025 grouped with the full shared suite); T025 skipped by serial mode",
+    "retry": "evidence/integration/java-identity/browser/20261117T160945.801333Z",
+    "retry_result": "P05-T010, P05-T012, P05-T025 passed"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "browser_exit": 1,
+  "stack_exit": 0,
+  "browser_runs": [
+    {
+      "grep": "original P05 shared actors",
+      "exit": 1
+    },
+    {
+      "grep": "original P03-T0",
+      "exit": 1
+    }
+  ],
+  "before-cleanup": {
+    "row_counts": [
+      "0",
+      "0",
+      "0"
+    ]
+  },
+  "cleanup": {
+    "volume": 0,
+    "network": 0,
+    "sentinel": 0,
+    "containers": 0
+  },
+  "ready": {
+    "project": "maps-review-p0503nine",
+    "edge_image": "sha256:cf311c513309c467f986b843781dcd4ec8aacf06cd7786bed4cbb4eacd5bd569"
+  },
+  "service-diagnostics": [
+    {
+      "service": "identity"
+    },
+    {
+      "service": "proxy",
+      "status": 502,
+      "duration": 0.0047665
+    },
+    {
+      "service": "proxy",
+      "status": 502,
+      "duration": 0.0010135
+    },
+    {
+      "service": "proxy",
+      "status": 502,
+      "duration": 0.000565125
+    }
+  ]
+}

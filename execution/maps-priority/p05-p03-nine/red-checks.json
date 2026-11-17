@@ -1,0 +1,34 @@
+{
+  "checks": [
+    {
+      "repo": "MapsService",
+      "test": "internal/identity TestActorAdmissionRetryAfterIsTheWindowReset",
+      "red": "Retry-After 1 on the previous AdmitActor (always 1)",
+      "green": "37 (window reset)"
+    },
+    {
+      "repo": "IdentityService d964ac8",
+      "test": "MapsSessionTokensTest.eachRefusalLogsOnlyTheFirstFailedCheck",
+      "red": "deliberate mutation mapping issuer to AUDIENCE failed the test; reverted",
+      "green": "12 variants exact log line"
+    },
+    {
+      "repo": "ApiGateway 99344d3",
+      "test": "MapsCorsFilterTest",
+      "red": "2 of 3 failed on a0078c5 filter (duplicate origin; GET,HEAD,POST,PUT)",
+      "green": "3 of 3"
+    },
+    {
+      "repo": "ApiGateway 99344d3",
+      "test": "MapsStandaloneProfileTest.privateSavedAreaPutUsesTheDeclaredOriginAndCanonicalEdgeHop",
+      "red": "403 when PUT was removed from globalcors (change abandoned)",
+      "green": "141 suite passed"
+    },
+    {
+      "repo": "MapsService fixture",
+      "test": "P05-T013 live",
+      "red": "evidence/integration/java-identity/browser/20261117T153426.136349Z on gateway a0078c5",
+      "green": "evidence/integration/java-identity/browser/20261117T155150.440742Z on gateway 99344d3"
+    }
+  ]
+}

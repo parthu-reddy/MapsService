@@ -84,6 +84,10 @@ from prevention that still depends on following the instructions.
 | [CP-051](#cp-051-force-only-orders-a-barrier-really-controls) | Concurrency tests | A row-lock barrier orders only what waits on it; a later transaction's place against a queued waiter is scheduler choice. |
 | [CP-052](#cp-052-fit-real-product-timers-inside-the-harness-bound) | Harness bounds | A test longer than the global bound is reported skipped, not failed; size an explicit budget to the product timer. |
 | [CP-053](#cp-053-check-a-notice-survives-the-next-poll-and-probes-ignore-echoed-input) | UI state and probes | A notice can be erased by the next poll; a body pattern can match the request path the server echoes. |
+| [CP-054](#cp-054-give-a-fixture-tool-only-the-access-it-needs-and-surface-its-fixed-refusal) | Fixture tooling | A capability-dropped tool cannot read owned secrets, and hidden stderr hides why. |
+| [CP-055](#cp-055-restore-from-a-known-good-source-not-from-the-mutated-state) | Fault injection | A restore derived from the mutated state repeats the fault. |
+| [CP-056](#cp-056-budget-per-client-and-per-user-limits-across-a-whole-browser-group) | Live test grouping | Sign-in and session limits span a group's logins and later groups. |
+| [CP-057](#cp-057-check-a-cors-header-holds-one-value-after-every-hop) | CORS composition | Two hops can each add Access-Control-Allow-Origin. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -4355,3 +4359,38 @@ in a Gateway 404 body that only echoed the requested path. Prevention rule: asse
 notice after at least one further poll cycle, and a notice that blocks reopening must not be
 made sticky. Strip the request path and query from a response body before matching leak or
 catalogue patterns, and keep canary checks on the raw body.
+
+## CP-054: Give a fixture tool only the access it needs, and surface its fixed refusal
+
+**Batch maps-p05-p03-nine, 17 November 2026:** the credential fixture container ran as root
+with `--cap-drop ALL`, so it could not read the 0400 secrets owned by other uids. The test
+dropped the tool's stderr and saw only "refused" ([first failures](../../execution/maps-priority/p05-p03-nine/first-failure.json)).
+Prevention rule: share the namespace of the component being emulated (`--network container:<svc>`)
+and add back only the capability needed (`DAC_READ_SEARCH`). Surface only the tool's fixed refusal
+strings, never arbitrary output.
+
+## CP-055: Restore from a known-good source, not from the mutated state
+
+**Batch maps-p05-p03-nine, 17 November 2026:** after an issuer refusal the test "restored" the
+credential by re-signing the relay's current claims, which by then held the forged issuer.
+Java kept refusing on `issuer`, and that looked like a product failure. Prevention rule: never
+derive a restore from the state a fault injection changed. Use a fresh actor per destructive
+variant, and assert the fail-closed end state instead.
+
+## CP-056: Budget per-client and per-user limits across a whole browser group
+
+**Batch maps-p05-p03-nine, 17 November 2026:** one browser group exceeded the Gateway's 30
+`session-otp`/`session-login` requests per client per hour (`MapsGatewayFilter`). A second group
+then re-logged the shared actors and hit the Java `SESSION_LIMIT` 409. Prevention rule: before
+grouping, count sign-in requests per client address against the declared limits. Split groups by
+client address, sign the shared actors out in `afterAll`, and make every `beforeAll` seed idempotent.
+Never raise a declared product limit to make a run fit.
+
+## CP-057: Check a CORS header holds one value after every hop
+
+**Batch maps-p05-p03-nine, 17 November 2026:** the Go public services sent
+`Access-Control-Allow-Origin: *` and Gateway `globalcors` appended the configured origin, giving
+`https://maps-review.test, *` (fixed in ApiGateway 99344d3). Unit tests per component could not
+see the combination. Prevention rule: assert exact single-valued CORS headers on the composed
+path. Narrow public preflight methods per route. Before removing a method from a framework CORS
+list, check same-origin requests behind the proxy, which Spring evaluates as CORS.
