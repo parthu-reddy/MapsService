@@ -1038,6 +1038,22 @@ for(const p of ['/catalog','${fixturePath}','/public_fixture/${privateTile.z}/${
     expect(inactive.status()).toBe(absent.status());
     expect(normalizedError(inactiveBody)).toEqual(normalizedError(absentBody));
     expect(leaks(inactiveBody,[...secrets,inactiveJob,B.subject])).toEqual([]);
+    const personChecks:Record<string,number>={};
+    observations.inactive_person_paths=personChecks;
+    const personCases=[
+     ['status',(id:string)=>B.ctx.request.get(jobURL(id))],
+     ['download',(id:string)=>B.ctx.request.get(jobURL(id)+'/download')],
+     ['execute',(id:string)=>personExecute(B,id)],
+    ] as const;
+    for(const [name,request] of personCases){
+     const known=await request(inactiveJob),missing=await request(unknownID);
+     const knownBody=await body(known);
+     personChecks[name]=known.status();
+     expect(missing.status(),name).toBe(404);
+     expect(known.status(),name).toBe(missing.status());
+     expect(normalizedError(knownBody),name).toEqual(normalizedError(await body(missing)));
+     expect(leaks(knownBody,[...secrets,inactiveJob,B.subject]),name).toEqual([]);
+    }
     expect(await jobRow(inactiveJob)).toEqual({state:'queued',result_null:true,result_epoch:null,audit:['queued']});
    }finally{
     await sql(`UPDATE spatial.actor_authorities SET active=true WHERE issuer='${authority}' AND subject='${B.subject}'`);

@@ -171,7 +171,19 @@ func (h *Handler) job(w http.ResponseWriter, r *http.Request, p access.Identity)
 		}
 		return nil
 	})
+	if h.CurrentPersonJobs {
+		err = jobVisibilityError(err)
+	}
 	send(w, r, out, err)
+}
+
+// A current job check happens after looking up its ID. Keep authorization
+// failures indistinguishable from an unknown ID, even after actor deactivation.
+func jobVisibilityError(err error) error {
+	if errors.Is(err, access.ErrDenied) || errors.Is(err, access.ErrUnauthenticated) {
+		return access.ErrNotFound
+	}
+	return err
 }
 
 func (h *Handler) inspectJobResource(ctx context.Context, p access.Identity, id string, effect access.Effect) error {

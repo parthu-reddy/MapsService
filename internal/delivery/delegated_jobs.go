@@ -59,12 +59,7 @@ func (h *Handler) executeDelegated(ctx context.Context, token, id string) error 
 	// The savepoint locks current Maps grants and the matched job. Results and
 	// audit remain uncommitted until both worker and human deadlines pass.
 	if err = h.executeCurrent(ctx, access.Store{DB: tx}, j, p); err != nil {
-		// Initiator denials use the same response as an unknown job. The
-		// worker's own credential was admitted separately above.
-		if errors.Is(err, access.ErrDenied) || errors.Is(err, access.ErrUnauthenticated) {
-			return access.ErrNotFound
-		}
-		return err
+		return jobVisibilityError(err)
 	}
 	_, _, _, initiatorExpiry := p.Authority()
 	now := time.Now()
