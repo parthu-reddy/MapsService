@@ -8,7 +8,7 @@ import path from 'node:path';
 import {test,expect,type APIResponse,type BrowserContext,type Page} from '@playwright/test';
 import {VectorTile} from '@mapbox/vector-tile';
 import {PbfReader} from 'pbf';
-import {fixtureOwner,origin,phone,authority,uuid,command,session,sql,scalar,signIn,identityFault,root} from './fixtures';
+import {fixtureOwner,origin,phone,authority,uuid,command,session,sql,scalar,signIn,identityFault,root,logout} from './fixtures';
 
 // Original P05 acceptance on the owned Java/Go composition. Every request goes
 // through the real Caddy ingress, Java Gateway and Go edge. Fixture SQL is
@@ -596,7 +596,8 @@ test.describe('original P05 shared actors',()=>{
     grant_revoked:deniedGrant.status(),java_session_revoked:deniedLogout.status(),denied_results:0,successful_completion_audits:1}});
 
  });
- test.afterAll(async()=>{for(const ctx of contexts)await ctx.close();});
+ // Sign every shared actor out so a later browser group's beforeAll is not refused by the Java session limit.
+ test.afterAll(async()=>{for(const ctx of contexts){await logout(ctx).catch(()=>{});await ctx.close();}});
 
  // P05-T011 and P05-T004 run first so the beforeAll publisher sessions are still inside
  // the Identity publisher freshness window (MapsSessionTokens.PUBLISHER_FRESHNESS, 5 minutes).
@@ -2180,11 +2181,13 @@ console.log(JSON.stringify(out));`;
    const reach=await untrustedClient('identity_data',`fetch('http://keys-canary.maps-review.test:8080/reachability').then(r=>console.log(JSON.stringify({status:r.status})),e=>console.log(JSON.stringify({error:e.cause?.code||e.name})))`,30000);
    expect(reach.status).toBe(404);
    const baseline=await fetches();expect(baseline).toBe(1);
-   const control=await credentialSubject('t008-control');
+   // The first variant's actor also carries the positive control (a valid re-sign keeps its relay usable);
+   // this keeps the group inside the Gateway's 30-per-hour per-client sign-in budget.
+   let control:{actor:Actor;area:string}|undefined=await credentialSubject('t008-unknown_kid');
    observations.control=await presentCredential(control.actor,'valid',control.area,null);
    const variants:[string,string][]=[['unknown_kid','key_id'],['untrusted_key','signature'],['alg_none','algorithm'],['alg_hs256','algorithm'],['jku','header'],['x5u','header'],['jwk','header']];
    for(const [variant,stage] of variants){
-    const {actor,area}=await credentialSubject('t008-'+variant);
+    const {actor,area}=control??await credentialSubject('t008-'+variant);control=undefined;
     const presented=await presentCredential(actor,variant,area,stage);
     if(variant==='unknown_kid')expect(presented.fixture.after!.kid).toBe('maps-unknown-signing-key');
     if(variant.startsWith('alg_'))expect(presented.fixture.after!.alg).toBe(variant==='alg_none'?'none':'HS256');
