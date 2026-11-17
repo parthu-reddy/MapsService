@@ -10,6 +10,28 @@ owning procedure checkpoint. Work on branch implementations and tests can
 proceed while the Java agent reviews earlier changes. Default-branch merge
 and production activation remain separate decisions.
 
+## P10-T025 publication-withdrawal variant — 17 November 2026
+
+P10-T025's grant-revocation variant passes on IdentityService `0a22ab27` and
+ApiGateway `9dfb3140`. Its publication-withdrawal variant ("issue new requests
+as public") needs two Java changes:
+
+- **Publisher authentication strength.** Maps permits publish and withdraw
+  only for an approved publisher whose session carries `mfa=true`. Current Maps
+  OTP sessions return `mfa=false`. This is the same decision requested after
+  PR #19.
+- **Gateway admission.** `MapsRoutes.classify` must admit
+  `POST /api/v1/road-metadata/records/{id}/publish` and `/withdraw`, plus the
+  area-metadata equivalents under `/api/v1/metadata/records/{id}/`. Each needs
+  CSRF, Origin and Idempotency-Key, plus the `X-Change-Reason` and `If-Match`
+  headers the Maps editor handler requires. The Go edge mounts the routes once
+  this contract is fixed.
+
+Proof: an MFA publisher publishes and then withdraws a road note on the
+combined fixture. After withdrawal, anonymous, prior-recipient and inspection
+reads omit it.
+[P10-T025 decisions](../../execution/maps-priority/p10-t025/DECISIONS.md)
+
 ## PR #19 P05 fixture review — 16 November 2026
 
 IdentityService `0a22ab27a711cd6df4b1fa7e1709ec7e67603829` returns

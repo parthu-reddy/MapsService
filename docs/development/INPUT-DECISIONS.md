@@ -1,5 +1,12 @@
 # Existing Maps input and decision records
 
+## P10-T025 variants — 17 November 2026
+
+The user decided that both variants of P10-T025's step "Revoke grant or withdraw
+publication" are required. Grant revocation alone does not close the procedure.
+The publication-withdrawal variant, with public requests, must also pass. See
+[P10-T025 decisions](../../execution/maps-priority/p10-t025/DECISIONS.md).
+
 ## Cross-repository Maps implementation — 14 November 2026
 
 The user authorized implementing agents to make and test necessary Maps changes

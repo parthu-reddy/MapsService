@@ -44213,6 +44213,12 @@
       "scope": "Owned Java, Go, Valhalla, PostGIS, browser and independent client. Real adversarial writes, protected representations, current ACL, literal browser rendering, typed URL policy, and actual native route request observation.",
       "evidence_path": "evidence/P15/scenarios/XC-T022/manifest.json",
       "run_id": "20261115T145413.123974Z"
+    },
+    "P10-T025": {
+      "status": "open",
+      "scope": "Grant-revocation variant passed on the owned Java/Go composition; publication-withdrawal variant waits on the Java publisher and Gateway route contract.",
+      "evidence_path": "execution/maps-priority/p10-t025/revocation-variant-report.json",
+      "run_id": "20261117T002600.810412Z"
     }
   },
   "external_gates": {
@@ -46408,7 +46414,7 @@
     "completion_summary": "evidence/acceptance/maps93/inspector-gap-20261029T120527.231480Z/completion-summary.json",
     "active_http_report": "evidence/acceptance/maps93/20261029T102726.387626Z/active-http-20261029T121035.588702Z/report.json"
   },
-  "next_safe_action": "Obtain the current Java Maps publisher MFA and scoped machine actor contracts and verify the shared P05 fixture. Continue independent procedures. XC-T021 remains open in batch-seven.",
+  "next_safe_action": "P10-T025 revocation variant passed; its publication-withdrawal variant and the shared P05 fixture both need the Java publisher MFA contract (plus Gateway publish/withdraw routes for P10-T025). Next independent batch: P13-T025 release switch and rollback. XC-T021 remains open in batch-seven.",
   "maps_current_completion_summary": "evidence/P09/routing-acceptance/20261103T111836.249238Z/CURRENT-RUN.json",
   "native_inventory_extension": {
     "status": "engineering_verified",
@@ -47684,5 +47690,6 @@
       "new_passed": 87,
       "remaining": 81
     }
-  }
+  },
+  "current_maps_p10_t025": "execution/maps-priority/p10-t025/CHECKPOINT.json"
 }

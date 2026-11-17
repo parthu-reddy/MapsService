@@ -1,0 +1,31 @@
+{
+  "status": "preflight_valid",
+  "batch_complete": false,
+  "targets": [
+    {
+      "scenario_id": "P10-T025",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Revocation variant: owner revokes each grant through the owner route; the committed epoch is read independently from spatial/routing resource_authorities and permission_events. Recipient immediately replays the identical requests with the same session, old If-None-Match ETags, the old sealed cursor, the same path revision and staged selection token; ungranted editor replays the recipient's captured URLs and cursor; anonymous and owner controls.",
+        "Publication-withdrawal variant (\"issue new requests as public\"): publish then withdraw a metadata record and repeat anonymous/public reads. Needs an approved MFA publisher (access.allowed requires publisher && mfa; Java sessions carry mfa=false) and Gateway admission of POST /api/v1/road-metadata/records/{id}/(publish|withdraw) (absent from MapsRoutes.classify; the Go edge does not mount it either).",
+        "The first replay after each revoke response, with no wait, omits every canary and record ID or is a non-disclosing 404; every warm and replay response carries private, no-store (frozen contract: no shared private response cache, grants checked every request, docs/implementation-plan/02-ARCHITECTURE-AND-CONTRACTS.md Cache and tile security).",
+        "Cross-actor: the ungranted editor replaying the recipient's URLs, ETags and cursor gets nothing; owner keeps 200. Old ETag replay never yields 304. Road-note history and revision, area history and saved-route revisions all recheck permission and return 404 after revoke.",
+        "Epoch rises by exactly one per revoke before projection. The same path revision, the graph-pinned saved-route-roads projection, the staged route-inspection token and the old cursor never return the private notes after revoke; the owner's pinned reads still succeed."
+      ]
+    }
+  ],
+  "acceptance_passes_added": 0,
+  "counts": {
+    "current_passed": 426,
+    "new_passed": 87,
+    "remaining": 81
+  },
+  "net_acceptance_count_change": 0,
+  "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "preflight",
+  "run_id": "cc4a48178081e9fc188f60fe5bb9ab67",
+  "duration_seconds": 0.010605584015138447,
+  "error_kind": "none"
+}

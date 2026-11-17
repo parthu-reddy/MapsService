@@ -1,3 +1,17 @@
+## P10-T025 metadata revocation — 17 November 2026
+
+The grant-revocation variant of P10-T025 passed on the owned Java/Go stack
+with real ordinary-OTP sessions. A recipient warmed 17 representations of a
+shared area, saved route and road note, including the sealed route cursor,
+graph-pinned saved-route roads, the staged route token and an export
+artefact. After each owner revoke the stored epoch rose by one. Identical
+replays then returned 404, or omitted the record where the parent remained
+readable, with no 304 and no canary. No product defect was found. The
+publication-withdrawal variant needs the Java publisher MFA contract and
+Gateway publish/withdraw routes, so P10-T025 stays open. The ledger remains
+**426/507 scoped**, **87/168 delivery** and **81 open**.
+[Decisions](execution/maps-priority/p10-t025/DECISIONS.md)
+
 ## PR #19 P05 authorization review — 16 November 2026
 
 Nine scoped P05 journeys exercise the Java/Go stack. The shared precondition

@@ -1674,6 +1674,22 @@ concurrency for an unchanged focused check and separate fresh full shared gate.
 Do not increase application/test deadlines or infer a geometry failure from this
 timeout. The focused check passes; the two-worker full command then times out after 180 passing methods without a failed assertion. Balance bounded package throughput (four workers in the next same-scope retry) without changing any deadline. Current retry status belongs to the OG06 implementation record.
 
+**P10-T025 harness recurrence, 17 November 2026.** Two owned-stack runs failed
+on the test itself. Each was retained and none was a product result.
+- A leak oracle exempted only the phase `warm`, so the granted recipient's
+  `warm_decode` tile read counted as a leak.
+- An edge-log read of `--tail 2000` exceeded the 64 KiB `maxBuffer` of
+  `tests/e2e/maps-live/fixtures.ts` `command()` after every product assertion had
+  passed.
+
+Prevention:
+- Derive exemptions from one phase vocabulary.
+- Read correlation logs immediately after the requests they verify, with a
+  tail that fits the helper (XC-T001 uses 100).
+- Require every request ID to be found.
+
+See `execution/maps-priority/p10-t025/VERIFICATION.json`.
+
 ## CP-010: Keep accessible targets and DOM identities unambiguous
 
 **Nested private recovery controls, 3 November 2026:** global scope cleanup hid

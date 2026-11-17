@@ -1,0 +1,28 @@
+{
+  "run": "evidence/integration/java-identity/browser/20261117T002113.832718Z",
+  "stack": "evidence/reviews/20261117T001947.909174Z-pten-live",
+  "status": "failed",
+  "assertion": "metadata-revocation.spec.ts:288 expect(rows.filter(r=>r.leaked.length)).toEqual([])",
+  "observed": "one row: recipient phase warm_decode area_tile 200 contained the area id (expected for a granted warm read)",
+  "cause": "test oracle: read() excluded only phase \"warm\" from leak checks; the warm tile decode used phase \"warm_decode\"",
+  "product_defect": false,
+  "assertions_before_failure_passed": [
+    "grant x3",
+    "warm all representations",
+    "cursor page 2",
+    "export job artefact",
+    "cross-actor before revoke",
+    "revoke epochs +1 independently stored",
+    "recipient replay 404/omitted, no 304",
+    "ungranted and anonymous replays",
+    "owner controls"
+  ],
+  "fix": "treat phases starting with \"warm\" as warm reads",
+  "report_sha256": "03319052d06290942cad17c54ef864d19b6a0e23a173549fe6a1a34d5a335270",
+  "playwright_sha256": "b1db768d468058a3c240aa08abdbfd0ce6afbb572981bf9dfbc1db9ce148a105",
+  "stack_cleanup": {
+    "volume": 0,
+    "network": 0,
+    "containers": 0
+  }
+}
