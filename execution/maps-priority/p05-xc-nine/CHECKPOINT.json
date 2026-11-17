@@ -1,0 +1,29 @@
+{
+  "status": "unfinished",
+  "batch_id": "maps-p05-xc-nine",
+  "counts": {
+    "current_passed": 444,
+    "new_passed": 105,
+    "remaining": 63
+  },
+  "original_passes_added": 8,
+  "closed_targets": [
+    "P05-T018",
+    "P05-T019",
+    "P05-T020",
+    "XC-T021",
+    "P05-T002",
+    "P05-T004",
+    "P05-T011",
+    "P05-T026"
+  ],
+  "remaining_targets": [
+    {
+      "scenario_id": "P13-T025",
+      "blocker": "execution/maps-priority/p05-xc-nine/P13-T025-BLOCKER.md"
+    }
+  ],
+  "verification": "execution/maps-priority/p05-xc-nine/VERIFICATION.json",
+  "finish": "execution/maps-priority/p05-xc-nine/finish.json",
+  "production_ready": false
+}

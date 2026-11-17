@@ -1,0 +1,326 @@
+{
+  "counts": {
+    "current_passed": 444,
+    "new_passed": 105,
+    "remaining": 63
+  },
+  "ledger": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
+  "remaining_procedures": [
+    {
+      "scenario_id": "P03-T008",
+      "owner": "OG04",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P03-T010",
+      "owner": "OG04",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P05-T005",
+      "owner": "OG05",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P05-T006",
+      "owner": "OG05",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P05-T007",
+      "owner": "OG05",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P05-T008",
+      "owner": "OG05",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P05-T009",
+      "owner": "OG05",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P05-T013",
+      "owner": "OG05",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P05-T022",
+      "owner": "OG05",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P05-T023",
+      "owner": "OG05",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P05-T024",
+      "owner": "OG05",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P05-T027",
+      "owner": "OG05",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P05-T028",
+      "owner": "OG05",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P05-T029",
+      "owner": "OG05",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P05-T030",
+      "owner": "OG05",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P05-T031",
+      "owner": "OG05",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P08-T026",
+      "owner": "OG13",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P08-T032",
+      "owner": "OG13",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P08-T033",
+      "owner": "OG13",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P08-T036",
+      "owner": "OG13",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P08-T041",
+      "owner": "OG13",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P09-T029",
+      "owner": "OG14",
+      "status": "unreviewed_current_procedure"
+    },
+    {
+      "scenario_id": "P10-T023",
+      "owner": "OG19",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P10-T043",
+      "owner": "OG23",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P11-T008",
+      "owner": "OG15",
+      "status": "deferred_by_existing_scope"
+    },
+    {
+      "scenario_id": "P11-T009",
+      "owner": "OG15",
+      "status": "deferred_by_existing_scope"
+    },
+    {
+      "scenario_id": "P12-T029",
+      "owner": "OG25",
+      "status": "browser_product_review_pending"
+    },
+    {
+      "scenario_id": "P12-T030",
+      "owner": "OG26",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P13-T011",
+      "owner": "OG07",
+      "status": "procedure_unfinished"
+    },
+    {
+      "scenario_id": "P13-T025",
+      "owner": "OG07",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P13-T028",
+      "owner": "OG07",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P14-T004",
+      "owner": "OG28",
+      "status": "environment_procedure_review_pending"
+    },
+    {
+      "scenario_id": "P14-T005",
+      "owner": "OG28",
+      "status": "environment_procedure_review_pending"
+    },
+    {
+      "scenario_id": "P14-T006",
+      "owner": "OG28",
+      "status": "environment_procedure_review_pending"
+    },
+    {
+      "scenario_id": "P14-T007",
+      "owner": "OG28",
+      "status": "environment_procedure_review_pending"
+    },
+    {
+      "scenario_id": "P14-T017",
+      "owner": "OG28",
+      "status": "environment_procedure_review_pending"
+    },
+    {
+      "scenario_id": "P14-T018",
+      "owner": "OG28",
+      "status": "environment_procedure_review_pending"
+    },
+    {
+      "scenario_id": "P14-T019",
+      "owner": "OG28",
+      "status": "unfinished"
+    },
+    {
+      "scenario_id": "P14-T020",
+      "owner": "OG28",
+      "status": "environment_procedure_review_pending"
+    },
+    {
+      "scenario_id": "P14-T021",
+      "owner": "OG28",
+      "status": "environment_procedure_review_pending"
+    },
+    {
+      "scenario_id": "P14-T023",
+      "owner": "OG28",
+      "status": "environment_procedure_review_pending"
+    },
+    {
+      "scenario_id": "P15-T001",
+      "owner": "OG32",
+      "status": "waiting_for_integrated_acceptance"
+    },
+    {
+      "scenario_id": "P15-T002",
+      "owner": "OG29",
+      "status": "waiting_for_integrated_acceptance"
+    },
+    {
+      "scenario_id": "P15-T003",
+      "owner": "OG29",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P15-T005",
+      "owner": "OG29",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P15-T007",
+      "owner": "OG29",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P15-T008",
+      "owner": "OG29",
+      "status": "waiting_for_integrated_acceptance"
+    },
+    {
+      "scenario_id": "P15-T011",
+      "owner": "OG30",
+      "status": "environment_procedure_review_pending"
+    },
+    {
+      "scenario_id": "P15-T012",
+      "owner": "OG30",
+      "status": "environment_procedure_review_pending"
+    },
+    {
+      "scenario_id": "P15-T015",
+      "owner": "OG30",
+      "status": "unfinished"
+    },
+    {
+      "scenario_id": "P15-T020",
+      "owner": "OG30",
+      "status": "environment_procedure_review_pending"
+    },
+    {
+      "scenario_id": "P15-T021",
+      "owner": "OG30",
+      "status": "unfinished"
+    },
+    {
+      "scenario_id": "P15-T023",
+      "owner": "OG31",
+      "status": "waiting_for_integrated_acceptance"
+    },
+    {
+      "scenario_id": "P15-T024",
+      "owner": "OG29",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "P15-T025",
+      "owner": "OG31",
+      "status": "browser_product_review_pending"
+    },
+    {
+      "scenario_id": "P15-T026",
+      "owner": "OG32",
+      "status": "waiting_for_integrated_acceptance"
+    },
+    {
+      "scenario_id": "P15-T030",
+      "owner": "OG30",
+      "status": "environment_procedure_review_pending"
+    },
+    {
+      "scenario_id": "P15-T031",
+      "owner": "OG30",
+      "status": "environment_procedure_review_pending"
+    },
+    {
+      "scenario_id": "XC-T002",
+      "owner": "OG30",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "XC-T010",
+      "owner": "OG30",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "XC-T013",
+      "owner": "OG29",
+      "status": "waiting_for_maps_stage"
+    },
+    {
+      "scenario_id": "XC-T020",
+      "owner": "OG30",
+      "status": "environment_procedure_review_pending"
+    },
+    {
+      "scenario_id": "XC-T026",
+      "owner": "OG31",
+      "status": "deferred_by_existing_scope"
+    }
+  ],
+  "production_ready": false
+}

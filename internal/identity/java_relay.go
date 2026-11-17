@@ -642,7 +642,8 @@ func (a *JavaAdapter) session(w http.ResponseWriter, r *http.Request) {
 		if idle := state.LastActivity.Add(5 * time.Minute); idle.Before(expiry) {
 			expiry = idle
 		}
-		view.Subject, view.ExpiresAt, view.CSRF = state.Subject, expiry.UTC().Format(time.RFC3339Nano), state.CSRF
+		// Report the strength of the current Java decision, not of the original login.
+		view.Subject, view.MFA, view.ExpiresAt, view.CSRF = state.Subject, p.mfa, expiry.UTC().Format(time.RFC3339Nano), state.CSRF
 	} else {
 		// Status is passive: a delayed denial must not delete a cookie installed
 		// by a newer login. Only explicit lifecycle transitions clear that cookie.

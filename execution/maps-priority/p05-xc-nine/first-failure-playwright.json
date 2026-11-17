@@ -1,0 +1,631 @@
+{
+  "config": {
+    "argv": [
+      "/usr/local/bin/node",
+      "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/tests/e2e/node_modules/@playwright/test/cli.js",
+      "test",
+      "--config",
+      "maps-live.config.ts",
+      "--project",
+      "chromium-desktop",
+      "--grep",
+      "original P05 shared actors"
+    ],
+    "configFile": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/tests/e2e/maps-live.config.ts",
+    "rootDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/tests/e2e/maps-live",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 240000,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 1,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/evidence/integration/java-identity/browser/20261117T053614.402323Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-desktop",
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/evidence/integration/java-identity/browser/20261117T053614.402323Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/tests/e2e/maps-live",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 120000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "off",
+          "screenshot": "off",
+          "video": "off",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true,
+            "args": [
+              "--use-gl=angle",
+              "--use-angle=swiftshader"
+            ]
+          },
+          "ignoreHTTPSErrors": false,
+          "browserName": "chromium",
+          "channel": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium-desktop"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/evidence/integration/java-identity/browser/20261117T053614.402323Z/playwright.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/evidence/integration/java-identity/browser/20261117T053614.402323Z/junit.xml"
+        }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/evidence/integration/java-identity/browser/20261117T053614.402323Z/html",
+          "open": "never"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "p05-authorization.spec.ts",
+      "file": "p05-authorization.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "original P05 shared actors",
+          "file": "p05-authorization.spec.ts",
+          "line": 241,
+          "column": 6,
+          "specs": [
+            {
+              "title": "original P05-T011 privileged mutation requires the configured MFA and recovery keeps it",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 150000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/tests/e2e/maps-live/p05-authorization.spec.ts",
+                        "line": 241,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 3013,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 1\u001b[39m\n\n\u001b[2m  Object {\u001b[22m\n\u001b[2m    \"authenticated\": true,\u001b[22m\n\u001b[32m-   \"mfa\": true,\u001b[39m\n\u001b[31m+   \"mfa\": false,\u001b[39m\n\u001b[2m    \"subject_matches\": true,\u001b[22m\n\u001b[2m  }\u001b[22m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 1\u001b[39m\n\n\u001b[2m  Object {\u001b[22m\n\u001b[2m    \"authenticated\": true,\u001b[22m\n\u001b[32m-   \"mfa\": true,\u001b[39m\n\u001b[31m+   \"mfa\": false,\u001b[39m\n\u001b[2m    \"subject_matches\": true,\u001b[22m\n\u001b[2m  }\u001b[22m\n    at /Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/tests/e2e/maps-live/p05-authorization.spec.ts:404:22",
+                        "location": {
+                          "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/tests/e2e/maps-live/p05-authorization.spec.ts",
+                          "column": 22,
+                          "line": 404
+                        },
+                        "snippet": "  402 |    strongPublisher={name:'mfa-publisher',ctx:strongCtx,subject:strongView.subject,csrf:strongView.csrf};\n  403 |    views.mfa=await strength(strongCtx);\n> 404 |    expect(views.mfa).toEqual({authenticated:true,mfa:true,subject_matches:true});\n      |                      ^\n  405 |    attempts.mfa=await attempt(strongCtx,strongPublisher.csrf,'mfa');\n  406 |    expect(attempts.mfa.status).toBe(200);expect(attempts.mfa.delta).toEqual(created);expect(attempts.mfa.stored).toBe(1);\n  407 |    // Recovery 3: refresh of the strong session keeps, and does not extend, the strength decision."
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/tests/e2e/maps-live/p05-authorization.spec.ts",
+                            "column": 22,
+                            "line": 404
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 1\u001b[39m\n\n\u001b[2m  Object {\u001b[22m\n\u001b[2m    \"authenticated\": true,\u001b[22m\n\u001b[32m-   \"mfa\": true,\u001b[39m\n\u001b[31m+   \"mfa\": false,\u001b[39m\n\u001b[2m    \"subject_matches\": true,\u001b[22m\n\u001b[2m  }\u001b[22m\n\n  402 |    strongPublisher={name:'mfa-publisher',ctx:strongCtx,subject:strongView.subject,csrf:strongView.csrf};\n  403 |    views.mfa=await strength(strongCtx);\n> 404 |    expect(views.mfa).toEqual({authenticated:true,mfa:true,subject_matches:true});\n      |                      ^\n  405 |    attempts.mfa=await attempt(strongCtx,strongPublisher.csrf,'mfa');\n  406 |    expect(attempts.mfa.status).toBe(200);expect(attempts.mfa.delta).toEqual(created);expect(attempts.mfa.stored).toBe(1);\n  407 |    // Recovery 3: refresh of the strong session keeps, and does not extend, the strength decision.\n    at /Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/tests/e2e/maps-live/p05-authorization.spec.ts:404:22"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-17T05:36:18.058Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/tests/e2e/maps-live/p05-authorization.spec.ts",
+                            "line": 241,
+                            "column": 6
+                          }
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "p05-observations",
+                          "contentType": "application/json",
+                          "body": "ewogICJmaXh0dXJlIjogewogICAgImNvbXBvc2l0aW9uIjogImphdmFfZ29fcmV2aWV3IiwKICAgICJhY3RvcnMiOiBbCiAgICAgICJhbm9ueW1vdXMiLAogICAgICAidmlld2VyIiwKICAgICAgImVkaXRvci1hIiwKICAgICAgImVkaXRvci1iIiwKICAgICAgInB1Ymxpc2hlciIsCiAgICAgICJyZXZva2VkIiwKICAgICAgIm1hY2hpbmUiCiAgICBdLAogICAgInN1YmplY3RzX2Rpc3RpbmN0IjogNSwKICAgICJyZXNvdXJjZXMiOiB7CiAgICAgICJhX3ByaXZhdGUiOiAiOTczMjczN2UtMGUxNi04MTA5LTgwNWEtOTZmY2I3MGNhNTUzIiwKICAgICAgImdyYW50ZWQiOiAiZmZkMDZmNGUtMzE2ZS04NjU5LWE4MjQtYjUwNDE1OTkwMzEwIiwKICAgICAgImdyYW50ZWRfdG8iOiBbCiAgICAgICAgInZpZXdlciIsCiAgICAgICAgInJldm9rZWQiCiAgICAgIF0sCiAgICAgICJwdWJsaWMiOiAib3duZWQgc3ludGhldGljIHB1YmxpYyBzbmFwc2hvdCBhbmQgUElOIDEyMzQ1NiIKICAgIH0sCiAgICAicmVhZF9tYXRyaXgiOiB7CiAgICAgICJlZGl0b3ItYSI6IHsKICAgICAgICAiYV9wcml2YXRlIjogMjAwLAogICAgICAgICJncmFudGVkIjogMjAwCiAgICAgIH0sCiAgICAgICJlZGl0b3ItYiI6IHsKICAgICAgICAiYV9wcml2YXRlIjogNDA0LAogICAgICAgICJncmFudGVkIjogNDA0CiAgICAgIH0sCiAgICAgICJ2aWV3ZXIiOiB7CiAgICAgICAgImFfcHJpdmF0ZSI6IDQwNCwKICAgICAgICAiZ3JhbnRlZCI6IDIwMAogICAgICB9LAogICAgICAicHVibGlzaGVyIjogewogICAgICAgICJhX3ByaXZhdGUiOiA0MDQsCiAgICAgICAgImdyYW50ZWQiOiA0MDQKICAgICAgfSwKICAgICAgInJldm9rZWQiOiB7CiAgICAgICAgImFfcHJpdmF0ZSI6IDQwNCwKICAgICAgICAiZ3JhbnRlZCI6IDIwMAogICAgICB9LAogICAgICAiYW5vbnltb3VzIjogewogICAgICAgICJhX3ByaXZhdGUiOiA0MDEsCiAgICAgICAgImdyYW50ZWQiOiA0MDEKICAgICAgfQogICAgfSwKICAgICJyZXZva2VkX3Nlc3Npb25fcmVwbGF5IjogNDAxLAogICAgInB1Ymxpc2hlciI6IHsKICAgICAgIm90cF9vbmx5IjogNDA0LAogICAgICAib3RwX2FuZF9wYXNzd29yZCI6IDIwMCwKICAgICAgInB1YmxpY2F0aW9uIjogInB1Ymxpc2hlZCIsCiAgICAgICJyZXF1ZXN0X2lkcyI6IFsKICAgICAgICAiZTQ4NGEwOGU3YTc3MDc1ODBiNDM4ZDBjN2NhMzFkMGQiLAogICAgICAgICIxMzE3ZDJmMWRhOTY2ZjFiZDBhMTY4MzQ0ZGY2MzkwNCIKICAgICAgXQogICAgfSwKICAgICJtYWNoaW5lIjogewogICAgICAic2NvcGUiOiAiam9iczpleGVjdXRlIiwKICAgICAgImV4ZWN1dGVkIjogMjAwLAogICAgICAicmVxdWVzdF9pZCI6ICIwOTY0MDBhMTE0MjIwZjllM2M2MTVhY2EyY2I3NWI4YSIsCiAgICAgICJyZXN1bHRfdmlzaWJsZV90b19pbml0aWF0b3IiOiAyMDAsCiAgICAgICJleHBlY3RlZF9kb2N1bWVudCI6IHRydWUsCiAgICAgICJtaXhlZF9jcmVkZW50aWFscyI6IDQwMCwKICAgICAgIndyb25nX2NyZWRlbnRpYWwiOiA0MDEsCiAgICAgICJwZXJzb25fcmVhZCI6IDQwMCwKICAgICAgInBlcnNvbl9yZWFkX2NvZGUiOiAiTUlYRURfQ1JFREVOVElBTF9SRUZVU0VEIiwKICAgICAgImdyYW50X3Jldm9rZWQiOiA0MDQsCiAgICAgICJqYXZhX3Nlc3Npb25fcmV2b2tlZCI6IDQwNCwKICAgICAgImRlbmllZF9yZXN1bHRzIjogMCwKICAgICAgInN1Y2Nlc3NmdWxfY29tcGxldGlvbl9hdWRpdHMiOiAxCiAgICB9CiAgfSwKICAic2Vzc2lvbl9zdHJlbmd0aCI6IHsKICAgICJvdHBfb25seSI6IHsKICAgICAgImF1dGhlbnRpY2F0ZWQiOiB0cnVlLAogICAgICAibWZhIjogZmFsc2UsCiAgICAgICJzdWJqZWN0X21hdGNoZXMiOiB0cnVlCiAgICB9LAogICAgIm90cF9vbmx5X3JlZnJlc2hlZCI6IHsKICAgICAgImF1dGhlbnRpY2F0ZWQiOiB0cnVlLAogICAgICAibWZhIjogZmFsc2UsCiAgICAgICJzdWJqZWN0X21hdGNoZXMiOiB0cnVlCiAgICB9LAogICAgIndyb25nX3Bhc3N3b3JkIjogewogICAgICAiYXV0aGVudGljYXRlZCI6IGZhbHNlLAogICAgICAibWZhIjogZmFsc2UsCiAgICAgICJzdWJqZWN0X21hdGNoZXMiOiBmYWxzZQogICAgfSwKICAgICJtZmEiOiB7CiAgICAgICJhdXRoZW50aWNhdGVkIjogdHJ1ZSwKICAgICAgIm1mYSI6IGZhbHNlLAogICAgICAic3ViamVjdF9tYXRjaGVzIjogdHJ1ZQogICAgfQogIH0sCiAgImF0dGVtcHRzIjogewogICAgIm90cF9vbmx5IjogewogICAgICAic3RhdHVzIjogNDA0LAogICAgICAiY29kZSI6ICJOT1RfRk9VTkQiLAogICAgICAicmVmdXNlZF9ieSI6ICJnb19lZGdlIiwKICAgICAgInJlcXVlc3RfaWQiOiAiYWNhYmJhNzM1NTBjYzI2YmM1NGZhMTc2ZDQ5MzlhMDYiLAogICAgICAiZGVsdGEiOiB7CiAgICAgICAgImFyZWFfcmVjb3JkcyI6IDAsCiAgICAgICAgImFyZWFfcmV2aXNpb25zIjogMCwKICAgICAgICAicGVybWlzc2lvbl9ldmVudHMiOiAwLAogICAgICAgICJtdXRhdGlvbl9vdXRib3giOiAwLAogICAgICAgICJtdXRhdGlvbl9yZWNlaXB0cyI6IDAsCiAgICAgICAgInJlc291cmNlX2F1dGhvcml0aWVzIjogMCwKICAgICAgICAicmVzb3VyY2VfZ3JhbnRzIjogMAogICAgICB9LAogICAgICAic3RvcmVkIjogMAogICAgfSwKICAgICJvdHBfb25seV9yZWZyZXNoZWQiOiB7CiAgICAgICJzdGF0dXMiOiA0MDQsCiAgICAgICJjb2RlIjogIk5PVF9GT1VORCIsCiAgICAgICJyZWZ1c2VkX2J5IjogImdvX2VkZ2UiLAogICAgICAicmVxdWVzdF9pZCI6ICI5ZjM1MmYyMDg3OGUzODg4YTBjNDgzY2M1ZjM3ZDIxMCIsCiAgICAgICJkZWx0YSI6IHsKICAgICAgICAiYXJlYV9yZWNvcmRzIjogMCwKICAgICAgICAiYXJlYV9yZXZpc2lvbnMiOiAwLAogICAgICAgICJwZXJtaXNzaW9uX2V2ZW50cyI6IDAsCiAgICAgICAgIm11dGF0aW9uX291dGJveCI6IDAsCiAgICAgICAgIm11dGF0aW9uX3JlY2VpcHRzIjogMCwKICAgICAgICAicmVzb3VyY2VfYXV0aG9yaXRpZXMiOiAwLAogICAgICAgICJyZXNvdXJjZV9ncmFudHMiOiAwCiAgICAgIH0sCiAgICAgICJzdG9yZWQiOiAwCiAgICB9LAogICAgIndyb25nX3Bhc3N3b3JkIjogewogICAgICAic3RhdHVzIjogNDAxLAogICAgICAiY29kZSI6ICJTSUdOX0lOX1JFUVVJUkVEIiwKICAgICAgInJlZnVzZWRfYnkiOiAiZ29fZWRnZSIsCiAgICAgICJyZXF1ZXN0X2lkIjogIjc4NzJhOTRkYmU0Y2UwN2YwNWM4NGQ4OTY5OTQxMTBkIiwKICAgICAgImRlbHRhIjogewogICAgICAgICJhcmVhX3JlY29yZHMiOiAwLAogICAgICAgICJhcmVhX3JldmlzaW9ucyI6IDAsCiAgICAgICAgInBlcm1pc3Npb25fZXZlbnRzIjogMCwKICAgICAgICAibXV0YXRpb25fb3V0Ym94IjogMCwKICAgICAgICAibXV0YXRpb25fcmVjZWlwdHMiOiAwLAogICAgICAgICJyZXNvdXJjZV9hdXRob3JpdGllcyI6IDAsCiAgICAgICAgInJlc291cmNlX2dyYW50cyI6IDAKICAgICAgfSwKICAgICAgInN0b3JlZCI6IDAKICAgIH0KICB9Cn0="
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/evidence/integration/java-identity/browser/20261117T053614.402323Z/artifacts/p05-authorization-original-60635-d-MFA-and-recovery-keeps-it-chromium-desktop/error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/evidence/integration/java-identity/browser/20261117T053614.402323Z/artifacts/p05-authorization-original-60635-d-MFA-and-recovery-keeps-it-chromium-desktop/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/tests/e2e/maps-live/p05-authorization.spec.ts",
+                        "column": 22,
+                        "line": 404
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "85a6b2c8a4afeafdc202-45be58d016da3a76a255",
+              "file": "p05-authorization.spec.ts",
+              "line": 361,
+              "column": 2
+            },
+            {
+              "title": "original P05-T004 publish permission is distinct from create and edit",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/tests/e2e/maps-live/p05-authorization.spec.ts",
+                        "line": 241,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "85a6b2c8a4afeafdc202-6073d41d527e99a1e721",
+              "file": "p05-authorization.spec.ts",
+              "line": 427,
+              "column": 2
+            },
+            {
+              "title": "original P05-T001 anonymous public reads succeed and writes are denied",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/tests/e2e/maps-live/p05-authorization.spec.ts",
+                        "line": 241,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "85a6b2c8a4afeafdc202-2e560eed6b3fd3ac9bf0",
+              "file": "p05-authorization.spec.ts",
+              "line": 490,
+              "column": 2
+            },
+            {
+              "title": "original P05-T003 owner edits and foreign direct-ID edit is denied without change",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/tests/e2e/maps-live/p05-authorization.spec.ts",
+                        "line": 241,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "85a6b2c8a4afeafdc202-2bafce1d0826a1e608ae",
+              "file": "p05-authorization.spec.ts",
+              "line": 538,
+              "column": 2
+            },
+            {
+              "title": "original P05-T014 direct-ID lookup does not disclose private existence",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/tests/e2e/maps-live/p05-authorization.spec.ts",
+                        "line": 241,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "85a6b2c8a4afeafdc202-a48f77c6516a88dbdc2f",
+              "file": "p05-authorization.spec.ts",
+              "line": 579,
+              "column": 2
+            },
+            {
+              "title": "original P05-T015 private tile path cannot bypass resource grants",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/tests/e2e/maps-live/p05-authorization.spec.ts",
+                        "line": 241,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "85a6b2c8a4afeafdc202-a7e25f95dff014dd9a70",
+              "file": "p05-authorization.spec.ts",
+              "line": 607,
+              "column": 2
+            },
+            {
+              "title": "original P05-T017 export and history reauthorize each request",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/tests/e2e/maps-live/p05-authorization.spec.ts",
+                        "line": 241,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "85a6b2c8a4afeafdc202-81c74df317b6ab713f15",
+              "file": "p05-authorization.spec.ts",
+              "line": 716,
+              "column": 2
+            },
+            {
+              "title": "original P05-T021 grant revocation takes effect on the next server read",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/tests/e2e/maps-live/p05-authorization.spec.ts",
+                        "line": 241,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "85a6b2c8a4afeafdc202-ff699fc12bf04c5b9193",
+              "file": "p05-authorization.spec.ts",
+              "line": 805,
+              "column": 2
+            },
+            {
+              "title": "original P05-T002 viewer cannot self-elevate with forged editor or admin claims",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/tests/e2e/maps-live/p05-authorization.spec.ts",
+                        "line": 241,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "85a6b2c8a4afeafdc202-5f4f0336bbf518e5e35c",
+              "file": "p05-authorization.spec.ts",
+              "line": 851,
+              "column": 2
+            },
+            {
+              "title": "original P05-T018 queued job permissions are checked when work executes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/tests/e2e/maps-live/p05-authorization.spec.ts",
+                        "line": 241,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "85a6b2c8a4afeafdc202-64359538841b7602a783",
+              "file": "p05-authorization.spec.ts",
+              "line": 893,
+              "column": 2
+            },
+            {
+              "title": "original P05-T019 public client credentials grant no private access and the worker keeps its scope",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/tests/e2e/maps-live/p05-authorization.spec.ts",
+                        "line": 241,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "85a6b2c8a4afeafdc202-47ac66950c4837e789b9",
+              "file": "p05-authorization.spec.ts",
+              "line": 953,
+              "column": 2
+            },
+            {
+              "title": "original P05-T020 worker rotation, revocation and expiry are effective and share quota",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/tests/e2e/maps-live/p05-authorization.spec.ts",
+                        "line": 241,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "85a6b2c8a4afeafdc202-46a5d1eeb87249b06cfe",
+              "file": "p05-authorization.spec.ts",
+              "line": 1019,
+              "column": 2
+            },
+            {
+              "title": "original XC-T021 queued job outlives the editor grant",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/tests/e2e/maps-live/p05-authorization.spec.ts",
+                        "line": 241,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "85a6b2c8a4afeafdc202-fd0bc2cd75754a9eac98",
+              "file": "p05-authorization.spec.ts",
+              "line": 1069,
+              "column": 2
+            },
+            {
+              "title": "original P05-T026 idempotent retry after response loss produces one redacted mutation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-completion/tests/e2e/maps-live/p05-authorization.spec.ts",
+                        "line": 241,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "85a6b2c8a4afeafdc202-d4bdd245101e56e0127b",
+              "file": "p05-authorization.spec.ts",
+              "line": 1123,
+              "column": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "message": "Testing stopped early after 1 maximum allowed failures."
+    }
+  ],
+  "stats": {
+    "startTime": "2026-11-17T05:36:17.496Z",
+    "duration": 24134.218,
+    "expected": 0,
+    "skipped": 13,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

@@ -1026,3 +1026,27 @@ func TestJavaDeclaredOperationFailuresReachBrowser(t *testing.T) {
 		})
 	}
 }
+
+// The browser session view reports the strength of the current Java decision.
+func TestJavaSessionViewReportsCurrentDecisionStrength(t *testing.T) {
+	f, a, _, cookie, _ := adapterFixture(t)
+	view := func() SessionView {
+		w := httptest.NewRecorder()
+		a.ServeHTTP(w, peerRequest(f, a, "GET", "/api/v1/maps-session/session", cookie))
+		var value SessionView
+		if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &value) != nil || !value.Authenticated {
+			t.Fatal("session view unavailable", w.Code)
+		}
+		return value
+	}
+	if view().MFA {
+		t.Fatal("one-factor decision reported as MFA")
+	}
+	f.mutate = func(v map[string]any) {
+		v["authentication"] = map[string]any{"mfa": true, "methods": []string{"otp", "password"},
+			"authenticated_at": f.exp.Add(-15*time.Minute - time.Second).Format(time.RFC3339Nano)}
+	}
+	if !view().MFA {
+		t.Fatal("verified two-factor decision reported as one factor")
+	}
+}

@@ -29,7 +29,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `XC-T001` — Revoked private overlay with warm shared URL; execute all variants.
 - [x] `XC-T011` — Compressed request crosses uncompressed limit; execute all variants.
 - [ ] `XC-T013` — Reverse proxy host and forwarded header poisoning; execute all variants.
-- [ ] `XC-T021` — Queued job outlives the editor grant; execute all variants.
+- [x] `XC-T021` — Queued job outlives the editor grant; execute all variants.
 - [x] `XC-T022` — Malicious custom data across every representation; execute all variants.
 
 ## Participating scenarios

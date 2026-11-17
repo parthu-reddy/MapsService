@@ -1,0 +1,245 @@
+{
+  "fixture": {
+    "composition": "java_go_review",
+    "actors": [
+      "anonymous",
+      "viewer",
+      "editor-a",
+      "editor-b",
+      "publisher",
+      "revoked",
+      "machine"
+    ],
+    "subjects_distinct": 5,
+    "resources": {
+      "a_private": "40e2b958-97b1-82e9-8d5b-23b7c650c6c0",
+      "granted": "80a324df-99fa-8195-9512-3181e4cb4bd2",
+      "granted_to": [
+        "viewer",
+        "revoked"
+      ],
+      "public": "owned synthetic public snapshot and PIN 123456"
+    },
+    "read_matrix": {
+      "editor-a": {
+        "a_private": 200,
+        "granted": 200
+      },
+      "editor-b": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "viewer": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "publisher": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "revoked": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "anonymous": {
+        "a_private": 401,
+        "granted": 401
+      }
+    },
+    "revoked_session_replay": 401,
+    "publisher": {
+      "otp_only": 404,
+      "otp_and_password": 200,
+      "publication": "published",
+      "request_ids": [
+        "44b541cc8e6bdf674f57fccbaff61450",
+        "11269e2253f5d96ffcaca3dc4fe2d4dc"
+      ]
+    },
+    "machine": {
+      "scope": "jobs:execute",
+      "executed": 200,
+      "request_id": "b9f1589b160c56dfde5f6bb094fcbbaf",
+      "result_visible_to_initiator": 200,
+      "expected_document": true,
+      "mixed_credentials": 400,
+      "wrong_credential": 401,
+      "person_read": 400,
+      "person_read_code": "MIXED_CREDENTIAL_REFUSED",
+      "grant_revoked": 404,
+      "java_session_revoked": 404,
+      "denied_results": 0,
+      "successful_completion_audits": 1
+    }
+  },
+  "public_client": {
+    "headers": [
+      "Origin",
+      "X-Api-Key",
+      "X-Client-Id",
+      "X-Maps-Client"
+    ],
+    "results": {
+      "resource": {
+        "status": 401,
+        "code": "SIGN_IN_REQUIRED",
+        "refused_by": "go_edge",
+        "request_id": "dc5647499921558fecf2ef3a9abbd6c2"
+      },
+      "resource_plain": {
+        "status": 401,
+        "code": "SIGN_IN_REQUIRED",
+        "refused_by": "go_edge",
+        "request_id": "b796c68a540692fa0dd44cd6c88bf33d"
+      },
+      "export": {
+        "status": 401,
+        "code": "SIGN_IN_REQUIRED",
+        "refused_by": "go_edge",
+        "request_id": "ebf896fd06d145921c016da056b28106"
+      },
+      "tile": {
+        "status": 401,
+        "code": "SIGN_IN_REQUIRED",
+        "refused_by": "go_edge",
+        "request_id": "145755a709445969d036964591bd33d5"
+      },
+      "job": {
+        "status": 401,
+        "code": "SIGN_IN_REQUIRED",
+        "refused_by": "go_edge",
+        "request_id": "b99a66e67604c9337f56ee8ce9329653"
+      },
+      "job_download": {
+        "status": 401,
+        "code": "SIGN_IN_REQUIRED",
+        "refused_by": "go_edge",
+        "request_id": "aff269d259dc8be1e4e6c6a97e85cc20"
+      },
+      "job_list": {
+        "status": 401,
+        "code": "SIGN_IN_REQUIRED",
+        "refused_by": "go_edge",
+        "request_id": "a7b78efab8fd984ee4395055103447f9"
+      },
+      "search": {
+        "status": 401,
+        "code": "SIGN_IN_REQUIRED",
+        "refused_by": "go_edge",
+        "request_id": "bd3742a2dd1260e67c703bd1d6cc8b37"
+      },
+      "create": {
+        "status": 401,
+        "code": "SIGN_IN_REQUIRED",
+        "refused_by": "go_edge",
+        "request_id": "49a8dc66160c37c8652fd6f652b76f15"
+      },
+      "worker_execute": {
+        "status": 400,
+        "code": "MIXED_CREDENTIAL_REFUSED",
+        "refused_by": "java_gateway",
+        "request_id": null
+      }
+    },
+    "public_pin_control": 200
+  },
+  "worker": {
+    "scope": "jobs:execute",
+    "out_of_scope": {
+      "resource": {
+        "status": 400,
+        "code": "MIXED_CREDENTIAL_REFUSED",
+        "refused_by": "java_gateway",
+        "request_id": null
+      },
+      "export": {
+        "status": 400,
+        "code": "MIXED_CREDENTIAL_REFUSED",
+        "refused_by": "java_gateway",
+        "request_id": null
+      },
+      "tile": {
+        "status": 400,
+        "code": "MIXED_CREDENTIAL_REFUSED",
+        "refused_by": "java_gateway",
+        "request_id": null
+      },
+      "job": {
+        "status": 400,
+        "code": "MIXED_CREDENTIAL_REFUSED",
+        "refused_by": "java_gateway",
+        "request_id": null
+      },
+      "job_download": {
+        "status": 400,
+        "code": "MIXED_CREDENTIAL_REFUSED",
+        "refused_by": "java_gateway",
+        "request_id": null
+      },
+      "job_list": {
+        "status": 400,
+        "code": "MIXED_CREDENTIAL_REFUSED",
+        "refused_by": "java_gateway",
+        "request_id": null
+      },
+      "enqueue": {
+        "status": 400,
+        "code": "MIXED_CREDENTIAL_REFUSED",
+        "refused_by": "java_gateway",
+        "request_id": null
+      },
+      "grant": {
+        "status": 400,
+        "code": "MIXED_CREDENTIAL_REFUSED",
+        "refused_by": "java_gateway",
+        "request_id": null
+      },
+      "create": {
+        "status": 400,
+        "code": "MIXED_CREDENTIAL_REFUSED",
+        "refused_by": "java_gateway",
+        "request_id": null
+      },
+      "person_execute": {
+        "status": 400,
+        "code": "MIXED_CREDENTIAL_REFUSED",
+        "refused_by": "java_gateway",
+        "request_id": null
+      },
+      "worker_get": {
+        "status": 405,
+        "code": "METHOD_NOT_ALLOWED",
+        "refused_by": "java_gateway",
+        "request_id": null
+      },
+      "worker_unknown_job": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "refused_by": "go_edge",
+        "request_id": "9372cdd60d69713c71eeab6ca56cb97d"
+      }
+    },
+    "persisted_delta": {
+      "area_records": 0,
+      "area_revisions": 0,
+      "permission_events": 0,
+      "mutation_outbox": 0,
+      "mutation_receipts": 0,
+      "resource_authorities": 0,
+      "resource_grants": 0
+    },
+    "permitted": {
+      "status": 200,
+      "request_id": "b011169bf74b96078f2194b856bf9321",
+      "persisted": {
+        "state": "complete",
+        "result_null": false,
+        "result_epoch": 1,
+        "audit": [
+          "queued",
+          "completed"
+        ]
+      }
+    }
+  }
+}

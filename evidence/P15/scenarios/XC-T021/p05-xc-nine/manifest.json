@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "id": "XC-T021",
+  "status": "passed",
+  "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+  "command": [
+    "python3",
+    ".tools/p05-complete/run.py",
+    "original P05 shared actors"
+  ],
+  "started_at_utc": "2026-11-17T05:55:07.421000+00:00",
+  "finished_at_utc": "2026-11-17T05:55:09.057000+00:00",
+  "inputs_sha256": {
+    "tests/e2e/maps-live/p05-authorization.spec.ts": "6a47256b0b7581cd1a7a7e217854f8522df20a3b61ac356ca39f0eedc05e6639",
+    "tests/e2e/maps-live/fixtures.ts": "87bcb1f1a4eb9543224337c926785a2a4b5913e90850abbbda5fe168514b3a2a",
+    "tests/e2e/package-lock.json": "8ba1f2fb683e58eb66b19d3234d774f39cd14fe0290047bce745c8f0e56938d9",
+    "scripts/e2e/maps_session.py": "b2de2b57a91fa5486e447854ffbb228201b7fba9f8a75598ef68d9fb68a2e57e",
+    "internal/edge/areas.go": "07bd7764e41db4a7be4397e77fc8b0f9ddef7cb320245cfa7af3d2eb80e3b1de",
+    "internal/identity/java_relay.go": "325a2e309b8a5f9ee3e620eeec2abffbf8bce74841ea584312e4e8c28f2aabad",
+    "internal/identity/java_client.go": "e3bfff5ff95f88f791adf21d43921ed6bd0df774a8718db158cf30b046d80435",
+    "internal/delivery/handler.go": "ab794ddf99483e47fab5a2d16b21a538c778772e99f9015c7e48d9ee6b118d6c",
+    "internal/delivery/jobs.go": "07acdd3457d22a9e0c55a832b9c42e3db08f592862bc43310f43695f08bc3002",
+    "internal/delivery/person_jobs.go": "76ac7031836cc319939975f5f6c2b72566aee23388f3977e24c4ce69d590d50e",
+    "internal/delivery/delegated_jobs.go": "8a567dbd342bac1c5fcf659b267054297e612bc8fc3c098d2cb23ce76bc19618",
+    "internal/access/access.go": "f0b9421a11a322d11909ca16dc16a3837dac44d62309afcd9a1df370fe523b22",
+    "internal/access/export.go": "a28e88335265f6871f1b151c7104d0ea067e10463eaa715f7bb9b77a1fc58aca",
+    "internal/platform/database/sql/migrations/0034_delivery_job_relay.sql": "01e9c0ffcddb6b0393a714cbfb1f7edfd5a128090de3cba3838b15beab42dc4f",
+    "config/contracts/delivery.v1.json": "1d8f197710555c382d0885bc23757061973e4d5c12c493e3d5e3651a727d57f6",
+    "internal/delivery/job_list.go": "8fd7044a25ca812c94dd32b80d88184684736792b742b4a7bcc40bfe1df8fedb",
+    "internal/delivery/job_audit.go": "7c6e3caa52e16d01fcbd2b100776bfad7e475a1b69f4db735f07218e6d4b2719",
+    "internal/access/mutation.go": "422bdb3acae8f57245132463f2419c0b35628324c67685813e10101f4e7e6b64",
+    "internal/roads/metadata.go": "c8ddabd5f38c276a522489009c6397325693dca9c958026c90f1110b5d0a11cd",
+    "internal/roads/editor.go": "b62b0c4a4f70f3aaf1b2c334ad3e7f07527ea2d445825d6b03df852323c26463",
+    "internal/areas/saved_http.go": "483abcc1e3f7f6a4329ac7fe0994ae3fe66f2761c48a5b8a6554ee80f75e75e2",
+    "execution/maps-priority/p05-xc-nine/harness/browser.py.snapshot": "2800c61b1d90da96940ebfbf1a70e546b0231e85f6f2290818064882140affef",
+    "execution/maps-priority/p05-xc-nine/harness/images.py.snapshot": "0394c164bb504539f0a3d28996131531624b6f9ec4d397b197dbc117cb39b2fb",
+    "execution/maps-priority/p05-xc-nine/harness/record-xc.py.snapshot": "4c996827e9230bca1d47281d8c517dea4f0c79d047c918ffe00565727f9c91a4",
+    "execution/maps-priority/p05-xc-nine/harness/run.py.snapshot": "6fe3ebc5687f4e9c2299702106641d6eca9eb7c2d92e8447f9fade43adf11b7d",
+    "execution/maps-priority/p05-xc-nine/harness/stack.py.snapshot": "29e377592bff8ad7c5526a048f91d488dd04366ec9a10ef47a96e23d729a3bfb"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P15/scenarios/XC-T021/p05-xc-nine/observations.json",
+      "sha256": "17ff4b0be7e29e65e8b731b56c50d82c3f1d3e698b260d821abbab807fde4f0b"
+    },
+    {
+      "path": "execution/maps-priority/p05-xc-nine/VERIFICATION.json",
+      "sha256": "dac65a711657bf38ee1c466a63299b35f456b3909809d96084d7b7924d4c1878"
+    }
+  ],
+  "limitations": [
+    "Owned synthetic inputs and desktop Chromium. The reviewed worker and road publication are opt-in."
+  ]
+}

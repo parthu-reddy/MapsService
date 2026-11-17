@@ -1,0 +1,12 @@
+{
+ "run": "evidence/reviews/20261117T053847.595899Z-p05complete-live",
+ "browser": "evidence/integration/java-identity/browser/20261117T054022.300405Z",
+ "failed": "beforeAll provePublisher rendered road selector (reported on P05-T011)",
+ "assertion": "locator.click 'Load road' not enabled within 6000 ms",
+ "passed_in_same_run": [
+  "P05-T010",
+  "P05-T012",
+  "P05-T025"
+ ],
+ "change": "explicit 20 s enabled wait before the click; no product change"
+}

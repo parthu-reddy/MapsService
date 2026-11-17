@@ -92,7 +92,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t002"></a>
 ### P05-T002 — Unapproved viewer cannot self-elevate to editor
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P05. **Work:** P05-W02. **Coverage:** R14, R29, U29, U49.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T002/p05-xc-nine/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W02. **Coverage:** R14, R29, U29, U49.
 
 **Preconditions**
 
@@ -140,7 +140,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t004"></a>
 ### P05-T004 — Publish permission is distinct from create/edit
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P05. **Work:** P05-W02. **Coverage:** R14, R29, U29, U30.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T004/p05-xc-nine/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W02. **Coverage:** R14, R29, U29, U30.
 
 **Preconditions**
 
@@ -308,7 +308,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t011"></a>
 ### P05-T011 — Privileged login requires the configured MFA
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P05. **Work:** P05-W01. **Coverage:** R14, R23, U29.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T011/p05-xc-nine/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W01. **Coverage:** R14, R23, U29.
 
 **Preconditions**
 
@@ -476,7 +476,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t018"></a>
 ### P05-T018 — Queued job permissions are checked when work executes
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P05. **Work:** P05-W03. **Coverage:** R14, R23, U30, U46.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T018/p05-xc-nine/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W03. **Coverage:** R14, R23, U30, U46.
 
 **Preconditions**
 
@@ -500,7 +500,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t019"></a>
 ### P05-T019 — Machine credential cannot substitute for private user grants
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P05. **Work:** P05-W03. **Coverage:** R14, R33, U01, U30.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T019/p05-xc-nine/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W03. **Coverage:** R14, R33, U01, U30.
 
 **Preconditions**
 
@@ -524,7 +524,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t020"></a>
 ### P05-T020 — Machine expiry rotation and revocation are effective
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P05. **Work:** P05-W03. **Coverage:** R14, R33, U01, U30.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T020/p05-xc-nine/manifest.json). **Category:** recovery. **Stable milestone:** P05. **Work:** P05-W03. **Coverage:** R14, R33, U01, U30.
 
 **Preconditions**
 
@@ -670,7 +670,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t026"></a>
 ### P05-T026 — Idempotent retry produces one redacted audit mutation
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P05. **Work:** P05-W04. **Coverage:** R14, R24, U29, U47.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T026/p05-xc-nine/manifest.json). **Category:** concurrency. **Stable milestone:** P05. **Work:** P05-W04. **Coverage:** R14, R24, U29, U47.
 
 **Preconditions**
 

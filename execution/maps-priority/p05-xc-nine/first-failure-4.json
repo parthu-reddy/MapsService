@@ -1,0 +1,28 @@
+{
+ "run": "evidence/reviews/20261117T054531.354102Z-p05complete-live",
+ "browser": "evidence/integration/java-identity/browser/20261117T054703.111050Z",
+ "passed": [
+  "P05-T011",
+  "P05-T004",
+  "P05-T001",
+  "P05-T003",
+  "P05-T014",
+  "P05-T015",
+  "P05-T017",
+  "P05-T021",
+  "P05-T002",
+  "P05-T018",
+  "P05-T019",
+  "P05-T020",
+  "XC-T021"
+ ],
+ "failed": "P05-T026",
+ "assertion": "same-key retry after response loss returned 412 STALE_REVISION instead of the committed receipt",
+ "next": "diagnostic receipt oracle added; cause not yet established",
+ "correction": "Run 5 diagnostics showed the same-key retry returned 200 and the receipt matched the independent actor/key hash oracle. The 412 came from the test revoke sending stale revision 1 after the committed edit (spec permission helper). The earlier assertion text in this record was wrong; no product defect.",
+ "run5": {
+  "run": "evidence/integration/java-identity/browser/20261117T055120.787394Z",
+  "failed_line": "permission helper status 412 on revoke with revision 1",
+  "passed": 13
+ }
+}

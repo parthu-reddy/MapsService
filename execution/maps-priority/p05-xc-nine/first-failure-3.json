@@ -1,0 +1,17 @@
+{
+ "run": "evidence/reviews/20261117T054238.946404Z-p05complete-live",
+ "browser": "evidence/integration/java-identity/browser/20261117T054425.011689Z",
+ "passed": [
+  "P05-T011",
+  "P05-T004",
+  "P05-T001",
+  "P05-T003",
+  "P05-T014",
+  "P05-T015",
+  "P05-T017",
+  "P05-T021"
+ ],
+ "failed": "P05-T002",
+ "assertion": "test oracle expected viewer|t; text concatenation of boolean is viewer|true",
+ "change": "oracle expectation only"
+}
