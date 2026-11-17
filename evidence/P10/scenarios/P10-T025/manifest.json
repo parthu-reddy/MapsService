@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "P10-T025",
+  "status": "passed",
+  "scope": "Original grant revocation and road-metadata publication withdrawal on one owned synthetic Java/Go composition.",
+  "command": [
+    "python3",
+    ".tools/p10-review/run.py",
+    "original P10-T025"
+  ],
+  "started_at_utc": "2026-11-17T03:11:11.445000+00:00",
+  "finished_at_utc": "2026-11-17T03:11:42.775000+00:00",
+  "inputs_sha256": {
+    "internal/identity/java_client.go": "e3bfff5ff95f88f791adf21d43921ed6bd0df774a8718db158cf30b046d80435",
+    "internal/identity/java_relay.go": "9b2f59139a572a93a959611524d00f0b31d956026f9dc8e4b08e8d7e9bbce4a9",
+    "internal/privaterouting/config.go": "b5ae85fed576f38dde6c93d3b129ee6783afe436bd1b6d8d80e0372df916b31e",
+    "internal/edge/routing.go": "097b926a27ccd481fd327d9ba510c48a0eb058ee5cc07a621d29af7ca04ddf20",
+    "internal/roads/metadata.go": "c8ddabd5f38c276a522489009c6397325693dca9c958026c90f1110b5d0a11cd",
+    "internal/roads/enrichment.go": "3bc2ddfe01b7e2424533d24fa435b7d6ae854df5e4aab1249f4311098cf6d331",
+    "internal/routeinspection/bound.go": "0c147ecdf5ee560bfe62c1a0a77645bf4333cf0dab819b62adbd6b467c4d3dfa",
+    "internal/access/access.go": "f0b9421a11a322d11909ca16dc16a3837dac44d62309afcd9a1df370fe523b22",
+    "internal/access/page.go": "75d97194644881a6244aedfd806f3c6697be577c0daeb3cc03af9a4ad9a7d965",
+    "internal/inspection/http.go": "f7e7bead9db41e339298f79d2adb689c47f4382bea0fa21e96dfffa757bf19eb",
+    "tests/e2e/maps-live/metadata-revocation.spec.ts": "2647e53e449adf647f3ece8f3f71019d998f35b7ff73e3aebfaef20be7bfb818",
+    "tests/e2e/maps-live/fixtures.ts": "87bcb1f1a4eb9543224337c926785a2a4b5913e90850abbbda5fe168514b3a2a",
+    "tests/e2e/package-lock.json": "8ba1f2fb683e58eb66b19d3234d774f39cd14fe0290047bce745c8f0e56938d9",
+    "scripts/e2e/maps_session.py": "b2de2b57a91fa5486e447854ffbb228201b7fba9f8a75598ef68d9fb68a2e57e",
+    "execution/maps-priority/p10-t025/harness/withdrawal-stack.py.snapshot": "96ae31a51b7900b93fe6079b1b649eacbacf76c760bb04941eab648d77e86eb5"
+  },
+  "artifacts": [
+    {
+      "path": "execution/maps-priority/p10-t025/withdrawal-verification.json",
+      "sha256": "defcaed1897bb38a42fd08bac278706899a0e32c4983b60f5f0e557713571bfe"
+    },
+    {
+      "path": "execution/maps-priority/p10-t025/withdrawal-first-failure.json",
+      "sha256": "26348ec1143fb70870f583af67433813f78cbbe67a69a2181557323566245c3c"
+    },
+    {
+      "path": "execution/maps-priority/p10-t025/withdrawal-fixture-retry.json",
+      "sha256": "25f1239c3bd413fefdd795a73c574eadbee33b4a59971fe45ef416f45b2adedc"
+    }
+  ],
+  "limitations": [
+    "Owned synthetic road catalogue and desktop Chromium. Publisher authentication and road publication are opt-in in the reviewed profile. Production policy and independently deployed acceptance stay open."
+  ]
+}

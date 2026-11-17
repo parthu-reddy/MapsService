@@ -1,3 +1,13 @@
+## P10-T025 publication withdrawal and grant revocation — 17 November 2026
+
+Both original variants passed in a single owned Java/Go Chromium run. The
+existing private replay matrix passed again. An approved OTP-plus-password
+publisher published and withdrew road metadata through the Gateway and Go
+edge. Fresh anonymous and recipient reads of the same staged path omitted the
+withdrawn record. The ledger records **427/507 scoped**, **88/168 delivery**
+and **80 open**. Publication is opt-in in the tested synthetic profile.
+[Verification and cross-repository PRs](execution/maps-priority/p10-t025/WITHDRAWAL.md)
+
 ## P10-T025 metadata revocation — 17 November 2026
 
 The grant-revocation variant of P10-T025 passed on the owned Java/Go stack

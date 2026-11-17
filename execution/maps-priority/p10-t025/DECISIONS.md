@@ -1,5 +1,7 @@
 # P10-T025 decisions
 
+> The original grant-only checkpoint is retained below. The [combined follow-up](WITHDRAWAL.md) records the completed withdrawal variant.
+
 ## Result
 
 The grant-revocation variant passes on the owned Java/Go composition. One

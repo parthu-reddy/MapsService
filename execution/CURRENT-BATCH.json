@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "batch_id": "maps-p10-t025-after-pr19",
- "status": "unfinished",
+ "status": "complete",
  "ledger_path": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
  "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
  "baseline_ledger": {
@@ -93,37 +93,33 @@
    ],
    "acceptance_mapping": {
     "preconditions:0": {
-     "remaining_checks": [
-      "Owned maps-review-pten Java/Go composition through Caddy https://maps-review.test: IdentityService 0a22ab27 and ApiGateway 9dfb3140 (JARs e8462ad9/acc09b09, each repository's Dockerfile), and Go edge, public, routing (maps-graph) and discovery binaries built from this branch over recorded engine bases; PostGIS, Martin and native routing. Every actor is a real ordinary-OTP session through the Java path.",
-      "Owner (editor) creates through product routes: (a) a private area whose attributes carry a canary (map: overlay tile and resource tile; export: document export and an executed export-job artefact; history); (b) a private saved route from a real calculation with 21 path annotations carrying a canary (route: saved-route document and revision, path-revision inspection with its sealed continuation cursor, graph-pinned saved-route-roads); (c) a private road note carrying a canary on a private road section (map: section inspection and section record list; record, revision and history).",
-      "Owner grants the recipient through POST /api/v1/resource-grants/{area|saved_route|metadata}/{id}. The recipient warms every representation; record exact URLs, ETags, sealed cursors, the staged selection token, path revision and graph/profile/catalogue pins, statuses and Cache-Control.",
-      "Fixture rows (no product route exists): Maps actor role rows, the seed road read grant, and the recipient's read on the parent road section (delivery grants accept only area, saved_route and metadata). The measured grants and revocations use the owner route only."
+     "existing_coverage": [
+      "Warm recipient reads across the 17 original private representations; anonymous and recipient warm the published native route on the same fixture."
      ]
     },
     "steps:0": {
-     "remaining_checks": [
-      "Revocation variant: owner revokes each grant through the owner route; the committed epoch is read independently from spatial/routing resource_authorities and permission_events. Recipient immediately replays the identical requests with the same session, old If-None-Match ETags, the old sealed cursor, the same path revision and staged selection token; ungranted editor replays the recipient's captured URLs and cursor; anonymous and owner controls.",
-      "Publication-withdrawal variant (\"issue new requests as public\"): publish then withdraw a metadata record and repeat anonymous/public reads. Needs an approved MFA publisher (access.allowed requires publisher && mfa; Java sessions carry mfa=false) and Gateway admission of POST /api/v1/road-metadata/records/{id}/(publish|withdraw) (absent from MapsRoutes.classify; the Go edge does not mount it either)."
+     "existing_coverage": [
+      "Owner revokes the area, route and note grants via the product routes. An approved Java OTP+password publisher publishes and withdraws its synthetic road note through the Gateway."
      ]
     },
     "expected:0": {
-     "remaining_checks": [
-      "The first replay after each revoke response, with no wait, omits every canary and record ID or is a non-disclosing 404; every warm and replay response carries private, no-store (frozen contract: no shared private response cache, grants checked every request, docs/implementation-plan/02-ARCHITECTURE-AND-CONTRACTS.md Cache and tile security)."
+     "existing_coverage": [
+      "The immediate identical private replays deny or omit the records. The first post-withdrawal public replays omit the previously visible canary and ID and carry no-store."
      ]
     },
     "expected:1": {
-     "remaining_checks": [
-      "Cross-actor: the ungranted editor replaying the recipient's URLs, ETags and cursor gets nothing; owner keeps 200. Old ETag replay never yields 304. Road-note history and revision, area history and saved-route revisions all recheck permission and return 404 after revoke."
+     "existing_coverage": [
+      "Existing cross-user controls, history checks and old validators/cursor replays pass. OTP-only publisher, wrong password, and ungranted history requests refuse."
      ]
     },
     "expected:2": {
-     "remaining_checks": [
-      "Epoch rises by exactly one per revoke before projection. The same path revision, the graph-pinned saved-route-roads projection, the staged route-inspection token and the old cursor never return the private notes after revoke; the owner's pinned reads still succeed."
+     "existing_coverage": [
+      "The epoch advances before the first replay. The same sealed cursor, graph/path versions and staged native route do not restore revoked or withdrawn values."
      ]
     }
    },
    "remaining_work": [
-    "Publication-withdrawal variant (\"issue new requests as public\"): publish then withdraw a metadata record and repeat anonymous/public reads. Needs an approved MFA publisher (access.allowed requires publisher && mfa; Java sessions carry mfa=false) and Gateway admission of POST /api/v1/road-metadata/records/{id}/(publish|withdraw) (absent from MapsRoutes.classify; the Go edge does not mount it either)."
+    "Both original variants verified."
    ],
    "existing_evidence": {
     "existing_test_keys": [
@@ -145,17 +141,12 @@
     {
      "path": "execution/maps-priority/p10-t025/revocation-variant-report.json",
      "sha256": "bfd098439f342844562850552679d808c0fd7b0bfb81eeb89174b34a69d74973"
+    },
+    {
+     "path": "execution/maps-priority/p10-t025/withdrawal-verification.json",
+     "sha256": "defcaed1897bb38a42fd08bac278706899a0e32c4983b60f5f0e557713571bfe"
     }
-   ],
-   "blocker": {
-    "reason": "Publication-withdrawal variant needs an MFA publisher (Java mfa=false) and Gateway admission of the publish/withdraw routes; the revocation variant passed.",
-    "affected_criteria": [
-     "steps:0",
-     "expected:0"
-    ],
-    "evidence_path": "execution/maps-priority/p10-t025/DECISIONS.md",
-    "dependency": "docs/integration/JAVA-CHANGE-REQUIREMENTS.md#p10-t025-publication-withdrawal-variant--17-november-2026"
-   }
+   ]
   }
  ],
  "decision": "execution/maps-priority/p10-t025/DECISIONS.md"

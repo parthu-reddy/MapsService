@@ -1,0 +1,59 @@
+{
+  "status": "failed",
+  "stage": "ordinary_owner_login_before_publication",
+  "observation": "The rendered OTP entry completed. The first ordinary session submission timed out at the Identity transport stage and the Go edge recorded 503. Neither acceptance variant reached its assertions.",
+  "cause": "Upstream validation/issuance path exceeded its deadline on this run. The cause of the delay is unverified.",
+  "browser": {
+    "path": "evidence/integration/java-identity/browser/20261117T030530.191860Z/report.json",
+    "sha256": "15320f8f91de2e353fe72b795290cd5879f82262f89256362fffa02ccb347a85"
+  },
+  "stack": {
+    "path": "evidence/reviews/20261117T030402.749673Z-pten-live/result.json",
+    "sha256": "65f84af7127b9354e6ee37b9c7bd4c8ad8f737d8e104eb4919db34729df61386"
+  },
+  "correlated_diagnostics": [
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "session",
+      "stage": "transport",
+      "cause": "deadline_exceeded",
+      "request_id": "4f3fa8967530c249ad957a8b1a9e2953",
+      "elapsed_ms": 2924,
+      "time": "2026-11-17T03:05:44.609210133Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "session",
+      "stage": "request",
+      "cause": "deadline_exceeded",
+      "request_id": "4f3fa8967530c249ad957a8b1a9e2953",
+      "elapsed_ms": 4910,
+      "time": "2026-11-17T03:05:46.593785467Z"
+    },
+    {
+      "service": "edge",
+      "event": "request",
+      "operation": "unmatched",
+      "code": "OTHER_ERROR",
+      "request_id": "4f3fa8967530c249ad957a8b1a9e2953",
+      "status": 503,
+      "time": "2026-11-17T03:05:46.595047592Z"
+    },
+    {
+      "service": "edge",
+      "event": "span",
+      "operation": "unmatched",
+      "code": "OTHER_ERROR",
+      "request_id": "4f3fa8967530c249ad957a8b1a9e2953",
+      "status": 503,
+      "time": "2026-11-17T03:05:46.595374967Z"
+    }
+  ],
+  "cleanup": {
+    "volume": 0,
+    "network": 0,
+    "containers": 0
+  }
+}

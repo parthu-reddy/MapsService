@@ -55,7 +55,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 ## Primary scenario execution
 
 - [x] `P10-T017` — Overlapping records preserve provenance and disagreement; execute all variants.
-- [ ] `P10-T025` — Revocation invalidates new route and map responses; execute all variants. Revocation variant passed on Java/Go (17 November 2026); withdrawal variant waits on the Java publisher/Gateway contract ([decisions](../../../execution/maps-priority/p10-t025/DECISIONS.md)).
+- [x] `P10-T025` — Both grant revocation and publication withdrawal passed on the owned Java/Go composition.
 - [x] `P10-T033` — Metadata import and export retain contract and privacy; execute all variants.
 - [x] `P10-T034` — Metadata enrichment is bounded and batch-based; execute all variants.
 - [x] `P10-T035` — Descriptive fields cannot execute routing policy; execute all variants.

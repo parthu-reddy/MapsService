@@ -322,9 +322,9 @@ test('original P10-T025 revocation invalidates new route, map, export and histor
   expect(weakView.subject).toBe(current.subject);
   const publisher:Actor={name:'publisher',ctx:strong,subject:current.subject,csrf:current.csrf};
   const otpOnly:Actor={name:'otp_only_publisher',ctx:weak,subject:weakView.subject,csrf:weakView.csrf};
-  await provision(publisher.subject,'publisher',['read']);
-  // The section has no owner grant API. Existing fixture SQL grants the parent
-  // only. Create, publish, and withdraw the actual record through product routes.
+  await provision(publisher.subject,'publisher',['read','edit']);
+  // The section and its durable road both require edit for note creation.
+  // Fixture SQL grants those parents. Product routes own the record lifecycle.
   await sql(`INSERT INTO routing.resource_grants(resource_id,issuer,subject,permissions) VALUES
     ('${sectionId}','${authority}','${publisher.subject}',ARRAY['read','edit']);`);
   const publicCanary='p10t025-published-'+randomUUID();

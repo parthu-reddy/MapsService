@@ -201,7 +201,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t025"></a>
 ### P10-T025 — Revocation invalidates new route and map responses
 
-**Status:** open. The grant-revocation variant passed on the owned Java/Go composition ([variant report](../../../execution/maps-priority/p10-t025/revocation-variant-report.json)). The publication-withdrawal variant waits on the Java publisher and Gateway route contract ([decisions](../../../execution/maps-priority/p10-t025/DECISIONS.md)). **Category:** security. **Stable milestone:** P10. **Work:** P10-W05, P10-W06. **Coverage:** R14, R19, R20, U30, U38, U50.
+**Status:** both variants passed on the owned Java/Go composition. [Original procedure evidence](../../../evidence/P10/scenarios/P10-T025/manifest.json). **Category:** security. **Stable milestone:** P10. **Work:** P10-W05, P10-W06. **Coverage:** R14, R19, R20, U30, U38, U50.
 
 **Preconditions**
 

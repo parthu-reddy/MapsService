@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 426,
-  "new_passed": 87,
-  "remaining": 81,
+  "current_passed": 427,
+  "new_passed": 88,
+  "remaining": 80,
   "production_ready": false,
   "rows": [
     {
@@ -4537,7 +4537,7 @@
       "title": "Revocation invalidates new route and map responses",
       "owner": "OG22",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P10-T025",
         "phase_id": "P10",
@@ -4603,8 +4603,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/05_MetadataAndSavedRoutes/OG22_MetadataEnrichmentAndCorrections/checklist.md",
       "validation_path": "phased-plan/05_MetadataAndSavedRoutes/OG22_MetadataEnrichmentAndCorrections/validation.md",
-      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "decision": "Original grant revocation and road-metadata publication withdrawal on one owned synthetic Java/Go composition.",
+      "verified_receipt": "evidence/P10/scenarios/P10-T025/manifest.json"
     },
     {
       "scenario_id": "P10-T043",

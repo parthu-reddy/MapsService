@@ -10,27 +10,22 @@ owning procedure checkpoint. Work on branch implementations and tests can
 proceed while the Java agent reviews earlier changes. Default-branch merge
 and production activation remain separate decisions.
 
-## P10-T025 publication-withdrawal variant — 17 November 2026
+## P10-T025 publication withdrawal implemented on review branches — 17 November 2026
 
-P10-T025's grant-revocation variant passes on IdentityService `0a22ab27` and
-ApiGateway `9dfb3140`. Its publication-withdrawal variant ("issue new requests
-as public") needs two Java changes:
+[IdentityService PR #4](https://github.com/parthu-reddy/IdentityService/pull/4)
+at `c649c7e` adds optional OTP plus a subject-bound password verifier and
+a session-bound five-minute strength decision. [ApiGateway PR #3](https://github.com/parthu-reddy/ApiGateway/pull/3)
+at `3b48e05` admits the exact road metadata publish/withdraw mutations and
+the published-only native route inspection GET. The Maps edge explicitly
+enables these routes in the tested synthetic routing profile and retains
+origin, CSRF, role, resource epoch and revision checks. The shared libraries
+and Food Delivery UI are unchanged for this contract.
 
-- **Publisher authentication strength.** Maps permits publish and withdraw
-  only for an approved publisher whose session carries `mfa=true`. Current Maps
-  OTP sessions return `mfa=false`. This is the same decision requested after
-  PR #19.
-- **Gateway admission.** `MapsRoutes.classify` must admit
-  `POST /api/v1/road-metadata/records/{id}/publish` and `/withdraw`, plus the
-  area-metadata equivalents under `/api/v1/metadata/records/{id}/`. Each needs
-  CSRF, Origin and Idempotency-Key, plus the `X-Change-Reason` and `If-Match`
-  headers the Maps editor handler requires. The Go edge mounts the routes once
-  this contract is fixed.
-
-Proof: an MFA publisher publishes and then withdraws a road note on the
-combined fixture. After withdrawal, anonymous, prior-recipient and inspection
-reads omit it.
-[P10-T025 decisions](../../execution/maps-priority/p10-t025/DECISIONS.md)
+The Java/Go fixture passed both P10-T025 variants, including public visibility
+before withdrawal and omission on the first public replay. The independent
+machine-execution contract for P05 and XC-T021 is still outstanding. Production
+policy and deployment remain separate review work.
+[Contract and proof](../../execution/maps-priority/p10-t025/WITHDRAWAL.md)
 
 ## PR #19 P05 fixture review — 16 November 2026
 

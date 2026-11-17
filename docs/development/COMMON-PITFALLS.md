@@ -80,6 +80,14 @@ from prevention that still depends on following the instructions.
 
 ## CP-001: Isolate the boundary being tested
 
+
+**Road note publisher fixture, 17 November 2026:** an approved authenticated
+publisher with section edit received 404 when the underlying road allowed only
+read. Inspect both links in `sectionPermission` and provision the intended
+authority on both fixture parents. Test the record create, publish and withdraw
+through product routes. The [P10-T025 follow-up](../../execution/maps-priority/p10-t025/WITHDRAWAL.md)
+retains the first denial and the corrected composed result.
+
 **Read-only workflow fixture used for edits, 3 November 2026:** the new native
 saved-route rename retry reached workflowRoutes but returned404because that
 fixture mounted only ReadHandler. Current authority checks passed; no mutation
