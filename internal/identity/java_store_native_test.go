@@ -124,18 +124,28 @@ func TestJavaRelayPostgres(t *testing.T) {
 		group.Add(1)
 		go func() {
 			defer group.Done()
-			ok, err := two.AdmitActor(ctx, actor, "read", 17)
+			retry, err := two.AdmitActor(ctx, actor, "read", 17)
 			if err != nil {
 				t.Error("shared quota failure")
 			}
-			if ok {
+			if retry == 0 {
 				admitted.Add(1)
+			} else if retry > 60 {
+				t.Error("retry hint beyond the one-minute window")
 			}
 		}()
 	}
 	group.Wait()
 	if admitted.Load() != 17 {
 		t.Fatal("replica actor admission exceeded")
+	}
+	// The refusal names the remaining seconds of the database's fixed minute window.
+	var remaining float64
+	if err := pool.QueryRow(ctx, `SELECT extract(epoch FROM date_trunc('minute',clock_timestamp())+interval '1 minute'-clock_timestamp())`).Scan(&remaining); err != nil {
+		t.Fatal("window oracle unavailable")
+	}
+	if retry, err := one.AdmitActor(ctx, actor, "read", 17); err != nil || retry < 1 || retry > 60 || float64(retry) < remaining-1 || float64(retry) > remaining+1 {
+		t.Fatalf("refused actor retry %d does not match the %.1fs window reset", retry, remaining)
 	}
 	if one.Create(ctx, strings.Repeat("b", 64), state) != nil {
 		t.Fatal("second relay")

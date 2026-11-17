@@ -39,7 +39,9 @@ type RelayStore interface {
 	Replace(context.Context, string, string, RelayState) (bool, error)
 	Remove(context.Context, string, string) error
 	Pending(context.Context, int) (map[string]RelayState, error)
-	AdmitActor(context.Context, string, string, int) (bool, error)
+	// AdmitActor returns zero when admitted, otherwise the whole seconds until
+	// the actor's current fixed one-minute window resets (always at least one).
+	AdmitActor(context.Context, string, string, int) (int, error)
 }
 
 type PostgresRelayStore struct {
@@ -264,11 +266,14 @@ func retention(state RelayState) time.Time {
 	return state.Expires
 }
 
-func (s *PostgresRelayStore) AdmitActor(ctx context.Context, actor, operation string, limit int) (bool, error) {
+func (s *PostgresRelayStore) AdmitActor(ctx context.Context, actor, operation string, limit int) (int, error) {
 	if limit < 1 || limit > 10000 || len(actor) != 64 {
-		return false, access.ErrUnavailable
+		return 0, access.ErrUnavailable
 	}
+	// A refused attempt leaves the row unchanged, so the outer read sees the
+	// window that refused it. Its end is the actual reset a client must wait for.
 	var admitted bool
+	var retry int
 	err := s.pool.QueryRow(ctx, `WITH attempt AS (
 INSERT INTO platform.browser_identity_admission(actor_hash,operation,window_start,used)
 VALUES($1,$2,date_trunc('minute',clock_timestamp()),1)
@@ -276,9 +281,14 @@ ON CONFLICT(actor_hash,operation) DO UPDATE SET
 window_start=greatest(browser_identity_admission.window_start,excluded.window_start),
 used=CASE WHEN browser_identity_admission.window_start<excluded.window_start THEN 1 ELSE browser_identity_admission.used+1 END
 WHERE browser_identity_admission.window_start<excluded.window_start OR browser_identity_admission.used<$3
-RETURNING used) SELECT count(*)=1 FROM attempt`, actor, operation, limit).Scan(&admitted)
+RETURNING used) SELECT (SELECT count(*) FROM attempt)=1,
+coalesce((SELECT ceil(extract(epoch FROM window_start+interval '1 minute'-clock_timestamp()))::int
+FROM platform.browser_identity_admission WHERE actor_hash=$1 AND operation=$2),60)`, actor, operation, limit).Scan(&admitted, &retry)
 	if err != nil {
-		return false, access.ErrUnavailable
+		return 0, access.ErrUnavailable
 	}
-	return admitted, nil
+	if admitted {
+		return 0, nil
+	}
+	return min(max(retry, 1), 60), nil
 }

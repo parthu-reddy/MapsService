@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"mapsservice.local/maps/internal/edge"
 	"mapsservice.local/maps/internal/identity"
+	"mapsservice.local/maps/internal/platform/readiness"
 	"mapsservice.local/maps/internal/platform/server"
 	"mapsservice.local/maps/internal/privateareas"
 	"mapsservice.local/maps/internal/privaterouting"
@@ -61,7 +62,14 @@ func main() {
 		}
 		defer closeTerrain()
 		handler := edge.HandlerWithTerrain(auth, elevation, edge.HandlerWithRouting(auth, routing, edge.HandlerWithAreasAndRoutingSearch(auth, repo, config.PublicOrigin, routing)))
-		server.RunMutualTLS("edge", handler, "127.0.0.1:8780", transport, auth.RunReconciler)
+		checks := append(auth.ReadinessChecks(), readiness.Check{Name: "areas_database", Run: func(ctx context.Context) error {
+			tx, err := repo.Authority.DB.Begin(ctx)
+			if err != nil {
+				return readiness.ErrUnavailable
+			}
+			return tx.Rollback(ctx)
+		}})
+		server.RunMutualTLS("edge", handler, "127.0.0.1:8780", transport, auth.RunReconciler, checks)
 		return
 	}
 	var auth http.Handler

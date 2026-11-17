@@ -104,20 +104,21 @@ func handlerWithDrain(kind string, domain http.Handler, ready Readiness, telemet
 	return telemetry.Wrap(mux)
 }
 func Run(kind string, domain http.Handler, defaultAddr string) {
-	run(kind, domain, defaultAddr, nil, nil)
+	run(kind, domain, defaultAddr, nil, nil, nil)
 }
 
 // RunMutualTLS serves the dedicated gateway-only listener. No plaintext listener
 // or forwarded certificate substitute is created. Other services retain Run.
-func RunMutualTLS(kind string, domain http.Handler, defaultAddr string, transport *tls.Config, background func(context.Context)) {
-	if transport == nil || transport.ClientAuth != tls.RequireAndVerifyClientCert || transport.ClientCAs == nil || len(transport.Certificates) == 0 {
+// Its readiness is exactly the caller's dependency checks.
+func RunMutualTLS(kind string, domain http.Handler, defaultAddr string, transport *tls.Config, background func(context.Context), checks []readiness.Check) {
+	if transport == nil || transport.ClientAuth != tls.RequireAndVerifyClientCert || transport.ClientCAs == nil || len(transport.Certificates) == 0 || len(checks) == 0 {
 		slog.Error("mutual TLS configuration required")
 		os.Exit(1)
 	}
-	run(kind, domain, defaultAddr, transport, background)
+	run(kind, domain, defaultAddr, transport, background, checks)
 }
 
-func run(kind string, domain http.Handler, defaultAddr string, transport *tls.Config, background func(context.Context)) {
+func run(kind string, domain http.Handler, defaultAddr string, transport *tls.Config, background func(context.Context), checks []readiness.Check) {
 	addr := os.Getenv("MAPS_LISTEN_ADDR")
 	if addr == "" {
 		addr = defaultAddr
@@ -148,6 +149,15 @@ func run(kind string, domain http.Handler, defaultAddr string, transport *tls.Co
 		defer func() { stopWorkers(); <-stopped }()
 	}
 	monitor, cleanup := readiness.Configured(kind)
+	if checks != nil {
+		cleanup()
+		configured, err := readiness.New(checks, time.Second, time.Second, 3*time.Second)
+		if err != nil {
+			slog.Error("invalid readiness checks", "service", kind)
+			os.Exit(1)
+		}
+		monitor, cleanup = configured, func() {}
+	}
 	defer cleanup()
 	stopped := make(chan struct{})
 	go func() { defer close(stopped); monitor.Run(workers) }()

@@ -210,15 +210,15 @@ func (s *memoryRelays) Pending(_ context.Context, _ int) (map[string]RelayState,
 	}
 	return out, nil
 }
-func (s *memoryRelays) AdmitActor(_ context.Context, actor, op string, limit int) (bool, error) {
+func (s *memoryRelays) AdmitActor(_ context.Context, actor, op string, limit int) (int, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	k := actor + ":" + op
 	if s.quotas[k] >= limit {
-		return false, nil
+		return 60, nil
 	}
 	s.quotas[k]++
-	return true, nil
+	return 0, nil
 }
 
 func adapterFixture(t *testing.T) (*javaFixture, *JavaAdapter, *memoryRelays, string, RelayState) {
@@ -1052,5 +1052,53 @@ func TestJavaSessionViewReportsCurrentDecisionStrength(t *testing.T) {
 	f.mutate = nil
 	if view().MFA {
 		t.Fatal("current one-factor decision inherited earlier MFA strength")
+	}
+}
+
+// windowResetRelays refuses actor admission with a store-computed reset time.
+type windowResetRelays struct {
+	*memoryRelays
+	retry int
+}
+
+func (s *windowResetRelays) AdmitActor(context.Context, string, string, int) (int, error) { return s.retry, nil }
+
+// P05-T027: a refused actor quota advertises the store's actual window reset,
+// not a fixed one-second hint that a compliant client would retry into.
+func TestActorAdmissionRetryAfterIsTheWindowReset(t *testing.T) {
+	f, a, store, cookie, _ := adapterFixture(t)
+	a.store = &windowResetRelays{memoryRelays: store, retry: 37}
+	r := peerRequest(f, a, "POST", "/api/v1/resources/"+strings.Repeat("a", 8)+"-aaaa-4aaa-8aaa-aaaaaaaaaaaa/export-jobs", cookie)
+	_, err := a.Resolve(r)
+	var limited *identityRateLimitError
+	if !errors.As(err, &limited) || limited.retryAfterSeconds != 37 || !errors.Is(err, ErrIdentityOverload) {
+		t.Fatal("actor refusal lost its window reset")
+	}
+	w := httptest.NewRecorder()
+	a.fail(w, err)
+	if w.Code != 429 || w.Header().Get("Retry-After") != "37" || !strings.Contains(w.Body.String(), "ADMISSION_EXCEEDED") {
+		t.Fatalf("actor refusal response %d %q", w.Code, w.Header().Get("Retry-After"))
+	}
+}
+
+// P03-T008: edge readiness follows an authenticated Identity TLS session without
+// sending a credential, and fails closed once the listener is gone.
+func TestJavaReadinessFollowsIdentityReachability(t *testing.T) {
+	f, a, _, _, _ := adapterFixture(t)
+	checks := a.ReadinessChecks()
+	if len(checks) != 2 || checks[0].Name != "relay_database" || checks[1].Name != "identity" {
+		t.Fatal("readiness check set")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	if err := checks[1].Run(ctx); err != nil || f.calls.Load() != 0 {
+		t.Fatal("reachable Identity was not ready or received a request")
+	}
+	if checks[0].Run(ctx) == nil {
+		t.Fatal("missing relay database reported ready")
+	}
+	f.server.Close()
+	if checks[1].Run(ctx) == nil {
+		t.Fatal("stopped Identity reported ready")
 	}
 }
