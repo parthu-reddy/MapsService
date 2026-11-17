@@ -1,11 +1,20 @@
 # Existing Maps input and decision records
 
-## Cross-repository Maps implementation — 14 November 2026
+## P10-T025 variants — 17 November 2026
+
+The user decided that both variants of P10-T025's step "Revoke grant or withdraw
+publication" are required. Grant revocation alone does not close the procedure.
+The publication-withdrawal variant, with public requests, must also pass. See
+[P10-T025 decisions](../../execution/maps-priority/p10-t025/DECISIONS.md).
+
+## Cross-repository Maps implementation — reconfirmed 17 November 2026
 
 The user authorized implementing agents to make and test necessary Maps changes
 on `codex/maps-production-integration` in four named repos and submit them for
 Java-agent PR review. Use the [branch workflow](../implementation-plan/20-MAPS-INTEGRATION-BRANCH-WORKFLOW.md).
-Branch implementation and owned testing can proceed as the procedure requires.
+The implementing agent performs the needed changes and prepares the review PR.
+Use the Food Delivery source repositories and isolated clones under
+`MapsDependenciesClones.nosync`. A handoff records contracts and proof for review.
 
 ## Maps procedures first — 7 November 2026
 

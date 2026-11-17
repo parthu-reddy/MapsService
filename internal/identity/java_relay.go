@@ -492,7 +492,7 @@ func (a *JavaAdapter) Resolve(r *http.Request) (Principal, error) {
 			return
 		}
 		state.relay = current
-		state.principal = Principal{a.config.Identity.Authority, relay.Subject, false, expires}
+		state.principal = Principal{a.config.Identity.Authority, relay.Subject, decision.mfa, expires}
 	})
 	return state.principal, state.err
 }
@@ -624,12 +624,13 @@ func (a *JavaAdapter) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var input struct {
-		Phone   string `json:"phone_number"`
-		OTP     string `json:"otp,omitempty"`
-		Device  string `json:"device_info,omitempty"`
-		OS      string `json:"os,omitempty"`
-		Browser string `json:"browser,omitempty"`
-		Replace string `json:"replace_session_id,omitempty"`
+		Phone             string  `json:"phone_number"`
+		OTP               string  `json:"otp,omitempty"`
+		Device            string  `json:"device_info,omitempty"`
+		OS                string  `json:"os,omitempty"`
+		Browser           string  `json:"browser,omitempty"`
+		Replace           string  `json:"replace_session_id,omitempty"`
+		PublisherPassword *string `json:"publisher_password,omitempty"`
 	}
 	if !httpapi.DecodeObject(w, r, &input) {
 		return
@@ -639,7 +640,7 @@ func (a *JavaAdapter) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.URL.Path == "/api/v1/maps-session/otp" {
-		if input.OTP != "" || input.Replace != "" || input.Device != "" || input.OS != "" || input.Browser != "" {
+		if input.OTP != "" || input.Replace != "" || input.Device != "" || input.OS != "" || input.Browser != "" || input.PublisherPassword != nil {
 			deny(w, 400)
 			return
 		}
@@ -663,6 +664,14 @@ func (a *JavaAdapter) login(w http.ResponseWriter, r *http.Request) {
 	fields := map[string]any{"phone_number": input.Phone, "otp": input.OTP, "device_info": input.Device, "os": input.OS, "browser": input.Browser}
 	if input.Replace != "" {
 		fields["replace_session_id"] = input.Replace
+	}
+	if input.PublisherPassword != nil {
+		password := *input.PublisherPassword
+		if len(password) < 16 || len(password) > 72 || strings.ContainsFunc(password, func(r rune) bool { return r < '!' || r > '~' }) {
+			deny(w, 400)
+			return
+		}
+		fields["publisher_password"] = password
 	}
 	started := time.Now()
 	credential, err := a.client.issue(r.Context(), fields)

@@ -1,0 +1,20 @@
+{
+  "status": "failed",
+  "stage": "fixture_publisher_note_creation",
+  "browser": {
+    "path": "evidence/integration/java-identity/browser/20261117T030809.887761Z/report.json",
+    "sha256": "15320f8f91de2e353fe72b795290cd5879f82262f89256362fffa02ccb347a85"
+  },
+  "stack": {
+    "path": "evidence/reviews/20261117T030638.778746Z-pten-live/result.json",
+    "sha256": "e85c84285e61754b281939759ab0379a8aa24bb3782bee5d17c46f372531889d"
+  },
+  "observation": "The existing private grant-revocation assertions passed. Ordinary and strong publisher login succeeded, and a wrong password was refused. The new publisher note create returned 404 before publish/withdraw.",
+  "diagnosis": "The fixture granted edit on the section and only read on the durable road. sectionPermission checks the same permission on both resources.",
+  "correction": "Supply read and edit on both owned fixture parents. Retain all product checks and native pins.",
+  "cleanup": {
+    "volume": 0,
+    "network": 0,
+    "containers": 0
+  }
+}

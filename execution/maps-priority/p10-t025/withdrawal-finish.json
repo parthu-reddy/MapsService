@@ -1,0 +1,25 @@
+{
+  "status": "complete",
+  "batch_complete": true,
+  "targets": [
+    {
+      "scenario_id": "P10-T025",
+      "status": "passed",
+      "remaining_work": []
+    }
+  ],
+  "acceptance_passes_added": 1,
+  "counts": {
+    "current_passed": 427,
+    "new_passed": 88,
+    "remaining": 80
+  },
+  "net_acceptance_count_change": 1,
+  "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "finish",
+  "run_id": "fb67820f44f21f95bcfcc06061b3622b",
+  "duration_seconds": 0.01368441601516679,
+  "error_kind": "none"
+}

@@ -1,0 +1,155 @@
+{
+  "composition": {
+    "java": {
+      "identity": {
+        "repository": "IdentityService",
+        "head": "0a22ab27a711cd6df4b1fa7e1709ec7e67603829",
+        "jar_sha256": "e8462ad9b79b38eda60769fcee0666f154bb663f86984d6f93525356a6d160db",
+        "image": "maps-pten-identity:review",
+        "image_id": "sha256:3704b9f8c29ec5c9f49fc82ad32a60033127f189de599d6612d9ed8ddb99b784",
+        "entrypoint": [
+          "sh",
+          "-c",
+          "java $JAVA_OPTS org.springframework.boot.loader.launch.JarLauncher"
+        ]
+      },
+      "gateway": {
+        "repository": "ApiGateway-maps-seven",
+        "head": "9dfb3140952d08893da7100883bad6ed4e998861",
+        "jar_sha256": "acc09b093bbcc2f5aa8a13b118771492ae3ce572a7c498e8ae215d3ad9b66da8",
+        "image": "maps-pten-gateway:review",
+        "image_id": "sha256:d30513a3e38d0ae95c0731f1d79125ad0eead1512c435122cdc8fbc8db91c870",
+        "entrypoint": [
+          "sh",
+          "-c",
+          "java $JAVA_OPTS org.springframework.boot.loader.launch.JarLauncher"
+        ]
+      }
+    },
+    "go": {
+      "edge": {
+        "binary_sha256": "d226676bdd032ad368da93af43fc85e037566ea4b5ebe159e4166787a767e995",
+        "base": "maps-seven-edge:review",
+        "base_id": "sha256:35d8d1d5bff516a34a88585b18f40b3f7a81a0c48a71f70532e35042e1addfb9",
+        "image": "maps-pten-edge:review",
+        "image_id": "sha256:24faf87780027e8fe077505348dfeee24f6c6e585b14b886db7b77844ab30659"
+      },
+      "public": {
+        "binary_sha256": "f88ff9cfc2f97eb56b16b3f6da1a0503a9e8d8a414c3fe4c126874f0ba1e1dfa",
+        "base": "maps-pr17-public:review",
+        "base_id": "sha256:fd94233ef277d28b6a1214d65187e688f776dd2fa3d224716949b2d3afe8b410",
+        "image": "maps-pten-public:review",
+        "image_id": "sha256:364056eb0ed07e8786c247134dec502494f09f7b7a8ffe3dd400d0c612d122ef"
+      },
+      "routing": {
+        "binary_sha256": "2b7f13a7efba9f2d714b991875a8d404c60114ba2a6b2dcc2ca8e7d608d6621d",
+        "base": "maps-pr17-routing:review",
+        "base_id": "sha256:8642fc129845ce0864d12a5e84bb386a353c6ccdd300abb2159b74c168389ee6",
+        "image": "maps-pten-routing:review",
+        "image_id": "sha256:aedc63ec591ba5b22e15648c181b0c3a1813c1a0623eb895209ef30545c22650"
+      },
+      "spatial": {
+        "binary_sha256": "6214045df4ce27c678f88144135bf786d907686d2617c2e8989abbe1a70097df",
+        "base": "maps-pr17-spatial:review",
+        "base_id": "sha256:f5d27d43a20928bd695b67251d8e1a34fd918972bef348106c4330e7c4b0b135",
+        "image": "maps-pten-spatial:review",
+        "image_id": "sha256:5a0a589e411786a1abffbfa506f28abe151125f41db7edc13a1305a0e58f7b59"
+      }
+    },
+    "maps_head": "b195ce6e227419c2c0015215400973b7bc5a9be4"
+  },
+  "go_binaries_from": "this branch; no Go source change in this batch",
+  "attempts": [
+    {
+      "stack_run": "evidence/reviews/20261117T001947.909174Z-pten-live",
+      "browser_run": "evidence/integration/java-identity/browser/20261117T002113.832718Z",
+      "status": "failed",
+      "note": "test oracle: warm_decode phase counted as a leak (first failure)",
+      "stack_exit": 0,
+      "browser_exit": 1,
+      "cleanup": {
+        "volume": 0,
+        "network": 0,
+        "containers": 0
+      },
+      "report_sha256": "03319052d06290942cad17c54ef864d19b6a0e23a173549fe6a1a34d5a335270",
+      "playwright_sha256": "b1db768d468058a3c240aa08abdbfd0ce6afbb572981bf9dfbc1db9ce148a105"
+    },
+    {
+      "stack_run": "evidence/reviews/20261117T002224.521278Z-pten-live",
+      "browser_run": "evidence/integration/java-identity/browser/20261117T002342.527319Z",
+      "status": "failed",
+      "note": "test harness: docker logs --tail 2000 exceeded the fixtures.command 64 KiB buffer after all revocation assertions",
+      "stack_exit": 0,
+      "browser_exit": 1,
+      "cleanup": {
+        "volume": 0,
+        "network": 0,
+        "containers": 0
+      },
+      "report_sha256": "72eb708d557cd22f9396b23601a310ea2b23fa099232ca8a6990bb7d60d33399",
+      "playwright_sha256": "63016fd28484cd9025ebee9f00ef413dc5f37a24c5a9229e39b75386f0586523"
+    },
+    {
+      "stack_run": "evidence/reviews/20261117T002443.198096Z-pten-live",
+      "browser_run": "evidence/integration/java-identity/browser/20261117T002600.810412Z",
+      "status": "passed",
+      "note": "complete revocation variant",
+      "stack_exit": 0,
+      "browser_exit": 0,
+      "cleanup": {
+        "volume": 0,
+        "network": 0,
+        "containers": 0
+      },
+      "report_sha256": "f87b963a018f3487314bc96ad17ea03b5bef5924eb964fbb813dc5689f372496",
+      "playwright_sha256": "86f20a47132ac3cba434446d72422ab2596d399134f1ea6e134d7a8bcdb806ab"
+    }
+  ],
+  "final": {
+    "stack_run": "evidence/reviews/20261117T002443.198096Z-pten-live",
+    "browser_run": "evidence/integration/java-identity/browser/20261117T002600.810412Z",
+    "status": "passed",
+    "results": 1
+  },
+  "checks": {
+    "e2e_typecheck": "node tests/e2e/node_modules/typescript/bin/tsc -p tests/e2e/tsconfig.json --noEmit: exit 0 on the final spec"
+  },
+  "shared_ci": {
+    "command": "python3 scripts/dev/ci.py",
+    "attempts": [
+      {
+        "evidence": "evidence/P03/ci-runs/20261117T002833.468536Z",
+        "passed": false,
+        "cause": "Go toolchain not on PATH in this shell (exit 127 on Go stages); environment, not product"
+      },
+      {
+        "evidence": "evidence/P03/ci-runs/20261117T002852.234057Z",
+        "passed": true,
+        "stages": 15,
+        "environment": "pinned go1.27.3 toolchain on PATH, GOTOOLCHAIN=local, GOFLAGS=-mod=readonly"
+      }
+    ]
+  },
+  "acceptance_finish": {
+    "command": "python3 scripts/testing/acceptance_batch.py --finish",
+    "exit": 2,
+    "status": "unfinished",
+    "target": "blocked_unfinished",
+    "path": "execution/maps-priority/p10-t025/finish.json"
+  },
+  "cleanup": {
+    "stack": {
+      "volume": 0,
+      "network": 0,
+      "containers": 0
+    },
+    "owned_containers_after": 0,
+    "owned_images_after": 0,
+    "removed": [
+      "maps-pten-{edge,public,routing,spatial,identity,gateway}:review",
+      "/private/tmp/maps-pten-go-build"
+    ],
+    "cleanup_audit": "scripts/maintenance/cleanup.py --docker not run: it failed in the fresh P05 clone on missing P00 evidence; Docker usage is bounded by owned removal above"
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "status": "passed",
+  "scope": "Original grant revocation and road-metadata publication withdrawal on one owned synthetic Java/Go composition.",
+  "runtime_source": "4d2e89f17a59973003710afd0fddec1c75068ca8",
+  "inputs_sha256": {
+    "internal/identity/java_client.go": "e3bfff5ff95f88f791adf21d43921ed6bd0df774a8718db158cf30b046d80435",
+    "internal/identity/java_relay.go": "9b2f59139a572a93a959611524d00f0b31d956026f9dc8e4b08e8d7e9bbce4a9",
+    "internal/privaterouting/config.go": "b5ae85fed576f38dde6c93d3b129ee6783afe436bd1b6d8d80e0372df916b31e",
+    "internal/edge/routing.go": "097b926a27ccd481fd327d9ba510c48a0eb058ee5cc07a621d29af7ca04ddf20",
+    "internal/roads/metadata.go": "c8ddabd5f38c276a522489009c6397325693dca9c958026c90f1110b5d0a11cd",
+    "internal/roads/enrichment.go": "3bc2ddfe01b7e2424533d24fa435b7d6ae854df5e4aab1249f4311098cf6d331",
+    "internal/routeinspection/bound.go": "0c147ecdf5ee560bfe62c1a0a77645bf4333cf0dab819b62adbd6b467c4d3dfa",
+    "internal/access/access.go": "f0b9421a11a322d11909ca16dc16a3837dac44d62309afcd9a1df370fe523b22",
+    "internal/access/page.go": "75d97194644881a6244aedfd806f3c6697be577c0daeb3cc03af9a4ad9a7d965",
+    "internal/inspection/http.go": "f7e7bead9db41e339298f79d2adb689c47f4382bea0fa21e96dfffa757bf19eb",
+    "tests/e2e/maps-live/metadata-revocation.spec.ts": "2647e53e449adf647f3ece8f3f71019d998f35b7ff73e3aebfaef20be7bfb818",
+    "tests/e2e/maps-live/fixtures.ts": "87bcb1f1a4eb9543224337c926785a2a4b5913e90850abbbda5fe168514b3a2a",
+    "tests/e2e/package-lock.json": "8ba1f2fb683e58eb66b19d3234d774f39cd14fe0290047bce745c8f0e56938d9",
+    "scripts/e2e/maps_session.py": "b2de2b57a91fa5486e447854ffbb228201b7fba9f8a75598ef68d9fb68a2e57e",
+    "execution/maps-priority/p10-t025/harness/withdrawal-stack.py.snapshot": "96ae31a51b7900b93fe6079b1b649eacbacf76c760bb04941eab648d77e86eb5"
+  },
+  "java": {
+    "identity": {
+      "repository": "IdentityService-p10-t025",
+      "head": "c649c7e2a2c9e8eda3ee6af1b9d5b08212259239",
+      "jar_sha256": "b34cd030baa4553d6757047401b9d5ab0dafe63391991ae34879e84d84a9e65d",
+      "image": "maps-pten-identity:review",
+      "image_id": "sha256:5655b5d638006943ccf9d3c7f44ac97298d22416fd13b89a09ed17e9dd6e8205",
+      "entrypoint": [
+        "sh",
+        "-c",
+        "java $JAVA_OPTS org.springframework.boot.loader.launch.JarLauncher"
+      ]
+    },
+    "gateway": {
+      "repository": "ApiGateway-p10-t025",
+      "head": "3b48e0555af816ea3bbbbae3418502382e5a6390",
+      "jar_sha256": "d86c2dbd4b71184ab23cd4cafbfd39bf7811d7d090b6bdd3fd067ba9d1b5a896",
+      "image": "maps-pten-gateway:review",
+      "image_id": "sha256:11906c839475ec55d227e5d31753b4d0cb6432b15d44fbe4b7f921b1ec53d093",
+      "entrypoint": [
+        "sh",
+        "-c",
+        "java $JAVA_OPTS org.springframework.boot.loader.launch.JarLauncher"
+      ]
+    }
+  },
+  "go": {
+    "edge": {
+      "binary_sha256": "680520d280d8fd3c922f46e44504aab5fc9b11150dafbb42ca0dd3973bcafc78",
+      "base": "maps-seven-edge:review",
+      "base_id": "sha256:35d8d1d5bff516a34a88585b18f40b3f7a81a0c48a71f70532e35042e1addfb9",
+      "image": "maps-pten-edge:review",
+      "image_id": "sha256:d180ebeb4a485ea09abce3baa4e0c83cad422dfa08c8a3a9415a758d1810306a"
+    },
+    "public": {
+      "binary_sha256": "c76a11fc1cc32b7bba1d71fdcc548f2719e90298de2f4e81ee7b6ae7c42f13d7",
+      "base": "maps-pr17-public:review",
+      "base_id": "sha256:fd94233ef277d28b6a1214d65187e688f776dd2fa3d224716949b2d3afe8b410",
+      "image": "maps-pten-public:review",
+      "image_id": "sha256:e16914088325b7deb49cb0b9d69d87c3e2349894791553e9953d49d634687204"
+    },
+    "routing": {
+      "binary_sha256": "660dd89a348bb2c644be1290fba3d3f10850889267db7d6caefb82cd527739ae",
+      "base": "maps-pr17-routing:review",
+      "base_id": "sha256:8642fc129845ce0864d12a5e84bb386a353c6ccdd300abb2159b74c168389ee6",
+      "image": "maps-pten-routing:review",
+      "image_id": "sha256:6b89a527a97c5ddf372426785d9a8fdca64204f6133787bab9ecdf6353c67de9"
+    },
+    "spatial": {
+      "binary_sha256": "a0897575dc473a581257706dfcc77f4e85ef08fd65024848825a24ce9a8836f9",
+      "base": "maps-pr17-spatial:review",
+      "base_id": "sha256:f5d27d43a20928bd695b67251d8e1a34fd918972bef348106c4330e7c4b0b135",
+      "image": "maps-pten-spatial:review",
+      "image_id": "sha256:138f27477f8b52a3abc657d57acdd84552b9215314cbbc1c33596531464217ef"
+    }
+  },
+  "packaged_shared_libraries_sha256": {
+    "identity": {
+      "spring-security-crypto-6.3.0.jar": "dcce78f18b8cc2bf1cd5dc019b57d3ea43d05aa30e3d01c6be1625853f2e7f66",
+      "common-core-1.0-SNAPSHOT.jar": "bb6f7bd4377ee33f9d8834d3b3ce86062d371748067bf731a299e5f0a914330c",
+      "common-messaging-1.0-SNAPSHOT.jar": "d892ecd5a0c22be93dd9f602e89481fbf124322d9b68427e3015bdc31896e791",
+      "common-persistence-1.0-SNAPSHOT.jar": "3833cb9340c421e41684479d0a44dfa178f78cd10d18940bb9b4c7ad7edf406a",
+      "common-web-1.0-SNAPSHOT.jar": "1269b25b03c90e4aa06652e1a6a125725eb89cbed0c4e5c88a762caa232e20ec"
+    },
+    "gateway": {
+      "spring-security-crypto-6.3.0.jar": "dcce78f18b8cc2bf1cd5dc019b57d3ea43d05aa30e3d01c6be1625853f2e7f66"
+    }
+  },
+  "running_images": {
+    "edge": "sha256:d180ebeb4a485ea09abce3baa4e0c83cad422dfa08c8a3a9415a758d1810306a",
+    "gateway": "sha256:11906c839475ec55d227e5d31753b4d0cb6432b15d44fbe4b7f921b1ec53d093",
+    "identity": "sha256:5655b5d638006943ccf9d3c7f44ac97298d22416fd13b89a09ed17e9dd6e8205",
+    "identity-database": "sha256:0795fed364c3e293ece17ed8d4ff05884407f43a14a29068fd5afb98b7f0abdf",
+    "identity-cache": "sha256:4c88bb9ebf3e7226f0ad9bc78fc79c51199877f977e6b59e06e9ebdaa49ffe98",
+    "database": "sha256:0795fed364c3e293ece17ed8d4ff05884407f43a14a29068fd5afb98b7f0abdf",
+    "spatial": "sha256:138f27477f8b52a3abc657d57acdd84552b9215314cbbc1c33596531464217ef",
+    "routing": "sha256:6b89a527a97c5ddf372426785d9a8fdca64204f6133787bab9ecdf6353c67de9",
+    "proxy": "sha256:84058f1a0e5beb97664a9b79dcfd267b594c033d5bb88d8463cdfb59c0779197",
+    "public": "sha256:e16914088325b7deb49cb0b9d69d87c3e2349894791553e9953d49d634687204",
+    "assets": "sha256:d2bf1a3df92ecd3ae3a160fd24490741ceac5f0664c46b33cf443ed68f533073",
+    "martin": "sha256:62e47a0de2b7aab7de2cbd7784afb460e857f1f677192e1fd20b12622332c33d",
+    "analysis-matrix": "sha256:4b7515921be11c539bf8016c0df77ef4042d8cc2873d7019ca65c6fabfafa717",
+    "analysis-isochrones": "sha256:4b7515921be11c539bf8016c0df77ef4042d8cc2873d7019ca65c6fabfafa717",
+    "analysis-match": "sha256:4b7515921be11c539bf8016c0df77ef4042d8cc2873d7019ca65c6fabfafa717",
+    "analysis-optimise": "sha256:4b7515921be11c539bf8016c0df77ef4042d8cc2873d7019ca65c6fabfafa717"
+  },
+  "local_browser_reports": [
+    {
+      "path": "evidence/integration/java-identity/browser/20261117T031108.935631Z/report.json",
+      "sha256": "0e2345e1d150a0d2792cdde5ae1bf9e061f2f776d019af8de0e3a9939b057220"
+    },
+    {
+      "path": "evidence/integration/java-identity/browser/20261117T031108.935631Z/playwright.json",
+      "sha256": "d78ea4632aca8a69adfd6ab6c511b4ead3c66e5bfb47f3fec612732d9e8de6e0"
+    }
+  ],
+  "local_stack_reports": [
+    {
+      "path": "evidence/reviews/20261117T030943.888239Z-pten-live/images.json",
+      "sha256": "febc67dd4a92fdb1bfdf6dc95c80f39b054f5b3cd439ae24ecd36c1d599dd34c"
+    },
+    {
+      "path": "evidence/reviews/20261117T030943.888239Z-pten-live/result.json",
+      "sha256": "82be966fb26dfe170944a290005fcd2565b511f70c25a69a5cf9428f67e25fb0"
+    }
+  ],
+  "first_failures": [
+    {
+      "path": "execution/maps-priority/p10-t025/withdrawal-first-failure.json",
+      "sha256": "26348ec1143fb70870f583af67433813f78cbbe67a69a2181557323566245c3c"
+    },
+    {
+      "path": "execution/maps-priority/p10-t025/withdrawal-fixture-retry.json",
+      "sha256": "25f1239c3bd413fefdd795a73c574eadbee33b4a59971fe45ef416f45b2adedc"
+    }
+  ],
+  "browser": {
+    "package": "1.64.1",
+    "attempts_this_run": 1,
+    "certificate_exception": false
+  },
+  "grant_revocation": {
+    "summary": {
+      "requests": 101,
+      "recipient_after_revoke": {
+        "area_document": 404,
+        "area_history": 404,
+        "area_export": 404,
+        "area_tile": 404,
+        "area_overlay": 200,
+        "route_document": 404,
+        "route_revision": 404,
+        "route_inspection": 404,
+        "route_roads": 404,
+        "staged_route": 200,
+        "note_record": 404,
+        "note_revision": 404,
+        "note_history": 404,
+        "section_records": 200,
+        "section_inspection": 200,
+        "job_status": 404,
+        "job_download": 404,
+        "route_inspection_cursor": 404
+      },
+      "denied_representations": 13
+    },
+    "correlated_edge_logs": {
+      "checked": 18,
+      "found": 18
+    },
+    "first_replay_after_revoke_ms": 1427
+  },
+  "publication_withdrawal": {
+    "wrong_password": 401,
+    "otp_only_publish": 404,
+    "otp_only_withdraw": 404,
+    "publish_epoch": 2,
+    "withdraw_epoch": 3,
+    "public_warm": {
+      "request_id": "8b2d91c1c26040183f8875d1efe6079e",
+      "status": 200,
+      "cache_control": "private, no-store"
+    },
+    "recipient_warm": {
+      "request_id": "887223e09a2aceeadfe13339abcb4088",
+      "status": 200,
+      "cache_control": "private, no-store"
+    },
+    "public_replay": {
+      "request_id": "0dbd05188e39cc19c6999d4a894279c9",
+      "status": 200,
+      "cache_control": "private, no-store"
+    },
+    "recipient_replay": {
+      "request_id": "6488f28c6c1f56c75f8c837b48844d72",
+      "status": 200,
+      "cache_control": "private, no-store"
+    },
+    "owner_history": 200,
+    "public_content_removed": true
+  },
+  "fixture_cleanup": {
+    "volume": 0,
+    "network": 0,
+    "containers": 0
+  },
+  "build_checks": {
+    "identity": "JDK 21 mvn -o -B -q test package, 276 passed, 2 skipped, 1 AuditEvent OpenAPI mismatch with byte-identical generated OpenAPI at base 0a22ab27. JDK 21 mvn -o -B -q -DskipTests package passed.",
+    "gateway": "JDK 21 mvn -o -B -q test package, 137 passed.",
+    "go": "go test -race -count=1 ./internal/{edge,identity,privaterouting,roads,routeinspection} passed.",
+    "browser": "npm --prefix tests/e2e run typecheck passed."
+  },
+  "production_ready": false
+}

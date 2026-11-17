@@ -1,0 +1,27 @@
+{
+  "status": "unfinished",
+  "batch_complete": false,
+  "targets": [
+    {
+      "scenario_id": "P10-T025",
+      "status": "blocked_unfinished",
+      "remaining_work": [
+        "Publication-withdrawal variant (\"issue new requests as public\"): publish then withdraw a metadata record and repeat anonymous/public reads. Needs an approved MFA publisher (access.allowed requires publisher && mfa; Java sessions carry mfa=false) and Gateway admission of POST /api/v1/road-metadata/records/{id}/(publish|withdraw) (absent from MapsRoutes.classify; the Go edge does not mount it either)."
+      ]
+    }
+  ],
+  "acceptance_passes_added": 0,
+  "counts": {
+    "current_passed": 426,
+    "new_passed": 87,
+    "remaining": 81
+  },
+  "net_acceptance_count_change": 0,
+  "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "finish",
+  "run_id": "02ab18d2393cf6d90a09115b1b0ed373",
+  "duration_seconds": 0.013567250018240884,
+  "error_kind": "original_acceptance_unfinished"
+}

@@ -27,6 +27,7 @@ const javaCallLimit = 2 * time.Second
 // The existing gateway allows 3s total; Java retains its independent 2s cutoff.
 const javaOperationLimit = 3 * time.Second
 const decisionLimit = time.Second
+const publisherFreshness = 5 * time.Minute
 const clockSkew = 250 * time.Millisecond
 
 var canonicalUUID = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
@@ -141,6 +142,7 @@ type validationResult struct {
 type javaDecision struct {
 	subject, sessionID        string
 	credentialExpiry, expires time.Time
+	mfa                       bool
 }
 
 func (c *JavaClient) call(ctx context.Context, operation string, fields map[string]any, output any) (wireNonce string, requestStarted time.Time, callErr error) {
@@ -256,7 +258,12 @@ func (c *JavaClient) validate(ctx context.Context, credential string) (javaDecis
 	}
 	if result.Version == nil || *result.Version != 1 || result.Active == nil || !*result.Active || result.Nonce != nonce ||
 		result.Authority != c.authority || result.Audience != c.audience || !canonicalUUID.MatchString(result.Subject) || !canonicalUUID.MatchString(result.SessionID) ||
-		result.Authentication == nil || result.Authentication.MFA == nil || *result.Authentication.MFA || len(result.Authentication.Methods) != 1 || result.Authentication.Methods[0] != "otp" {
+		result.Authentication == nil || result.Authentication.MFA == nil {
+		return javaDecision{}, bad
+	}
+	mfa, factors := *result.Authentication.MFA, result.Authentication.Methods
+	if mfa && (len(factors) != 2 || factors[0] != "otp" || factors[1] != "password") ||
+		!mfa && (len(factors) != 1 || factors[0] != "otp") {
 		return javaDecision{}, bad
 	}
 	times := make([]time.Time, 0, 5)
@@ -274,6 +281,10 @@ func (c *JavaClient) validate(ctx context.Context, credential string) (javaDecis
 		checked.Before(started.Add(-clockSkew)) || checked.After(now.Add(clockSkew)) || valid.After(checked.Add(decisionLimit)) || valid.After(exp) {
 		return javaDecision{}, bad
 	}
+	// The current Java decision must fit inside the original challenge lifetime.
+	if mfa && (challenge.After(iat) || valid.After(challenge.Add(publisherFreshness))) {
+		return javaDecision{}, bad
+	}
 	// Subtract the full clock uncertainty. Keep monotonic elapsed time locally.
 	expires := now.Add(valid.Sub(now) - clockSkew)
 	if deadline, ok := ctx.Deadline(); ok && deadline.Before(expires) {
@@ -282,7 +293,7 @@ func (c *JavaClient) validate(ctx context.Context, credential string) (javaDecis
 	if !expires.After(now) {
 		return javaDecision{}, bad
 	}
-	return javaDecision{result.Subject, result.SessionID, exp, expires}, nil
+	return javaDecision{result.Subject, result.SessionID, exp, expires, mfa}, nil
 }
 
 func (c *JavaClient) issue(ctx context.Context, fields map[string]any) (string, error) {

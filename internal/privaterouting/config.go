@@ -33,22 +33,24 @@ type CatalogPin struct {
 	SourceManifestFile string `json:"source_manifest_file"`
 }
 type Config struct {
-	Version      int         `json:"version"`
-	Mode         string      `json:"mode"`
-	DatabaseFile string      `json:"database_file"`
-	Catalog      *CatalogPin `json:"catalog,omitempty"`
+	Version                 int         `json:"version"`
+	Mode                    string      `json:"mode"`
+	DatabaseFile            string      `json:"database_file"`
+	Catalog                 *CatalogPin `json:"catalog,omitempty"`
+	ReviewedRoadPublication bool        `json:"reviewed_road_publication,omitempty"`
 }
 type Runtime struct {
-	Authority      access.Store
-	Saved          savedroutes.Store
-	Selections     *savedroutes.Selections
-	Roads          *roads.Store
-	RoadInspection *roads.Store
+	Authority               access.Store
+	Saved                   savedroutes.Store
+	Selections              *savedroutes.Selections
+	Roads                   *roads.Store
+	RoadInspection          *roads.Store
+	ReviewedRoadPublication bool
 }
 
 func absolute(p string) bool { return filepath.IsAbs(p) && filepath.Clean(p) == p }
 func valid(c Config) bool {
-	return c.Version == 1 && c.Mode == "synthetic" && absolute(c.DatabaseFile) && (c.Catalog == nil || identifier.MatchString(c.Catalog.Graph) && identifier.MatchString(c.Catalog.Profile) && hash.MatchString(c.Catalog.SHA256) && absolute(c.Catalog.SourceManifestFile))
+	return c.Version == 1 && c.Mode == "synthetic" && absolute(c.DatabaseFile) && (!c.ReviewedRoadPublication || c.Catalog != nil) && (c.Catalog == nil || identifier.MatchString(c.Catalog.Graph) && identifier.MatchString(c.Catalog.Profile) && hash.MatchString(c.Catalog.SHA256) && absolute(c.Catalog.SourceManifestFile))
 }
 func Load(path string) (Config, error) {
 	var c Config
@@ -96,7 +98,7 @@ func Open(parent context.Context, c Config) (runtime *Runtime, close func(), err
 	if _, err = database.CheckSchema(ctx, pool); err != nil {
 		return nil, close, err
 	}
-	runtime = &Runtime{Authority: access.NewRouting(pool), Saved: savedroutes.NewStore(pool), Selections: savedroutes.NewSharedSelections(pool)}
+	runtime = &Runtime{Authority: access.NewRouting(pool), Saved: savedroutes.NewStore(pool), Selections: savedroutes.NewSharedSelections(pool), ReviewedRoadPublication: c.ReviewedRoadPublication}
 	if c.Catalog != nil {
 		stage = "synthetic_source"
 		sourceRaw, e := runtimefile.Read(c.Catalog.SourceManifestFile, 1048576, false)

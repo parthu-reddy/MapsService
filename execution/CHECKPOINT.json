@@ -14,7 +14,7 @@
     "G-DATA-RIGHTS"
   ],
   "active_release": null,
-  "next_safe_action": "Obtain the current Java Maps publisher MFA and scoped machine actor contracts and verify the shared P05 fixture. Continue independent procedures. XC-T021 remains open in batch-seven.",
+  "next_safe_action": "Preflight P13-T025 release switch and rollback. Keep the shared P05 machine and other distinct acceptance requirements in their batch.",
   "active_resources": [
     {
       "kind": "local_engineering_preview",

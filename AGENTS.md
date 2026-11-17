@@ -1,6 +1,6 @@
 # Maps service implementation
 
-## Maps cross-repository integration — updated by user, 14 November 2026
+## Maps cross-repository integration — reconfirmed by user, 17 November 2026
 
 Any implementing agent may make and test Maps-required changes on
 `codex/maps-production-integration` in IdentityService, ApiGateway,
@@ -11,7 +11,12 @@ agent reviews it. Each commit needs a detailed body, and each push needs a
 top-level PR conversation comment explaining each new commit and the tested
 versions. Follow the [branch workflow](docs/implementation-plan/20-MAPS-INTEGRATION-BRANCH-WORKFLOW.md)
 and maintain [the handoff](docs/integration/JAVA-CHANGE-REQUIREMENTS.md).
-Default-branch merges and production operations follow their existing authority.
+Use the existing source repositories under `/Users/parthureddy/Documents/Food Delivery.nosync/`
+when creating the isolated dependency clones. A missing implementation on an
+authorized integration branch is work for the implementing agent. Make the
+required change and produce the tested review PR while continuing the procedure.
+Java review follows branch implementation. Default-branch merges and production
+operations follow their existing authority.
 
 The user explicitly authorised fixing Java map-building code that is unrelated
 to identity/gateway services, including the Planetiler map profile and its tests.

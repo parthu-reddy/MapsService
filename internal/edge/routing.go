@@ -56,6 +56,10 @@ func HandlerWithRouting(auth *identity.JavaAdapter, runtime *privaterouting.Runt
 		} {
 			mux.Handle(route, metadata)
 		}
+		if runtime.ReviewedRoadPublication {
+			mux.Handle("POST /api/v1/road-metadata/records/{id}/publish", metadata)
+			mux.Handle("POST /api/v1/road-metadata/records/{id}/withdraw", metadata)
+		}
 	}
 	if runtime.RoadInspection != nil {
 		readers["routes"] = routeinspection.BoundNative(runtime.Selections, *runtime.RoadInspection)
@@ -70,6 +74,15 @@ func HandlerWithRouting(auth *identity.JavaAdapter, runtime *privaterouting.Runt
 				mux.Handle("GET /api/v1/inspection/road-sections/{id}/{revision}", auth.Guard(handler))
 			}
 			if runtime.RoadInspection != nil {
+				if runtime.ReviewedRoadPublication {
+					// The public reader accepts only staged native paths and current published
+					// road records. It has no access to a cookie or a private reader.
+					public, err := inspection.Handler(key[:], func(*http.Request) access.Identity { return nil },
+						map[string]inspection.Reader{"public-routes": readers["routes"]})
+					if err == nil {
+						mux.Handle("GET /api/v1/inspection/public-routes/{selection}/{alternative}", auth.Wrap(public))
+					}
+				}
 				mux.Handle("GET /api/v1/inspection/routes/{selection}/{alternative}", auth.Guard(handler))
 				mux.Handle("GET /api/v1/inspection/saved-route-roads/{id}/{revision}", auth.Guard(handler))
 			}

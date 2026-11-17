@@ -10,6 +10,23 @@ owning procedure checkpoint. Work on branch implementations and tests can
 proceed while the Java agent reviews earlier changes. Default-branch merge
 and production activation remain separate decisions.
 
+## P10-T025 publication withdrawal implemented on review branches — 17 November 2026
+
+[IdentityService PR #4](https://github.com/parthu-reddy/IdentityService/pull/4)
+at `c649c7e` adds optional OTP plus a subject-bound password verifier and
+a session-bound five-minute strength decision. [ApiGateway PR #3](https://github.com/parthu-reddy/ApiGateway/pull/3)
+at `3b48e05` admits the exact road metadata publish/withdraw mutations and
+the published-only native route inspection GET. The Maps edge explicitly
+enables these routes in the tested synthetic routing profile and retains
+origin, CSRF, role, resource epoch and revision checks. The shared libraries
+and Food Delivery UI are unchanged for this contract.
+
+The Java/Go fixture passed both P10-T025 variants, including public visibility
+before withdrawal and omission on the first public replay. The independent
+machine-execution contract for P05 and XC-T021 is still outstanding. Production
+policy and deployment remain separate review work.
+[Contract and proof](../../execution/maps-priority/p10-t025/WITHDRAWAL.md)
+
 ## PR #19 P05 fixture review — 16 November 2026
 
 IdentityService `0a22ab27a711cd6df4b1fa7e1709ec7e67603829` returns

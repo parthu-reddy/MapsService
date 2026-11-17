@@ -1,0 +1,40 @@
+{
+  "status": "complete",
+  "batch_id": "maps-p10-t025-after-pr19",
+  "baseline": {
+    "maps_main": "b195ce6e227419c2c0015215400973b7bc5a9be4",
+    "current_passed": 426,
+    "new_passed": 87,
+    "remaining": 81
+  },
+  "counts": {
+    "current_passed": 427,
+    "new_passed": 88,
+    "remaining": 80
+  },
+  "original_passes_added": 1,
+  "closed_targets": [
+    "P10-T025"
+  ],
+  "remaining_targets": [],
+  "remaining_assertion": null,
+  "passed_variant": "grant revocation (prior recipient), execution/maps-priority/p10-t025/revocation-variant-report.json",
+  "finish": {
+    "path": "execution/maps-priority/p10-t025/withdrawal-finish.json",
+    "exit": 0,
+    "sha256": "050c618f3c4621403705f733e0760d10a5b9f3f3ddcb68c464171091984179f6"
+  },
+  "decision": "execution/maps-priority/p10-t025/WITHDRAWAL.md",
+  "verification": "execution/maps-priority/p10-t025/withdrawal-verification.json",
+  "production_ready": false,
+  "previous_batch_open": [
+    "P05-T001..T025 nine targets in batch-p05-nine",
+    "XC-T021 in batch-seven"
+  ],
+  "follow_up_batch": "P13-T025 release switch and rollback",
+  "previous_finish": {
+    "path": "execution/maps-priority/p10-t025/finish.json",
+    "exit": 2,
+    "sha256": "d930e46816315460aa5a099c6fbe46e5835447d27684c379dfe4d6e5738f69e4"
+  }
+}
