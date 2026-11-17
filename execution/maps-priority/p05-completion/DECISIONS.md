@@ -35,3 +35,9 @@ original procedures.
 This is the isolated synthetic review profile. The worker is opt-in.
 The Java default-branch reviews and distinct P05-T018/T019/T020 and XC-T021
 procedures remain open.
+
+The affected [regression checks](CHECKS.json) passed. These include 15 local
+foundation CI stages, 17 native delivery cases, the native database
+foundation suite, and [both original P10-T025 variants](P10-REGRESSION.json)
+on the same verified images with a fresh publisher fixture. The isolated P10
+run refreshes its evidence and adds zero passes to the ledger.

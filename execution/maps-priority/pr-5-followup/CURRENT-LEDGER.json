@@ -4603,8 +4603,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/05_MetadataAndSavedRoutes/OG22_MetadataEnrichmentAndCorrections/checklist.md",
       "validation_path": "phased-plan/05_MetadataAndSavedRoutes/OG22_MetadataEnrichmentAndCorrections/validation.md",
-      "decision": "Original grant revocation and road-metadata publication withdrawal on one owned synthetic Java/Go composition.",
-      "verified_receipt": "evidence/P10/scenarios/P10-T025/manifest.json"
+      "decision": "Both original P10-T025 variants repeated on the P05 Java/Go review builds with a fresh owned publisher fixture.",
+      "verified_receipt": "evidence/P10/scenarios/P10-T025/p05-completion-regression/manifest.json"
     },
     {
       "scenario_id": "P10-T043",

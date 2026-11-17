@@ -44222,14 +44222,20 @@
     },
     "P10-T025": {
       "status": "passed",
-      "scope": "Original grant revocation and road-metadata publication withdrawal on one owned synthetic Java/Go composition.",
-      "evidence_path": "evidence/P10/scenarios/P10-T025/manifest.json",
-      "run_id": "20261117T031108.935631Z",
+      "scope": "Both original P10-T025 variants repeated on the P05 Java/Go review builds with a fresh owned publisher fixture.",
+      "evidence_path": "evidence/P10/scenarios/P10-T025/p05-completion-regression/manifest.json",
+      "run_id": "20261117T043011.784706Z",
       "previous_state": {
-        "status": "open",
-        "scope": "Grant-revocation variant passed on the owned Java/Go composition; publication-withdrawal variant waits on the Java publisher and Gateway route contract.",
-        "evidence_path": "execution/maps-priority/p10-t025/revocation-variant-report.json",
-        "run_id": "20261117T002600.810412Z"
+        "status": "passed",
+        "scope": "Original grant revocation and road-metadata publication withdrawal on one owned synthetic Java/Go composition.",
+        "evidence_path": "evidence/P10/scenarios/P10-T025/manifest.json",
+        "run_id": "20261117T031108.935631Z",
+        "previous_state": {
+          "status": "open",
+          "scope": "Grant-revocation variant passed on the owned Java/Go composition; publication-withdrawal variant waits on the Java publisher and Gateway route contract.",
+          "evidence_path": "execution/maps-priority/p10-t025/revocation-variant-report.json",
+          "run_id": "20261117T002600.810412Z"
+        }
       }
     },
     "P05-T001": {

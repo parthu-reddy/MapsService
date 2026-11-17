@@ -21,5 +21,6 @@
   "remaining_targets": [],
   "verification": "execution/maps-priority/p05-completion/VERIFICATION.json",
   "finish": "execution/maps-priority/p05-completion/finish.json",
-  "production_ready": false
+  "production_ready": false,
+  "regression_checks": "execution/maps-priority/p05-completion/CHECKS.json"
 }

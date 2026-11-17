@@ -1,0 +1,59 @@
+{
+  "status": "passed",
+  "scope": "Regression checks for the exact P05 review source. No additional acceptance credit.",
+  "local_foundation_ci": {
+    "command": "python3 scripts/dev/ci.py",
+    "stages_passed": 15,
+    "report": {
+      "path": "evidence/P03/ci-runs/20261117T042439.165179Z/report.json",
+      "sha256": "96724b76d3bc1c89be3afede0d37ec699f066623d195a377757ecbebcf5309a2"
+    }
+  },
+  "native_delivery": {
+    "command": "make delivery-test",
+    "cases_passed": [
+      "DirectIDAndAlternateRepresentationsDenyWithoutDisclosure",
+      "PublicProjectionAndDecodedTilesExcludePrivateProperties",
+      "ExplicitGrantsAndHistoryReauthorize",
+      "VisibilityFilteredPaginationCursorIsolationAndSearch",
+      "ForgedRolesIdentifiersPathsAndConditionalRequestsDoNotGrant",
+      "JobsRecheckAtExecutionAndNeverProduceRevokedArtifacts",
+      "JobCompletionRetryDownloadAndEpochReauthorization",
+      "CurrentPersonJobsUseFreshAuthorityAndAcceptEmptyStreamingCommands",
+      "OwnerGrantChangesAreBoundedIdempotentAndReauthorizeReads",
+      "MachineScopeCannotReadUserDataOrMixCookies",
+      "JobAuditWriteFailureRollsBackJob",
+      "MachineExpiryDuringExecutionRollsBackResultAndAudit",
+      "MachineRotationExpiryRevocationAndSharedQuota",
+      "ServiceRolesCannotDiscoverPrivateSourcesOrProvisionMachines",
+      "CurrentInactiveActorAndExpiredQueuedIdentityFailClosed",
+      "ResponseAuthorizationSerializesBothRevokeOrders",
+      "QueueRequiresCSRFAndResponseFailureRollsBack"
+    ],
+    "report": {
+      "path": "evidence/P05/delivery-runs/20261117T043056.001742Z/report.json",
+      "sha256": "051127a2e6b7b650a04cbe7f023600dad76b3fe46308f60bddc156edcf568af4"
+    }
+  },
+  "native_database": {
+    "command": "make database-test",
+    "outcome": "passed_database_foundation",
+    "report": {
+      "path": "evidence/P03/database-runs/20261117T043150.952254Z/report.json",
+      "sha256": "2f1f7541864bab75d486b2a23ff81c9fcbaa6250fe1469c2029fa68d12c26856"
+    }
+  },
+  "isolated_p10_browser": {
+    "path": "execution/maps-priority/p05-completion/P10-REGRESSION.json",
+    "sha256": "6bae4acb5d42eee72d7ca5e38e31fd492c6f1773d75b0732df04b1e3752a2998"
+  },
+  "gateway": {
+    "command": "JDK 21 mvn -o -B -q test package",
+    "tests_passed": 138,
+    "head": "a0078c5637969dceb4e6fdc84b01a210ba285e13"
+  },
+  "browser_typecheck": {
+    "command": "npm --prefix tests/e2e run typecheck",
+    "status": "passed"
+  }
+}
