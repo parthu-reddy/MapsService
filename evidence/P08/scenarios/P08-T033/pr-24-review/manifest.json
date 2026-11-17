@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "id": "P08-T033",
+  "status": "passed",
+  "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+  "command": [
+    "env",
+    "P0508_BUDGET=670",
+    "python3",
+    ".tools/pr24-review/run.py",
+    "original (P05-T0(01|03|14|15|17|21|23|24|29|30|31)|P08-T0(26|32|33|36))"
+  ],
+  "started_at_utc": "2026-11-17T13:31:31.588000+00:00",
+  "finished_at_utc": "2026-11-17T13:31:41.852000+00:00",
+  "inputs_sha256": {
+    "tests/e2e/maps-live/p05-authorization.spec.ts": "a69905c4e1a54948c08419af66e3eaefe8a592e68212a1f2197a1ef3e479b487",
+    "tests/e2e/maps-live/fixtures.ts": "87bcb1f1a4eb9543224337c926785a2a4b5913e90850abbbda5fe168514b3a2a",
+    "tests/e2e/package-lock.json": "8ba1f2fb683e58eb66b19d3234d774f39cd14fe0290047bce745c8f0e56938d9",
+    "scripts/e2e/maps_session.py": "1c78542df09b443f198c73d84540498b718fed71f1a61b5d7323dd8b1b12b969",
+    "internal/edge/areas.go": "449d2808fbbf26ed9a08cc90c13edb92edd225866ac2e62fd20cd94f4522456d",
+    "internal/identity/java_relay.go": "325a2e309b8a5f9ee3e620eeec2abffbf8bce74841ea584312e4e8c28f2aabad",
+    "internal/identity/java_client.go": "e3bfff5ff95f88f791adf21d43921ed6bd0df774a8718db158cf30b046d80435",
+    "internal/delivery/handler.go": "ab794ddf99483e47fab5a2d16b21a538c778772e99f9015c7e48d9ee6b118d6c",
+    "internal/delivery/jobs.go": "585a9c0bf38900c5d580e64fb4492d84cecb744cc01e5d696c0ab29493e2d272",
+    "internal/delivery/person_jobs.go": "73068d3bd85455725ce8a332199483db8063825fe79ca138c6eaae67f3413352",
+    "internal/delivery/delegated_jobs.go": "e2538955f887db535e697a8ad392a2ad893dd1de5fb1cf79a5fadddebda57782",
+    "internal/access/access.go": "133f29ad83d31d1db5ce8d4e6d9b694127e4579c37b742f73a4c2bddd1f95213",
+    "internal/access/export.go": "7634b110b36ac70859e54ec01b669c69f500f20155a981eeeef057f57b9cb7b3",
+    "internal/platform/database/sql/migrations/0034_delivery_job_relay.sql": "01e9c0ffcddb6b0393a714cbfb1f7edfd5a128090de3cba3838b15beab42dc4f",
+    "config/contracts/delivery.v1.json": "1d8f197710555c382d0885bc23757061973e4d5c12c493e3d5e3651a727d57f6",
+    "internal/delivery/job_list.go": "8fd7044a25ca812c94dd32b80d88184684736792b742b4a7bcc40bfe1df8fedb",
+    "internal/delivery/job_audit.go": "7c6e3caa52e16d01fcbd2b100776bfad7e475a1b69f4db735f07218e6d4b2719",
+    "internal/access/mutation.go": "604e98177b66b6f76565b2dc33eb36d025b7a7fbe719ee4978e81f9ceae43396",
+    "internal/areas/saved_http.go": "7636e6cd9a087aafdbad065d07164bd7cc1c5b733c3cfa565a938c4223a1790b",
+    "internal/areas/revisions.go": "9d3e9a726c9726b5f9b76f2b1b2caa78700b35558016eca8274183768b4ef907",
+    "internal/publicmaps/hosting.go": "2e14776e77de9518623ea855811425f132b395ddb2ede3d354104a343b6b4582",
+    "tests/fixtures/areas/geometry.json": "981af34f8a2871f2d51af79fad1eeb0a345be1e2415a5957f22dc3b2eb79761a",
+    "tests/e2e/maps-live.config.ts": "31ad213f4f58866ca409f425f39950fe37aa62d4b60927f9ec59301ffb2f821c",
+    "tests/map/session-controller.test.mjs": "0ad9ce4c00a816c225f765ba4e280411da2f5045156f96b593d6d704e30d436d",
+    "apps/web/src/session-controller.ts": "5c81cd07d5737a83b810399f38c7258c916f56a2095828c2c6cac6d3c8d3ccc3",
+    "apps/web/src/areas/AreaStudio.tsx": "8a533eee53b6d45695b65ae5732326978e067ca06a32cea7a80131783fb265cb",
+    "apps/web/src/areas/useSavedAreas.tsx": "3fcb1e6ef9b8c1f7d37f3c98877d1234b9a9aa39a83c1f1ff028791e363d66fc",
+    "apps/web/src/map/SaveSelection.tsx": "45cbb151d50bf00a4923f05e4c44f6dc893899d1bd8d14dd7883ca6370262f39",
+    "apps/web/src/map/SavedRoutePanel.tsx": "a84fdb0d3fbbfe11549a0f4ca71586014d96e9ae88127897b5a831e5561e4e60",
+    "apps/web/src/metadata/useMetadata.tsx": "62ab6c9996a4861b83289057c28eccca0ee14995a5743e50b99439cffe897e84",
+    "apps/web/src/roads/RoadPanel.tsx": "47625f8a9236fd3ec308bb979774d5dfa672fb337427b06c9081353aae5dfc21",
+    "execution/maps-priority/p05-p08-nine/harness/browser.py.snapshot": "22b14035018fd901145e83b1ebadc8aa83397e43931616afaf9fb50684697ab3",
+    "execution/maps-priority/p05-p08-nine/harness/images.py.snapshot": "957675ea09fac198572d8a64cecab31a3a52bf207b2bcad154f88b4b6f52f234",
+    "execution/maps-priority/p05-p08-nine/harness/run.py.snapshot": "b129cf66c303e169de1bdd7584e2e7375c845f17912a41eb4cd8575fc27d33dd",
+    "execution/maps-priority/p05-p08-nine/harness/stack.py.snapshot": "7bc9db7d0b815b8f1502b49f9602ef764da4189d77aa182e531c23240c52d4f3",
+    "internal/areas/revisions_native_integration_test.go": "170d798ad937479b933937f7112b0d4d7edf8891ea3a6a82d8267065dd2f13c8",
+    "internal/areas/saved_view.go": "27d314ea247ca535f03ac9d0e5c9f5e36c0c679600f442115e917287a71efa73",
+    "internal/areas/overlay.go": "f774ce9bd9b8ed3ec741048af7752af6dfc4953e9c0663556d80b081a4ac8c68",
+    "internal/access/page.go": "b62d878636d34794cfcbddcff82376333b10b1d6c13ac46b0ffa03e04c9f037e",
+    "execution/maps-priority/pr-24-review/harness/adapt.patch": "9b4ce579b4adceef1ce19d135e522af1a4d12562867ebec5c61d848faf8044d8",
+    "execution/maps-priority/pr-24-review/harness/README.md": "2702d9b2eb2c263ba8fd9d9fa018d19c4d74308f22b773e7598d8d90406e6001",
+    "execution/maps-priority/pr-24-review/harness/rebuild.py.snapshot": "e9f99cc37c36c37c1566897c9947b96cc164c3ffad7208f6d7f46f4d0d67a97a"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P08/scenarios/P08-T033/pr-24-review/observations.json",
+      "sha256": "be786933ecfe7890bd1bd81f9e2ade9606bb3e1905302568b51ac3c96178f327"
+    },
+    {
+      "path": "execution/maps-priority/pr-24-review/VERIFICATION.json",
+      "sha256": "1e9087ec3a00d35cc9d02404eb469621c6765b8efd5c142c597ccd495d906ce5"
+    }
+  ],
+  "limitations": [
+    "Owned synthetic inputs and desktop Chromium. P08 uses the self-authored hole/island coverage fixture, not actual India coverage. P05-T024 disables the account in the Java Identity database because no admin actor exists in the composition."
+  ]
+}

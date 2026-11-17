@@ -44410,57 +44410,111 @@
     },
     "P05-T023": {
       "status": "passed",
-      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "evidence_path": "evidence/P05/scenarios/P05-T023/p05-p08-nine/manifest.json",
-      "run_id": "20261117T085629.610452Z"
+      "evidence_path": "evidence/P05/scenarios/P05-T023/pr-24-review/manifest.json",
+      "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "run_id": "20261117T133034.447049Z",
+      "previous_state": {
+        "status": "passed",
+        "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+        "evidence_path": "evidence/P05/scenarios/P05-T023/p05-p08-nine/manifest.json",
+        "run_id": "20261117T085629.610452Z"
+      }
     },
     "P05-T031": {
       "status": "passed",
-      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "evidence_path": "evidence/P05/scenarios/P05-T031/p05-p08-nine/manifest.json",
-      "run_id": "20261117T085629.610452Z"
+      "evidence_path": "evidence/P05/scenarios/P05-T031/pr-24-review/manifest.json",
+      "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "run_id": "20261117T133034.447049Z",
+      "previous_state": {
+        "status": "passed",
+        "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+        "evidence_path": "evidence/P05/scenarios/P05-T031/p05-p08-nine/manifest.json",
+        "run_id": "20261117T085629.610452Z"
+      }
     },
     "P05-T024": {
       "status": "passed",
-      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "evidence_path": "evidence/P05/scenarios/P05-T024/p05-p08-nine/manifest.json",
-      "run_id": "20261117T085629.610452Z"
+      "evidence_path": "evidence/P05/scenarios/P05-T024/pr-24-review/manifest.json",
+      "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "run_id": "20261117T133034.447049Z",
+      "previous_state": {
+        "status": "passed",
+        "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+        "evidence_path": "evidence/P05/scenarios/P05-T024/p05-p08-nine/manifest.json",
+        "run_id": "20261117T085629.610452Z"
+      }
     },
     "P05-T029": {
       "status": "passed",
-      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "evidence_path": "evidence/P05/scenarios/P05-T029/p05-p08-nine/manifest.json",
-      "run_id": "20261117T085629.610452Z"
+      "evidence_path": "evidence/P05/scenarios/P05-T029/pr-24-review/manifest.json",
+      "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "run_id": "20261117T133034.447049Z",
+      "previous_state": {
+        "status": "passed",
+        "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+        "evidence_path": "evidence/P05/scenarios/P05-T029/p05-p08-nine/manifest.json",
+        "run_id": "20261117T085629.610452Z"
+      }
     },
     "P08-T036": {
       "status": "passed",
-      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "evidence_path": "evidence/P08/scenarios/P08-T036/p05-p08-nine/manifest.json",
-      "run_id": "20261117T085629.610452Z"
+      "evidence_path": "evidence/P08/scenarios/P08-T036/pr-24-review/manifest.json",
+      "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "run_id": "20261117T133034.447049Z",
+      "previous_state": {
+        "status": "passed",
+        "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+        "evidence_path": "evidence/P08/scenarios/P08-T036/p05-p08-nine/manifest.json",
+        "run_id": "20261117T085629.610452Z"
+      }
     },
     "P08-T026": {
       "status": "passed",
-      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "evidence_path": "evidence/P08/scenarios/P08-T026/p05-p08-nine/manifest.json",
-      "run_id": "20261117T085629.610452Z"
+      "evidence_path": "evidence/P08/scenarios/P08-T026/pr-24-review/manifest.json",
+      "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "run_id": "20261117T133034.447049Z",
+      "previous_state": {
+        "status": "passed",
+        "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+        "evidence_path": "evidence/P08/scenarios/P08-T026/p05-p08-nine/manifest.json",
+        "run_id": "20261117T085629.610452Z"
+      }
     },
     "P08-T032": {
       "status": "passed",
-      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "evidence_path": "evidence/P08/scenarios/P08-T032/p05-p08-nine/manifest.json",
-      "run_id": "20261117T085629.610452Z"
+      "evidence_path": "evidence/P08/scenarios/P08-T032/pr-24-review/manifest.json",
+      "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "run_id": "20261117T133034.447049Z",
+      "previous_state": {
+        "status": "passed",
+        "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+        "evidence_path": "evidence/P08/scenarios/P08-T032/p05-p08-nine/manifest.json",
+        "run_id": "20261117T085629.610452Z"
+      }
     },
     "P08-T033": {
       "status": "passed",
-      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "evidence_path": "evidence/P08/scenarios/P08-T033/p05-p08-nine/manifest.json",
-      "run_id": "20261117T085629.610452Z"
+      "evidence_path": "evidence/P08/scenarios/P08-T033/pr-24-review/manifest.json",
+      "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "run_id": "20261117T133034.447049Z",
+      "previous_state": {
+        "status": "passed",
+        "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+        "evidence_path": "evidence/P08/scenarios/P08-T033/p05-p08-nine/manifest.json",
+        "run_id": "20261117T085629.610452Z"
+      }
     },
     "P05-T030": {
       "status": "passed",
-      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "evidence_path": "evidence/P05/scenarios/P05-T030/p05-p08-nine/manifest.json",
-      "run_id": "20261117T085629.610452Z"
+      "evidence_path": "evidence/P05/scenarios/P05-T030/pr-24-review/manifest.json",
+      "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "run_id": "20261117T133034.447049Z",
+      "previous_state": {
+        "status": "passed",
+        "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+        "evidence_path": "evidence/P05/scenarios/P05-T030/p05-p08-nine/manifest.json",
+        "run_id": "20261117T085629.610452Z"
+      }
     }
   },
   "external_gates": {
@@ -46656,7 +46710,7 @@
     "completion_summary": "evidence/acceptance/maps93/inspector-gap-20261029T120527.231480Z/completion-summary.json",
     "active_http_report": "evidence/acceptance/maps93/20261029T102726.387626Z/active-http-20261029T121035.588702Z/report.json"
   },
-  "next_safe_action": "Batch maps-p05-p08-nine closed nine originals. P13-T025 stays a separate task on P13-W03/P13-W06; choose the next dependency-ready original batch from REMAINING.json.",
+  "next_safe_action": "Nine P05/P08 originals reverified in PR #24. P13-T025 stays separate on P13-W03/P13-W06. Select the next dependency-ready originals from the current remaining-work projection.",
   "maps_current_completion_summary": "evidence/P09/routing-acceptance/20261103T111836.249238Z/CURRENT-RUN.json",
   "native_inventory_extension": {
     "status": "engineering_verified",
@@ -47947,8 +48001,8 @@
     ]
   },
   "current_maps_p05_p08_nine": {
-    "status": "complete_pending_finish",
-    "checkpoint": "execution/maps-priority/p05-p08-nine/CHECKPOINT.json",
+    "status": "complete",
+    "checkpoint": "execution/maps-priority/pr-24-review/CHECKPOINT.json",
     "counts": {
       "current_passed": 453,
       "new_passed": 114,

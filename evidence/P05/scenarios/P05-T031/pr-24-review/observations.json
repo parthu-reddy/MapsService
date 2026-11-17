@@ -1,0 +1,210 @@
+{
+  "fixture": {
+    "composition": "java_go_review",
+    "actors": [
+      "anonymous",
+      "viewer",
+      "editor-a",
+      "editor-b",
+      "publisher",
+      "revoked",
+      "machine"
+    ],
+    "subjects_distinct": 5,
+    "resources": {
+      "a_private": "a9e2f35b-7895-80a3-9d78-8f8dcfbac448",
+      "granted": "1a472a35-a16c-8ef3-b7e7-e4997ac07f3d",
+      "granted_to": [
+        "viewer",
+        "revoked"
+      ],
+      "public": "owned synthetic public snapshot and PIN 123456"
+    },
+    "read_matrix": {
+      "editor-a": {
+        "a_private": 200,
+        "granted": 200
+      },
+      "editor-b": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "viewer": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "publisher": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "revoked": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "anonymous": {
+        "a_private": 401,
+        "granted": 401
+      }
+    },
+    "revoked_session_replay": 401,
+    "publisher": {
+      "otp_only": 404,
+      "otp_and_password": 200,
+      "publication": "published",
+      "request_ids": [
+        "87938569667a1c73369f4b305c45b960",
+        "18b906df8be34a304c95679dfe797a87"
+      ]
+    },
+    "machine": {
+      "scope": "jobs:execute",
+      "executed": 200,
+      "request_id": "a645bfb86a9ab12eed9b545a3567b6b8",
+      "result_visible_to_initiator": 200,
+      "expected_document": true,
+      "mixed_credentials": 400,
+      "wrong_credential": 401,
+      "person_read": 400,
+      "person_read_code": "MIXED_CREDENTIAL_REFUSED",
+      "grant_revoked": 404,
+      "java_session_revoked": 404,
+      "denied_results": 0,
+      "successful_completion_audits": 1
+    }
+  },
+  "linearization_point": "GetSavedView: current read grant and epoch under FOR SHARE; protected bytes are buffered until commit",
+  "orders": [
+    {
+      "label": "read: revoke first",
+      "epoch_before": 2,
+      "epoch_after": 3,
+      "first": {
+        "status": 200,
+        "request_id": "2419ec8e9f59c9568ec8faff42ca1b8b",
+        "error": null
+      },
+      "second": {
+        "status": 404,
+        "request_id": "13fdd6030f8c5d00859b91049892f5f6",
+        "error": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "The saved area request could not be completed.",
+            "request_id": "<correlation>"
+          }
+        }
+      }
+    },
+    {
+      "label": "read: response first",
+      "epoch_before": 4,
+      "epoch_after": 5,
+      "first": {
+        "status": 200,
+        "request_id": "7105576091e4f1567b3a578069366262",
+        "error": null
+      },
+      "second": {
+        "status": 200,
+        "request_id": "982c4e337dcf3be16b1bcc880c42c500",
+        "error": null
+      }
+    },
+    {
+      "label": "replay: revoke first",
+      "epoch_before": 7,
+      "epoch_after": 8,
+      "first": {
+        "status": 200,
+        "request_id": "dddb450b54f8a63a53a83c8c77cfeb58",
+        "error": null
+      },
+      "second": {
+        "status": 404,
+        "request_id": "07184499567fb2e6ca6b60f42a0d448c",
+        "error": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "The saved area request could not be completed.",
+            "request_id": "<correlation>"
+          }
+        }
+      }
+    }
+  ],
+  "read_response_first_contains_canary": true,
+  "new_read_after_revoke": 404,
+  "new_replay_after_revoke": 404,
+  "unknown_id_read": 404,
+  "replay_authorised_before_revoke": {
+    "status": 200,
+    "revision": 2,
+    "same_etag": true,
+    "epoch": 9,
+    "revoke_blocked_by_snapshot_reader": true,
+    "response_pending_at_barrier": true
+  },
+  "final": {
+    "revision": 2,
+    "revisions": 2,
+    "edit_events": 1,
+    "edit_outbox": 1,
+    "receipts": 10,
+    "grant": 0,
+    "epoch": 10,
+    "events": 10
+  },
+  "committed_events": [
+    {
+      "operation": "create",
+      "revision": 1,
+      "epoch": 1
+    },
+    {
+      "operation": "grant",
+      "revision": 1,
+      "epoch": 2
+    },
+    {
+      "operation": "revoke",
+      "revision": 1,
+      "epoch": 3
+    },
+    {
+      "operation": "grant",
+      "revision": 1,
+      "epoch": 4
+    },
+    {
+      "operation": "revoke",
+      "revision": 1,
+      "epoch": 5
+    },
+    {
+      "operation": "grant",
+      "revision": 1,
+      "epoch": 6
+    },
+    {
+      "operation": "edit",
+      "revision": 2,
+      "epoch": 7
+    },
+    {
+      "operation": "revoke",
+      "revision": 2,
+      "epoch": 8
+    },
+    {
+      "operation": "grant",
+      "revision": 2,
+      "epoch": 9
+    },
+    {
+      "operation": "revoke",
+      "revision": 2,
+      "epoch": 10
+    }
+  ],
+  "write_response_point": "internal/areas/saved_http.go re-reads GetSavedView (access read authorisation) after the mutation commit and before any byte"
+}

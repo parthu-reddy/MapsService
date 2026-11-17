@@ -1,0 +1,46 @@
+--- a/stack.py
++++ b/stack.py
+@@ -11 +11 @@
+-project='maps-review-p0508nine'
++project='maps-review-pr24'
+@@ -13 +13 @@
+-ctl=Path('/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p08-nine/.tools/p05-complete/control')
++ctl=Path('/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr24-review/.tools/pr24-review/control')
+@@ -175 +175 @@
+-        if name=='edge':z['image']='maps-p0508nine-edge:review'
++        if name=='edge':z['image']='maps-pr24-edge:review'
+@@ -178,3 +178,3 @@
+-        if name=='public':z['image']='maps-p0508nine-public:review'
+-        if name=='spatial':z['image']='maps-p0508nine-spatial:review'
+-        if name=='routing':z['image']='maps-p0508nine-routing:review'
++        if name=='public':z['image']='maps-pr24-public:review'
++        if name=='spatial':z['image']='maps-pr24-spatial:review'
++        if name=='routing':z['image']='maps-pr24-routing:review'
+@@ -310 +310 @@
+-assert root.name=='MapsService-p05-p08-nine' and not d('ps','-aq','--filter','label=com.docker.compose.project='+project).strip()
++assert root.name=='MapsService-pr24-review' and not d('ps','-aq','--filter','label=com.docker.compose.project='+project).strip()
+--- a/browser.py
++++ b/browser.py
+@@ -4 +4 @@
+-ctl=Path('/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p08-nine/.tools/p05-complete/control')
++ctl=Path('/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr24-review/.tools/pr24-review/control')
+@@ -6 +6 @@
+-browser='maps-review-p0508nine-chromium'
++browser='maps-review-pr24-chromium'
+@@ -18 +18 @@
+-copy=call('docker','cp','maps-review-p0508nine-proxy-1:/data/caddy/pki/authorities/local/root.crt',cert)
++copy=call('docker','cp','maps-review-pr24-proxy-1:/data/caddy/pki/authorities/local/root.crt',cert)
+@@ -31 +31 @@
+-    '--network','maps-review-p0508nine_ingress','--publish','127.0.0.1::3000','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges',
++    '--network','maps-review-pr24_ingress','--publish','127.0.0.1::3000','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges',
+@@ -52 +52 @@
+-    env=dict(os.environ,PW_TEST_CONNECT_WS_ENDPOINT=f'ws://{port}/maps-review',MAPS_LIVE_COMPOSE_PROJECT='maps-review-p0508nine')
++    env=dict(os.environ,PW_TEST_CONNECT_WS_ENDPOINT=f'ws://{port}/maps-review',MAPS_LIVE_COMPOSE_PROJECT='maps-review-pr24')
+--- a/run.py
++++ b/run.py
+@@ -7 +7 @@
+-run=Path('evidence/reviews')/datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ-p0508nine-live')
++run=Path('evidence/reviews')/datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ-pr24-live')
+@@ -34 +34 @@
+-            code=browser.wait(timeout=450)
++            code=browser.wait(timeout=int(os.environ.get('P0508_BUDGET','240'))+180)

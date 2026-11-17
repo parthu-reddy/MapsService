@@ -14,7 +14,7 @@
     "G-DATA-RIGHTS"
   ],
   "active_release": null,
-  "next_safe_action": "Batch maps-p05-p08-nine closed nine originals. P13-T025 stays a separate task on P13-W03/P13-W06; choose the next dependency-ready original batch from REMAINING.json.",
+  "next_safe_action": "Nine P05/P08 originals reverified in PR #24. P13-T025 stays separate on P13-W03/P13-W06. Select the next dependency-ready originals from the current remaining-work projection.",
   "active_resources": [
     {
       "kind": "local_engineering_preview",
@@ -3033,8 +3033,8 @@
     ]
   },
   "current_maps_p05_p08_nine": {
-    "status": "complete_pending_finish",
-    "checkpoint": "execution/maps-priority/p05-p08-nine/CHECKPOINT.json",
+    "status": "complete",
+    "checkpoint": "execution/maps-priority/pr-24-review/CHECKPOINT.json",
     "counts": {
       "current_passed": 453,
       "new_passed": 114,

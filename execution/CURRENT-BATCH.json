@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "batch_id": "maps-p05-p08-nine",
- "status": "unfinished",
+ "status": "complete",
  "ledger_path": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
  "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
  "baseline_ledger": {
@@ -22,7 +22,7 @@
   "heavy_concurrency": 1,
   "shared_gates": "once_after_related_changes"
  },
- "review": "execution/maps-priority/p05-p08-nine/PREFLIGHT.md",
+ "review": "execution/maps-priority/pr-24-review/DECISIONS.md",
  "targets": [
   {
    "scenario_id": "P05-T023",
@@ -85,37 +85,37 @@
     },
     "preconditions:1": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T023/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T023/pr-24-review/manifest.json."
      ]
     },
     "preconditions:2": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T023/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T023/pr-24-review/manifest.json."
      ]
     },
     "steps:0": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T023/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T023/pr-24-review/manifest.json."
      ]
     },
     "steps:1": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T023/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T023/pr-24-review/manifest.json."
      ]
     },
     "expected:0": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T023/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T023/pr-24-review/manifest.json."
      ]
     },
     "expected:1": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T023/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T023/pr-24-review/manifest.json."
      ]
     }
    },
    "remaining_work": [
-    "Verified original procedure using the real MFA publisher and scoped worker on the owned Java/Go fixture."
+    "Recorded original acceptance in evidence/P05/scenarios/P05-T023/pr-24-review/manifest.json."
    ],
    "existing_evidence": {
     "existing_test_keys": [
@@ -126,8 +126,8 @@
    },
    "supporting_reports": [
     {
-     "path": "execution/maps-priority/p05-p08-nine/VERIFICATION.json",
-     "sha256": "e82c5dda546e770a39d347f3fc7ddf90d1c36cb6b45087dd51ccda06063e0701"
+     "path": "execution/maps-priority/pr-24-review/VERIFICATION.json",
+     "sha256": "1e9087ec3a00d35cc9d02404eb469621c6765b8efd5c142c597ccd495d906ce5"
     }
    ]
   },
@@ -193,42 +193,42 @@
     },
     "preconditions:1": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T031/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T031/pr-24-review/manifest.json."
      ]
     },
     "preconditions:2": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T031/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T031/pr-24-review/manifest.json."
      ]
     },
     "steps:0": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T031/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T031/pr-24-review/manifest.json."
      ]
     },
     "steps:1": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T031/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T031/pr-24-review/manifest.json."
      ]
     },
     "expected:0": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T031/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T031/pr-24-review/manifest.json."
      ]
     },
     "expected:1": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T031/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T031/pr-24-review/manifest.json."
      ]
     },
     "expected:2": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T031/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T031/pr-24-review/manifest.json."
      ]
     }
    },
    "remaining_work": [
-    "Verified original procedure using the real MFA publisher and scoped worker on the owned Java/Go fixture."
+    "Recorded original acceptance in evidence/P05/scenarios/P05-T031/pr-24-review/manifest.json."
    ],
    "existing_evidence": {
     "existing_test_keys": [
@@ -239,8 +239,8 @@
    },
    "supporting_reports": [
     {
-     "path": "execution/maps-priority/p05-p08-nine/VERIFICATION.json",
-     "sha256": "e82c5dda546e770a39d347f3fc7ddf90d1c36cb6b45087dd51ccda06063e0701"
+     "path": "execution/maps-priority/pr-24-review/VERIFICATION.json",
+     "sha256": "1e9087ec3a00d35cc9d02404eb469621c6765b8efd5c142c597ccd495d906ce5"
     }
    ]
   },
@@ -299,27 +299,27 @@
     },
     "preconditions:1": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T024/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T024/pr-24-review/manifest.json."
      ]
     },
     "preconditions:2": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T024/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T024/pr-24-review/manifest.json."
      ]
     },
     "steps:0": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T024/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T024/pr-24-review/manifest.json."
      ]
     },
     "expected:0": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T024/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T024/pr-24-review/manifest.json."
      ]
     }
    },
    "remaining_work": [
-    "Verified original procedure using the real MFA publisher and scoped worker on the owned Java/Go fixture."
+    "Recorded original acceptance in evidence/P05/scenarios/P05-T024/pr-24-review/manifest.json."
    ],
    "existing_evidence": {
     "existing_test_keys": [
@@ -332,8 +332,8 @@
    },
    "supporting_reports": [
     {
-     "path": "execution/maps-priority/p05-p08-nine/VERIFICATION.json",
-     "sha256": "e82c5dda546e770a39d347f3fc7ddf90d1c36cb6b45087dd51ccda06063e0701"
+     "path": "execution/maps-priority/pr-24-review/VERIFICATION.json",
+     "sha256": "1e9087ec3a00d35cc9d02404eb469621c6765b8efd5c142c597ccd495d906ce5"
     }
    ]
   },
@@ -392,27 +392,27 @@
     },
     "preconditions:1": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T029/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T029/pr-24-review/manifest.json."
      ]
     },
     "preconditions:2": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T029/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T029/pr-24-review/manifest.json."
      ]
     },
     "steps:0": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T029/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T029/pr-24-review/manifest.json."
      ]
     },
     "expected:0": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T029/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T029/pr-24-review/manifest.json."
      ]
     }
    },
    "remaining_work": [
-    "Verified original procedure using the real MFA publisher and scoped worker on the owned Java/Go fixture."
+    "Recorded original acceptance in evidence/P05/scenarios/P05-T029/pr-24-review/manifest.json."
    ],
    "existing_evidence": {
     "existing_test_keys": [
@@ -425,8 +425,8 @@
    },
    "supporting_reports": [
     {
-     "path": "execution/maps-priority/p05-p08-nine/VERIFICATION.json",
-     "sha256": "e82c5dda546e770a39d347f3fc7ddf90d1c36cb6b45087dd51ccda06063e0701"
+     "path": "execution/maps-priority/pr-24-review/VERIFICATION.json",
+     "sha256": "1e9087ec3a00d35cc9d02404eb469621c6765b8efd5c142c597ccd495d906ce5"
     }
    ]
   },
@@ -492,27 +492,27 @@
     },
     "preconditions:1": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T036/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T036/pr-24-review/manifest.json."
      ]
     },
     "preconditions:2": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T036/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T036/pr-24-review/manifest.json."
      ]
     },
     "steps:0": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T036/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T036/pr-24-review/manifest.json."
      ]
     },
     "expected:0": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T036/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T036/pr-24-review/manifest.json."
      ]
     }
    },
    "remaining_work": [
-    "Verified original procedure using the real MFA publisher and scoped worker on the owned Java/Go fixture."
+    "Recorded original acceptance in evidence/P08/scenarios/P08-T036/pr-24-review/manifest.json."
    ],
    "existing_evidence": {
     "existing_test_keys": [
@@ -532,8 +532,8 @@
    },
    "supporting_reports": [
     {
-     "path": "execution/maps-priority/p05-p08-nine/VERIFICATION.json",
-     "sha256": "e82c5dda546e770a39d347f3fc7ddf90d1c36cb6b45087dd51ccda06063e0701"
+     "path": "execution/maps-priority/pr-24-review/VERIFICATION.json",
+     "sha256": "1e9087ec3a00d35cc9d02404eb469621c6765b8efd5c142c597ccd495d906ce5"
     }
    ]
   },
@@ -592,27 +592,27 @@
     },
     "preconditions:1": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T026/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T026/pr-24-review/manifest.json."
      ]
     },
     "preconditions:2": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T026/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T026/pr-24-review/manifest.json."
      ]
     },
     "steps:0": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T026/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T026/pr-24-review/manifest.json."
      ]
     },
     "expected:0": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T026/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T026/pr-24-review/manifest.json."
      ]
     }
    },
    "remaining_work": [
-    "Verified original procedure using the real MFA publisher and scoped worker on the owned Java/Go fixture."
+    "Recorded original acceptance in evidence/P08/scenarios/P08-T026/pr-24-review/manifest.json."
    ],
    "existing_evidence": {
     "existing_test_keys": [
@@ -633,8 +633,8 @@
    },
    "supporting_reports": [
     {
-     "path": "execution/maps-priority/p05-p08-nine/VERIFICATION.json",
-     "sha256": "e82c5dda546e770a39d347f3fc7ddf90d1c36cb6b45087dd51ccda06063e0701"
+     "path": "execution/maps-priority/pr-24-review/VERIFICATION.json",
+     "sha256": "1e9087ec3a00d35cc9d02404eb469621c6765b8efd5c142c597ccd495d906ce5"
     }
    ]
   },
@@ -694,27 +694,27 @@
     },
     "preconditions:1": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T032/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T032/pr-24-review/manifest.json."
      ]
     },
     "preconditions:2": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T032/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T032/pr-24-review/manifest.json."
      ]
     },
     "steps:0": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T032/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T032/pr-24-review/manifest.json."
      ]
     },
     "expected:0": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T032/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T032/pr-24-review/manifest.json."
      ]
     }
    },
    "remaining_work": [
-    "Verified original procedure using the real MFA publisher and scoped worker on the owned Java/Go fixture."
+    "Recorded original acceptance in evidence/P08/scenarios/P08-T032/pr-24-review/manifest.json."
    ],
    "existing_evidence": {
     "existing_test_keys": [
@@ -735,8 +735,8 @@
    },
    "supporting_reports": [
     {
-     "path": "execution/maps-priority/p05-p08-nine/VERIFICATION.json",
-     "sha256": "e82c5dda546e770a39d347f3fc7ddf90d1c36cb6b45087dd51ccda06063e0701"
+     "path": "execution/maps-priority/pr-24-review/VERIFICATION.json",
+     "sha256": "1e9087ec3a00d35cc9d02404eb469621c6765b8efd5c142c597ccd495d906ce5"
     }
    ]
   },
@@ -796,27 +796,27 @@
     },
     "preconditions:1": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T033/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T033/pr-24-review/manifest.json."
      ]
     },
     "preconditions:2": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T033/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T033/pr-24-review/manifest.json."
      ]
     },
     "steps:0": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T033/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T033/pr-24-review/manifest.json."
      ]
     },
     "expected:0": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T033/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P08/scenarios/P08-T033/pr-24-review/manifest.json."
      ]
     }
    },
    "remaining_work": [
-    "Verified original procedure using the real MFA publisher and scoped worker on the owned Java/Go fixture."
+    "Recorded original acceptance in evidence/P08/scenarios/P08-T033/pr-24-review/manifest.json."
    ],
    "existing_evidence": {
     "existing_test_keys": [
@@ -837,8 +837,8 @@
    },
    "supporting_reports": [
     {
-     "path": "execution/maps-priority/p05-p08-nine/VERIFICATION.json",
-     "sha256": "e82c5dda546e770a39d347f3fc7ddf90d1c36cb6b45087dd51ccda06063e0701"
+     "path": "execution/maps-priority/pr-24-review/VERIFICATION.json",
+     "sha256": "1e9087ec3a00d35cc9d02404eb469621c6765b8efd5c142c597ccd495d906ce5"
     }
    ]
   },
@@ -896,27 +896,27 @@
     },
     "preconditions:1": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T030/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T030/pr-24-review/manifest.json."
      ]
     },
     "preconditions:2": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T030/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T030/pr-24-review/manifest.json."
      ]
     },
     "steps:0": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T030/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T030/pr-24-review/manifest.json."
      ]
     },
     "expected:0": {
      "existing_coverage": [
-      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T030/p05-p08-nine/manifest.json."
+      "Current original-procedure assertions passed. See evidence/P05/scenarios/P05-T030/pr-24-review/manifest.json."
      ]
     }
    },
    "remaining_work": [
-    "Verified original procedure using the real MFA publisher and scoped worker on the owned Java/Go fixture."
+    "Recorded original acceptance in evidence/P05/scenarios/P05-T030/pr-24-review/manifest.json."
    ],
    "existing_evidence": {
     "existing_test_keys": [
@@ -927,8 +927,8 @@
    },
    "supporting_reports": [
     {
-     "path": "execution/maps-priority/p05-p08-nine/VERIFICATION.json",
-     "sha256": "e82c5dda546e770a39d347f3fc7ddf90d1c36cb6b45087dd51ccda06063e0701"
+     "path": "execution/maps-priority/pr-24-review/VERIFICATION.json",
+     "sha256": "1e9087ec3a00d35cc9d02404eb469621c6765b8efd5c142c597ccd495d906ce5"
     }
    ]
   }

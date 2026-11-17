@@ -1,0 +1,33 @@
+✖ joining a sign-in completed in another tab discards work from the earlier account (45.150125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 214.9005
+
+✖ failing tests:
+
+test at .tools/pr24-review/red-tree/tests/map/session-controller.test.mjs:193:1
+✖ joining a sign-in completed in another tab discards work from the earlier account (45.150125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      'authority_changed',
+      'authority_changed',
+  -   'account_changed'
+    ]
+
+      at TestContext.<anonymous> (file:///Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr24-review/.tools/pr24-review/red-tree/tests/map/session-controller.test.mjs:201:9)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'authority_changed', 'authority_changed' ],
+    expected: [ 'authority_changed', 'authority_changed', 'account_changed' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

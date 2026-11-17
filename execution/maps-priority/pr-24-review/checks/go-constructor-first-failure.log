@@ -1,0 +1,9 @@
+ok  	mapsservice.local/maps/internal/access	0.371s
+# mapsservice.local/maps/internal/identity [mapsservice.local/maps/internal/identity.test]
+internal/identity/java_area_contract_test.go:38:31: cannot use repo (variable of type *javaAreaRepository) as areas.Repository value in argument to areas.SavedHandler
+ok  	mapsservice.local/maps/internal/areas	1.680s
+FAIL	mapsservice.local/maps/internal/identity [build failed]
+ok  	mapsservice.local/maps/internal/edge	0.418s
+?   	mapsservice.local/maps/internal/delivery	[no test files]
+ok  	mapsservice.local/maps/internal/publicmaps	0.363s
+FAIL

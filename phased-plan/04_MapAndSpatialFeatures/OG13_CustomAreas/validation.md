@@ -793,7 +793,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t026"></a>
 ### P08-T026 — Archive removes current discovery without deleting history
 
-**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P08/scenarios/P08-T026/p05-p08-nine/manifest.json). **Category:** happy_path. **Stable milestone:** P08. **Work:** P08-W04. **Coverage:** R11, R14, R15, U26, U30.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P08/scenarios/P08-T026/pr-24-review/manifest.json). **Category:** happy_path. **Stable milestone:** P08. **Work:** P08-W04. **Coverage:** R11, R14, R15, U26, U30.
 
 **Preconditions**
 
@@ -939,7 +939,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t032"></a>
 ### P08-T032 — Edit read-your-write refreshes only permitted live overlays
 
-**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P08/scenarios/P08-T032/p05-p08-nine/manifest.json). **Category:** happy_path. **Stable milestone:** P08. **Work:** P08-W05. **Coverage:** R14, R15, U07, U31.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P08/scenarios/P08-T032/pr-24-review/manifest.json). **Category:** happy_path. **Stable milestone:** P08. **Work:** P08-W05. **Coverage:** R14, R15, U07, U31.
 
 **Preconditions**
 
@@ -963,7 +963,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t033"></a>
 ### P08-T033 — Revocation during pending overlay response cannot resurrect area
 
-**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P08/scenarios/P08-T033/p05-p08-nine/manifest.json). **Category:** concurrency. **Stable milestone:** P08. **Work:** P08-W05. **Coverage:** R14, R15, U30, U31.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P08/scenarios/P08-T033/pr-24-review/manifest.json). **Category:** concurrency. **Stable milestone:** P08. **Work:** P08-W05. **Coverage:** R14, R15, U30, U31.
 
 **Preconditions**
 
@@ -1035,7 +1035,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t036"></a>
 ### P08-T036 — Session expiry retains draft without public disclosure
 
-**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P08/scenarios/P08-T036/p05-p08-nine/manifest.json). **Category:** recovery. **Stable milestone:** P08. **Work:** P08-W05, P08-W06. **Coverage:** R11, R14, R30, U23, U29, U30.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P08/scenarios/P08-T036/pr-24-review/manifest.json). **Category:** recovery. **Stable milestone:** P08. **Work:** P08-W05, P08-W06. **Coverage:** R11, R14, R30, U23, U29, U30.
 
 **Preconditions**
 

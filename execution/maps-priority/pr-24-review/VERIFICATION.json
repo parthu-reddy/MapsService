@@ -1,0 +1,390 @@
+{
+  "status": "passed",
+  "scope": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+  "reviewed_commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137",
+  "verified_procedures": [
+    "P05-T023",
+    "P05-T031",
+    "P05-T024",
+    "P05-T029",
+    "P08-T036",
+    "P08-T026",
+    "P08-T032",
+    "P08-T033",
+    "P05-T030"
+  ],
+  "backend_production_source_changes_since_image_build": [],
+  "go_images_built_at": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137",
+  "go": {
+    "edge": {
+      "binary_sha256": "e68b54dc10e65cb634c74896dfff89bcbf7a4688bc678c4eb786fc728540d776",
+      "base": "maps-seven-edge:review",
+      "base_id": "sha256:35d8d1d5bff516a34a88585b18f40b3f7a81a0c48a71f70532e35042e1addfb9",
+      "image": "maps-pr24-edge:review",
+      "image_id": "sha256:66bbf815c52513a50dff2ef028081b2fb56642ae885bf1209f071e6c61608b32"
+    },
+    "public": {
+      "binary_sha256": "5ed399f5cb91b095696a427ad3ebffd0dcabaa8267d786e09ed5aecfedd2bcdb",
+      "base": "maps-pr17-public:review",
+      "base_id": "sha256:fd94233ef277d28b6a1214d65187e688f776dd2fa3d224716949b2d3afe8b410",
+      "image": "maps-pr24-public:review",
+      "image_id": "sha256:361a26352bb3430021754db4604ca7c5c14418f6771cf0a0ac52186b52748169"
+    },
+    "routing": {
+      "binary_sha256": "b5d5fecbe6a2494b3ced3ef3e47749b9ad25a4ef11b3cc1c5c576f6800dfcf8f",
+      "base": "maps-pr17-routing:review",
+      "base_id": "sha256:8642fc129845ce0864d12a5e84bb386a353c6ccdd300abb2159b74c168389ee6",
+      "image": "maps-pr24-routing:review",
+      "image_id": "sha256:82d4f9e73d7b1cddc49019c257bf72f3d0ef33b94bc7a32f63d9c8327872903b"
+    },
+    "spatial": {
+      "binary_sha256": "d7a55a579238b14f6d17a34e2afb6b8de7e89c8738a3dd9a0cbc2b96892e4aad",
+      "base": "maps-pr17-spatial:review",
+      "base_id": "sha256:f5d27d43a20928bd695b67251d8e1a34fd918972bef348106c4330e7c4b0b135",
+      "image": "maps-pr24-spatial:review",
+      "image_id": "sha256:596a6d055d0b3bf54813c7123e356eeab6e0ab0c3454f6d1bc695afeaac9c464"
+    }
+  },
+  "java": {
+    "identity": {
+      "repository": "IdentityService-p10-t025",
+      "head": "c649c7e2a2c9e8eda3ee6af1b9d5b08212259239",
+      "jar_sha256": "b34cd030baa4553d6757047401b9d5ab0dafe63391991ae34879e84d84a9e65d",
+      "image": "maps-p0508nine-identity:review",
+      "image_id": "sha256:2a37039e8b03eb91e1345a48d2a9f3b0d4e12e15b9370f7f8206f94950412e1c",
+      "entrypoint": [
+        "sh",
+        "-c",
+        "java $JAVA_OPTS org.springframework.boot.loader.launch.JarLauncher"
+      ]
+    },
+    "gateway": {
+      "repository": "ApiGateway-p10-t025",
+      "head": "a0078c5637969dceb4e6fdc84b01a210ba285e13",
+      "jar_sha256": "b93905d3eb58ee36b52a8d43ec75ed617b85c4a4221281d6f2582abfa871c60c",
+      "image": "maps-p0508nine-gateway:review",
+      "image_id": "sha256:e362de59472e483603df4bf07bae3e46b55dc4c3525cdf1007684259a8f913c1",
+      "entrypoint": [
+        "sh",
+        "-c",
+        "java $JAVA_OPTS org.springframework.boot.loader.launch.JarLauncher"
+      ]
+    }
+  },
+  "packaged_shared_libraries_sha256": {
+    "identity": {
+      "spring-security-crypto-6.3.0.jar": "dcce78f18b8cc2bf1cd5dc019b57d3ea43d05aa30e3d01c6be1625853f2e7f66",
+      "common-core-1.0-SNAPSHOT.jar": "bb6f7bd4377ee33f9d8834d3b3ce86062d371748067bf731a299e5f0a914330c",
+      "common-messaging-1.0-SNAPSHOT.jar": "d892ecd5a0c22be93dd9f602e89481fbf124322d9b68427e3015bdc31896e791",
+      "common-persistence-1.0-SNAPSHOT.jar": "3833cb9340c421e41684479d0a44dfa178f78cd10d18940bb9b4c7ad7edf406a",
+      "common-web-1.0-SNAPSHOT.jar": "1269b25b03c90e4aa06652e1a6a125725eb89cbed0c4e5c88a762caa232e20ec"
+    },
+    "gateway": {
+      "spring-security-crypto-6.3.0.jar": "dcce78f18b8cc2bf1cd5dc019b57d3ea43d05aa30e3d01c6be1625853f2e7f66"
+    }
+  },
+  "browser_and_web_source_sha256": {
+    "scripts/e2e/maps_session.py": "1c78542df09b443f198c73d84540498b718fed71f1a61b5d7323dd8b1b12b969",
+    "scripts/dev/owned_process.py": "615fbb19cf9598d1d6f261673d01091e67c4c0e22230397d6fd0bfab1ec7a46f",
+    "scripts/testing/browser_inventory.py": "3411e49167ecef759f0ea23ce3f781e5b3cf199dfb4994d17ba1f0e3df071b15",
+    "tests/e2e/package.json": "d0ffff9c3e6191699fa2cfb16324efa65597db9c02a375be9ca6c108d45c3fbd",
+    "tests/e2e/package-lock.json": "8ba1f2fb683e58eb66b19d3234d774f39cd14fe0290047bce745c8f0e56938d9",
+    "tests/e2e/playwright.config.ts": "d087d73f3c98b43f0d233ec889a01d4971cd4e2e6c98bb30ede8d60e794509ed",
+    "tests/e2e/maps-session.config.ts": "93df8ae1776887d0fdc3e301c305694df9d609453ff609dd742d4df4c95bf93f",
+    "tests/e2e/maps-live.config.ts": "31ad213f4f58866ca409f425f39950fe37aa62d4b60927f9ec59301ffb2f821c",
+    "tests/e2e/serve-session.mjs": "19638fa11c46e46bc4e5bd66adc82056e1eab71733e48c3530d419080429152d",
+    "tests/e2e/session-vite.config.ts": "25bcb230819845ca61cd2e49d4d31b7a3bba78e7769ec44ef307532e7d6c65b3",
+    "tests/e2e/session-app/main.tsx": "70102566a63757303ebc8084b6eef20d7480b35f7d9c7b5ce8b2bbd5cb0d4047",
+    "tests/e2e/session-app/index.html": "59d6c9fd5a8f185662abf44a2044f3958e162d784d72cbd857defa52dfeea406",
+    "apps/web/src/session-controller.ts": "5c81cd07d5737a83b810399f38c7258c916f56a2095828c2c6cac6d3c8d3ccc3",
+    "apps/web/src/country.ts": "7ab14657d80a6a7331abc2bdfeb9037398fc5ce6bec30f1c8dccf9254203ffc0",
+    "apps/web/src/auth-lifecycle.ts": "31fcde16269e88626013901901a43faa64798061900e0923674448b4d0135f34",
+    "apps/web/src/api.ts": "cbab066e0ece2179db046c264756e165b83d797930baee4f9c51dc439983f495",
+    "apps/web/src/countryStyle.ts": "76f8f004125927082f6142bacd0ae149e65deb9d6ed4e56d5a07f278c99973fa",
+    "apps/web/src/vite-env.d.ts": "f8f94c59eccfe21490f860cd7a2d3bc94f6d83579afb4ab624cbdf631c7bb7a7",
+    "apps/web/src/api-schema.d.ts": "175b53a609a7f699a87f2f67fecddb332e6f6a2a45b0f776fa850326c2ac6497",
+    "apps/web/src/scopes.ts": "758614681b7a8d6b2366a3871b00be02e74318d0c063f21db2a540cdc6abcb60",
+    "apps/web/src/signin-device.ts": "4e5891dd5d344effa7a80d200387bbb940de13c7a1bb38348cd8858894fa5892",
+    "apps/web/src/areas/vertices.ts": "396f41ce2acb818e6744e395a30c8da561d2f7ed6774dcb05fb2c8c4c1302ad2",
+    "apps/web/src/areas/saved.ts": "7063ba96f428bf9e92887981ae74bb80c47f6189dae81b1228ba72637680571c",
+    "apps/web/src/areas/composition.ts": "24df1e8b8f6eb9341c26ce7df7a2a40163d7146ca152cf2ebb1ac67ea52459d1",
+    "apps/web/src/areas/resources.ts": "35ff5282213396fd4823b019c8fbadf424f9bf6eb86b1037875210901bdb72e9",
+    "apps/web/src/areas/document.ts": "5eaff4265656389cfcab41a4ff84304f63d7b85360b5a464699ebe153ddc4be0",
+    "apps/web/src/areas/model.ts": "3da8e773d01574b39746d39643f3ca66b117196e36a223fae83bace4bcddd517",
+    "apps/web/src/areas/response.ts": "e67fbb9cd04c4f0a5e2d532632a3a802e14ae9bcd972807d3abee2da88259ea9",
+    "apps/web/src/areas/discovery.ts": "6ed5916d2ba12a1a72d1b0a1ce706ffe275c751ed3083fe64735b7056784bf92",
+    "apps/web/src/areas/preview.ts": "365e50a9c7ca8b9ff23d020773fe9bbd1a2736e5c2e819b57e367aae554194c9",
+    "apps/web/src/map/view-state.ts": "495ccae4cf15f9592f49a7c766776dd2063126aeba16fd37c12193a8c0bea57a",
+    "apps/web/src/map/private-boundaries.ts": "0e8a57550b04a21af4d47a86fdcd0fbb0561091e73b1f1872500320dfc1970a9",
+    "apps/web/src/map/analyses.ts": "7bd7b0bb4ee86f3d082919cc752336a06e0d3526117239e772c581735645711e",
+    "apps/web/src/map/private-areas.ts": "57c6e6ba99dd2cfc0e4e2b0d9401468d9c636fe6397e8ef50ffdc17d03142812",
+    "apps/web/src/map/country.ts": "c2ac440e3ab65d3f128758843a98fdfcb67d53bd60258daa65ccc5b04699ba99",
+    "apps/web/src/map/saved-route.ts": "63c23d6ac63503adcc0ed14ab6fb0d4fb48b267e3e189b527bf2897274c1f726",
+    "apps/web/src/map/location.ts": "8fe1772c9af1cd2171953a39e7b4acbf98fff26626f1bde717a951a78441d56b",
+    "apps/web/src/map/model.ts": "41c3742f2b925808c4dd8c0ac820f12f5f28d952031abc7f9ee3c8696a233f8b",
+    "apps/web/src/map/postal.ts": "7d7a0006bb7c38ea61cb63514dfe29380b6ba6dd5856b07028d4c815d62785fb",
+    "apps/web/src/map/terrain.ts": "9e7fdc07a9dc200ff8b539319d9f1705eeab365117b6de03c18a889e29e0038d",
+    "apps/web/src/map/directions.ts": "43b702b0005ae23b36a76dbf27bf2e9767eae2a29c16abb47ac25ffd04dd9bbc",
+    "apps/web/src/map/resource-observer.ts": "02037dd8e2dd6626df21d904f283e6bcd4d24e4b9677750d670dbe8c4ac1c1a8",
+    "apps/web/src/map/discovery.ts": "cb90d9adba6476e5c0102ca14fb83850de52e998452e0d98a38c8ea702bc4453",
+    "apps/web/src/map/release.ts": "c4bb5084cc155b7d7286049042012013a390218ba61997c5c92435a45a6bf98c",
+    "apps/web/src/map-assets/load.ts": "3a388db913b626408c1caccfe421de4e923f82359c7111a6ca26842aaa65c070",
+    "apps/web/src/roads/client.ts": "2e9710fb5a0a754675c505873f96d5ad70b798e7917302ef21528f6e26df35f7",
+    "apps/web/src/metadata/client.ts": "f203604a1ce794530587eec1dfee6692517eeadceab6f81dc6cae8a5d6d5931b",
+    "apps/web/src/main.tsx": "a8dd8c04e219c9a653f8d05687aa48fe94f7b4949a26c7f7d134299fd90157cb",
+    "apps/web/src/Account.tsx": "6d222d7e1e4bbb726ccf8e5512dc71e6f8579e4125fcd5e1033eb77d9ec58006",
+    "apps/web/src/Session.tsx": "65813b5e80cc0eef47cb8ab9c0757760081a657f0cbb227144739c94477a6cb3",
+    "apps/web/src/areas/ResourceExport.tsx": "bbf58e1425802b13be990e9d019f46ff21d8c0488c6ba0cadf58442903ccf650",
+    "apps/web/src/areas/AreaStudio.tsx": "8a533eee53b6d45695b65ae5732326978e067ca06a32cea7a80131783fb265cb",
+    "apps/web/src/areas/useSavedAreas.tsx": "3fcb1e6ef9b8c1f7d37f3c98877d1234b9a9aa39a83c1f1ff028791e363d66fc",
+    "apps/web/src/map/ReleaseWorkspace.tsx": "5b193ffc562000baed306b7daaf62c5493b7fc8dc9f1c1249280a2ce70f0e3d0",
+    "apps/web/src/map/TerrainControl.tsx": "e33aa79f5641c58033f43aa7950187fbc95b8a62f2f6d0a455d87b3a346ff430",
+    "apps/web/src/map/CanonicalFeature.tsx": "ba55713e9f8c21c9bef882a26b15f12cd27fffd2520fa1131851be96fd2478e0",
+    "apps/web/src/map/PrivateBoundaryLookup.tsx": "0f1e561e885dc2ddbb471b6bebef8c1a5da8d2c86f0e54b8249554b7a50bd78f",
+    "apps/web/src/map/RoutePanel.tsx": "455483a58adcc42452ae9aca647e3f6109b9339c278638dd9d523a599858d395",
+    "apps/web/src/map/PostalPointLookup.tsx": "7776bcaf15bdab7f153ea236ae0a18630827e3ca3ed597634bbc1c806f94bf19",
+    "apps/web/src/map/PrivateAreas.tsx": "b0b59ad65f99be32751f92d6a6ac35dc4053b7be866db55d57167ec4b27f2aad",
+    "apps/web/src/map/RelationsPanel.tsx": "99a202e23fd50874ab840d4d8c26a59415f67302d16913ce60f16b28da455950",
+    "apps/web/src/map/PostalExplorer.tsx": "b367a66f2b7dcabaee4c8c75de33321e4a1c7bacb74f9cc5c660eb8c4b339880",
+    "apps/web/src/map/Workspace.tsx": "4b9646c93a96ac1b6380bec52e2b3f015d409af17c22c7499a5c41b596dc7691",
+    "apps/web/src/map/SearchPanel.tsx": "181eb33363837f9ff0b65c84baf24fa918d868b2ae340db52e94b7bb6eb2529e",
+    "apps/web/src/map/AnalysisPanel.tsx": "d1960eae47df660501b283da16f1aea6b04539a5aa3e57a15c3eaaa0e125d145",
+    "apps/web/src/map/PrivateContentSearch.tsx": "9074f9eec93ca4c1549f9becf794df764469c050c597a7508e1d339bb190a546",
+    "apps/web/src/map/SaveSelection.tsx": "45cbb151d50bf00a4923f05e4c44f6dc893899d1bd8d14dd7883ca6370262f39",
+    "apps/web/src/map/SavedRoutePanel.tsx": "a84fdb0d3fbbfe11549a0f4ca71586014d96e9ae88127897b5a831e5561e4e60",
+    "apps/web/src/roads/RoadPanel.tsx": "47625f8a9236fd3ec308bb979774d5dfa672fb337427b06c9081353aae5dfc21",
+    "apps/web/src/metadata/Inspector.tsx": "3f8c0c7f1bfa2cd2874798478933c6f010ca4afb0fad2974b49f48229a02b515",
+    "apps/web/src/metadata/useMetadata.tsx": "62ab6c9996a4861b83289057c28eccca0ee14995a5743e50b99439cffe897e84",
+    "tests/e2e/maps-live/fixtures.ts": "87bcb1f1a4eb9543224337c926785a2a4b5913e90850abbbda5fe168514b3a2a",
+    "tests/e2e/maps-live/metadata-revocation.spec.ts": "2647e53e449adf647f3ece8f3f71019d998f35b7ff73e3aebfaef20be7bfb818",
+    "tests/e2e/maps-live/overlays.spec.ts": "065bf02258eeef5df8ea541528fcd6e445728b0d95fdcda843e4f090bb2dd906",
+    "tests/e2e/maps-live/revocation.spec.ts": "c068dcaba3faa407b99052e80cd59cd4c0caf1f923177e5494d39b85c9d1a495",
+    "tests/e2e/maps-live/private-search.spec.ts": "4500fb2146a9bda22de92c1ebc3217d3542382adb03cbc7f4ee22185cfabc552",
+    "tests/e2e/maps-live/selection.spec.ts": "a6430a64382d64f7800b9554180110d3bb4d9aa31573d775a0a457129bb5b81c",
+    "tests/e2e/maps-live/session-security.spec.ts": "f1f0e7876c6e188deff1cbb252c8345203b675bb5b87649c4bd562ce4450af2c",
+    "tests/e2e/maps-live/boundaries.spec.ts": "7e7b5060ab31273223cd0f88a62ab07c6303b4fc0afde41b3f34a70fabcefcf7",
+    "tests/e2e/maps-live/hostile-content.spec.ts": "8b255b93c2a7ac6e5158b2bbed27c9a9321fa10ad9907597b5d2125993cb1a0d",
+    "tests/e2e/maps-live/workflows.spec.ts": "1f9bbf0934a54b9002658e5bb21ea35c72f49d5979f01afcf96fe25a4d4e2880",
+    "tests/e2e/maps-live/lifecycle.spec.ts": "efd04bbd8e2f840095f1ae987f23c084e243ba921824c44a1e8ff8a29702e43d",
+    "tests/e2e/maps-live/p05-authorization.spec.ts": "a69905c4e1a54948c08419af66e3eaefe8a592e68212a1f2197a1ef3e479b487",
+    "tests/fixtures/areas/repair-consent.json": "d520711d6e7927e960aca3d155b58b35a29342261d2c6ff15bbdfad0f420029a",
+    "tests/fixtures/local-stack/postal/directory.json": "3d5b751bc2695f7f4eb2048675cff675cc84c333fa87817bad660c2c11c34b64",
+    "tests/fixtures/local-stack/postal/boundaries.json": "3630121416605b4a49d4cce993009e1f1523e8c39a236590fbd0bbf01aa09ab7",
+    "tests/fixtures/local-stack/postal/coverage.json": "5bc5182df6de061bc52176846ddc4b6c3eaddc44d3e43b20b8a91439ac65b0b9",
+    "tests/fixtures/discovery/owned.osm": "8337fbc39265bd7fb849e7794b8a830de40647dd3ca94afbeae14ae37449b615",
+    "tests/fixtures/local-stack/road-catalog-input.json": "faff4edc7dfc78a2a102ac42e5e140459c479e2ae83fca6f4ff907049f3aa46e",
+    "deploy/compose.local-analyses.json": "1f7cb482b9a481ca3ff097cb44697a4f6d9c7dd76df5ee64dabed549f8261e6b",
+    "examples/public-map-client/index.html": "28321dae4400d8ce5bea085e361f9ce071d3ce91f4ad8c0a57dbb7026be2ed45",
+    "examples/public-map-client/main.ts": "611a5a632a3a1f4403091b6d86ffdb08c150a300b32c94071be383cdf1788a9f",
+    "examples/public-map-client/style.css": "0f606fa99e8f2aa778945029bd3b3ebbacb17c13a76c02b2e2bbc78ca8eb7fb1",
+    "examples/public-map-client/style.d.ts": "da5bf71d48cf909584a01c80b445f730507068f5b34c920f352e2bfcf0315e4c",
+    "examples/public-map-client/tsconfig.json": "0f40c06111d43e7f025531b4398908c4a6e1f38441040a29eac24b4077f50132",
+    "tests/e2e/independent-vite.config.ts": "496c6f540695ec00d57a6b6ff0a80140155a708360b7a7ca9b9545e674aeac9f",
+    "tests/fixtures/basemap/oracle.json": "84b59b1516ea69a1b08c76574ca01ab37a30517b1936c22f9f782f4e2add85b1",
+    "tests/fixtures/local-stack/private-overlay-procedures.json": "5d7c883e40c8a1198fb95aa0b8a5ef99fe0f377e390f84cc2be4526eff1e8b58"
+  },
+  "receipt_inputs_sha256": {
+    "tests/e2e/maps-live/p05-authorization.spec.ts": "a69905c4e1a54948c08419af66e3eaefe8a592e68212a1f2197a1ef3e479b487",
+    "tests/e2e/maps-live/fixtures.ts": "87bcb1f1a4eb9543224337c926785a2a4b5913e90850abbbda5fe168514b3a2a",
+    "tests/e2e/package-lock.json": "8ba1f2fb683e58eb66b19d3234d774f39cd14fe0290047bce745c8f0e56938d9",
+    "scripts/e2e/maps_session.py": "1c78542df09b443f198c73d84540498b718fed71f1a61b5d7323dd8b1b12b969",
+    "internal/edge/areas.go": "449d2808fbbf26ed9a08cc90c13edb92edd225866ac2e62fd20cd94f4522456d",
+    "internal/identity/java_relay.go": "325a2e309b8a5f9ee3e620eeec2abffbf8bce74841ea584312e4e8c28f2aabad",
+    "internal/identity/java_client.go": "e3bfff5ff95f88f791adf21d43921ed6bd0df774a8718db158cf30b046d80435",
+    "internal/delivery/handler.go": "ab794ddf99483e47fab5a2d16b21a538c778772e99f9015c7e48d9ee6b118d6c",
+    "internal/delivery/jobs.go": "585a9c0bf38900c5d580e64fb4492d84cecb744cc01e5d696c0ab29493e2d272",
+    "internal/delivery/person_jobs.go": "73068d3bd85455725ce8a332199483db8063825fe79ca138c6eaae67f3413352",
+    "internal/delivery/delegated_jobs.go": "e2538955f887db535e697a8ad392a2ad893dd1de5fb1cf79a5fadddebda57782",
+    "internal/access/access.go": "133f29ad83d31d1db5ce8d4e6d9b694127e4579c37b742f73a4c2bddd1f95213",
+    "internal/access/export.go": "7634b110b36ac70859e54ec01b669c69f500f20155a981eeeef057f57b9cb7b3",
+    "internal/platform/database/sql/migrations/0034_delivery_job_relay.sql": "01e9c0ffcddb6b0393a714cbfb1f7edfd5a128090de3cba3838b15beab42dc4f",
+    "config/contracts/delivery.v1.json": "1d8f197710555c382d0885bc23757061973e4d5c12c493e3d5e3651a727d57f6",
+    "internal/delivery/job_list.go": "8fd7044a25ca812c94dd32b80d88184684736792b742b4a7bcc40bfe1df8fedb",
+    "internal/delivery/job_audit.go": "7c6e3caa52e16d01fcbd2b100776bfad7e475a1b69f4db735f07218e6d4b2719",
+    "internal/access/mutation.go": "604e98177b66b6f76565b2dc33eb36d025b7a7fbe719ee4978e81f9ceae43396",
+    "internal/areas/saved_http.go": "7636e6cd9a087aafdbad065d07164bd7cc1c5b733c3cfa565a938c4223a1790b",
+    "internal/areas/revisions.go": "9d3e9a726c9726b5f9b76f2b1b2caa78700b35558016eca8274183768b4ef907",
+    "internal/publicmaps/hosting.go": "2e14776e77de9518623ea855811425f132b395ddb2ede3d354104a343b6b4582",
+    "tests/fixtures/areas/geometry.json": "981af34f8a2871f2d51af79fad1eeb0a345be1e2415a5957f22dc3b2eb79761a",
+    "tests/e2e/maps-live.config.ts": "31ad213f4f58866ca409f425f39950fe37aa62d4b60927f9ec59301ffb2f821c",
+    "tests/map/session-controller.test.mjs": "0ad9ce4c00a816c225f765ba4e280411da2f5045156f96b593d6d704e30d436d",
+    "apps/web/src/session-controller.ts": "5c81cd07d5737a83b810399f38c7258c916f56a2095828c2c6cac6d3c8d3ccc3",
+    "apps/web/src/areas/AreaStudio.tsx": "8a533eee53b6d45695b65ae5732326978e067ca06a32cea7a80131783fb265cb",
+    "apps/web/src/areas/useSavedAreas.tsx": "3fcb1e6ef9b8c1f7d37f3c98877d1234b9a9aa39a83c1f1ff028791e363d66fc",
+    "apps/web/src/map/SaveSelection.tsx": "45cbb151d50bf00a4923f05e4c44f6dc893899d1bd8d14dd7883ca6370262f39",
+    "apps/web/src/map/SavedRoutePanel.tsx": "a84fdb0d3fbbfe11549a0f4ca71586014d96e9ae88127897b5a831e5561e4e60",
+    "apps/web/src/metadata/useMetadata.tsx": "62ab6c9996a4861b83289057c28eccca0ee14995a5743e50b99439cffe897e84",
+    "apps/web/src/roads/RoadPanel.tsx": "47625f8a9236fd3ec308bb979774d5dfa672fb337427b06c9081353aae5dfc21",
+    "execution/maps-priority/p05-p08-nine/harness/browser.py.snapshot": "22b14035018fd901145e83b1ebadc8aa83397e43931616afaf9fb50684697ab3",
+    "execution/maps-priority/p05-p08-nine/harness/images.py.snapshot": "957675ea09fac198572d8a64cecab31a3a52bf207b2bcad154f88b4b6f52f234",
+    "execution/maps-priority/p05-p08-nine/harness/run.py.snapshot": "b129cf66c303e169de1bdd7584e2e7375c845f17912a41eb4cd8575fc27d33dd",
+    "execution/maps-priority/p05-p08-nine/harness/stack.py.snapshot": "7bc9db7d0b815b8f1502b49f9602ef764da4189d77aa182e531c23240c52d4f3",
+    "internal/areas/revisions_native_integration_test.go": "170d798ad937479b933937f7112b0d4d7edf8891ea3a6a82d8267065dd2f13c8",
+    "internal/areas/saved_view.go": "27d314ea247ca535f03ac9d0e5c9f5e36c0c679600f442115e917287a71efa73",
+    "internal/areas/overlay.go": "f774ce9bd9b8ed3ec741048af7752af6dfc4953e9c0663556d80b081a4ac8c68",
+    "internal/access/page.go": "b62d878636d34794cfcbddcff82376333b10b1d6c13ac46b0ffa03e04c9f037e",
+    "execution/maps-priority/pr-24-review/harness/adapt.patch": "9b4ce579b4adceef1ce19d135e522af1a4d12562867ebec5c61d848faf8044d8",
+    "execution/maps-priority/pr-24-review/harness/README.md": "2702d9b2eb2c263ba8fd9d9fa018d19c4d74308f22b773e7598d8d90406e6001",
+    "execution/maps-priority/pr-24-review/harness/rebuild.py.snapshot": "e9f99cc37c36c37c1566897c9947b96cc164c3ffad7208f6d7f46f4d0d67a97a"
+  },
+  "submitted_verification": {
+    "path": "execution/maps-priority/p05-p08-nine/VERIFICATION.json",
+    "sha256": "e82c5dda546e770a39d347f3fc7ddf90d1c36cb6b45087dd51ccda06063e0701"
+  },
+  "browser_reports": [
+    {
+      "path": "evidence/integration/java-identity/browser/20261117T133034.447049Z/report.json",
+      "sha256": "f75ab2f0ecaded96e7c4b78c7f148c3cee8991f1298c220dc81fd6a12a0cc79f"
+    },
+    {
+      "path": "evidence/integration/java-identity/browser/20261117T133034.447049Z/playwright.json",
+      "sha256": "2c5886592bdf7e7d4fcdf3a011eb2c134158b1d50c60ad24743380adcc851b9f"
+    }
+  ],
+  "stack_reports": [
+    {
+      "path": "evidence/reviews/20261117T132913.877477Z-pr24-live/images.json",
+      "sha256": "d12faf94f8096ef126879d8e974e07f084a3572fec8090ce7794f219c5cef077"
+    },
+    {
+      "path": "evidence/reviews/20261117T132913.877477Z-pr24-live/result.json",
+      "sha256": "341c663cc3a374caacd159362739419825bf2f81995571cf166dfcc6f8bed0fa"
+    }
+  ],
+  "native_reports": [
+    {
+      "path": "evidence/P08/revision-runs/20261117T132737.241882Z/report.json",
+      "sha256": "ad856723f1327c20faa56a54c2222b413e28f7b5c65528783d3ad375fc35ffed"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261117T132737.241882Z/native-integration.stdout",
+      "sha256": "bd9dab5e0797bb743240cd14ed94a029ee5089ea13102062187fbf91193973df"
+    }
+  ],
+  "actor_matrix": {
+    "composition": "java_go_review",
+    "actors": [
+      "anonymous",
+      "viewer",
+      "editor-a",
+      "editor-b",
+      "publisher",
+      "revoked",
+      "machine"
+    ],
+    "subjects_distinct": 5,
+    "resources": {
+      "a_private": "a9e2f35b-7895-80a3-9d78-8f8dcfbac448",
+      "granted": "1a472a35-a16c-8ef3-b7e7-e4997ac07f3d",
+      "granted_to": [
+        "viewer",
+        "revoked"
+      ],
+      "public": "owned synthetic public snapshot and PIN 123456"
+    },
+    "read_matrix": {
+      "editor-a": {
+        "a_private": 200,
+        "granted": 200
+      },
+      "editor-b": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "viewer": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "publisher": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "revoked": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "anonymous": {
+        "a_private": 401,
+        "granted": 401
+      }
+    },
+    "revoked_session_replay": 401,
+    "publisher": {
+      "otp_only": 404,
+      "otp_and_password": 200,
+      "publication": "published",
+      "request_ids": [
+        "87938569667a1c73369f4b305c45b960",
+        "18b906df8be34a304c95679dfe797a87"
+      ]
+    },
+    "machine": {
+      "scope": "jobs:execute",
+      "executed": 200,
+      "request_id": "a645bfb86a9ab12eed9b545a3567b6b8",
+      "result_visible_to_initiator": 200,
+      "expected_document": true,
+      "mixed_credentials": 400,
+      "wrong_credential": 401,
+      "person_read": 400,
+      "person_read_code": "MIXED_CREDENTIAL_REFUSED",
+      "grant_revoked": 404,
+      "java_session_revoked": 404,
+      "denied_results": 0,
+      "successful_completion_audits": 1
+    }
+  },
+  "fixture_cleanup": {
+    "volume": 0,
+    "network": 0,
+    "containers": 0
+  },
+  "regressions": [
+    "P05-T001",
+    "P05-T003",
+    "P05-T014",
+    "P05-T015",
+    "P05-T017",
+    "P05-T021"
+  ],
+  "distinct_browser_tests": 14,
+  "local_checks": [
+    {
+      "path": "execution/maps-priority/pr-24-review/checks/account-red.log",
+      "sha256": "5b7cb60ecf030c1de62520f4af4089d246993cd4c4a0147bdda1737aaab84b36"
+    },
+    {
+      "path": "execution/maps-priority/pr-24-review/checks/contracts-check.log",
+      "sha256": "9bc1bb1a5129172ec2abe6bacf2fc3d2f50e3a20aaa8045ae47b7dc9c132bb72"
+    },
+    {
+      "path": "execution/maps-priority/pr-24-review/checks/first-browser-failure.log",
+      "sha256": "ad0c5dcc41658329e65f86d81c8c3ceee819f46e3c56d3e01ef514b82bf5c604"
+    },
+    {
+      "path": "execution/maps-priority/pr-24-review/checks/first-stack-failure.log",
+      "sha256": "63a87e157d5b4b643bce0c529de79f1a1f3ae06c269b88d425d9b451e8831a4b"
+    },
+    {
+      "path": "execution/maps-priority/pr-24-review/checks/go-constructor-first-failure.log",
+      "sha256": "67274f0aac1ee12cc5d4804095b3571414e5f8a83d883c28bb76c687c8d31a0d"
+    },
+    {
+      "path": "execution/maps-priority/pr-24-review/checks/go-unit-final.log",
+      "sha256": "dd4cafaeebff6d163c039a9e43496bc81991748700d1ac1aa72c0874c0bcdda0"
+    },
+    {
+      "path": "execution/maps-priority/pr-24-review/checks/images-builder-first-failure.log",
+      "sha256": "40ebba01ccd55bc11049eded4122de99cf512594461a6c221f60a0fcc02190a3"
+    },
+    {
+      "path": "execution/maps-priority/pr-24-review/checks/map-unit.log",
+      "sha256": "adcb4dddbf96ec7e984be401c2f0be8763335749e5033d55a7cd1ab8026f6eab"
+    },
+    {
+      "path": "execution/maps-priority/pr-24-review/checks/session-unit.log",
+      "sha256": "db2b67d69f8d0d092c64295c55c82b43d4a51d14b31bdf72c84127aa8ff3a1dc"
+    }
+  ],
+  "production_ready": false
+}

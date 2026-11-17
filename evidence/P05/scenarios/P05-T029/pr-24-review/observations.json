@@ -1,0 +1,148 @@
+{
+  "fixture": {
+    "composition": "java_go_review",
+    "actors": [
+      "anonymous",
+      "viewer",
+      "editor-a",
+      "editor-b",
+      "publisher",
+      "revoked",
+      "machine"
+    ],
+    "subjects_distinct": 5,
+    "resources": {
+      "a_private": "a9e2f35b-7895-80a3-9d78-8f8dcfbac448",
+      "granted": "1a472a35-a16c-8ef3-b7e7-e4997ac07f3d",
+      "granted_to": [
+        "viewer",
+        "revoked"
+      ],
+      "public": "owned synthetic public snapshot and PIN 123456"
+    },
+    "read_matrix": {
+      "editor-a": {
+        "a_private": 200,
+        "granted": 200
+      },
+      "editor-b": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "viewer": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "publisher": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "revoked": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "anonymous": {
+        "a_private": 401,
+        "granted": 401
+      }
+    },
+    "revoked_session_replay": 401,
+    "publisher": {
+      "otp_only": 404,
+      "otp_and_password": 200,
+      "publication": "published",
+      "request_ids": [
+        "87938569667a1c73369f4b305c45b960",
+        "18b906df8be34a304c95679dfe797a87"
+      ]
+    },
+    "machine": {
+      "scope": "jobs:execute",
+      "executed": 200,
+      "request_id": "a645bfb86a9ab12eed9b545a3567b6b8",
+      "result_visible_to_initiator": 200,
+      "expected_document": true,
+      "mixed_credentials": 400,
+      "wrong_credential": 401,
+      "person_read": 400,
+      "person_read_code": "MIXED_CREDENTIAL_REFUSED",
+      "grant_revoked": 404,
+      "java_session_revoked": 404,
+      "denied_results": 0,
+      "successful_completion_audits": 1
+    }
+  },
+  "idle_bound_ms": 300000,
+  "client_bound_ms": 8000,
+  "editor_d_hash": "1a4e92a3d66f",
+  "timeline": {
+    "drafts_ready": 26631,
+    "expired": 318451,
+    "private_ui_cleared": 319120,
+    "reauth_same_editor": 329251,
+    "draft_resumed": 332691,
+    "reauth_other_account": 341962
+  },
+  "cleared_ms_after_expiry": 735,
+  "private_ui": {
+    "layer_cleared": true,
+    "search_cleared": true,
+    "pixels": 0,
+    "explanation": true
+  },
+  "expired_save": {
+    "created": 0,
+    "save_controls": 0,
+    "access_check": "disabled",
+    "api_status": 401
+  },
+  "storage": {
+    "X": {
+      "url_has_draft": false,
+      "local_keys": [],
+      "session_keys": [
+        "maps.public-view.v1:/"
+      ],
+      "idb": [],
+      "caches": []
+    },
+    "Y": {
+      "url_has_draft": false,
+      "local_keys": [],
+      "session_keys": [
+        "maps.public-view.v1:/"
+      ],
+      "idb": [],
+      "caches": []
+    }
+  },
+  "canary_requests": [
+    {
+      "ctx": "X",
+      "method": "POST",
+      "path": "/api/v1/area-editor/import",
+      "at": 12884
+    },
+    {
+      "ctx": "Y",
+      "method": "POST",
+      "path": "/api/v1/area-editor/import",
+      "at": 24808
+    },
+    {
+      "ctx": "X",
+      "method": "POST",
+      "path": "/api/v1/areas",
+      "at": 332479
+    }
+  ],
+  "same_editor": {
+    "resumed_area_hash": "8709e87544bd",
+    "owner_matches": true,
+    "name_matches": true
+  },
+  "other_account": {
+    "discarded": true,
+    "b_owned_delta": 0
+  }
+}

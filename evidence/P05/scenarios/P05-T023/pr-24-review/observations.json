@@ -1,0 +1,278 @@
+{
+  "fixture": {
+    "composition": "java_go_review",
+    "actors": [
+      "anonymous",
+      "viewer",
+      "editor-a",
+      "editor-b",
+      "publisher",
+      "revoked",
+      "machine"
+    ],
+    "subjects_distinct": 5,
+    "resources": {
+      "a_private": "a9e2f35b-7895-80a3-9d78-8f8dcfbac448",
+      "granted": "1a472a35-a16c-8ef3-b7e7-e4997ac07f3d",
+      "granted_to": [
+        "viewer",
+        "revoked"
+      ],
+      "public": "owned synthetic public snapshot and PIN 123456"
+    },
+    "read_matrix": {
+      "editor-a": {
+        "a_private": 200,
+        "granted": 200
+      },
+      "editor-b": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "viewer": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "publisher": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "revoked": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "anonymous": {
+        "a_private": 401,
+        "granted": 401
+      }
+    },
+    "revoked_session_replay": 401,
+    "publisher": {
+      "otp_only": 404,
+      "otp_and_password": 200,
+      "publication": "published",
+      "request_ids": [
+        "87938569667a1c73369f4b305c45b960",
+        "18b906df8be34a304c95679dfe797a87"
+      ]
+    },
+    "machine": {
+      "scope": "jobs:execute",
+      "executed": 200,
+      "request_id": "a645bfb86a9ab12eed9b545a3567b6b8",
+      "result_visible_to_initiator": 200,
+      "expected_document": true,
+      "mixed_credentials": 400,
+      "wrong_credential": 401,
+      "person_read": 400,
+      "person_read_code": "MIXED_CREDENTIAL_REFUSED",
+      "grant_revoked": 404,
+      "java_session_revoked": 404,
+      "denied_results": 0,
+      "successful_completion_audits": 1
+    }
+  },
+  "revoke_first": {
+    "before": {
+      "revision": 1,
+      "revisions": 1,
+      "edit_events": 0,
+      "edit_outbox": 0,
+      "receipts": 2,
+      "grant": 1,
+      "epoch": 2,
+      "events": 2
+    },
+    "queued": {
+      "waiters": 2,
+      "b_grant_while_waiting": 1,
+      "order": [
+        "revoke",
+        "edit"
+      ]
+    },
+    "revoke": 200,
+    "edit": 404,
+    "edit_body": {
+      "error": {
+        "code": "NOT_FOUND",
+        "message": "The saved area request could not be completed.",
+        "request_id": "<correlation>"
+      }
+    },
+    "unknown_id": 404,
+    "after": {
+      "revision": 1,
+      "revisions": 1,
+      "edit_events": 0,
+      "edit_outbox": 0,
+      "receipts": 3,
+      "grant": 0,
+      "epoch": 3,
+      "events": 3
+    },
+    "count_delta": {
+      "area_records": 0,
+      "area_revisions": 0,
+      "permission_events": 1,
+      "mutation_outbox": 1,
+      "mutation_receipts": 1,
+      "resource_authorities": 0,
+      "resource_grants": -1
+    },
+    "committed_events": [
+      {
+        "operation": "create",
+        "revision": 1,
+        "epoch": 1
+      },
+      {
+        "operation": "grant",
+        "revision": 1,
+        "epoch": 2
+      },
+      {
+        "operation": "revoke",
+        "revision": 1,
+        "epoch": 3
+      }
+    ],
+    "request_ids": [
+      "ec46731f3efc3be30d25095eb036686b",
+      "b562983c4450c8b66f3312856a0b591e"
+    ]
+  },
+  "write_first": {
+    "before": {
+      "revision": 1,
+      "revisions": 1,
+      "edit_events": 0,
+      "edit_outbox": 0,
+      "receipts": 4,
+      "grant": 1,
+      "epoch": 4,
+      "events": 4
+    },
+    "edit": 200,
+    "edit_revision": 2,
+    "queued_revoke": {
+      "status": 412,
+      "code": "REVISION_CHANGED"
+    },
+    "after_edit": {
+      "revision": 2,
+      "revisions": 2,
+      "edit_events": 1,
+      "edit_outbox": 1,
+      "receipts": 5,
+      "grant": 1,
+      "epoch": 5,
+      "events": 5
+    },
+    "count_delta": {
+      "area_records": 0,
+      "area_revisions": 1,
+      "permission_events": 1,
+      "mutation_outbox": 1,
+      "mutation_receipts": 1,
+      "resource_authorities": 0,
+      "resource_grants": 0
+    },
+    "current_revoke": {
+      "epoch": 6,
+      "revision": 2
+    },
+    "later_edit": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "The saved area request could not be completed.",
+          "request_id": "<correlation>"
+        }
+      }
+    },
+    "final": {
+      "revision": 2,
+      "revisions": 2,
+      "edit_events": 1,
+      "edit_outbox": 1,
+      "receipts": 6,
+      "grant": 0,
+      "epoch": 6,
+      "events": 6
+    },
+    "history": [
+      {
+        "id": "52df0749-261f-8c6b-9db5-0a5ee9df6eb4",
+        "revision": 2,
+        "lifecycle": "active",
+        "operation": "replace",
+        "document_sha256": "4cef069e730aca31b6f5392436018c253ac36b453fcf68a8b5950ff14fb173fb",
+        "summary": {
+          "shape_sha256": "sha256:117b71d6972a68623fba26874b30ea0028839e09e92e91dc58ee0b043eff71cf",
+          "coverage_snapshot": "sha256:4c78588139dc8c4a7d93638a40a8266e21f6424d56c127c52212571b6950e9da",
+          "source_release": "91000000-0000-4000-8000-000000000108",
+          "coverage_release": "91000000-0000-4000-8000-000000000108",
+          "policy": "area-v1:2d-wgs84:ogc-valid:explicit-closure:ccw-shells:cw-holes:whole-covers:no-buffer:no-repair",
+          "area_m2": 432100.95586514473,
+          "perimeter_m": 2629.500334061575,
+          "parts": 1,
+          "holes": 0,
+          "vertices": 5
+        }
+      },
+      {
+        "id": "52df0749-261f-8c6b-9db5-0a5ee9df6eb4",
+        "revision": 1,
+        "lifecycle": "active",
+        "operation": "create",
+        "document_sha256": "5a11bdbaa12d428f6783c31f2ebb8674c637fe6e702939488c47e6d958ca1023",
+        "summary": {
+          "shape_sha256": "sha256:117b71d6972a68623fba26874b30ea0028839e09e92e91dc58ee0b043eff71cf",
+          "coverage_snapshot": "sha256:4c78588139dc8c4a7d93638a40a8266e21f6424d56c127c52212571b6950e9da",
+          "source_release": "91000000-0000-4000-8000-000000000108",
+          "coverage_release": "91000000-0000-4000-8000-000000000108",
+          "policy": "area-v1:2d-wgs84:ogc-valid:explicit-closure:ccw-shells:cw-holes:whole-covers:no-buffer:no-repair",
+          "area_m2": 432100.95586514473,
+          "perimeter_m": 2629.500334061575,
+          "parts": 1,
+          "holes": 0,
+          "vertices": 5
+        }
+      }
+    ],
+    "committed_events": [
+      {
+        "operation": "create",
+        "revision": 1,
+        "epoch": 1
+      },
+      {
+        "operation": "grant",
+        "revision": 1,
+        "epoch": 2
+      },
+      {
+        "operation": "revoke",
+        "revision": 1,
+        "epoch": 3
+      },
+      {
+        "operation": "grant",
+        "revision": 1,
+        "epoch": 4
+      },
+      {
+        "operation": "edit",
+        "revision": 2,
+        "epoch": 5
+      },
+      {
+        "operation": "revoke",
+        "revision": 2,
+        "epoch": 6
+      }
+    ]
+  }
+}

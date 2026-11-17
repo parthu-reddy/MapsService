@@ -1721,8 +1721,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T023/p05-p08-nine/manifest.json"
+      "decision": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "verified_receipt": "evidence/P05/scenarios/P05-T023/pr-24-review/manifest.json"
     },
     {
       "scenario_id": "P05-T024",
@@ -1783,8 +1783,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T024/p05-p08-nine/manifest.json"
+      "decision": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "verified_receipt": "evidence/P05/scenarios/P05-T024/pr-24-review/manifest.json"
     },
     {
       "scenario_id": "P05-T025",
@@ -2092,8 +2092,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T029/p05-p08-nine/manifest.json"
+      "decision": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "verified_receipt": "evidence/P05/scenarios/P05-T029/pr-24-review/manifest.json"
     },
     {
       "scenario_id": "P05-T030",
@@ -2151,8 +2151,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T030/p05-p08-nine/manifest.json"
+      "decision": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "verified_receipt": "evidence/P05/scenarios/P05-T030/pr-24-review/manifest.json"
     },
     {
       "scenario_id": "P05-T031",
@@ -2219,8 +2219,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T031/p05-p08-nine/manifest.json"
+      "decision": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "verified_receipt": "evidence/P05/scenarios/P05-T031/pr-24-review/manifest.json"
     },
     {
       "scenario_id": "P06-T003",
@@ -3446,8 +3446,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/validation.md",
-      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P08/scenarios/P08-T026/p05-p08-nine/manifest.json"
+      "decision": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "verified_receipt": "evidence/P08/scenarios/P08-T026/pr-24-review/manifest.json"
     },
     {
       "scenario_id": "P08-T027",
@@ -3736,8 +3736,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/validation.md",
-      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P08/scenarios/P08-T032/p05-p08-nine/manifest.json"
+      "decision": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "verified_receipt": "evidence/P08/scenarios/P08-T032/pr-24-review/manifest.json"
     },
     {
       "scenario_id": "P08-T033",
@@ -3807,8 +3807,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/validation.md",
-      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P08/scenarios/P08-T033/p05-p08-nine/manifest.json"
+      "decision": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "verified_receipt": "evidence/P08/scenarios/P08-T033/pr-24-review/manifest.json"
     },
     {
       "scenario_id": "P08-T036",
@@ -3884,8 +3884,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/validation.md",
-      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P08/scenarios/P08-T036/p05-p08-nine/manifest.json"
+      "decision": "Original procedure reverified on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "verified_receipt": "evidence/P08/scenarios/P08-T036/pr-24-review/manifest.json"
     },
     {
       "scenario_id": "P08-T041",

@@ -1,0 +1,123 @@
+{
+  "fixture": {
+    "composition": "java_go_review",
+    "actors": [
+      "anonymous",
+      "viewer",
+      "editor-a",
+      "editor-b",
+      "publisher",
+      "revoked",
+      "machine"
+    ],
+    "subjects_distinct": 5,
+    "resources": {
+      "a_private": "a9e2f35b-7895-80a3-9d78-8f8dcfbac448",
+      "granted": "1a472a35-a16c-8ef3-b7e7-e4997ac07f3d",
+      "granted_to": [
+        "viewer",
+        "revoked"
+      ],
+      "public": "owned synthetic public snapshot and PIN 123456"
+    },
+    "read_matrix": {
+      "editor-a": {
+        "a_private": 200,
+        "granted": 200
+      },
+      "editor-b": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "viewer": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "publisher": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "revoked": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "anonymous": {
+        "a_private": 401,
+        "granted": 401
+      }
+    },
+    "revoked_session_replay": 401,
+    "publisher": {
+      "otp_only": 404,
+      "otp_and_password": 200,
+      "publication": "published",
+      "request_ids": [
+        "87938569667a1c73369f4b305c45b960",
+        "18b906df8be34a304c95679dfe797a87"
+      ]
+    },
+    "machine": {
+      "scope": "jobs:execute",
+      "executed": 200,
+      "request_id": "a645bfb86a9ab12eed9b545a3567b6b8",
+      "result_visible_to_initiator": 200,
+      "expected_document": true,
+      "mixed_credentials": 400,
+      "wrong_credential": 401,
+      "person_read": 400,
+      "person_read_code": "MIXED_CREDENTIAL_REFUSED",
+      "grant_revoked": 404,
+      "java_session_revoked": 404,
+      "denied_results": 0,
+      "successful_completion_audits": 1
+    }
+  },
+  "area": {
+    "id_hash": "2db633e9d4ed",
+    "summary": {
+      "coverage_release": "91000000-0000-4000-8000-000000000108",
+      "parts": 2,
+      "holes": 1,
+      "area_m2": 9332487.084991693,
+      "perimeter_m": 19752.6139948931,
+      "oracle_area_m2": 9332487.084992647,
+      "oracle_perimeter_m": 19752.6139948931
+    }
+  },
+  "edit": {
+    "edited_longitude": 76.19999,
+    "save_status": 200,
+    "request_id": "c9e0de47dab80e834590dc6393f570cc"
+  },
+  "owner": {
+    "rendered_revision": 2,
+    "api_revision": 2,
+    "overlay_revision": 2,
+    "visible_ms_after_save": 798
+  },
+  "ungranted_b": {
+    "before": {
+      "item": 404,
+      "overlay": false
+    },
+    "item": 404,
+    "overlay_contains": false,
+    "point_contains": false
+  },
+  "basemap": {
+    "before": {
+      "basemap.mbtiles": {
+        "sha256": "025668308d4aedc22de08838c10a276f92fa3d510b276b3517d7e54a591b4ae2",
+        "bytes": 36864,
+        "mtime_ms": 1793528029561.8538
+      },
+      "manifest.json": {
+        "sha256": "79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c",
+        "bytes": 6800,
+        "mtime_ms": 1793528029562.969
+      }
+    },
+    "unchanged": true,
+    "public_tile_sha256": "e2984030450f34a1019b4266890bddc19bde8f340f1cbe89b9df188c2d3faeca"
+  }
+}
