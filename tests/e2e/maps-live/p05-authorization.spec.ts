@@ -34,9 +34,12 @@ const delta=(before:Counts,after:Counts)=>Object.fromEntries(tables.map(t=>[t,af
 async function eventsBy(subject:string,resource?:string){
  return Number(await scalar(`SELECT count(*) FROM spatial.permission_events WHERE actor_hash='${actorHash(subject)}'${resource?` AND resource_id='${resource}'`:''}`));
 }
+// Idempotent per actor: a later browser group on the same owned stack re-provisions the same synthetic subjects.
 async function provision(subject:string,role:'viewer'|'editor'|'publisher'){
  expect(subject).toMatch(uuid);
- await sql(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${subject}','${role}',true)`);
+ await sql(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${subject}','${role}',true)
+  ON CONFLICT (issuer,subject) DO UPDATE SET role=EXCLUDED.role,approved=true,active=true,epoch=spatial.actor_authorities.epoch+1
+  WHERE (spatial.actor_authorities.role,spatial.actor_authorities.approved,spatial.actor_authorities.active) IS DISTINCT FROM (EXCLUDED.role,true,true)`);
 }
 const number=(index:number)=>'9000'+String((Number(phone.slice(4))+index)%1000000).padStart(6,'0');
 async function authenticate(ctx:BrowserContext,index:number,name:string,publisherLogin?:{phone:string;password?:string}):Promise<Actor>{
