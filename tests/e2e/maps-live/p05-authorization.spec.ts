@@ -252,18 +252,27 @@ const lockWaitQuery=`SELECT count(*) FROM pg_stat_activity WHERE wait_event_type
 const lockWaiters=async()=>Number(await scalar(lockWaitQuery));
 async function holdResource(id:string){
  expect(id).toMatch(uuid);
+ return holdDatabaseLock(`SELECT FROM spatial.resource_authorities WHERE id='${id}' FOR UPDATE`);
+}
+async function holdDatabaseLock(sql:string){
  const name='p05-barrier-'+randomBytes(4).toString('hex');
  const child=spawn('docker',['exec','-i',project+'-database-1','psql','-X','-q','-v','ON_ERROR_STOP=1','-U','maps_bootstrap','-d','maps'],{stdio:['pipe','ignore','ignore']});
  const exited=new Promise<number|null>(resolve=>{child.on('exit',code=>resolve(code));child.on('error',()=>resolve(-1));});
  child.stdin.on('error',()=>{});
- child.stdin.write(`SET application_name='${name}';\nBEGIN;\nSELECT FROM spatial.resource_authorities WHERE id='${id}' FOR UPDATE;\n`);
- await expect.poll(()=>scalar(`SELECT count(*) FROM pg_stat_activity WHERE application_name='${name}' AND state='idle in transaction'`),{timeout:8000}).toBe('1');
+ child.stdin.write(`SET application_name='${name}';\nBEGIN;\n${sql};\n`);
  let released=false;
- return {async release(){
+ const barrier={async release(){
   if(released)return;released=true;child.stdin.end('ROLLBACK;\n');
   const code=await Promise.race([exited,new Promise<number>(r=>setTimeout(()=>r(-2),8000))]);
   if(code!==0){child.kill('SIGKILL');throw Error('Barrier release failed');}
  }};
+ try{
+  await expect.poll(()=>scalar(`SELECT count(*) FROM pg_stat_activity WHERE application_name='${name}' AND state='idle in transaction'`),{timeout:8000}).toBe('1');
+  return barrier;
+ }catch(error){
+  await barrier.release().catch(()=>{});
+  throw error;
+ }
 }
 // Area resource state for one ID: revision, revision rows, edit events, outbox rows of edit events, B grant and epoch.
 async function areaState(id:string,subject:string){
@@ -1432,12 +1441,12 @@ for(const p of ['/catalog','${fixturePath}','/public_fixture/${privateTile.z}/${
   }finally{await info.attach('p05-t023-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
  });
 
- // P05-T031: the response authorisation linearisation point is access.Store.authorize inside
- // the read/replay transaction (FOR SHARE for reads, FOR UPDATE for replays), before any
- // protected byte is materialised. Each order is forced with the same row-lock barrier.
+ // P05-T031: GetSavedView checks current permission and epoch under FOR SHARE
+ // before materialising the response. A replay first commits its receipt lookup
+ // and then uses that same response-authorisation transaction.
  test('original P05-T031 response authorisation has a defined revoke ordering',async({},info)=>{
   test.setTimeout(120000);
-  const observations:Record<string,unknown>={fixture:matrix,linearization_point:'access.Store.authorize in the read or replay transaction; protected bytes are buffered until commit'};
+  const observations:Record<string,unknown>={fixture:matrix,linearization_point:'GetSavedView: current read grant and epoch under FOR SHARE; protected bytes are buffered until commit'};
   try{
    await keepActive(A,B);
    const canary='T031-CANARY-'+randomUUID();
@@ -1487,36 +1496,45 @@ for(const p of ['/catalog','${fixturePath}','/public_fixture/${privateTile.z}/${
    expect(leaks(p1Body,[canary,name,result.etag])).toEqual([]);
    const afterP1=await areaState(area.id,B.subject);
    expect(afterP1).toMatchObject({revision:stateBefore.revision,revisions:stateBefore.revisions,edit_events:stateBefore.edit_events,edit_outbox:stateBefore.edit_outbox,grant:0,epoch:stateBefore.epoch+1,events:stateBefore.events+1});
-   // Replay receipt lookup queued before the revoke. The handler authorises its response in a
-   // separate GetSavedView read after that commit; whether that read or the queued revoke takes
-   // the authority row next is Postgres lock scheduling, so both defined orders are accepted
-   // and each is fully checked. Observed live: run 20261117T085318 answered 200, earlier runs 404.
+   // Hold snapshot materialisation after response authorisation. The replay has
+   // finished its receipt lookup and acquired the shared authority lock by the
+   // time loadSnapshot waits. Prove revoke is blocked by that transaction.
    await permission(A,area.id,await currentRevision(),'grant',B.subject,['read','edit']);
-   const p2=await race('replay: receipt lookup first',replay,revokeB);
-   const p2Body=await body(p2.first);
-   expect(p2.second.status()).toBe(200);expect([200,404]).toContain(p2.first.status());
-   if(p2.first.status()===404)expect(leaks(p2Body,[canary,name,result.etag])).toEqual([]);
-   else{const v=JSON.parse(p2Body.toString());expect(v.revision).toBe(result.revision);expect(v.etag).toBe(result.etag);}
-   expect(p2.epoch_after).toBe(p2.epoch_before+1);
-   const p2Branch=p2.first.status()===404?'response_after_revoke':'response_before_revoke';
-   const p2Following=await replay();expect(p2Following.status()).toBe(404);
-   // Replay whose response is authorised before the revoke returns the committed result.
-   await permission(A,area.id,await currentRevision(),'grant',B.subject,['read','edit']);
-   const authorised=await replay();const authorisedBody=await body(authorised);
-   expect(authorised.status()).toBe(200);
-   const replayed=JSON.parse(authorisedBody.toString());expect(replayed.revision).toBe(result.revision);expect(replayed.etag).toBe(result.etag);
    const capturedEpoch=await epochOf(area.id);
-   await permission(A,area.id,await currentRevision(),'revoke',B.subject);
-   const p2Next=await replay();expect(p2Next.status()).toBe(404);expect(leaks(await body(p2Next),[canary,name])).toEqual([]);
+   const materializing=await holdDatabaseLock('LOCK TABLE spatial.area_revisions IN ACCESS EXCLUSIVE MODE');
+   let authorisedResponse:Promise<APIResponse>|undefined,revokeResponse:Promise<APIResponse>|undefined,responded=false;
+   try{
+    authorisedResponse=replay().then(response=>{responded=true;return response;});
+    await expect.poll(()=>scalar("SELECT count(*) FROM pg_stat_activity WHERE wait_event_type='Lock' AND query LIKE 'SELECT v.area_id::text,v.revision,%'"),{timeout:3000}).toBe('1');
+    revokeResponse=revokeB();
+    await expect.poll(()=>scalar(`SELECT count(*) FROM pg_stat_activity waiter
+     JOIN pg_stat_activity holder ON holder.pid=ANY(pg_blocking_pids(waiter.pid))
+     WHERE waiter.query LIKE 'SELECT id::text,kind,%' AND holder.query LIKE 'SELECT v.area_id::text,v.revision,%'`),{timeout:3000}).toBe('1');
+    expect(responded).toBe(false);
+    expect(await epochOf(area.id)).toBe(capturedEpoch);
+   }finally{await materializing.release();}
+   const [authorised,revoked]=await Promise.all([authorisedResponse!,revokeResponse!]);
+   expect(authorised.status()).toBe(200);expect(revoked.status()).toBe(200);
+   const replayed=await authorised.json();
+   expect(replayed).toMatchObject({revision:result.revision,committed_revision:2,etag:result.etag,document_sha256:result.document_sha256});
+   expect(replayed.document_json).toContain(canary);
+   expect(await epochOf(area.id)).toBe(capturedEpoch+1);
+   const p2Next=await replay(),newRead=await readB();
+   expect(p2Next.status()).toBe(404);expect(newRead.status()).toBe(404);
+   for(const denied of [p2Next,newRead]){
+    const raw=await body(denied);
+    expect(leaks(raw,[canary,name])).toEqual([]);
+    expect(normalizedError(raw)).toEqual(normalizedError(await body(unknownRead)));
+   }
    const final=await areaState(area.id,B.subject);
    // Replays never created a second mutation.
    expect(final).toMatchObject({revision:2,revisions:2,edit_events:1,edit_outbox:1,grant:0});
    const summary=(r:Awaited<ReturnType<typeof race>>,firstBody:Buffer|null,secondBody:Buffer|null)=>({label:r.label,epoch_before:r.epoch_before,epoch_after:r.epoch_after,
     first:{status:r.first.status(),request_id:requestID(r.first),error:firstBody&&r.first.status()>=400?normalizedError(firstBody):null},
     second:{status:r.second.status(),request_id:requestID(r.second),error:secondBody&&r.second.status()>=400?normalizedError(secondBody):null}});
-   Object.assign(observations,{orders:[summary(r1,null,r1Body),summary(r2,r2Body,null),summary(p1,null,p1Body),summary(p2,p2Body,null)],
-    read_response_first_contains_canary:true,new_read_after_revoke:r2Next.status(),new_replay_after_revoke:p2Next.status(),receipt_lookup_first_branch:p2Branch,receipt_lookup_first_following_replay:p2Following.status(),unknown_id_read:unknownRead.status(),
-    replay_authorised_before_revoke:{status:authorised.status(),revision:replayed.revision,same_etag:true,epoch:capturedEpoch},final,committed_events:await eventOrder(area.id),
+   Object.assign(observations,{orders:[summary(r1,null,r1Body),summary(r2,r2Body,null),summary(p1,null,p1Body)],
+    read_response_first_contains_canary:true,new_read_after_revoke:newRead.status(),new_replay_after_revoke:p2Next.status(),unknown_id_read:unknownRead.status(),
+    replay_authorised_before_revoke:{status:authorised.status(),revision:replayed.revision,same_etag:true,epoch:capturedEpoch,revoke_blocked_by_snapshot_reader:true,response_pending_at_barrier:true},final,committed_events:await eventOrder(area.id),
     write_response_point:'internal/areas/saved_http.go re-reads GetSavedView (access read authorisation) after the mutation commit and before any byte'});
   }finally{await info.attach('p05-t031-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
  });
@@ -1656,17 +1674,25 @@ console.log(JSON.stringify(out));`;
    for(const [p,v] of Object.entries(out.ingress)){
     expect(v.status,p).toBeDefined();
     if(v.status===200)expect(v.type??'',p).toMatch(/^text\/html/);
-    expect(v.catalogue??false,p+' '+v.status+' '+v.type+' '+(v as {excerpt?:string}).excerpt).toBe(false);
+    expect(v.catalogue??false,p+' '+v.status+' '+v.type).toBe(false);
    }
    for(const p of ['/actuator/health','/actuator/env','/metrics','/healthz','/readyz'])expect(out.ingress[p].status,p).toBe(404);
    for(const p of ['/public/'+pub.revision+'/catalog','/public/'+pub.revision+'/public_fixture/0/0/0.mvt'])expect(out.ingress[p].status,p).toBe(404);
    expect([400,401,404]).toContain(out.ingress['/api/v1/internal/admin/users'].status);
+   const authenticatedSQL=await Promise.all([
+    A.ctx.request.get(origin+'/api/v1/areas/'+area.id+'?sql=SELECT'),
+    A.ctx.request.get(origin+'/api/v1/areas/overlay/0/0/0?query=1'),
+   ]);
+   for(const response of authenticatedSQL){
+    expect(response.status()).toBe(400);
+    expect(leaks(await body(response),[canary])).toEqual([]);
+   }
    // No service of the owned project publishes a host port.
    const ports=await command(['ps','--filter','label=com.docker.compose.project='+project,'--format','{{.Names}}\t{{.Ports}}']);
    const published=ports.split('\n').filter(line=>line.includes('->'));
    expect(published).toEqual([]);
    Object.assign(observations,{client:{network:project+'_ingress',image:playwright,forged_headers:Object.keys(forged)},results,host_published_ports:published,
-    containers:ports.split('\n').length,worker_job_completed:false});
+    containers:ports.split('\n').length,worker_job_completed:false,authenticated_sql_query_statuses:authenticatedSQL.map(response=>response.status())});
   }finally{await info.attach('p05-t030-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
  });
 
@@ -1900,6 +1926,9 @@ console.log(JSON.stringify(out));`;
    await expect(studio.getByRole('button',{name:'Check saved area access',exact:true})).toBeDisabled();
    await expect(pX.getByRole('status',{name:'Persistence status',exact:true})).toContainText(/cleared after access changed/);
    expect(Number(await scalar('SELECT count(*) FROM spatial.area_records'))).toBe(areasBefore);
+   const expiredMutation=await X.request.post(origin+'/api/v1/areas',{data:{name:'Expired session negative control',geometry:polygon,attributes:{}},headers:mutationHeaders(D.csrf,origin)});
+   expect(expiredMutation.status()).toBe(401);
+   expect(Number(await scalar('SELECT count(*) FROM spatial.area_records'))).toBe(areasBefore);
    const beforeReauth=canaryRequests.filter(r=>r.at>=timeline.expired);
    expect(beforeReauth).toEqual([]);
    const stored:Record<string,unknown>={};
@@ -1932,6 +1961,8 @@ console.log(JSON.stringify(out));`;
    const studioY=pY.getByRole('dialog',{name:'Area studio'});
    if(!await studioY.isVisible())await pY.getByRole('button',{name:'Open area studio',exact:true}).click();
    // The studio records why the earlier account's draft is gone.
+   await expect(studioY.getByLabel('Area longitude',{exact:true})).toHaveValue('');
+   await expect(studioY.getByLabel('Area latitude',{exact:true})).toHaveValue('');
    await expect(studioY.getByText('Previous account draft discarded.',{exact:false}).first()).toBeVisible({timeout:8000});
    const checkY=studioY.getByRole('button',{name:'Check saved area access',exact:true});
    if(await checkY.count()){await expect(checkY).toBeEnabled({timeout:8000});await checkY.click();}
@@ -1946,7 +1977,7 @@ console.log(JSON.stringify(out));`;
    // The expiry message explained the safe, same-account recovery path.
    expect(expiredMessage).toMatch(/Unsaved area drafts stay only in this tab for the same account/);
    Object.assign(observations,{editor_d_hash:actorHash(D.subject).slice(0,12),timeline,cleared_ms_after_expiry:clearedMs,private_ui:{layer_cleared:true,search_cleared:true,pixels:0,explanation:true},
-    expired_save:{created:0,save_controls:0,access_check:'disabled'},storage:stored,canary_requests:canaryRequests,
+    expired_save:{created:0,save_controls:0,access_check:'disabled',api_status:expiredMutation.status()},storage:stored,canary_requests:canaryRequests,
     same_editor:{resumed_area_hash:fingerprint(resumed),owner_matches:true,name_matches:true},other_account:{discarded:true,b_owned_delta:0}});
    for(const p of [pX,pY,pX2,pY2])await p.close();
   }finally{

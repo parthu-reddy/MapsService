@@ -186,7 +186,17 @@ test('an expiry notice survives later anonymous polls and a different account di
  // The same account returning keeps same-account work; another account discards it.
  server({session:[json(200,signedIn()),json(200,{...signedIn(),subject:'other'})]});
  await c.refresh();assert.deepEqual(reasons,['authority_changed']);assert.equal(c.getSnapshot().message,'');
- await c.refresh();assert.deepEqual(reasons,['authority_changed','authority_changed','account_changed']);
+ await c.refresh();assert.deepEqual(reasons,['authority_changed','account_changed']);
  // A tab that never held an account has nothing to explain.
  const fresh=new SessionController();server({session:json(200,anonymous)});await fresh.refresh();assert.equal(fresh.getSnapshot().message,'');
+});
+test('joining a sign-in completed in another tab discards work from the earlier account',async()=>{
+ const c=new SessionController(),reasons=[];
+ c.register({validate:async()=>{},clear:reason=>reasons.push(reason)});
+ server({session:[json(200,signedIn()),json(200,anonymous),json(200,{...signedIn(),subject:'other'})]});
+ await c.refresh();
+ await c.refresh();
+ assert.equal(await c.beginSignIn(),null);
+ assert.equal(c.getSnapshot().session.subject,'other');
+ assert.deepEqual(reasons,['authority_changed','authority_changed','account_changed']);
 });

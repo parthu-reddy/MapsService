@@ -46,7 +46,7 @@ export class SessionController {
    const value=JSON.parse(await boundedResponse(response,controller.signal,16384)) as Session;
    if(!response.ok||!value.available||typeof value.csrf!=='string'||value.csrf.length!==43||value.authenticated&&this.signOutIntent)throw Error('Sign-in is temporarily unavailable.');
    // Another tab finished signing in first; this tab joins that session.
-   if(value.authenticated){this.signingIn=false;this.publish({session:value,message:''});return null;}
+   if(value.authenticated){this.signingIn=false;this.rememberAccount(value);this.publish({session:value,message:''});return null;}
    this.publish({session:value});return value.csrf;
   }catch(error){this.signingIn=false;throw error;}finally{clearTimeout(timer);}
  }
@@ -70,6 +70,11 @@ export class SessionController {
    if(operation==='login'){await persistSignOutIntent(false);this.signOutIntent=false;this.signingIn=false;location.assign(import.meta.env.BASE_URL);}
    return null;
   }throw Error('Sign-in could not be confirmed. Try again.');}finally{clearTimeout(timer);}
+ }
+ private rememberAccount(session:Session){
+  const account=session.authority+'\n'+session.subject;
+  if(this.account!==null&&this.account!==account){this.clear(ACCOUNT_CHANGED,'account_changed');this.account=account;return true;}
+  this.account=account;return false;
  }
  private publish(next:Partial<Snapshot>){this.snapshot={...this.snapshot,...next};for(const listener of this.listeners)listener();}
  clear(message:string,reason:PrivateClearReason='authority_unavailable'){
@@ -112,8 +117,8 @@ export class SessionController {
    const s=value as Session;
    if(typeof s.available!=='boolean'||typeof s.authenticated!=='boolean'||typeof s.mfa!=='boolean'||s.authenticated&&(!s.available||typeof s.subject!=='string'||!s.subject||typeof s.csrf!=='string'||!s.csrf||!Number.isFinite(Date.parse(s.expires_at??''))||Date.parse(s.expires_at!)<=Date.now()))throw Error('invalid');
    if(id!==this.refreshID)return;
-   if(before?.authenticated&&(!s.authenticated||before.subject!==s.subject||before.authority!==s.authority))this.clear(SESSION_ENDED,'authority_changed');
-   if(s.authenticated){const account=s.authority+'\n'+s.subject;if(this.account!==null&&this.account!==account)this.clear(ACCOUNT_CHANGED,'account_changed');this.account=account;}
+   const accountChanged=s.authenticated&&this.rememberAccount(s);
+   if(!accountChanged&&before?.authenticated&&!s.authenticated)this.clear(SESSION_ENDED,'authority_changed');
    verified=s;this.publish({session:s,checking:false});
    // A tab that has never held an account has nothing to explain. Once an account was lost,
    // its notice (how to keep an unsaved draft) stays until a later authenticated check clears it.
