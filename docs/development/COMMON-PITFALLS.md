@@ -78,6 +78,9 @@ from prevention that still depends on following the instructions.
 | [CP-045](#cp-045-boot-a-deployment-profile-as-it-will-really-run) | Deployment profiles | Boot it with what the deployment supplies, not what the build gives every test JVM; run the real stack before calling it standalone. |
 | [CP-046](#cp-046-meet-each-acceptance-precondition-on-the-composition-it-requires) | Acceptance criteria mapping | Meet every named actor and capability on the composition the owning plan requires; evidence from another fixture is a control, not a precondition. |
 | [CP-047](#cp-047-locate-the-failing-line-before-diagnosing) | Browser acceptance diagnosis | Read the failure location and record the observed response before naming a product cause. |
+| [CP-048](#cp-048-record-acceptance-receipts-last) | Acceptance evidence | Write every supporting report before the recorder; run `--finish` last and rerun both after any edit. |
+| [CP-049](#cp-049-compare-every-authority-loss-with-an-unknown-id) | Non-disclosure | For each ID-addressed path, compare revoked grant, inactive actor, ended session and unknown ID: same status and normalized body. |
+| [CP-050](#cp-050-assert-every-recorded-oracle) | Acceptance assertions | An oracle written only to observations cannot fail; assert it, and make positive controls exercise what they vouch for. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -4250,3 +4253,35 @@ committed edit. Prevention rule: read `error.location` in `playwright.json`, rec
 each observed status in the observations before the assertion, and correct the
 retained first-failure record rather than replacing it. Evidence:
 [first-failure-4.json](../../execution/maps-priority/p05-xc-nine/first-failure-4.json).
+
+## CP-048: Record acceptance receipts last
+
+**PR #22, 17 November 2026:** after running the recorder and `acceptance_batch.py --finish`, I
+added regression notes to `p05-xc-nine/VERIFICATION.json`. Eight receipts pinned the earlier
+digest, so the submitted `--finish` became invalid (`supporting report bytes changed`). The
+review preserved the finding in
+[submitted-integrity.json](../../execution/maps-priority/pr-22-review/submitted-integrity.json)
+and regenerated the receipts. Prevention rule: complete every supporting report first, then run
+the recorder, then `--finish` as the final command before commit. Any later edit requires
+rerunning both.
+
+## CP-049: Compare every authority loss with an unknown ID
+
+**PR #22, 17 November 2026:** P05-T018, P05-T019 and XC-T021 checked revoked grants and ended
+Java sessions. They did not check an inactive Maps actor whose Java session stayed valid. The
+worker returned 403 for that job and 404 for an unknown job, which disclosed that the job
+exists. The review fixed it with `jobVisibilityError` in `internal/delivery`
+([first failure](../../execution/maps-priority/pr-22-review/first-failure.json)). Prevention
+rule: for every ID-addressed status, download, execute and worker path, compare each
+authority-loss cause (revoked grant, inactive or unapproved actor, ended session) with an
+unknown ID. Assert the same status and the same normalized body, and assert the job's persisted
+state is unchanged.
+
+## CP-050: Assert every recorded oracle
+
+**PR #22, 17 November 2026:** XC-T021 edge telemetry, the P05-T026 receipt hashes and the
+P05-T019 public-identifier control were written to observations but never asserted, so they
+could not fail. The review added assertions for correlation on each worker call, an exact
+receipt match, and a real read of the published revision on its own route. Prevention rule:
+every independent oracle needs an `expect`, and a positive control must exercise the thing it
+vouches for.
