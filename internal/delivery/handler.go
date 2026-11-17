@@ -61,10 +61,13 @@ type Handler struct {
 	Resolve           Resolve
 	Origin            string
 	AuthorizeMutation func(*http.Request) bool
-	// CurrentPersonJobs requires a fresh request principal for explicit execution;
-	// it never authorizes the legacy machine path.
+	// CurrentPersonJobs requires a fresh principal for person execution.
 	CurrentPersonJobs bool
-	cursor            cipher.AEAD
+	// Delegated work must use the originating current Java relay. Legacy
+	// delivery fixtures do not configure these callbacks.
+	InitiatingRelay     func(*http.Request) string
+	ResolveJobInitiator func(context.Context, string) (access.Identity, error)
+	cursor              cipher.AEAD
 }
 
 var uuid = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
@@ -142,7 +145,7 @@ func (h *Handler) serveHTTP(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	r = r.WithContext(ctx)
 	if strings.HasPrefix(path, "/api/v1/machine/resource-jobs/") {
-		if h.CurrentPersonJobs {
+		if h.CurrentPersonJobs && h.ResolveJobInitiator == nil {
 			fail(w, r, access.ErrNotFound)
 			return
 		}

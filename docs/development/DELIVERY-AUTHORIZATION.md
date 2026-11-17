@@ -102,5 +102,23 @@ receipts commit with the corresponding job write and record the job UUID,
 hashed initiating issuer/subject, resource revision, authorization epoch and
 event time. The spatial service can insert audit events. Operators can inspect
 them. Re-execution at the same completed epoch returns the existing result
-without appending a duplicate event. The scoped machine handler commits its
-credential check, quota, result and audit through one outer transaction.
+without appending a duplicate event. The native fixture worker checks its credential, consumes quota, and commits
+its result and audit in one transaction.
+
+### Java-backed scoped executor in the owned synthetic review profile
+
+Migration 0034 records the initiating browser relay digest on newly queued
+jobs when `reviewed_machine_exports` is explicitly enabled. Existing jobs
+remain available through the current-person path. They have no relay digest
+and delegated execution refuses them. The digest identifies a server-side
+relay record. Browser cookies and Java credentials stay out of the job row.
+
+The Gateway admits a single scoped bearer on the exact empty POST execute
+operation. The edge requires its authenticated Gateway peer and admits only
+an active `jobs:execute` credential. The worker reserves quota before resolving
+the initiating session with Java. It holds no database checkout during
+that validation. It then rechecks the worker credential and initiating
+authority and commits the export and its audit under the current resource
+authorization and job locks. The worker response carries only completion
+status. An artefact download still requires the initiating subject and
+current Maps export permission at the result epoch.

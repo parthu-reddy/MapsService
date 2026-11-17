@@ -35,15 +35,17 @@ async function provision(subject:string,role:'viewer'|'editor'|'publisher'){
  await sql(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${subject}','${role}',true)`);
 }
 const number=(index:number)=>'9000'+String((Number(phone.slice(4))+index)%1000000).padStart(6,'0');
-// Existing ordinary Java OTP transport: two sign-in requests per actor.
-async function authenticate(ctx:BrowserContext,index:number,name:string):Promise<Actor>{
+async function authenticate(ctx:BrowserContext,index:number,name:string,publisherLogin?:{phone:string;password?:string}):Promise<Actor>{
  const initial=await session(ctx);
  expect(initial.authenticated).toBe(false);
  const headers={Origin:origin,'X-CSRF-Token':initial.csrf};
- expect((await ctx.request.post(origin+'/api/v1/maps-session/otp',{headers,data:{phone_number:number(index)}})).status()).toBe(200);
- let otp=await command(['exec',project+'-identity-cache-1','redis-cli','--raw','GET','OTP:'+number(index)+':LOGIN']);
+ const phoneNumber=publisherLogin?.phone??number(index);
+ expect((await ctx.request.post(origin+'/api/v1/maps-session/otp',{headers,data:{phone_number:phoneNumber}})).status()).toBe(200);
+ let otp=await command(['exec',project+'-identity-cache-1','redis-cli','--raw','GET','OTP:'+phoneNumber+':LOGIN']);
  if(!/^\d{6}$/.test(otp))throw Error('Owned actor verification code unavailable');
- const login=await ctx.request.post(origin+'/api/v1/maps-session/login',{headers,data:{phone_number:number(index),otp}});
+ const login=await ctx.request.post(origin+'/api/v1/maps-session/login',{headers,data:{
+  phone_number:phoneNumber,otp,...(publisherLogin?.password?{publisher_password:publisherLogin.password}:{}),
+ }});
  otp='';
  expect(login.status()).toBe(200);
  const current=await session(ctx);
@@ -59,6 +61,63 @@ async function createArea(actor:Actor,name:string,attributes:Record<string,strin
  const view=await response.json();
  expect(view.id).toMatch(uuid);expect(view.revision).toBe(1);
  return view as {id:string;revision:number;etag:string;document_json:string};
+}
+async function enqueueExport(actor:Actor,resource:string){
+ const response=await actor.ctx.request.post(origin+'/api/v1/resources/'+resource+'/export-jobs',{
+  data:'',headers:{Origin:origin,'X-CSRF-Token':actor.csrf},
+ });
+ expect(response.status()).toBe(202);
+ const {id}=await response.json();
+ expect(id).toMatch(uuid);
+ return id as string;
+}
+async function provePublisher(publisher:Actor,otpOnly:Actor){
+ const road='71000000-0000-4000-8000-000000000001';
+ await sql(`INSERT INTO routing.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${publisher.subject}','publisher',true);
+  INSERT INTO routing.resource_grants(resource_id,issuer,subject,permissions) VALUES('${road}','${authority}','${publisher.subject}',ARRAY['read','edit']);`);
+ const page=await publisher.ctx.newPage();
+ let sectionID:string;
+ try{
+  await page.goto(origin+'/');
+  const roads=page.getByRole('region',{name:'Road sections',exact:true});
+  await roads.getByRole('button',{name:'Open road selector',exact:true}).click();
+  await roads.getByRole('button',{name:'Refresh roads',exact:true}).click();
+  await roads.getByLabel('Road catalogue',{exact:true}).selectOption(road);
+  await roads.getByRole('button',{name:'Load road',exact:true}).click();
+  await roads.getByLabel('Road start percent',{exact:true}).fill('25.1234');
+  await roads.getByLabel('Road end percent',{exact:true}).fill('74.8765');
+  await roads.getByRole('button',{name:'Add directed interval',exact:true}).click();
+  await roads.getByRole('button',{name:'Preview road selection',exact:true}).click();
+  const save=roads.getByRole('button',{name:'Save road section',exact:true});
+  await expect(save).toBeEnabled();
+  await save.click();
+  const section=roads.getByLabel('Saved section reference',{exact:true});
+  await expect(section).toHaveValue(uuid);
+  sectionID=await section.inputValue();
+ }finally{await page.close();}
+ const created=await publisher.ctx.request.post(origin+'/api/v1/road-metadata/records',{
+  headers:mutationHeaders(publisher.csrf),
+  data:{schema_version:1,subject_kind:'road_section',subject_id:sectionID,subject_revision:'1',attributes:{title:'P05 publisher fixture'}},
+ });
+ expect(created.status()).toBe(200);
+ const {resource_id:id}=await created.json();
+ expect(id).toMatch(uuid);
+ const etag=created.headers()['etag'];
+ expect(etag).toBeTruthy();
+ const state=()=>scalar(`SELECT revision,epoch,visibility,publication FROM routing.resource_authorities WHERE id='${id}'`);
+ const publish=(actor:Actor)=>actor.ctx.request.post(origin+'/api/v1/road-metadata/records/'+id+'/publish',{
+  data:{},headers:mutationHeaders(actor.csrf,origin,{'If-Match':etag,'X-Change-Reason':'P05 role fixture'}),
+ });
+ const draft=await state();
+ const denied=await publish(otpOnly);
+ expect(denied.status()).toBe(404);
+ expect(await state()).toBe(draft);
+ const published=await publish(publisher);
+ expect(published.status()).toBe(200);
+ const committed=await state();
+ expect(committed.split('|').slice(2)).toEqual(['public','published']);
+ return {otp_only:denied.status(),otp_and_password:published.status(),publication:committed.split('|')[3],
+  request_ids:[requestID(denied),requestID(published)]};
 }
 async function replaceArea(actor:Actor,id:string,etag:string,name:string,attributes:Record<string,string>={}){
  return actor.ctx.request.put(origin+'/api/v1/areas/'+id,{data:{name,geometry:polygon,attributes},headers:mutationHeaders(actor.csrf,origin,{'If-Match':etag})});
@@ -137,7 +196,6 @@ test.describe('original P05 shared actors',()=>{
  const contexts:BrowserContext[]=[];
  let A:Actor,B:Actor,viewer:Actor,publisher:Actor,anonymous:BrowserContext;
  let granted:{id:string;revision:number};
- let machineToken='';
  const matrix:Record<string,unknown>={composition:'java_go_review'};
 
  test.beforeAll(async({browser})=>{
@@ -151,15 +209,21 @@ test.describe('original P05 shared actors',()=>{
   A=await authenticate(await open(),21,'editor-a');await provision(A.subject,'editor');
   B=await authenticate(await open(),22,'editor-b');await provision(B.subject,'editor');
   viewer=await authenticate(await open(),23,'viewer');await provision(viewer.subject,'viewer');
-  publisher=await authenticate(await open(),24,'publisher');await provision(publisher.subject,'publisher');
+  const expected=JSON.parse(await readFile(path.join(root,'.tools/p05-complete/control/publisher-login.json'),'utf8')) as {phone:string;subject:string;password:string};
+  const otpOnly=await authenticate(await open(),24,'otp-only-publisher',{phone:expected.phone});
+  publisher=await authenticate(await open(),24,'publisher',expected);
+  expect(publisher.subject).toBe(expected.subject);
+  expect(otpOnly.subject).toBe(publisher.subject);
+  await provision(publisher.subject,'publisher');
   const revokedCtx=await open(),revoked=await authenticate(revokedCtx,25,'revoked');await provision(revoked.subject,'viewer');
   expect(new Set([A.subject,B.subject,viewer.subject,publisher.subject,revoked.subject]).size).toBe(5);
   // Resources: A-private, explicitly granted (viewer and revoked user), and public map data.
-  const aPrivate=await createArea(A,'P05 fixture A-private '+randomUUID(),{fixture:'a-private'});
+  const privateName='P05 fixture A-private '+randomUUID();
+  const aPrivate=await createArea(A,privateName,{fixture:'a-private'});
   const shared=await createArea(A,'P05 fixture granted '+randomUUID(),{fixture:'granted'});
   granted={id:shared.id,revision:shared.revision};
   await permission(A,shared.id,shared.revision,'grant',viewer.subject,['read']);
-  await permission(A,shared.id,shared.revision,'grant',revoked.subject,['read']);
+  await permission(A,shared.id,shared.revision,'grant',revoked.subject,['read','export']);
   const read=(actor:{ctx:BrowserContext},id:string)=>actor.ctx.request.get(origin+'/api/v1/resources/'+id);
   const credential=(await revokedCtx.cookies(origin)).find(c=>c.name==='__Host-maps-'+hostCookieSuffix);
   if(!credential)throw Error('Revoked actor credential missing');
@@ -170,28 +234,76 @@ test.describe('original P05 shared actors',()=>{
    'editor-a':{a_private:200,granted:200},'editor-b':{a_private:404,granted:404},viewer:{a_private:404,granted:200},
    publisher:{a_private:404,granted:404},revoked:{a_private:404,granted:200},anonymous:{a_private:statuses.anonymous.a_private,granted:statuses.anonymous.granted}});
   expect([401,404]).toContain(statuses.anonymous.a_private);expect(statuses.anonymous.granted).toBe(statuses.anonymous.a_private);
-  // Java session revocation for the revoked user: logout, then replay its captured credential.
+  const ownerJob=await enqueueExport(A,aPrivate.id);
+  const revokedJob=await enqueueExport(revoked,shared.id);
+  const readOnlyExport=await viewer.ctx.request.post(origin+'/api/v1/resources/'+shared.id+'/export-jobs',{
+   data:'',headers:{Origin:origin,'X-CSRF-Token':viewer.csrf},
+  });
+  expect(readOnlyExport.status()).toBe(404);
+  const client=randomUUID(),machineToken=randomBytes(32).toString('hex');
+  await sql(`INSERT INTO spatial.machine_clients(id,requests_per_minute) VALUES('${client}',60);
+   INSERT INTO spatial.machine_credentials(token_sha256,client_id,scope,expires_at) VALUES('${createHash('sha256').update(machineToken).digest('hex')}','${client}','jobs:execute',now()+interval '1 hour');`);
+  const machine=await open(),headers={Authorization:'Bearer '+machineToken};
+  const getJobPath=(id:string)=>origin+'/api/v1/resource-jobs/'+id;
+  const workerPath=(id:string)=>origin+'/api/v1/machine/resource-jobs/'+id+'/execute';
+  const readAttempt=await machine.request.get(origin+'/api/v1/resources/'+shared.id,{headers});
+  expect(readAttempt.status()).toBe(400);
+  const readBody=await body(readAttempt);
+  expect(errorCode(readBody)).toBe('MIXED_CREDENTIAL_REFUSED');
+  expect(requestID(readAttempt)).toBeNull();
+  expect(leaks(readBody,[shared.id,'granted'])).toEqual([]);
+  const wrongToken=await machine.request.post(workerPath(ownerJob),{headers:{Authorization:'Bearer '+randomBytes(32).toString('hex')}});
+  expect(wrongToken.status()).toBe(401);
+  const mixed=await A.ctx.request.post(workerPath(ownerJob),{headers});
+  expect(mixed.status()).toBe(400);
+  expect(requestID(mixed)).toBeNull();
+
+  // Queue under an explicit export grant, then remove it while Java remains healthy.
+  await permission(A,shared.id,shared.revision,'grant',B.subject,['read','export']);
+  const grantJob=await enqueueExport(B,shared.id);
+  await permission(A,shared.id,shared.revision,'revoke',B.subject);
+  const deniedGrant=await machine.request.post(workerPath(grantJob),{headers});
+  expect(deniedGrant.status()).toBe(404);
+
+  // The other negative keeps its Maps grant but loses the initiating Java session.
   expect((await revokedCtx.request.post(origin+'/api/v1/maps-session/logout',{data:'',headers:{Origin:origin,'X-CSRF-Token':revoked.csrf}})).status()).toBe(200);
   await revokedCtx.addCookies([credential]);
   const revokedReplay=(await read({ctx:revokedCtx},shared.id)).status();
   expect(revokedReplay).toBe(401);
-  // Scoped machine client: a real jobs:execute credential row, refused on person paths.
-  const client=randomUUID();machineToken=randomBytes(32).toString('hex');
-  await sql(`INSERT INTO spatial.machine_clients(id,requests_per_minute) VALUES('${client}',60);
-   INSERT INTO spatial.machine_credentials(token_sha256,client_id,scope,expires_at) VALUES('${createHash('sha256').update(machineToken).digest('hex')}','${client}','jobs:execute',now()+interval '1 hour');`);
-  const machine=await open();
-  const machineRead=await machine.request.get(origin+'/api/v1/resources/'+shared.id,{headers:{Authorization:'Bearer '+machineToken}});
-  const machineWorker=await machine.request.post(origin+'/api/v1/machine/resource-jobs/'+randomUUID()+'/execute',{headers:{Authorization:'Bearer '+machineToken,Origin:origin}});
-  // ApiGateway refuses any Authorization header on a protected route before Go is reached.
-  const machineReadBody=await body(machineRead);
-  expect(machineRead.status()).toBe(400);
-  expect(errorCode(machineReadBody)).toBe('MIXED_CREDENTIAL_REFUSED');
-  expect(requestID(machineRead)).toBeNull();
-  expect(machineWorker.status()).toBeGreaterThanOrEqual(400);
-  expect(leaks(machineReadBody,[shared.id,'granted'])).toEqual([]);
+  const deniedLogout=await machine.request.post(workerPath(revokedJob),{headers});
+  expect(deniedLogout.status()).toBe(404);
+  for(const id of [grantJob,revokedJob]){
+   expect(await scalar(`SELECT state,result IS NULL,(SELECT count(*) FROM spatial.delivery_job_audit WHERE job_id='${id}' AND event='completed') FROM spatial.delivery_jobs WHERE id='${id}'`)).toBe('queued|t|0');
+  }
+
+  const executed=await machine.request.post(workerPath(ownerJob),{headers});
+  expect(executed.status()).toBe(200);
+  expect(await executed.json()).toEqual({state:'complete'});
+  expect(executed.headers()['cache-control']).toMatch(/private.*no-store/);
+  expect(requestID(executed)).toBeTruthy();
+  expect((await machine.request.get(getJobPath(ownerJob)+'/download',{headers})).status()).toBe(400);
+  const download=await A.ctx.request.get(getJobPath(ownerJob)+'/download');
+  expect(download.status()).toBe(200);
+  expect(await download.json()).toEqual({format:'maps-area-v1',crs:'EPSG:4326',
+   document:{name:privateName,geometry:polygon,attributes:{fixture:'a-private'}},
+  });
+  expect((await machine.request.post(workerPath(ownerJob),{headers})).status()).toBe(200);
+  expect(await scalar(`SELECT count(*) FROM spatial.delivery_job_audit WHERE job_id='${ownerJob}' AND event='completed' AND actor_hash='${actorHash(A.subject)}'`)).toBe('1');
+
+  const publication=await provePublisher(publisher,otpOnly);
+  for(const actor of [publisher,otpOnly]){
+   const logout=await actor.ctx.request.post(origin+'/api/v1/maps-session/logout',{
+    data:'',headers:{Origin:origin,'X-CSRF-Token':actor.csrf},
+   });
+   expect(logout.status()).toBe(200);
+  }
   Object.assign(matrix,{actors:['anonymous','viewer','editor-a','editor-b','publisher','revoked','machine'],
    subjects_distinct:5,resources:{a_private:aPrivate.id,granted:shared.id,granted_to:['viewer','revoked'],public:'owned synthetic public snapshot and PIN 123456'},
-   read_matrix:statuses,revoked_session_replay:revokedReplay,machine:{scope:'jobs:execute',person_read:machineRead.status(),person_read_code:errorCode(machineReadBody),person_read_refused_by:refusedBy(machineRead),worker_path:machineWorker.status(),worker_path_refused_by:refusedBy(machineWorker)}});
+   read_matrix:statuses,revoked_session_replay:revokedReplay,publisher:publication,
+   machine:{scope:'jobs:execute',executed:executed.status(),request_id:requestID(executed),result_visible_to_initiator:download.status(),expected_document:true,
+    mixed_credentials:mixed.status(),wrong_credential:wrongToken.status(),person_read:readAttempt.status(),person_read_code:errorCode(readBody),
+    grant_revoked:deniedGrant.status(),java_session_revoked:deniedLogout.status(),denied_results:0,successful_completion_audits:1}});
+
  });
  test.afterAll(async()=>{for(const ctx of contexts)await ctx.close();});
 
