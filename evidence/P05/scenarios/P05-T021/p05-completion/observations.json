@@ -1,0 +1,148 @@
+{
+  "fixture": {
+    "composition": "java_go_review",
+    "actors": [
+      "anonymous",
+      "viewer",
+      "editor-a",
+      "editor-b",
+      "publisher",
+      "revoked",
+      "machine"
+    ],
+    "subjects_distinct": 5,
+    "resources": {
+      "a_private": "4dc30c64-2466-8d88-be06-e081f4351888",
+      "granted": "9bd16718-e28b-8d9c-8a9a-4b15ae169a08",
+      "granted_to": [
+        "viewer",
+        "revoked"
+      ],
+      "public": "owned synthetic public snapshot and PIN 123456"
+    },
+    "read_matrix": {
+      "editor-a": {
+        "a_private": 200,
+        "granted": 200
+      },
+      "editor-b": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "viewer": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "publisher": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "revoked": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "anonymous": {
+        "a_private": 401,
+        "granted": 401
+      }
+    },
+    "revoked_session_replay": 401,
+    "publisher": {
+      "otp_only": 404,
+      "otp_and_password": 200,
+      "publication": "published",
+      "request_ids": [
+        "294b3e72b4749ac73e234c136a9a49a7",
+        "0221f2a73efe5f37a322514f770e89a8"
+      ]
+    },
+    "machine": {
+      "scope": "jobs:execute",
+      "executed": 200,
+      "request_id": "3d4d45c429677ca4d0cda2318dc01295",
+      "result_visible_to_initiator": 200,
+      "expected_document": true,
+      "mixed_credentials": 400,
+      "wrong_credential": 401,
+      "person_read": 400,
+      "person_read_code": "MIXED_CREDENTIAL_REFUSED",
+      "grant_revoked": 404,
+      "java_session_revoked": 404,
+      "denied_results": 0,
+      "successful_completion_audits": 1
+    }
+  },
+  "grant": {
+    "epoch": 2
+  },
+  "warm": {
+    "document": {
+      "status": 200,
+      "bytes": 923,
+      "cache_control": "private, no-store"
+    },
+    "tile": {
+      "status": 200,
+      "bytes": 100,
+      "cache_control": "private, no-store"
+    },
+    "history": {
+      "status": 200,
+      "bytes": 708,
+      "cache_control": "private, no-store"
+    }
+  },
+  "warm_search_contains": true,
+  "revoke": {
+    "event_id": "db1fe966-bb80-4fbd-af5f-9928686ff2db",
+    "response_epoch": 3,
+    "committed_operation": "revoke",
+    "committed_revision": 1,
+    "committed_epoch": 3,
+    "authority_epoch": 3
+  },
+  "after_revoke": {
+    "document": {
+      "status": 404,
+      "bytes": 131,
+      "request_id": "82a78a14134a14b943f7d872bee8d194"
+    },
+    "document:conditional": {
+      "status": 404,
+      "bytes": 131,
+      "request_id": "f37f0feabee27a13a7774b9053ed1a5f"
+    },
+    "tile": {
+      "status": 404,
+      "bytes": 131,
+      "request_id": "3ae02b2dd91c7755fc45e813e2b571ad"
+    },
+    "tile:conditional": {
+      "status": 404,
+      "bytes": 131,
+      "request_id": "393ff421ef9eeffb4180b86731cd56c1"
+    },
+    "history": {
+      "status": 404,
+      "bytes": 131,
+      "request_id": "4e7eb5f8496fcf56fa23fa50390a3a40"
+    },
+    "history:conditional": {
+      "status": 404,
+      "bytes": 131,
+      "request_id": "d75f66c1d3c4d37621fb89bed09864b9"
+    }
+  },
+  "after_search": {
+    "contains": false,
+    "request_id": "48ccd9efac3028e2818439bb45aaa19d"
+  },
+  "revoke_to_last_read_ms": 806,
+  "owner_after": {
+    "document": 200,
+    "tile": 200,
+    "history": 200
+  },
+  "owner_search_contains": true,
+  "session": "unchanged editor B context"
+}

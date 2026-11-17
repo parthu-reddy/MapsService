@@ -1,0 +1,25 @@
+{
+  "status": "failed",
+  "phase": "shared actor setup export result comparison",
+  "observed": "Worker completed the owner job. Mixed browser/worker credentials, bad bearer, revoked Maps export grant and revoked Java session were refused. Two refused jobs retained no result or completion audit.",
+  "test_failure": "The test expected the storage UUID in the exported bytes. The area export format carries format, CRS and the area document.",
+  "correction": "Compare the complete documented JSON envelope and independently verify the completion audit and repeat behavior.",
+  "artifacts": [
+    {
+      "path": "evidence/reviews/20261117T042042.187563Z-p05complete-live/images.json",
+      "sha256": "f6c488f3c5cd1fd212c05689718fd8e850ddd9cf654207c7fc1cdf3bef3c8d36"
+    },
+    {
+      "path": "evidence/reviews/20261117T042042.187563Z-p05complete-live/result.json",
+      "sha256": "c8900a48e16da6161db570dad0a6fec2b98be34758e9acf79c913b4bfe561338"
+    },
+    {
+      "path": "evidence/integration/java-identity/browser/20261117T042228.207650Z/report.json",
+      "sha256": "3a49b8b08a8c4198328a9735f73f5d1ef03eda35d26097735f0ff73ab1244ead"
+    },
+    {
+      "path": "evidence/integration/java-identity/browser/20261117T042228.207650Z/playwright.json",
+      "sha256": "f51bc0cd9cbc291466ef0ae9010c7c1c36d61d6480adfc7e9a349578c71b804a"
+    }
+  ]
+}

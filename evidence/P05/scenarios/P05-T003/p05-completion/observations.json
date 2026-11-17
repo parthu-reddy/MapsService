@@ -1,0 +1,129 @@
+{
+  "fixture": {
+    "composition": "java_go_review",
+    "actors": [
+      "anonymous",
+      "viewer",
+      "editor-a",
+      "editor-b",
+      "publisher",
+      "revoked",
+      "machine"
+    ],
+    "subjects_distinct": 5,
+    "resources": {
+      "a_private": "4dc30c64-2466-8d88-be06-e081f4351888",
+      "granted": "9bd16718-e28b-8d9c-8a9a-4b15ae169a08",
+      "granted_to": [
+        "viewer",
+        "revoked"
+      ],
+      "public": "owned synthetic public snapshot and PIN 123456"
+    },
+    "read_matrix": {
+      "editor-a": {
+        "a_private": 200,
+        "granted": 200
+      },
+      "editor-b": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "viewer": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "publisher": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "revoked": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "anonymous": {
+        "a_private": 401,
+        "granted": 401
+      }
+    },
+    "revoked_session_replay": 401,
+    "publisher": {
+      "otp_only": 404,
+      "otp_and_password": 200,
+      "publication": "published",
+      "request_ids": [
+        "294b3e72b4749ac73e234c136a9a49a7",
+        "0221f2a73efe5f37a322514f770e89a8"
+      ]
+    },
+    "machine": {
+      "scope": "jobs:execute",
+      "executed": 200,
+      "request_id": "3d4d45c429677ca4d0cda2318dc01295",
+      "result_visible_to_initiator": 200,
+      "expected_document": true,
+      "mixed_credentials": 400,
+      "wrong_credential": 401,
+      "person_read": 400,
+      "person_read_code": "MIXED_CREDENTIAL_REFUSED",
+      "grant_revoked": 404,
+      "java_session_revoked": 404,
+      "denied_results": 0,
+      "successful_completion_audits": 1
+    }
+  },
+  "owner_edit": {
+    "status": 200,
+    "revision": 2,
+    "request_id": "8ecc4161061ac40488ab6c7200392ba3"
+  },
+  "foreign_edit": {
+    "status": 404,
+    "body": {
+      "error": {
+        "code": "NOT_FOUND",
+        "message": "The saved area request could not be completed.",
+        "request_id": "<correlation>"
+      }
+    },
+    "request_id": "8f491de484e7ababf8775241f88627ae",
+    "if_match_current": true,
+    "csrf": "B own session proof"
+  },
+  "unknown_edit": {
+    "status": 404,
+    "body": {
+      "error": {
+        "code": "NOT_FOUND",
+        "message": "The saved area request could not be completed.",
+        "request_id": "<correlation>"
+      }
+    }
+  },
+  "persisted_before_foreign": {
+    "revision": 2,
+    "name": "P05-T003 owner committed b503f090-77f9-4adf-91f9-4602e742d699",
+    "document_sha256": "937bef5e74fc3dc8bbe6b01a872494fab4d059faea81c9fc97e0df5c1d3ed28c",
+    "revisions": 2
+  },
+  "persisted_after_foreign": {
+    "revision": 2,
+    "name": "P05-T003 owner committed b503f090-77f9-4adf-91f9-4602e742d699",
+    "document_sha256": "937bef5e74fc3dc8bbe6b01a872494fab4d059faea81c9fc97e0df5c1d3ed28c",
+    "revisions": 2
+  },
+  "persisted_delta": {
+    "area_records": 0,
+    "area_revisions": 0,
+    "permission_events": 0,
+    "mutation_outbox": 0,
+    "mutation_receipts": 0,
+    "resource_authorities": 0,
+    "resource_grants": 0
+  },
+  "b_permission_events_on_resource": 0,
+  "owner_read": {
+    "status": 200,
+    "revision": 2
+  }
+}

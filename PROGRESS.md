@@ -1,3 +1,12 @@
+## Nine original P05 authorization procedures — 17 November 2026
+
+P05-T001, T003, T010, T012, T014, T015, T017, T021 and T025 passed on one
+owned Java/Go Chromium composition. The same stack verified an approved MFA
+publisher, its OTP-only refusal, and an independent scoped worker that
+completed a job and refused work after a grant revoke or Java logout.
+The ledger records **436/507 scoped**, **97/168 delivery** and **71 open**.
+[Acceptance finish](execution/maps-priority/p05-completion/finish.json)
+
 ## P10-T025 publication withdrawal and grant revocation — 17 November 2026
 
 Both original variants passed in a single owned Java/Go Chromium run. The

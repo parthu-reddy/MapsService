@@ -1,0 +1,48 @@
+{
+  "composition": "java_go_review",
+  "pre_login": {
+    "name": "__Host-maps-login-8a5edab2",
+    "fingerprint": "e43ee8d08624",
+    "secure": true,
+    "http_only": true,
+    "same_site": "Strict"
+  },
+  "post_login": {
+    "name": "__Host-maps-8a5edab2",
+    "fingerprint": "db1cf90c121f",
+    "name_prefix": "__Host-",
+    "domain": "maps-review.test",
+    "host_only": true,
+    "path": "/",
+    "secure": true,
+    "http_only": true,
+    "same_site": "Strict",
+    "session_cookie": false
+  },
+  "pre_login_removed": true,
+  "identifier_rotated": true,
+  "csrf_rotated": true,
+  "fixation_replay": {
+    "authenticated": false,
+    "protected_read": 401,
+    "request_id": "8680caac98ce4b6603fe367125a58683"
+  },
+  "before_logout": {
+    "protected_read": 200
+  },
+  "logout": {
+    "status": 200,
+    "cookie_cleared": true
+  },
+  "after_logout": {
+    "protected_read": 401,
+    "session_authenticated": false,
+    "protected_write": 401,
+    "write_persisted": 0,
+    "request_ids": [
+      "91d0980a0520d0a19a45fd6c00991e99",
+      "a7df2903ebe8f4f6a11f2e5141ffdfaf"
+    ]
+  },
+  "redaction": "Cookie values are represented by 12-hex SHA-256 fingerprints only."
+}
