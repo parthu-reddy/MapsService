@@ -1,0 +1,35 @@
+{
+  "run": "evidence/integration/java-identity/browser/20261117T073834.616219Z",
+  "playwright_sha256": "cf32ce9b20940b8d697fefef830603a0f753e89057dc1b5f7282fe4da81c987b",
+  "stack_run": "evidence/reviews/20261117T073643.722631Z-p0508nine-live",
+  "earlier_attempt": {
+    "run": "evidence/reviews/20261117T073607.475177Z-p0508nine-live",
+    "cause": "harness: stack.py coverage loop variable shadowed the compose helper c inside init_db (UnboundLocalError); no browser test ran",
+    "correction": "renamed the loop variable"
+  },
+  "first_failure": {
+    "test": "original P05-T023 concurrent revoke and edit serialise without unauthorised write",
+    "location": "tests/e2e/maps-live/p05-authorization.spec.ts:1392",
+    "observed": "unknown-ID PUT returned 400, revoked edit returned 404",
+    "already_passed_in_this_test": [
+      "revoke-first: revoke 200, queued edit 404, no revision/edit event/edit outbox/B event, epoch +1, grant removed while the edit waited behind the lock"
+    ],
+    "cause": "test defect: the unknown-ID probe sent If-Match for the real area ID; ParseETag binds the ETag to the path ID and refuses the mismatch as MALFORMED_REQUEST before any lookup",
+    "correction": "send a well-formed If-Match for the unknown ID so only existence differs"
+  },
+  "skipped_by_serial_mode": [
+    "P05-T031",
+    "P05-T024",
+    "P05-T030",
+    "P08-T026",
+    "P08-T032",
+    "P08-T033",
+    "P05-T029+P08-T036"
+  ],
+  "review_before_rerun": [
+    "P05-T031 replay: saved_http.go re-reads GetSavedView after the commit, so a replay queued before the revoke is answered after it (404); the test now asserts that order plus a replay authorised before the revoke",
+    "P05-T030: probe output reduced to status/type/flags and run with a 60 s bound (the shared docker helper allows 15 s and 64 KiB)",
+    "P08-T036: an expired save throws \"Sign in required to save an area.\" before any request (useSavedAreas pendingOwner), and editor validation uses /api/v1/area-editor/"
+  ],
+  "ui_web_bundle": "pre-fix web build (session-controller without account tracking)"
+}

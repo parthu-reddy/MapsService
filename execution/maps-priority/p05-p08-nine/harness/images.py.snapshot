@@ -1,0 +1,70 @@
+"""Build the owned review images from exact sources and record their provenance.
+
+Java images use each repository's own Dockerfile applied to the JAR built from the
+verified integration SHA. Go images layer this branch's binaries over the recorded
+review base images. Output: .tools/p05-complete/control/images.json
+"""
+import hashlib, json, os, shutil, subprocess, tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+CLONES = ROOT.parent
+CTL = Path(__file__).resolve().parent/'control'
+GO = Path('/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go')
+ENV = dict(os.environ, GOROOT=str(GO.parents[1]), GOMODCACHE='/Users/parthureddy/Documents/MapsService.nosync/.tools/go-path/pkg/mod',
+           GOCACHE='/private/tmp/maps-p0508nine-go-build', GOTOOLCHAIN='local', GOTELEMETRY='off', GOFLAGS='-mod=readonly',
+           CGO_ENABLED='0', GOOS='linux', GOARCH='arm64')
+JAVA = {'identity': ('IdentityService-p10-t025', 'identity-service-0.0.1-SNAPSHOT.jar', 'c649c7e2a2c9e8eda3ee6af1b9d5b08212259239'),
+        'gateway': ('ApiGateway-p10-t025', 'api-gateway-0.0.1-SNAPSHOT.jar', 'a0078c5637969dceb4e6fdc84b01a210ba285e13')}
+REPO_DIR = {'identity': 'IdentityService', 'gateway': 'ApiGateway'}
+GO_IMAGES = {'edge': ('maps-edge', 'maps-seven-edge:review', 'maps-p0508nine-edge:review'),
+             'public': ('maps-public', 'maps-pr17-public:review', 'maps-p0508nine-public:review'),
+             # Staged route selections and discovery come from this tree too; only the engine base layer is reused.
+             'routing': ('maps-graph', 'maps-pr17-routing:review', 'maps-p0508nine-routing:review'),
+             'spatial': ('maps-discovery', 'maps-pr17-spatial:review', 'maps-p0508nine-spatial:review')}
+
+
+def sh(*args, **kw):
+    result = subprocess.run([str(a) for a in args], capture_output=True, text=True, **kw)
+    if result.returncode:
+        raise RuntimeError(result.stderr.strip())
+    return result.stdout.strip()
+
+
+def sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def main():
+    out = {'maps_branch': sh('git', '-C', ROOT, 'branch', '--show-current'), 'maps_head': sh('git', '-C', ROOT, 'rev-parse', 'HEAD'), 'maps_dirty_paths': sh('git', '-C', ROOT, 'status', '--porcelain').splitlines(), 'java': {}, 'go': {}}
+    for name, (checkout, jar, expected) in JAVA.items():
+        repo = CLONES/checkout
+        head = sh('git', '-C', repo, 'rev-parse', 'HEAD')
+        assert head == expected and not sh('git', '-C', repo, 'status', '--porcelain'), name+' source is not the verified clean head'
+        built = repo/'target'/jar
+        with tempfile.TemporaryDirectory(prefix='maps-p0508nine-java-') as context:
+            target = Path(context)/REPO_DIR[name]/'target'/jar
+            target.parent.mkdir(parents=True)
+            shutil.copyfile(built, target)
+            tag = f'maps-p0508nine-{name}:review'
+            sh('docker', 'build', '--quiet', '--label', 'maps.review.source='+expected, '--tag', tag, '--file', repo/'Dockerfile', context)
+        out['java'][name] = {'repository': checkout, 'head': head, 'jar_sha256': sha(built), 'image': tag,
+                             'image_id': sh('docker', 'image', 'inspect', '--format', '{{.Id}}', tag),
+                             'entrypoint': json.loads(sh('docker', 'image', 'inspect', '--format', '{{json .Config.Entrypoint}}', tag))}
+    with tempfile.TemporaryDirectory(prefix='maps-p0508nine-go-') as context:
+        for name, (binary, base, tag) in GO_IMAGES.items():
+            directory = Path(context)/name
+            directory.mkdir()
+            sh(GO, 'build', '-trimpath', '-o', directory/binary, './cmd/'+binary, cwd=ROOT, env=ENV)
+            (directory/'Dockerfile').write_text(f'FROM {base}\nCOPY --chmod=0555 {binary} /{binary}\n')
+            sh('docker', 'build', '--quiet', '--label', 'maps.review.source='+out['maps_head'], '--tag', tag, directory)
+            out['go'][name] = {'binary_sha256': sha(directory/binary), 'base': base,
+                               'base_id': sh('docker', 'image', 'inspect', '--format', '{{.Id}}', base), 'image': tag,
+                               'image_id': sh('docker', 'image', 'inspect', '--format', '{{.Id}}', tag)}
+    CTL.mkdir(mode=0o700, exist_ok=True)
+    (CTL/'images.json').write_text(json.dumps(out, indent=2)+'\n')
+    print(json.dumps(out, indent=2))
+
+
+if __name__ == '__main__':
+    main()

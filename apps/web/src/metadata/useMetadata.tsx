@@ -2,7 +2,7 @@ import {mapsIdentity} from '../auth-lifecycle';
 import {useEffect,useRef,useState} from 'react';
 import {Inspector} from './Inspector';
 import {usePrivateScope} from '../Session';
-import type {PrivateClearReason} from '../session-controller';
+import {discardsAccountWork,type PrivateClearReason} from '../session-controller';
 import {StudioResources} from '../areas/resources';
 import {document,Failure,fit,members,object,page,request as metadataRequest,setField,snapshot,uuid,type Definition,type Field,type Operation,type Snapshot} from './client';
 
@@ -26,7 +26,7 @@ export function useMetadata({area,open,locked,kind='custom_area'}:{area:Subject|
  function hidePrivate(reason:PrivateClearReason){
   generation.current++;work.current.cancelRequest();running.current=false;setBusy(false);clearProtected();setPrivateHidden(true);
   draftOwner.current??=sessionController.getSnapshot().session?.subject??null;
-  if(reason==='authority_changed'||reason==='signed_out')discardAccountDraft();
+  if(discardsAccountWork(reason))discardAccountDraft();
   setMessage('Private metadata is hidden. Check access before reopening the editor.');
  }
  const sessionController=usePrivateScope({clear:hidePrivate,validate:async signal=>{

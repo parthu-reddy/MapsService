@@ -177,3 +177,16 @@ test('area editor previews require a current Maps CSRF proof and same-origin coo
  await editorRequest('import',body,signal,csrf);
  assert.equal(calls,1);
 });
+test('an expiry notice survives later anonymous polls and a different account discards earlier work',async()=>{
+ const reasons=[],c=live(reasons);
+ server({session:[json(200,signedIn()),json(200,anonymous),json(200,anonymous)]});
+ await c.refresh();assert.deepEqual(reasons,[]);
+ await c.refresh();const notice=c.getSnapshot().message;assert.match(notice,/Unsaved area drafts stay only in this tab for the same account/);assert.deepEqual(reasons,['authority_changed']);
+ await c.refresh();assert.equal(c.getSnapshot().message,notice,'the next anonymous poll must keep the expiry notice');
+ // The same account returning keeps same-account work; another account discards it.
+ server({session:[json(200,signedIn()),json(200,{...signedIn(),subject:'other'})]});
+ await c.refresh();assert.deepEqual(reasons,['authority_changed']);assert.equal(c.getSnapshot().message,'');
+ await c.refresh();assert.deepEqual(reasons,['authority_changed','authority_changed','account_changed']);
+ // A tab that never held an account has nothing to explain.
+ const fresh=new SessionController();server({session:json(200,anonymous)});await fresh.refresh();assert.equal(fresh.getSnapshot().message,'');
+});

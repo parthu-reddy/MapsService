@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import type {DirectionSet} from './directions';
 import {SavedRouteFailure,createSavedRoute,mutateSavedRoute,type RouteMutation} from './saved-route';
 import {usePrivateScope} from '../Session';
+import {discardsAccountWork} from '../session-controller';
 
 export function SaveSelection({set,alternative,onSaved}:{set:DirectionSet;alternative:number;onSaved:(id:string)=>void}){
  const [name,setName]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState('Save the exact selected route. Reloading will not recalculate it.'),[retry,setRetry]=useState(false),[saved,setSaved]=useState(false);
@@ -9,7 +10,7 @@ export function SaveSelection({set,alternative,onSaved}:{set:DirectionSet;altern
  const [hidden,setHidden]=useState(false),owner=useRef<string|null>(null);
  const session=usePrivateScope({clear:reason=>{
   epoch.current++;work.current?.abort();setBusy(false);setHidden(true);
-  if(reason==='authority_changed'||reason==='signed_out'){pending.current=null;owner.current=null;setName('');setRetry(false);setSaved(false);setMessage('Previous account route save cleared.');}
+  if(discardsAccountWork(reason)){pending.current=null;owner.current=null;setName('');setRetry(false);setSaved(false);setMessage('Previous account route save cleared.');}
   else setMessage('Route save is hidden while access cannot be checked. Any uncertain save stays only in this tab for the same account.');
  },validate:async()=>{
   const subject=session.getSnapshot().session?.subject;

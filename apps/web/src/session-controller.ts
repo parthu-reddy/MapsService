@@ -5,12 +5,16 @@ import {validateScopes} from './scopes';
 import {signInDevice} from './signin-device';
 type Session=components['schemas']['BrowserSession'];
 type Snapshot={session:Session|null;message:string;checking:boolean;generation:number};
-export type PrivateClearReason='inactive'|'offline'|'authority_changed'|'authority_unavailable'|'signed_out';
+export type PrivateClearReason='inactive'|'offline'|'authority_changed'|'authority_unavailable'|'signed_out'|'account_changed';
+// Reasons after which work begun under the earlier session must not be carried forward.
+export const discardsAccountWork=(reason:PrivateClearReason)=>reason==='authority_changed'||reason==='signed_out'||reason==='account_changed';
 export type Scope={validate:(signal:AbortSignal)=>Promise<void>;clear:(reason:PrivateClearReason)=>void};
 const endpoint=sessionEndpoint;
 export const REFRESH_MS=5000;
 export const CHECK_TIMEOUT_MS=3000;
 const RETRY_MS=400;
+const SESSION_ENDED='Your session ended or changed. Private content is hidden. Unsaved area drafts stay only in this tab for the same account; to keep one, sign in again in a new tab. Signing in from this tab reloads it and discards unsaved work.';
+const ACCOUNT_CHANGED='A different account signed in. Previous account draft discarded and the earlier account\'s private content cleared.';
 const SIGN_OUT_UNCONFIRMED='Private content is hidden. Server sign out could not be confirmed; try signing out again when the connection returns.';
 const pause=(ms:number,signal:AbortSignal)=>new Promise<void>((done,fail)=>{const timer=setTimeout(done,ms);signal.addEventListener('abort',()=>{clearTimeout(timer);fail(signal.reason);},{once:true});});
 // A visible, responsive document clears within 8 seconds (5s poll + 3s deadline).
@@ -19,6 +23,9 @@ export class SessionController {
  private signOutIntent=localIntent();
  private signingIn=false;
  private logoutPending=false;
+ // The last account this tab held authority for. A later session for any other account
+ // discards retained work, even after an expiry, sign-out or offline gap erased the snapshot.
+ private account:string|null=null;
  private snapshot:Snapshot={session:null,message:'',checking:true,generation:0};
  private listeners=new Set<()=>void>();
  private scopes=new Set<Scope>();
@@ -105,9 +112,12 @@ export class SessionController {
    const s=value as Session;
    if(typeof s.available!=='boolean'||typeof s.authenticated!=='boolean'||typeof s.mfa!=='boolean'||s.authenticated&&(!s.available||typeof s.subject!=='string'||!s.subject||typeof s.csrf!=='string'||!s.csrf||!Number.isFinite(Date.parse(s.expires_at??''))||Date.parse(s.expires_at!)<=Date.now()))throw Error('invalid');
    if(id!==this.refreshID)return;
-   if(before?.authenticated&&(!s.authenticated||before.subject!==s.subject||before.authority!==s.authority))this.clear('Your session ended or changed. Sign in again to continue. Signing in again reloads this page and discards unsaved work.','authority_changed');
+   if(before?.authenticated&&(!s.authenticated||before.subject!==s.subject||before.authority!==s.authority))this.clear(SESSION_ENDED,'authority_changed');
+   if(s.authenticated){const account=s.authority+'\n'+s.subject;if(this.account!==null&&this.account!==account)this.clear(ACCOUNT_CHANGED,'account_changed');this.account=account;}
    verified=s;this.publish({session:s,checking:false});
-   if(!s.authenticated&&!before?.authenticated)this.publish({message:''});
+   // A tab that has never held an account has nothing to explain. Once an account was lost,
+   // its notice (how to keep an unsaved draft) stays until a later authenticated check clears it.
+   if(!s.authenticated&&!before?.authenticated&&this.account===null)this.publish({message:''});
    if(s.authenticated){
     await validateScopes(this.scopes,controller.signal);
     if(id===this.refreshID)this.publish({message:''});

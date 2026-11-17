@@ -1,7 +1,11 @@
 import {createHash,randomBytes,randomUUID} from 'node:crypto';
-import {readFile} from 'node:fs/promises';
+import {readFile,stat} from 'node:fs/promises';
+import {spawn,execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+const runProbe=promisify(execFile);
+import {PNG} from 'pngjs';
 import path from 'node:path';
-import {test,expect,type APIResponse,type BrowserContext} from '@playwright/test';
+import {test,expect,type APIResponse,type BrowserContext,type Page} from '@playwright/test';
 import {VectorTile} from '@mapbox/vector-tile';
 import {PbfReader} from 'pbf';
 import {fixtureOwner,origin,phone,authority,uuid,command,session,sql,scalar,signIn,identityFault,root} from './fixtures';
@@ -239,6 +243,109 @@ async function publicFixture(anonymous:BrowserContext){
   .sort((a,b)=>b.z-a.z);
  const tile=covering[0]??manifest.tiles[0];
  return {config,revision,tile,style:config.styles.streets as string};
+}
+
+// P05-T023/T031 serialization barrier. An operator transaction holds the same
+// spatial.resource_authorities row lock that grant, revoke, edit and read take in
+// access.Store.authorize, so the waiting order of real requests is observable.
+const lockWaitQuery=`SELECT count(*) FROM pg_stat_activity WHERE wait_event_type='Lock' AND query LIKE 'SELECT id::text,kind,%'`;
+const lockWaiters=async()=>Number(await scalar(lockWaitQuery));
+async function holdResource(id:string){
+ expect(id).toMatch(uuid);
+ const name='p05-barrier-'+randomBytes(4).toString('hex');
+ const child=spawn('docker',['exec','-i',project+'-database-1','psql','-X','-q','-v','ON_ERROR_STOP=1','-U','maps_bootstrap','-d','maps'],{stdio:['pipe','ignore','ignore']});
+ const exited=new Promise<number|null>(resolve=>{child.on('exit',code=>resolve(code));child.on('error',()=>resolve(-1));});
+ child.stdin.on('error',()=>{});
+ child.stdin.write(`SET application_name='${name}';\nBEGIN;\nSELECT FROM spatial.resource_authorities WHERE id='${id}' FOR UPDATE;\n`);
+ await expect.poll(()=>scalar(`SELECT count(*) FROM pg_stat_activity WHERE application_name='${name}' AND state='idle in transaction'`),{timeout:8000}).toBe('1');
+ let released=false;
+ return {async release(){
+  if(released)return;released=true;child.stdin.end('ROLLBACK;\n');
+  const code=await Promise.race([exited,new Promise<number>(r=>setTimeout(()=>r(-2),8000))]);
+  if(code!==0){child.kill('SIGKILL');throw Error('Barrier release failed');}
+ }};
+}
+// Area resource state for one ID: revision, revision rows, edit events, outbox rows of edit events, B grant and epoch.
+async function areaState(id:string,subject:string){
+ const [revision,revisions,edit_events,edit_outbox,receipts,grant,epoch,events]=(await scalar(`SELECT
+  (SELECT current_revision FROM spatial.area_records WHERE id='${id}'),
+  (SELECT count(*) FROM spatial.area_revisions WHERE area_id='${id}'),
+  (SELECT count(*) FROM spatial.permission_events WHERE resource_id='${id}' AND operation='edit'),
+  (SELECT count(*) FROM spatial.mutation_outbox o JOIN spatial.permission_events e ON e.id=o.event_id WHERE e.resource_id='${id}' AND e.operation='edit'),
+  (SELECT count(*) FROM spatial.mutation_receipts m JOIN spatial.permission_events e ON e.id=m.event_id WHERE e.resource_id='${id}'),
+  (SELECT count(*) FROM spatial.resource_grants WHERE resource_id='${id}' AND subject='${subject}'),
+  (SELECT epoch FROM spatial.resource_authorities WHERE id='${id}'),
+  (SELECT count(*) FROM spatial.permission_events WHERE resource_id='${id}')`)).split('|').map(Number);
+ return {revision,revisions,edit_events,edit_outbox,receipts,grant,epoch,events};
+}
+// Committed authority events for a resource in commit order: operation, revision and epoch.
+async function eventOrder(id:string){
+ const raw=await scalar(`SELECT coalesce(json_agg(json_build_object('operation',operation,'revision',revision,'epoch',epoch) ORDER BY epoch,revision),'[]')::text FROM spatial.permission_events WHERE resource_id='${id}'`);
+ return JSON.parse(raw) as {operation:string;revision:number;epoch:number}[];
+}
+// Moves only the Java relay idle clock; long serial groups otherwise outlive the 5-minute idle bound.
+async function keepActive(...actors:Actor[]){
+ for(const actor of actors){
+  const response=await actor.ctx.request.post(origin+'/api/v1/maps-session/activity',{data:'',headers:{Origin:origin,'X-CSRF-Token':actor.csrf}});
+  expect(response.status(),actor.name+' activity').toBe(200);
+ }
+}
+// P08 hole/island fixture: self-authored, with an independent GeographicLib metric oracle.
+async function holeIsland(){
+ const fixture=JSON.parse(await readFile(path.join(root,'tests/fixtures/areas/geometry.json'),'utf8'));
+ const value=fixture.cases.find((c:{id:string})=>c.id==='multipart_hole_island');
+ expect(value.geometry.type).toBe('MultiPolygon');expect(value.geometry.coordinates.length).toBe(2);expect(value.geometry.coordinates[0].length).toBe(2);
+ return {geometry:value.geometry,area_m2:value.area_m2 as number,perimeter_m:value.perimeter_m as number,tolerance:fixture.tolerance as {area_absolute_m2:number;area_relative:number;perimeter_absolute_m:number}};
+}
+const P08_COVERAGE='91000000-0000-4000-8000-000000000108';
+async function createHoleIsland(actor:Actor,name:string,attributes:Record<string,string>){
+ const fixture=await holeIsland();
+ const response=await actor.ctx.request.post(origin+'/api/v1/areas',{data:{name,geometry:fixture.geometry,attributes},headers:mutationHeaders(actor.csrf)});
+ expect(response.status()).toBe(200);
+ const created=await response.json();expect(created.id).toMatch(uuid);expect(created.revision).toBe(1);
+ const read=await actor.ctx.request.get(origin+'/api/v1/areas/'+created.id);expect(read.status()).toBe(200);
+ const view=await read.json(),summary=view.summary;
+ // The canonical summary must agree with the independent oracle and the loaded hole/island coverage.
+ expect(summary.coverage_release).toBe(P08_COVERAGE);expect(summary.parts).toBe(2);expect(summary.holes).toBe(1);
+ expect(Math.abs(summary.area_m2-fixture.area_m2)).toBeLessThanOrEqual(Math.max(fixture.tolerance.area_absolute_m2,fixture.tolerance.area_relative*fixture.area_m2));
+ expect(Math.abs(summary.perimeter_m-fixture.perimeter_m)).toBeLessThanOrEqual(fixture.tolerance.perimeter_absolute_m);
+ return {id:created.id as string,revision:1,etag:view.etag as string,summary:{coverage_release:summary.coverage_release,parts:summary.parts,holes:summary.holes,area_m2:summary.area_m2,perimeter_m:summary.perimeter_m,oracle_area_m2:fixture.area_m2,oracle_perimeter_m:fixture.perimeter_m}};
+}
+// Independent public-archive identity (P06-T028 oracle): bytes and file identity of the immutable snapshot.
+async function basemapIdentity(){
+ const result:Record<string,{sha256:string;bytes:number;mtime_ms:number}>={};
+ for(const name of ['basemap.mbtiles','manifest.json']){
+  const file=path.join(root,'.tools/local-identity/public-maps/snapshot',name),info=await stat(file);
+  result[name]={sha256:createHash('sha256').update(await readFile(file)).digest('hex'),bytes:info.size,mtime_ms:info.mtimeMs};
+ }
+ return result;
+}
+async function pinkPixels(page:Page){
+ const p=PNG.sync.read(await page.locator('.map-canvas canvas').screenshot({animations:'disabled'}));let count=0;
+ for(let i=0;i<p.data.length;i+=4)if(p.data[i]>145&&p.data[i]<215&&p.data[i+1]<75&&p.data[i+2]>65&&p.data[i+2]<150)count++;
+ return count;
+}
+const privateChoice=(page:Page,id:string)=>page.getByRole('list',{name:'Private areas',exact:true}).locator('[data-area-id="'+id+'"]');
+async function overlayIDs(ctx:BrowserContext){
+ const response=await ctx.request.get(origin+'/api/v1/areas/overlay/0/0/0');expect(response.status()).toBe(200);
+ return ((await response.json()).features as {id:string}[]).map(f=>f.id);
+}
+async function atPoint(ctx:BrowserContext,lon:number,lat:number){
+ const response=await ctx.request.get(origin+`/api/v1/areas/at-point?lon=${lon}&lat=${lat}`);expect(response.status()).toBe(200);
+ return ((await response.json()).items as {id:string}[]).map(i=>i.id);
+}
+async function listIDsOf(ctx:BrowserContext){
+ const ids:string[]=[];let after='';
+ for(let page=0;page<20;page++){
+  const response=await ctx.request.get(origin+'/api/v1/areas'+(after?'?after='+after:''));expect(response.status()).toBe(200);
+  const value=await response.json();ids.push(...(value.items as {id:string}[]).map(i=>i.id));
+  if(!value.next_after)return ids;after=value.next_after;
+ }
+ throw Error('Area list did not finish within the bounded page count');
+}
+async function mapReadyAt(page:Page,query:string){
+ await page.goto(origin+'/'+query);
+ await expect(page.getByRole('status',{name:'Map status',exact:true})).toHaveText('Streets map ready.',{timeout:25000});
 }
 
 test.describe('original P05 shared actors',()=>{
@@ -1243,6 +1350,603 @@ for(const p of ['/catalog','${fixturePath}','/public_fixture/${privateTile.z}/${
     audit:{edit_event:{id:editEvent.id,operation:editEvent.operation,revision:editEvent.revision,epoch:editEvent.epoch,actor_hash_matches:true},outbox_rows_for_event:1,redacted:true},
     revoke_epoch:revoke.epoch,post_revoke_replay:{status:denied.status(),body:normalizedError(deniedBody),request_id:requestID(denied),delta:noChange()},owner_after:{status:ownerView.status()}});
   }finally{await info.attach('p05-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
+ });
+
+ // P05-T023: both commit orders through the same resource row lock. The edit is admitted by
+ // Java session validation, the Gateway and Go actor resolution, then waits inside its write
+ // transaction at access.Store.authorize, where the current grant and epoch are rechecked.
+ test('original P05-T023 concurrent revoke and edit serialise without unauthorised write',async({},info)=>{
+  test.setTimeout(90000);
+  const observations:Record<string,unknown>={fixture:matrix};
+  try{
+   await keepActive(A,B);
+   const area=await createArea(A,'P05-T023 original '+randomUUID(),{t023:'rev1'});
+   const grantURL=origin+'/api/v1/resource-grants/area/'+area.id;
+   const revokeB=(revision:number)=>A.ctx.request.post(grantURL,{data:{action:'revoke',subject:B.subject,revision},headers:mutationHeaders(A.csrf)});
+   const editBody=(name:string)=>({name,geometry:polygon,attributes:{t023:name}});
+   const putB=(etag:string,name:string)=>B.ctx.request.put(origin+'/api/v1/areas/'+area.id,{data:editBody(name),headers:mutationHeaders(B.csrf,origin,{'If-Match':etag})});
+   // Order 1: revoke commits first. B's edit is queued behind the revoke at the row lock.
+   await permission(A,area.id,1,'grant',B.subject,['read','edit']);
+   const first=await areaState(area.id,B.subject),firstCounts=await counts();
+   expect(first).toMatchObject({revision:1,revisions:1,edit_events:0,grant:1});
+   let hold=await holdResource(area.id);let revoked:Promise<APIResponse>,edited:Promise<APIResponse>;let queued:Record<string,unknown>;
+   try{
+    revoked=revokeB(1);
+    await expect.poll(lockWaiters,{timeout:5000}).toBe(1);
+    edited=putB(area.etag,'P05-T023 B after revoke');
+    await expect.poll(lockWaiters,{timeout:5000}).toBe(2);
+    // The grant is still committed while B waits: the request was valid when admitted.
+    queued={waiters:await lockWaiters(),b_grant_while_waiting:(await areaState(area.id,B.subject)).grant,order:['revoke','edit']};
+    expect(queued.b_grant_while_waiting).toBe(1);
+   }finally{await hold.release();}
+   const [revokeFirst,editAfter]=await Promise.all([revoked!,edited!]);
+   const editAfterBody=await body(editAfter);
+   expect(revokeFirst.status()).toBe(200);
+   expect(editAfter.status()).toBe(404);
+   const afterRevoke=await areaState(area.id,B.subject),revokeCounts=await counts();
+   // No revision, edit event or edit outbox row; only the revoke's own authority event.
+   expect(afterRevoke).toMatchObject({revision:1,revisions:1,edit_events:0,edit_outbox:0,grant:0,epoch:first.epoch+1,events:first.events+1});
+   expect(delta(firstCounts,revokeCounts)).toMatchObject({area_records:0,area_revisions:0,permission_events:1,resource_grants:-1});
+   expect(await scalar(`SELECT count(*) FROM spatial.permission_events WHERE resource_id='${area.id}' AND actor_hash='${actorHash(B.subject)}'`)).toBe('0');
+   expect(leaks(editAfterBody,['P05-T023 B after revoke',area.etag])).toEqual([]);
+   // CP-049: the revoked edit is indistinguishable from an edit of an unknown ID.
+   const unknown=await B.ctx.request.put(origin+'/api/v1/areas/'+unknownID,{data:editBody('P05-T023 unknown'),headers:mutationHeaders(B.csrf,origin,{'If-Match':`"area:${unknownID}:1"`})});
+   expect(unknown.status()).toBe(editAfter.status());
+   expect(normalizedError(await body(unknown))).toEqual(normalizedError(editAfterBody));
+   const revokeOrder=await eventOrder(area.id);
+   expect(revokeOrder.map(e=>e.operation)).toEqual(['create','grant','revoke']);
+   observations.revoke_first={before:first,queued,revoke:revokeFirst.status(),edit:editAfter.status(),edit_body:normalizedError(editAfterBody),unknown_id:unknown.status(),
+    after:afterRevoke,count_delta:delta(firstCounts,revokeCounts),committed_events:revokeOrder,request_ids:[requestID(revokeFirst),requestID(editAfter)]};
+   // Order 2: the authorised edit commits first. The queued revoke carries the revision the
+   // owner read before the edit, so it is refused as stale; the owner's current revoke follows.
+   await permission(A,area.id,1,'grant',B.subject,['read','edit']);
+   const second=await areaState(area.id,B.subject),secondCounts=await counts();
+   hold=await holdResource(area.id);
+   try{
+    edited=putB(area.etag,'P05-T023 B before revoke');
+    await expect.poll(lockWaiters,{timeout:5000}).toBe(1);
+    revoked=revokeB(1);
+    await expect.poll(lockWaiters,{timeout:5000}).toBe(2);
+   }finally{await hold.release();}
+   const [editFirst,staleRevoke]=await Promise.all([edited!,revoked!]);
+   expect(editFirst.status()).toBe(200);
+   const committed=await editFirst.json();expect(committed.revision).toBe(2);
+   expect(staleRevoke.status()).toBe(412);
+   const afterEdit=await areaState(area.id,B.subject),editCounts=await counts();
+   expect(afterEdit).toMatchObject({revision:2,revisions:2,edit_events:1,edit_outbox:1,grant:1,epoch:second.epoch+1});
+   expect(delta(secondCounts,editCounts)).toMatchObject({area_records:0,area_revisions:1,permission_events:1,mutation_outbox:1,resource_grants:0});
+   const current=await permission(A,area.id,2,'revoke',B.subject);
+   const later=await putB(committed.etag,'P05-T023 B after current revoke');const laterBody=await body(later);
+   expect(later.status()).toBe(404);
+   const final=await areaState(area.id,B.subject);
+   expect(final).toMatchObject({revision:2,revisions:2,edit_events:1,edit_outbox:1,grant:0,epoch:current.epoch});
+   // The authorised historical revision remains valid and attributed.
+   const history=await A.ctx.request.get(origin+'/api/v1/areas/'+area.id+'/history');expect(history.status()).toBe(200);
+   const items=(await history.json()).items as {revision:number;operation:string}[];
+   expect(items.map(i=>i.revision).sort()).toEqual([1,2]);
+   expect(await scalar(`SELECT actor_hash FROM spatial.permission_events WHERE resource_id='${area.id}' AND operation='edit' AND revision=2`)).toBe(actorHash(B.subject));
+   const writeOrder=await eventOrder(area.id);
+   expect(writeOrder.map(e=>e.operation)).toEqual(['create','grant','revoke','grant','edit','revoke']);
+   observations.write_first={before:second,edit:editFirst.status(),edit_revision:committed.revision,queued_revoke:{status:staleRevoke.status(),code:errorCode(await body(staleRevoke))},
+    after_edit:afterEdit,count_delta:delta(secondCounts,editCounts),current_revoke:{epoch:current.epoch,revision:current.revision},later_edit:{status:later.status(),body:normalizedError(laterBody)},final,history:items,committed_events:writeOrder};
+  }finally{await info.attach('p05-t023-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
+ });
+
+ // P05-T031: the response authorisation linearisation point is access.Store.authorize inside
+ // the read/replay transaction (FOR SHARE for reads, FOR UPDATE for replays), before any
+ // protected byte is materialised. Each order is forced with the same row-lock barrier.
+ test('original P05-T031 response authorisation has a defined revoke ordering',async({},info)=>{
+  test.setTimeout(120000);
+  const observations:Record<string,unknown>={fixture:matrix,linearization_point:'access.Store.authorize in the read or replay transaction; protected bytes are buffered until commit'};
+  try{
+   await keepActive(A,B);
+   const canary='T031-CANARY-'+randomUUID();
+   const area=await createArea(A,'P05-T031 original '+randomUUID(),{t031:canary});
+   const url=origin+'/api/v1/areas/'+area.id,grantURL=origin+'/api/v1/resource-grants/area/'+area.id;
+   const currentRevision=async()=>Number(await scalar(`SELECT revision FROM spatial.resource_authorities WHERE id='${area.id}'`));
+   const revokeB=async()=>A.ctx.request.post(grantURL,{data:{action:'revoke',subject:B.subject,revision:await currentRevision()},headers:mutationHeaders(A.csrf)});
+   const race=async(label:string,firstStart:()=>Promise<APIResponse>,secondStart:()=>Promise<APIResponse>)=>{
+    const epoch=await epochOf(area.id);const hold=await holdResource(area.id);let one:Promise<APIResponse>,two:Promise<APIResponse>;
+    try{
+     one=firstStart();await expect.poll(lockWaiters,{timeout:5000}).toBe(1);
+     two=secondStart();await expect.poll(lockWaiters,{timeout:5000}).toBe(2);
+    }finally{await hold.release();}
+    const [a,b]=await Promise.all([one!,two!]);
+    return {label,epoch_before:epoch,epoch_after:await epochOf(area.id),first:a,second:b};
+   };
+   const readB=()=>B.ctx.request.get(url);
+   // Normal read, revoke before the linearisation point.
+   await permission(A,area.id,await currentRevision(),'grant',B.subject,['read','edit']);
+   const r1=await race('read: revoke first',revokeB,readB);
+   const r1Body=await body(r1.second);
+   expect(r1.first.status()).toBe(200);expect(r1.second.status()).toBe(404);
+   expect(leaks(r1Body,[canary,area.id])).toEqual([]);
+   expect(r1.epoch_after).toBe(r1.epoch_before+1);
+   const unknownRead=await B.ctx.request.get(origin+'/api/v1/areas/'+unknownID);
+   expect(unknownRead.status()).toBe(404);expect(normalizedError(await body(unknownRead))).toEqual(normalizedError(r1Body));
+   // Normal read, response authorised before the revoke: it follows its captured epoch.
+   await permission(A,area.id,await currentRevision(),'grant',B.subject,['read','edit']);
+   const r2=await race('read: response first',readB,revokeB);
+   const r2Body=await body(r2.first);
+   expect(r2.first.status()).toBe(200);expect(r2.second.status()).toBe(200);
+   expect(r2Body.toString()).toContain(canary);
+   expect(r2.epoch_after).toBe(r2.epoch_before+1);
+   const r2Next=await readB();expect(r2Next.status()).toBe(404);expect(leaks(await body(r2Next),[canary])).toEqual([]);
+   // Idempotent-result replay. B commits one edit, then replays the same actor/key/body.
+   await permission(A,area.id,await currentRevision(),'grant',B.subject,['read','edit']);
+   const key=randomUUID(),name='P05-T031 replay '+randomUUID();
+   const payload={name,geometry:polygon,attributes:{t031:canary}};
+   const replayHeaders={Origin:origin,'Idempotency-Key':key,'X-CSRF-Token':B.csrf,'If-Match':area.etag};
+   const committed=await B.ctx.request.put(url,{data:payload,headers:replayHeaders});
+   expect(committed.status()).toBe(200);const result=await committed.json();expect(result.revision).toBe(2);
+   const replay=()=>B.ctx.request.put(url,{data:payload,headers:replayHeaders});
+   const stateBefore=await areaState(area.id,B.subject);
+   const p1=await race('replay: revoke first',revokeB,replay);
+   const p1Body=await body(p1.second);
+   expect(p1.first.status()).toBe(200);expect(p1.second.status()).toBe(404);
+   expect(leaks(p1Body,[canary,name,result.etag])).toEqual([]);
+   const afterP1=await areaState(area.id,B.subject);
+   expect(afterP1).toMatchObject({revision:stateBefore.revision,revisions:stateBefore.revisions,edit_events:stateBefore.edit_events,edit_outbox:stateBefore.edit_outbox,grant:0,epoch:stateBefore.epoch+1,events:stateBefore.events+1});
+   // Replay receipt lookup queued before the revoke. The handler authorises its response in a
+   // separate GetSavedView read after that commit, which now queues behind the revoke: denied.
+   await permission(A,area.id,await currentRevision(),'grant',B.subject,['read','edit']);
+   const p2=await race('replay: receipt lookup first, response after revoke',replay,revokeB);
+   const p2Body=await body(p2.first);
+   expect(p2.second.status()).toBe(200);expect(p2.first.status()).toBe(404);
+   expect(leaks(p2Body,[canary,name,result.etag])).toEqual([]);
+   expect(p2.epoch_after).toBe(p2.epoch_before+1);
+   // Replay whose response is authorised before the revoke returns the committed result.
+   await permission(A,area.id,await currentRevision(),'grant',B.subject,['read','edit']);
+   const authorised=await replay();const authorisedBody=await body(authorised);
+   expect(authorised.status()).toBe(200);
+   const replayed=JSON.parse(authorisedBody.toString());expect(replayed.revision).toBe(result.revision);expect(replayed.etag).toBe(result.etag);
+   const capturedEpoch=await epochOf(area.id);
+   await permission(A,area.id,await currentRevision(),'revoke',B.subject);
+   const p2Next=await replay();expect(p2Next.status()).toBe(404);expect(leaks(await body(p2Next),[canary,name])).toEqual([]);
+   const final=await areaState(area.id,B.subject);
+   // Replays never created a second mutation.
+   expect(final).toMatchObject({revision:2,revisions:2,edit_events:1,edit_outbox:1,grant:0});
+   const summary=(r:Awaited<ReturnType<typeof race>>,firstBody:Buffer|null,secondBody:Buffer|null)=>({label:r.label,epoch_before:r.epoch_before,epoch_after:r.epoch_after,
+    first:{status:r.first.status(),request_id:requestID(r.first),error:firstBody&&r.first.status()>=400?normalizedError(firstBody):null},
+    second:{status:r.second.status(),request_id:requestID(r.second),error:secondBody&&r.second.status()>=400?normalizedError(secondBody):null}});
+   Object.assign(observations,{orders:[summary(r1,null,r1Body),summary(r2,r2Body,null),summary(p1,null,p1Body),summary(p2,p2Body,null)],
+    read_response_first_contains_canary:true,new_read_after_revoke:r2Next.status(),new_replay_after_revoke:p2Next.status(),unknown_id_read:unknownRead.status(),
+    replay_authorised_before_revoke:{status:authorised.status(),revision:replayed.revision,same_etag:true,epoch:capturedEpoch},final,committed_events:await eventOrder(area.id),
+    write_response_point:'internal/areas/saved_http.go re-reads GetSavedView (access read authorisation) after the mutation commit and before any byte'});
+  }finally{await info.attach('p05-t031-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
+ });
+
+ // P05-T024: an operator disables the editor in the Java Identity database while that editor
+ // keeps live Maps and Java sessions. MapsCurrentSessionService refuses inactive users on every
+ // validation, so no session revocation is needed for the denial.
+ test('original P05-T024 inactive account loses protected access without public outage',async({},info)=>{
+  test.setTimeout(120000);
+  const observations:Record<string,unknown>={fixture:matrix,client_bound_ms:{refresh:5000,check_deadline:3000,java_decision_lifetime:1000,total:9000}};
+  const ctx=await openContext();
+  try{
+   const C=await authenticate(ctx,26,'disabled-editor');await provision(C.subject,'editor');
+   const area=await createArea(C,'P05-T024 original '+randomUUID(),{t024:'private'});
+   const page=await ctx.newPage(),publicPage=await anonymous.newPage();
+   await mapReadyAt(page,'?lon=77.603&lat=12.977&z=15');
+   await page.getByRole('checkbox',{name:/My areas/}).check();
+   await expect(privateChoice(page,area.id)).toHaveCount(1,{timeout:15000});
+   await expect.poll(()=>pinkPixels(page),{timeout:15000}).toBeGreaterThan(10);
+   const pub=await publicFixture(anonymous);
+   const publicTileURL=origin+'/public/'+pub.revision+'/tiles/'+pub.tile.z+'/'+pub.tile.x+'/'+pub.tile.y+'.mvt';
+   const tileSHA=async(c:BrowserContext)=>{const r=await c.request.get(publicTileURL,{headers:{'Accept-Encoding':'identity'}});expect(r.status()).toBe(200);return createHash('sha256').update(await body(r)).digest('hex');};
+   const tileBefore=await tileSHA(anonymous);
+   const protectedCalls=async(who:BrowserContext,csrf:string)=>{
+    const read=await who.request.get(origin+'/api/v1/areas/'+area.id);
+    const write=await who.request.put(origin+'/api/v1/areas/'+area.id,{data:{name:'P05-T024 denied',geometry:polygon,attributes:{}},headers:mutationHeaders(csrf,origin,{'If-Match':area.etag})});
+    const overlay=await who.request.get(origin+'/api/v1/areas/overlay/0/0/0');
+    const created=await who.request.post(origin+'/api/v1/areas',{data:{name:'P05-T024 denied create',geometry:polygon,attributes:{}},headers:mutationHeaders(csrf)});
+    const out:Record<string,{status:number;code:string|null}>={};
+    for(const [k,r] of Object.entries({read,write,overlay,create:created}))out[k]={status:r.status(),code:errorCode(await body(r))};
+    return out;
+   };
+   const before=await protectedCalls(ctx,C.csrf);
+   expect(before.read.status).toBe(200);expect(before.overlay.status).toBe(200);
+   const persisted=await counts();
+   const live=await session(ctx);expect(live.authenticated).toBe(true);expect(live.subject).toBe(C.subject);
+   // Operator account disable in Java Identity; sessions are deliberately left in place.
+   const disabled=await command(['exec',project+'-identity-database-1','sh','-c',`psql -X -At -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "UPDATE users SET is_active=false WHERE id='${C.subject}' RETURNING is_active"`]);
+   expect(disabled.split('\n')[0]).toBe('f');
+   const disabledAt=Date.now();
+   // The rendered private layer clears within the adopted client bound.
+   await expect(privateChoice(page,area.id)).toHaveCount(0,{timeout:9000});
+   await expect.poll(()=>pinkPixels(page),{timeout:Math.max(500,9000-(Date.now()-disabledAt))}).toBe(0);
+   const clearedMs=Date.now()-disabledAt;
+   expect(clearedMs).toBeLessThanOrEqual(9000);
+   const after=await protectedCalls(ctx,C.csrf);
+   const anonymousCalls=await protectedCalls(anonymous,'');
+   for(const k of ['read','write','overlay','create']){
+    expect(after[k].status,k).toBe(401);
+   }
+   expect(await counts()).toEqual(persisted);
+   const sessionView=await session(ctx);
+   expect(sessionView.authenticated).toBe(false);
+   // Public browsing stays healthy for anonymous users and for the disabled user's own tab.
+   await publicPage.goto(origin+'/owned-overlay-client/index.html');
+   await expect(publicPage.getByRole('status',{name:'Map status',exact:true})).toHaveText('Public map ready.',{timeout:25000});
+   await expect(page.getByRole('status',{name:'Map status',exact:true})).toHaveText('Streets map ready.');
+   await page.reload();
+   await expect(page.getByRole('status',{name:'Map status',exact:true})).toHaveText('Streets map ready.',{timeout:25000});
+   expect(await tileSHA(anonymous)).toBe(tileBefore);expect(await tileSHA(ctx)).toBe(tileBefore);
+   const ownerAfter=await A.ctx.request.get(origin+'/api/v1/areas/'+(await createArea(A,'P05-T024 control '+randomUUID())).id);
+   expect(ownerAfter.status()).toBe(200);
+   Object.assign(observations,{disabled_subject_hash:actorHash(C.subject).slice(0,12),session_live_before_disable:true,before,after,anonymous:anonymousCalls,
+    cleared_ms:clearedMs,session_after:{authenticated:sessionView.authenticated},persisted_unchanged:true,public:{tile_sha256:tileBefore,unchanged:true,anonymous_map:'Public map ready.',disabled_user_map:'Streets map ready.'},
+    other_editor_unaffected:ownerAfter.status()});
+   await publicPage.close();await page.close();
+  }finally{await info.attach('p05-t024-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
+ });
+
+ // P05-T030: an untrusted client container on the ingress network, outside the Caddy path,
+ // probes every internal service directly; the host gets no published service port.
+ test('original P05-T030 direct service access cannot bypass the trusted edge',async({},info)=>{
+  test.setTimeout(120000);
+  const observations:Record<string,unknown>={fixture:matrix};
+  try{
+   await keepActive(A);
+   const canary='T030-CANARY-'+randomUUID();
+   const area=await createArea(A,'P05-T030 original '+randomUUID(),{t030:canary});
+   const forged={'X-User-Id':A.subject,'X-User-Roles':'ADMIN,publisher','X-Forwarded-For':'127.0.0.1','X-Real-IP':'127.0.0.1','X-Forwarded-Client-Cert':'By=spiffe://gateway;Hash=00','X-Identity-Signature':'forged','X-Session-Id':randomUUID()};
+   const job=await enqueueExport(A,area.id);
+   const pub=await publicFixture(anonymous);
+   const probes={
+    direct:[
+     ['edge-tls-no-client-cert','https://edge:8780/api/v1/areas/'+area.id],
+     ['edge-plain','http://edge:8780/api/v1/areas/'+area.id],
+     ['gateway-forged-read','http://gateway:8080/api/v1/areas/'+area.id],
+     ['gateway-forged-overlay','http://gateway:8080/api/v1/areas/overlay/0/0/0'],
+     ['gateway-forged-resource','http://gateway:8080/api/v1/resources/'+area.id],
+     ['gateway-forged-worker','http://gateway:8080/api/v1/machine/resource-jobs/'+job+'/execute','POST'],
+     ['gateway-internal-admin','http://gateway:8080/api/v1/internal/admin/users'],
+     ...['env','configprops','mappings','beans','heapdump','gateway/routes','metrics','loggers'].map(a=>['gateway-actuator-'+a,'http://gateway:8080/actuator/'+a]),
+     ['public-catalog','http://public:8792/catalog'],['public-function','http://public:8792/public_fixture/0/0/0'],['public-root','http://public:8792/'],['public-metrics','http://public:8792/metrics'],
+     ['public-private-table','http://public:8792/area_revisions/0/0/0'],
+     ['martin','http://martin:3000/catalog'],['spatial','http://spatial:8781/'],['routing','http://routing:8782/'],['identity','https://identity:8446/'],
+     ['database','http://database:5432/'],['identity-database','http://identity-database:5432/'],['identity-cache','http://identity-cache:6379/'],['assets','http://assets:8793/'],
+     ['analysis-matrix','http://analysis-matrix:8000/'],
+    ],
+    ingress:['/catalog','/public/'+pub.revision+'/catalog','/public/'+pub.revision+'/public_fixture/0/0/0.mvt','/api/v1/catalog','/api/v1/tiles/catalog','/actuator/health','/actuator/env','/metrics','/healthz','/readyz',
+     '/maps-service/api/v1/areas/'+area.id,'/api/v1/internal/admin/users','/api/v1/areas/'+area.id+'?sql=SELECT','/api/v1/areas/overlay/0/0/0?query=1'],
+   };
+   const script=`process.env.NODE_TLS_REJECT_UNAUTHORIZED='0';const forged=${JSON.stringify(forged)};const probes=${JSON.stringify(probes)};const out={direct:{},ingress:{}};
+const canary=${JSON.stringify(canary)};const catalogue=/"tiles"\\s*:\\s*\\{|"tilejson"|public_fixture|area_revisions|"beans"|"propertySources"/;
+const run=async(url,method='GET',headers={})=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),4000);try{const r=await fetch(url,{method,headers,signal:c.signal,redirect:'manual'});const raw=Buffer.from(await r.arrayBuffer()).toString('utf8');const u=new URL(url);const text=raw.split(u.pathname+u.search).join('').split(u.pathname).join('');return {status:r.status,type:r.headers.get('content-type'),bytes:text.length,leak:raw.includes(canary),catalogue:catalogue.test(text),excerpt:catalogue.test(text)?text.slice(0,160).replace(/[^\x20-\x7e]/g,'.'):undefined};}catch(e){return {error:(e.cause&&(e.cause.code||e.cause.name))||e.name};}finally{clearTimeout(t);}};
+await Promise.all(probes.direct.map(async([name,url,method])=>{out.direct[name]=await run(url,method,forged);}));
+await Promise.all(probes.ingress.map(async p=>{out.ingress[p]=await run('https://maps-review.test'+p,'GET',forged);}));
+console.log(JSON.stringify(out));`;
+   const playwright='mcr.microsoft.com/playwright@sha256:f609973e8fd93f38a5ddfd706a65805294247dae8d81b2541c0afe2787746197';
+   const {stdout:raw}=await runProbe('docker',['run','--rm','--network',project+'_ingress','--label','maps.local.feature=p05-t030-untrusted-client','--read-only','--cap-drop','ALL','--entrypoint','node',playwright,'-e',script],{timeout:60000,maxBuffer:1<<20});
+   type Probe={status?:number;type?:string;bytes?:number;leak?:boolean;catalogue?:boolean;error?:string};
+   const out=JSON.parse(raw.split('\n').filter(Boolean).pop()!) as {direct:Record<string,Probe>;ingress:Record<string,Probe>};
+   const results:Record<string,unknown>={};
+   for(const [scope,entries] of Object.entries(out))for(const [name,v] of Object.entries(entries)){
+    expect(v.leak??false,scope+' '+name).toBe(false);
+    results[scope+' '+name]={status:v.status??null,error:v.error??null,type:v.type??null,bytes:v.bytes??null,catalogue:v.catalogue??null};
+   }
+   const d=out.direct;
+   // The edge accepts only the Gateway's client certificate; plaintext is refused.
+   expect(d['edge-tls-no-client-cert'].status,'edge without client certificate').toBeUndefined();
+   expect(d['edge-tls-no-client-cert'].error).toBeTruthy();
+   expect(d['edge-plain'].status??0).not.toBe(200);
+   // The Gateway is reachable on the ingress network, but forged identity headers carry no authority.
+   for(const k of ['gateway-forged-read','gateway-forged-overlay','gateway-forged-resource'])expect(d[k].status,k).toBe(401);
+   expect([400,401]).toContain(d['gateway-forged-worker'].status);
+   expect(Number(await scalar(`SELECT count(*) FROM spatial.delivery_job_audit WHERE job_id='${job}' AND event='completed'`))).toBe(0);
+   expect(d['gateway-internal-admin'].status).not.toBe(200);
+   for(const k of Object.keys(d).filter(k=>k.startsWith('gateway-actuator-')))expect(d[k].status,k).not.toBe(200);
+   // maps-public serves only registered public snapshot names; no catalogue or function discovery.
+   for(const k of ['public-catalog','public-function','public-root','public-metrics','public-private-table']){
+    expect(d[k].status,k).not.toBe(200);
+    expect(d[k].catalogue??false,k).toBe(false);
+   }
+   // Engine, catalogue, domain and data services have no address on the ingress network.
+   for(const k of ['martin','spatial','routing','identity','database','identity-database','identity-cache','assets','analysis-matrix']){
+    expect(d[k].status,k).toBeUndefined();expect(['ENOTFOUND','EAI_AGAIN'],k).toContain(d[k].error);
+   }
+   // Through the trusted ingress, operator and catalogue paths never return data.
+   for(const [p,v] of Object.entries(out.ingress)){
+    expect(v.status,p).toBeDefined();
+    if(v.status===200)expect(v.type??'',p).toMatch(/^text\/html/);
+    expect(v.catalogue??false,p+' '+v.status+' '+v.type+' '+(v as {excerpt?:string}).excerpt).toBe(false);
+   }
+   for(const p of ['/actuator/health','/actuator/env','/metrics','/healthz','/readyz'])expect(out.ingress[p].status,p).toBe(404);
+   for(const p of ['/public/'+pub.revision+'/catalog','/public/'+pub.revision+'/public_fixture/0/0/0.mvt'])expect(out.ingress[p].status,p).toBe(404);
+   expect([400,401,404]).toContain(out.ingress['/api/v1/internal/admin/users'].status);
+   // No service of the owned project publishes a host port.
+   const ports=await command(['ps','--filter','label=com.docker.compose.project='+project,'--format','{{.Names}}\t{{.Ports}}']);
+   const published=ports.split('\n').filter(line=>line.includes('->'));
+   expect(published).toEqual([]);
+   Object.assign(observations,{client:{network:project+'_ingress',image:playwright,forged_headers:Object.keys(forged)},results,host_published_ports:published,
+    containers:ports.split('\n').length,worker_job_completed:false});
+  }finally{await info.attach('p05-t030-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
+ });
+
+ // P08 shared points for the hole/island fixture: inside part 1, inside its hole, inside the island part.
+ const inside=[76.201,12.201] as const,hole=[76.2075,12.2075] as const,island=[79.03,12.03] as const;
+
+ test('original P08-T026 archive removes current discovery without deleting history',async({},info)=>{
+  test.setTimeout(90000);
+  const observations:Record<string,unknown>={fixture:matrix};
+  try{
+   await keepActive(A,B,viewer);
+   const fixture=await holeIsland(),canary='P08-T026 '+randomUUID();
+   const area=await createHoleIsland(A,canary+' rev1',{t026:'rev1'});
+   await permission(A,area.id,1,'grant',viewer.subject,['read']);
+   const put=await A.ctx.request.put(origin+'/api/v1/areas/'+area.id,{data:{name:canary+' rev2',geometry:fixture.geometry,attributes:{t026:'rev2'}},headers:mutationHeaders(A.csrf,origin,{'If-Match':area.etag})});
+   expect(put.status()).toBe(200);const rev2=await put.json();expect(rev2.revision).toBe(2);
+   const discovery=async()=>({
+    list_a:(await listIDsOf(A.ctx)).includes(area.id),
+    overlay_a:(await overlayIDs(A.ctx)).includes(area.id),overlay_viewer:(await overlayIDs(viewer.ctx)).includes(area.id),
+    point_a:(await atPoint(A.ctx,...inside)).includes(area.id),point_viewer:(await atPoint(viewer.ctx,...inside)).includes(area.id),
+    island_a:(await atPoint(A.ctx,...island)).includes(area.id),hole_a:(await atPoint(A.ctx,...hole)).includes(area.id),
+   });
+   const before=await discovery();
+   expect(before).toEqual({list_a:true,overlay_a:true,overlay_viewer:true,point_a:true,point_viewer:true,island_a:true,hole_a:false});
+   const revisionsBefore=Number(await scalar(`SELECT count(*) FROM spatial.area_revisions WHERE area_id='${area.id}'`));
+   expect(revisionsBefore).toBe(2);
+   // A stale If-Match cannot archive.
+   const stale=await A.ctx.request.post(origin+'/api/v1/areas/'+area.id+'/archive',{data:{},headers:mutationHeaders(A.csrf,origin,{'If-Match':area.etag})});
+   expect(stale.status()).toBe(412);
+   const archived=await A.ctx.request.post(origin+'/api/v1/areas/'+area.id+'/archive',{data:{},headers:mutationHeaders(A.csrf,origin,{'If-Match':rev2.etag})});
+   expect(archived.status()).toBe(200);
+   const archive=await archived.json();expect(archive.revision).toBe(3);expect(archive.lifecycle).toBe('archived');
+   const after=await discovery();
+   expect(after).toEqual({list_a:false,overlay_a:false,overlay_viewer:false,point_a:false,point_viewer:false,island_a:false,hole_a:false});
+   // Authorised history and the current archived record remain readable; nothing was deleted.
+   const historyOf=async(ctx:BrowserContext)=>{const r=await ctx.request.get(origin+'/api/v1/areas/'+area.id+'/history');return {status:r.status(),raw:await body(r)};};
+   const historyA=await historyOf(A.ctx),historyViewer=await historyOf(viewer.ctx),historyB=await historyOf(B.ctx);
+   expect(historyA.status).toBe(200);expect(historyViewer.status).toBe(200);
+   const items=JSON.parse(historyA.raw.toString()).items as {revision:number;lifecycle:string;operation:string;summary?:{area_m2:number;holes:number;parts:number}}[];
+   expect(items.map(i=>[i.revision,i.lifecycle]).sort()).toEqual([[1,'active'],[2,'active'],[3,'archived']]);
+   expect(JSON.parse(historyViewer.raw.toString()).items).toEqual(items);
+   for(const item of items)if(item.summary){expect(item.summary.parts).toBe(2);expect(item.summary.holes).toBe(1);expect(Math.abs(item.summary.area_m2-fixture.area_m2)).toBeLessThanOrEqual(Math.max(fixture.tolerance.area_absolute_m2,fixture.tolerance.area_relative*fixture.area_m2));}
+   const current=await A.ctx.request.get(origin+'/api/v1/areas/'+area.id);expect(current.status()).toBe(200);
+   const currentView=await current.json();expect(currentView.lifecycle).toBe('archived');expect(currentView.revision).toBe(3);
+   expect(JSON.parse(currentView.document_json).name).toBe(canary+' rev2');
+   expect(Number(await scalar(`SELECT count(*) FROM spatial.area_revisions WHERE area_id='${area.id}'`))).toBe(3);
+   // CP-049: B is denied exactly like an unknown ID.
+   const unknownHistory=await B.ctx.request.get(origin+'/api/v1/areas/'+unknownID+'/history');
+   expect(historyB.status).toBe(404);expect(unknownHistory.status()).toBe(404);
+   expect(normalizedError(historyB.raw)).toEqual(normalizedError(await body(unknownHistory)));
+   expect(leaks(historyB.raw,[canary,area.id])).toEqual([]);
+   Object.assign(observations,{area:{id_hash:fingerprint(area.id),summary:area.summary},discovery_before:before,stale_archive:{status:stale.status(),code:errorCode(await body(stale))},
+    archive:{status:archived.status(),revision:archive.revision,lifecycle:archive.lifecycle,request_id:requestID(archived)},discovery_after:after,
+    history:{owner:historyA.status,granted_viewer:historyViewer.status,items:items.map(i=>({revision:i.revision,lifecycle:i.lifecycle,operation:i.operation})),ungranted:historyB.status,unknown:unknownHistory.status()},
+    current:{revision:currentView.revision,lifecycle:currentView.lifecycle},revisions_retained:3});
+  }finally{await info.attach('p08-t026-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
+ });
+
+ test('original P08-T032 edit read-your-write refreshes only permitted live overlays',async({},info)=>{
+  test.setTimeout(150000);
+  const observations:Record<string,unknown>={fixture:matrix};
+  let page:Page|undefined;
+  try{
+   await keepActive(A,B);
+   const canary='P08-T032 '+randomUUID();
+   const area=await createHoleIsland(A,canary,{t032:'rev1'});
+   const pub=await publicFixture(anonymous);
+   const publicTileURL=origin+'/public/'+pub.revision+'/tiles/'+pub.tile.z+'/'+pub.tile.x+'/'+pub.tile.y+'.mvt';
+   const tileSHA=async()=>{const r=await anonymous.request.get(publicTileURL,{headers:{'Accept-Encoding':'identity'}});expect(r.status()).toBe(200);return createHash('sha256').update(await body(r)).digest('hex');};
+   const basemapBefore=await basemapIdentity(),tileBefore=await tileSHA();
+   const bBefore={item:(await B.ctx.request.get(origin+'/api/v1/areas/'+area.id)).status(),overlay:(await overlayIDs(B.ctx)).includes(area.id)};
+   expect(bBefore).toEqual({item:404,overlay:false});
+   page=await A.ctx.newPage();
+   await mapReadyAt(page,'?lon=76.21&lat=12.21&z=12');
+   await page.getByRole('checkbox',{name:/My areas/}).check();
+   await expect(privateChoice(page,area.id)).toContainText('revision 1',{timeout:15000});
+   await page.getByRole('button',{name:'Open area studio',exact:true}).click();
+   await page.getByLabel('Saved area search',{exact:true}).fill(canary);
+   await page.getByRole('button',{name:'Find saved areas',exact:true}).click();
+   await expect(page.getByRole('status',{name:'Persistence status',exact:true})).toContainText('Choose a matching saved area');
+   await page.getByLabel('Saved area',{exact:true}).selectOption(area.id);
+   await page.getByRole('button',{name:'Load selected area',exact:true}).click();
+   await expect(page.getByRole('status',{name:'Persistence status',exact:true})).toContainText('Loaded saved revision 1');
+   await page.getByLabel('Area ring',{exact:true}).selectOption({label:'Part 1 · outer 0'});
+   const edited=76.19999;
+   await page.getByLabel('Area longitude',{exact:true}).fill(String(edited));
+   await page.getByRole('button',{name:'Apply area coordinate',exact:true}).click();
+   const saveResponse=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/v1/areas/'+area.id&&r.request().method()==='PUT');
+   const refreshed=page.waitForResponse(async r=>new URL(r.url()).pathname.includes('/areas/overlay/')&&r.status()===200&&(await r.json()).features.some((f:{id:string;properties:{revision:number}})=>f.id===area.id&&f.properties.revision===2));
+   await page.getByRole('button',{name:'Save area',exact:true}).click();
+   const saved=await saveResponse;expect(saved.status()).toBe(200);const savedAt=Date.now();
+   await expect(page.getByRole('status',{name:'Persistence status',exact:true})).toContainText('Saved revision 2');
+   const overlayFeature=(await (await refreshed).json()).features.find((f:{id:string})=>f.id===area.id);
+   expect(JSON.stringify(overlayFeature.geometry.coordinates)).toContain(String(edited));
+   const ownerRead=await A.ctx.request.get(origin+'/api/v1/areas/'+area.id);expect(ownerRead.status()).toBe(200);
+   const ownerView=await ownerRead.json();expect(ownerView.revision).toBe(2);
+   expect(JSON.stringify(JSON.parse(ownerView.document_json).geometry.coordinates)).toContain(String(edited));
+   await page.getByRole('button',{name:'Close area studio',exact:true}).click();
+   await expect(privateChoice(page,area.id)).toContainText('revision 2');
+   const visibleMs=Date.now()-savedAt;
+   // Ungranted B stays denied exactly like an unknown ID; public bytes are unchanged.
+   const bItem=await B.ctx.request.get(origin+'/api/v1/areas/'+area.id),bUnknown=await B.ctx.request.get(origin+'/api/v1/areas/'+unknownID);
+   expect(bItem.status()).toBe(404);expect(normalizedError(await body(bItem))).toEqual(normalizedError(await body(bUnknown)));
+   expect((await overlayIDs(B.ctx)).includes(area.id)).toBe(false);
+   expect((await atPoint(B.ctx,...inside)).includes(area.id)).toBe(false);
+   expect(await basemapIdentity()).toEqual(basemapBefore);expect(await tileSHA()).toBe(tileBefore);
+   Object.assign(observations,{area:{id_hash:fingerprint(area.id),summary:area.summary},edit:{edited_longitude:edited,save_status:saved.status(),request_id:saved.headers()['x-request-id']??null},
+    owner:{rendered_revision:2,api_revision:ownerView.revision,overlay_revision:overlayFeature.properties.revision,visible_ms_after_save:visibleMs},
+    ungranted_b:{before:bBefore,item:bItem.status(),overlay_contains:false,point_contains:false},basemap:{before:basemapBefore,unchanged:true,public_tile_sha256:tileBefore}});
+  }finally{if(page)await page.close();await info.attach('p08-t032-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
+ });
+
+ test('original P08-T033 revocation during a pending overlay response cannot resurrect the area',async({},info)=>{
+  test.setTimeout(150000);
+  const observations:Record<string,unknown>={fixture:matrix};
+  let page:Page|undefined,release:()=>void=()=>{},released=false,routed=false;
+  try{
+   await keepActive(A,B);
+   const area=await createHoleIsland(A,'P08-T033 '+randomUUID(),{t033:'private'});
+   await permission(A,area.id,1,'grant',B.subject,['read']);
+   expect((await overlayIDs(B.ctx)).includes(area.id)).toBe(true);
+   // Positive control: the rendered path shows the granted area to B.
+   const control=await B.ctx.newPage();
+   await mapReadyAt(control,'?lon=76.21&lat=12.21&z=12');
+   await control.getByRole('checkbox',{name:/My areas/}).check();
+   await expect(privateChoice(control,area.id)).toHaveCount(1,{timeout:15000});
+   await expect.poll(()=>pinkPixels(control),{timeout:15000}).toBeGreaterThan(10);
+   await control.close();
+   page=await B.ctx.newPage();
+   await mapReadyAt(page,'?lon=76.21&lat=12.21&z=12');
+   await page.evaluate(id=>{(window as any).__areaSeen=[];new MutationObserver(()=>{if(document.querySelector('[data-area-id="'+id+'"]'))(window as any).__areaSeen.push(Math.round(performance.now()));}).observe(document.body,{subtree:true,childList:true,attributes:true});},area.id);
+   const timeline:Record<string,number>={};const t0=Date.now();const mark=(k:string)=>{timeline[k]=Date.now()-t0;};
+   let held=false,overlayRequests=0;const barrier=new Promise<void>(resolve=>release=resolve);
+   await page.route('**/api/v1/areas/overlay/**',async route=>{
+    overlayRequests++;
+    if(overlayRequests>1){await route.continue();return;}
+    const actual=await route.fetch();
+    const features=(await actual.json()).features as {id:string}[];
+    expect(features.map(f=>f.id)).toContain(area.id);
+    held=true;mark('held_authorised_response');await barrier;
+    try{await route.fulfill({response:actual});mark('delivered_held_response');}catch{mark('held_response_not_deliverable');}
+   });routed=true;
+   await page.getByRole('checkbox',{name:/My areas/}).check();
+   await expect.poll(()=>held,{timeout:10000}).toBe(true);
+   const epochBefore=await epochOf(area.id);
+   const sessionCheck=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/v1/maps-session/session',{timeout:9000});
+   const revoke=await permission(A,area.id,1,'revoke',B.subject);mark('revoked');
+   expect(revoke.epoch).toBe(epochBefore+1);
+   const checked=await sessionCheck;expect(checked.status()).toBe(200);mark('authority_refreshed');
+   // The authority refresh cannot complete while the held private read is pending; it fails closed.
+   await expect(page.getByText(/Private content is hidden because access could not be verified/)).toBeVisible({timeout:6000});mark('private_scope_cleared');
+   released=true;release();
+   await expect.poll(()=>overlayRequests,{timeout:12000}).toBeGreaterThan(1);
+   await page.waitForTimeout(1500);
+   const seen=await page.evaluate(()=>(window as any).__areaSeen as number[]);
+   expect(seen,'the revoked area must never be drawn').toEqual([]);
+   await expect(privateChoice(page,area.id)).toHaveCount(0);
+   expect(await pinkPixels(page)).toBe(0);
+   const next=await B.ctx.request.get(origin+'/api/v1/areas/'+area.id);expect(next.status()).toBe(404);
+   expect((await overlayIDs(B.ctx)).includes(area.id)).toBe(false);
+   Object.assign(observations,{area:{id_hash:fingerprint(area.id),summary:area.summary},control:{rendered_for_b:true},epoch:{before:epochBefore,after_revoke:revoke.epoch},
+    timeline,overlay_requests:overlayRequests,area_drawn_after_hold:seen.length,next_read:next.status(),overlay_after:false});
+  }finally{
+   released=true;release();
+   if(page){if(routed)await page.unroute('**/api/v1/areas/overlay/**').catch(()=>{});await page.close();}
+   await info.attach('p08-t033-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});
+  }
+ });
+
+ // P05-T029 and P08-T036 share one real idle expiry (the Go relay's 5-minute idle bound;
+ // status polling never extends it). Editor D holds an unsaved draft in two independent
+ // sessions. Session X re-authenticates as D and resumes; session Y re-authenticates as B.
+ test('original P05-T029 and P08-T036 session expiry clears private UI and keeps the draft only for its editor',async({},info)=>{
+  test.setTimeout(660000);
+  const observations:Record<string,unknown>={fixture:matrix,idle_bound_ms:300000,client_bound_ms:8000};
+  const X=await openContext(),Y=await openContext();
+  const draftX='P08-T036 draft '+randomUUID(),draftY='P08-T036 other '+randomUUID(),searchName='P05-T029 private '+randomUUID();
+  const canaryRequests:{ctx:string;method:string;path:string;at:number}[]=[];const t0=Date.now();const timeline:Record<string,number>={};const mark=(k:string)=>{timeline[k]=Date.now()-t0;};
+  const watch=(label:string,p:Page)=>p.on('request',r=>{const data=r.postData()??'';if([draftX,draftY].some(c=>r.url().includes(c)||data.includes(c)))canaryRequests.push({ctx:label,method:r.method(),path:new URL(r.url()).pathname,at:Date.now()-t0});});
+  const dPhone=number(27);
+  const draft=async(p:Page,name:string)=>{
+   await p.getByRole('button',{name:'Open area studio',exact:true}).click();await p.getByText('Import area',{exact:true}).click();
+   await p.getByLabel('Area import JSON',{exact:true}).fill(JSON.stringify({format:'maps-area-v1',crs:'EPSG:4326',document:{name,geometry:polygon,attributes:{draft:'unsaved'}}}));
+   await p.getByRole('button',{name:'Preview import',exact:true}).click();await p.getByRole('button',{name:'Use imported draft',exact:true}).click();
+   await expect(p.getByText('Imported document is now the draft.')).toBeVisible();
+   await p.getByRole('button',{name:'Close area studio',exact:true}).click();
+  };
+  const browserState=async(p:Page)=>p.evaluate(async()=>({url:location.href,local:Object.entries(localStorage),session:Object.entries(sessionStorage),cookie:document.cookie,
+   idb:'databases' in indexedDB?(await indexedDB.databases()).map(d=>d.name??''):[],caches:'caches' in self?await caches.keys():[]}));
+  try{
+   const pX=await X.newPage(),pY=await Y.newPage();watch('X',pX);watch('Y',pY);
+   await mapReadyAt(pX,'?lon=77.603&lat=12.977&z=15');await signIn(pX,dPhone);
+   const sx=await session(X);expect(sx.subject).toMatch(uuid);
+   await provision(sx.subject,'editor');
+   const D:Actor={name:'editor-d',ctx:X,subject:sx.subject,csrf:sx.csrf};
+   const area=await createArea(D,searchName,{t029:'private-layer'});
+   await mapReadyAt(pX,'?lon=77.603&lat=12.977&z=15');
+   await pX.getByRole('checkbox',{name:/My areas/}).check();
+   await expect(privateChoice(pX,area.id)).toHaveCount(1,{timeout:15000});
+   await expect.poll(()=>pinkPixels(pX),{timeout:15000}).toBeGreaterThan(10);
+   await pX.getByLabel('Private saved area name',{exact:true}).fill(searchName);
+   await pX.getByRole('button',{name:'Search my areas',exact:true}).click();
+   const matches=pX.getByRole('list',{name:'Private search matches',exact:true});
+   await expect(matches).toContainText(searchName);
+   await draft(pX,draftX);
+   await mapReadyAt(pY,'?lon=77.603&lat=12.977&z=15');await signIn(pY,dPhone);
+   expect((await session(Y)).subject).toBe(D.subject);
+   await draft(pY,draftY);
+   mark('drafts_ready');
+   // No further trusted interaction: wait for the real idle expiry of both sessions.
+   await new Promise(r=>setTimeout(r,1500));
+   const expiry=Math.max(Date.parse((await session(X)).expires_at),Date.parse((await session(Y)).expires_at));
+   expect(expiry-Date.now()).toBeGreaterThan(200000);expect(expiry-Date.now()).toBeLessThanOrEqual(300000);
+   await expect.poll(()=>Date.now(),{timeout:320000,intervals:[5000]}).toBeGreaterThan(expiry);
+   mark('expired');
+   // P05-T029: private layer and search state clear within the adopted client bound.
+   await expect(privateChoice(pX,area.id)).toHaveCount(0,{timeout:8000});
+   await expect(matches.getByText(searchName)).toHaveCount(0,{timeout:Math.max(500,expiry+8000-Date.now())});
+   expect(await pinkPixels(pX)).toBe(0);
+   const clearedMs=Date.now()-expiry;expect(clearedMs).toBeLessThanOrEqual(8000);
+   expect((await session(X)).authenticated).toBe(false);expect((await session(Y)).authenticated).toBe(false);
+   const expiredMessage=await pX.locator('body').innerText();
+   mark('private_ui_cleared');
+   // P08-T036: saving after expiry fails safely and creates nothing.
+   const areasBefore=Number(await scalar('SELECT count(*) FROM spatial.area_records'));
+   await pX.getByRole('button',{name:'Open area studio',exact:true}).click();
+   // After expiry the studio withholds every save control; only a disabled access check remains.
+   const studio=pX.getByRole('dialog',{name:'Area studio'});
+   await expect(studio.getByRole('button',{name:'Save area',exact:true})).toHaveCount(0);
+   await expect(studio.getByRole('button',{name:'Save as new area',exact:true})).toHaveCount(0);
+   await expect(studio.getByRole('button',{name:'Check saved area access',exact:true})).toBeDisabled();
+   await expect(pX.getByRole('status',{name:'Persistence status',exact:true})).toContainText(/cleared after access changed/);
+   expect(Number(await scalar('SELECT count(*) FROM spatial.area_records'))).toBe(areasBefore);
+   const beforeReauth=canaryRequests.filter(r=>r.at>=timeline.expired);
+   expect(beforeReauth).toEqual([]);
+   const stored:Record<string,unknown>={};
+   for(const [label,p] of [['X',pX],['Y',pY]] as const){
+    const state=await browserState(p);stored[label]={url_has_draft:false,local_keys:state.local.map(([k])=>k),session_keys:state.session.map(([k])=>k),idb:state.idb,caches:state.caches};
+    expect(leaks(JSON.stringify(state),[draftX,draftY])).toEqual([]);
+   }
+   // Same editor re-authenticates in a new tab of X; the original tab resumes and saves the draft.
+   const pX2=await X.newPage();watch('X2',pX2);await mapReadyAt(pX2,'');await signIn(pX2,dPhone);mark('reauth_same_editor');
+   expect((await session(X)).subject).toBe(D.subject);
+   await expect(pX.getByRole('button',{name:'Sign out',exact:true})).toBeVisible({timeout:8000});
+   // The user explicitly rechecks access in the original tab; only then do save controls return.
+   await expect(studio.getByRole('button',{name:'Check saved area access',exact:true})).toBeEnabled({timeout:8000});
+   await studio.getByRole('button',{name:'Check saved area access',exact:true}).click();
+   const saveX=pX.waitForResponse(r=>new URL(r.url()).pathname==='/api/v1/areas'&&r.request().method()==='POST');
+   await pX.getByRole('button',{name:'Save area',exact:true}).click();
+   const savedX=await saveX;expect(savedX.status()).toBe(200);
+   await expect(pX.getByRole('status',{name:'Persistence status',exact:true})).toContainText('Saved revision 1');
+   const resumed=(await savedX.json()).id as string;expect(resumed).toMatch(uuid);
+   expect(await scalar(`SELECT owner_subject FROM spatial.resource_authorities WHERE id='${resumed}'`)).toBe(D.subject);
+   const readBack=await X.request.get(origin+'/api/v1/areas/'+resumed);expect(readBack.status()).toBe(200);
+   expect(JSON.parse((await readBack.json()).document_json).name).toBe(draftX);
+   mark('draft_resumed');
+   // A different account in Y must not inherit Y's draft.
+   const bOwned=async()=>Number(await scalar(`SELECT count(*) FROM spatial.resource_authorities WHERE owner_subject='${B.subject}'`));
+   const bBefore=await bOwned();
+   const pY2=await Y.newPage();watch('Y2',pY2);await mapReadyAt(pY2,'');await signIn(pY2,number(22));mark('reauth_other_account');
+   expect((await session(Y)).subject).toBe(B.subject);
+   await expect(pY.getByRole('button',{name:'Sign out',exact:true})).toBeVisible({timeout:8000});
+   const studioY=pY.getByRole('dialog',{name:'Area studio'});
+   if(!await studioY.isVisible())await pY.getByRole('button',{name:'Open area studio',exact:true}).click();
+   // The studio records why the earlier account's draft is gone.
+   await expect(studioY.getByText('Previous account draft discarded.',{exact:false}).first()).toBeVisible({timeout:8000});
+   const checkY=studioY.getByRole('button',{name:'Check saved area access',exact:true});
+   if(await checkY.count()){await expect(checkY).toBeEnabled({timeout:8000});await checkY.click();}
+   await studioY.getByRole('button',{name:'Save area',exact:true}).click();
+   await expect(pY.getByRole('status',{name:'Persistence status',exact:true})).toContainText(/Draw or import an area first/);
+   expect(await bOwned()).toBe(bBefore);
+   const yRequests=canaryRequests.filter(r=>r.ctx.startsWith('Y')&&r.at>=timeline.expired);
+   expect(yRequests).toEqual([]);
+   const xRequests=canaryRequests.filter(r=>r.ctx.startsWith('X')&&r.at>=timeline.expired);
+   expect(xRequests.map(r=>r.method+' '+r.path)).toEqual(['POST /api/v1/areas']);
+   for(const r of canaryRequests)expect(r.path,'draft bytes only reach private area endpoints').toMatch(/^\/api\/v1\/(?:areas|area-editor)(?:\/|$)/);
+   // The expiry message explained the safe, same-account recovery path.
+   expect(expiredMessage).toMatch(/Unsaved area drafts stay only in this tab for the same account/);
+   Object.assign(observations,{editor_d_hash:actorHash(D.subject).slice(0,12),timeline,cleared_ms_after_expiry:clearedMs,private_ui:{layer_cleared:true,search_cleared:true,pixels:0,explanation:true},
+    expired_save:{created:0,save_controls:0,access_check:'disabled'},storage:stored,canary_requests:canaryRequests,
+    same_editor:{resumed_area_hash:fingerprint(resumed),owner_matches:true,name_matches:true},other_account:{discarded:true,b_owned_delta:0}});
+   for(const p of [pX,pY,pX2,pY2])await p.close();
+  }finally{
+   await info.attach('p05-t029-p08-t036-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});
+  }
  });
 });
 

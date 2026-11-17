@@ -1,6 +1,6 @@
 import {ResourceExport} from './ResourceExport';
 import {usePrivateScope} from '../Session';
-import type {PrivateClearReason} from '../session-controller';
+import {discardsAccountWork,type PrivateClearReason} from '../session-controller';
 import {useEffect,useRef,useState} from 'react';
 import {readPrivateReference,rememberPrivateReference} from '../map/view-state';
 import {useMetadata} from '../metadata/useMetadata';
@@ -10,7 +10,7 @@ import {StudioResources} from './resources';
 import type {Result} from './model';
 import {findSavedAreas,areaSearchQuery,sameAreaDiscovery,type AreaDiscovery} from './discovery';
 
-export function useSavedAreas({open,version,getDraft,getRepair,loadDraft,map,locked,onPrivateClear}:{onPrivateClear?:()=>void;open:boolean;locked:boolean;version:number;getDraft:()=>string;getRepair?:()=>RepairConsent|null;loadDraft:(value:Result)=>void;map:MapGL|null}){
+export function useSavedAreas({open,version,getDraft,getRepair,loadDraft,map,locked,onPrivateClear}:{onPrivateClear?:(reason:PrivateClearReason)=>void;open:boolean;locked:boolean;version:number;getDraft:()=>string;getRepair?:()=>RepairConsent|null;loadDraft:(value:Result)=>void;map:MapGL|null}){
  const [overlayStatus,setOverlayStatus]=useState('No saved area selected.');
  const [current,setCurrent]=useState<SavedArea|null>(null),[restored,setRestored]=useState<SavedArea|null>(null),[page,setPage]=useState<SavedPage>({items:[]}),[selected,setSelected]=useState(''),[message,setMessage]=useState('Refresh saved areas to check availability.'),[busy,setBusy]=useState(false),[uncertain,setUncertain]=useState(false),[compare,setCompare]=useState<SavedArea|null>(null);
  const pending=useRef<SaveOperation|null>(null),interaction=useRef(0),epoch=useRef(0),resources=useRef(new StudioResources()),latest=useRef({version,loadDraft,locked});latest.current={version,loadDraft,locked};
@@ -24,11 +24,11 @@ export function useSavedAreas({open,version,getDraft,getRepair,loadDraft,map,loc
  const metadataControls=useMetadata({area:current,open,locked});
  const clearPrivate=useRef<((reason:PrivateClearReason)=>void)>(()=>{});clearPrivate.current=reason=>{
   interaction.current++;epoch.current++;resources.current.dispose();running.current=false;
-  if(reason==='authority_changed'||reason==='signed_out'){pending.current=null;pendingOwner.current=null;}
+  if(discardsAccountWork(reason)){pending.current=null;pendingOwner.current=null;}
   head.current=null;liveArea.current=null;listing.current=null;setSearch('');setSearchNext(undefined);
   try{(map?.getSource('saved-area') as GeoJSONSource|undefined)?.setData({type:'FeatureCollection',features:[]});}catch{/* Removed maps have no visible private source. */}
   setCurrent(null);setRestored(null);setPage({items:[]});setSelected('');setCompare(null);setPublicPreview(null);setBusy(false);setUncertain(!!pending.current);setPrivateHidden(true);
-  if(reason!=='inactive')rememberPrivateReference('area',null);onPrivateClear?.();setMessage('Private saved areas cleared after access changed. Check access before reopening.');
+  if(reason!=='inactive')rememberPrivateReference('area',null);onPrivateClear?.(reason);setMessage('Private saved areas cleared after access changed. Check access before reopening.');
  };
  const sessionController=usePrivateScope({clear:reason=>clearPrivate.current(reason),validate:async signal=>{
   // Offline transitions can erase the prior session snapshot. The command's
