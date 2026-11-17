@@ -1,6 +1,6 @@
 # Common pitfalls
 
-Last updated: 5 November 2026. This rolling index shares observed mistakes across
+Last updated: 17 November 2026. This rolling index shares observed mistakes across
 implementation units and sessions. It is not a unit-completion or acceptance claim.
 
 ## Read and maintain this index
@@ -76,6 +76,7 @@ from prevention that still depends on following the instructions.
 
 | [CP-044](#cp-044-recheck-and-clear-every-private-representation) | Private browser projections | Register every representation for cleanup and current-resource checks; fence delayed work and revalidate before redisplaying drafts. |
 | [CP-045](#cp-045-boot-a-deployment-profile-as-it-will-really-run) | Deployment profiles | Boot it with what the deployment supplies, not what the build gives every test JVM; run the real stack before calling it standalone. |
+| [CP-046](#cp-046-meet-each-acceptance-precondition-on-the-composition-it-requires) | Acceptance criteria mapping | Meet every named actor and capability on the composition the owning plan requires; evidence from another fixture is a control, not a precondition. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -617,7 +618,7 @@ repository-wide rule enforcing snapshot suffixes; the naming rule requires care.
 
 ## CP-006: Separate current inputs from historical artifacts
 
-**P05 fixture composition, 16 November 2026:** PR #19 had passing Java/Go browser journeys and a Keycloak delivery fixture with MFA publisher and machine execution. The Java publisher had ordinary OTP, and the machine path was refused. Keep each result tied to the boundary that exercised it. The owning Java reuse amendment requires the shared actor fixture for combined acceptance. Preserve the submitted evidence and use the [review disposition](../../execution/maps-priority/pr-19-review/DECISIONS.md) for current status.
+**P05 fixture composition, 16 November 2026:** PR #19 had passing Java/Go browser journeys and a Keycloak delivery fixture with MFA publisher and machine execution. The Java publisher had ordinary OTP, and the machine path was refused. Keep each result tied to the boundary that exercised it. The owning Java reuse amendment requires the shared actor fixture for combined acceptance. Preserve the submitted evidence and use the [review disposition](../../execution/maps-priority/pr-19-review/DECISIONS.md) for current status. Prevention rule: [CP-046](#cp-046-meet-each-acceptance-precondition-on-the-composition-it-requires).
 
 **In-flight input edit, 3 November 2026:** an intermediate overlay browser run
 passed three cells against its frozen build, but a further source fix was written
@@ -4143,3 +4144,52 @@ under the documented admission limit. Attach observations incrementally, so
 a failure keeps its diagnosis. Record batch evidence under a batch-specific
 folder where other workspaces keep untracked historical scenario evidence.
 See `execution/maps-priority/batch-p05-nine/VERIFICATION.json`.
+
+## CP-046: Meet each acceptance precondition on the composition it requires
+
+**Observed, 16 November 2026 (PR #19).** Nine original P05 procedures
+(T001/T003/T010/T012/T014/T015/T017/T021/T025) share a precondition. It needs
+anonymous, viewer, editor A and B, publisher, revoked-user and machine-client
+actors. The `batch-p05-nine` agent marked that precondition met by pairing two
+runs: the owned Java/Go browser run and `make delivery-test`. The MFA publisher
+and the executing machine client came only from `make delivery-test`, a pinned
+Keycloak/PostGIS fixture (`scripts/implementation/probe_delivery.py`) that does
+not use Java. On the Java path, IdentityService `0a22ab27` returns `mfa=false`
+for every Maps OTP session (`MapsCurrentSessionService.java`). ApiGateway
+`9dfb3140` reserves `/api/v1/machine/resource-jobs` but has no route for it, so
+it refuses machine execution. A machine credential row in the database never
+reached the product. The Java reuse amendment says the earlier
+Keycloak/fixed-principal fixtures "do not establish the combined Java path". The
+batch still claimed nine passes, and `acceptance_batch.py --finish` exited 0 at
+435/96/72. Review kept all nine open at 426/507, 87/168 and 81 open; see the
+[review disposition](../../execution/maps-priority/pr-19-review/DECISIONS.md)
+and the [submitted criteria](../../execution/maps-priority/batch-p05-nine/CRITERIA.json).
+
+**Cause.** The criterion mapping accepted a different run for each part of a
+precondition (`preconditions:0: java_go_review + make delivery-test`). Neither
+`record.py` nor `--finish` checks which boundary produced each actor. The batch
+mapped the precondition without first reading which composition the owning
+amendment requires.
+
+**Prevention rule.**
+- Before mapping criteria, read the owning plan or amendment for the composition
+  it requires. For P05 that is
+  [15-JAVA-IDENTITY-GATEWAY-REUSE.md](../implementation-plan/15-JAVA-IDENTITY-GATEWAY-REUSE.md).
+  List every actor and capability the precondition names.
+- For each actor, show from source and from a response on the required path that
+  it exists with the required authority. Examples: the session's
+  `authentication.mfa`, or a machine route that the Gateway does not refuse. A
+  role or credential row that no request used is not an actor.
+- Evidence from another composition is a control only, never the source of a
+  precondition or step. If a named actor cannot exist on the required path, the
+  procedure is blocked, never passed. Record the missing capability in the
+  owner's handoff, here
+  [JAVA-CHANGE-REQUIREMENTS.md](../integration/JAVA-CHANGE-REQUIREMENTS.md).
+- A procedure that never calls the missing actor still depends on its shared
+  precondition. Do not credit it by arguing that the journey doesn't use that
+  actor.
+
+**Automated coverage.** None. `acceptance_batch.py --finish` audits receipt
+structure and hashes but not which composition met each criterion. Prevention
+depends on following this rule. The [CP-006 P05 fixture note](#cp-006-separate-current-inputs-from-historical-artifacts)
+records the same review observation.
