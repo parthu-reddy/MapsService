@@ -1049,4 +1049,8 @@ func TestJavaSessionViewReportsCurrentDecisionStrength(t *testing.T) {
 	if !view().MFA {
 		t.Fatal("verified two-factor decision reported as one factor")
 	}
+	f.mutate = nil
+	if view().MFA {
+		t.Fatal("current one-factor decision inherited earlier MFA strength")
+	}
 }

@@ -446,7 +446,8 @@ test.describe('original P05 shared actors',()=>{
    expect(id).toMatch(uuid);
    const etag=created.headers()['etag'];
    expect(etag).toBeTruthy();
-   // No product grant route exists for road notes; the operator gives the publisher section read and record read+publish.
+   // Operator policy grants publisher authority without exposing publish delegation to editors.
+   // The owner grant endpoint accepts read, edit and export, and has no road-section target.
    await sql(`INSERT INTO routing.resource_grants(resource_id,issuer,subject,permissions) VALUES('${sectionID}','${authority}','${P.subject}',ARRAY['read']),('${id}','${authority}','${P.subject}',ARRAY['read','publish']);`);
    const state=()=>scalar(`SELECT revision,epoch,visibility,publication FROM routing.resource_authorities WHERE id='${id}'`);
    const publishEvents=()=>scalar(`SELECT count(*) FROM routing.permission_events WHERE resource_id='${id}' AND operation='publish'`);
@@ -984,6 +985,10 @@ for(const p of ['/catalog','${fixturePath}','/public_fixture/${privateTile.z}/${
     publicResults[label]={status:r.status(),code:errorCode(raw),refused_by:refusedBy(r),request_id:requestID(r)};
    }
    expect((await anonymous.request.get(origin+'/api/v1/countries/IN/postal-codes/123456',{headers:publicHeaders})).status()).toBe(200);
+   // This published revision is a working public identifier on its owning route.
+   const publicMap=await anonymous.request.get(origin+'/public/'+pub.revision+'/basemap.json',{headers:publicHeaders});
+   expect(publicMap.status()).toBe(200);
+   expect((await publicMap.json()).tiles.length).toBeGreaterThan(0);
    // Scoped worker: the bearer is valid only for jobs:execute.
    const workerTries:Record<string,()=>Promise<APIResponse>>={
     resource:()=>machine.request.get(origin+'/api/v1/resources/'+resource.id,{headers:machineHeaders}),
@@ -1014,6 +1019,29 @@ for(const p of ['/catalog','${fixturePath}','/public_fixture/${privateTile.z}/${
    expect(await permitted.json()).toEqual({state:'complete'});
    const completed=await jobRow(job);
    expect(completed).toMatchObject({state:'complete',result_null:false,audit:['queued','completed']});
+   // Leave the Java sign-in valid and disable only the initiating Maps actor.
+   // A scoped worker must get the same refusal as for an unknown job.
+   const grant=await permission(A,resource.id,1,'grant',B.subject,['read','export']);
+   const inactiveJob=await enqueueExport(B,resource.id);
+   await sql(`UPDATE spatial.actor_authorities SET active=false WHERE issuer='${authority}' AND subject='${B.subject}'`);
+   try{
+    const actorSession=await session(B.ctx);
+    expect(actorSession.authenticated).toBe(true);
+    expect(actorSession.subject).toBe(B.subject);
+    const inactive=await machine.request.post(workerURL(inactiveJob),{headers:machineHeaders});
+    const inactiveBody=await body(inactive);
+    const absent=await machine.request.post(workerURL(unknownID),{headers:machineHeaders});
+    const absentBody=await body(absent);
+    observations.inactive_initiator={grant_epoch:grant.epoch,active_java_session:actorSession.authenticated,status:inactive.status(),
+     code:errorCode(inactiveBody),absent_status:absent.status(),request_id:requestID(inactive)};
+    expect(absent.status()).toBe(404);
+    expect(inactive.status()).toBe(absent.status());
+    expect(normalizedError(inactiveBody)).toEqual(normalizedError(absentBody));
+    expect(leaks(inactiveBody,[...secrets,inactiveJob,B.subject])).toEqual([]);
+    expect(await jobRow(inactiveJob)).toEqual({state:'queued',result_null:true,result_epoch:null,audit:['queued']});
+   }finally{
+    await sql(`UPDATE spatial.actor_authorities SET active=true WHERE issuer='${authority}' AND subject='${B.subject}'`);
+   }
    Object.assign(observations,{public_client:{headers:Object.keys(publicHeaders),results:publicResults,public_pin_control:200},worker:{scope:'jobs:execute',out_of_scope:workerResults,persisted_delta:noChange(),
     permitted:{status:permitted.status(),request_id:requestID(permitted),persisted:completed}}});
   }finally{await info.attach('p05-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
@@ -1117,6 +1145,10 @@ for(const p of ['/catalog','${fixturePath}','/public_fixture/${privateTile.z}/${
    const ids=[requestID(ran),requestID(late)].filter(Boolean) as string[];
    const logs=await command(['logs','--tail','120',project+'-edge-1'],true);
    const telemetry=logs.split('\n').filter(l=>ids.some(id=>l.includes(id))).map(l=>{try{const v=JSON.parse(l);return {request_id:v.request_id,operation:v.operation??v.msg??null,stage:v.stage??null,status:v.status??null,cause:v.cause??v.error_kind??null};}catch{return null;}}).filter(Boolean);
+   expect(ids).toHaveLength(2);
+   for(const id of ids){
+    expect(telemetry.some(line=>line?.request_id===id&&line?.operation==='domain'&&line?.stage==='request'),id).toBe(true);
+   }
    expect(leaks(JSON.stringify(telemetry),secrets)).toEqual([]);
    Object.assign(observations,{grant_epoch:grant.epoch,revoke_epoch:revoke.epoch,worker:{revoked_before_retrieval:{status:ran.status(),request_id:requestID(ran)},revoked_before_execution:{status:late.status(),code:errorCode(lateBody),request_id:requestID(late)}},
     retrieval,list:{request_id:listed.request_id,contains:[]},persisted,audit,edge_telemetry:telemetry,version_context:{resource_revision:1,result_epoch:ranRow.result_epoch,current_epoch:currentEpoch}});
@@ -1159,6 +1191,9 @@ for(const p of ['/catalog','${fixturePath}','/public_fixture/${privateTile.z}/${
    const operationKey=createHash('sha256').update('area:replace:v1\x00'+key).digest('hex');
    const receiptRows=JSON.parse(await scalar(`SELECT coalesce(json_agg(json_build_object('actor_hash',m.actor_hash,'key_hash',m.key_hash,'operation',e.operation,'revision',e.revision)),'[]')::text FROM spatial.mutation_receipts m JOIN spatial.permission_events e ON e.id=m.event_id WHERE e.resource_id='${resource.id}'`)) as {actor_hash:string;key_hash:string;operation:string;revision:number}[];
    observations.receipt_oracle={expected_actor_hash:actorHash(B.subject),expected_key_hash:createHash('sha256').update(operationKey).digest('hex'),rows:receiptRows};
+   expect(receiptRows.filter(row=>row.operation==='edit')).toEqual([{
+    actor_hash:actorHash(B.subject),key_hash:createHash('sha256').update(operationKey).digest('hex'),operation:'edit',revision:committed.revision,
+   }]);
    const retry=await B.ctx.request.put(url,{data:payload,headers:{...headers,Origin:origin}});
    const retryBody=await body(retry);
    observations.first_retry={status:retry.status(),body:retry.status()>=400?normalizedError(retryBody):null,request_id:requestID(retry)};
