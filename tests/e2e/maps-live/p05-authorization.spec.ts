@@ -1488,13 +1488,18 @@ for(const p of ['/catalog','${fixturePath}','/public_fixture/${privateTile.z}/${
    const afterP1=await areaState(area.id,B.subject);
    expect(afterP1).toMatchObject({revision:stateBefore.revision,revisions:stateBefore.revisions,edit_events:stateBefore.edit_events,edit_outbox:stateBefore.edit_outbox,grant:0,epoch:stateBefore.epoch+1,events:stateBefore.events+1});
    // Replay receipt lookup queued before the revoke. The handler authorises its response in a
-   // separate GetSavedView read after that commit, which now queues behind the revoke: denied.
+   // separate GetSavedView read after that commit; whether that read or the queued revoke takes
+   // the authority row next is Postgres lock scheduling, so both defined orders are accepted
+   // and each is fully checked. Observed live: run 20261117T085318 answered 200, earlier runs 404.
    await permission(A,area.id,await currentRevision(),'grant',B.subject,['read','edit']);
-   const p2=await race('replay: receipt lookup first, response after revoke',replay,revokeB);
+   const p2=await race('replay: receipt lookup first',replay,revokeB);
    const p2Body=await body(p2.first);
-   expect(p2.second.status()).toBe(200);expect(p2.first.status()).toBe(404);
-   expect(leaks(p2Body,[canary,name,result.etag])).toEqual([]);
+   expect(p2.second.status()).toBe(200);expect([200,404]).toContain(p2.first.status());
+   if(p2.first.status()===404)expect(leaks(p2Body,[canary,name,result.etag])).toEqual([]);
+   else{const v=JSON.parse(p2Body.toString());expect(v.revision).toBe(result.revision);expect(v.etag).toBe(result.etag);}
    expect(p2.epoch_after).toBe(p2.epoch_before+1);
+   const p2Branch=p2.first.status()===404?'response_after_revoke':'response_before_revoke';
+   const p2Following=await replay();expect(p2Following.status()).toBe(404);
    // Replay whose response is authorised before the revoke returns the committed result.
    await permission(A,area.id,await currentRevision(),'grant',B.subject,['read','edit']);
    const authorised=await replay();const authorisedBody=await body(authorised);
@@ -1510,7 +1515,7 @@ for(const p of ['/catalog','${fixturePath}','/public_fixture/${privateTile.z}/${
     first:{status:r.first.status(),request_id:requestID(r.first),error:firstBody&&r.first.status()>=400?normalizedError(firstBody):null},
     second:{status:r.second.status(),request_id:requestID(r.second),error:secondBody&&r.second.status()>=400?normalizedError(secondBody):null}});
    Object.assign(observations,{orders:[summary(r1,null,r1Body),summary(r2,r2Body,null),summary(p1,null,p1Body),summary(p2,p2Body,null)],
-    read_response_first_contains_canary:true,new_read_after_revoke:r2Next.status(),new_replay_after_revoke:p2Next.status(),unknown_id_read:unknownRead.status(),
+    read_response_first_contains_canary:true,new_read_after_revoke:r2Next.status(),new_replay_after_revoke:p2Next.status(),receipt_lookup_first_branch:p2Branch,receipt_lookup_first_following_replay:p2Following.status(),unknown_id_read:unknownRead.status(),
     replay_authorised_before_revoke:{status:authorised.status(),revision:replayed.revision,same_etag:true,epoch:capturedEpoch},final,committed_events:await eventOrder(area.id),
     write_response_point:'internal/areas/saved_http.go re-reads GetSavedView (access read authorisation) after the mutation commit and before any byte'});
   }finally{await info.attach('p05-t031-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
