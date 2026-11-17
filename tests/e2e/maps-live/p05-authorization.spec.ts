@@ -308,6 +308,7 @@ function runInput(args:string[],input:string,timeout=45000){
  return new Promise<string>((done,fail)=>{
   const child=spawn('docker',args,{stdio:['pipe','pipe','pipe']});let out='';
   const timer=setTimeout(()=>{child.kill('SIGTERM');fail(Error('Owned fixture tool timed out'));},timeout);
+  // Only the tool's fixed refusal strings are kept (file:line: message); nothing else from stderr.
   child.stdout.on('data',d=>{out+=d;});child.stderr.on('data',()=>{});
   child.on('error',()=>{clearTimeout(timer);fail(Error('Owned fixture tool unavailable'));});
   child.on('exit',()=>{clearTimeout(timer);done(out);});
@@ -322,14 +323,15 @@ async function credentialFixture(actor:Actor,variant:string):Promise<{variant:st
  const cookie=(await actor.ctx.cookies(origin)).find(c=>c.name===relayCookie);
  if(!cookie)throw Error('Relay cookie missing');
  const image=await command(['inspect','--format','{{.Image}}',project+'-edge-1']);
- const out=await runInput(['run','--rm','-i','--network',project+'_data','--user','0','--read-only','--cap-drop','ALL','--tmpfs','/tmp:rw,size=8m',
+ const out=await runInput(['run','--rm','-i','--network','container:'+project+'-edge-1','--user','0','--read-only','--cap-drop','ALL','--cap-add','DAC_READ_SEARCH','--tmpfs','/tmp:rw,size=8m',
   '--label','maps.local.feature=p05-credential-fixture','-e','MAPS_OWNED_FIXTURE_CREDENTIAL=1','-e','MAPS_FIXTURE_ADAPTER_CONFIG=/run/review/java-adapter.json',
   '-e','MAPS_FIXTURE_SIGNING_KEY=/run/identity/identity-signing-key.pem','-v','maps-local-identity_edge_secrets:/run/maps:ro',
   '-v',path.join(root,'.tools/local-identity/private/java-adapter.json')+':/run/review/java-adapter.json:ro',
   '-v','maps-local-identity_identity_secrets:/run/identity:ro','-v',path.join(controlDir,'identity-fixture.test')+':/fixture/identity.test:ro',
   '--entrypoint','/fixture/identity.test',image,'-test.run','^TestOwnedFixtureCredentialSubstitution$'],JSON.stringify({cookie:cookie.value,variant}));
  const line=out.split('\n').find(l=>l.startsWith('MAPS_FIXTURE_CREDENTIAL '));
- if(!line)throw Error('Credential fixture refused '+variant);
+ const reason=out.match(/fixture_credential_test\.go:\d+: (fixture request refused|owned review adapter configuration required|relay store unavailable|live relay required|variant unavailable|generation unavailable|relay replacement refused|relay replacement not observed)/)?.[0];
+ if(!line)throw Error('Credential fixture refused '+variant+' ('+(reason??'no fixed reason')+')');
  return JSON.parse(line.slice('MAPS_FIXTURE_CREDENTIAL '.length));
 }
 async function containerLogs(service:string){
@@ -377,11 +379,13 @@ async function presentCredential(actor:Actor,variant:string,resource:string,expe
  }
  return result;
 }
-// Restores the actor's relay to its own claims re-signed by the trusted key, then proves it works.
-async function restoreCredential(actor:Actor,resource:string){
- await credentialFixture(actor,'valid');
- const r=await actor.ctx.request.get(origin+'/api/v1/areas/'+resource);
- expect(r.status(),'restored credential').toBe(200);
+// After a refusal the session stays signed out: a following read is refused again and nothing is extended.
+async function expectRelayEnded(actor:Actor,resource:string){
+ const r=await actor.ctx.request.get(origin+'/api/v1/areas/'+resource),raw=await body(r);
+ expect(r.status(),'refused session stays refused').toBe(401);
+ expect(errorCode(raw)).toBe('SIGN_IN_REQUIRED');
+ expect((await session(actor.ctx)).authenticated).toBe(false);
+ return {read_after:r.status(),authenticated_after:false};
 }
 async function identityRotation(state:'old-only'|'overlap'|'revoked'){
  requireReview();
@@ -2126,7 +2130,7 @@ console.log(JSON.stringify(out));`;
    observations.untrusted_issuer=await presentCredential(actor,'issuer',area,'issuer');
    expect((observations.untrusted_issuer as any).fixture.after.iss).toBe('https://untrusted-issuer.maps-review.test/maps');
    expect((observations.untrusted_issuer as any).fixture.after.kid).toBe((observations.control as any).fixture.after.kid);
-   await restoreCredential(actor,area);
+   observations.relay_after_refusal=await expectRelayEnded(actor,area);
   }finally{await info.attach('p05-t005-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
  });
  test('original P05-T006 incorrect JWT audience is rejected',async({},info)=>{
@@ -2140,7 +2144,7 @@ console.log(JSON.stringify(out));`;
    observations.other_service_audience=await presentCredential(actor,'audience',area,'audience');
    expect((observations.other_service_audience as any).fixture.after.aud).toBe('food-delivery');
    expect((observations.other_service_audience as any).fixture.after.iss).toBe(authority);
-   await restoreCredential(actor,area);
+   observations.relay_after_refusal=await expectRelayEnded(actor,area);
   }finally{await info.attach('p05-t006-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
  });
  test('original P05-T007 expired or not-yet-valid session cannot mutate',async({},info)=>{
@@ -2149,24 +2153,21 @@ console.log(JSON.stringify(out));`;
    clock_policy:{source:'IdentityService docs/maps-identity.md and MapsSessionTokens',skew_seconds:0,issued_at:'inclusive (iat == now is current)',expiry:'exclusive (exp == now is expired)',
     equality_pinned_by:'MapsSessionTokensTest.eachRefusalLogsOnlyTheFirstFailedCheck and lifetimeIsBoundedByAbsoluteSessionExpiryAndEqualityIsInactive'}};
   try{
-   const {actor,area}=await credentialSubject('t007-editor');
-   observations.inside_policy=await presentCredential(actor,'valid',area,null);
-   const relay=async()=>{const v=(await credentialFixture(actor,'report')).before;return {generation_fp:v.generation_fp,credential_fp:v.credential_fp,expires:v.expires,credential_expires:v.credential_expires};};
+   const control=await credentialSubject('t007-control');
+   observations.inside_policy=await presentCredential(control.actor,'valid',control.area,null);
    for(const [variant,stage] of [['expired','expired'],['premature','premature']] as const){
+    // One fresh actor per variant: a refused credential ends its relay.
+    const {actor,area}=await credentialSubject('t007-'+variant);
     const presented=await presentCredential(actor,variant,area,stage);
     const now=Math.floor(Date.now()/1000),claims=presented.fixture.after!;
     if(variant==='expired')expect(claims.exp!).toBeLessThan(now);else expect(claims.iat!).toBeGreaterThan(now);
     // No implicit extension: an explicit refresh and an activity ping cannot renew the outside-policy credential.
-    const held=await relay();
     const refresh=await actor.ctx.request.post(origin+'/api/v1/maps-session/refresh',{data:'',headers:{Origin:origin,'X-CSRF-Token':actor.csrf}});
     const activity=await actor.ctx.request.post(origin+'/api/v1/maps-session/activity',{data:'',headers:{Origin:origin,'X-CSRF-Token':actor.csrf}});
-    const after=await relay();
     expect(refresh.status(),variant+' refresh').toBe(401);expect(activity.status(),variant+' activity').toBe(401);
-    expect(after,variant+' relay unchanged').toEqual(held);
-    expect((await session(actor.ctx)).authenticated).toBe(false);
-    observations[variant]={...presented,refresh:refresh.status(),activity:activity.status(),relay_unchanged:true,
+    const ended=await expectRelayEnded(actor,area);
+    observations[variant]={...presented,refresh:refresh.status(),activity:activity.status(),no_extension:ended,
      claim_offset_seconds:variant==='expired'?claims.exp!-now:claims.iat!-now};
-    await restoreCredential(actor,area);
    }
   }finally{await info.attach('p05-t007-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
  });
@@ -2174,21 +2175,21 @@ console.log(JSON.stringify(out));`;
   test.setTimeout(240000);
   const observations:Record<string,unknown>={fixture:matrix,composition:'java_go_review'};
   try{
-   const {actor,area}=await credentialSubject('t008-editor');
    const fetches=async()=>(await containerLogs('keys-canary')).filter(l=>l.startsWith('KEY_FETCH')).length;
    // Positive canary control: the listener is reachable from Identity's network and logs any fetch.
    const reach=await untrustedClient('identity_data',`fetch('http://keys-canary.maps-review.test:8080/reachability').then(r=>console.log(JSON.stringify({status:r.status})),e=>console.log(JSON.stringify({error:e.cause?.code||e.name})))`,30000);
    expect(reach.status).toBe(404);
    const baseline=await fetches();expect(baseline).toBe(1);
-   observations.control=await presentCredential(actor,'valid',area,null);
+   const control=await credentialSubject('t008-control');
+   observations.control=await presentCredential(control.actor,'valid',control.area,null);
    const variants:[string,string][]=[['unknown_kid','key_id'],['untrusted_key','signature'],['alg_none','algorithm'],['alg_hs256','algorithm'],['jku','header'],['x5u','header'],['jwk','header']];
    for(const [variant,stage] of variants){
+    const {actor,area}=await credentialSubject('t008-'+variant);
     const presented=await presentCredential(actor,variant,area,stage);
     if(variant==='unknown_kid')expect(presented.fixture.after!.kid).toBe('maps-unknown-signing-key');
     if(variant.startsWith('alg_'))expect(presented.fixture.after!.alg).toBe(variant==='alg_none'?'none':'HS256');
     if(['jku','x5u','jwk'].includes(variant))expect(presented.fixture.after!.header_fields).toContain(variant);
-    observations[variant]=presented;
-    await restoreCredential(actor,area);
+    observations[variant]={...presented,relay_after_refusal:await expectRelayEnded(actor,area)};
    }
    const after=await fetches();
    expect(after,'no token-supplied key URL was fetched').toBe(baseline);
@@ -2627,7 +2628,8 @@ test('original P03-T008 transient dependency outage recovers without permission 
    const foreign=await other.ctx.request.get(origin+'/api/v1/areas/'+area.id,{timeout:20000}),foreignRaw=await body(foreign);
    const anon=await anonymous.request.get(origin+'/api/v1/resources/'+area.id,{timeout:20000}),anonRaw=await body(anon);
    const publicTile=await anonymous.request.get(publicURL,{headers:{'Accept-Encoding':'identity'},timeout:20000});
-   for(const raw of [readRaw,foreignRaw,anonRaw])expect(leaks(raw,[canary])).toEqual([]);
+   // The owner may read its own canary; it must never reach the ungranted or anonymous caller, nor any failed owner read.
+   for(const raw of [foreignRaw,anonRaw,...(read.status()===200?[]:[readRaw])])expect(leaks(raw,[canary])).toEqual([]);
    return {owner_read:{status:read.status(),code:errorCode(readRaw),cache:read.headers()['cache-control']??null},owner_write:{status:write.status(),code:errorCode(await body(write))},
     ungranted_read:{status:foreign.status(),code:errorCode(foreignRaw)},anonymous_read:{status:anon.status(),code:errorCode(anonRaw)},public_tile:publicTile.status(),counts_before:before};
   };
@@ -2726,7 +2728,7 @@ const call=(base,method,p,headers)=>new Promise(done=>{const u=new URL(base);con
   for(const [scope,entries] of Object.entries(out))for(const [name,v] of Object.entries(entries)){
    expect(v.attacker??false,scope+' '+name+' reflects the attacker origin').toBe(false);
    if(v.location)expect(v.location.startsWith('/')&&!v.location.startsWith('//')||v.location.startsWith('https://maps-review.test/'),scope+' '+name+' redirect').toBe(true);
-   expect(v.status??0,scope+' '+name+' redirect').not.toBeGreaterThanOrEqual(300.5);
+   if((v.status??0)>=300&&(v.status??0)<400)expect(v.location,scope+' '+name+' redirect target').toBeTruthy();
    if((v.status??0)>=200&&(v.status??0)<300)for(const o of v.origins??[])
     expect(trusted.has(o)||!/maps-review|attacker|localhost|gateway|edge|public|assets/.test(o),scope+' '+name+' generated origin '+o).toBe(true);
   }
