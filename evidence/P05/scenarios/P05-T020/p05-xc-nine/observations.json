@@ -1,0 +1,168 @@
+{
+  "fixture": {
+    "composition": "java_go_review",
+    "actors": [
+      "anonymous",
+      "viewer",
+      "editor-a",
+      "editor-b",
+      "publisher",
+      "revoked",
+      "machine"
+    ],
+    "subjects_distinct": 5,
+    "resources": {
+      "a_private": "40e2b958-97b1-82e9-8d5b-23b7c650c6c0",
+      "granted": "80a324df-99fa-8195-9512-3181e4cb4bd2",
+      "granted_to": [
+        "viewer",
+        "revoked"
+      ],
+      "public": "owned synthetic public snapshot and PIN 123456"
+    },
+    "read_matrix": {
+      "editor-a": {
+        "a_private": 200,
+        "granted": 200
+      },
+      "editor-b": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "viewer": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "publisher": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "revoked": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "anonymous": {
+        "a_private": 401,
+        "granted": 401
+      }
+    },
+    "revoked_session_replay": 401,
+    "publisher": {
+      "otp_only": 404,
+      "otp_and_password": 200,
+      "publication": "published",
+      "request_ids": [
+        "44b541cc8e6bdf674f57fccbaff61450",
+        "11269e2253f5d96ffcaca3dc4fe2d4dc"
+      ]
+    },
+    "machine": {
+      "scope": "jobs:execute",
+      "executed": 200,
+      "request_id": "b9f1589b160c56dfde5f6bb094fcbbaf",
+      "result_visible_to_initiator": 200,
+      "expected_document": true,
+      "mixed_credentials": 400,
+      "wrong_credential": 401,
+      "person_read": 400,
+      "person_read_code": "MIXED_CREDENTIAL_REFUSED",
+      "grant_revoked": 404,
+      "java_session_revoked": 404,
+      "denied_results": 0,
+      "successful_completion_audits": 1
+    }
+  },
+  "client_quota_per_minute": 5,
+  "calls": [
+    {
+      "step": "before rotation",
+      "credential": "old",
+      "status": 200,
+      "code": null,
+      "request_id": "71239bb00025bdb08cb9f7c2b68ec86e",
+      "used_after": 1
+    },
+    {
+      "step": "after rotation",
+      "credential": "new",
+      "status": 200,
+      "code": null,
+      "request_id": "d2058b2670375d10338e9bf88a65d71d",
+      "used_after": 2
+    },
+    {
+      "step": "after rotation",
+      "credential": "old revoked",
+      "status": 401,
+      "code": "AUTHENTICATION_REQUIRED",
+      "request_id": "d6a2b6448cedbaac506d179da4c45fcd",
+      "used_after": 2
+    },
+    {
+      "step": "before expiry",
+      "credential": "short-lived",
+      "status": 200,
+      "code": null,
+      "request_id": "54d2f150c00f87a3ec3077e78f5db34c",
+      "used_after": 3
+    },
+    {
+      "step": "after expiry",
+      "credential": "expired",
+      "status": 401,
+      "code": "AUTHENTICATION_REQUIRED",
+      "request_id": "19abdbc4b67bd07006923fc6d7e42d34",
+      "used_after": 3
+    },
+    {
+      "step": "quota",
+      "credential": "new",
+      "status": 200,
+      "code": null,
+      "request_id": "18f9d6958d6eea2dc85c9ecd34349bd0",
+      "used_after": 4
+    },
+    {
+      "step": "quota",
+      "credential": "new",
+      "status": 200,
+      "code": null,
+      "request_id": "8702e04fd15069120d3c53aaa05778c2",
+      "used_after": 5
+    },
+    {
+      "step": "quota exhausted",
+      "credential": "new",
+      "status": 429,
+      "code": "RATE_LIMITED",
+      "request_id": "b2ffd578f673a8882fc268dfda905bcc",
+      "used_after": 5
+    },
+    {
+      "step": "rotated during exhausted window",
+      "credential": "rotated again",
+      "status": 429,
+      "code": "RATE_LIMITED",
+      "request_id": "ba95e4a8f0ba05075f709030f339697b",
+      "used_after": 5
+    },
+    {
+      "step": "rotated during exhausted window",
+      "credential": "new revoked",
+      "status": 401,
+      "code": "AUTHENTICATION_REQUIRED",
+      "request_id": "6aaea31acd3a60fea98893ebc7c6858b",
+      "used_after": 5
+    },
+    {
+      "step": "rotated during exhausted window",
+      "credential": "old revoked",
+      "status": 401,
+      "code": "AUTHENTICATION_REQUIRED",
+      "request_id": "7045d422333351160f61bef0621815b8",
+      "used_after": 5
+    }
+  ],
+  "completion_audits": 1,
+  "provisioning": "operator SQL on spatial.machine_credentials; the shared quota lives on spatial.machine_clients (internal/delivery/jobs.go withMachine)"
+}

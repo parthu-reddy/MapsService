@@ -68,7 +68,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t001"></a>
 ### P05-T001 — Anonymous browsing remains public and writes are denied
 
-**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T001/p05-completion/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W02. **Coverage:** R14, R29, U29, U49.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T001/pr-22-review/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W02. **Coverage:** R14, R29, U29, U49.
 
 **Preconditions**
 
@@ -92,7 +92,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t002"></a>
 ### P05-T002 — Unapproved viewer cannot self-elevate to editor
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P05. **Work:** P05-W02. **Coverage:** R14, R29, U29, U49.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T002/pr-22-review/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W02. **Coverage:** R14, R29, U29, U49.
 
 **Preconditions**
 
@@ -116,7 +116,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t003"></a>
 ### P05-T003 — Owner edit does not imply editing another owner
 
-**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T003/p05-completion/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W02. **Coverage:** R14, U29, U30.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T003/pr-22-review/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W02. **Coverage:** R14, U29, U30.
 
 **Preconditions**
 
@@ -140,7 +140,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t004"></a>
 ### P05-T004 — Publish permission is distinct from create/edit
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P05. **Work:** P05-W02. **Coverage:** R14, R29, U29, U30.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T004/pr-22-review/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W02. **Coverage:** R14, R29, U29, U30.
 
 **Preconditions**
 
@@ -284,7 +284,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t010"></a>
 ### P05-T010 — Login regenerates session and logout prevents replay
 
-**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T010/p05-completion/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W01. **Coverage:** R14, R23, U29.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T010/pr-22-review/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W01. **Coverage:** R14, R23, U29.
 
 **Preconditions**
 
@@ -308,7 +308,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t011"></a>
 ### P05-T011 — Privileged login requires the configured MFA
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P05. **Work:** P05-W01. **Coverage:** R14, R23, U29.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T011/pr-22-review/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W01. **Coverage:** R14, R23, U29.
 
 **Preconditions**
 
@@ -332,7 +332,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t012"></a>
 ### P05-T012 — Cookie mutation rejects missing or foreign CSRF proof
 
-**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T012/p05-completion/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W04. **Coverage:** R14, R23, U29.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T012/pr-22-review/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W04. **Coverage:** R14, R23, U29.
 
 **Preconditions**
 
@@ -380,7 +380,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t014"></a>
 ### P05-T014 — API direct-ID lookup does not disclose private existence
 
-**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T014/p05-completion/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W03. **Coverage:** R14, U30.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T014/pr-22-review/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W03. **Coverage:** R14, U30.
 
 **Preconditions**
 
@@ -404,7 +404,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t015"></a>
 ### P05-T015 — Private tile path cannot bypass API resource grants
 
-**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T015/p05-completion/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W03. **Coverage:** R14, R15, U30, U31.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T015/pr-22-review/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W03. **Coverage:** R14, R15, U30, U31.
 
 **Preconditions**
 
@@ -452,7 +452,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t017"></a>
 ### P05-T017 — Export and revision history reauthorise each request
 
-**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T017/p05-completion/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W03. **Coverage:** R14, U26, U30.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T017/pr-22-review/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W03. **Coverage:** R14, U26, U30.
 
 **Preconditions**
 
@@ -476,7 +476,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t018"></a>
 ### P05-T018 — Queued job permissions are checked when work executes
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P05. **Work:** P05-W03. **Coverage:** R14, R23, U30, U46.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T018/pr-22-review/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W03. **Coverage:** R14, R23, U30, U46.
 
 **Preconditions**
 
@@ -500,7 +500,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t019"></a>
 ### P05-T019 — Machine credential cannot substitute for private user grants
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P05. **Work:** P05-W03. **Coverage:** R14, R33, U01, U30.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T019/pr-22-review/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W03. **Coverage:** R14, R33, U01, U30.
 
 **Preconditions**
 
@@ -524,7 +524,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t020"></a>
 ### P05-T020 — Machine expiry rotation and revocation are effective
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P05. **Work:** P05-W03. **Coverage:** R14, R33, U01, U30.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T020/pr-22-review/manifest.json). **Category:** recovery. **Stable milestone:** P05. **Work:** P05-W03. **Coverage:** R14, R33, U01, U30.
 
 **Preconditions**
 
@@ -548,7 +548,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t021"></a>
 ### P05-T021 — Grant revocation takes effect on next server read
 
-**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T021/p05-completion/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W05. **Coverage:** R14, R15, U30, U31.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T021/pr-22-review/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W05. **Coverage:** R14, R15, U30, U31.
 
 **Preconditions**
 
@@ -646,7 +646,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t025"></a>
 ### P05-T025 — Identity outage never downgrades protected reads to anonymous permission
 
-**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T025/p05-completion/manifest.json). **Category:** recovery. **Stable milestone:** P05. **Work:** P05-W05. **Coverage:** R14, R23, U29, U49.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T025/pr-22-review/manifest.json). **Category:** recovery. **Stable milestone:** P05. **Work:** P05-W05. **Coverage:** R14, R23, U29, U49.
 
 **Preconditions**
 
@@ -670,7 +670,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t026"></a>
 ### P05-T026 — Idempotent retry produces one redacted audit mutation
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P05. **Work:** P05-W04. **Coverage:** R14, R24, U29, U47.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T026/pr-22-review/manifest.json). **Category:** concurrency. **Stable milestone:** P05. **Work:** P05-W04. **Coverage:** R14, R24, U29, U47.
 
 **Preconditions**
 

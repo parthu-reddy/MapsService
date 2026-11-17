@@ -65,7 +65,7 @@ func (h *Handler) executePerson(ctx context.Context, id string, p access.Identit
 	if err != nil {
 		return err
 	}
-	return h.executeCurrent(ctx, h.Store, j, p)
+	return jobVisibilityError(h.executeCurrent(ctx, h.Store, j, p))
 }
 
 func (h *Handler) executeCurrent(ctx context.Context, store access.Store, j job, p access.Identity) error {

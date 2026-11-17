@@ -1,0 +1,175 @@
+{
+  "fixture": {
+    "composition": "java_go_review",
+    "actors": [
+      "anonymous",
+      "viewer",
+      "editor-a",
+      "editor-b",
+      "publisher",
+      "revoked",
+      "machine"
+    ],
+    "subjects_distinct": 5,
+    "resources": {
+      "a_private": "40e2b958-97b1-82e9-8d5b-23b7c650c6c0",
+      "granted": "80a324df-99fa-8195-9512-3181e4cb4bd2",
+      "granted_to": [
+        "viewer",
+        "revoked"
+      ],
+      "public": "owned synthetic public snapshot and PIN 123456"
+    },
+    "read_matrix": {
+      "editor-a": {
+        "a_private": 200,
+        "granted": 200
+      },
+      "editor-b": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "viewer": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "publisher": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "revoked": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "anonymous": {
+        "a_private": 401,
+        "granted": 401
+      }
+    },
+    "revoked_session_replay": 401,
+    "publisher": {
+      "otp_only": 404,
+      "otp_and_password": 200,
+      "publication": "published",
+      "request_ids": [
+        "44b541cc8e6bdf674f57fccbaff61450",
+        "11269e2253f5d96ffcaca3dc4fe2d4dc"
+      ]
+    },
+    "machine": {
+      "scope": "jobs:execute",
+      "executed": 200,
+      "request_id": "b9f1589b160c56dfde5f6bb094fcbbaf",
+      "result_visible_to_initiator": 200,
+      "expected_document": true,
+      "mixed_credentials": 400,
+      "wrong_credential": 401,
+      "person_read": 400,
+      "person_read_code": "MIXED_CREDENTIAL_REFUSED",
+      "grant_revoked": 404,
+      "java_session_revoked": 404,
+      "denied_results": 0,
+      "successful_completion_audits": 1
+    }
+  },
+  "epochs": {
+    "grant1": 2,
+    "revoke1": 3,
+    "grant2": 4,
+    "revoke2": 5
+  },
+  "revoked_before_execution": {
+    "job": "5d7c2f49-f430-43a9-b76a-44dac904371f",
+    "responses": {
+      "worker_execute": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "request_id": "9ca90b99189587871688748536b97482"
+      },
+      "person_execute": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "request_id": "e29c1ca218689796bc7748bdbcf9df95"
+      },
+      "poll": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "request_id": "98a61a6deeb17bc5531a81134222b9ea"
+      },
+      "download": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "request_id": "4c5538c4a2d2026028b12e90854dd842"
+      }
+    },
+    "listed": false,
+    "persisted": {
+      "state": "queued",
+      "result_null": true,
+      "result_epoch": null,
+      "audit": [
+        "queued"
+      ]
+    }
+  },
+  "revoked_after_execution": {
+    "job": "86827730-41a5-46a6-a3cb-f9dc02a2b94d",
+    "executed": {
+      "status": 200,
+      "request_id": "e4298b05547fdfc4a18664bc56c9271c"
+    },
+    "warm_download": 200,
+    "responses": {
+      "poll": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "request_id": "4e44dfad1ed7733f57d7474855653e6b"
+      },
+      "download": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "request_id": "fcdf1a77672c033f3e1201ecc4cfc4dd"
+      },
+      "conditional_download": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "request_id": "923521787f4f6ecad25a70efce88a9f1"
+      },
+      "person_execute": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "request_id": "b223da4b6134c1e25e3f5cdbff3670e7"
+      },
+      "worker_execute": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "request_id": "bec41798e7017fb8bf5a13287e32e245"
+      }
+    },
+    "listed": false,
+    "persisted_before_revoke": {
+      "state": "complete",
+      "result_null": false,
+      "result_epoch": 4,
+      "audit": [
+        "queued",
+        "completed"
+      ]
+    },
+    "persisted_after": {
+      "state": "complete",
+      "result_null": false,
+      "result_epoch": 4,
+      "audit": [
+        "queued",
+        "completed"
+      ]
+    },
+    "stale_result_epoch": 4,
+    "current_epoch": 5
+  },
+  "owner_control": {
+    "executed": 200,
+    "download": 200
+  }
+}

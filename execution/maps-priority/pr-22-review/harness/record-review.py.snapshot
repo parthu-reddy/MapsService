@@ -1,0 +1,166 @@
+"""Reconcile PR #22's acceptance using independently reviewed composed results."""
+import base64
+import hashlib
+import json
+import re
+import sys
+from datetime import datetime, timedelta
+from pathlib import Path
+
+REVIEW = Path('execution/maps-priority/pr-22-review')
+SUBMITTED = Path('execution/maps-priority/p05-xc-nine')
+PLAN = Path('execution/CURRENT-BATCH.json')
+STATE = Path('execution/STATE.json')
+CHECKPOINT = Path('execution/CHECKPOINT.json')
+ORIGINALS = {'P05-T002','P05-T004','P05-T011','P05-T018','P05-T019','P05-T020','P05-T026','XC-T021'}
+REGRESSIONS = {'P05-T001','P05-T003','P05-T010','P05-T012','P05-T014','P05-T015','P05-T017','P05-T021','P05-T025'}
+SHARED_GROUP = 'original (P05-T0(01|02|03|04|11|14|15|17|18|19|20|21|26)|XC-T021) '
+SESSION_GROUP = 'original P05-T0(10|12|25) '
+SCOPE = 'Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition.'
+SPEC = 'tests/e2e/maps-live/p05-authorization.spec.ts'
+
+
+def load(path):
+    return json.loads(Path(path).read_text())
+
+
+def sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def ref(path):
+    return {'path':str(path),'sha256':sha(path)}
+
+
+def dump(path, value, indent=2):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value,indent=indent,ensure_ascii=False)+'\n')
+
+
+def specs(suites):
+    for suite in suites:
+        yield from suite.get('specs',[])
+        yield from specs(suite.get('suites',[]))
+
+
+def verified_runs(stack, browsers):
+    owned, images = load(stack/'result.json'),load(stack/'images.json')
+    assert owned['browser_exit'] == owned['stack_exit'] == 0
+    assert owned['cleanup'] == {'volume':0,'network':0,'containers':0}
+    assert [row['grep'] for row in owned['browser_runs']] == [SHARED_GROUP,SESSION_GROUP]
+    submitted = load(SUBMITTED/'VERIFICATION.json')
+    for name, java in images['java'].items():
+        assert java['head'] == submitted['java'][name]['head']
+        assert java['jar_sha256'] == submitted['java'][name]['jar_sha256']
+    found = {}
+    for browser, expected in zip(browsers,[14,3],strict=True):
+        runtime, result = load(browser/'report.json'),load(browser/'playwright.json')
+        assert runtime['status'] == 'passed' and runtime['passed_cells'] == expected
+        assert not runtime['errors'] and not runtime['certificate_exception']
+        assert runtime['inputs_sha256'][SPEC] == sha(SPEC)
+        assert all(runtime['docker_images'][name] == image['image_id'] for name,image in (images['java']|images['go']).items())
+        entries = list(specs(result['suites']))
+        assert len(entries) == expected
+        for spec in entries:
+            sid = re.search(r'original ((?:P05|XC)-T\d{3}) ',spec['title']).group(1)
+            assert sid not in found
+            test, = spec['tests']
+            result, = test['results']
+            assert result['status'] == 'passed'
+            attachment, = (a for a in result['attachments'] if a['name']=='p05-observations')
+            found[sid] = (result,json.loads(base64.b64decode(attachment['body'])),browser.name)
+    assert set(found) == ORIGINALS | REGRESSIONS
+    matrix = [observed['fixture'] for _,observed,_ in found.values() if 'fixture' in observed]
+    assert len(matrix) == 14 and all(item==matrix[0] for item in matrix)
+    assert matrix[0]['publisher']['otp_and_password'] == 200 and matrix[0]['machine']['executed'] == 200
+    inactive = found['P05-T019'][1]['inactive_initiator']
+    assert inactive['active_java_session'] and inactive['status']==inactive['absent_status']==404
+    assert inactive['code']=='NOT_FOUND'
+    assert found['P05-T019'][1]['inactive_person_paths']=={'status':404,'download':404,'execute':404}
+    xc = found['XC-T021'][1]
+    assert len(xc['audit']) == 3 and len(xc['edge_telemetry']) >= 2
+    t026 = found['P05-T026'][1]
+    assert t026['retry']['status'] == 200 and t026['post_revoke_replay']['status'] == 404
+    return owned,images,found,matrix[0]
+
+
+def replace_validation(path, sid, old, new):
+    text = path.read_text()
+    if old in text:
+        assert text.count(old)==1
+        path.write_text(text.replace(old,new))
+        return
+    assert sid in text
+
+
+def main(stack,browsers):
+    owned,images,found,matrix = verified_runs(stack,browsers)
+    source_paths = set(load(SUBMITTED/'VERIFICATION.json')['reviewed_go_source_sha256'])
+    source_paths.update(['internal/identity/java_test.go','internal/delivery/grants.go','internal/edge/routing.go',
+                         'internal/identity/java_diagnostics.go','internal/areas/overlay.go'])
+    source_paths.update(str(p) for p in (REVIEW/'harness').glob('*.snapshot'))
+    inputs = {file:sha(file) for file in sorted(source_paths)}
+    proof = REVIEW/'VERIFICATION.json'
+    dump(proof, {'status':'passed','scope':SCOPE,'tested_maps_commit':images['maps_head'],
+                 'java':images['java'],'go':images['go'],'fixture_cleanup':owned['cleanup'],
+                 'browser_reports':[ref(p/'report.json') for p in browsers],
+                 'browser_result_details':[ref(p/'playwright.json') for p in browsers],
+                 'stack_reports':[ref(stack/'result.json'),ref(stack/'images.json')],
+                 'accepted_procedures':sorted(ORIGINALS),'previous_procedures_reverified':sorted(REGRESSIONS),
+                 'actor_matrix':matrix,'source_sha256':inputs,
+                 'first_failure':ref(REVIEW/'first-failure.json'),
+                 'submitted_integrity_failure':ref(REVIEW/'submitted-integrity.json'),
+                 'production_ready':False})
+
+    plan,state,checkpoint = map(load,(PLAN,STATE,CHECKPOINT))
+    ledger = load(plan['ledger_path'])
+    by_id = {row['scenario_id']:row for row in ledger['rows']}
+    assert {t['scenario_id'] for t in plan['targets']} == ORIGINALS | {'P13-T025'}
+    counts = {key:ledger[key] for key in plan['baseline_counts']}
+    assert counts == {'current_passed':444,'new_passed':105,'remaining':63}
+    manifests = {}
+    for sid,(result,observed,run_id) in found.items():
+        row = by_id[sid]
+        assert row['status']=='passed'
+        scope = SCOPE if sid in ORIGINALS else SCOPE+' Regression pass preserving its existing credit.'
+        evidence = Path('evidence/P15/scenarios' if sid.startswith('XC-') else 'evidence/P05/scenarios')/sid/'pr-22-review'
+        observation,manifest = evidence/'observations.json',evidence/'manifest.json'
+        dump(observation,observed)
+        started = datetime.fromisoformat(result['startTime'].replace('Z','+00:00'))
+        dump(manifest,{'schema_version':1,'id':sid,'status':'passed','scope':scope,
+                       'command':['python3','.tools/p05-complete/run.py',SHARED_GROUP,SESSION_GROUP],
+                       'started_at_utc':started.isoformat(),
+                       'finished_at_utc':(started+timedelta(milliseconds=result['duration'])).isoformat(),
+                       'inputs_sha256':inputs,'artifacts':[ref(observation),ref(proof)],
+                       'limitations':['Owned synthetic releases and desktop Chromium.']})
+        replace_validation(Path(row['validation_path']),sid,row['verified_receipt'],str(manifest))
+        row.update(verified_receipt=str(manifest),decision=scope)
+        prior = state['scenarios'][sid]
+        state['scenarios'][sid] = {**prior,'status':'passed','scope':scope,'evidence_path':str(manifest),'run_id':run_id,
+                                  'previous_receipt':{'path':prior['evidence_path'],'run_id':prior['run_id']}}
+        manifests[sid] = str(manifest)
+    for target in plan['targets']:
+        if target['scenario_id'] in ORIGINALS:
+            target['supporting_reports'] = [r for r in target['supporting_reports'] if r['path']!=str(SUBMITTED/'VERIFICATION.json')]
+            target['supporting_reports'].append(ref(proof))
+        else:
+            target['blocker']['evidence_path'] = str(REVIEW/'P13-T025.md')
+    key = 'current_maps_p05_xc_nine'
+    document = REVIEW/'CHECKPOINT.json'
+    for record in (state,checkpoint):
+        record[key] = {'status':'unfinished','checkpoint':str(document),'counts':counts,'open':['P13-T025']}
+        record['next_safe_action'] = 'Complete the P13-T025 integrated release switch, current grants and rollback path against the owning release prerequisites.'
+    dump(plan['ledger_path'],ledger)
+    dump(STATE,state)
+    dump(CHECKPOINT,checkpoint)
+    dump(PLAN,plan,indent=1)
+    dump(document,{'status':'unfinished','recovery_action':'integrate the release switch with live authorization',
+                   'counts':counts,'original_passes_added':8,'open':['P13-T025'],
+                   'verified_receipts':manifests,'verification':str(proof),
+                   'finish':str(REVIEW/'finish.json'),'production_ready':False})
+    print(json.dumps(counts))
+
+
+if __name__=='__main__':
+    main(Path(sys.argv[1]),[Path(p) for p in sys.argv[2:]])

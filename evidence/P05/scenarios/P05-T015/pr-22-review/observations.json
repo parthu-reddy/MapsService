@@ -1,0 +1,287 @@
+{
+  "fixture": {
+    "composition": "java_go_review",
+    "actors": [
+      "anonymous",
+      "viewer",
+      "editor-a",
+      "editor-b",
+      "publisher",
+      "revoked",
+      "machine"
+    ],
+    "subjects_distinct": 5,
+    "resources": {
+      "a_private": "9261fec8-0340-8bbe-84cc-838fd1f228be",
+      "granted": "6697300f-64c3-87f0-ba4c-159d5b849bd7",
+      "granted_to": [
+        "viewer",
+        "revoked"
+      ],
+      "public": "owned synthetic public snapshot and PIN 123456"
+    },
+    "read_matrix": {
+      "editor-a": {
+        "a_private": 200,
+        "granted": 200
+      },
+      "editor-b": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "viewer": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "publisher": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "revoked": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "anonymous": {
+        "a_private": 401,
+        "granted": 401
+      }
+    },
+    "revoked_session_replay": 401,
+    "publisher": {
+      "otp_only": 404,
+      "otp_and_password": 200,
+      "publication": "published",
+      "request_ids": [
+        "d0ed98e84ae49d73851bbde063234349",
+        "e57782c44909b3381c757368df64ea3b"
+      ]
+    },
+    "machine": {
+      "scope": "jobs:execute",
+      "executed": 200,
+      "request_id": "9a0153cc09d40bdbd98b0b3e85496a8f",
+      "result_visible_to_initiator": 200,
+      "expected_document": true,
+      "mixed_credentials": 400,
+      "wrong_credential": 401,
+      "person_read": 400,
+      "person_read_code": "MIXED_CREDENTIAL_REFUSED",
+      "grant_revoked": 404,
+      "java_session_revoked": 404,
+      "denied_results": 0,
+      "successful_completion_audits": 1
+    }
+  },
+  "independent_tile": {
+    "z": 14,
+    "x": 11723,
+    "y": 7596
+  },
+  "probes": {
+    "editor-b resource tile": {
+      "status": 404,
+      "request_id": "3541a5b9d956b61b0ae96086f519849a",
+      "code": "NOT_FOUND"
+    },
+    "editor-b unknown resource tile": {
+      "status": 404,
+      "request_id": "e1d9082479272f0c7158b0146c1b3672",
+      "code": "NOT_FOUND"
+    },
+    "editor-b resource tile forged headers": {
+      "status": 404,
+      "request_id": "ed0ae7c78cf059171d4f5ac7629df3fb",
+      "code": "NOT_FOUND"
+    },
+    "editor-b resource tile forged role query": {
+      "status": 400,
+      "request_id": "7781bfd69f4e952268413f0155f22b99",
+      "code": "MALFORMED_REQUEST"
+    },
+    "editor-b overlay": {
+      "status": 200,
+      "request_id": "5e3aa5f432e4ade69dfccdb8689fbe61",
+      "features": 0
+    },
+    "editor-b overlay forged headers": {
+      "status": 200,
+      "request_id": "bad5b3cfcb7603b925e22530d57bbc8f",
+      "features": 0
+    },
+    "editor-b overlay forged role query": {
+      "status": 400,
+      "request_id": "684e913f6b1f448baad2b01e30baf490",
+      "code": "MALFORMED_REQUEST"
+    },
+    "anonymous resource tile": {
+      "status": 401,
+      "request_id": "4926812f28700995ca220da90e6099c1",
+      "code": "SIGN_IN_REQUIRED"
+    },
+    "anonymous unknown resource tile": {
+      "status": 401,
+      "request_id": "02e14b3846360a7c78c33d23bcf7d665",
+      "code": "SIGN_IN_REQUIRED"
+    },
+    "anonymous resource tile forged headers": {
+      "status": 401,
+      "request_id": "f6c0a334d2e81504fc19b27945c08ce3",
+      "code": "SIGN_IN_REQUIRED"
+    },
+    "anonymous resource tile forged role query": {
+      "status": 401,
+      "request_id": "ec3973e9e47894c9611d1fc33869b4f0",
+      "code": "SIGN_IN_REQUIRED"
+    },
+    "anonymous overlay": {
+      "status": 401,
+      "request_id": "2a7f063c2ce210d615a0fdb53b0916e8",
+      "code": "SIGN_IN_REQUIRED"
+    },
+    "anonymous overlay forged headers": {
+      "status": 401,
+      "request_id": "de9ffb23e2303d19d1610a74c522d4a5",
+      "code": "SIGN_IN_REQUIRED"
+    },
+    "anonymous overlay forged role query": {
+      "status": 401,
+      "request_id": "966075952187502dfcc437b03ed7de7e",
+      "code": "SIGN_IN_REQUIRED"
+    },
+    "anonymous public snapshot tile": {
+      "status": 200,
+      "request_id": null,
+      "tile_features": 12,
+      "decoded_private": false
+    },
+    "editor-b public snapshot tile": {
+      "status": 200,
+      "request_id": null,
+      "tile_features": 12,
+      "decoded_private": false
+    }
+  },
+  "owner_tile": {
+    "status": 200,
+    "features": 1,
+    "id_matches": true,
+    "bounds": [
+      77.59999752044678,
+      12.973999803128322,
+      77.6060003042221,
+      12.98000087247786
+    ]
+  },
+  "owner_overlay": {
+    "status": 200
+  },
+  "ingress": {
+    "/catalog": {
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "martin_catalogue": false
+    },
+    "/public_fixture/0/0/0": {
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "martin_catalogue": false
+    },
+    "/area_revisions/0/0/0": {
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "martin_catalogue": false
+    },
+    "/spatial.area_revisions/0/0/0": {
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "martin_catalogue": false
+    },
+    "/public/<release>/catalog": {
+      "status": 404,
+      "content_type": "application/json",
+      "martin_catalogue": false
+    },
+    "/public/<release>/public_fixture/0/0/0.mvt": {
+      "status": 404,
+      "content_type": "application/json",
+      "martin_catalogue": false
+    },
+    "/public/<release>/areas/0/0/0.mvt": {
+      "status": 404,
+      "content_type": "application/json",
+      "martin_catalogue": false
+    },
+    "/public/live/fixtures/0/0/0.mvt": {
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "martin_catalogue": false
+    }
+  },
+  "martin": {
+    "catalogue_sources": [
+      "basemap",
+      "packed",
+      "public_fixture"
+    ],
+    "configured_allowlist": [
+      "public_fixture (function tiles_public.public_fixture)",
+      "basemap (mbtiles)",
+      "packed (pmtiles)"
+    ],
+    "auto_publish": false,
+    "probes": {
+      "/catalog": {
+        "status": 200,
+        "type": "application/json",
+        "bytes": 520
+      },
+      "/public_fixture/14/11723/7596?revision=1": {
+        "status": 204,
+        "type": null,
+        "bytes": 0
+      },
+      "/public_fixture/14/11723/7596": {
+        "status": 500,
+        "type": "text/plain; charset=utf-8",
+        "bytes": 83
+      },
+      "/area_revisions/0/0/0": {
+        "status": 404,
+        "type": "text/plain; charset=utf-8",
+        "bytes": 36
+      },
+      "/spatial.area_revisions/0/0/0": {
+        "status": 404,
+        "type": "text/plain; charset=utf-8",
+        "bytes": 44
+      },
+      "/areas/0/0/0": {
+        "status": 404,
+        "type": "text/plain; charset=utf-8",
+        "bytes": 27
+      },
+      "/resource_authorities": {
+        "status": 404,
+        "type": "text/plain; charset=utf-8",
+        "bytes": 42
+      },
+      "/spatial.resource_authorities/0/0/0": {
+        "status": 404,
+        "type": "text/plain; charset=utf-8",
+        "bytes": 50
+      },
+      "/delivery_jobs": {
+        "status": 404,
+        "type": "text/plain; charset=utf-8",
+        "bytes": 35
+      },
+      "/area_records/0/0/0": {
+        "status": 404,
+        "type": "text/plain; charset=utf-8",
+        "bytes": 34
+      }
+    },
+    "public_fixture_layers": [],
+    "exposure_boundary": "Martin listens only on internal Compose networks app/data; Caddy routes /api, /terrain, /public/<64hex>, /assets/<64hex> to the Gateway, which forwards only registered public snapshot names to maps-public; maps-public reads basemap tiles from Martin at startup and never proxies its catalogue."
+  }
+}

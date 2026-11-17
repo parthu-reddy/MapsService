@@ -1,0 +1,35 @@
+{
+  "status": "unfinished",
+  "recovery_action": "integrate the release switch with live authorization",
+  "counts": {
+    "current_passed": 444,
+    "new_passed": 105,
+    "remaining": 63
+  },
+  "original_passes_added": 8,
+  "open": [
+    "P13-T025"
+  ],
+  "verified_receipts": {
+    "P05-T011": "evidence/P05/scenarios/P05-T011/pr-22-review/manifest.json",
+    "P05-T004": "evidence/P05/scenarios/P05-T004/pr-22-review/manifest.json",
+    "P05-T001": "evidence/P05/scenarios/P05-T001/pr-22-review/manifest.json",
+    "P05-T003": "evidence/P05/scenarios/P05-T003/pr-22-review/manifest.json",
+    "P05-T014": "evidence/P05/scenarios/P05-T014/pr-22-review/manifest.json",
+    "P05-T015": "evidence/P05/scenarios/P05-T015/pr-22-review/manifest.json",
+    "P05-T017": "evidence/P05/scenarios/P05-T017/pr-22-review/manifest.json",
+    "P05-T021": "evidence/P05/scenarios/P05-T021/pr-22-review/manifest.json",
+    "P05-T002": "evidence/P05/scenarios/P05-T002/pr-22-review/manifest.json",
+    "P05-T018": "evidence/P05/scenarios/P05-T018/pr-22-review/manifest.json",
+    "P05-T019": "evidence/P05/scenarios/P05-T019/pr-22-review/manifest.json",
+    "P05-T020": "evidence/P05/scenarios/P05-T020/pr-22-review/manifest.json",
+    "XC-T021": "evidence/P15/scenarios/XC-T021/pr-22-review/manifest.json",
+    "P05-T026": "evidence/P05/scenarios/P05-T026/pr-22-review/manifest.json",
+    "P05-T010": "evidence/P05/scenarios/P05-T010/pr-22-review/manifest.json",
+    "P05-T012": "evidence/P05/scenarios/P05-T012/pr-22-review/manifest.json",
+    "P05-T025": "evidence/P05/scenarios/P05-T025/pr-22-review/manifest.json"
+  },
+  "verification": "execution/maps-priority/pr-22-review/VERIFICATION.json",
+  "finish": "execution/maps-priority/pr-22-review/finish.json",
+  "production_ready": false
+}

@@ -1,0 +1,146 @@
+{
+  "fixture": {
+    "composition": "java_go_review",
+    "actors": [
+      "anonymous",
+      "viewer",
+      "editor-a",
+      "editor-b",
+      "publisher",
+      "revoked",
+      "machine"
+    ],
+    "subjects_distinct": 5,
+    "resources": {
+      "a_private": "9261fec8-0340-8bbe-84cc-838fd1f228be",
+      "granted": "6697300f-64c3-87f0-ba4c-159d5b849bd7",
+      "granted_to": [
+        "viewer",
+        "revoked"
+      ],
+      "public": "owned synthetic public snapshot and PIN 123456"
+    },
+    "read_matrix": {
+      "editor-a": {
+        "a_private": 200,
+        "granted": 200
+      },
+      "editor-b": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "viewer": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "publisher": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "revoked": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "anonymous": {
+        "a_private": 401,
+        "granted": 401
+      }
+    },
+    "revoked_session_replay": 401,
+    "publisher": {
+      "otp_only": 404,
+      "otp_and_password": 200,
+      "publication": "published",
+      "request_ids": [
+        "d0ed98e84ae49d73851bbde063234349",
+        "e57782c44909b3381c757368df64ea3b"
+      ]
+    },
+    "machine": {
+      "scope": "jobs:execute",
+      "executed": 200,
+      "request_id": "9a0153cc09d40bdbd98b0b3e85496a8f",
+      "result_visible_to_initiator": 200,
+      "expected_document": true,
+      "mixed_credentials": 400,
+      "wrong_credential": 401,
+      "person_read": 400,
+      "person_read_code": "MIXED_CREDENTIAL_REFUSED",
+      "grant_revoked": 404,
+      "java_session_revoked": 404,
+      "denied_results": 0,
+      "successful_completion_audits": 1
+    }
+  },
+  "forged_attributes": [
+    "X-User-Roles",
+    "X-User-Role",
+    "X-Role",
+    "X-Maps-Role",
+    "X-Maps-Approved",
+    "X-User-ID",
+    "X-Maps-Subject"
+  ],
+  "attempts": {
+    "self approval: grant edit, forged headers": {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "refused_by": "go_edge",
+      "request_id": "fabf706e581b489046678a89cc005595"
+    },
+    "self approval: grant edit, role query": {
+      "status": 400,
+      "code": "MALFORMED_REQUEST",
+      "refused_by": "go_edge",
+      "request_id": "049f75500f0cf9e4c385ac78a4a166c2"
+    },
+    "self approval: grant edit, role body": {
+      "status": 400,
+      "code": "MALFORMED_REQUEST",
+      "refused_by": "go_edge",
+      "request_id": "08760806bc5086aeb7d5c6642c716254"
+    },
+    "create area, forged headers": {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "refused_by": "go_edge",
+      "request_id": "580589912a42f2e18ad2cc729e8624db"
+    },
+    "create area, role query": {
+      "status": 400,
+      "code": "MALFORMED_REQUEST",
+      "refused_by": "go_edge",
+      "request_id": "1e65fabc4f6f51e55e826760567e5d84"
+    },
+    "create area, role body": {
+      "status": 400,
+      "code": "MALFORMED_REQUEST",
+      "refused_by": "go_edge",
+      "request_id": "f4d9421f0c27d18d124946ef5ad893dc"
+    }
+  },
+  "persisted_delta": {
+    "area_records": 0,
+    "area_revisions": 0,
+    "permission_events": 0,
+    "mutation_outbox": 0,
+    "mutation_receipts": 0,
+    "resource_authorities": 0,
+    "resource_grants": 0
+  },
+  "viewer_role": {
+    "before": "viewer|true",
+    "after": "viewer|true"
+  },
+  "viewer_grant": {
+    "before": "read",
+    "after": "read"
+  },
+  "viewer_events_delta": 0,
+  "control": {
+    "actor": "editor-a",
+    "status": 200,
+    "request_id": "2d263e148e48b807dcad16ee21838fb4"
+  },
+  "approval_route": "Maps has no editor approval API; spatial.actor_authorities is operator-only. The supported self-elevation surface is the resource grant route."
+}

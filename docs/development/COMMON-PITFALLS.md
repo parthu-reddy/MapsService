@@ -77,6 +77,7 @@ from prevention that still depends on following the instructions.
 | [CP-044](#cp-044-recheck-and-clear-every-private-representation) | Private browser projections | Register every representation for cleanup and current-resource checks; fence delayed work and revalidate before redisplaying drafts. |
 | [CP-045](#cp-045-boot-a-deployment-profile-as-it-will-really-run) | Deployment profiles | Boot it with what the deployment supplies, not what the build gives every test JVM; run the real stack before calling it standalone. |
 | [CP-046](#cp-046-meet-each-acceptance-precondition-on-the-composition-it-requires) | Acceptance criteria mapping | Meet every named actor and capability on the composition the owning plan requires; evidence from another fixture is a control, not a precondition. |
+| [CP-047](#cp-047-locate-the-failing-line-before-diagnosing) | Browser acceptance diagnosis | Read the failure location and record the observed response before naming a product cause. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -4230,3 +4231,22 @@ six-test group and that the other three tests used the same image set.
 `acceptance_batch.py --finish` audits receipt structure and hashes. Prevention
 depends on following this rule. The [CP-006 P05 fixture note](#cp-006-separate-current-inputs-from-historical-artifacts)
 records the same review observation.
+
+**PR #22 review, 17 November 2026.** Eight active receipts still pointed at a
+verification digest issued before the report was amended. The finish validator
+returned an integrity error. Finish and re-read every receipt after writing
+the final verification bytes. Retain older receipts and issue fresh active
+references when verification changes.
+[Submitted integrity result](../../execution/maps-priority/pr-22-review/submitted-integrity.json)
+
+## CP-047: Locate the failing line before diagnosing
+
+**P05-T026, 17 November 2026:** a serial shared-actor run reported `Expected: 200,
+Received: 412`. The first record blamed the idempotent retry and started a product
+investigation. Run 5 recorded the retry response and the receipt hashes before
+asserting: the retry returned 200 and the receipt matched the independent oracle.
+The 412 came from the test's own revoke, which still sent revision 1 after the
+committed edit. Prevention rule: read `error.location` in `playwright.json`, record
+each observed status in the observations before the assertion, and correct the
+retained first-failure record rather than replacing it. Evidence:
+[first-failure-4.json](../../execution/maps-priority/p05-xc-nine/first-failure-4.json).

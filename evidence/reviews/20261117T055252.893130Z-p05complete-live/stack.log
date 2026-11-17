@@ -1,0 +1,7 @@
+Preparing isolated local HTTPS
+[11:22:53] building the web app
+Initializing fresh local databases
+Seeded the owned synthetic road asset for the lifecycle fixture
+Starting isolated Maps, gateway and identity containers
+Isolated runtime ready
+Isolated containers and writable volumes stopped {'volume': 0, 'network': 0, 'containers': 0}

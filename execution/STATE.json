@@ -41569,9 +41569,9 @@
     },
     "P05-T010": {
       "status": "passed",
-      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "evidence_path": "evidence/P05/scenarios/P05-T010/p05-completion/manifest.json",
-      "run_id": "20261117T042726.385350Z",
+      "scope": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition. Regression pass preserving its existing credit.",
+      "evidence_path": "evidence/P05/scenarios/P05-T010/pr-22-review/manifest.json",
+      "run_id": "20261117T062537.146800Z",
       "previous_state": {
         "status": "in_progress",
         "scope": "java_identity_integration_pending",
@@ -42164,6 +42164,10 @@
           },
           "last_validated_at_utc": "2026-10-26T00:44:29.121136+00:00"
         }
+      },
+      "previous_receipt": {
+        "path": "evidence/P05/scenarios/P05-T010/p05-completion/manifest.json",
+        "run_id": "20261117T042726.385350Z"
       }
     },
     "P01-T001": {
@@ -44222,69 +44226,187 @@
     },
     "P10-T025": {
       "status": "passed",
-      "scope": "Both original P10-T025 variants repeated on the P05 Java/Go review builds with a fresh owned publisher fixture.",
-      "evidence_path": "evidence/P10/scenarios/P10-T025/p05-completion-regression/manifest.json",
-      "run_id": "20261117T043011.784706Z",
+      "scope": "Both original P10-T025 variants repeated on the reviewed Java/Go build using an isolated synthetic publisher.",
+      "evidence_path": "evidence/P10/scenarios/P10-T025/pr-22-review/manifest.json",
+      "run_id": "20261117T062742.665302Z",
       "previous_state": {
         "status": "passed",
-        "scope": "Original grant revocation and road-metadata publication withdrawal on one owned synthetic Java/Go composition.",
-        "evidence_path": "evidence/P10/scenarios/P10-T025/manifest.json",
-        "run_id": "20261117T031108.935631Z",
+        "scope": "Both original P10-T025 variants repeated on the P05 Java/Go review builds with a fresh owned publisher fixture.",
+        "evidence_path": "evidence/P10/scenarios/P10-T025/p05-completion-regression/manifest.json",
+        "run_id": "20261117T043011.784706Z",
         "previous_state": {
-          "status": "open",
-          "scope": "Grant-revocation variant passed on the owned Java/Go composition; publication-withdrawal variant waits on the Java publisher and Gateway route contract.",
-          "evidence_path": "execution/maps-priority/p10-t025/revocation-variant-report.json",
-          "run_id": "20261117T002600.810412Z"
+          "status": "passed",
+          "scope": "Original grant revocation and road-metadata publication withdrawal on one owned synthetic Java/Go composition.",
+          "evidence_path": "evidence/P10/scenarios/P10-T025/manifest.json",
+          "run_id": "20261117T031108.935631Z",
+          "previous_state": {
+            "status": "open",
+            "scope": "Grant-revocation variant passed on the owned Java/Go composition; publication-withdrawal variant waits on the Java publisher and Gateway route contract.",
+            "evidence_path": "execution/maps-priority/p10-t025/revocation-variant-report.json",
+            "run_id": "20261117T002600.810412Z"
+          }
         }
       }
     },
     "P05-T001": {
       "status": "passed",
-      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "evidence_path": "evidence/P05/scenarios/P05-T001/p05-completion/manifest.json",
-      "run_id": "20261117T042641.857336Z"
+      "scope": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition. Regression pass preserving its existing credit.",
+      "evidence_path": "evidence/P05/scenarios/P05-T001/pr-22-review/manifest.json",
+      "run_id": "20261117T062427.933888Z",
+      "previous_receipt": {
+        "path": "evidence/P05/scenarios/P05-T001/p05-completion/manifest.json",
+        "run_id": "20261117T042641.857336Z"
+      }
     },
     "P05-T003": {
       "status": "passed",
-      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "evidence_path": "evidence/P05/scenarios/P05-T003/p05-completion/manifest.json",
-      "run_id": "20261117T042641.857336Z"
+      "scope": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition. Regression pass preserving its existing credit.",
+      "evidence_path": "evidence/P05/scenarios/P05-T003/pr-22-review/manifest.json",
+      "run_id": "20261117T062427.933888Z",
+      "previous_receipt": {
+        "path": "evidence/P05/scenarios/P05-T003/p05-completion/manifest.json",
+        "run_id": "20261117T042641.857336Z"
+      }
     },
     "P05-T012": {
       "status": "passed",
-      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "evidence_path": "evidence/P05/scenarios/P05-T012/p05-completion/manifest.json",
-      "run_id": "20261117T042726.385350Z"
+      "scope": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition. Regression pass preserving its existing credit.",
+      "evidence_path": "evidence/P05/scenarios/P05-T012/pr-22-review/manifest.json",
+      "run_id": "20261117T062537.146800Z",
+      "previous_receipt": {
+        "path": "evidence/P05/scenarios/P05-T012/p05-completion/manifest.json",
+        "run_id": "20261117T042726.385350Z"
+      }
     },
     "P05-T014": {
       "status": "passed",
-      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "evidence_path": "evidence/P05/scenarios/P05-T014/p05-completion/manifest.json",
-      "run_id": "20261117T042641.857336Z"
+      "scope": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition. Regression pass preserving its existing credit.",
+      "evidence_path": "evidence/P05/scenarios/P05-T014/pr-22-review/manifest.json",
+      "run_id": "20261117T062427.933888Z",
+      "previous_receipt": {
+        "path": "evidence/P05/scenarios/P05-T014/p05-completion/manifest.json",
+        "run_id": "20261117T042641.857336Z"
+      }
     },
     "P05-T015": {
       "status": "passed",
-      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "evidence_path": "evidence/P05/scenarios/P05-T015/p05-completion/manifest.json",
-      "run_id": "20261117T042641.857336Z"
+      "scope": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition. Regression pass preserving its existing credit.",
+      "evidence_path": "evidence/P05/scenarios/P05-T015/pr-22-review/manifest.json",
+      "run_id": "20261117T062427.933888Z",
+      "previous_receipt": {
+        "path": "evidence/P05/scenarios/P05-T015/p05-completion/manifest.json",
+        "run_id": "20261117T042641.857336Z"
+      }
     },
     "P05-T017": {
       "status": "passed",
-      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "evidence_path": "evidence/P05/scenarios/P05-T017/p05-completion/manifest.json",
-      "run_id": "20261117T042641.857336Z"
+      "scope": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition. Regression pass preserving its existing credit.",
+      "evidence_path": "evidence/P05/scenarios/P05-T017/pr-22-review/manifest.json",
+      "run_id": "20261117T062427.933888Z",
+      "previous_receipt": {
+        "path": "evidence/P05/scenarios/P05-T017/p05-completion/manifest.json",
+        "run_id": "20261117T042641.857336Z"
+      }
     },
     "P05-T021": {
       "status": "passed",
-      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "evidence_path": "evidence/P05/scenarios/P05-T021/p05-completion/manifest.json",
-      "run_id": "20261117T042641.857336Z"
+      "scope": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition. Regression pass preserving its existing credit.",
+      "evidence_path": "evidence/P05/scenarios/P05-T021/pr-22-review/manifest.json",
+      "run_id": "20261117T062427.933888Z",
+      "previous_receipt": {
+        "path": "evidence/P05/scenarios/P05-T021/p05-completion/manifest.json",
+        "run_id": "20261117T042641.857336Z"
+      }
     },
     "P05-T025": {
       "status": "passed",
-      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "evidence_path": "evidence/P05/scenarios/P05-T025/p05-completion/manifest.json",
-      "run_id": "20261117T042726.385350Z"
+      "scope": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition. Regression pass preserving its existing credit.",
+      "evidence_path": "evidence/P05/scenarios/P05-T025/pr-22-review/manifest.json",
+      "run_id": "20261117T062537.146800Z",
+      "previous_receipt": {
+        "path": "evidence/P05/scenarios/P05-T025/p05-completion/manifest.json",
+        "run_id": "20261117T042726.385350Z"
+      }
+    },
+    "P05-T018": {
+      "status": "passed",
+      "scope": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition.",
+      "evidence_path": "evidence/P05/scenarios/P05-T018/pr-22-review/manifest.json",
+      "run_id": "20261117T062427.933888Z",
+      "previous_receipt": {
+        "path": "evidence/P05/scenarios/P05-T018/p05-xc-nine/manifest.json",
+        "run_id": "20261117T055411.846992Z"
+      }
+    },
+    "P05-T019": {
+      "status": "passed",
+      "scope": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition.",
+      "evidence_path": "evidence/P05/scenarios/P05-T019/pr-22-review/manifest.json",
+      "run_id": "20261117T062427.933888Z",
+      "previous_receipt": {
+        "path": "evidence/P05/scenarios/P05-T019/p05-xc-nine/manifest.json",
+        "run_id": "20261117T055411.846992Z"
+      }
+    },
+    "P05-T020": {
+      "status": "passed",
+      "scope": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition.",
+      "evidence_path": "evidence/P05/scenarios/P05-T020/pr-22-review/manifest.json",
+      "run_id": "20261117T062427.933888Z",
+      "previous_receipt": {
+        "path": "evidence/P05/scenarios/P05-T020/p05-xc-nine/manifest.json",
+        "run_id": "20261117T055411.846992Z"
+      }
+    },
+    "XC-T021": {
+      "status": "passed",
+      "scope": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition.",
+      "evidence_path": "evidence/P15/scenarios/XC-T021/pr-22-review/manifest.json",
+      "run_id": "20261117T062427.933888Z",
+      "previous_receipt": {
+        "path": "evidence/P15/scenarios/XC-T021/p05-xc-nine/manifest.json",
+        "run_id": "20261117T055411.846992Z"
+      }
+    },
+    "P05-T002": {
+      "status": "passed",
+      "scope": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition.",
+      "evidence_path": "evidence/P05/scenarios/P05-T002/pr-22-review/manifest.json",
+      "run_id": "20261117T062427.933888Z",
+      "previous_receipt": {
+        "path": "evidence/P05/scenarios/P05-T002/p05-xc-nine/manifest.json",
+        "run_id": "20261117T055411.846992Z"
+      }
+    },
+    "P05-T004": {
+      "status": "passed",
+      "scope": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition.",
+      "evidence_path": "evidence/P05/scenarios/P05-T004/pr-22-review/manifest.json",
+      "run_id": "20261117T062427.933888Z",
+      "previous_receipt": {
+        "path": "evidence/P05/scenarios/P05-T004/p05-xc-nine/manifest.json",
+        "run_id": "20261117T055411.846992Z"
+      }
+    },
+    "P05-T011": {
+      "status": "passed",
+      "scope": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition.",
+      "evidence_path": "evidence/P05/scenarios/P05-T011/pr-22-review/manifest.json",
+      "run_id": "20261117T062427.933888Z",
+      "previous_receipt": {
+        "path": "evidence/P05/scenarios/P05-T011/p05-xc-nine/manifest.json",
+        "run_id": "20261117T055411.846992Z"
+      }
+    },
+    "P05-T026": {
+      "status": "passed",
+      "scope": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition.",
+      "evidence_path": "evidence/P05/scenarios/P05-T026/pr-22-review/manifest.json",
+      "run_id": "20261117T062427.933888Z",
+      "previous_receipt": {
+        "path": "evidence/P05/scenarios/P05-T026/p05-xc-nine/manifest.json",
+        "run_id": "20261117T055411.846992Z"
+      }
     }
   },
   "external_gates": {
@@ -46480,7 +46602,7 @@
     "completion_summary": "evidence/acceptance/maps93/inspector-gap-20261029T120527.231480Z/completion-summary.json",
     "active_http_report": "evidence/acceptance/maps93/20261029T102726.387626Z/active-http-20261029T121035.588702Z/report.json"
   },
-  "next_safe_action": "Preflight P13-T025 release switch and rollback. Verify the separate queued-job lifecycle procedures on the integrated scope in their own batch.",
+  "next_safe_action": "Complete the P13-T025 integrated release switch, current grants and rollback path against the owning release prerequisites.",
   "maps_current_completion_summary": "evidence/P09/routing-acceptance/20261103T111836.249238Z/CURRENT-RUN.json",
   "native_inventory_extension": {
     "status": "engineering_verified",
@@ -47724,7 +47846,7 @@
   "current_routing_acceptance_checkpoint": "evidence/P09/routing-acceptance/20261103T111836.249238Z/CURRENT-RUN.json",
   "current_P09_T030_final_checks": "evidence/P09/routing-acceptance/20261103T111836.249238Z/final-checks.json",
   "current_maps_preintegration": "evidence/acceptance/maps-preintegration/20261103T120349.931197Z/CURRENT-RUN.json",
-  "current_maps_remaining_projection": "execution/maps-priority/p05-completion/REMAINING.json",
+  "current_maps_remaining_projection": "execution/maps-priority/p05-xc-nine/REMAINING.json",
   "current_boundary_real_map_work": "evidence/acceptance/boundary-map-workflows/20261103T123840.865864Z/CURRENT-RUN.json",
   "current_maps_save_admission": "evidence/acceptance/save-admission/20261103T135708.239102Z/CURRENT-RUN.json",
   "current_maps_procedure_delivery": {
@@ -47757,5 +47879,17 @@
       "remaining": 71
     }
   },
-  "current_maps_p10_t025": "execution/maps-priority/p10-t025/CHECKPOINT.json"
+  "current_maps_p10_t025": "execution/maps-priority/p10-t025/CHECKPOINT.json",
+  "current_maps_p05_xc_nine": {
+    "status": "unfinished",
+    "checkpoint": "execution/maps-priority/pr-22-review/CHECKPOINT.json",
+    "counts": {
+      "current_passed": 444,
+      "new_passed": 105,
+      "remaining": 63
+    },
+    "open": [
+      "P13-T025"
+    ]
+  }
 }

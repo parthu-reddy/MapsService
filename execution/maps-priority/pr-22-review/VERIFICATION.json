@@ -1,0 +1,237 @@
+{
+  "status": "passed",
+  "scope": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition.",
+  "tested_maps_commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9",
+  "java": {
+    "identity": {
+      "repository": "IdentityService-p10-t025",
+      "head": "c649c7e2a2c9e8eda3ee6af1b9d5b08212259239",
+      "jar_sha256": "b34cd030baa4553d6757047401b9d5ab0dafe63391991ae34879e84d84a9e65d",
+      "image": "maps-p22review-identity:review",
+      "image_id": "sha256:0190bd40e6044e12572a12f5a8e9001c4e9b12a04884451a027bffd131c6445d",
+      "entrypoint": [
+        "sh",
+        "-c",
+        "java $JAVA_OPTS org.springframework.boot.loader.launch.JarLauncher"
+      ]
+    },
+    "gateway": {
+      "repository": "ApiGateway-p10-t025",
+      "head": "a0078c5637969dceb4e6fdc84b01a210ba285e13",
+      "jar_sha256": "b93905d3eb58ee36b52a8d43ec75ed617b85c4a4221281d6f2582abfa871c60c",
+      "image": "maps-p22review-gateway:review",
+      "image_id": "sha256:658dd983f5fb1b36f10eda3b9e66a6b52229d814176cb014955dd9b713b43608",
+      "entrypoint": [
+        "sh",
+        "-c",
+        "java $JAVA_OPTS org.springframework.boot.loader.launch.JarLauncher"
+      ]
+    }
+  },
+  "go": {
+    "edge": {
+      "binary_sha256": "10786639c5c82a4fe18ecaedf7dcdf1bf3fa0e7c5f9af4d53d15dcb3a5244c14",
+      "base": "maps-seven-edge:review",
+      "base_id": "sha256:35d8d1d5bff516a34a88585b18f40b3f7a81a0c48a71f70532e35042e1addfb9",
+      "image": "maps-p22review-edge:review",
+      "image_id": "sha256:0ee85a62f43ba75f6be572c1c62e9168f5defc32659a9f2138ef1778e056fba3"
+    },
+    "public": {
+      "binary_sha256": "3b9f755024089d368e5931562dba9bb96a6fb48de42065b5537349b9e68af248",
+      "base": "maps-pr17-public:review",
+      "base_id": "sha256:fd94233ef277d28b6a1214d65187e688f776dd2fa3d224716949b2d3afe8b410",
+      "image": "maps-p22review-public:review",
+      "image_id": "sha256:c59a774b916124fbec247aefbd4e11c4afdf0e4d1cf15ac3a0352d753d4e437a"
+    },
+    "routing": {
+      "binary_sha256": "77228028b254f71c387acb8c002f457654d65aa43735cfe82934bd608587923c",
+      "base": "maps-pr17-routing:review",
+      "base_id": "sha256:8642fc129845ce0864d12a5e84bb386a353c6ccdd300abb2159b74c168389ee6",
+      "image": "maps-p22review-routing:review",
+      "image_id": "sha256:517663ccf5ab5823c4487ddad50d8b44de8a97773cd978397ec8b39d3e9294c7"
+    },
+    "spatial": {
+      "binary_sha256": "6f91f2c2b9df267f70a079fbe14749b48f444159a199aca507f89dbc9e82c6c0",
+      "base": "maps-pr17-spatial:review",
+      "base_id": "sha256:f5d27d43a20928bd695b67251d8e1a34fd918972bef348106c4330e7c4b0b135",
+      "image": "maps-p22review-spatial:review",
+      "image_id": "sha256:25f612140a0cd0510bdad6773fbf3a8a4548211864544e04371f37c7982553fd"
+    }
+  },
+  "fixture_cleanup": {
+    "volume": 0,
+    "network": 0,
+    "containers": 0
+  },
+  "browser_reports": [
+    {
+      "path": "evidence/integration/java-identity/browser/20261117T062427.933888Z/report.json",
+      "sha256": "f0aa7f85cd52ae098dc0e3bf8646328bbf852c4cbf47879ef7682056f86adcf4"
+    },
+    {
+      "path": "evidence/integration/java-identity/browser/20261117T062537.146800Z/report.json",
+      "sha256": "de93947eb808f144a368c8fc68fbc38bb4654747bcfe630302d213d606e89c36"
+    }
+  ],
+  "browser_result_details": [
+    {
+      "path": "evidence/integration/java-identity/browser/20261117T062427.933888Z/playwright.json",
+      "sha256": "326bea7281caa005eb2893337075ef80023b977540beb663f5542acb19a7c50f"
+    },
+    {
+      "path": "evidence/integration/java-identity/browser/20261117T062537.146800Z/playwright.json",
+      "sha256": "a27627b417465d9f6e94ccf853b803c68ac4026b3080897cb358bbda9fb655c4"
+    }
+  ],
+  "stack_reports": [
+    {
+      "path": "evidence/reviews/20261117T062246.182782Z-p22review-live/result.json",
+      "sha256": "e4f16e45bab04cf7e669b1e883ffc941f7532bd5e8d93722ce51ed349b08631c"
+    },
+    {
+      "path": "evidence/reviews/20261117T062246.182782Z-p22review-live/images.json",
+      "sha256": "69decc207737d0905b686160c268c1dabd81f359267a7e982d8822948c2aca6a"
+    }
+  ],
+  "accepted_procedures": [
+    "P05-T002",
+    "P05-T004",
+    "P05-T011",
+    "P05-T018",
+    "P05-T019",
+    "P05-T020",
+    "P05-T026",
+    "XC-T021"
+  ],
+  "previous_procedures_reverified": [
+    "P05-T001",
+    "P05-T003",
+    "P05-T010",
+    "P05-T012",
+    "P05-T014",
+    "P05-T015",
+    "P05-T017",
+    "P05-T021",
+    "P05-T025"
+  ],
+  "actor_matrix": {
+    "composition": "java_go_review",
+    "actors": [
+      "anonymous",
+      "viewer",
+      "editor-a",
+      "editor-b",
+      "publisher",
+      "revoked",
+      "machine"
+    ],
+    "subjects_distinct": 5,
+    "resources": {
+      "a_private": "9261fec8-0340-8bbe-84cc-838fd1f228be",
+      "granted": "6697300f-64c3-87f0-ba4c-159d5b849bd7",
+      "granted_to": [
+        "viewer",
+        "revoked"
+      ],
+      "public": "owned synthetic public snapshot and PIN 123456"
+    },
+    "read_matrix": {
+      "editor-a": {
+        "a_private": 200,
+        "granted": 200
+      },
+      "editor-b": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "viewer": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "publisher": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "revoked": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "anonymous": {
+        "a_private": 401,
+        "granted": 401
+      }
+    },
+    "revoked_session_replay": 401,
+    "publisher": {
+      "otp_only": 404,
+      "otp_and_password": 200,
+      "publication": "published",
+      "request_ids": [
+        "d0ed98e84ae49d73851bbde063234349",
+        "e57782c44909b3381c757368df64ea3b"
+      ]
+    },
+    "machine": {
+      "scope": "jobs:execute",
+      "executed": 200,
+      "request_id": "9a0153cc09d40bdbd98b0b3e85496a8f",
+      "result_visible_to_initiator": 200,
+      "expected_document": true,
+      "mixed_credentials": 400,
+      "wrong_credential": 401,
+      "person_read": 400,
+      "person_read_code": "MIXED_CREDENTIAL_REFUSED",
+      "grant_revoked": 404,
+      "java_session_revoked": 404,
+      "denied_results": 0,
+      "successful_completion_audits": 1
+    }
+  },
+  "source_sha256": {
+    "config/contracts/delivery.v1.json": "1d8f197710555c382d0885bc23757061973e4d5c12c493e3d5e3651a727d57f6",
+    "execution/maps-priority/p05-xc-nine/harness/browser.py.snapshot": "2800c61b1d90da96940ebfbf1a70e546b0231e85f6f2290818064882140affef",
+    "execution/maps-priority/p05-xc-nine/harness/images.py.snapshot": "0394c164bb504539f0a3d28996131531624b6f9ec4d397b197dbc117cb39b2fb",
+    "execution/maps-priority/p05-xc-nine/harness/record-xc.py.snapshot": "4c996827e9230bca1d47281d8c517dea4f0c79d047c918ffe00565727f9c91a4",
+    "execution/maps-priority/p05-xc-nine/harness/run.py.snapshot": "6fe3ebc5687f4e9c2299702106641d6eca9eb7c2d92e8447f9fade43adf11b7d",
+    "execution/maps-priority/p05-xc-nine/harness/stack.py.snapshot": "29e377592bff8ad7c5526a048f91d488dd04366ec9a10ef47a96e23d729a3bfb",
+    "execution/maps-priority/pr-22-review/harness/browser.py.snapshot": "d53dad6f4a2e87522ec5e4939a8524c898201dde6905b8d2ce5c0942f4633dfd",
+    "execution/maps-priority/pr-22-review/harness/images.py.snapshot": "b1ea68340fd416ce30d7197b6f1edee23cf0ef51655237c4caa2973aa88970d2",
+    "execution/maps-priority/pr-22-review/harness/record-review.py.snapshot": "59eea23d83d70e6b77754a945caf54a15585a19903fe4c757bd6ac303e4c6cec",
+    "execution/maps-priority/pr-22-review/harness/run.py.snapshot": "2551f0cb98793244d3d7ee9472e53c7982ee63f1dafdfbbfd7e57be5f19ef0f5",
+    "execution/maps-priority/pr-22-review/harness/stack.py.snapshot": "eb34917a3a87b1023c7498517a21c25d4c2ea39550c188c75170e2227071b544",
+    "internal/access/access.go": "f0b9421a11a322d11909ca16dc16a3837dac44d62309afcd9a1df370fe523b22",
+    "internal/access/export.go": "a28e88335265f6871f1b151c7104d0ea067e10463eaa715f7bb9b77a1fc58aca",
+    "internal/access/mutation.go": "422bdb3acae8f57245132463f2419c0b35628324c67685813e10101f4e7e6b64",
+    "internal/areas/overlay.go": "f774ce9bd9b8ed3ec741048af7752af6dfc4953e9c0663556d80b081a4ac8c68",
+    "internal/areas/saved_http.go": "483abcc1e3f7f6a4329ac7fe0994ae3fe66f2761c48a5b8a6554ee80f75e75e2",
+    "internal/delivery/delegated_jobs.go": "e2538955f887db535e697a8ad392a2ad893dd1de5fb1cf79a5fadddebda57782",
+    "internal/delivery/grants.go": "695f8d951b9d102c53d8d4e0a64fdf508dff14d14c6c8097883d64faf5a78cfb",
+    "internal/delivery/handler.go": "ab794ddf99483e47fab5a2d16b21a538c778772e99f9015c7e48d9ee6b118d6c",
+    "internal/delivery/job_audit.go": "7c6e3caa52e16d01fcbd2b100776bfad7e475a1b69f4db735f07218e6d4b2719",
+    "internal/delivery/job_list.go": "8fd7044a25ca812c94dd32b80d88184684736792b742b4a7bcc40bfe1df8fedb",
+    "internal/delivery/jobs.go": "585a9c0bf38900c5d580e64fb4492d84cecb744cc01e5d696c0ab29493e2d272",
+    "internal/delivery/person_jobs.go": "73068d3bd85455725ce8a332199483db8063825fe79ca138c6eaae67f3413352",
+    "internal/edge/areas.go": "07bd7764e41db4a7be4397e77fc8b0f9ddef7cb320245cfa7af3d2eb80e3b1de",
+    "internal/edge/routing.go": "097b926a27ccd481fd327d9ba510c48a0eb058ee5cc07a621d29af7ca04ddf20",
+    "internal/identity/java_client.go": "e3bfff5ff95f88f791adf21d43921ed6bd0df774a8718db158cf30b046d80435",
+    "internal/identity/java_diagnostics.go": "7c158c6e0c2f0b118d087d9ec04bee84d0492f592aeee447283160480f8faaee",
+    "internal/identity/java_relay.go": "325a2e309b8a5f9ee3e620eeec2abffbf8bce74841ea584312e4e8c28f2aabad",
+    "internal/identity/java_test.go": "79001b847ad9fdfbe740613401c460c6e366ee1b5075cea1a6bf0bec916f3318",
+    "internal/platform/database/sql/migrations/0034_delivery_job_relay.sql": "01e9c0ffcddb6b0393a714cbfb1f7edfd5a128090de3cba3838b15beab42dc4f",
+    "internal/roads/editor.go": "b62b0c4a4f70f3aaf1b2c334ad3e7f07527ea2d445825d6b03df852323c26463",
+    "internal/roads/metadata.go": "c8ddabd5f38c276a522489009c6397325693dca9c958026c90f1110b5d0a11cd",
+    "scripts/e2e/maps_session.py": "b2de2b57a91fa5486e447854ffbb228201b7fba9f8a75598ef68d9fb68a2e57e",
+    "tests/e2e/maps-live/fixtures.ts": "87bcb1f1a4eb9543224337c926785a2a4b5913e90850abbbda5fe168514b3a2a",
+    "tests/e2e/maps-live/p05-authorization.spec.ts": "edb4924bd66cc9868b552409cdfc9e7d1ccafbbb3bc429c0bbae7e8385cb4cb3",
+    "tests/e2e/package-lock.json": "8ba1f2fb683e58eb66b19d3234d774f39cd14fe0290047bce745c8f0e56938d9"
+  },
+  "first_failure": {
+    "path": "execution/maps-priority/pr-22-review/first-failure.json",
+    "sha256": "5adcb8db4c98134ee043b9cdf02f6aa795088b9aef33ee14993e249692954079"
+  },
+  "submitted_integrity_failure": {
+    "path": "execution/maps-priority/pr-22-review/submitted-integrity.json",
+    "sha256": "e1722c7e8744d508de2c1bb38d16ce8e0c9a9d362a0c0de8ac9fbdea9a04fdc0"
+  },
+  "production_ready": false
+}

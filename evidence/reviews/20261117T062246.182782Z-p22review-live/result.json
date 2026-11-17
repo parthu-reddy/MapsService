@@ -1,0 +1,415 @@
+{
+  "browser_exit": 0,
+  "stack_exit": 0,
+  "browser_runs": [
+    {
+      "grep": "original (P05-T0(01|02|03|04|11|14|15|17|18|19|20|21|26)|XC-T021) ",
+      "exit": 0
+    },
+    {
+      "grep": "original P05-T0(10|12|25) ",
+      "exit": 0
+    }
+  ],
+  "before-cleanup": {
+    "row_counts": [
+      "11",
+      "9",
+      "3"
+    ]
+  },
+  "cleanup": {
+    "volume": 0,
+    "network": 0,
+    "containers": 0
+  },
+  "ready": {
+    "project": "maps-review-p22review",
+    "edge_image": "sha256:0ee85a62f43ba75f6be572c1c62e9168f5defc32659a9f2138ef1778e056fba3"
+  },
+  "service-diagnostics": [
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "validate",
+      "stage": "transport",
+      "cause": "deadline_exceeded",
+      "request_id": "af10c3d4094e187c62cc45936ac692bf",
+      "elapsed_ms": 1999,
+      "time": "2026-11-17T06:25:58.287185047Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "resolve",
+      "stage": "current_authority",
+      "cause": "dependency_unavailable",
+      "request_id": "af10c3d4094e187c62cc45936ac692bf",
+      "elapsed_ms": 2000,
+      "time": "2026-11-17T06:25:58.287270339Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "domain",
+      "stage": "request",
+      "cause": "dependency_unavailable",
+      "request_id": "af10c3d4094e187c62cc45936ac692bf",
+      "elapsed_ms": 2000,
+      "time": "2026-11-17T06:25:58.287358589Z"
+    },
+    {
+      "service": "edge",
+      "event": "request",
+      "operation": "unmatched",
+      "code": "OTHER_ERROR",
+      "request_id": "af10c3d4094e187c62cc45936ac692bf",
+      "status": 503,
+      "time": "2026-11-17T06:25:58.287471381Z"
+    },
+    {
+      "service": "edge",
+      "event": "span",
+      "operation": "unmatched",
+      "code": "OTHER_ERROR",
+      "request_id": "af10c3d4094e187c62cc45936ac692bf",
+      "status": 503,
+      "time": "2026-11-17T06:25:58.287529006Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "validate",
+      "stage": "transport",
+      "cause": "deadline_exceeded",
+      "request_id": "cfd1ecf32095af8ae2c9718ac15b18a2",
+      "elapsed_ms": 2000,
+      "time": "2026-11-17T06:26:00.314026965Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "resolve",
+      "stage": "current_authority",
+      "cause": "dependency_unavailable",
+      "request_id": "cfd1ecf32095af8ae2c9718ac15b18a2",
+      "elapsed_ms": 2000,
+      "time": "2026-11-17T06:26:00.314123548Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "domain",
+      "stage": "request",
+      "cause": "dependency_unavailable",
+      "request_id": "cfd1ecf32095af8ae2c9718ac15b18a2",
+      "elapsed_ms": 2001,
+      "time": "2026-11-17T06:26:00.314265965Z"
+    },
+    {
+      "service": "edge",
+      "event": "request",
+      "operation": "unmatched",
+      "code": "OTHER_ERROR",
+      "request_id": "cfd1ecf32095af8ae2c9718ac15b18a2",
+      "status": 503,
+      "time": "2026-11-17T06:26:00.314420715Z"
+    },
+    {
+      "service": "edge",
+      "event": "span",
+      "operation": "unmatched",
+      "code": "OTHER_ERROR",
+      "request_id": "cfd1ecf32095af8ae2c9718ac15b18a2",
+      "status": 503,
+      "time": "2026-11-17T06:26:00.314479257Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "validate",
+      "stage": "transport",
+      "cause": "deadline_exceeded",
+      "request_id": "b140273c047c7147e1fca916be2f4dc3",
+      "elapsed_ms": 1999,
+      "time": "2026-11-17T06:26:02.341064841Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "resolve",
+      "stage": "current_authority",
+      "cause": "dependency_unavailable",
+      "request_id": "b140273c047c7147e1fca916be2f4dc3",
+      "elapsed_ms": 2000,
+      "time": "2026-11-17T06:26:02.341165841Z"
+    },
+    {
+      "service": "edge",
+      "event": "maps_identity",
+      "operation": "domain",
+      "stage": "request",
+      "cause": "dependency_unavailable",
+      "request_id": "b140273c047c7147e1fca916be2f4dc3",
+      "elapsed_ms": 2000,
+      "time": "2026-11-17T06:26:02.341276049Z"
+    },
+    {
+      "service": "edge",
+      "event": "request",
+      "operation": "unmatched",
+      "code": "OTHER_ERROR",
+      "request_id": "b140273c047c7147e1fca916be2f4dc3",
+      "status": 503,
+      "time": "2026-11-17T06:26:02.341392549Z"
+    },
+    {
+      "service": "edge",
+      "event": "span",
+      "operation": "unmatched",
+      "code": "OTHER_ERROR",
+      "request_id": "b140273c047c7147e1fca916be2f4dc3",
+      "status": 503,
+      "time": "2026-11-17T06:26:02.341434258Z"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "proxy",
+      "status": 502,
+      "duration": 0.0027115
+    },
+    {
+      "service": "proxy",
+      "status": 502,
+      "duration": 0.001937875
+    },
+    {
+      "service": "proxy",
+      "status": 502,
+      "duration": 0.001871542
+    },
+    {
+      "service": "proxy",
+      "status": 502,
+      "duration": 0.002145292
+    }
+  ]
+}

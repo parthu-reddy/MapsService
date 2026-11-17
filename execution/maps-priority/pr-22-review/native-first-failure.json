@@ -1,0 +1,18 @@
+{
+  "status": "failed",
+  "command": "make delivery-test",
+  "source": "6fff951",
+  "first_failure": "CurrentPersonJobsUseFreshAuthorityAndAcceptEmptyStreamingCommands expected the former 403 for one known job of an inactive actor. The reviewed endpoint returned 404 with the unknown-job error.",
+  "follow_on": "The early assertion skipped restoration of the test viewer. Three later exercises using the inactive fixture failed.",
+  "correction": "Compare a known inactive job with an unknown job for status, download and person execute. Restore the viewer even after an assertion fails. Retain 403 for list and enqueue, which do not disclose individual job existence.",
+  "local_raw": [
+    {
+      "path": "evidence/P05/delivery-runs/20261117T062830.106893Z/report.json",
+      "sha256": "0c615f9f051c00f1bc7e03a14a42f21103e7c821dc9c2da22c1b44d463cf5ee3"
+    },
+    {
+      "path": "evidence/P05/delivery-runs/20261117T062830.106893Z/native.stdout",
+      "sha256": "62a3085d3817a1aa489a11f0935cbcc80fb9e18d61100d02e347b0c75ca0ebf9"
+    }
+  ]
+}

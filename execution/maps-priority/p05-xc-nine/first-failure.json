@@ -1,0 +1,12 @@
+{
+ "run": "evidence/reviews/20261117T053433.826515Z-p05complete-live",
+ "browser": "evidence/integration/java-identity/browser/20261117T053614.402323Z",
+ "failed": "P05-T011",
+ "assertion": "session view mfa after OTP+password login",
+ "observed": {
+  "mfa": false
+ },
+ "cause": "JavaAdapter.session never set SessionView.MFA (internal/identity/java_relay.go)",
+ "fix": "report p.mfa from the current Java decision; unit test TestJavaSessionViewReportsCurrentDecisionStrength observed failing before the fix",
+ "skipped_by_serial_mode": 13
+}

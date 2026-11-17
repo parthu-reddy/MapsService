@@ -1,0 +1,6 @@
+ok  	mapsservice.local/maps/internal/access	1.358s
+?   	mapsservice.local/maps/internal/delivery	[no test files]
+ok  	mapsservice.local/maps/internal/edge	1.656s
+ok  	mapsservice.local/maps/internal/identity	7.831s
+ok  	mapsservice.local/maps/internal/releasepool	7.936s
+ok  	mapsservice.local/maps/internal/releasestartup	1.805s

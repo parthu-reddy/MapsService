@@ -1,0 +1,67 @@
+{
+  "status": "unfinished",
+  "batch_complete": false,
+  "targets": [
+    {
+      "scenario_id": "P13-T025",
+      "status": "blocked_unfinished",
+      "remaining_work": [
+        "Run every mapped original assertion once on the owned Java/Go stack with independent oracles and record a canonical receipt."
+      ]
+    },
+    {
+      "scenario_id": "P05-T018",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P05-T019",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P05-T020",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "XC-T021",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P05-T002",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P05-T004",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P05-T011",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P05-T026",
+      "status": "passed",
+      "remaining_work": []
+    }
+  ],
+  "acceptance_passes_added": 8,
+  "counts": {
+    "current_passed": 444,
+    "new_passed": 105,
+    "remaining": 63
+  },
+  "net_acceptance_count_change": 8,
+  "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "finish",
+  "run_id": "7e8185c05d89e3102dac6965b41e5e38",
+  "duration_seconds": 0.026128333993256092,
+  "error_kind": "original_acceptance_unfinished"
+}

@@ -1,0 +1,129 @@
+{
+  "fixture": {
+    "composition": "java_go_review",
+    "actors": [
+      "anonymous",
+      "viewer",
+      "editor-a",
+      "editor-b",
+      "publisher",
+      "revoked",
+      "machine"
+    ],
+    "subjects_distinct": 5,
+    "resources": {
+      "a_private": "9261fec8-0340-8bbe-84cc-838fd1f228be",
+      "granted": "6697300f-64c3-87f0-ba4c-159d5b849bd7",
+      "granted_to": [
+        "viewer",
+        "revoked"
+      ],
+      "public": "owned synthetic public snapshot and PIN 123456"
+    },
+    "read_matrix": {
+      "editor-a": {
+        "a_private": 200,
+        "granted": 200
+      },
+      "editor-b": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "viewer": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "publisher": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "revoked": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "anonymous": {
+        "a_private": 401,
+        "granted": 401
+      }
+    },
+    "revoked_session_replay": 401,
+    "publisher": {
+      "otp_only": 404,
+      "otp_and_password": 200,
+      "publication": "published",
+      "request_ids": [
+        "d0ed98e84ae49d73851bbde063234349",
+        "e57782c44909b3381c757368df64ea3b"
+      ]
+    },
+    "machine": {
+      "scope": "jobs:execute",
+      "executed": 200,
+      "request_id": "9a0153cc09d40bdbd98b0b3e85496a8f",
+      "result_visible_to_initiator": 200,
+      "expected_document": true,
+      "mixed_credentials": 400,
+      "wrong_credential": 401,
+      "person_read": 400,
+      "person_read_code": "MIXED_CREDENTIAL_REFUSED",
+      "grant_revoked": 404,
+      "java_session_revoked": 404,
+      "denied_results": 0,
+      "successful_completion_audits": 1
+    }
+  },
+  "record": "f7dff369-8c6a-8feb-a93d-06b9a7f03c6e",
+  "section": "31ce2005-0199-855b-a2c2-7ee3ba59cfb5",
+  "editor": {
+    "role": "editor",
+    "approved": true,
+    "owner": true,
+    "status": 404,
+    "code": "NOT_FOUND",
+    "request_id": "af2d81f62860191a2bdba321ec61b3fb",
+    "state_unchanged": true
+  },
+  "publisher": {
+    "mfa": true,
+    "grant": [
+      "read",
+      "publish"
+    ],
+    "status": 200,
+    "request_id": "e61602b80c7e31d78a61e5afef7018ae",
+    "receipt": {
+      "epoch": 2,
+      "revision": 2
+    }
+  },
+  "state": {
+    "draft": "1|1|private|draft",
+    "committed": "2|2|public|published"
+  },
+  "audit": {
+    "operation": "publish",
+    "actor_hash_matches_publisher": true,
+    "revision": 2,
+    "epoch": 2,
+    "contains_subject_or_content": false
+  },
+  "public_projection": {
+    "before": {
+      "status": 200,
+      "contains_note": false
+    },
+    "after": {
+      "status": 200,
+      "contains_note": true,
+      "contains_record_id": true,
+      "cache_control": "private, no-store",
+      "request_id": "6235c9f4af19dfb63fd2c19404c00065"
+    },
+    "excluded": [
+      "author subject",
+      "editor subject",
+      "change reason",
+      "recorded_at"
+    ]
+  }
+}

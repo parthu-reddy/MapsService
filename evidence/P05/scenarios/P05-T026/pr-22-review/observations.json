@@ -1,0 +1,179 @@
+{
+  "fixture": {
+    "composition": "java_go_review",
+    "actors": [
+      "anonymous",
+      "viewer",
+      "editor-a",
+      "editor-b",
+      "publisher",
+      "revoked",
+      "machine"
+    ],
+    "subjects_distinct": 5,
+    "resources": {
+      "a_private": "9261fec8-0340-8bbe-84cc-838fd1f228be",
+      "granted": "6697300f-64c3-87f0-ba4c-159d5b849bd7",
+      "granted_to": [
+        "viewer",
+        "revoked"
+      ],
+      "public": "owned synthetic public snapshot and PIN 123456"
+    },
+    "read_matrix": {
+      "editor-a": {
+        "a_private": 200,
+        "granted": 200
+      },
+      "editor-b": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "viewer": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "publisher": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "revoked": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "anonymous": {
+        "a_private": 401,
+        "granted": 401
+      }
+    },
+    "revoked_session_replay": 401,
+    "publisher": {
+      "otp_only": 404,
+      "otp_and_password": 200,
+      "publication": "published",
+      "request_ids": [
+        "d0ed98e84ae49d73851bbde063234349",
+        "e57782c44909b3381c757368df64ea3b"
+      ]
+    },
+    "machine": {
+      "scope": "jobs:execute",
+      "executed": 200,
+      "request_id": "9a0153cc09d40bdbd98b0b3e85496a8f",
+      "result_visible_to_initiator": 200,
+      "expected_document": true,
+      "mixed_credentials": 400,
+      "wrong_credential": 401,
+      "person_read": 400,
+      "person_read_code": "MIXED_CREDENTIAL_REFUSED",
+      "grant_revoked": 404,
+      "java_session_revoked": 404,
+      "denied_results": 0,
+      "successful_completion_audits": 1
+    }
+  },
+  "receipt_oracle": {
+    "expected_actor_hash": "bc50bd6b62bc33668c6d407aefd32c830c22ec3c35c799617dbab9fc907cb516",
+    "expected_key_hash": "3191586527f0d5b3611c410d80ca878ad4ffad204c5937f2ff285183732138ec",
+    "rows": [
+      {
+        "actor_hash": "357a538d638ae09b3c60232277cf4faae0231369f6fb84af5e571e07b547b94e",
+        "key_hash": "45e2b26c46fba7b911169132bc53bdc9303393b9fe3cec2dc690d4d13b0d0e07",
+        "operation": "create",
+        "revision": 1
+      },
+      {
+        "actor_hash": "357a538d638ae09b3c60232277cf4faae0231369f6fb84af5e571e07b547b94e",
+        "key_hash": "57e29f2d38d9a53fd53c1c87ddc7986ed4f74f85eceb7ae97cae5115805275a7",
+        "operation": "grant",
+        "revision": 1
+      },
+      {
+        "actor_hash": "bc50bd6b62bc33668c6d407aefd32c830c22ec3c35c799617dbab9fc907cb516",
+        "key_hash": "3191586527f0d5b3611c410d80ca878ad4ffad204c5937f2ff285183732138ec",
+        "operation": "edit",
+        "revision": 2
+      }
+    ]
+  },
+  "first_retry": {
+    "status": 200,
+    "body": null,
+    "request_id": "d629b6b53a7c907b6f91a181b966bbad"
+  },
+  "response_loss": {
+    "mechanism": "Playwright route.fetch then abort(connectionreset); page fetch rejected",
+    "server_status": 200
+  },
+  "before": {
+    "revision": 1,
+    "revisions": 1,
+    "edit_events": 0,
+    "outbox": 2
+  },
+  "committed": {
+    "revision": 2,
+    "revisions": 2,
+    "edit_events": 1,
+    "outbox": 3
+  },
+  "commit_delta": {
+    "area_records": 0,
+    "area_revisions": 1,
+    "permission_events": 1,
+    "mutation_outbox": 1,
+    "mutation_receipts": 1,
+    "resource_authorities": 0,
+    "resource_grants": 0
+  },
+  "retry": {
+    "status": 200,
+    "request_id": "d629b6b53a7c907b6f91a181b966bbad",
+    "same_revision": true,
+    "same_etag": true,
+    "delta": {
+      "area_records": 0,
+      "area_revisions": 0,
+      "permission_events": 0,
+      "mutation_outbox": 0,
+      "mutation_receipts": 0,
+      "resource_authorities": 0,
+      "resource_grants": 0
+    }
+  },
+  "audit": {
+    "edit_event": {
+      "id": "db8fb020-7603-482e-a276-ad6991b3e1f9",
+      "operation": "edit",
+      "revision": 2,
+      "epoch": 3,
+      "actor_hash_matches": true
+    },
+    "outbox_rows_for_event": 1,
+    "redacted": true
+  },
+  "revoke_epoch": 4,
+  "post_revoke_replay": {
+    "status": 404,
+    "body": {
+      "error": {
+        "code": "NOT_FOUND",
+        "message": "The saved area request could not be completed.",
+        "request_id": "<correlation>"
+      }
+    },
+    "request_id": "e7e7143aa58c8f163cdf88a06ddec3b6",
+    "delta": {
+      "area_records": 0,
+      "area_revisions": 0,
+      "permission_events": 0,
+      "mutation_outbox": 0,
+      "mutation_receipts": 0,
+      "resource_authorities": 0,
+      "resource_grants": 0
+    }
+  },
+  "owner_after": {
+    "status": 200
+  }
+}

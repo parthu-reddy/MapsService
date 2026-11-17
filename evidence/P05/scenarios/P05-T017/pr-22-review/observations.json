@@ -1,0 +1,256 @@
+{
+  "fixture": {
+    "composition": "java_go_review",
+    "actors": [
+      "anonymous",
+      "viewer",
+      "editor-a",
+      "editor-b",
+      "publisher",
+      "revoked",
+      "machine"
+    ],
+    "subjects_distinct": 5,
+    "resources": {
+      "a_private": "9261fec8-0340-8bbe-84cc-838fd1f228be",
+      "granted": "6697300f-64c3-87f0-ba4c-159d5b849bd7",
+      "granted_to": [
+        "viewer",
+        "revoked"
+      ],
+      "public": "owned synthetic public snapshot and PIN 123456"
+    },
+    "read_matrix": {
+      "editor-a": {
+        "a_private": 200,
+        "granted": 200
+      },
+      "editor-b": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "viewer": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "publisher": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "revoked": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "anonymous": {
+        "a_private": 401,
+        "granted": 401
+      }
+    },
+    "revoked_session_replay": 401,
+    "publisher": {
+      "otp_only": 404,
+      "otp_and_password": 200,
+      "publication": "published",
+      "request_ids": [
+        "d0ed98e84ae49d73851bbde063234349",
+        "e57782c44909b3381c757368df64ea3b"
+      ]
+    },
+    "machine": {
+      "scope": "jobs:execute",
+      "executed": 200,
+      "request_id": "9a0153cc09d40bdbd98b0b3e85496a8f",
+      "result_visible_to_initiator": 200,
+      "expected_document": true,
+      "mixed_credentials": 400,
+      "wrong_credential": 401,
+      "person_read": 400,
+      "person_read_code": "MIXED_CREDENTIAL_REFUSED",
+      "grant_revoked": 404,
+      "java_session_revoked": 404,
+      "denied_results": 0,
+      "successful_completion_audits": 1
+    }
+  },
+  "revisions": 3,
+  "document_sha256_count": 3,
+  "owner_job": {
+    "queued": 202,
+    "executed": 200,
+    "download": 200,
+    "contains_rev3": true
+  },
+  "ungranted": {
+    "resource_history": 404,
+    "resource_export": 404,
+    "area_history": 404,
+    "area_export": 404,
+    "owner_job": 404,
+    "owner_job_download": 404
+  },
+  "ungranted_queue": 404,
+  "grant": {
+    "epoch": 4,
+    "event_id": "d4b75e1e-96d6-42b7-8526-f455a9298a76"
+  },
+  "captured": {
+    "resource_history": {
+      "status": 200,
+      "etag": null,
+      "bytes": 2104,
+      "contains_rev3": true
+    },
+    "resource_export": {
+      "status": 200,
+      "etag": null,
+      "bytes": 310,
+      "contains_rev3": true
+    },
+    "area_history": {
+      "status": 200,
+      "etag": null,
+      "bytes": 2105,
+      "contains_rev3": true
+    },
+    "area_export": {
+      "status": 200,
+      "etag": "<captured>",
+      "bytes": 310,
+      "contains_rev3": true
+    },
+    "b_job": {
+      "status": 200,
+      "etag": null,
+      "bytes": 64,
+      "contains_rev3": false
+    },
+    "b_job_download": {
+      "status": 200,
+      "etag": null,
+      "bytes": 310,
+      "contains_rev3": true
+    }
+  },
+  "revoke": {
+    "epoch": 5,
+    "event_id": "f2720f19-4665-4a73-9ac4-175511a227ff"
+  },
+  "replays": {
+    "resource_history:plain": {
+      "status": 404,
+      "cache_control": "private, no-store",
+      "bytes": 131,
+      "request_id": "ea7ba458d466cb3f1e148d1afd4dbfa2"
+    },
+    "resource_history:conditional": {
+      "status": 404,
+      "cache_control": "private, no-store",
+      "bytes": 131,
+      "request_id": "4ee1e896404619e4d8264bf539a7ae80"
+    },
+    "resource_history:cache-preferring": {
+      "status": 404,
+      "cache_control": "private, no-store",
+      "bytes": 131,
+      "request_id": "859eebdaad6bba4a117cfabab421b1fb"
+    },
+    "resource_export:plain": {
+      "status": 404,
+      "cache_control": "private, no-store",
+      "bytes": 131,
+      "request_id": "48cbcdff5c95346e7bed16d3da16f8df"
+    },
+    "resource_export:conditional": {
+      "status": 404,
+      "cache_control": "private, no-store",
+      "bytes": 131,
+      "request_id": "67626246df8c2976f1ce72d6c5a35e8c"
+    },
+    "resource_export:cache-preferring": {
+      "status": 404,
+      "cache_control": "private, no-store",
+      "bytes": 131,
+      "request_id": "2c88893232ae045e27ef238f65c5cc97"
+    },
+    "area_history:plain": {
+      "status": 404,
+      "cache_control": "private, no-store",
+      "bytes": 138,
+      "request_id": "4f712c90c57d0e2365512dae0832c373"
+    },
+    "area_history:conditional": {
+      "status": 404,
+      "cache_control": "private, no-store",
+      "bytes": 138,
+      "request_id": "bc7a9d689155b2990f6eb8e07a4f8e3b"
+    },
+    "area_history:cache-preferring": {
+      "status": 404,
+      "cache_control": "private, no-store",
+      "bytes": 138,
+      "request_id": "841be75635e183d52fddf594daffb768"
+    },
+    "area_export:plain": {
+      "status": 404,
+      "cache_control": "private, no-store",
+      "bytes": 138,
+      "request_id": "e88660a6cd4dd2cc31f395b5d17c40a6"
+    },
+    "area_export:conditional": {
+      "status": 404,
+      "cache_control": "private, no-store",
+      "bytes": 138,
+      "request_id": "15c8ca81c1f4c0807fa880fb4587065d"
+    },
+    "area_export:cache-preferring": {
+      "status": 404,
+      "cache_control": "private, no-store",
+      "bytes": 138,
+      "request_id": "1fd3339eb990e12fd5642594faad6d18"
+    },
+    "b_job:plain": {
+      "status": 404,
+      "cache_control": "private, no-store",
+      "bytes": 131,
+      "request_id": "6bb9bcdd71c8a71a6a81fdcb04b9672c"
+    },
+    "b_job:conditional": {
+      "status": 404,
+      "cache_control": "private, no-store",
+      "bytes": 131,
+      "request_id": "ee6a91bd3f0dc063c609ec242365d8e8"
+    },
+    "b_job:cache-preferring": {
+      "status": 404,
+      "cache_control": "private, no-store",
+      "bytes": 131,
+      "request_id": "cde31841b226f086d9fbdbdbaac752b9"
+    },
+    "b_job_download:plain": {
+      "status": 404,
+      "cache_control": "private, no-store",
+      "bytes": 131,
+      "request_id": "b0e2a9f82487cc1e8b422633e62a0619"
+    },
+    "b_job_download:conditional": {
+      "status": 404,
+      "cache_control": "private, no-store",
+      "bytes": 131,
+      "request_id": "7b321bb73afa5066914d700d765615fa"
+    },
+    "b_job_download:cache-preferring": {
+      "status": 404,
+      "cache_control": "private, no-store",
+      "bytes": 131,
+      "request_id": "f4c38e2539aafe0a18147ae01982b91c"
+    }
+  },
+  "owner_after_revoke": {
+    "resource_history": 200,
+    "resource_export": 200,
+    "area_history": 200,
+    "area_export": 200,
+    "owner_job": 200,
+    "owner_job_download": 404
+  }
+}

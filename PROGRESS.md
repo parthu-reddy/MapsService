@@ -1,3 +1,15 @@
+## Eight P05 and cross-service authorization procedures — 17 November 2026
+
+The PR #22 review verified P05-T002, T004, T011, T018, T019, T020, T026 and
+XC-T021. The Go session endpoint now reports current MFA strength. A worker
+or browser job action receives the same non-disclosing result for an inactive
+Maps initiator and an unknown job. Nine earlier P05 procedures passed again
+on the same owned Java/Go stack.
+
+The ledger records **444/507 scoped**, **105/168 delivery**, and **63 open**.
+P13-T025 retains its release cutover and rollback prerequisites.
+[Review](execution/maps-priority/pr-22-review/DECISIONS.md) · [Acceptance check](execution/maps-priority/pr-22-review/finish.json)
+
 ## Nine original P05 authorization procedures — 17 November 2026
 
 P05-T001, T003, T010, T012, T014, T015, T017, T021 and T025 passed on one

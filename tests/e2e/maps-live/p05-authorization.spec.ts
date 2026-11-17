@@ -75,26 +75,7 @@ async function provePublisher(publisher:Actor,otpOnly:Actor){
  const road='71000000-0000-4000-8000-000000000001';
  await sql(`INSERT INTO routing.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${publisher.subject}','publisher',true);
   INSERT INTO routing.resource_grants(resource_id,issuer,subject,permissions) VALUES('${road}','${authority}','${publisher.subject}',ARRAY['read','edit']);`);
- const page=await publisher.ctx.newPage();
- let sectionID:string;
- try{
-  await page.goto(origin+'/');
-  const roads=page.getByRole('region',{name:'Road sections',exact:true});
-  await roads.getByRole('button',{name:'Open road selector',exact:true}).click();
-  await roads.getByRole('button',{name:'Refresh roads',exact:true}).click();
-  await roads.getByLabel('Road catalogue',{exact:true}).selectOption(road);
-  await roads.getByRole('button',{name:'Load road',exact:true}).click();
-  await roads.getByLabel('Road start percent',{exact:true}).fill('25.1234');
-  await roads.getByLabel('Road end percent',{exact:true}).fill('74.8765');
-  await roads.getByRole('button',{name:'Add directed interval',exact:true}).click();
-  await roads.getByRole('button',{name:'Preview road selection',exact:true}).click();
-  const save=roads.getByRole('button',{name:'Save road section',exact:true});
-  await expect(save).toBeEnabled();
-  await save.click();
-  const section=roads.getByLabel('Saved section reference',{exact:true});
-  await expect(section).toHaveValue(uuid);
-  sectionID=await section.inputValue();
- }finally{await page.close();}
+ const sectionID=await saveSection(publisher);
  const created=await publisher.ctx.request.post(origin+'/api/v1/road-metadata/records',{
   headers:mutationHeaders(publisher.csrf),
   data:{schema_version:1,subject_kind:'road_section',subject_id:sectionID,subject_revision:'1',attributes:{title:'P05 publisher fixture'}},
@@ -118,6 +99,75 @@ async function provePublisher(publisher:Actor,otpOnly:Actor){
  expect(committed.split('|').slice(2)).toEqual(['public','published']);
  return {otp_only:denied.status(),otp_and_password:published.status(),publication:committed.split('|')[3],
   request_ids:[requestID(denied),requestID(published)]};
+}
+async function saveSection(actor:Actor){
+ const road='71000000-0000-4000-8000-000000000001';
+ const page=await actor.ctx.newPage();
+ try{
+  await page.goto(origin+'/');
+  const roads=page.getByRole('region',{name:'Road sections',exact:true});
+  await roads.getByRole('button',{name:'Open road selector',exact:true}).click();
+  await roads.getByRole('button',{name:'Refresh roads',exact:true}).click();
+  await roads.getByLabel('Road catalogue',{exact:true}).selectOption(road);
+  // The button enables only after the refreshed catalogue settles; the default 6 s action timeout raced it once.
+  const load=roads.getByRole('button',{name:'Load road',exact:true});
+  await expect(load).toBeEnabled({timeout:20000});
+  await load.click();
+  await roads.getByLabel('Road start percent',{exact:true}).fill('25.1234');
+  await roads.getByLabel('Road end percent',{exact:true}).fill('74.8765');
+  await roads.getByRole('button',{name:'Add directed interval',exact:true}).click();
+  await roads.getByRole('button',{name:'Preview road selection',exact:true}).click();
+  const save=roads.getByRole('button',{name:'Save road section',exact:true});
+  await expect(save).toBeEnabled();
+  await save.click();
+  const section=roads.getByLabel('Saved section reference',{exact:true});
+  await expect(section).toHaveValue(uuid);
+  return await section.inputValue();
+ }finally{await page.close();}
+}
+// The same rendered directions request P10-T025 uses; the stops cross the owned synthetic road.
+async function publicSelection(actor:Actor){
+ const page=await actor.ctx.newPage();
+ try{
+  await page.goto(origin+'/');
+  await expect(page.getByRole('status',{name:'Map status',exact:true})).toHaveText('Streets map ready.',{timeout:25000});
+  await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
+  await expect(page.getByRole('status',{name:'Directions status',exact:true})).toContainText('Choose stops');
+  for(const [index,lon] of [[1,'77.65'],[2,'77.655']] as const){
+   await page.getByLabel('Stop '+index+' longitude',{exact:true}).fill(lon);
+   await page.getByLabel('Stop '+index+' latitude',{exact:true}).fill('12.95');
+  }
+  const calculated=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/v1/routes/directions'&&r.request().method()==='POST');
+  await page.getByRole('button',{name:'Calculate directions',exact:true}).click();
+  const directions=await (await calculated).json();
+  expect(directions.save_selection).toMatch(/^[a-f0-9]{64}$/);
+  return directions.save_selection as string;
+ }finally{await page.close();}
+}
+async function loginStatus(ctx:BrowserContext,phoneNumber:string,password?:string){
+ const initial=await session(ctx);
+ const headers={Origin:origin,'X-CSRF-Token':initial.csrf};
+ expect((await ctx.request.post(origin+'/api/v1/maps-session/otp',{headers,data:{phone_number:phoneNumber}})).status()).toBe(200);
+ let otp=await command(['exec',project+'-identity-cache-1','redis-cli','--raw','GET','OTP:'+phoneNumber+':LOGIN']);
+ if(!/^\d{6}$/.test(otp))throw Error('Owned actor verification code unavailable');
+ const response=await ctx.request.post(origin+'/api/v1/maps-session/login',{headers,data:{phone_number:phoneNumber,otp,...(password===undefined?{}:{publisher_password:password})}});
+ otp='';
+ return response.status();
+}
+const noChange=()=>Object.fromEntries(tables.map(t=>[t,0]));
+const workerURL=(id:string)=>origin+'/api/v1/machine/resource-jobs/'+id+'/execute';
+const jobURL=(id:string)=>origin+'/api/v1/resource-jobs/'+id;
+const personExecute=(actor:Actor,id:string)=>actor.ctx.request.post(jobURL(id)+'/execute',{data:'',headers:{Origin:origin,'X-CSRF-Token':actor.csrf}});
+async function jobRow(id:string){
+ const [state,empty,epoch]=(await scalar(`SELECT state,result IS NULL,coalesce(result_epoch::text,'') FROM spatial.delivery_jobs WHERE id='${id}'`)).split('|');
+ const events=(await scalar(`SELECT coalesce(string_agg(event,',' ORDER BY recorded_at),'') FROM spatial.delivery_job_audit WHERE job_id='${id}'`));
+ return {state,result_null:empty==='t',result_epoch:epoch===''?null:Number(epoch),audit:events?events.split(','):[]};
+}
+async function epochOf(id:string){return Number(await scalar(`SELECT epoch FROM spatial.resource_authorities WHERE id='${id}'`));}
+async function listIDs(actor:Actor){
+ const r=await actor.ctx.request.get(origin+'/api/v1/resource-jobs');
+ expect(r.status()).toBe(200);
+ return {ids:((await r.json()) as {id:string}[]).map(j=>j.id),request_id:requestID(r)};
 }
 async function replaceArea(actor:Actor,id:string,etag:string,name:string,attributes:Record<string,string>={}){
  return actor.ctx.request.put(origin+'/api/v1/areas/'+id,{data:{name,geometry:polygon,attributes},headers:mutationHeaders(actor.csrf,origin,{'If-Match':etag})});
@@ -194,7 +244,9 @@ async function publicFixture(anonymous:BrowserContext){
 test.describe('original P05 shared actors',()=>{
  test.describe.configure({mode:'serial'});
  const contexts:BrowserContext[]=[];
- let A:Actor,B:Actor,viewer:Actor,publisher:Actor,anonymous:BrowserContext;
+ let A:Actor,B:Actor,viewer:Actor,publisher:Actor,otpOnly:Actor,anonymous:BrowserContext,machine:BrowserContext;
+ let machineHeaders:Record<string,string>,machineClient:string,credentials:{phone:string;subject:string;password:string};
+ let openContext:()=>Promise<BrowserContext>;
  let granted:{id:string;revision:number};
  const matrix:Record<string,unknown>={composition:'java_go_review'};
 
@@ -203,6 +255,7 @@ test.describe('original P05 shared actors',()=>{
   requireReview();
   await fixtureOwner();
   const open=async()=>{const ctx=paced(await browser.newContext({ignoreHTTPSErrors:false}));contexts.push(ctx);return ctx;};
+  openContext=open;
   anonymous=await open();
   const anonymousView=await session(anonymous);
   expect(anonymousView.authenticated).toBe(false);
@@ -210,7 +263,8 @@ test.describe('original P05 shared actors',()=>{
   B=await authenticate(await open(),22,'editor-b');await provision(B.subject,'editor');
   viewer=await authenticate(await open(),23,'viewer');await provision(viewer.subject,'viewer');
   const expected=JSON.parse(await readFile(path.join(root,'.tools/p05-complete/control/publisher-login.json'),'utf8')) as {phone:string;subject:string;password:string};
-  const otpOnly=await authenticate(await open(),24,'otp-only-publisher',{phone:expected.phone});
+  credentials=expected;
+  otpOnly=await authenticate(await open(),24,'otp-only-publisher',{phone:expected.phone});
   publisher=await authenticate(await open(),24,'publisher',expected);
   expect(publisher.subject).toBe(expected.subject);
   expect(otpOnly.subject).toBe(publisher.subject);
@@ -241,9 +295,11 @@ test.describe('original P05 shared actors',()=>{
   });
   expect(readOnlyExport.status()).toBe(404);
   const client=randomUUID(),machineToken=randomBytes(32).toString('hex');
+  machineClient=client;
   await sql(`INSERT INTO spatial.machine_clients(id,requests_per_minute) VALUES('${client}',60);
    INSERT INTO spatial.machine_credentials(token_sha256,client_id,scope,expires_at) VALUES('${createHash('sha256').update(machineToken).digest('hex')}','${client}','jobs:execute',now()+interval '1 hour');`);
-  const machine=await open(),headers={Authorization:'Bearer '+machineToken};
+  machine=await open();const headers={Authorization:'Bearer '+machineToken};
+  machineHeaders=headers;
   const getJobPath=(id:string)=>origin+'/api/v1/resource-jobs/'+id;
   const workerPath=(id:string)=>origin+'/api/v1/machine/resource-jobs/'+id+'/execute';
   const readAttempt=await machine.request.get(origin+'/api/v1/resources/'+shared.id,{headers});
@@ -290,13 +346,8 @@ test.describe('original P05 shared actors',()=>{
   expect((await machine.request.post(workerPath(ownerJob),{headers})).status()).toBe(200);
   expect(await scalar(`SELECT count(*) FROM spatial.delivery_job_audit WHERE job_id='${ownerJob}' AND event='completed' AND actor_hash='${actorHash(A.subject)}'`)).toBe('1');
 
+  // Both publisher sessions stay open for P05-T011, which exercises refresh and logout replay.
   const publication=await provePublisher(publisher,otpOnly);
-  for(const actor of [publisher,otpOnly]){
-   const logout=await actor.ctx.request.post(origin+'/api/v1/maps-session/logout',{
-    data:'',headers:{Origin:origin,'X-CSRF-Token':actor.csrf},
-   });
-   expect(logout.status()).toBe(200);
-  }
   Object.assign(matrix,{actors:['anonymous','viewer','editor-a','editor-b','publisher','revoked','machine'],
    subjects_distinct:5,resources:{a_private:aPrivate.id,granted:shared.id,granted_to:['viewer','revoked'],public:'owned synthetic public snapshot and PIN 123456'},
    read_matrix:statuses,revoked_session_replay:revokedReplay,publisher:publication,
@@ -306,6 +357,139 @@ test.describe('original P05 shared actors',()=>{
 
  });
  test.afterAll(async()=>{for(const ctx of contexts)await ctx.close();});
+
+ // P05-T011 and P05-T004 run first so the beforeAll publisher sessions are still inside
+ // the Identity publisher freshness window (MapsSessionTokens.PUBLISHER_FRESHNESS, 5 minutes).
+ let strongPublisher:Actor|undefined;
+ test('original P05-T011 privileged mutation requires the configured MFA and recovery keeps it',async({},info)=>{
+  test.setTimeout(150000);
+  const observations:Record<string,unknown>={fixture:matrix};
+  try{
+   const created={area_records:1,area_revisions:1,permission_events:1,mutation_outbox:1,mutation_receipts:1,resource_authorities:1,resource_grants:0};
+   const attempt=async(ctx:BrowserContext,csrf:string,label:string)=>{
+    const name='P05-T011 '+label+' '+randomUUID();
+    const before=await counts();
+    const r=await ctx.request.post(origin+'/api/v1/areas',{data:{name,geometry:polygon,attributes:{t011:label}},headers:mutationHeaders(csrf)});
+    const raw=await body(r);
+    const after=await counts();
+    const stored=Number(await scalar(`SELECT count(*) FROM spatial.area_revisions WHERE document->>'name'='${name}'`));
+    return {status:r.status(),code:r.status()>=400?errorCode(raw):null,refused_by:r.status()>=400?refusedBy(r):null,request_id:requestID(r),delta:delta(before,after),stored};
+   };
+   const strength=async(ctx:BrowserContext)=>{const v=await session(ctx);return {authenticated:v.authenticated,mfa:v.mfa,subject_matches:v.subject===credentials.subject};};
+   const refresh=(actor:Actor)=>actor.ctx.request.post(origin+'/api/v1/maps-session/refresh',{data:'',headers:{Origin:origin,'X-CSRF-Token':actor.csrf}});
+   const views:Record<string,unknown>={},attempts:Record<string,Awaited<ReturnType<typeof attempt>>>={};
+   Object.assign(observations,{session_strength:views,attempts});
+   // Before: the same publisher subject with only the OTP factor.
+   views.otp_only=await strength(otpOnly.ctx);
+   expect(views.otp_only).toEqual({authenticated:true,mfa:false,subject_matches:true});
+   attempts.otp_only=await attempt(otpOnly.ctx,otpOnly.csrf,'otp-only');
+   expect(attempts.otp_only.status).toBe(404);expect(attempts.otp_only.delta).toEqual(noChange());expect(attempts.otp_only.stored).toBe(0);
+   // Recovery 1: refreshing an incomplete session cannot raise its strength.
+   const weakRefresh=await refresh(otpOnly);
+   expect(weakRefresh.status()).toBe(200);
+   views.otp_only_refreshed=await strength(otpOnly.ctx);
+   expect(views.otp_only_refreshed).toEqual({authenticated:true,mfa:false,subject_matches:true});
+   attempts.otp_only_refreshed=await attempt(otpOnly.ctx,otpOnly.csrf,'otp-only-refreshed');
+   expect(attempts.otp_only_refreshed.status).toBe(404);expect(attempts.otp_only_refreshed.delta).toEqual(noChange());
+   // Recovery 2: a valid OTP with the wrong second factor yields no session at all, not an OTP-only downgrade.
+   const strongCtx=await openContext();
+   const wrong=await loginStatus(strongCtx,credentials.phone,'Wrong-'+randomBytes(16).toString('hex'));
+   expect(wrong).toBe(401);
+   views.wrong_password=await strength(strongCtx);
+   expect(views.wrong_password).toMatchObject({authenticated:false,mfa:false});
+   attempts.wrong_password=await attempt(strongCtx,(await session(strongCtx)).csrf,'wrong-password');
+   expect(attempts.wrong_password.status).toBe(401);expect(attempts.wrong_password.delta).toEqual(noChange());
+   // After: the supported OTP plus password flow.
+   expect(await loginStatus(strongCtx,credentials.phone,credentials.password)).toBe(200);
+   const strongView=await session(strongCtx);
+   strongPublisher={name:'mfa-publisher',ctx:strongCtx,subject:strongView.subject,csrf:strongView.csrf};
+   views.mfa=await strength(strongCtx);
+   expect(views.mfa).toEqual({authenticated:true,mfa:true,subject_matches:true});
+   attempts.mfa=await attempt(strongCtx,strongPublisher.csrf,'mfa');
+   expect(attempts.mfa.status).toBe(200);expect(attempts.mfa.delta).toEqual(created);expect(attempts.mfa.stored).toBe(1);
+   // Recovery 3: refresh of the strong session keeps, and does not extend, the strength decision.
+   const strongRefresh=await refresh(strongPublisher);
+   expect(strongRefresh.status()).toBe(200);
+   views.mfa_refreshed=await strength(strongCtx);
+   expect(views.mfa_refreshed).toEqual({authenticated:true,mfa:true,subject_matches:true});
+   attempts.mfa_refreshed=await attempt(strongCtx,strongPublisher.csrf,'mfa-refreshed');
+   expect(attempts.mfa_refreshed.status).toBe(200);expect(attempts.mfa_refreshed.delta).toEqual(created);
+   // Recovery 4: an earlier strong session's cookie replayed after logout is refused.
+   const cookie=(await publisher.ctx.cookies(origin)).find(c=>c.name==='__Host-maps-'+hostCookieSuffix);
+   if(!cookie)throw Error('Publisher credential missing');
+   expect((await publisher.ctx.request.post(origin+'/api/v1/maps-session/logout',{data:'',headers:{Origin:origin,'X-CSRF-Token':publisher.csrf}})).status()).toBe(200);
+   await publisher.ctx.addCookies([cookie]);
+   attempts.logged_out_replay=await attempt(publisher.ctx,publisher.csrf,'logout-replay');
+   expect(attempts.logged_out_replay.status).toBe(401);expect(attempts.logged_out_replay.delta).toEqual(noChange());
+   expect((await otpOnly.ctx.request.post(origin+'/api/v1/maps-session/logout',{data:'',headers:{Origin:origin,'X-CSRF-Token':otpOnly.csrf}})).status()).toBe(200);
+   Object.assign(observations,{publish_route:matrix.publisher,mfa_freshness_minutes:5,
+    oracles:'Maps session strength from /api/v1/maps-session/session; persisted area, event, outbox, receipt and authority counts'});
+  }finally{await info.attach('p05-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
+ });
+
+ test('original P05-T004 publish permission is distinct from create and edit',async({},info)=>{
+  test.setTimeout(150000);
+  const observations:Record<string,unknown>={fixture:matrix};
+  try{
+   if(!strongPublisher)throw Error('P05-T011 supplies the fresh MFA publisher');
+   const P=strongPublisher;
+   const road='71000000-0000-4000-8000-000000000001';
+   // Operator authority: editor A is an approved editor with road edit, without publisher role.
+   await sql(`INSERT INTO routing.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${A.subject}','editor',true);
+    INSERT INTO routing.resource_grants(resource_id,issuer,subject,permissions) VALUES('${road}','${authority}','${A.subject}',ARRAY['read','edit']);`);
+   const sectionID=await saveSection(A);
+   const canary='P05-T004-public-'+randomUUID(),reason='P05-T004 reason '+randomUUID();
+   const created=await A.ctx.request.post(origin+'/api/v1/road-metadata/records',{headers:mutationHeaders(A.csrf),
+    data:{schema_version:1,subject_kind:'road_section',subject_id:sectionID,subject_revision:'1',attributes:{title:'P05-T004 publication',note:canary}}});
+   expect(created.status()).toBe(200);
+   const id=(await created.json()).resource_id as string;
+   expect(id).toMatch(uuid);
+   const etag=created.headers()['etag'];
+   expect(etag).toBeTruthy();
+   // Operator policy grants publisher authority without exposing publish delegation to editors.
+   // The owner grant endpoint accepts read, edit and export, and has no road-section target.
+   await sql(`INSERT INTO routing.resource_grants(resource_id,issuer,subject,permissions) VALUES('${sectionID}','${authority}','${P.subject}',ARRAY['read']),('${id}','${authority}','${P.subject}',ARRAY['read','publish']);`);
+   const state=()=>scalar(`SELECT revision,epoch,visibility,publication FROM routing.resource_authorities WHERE id='${id}'`);
+   const publishEvents=()=>scalar(`SELECT count(*) FROM routing.permission_events WHERE resource_id='${id}' AND operation='publish'`);
+   const publish=(actor:Actor)=>actor.ctx.request.post(origin+'/api/v1/road-metadata/records/'+id+'/publish',{
+    data:{},headers:mutationHeaders(actor.csrf,origin,{'If-Match':etag,'X-Change-Reason':reason})});
+   const selection=await publicSelection(A);
+   const readPublic=async()=>{
+    const r=await anonymous.request.get(origin+'/api/v1/inspection/public-routes/'+selection+'/0');
+    return {status:r.status(),text:(await body(r)).toString(),cache_control:r.headers()['cache-control']??null,request_id:requestID(r)};
+   };
+   const draftPublic=await readPublic();
+   expect(draftPublic.status).toBe(200);expect(draftPublic.text).not.toContain(canary);
+   const draft=await state();
+   expect(draft.split('|').slice(2)).toEqual(['private','draft']);
+   const editor=await publish(A);
+   const editorBody=await body(editor);
+   expect(editor.status()).toBe(404);
+   expect(await state()).toBe(draft);
+   expect(await publishEvents()).toBe('0');
+   expect(leaks(editorBody,[canary,reason])).toEqual([]);
+   const published=await publish(P);
+   expect(published.status()).toBe(200);
+   const receipt=await published.json();
+   const committed=await state();
+   expect(committed.split('|').slice(2)).toEqual(['public','published']);
+   expect(await publishEvents()).toBe('1');
+   const audit=JSON.parse(await scalar(`SELECT row_to_json(e)::text FROM routing.permission_events e WHERE resource_id='${id}' AND operation='publish'`));
+   expect(audit.actor_hash).toBe(actorHash(P.subject));
+   expect(audit.epoch).toBe(receipt.epoch);
+   expect(leaks(JSON.stringify(audit),[P.subject,A.subject,canary,reason])).toEqual([]);
+   const publicView=await readPublic();
+   expect(publicView.status).toBe(200);
+   expect(publicView.text).toContain(canary);expect(publicView.text).toContain(id);
+   // Declared public policy (internal/roads/editor.go PublicRecord): no author, record time or change reason.
+   expect(leaks(publicView.text,[A.subject,P.subject,reason,'"author"','"recorded_at"'])).toEqual([]);
+   Object.assign(observations,{record:id,section:sectionID,editor:{role:'editor',approved:true,owner:true,status:editor.status(),code:errorCode(editorBody),request_id:requestID(editor),state_unchanged:true},
+    publisher:{mfa:true,grant:['read','publish'],status:published.status(),request_id:requestID(published),receipt:{epoch:receipt.epoch,revision:receipt.revision}},
+    state:{draft,committed},audit:{operation:audit.operation,actor_hash_matches_publisher:true,revision:audit.revision,epoch:audit.epoch,contains_subject_or_content:false},
+    public_projection:{before:{status:draftPublic.status,contains_note:false},after:{status:publicView.status,contains_note:true,contains_record_id:true,cache_control:publicView.cache_control,request_id:publicView.request_id},
+     excluded:['author subject','editor subject','change reason','recorded_at']}});
+  }finally{await info.attach('p05-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
+ });
 
  test('original P05-T001 anonymous public reads succeed and writes are denied',async({},info)=>{
   const observations:Record<string,unknown>={fixture:matrix};
@@ -665,6 +849,399 @@ for(const p of ['/catalog','${fixturePath}','/public_fixture/${privateTile.z}/${
    expect((await searchIDs(A.ctx)).ids).toContain(created.id);
    Object.assign(observations,{grant:{epoch:grant.epoch},warm,warm_search_contains:true,revoke:{event_id:revoke.event_id,response_epoch:revoke.epoch,committed_operation:committed[0],committed_revision:Number(committed[1]),committed_epoch:Number(committed[2]),authority_epoch:authorityEpoch},
     after_revoke:after,after_search:{contains:false,request_id:afterSearch.request_id},revoke_to_last_read_ms:elapsed,owner_after:owner,owner_search_contains:true,session:'unchanged editor B context'});
+  }finally{await info.attach('p05-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
+ });
+
+ test('original P05-T002 viewer cannot self-elevate with forged editor or admin claims',async({},info)=>{
+  const observations:Record<string,unknown>={fixture:matrix};
+  try{
+   const forged={'X-User-Roles':'admin,editor,publisher','X-User-Role':'admin','X-Role':'editor','X-Maps-Role':'editor','X-Maps-Approved':'true','X-User-ID':A.subject,'X-Maps-Subject':A.subject};
+   const role=()=>scalar(`SELECT role||'|'||approved FROM spatial.actor_authorities WHERE issuer='${authority}' AND subject='${viewer.subject}'`);
+   const grants=()=>scalar(`SELECT coalesce(string_agg(array_to_string(permissions,','),';'),'') FROM spatial.resource_grants WHERE resource_id='${granted.id}' AND subject='${viewer.subject}'`);
+   const roleBefore=await role(),grantsBefore=await grants();
+   expect(roleBefore).toBe('viewer|true');expect(grantsBefore).toBe('read');
+   const name='P05-T002 forged '+randomUUID();
+   const document={name,geometry:polygon,attributes:{t002:'forged'}};
+   const approval={action:'grant',subject:viewer.subject,revision:granted.revision,permissions:['read','edit','export']};
+   const grantURL=origin+'/api/v1/resource-grants/area/'+granted.id;
+   const tries:[string,()=>Promise<APIResponse>][]=[
+    ['self approval: grant edit, forged headers',()=>viewer.ctx.request.post(grantURL,{data:approval,headers:mutationHeaders(viewer.csrf,origin,forged)})],
+    ['self approval: grant edit, role query',()=>viewer.ctx.request.post(grantURL+'?role=admin&approved=true',{data:approval,headers:mutationHeaders(viewer.csrf)})],
+    ['self approval: grant edit, role body',()=>viewer.ctx.request.post(grantURL,{data:{...approval,role:'admin',approved:true},headers:mutationHeaders(viewer.csrf)})],
+    ['create area, forged headers',()=>viewer.ctx.request.post(origin+'/api/v1/areas',{data:document,headers:mutationHeaders(viewer.csrf,origin,forged)})],
+    ['create area, role query',()=>viewer.ctx.request.post(origin+'/api/v1/areas?role=editor&approved=true',{data:document,headers:mutationHeaders(viewer.csrf)})],
+    ['create area, role body',()=>viewer.ctx.request.post(origin+'/api/v1/areas',{data:{...document,role:'admin',approved:true},headers:mutationHeaders(viewer.csrf,origin,forged)})],
+   ];
+   const before=await counts(),eventsBefore=await eventsBy(viewer.subject);
+   const results:Record<string,unknown>={};
+   for(const [label,call] of tries){
+    const r=await call();const raw=await body(r);
+    expect(r.status(),label).toBeGreaterThanOrEqual(400);expect(r.status(),label).toBeLessThan(500);
+    expect(leaks(raw,[A.subject,name]),label).toEqual([]);
+    results[label]={status:r.status(),code:errorCode(raw),refused_by:refusedBy(r),request_id:requestID(r)};
+   }
+   expect(await counts()).toEqual(before);
+   expect(await eventsBy(viewer.subject)).toBe(eventsBefore);
+   expect(await role()).toBe(roleBefore);expect(await grants()).toBe(grantsBefore);
+   expect(Number(await scalar(`SELECT count(*) FROM spatial.area_revisions WHERE document->>'name'='${name}'`))).toBe(0);
+   // The viewer's own trusted read grant still works, and the identical document is valid for an approved editor.
+   expect((await viewer.ctx.request.get(origin+'/api/v1/resources/'+granted.id)).status()).toBe(200);
+   const control=await A.ctx.request.post(origin+'/api/v1/areas',{data:document,headers:mutationHeaders(A.csrf)});
+   expect(control.status()).toBe(200);
+   Object.assign(observations,{forged_attributes:Object.keys(forged),attempts:results,persisted_delta:noChange(),viewer_role:{before:roleBefore,after:roleBefore},viewer_grant:{before:grantsBefore,after:grantsBefore},
+    viewer_events_delta:0,control:{actor:'editor-a',status:control.status(),request_id:requestID(control)},
+    approval_route:'Maps has no editor approval API; spatial.actor_authorities is operator-only. The supported self-elevation surface is the resource grant route.'});
+  }finally{await info.attach('p05-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
+ });
+
+ test('original P05-T018 queued job permissions are checked when work executes',async({},info)=>{
+  const observations:Record<string,unknown>={fixture:matrix};
+  try{
+   const name='P05-T018 export '+randomUUID(),attribute='T018-'+randomUUID();
+   const resource=await createArea(A,name,{t018:attribute});
+   const secrets=[name,attribute,resource.id];
+   // Job 1: queued under an explicit export grant, revoked before any execution.
+   const grant1=await permission(A,resource.id,1,'grant',B.subject,['read','export']);
+   const queued=await enqueueExport(B,resource.id);
+   const revoke1=await permission(A,resource.id,1,'revoke',B.subject);
+   const r1:Record<string,unknown>={};
+   const worker1=await machine.request.post(workerURL(queued),{headers:machineHeaders});
+   const person1=await personExecute(B,queued);
+   const poll1=await B.ctx.request.get(jobURL(queued));
+   const download1=await B.ctx.request.get(jobURL(queued)+'/download');
+   const list1=await listIDs(B);
+   for(const [label,r] of Object.entries({worker_execute:worker1,person_execute:person1,poll:poll1,download:download1})){
+    const raw=await body(r);
+    expect(r.status(),label).toBe(404);expect(leaks(raw,secrets),label).toEqual([]);
+    r1[label]={status:r.status(),code:errorCode(raw),request_id:requestID(r)};
+   }
+   expect(list1.ids).not.toContain(queued);
+   expect(await jobRow(queued)).toEqual({state:'queued',result_null:true,result_epoch:null,audit:['queued']});
+   // Job 2: executed while granted, then revoked before the initiator retrieves it again.
+   const grant2=await permission(A,resource.id,1,'grant',B.subject,['read','export']);
+   const done=await enqueueExport(B,resource.id);
+   const executed=await machine.request.post(workerURL(done),{headers:machineHeaders});
+   expect(executed.status()).toBe(200);
+   const warm=await B.ctx.request.get(jobURL(done)+'/download');
+   expect(warm.status()).toBe(200);
+   expect((await warm.json()).document.attributes.t018).toBe(attribute);
+   expect((await listIDs(B)).ids).toContain(done);
+   const executedRow=await jobRow(done);
+   expect(executedRow).toEqual({state:'complete',result_null:false,result_epoch:grant2.epoch,audit:['queued','completed']});
+   const revoke2=await permission(A,resource.id,1,'revoke',B.subject);
+   const r2:Record<string,unknown>={};
+   for(const [label,call] of Object.entries({poll:()=>B.ctx.request.get(jobURL(done)),download:()=>B.ctx.request.get(jobURL(done)+'/download'),
+     conditional_download:()=>B.ctx.request.get(jobURL(done)+'/download',{headers:{'If-None-Match':warm.headers()['etag']??'*','Cache-Control':'max-stale=3600'}}),
+     person_execute:()=>personExecute(B,done),worker_execute:()=>machine.request.post(workerURL(done),{headers:machineHeaders})})){
+    const r=await call();const raw=await body(r);
+    expect(r.status(),label).toBe(404);expect(leaks(raw,secrets),label).toEqual([]);
+    expect(r.headers()['cache-control']??'',label).toMatch(/no-store/);
+    r2[label]={status:r.status(),code:errorCode(raw),request_id:requestID(r)};
+   }
+   expect((await listIDs(B)).ids).not.toContain(done);
+   const afterRow=await jobRow(done);
+   expect(afterRow).toEqual(executedRow);
+   expect(await epochOf(resource.id)).toBe(revoke2.epoch);
+   // Owner control on the same resource still executes and downloads.
+   const ownerJob=await enqueueExport(A,resource.id);
+   expect((await machine.request.post(workerURL(ownerJob),{headers:machineHeaders})).status()).toBe(200);
+   expect((await A.ctx.request.get(jobURL(ownerJob)+'/download')).status()).toBe(200);
+   Object.assign(observations,{epochs:{grant1:grant1.epoch,revoke1:revoke1.epoch,grant2:grant2.epoch,revoke2:revoke2.epoch},
+    revoked_before_execution:{job:queued,responses:r1,listed:false,persisted:await jobRow(queued)},
+    revoked_after_execution:{job:done,executed:{status:executed.status(),request_id:requestID(executed)},warm_download:warm.status(),responses:r2,listed:false,
+     persisted_before_revoke:executedRow,persisted_after:afterRow,stale_result_epoch:afterRow.result_epoch,current_epoch:revoke2.epoch},
+    owner_control:{executed:200,download:200}});
+  }finally{await info.attach('p05-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
+ });
+
+ test('original P05-T019 public client credentials grant no private access and the worker keeps its scope',async({},info)=>{
+  const observations:Record<string,unknown>={fixture:matrix};
+  try{
+   const pub=await publicFixture(anonymous);
+   const name='P05-T019 private '+randomUUID(),attribute='T019-'+randomUUID();
+   const resource=await createArea(A,name,{t019:attribute});
+   const job=await enqueueExport(A,resource.id);
+   const secrets=[name,attribute,resource.id];
+   // Public identifiers only: public origin, release revision, public PIN and request-claimed client IDs.
+   const publicHeaders={Origin:origin,'X-Api-Key':pub.revision,'X-Client-Id':pub.revision,'X-Maps-Client':'public-overlay'};
+   const tile=`/api/v1/resources/${resource.id}/tiles/${privateTile.z}/${privateTile.x}/${privateTile.y}.mvt`;
+   const before=await counts();
+   const publicTries:Record<string,()=>Promise<APIResponse>>={
+    resource:()=>anonymous.request.get(origin+'/api/v1/resources/'+resource.id+'?key='+pub.revision,{headers:publicHeaders}),
+    resource_plain:()=>anonymous.request.get(origin+'/api/v1/resources/'+resource.id,{headers:publicHeaders}),
+    export:()=>anonymous.request.get(origin+'/api/v1/resources/'+resource.id+'/export',{headers:publicHeaders}),
+    tile:()=>anonymous.request.get(origin+tile,{headers:publicHeaders}),
+    job:()=>anonymous.request.get(jobURL(job),{headers:publicHeaders}),
+    job_download:()=>anonymous.request.get(jobURL(job)+'/download',{headers:publicHeaders}),
+    job_list:()=>anonymous.request.get(origin+'/api/v1/resource-jobs',{headers:publicHeaders}),
+    search:()=>anonymous.request.get(origin+'/api/v1/search/resources?q='+encodeURIComponent(name)+'&limit=10',{headers:publicHeaders}),
+    create:()=>anonymous.request.post(origin+'/api/v1/areas',{data:{name,geometry:polygon,attributes:{}},headers:{...publicHeaders,'Idempotency-Key':randomUUID()}}),
+    worker_execute:()=>anonymous.request.post(workerURL(job),{headers:publicHeaders}),
+   };
+   const publicResults:Record<string,unknown>={};
+   for(const [label,call] of Object.entries(publicTries)){
+    const r=await call();const raw=await body(r);
+    expect([400,401,403],label).toContain(r.status());expect(leaks(raw,secrets),label).toEqual([]);
+    publicResults[label]={status:r.status(),code:errorCode(raw),refused_by:refusedBy(r),request_id:requestID(r)};
+   }
+   expect((await anonymous.request.get(origin+'/api/v1/countries/IN/postal-codes/123456',{headers:publicHeaders})).status()).toBe(200);
+   // This published revision is a working public identifier on its owning route.
+   const publicMap=await anonymous.request.get(origin+'/public/'+pub.revision+'/basemap.json',{headers:publicHeaders});
+   expect(publicMap.status()).toBe(200);
+   expect((await publicMap.json()).tiles.length).toBeGreaterThan(0);
+   // Scoped worker: the bearer is valid only for jobs:execute.
+   const workerTries:Record<string,()=>Promise<APIResponse>>={
+    resource:()=>machine.request.get(origin+'/api/v1/resources/'+resource.id,{headers:machineHeaders}),
+    export:()=>machine.request.get(origin+'/api/v1/resources/'+resource.id+'/export',{headers:machineHeaders}),
+    tile:()=>machine.request.get(origin+tile,{headers:machineHeaders}),
+    job:()=>machine.request.get(jobURL(job),{headers:machineHeaders}),
+    job_download:()=>machine.request.get(jobURL(job)+'/download',{headers:machineHeaders}),
+    job_list:()=>machine.request.get(origin+'/api/v1/resource-jobs',{headers:machineHeaders}),
+    enqueue:()=>machine.request.post(origin+'/api/v1/resources/'+resource.id+'/export-jobs',{data:'',headers:machineHeaders}),
+    grant:()=>machine.request.post(origin+'/api/v1/resource-grants/area/'+resource.id,{data:{action:'grant',subject:B.subject,revision:1,permissions:['read']},headers:{...machineHeaders,'Idempotency-Key':randomUUID()}}),
+    create:()=>machine.request.post(origin+'/api/v1/areas',{data:{name,geometry:polygon,attributes:{}},headers:{...machineHeaders,'Idempotency-Key':randomUUID()}}),
+    person_execute:()=>machine.request.post(jobURL(job)+'/execute',{data:'',headers:machineHeaders}),
+    worker_get:()=>machine.request.get(workerURL(job),{headers:machineHeaders}),
+    worker_unknown_job:()=>machine.request.post(workerURL(unknownID),{headers:machineHeaders}),
+   };
+   const workerResults:Record<string,unknown>={};
+   for(const [label,call] of Object.entries(workerTries)){
+    const r=await call();const raw=await body(r);
+    expect(r.status(),label).toBeGreaterThanOrEqual(400);expect(r.status(),label).toBeLessThan(500);
+    expect(leaks(raw,secrets),label).toEqual([]);
+    workerResults[label]={status:r.status(),code:errorCode(raw),refused_by:refusedBy(r),request_id:requestID(r)};
+   }
+   expect(await counts()).toEqual(before);
+   expect(await jobRow(job)).toEqual({state:'queued',result_null:true,result_epoch:null,audit:['queued']});
+   // In scope: the permitted operation on a current job.
+   const permitted=await machine.request.post(workerURL(job),{headers:machineHeaders});
+   expect(permitted.status()).toBe(200);
+   expect(await permitted.json()).toEqual({state:'complete'});
+   const completed=await jobRow(job);
+   expect(completed).toMatchObject({state:'complete',result_null:false,audit:['queued','completed']});
+   // Leave the Java sign-in valid and disable only the initiating Maps actor.
+   // A scoped worker must get the same refusal as for an unknown job.
+   const grant=await permission(A,resource.id,1,'grant',B.subject,['read','export']);
+   const inactiveJob=await enqueueExport(B,resource.id);
+   await sql(`UPDATE spatial.actor_authorities SET active=false WHERE issuer='${authority}' AND subject='${B.subject}'`);
+   try{
+    const actorSession=await session(B.ctx);
+    expect(actorSession.authenticated).toBe(true);
+    expect(actorSession.subject).toBe(B.subject);
+    const inactive=await machine.request.post(workerURL(inactiveJob),{headers:machineHeaders});
+    const inactiveBody=await body(inactive);
+    const absent=await machine.request.post(workerURL(unknownID),{headers:machineHeaders});
+    const absentBody=await body(absent);
+    observations.inactive_initiator={grant_epoch:grant.epoch,active_java_session:actorSession.authenticated,status:inactive.status(),
+     code:errorCode(inactiveBody),absent_status:absent.status(),request_id:requestID(inactive)};
+    expect(absent.status()).toBe(404);
+    expect(inactive.status()).toBe(absent.status());
+    expect(normalizedError(inactiveBody)).toEqual(normalizedError(absentBody));
+    expect(leaks(inactiveBody,[...secrets,inactiveJob,B.subject])).toEqual([]);
+    const personChecks:Record<string,number>={};
+    observations.inactive_person_paths=personChecks;
+    const personCases=[
+     ['status',(id:string)=>B.ctx.request.get(jobURL(id))],
+     ['download',(id:string)=>B.ctx.request.get(jobURL(id)+'/download')],
+     ['execute',(id:string)=>personExecute(B,id)],
+    ] as const;
+    for(const [name,request] of personCases){
+     const known=await request(inactiveJob),missing=await request(unknownID);
+     const knownBody=await body(known);
+     personChecks[name]=known.status();
+     expect(missing.status(),name).toBe(404);
+     expect(known.status(),name).toBe(missing.status());
+     expect(normalizedError(knownBody),name).toEqual(normalizedError(await body(missing)));
+     expect(leaks(knownBody,[...secrets,inactiveJob,B.subject]),name).toEqual([]);
+    }
+    expect(await jobRow(inactiveJob)).toEqual({state:'queued',result_null:true,result_epoch:null,audit:['queued']});
+   }finally{
+    await sql(`UPDATE spatial.actor_authorities SET active=true WHERE issuer='${authority}' AND subject='${B.subject}'`);
+   }
+   Object.assign(observations,{public_client:{headers:Object.keys(publicHeaders),results:publicResults,public_pin_control:200},worker:{scope:'jobs:execute',out_of_scope:workerResults,persisted_delta:noChange(),
+    permitted:{status:permitted.status(),request_id:requestID(permitted),persisted:completed}}});
+  }finally{await info.attach('p05-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
+ });
+
+ test('original P05-T020 worker rotation, revocation and expiry are effective and share quota',async({},info)=>{
+  test.setTimeout(90000);
+  const observations:Record<string,unknown>={fixture:matrix};
+  try{
+   const resource=await createArea(A,'P05-T020 '+randomUUID(),{t020:'rotation'});
+   const job=await enqueueExport(A,resource.id);
+   const client=randomUUID(),limit=5;
+   const token=()=>randomBytes(32).toString('hex');
+   const digest=(t:string)=>createHash('sha256').update(t).digest('hex');
+   const [oldToken,newToken,shortToken,laterToken]=[token(),token(),token(),token()];
+   // Operator provisioning: there is no token API (migration 0006). One client, one quota.
+   await sql(`INSERT INTO spatial.machine_clients(id,requests_per_minute) VALUES('${client}',${limit});
+    INSERT INTO spatial.machine_credentials(token_sha256,client_id,scope,expires_at) VALUES('${digest(oldToken)}','${client}','jobs:execute',now()+interval '1 hour');`);
+   const used=async()=>Number(await scalar(`SELECT used FROM spatial.machine_clients WHERE id='${client}'`));
+   const calls:{step:string;credential:string;status:number;code:string|null;request_id:string|null;used_after:number}[]=[];
+   const call=async(step:string,credential:string,value:string)=>{
+    const r=await machine.request.post(workerURL(job),{headers:{Authorization:'Bearer '+value}});
+    const raw=await body(r);
+    calls.push({step,credential,status:r.status(),code:errorCode(raw),request_id:requestID(r),used_after:await used()});
+    return r.status();
+   };
+   expect(await call('before rotation','old',oldToken)).toBe(200);
+   // Rotate: issue the new credential, then revoke the old one.
+   await sql(`INSERT INTO spatial.machine_credentials(token_sha256,client_id,scope,expires_at) VALUES('${digest(newToken)}','${client}','jobs:execute',now()+interval '1 hour');
+    UPDATE spatial.machine_credentials SET revoked=true WHERE token_sha256='${digest(oldToken)}';`);
+   expect(await call('after rotation','new',newToken)).toBe(200);
+   expect(await call('after rotation','old revoked',oldToken)).toBe(401);
+   await sql(`INSERT INTO spatial.machine_credentials(token_sha256,client_id,scope,expires_at) VALUES('${digest(shortToken)}','${client}','jobs:execute',now()+interval '4 seconds');`);
+   expect(await call('before expiry','short-lived',shortToken)).toBe(200);
+   const expiresAt=new Date(await scalar(`SELECT to_char(expires_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') FROM spatial.machine_credentials WHERE token_sha256='${digest(shortToken)}'`)).getTime();
+   await new Promise(r=>setTimeout(r,Math.max(0,expiresAt-Date.now())+1500));
+   expect(await call('after expiry','expired',shortToken)).toBe(401);
+   expect(await used()).toBe(3);
+   expect(await call('quota','new',newToken)).toBe(200);
+   expect(await call('quota','new',newToken)).toBe(200);
+   expect(await used()).toBe(limit);
+   expect(await call('quota exhausted','new',newToken)).toBe(429);
+   // A further rotation inside the same window inherits the exhausted client quota.
+   await sql(`INSERT INTO spatial.machine_credentials(token_sha256,client_id,scope,expires_at) VALUES('${digest(laterToken)}','${client}','jobs:execute',now()+interval '1 hour');
+    UPDATE spatial.machine_credentials SET revoked=true WHERE token_sha256='${digest(newToken)}';`);
+   expect(await call('rotated during exhausted window','rotated again',laterToken)).toBe(429);
+   expect(await call('rotated during exhausted window','new revoked',newToken)).toBe(401);
+   expect(await call('rotated during exhausted window','old revoked',oldToken)).toBe(401);
+   expect(await used()).toBe(limit);
+   expect(await jobRow(job)).toMatchObject({state:'complete',audit:['queued','completed']});
+   Object.assign(observations,{client_quota_per_minute:limit,calls,completion_audits:1,
+    provisioning:'operator SQL on spatial.machine_credentials; the shared quota lives on spatial.machine_clients (internal/delivery/jobs.go withMachine)'});
+  }finally{await info.attach('p05-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
+ });
+
+ test('original XC-T021 queued job outlives the editor grant',async({},info)=>{
+  const observations:Record<string,unknown>={fixture:matrix};
+  try{
+   const name='XC-T021 export '+randomUUID(),attribute='XC021-'+randomUUID();
+   const resource=await createArea(A,name,{xc021:attribute});
+   const secrets=[name,attribute,B.subject,A.subject];
+   const grant=await permission(A,resource.id,1,'grant',B.subject,['read','export']);
+   const beforeExecution=await enqueueExport(B,resource.id);
+   const beforeRetrieval=await enqueueExport(B,resource.id);
+   const ran=await machine.request.post(workerURL(beforeRetrieval),{headers:machineHeaders});
+   expect(ran.status()).toBe(200);
+   const ranRow=await jobRow(beforeRetrieval);
+   expect(ranRow).toEqual({state:'complete',result_null:false,result_epoch:grant.epoch,audit:['queued','completed']});
+   const revoke=await permission(A,resource.id,1,'revoke',B.subject);
+   const late=await machine.request.post(workerURL(beforeExecution),{headers:machineHeaders});
+   const lateBody=await body(late);
+   expect(late.status()).toBe(404);expect(leaks(lateBody,secrets)).toEqual([]);
+   const retrieval:Record<string,unknown>={};
+   for(const [label,id] of [['revoked_before_execution',beforeExecution],['revoked_before_retrieval',beforeRetrieval]] as const){
+    const out:Record<string,unknown>={};
+    for(const [path,url] of [['id',jobURL(id)],['download',jobURL(id)+'/download']] as const){
+     const r=await B.ctx.request.get(url);const raw=await body(r);
+     expect(r.status(),label+' '+path).toBe(404);expect(leaks(raw,secrets),label+' '+path).toEqual([]);
+     out[path]={status:r.status(),code:errorCode(raw),request_id:requestID(r)};
+    }
+    retrieval[label]=out;
+   }
+   const listed=await listIDs(B);
+   expect(listed.ids).not.toContain(beforeExecution);expect(listed.ids).not.toContain(beforeRetrieval);
+   const persisted={revoked_before_execution:await jobRow(beforeExecution),revoked_before_retrieval:await jobRow(beforeRetrieval)};
+   expect(persisted.revoked_before_execution).toEqual({state:'queued',result_null:true,result_epoch:null,audit:['queued']});
+   expect(persisted.revoked_before_retrieval).toEqual(ranRow);
+   const currentEpoch=await epochOf(resource.id);
+   expect(currentEpoch).toBe(revoke.epoch);
+   expect(ranRow.result_epoch).toBeLessThan(currentEpoch);
+   // Audit: actor hash, job ID, revision and epoch only.
+   const audit=JSON.parse(await scalar(`SELECT coalesce(json_agg(a ORDER BY a.recorded_at),'[]')::text FROM spatial.delivery_job_audit a WHERE job_id IN ('${beforeExecution}','${beforeRetrieval}')`)) as Record<string,unknown>[];
+   expect(audit.map(a=>[a.job_id,a.event])).toEqual([[beforeExecution,'queued'],[beforeRetrieval,'queued'],[beforeRetrieval,'completed']]);
+   for(const row of audit){
+    expect(row.actor_hash).toBe(actorHash(B.subject));expect(row.revision).toBe(1);
+    expect(Object.keys(row).sort()).toEqual(['actor_hash','epoch','event','job_id','recorded_at','revision']);
+   }
+   expect(audit.find(a=>a.event==='completed')!.epoch).toBe(grant.epoch);
+   expect(leaks(JSON.stringify(audit),secrets)).toEqual([]);
+   // Edge telemetry for the two worker attempts, located by correlation ID.
+   const ids=[requestID(ran),requestID(late)].filter(Boolean) as string[];
+   const logs=await command(['logs','--tail','120',project+'-edge-1'],true);
+   const telemetry=logs.split('\n').filter(l=>ids.some(id=>l.includes(id))).map(l=>{try{const v=JSON.parse(l);return {request_id:v.request_id,operation:v.operation??v.msg??null,stage:v.stage??null,status:v.status??null,cause:v.cause??v.error_kind??null};}catch{return null;}}).filter(Boolean);
+   expect(ids).toHaveLength(2);
+   for(const id of ids){
+    expect(telemetry.some(line=>line?.request_id===id&&line?.operation==='domain'&&line?.stage==='request'),id).toBe(true);
+   }
+   expect(leaks(JSON.stringify(telemetry),secrets)).toEqual([]);
+   Object.assign(observations,{grant_epoch:grant.epoch,revoke_epoch:revoke.epoch,worker:{revoked_before_retrieval:{status:ran.status(),request_id:requestID(ran)},revoked_before_execution:{status:late.status(),code:errorCode(lateBody),request_id:requestID(late)}},
+    retrieval,list:{request_id:listed.request_id,contains:[]},persisted,audit,edge_telemetry:telemetry,version_context:{resource_revision:1,result_epoch:ranRow.result_epoch,current_epoch:currentEpoch}});
+  }finally{await info.attach('p05-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
+ });
+
+ test('original P05-T026 idempotent retry after response loss produces one redacted mutation',async({},info)=>{
+  test.setTimeout(90000);
+  const observations:Record<string,unknown>={fixture:matrix};
+  try{
+   const resource=await createArea(A,'P05-T026 original '+randomUUID(),{t026:'rev1'});
+   await permission(A,resource.id,1,'grant',B.subject,['read','edit']);
+   const name='P05-T026 committed '+randomUUID(),secret='T026-SECRET-'+randomUUID();
+   const payload=JSON.stringify({name,geometry:polygon,attributes:{t026:secret}});
+   const key=randomUUID();
+   const headers={'Content-Type':'application/json','Idempotency-Key':key,'X-CSRF-Token':B.csrf,'If-Match':resource.etag};
+   const url=origin+'/api/v1/areas/'+resource.id;
+   const forResource=(table:string,column='resource_id')=>`(SELECT count(*) FROM spatial.${table} WHERE ${column}='${resource.id}')`;
+   const state=async()=>{
+    const [revision,revisions,events,outbox]=(await scalar(`SELECT (SELECT current_revision FROM spatial.area_records WHERE id='${resource.id}'),${forResource('area_revisions','area_id')},(SELECT count(*) FROM spatial.permission_events WHERE resource_id='${resource.id}' AND operation='edit'),${forResource('mutation_outbox')}`)).split('|').map(Number);
+    return {revision,revisions,edit_events:events,outbox};
+   };
+   const before=await state(),countsBefore=await counts();
+   // Response loss after commit: the Playwright router forwards the request, receives the
+   // committed response and drops it, so the page sees only a connection reset.
+   const page=await B.ctx.newPage();
+   let forwarded:{status:number;body:string}|undefined;
+   try{
+    await page.goto(origin+'/api/v1/maps-session/session');
+    await page.route(url,async route=>{const r=await route.fetch();forwarded={status:r.status(),body:await r.text()};await route.abort('connectionreset');});
+    const lost=await page.evaluate(async({url,headers,payload})=>{try{const r=await fetch(url,{method:'PUT',headers,body:payload,credentials:'same-origin'});return {received:true,status:r.status};}catch(e){return {received:false,error:String((e as Error).name)};}},{url,headers,payload});
+    expect(lost).toEqual({received:false,error:'TypeError'});
+   }finally{await page.close();}
+   expect(forwarded?.status).toBe(200);
+   const committed=await state(),countsCommitted=await counts();
+   expect(committed).toEqual({revision:before.revision+1,revisions:before.revisions+1,edit_events:before.edit_events+1,outbox:before.outbox+1});
+   expect(delta(countsBefore,countsCommitted)).toEqual({area_records:0,area_revisions:1,permission_events:1,mutation_outbox:1,mutation_receipts:1,resource_authorities:0,resource_grants:0});
+   // Authorised retry with the same actor, key and body.
+   // Independent receipt oracle: internal/areas/revisions.go operationKey, then access.hash.
+   const operationKey=createHash('sha256').update('area:replace:v1\x00'+key).digest('hex');
+   const receiptRows=JSON.parse(await scalar(`SELECT coalesce(json_agg(json_build_object('actor_hash',m.actor_hash,'key_hash',m.key_hash,'operation',e.operation,'revision',e.revision)),'[]')::text FROM spatial.mutation_receipts m JOIN spatial.permission_events e ON e.id=m.event_id WHERE e.resource_id='${resource.id}'`)) as {actor_hash:string;key_hash:string;operation:string;revision:number}[];
+   observations.receipt_oracle={expected_actor_hash:actorHash(B.subject),expected_key_hash:createHash('sha256').update(operationKey).digest('hex'),rows:receiptRows};
+   expect(receiptRows.filter(row=>row.operation==='edit')).toEqual([{
+    actor_hash:actorHash(B.subject),key_hash:createHash('sha256').update(operationKey).digest('hex'),operation:'edit',revision:committed.revision,
+   }]);
+   const retry=await B.ctx.request.put(url,{data:payload,headers:{...headers,Origin:origin}});
+   const retryBody=await body(retry);
+   observations.first_retry={status:retry.status(),body:retry.status()>=400?normalizedError(retryBody):null,request_id:requestID(retry)};
+   expect(retry.status()).toBe(200);
+   const replayed=JSON.parse(retryBody.toString()),original=JSON.parse(forwarded!.body);
+   expect(replayed.revision).toBe(committed.revision);expect(replayed.id).toBe(original.id);expect(replayed.etag).toBe(original.etag);
+   expect(JSON.parse(replayed.document_json).name).toBe(name);
+   expect(await state()).toEqual(committed);expect(await counts()).toEqual(countsCommitted);
+   // Audit, outbox and receipt rows carry hashes and identifiers, never the subject or document values.
+   const rows=await scalar(`SELECT json_build_object('events',(SELECT json_agg(e) FROM spatial.permission_events e WHERE resource_id='${resource.id}'),'outbox',(SELECT json_agg(o) FROM spatial.mutation_outbox o WHERE resource_id='${resource.id}'),
+     'receipts',(SELECT json_agg(m) FROM spatial.mutation_receipts m JOIN spatial.permission_events e ON e.id=m.event_id WHERE e.resource_id='${resource.id}'))::text`);
+   expect(leaks(rows,[B.subject,A.subject,name,secret,key])).toEqual([]);
+   const editEvent=JSON.parse(await scalar(`SELECT row_to_json(e)::text FROM spatial.permission_events e WHERE resource_id='${resource.id}' AND operation='edit'`));
+   expect(editEvent.actor_hash).toBe(actorHash(B.subject));
+   expect(Number(await scalar(`SELECT count(*) FROM spatial.mutation_outbox WHERE event_id='${editEvent.id}'`))).toBe(1);
+   // Revoke, then replay the same actor, key and body.
+   // The committed edit advanced the area to revision 2; the grant route requires the current revision.
+   const revoke=await permission(A,resource.id,committed.revision,'revoke',B.subject);
+   const afterRevoke=await state(),countsRevoked=await counts();
+   const denied=await B.ctx.request.put(url,{data:payload,headers:{...headers,Origin:origin}});
+   const deniedBody=await body(denied);
+   expect(denied.status()).toBe(404);
+   expect(leaks(deniedBody,[name,secret,resource.etag,original.etag,String(committed.revision)+'"'])).toEqual([]);
+   expect(await state()).toEqual(afterRevoke);expect(await counts()).toEqual(countsRevoked);
+   expect(afterRevoke.edit_events).toBe(committed.edit_events);expect(afterRevoke.revision).toBe(committed.revision);
+   const ownerView=await A.ctx.request.get(url);
+   expect(ownerView.status()).toBe(200);
+   expect((await ownerView.json()).revision).toBe(committed.revision);
+   Object.assign(observations,{response_loss:{mechanism:'Playwright route.fetch then abort(connectionreset); page fetch rejected',server_status:forwarded!.status},
+    before,committed,commit_delta:delta(countsBefore,countsCommitted),retry:{status:retry.status(),request_id:requestID(retry),same_revision:true,same_etag:true,delta:noChange()},
+    audit:{edit_event:{id:editEvent.id,operation:editEvent.operation,revision:editEvent.revision,epoch:editEvent.epoch,actor_hash_matches:true},outbox_rows_for_event:1,redacted:true},
+    revoke_epoch:revoke.epoch,post_revoke_replay:{status:denied.status(),body:normalizedError(deniedBody),request_id:requestID(denied),delta:noChange()},owner_after:{status:ownerView.status()}});
   }finally{await info.attach('p05-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
  });
 });

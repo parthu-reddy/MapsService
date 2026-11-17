@@ -1,0 +1,58 @@
+{
+  "status": "invalid",
+  "submitted_head": "0a1eaefe8f8ec5b791b94956b60fee3ecfc1fb0b",
+  "command": "python3 scripts/testing/acceptance_batch.py --finish",
+  "exit": 1,
+  "error": "supporting report bytes changed",
+  "references": [
+    {
+      "id": "P05-T018",
+      "path": "execution/maps-priority/p05-xc-nine/VERIFICATION.json",
+      "recorded": "dac65a711657bf38ee1c466a63299b35f456b3909809d96084d7b7924d4c1878",
+      "actual": "6e163d078f13958ac2736e9f09598519d36f6f5fb89e60ecd4a79358b5904097"
+    },
+    {
+      "id": "P05-T019",
+      "path": "execution/maps-priority/p05-xc-nine/VERIFICATION.json",
+      "recorded": "dac65a711657bf38ee1c466a63299b35f456b3909809d96084d7b7924d4c1878",
+      "actual": "6e163d078f13958ac2736e9f09598519d36f6f5fb89e60ecd4a79358b5904097"
+    },
+    {
+      "id": "P05-T020",
+      "path": "execution/maps-priority/p05-xc-nine/VERIFICATION.json",
+      "recorded": "dac65a711657bf38ee1c466a63299b35f456b3909809d96084d7b7924d4c1878",
+      "actual": "6e163d078f13958ac2736e9f09598519d36f6f5fb89e60ecd4a79358b5904097"
+    },
+    {
+      "id": "XC-T021",
+      "path": "execution/maps-priority/p05-xc-nine/VERIFICATION.json",
+      "recorded": "dac65a711657bf38ee1c466a63299b35f456b3909809d96084d7b7924d4c1878",
+      "actual": "6e163d078f13958ac2736e9f09598519d36f6f5fb89e60ecd4a79358b5904097"
+    },
+    {
+      "id": "P05-T002",
+      "path": "execution/maps-priority/p05-xc-nine/VERIFICATION.json",
+      "recorded": "dac65a711657bf38ee1c466a63299b35f456b3909809d96084d7b7924d4c1878",
+      "actual": "6e163d078f13958ac2736e9f09598519d36f6f5fb89e60ecd4a79358b5904097"
+    },
+    {
+      "id": "P05-T004",
+      "path": "execution/maps-priority/p05-xc-nine/VERIFICATION.json",
+      "recorded": "dac65a711657bf38ee1c466a63299b35f456b3909809d96084d7b7924d4c1878",
+      "actual": "6e163d078f13958ac2736e9f09598519d36f6f5fb89e60ecd4a79358b5904097"
+    },
+    {
+      "id": "P05-T011",
+      "path": "execution/maps-priority/p05-xc-nine/VERIFICATION.json",
+      "recorded": "dac65a711657bf38ee1c466a63299b35f456b3909809d96084d7b7924d4c1878",
+      "actual": "6e163d078f13958ac2736e9f09598519d36f6f5fb89e60ecd4a79358b5904097"
+    },
+    {
+      "id": "P05-T026",
+      "path": "execution/maps-priority/p05-xc-nine/VERIFICATION.json",
+      "recorded": "dac65a711657bf38ee1c466a63299b35f456b3909809d96084d7b7924d4c1878",
+      "actual": "6e163d078f13958ac2736e9f09598519d36f6f5fb89e60ecd4a79358b5904097"
+    }
+  ],
+  "remediation": "Retain the submitted bytes and replace active receipt references with independently verified results."
+}

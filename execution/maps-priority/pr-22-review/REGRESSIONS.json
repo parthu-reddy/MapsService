@@ -1,0 +1,110 @@
+{
+  "status": "passed",
+  "reviewed_maps_commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9",
+  "p10_scope": "Both original P10-T025 variants repeated on the reviewed Java/Go build using an isolated synthetic publisher.",
+  "p10_reports": [
+    {
+      "path": "evidence/integration/java-identity/browser/20261117T062742.665302Z/report.json",
+      "sha256": "861b918823bd3689894e395f7e34ae7012864802932345101972fa5dcdfb35f7"
+    },
+    {
+      "path": "evidence/integration/java-identity/browser/20261117T062742.665302Z/playwright.json",
+      "sha256": "dcd3316ec5bd23b691b4634576c494520cb5b198d5f431a15fd33e607d565899"
+    },
+    {
+      "path": "evidence/reviews/20261117T062615.877091Z-p22review-live/result.json",
+      "sha256": "76602a9951c7874798c8a249053452d762b9b8208dfe2fd8358cda0aa387fbfb"
+    }
+  ],
+  "p10_summary": {
+    "requests": 101,
+    "recipient_after_revoke": {
+      "area_document": 404,
+      "area_history": 404,
+      "area_export": 404,
+      "area_tile": 404,
+      "area_overlay": 200,
+      "route_document": 404,
+      "route_revision": 404,
+      "route_inspection": 404,
+      "route_roads": 404,
+      "staged_route": 200,
+      "note_record": 404,
+      "note_revision": 404,
+      "note_history": 404,
+      "section_records": 200,
+      "section_inspection": 200,
+      "job_status": 404,
+      "job_download": 404,
+      "route_inspection_cursor": 404
+    },
+    "denied_representations": 13
+  },
+  "p10_publication_withdrawal": {
+    "wrong_password": 401,
+    "otp_only_publish": 404,
+    "otp_only_withdraw": 404,
+    "publish_epoch": 2,
+    "withdraw_epoch": 3,
+    "public_warm": {
+      "request_id": "7eac9aa0eca12881e3e9c79c63286ac1",
+      "status": 200,
+      "cache_control": "private, no-store"
+    },
+    "recipient_warm": {
+      "request_id": "839eb304507273ced87c7fb0afb040ed",
+      "status": 200,
+      "cache_control": "private, no-store"
+    },
+    "public_replay": {
+      "request_id": "8d4d354db3ddfa19b7eddddefad7bd17",
+      "status": 200,
+      "cache_control": "private, no-store"
+    },
+    "recipient_replay": {
+      "request_id": "6285dc499817c7ac3da5c056878f3459",
+      "status": 200,
+      "cache_control": "private, no-store"
+    },
+    "owner_history": 200,
+    "public_content_removed": true
+  },
+  "p10_cleanup": {
+    "volume": 0,
+    "network": 0,
+    "containers": 0
+  },
+  "native_delivery": {
+    "command": "make delivery-test",
+    "cases": [
+      "DirectIDAndAlternateRepresentationsDenyWithoutDisclosure",
+      "PublicProjectionAndDecodedTilesExcludePrivateProperties",
+      "ExplicitGrantsAndHistoryReauthorize",
+      "VisibilityFilteredPaginationCursorIsolationAndSearch",
+      "ForgedRolesIdentifiersPathsAndConditionalRequestsDoNotGrant",
+      "JobsRecheckAtExecutionAndNeverProduceRevokedArtifacts",
+      "JobCompletionRetryDownloadAndEpochReauthorization",
+      "CurrentPersonJobsUseFreshAuthorityAndAcceptEmptyStreamingCommands",
+      "OwnerGrantChangesAreBoundedIdempotentAndReauthorizeReads",
+      "MachineScopeCannotReadUserDataOrMixCookies",
+      "JobAuditWriteFailureRollsBackJob",
+      "MachineExpiryDuringExecutionRollsBackResultAndAudit",
+      "MachineRotationExpiryRevocationAndSharedQuota",
+      "ServiceRolesCannotDiscoverPrivateSourcesOrProvisionMachines",
+      "CurrentInactiveActorAndExpiredQueuedIdentityFailClosed",
+      "ResponseAuthorizationSerializesBothRevokeOrders",
+      "QueueRequiresCSRFAndResponseFailureRollsBack"
+    ],
+    "report": {
+      "path": "evidence/P05/delivery-runs/20261117T063304.166767Z/report.json",
+      "sha256": "669b218e2fec05c07dbacc68c2afea32cdeed0d992f03f33857bb1991c666b55"
+    }
+  },
+  "go_race": {
+    "path": "execution/maps-priority/pr-22-review/go-race.log",
+    "sha256": "cfbf7f2192a77c84769d7067675693c7a0212ccfcf410cff08b32dd5a64d5be3"
+  },
+  "browser_typecheck": "npm --prefix tests/e2e run typecheck",
+  "additional_acceptance_passes": 0,
+  "production_ready": false
+}
