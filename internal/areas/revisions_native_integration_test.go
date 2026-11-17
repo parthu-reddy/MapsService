@@ -135,7 +135,7 @@ func TestNativeAreaRevisions(t *testing.T) {
 	viewer := fixtureIdentity{"viewer", a.expires}
 	exec(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('urn:owned-area-fixture','coverage-publisher','publisher',true) ON CONFLICT (issuer,subject) DO NOTHING`)
 	authority := access.Store{DB: pool}
-	repo := Repository{authority, v}
+	repo := Repository{Authority: authority, Validator: v}
 	doc := revisionDoc(t, revisionBody)
 	var first access.Receipt
 	counts := func() string {
@@ -587,7 +587,7 @@ func TestNativeAreaRevisions(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
-		candidate := Repository{authority, validator}
+		candidate := Repository{Authority: authority, Validator: validator}
 		for _, who := range []struct{ subject, role string }{{"A", "editor"}, {"B", "editor"}, {"coverage-publisher", "publisher"}} {
 			exec(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('urn:owned-area-fixture',$1,$2,true) ON CONFLICT (issuer,subject) DO NOTHING`, who.subject, who.role)
 		}
@@ -912,12 +912,8 @@ func TestNativeAreaRevisions(t *testing.T) {
 		epoch := func() string {
 			return scalar(`SELECT epoch::text FROM spatial.resource_authorities WHERE id=$1`, id)
 		}
-		grant(1)
 		const key = "response-barrier-replay-001"
-		if _, err = repo.Replace(ctx, b, id, 1, key, revisionDoc(t, payload)); err != nil {
-			t.Fatal(err)
-		}
-		mainHandler := SavedHandler(repo, func(*http.Request) access.Identity { return b })
+		mainHandler := repo.SavedHandler(func(*http.Request) access.Identity { return b })
 		request := func(ctx context.Context, method, area string) *http.Request {
 			body := ""
 			if method == http.MethodPut {
@@ -933,12 +929,30 @@ func TestNativeAreaRevisions(t *testing.T) {
 		if unknown.Code != http.StatusNotFound {
 			t.Fatal("unknown area did not return 404", unknown.Code)
 		}
+		// A blind edit grant cannot satisfy a write that returns a document.
+		// Preserve distinct low-level grants and refuse before revision or receipt effects.
+		if err := authority.Grant(ctx, a, id, 1, issuer, "B", []string{"edit"}); err != nil {
+			t.Fatal(err)
+		}
+		blindEdit := httptest.NewRecorder()
+		mainHandler.ServeHTTP(blindEdit, request(ctx, http.MethodPut, id))
+		if blindEdit.Code != unknown.Code || blindEdit.Body.String() != unknown.Body.String() ||
+			scalar(`SELECT count(*)::text FROM spatial.area_revisions WHERE area_id=$1`, id) != "1" ||
+			scalar(`SELECT count(*)::text FROM spatial.permission_events WHERE resource_id=$1 AND operation='edit'`, id) != "0" {
+			t.Fatal("a blind edit must be non-disclosing and leave the original revision and audit unchanged", blindEdit.Code)
+		}
+		grant(1)
+		if _, err = repo.Replace(ctx, b, id, 1, key, revisionDoc(t, payload)); err != nil {
+			t.Fatal(err)
+		}
 		for _, method := range []string{http.MethodGet, http.MethodPut} {
 			t.Run(method, func(t *testing.T) {
 				run, cancel := context.WithTimeout(ctx, 5*time.Second)
 				defer cancel()
 				checking, releaseRead := make(chan struct{}), make(chan struct{})
-				gated := savedResponseReadGate{repo, func(ctx context.Context) error {
+				transportRepo := repo
+				transportRepo.requireReadableMutation = true
+				gated := savedResponseReadGate{transportRepo, func(ctx context.Context) error {
 					close(checking)
 					select {
 					case <-releaseRead:
@@ -1089,7 +1103,7 @@ func TestNativeAreaRevisions(t *testing.T) {
 	t.Run("ProductSavedTransportUsesCurrentNativeDomainAuthority", func(t *testing.T) {
 		principal := fixtureIdentity{"saved-http-contract", time.Now().Add(time.Hour)}
 		exec(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('urn:owned-area-fixture','saved-http-contract','editor',true)`)
-		handler := SavedHandler(repo, func(*http.Request) access.Identity { return principal })
+		handler := repo.SavedHandler(func(*http.Request) access.Identity { return principal })
 		call := func(method, path, body string) *httptest.ResponseRecorder {
 			r := httptest.NewRequest(method, path, strings.NewReader(body))
 			r.Header.Set("Content-Type", "application/json")

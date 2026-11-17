@@ -59,7 +59,7 @@ func (s Store) PageWhereFor(ctx context.Context, p Identity, id, after string, l
 	}
 	defer rollback(tx)
 	stage = httpapi.AuthorityPageSubject
-	r, err := s.authorize(ctx, tx, a, "read", id)
+	r, err := s.authorize(ctx, tx, a, "read", id, false)
 	if err != nil {
 		return err
 	}

@@ -38,7 +38,7 @@ func (s Store) InspectExports(ctx context.Context, p Identity, inspect func(cont
 		return ErrDenied
 	}
 	if err = inspect(ctx, tx, func(id string) (Resource, error) {
-		return s.authorize(ctx, tx, a, "export", id)
+		return s.authorize(ctx, tx, a, "export", id, false)
 	}); err != nil {
 		return err
 	}

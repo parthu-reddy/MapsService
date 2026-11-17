@@ -276,7 +276,7 @@ func (s Store) apply(ctx context.Context, p Identity, action, id string, expecte
 		}
 	}
 	read := action == "read" || action == "export" || action == "history"
-	r, err := s.authorize(ctx, tx, a, action, id)
+	r, err := s.authorize(ctx, tx, a, action, id, m != nil && m.requirePrivateRead)
 	if err != nil {
 		return err
 	}
@@ -341,7 +341,7 @@ func (s Store) apply(ctx context.Context, p Identity, action, id string, expecte
 
 // authorize locks and rechecks current resource permission in the caller's
 // authority transaction. Read/page composition shares exactly the same policy.
-func (s Store) authorize(ctx context.Context, tx pgx.Tx, a actor, action, id string) (Resource, error) {
+func (s Store) authorize(ctx context.Context, tx pgx.Tx, a actor, action, id string, requirePrivateRead bool) (Resource, error) {
 	r := Resource{}
 	lock := " FOR UPDATE"
 	if action == "read" || action == "export" || action == "history" {
@@ -362,7 +362,8 @@ func (s Store) authorize(ctx context.Context, tx pgx.Tx, a actor, action, id str
 		}
 		err = nil // An absent explicit grant is normal for an owner/public read.
 	}
-	if !allowed(a, action, r, grants) {
+	// History uses the same owner/read-grant policy as a private view.
+	if !allowed(a, action, r, grants) || requirePrivateRead && !allowed(a, "history", r, grants) {
 		return Resource{}, denied(a, true)
 	}
 	return r, nil

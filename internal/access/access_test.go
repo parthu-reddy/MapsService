@@ -76,13 +76,14 @@ func TestScopeAndResourceMatrix(t *testing.T) {
 	}
 }
 
-// Frozen pre-Guard command bytes: adding a trusted callback must not change the
+// Frozen command bytes: adding trusted authorization policy must not change the
 // identity of durable receipts created by an older binary.
-func TestMutationGuardPreservesDurableCommandBytes(t *testing.T) {
+func TestMutationPolicyPreservesDurableCommandBytes(t *testing.T) {
 	const expected = `{"Key":"","Action":"edit","ID":"record","Kind":"metadata","Expected":7,"GranteeIssuer":"","GranteeSubject":"","Permissions":null,"Body":"e30="}`
 	command := Mutation{Action: "edit", ID: "record", Kind: "metadata", Expected: 7, Body: []byte(`{}`)}
 	for _, guard := range []Effect{nil, func(context.Context, pgx.Tx, Resource) error { t.Fatal("serialization invoked guard"); return nil }} {
 		command.Guard = guard
+		command.RequirePrivateRead = guard != nil
 		raw, e := json.Marshal(command)
 		if e != nil || string(raw) != expected {
 			t.Fatalf("durable fingerprint changed: %s %v", raw, e)

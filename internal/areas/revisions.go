@@ -23,8 +23,9 @@ import (
 // All methods require the existing trusted identity interface, and buffer
 // results until current authority and transaction commit have succeeded.
 type Repository struct {
-	Authority access.Store
-	Validator *Validator
+	requireReadableMutation bool
+	Authority               access.Store
+	Validator               *Validator
 }
 
 type RevisionInfo struct {
@@ -144,7 +145,7 @@ func (s Repository) savePrepared(parent context.Context, p access.Identity, oper
 	if repairMatch != nil {
 		requestBody, _ = json.Marshal(struct{ Input, Preview string }{repairHash(input.raw), *repairMatch})
 	}
-	receipt, e := s.Authority.Mutate(ctx, p, access.Mutation{Key: k, Action: action, ID: id, Kind: "area", Expected: expected, Body: requestBody}, func(ctx context.Context, tx pgx.Tx, r access.Resource) error {
+	receipt, e := s.Authority.Mutate(ctx, p, access.Mutation{Key: k, Action: action, ID: id, Kind: "area", Expected: expected, Body: requestBody, RequirePrivateRead: s.requireReadableMutation}, func(ctx context.Context, tx pgx.Tx, r access.Resource) error {
 		if r.Kind != "area" {
 			return access.ErrNotFound
 		}
@@ -243,7 +244,7 @@ func (s Repository) lifecycle(parent context.Context, p access.Identity, id stri
 	}
 	ctx, cancel := context.WithTimeout(parent, 5*time.Second)
 	defer cancel()
-	receipt, e := s.Authority.Mutate(ctx, p, access.Mutation{Key: k, Action: "edit", ID: id, Kind: "area", Expected: expected, Body: []byte(operation)}, func(ctx context.Context, tx pgx.Tx, r access.Resource) error {
+	receipt, e := s.Authority.Mutate(ctx, p, access.Mutation{Key: k, Action: "edit", ID: id, Kind: "area", Expected: expected, Body: []byte(operation), RequirePrivateRead: s.requireReadableMutation}, func(ctx context.Context, tx pgx.Tx, r access.Resource) error {
 		if r.Kind != "area" {
 			return access.ErrNotFound
 		}

@@ -21,3 +21,17 @@ existing Go suites for identity, permission, read, replay and overlay transport.
 One heavy local fixture at a time. Web and E2E type checks and Go unit tests may
 run while the browser waits for the idle clock. Retain failed attempts and use a
 selective retry when the rest of a run remains valid.
+
+The deeper backend review found a saved-area edit-only grant can commit an edit
+and then fail while fetching the private response. The product HTTP repository
+now requires private read plus edit in the same authority transaction. Other
+domain mutations use their existing permission policy. The native gate reuses
+`scripts/arearevisions/probe.py` and covers the denied write's revision and
+audit effects, authorization before or after revoke, and first-byte release
+for both GET and replay. Existing Go unit cases pin durable command bytes and
+compile the existing HTTP adapters.
+
+The backend change affects the composed edge image. Rebuild the Go images from
+the review commit, retain the verified exact Java image IDs, and run the same
+shared-actor Chromium group once on the rebuilt stack. The earlier live attempt
+remains evidence about the submitted backend and the reviewed web bundle.
