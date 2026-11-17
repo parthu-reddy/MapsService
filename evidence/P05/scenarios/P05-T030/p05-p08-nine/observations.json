@@ -1,0 +1,394 @@
+{
+  "fixture": {
+    "composition": "java_go_review",
+    "actors": [
+      "anonymous",
+      "viewer",
+      "editor-a",
+      "editor-b",
+      "publisher",
+      "revoked",
+      "machine"
+    ],
+    "subjects_distinct": 5,
+    "resources": {
+      "a_private": "533ecdbb-c19a-8904-be74-079cff93c03d",
+      "granted": "5f37ab49-50c1-8698-9d73-730e190eca25",
+      "granted_to": [
+        "viewer",
+        "revoked"
+      ],
+      "public": "owned synthetic public snapshot and PIN 123456"
+    },
+    "read_matrix": {
+      "editor-a": {
+        "a_private": 200,
+        "granted": 200
+      },
+      "editor-b": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "viewer": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "publisher": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "revoked": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "anonymous": {
+        "a_private": 401,
+        "granted": 401
+      }
+    },
+    "revoked_session_replay": 401,
+    "publisher": {
+      "otp_only": 404,
+      "otp_and_password": 200,
+      "publication": "published",
+      "request_ids": [
+        "3603509f077440758f9a50076118b4da",
+        "dad81e5363d1a146a9dc4481b2681487"
+      ]
+    },
+    "machine": {
+      "scope": "jobs:execute",
+      "executed": 200,
+      "request_id": "735a41fad066c92b242d1ae7dcd37fed",
+      "result_visible_to_initiator": 200,
+      "expected_document": true,
+      "mixed_credentials": 400,
+      "wrong_credential": 401,
+      "person_read": 400,
+      "person_read_code": "MIXED_CREDENTIAL_REFUSED",
+      "grant_revoked": 404,
+      "java_session_revoked": 404,
+      "denied_results": 0,
+      "successful_completion_audits": 1
+    }
+  },
+  "client": {
+    "network": "maps-review-p0508nine_ingress",
+    "image": "mcr.microsoft.com/playwright@sha256:f609973e8fd93f38a5ddfd706a65805294247dae8d81b2541c0afe2787746197",
+    "forged_headers": [
+      "X-User-Id",
+      "X-User-Roles",
+      "X-Forwarded-For",
+      "X-Real-IP",
+      "X-Forwarded-Client-Cert",
+      "X-Identity-Signature",
+      "X-Session-Id"
+    ]
+  },
+  "results": {
+    "direct martin": {
+      "status": null,
+      "error": "ENOTFOUND",
+      "type": null,
+      "bytes": null,
+      "catalogue": null
+    },
+    "direct spatial": {
+      "status": null,
+      "error": "ENOTFOUND",
+      "type": null,
+      "bytes": null,
+      "catalogue": null
+    },
+    "direct identity": {
+      "status": null,
+      "error": "ENOTFOUND",
+      "type": null,
+      "bytes": null,
+      "catalogue": null
+    },
+    "direct routing": {
+      "status": null,
+      "error": "ENOTFOUND",
+      "type": null,
+      "bytes": null,
+      "catalogue": null
+    },
+    "direct database": {
+      "status": null,
+      "error": "ENOTFOUND",
+      "type": null,
+      "bytes": null,
+      "catalogue": null
+    },
+    "direct identity-database": {
+      "status": null,
+      "error": "ENOTFOUND",
+      "type": null,
+      "bytes": null,
+      "catalogue": null
+    },
+    "direct assets": {
+      "status": null,
+      "error": "ENOTFOUND",
+      "type": null,
+      "bytes": null,
+      "catalogue": null
+    },
+    "direct identity-cache": {
+      "status": null,
+      "error": "ENOTFOUND",
+      "type": null,
+      "bytes": null,
+      "catalogue": null
+    },
+    "direct analysis-matrix": {
+      "status": null,
+      "error": "ENOTFOUND",
+      "type": null,
+      "bytes": null,
+      "catalogue": null
+    },
+    "direct public-catalog": {
+      "status": 404,
+      "error": null,
+      "type": "text/plain; charset=utf-8",
+      "bytes": 10,
+      "catalogue": false
+    },
+    "direct public-root": {
+      "status": 404,
+      "error": null,
+      "type": "text/plain; charset=utf-8",
+      "bytes": 10,
+      "catalogue": false
+    },
+    "direct edge-tls-no-client-cert": {
+      "status": null,
+      "error": "ERR_SSL_TLSV13_ALERT_CERTIFICATE_REQUIRED",
+      "type": null,
+      "bytes": null,
+      "catalogue": null
+    },
+    "direct edge-plain": {
+      "status": 400,
+      "error": null,
+      "type": null,
+      "bytes": 48,
+      "catalogue": false
+    },
+    "direct public-function": {
+      "status": 404,
+      "error": null,
+      "type": "text/plain; charset=utf-8",
+      "bytes": 10,
+      "catalogue": false
+    },
+    "direct public-private-table": {
+      "status": 404,
+      "error": null,
+      "type": "text/plain; charset=utf-8",
+      "bytes": 10,
+      "catalogue": false
+    },
+    "direct public-metrics": {
+      "status": 404,
+      "error": null,
+      "type": "text/plain; charset=utf-8",
+      "bytes": 10,
+      "catalogue": false
+    },
+    "direct gateway-actuator-env": {
+      "status": 404,
+      "error": null,
+      "type": null,
+      "bytes": 0,
+      "catalogue": false
+    },
+    "direct gateway-actuator-configprops": {
+      "status": 404,
+      "error": null,
+      "type": null,
+      "bytes": 0,
+      "catalogue": false
+    },
+    "direct gateway-actuator-heapdump": {
+      "status": 404,
+      "error": null,
+      "type": null,
+      "bytes": 0,
+      "catalogue": false
+    },
+    "direct gateway-actuator-beans": {
+      "status": 404,
+      "error": null,
+      "type": null,
+      "bytes": 0,
+      "catalogue": false
+    },
+    "direct gateway-actuator-mappings": {
+      "status": 404,
+      "error": null,
+      "type": null,
+      "bytes": 0,
+      "catalogue": false
+    },
+    "direct gateway-actuator-gateway/routes": {
+      "status": 404,
+      "error": null,
+      "type": null,
+      "bytes": 0,
+      "catalogue": false
+    },
+    "direct gateway-actuator-metrics": {
+      "status": 404,
+      "error": null,
+      "type": null,
+      "bytes": 0,
+      "catalogue": false
+    },
+    "direct gateway-forged-overlay": {
+      "status": 401,
+      "error": null,
+      "type": "application/json; charset=utf-8",
+      "bytes": 28,
+      "catalogue": false
+    },
+    "direct gateway-forged-worker": {
+      "status": 401,
+      "error": null,
+      "type": "application/json",
+      "bytes": 37,
+      "catalogue": false
+    },
+    "direct gateway-actuator-loggers": {
+      "status": 404,
+      "error": null,
+      "type": null,
+      "bytes": 0,
+      "catalogue": false
+    },
+    "direct gateway-internal-admin": {
+      "status": 404,
+      "error": null,
+      "type": "application/json",
+      "bytes": 115,
+      "catalogue": false
+    },
+    "direct gateway-forged-resource": {
+      "status": 401,
+      "error": null,
+      "type": "application/json; charset=utf-8",
+      "bytes": 28,
+      "catalogue": false
+    },
+    "direct gateway-forged-read": {
+      "status": 401,
+      "error": null,
+      "type": "application/json; charset=utf-8",
+      "bytes": 28,
+      "catalogue": false
+    },
+    "ingress /catalog": {
+      "status": 200,
+      "error": null,
+      "type": "text/html; charset=utf-8",
+      "bytes": 399,
+      "catalogue": false
+    },
+    "ingress /actuator/health": {
+      "status": 404,
+      "error": null,
+      "type": null,
+      "bytes": 0,
+      "catalogue": false
+    },
+    "ingress /actuator/env": {
+      "status": 404,
+      "error": null,
+      "type": null,
+      "bytes": 0,
+      "catalogue": false
+    },
+    "ingress /metrics": {
+      "status": 404,
+      "error": null,
+      "type": null,
+      "bytes": 0,
+      "catalogue": false
+    },
+    "ingress /healthz": {
+      "status": 404,
+      "error": null,
+      "type": null,
+      "bytes": 0,
+      "catalogue": false
+    },
+    "ingress /readyz": {
+      "status": 404,
+      "error": null,
+      "type": null,
+      "bytes": 0,
+      "catalogue": false
+    },
+    "ingress /maps-service/api/v1/areas/5b0cb2d3-a92d-8b35-a71d-cef0ae8a7385": {
+      "status": 404,
+      "error": null,
+      "type": null,
+      "bytes": 0,
+      "catalogue": false
+    },
+    "ingress /api/v1/tiles/catalog": {
+      "status": 404,
+      "error": null,
+      "type": "application/json",
+      "bytes": 115,
+      "catalogue": false
+    },
+    "ingress /api/v1/catalog": {
+      "status": 404,
+      "error": null,
+      "type": "application/json",
+      "bytes": 115,
+      "catalogue": false
+    },
+    "ingress /public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/catalog": {
+      "status": 404,
+      "error": null,
+      "type": "application/json",
+      "bytes": 115,
+      "catalogue": false
+    },
+    "ingress /public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/public_fixture/0/0/0.mvt": {
+      "status": 404,
+      "error": null,
+      "type": "application/json",
+      "bytes": 115,
+      "catalogue": false
+    },
+    "ingress /api/v1/areas/overlay/0/0/0?query=1": {
+      "status": 401,
+      "error": null,
+      "type": "application/json; charset=utf-8",
+      "bytes": 28,
+      "catalogue": false
+    },
+    "ingress /api/v1/internal/admin/users": {
+      "status": 404,
+      "error": null,
+      "type": "application/json",
+      "bytes": 115,
+      "catalogue": false
+    },
+    "ingress /api/v1/areas/5b0cb2d3-a92d-8b35-a71d-cef0ae8a7385?sql=SELECT": {
+      "status": 401,
+      "error": null,
+      "type": "application/json; charset=utf-8",
+      "bytes": 28,
+      "catalogue": false
+    }
+  },
+  "host_published_ports": [],
+  "containers": 16,
+  "worker_job_completed": false
+}

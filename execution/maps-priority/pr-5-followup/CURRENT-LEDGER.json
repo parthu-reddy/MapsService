@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 444,
-  "new_passed": 105,
-  "remaining": 63,
+  "current_passed": 453,
+  "new_passed": 114,
+  "remaining": 54,
   "production_ready": false,
   "rows": [
     {
@@ -1662,7 +1662,7 @@
       "title": "Concurrent revoke and edit serialise without unauthorised write",
       "owner": "OG05",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P05-T023",
         "phase_id": "P05",
@@ -1721,15 +1721,15 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "verified_receipt": "evidence/P05/scenarios/P05-T023/p05-p08-nine/manifest.json"
     },
     {
       "scenario_id": "P05-T024",
       "title": "Inactive account loses protected access without public outage",
       "owner": "OG05",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P05-T024",
         "phase_id": "P05",
@@ -1783,8 +1783,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "verified_receipt": "evidence/P05/scenarios/P05-T024/p05-p08-nine/manifest.json"
     },
     {
       "scenario_id": "P05-T025",
@@ -2038,7 +2038,7 @@
       "title": "Client clears private UI state after session expiry",
       "owner": "OG05",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P05-T029",
         "phase_id": "P05",
@@ -2092,15 +2092,15 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "verified_receipt": "evidence/P05/scenarios/P05-T029/p05-p08-nine/manifest.json"
     },
     {
       "scenario_id": "P05-T030",
       "title": "External-service direct access cannot bypass trusted edge",
       "owner": "OG05",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P05-T030",
         "phase_id": "P05",
@@ -2151,15 +2151,15 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "verified_receipt": "evidence/P05/scenarios/P05-T030/p05-p08-nine/manifest.json"
     },
     {
       "scenario_id": "P05-T031",
       "title": "Response authorisation has a defined revoke ordering",
       "owner": "OG05",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P05-T031",
         "phase_id": "P05",
@@ -2219,8 +2219,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "verified_receipt": "evidence/P05/scenarios/P05-T031/p05-p08-nine/manifest.json"
     },
     {
       "scenario_id": "P06-T003",
@@ -3384,7 +3384,7 @@
       "title": "Archive removes current discovery without deleting history",
       "owner": "OG13",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P08-T026",
         "phase_id": "P08",
@@ -3446,8 +3446,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/validation.md",
-      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "verified_receipt": "evidence/P08/scenarios/P08-T026/p05-p08-nine/manifest.json"
     },
     {
       "scenario_id": "P08-T027",
@@ -3673,7 +3673,7 @@
       "title": "Edit read-your-write refreshes only permitted live overlays",
       "owner": "OG13",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P08-T032",
         "phase_id": "P08",
@@ -3736,15 +3736,15 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/validation.md",
-      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "verified_receipt": "evidence/P08/scenarios/P08-T032/p05-p08-nine/manifest.json"
     },
     {
       "scenario_id": "P08-T033",
       "title": "Revocation during pending overlay response cannot resurrect area",
       "owner": "OG13",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P08-T033",
         "phase_id": "P08",
@@ -3807,15 +3807,15 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/validation.md",
-      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "verified_receipt": "evidence/P08/scenarios/P08-T033/p05-p08-nine/manifest.json"
     },
     {
       "scenario_id": "P08-T036",
       "title": "Session expiry retains draft without public disclosure",
       "owner": "OG13",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P08-T036",
         "phase_id": "P08",
@@ -3884,8 +3884,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/validation.md",
-      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "verified_receipt": "evidence/P08/scenarios/P08-T036/p05-p08-nine/manifest.json"
     },
     {
       "scenario_id": "P08-T041",

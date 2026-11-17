@@ -1,0 +1,105 @@
+{
+  "fixture": {
+    "composition": "java_go_review",
+    "actors": [
+      "anonymous",
+      "viewer",
+      "editor-a",
+      "editor-b",
+      "publisher",
+      "revoked",
+      "machine"
+    ],
+    "subjects_distinct": 5,
+    "resources": {
+      "a_private": "533ecdbb-c19a-8904-be74-079cff93c03d",
+      "granted": "5f37ab49-50c1-8698-9d73-730e190eca25",
+      "granted_to": [
+        "viewer",
+        "revoked"
+      ],
+      "public": "owned synthetic public snapshot and PIN 123456"
+    },
+    "read_matrix": {
+      "editor-a": {
+        "a_private": 200,
+        "granted": 200
+      },
+      "editor-b": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "viewer": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "publisher": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "revoked": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "anonymous": {
+        "a_private": 401,
+        "granted": 401
+      }
+    },
+    "revoked_session_replay": 401,
+    "publisher": {
+      "otp_only": 404,
+      "otp_and_password": 200,
+      "publication": "published",
+      "request_ids": [
+        "3603509f077440758f9a50076118b4da",
+        "dad81e5363d1a146a9dc4481b2681487"
+      ]
+    },
+    "machine": {
+      "scope": "jobs:execute",
+      "executed": 200,
+      "request_id": "735a41fad066c92b242d1ae7dcd37fed",
+      "result_visible_to_initiator": 200,
+      "expected_document": true,
+      "mixed_credentials": 400,
+      "wrong_credential": 401,
+      "person_read": 400,
+      "person_read_code": "MIXED_CREDENTIAL_REFUSED",
+      "grant_revoked": 404,
+      "java_session_revoked": 404,
+      "denied_results": 0,
+      "successful_completion_audits": 1
+    }
+  },
+  "area": {
+    "id_hash": "f1a244411304",
+    "summary": {
+      "coverage_release": "91000000-0000-4000-8000-000000000108",
+      "parts": 2,
+      "holes": 1,
+      "area_m2": 9332487.084991693,
+      "perimeter_m": 19752.6139948931,
+      "oracle_area_m2": 9332487.084992647,
+      "oracle_perimeter_m": 19752.6139948931
+    }
+  },
+  "control": {
+    "rendered_for_b": true
+  },
+  "epoch": {
+    "before": 2,
+    "after_revoke": 3
+  },
+  "timeline": {
+    "held_authorised_response": 138,
+    "revoked": 377,
+    "authority_refreshed": 3999,
+    "private_scope_cleared": 4006,
+    "delivered_held_response": 4010
+  },
+  "overlay_requests": 2,
+  "area_drawn_after_hold": 0,
+  "next_read": 404,
+  "overlay_after": false
+}

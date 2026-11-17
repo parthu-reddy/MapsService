@@ -14,7 +14,7 @@
     "G-DATA-RIGHTS"
   ],
   "active_release": null,
-  "next_safe_action": "Complete the P13-T025 integrated release switch, current grants and rollback path against the owning release prerequisites.",
+  "next_safe_action": "Batch maps-p05-p08-nine closed nine originals. P13-T025 stays a separate task on P13-W03/P13-W06; choose the next dependency-ready original batch from REMAINING.json.",
   "active_resources": [
     {
       "kind": "local_engineering_preview",
@@ -2958,7 +2958,7 @@
   "current_P09_T030_acceptance": "evidence/P09/P09-T030/manifest.json",
   "current_P09_T030_final_checks": "evidence/P09/routing-acceptance/20261103T111836.249238Z/final-checks.json",
   "current_maps_preintegration": "evidence/acceptance/maps-preintegration/20261103T120349.931197Z/CURRENT-RUN.json",
-  "current_maps_remaining_projection": "execution/maps-priority/p05-xc-nine/REMAINING.json",
+  "current_maps_remaining_projection": "execution/maps-priority/p05-p08-nine/REMAINING.json",
   "current_boundary_real_map_work": "evidence/acceptance/boundary-map-workflows/20261103T123840.865864Z/CURRENT-RUN.json",
   "current_maps_save_admission": "evidence/acceptance/save-admission/20261103T135708.239102Z/CURRENT-RUN.json",
   "current_maps_procedure_delivery": {
@@ -3031,5 +3031,15 @@
     "open": [
       "P13-T025"
     ]
+  },
+  "current_maps_p05_p08_nine": {
+    "status": "complete_pending_finish",
+    "checkpoint": "execution/maps-priority/p05-p08-nine/CHECKPOINT.json",
+    "counts": {
+      "current_passed": 453,
+      "new_passed": 114,
+      "remaining": 54
+    },
+    "open": []
   }
 }

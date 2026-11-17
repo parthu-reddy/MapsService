@@ -1,0 +1,32 @@
+{
+  "live": {
+    "run": "evidence/integration/java-identity/browser/20261117T084331.434363Z",
+    "playwright_sha256": "9796f07785dc1e110f0d42b90367742654fb1f99dfe971f4289f8a371e7834b7",
+    "selection": "P05-T029+P08-T036",
+    "ui_patch": ".tools/p05-complete/ui-fix.patch",
+    "ui_patch_sha256": "730bcd5806cc3ced62ae1c8201682c38d4a128419896120e1e4cac4211c6d395",
+    "condition": "apps/web reverted to 64e3c611 (git checkout -- apps/web), patch reapplied after",
+    "failed_at": "tests/e2e/maps-live/p05-authorization.spec.ts:1930",
+    "observed": "Previous account draft discarded not shown: without the fix the other account kept the earlier tab state"
+  },
+  "notice_live": "run 20261117T082326.699335Z failed on the missing expiry notice before the notice fix (see first-failure-later.json)",
+  "unit": {
+    "test": "tests/map/session-controller.test.mjs",
+    "command": "node --test tests/map/session-controller.test.mjs",
+    "mutations": [
+      {
+        "change": "session-controller.ts at baseline 64e3c611 (type widened only)",
+        "result": "1 fail: expiry notice text absent"
+      },
+      {
+        "change": "remove '&&this.account===null' from the anonymous-poll clear",
+        "result": "1 fail: the next anonymous poll must keep the expiry notice"
+      },
+      {
+        "change": "remove this.clear(ACCOUNT_CHANGED,'account_changed')",
+        "result": "1 fail: account_changed reason missing"
+      }
+    ],
+    "restored": "cmp identical; 16/16 pass; with tests/areas/*.test.mjs 33/33 pass"
+  }
+}

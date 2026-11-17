@@ -44407,6 +44407,60 @@
         "path": "evidence/P05/scenarios/P05-T026/p05-xc-nine/manifest.json",
         "run_id": "20261117T055411.846992Z"
       }
+    },
+    "P05-T023": {
+      "status": "passed",
+      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "evidence_path": "evidence/P05/scenarios/P05-T023/p05-p08-nine/manifest.json",
+      "run_id": "20261117T085629.610452Z"
+    },
+    "P05-T031": {
+      "status": "passed",
+      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "evidence_path": "evidence/P05/scenarios/P05-T031/p05-p08-nine/manifest.json",
+      "run_id": "20261117T085629.610452Z"
+    },
+    "P05-T024": {
+      "status": "passed",
+      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "evidence_path": "evidence/P05/scenarios/P05-T024/p05-p08-nine/manifest.json",
+      "run_id": "20261117T085629.610452Z"
+    },
+    "P05-T029": {
+      "status": "passed",
+      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "evidence_path": "evidence/P05/scenarios/P05-T029/p05-p08-nine/manifest.json",
+      "run_id": "20261117T085629.610452Z"
+    },
+    "P08-T036": {
+      "status": "passed",
+      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "evidence_path": "evidence/P08/scenarios/P08-T036/p05-p08-nine/manifest.json",
+      "run_id": "20261117T085629.610452Z"
+    },
+    "P08-T026": {
+      "status": "passed",
+      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "evidence_path": "evidence/P08/scenarios/P08-T026/p05-p08-nine/manifest.json",
+      "run_id": "20261117T085629.610452Z"
+    },
+    "P08-T032": {
+      "status": "passed",
+      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "evidence_path": "evidence/P08/scenarios/P08-T032/p05-p08-nine/manifest.json",
+      "run_id": "20261117T085629.610452Z"
+    },
+    "P08-T033": {
+      "status": "passed",
+      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "evidence_path": "evidence/P08/scenarios/P08-T033/p05-p08-nine/manifest.json",
+      "run_id": "20261117T085629.610452Z"
+    },
+    "P05-T030": {
+      "status": "passed",
+      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
+      "evidence_path": "evidence/P05/scenarios/P05-T030/p05-p08-nine/manifest.json",
+      "run_id": "20261117T085629.610452Z"
     }
   },
   "external_gates": {
@@ -46602,7 +46656,7 @@
     "completion_summary": "evidence/acceptance/maps93/inspector-gap-20261029T120527.231480Z/completion-summary.json",
     "active_http_report": "evidence/acceptance/maps93/20261029T102726.387626Z/active-http-20261029T121035.588702Z/report.json"
   },
-  "next_safe_action": "Complete the P13-T025 integrated release switch, current grants and rollback path against the owning release prerequisites.",
+  "next_safe_action": "Batch maps-p05-p08-nine closed nine originals. P13-T025 stays a separate task on P13-W03/P13-W06; choose the next dependency-ready original batch from REMAINING.json.",
   "maps_current_completion_summary": "evidence/P09/routing-acceptance/20261103T111836.249238Z/CURRENT-RUN.json",
   "native_inventory_extension": {
     "status": "engineering_verified",
@@ -47846,7 +47900,7 @@
   "current_routing_acceptance_checkpoint": "evidence/P09/routing-acceptance/20261103T111836.249238Z/CURRENT-RUN.json",
   "current_P09_T030_final_checks": "evidence/P09/routing-acceptance/20261103T111836.249238Z/final-checks.json",
   "current_maps_preintegration": "evidence/acceptance/maps-preintegration/20261103T120349.931197Z/CURRENT-RUN.json",
-  "current_maps_remaining_projection": "execution/maps-priority/p05-xc-nine/REMAINING.json",
+  "current_maps_remaining_projection": "execution/maps-priority/p05-p08-nine/REMAINING.json",
   "current_boundary_real_map_work": "evidence/acceptance/boundary-map-workflows/20261103T123840.865864Z/CURRENT-RUN.json",
   "current_maps_save_admission": "evidence/acceptance/save-admission/20261103T135708.239102Z/CURRENT-RUN.json",
   "current_maps_procedure_delivery": {
@@ -47891,5 +47945,15 @@
     "open": [
       "P13-T025"
     ]
+  },
+  "current_maps_p05_p08_nine": {
+    "status": "complete_pending_finish",
+    "checkpoint": "execution/maps-priority/p05-p08-nine/CHECKPOINT.json",
+    "counts": {
+      "current_passed": 453,
+      "new_passed": 114,
+      "remaining": 54
+    },
+    "open": []
   }
 }
