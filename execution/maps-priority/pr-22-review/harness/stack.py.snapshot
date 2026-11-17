@@ -1,0 +1,417 @@
+import copy,hashlib,json,os,re,secrets,shutil,signal,socket,subprocess,sys,time,uuid
+from pathlib import Path
+
+root=Path.cwd()
+sys.path.insert(0,str(root/'scripts/dev'))
+import local_identity_stack as stack
+
+parent=Path('/Users/parthureddy/Documents/MapsDependenciesClones.nosync')
+original=parent/'MapsService/.tools/local-identity'
+rt=stack.RUNTIME
+project='maps-review-p22review'
+source='maps-local-identity'
+ctl=Path('/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr22-review/.tools/p05-complete/control')
+compose=ctl/'compose.json'
+children=[]
+services=['edge','gateway','identity','identity-database','identity-cache','database','spatial','routing','proxy','public','assets','martin',*['analysis-'+m for m in ['matrix','isochrones','match','optimise']]]
+base=os.environ.copy()
+base['PLAYWRIGHT_BROWSERS_PATH']='/Users/parthureddy/Documents/MapsService.nosync/.tools/playwright-browsers'
+base['MAPS_LIVE_COMPOSE_PROJECT']=project
+secretenv=base.copy()
+def log(*parts): print(*parts,flush=True)
+def call(*args,data=None,env=base,timeout=200,safe=False):
+    p=subprocess.run(list(map(str,args)),input=data,env=env,capture_output=True,timeout=timeout)
+    if p.returncode:
+        if safe:
+            safe_lines=[line for line in p.stderr.decode(errors="replace").splitlines() if re.search(r"(?i)(unhealthy|timeout|port is already|network .* in use|not found|failed to)",line) and not re.search(r"(?i)(credential|secret|password|token|key|@)",line)]
+            log("Owned fixture command failed",args[0],args[1],p.returncode,safe_lines[-5:])
+        raise RuntimeError(f'{args[0]} {args[1]} exited {p.returncode}')
+    return p.stdout
+def d(*args,**opts): return call('docker',*args,**opts)
+def c(*args,**opts): return d('compose','-p',project,'-f',compose,*args,env=secretenv,**opts)
+def db(name,*args,**opts): return d('exec','-i',name,'psql','-X','-q','-v','ON_ERROR_STOP=1','-U','maps_bootstrap','-d','maps',*args,**opts)
+def ps(project,svc): return project+'-'+svc+'-1'
+def launch(*args):
+    p=subprocess.Popen(list(map(str,args)),env=base,start_new_session=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    children.append(p)
+    return p
+def wait_file(file,p,seconds):
+    deadline=time.monotonic()+seconds
+    while not file.exists():
+        if p.poll() is not None or time.monotonic()>deadline: raise RuntimeError('preview startup unavailable')
+        time.sleep(.1)
+    return file.read_text().strip()
+def local_port():
+    with socket.socket() as s:
+        s.bind(('127.0.0.1',0))
+        return s.getsockname()[1]
+def writejson(p,v):
+    p.parent.mkdir(parents=True,exist_ok=True)
+    p.write_text(json.dumps(v,indent=2)+'\n')
+def terminate(_sig,_frame): raise KeyboardInterrupt
+signal.signal(signal.SIGTERM,terminate)
+signal.signal(signal.SIGINT,terminate)
+def preview(port):
+    template=parent/'private-area-live/email-preview'
+    shutil.copyfile(template/'start.py',ctl/'start.py')
+    s=(template/'proxy.mjs').read_text()
+    s=s.replace("import https from 'node:https';\n","")
+    s=s.replace("const ca=fs.readFileSync(path.join(root,'..','caddy-root.pem'));\n","")
+    s=s.replace("Host:'localhost:8443'","Host:'localhost'")
+    s=s.replace("https.request({hostname:'localhost',port:8443,method,path:req.url,headers,ca,timeout:9000",f"http.request({{hostname:'127.0.0.1',port:{port},method,path:req.url,headers,timeout:9000")
+    s=s.replace("const api=privateAPI.test(parsed.pathname)||publicAPI.test(parsed.pathname);",r"const api=privateAPI.test(parsed.pathname)||publicAPI.test(parsed.pathname)||/^\/api\/v1\/(?:search|reverse|countries\/IN\/postal-codes\/(?:at-point|[0-9]{6}(?:\/(?:geometry|neighbors))?))$/.test(parsed.pathname);")
+    s=s.replace("const asset=staticPath.test(parsed.pathname)||snapshot.test(parsed.pathname);",r"const asset=staticPath.test(parsed.pathname)||snapshot.test(parsed.pathname)||/^\/owned-overlay-client\/(?:index\.html|config\.json|assets\/[A-Za-z0-9_.-]+\.(?:js|css|mjs))$/.test(parsed.pathname)||/^\/terrain\/(?:capabilities\.json|[a-f0-9]{64}\/(?:dem|hillshade)\/1[2-4]\/[0-9]+\/[0-9]+\.png)$/.test(parsed.pathname);")
+    s=s.replace(" const method=req.method;"," const isWorker=req.url===worker||req.url==='/owned-overlay-client/assets/maplibre-gl-worker.mjs?v=6.15.0';\n const method=req.method;").replace("req.url!==worker","!isWorker")
+    s=s.replace("const requestHeaders=['accept'","const requestHeaders=['x-user-id','x-user-roles','accept'")
+    s=s.replace("const out={'Cache-Control':api?'private, no-store':'no-store','X-Content-Type-Options':'nosniff'};","const out={'X-Content-Type-Options':'nosniff'}; if(response.headers['cache-control'])out['Cache-Control']=response.headers['cache-control'];")
+    s=s.replace(" const headers={Host:'localhost'};",r""" if(method==='POST' && /^\/api\/v1\/maps-session\/(?:otp|login)$/.test(parsed.pathname)){
+    let input;try{input=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{return deny(res,403);}
+    if(typeof input?.phone_number!=='string'||!/^9000[0-9]{6}$/.test(input.phone_number))return deny(res,403);
+ }
+ const headers={Host:'localhost'};""")
+    (ctl/'proxy.mjs').write_text(s)
+    p=launch('node',ctl/'proxy.mjs')
+    wait_file(ctl/'port',p,12)
+    t=launch('python3',ctl/'start.py')
+    return wait_file(ctl/'tunnel-origin',t,130)
+def setup_files(origin):
+    (rt/'private').mkdir(parents=True,exist_ok=True)
+    for f in ['areas-config.json','terrain']:
+        dst=rt/'private'/f
+        if dst.is_symlink() or dst.exists():
+            dst.unlink(missing_ok=True) if dst.is_symlink() or not dst.is_dir() else shutil.rmtree(dst)
+        dst.symlink_to(original/'private'/f)
+    review_routing = rt/'private/routing-config.json'
+    review_routing.unlink(missing_ok=True)
+    routing = json.loads((original/'private/routing-config.json').read_text())
+    routing['reviewed_road_publication'] = True
+    writejson(review_routing, routing)
+    a=json.loads((original/'private/java-adapter.json').read_text())
+    assert a['identity']['url']=='https://identity:8446' and a['identity']['authority']=='https://identity.local/maps'
+    a['public_origin']=origin
+    a['reviewed_machine_exports']=True
+    writejson(rt/'private/java-adapter.json',a)
+    for f in ['discovery','routing-fixture','routing-graph']:
+        dst=rt/f
+        if dst.is_symlink() or dst.exists():
+            dst.unlink(missing_ok=True) if dst.is_symlink() or not dst.is_dir() else shutil.rmtree(dst)
+        dst.symlink_to(original/f)
+    for f in ['public-maps','map-assets']:
+        target=rt/f
+        target.mkdir(exist_ok=True)
+        for p in (original/f).iterdir():
+            if p.is_dir(): shutil.copytree(p,target/p.name,dirs_exist_ok=True)
+    snapshot=(rt/'public-maps/snapshot/manifest.json').read_bytes()
+    bundle=(rt/'map-assets/bundle/manifest.json').read_bytes()
+    for m in (snapshot,bundle):
+        proof=json.loads(m)
+        assert proof['synthetic'] is True and proof['production_admitted'] is False
+    tile=origin+'/public/'+hashlib.sha256(snapshot).hexdigest()+'/basemap.json'
+    for f in ['public-maps/public.json','map-assets/assets.json']:
+        cfg=json.loads((original/f).read_text()); cfg['public_url']=origin+'/'
+        if 'tilejson' in cfg: cfg['tilejson']=tile
+        writejson(rt/f,cfg)
+    (rt/'compose.env').write_text('MAPS_TERRAIN_CONFIG=/run/maps/terrain/config.json\n')
+    stack.web()
+    call(root/'apps/web/node_modules/.bin/vite','build','--config',root/'tests/e2e/independent-vite.config.ts','--outDir',rt/'web/owned-overlay-client','--emptyOutDir',env=dict(base,MAPS_PUBLIC_BASE='/owned-overlay-client/'))
+    release=hashlib.sha256(bundle+('\n'+tile+'\n'+origin+'/').encode()).hexdigest()
+    writejson(rt/'web/owned-overlay-client/config.json',{'tilejson':tile,'dense_tilejson':tile,'styles':{s:origin+'/assets/'+release+'/styles/'+s+'.json' for s in ['streets','dark']},'private_overlay_url':'/api/v1/areas/overlay/0/0/0'})
+    cf=(root/'deploy/Caddyfile.production.example').read_text()
+    cf=cf[cf.index('{$MAPS_PUBLIC_HOST}'):].replace('{$MAPS_PUBLIC_HOST} {','https://maps-review.test {\n tls internal\n encode gzip',1)
+    if os.environ.get('MAPS_SEVEN_REPLICAS')=='1':
+        normal=""" handle @gateway {
+  reverse_proxy gateway:8080
+ }"""
+        alternatives=""" @replicaB {
+  path /api/v1/resources/*
+  header X-Maps-Review-Replica edge-b
+ }
+ handle @replicaB {
+  header X-Maps-Review-Replica edge-b
+  reverse_proxy gateway-b:8080 {
+   header_up -X-Maps-Review-Replica
+  }
+ }
+ handle @gateway {
+  header X-Maps-Review-Replica edge
+  reverse_proxy gateway:8080 {
+   header_up -X-Maps-Review-Replica
+  }
+ }"""
+        assert normal in cf
+        cf=cf.replace(normal,alternatives)
+    if os.environ.get('MAPS_SEVEN_CONTENT_CANARY')=='1':
+        cf=cf.replace(' encode gzip', ''' encode gzip
+ @skip_non_canary not path /maps-XC022-fetch-canary
+ log {
+  output stdout
+ }
+ log_skip @skip_non_canary
+ handle /maps-XC022-fetch-canary {
+  respond 204
+ }''',1)
+    (rt/'Caddyfile').write_text('{\n skip_install_trust\n}\n'+cf)
+def create_compose(origin,port):
+    inspected=json.loads(d('inspect',*[ps(source,s) for s in services]))
+    ss={}; vols={}; nets={}
+    for name,o in zip(services,inspected):
+        h=o['HostConfig']; cfg=o['Config']
+        labels=cfg.get('Labels') or {}
+        if not (labels.get('com.docker.compose.project')==source and labels.get('com.docker.compose.service')==name):
+            assert name in ('public','edge','gateway') and o['Name']=='/'+ps(source,name), 'unexpected retained service fixture identity'
+            assert all(n.startswith(source+'_') for n in o['NetworkSettings']['Networks'])
+            assert any(m['Source'].removeprefix('/host_mnt').startswith(str(original)) or m.get('Name','').startswith(source+'_') for m in o['Mounts']), 'retained read-only recipe not bound to synthetic stack'
+        networks=[v.removeprefix(source+'_') for v in o['NetworkSettings']['Networks']]
+        for n in networks:
+            nets.setdefault(n,{'internal':n in ['app','data','identity_data','analyses']})
+        z=dict(image=o['Image'],restart='no',pull_policy='never',networks=networks,read_only=h['ReadonlyRootfs'],environment={},volumes=[])
+        if name=='edge':z['image']='maps-p22review-edge:review'
+        if name=='gateway':z['image']='maps-p22review-gateway:review'
+        if name=='identity':z['image']='maps-p22review-identity:review'
+        if name=='public':z['image']='maps-p22review-public:review'
+        if name=='spatial':z['image']='maps-p22review-spatial:review'
+        if name=='routing':z['image']='maps-p22review-routing:review'
+        for k,v in [('user',cfg['User']),('entrypoint',cfg['Entrypoint']),('command',cfg['Cmd']),('cap_add',h['CapAdd']),('cap_drop',h['CapDrop']),('tmpfs',[a+':'+b for a,b in (h.get('Tmpfs') or {}).items()]),('security_opt',h['SecurityOpt']),('mem_limit',h['Memory']),('shm_size',h['ShmSize']),('pids_limit',h['PidsLimit']),('cpus',h['NanoCpus']/1e9)]:
+            if v:z[k]=[item.replace('$','$$') for item in v] if k in ['command','entrypoint'] else v
+        if name=='gateway':
+            z.pop('entrypoint',None)
+            z.pop('command',None)
+        if cfg.get('Healthcheck'):
+            health=cfg['Healthcheck']
+            z['healthcheck']={**{'test':health['Test']},**{key:f'{health[old]}ns' for old,key in [('Interval','interval'),('Timeout','timeout'),('StartPeriod','start_period')] if health.get(old)},'retries':health.get('Retries',3)}
+            if name=='martin':
+                z['healthcheck'].update({'interval':'2s','timeout':'3s','retries':25,'start_period':'15s'})
+        values=dict(x.split('=',1) for x in cfg['Env'] if '=' in x)
+        if name=='identity':
+            values['IDENTITY_MAPS_PUBLISHERSUBJECT']=publisher['subject']
+            values['IDENTITY_MAPS_PUBLISHERPASSWORDFILE']='/run/maps-publisher/password-hash'
+        if name=='identity' and os.environ.get('MAPS_PR17_SHORT_CREDENTIALS')=='1':
+            values['IDENTITY_MAPS_CREDENTIAL_LIFETIME']='PT57S'
+        if name=='gateway':
+            values['MAPS_PUBLIC_ORIGIN']=origin
+            values['MAPS_GATEWAY_TRUSTED_PROXIES']='172.30.249.0/24'
+        for i,(k,v) in enumerate(values.items()):
+            # Compose input references only. Existing local credentials stay in memory.
+            envkey='MAPS_PR2_'+name.upper().replace('-','_')+'_'+str(i)
+            secretenv[envkey]=v;z['environment'][k]='${'+envkey+'?required}'
+        for m in o['Mounts']:
+            target=m['Destination']
+            if m['Type']=='volume':
+                vn=m['Name']
+                if target=='/var/lib/postgresql' or name in ['proxy','identity-cache']:
+                    local=name.replace('-','_')+'_data';vols[local]={};z['volumes'].append(local+':'+target)
+                else:
+                    assert not m['RW'] and 'maps-local-identity' in vn
+                    local=vn.replace('-','_');vols[local]={'external':True,'name':vn};z['volumes'].append(local+':'+target+':ro')
+            elif m['Type']=='bind':
+                src=m['Source'].removeprefix('/host_mnt').replace('/MapsDependenciesClones/','/MapsDependenciesClones.nosync/')
+                if name=='proxy' and target=='/srv':src=str(rt/'web')
+                elif name=='proxy' and target=='/etc/caddy/Caddyfile':src=str(rt/'Caddyfile')
+                elif name in ['public','assets'] and target=='/data':src=str(rt/('public-maps' if name=='public' else 'map-assets'))
+                elif name=='martin' and target=='/snapshot':src=str(rt/'public-maps/snapshot')
+                assert Path(src).exists(),f'fixture mount missing for {name}'
+                assert not m['RW']
+                z['volumes'].append(src+':'+target+':ro')
+            else: raise RuntimeError('unexpected service mount')
+        if name=='database': z['volumes'].append(str(original/'private/operator-dsn')+':/tmp/review-operator-dsn:ro')
+        if name=='edge':z['volumes'].append(str(rt/'private/java-adapter.json')+':/run/maps/java-adapter.json:ro')
+        if name=='edge':
+            target=values['MAPS_PRIVATE_ROUTING_CONFIG']
+            z['volumes']=[m for m in z['volumes'] if ':'+target+':' not in m]
+            z['volumes'].append(str(rt/'private/routing-config.json')+':'+target+':ro')
+        if name=='identity':
+            z['volumes'].append('p10_publisher:/run/maps-publisher:ro')
+        if name=='proxy':z['networks']={'ingress':{'aliases':['maps-review.test']}}
+        ss[name]=z
+    vols['p10_publisher']={}
+    if os.environ.get('MAPS_SEVEN_REPLICAS')=='1':
+        nets['app_b']={'internal':True}
+        edge=ss['edge']
+        edge['networks']=[network for network in edge['networks'] if network!='ingress']
+        edge_b=copy.deepcopy(edge)
+        edge_b['networks']={network: {} for network in edge['networks'] if network!='app'}
+        edge_b['networks']['app_b']={'aliases':['edge']}
+        ss['edge-b']=edge_b
+        gateway_b=copy.deepcopy(ss['gateway'])
+        gateway_b['networks']=['app_b' if network=='app' else network for network in gateway_b['networks']]
+        ss['gateway-b']=gateway_b
+    nets['ingress']={'ipam' :{'config':[{'subnet':'172.30.249.0/24'}]}}
+    writejson(compose,{'services':ss,'volumes':vols,'networks':nets})
+def init_db():
+    try:
+        c('up','-d','--wait','--wait-timeout','100','database','identity-database','identity-cache',timeout=120,safe=True)
+    except Exception:
+        for s in ['database','identity-database','identity-cache']:
+            p = subprocess.run(['docker','logs','--tail','50',ps(project,s)],capture_output=True,text=True)
+            log(f"=== INIT_DB LOGS FOR {s} ===")
+            log('Startup probe exited',p.returncode)
+        raise
+    dst=ps(project,'database')
+    src=ps(source,'database')
+    go=Path(base['GOROOT'])/'bin/go'
+    tool=ctl/'maps-db'
+    call(go,'build','-trimpath','-o',tool,'./cmd/maps-db',env=dict(base,GOOS='linux',GOARCH='arm64',CGO_ENABLED='0'))
+    d('cp',tool,dst+':/tmp/maps-db')
+    for action in ['bootstrap','migrate']:
+        d('exec',dst,'/tmp/maps-db','--dsn-file','/tmp/review-operator-dsn','--local-insecure',action,safe=True)
+    roles={'areas_local':'maps_spatial','relay_runtime':'maps_relay','fixture_martin':'maps_martin','routing_local':'maps_routing','route_results_local':'maps_route_results'}
+    # Transfer only the owned synthetic service login verifiers through stdin.
+    # No actor, identity, relay or session data is copied.
+    query="SELECT rolname,rolpassword,rolinherit FROM pg_authid WHERE rolname IN ("+','.join("'"+r+"'" for r in roles)+")"
+    raw=db(src,'-At','-c',query)
+    # Copy each login's inherit attribute from the source: fixture_martin inherits maps_martin's table SELECT.
+    rows={name:(verifier,inherit) for name,verifier,inherit in (x.rsplit('|',2) for x in raw.decode().splitlines())}
+    assert rows.keys()==roles.keys()
+    commands=[]
+    for k,cap in roles.items():
+        verifier,inherit=rows[k]
+        assert inherit in ('t','f')
+        assert re.fullmatch(r'SCRAM-SHA-256\$[0-9]+:[A-Za-z0-9+/=]+\$[A-Za-z0-9+/=]+:[A-Za-z0-9+/=]+',verifier)
+        commands.append(f"CREATE ROLE {k} LOGIN {'INHERIT' if inherit=='t' else 'NOINHERIT'} PASSWORD '{verifier}'; GRANT {cap} TO {k}; GRANT CONNECT ON DATABASE maps TO {k};")
+    commands.append('GRANT USAGE ON SCHEMA tiles_public TO fixture_martin; GRANT EXECUTE ON FUNCTION tiles_public.public_fixture(integer,integer,integer,json) TO fixture_martin; GRANT USAGE ON SCHEMA platform TO maps_spatial;')
+    db(dst,data='\n'.join(commands).encode())
+    assert db(src,'-At','-c',"SELECT count(*) FROM spatial.postal_releases WHERE source_kind<>'synthetic'; SELECT count(*) FROM spatial.discovery_releases WHERE production_admitted").split()==[b'0',b'0']
+    raw=d('exec',src,'pg_dump','-U','maps_bootstrap','-d','maps','--data-only','--disable-triggers','--no-owner','--no-privileges','--table=spatial.postal_*','--table=spatial.discovery_*','--table=routing.road_graph_catalogs')
+    db(dst,data=raw,safe=True)
+    # The overlay/boundary harness did not need a road asset. The routing
+    # lifecycle fixture grants the owned seed road by FK after real sign-in.
+    road='71000000-0000-4000-8000-000000000001'
+    owner='11111111-1111-4111-8111-111111111111'
+    issuer='urn:owned-private-routing-operator'
+    assert db(dst,'-At','-c',f"SELECT count(*) FROM routing.resource_authorities WHERE id='{road}'").strip()==b'0'
+    db(dst,'-c',f"BEGIN; INSERT INTO routing.actor_authorities(issuer,subject,role,approved) VALUES('{issuer}','{owner}','editor',true); INSERT INTO routing.resource_authorities(id,kind,owner_issuer,owner_subject) VALUES('{road}','road','{issuer}','{owner}'); INSERT INTO routing.road_assets(id,label) VALUES('{road}','Synthetic integration road'); COMMIT;")
+    log('Seeded the owned synthetic road asset for the lifecycle fixture')
+    assert db(dst,'-At','-c','SELECT count(*) FROM platform.browser_identity_relays; SELECT count(*) FROM spatial.actor_authorities').split()==[b'0',b'0']
+ctl.mkdir(mode=0o700,exist_ok=True)
+for stale in ['ready.json','job.json','cleanup.json','before-cleanup.json','edge-cause-counts.json','service-diagnostics.json']:
+    (ctl/stale).unlink(missing_ok=True)
+assert root.name=='MapsService-pr22-review' and not d('ps','-aq','--filter','label=com.docker.compose.project='+project).strip()
+assert d('context','inspect','--format','{{.Endpoints.docker.Host}}').strip().startswith(b'unix://')
+active=False
+publisher = {'subject':str(uuid.uuid4()),'phone':'9000'+str(secrets.randbelow(1000000)).zfill(6),'password':secrets.token_urlsafe(28)}
+fixture_credentials=ctl/'publisher-login.json'
+try:
+    old_umask=os.umask(0o077)
+    try:
+        writejson(fixture_credentials, publisher)
+        password_hash=call('/usr/sbin/htpasswd','-niBC','12','fixture',data=(publisher['password']+'\n').encode()).strip().split(b':',1)[1]
+    finally:
+        os.umask(old_umask)
+    port=local_port()
+    origin='https://maps-review.test'
+    log('Preparing isolated local HTTPS')
+    setup_files(origin)
+    create_compose(origin,port)
+    log('Initializing fresh local databases')
+    init_db()
+    factor_volume=project+'_p10_publisher'
+    d('volume','create','--label','com.docker.compose.project='+project,
+      '--label','com.docker.compose.volume=p10_publisher',factor_volume,safe=True)
+    seed_image=d('inspect','--format','{{.Image}}',ps(project,'database')).decode().strip()
+    d('run','--rm','-i','--network','none','--user','0','--mount','type=volume,src='+factor_volume+',dst=/factor',
+      '--entrypoint','/bin/sh',seed_image,'-c','umask 077; cat > /factor/password-hash && chown 1000:1000 /factor/password-hash',
+      data=password_hash+b'\n',safe=True)
+    log('Starting isolated Maps, gateway and identity containers')
+    try:
+        c('up','-d','--wait','--wait-timeout','65','martin',timeout=75,safe=True)
+        c('up','-d','--wait','--wait-timeout','60','public','assets',timeout=75,safe=True)
+        c('up','-d','--wait','--wait-timeout','180','identity','spatial',timeout=200,safe=True)
+        publisher_sql = "INSERT INTO users(id,phone_number) VALUES ('"+publisher['subject']+"','"+publisher['phone']+"');"
+        d('exec','-i',ps(project,'identity-database'),'sh','-c',
+          'exec psql -X -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"',
+          data=publisher_sql.encode(),safe=True)
+        for worker in (n for n in services if n.startswith('analysis-')):
+            c('up','-d','--wait','--wait-timeout','60',worker,timeout=75,safe=True)
+        c('up','-d','--wait','--wait-timeout','75','routing',timeout=90,safe=True)
+        endpoints=['edge','gateway','proxy']
+        if os.environ.get('MAPS_SEVEN_REPLICAS')=='1':
+            endpoints+=['edge-b','gateway-b']
+        c('up','-d','--wait','--wait-timeout','180',*endpoints,timeout=200,safe=True)
+    except RuntimeError:
+        for service in ['martin','public','spatial','edge','routing','analysis-matrix','identity','gateway','proxy']:
+            p=subprocess.run(['docker','logs','--tail','12',ps(project,service)],capture_output=True,text=True)
+            text=re.sub(r'\x1b\[[0-9;]*m','',p.stdout+p.stderr)
+            for line in text.splitlines():
+                if re.search(r'(?i)(error|fail|unavailable|refused|not found|cannot)',line) and not re.search(r'(?i)(password|postgres://|jdbc:|secret|token|key|@)',line):
+                    log(service,line[:250])
+        raise
+    (ctl/'active-origin').write_text(origin)
+    active=True
+    writejson(ctl/'ready.json',{'project':project,'edge_image':d('inspect','--format','{{.Image}}',ps(project,'edge')).decode().strip()})
+    for service in ['public','assets','proxy','gateway']:
+        try:
+            recent=d('logs','--tail','10',ps(project,service),timeout=10).decode()
+            for line in recent.splitlines():
+                if re.search(r'(?i)(snapshot ready|snapshot unavailable|configuration|listen|startup complete)',line) and not re.search(r'(?i)(credential|secret|password|authorization)',line):
+                    log('startup',service,line[:250])
+        except Exception:
+            log('startup log unavailable',service)
+    log('Isolated runtime ready')
+    deadline=time.monotonic()+1400
+    while time.monotonic()<deadline:
+        job=ctl/'job.json'
+        if not job.exists():
+            time.sleep(.2);continue
+        action=json.loads(job.read_text()); job.unlink()
+        if action['kind']=='stop': break
+        raise RuntimeError('unexpected job')
+
+finally:
+    fixture_credentials.unlink(missing_ok=True)
+    (ctl/'active-origin').unlink(missing_ok=True)
+    for p in reversed(children):
+        if p.poll() is None:
+            os.killpg(p.pid,signal.SIGTERM)
+            try:p.wait(timeout=12)
+            except subprocess.TimeoutExpired:os.killpg(p.pid,signal.SIGKILL);p.wait()
+    if compose.exists():
+        if active:
+            try:
+                raw=db(ps(project,'database'),'-At','-c','SELECT count(*) FROM platform.browser_identity_relays; SELECT count(*) FROM spatial.actor_authorities; SELECT count(*) FROM spatial.resource_grants')
+                writejson(ctl/'before-cleanup.json',{'row_counts':raw.decode().splitlines()})
+            except RuntimeError:
+                log('Final synthetic database counts unavailable')
+        counts={}
+        try:
+            raw=d('logs','--tail','300',ps(project,'edge'),timeout=10).decode(errors='replace')
+            for line in raw.splitlines():
+                try:
+                    record=json.loads(line)
+                except ValueError:
+                    continue
+                if not isinstance(record,dict):continue
+                for k in ('error_kind','cause'):
+                    value=record.get(k)
+                    if isinstance(value,str) and re.fullmatch(r'[a-z_]{1,60}',value):
+                        counts[value]=counts.get(value,0)+1
+        except Exception:
+            pass
+        diagnostics=[]
+        for service in ['edge','gateway','identity','routing','proxy']:
+            reply=subprocess.run(['docker','logs','--tail','4000',ps(project,service)],capture_output=True,timeout=12)
+            for line in (reply.stdout+reply.stderr).decode(errors='replace').splitlines():
+                try: record=json.loads(line)
+                except ValueError:
+                    for pattern,cause in [(r'SslHandshakeTimeoutException','tls_handshake_timeout'),(r'ReadTimeoutException|Response took longer','response_timeout'),(r'PrematureCloseException','upstream_closed'),(r'ConnectTimeoutException','connect_timeout')]:
+                        if re.search(pattern,line): diagnostics.append({'service':service,'cause':cause})
+                    continue
+                if not isinstance(record,dict): continue
+                code=record.get('status')
+                cause=record.get('cause',record.get('error_kind'))
+                if not (isinstance(code,int) and code>=500 or record.get('level')=='ERROR' or cause in ('dependency_unavailable','deadline_exceeded','dependency_error','connection_unavailable')): continue
+                safe={'service':service}
+                for key in ('event','operation','stage','code','cause','error_kind','request_id'):
+                    value=record.get(key)
+                    if isinstance(value,str) and re.fullmatch(r'[a-zA-Z0-9_-]{1,60}',value): safe[key]=value
+                if isinstance(code,int): safe['status']=code
+                for key in ('elapsed_ms','duration_ms','duration'):
+                    if isinstance(record.get(key),(int,float)): safe[key]=record[key]
+                if isinstance(record.get('time'),str) and re.fullmatch(r'[0-9T:.+Z-]{10,40}',record['time']): safe['time']=record['time']
+                diagnostics.append(safe)
+        writejson(ctl/'service-diagnostics.json',diagnostics)
+        writejson(ctl/'edge-cause-counts.json',counts)
+        c('down','-v','--timeout','8',timeout=75,safe=True)
+        counts={kind:len(d(kind,'ls','-q','--filter','label=com.docker.compose.project='+project).splitlines()) for kind in ['volume','network']}
+        counts['containers']=len(d('ps','-aq','--filter','label=com.docker.compose.project='+project).splitlines())
+        writejson(ctl/'cleanup.json',counts)
+        log('Isolated containers and writable volumes stopped',counts)

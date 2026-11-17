@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "id": "P10-T025",
+  "status": "passed",
+  "scope": "Both original P10-T025 variants repeated on the reviewed Java/Go build using an isolated synthetic publisher.",
+  "command": [
+    "python3",
+    ".tools/p05-complete/run.py",
+    "original P10-T025"
+  ],
+  "started_at_utc": "2026-11-17T06:27:45.374000+00:00",
+  "finished_at_utc": "2026-11-17T06:28:18.892000+00:00",
+  "inputs_sha256": {
+    "config/contracts/delivery.v1.json": "1d8f197710555c382d0885bc23757061973e4d5c12c493e3d5e3651a727d57f6",
+    "execution/maps-priority/p05-xc-nine/harness/browser.py.snapshot": "2800c61b1d90da96940ebfbf1a70e546b0231e85f6f2290818064882140affef",
+    "execution/maps-priority/p05-xc-nine/harness/images.py.snapshot": "0394c164bb504539f0a3d28996131531624b6f9ec4d397b197dbc117cb39b2fb",
+    "execution/maps-priority/p05-xc-nine/harness/record-xc.py.snapshot": "4c996827e9230bca1d47281d8c517dea4f0c79d047c918ffe00565727f9c91a4",
+    "execution/maps-priority/p05-xc-nine/harness/run.py.snapshot": "6fe3ebc5687f4e9c2299702106641d6eca9eb7c2d92e8447f9fade43adf11b7d",
+    "execution/maps-priority/p05-xc-nine/harness/stack.py.snapshot": "29e377592bff8ad7c5526a048f91d488dd04366ec9a10ef47a96e23d729a3bfb",
+    "execution/maps-priority/pr-22-review/harness/browser.py.snapshot": "d53dad6f4a2e87522ec5e4939a8524c898201dde6905b8d2ce5c0942f4633dfd",
+    "execution/maps-priority/pr-22-review/harness/images.py.snapshot": "b1ea68340fd416ce30d7197b6f1edee23cf0ef51655237c4caa2973aa88970d2",
+    "execution/maps-priority/pr-22-review/harness/record-review.py.snapshot": "59eea23d83d70e6b77754a945caf54a15585a19903fe4c757bd6ac303e4c6cec",
+    "execution/maps-priority/pr-22-review/harness/run.py.snapshot": "2551f0cb98793244d3d7ee9472e53c7982ee63f1dafdfbbfd7e57be5f19ef0f5",
+    "execution/maps-priority/pr-22-review/harness/stack.py.snapshot": "eb34917a3a87b1023c7498517a21c25d4c2ea39550c188c75170e2227071b544",
+    "internal/access/access.go": "f0b9421a11a322d11909ca16dc16a3837dac44d62309afcd9a1df370fe523b22",
+    "internal/access/export.go": "a28e88335265f6871f1b151c7104d0ea067e10463eaa715f7bb9b77a1fc58aca",
+    "internal/access/mutation.go": "422bdb3acae8f57245132463f2419c0b35628324c67685813e10101f4e7e6b64",
+    "internal/areas/overlay.go": "f774ce9bd9b8ed3ec741048af7752af6dfc4953e9c0663556d80b081a4ac8c68",
+    "internal/areas/saved_http.go": "483abcc1e3f7f6a4329ac7fe0994ae3fe66f2761c48a5b8a6554ee80f75e75e2",
+    "internal/delivery/delegated_jobs.go": "e2538955f887db535e697a8ad392a2ad893dd1de5fb1cf79a5fadddebda57782",
+    "internal/delivery/grants.go": "695f8d951b9d102c53d8d4e0a64fdf508dff14d14c6c8097883d64faf5a78cfb",
+    "internal/delivery/handler.go": "ab794ddf99483e47fab5a2d16b21a538c778772e99f9015c7e48d9ee6b118d6c",
+    "internal/delivery/job_audit.go": "7c6e3caa52e16d01fcbd2b100776bfad7e475a1b69f4db735f07218e6d4b2719",
+    "internal/delivery/job_list.go": "8fd7044a25ca812c94dd32b80d88184684736792b742b4a7bcc40bfe1df8fedb",
+    "internal/delivery/jobs.go": "585a9c0bf38900c5d580e64fb4492d84cecb744cc01e5d696c0ab29493e2d272",
+    "internal/delivery/person_jobs.go": "73068d3bd85455725ce8a332199483db8063825fe79ca138c6eaae67f3413352",
+    "internal/edge/areas.go": "07bd7764e41db4a7be4397e77fc8b0f9ddef7cb320245cfa7af3d2eb80e3b1de",
+    "internal/edge/routing.go": "097b926a27ccd481fd327d9ba510c48a0eb058ee5cc07a621d29af7ca04ddf20",
+    "internal/identity/java_client.go": "e3bfff5ff95f88f791adf21d43921ed6bd0df774a8718db158cf30b046d80435",
+    "internal/identity/java_diagnostics.go": "7c158c6e0c2f0b118d087d9ec04bee84d0492f592aeee447283160480f8faaee",
+    "internal/identity/java_relay.go": "325a2e309b8a5f9ee3e620eeec2abffbf8bce74841ea584312e4e8c28f2aabad",
+    "internal/identity/java_test.go": "79001b847ad9fdfbe740613401c460c6e366ee1b5075cea1a6bf0bec916f3318",
+    "internal/platform/database/sql/migrations/0034_delivery_job_relay.sql": "01e9c0ffcddb6b0393a714cbfb1f7edfd5a128090de3cba3838b15beab42dc4f",
+    "internal/roads/editor.go": "b62b0c4a4f70f3aaf1b2c334ad3e7f07527ea2d445825d6b03df852323c26463",
+    "internal/roads/metadata.go": "c8ddabd5f38c276a522489009c6397325693dca9c958026c90f1110b5d0a11cd",
+    "scripts/e2e/maps_session.py": "b2de2b57a91fa5486e447854ffbb228201b7fba9f8a75598ef68d9fb68a2e57e",
+    "tests/e2e/maps-live/fixtures.ts": "87bcb1f1a4eb9543224337c926785a2a4b5913e90850abbbda5fe168514b3a2a",
+    "tests/e2e/maps-live/p05-authorization.spec.ts": "edb4924bd66cc9868b552409cdfc9e7d1ccafbbb3bc429c0bbae7e8385cb4cb3",
+    "tests/e2e/package-lock.json": "8ba1f2fb683e58eb66b19d3234d774f39cd14fe0290047bce745c8f0e56938d9",
+    "tests/e2e/maps-live/metadata-revocation.spec.ts": "2647e53e449adf647f3ece8f3f71019d998f35b7ff73e3aebfaef20be7bfb818",
+    "internal/roads/enrichment.go": "3bc2ddfe01b7e2424533d24fa435b7d6ae854df5e4aab1249f4311098cf6d331",
+    "internal/routeinspection/bound.go": "0c147ecdf5ee560bfe62c1a0a77645bf4333cf0dab819b62adbd6b467c4d3dfa",
+    "internal/access/page.go": "75d97194644881a6244aedfd806f3c6697be577c0daeb3cc03af9a4ad9a7d965",
+    "internal/inspection/http.go": "f7e7bead9db41e339298f79d2adb689c47f4382bea0fa21e96dfffa757bf19eb"
+  },
+  "artifacts": [
+    {
+      "path": "execution/maps-priority/pr-22-review/REGRESSIONS.json",
+      "sha256": "230eae7b3432c7cda60a9e5d08c4c9e400f80e7e455bbacab9ddd55351fe4a9a"
+    }
+  ],
+  "limitations": [
+    "Owned synthetic fixture and Chromium."
+  ]
+}

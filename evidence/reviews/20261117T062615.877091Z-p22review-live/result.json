@@ -1,0 +1,147 @@
+{
+  "browser_exit": 0,
+  "stack_exit": 0,
+  "browser_runs": [
+    {
+      "grep": "original P10-T025",
+      "exit": 0
+    }
+  ],
+  "before-cleanup": {
+    "row_counts": [
+      "5",
+      "4",
+      "0"
+    ]
+  },
+  "cleanup": {
+    "volume": 0,
+    "network": 0,
+    "containers": 0
+  },
+  "ready": {
+    "project": "maps-review-p22review",
+    "edge_image": "sha256:0ee85a62f43ba75f6be572c1c62e9168f5defc32659a9f2138ef1778e056fba3"
+  },
+  "service-diagnostics": [
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "proxy",
+      "status": 502,
+      "duration": 0.015157916
+    },
+    {
+      "service": "proxy",
+      "status": 502,
+      "duration": 0.002556125
+    },
+    {
+      "service": "proxy",
+      "status": 502,
+      "duration": 0.00185725
+    },
+    {
+      "service": "proxy",
+      "status": 502,
+      "duration": 0.00186325
+    }
+  ]
+}

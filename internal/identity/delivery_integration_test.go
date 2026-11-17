@@ -548,13 +548,20 @@ func TestNativeRepresentationPermissions(t *testing.T) {
 		revoke(t, key, "viewer")
 		publicJob := post(route(pub, "/export-jobs"), "", 202)
 		exec(t, `UPDATE spatial.actor_authorities SET active=false WHERE issuer=$1 AND subject=$2`, c.Issuer, material.Subjects["viewer"])
+		defer exec(t, `UPDATE spatial.actor_authorities SET active=true WHERE issuer=$1 AND subject=$2`, c.Issuer, material.Subjects["viewer"])
 		request(t, "viewer", "GET", jobsPath, "", 403)
-		request(t, "viewer", "GET", paths(publicJob), "", 403)
-		request(t, "viewer", "GET", paths(publicJob)+"/download", "", 403)
-		post(paths(publicJob)+"/execute", "", 403)
+		const unknownJob = "05050000-0000-4000-8000-00000000dead"
+		for _, suffix := range []string{"", "/download"} {
+			known := request(t, "viewer", "GET", paths(publicJob)+suffix, "", 404)
+			absent := request(t, "viewer", "GET", paths(unknownJob)+suffix, "", 404)
+			if string(known) != string(absent) {
+				t.Fatal("inactive and unknown jobs gave different refusals")
+			}
+		}
+		post(paths(publicJob)+"/execute", "", 404)
+		post(paths(unknownJob)+"/execute", "", 404)
 		post(route(pub, "/export-jobs"), "", 403)
 		request(t, "anonymous", "GET", route(pub, "/export"), "", 200)
-		exec(t, `UPDATE spatial.actor_authorities SET active=true WHERE issuer=$1 AND subject=$2`, c.Issuer, material.Subjects["viewer"])
 	})
 	t.Run("OwnerGrantChangesAreBoundedIdempotentAndReauthorizeReads", func(t *testing.T) {
 		h.CurrentPersonJobs = true

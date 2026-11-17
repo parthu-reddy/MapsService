@@ -1,0 +1,63 @@
+{
+  "composition": "java_go_review",
+  "attempts": {
+    "missing": {
+      "status": 403,
+      "code": null,
+      "request_id": "e5549a549f064793cbbadc8fdc0cf91a",
+      "refused_by": "go_edge",
+      "bytes": 50
+    },
+    "foreign": {
+      "status": 403,
+      "code": null,
+      "request_id": "a8b359e6309134e2664e8f4e61f31848",
+      "refused_by": "go_edge",
+      "bytes": 50
+    },
+    "hostile_origin": {
+      "status": 403,
+      "code": null,
+      "request_id": null,
+      "refused_by": "java_gateway",
+      "bytes": 0
+    },
+    "missing_origin": {
+      "status": 403,
+      "code": null,
+      "request_id": "c682153833d9a632380f205e5b155e22",
+      "refused_by": "go_edge",
+      "bytes": 50
+    }
+  },
+  "browser_cross_origin_fetch": "fetch_blocked",
+  "browser_simple_no_cors_post": "fetch_blocked",
+  "preflight": {
+    "status": 405,
+    "allow_origin": null,
+    "allow_credentials": null
+  },
+  "persisted_delta_attempts": {
+    "area_records": 0,
+    "area_revisions": 0,
+    "permission_events": 0,
+    "mutation_outbox": 0,
+    "mutation_receipts": 0,
+    "resource_authorities": 0,
+    "resource_grants": 0
+  },
+  "legitimate": {
+    "status": 200,
+    "request_id": "9c3a96db080d5d995017f217f2265a72",
+    "persisted_delta": {
+      "area_records": 1,
+      "area_revisions": 1,
+      "permission_events": 1,
+      "mutation_outbox": 1,
+      "mutation_receipts": 1,
+      "resource_authorities": 1,
+      "resource_grants": 0
+    }
+  },
+  "enforcement": "Gateway MapsGatewayFilter exact-Origin admission and CORS allow-list; Go edge JavaAdapter.AuthorizeMutation exact Origin plus session-bound CSRF."
+}

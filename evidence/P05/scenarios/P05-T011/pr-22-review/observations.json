@@ -1,0 +1,211 @@
+{
+  "fixture": {
+    "composition": "java_go_review",
+    "actors": [
+      "anonymous",
+      "viewer",
+      "editor-a",
+      "editor-b",
+      "publisher",
+      "revoked",
+      "machine"
+    ],
+    "subjects_distinct": 5,
+    "resources": {
+      "a_private": "9261fec8-0340-8bbe-84cc-838fd1f228be",
+      "granted": "6697300f-64c3-87f0-ba4c-159d5b849bd7",
+      "granted_to": [
+        "viewer",
+        "revoked"
+      ],
+      "public": "owned synthetic public snapshot and PIN 123456"
+    },
+    "read_matrix": {
+      "editor-a": {
+        "a_private": 200,
+        "granted": 200
+      },
+      "editor-b": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "viewer": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "publisher": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "revoked": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "anonymous": {
+        "a_private": 401,
+        "granted": 401
+      }
+    },
+    "revoked_session_replay": 401,
+    "publisher": {
+      "otp_only": 404,
+      "otp_and_password": 200,
+      "publication": "published",
+      "request_ids": [
+        "d0ed98e84ae49d73851bbde063234349",
+        "e57782c44909b3381c757368df64ea3b"
+      ]
+    },
+    "machine": {
+      "scope": "jobs:execute",
+      "executed": 200,
+      "request_id": "9a0153cc09d40bdbd98b0b3e85496a8f",
+      "result_visible_to_initiator": 200,
+      "expected_document": true,
+      "mixed_credentials": 400,
+      "wrong_credential": 401,
+      "person_read": 400,
+      "person_read_code": "MIXED_CREDENTIAL_REFUSED",
+      "grant_revoked": 404,
+      "java_session_revoked": 404,
+      "denied_results": 0,
+      "successful_completion_audits": 1
+    }
+  },
+  "session_strength": {
+    "otp_only": {
+      "authenticated": true,
+      "mfa": false,
+      "subject_matches": true
+    },
+    "otp_only_refreshed": {
+      "authenticated": true,
+      "mfa": false,
+      "subject_matches": true
+    },
+    "wrong_password": {
+      "authenticated": false,
+      "mfa": false,
+      "subject_matches": false
+    },
+    "mfa": {
+      "authenticated": true,
+      "mfa": true,
+      "subject_matches": true
+    },
+    "mfa_refreshed": {
+      "authenticated": true,
+      "mfa": true,
+      "subject_matches": true
+    }
+  },
+  "attempts": {
+    "otp_only": {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "refused_by": "go_edge",
+      "request_id": "545a116cb145686396705026f46fd102",
+      "delta": {
+        "area_records": 0,
+        "area_revisions": 0,
+        "permission_events": 0,
+        "mutation_outbox": 0,
+        "mutation_receipts": 0,
+        "resource_authorities": 0,
+        "resource_grants": 0
+      },
+      "stored": 0
+    },
+    "otp_only_refreshed": {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "refused_by": "go_edge",
+      "request_id": "5e9589ffe07e5b52c72d2038c6676e3a",
+      "delta": {
+        "area_records": 0,
+        "area_revisions": 0,
+        "permission_events": 0,
+        "mutation_outbox": 0,
+        "mutation_receipts": 0,
+        "resource_authorities": 0,
+        "resource_grants": 0
+      },
+      "stored": 0
+    },
+    "wrong_password": {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "refused_by": "go_edge",
+      "request_id": "14046fe3648341e3992798a72ad7fa2d",
+      "delta": {
+        "area_records": 0,
+        "area_revisions": 0,
+        "permission_events": 0,
+        "mutation_outbox": 0,
+        "mutation_receipts": 0,
+        "resource_authorities": 0,
+        "resource_grants": 0
+      },
+      "stored": 0
+    },
+    "mfa": {
+      "status": 200,
+      "code": null,
+      "refused_by": null,
+      "request_id": "71b3b3b11cd565a4ec71fed893423412",
+      "delta": {
+        "area_records": 1,
+        "area_revisions": 1,
+        "permission_events": 1,
+        "mutation_outbox": 1,
+        "mutation_receipts": 1,
+        "resource_authorities": 1,
+        "resource_grants": 0
+      },
+      "stored": 1
+    },
+    "mfa_refreshed": {
+      "status": 200,
+      "code": null,
+      "refused_by": null,
+      "request_id": "4590765f47f66048bf0964394733048c",
+      "delta": {
+        "area_records": 1,
+        "area_revisions": 1,
+        "permission_events": 1,
+        "mutation_outbox": 1,
+        "mutation_receipts": 1,
+        "resource_authorities": 1,
+        "resource_grants": 0
+      },
+      "stored": 1
+    },
+    "logged_out_replay": {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "refused_by": "go_edge",
+      "request_id": "cf7548bffd05427f393ef0201b45b8f4",
+      "delta": {
+        "area_records": 0,
+        "area_revisions": 0,
+        "permission_events": 0,
+        "mutation_outbox": 0,
+        "mutation_receipts": 0,
+        "resource_authorities": 0,
+        "resource_grants": 0
+      },
+      "stored": 0
+    }
+  },
+  "publish_route": {
+    "otp_only": 404,
+    "otp_and_password": 200,
+    "publication": "published",
+    "request_ids": [
+      "d0ed98e84ae49d73851bbde063234349",
+      "e57782c44909b3381c757368df64ea3b"
+    ]
+  },
+  "mfa_freshness_minutes": 5,
+  "oracles": "Maps session strength from /api/v1/maps-session/session; persisted area, event, outbox, receipt and authority counts"
+}

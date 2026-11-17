@@ -1,0 +1,83 @@
+{
+  "status": "preflight_valid",
+  "batch_complete": false,
+  "targets": [
+    {
+      "scenario_id": "P13-T025",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Run every mapped original assertion once on the owned Java/Go stack with independent oracles and record a canonical receipt."
+      ]
+    },
+    {
+      "scenario_id": "P05-T018",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verified original procedure using the real MFA publisher and scoped worker on the owned Java/Go fixture."
+      ]
+    },
+    {
+      "scenario_id": "P05-T019",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verified original procedure using the real MFA publisher and scoped worker on the owned Java/Go fixture."
+      ]
+    },
+    {
+      "scenario_id": "P05-T020",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verified original procedure using the real MFA publisher and scoped worker on the owned Java/Go fixture."
+      ]
+    },
+    {
+      "scenario_id": "XC-T021",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verified original procedure using the real MFA publisher and scoped worker on the owned Java/Go fixture."
+      ]
+    },
+    {
+      "scenario_id": "P05-T002",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verified original procedure using the real MFA publisher and scoped worker on the owned Java/Go fixture."
+      ]
+    },
+    {
+      "scenario_id": "P05-T004",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verified original procedure using the real MFA publisher and scoped worker on the owned Java/Go fixture."
+      ]
+    },
+    {
+      "scenario_id": "P05-T011",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verified original procedure using the real MFA publisher and scoped worker on the owned Java/Go fixture."
+      ]
+    },
+    {
+      "scenario_id": "P05-T026",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verified original procedure using the real MFA publisher and scoped worker on the owned Java/Go fixture."
+      ]
+    }
+  ],
+  "acceptance_passes_added": 8,
+  "counts": {
+    "current_passed": 444,
+    "new_passed": 105,
+    "remaining": 63
+  },
+  "net_acceptance_count_change": 8,
+  "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "preflight",
+  "run_id": "3be6c8f55a1bf678316ab6a7afc0690e",
+  "duration_seconds": 0.013820583000779152,
+  "error_kind": "none"
+}

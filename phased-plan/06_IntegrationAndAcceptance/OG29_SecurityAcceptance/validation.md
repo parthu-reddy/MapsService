@@ -302,7 +302,7 @@ No acceptance-count increase is claimed.
 <a id="xc-t021"></a>
 ### XC-T021 — Queued job outlives the editor grant
 
-**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P15/scenarios/XC-T021/p05-xc-nine/manifest.json). **Category:** security. **Stable milestone:** P15. **Work:** P05-W05, P10-W06, P12-W04, P15-W01. **Coverage:** R14, R20, R36, U28, U29, U30.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P15/scenarios/XC-T021/pr-22-review/manifest.json). **Category:** security. **Stable milestone:** P15. **Work:** P05-W05, P10-W06, P12-W04, P15-W01. **Coverage:** R14, R20, R36, U28, U29, U30.
 
 **Preconditions**
 

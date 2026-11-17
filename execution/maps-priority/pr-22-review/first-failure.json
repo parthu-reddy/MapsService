@@ -1,0 +1,33 @@
+{
+  "status": "reproduced",
+  "tested_maps_commit": "0a1eaefe8f8ec5b791b94956b60fee3ecfc1fb0b",
+  "criterion": "A scoped worker may learn only the state of a currently authorized job.",
+  "cause": "The current export store correctly denied the inactive Maps actor, but the worker surfaced 403 after job lookup. An unknown job returned 404.",
+  "observed": {
+    "grant_epoch": 2,
+    "active_java_session": true,
+    "status": 403,
+    "code": "DENIED",
+    "absent_status": 404,
+    "request_id": "8ed7992053e639ef208456e7d2a3e6c0"
+  },
+  "expected": "Equal non-disclosing status and response shape for valid worker calls on both jobs.",
+  "evidence": [
+    {
+      "path": "evidence/integration/java-identity/browser/20261117T061748.893094Z/report.json",
+      "sha256": "836e15eef1744269e805f9fc8707568ae53d47f793ac418215ae33157e91ee8f"
+    },
+    {
+      "path": "evidence/integration/java-identity/browser/20261117T061748.893094Z/playwright.json",
+      "sha256": "d8f3ece32b6013439ea750479ffb874861e09324d31f6af327707b96eef3577d"
+    },
+    {
+      "path": "evidence/reviews/20261117T061614.841429Z-p22review-live/images.json",
+      "sha256": "433b3cf85720d64366f86b7d5f8101a7297d07dab6210deb892894f67c95f99b"
+    },
+    {
+      "path": "evidence/reviews/20261117T061614.841429Z-p22review-live/result.json",
+      "sha256": "96ffaccbe7cdd1c3f1e3ab8a98106fa8693f6c0b8e1293856936a33cd2f0b06d"
+    }
+  ]
+}

@@ -14,7 +14,7 @@
     "G-DATA-RIGHTS"
   ],
   "active_release": null,
-  "next_safe_action": "P13-T025 stays open on P13-W03/P13-W06: add a deployed release-pinned private projection and maps-release to the Java/Go composition, then run its original variants.",
+  "next_safe_action": "Complete the P13-T025 integrated release switch, current grants and rollback path against the owning release prerequisites.",
   "active_resources": [
     {
       "kind": "local_engineering_preview",
@@ -3022,7 +3022,7 @@
   },
   "current_maps_p05_xc_nine": {
     "status": "unfinished",
-    "checkpoint": "execution/maps-priority/p05-xc-nine/CHECKPOINT.json",
+    "checkpoint": "execution/maps-priority/pr-22-review/CHECKPOINT.json",
     "counts": {
       "current_passed": 444,
       "new_passed": 105,

@@ -388,8 +388,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T001/p05-completion/manifest.json"
+      "decision": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition. Regression pass preserving its existing credit.",
+      "verified_receipt": "evidence/P05/scenarios/P05-T001/pr-22-review/manifest.json"
     },
     {
       "scenario_id": "P05-T002",
@@ -448,8 +448,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T002/p05-xc-nine/manifest.json"
+      "decision": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition.",
+      "verified_receipt": "evidence/P05/scenarios/P05-T002/pr-22-review/manifest.json"
     },
     {
       "scenario_id": "P05-T003",
@@ -507,8 +507,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T003/p05-completion/manifest.json"
+      "decision": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition. Regression pass preserving its existing credit.",
+      "verified_receipt": "evidence/P05/scenarios/P05-T003/pr-22-review/manifest.json"
     },
     {
       "scenario_id": "P05-T004",
@@ -567,8 +567,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T004/p05-xc-nine/manifest.json"
+      "decision": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition.",
+      "verified_receipt": "evidence/P05/scenarios/P05-T004/pr-22-review/manifest.json"
     },
     {
       "scenario_id": "P05-T005",
@@ -939,8 +939,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T010/p05-completion/manifest.json"
+      "decision": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition. Regression pass preserving its existing credit.",
+      "verified_receipt": "evidence/P05/scenarios/P05-T010/pr-22-review/manifest.json"
     },
     {
       "scenario_id": "P05-T011",
@@ -1001,8 +1001,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T011/p05-xc-nine/manifest.json"
+      "decision": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition.",
+      "verified_receipt": "evidence/P05/scenarios/P05-T011/pr-22-review/manifest.json"
     },
     {
       "scenario_id": "P05-T012",
@@ -1059,8 +1059,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T012/p05-completion/manifest.json"
+      "decision": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition. Regression pass preserving its existing credit.",
+      "verified_receipt": "evidence/P05/scenarios/P05-T012/pr-22-review/manifest.json"
     },
     {
       "scenario_id": "P05-T013",
@@ -1178,8 +1178,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T014/p05-completion/manifest.json"
+      "decision": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition. Regression pass preserving its existing credit.",
+      "verified_receipt": "evidence/P05/scenarios/P05-T014/pr-22-review/manifest.json"
     },
     {
       "scenario_id": "P05-T015",
@@ -1237,8 +1237,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T015/p05-completion/manifest.json"
+      "decision": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition. Regression pass preserving its existing credit.",
+      "verified_receipt": "evidence/P05/scenarios/P05-T015/pr-22-review/manifest.json"
     },
     {
       "scenario_id": "P05-T016",
@@ -1355,8 +1355,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T017/p05-completion/manifest.json"
+      "decision": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition. Regression pass preserving its existing credit.",
+      "verified_receipt": "evidence/P05/scenarios/P05-T017/pr-22-review/manifest.json"
     },
     {
       "scenario_id": "P05-T018",
@@ -1414,8 +1414,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T018/p05-xc-nine/manifest.json"
+      "decision": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition.",
+      "verified_receipt": "evidence/P05/scenarios/P05-T018/pr-22-review/manifest.json"
     },
     {
       "scenario_id": "P05-T019",
@@ -1473,8 +1473,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T019/p05-xc-nine/manifest.json"
+      "decision": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition.",
+      "verified_receipt": "evidence/P05/scenarios/P05-T019/pr-22-review/manifest.json"
     },
     {
       "scenario_id": "P05-T020",
@@ -1532,8 +1532,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T020/p05-xc-nine/manifest.json"
+      "decision": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition.",
+      "verified_receipt": "evidence/P05/scenarios/P05-T020/pr-22-review/manifest.json"
     },
     {
       "scenario_id": "P05-T021",
@@ -1594,8 +1594,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T021/p05-completion/manifest.json"
+      "decision": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition. Regression pass preserving its existing credit.",
+      "verified_receipt": "evidence/P05/scenarios/P05-T021/pr-22-review/manifest.json"
     },
     {
       "scenario_id": "P05-T022",
@@ -1845,8 +1845,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T025/p05-completion/manifest.json"
+      "decision": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition. Regression pass preserving its existing credit.",
+      "verified_receipt": "evidence/P05/scenarios/P05-T025/pr-22-review/manifest.json"
     },
     {
       "scenario_id": "P05-T026",
@@ -1906,8 +1906,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P05/scenarios/P05-T026/p05-xc-nine/manifest.json"
+      "decision": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition.",
+      "verified_receipt": "evidence/P05/scenarios/P05-T026/pr-22-review/manifest.json"
     },
     {
       "scenario_id": "P05-T027",
@@ -4603,8 +4603,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/05_MetadataAndSavedRoutes/OG22_MetadataEnrichmentAndCorrections/checklist.md",
       "validation_path": "phased-plan/05_MetadataAndSavedRoutes/OG22_MetadataEnrichmentAndCorrections/validation.md",
-      "decision": "Both original P10-T025 variants repeated on the P05 Java/Go review builds with a fresh owned publisher fixture.",
-      "verified_receipt": "evidence/P10/scenarios/P10-T025/p05-completion-regression/manifest.json"
+      "decision": "Both original P10-T025 variants repeated on the reviewed Java/Go build using an isolated synthetic publisher.",
+      "verified_receipt": "evidence/P10/scenarios/P10-T025/pr-22-review/manifest.json"
     },
     {
       "scenario_id": "P10-T043",
@@ -12686,8 +12686,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
-      "verified_receipt": "evidence/P15/scenarios/XC-T021/p05-xc-nine/manifest.json"
+      "decision": "Original procedure verified on an owned synthetic Chromium, Java Identity, Java Gateway, Go edge and PostGIS composition.",
+      "verified_receipt": "evidence/P15/scenarios/XC-T021/pr-22-review/manifest.json"
     },
     {
       "scenario_id": "XC-T022",

@@ -755,7 +755,7 @@ browser/product/source and all original procedures below remain open.
 <a id="p13-t025"></a>
 ### P13-T025 — Cache namespace and revocation survive release switch
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P13. **Work:** P13-W03, P13-W06. **Coverage:** R14, R19, R32, U20, U30, U38, U48.
+**Status:** integrated cutover and rollback remain open. [PR #22 release wiring review](../../../execution/maps-priority/pr-22-review/P13-T025.md). **Category:** security. **Stable milestone:** P13. **Work:** P13-W03, P13-W06. **Coverage:** R14, R19, R32, U20, U30, U38, U48.
 
 **Preconditions**
 

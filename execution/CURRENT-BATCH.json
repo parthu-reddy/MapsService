@@ -141,7 +141,7 @@
      "expected:1",
      "expected:2"
     ],
-    "evidence_path": "execution/maps-priority/p05-xc-nine/P13-T025-BLOCKER.md"
+    "evidence_path": "execution/maps-priority/pr-22-review/P13-T025.md"
    }
   },
   {
@@ -229,8 +229,8 @@
    },
    "supporting_reports": [
     {
-     "path": "execution/maps-priority/p05-xc-nine/VERIFICATION.json",
-     "sha256": "dac65a711657bf38ee1c466a63299b35f456b3909809d96084d7b7924d4c1878"
+     "path": "execution/maps-priority/pr-22-review/VERIFICATION.json",
+     "sha256": "99ab909a305a988799d1490f90eed7ab97498f4fe5fdc3145306da491837409c"
     }
    ]
   },
@@ -319,8 +319,8 @@
    },
    "supporting_reports": [
     {
-     "path": "execution/maps-priority/p05-xc-nine/VERIFICATION.json",
-     "sha256": "dac65a711657bf38ee1c466a63299b35f456b3909809d96084d7b7924d4c1878"
+     "path": "execution/maps-priority/pr-22-review/VERIFICATION.json",
+     "sha256": "99ab909a305a988799d1490f90eed7ab97498f4fe5fdc3145306da491837409c"
     }
    ]
   },
@@ -409,8 +409,8 @@
    },
    "supporting_reports": [
     {
-     "path": "execution/maps-priority/p05-xc-nine/VERIFICATION.json",
-     "sha256": "dac65a711657bf38ee1c466a63299b35f456b3909809d96084d7b7924d4c1878"
+     "path": "execution/maps-priority/pr-22-review/VERIFICATION.json",
+     "sha256": "99ab909a305a988799d1490f90eed7ab97498f4fe5fdc3145306da491837409c"
     }
    ]
   },
@@ -530,8 +530,8 @@
    },
    "supporting_reports": [
     {
-     "path": "execution/maps-priority/p05-xc-nine/VERIFICATION.json",
-     "sha256": "dac65a711657bf38ee1c466a63299b35f456b3909809d96084d7b7924d4c1878"
+     "path": "execution/maps-priority/pr-22-review/VERIFICATION.json",
+     "sha256": "99ab909a305a988799d1490f90eed7ab97498f4fe5fdc3145306da491837409c"
     }
    ]
   },
@@ -621,8 +621,8 @@
    },
    "supporting_reports": [
     {
-     "path": "execution/maps-priority/p05-xc-nine/VERIFICATION.json",
-     "sha256": "dac65a711657bf38ee1c466a63299b35f456b3909809d96084d7b7924d4c1878"
+     "path": "execution/maps-priority/pr-22-review/VERIFICATION.json",
+     "sha256": "99ab909a305a988799d1490f90eed7ab97498f4fe5fdc3145306da491837409c"
     }
    ]
   },
@@ -712,8 +712,8 @@
    },
    "supporting_reports": [
     {
-     "path": "execution/maps-priority/p05-xc-nine/VERIFICATION.json",
-     "sha256": "dac65a711657bf38ee1c466a63299b35f456b3909809d96084d7b7924d4c1878"
+     "path": "execution/maps-priority/pr-22-review/VERIFICATION.json",
+     "sha256": "99ab909a305a988799d1490f90eed7ab97498f4fe5fdc3145306da491837409c"
     }
    ]
   },
@@ -805,8 +805,8 @@
    },
    "supporting_reports": [
     {
-     "path": "execution/maps-priority/p05-xc-nine/VERIFICATION.json",
-     "sha256": "dac65a711657bf38ee1c466a63299b35f456b3909809d96084d7b7924d4c1878"
+     "path": "execution/maps-priority/pr-22-review/VERIFICATION.json",
+     "sha256": "99ab909a305a988799d1490f90eed7ab97498f4fe5fdc3145306da491837409c"
     }
    ]
   },
@@ -907,8 +907,8 @@
    },
    "supporting_reports": [
     {
-     "path": "execution/maps-priority/p05-xc-nine/VERIFICATION.json",
-     "sha256": "dac65a711657bf38ee1c466a63299b35f456b3909809d96084d7b7924d4c1878"
+     "path": "execution/maps-priority/pr-22-review/VERIFICATION.json",
+     "sha256": "99ab909a305a988799d1490f90eed7ab97498f4fe5fdc3145306da491837409c"
     }
    ]
   }

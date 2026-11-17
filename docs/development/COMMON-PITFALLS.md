@@ -4232,6 +4232,13 @@ six-test group and that the other three tests used the same image set.
 depends on following this rule. The [CP-006 P05 fixture note](#cp-006-separate-current-inputs-from-historical-artifacts)
 records the same review observation.
 
+**PR #22 review, 17 November 2026.** Eight active receipts still pointed at a
+verification digest issued before the report was amended. The finish validator
+returned an integrity error. Finish and re-read every receipt after writing
+the final verification bytes. Retain older receipts and issue fresh active
+references when verification changes.
+[Submitted integrity result](../../execution/maps-priority/pr-22-review/submitted-integrity.json)
+
 ## CP-047: Locate the failing line before diagnosing
 
 **P05-T026, 17 November 2026:** a serial shared-actor run reported `Expected: 200,

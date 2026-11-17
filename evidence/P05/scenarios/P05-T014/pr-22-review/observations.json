@@ -1,0 +1,251 @@
+{
+  "fixture": {
+    "composition": "java_go_review",
+    "actors": [
+      "anonymous",
+      "viewer",
+      "editor-a",
+      "editor-b",
+      "publisher",
+      "revoked",
+      "machine"
+    ],
+    "subjects_distinct": 5,
+    "resources": {
+      "a_private": "9261fec8-0340-8bbe-84cc-838fd1f228be",
+      "granted": "6697300f-64c3-87f0-ba4c-159d5b849bd7",
+      "granted_to": [
+        "viewer",
+        "revoked"
+      ],
+      "public": "owned synthetic public snapshot and PIN 123456"
+    },
+    "read_matrix": {
+      "editor-a": {
+        "a_private": 200,
+        "granted": 200
+      },
+      "editor-b": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "viewer": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "publisher": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "revoked": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "anonymous": {
+        "a_private": 401,
+        "granted": 401
+      }
+    },
+    "revoked_session_replay": 401,
+    "publisher": {
+      "otp_only": 404,
+      "otp_and_password": 200,
+      "publication": "published",
+      "request_ids": [
+        "d0ed98e84ae49d73851bbde063234349",
+        "e57782c44909b3381c757368df64ea3b"
+      ]
+    },
+    "machine": {
+      "scope": "jobs:execute",
+      "executed": 200,
+      "request_id": "9a0153cc09d40bdbd98b0b3e85496a8f",
+      "result_visible_to_initiator": 200,
+      "expected_document": true,
+      "mixed_credentials": 400,
+      "wrong_credential": 401,
+      "person_read": 400,
+      "person_read_code": "MIXED_CREDENTIAL_REFUSED",
+      "grant_revoked": 404,
+      "java_session_revoked": 404,
+      "denied_results": 0,
+      "successful_completion_audits": 1
+    }
+  },
+  "resource": "A-private area with two revisions",
+  "comparisons": [
+    {
+      "path": "/api/v1/areas/{id}",
+      "owner_status": 200,
+      "private": {
+        "status": 404,
+        "cache_control": "private, no-store",
+        "content_type": "application/json; charset=utf-8",
+        "vary": "Access-Control-Request-Headers, Access-Control-Request-Method, Authorization, Cookie, Origin",
+        "etag": null,
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "The saved area request could not be completed.",
+            "request_id": "<correlation>"
+          }
+        },
+        "request_id": "8d1aadf7bb21f439c3c76f915cac8688"
+      },
+      "unknown": {
+        "status": 404,
+        "cache_control": "private, no-store",
+        "content_type": "application/json; charset=utf-8",
+        "vary": "Access-Control-Request-Headers, Access-Control-Request-Method, Authorization, Cookie, Origin",
+        "etag": null,
+        "request_id": "b46864ec1b2fcc8f9d6be98ed49148ec"
+      }
+    },
+    {
+      "path": "/api/v1/areas/{id}/history",
+      "owner_status": 200,
+      "private": {
+        "status": 404,
+        "cache_control": "private, no-store",
+        "content_type": "application/json; charset=utf-8",
+        "vary": "Access-Control-Request-Headers, Access-Control-Request-Method, Authorization, Cookie, Origin",
+        "etag": null,
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "The saved area request could not be completed.",
+            "request_id": "<correlation>"
+          }
+        },
+        "request_id": "f04e0fc82f0995b5d98b67ec511aeb6b"
+      },
+      "unknown": {
+        "status": 404,
+        "cache_control": "private, no-store",
+        "content_type": "application/json; charset=utf-8",
+        "vary": "Access-Control-Request-Headers, Access-Control-Request-Method, Authorization, Cookie, Origin",
+        "etag": null,
+        "request_id": "f638c5a02ef0c8a4f3d1ce473a707e66"
+      }
+    },
+    {
+      "path": "/api/v1/areas/{id}/export",
+      "owner_status": 200,
+      "private": {
+        "status": 404,
+        "cache_control": "private, no-store",
+        "content_type": "application/json; charset=utf-8",
+        "vary": "Access-Control-Request-Headers, Access-Control-Request-Method, Authorization, Cookie, Origin",
+        "etag": null,
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "The saved area request could not be completed.",
+            "request_id": "<correlation>"
+          }
+        },
+        "request_id": "a7af45d8a290cafc240acedb5633191a"
+      },
+      "unknown": {
+        "status": 404,
+        "cache_control": "private, no-store",
+        "content_type": "application/json; charset=utf-8",
+        "vary": "Access-Control-Request-Headers, Access-Control-Request-Method, Authorization, Cookie, Origin",
+        "etag": null,
+        "request_id": "880ad889587a383587ce98f8f46b719c"
+      }
+    },
+    {
+      "path": "/api/v1/resources/{id}",
+      "owner_status": 200,
+      "private": {
+        "status": 404,
+        "cache_control": "private, no-store",
+        "content_type": "application/json; charset=utf-8",
+        "vary": "Access-Control-Request-Headers, Access-Control-Request-Method, Authorization, Cookie, Origin",
+        "etag": null,
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "The requested operation is unavailable.",
+            "request_id": "<correlation>"
+          }
+        },
+        "request_id": "138d546ffe4a41b36a6da3ca69e0887b"
+      },
+      "unknown": {
+        "status": 404,
+        "cache_control": "private, no-store",
+        "content_type": "application/json; charset=utf-8",
+        "vary": "Access-Control-Request-Headers, Access-Control-Request-Method, Authorization, Cookie, Origin",
+        "etag": null,
+        "request_id": "89d8d1fb1c26b01f25918d5f479feef0"
+      }
+    },
+    {
+      "path": "/api/v1/resources/{id}/history",
+      "owner_status": 200,
+      "private": {
+        "status": 404,
+        "cache_control": "private, no-store",
+        "content_type": "application/json; charset=utf-8",
+        "vary": "Access-Control-Request-Headers, Access-Control-Request-Method, Authorization, Cookie, Origin",
+        "etag": null,
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "The requested operation is unavailable.",
+            "request_id": "<correlation>"
+          }
+        },
+        "request_id": "87eb220ca8770ce051eb5c3c49bbdbca"
+      },
+      "unknown": {
+        "status": 404,
+        "cache_control": "private, no-store",
+        "content_type": "application/json; charset=utf-8",
+        "vary": "Access-Control-Request-Headers, Access-Control-Request-Method, Authorization, Cookie, Origin",
+        "etag": null,
+        "request_id": "b73ccb34f8366b4ed532c9c6236da4b8"
+      }
+    },
+    {
+      "path": "/api/v1/resources/{id}/export",
+      "owner_status": 200,
+      "private": {
+        "status": 404,
+        "cache_control": "private, no-store",
+        "content_type": "application/json; charset=utf-8",
+        "vary": "Access-Control-Request-Headers, Access-Control-Request-Method, Authorization, Cookie, Origin",
+        "etag": null,
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "The requested operation is unavailable.",
+            "request_id": "<correlation>"
+          }
+        },
+        "request_id": "343c839fc058db7a6517c1f10cefdb89"
+      },
+      "unknown": {
+        "status": 404,
+        "cache_control": "private, no-store",
+        "content_type": "application/json; charset=utf-8",
+        "vary": "Access-Control-Request-Headers, Access-Control-Request-Method, Authorization, Cookie, Origin",
+        "etag": null,
+        "request_id": "b050a5f41ff9584509169b6f84ced24d"
+      }
+    }
+  ],
+  "normalized_fields": [
+    "error.request_id"
+  ],
+  "checked_secret_classes": [
+    "id",
+    "name",
+    "attribute",
+    "owner subject",
+    "coordinates",
+    "revision document_sha256"
+  ]
+}
