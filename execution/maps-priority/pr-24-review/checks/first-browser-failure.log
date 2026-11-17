@@ -1,0 +1,31 @@
+Running 14 tests using 1 worker
+
+
+
+[1/14] [chromium-desktop] › maps-live/p05-authorization.spec.ts:610:2 › original P05 shared actors › original P05-T001 anonymous public reads succeed and writes are denied
+  1) [chromium-desktop] › maps-live/p05-authorization.spec.ts:610:2 › original P05 shared actors › original P05-T001 anonymous public reads succeed and writes are denied
+
+    Error: ENOENT: no such file or directory, open '/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr24-review/.tools/p05-complete/control/publisher-login.json'
+
+      379 |   B=await authenticate(await open(),22,'editor-b');await provision(B.subject,'editor');
+      380 |   viewer=await authenticate(await open(),23,'viewer');await provision(viewer.subject,'viewer');
+    > 381 |   const expected=JSON.parse(await readFile(path.join(root,'.tools/p05-complete/control/publisher-login.json'),'utf8')) as {phone:string;subject:string;password:string};
+          |                             ^
+      382 |   credentials=expected;
+      383 |   otpOnly=await authenticate(await open(),24,'otp-only-publisher',{phone:expected.phone});
+      384 |   publisher=await authenticate(await open(),24,'publisher',expected);
+        at /Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr24-review/tests/e2e/maps-live/p05-authorization.spec.ts:381:29
+
+    Error Context: ../../evidence/integration/java-identity/browser/20261117T131826.514758Z/artifacts/p05-authorization-original-08dc0-cceed-and-writes-are-denied-chromium-desktop/error-context.md
+
+    Error Context: ../../evidence/integration/java-identity/browser/20261117T131826.514758Z/artifacts/p05-authorization-original-08dc0-cceed-and-writes-are-denied-chromium-desktop/error-context.md
+
+
+Testing stopped early after 1 maximum allowed failures.
+
+  1 failed
+    [chromium-desktop] › maps-live/p05-authorization.spec.ts:610:2 › original P05 shared actors › original P05-T001 anonymous public reads succeed and writes are denied
+  13 did not run
+  1 error was not a part of any test, see above for details
+(node:20875) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

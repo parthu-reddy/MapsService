@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr24-review/.tools/pr24-review/stack.py", line 310, in <module>
+    assert root.name=='MapsService-p05-p08-nine' and not d('ps','-aq','--filter','label=com.docker.compose.project='+project).strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

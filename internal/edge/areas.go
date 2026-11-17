@@ -41,7 +41,7 @@ func HandlerWithAreasAndRoutingSearch(auth *identity.JavaAdapter, repo *areas.Re
 		}
 		return p
 	}
-	guarded := auth.Guard(areas.SavedHandler(*repo, resolve))
+	guarded := auth.Guard(repo.SavedHandler(resolve))
 	mux := http.NewServeMux()
 	mux.Handle("/api/v1/areas", guarded)
 	mux.Handle("/api/v1/areas/", guarded)

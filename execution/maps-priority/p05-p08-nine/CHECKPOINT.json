@@ -1,0 +1,25 @@
+{
+  "status": "unfinished",
+  "batch_id": "maps-p05-p08-nine",
+  "counts": {
+    "current_passed": 453,
+    "new_passed": 114,
+    "remaining": 54
+  },
+  "original_passes_added": 9,
+  "closed_targets": [
+    "P05-T023",
+    "P05-T031",
+    "P05-T024",
+    "P05-T029",
+    "P08-T036",
+    "P08-T026",
+    "P08-T032",
+    "P08-T033",
+    "P05-T030"
+  ],
+  "remaining_targets": [],
+  "verification": "execution/maps-priority/p05-p08-nine/VERIFICATION.json",
+  "finish": "execution/maps-priority/p05-p08-nine/finish.json",
+  "production_ready": false
+}

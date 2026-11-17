@@ -1,0 +1,83 @@
+{
+  "status": "preflight_valid",
+  "batch_complete": false,
+  "targets": [
+    {
+      "scenario_id": "P05-T023",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verify the original procedure on the owned Java/Go stack with the shared actors and record its receipt."
+      ]
+    },
+    {
+      "scenario_id": "P05-T031",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verify the original procedure on the owned Java/Go stack with the shared actors and record its receipt."
+      ]
+    },
+    {
+      "scenario_id": "P05-T024",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verify the original procedure on the owned Java/Go stack with the shared actors and record its receipt."
+      ]
+    },
+    {
+      "scenario_id": "P05-T029",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verify the original procedure on the owned Java/Go stack with the shared actors and record its receipt."
+      ]
+    },
+    {
+      "scenario_id": "P08-T036",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verify the original procedure on the owned Java/Go stack with the shared actors and record its receipt."
+      ]
+    },
+    {
+      "scenario_id": "P08-T026",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verify the original procedure on the owned Java/Go stack with the shared actors and record its receipt."
+      ]
+    },
+    {
+      "scenario_id": "P08-T032",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verify the original procedure on the owned Java/Go stack with the shared actors and record its receipt."
+      ]
+    },
+    {
+      "scenario_id": "P08-T033",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verify the original procedure on the owned Java/Go stack with the shared actors and record its receipt."
+      ]
+    },
+    {
+      "scenario_id": "P05-T030",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verify the original procedure on the owned Java/Go stack with the shared actors and record its receipt."
+      ]
+    }
+  ],
+  "acceptance_passes_added": 0,
+  "counts": {
+    "current_passed": 444,
+    "new_passed": 105,
+    "remaining": 63
+  },
+  "net_acceptance_count_change": 0,
+  "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "preflight",
+  "run_id": "19868d21e051bbfce13988b5b8756637",
+  "duration_seconds": 0.0115278750017751,
+  "error_kind": "none"
+}

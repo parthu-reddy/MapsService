@@ -1,0 +1,106 @@
+=== RUN   TestNativeAreas
+=== RUN   TestNativeAreas/PrivateSnapshotOwnerTypedValuesAndAtomicAudit
+=== RUN   TestNativeAreas/RetryCanonicalBodyConflictAndActorOperationScope
+=== RUN   TestNativeAreas/ConcurrentSameKeyOneSnapshotAndReceipt
+=== RUN   TestNativeAreas/CurrentActorReplayDenialsAndGrantLedger
+=== RUN   TestNativeAreas/ImmutableSnapshotsPrivateSQLIsolationAndPublicationGuard
+=== RUN   TestNativeAreas/DeferredHeadMissingOwnerWrongKindAndRollback
+    native_integration_test.go:288: preserved authority/area/revision/audit/outbox counts 4|3|3|6|6; repeat applies zero
+--- PASS: TestNativeAreas (0.25s)
+    --- PASS: TestNativeAreas/PrivateSnapshotOwnerTypedValuesAndAtomicAudit (0.03s)
+    --- PASS: TestNativeAreas/RetryCanonicalBodyConflictAndActorOperationScope (0.01s)
+    --- PASS: TestNativeAreas/ConcurrentSameKeyOneSnapshotAndReceipt (0.01s)
+    --- PASS: TestNativeAreas/CurrentActorReplayDenialsAndGrantLedger (0.01s)
+    --- PASS: TestNativeAreas/ImmutableSnapshotsPrivateSQLIsolationAndPublicationGuard (0.01s)
+    --- PASS: TestNativeAreas/DeferredHeadMissingOwnerWrongKindAndRollback (0.00s)
+PASS
+=== RUN   TestNativeAreaGeometry
+=== RUN   TestNativeAreaGeometry/CanonicalPartsHolesPrecisionAndIndependentMetrics
+    geometry_native_integration_test.go:156: hole_precision_12: area_m2=4514186.009967088699 perimeter_m=10972.089233888508 parts=1 holes=1 vertices=10 shape=sha256:cbd83041135976e4502efb6eaf205e35c041214bfc1104e7017d7b817d2a9559
+    geometry_native_integration_test.go:156: metric_28: area_m2=4079819.932197809219 perimeter_m=10449.690702107917 parts=1 holes=1 vertices=10 shape=sha256:e24f7cfd2f3bf8425bca42447610dff29e4790469f4dc94c5cb3fdc967849812
+    geometry_native_integration_test.go:156: multipart_hole_island: area_m2=9332487.084991693497 perimeter_m=19752.613994893101 parts=2 holes=1 vertices=15 shape=sha256:e194528624500149d785109d841682f814d3dbaca964e088568cc953db5cbcb2
+    geometry_native_integration_test.go:156: outer_boundary: area_m2=1208861.203629016876 perimeter_m=4398.009288093281 parts=1 holes=0 vertices=5 shape=sha256:8e3e0a1ac2a04011b7172c49873cb54db2a4fa9b8245f0fd16dbdcbf39ea544c
+    geometry_native_integration_test.go:156: hole_boundary: area_m2=60229865.866390228271 perimeter_m=32840.767632699091 parts=1 holes=0 vertices=5 shape=sha256:2dc031d11dcf2504a40bba04a32850e692e4eb8c7c332cbb250442c9dc32f121
+    geometry_native_integration_test.go:156: supported_island: area_m2=4818475.621768951416 perimeter_m=8780.682497506170 parts=1 holes=0 vertices=5 shape=sha256:d7878882e9a5a7afad507087b66ccca835765bf5926e8a12f5f8e60870db7458
+    geometry_native_integration_test.go:156: union_required: area_m2=4809754.129112243652 perimeter_m=8772.801232606740 parts=1 holes=0 vertices=5 shape=sha256:1e323ed18e11412ba7cbcb837601608c78fc3fde8b47b9819cacb25f7ac9e9ff
+    geometry_native_integration_test.go:156: coverage_hole_excluded: area_m2=72026859657.845458984375 perimeter_m=1142302.339205451077 parts=1 holes=1 vertices=10 shape=sha256:a8ef976579fdf637465d1b9ddc0e8baaaf8a9de5f48cd623e327a9374fb4600d
+=== RUN   TestNativeAreaGeometry/TopologyDiagnosticsNoRepairOrMutation
+    geometry_native_integration_test.go:183: bowtie: Self-intersection &[76.21000000000001 12.21]
+    geometry_native_integration_test.go:183: collapsed: Self-intersection &[76.21 12.2]
+    geometry_native_integration_test.go:183: hole_outside_shell: Hole lies outside shell &[76.3 12.3]
+    geometry_native_integration_test.go:183: overlapping_parts: Self-intersection &[76.21 12.219999999999999]
+=== RUN   TestNativeAreaGeometry/WholeCoverageHoleGapBoundaryIslandAndUnion
+=== RUN   TestNativeAreaGeometry/OrientationPolicyAndShapeIdentity
+=== RUN   TestNativeAreaGeometry/UsableInclusiveComplexityAndEarlyRefusal
+    geometry_native_integration_test.go:247: vertices -1 native elapsed_ms=299 result=<nil>
+    geometry_native_integration_test.go:247: vertices 0 native elapsed_ms=312 result=<nil>
+    geometry_native_integration_test.go:247: vertices 1 native elapsed_ms=90 result=TOO_COMPLEX
+    geometry_native_integration_test.go:247: parts -1 native elapsed_ms=8 result=<nil>
+    geometry_native_integration_test.go:247: parts 0 native elapsed_ms=6 result=<nil>
+    geometry_native_integration_test.go:247: parts 1 native elapsed_ms=1 result=TOO_COMPLEX
+    geometry_native_integration_test.go:247: holes -1 native elapsed_ms=6 result=<nil>
+    geometry_native_integration_test.go:247: holes 0 native elapsed_ms=7 result=<nil>
+    geometry_native_integration_test.go:247: holes 1 native elapsed_ms=1 result=TOO_COMPLEX
+=== RUN   TestNativeAreaGeometry/NativeSQLTimeoutAndCoverageAdmissionBudgets
+=== RUN   TestNativeAreaGeometry/CoverageSnapshotSourceIdentityAndMissingContext
+=== RUN   TestNativeAreaGeometry/BoundedCapacityCancellationAndPoolRecovery
+    geometry_native_integration_test.go:388: mixed_size_validation admitted_slots=2 excess_status=429 cancellation_and_exact_large_recovery=passed
+    geometry_native_integration_test.go:400: terminated backend produced explicit unavailable; caller retries separately
+=== RUN   TestNativeAreaGeometry/ReadOnlySQLAndNoPriorRevisionEffects
+=== NAME  TestNativeAreaGeometry
+    geometry_native_integration_test.go:29: owned worker memory.peak bytes=59924480
+--- PASS: TestNativeAreaGeometry (2.71s)
+    --- PASS: TestNativeAreaGeometry/CanonicalPartsHolesPrecisionAndIndependentMetrics (0.02s)
+    --- PASS: TestNativeAreaGeometry/TopologyDiagnosticsNoRepairOrMutation (0.00s)
+    --- PASS: TestNativeAreaGeometry/WholeCoverageHoleGapBoundaryIslandAndUnion (0.00s)
+    --- PASS: TestNativeAreaGeometry/OrientationPolicyAndShapeIdentity (0.00s)
+    --- PASS: TestNativeAreaGeometry/UsableInclusiveComplexityAndEarlyRefusal (1.11s)
+    --- PASS: TestNativeAreaGeometry/NativeSQLTimeoutAndCoverageAdmissionBudgets (1.03s)
+    --- PASS: TestNativeAreaGeometry/CoverageSnapshotSourceIdentityAndMissingContext (0.00s)
+    --- PASS: TestNativeAreaGeometry/BoundedCapacityCancellationAndPoolRecovery (0.50s)
+    --- PASS: TestNativeAreaGeometry/ReadOnlySQLAndNoPriorRevisionEffects (0.00s)
+PASS
+=== RUN   TestNativeAreaRevisions
+=== RUN   TestNativeAreaRevisions/CompressedIngressAndDirectServiceBeforeIdentitySQL
+=== RUN   TestNativeAreaRevisions/CanonicalSaveSnapshotMetricsAndAtomicEffects
+=== RUN   TestNativeAreaRevisions/LostReceiptReplayBodyConflictOperationAndActorScopes
+=== RUN   TestNativeAreaRevisions/MissingStaleETagAndExplicitTypedReplacement
+=== RUN   TestNativeAreaRevisions/ConcurrentDifferentEditsOneCommit
+=== RUN   TestNativeAreaRevisions/ArchiveRestoreHistoryAndCurrentDiscovery
+=== RUN   TestNativeAreaRevisions/CoversBoundaryHoleInteriorIslandAndAmbiguousMatches
+    revisions_native_integration_test.go:453: Actualareas/at-point HTTP covers outer/hole boundaries,island and3ambiguousoverlaps; A3/B1/anonymous0 permittedcontainingrecords; private document/names/geometry absent fromsummaries. Publicarea fixture remains blocked by existing publication SQL guard.
+=== RUN   TestNativeAreaRevisions/CurrentGrantsControlHistoryExportAndReplay
+=== RUN   TestNativeAreaRevisions/ValidationFailureCancelledWriteAndRollback
+=== RUN   TestNativeAreaRevisions/SavedCoverageCorpusAtomicRejectionAndOrientation
+    revisions_native_integration_test.go:804: saved_metadata_presence_unicode_explicit_removal_new_field_and_private_isolation=passed
+    revisions_native_integration_test.go:805: saved_coverage_corpus valid=8 rejected=10 full_shape_metric_and_atomic_non_effects=passed
+=== RUN   TestNativeAreaRevisions/RevocationSerializesBeforeAndAfterSaveAndReplay
+=== RUN   TestNativeAreaRevisions/SavedResponsesSerializeAuthorizationBeforeFirstByte
+=== RUN   TestNativeAreaRevisions/SavedResponsesSerializeAuthorizationBeforeFirstByte/GET
+=== RUN   TestNativeAreaRevisions/SavedResponsesSerializeAuthorizationBeforeFirstByte/PUT
+=== RUN   TestNativeAreaRevisions/ImmutableSQLHeadsOriginalDraftsAndRoleIsolation
+=== RUN   TestNativeAreaRevisions/OriginalDraftLifecycleNeverBecomesValidated
+=== RUN   TestNativeAreaRevisions/InertMetadataDoesNotFetchURLsOrChangeAccess
+=== RUN   TestNativeAreaRevisions/ProductSavedTransportUsesCurrentNativeDomainAuthority
+=== RUN   TestNativeAreaRevisions/DurableRecoverySeedAndPoolRelease
+--- PASS: TestNativeAreaRevisions (0.99s)
+    --- PASS: TestNativeAreaRevisions/CompressedIngressAndDirectServiceBeforeIdentitySQL (0.50s)
+    --- PASS: TestNativeAreaRevisions/CanonicalSaveSnapshotMetricsAndAtomicEffects (0.04s)
+    --- PASS: TestNativeAreaRevisions/LostReceiptReplayBodyConflictOperationAndActorScopes (0.01s)
+    --- PASS: TestNativeAreaRevisions/MissingStaleETagAndExplicitTypedReplacement (0.02s)
+    --- PASS: TestNativeAreaRevisions/ConcurrentDifferentEditsOneCommit (0.01s)
+    --- PASS: TestNativeAreaRevisions/ArchiveRestoreHistoryAndCurrentDiscovery (0.04s)
+    --- PASS: TestNativeAreaRevisions/CoversBoundaryHoleInteriorIslandAndAmbiguousMatches (0.03s)
+    --- PASS: TestNativeAreaRevisions/CurrentGrantsControlHistoryExportAndReplay (0.02s)
+    --- PASS: TestNativeAreaRevisions/ValidationFailureCancelledWriteAndRollback (0.06s)
+    --- PASS: TestNativeAreaRevisions/SavedCoverageCorpusAtomicRejectionAndOrientation (0.10s)
+    --- PASS: TestNativeAreaRevisions/RevocationSerializesBeforeAndAfterSaveAndReplay (0.04s)
+    --- PASS: TestNativeAreaRevisions/SavedResponsesSerializeAuthorizationBeforeFirstByte (0.04s)
+        --- PASS: TestNativeAreaRevisions/SavedResponsesSerializeAuthorizationBeforeFirstByte/GET (0.01s)
+        --- PASS: TestNativeAreaRevisions/SavedResponsesSerializeAuthorizationBeforeFirstByte/PUT (0.01s)
+    --- PASS: TestNativeAreaRevisions/ImmutableSQLHeadsOriginalDraftsAndRoleIsolation (0.01s)
+    --- PASS: TestNativeAreaRevisions/OriginalDraftLifecycleNeverBecomesValidated (0.01s)
+    --- PASS: TestNativeAreaRevisions/InertMetadataDoesNotFetchURLsOrChangeAccess (0.01s)
+    --- PASS: TestNativeAreaRevisions/ProductSavedTransportUsesCurrentNativeDomainAuthority (0.01s)
+    --- PASS: TestNativeAreaRevisions/DurableRecoverySeedAndPoolRelease (0.00s)
+PASS

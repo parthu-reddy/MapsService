@@ -1,0 +1,120 @@
+{"operation":"map_asset_verification","stage":"index_paths","run_id":"acbbc376-af0b-442b-86a1-f27e78135629","elapsed_ms":15,"cause":"invalid_path"}
+✔ asset verification has exactly two in-flight bodies and verifies every declared hash and MIME (166.788916ms)
+✔ asset failure aborts and settles peer requests before returning the original safe diagnosis (4.760416ms)
+{"operation":"map_asset_verification","stage":"integrity","run_id":"713a91fd-7603-4883-a571-b0eef559b5e9","elapsed_ms":3,"cause":"resource_rejected"}
+{"operation":"map_asset_verification","stage":"integrity","run_id":"05724b82-9d2d-4394-9d8a-4e90d30afa7b","elapsed_ms":4,"cause":"resource_rejected"}
+{"operation":"map_asset_verification","stage":"bounded_body","run_id":"035122ae-af52-4cb5-be35-efddcc3cf143","elapsed_ms":1,"cause":"resource_rejected"}
+{"operation":"map_asset_verification","stage":"resource_transport","run_id":"f0c1dfdc-219e-4f8e-8965-3de65d4abd90","elapsed_ms":1,"cause":"cancelled_or_deadline"}
+✔ asset scheduling retains complete-index path refusal, integrity MIME and expanded byte ceilings (28.248625ms)
+✔ country discovery is optional and its independent archive remains local, bounded and credential free (111.163625ms)
+{"operation":"public_release","stage":"response","cause":"RELEASE_UNAVAILABLE","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"response","cause":"RELEASE_UNAVAILABLE","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"response","cause":"RELEASE_RELOAD_REQUIRED","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"response","cause":"RELEASE_RELOAD_REQUIRED","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"response","cause":"RELEASE_CONTEXT_MISMATCH","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"service_transport","cause":"request_cancelled","elapsed_ms":0,"request_id":null}
+✔ route request preserves visit order repeated stops and strict SI units (12.113709ms)
+✔ response identity geometry SI summaries and narrative are one checked unit (8.313875ms)
+✔ only explicit validated static modes can be offered (0.568917ms)
+✔ regional primary-route capability is explicit and preserves every path check (0.554708ms)
+✔ release failures have readable routing recovery without changing the pin or cancellation (132.861583ms)
+✔ analysis UI keeps current route pins bounded options and unavailable capabilities explicit (1.249667ms)
+✔ analysis UI retains directed matrix indices and unknown costs instead of inventing zero (0.968958ms)
+✔ analysis UI preserves elevation no-data units and rejects stale or mismatched responses (0.725083ms)
+✔ chosen source identity and exact point survive without deriving polygon centroids (3.36375ms)
+✔ response validation rejects source skew duplicates malformed geometry and invented certainty (49.507208ms)
+✔ query budget is UTF-8 bytes and inert strings stay data (0.450833ms)
+✔ coordinate dispatch binds the exact explicit query and postal coverage identity (0.846917ms)
+✔ discovery transport bounds streams, cancels readers and never exposes upstream text (127.176917ms)
+✔ country coordinates require explicit capabilities and source release without inventing postal coverage (1.237958ms)
+✔ location age and uncertainty inclusive boundaries, invalid platform fixes (2.022833ms)
+✔ pinned context destroy releases its RTL listener while retaining exactly one existing cleanup flow (21.473292ms)
+✔ version or package drift refuses the compatibility fix and unrelated modules remain unchanged (61.306917ms)
+✔ coordinate boundaries, lexical validation and canonical precision (2.507125ms)
+✔ strict view and filter allowlist rejects duplicates, injection, role, private payload (1.910333ms)
+✔ safe link roundtrips public precision and removes original query and hash (6.874125ms)
+✔ same-number OSM types and large string references remain distinct (1.588875ms)
+✔ reversed asynchronous success and failure cannot replace the current generation (0.378291ms)
+✔ public basemap coverage roundtrips independently and rejects forged or duplicate choices (0.99275ms)
+✔ postal identity keeps six ASCII digits, country and boundary release (54.006708ms)
+✔ invalid page identities, counts, classifications, lengths and changed graph reject (1.399792ms)
+✔ postal point candidates preserve exact coverage, ambiguity and distinct PINs (0.719166ms)
+✔ boundary summaries preserve every permitted identity without copying private document fields (4.265416ms)
+✔ boundary lookup coordinates require exact finite geographic pairs (0.3755ms)
+✔ private content summaries are bounded, typed and exclude stored documents (0.703ms)
+{"operation":"public_release","stage":"context_response","cause":"RELEASE_RELOAD_REQUIRED","elapsed_ms":34,"request_id":null}
+{"operation":"public_release","stage":"context_response","cause":"RELEASE_RELOAD_REQUIRED","elapsed_ms":1,"request_id":null}
+{"operation":"public_release","stage":"response","cause":"RELEASE_RELOAD_REQUIRED","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"response","cause":"RELEASE_RELOAD_REQUIRED","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"response","cause":"RELEASE_UNAVAILABLE","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"response","cause":"RELEASE_UNAVAILABLE","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"response","cause":"RELEASE_CONTEXT_MISMATCH","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"response","cause":"RELEASE_CONTEXT_MISMATCH","elapsed_ms":2,"request_id":null}
+{"operation":"public_release","stage":"response","cause":"RELEASE_CONTEXT_MISMATCH","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"response","cause":"RELEASE_CONTEXT_MISMATCH","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"context_identity","cause":"INVALID_RELEASE_CONTEXT","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"context_identity","cause":"RELEASE_CONTEXT_MISMATCH","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"context_identity","cause":"RELEASE_CONTEXT_MISMATCH","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"context_identity","cause":"RELEASE_CONTEXT_MISMATCH","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"context_identity","cause":"RELEASE_CONTEXT_MISMATCH","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"context_identity","cause":"RELEASE_CONTEXT_MISMATCH","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"context_identity","cause":"INVALID_RELEASE_CONTEXT","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"context_identity","cause":"INVALID_RELEASE_CONTEXT","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"context_identity","cause":"INVALID_RELEASE_CONTEXT","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"startup_discovery_decode","cause":"discovery_invalid","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"startup_discovery_decode","cause":"discovery_invalid","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"startup_discovery_decode","cause":"discovery_invalid","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"startup_discovery_decode","cause":"discovery_invalid","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"startup_discovery_decode","cause":"discovery_invalid","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"startup_discovery_decode","cause":"discovery_invalid","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"startup_discovery_decode","cause":"discovery_invalid","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"startup_discovery_decode","cause":"discovery_invalid","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"response","cause":"RELEASE_UNAVAILABLE","elapsed_ms":0,"request_id":null}
+{"operation":"public_release","stage":"response","cause":"RELEASE_UNAVAILABLE","elapsed_ms":0,"request_id":null}
+✔ context upgrade refusals retain reload classification without replacing a pin (38.645ms)
+✔ explicit compiled candidate contract pins versioned context and response identity (9.112ms)
+✔ release base URL constructor validates protocol, credentials, query, fragment and trailing slash (0.996708ms)
+✔ concurrent context responses pin the whole workspace once (1.328167ms)
+✔ public POST and encoded query use the original pin and omit all credentials (7.515583ms)
+✔ expiry, mismatch and unavailable fail without fetching a new context; domain errors retain status (11.365583ms)
+✔ context and bootstrap decoding are bounded independently of declared length (23.615584ms)
+✔ cancelled context cannot leave a pin; transport logs contain safe categories only (16.42625ms)
+✔ recovery clears only after every failed public service returns a successful pinned response (2.44525ms)
+✔ an unconfirmed sign-out stays visible and retryable after a reload (109.135959ms)
+✔ sign-out status reports only what the server confirmed (1.04025ms)
+✔ a status poll cannot overwrite the result of a sign-out it raced (32.548083ms)
+✔ one brief refusal of the current check hides nothing; a persistent one fails closed (3299.819208ms)
+✔ only a definite denial of activity closes private work (90.656958ms)
+✔ starting and cancelling a sign-in leaves other tabs and shared state alone (567.502834ms)
+✔ a failed sign-in start resumes ordinary checks (52.05ms)
+✔ starting a sign-in joins a session another tab already completed (26.211042ms)
+✔ a sign-out in this browser still denies sign-in from joining the old session (6.794042ms)
+✔ a login in another tab releases this tab, and the server still decides (35.897ms)
+✔ a login elsewhere does not release this tab while its own denial cookie remains (33.31375ms)
+✔ an explicit sign-out in another tab still closes this tab (22.482917ms)
+✔ Maps login sends only coarse device labels and preserves explicit replacement (22.575959ms)
+✔ a stale explicit session choice reuses its code once and asks for a fresh choice (35.184667ms)
+✔ area editor previews require a current Maps CSRF proof and same-origin cookies (52.532834ms)
+✔ an expiry notice survives later anonymous polls and a different account discards earlier work (30.815292ms)
+✔ joining a sign-in completed in another tab discards work from the earlier account (0.851583ms)
+✔ elevation binds exact release source footprint and native precision (3.602417ms)
+✔ unchanged release labels cannot substitute changed coverage or provenance (1.034333ms)
+✔ elevation refuses credentialed foreign and ambiguous configured resource paths (0.800834ms)
+✔ untrusted capabilities cannot change source release geometry encoding or authority (5.891375ms)
+✔ elevation fetch omits credentials and rejects cacheable or malformed service success (66.953625ms)
+✔ bounded links preserve public references and release identity, excluding private data (7.547625ms)
+✔ private saved path validates exact hash, identity, state and native direction before display (16.451208ms)
+✔ saved route transport preserves numeric denial without exposing server text and binds mutation receipts (45.307459ms)
+✔ filter options and public feature identities reject forged or unsupported values (0.554292ms)
+✔ view storage round-trips public references and excludes private references on incoming links (3.118875ms)
+✔ filter normalization preserves settings through successive toggles (0.286167ms)
+✔ public link codec excludes private fields and rejects malformed parameters (1.814375ms)
+✔ map and metadata parsers handle hostile field names, invalid coordinates and unsafe links (0.980875ms)
+ℹ tests 72
+ℹ suites 0
+ℹ pass 72
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5071.178958

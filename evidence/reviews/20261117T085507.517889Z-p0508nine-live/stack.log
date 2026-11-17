@@ -1,0 +1,8 @@
+Preparing isolated local HTTPS
+[14:25:08] building the web app
+Initializing fresh local databases
+Loaded the hole/island area coverage fixture 91000000-0000-4000-8000-000000000108
+Seeded the owned synthetic road asset for the lifecycle fixture
+Starting isolated Maps, gateway and identity containers
+Isolated runtime ready
+Isolated containers and writable volumes stopped {'volume': 0, 'network': 0, 'containers': 0}

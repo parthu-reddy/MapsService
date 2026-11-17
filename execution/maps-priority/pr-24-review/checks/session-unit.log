@@ -1,0 +1,25 @@
+✔ an unconfirmed sign-out stays visible and retryable after a reload (45.071209ms)
+✔ sign-out status reports only what the server confirmed (1.183959ms)
+✔ a status poll cannot overwrite the result of a sign-out it raced (22.895ms)
+✔ one brief refusal of the current check hides nothing; a persistent one fails closed (3215.719625ms)
+✔ only a definite denial of activity closes private work (1.39525ms)
+✔ starting and cancelling a sign-in leaves other tabs and shared state alone (24.464084ms)
+✔ a failed sign-in start resumes ordinary checks (1.006458ms)
+✔ starting a sign-in joins a session another tab already completed (0.432208ms)
+✔ a sign-out in this browser still denies sign-in from joining the old session (0.30025ms)
+✔ a login in another tab releases this tab, and the server still decides (22.96175ms)
+✔ a login elsewhere does not release this tab while its own denial cookie remains (23.708416ms)
+✔ an explicit sign-out in another tab still closes this tab (12.64275ms)
+✔ Maps login sends only coarse device labels and preserves explicit replacement (1.60675ms)
+✔ a stale explicit session choice reuses its code once and asks for a fresh choice (2.26375ms)
+✔ area editor previews require a current Maps CSRF proof and same-origin cookies (3.864458ms)
+✔ an expiry notice survives later anonymous polls and a different account discards earlier work (3.71225ms)
+✔ joining a sign-in completed in another tab discards work from the earlier account (1.191666ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3558.91525

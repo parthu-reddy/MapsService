@@ -29,9 +29,17 @@ type SavedRepository interface {
 	ExportDocument(context.Context, access.Identity, string) ([]byte, string, error)
 }
 
-// SavedHandler is private: its owner must wrap it in Java Guard for current
-// identity, Origin, CSRF and admission. This constructor grants no role and
-// publishes no data.
+// SavedHandler is the product constructor for a saved-area Repository.
+func (repo Repository) SavedHandler(resolve func(*http.Request) access.Identity) http.Handler {
+	// Every successful saved-area mutation returns a readable document.
+	// Require private read and edit under the same lock before side effects.
+	repo.requireReadableMutation = true
+	return SavedHandler(repo, resolve)
+}
+
+// SavedHandler maps the saved repository to HTTP. The owning edge uses the
+// Repository method and wraps the result in Java Guard for current identity,
+// Origin, CSRF and admission.
 func SavedHandler(repo SavedRepository, resolve func(*http.Request) access.Identity) http.Handler {
 	slots := make(chan struct{}, 2)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

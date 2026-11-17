@@ -47,6 +47,36 @@ func revisionDoc(t *testing.T, body string) Document {
 	return d
 }
 
+// Gate the response's authorized read independently of the preceding receipt
+// lookup, and observe the HTTP header boundary without changing product code.
+type savedResponseReadGate struct {
+	Repository
+	beforeRead func(context.Context) error
+}
+
+func (g savedResponseReadGate) GetSavedView(ctx context.Context, p access.Identity, id string) (SavedView, error) {
+	if err := g.beforeRead(ctx); err != nil {
+		return SavedView{}, err
+	}
+	return g.Repository.GetSavedView(ctx, p, id)
+}
+
+type savedResponseWriterGate struct {
+	*httptest.ResponseRecorder
+	writing chan<- int
+	release <-chan struct{}
+	ctx     context.Context
+}
+
+func (w savedResponseWriterGate) WriteHeader(status int) {
+	w.writing <- status
+	select {
+	case <-w.release:
+	case <-w.ctx.Done():
+	}
+	w.ResponseRecorder.WriteHeader(status)
+}
+
 func TestNativeAreaRevisions(t *testing.T) {
 	if os.Getenv("MAPS_DATABASE_FIXTURE") != "owned-disposable" {
 		t.Fatal("use scripts/arearevisions/probe.py")
@@ -105,7 +135,7 @@ func TestNativeAreaRevisions(t *testing.T) {
 	viewer := fixtureIdentity{"viewer", a.expires}
 	exec(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('urn:owned-area-fixture','coverage-publisher','publisher',true) ON CONFLICT (issuer,subject) DO NOTHING`)
 	authority := access.Store{DB: pool}
-	repo := Repository{authority, v}
+	repo := Repository{Authority: authority, Validator: v}
 	doc := revisionDoc(t, revisionBody)
 	var first access.Receipt
 	counts := func() string {
@@ -557,7 +587,7 @@ func TestNativeAreaRevisions(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
-		candidate := Repository{authority, validator}
+		candidate := Repository{Authority: authority, Validator: validator}
 		for _, who := range []struct{ subject, role string }{{"A", "editor"}, {"B", "editor"}, {"coverage-publisher", "publisher"}} {
 			exec(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('urn:owned-area-fixture',$1,$2,true) ON CONFLICT (issuer,subject) DO NOTHING`, who.subject, who.role)
 		}
@@ -858,6 +888,140 @@ func TestNativeAreaRevisions(t *testing.T) {
 			t.Fatal("revoked receipt replay", e)
 		}
 	})
+	t.Run("SavedResponsesSerializeAuthorizationBeforeFirstByte", func(t *testing.T) {
+		const issuer = "urn:owned-area-fixture"
+		const canary = "private-response-canary"
+		payload := strings.Replace(revisionBody, "Owned area", canary, 1)
+		fresh, err := repo.Create(ctx, a, "response-barrier-create-001", doc)
+		if err != nil {
+			t.Fatal(err)
+		}
+		id := fresh.ResourceID
+		grant := func(revision int64) {
+			t.Helper()
+			if err := authority.Grant(ctx, a, id, revision, issuer, "B", []string{"read", "edit"}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		revoke := func() {
+			t.Helper()
+			if err := authority.Revoke(ctx, a, id, 2, issuer, "B"); err != nil {
+				t.Fatal(err)
+			}
+		}
+		epoch := func() string {
+			return scalar(`SELECT epoch::text FROM spatial.resource_authorities WHERE id=$1`, id)
+		}
+		const key = "response-barrier-replay-001"
+		mainHandler := repo.SavedHandler(func(*http.Request) access.Identity { return b })
+		request := func(ctx context.Context, method, area string) *http.Request {
+			body := ""
+			if method == http.MethodPut {
+				body = payload
+			}
+			r := savedHTTPRequest(method, "/api/v1/areas/"+area, body).WithContext(ctx)
+			r.Header.Set("Idempotency-Key", key)
+			r.Header.Set("If-Match", `"area:`+area+`:1"`)
+			return r
+		}
+		unknown := httptest.NewRecorder()
+		mainHandler.ServeHTTP(unknown, request(ctx, http.MethodGet, "ffffffff-ffff-4fff-8fff-ffffffffffff"))
+		if unknown.Code != http.StatusNotFound {
+			t.Fatal("unknown area did not return 404", unknown.Code)
+		}
+		// A blind edit grant cannot satisfy a write that returns a document.
+		// Preserve distinct low-level grants and refuse before revision or receipt effects.
+		if err := authority.Grant(ctx, a, id, 1, issuer, "B", []string{"edit"}); err != nil {
+			t.Fatal(err)
+		}
+		blindEdit := httptest.NewRecorder()
+		mainHandler.ServeHTTP(blindEdit, request(ctx, http.MethodPut, id))
+		if blindEdit.Code != unknown.Code || blindEdit.Body.String() != unknown.Body.String() ||
+			scalar(`SELECT count(*)::text FROM spatial.area_revisions WHERE area_id=$1`, id) != "1" ||
+			scalar(`SELECT count(*)::text FROM spatial.permission_events WHERE resource_id=$1 AND operation='edit'`, id) != "0" {
+			t.Fatal("a blind edit must be non-disclosing and leave the original revision and audit unchanged", blindEdit.Code)
+		}
+		grant(1)
+		if _, err = repo.Replace(ctx, b, id, 1, key, revisionDoc(t, payload)); err != nil {
+			t.Fatal(err)
+		}
+		for _, method := range []string{http.MethodGet, http.MethodPut} {
+			t.Run(method, func(t *testing.T) {
+				run, cancel := context.WithTimeout(ctx, 5*time.Second)
+				defer cancel()
+				checking, releaseRead := make(chan struct{}), make(chan struct{})
+				transportRepo := repo
+				transportRepo.requireReadableMutation = true
+				gated := savedResponseReadGate{transportRepo, func(ctx context.Context) error {
+					close(checking)
+					select {
+					case <-releaseRead:
+						return nil
+					case <-ctx.Done():
+						return ctx.Err()
+					}
+				}}
+				pending, denied := make(chan struct{}), httptest.NewRecorder()
+				go func() {
+					defer close(pending)
+					SavedHandler(gated, func(*http.Request) access.Identity { return b }).ServeHTTP(denied, request(run, method, id))
+				}()
+				select {
+				case <-checking:
+				case <-pending:
+					t.Fatal("request returned before the response read barrier")
+				case <-run.Done():
+					t.Fatal("response read barrier timed out")
+				}
+				before := epoch()
+				revoke()
+				if before == epoch() {
+					t.Fatal("revoke did not advance the authority epoch")
+				}
+				close(releaseRead)
+				<-pending
+				if denied.Code != unknown.Code || denied.Body.String() != unknown.Body.String() || denied.Header().Get("ETag") != "" {
+					t.Fatal("a revoke before response authorization was distinguishable from an unknown ID", denied.Code)
+				}
+
+				grant(2)
+				writing, releaseWrite := make(chan int, 1), make(chan struct{})
+				sent, response := make(chan struct{}), httptest.NewRecorder()
+				go func() {
+					defer close(sent)
+					mainHandler.ServeHTTP(savedResponseWriterGate{response, writing, releaseWrite, run}, request(run, method, id))
+				}()
+				select {
+				case status := <-writing:
+					if status != http.StatusOK {
+						t.Fatal("protected snapshot was not authorized before revoke", status)
+					}
+				case <-run.Done():
+					t.Fatal("first-byte barrier timed out")
+				}
+				before = epoch()
+				revoke()
+				if before == epoch() {
+					t.Fatal("revoke did not advance the epoch while the response was held")
+				}
+				close(releaseWrite)
+				<-sent
+				if response.Code != http.StatusOK || !strings.Contains(response.Body.String(), canary) {
+					t.Fatal("authorized response lost its captured snapshot", response.Code)
+				}
+				following := httptest.NewRecorder()
+				mainHandler.ServeHTTP(following, request(run, method, id))
+				if following.Code != unknown.Code || following.Body.String() != unknown.Body.String() || following.Header().Get("ETag") != "" {
+					t.Fatal("new request after revoke disclosed the protected snapshot", following.Code)
+				}
+				grant(2)
+			})
+		}
+		if scalar(`SELECT count(*)::text FROM spatial.area_revisions WHERE area_id=$1`, id) != "2" ||
+			scalar(`SELECT count(*)::text FROM spatial.permission_events WHERE resource_id=$1 AND operation='edit'`, id) != "1" {
+			t.Fatal("response replays created an extra edit")
+		}
+	})
 	t.Run("ImmutableSQLHeadsOriginalDraftsAndRoleIsolation", func(t *testing.T) {
 		for _, sql := range []string{`UPDATE spatial.area_revisions SET document='{}' WHERE area_id=$1`, `DELETE FROM spatial.area_revisions WHERE area_id=$1`, `UPDATE spatial.area_records SET current_revision=1 WHERE id=$1`} {
 			if _, e = pool.Exec(ctx, sql, first.ResourceID); e == nil {
@@ -939,7 +1103,7 @@ func TestNativeAreaRevisions(t *testing.T) {
 	t.Run("ProductSavedTransportUsesCurrentNativeDomainAuthority", func(t *testing.T) {
 		principal := fixtureIdentity{"saved-http-contract", time.Now().Add(time.Hour)}
 		exec(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('urn:owned-area-fixture','saved-http-contract','editor',true)`)
-		handler := SavedHandler(repo, func(*http.Request) access.Identity { return principal })
+		handler := repo.SavedHandler(func(*http.Request) access.Identity { return principal })
 		call := func(method, path, body string) *httptest.ResponseRecorder {
 			r := httptest.NewRequest(method, path, strings.NewReader(body))
 			r.Header.Set("Content-Type", "application/json")

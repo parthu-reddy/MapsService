@@ -596,7 +596,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t023"></a>
 ### P05-T023 — Concurrent revoke and edit serialise without unauthorised write
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P05. **Work:** P05-W02, P05-W05. **Coverage:** R14, U29, U30.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T023/pr-24-review/manifest.json). **Category:** concurrency. **Stable milestone:** P05. **Work:** P05-W02, P05-W05. **Coverage:** R14, U29, U30.
 
 **Preconditions**
 
@@ -622,7 +622,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t024"></a>
 ### P05-T024 — Inactive account loses protected access without public outage
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P05. **Work:** P05-W05. **Coverage:** R14, R29, U29, U49.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T024/pr-24-review/manifest.json). **Category:** recovery. **Stable milestone:** P05. **Work:** P05-W05. **Coverage:** R14, R29, U29, U49.
 
 **Preconditions**
 
@@ -744,7 +744,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t029"></a>
 ### P05-T029 — Client clears private UI state after session expiry
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P05. **Work:** P05-W05. **Coverage:** R14, R30, U29, U30.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T029/pr-24-review/manifest.json). **Category:** recovery. **Stable milestone:** P05. **Work:** P05-W05. **Coverage:** R14, R30, U29, U30.
 
 **Preconditions**
 
@@ -768,7 +768,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t030"></a>
 ### P05-T030 — External-service direct access cannot bypass trusted edge
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P05. **Work:** P05-W03. **Coverage:** R14, R23, U30, U46.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T030/pr-24-review/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W03. **Coverage:** R14, R23, U30, U46.
 
 **Preconditions**
 
@@ -792,7 +792,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t031"></a>
 ### P05-T031 — Response authorisation has a defined revoke ordering
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P05. **Work:** P05-W03, P05-W05. **Coverage:** R14, R15, U30, U31.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T031/pr-24-review/manifest.json). **Category:** concurrency. **Stable milestone:** P05. **Work:** P05-W03, P05-W05. **Coverage:** R14, R15, U30, U31.
 
 **Preconditions**
 

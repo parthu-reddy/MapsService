@@ -1,0 +1,254 @@
+{
+  "config": {
+    "argv": [
+      "/usr/local/bin/node",
+      "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p08-nine/tests/e2e/node_modules/@playwright/test/cli.js",
+      "test",
+      "--config",
+      "maps-live.config.ts",
+      "--project",
+      "chromium-desktop",
+      "--grep",
+      "original P05-T029"
+    ],
+    "configFile": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p08-nine/tests/e2e/maps-live.config.ts",
+    "rootDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p08-nine/tests/e2e/maps-live",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 900000,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 1,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p08-nine/evidence/integration/java-identity/browser/20261117T082326.699335Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-desktop",
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p08-nine/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p08-nine/evidence/integration/java-identity/browser/20261117T082326.699335Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p08-nine/tests/e2e/maps-live",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p08-nine/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 120000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "off",
+          "screenshot": "off",
+          "video": "off",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true,
+            "args": [
+              "--use-gl=angle",
+              "--use-angle=swiftshader"
+            ]
+          },
+          "ignoreHTTPSErrors": false,
+          "browserName": "chromium",
+          "channel": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium-desktop"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p08-nine/evidence/integration/java-identity/browser/20261117T082326.699335Z/playwright.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p08-nine/evidence/integration/java-identity/browser/20261117T082326.699335Z/junit.xml"
+        }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p08-nine/evidence/integration/java-identity/browser/20261117T082326.699335Z/html",
+          "open": "never"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "p05-authorization.spec.ts",
+      "file": "p05-authorization.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "original P05 shared actors",
+          "file": "p05-authorization.spec.ts",
+          "line": 351,
+          "column": 6,
+          "specs": [
+            {
+              "title": "original P05-T029 and P08-T036 session expiry clears private UI and keeps the draft only for its editor",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 660000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p08-nine/tests/e2e/maps-live/p05-authorization.spec.ts",
+                        "line": 351,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 352453,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: \u001b[32m/Unsaved area drafts stay only in this tab for the same account/\u001b[39m\nReceived string:  \u001b[31m\"Skip to public map\u001b[39m\n\u001b[31mA\u001b[39m\n\u001b[31matlas\u001b[39m\n\u001b[31mINDIA\u001b[39m\n\u001b[31mYour world, in detail\u001b[39m\n\u001b[31mSign in\u001b[39m\n\u001b[31mSkip to map\u001b[39m\n\u001b[31mSkip to map tools\u001b[39m\n\u001b[31mSkip to feature details\u001b[39m\n\u001b[31mEXPLORE THE MAP\u001b[39m\n\u001b[31mA closer look.·\u001b[39m\n\u001b[31mChoose what you see. Select a place to discover its details.·\u001b[39m\n\u001b[31mOn the map, use arrow keys to pan, +/− to zoom, and Shift + arrows to rotate or tilt. Use coordinate fields and Browse visible features for a keyboard alternative.·\u001b[39m\n\u001b[31mMap style\u001b[39m\n\u001b[31mStreets\u001b[39m\n\u001b[31mDark\u001b[39m\n\u001b[31mElevation\u001b[39m\n\u001b[31mTerrain\u001b[39m\n\u001b[31mHillshade·\u001b[39m\n\u001b[31mElevation available. Select Terrain or Hillshade.·\u001b[39m\n\u001b[31mNo elevation overlay selected.·\u001b[39m\n\u001b[31mCheck elevation·\u001b[39m\n\u001b[31mOwned analytic elevation fixture · 2026-11-06 · Owned synthetic elevation fixture · Owned synthetic reference·\u001b[39m\n\u001b[31mSource spacing: 225 m. Native elevation detail ends at z14; higher map zoom enlarges existing samples. Encoding step 0.1 m describes byte quantization; source accuracy is unverified.·\u001b[39m\n\u001b[31mOwned mathematical heights; no geographic accuracy claim·\u001b[39m\n\u001b[31mLayers\u001b[39m\n\u001b[31mRoads\u001b[39m\n\u001b[31mPlaces of interest\u001b[39m\n\u001b[31mMy areas\u001b[39m\n\u001b[31mSign in required\u001b[39m\n\u001b[31mRefresh private areas·\u001b[39m\n\u001b[31mPrivate areas cleared. Check access to show them again.·\u001b[39m\n\u001b[31mState\u001b[39m\n\u001b[31mAll state boundaries\u001b[39m\n\u001b[31mHide state boundaries\u001b[39m\n\u001b[31mSynthetic Boundary\u001b[39m\n\u001b[31mHighway classes\u001b[39m\n\u001b[31mGo to coordinates\u001b[39m\n\u001b[31mLongitude\u001b[39m\n\u001b[31mLatitude\u001b[39m\n\u001b[31mShow coordinate\u001b[39m\n\u001b[31mPick on map·\u001b[39m\n\u001b[31mLongitude first, then latitude.·\u001b[39m\n\u001b[31mLocate meClear location·\u001b[39m\n\u001b[31mYour location is used only when you choose Locate me.·\u001b[39m\n\u001b[31mCreate public view link\u001b[39m\n\u001b[31mSelect a road section.·\u001b[39m\n\u001b[31mChoose a road explicitly, then keep a point, a partial interval, or its whole mapped extent.·\u001b[39m\n\u001b[31mOpen road selector·\u001b[39m\n\u001b[31mPrivate road section cleared after access changed.·\u001b[39m\n\u001b[31mOpen area studio·\u001b[39m\n\u001b[31mNo saved area selected.·\u001b[39m\n\u001b[31mFind a place.\u001b[39m\n\u001b[31mPlace, address, PIN or coordinate·\u001b[39m\n\u001b[31mCoordinates: lonlat:77.6,12.98. Suggestions appear after submit. Advanced autocomplete is unavailable.·\u001b[39m\n\u001b[31mSearch places\u001b[39m\n\u001b[31mCancel searchClear search\u001b[39m\n\u001b[31mReverse lookup and nearby places·\u001b[39m\n\u001b[31mSubmit a place, address, six-digit PIN or explicit coordinate.·\u001b[39m\n\u001b[31mFind saved areas\u001b[39m\n\u001b[31mSaved area name\u001b[39m\n\u001b[31mSearch my areas\u001b[39m\n\u001b[31mCancel private search·\u001b[39m\n\u001b[31mPrivate search cleared after access changed.·\u001b[39m\n\u001b[31mCustom areas at this point·\u001b[39m\n\u001b[31mBoundary points may match several areas. Postal/place results and private custom areas have separate sources and permissions.·\u001b[39m\n\u001b[31mCheck permitted boundariesCancel boundary lookupClear boundary matches·\u001b[39m\n\u001b[31mPrivate boundary matches cleared after access changed.·\u001b[39m\n\u001b[31mPlan your way.·\u001b[39m\n\u001b[31mStops are visited in the order shown.·\u001b[39m\n\u001b[31mCheck routing availability\u001b[39m\n\u001b[31mTravel mode\u001b[39m\n\u001b[31mCar\u001b[39m\n\u001b[31mTruck\u001b[39m\n\u001b[31mBicycle\u001b[39m\n\u001b[31mWalking\u001b[39m\n\u001b[31mMotorcycle · unavailable\u001b[39m\n\u001b[31mTransit · unavailable\u001b[39m\n\u001b[31mStart\u001b[39m\n\u001b[31mLongitude\u001b[39m\n\u001b[31mLatitude·\u001b[39m\n\u001b[31mManual coordinate·\u001b[39m\n\u001b[31mPick on map\u001b[39m\n\u001b[31m↑\u001b[39m\n\u001b[31m↓\u001b[39m\n\u001b[31mRemove\u001b[39m\n\u001b[31mDestination\u001b[39m\n\u001b[31mLongitude\u001b[39m\n\u001b[31mLatitude·\u001b[39m\n\u001b[31mManual coordinate·\u001b[39m\n\u001b[31mPick on map\u001b[39m\n\u001b[31m↑\u001b[39m\n\u001b[31m↓\u001b[39m\n\u001b[31mRemove\u001b[39m\n\u001b[31mAdd stop\u001b[39m\n\u001b[31mExclude ferries\u001b[39m\n\u001b[31mCalculate directions\u001b[39m\n\u001b[31mCancel directions\u001b[39m\n\u001b[31mClear route·\u001b[39m\n\u001b[31mChoose your stops, then calculate directions. Routing availability is checked automatically.·\u001b[39m\n\u001b[31mPrivate saved route cleared after access changed.·\u001b[39m\n\u001b[31mCheck saved route access\u001b[39m\n\u001b[31mPostal boundaries\u001b[39m\n\u001b[31mIndian PIN\u001b[39m\n\u001b[31mSearch PIN\u001b[39m\n\u001b[31mInclude corner contacts\u001b[39m\n\u001b[31mFind PIN on map·\u001b[39m\n\u001b[31mSearch a six-digit PIN to explore its boundary and exact neighbours.·\u001b[39m\n\u001b[31mSelected PIN\u001b[39m\n\u001b[31mEdge neighbour\u001b[39m\n\u001b[31mCorner contact · dashed\u001b[39m\n\u001b[31mCompare saved areas·\u001b[39m\n\u001b[31mCompare exact saved boundaries. Nearby shapes are distinct from touching boundaries.·\u001b[39m\n\u001b[31mRefresh analysis areas\u001b[39m\n\u001b[31mTarget area\u001b[39m\n\u001b[31mChoose a target\u001b[39m\n\u001b[31mAreas to compare\u001b[39m\n\u001b[31mAnalyze saved areas·\u001b[39m\n\u001b[31mPrivate analysis cleared. Refresh areas to check access.·\u001b[39m\n\u001b[31mRouting analyses\u001b[39m\n\u001b[31mMap availability\u001b[39m\n\u001b[31m200 m\u001b[39m\n\u001b[31mMapsService self-authored synthetic fixture; no actual India coverage\u001b[39m\n\u001b[31mStreets map ready.\u001b[39m\n\u001b[31mRetry map\u001b[39m\n\u001b[31m77.603000, 12.977000 · z15.00 · bearing 0.0°\u001b[39m\n\u001b[31mFEATURE DETAILS\u001b[39m\n\u001b[31mDiscover this place·\u001b[39m\n\u001b[31mFilters changed. Select a visible feature.·\u001b[39m\n\u001b[31mBrowse visible features·\u001b[39m\n\u001b[31mDetails describe the selected display feature. Missing attributes stay unknown. Features outside loaded tiles may be unavailable; tile selection does not establish a deletion.\"\u001b[39m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: \u001b[32m/Unsaved area drafts stay only in this tab for the same account/\u001b[39m\nReceived string:  \u001b[31m\"Skip to public map\u001b[39m\n\u001b[31mA\u001b[39m\n\u001b[31matlas\u001b[39m\n\u001b[31mINDIA\u001b[39m\n\u001b[31mYour world, in detail\u001b[39m\n\u001b[31mSign in\u001b[39m\n\u001b[31mSkip to map\u001b[39m\n\u001b[31mSkip to map tools\u001b[39m\n\u001b[31mSkip to feature details\u001b[39m\n\u001b[31mEXPLORE THE MAP\u001b[39m\n\u001b[31mA closer look.·\u001b[39m\n\u001b[31mChoose what you see. Select a place to discover its details.·\u001b[39m\n\u001b[31mOn the map, use arrow keys to pan, +/− to zoom, and Shift + arrows to rotate or tilt. Use coordinate fields and Browse visible features for a keyboard alternative.·\u001b[39m\n\u001b[31mMap style\u001b[39m\n\u001b[31mStreets\u001b[39m\n\u001b[31mDark\u001b[39m\n\u001b[31mElevation\u001b[39m\n\u001b[31mTerrain\u001b[39m\n\u001b[31mHillshade·\u001b[39m\n\u001b[31mElevation available. Select Terrain or Hillshade.·\u001b[39m\n\u001b[31mNo elevation overlay selected.·\u001b[39m\n\u001b[31mCheck elevation·\u001b[39m\n\u001b[31mOwned analytic elevation fixture · 2026-11-06 · Owned synthetic elevation fixture · Owned synthetic reference·\u001b[39m\n\u001b[31mSource spacing: 225 m. Native elevation detail ends at z14; higher map zoom enlarges existing samples. Encoding step 0.1 m describes byte quantization; source accuracy is unverified.·\u001b[39m\n\u001b[31mOwned mathematical heights; no geographic accuracy claim·\u001b[39m\n\u001b[31mLayers\u001b[39m\n\u001b[31mRoads\u001b[39m\n\u001b[31mPlaces of interest\u001b[39m\n\u001b[31mMy areas\u001b[39m\n\u001b[31mSign in required\u001b[39m\n\u001b[31mRefresh private areas·\u001b[39m\n\u001b[31mPrivate areas cleared. Check access to show them again.·\u001b[39m\n\u001b[31mState\u001b[39m\n\u001b[31mAll state boundaries\u001b[39m\n\u001b[31mHide state boundaries\u001b[39m\n\u001b[31mSynthetic Boundary\u001b[39m\n\u001b[31mHighway classes\u001b[39m\n\u001b[31mGo to coordinates\u001b[39m\n\u001b[31mLongitude\u001b[39m\n\u001b[31mLatitude\u001b[39m\n\u001b[31mShow coordinate\u001b[39m\n\u001b[31mPick on map·\u001b[39m\n\u001b[31mLongitude first, then latitude.·\u001b[39m\n\u001b[31mLocate meClear location·\u001b[39m\n\u001b[31mYour location is used only when you choose Locate me.·\u001b[39m\n\u001b[31mCreate public view link\u001b[39m\n\u001b[31mSelect a road section.·\u001b[39m\n\u001b[31mChoose a road explicitly, then keep a point, a partial interval, or its whole mapped extent.·\u001b[39m\n\u001b[31mOpen road selector·\u001b[39m\n\u001b[31mPrivate road section cleared after access changed.·\u001b[39m\n\u001b[31mOpen area studio·\u001b[39m\n\u001b[31mNo saved area selected.·\u001b[39m\n\u001b[31mFind a place.\u001b[39m\n\u001b[31mPlace, address, PIN or coordinate·\u001b[39m\n\u001b[31mCoordinates: lonlat:77.6,12.98. Suggestions appear after submit. Advanced autocomplete is unavailable.·\u001b[39m\n\u001b[31mSearch places\u001b[39m\n\u001b[31mCancel searchClear search\u001b[39m\n\u001b[31mReverse lookup and nearby places·\u001b[39m\n\u001b[31mSubmit a place, address, six-digit PIN or explicit coordinate.·\u001b[39m\n\u001b[31mFind saved areas\u001b[39m\n\u001b[31mSaved area name\u001b[39m\n\u001b[31mSearch my areas\u001b[39m\n\u001b[31mCancel private search·\u001b[39m\n\u001b[31mPrivate search cleared after access changed.·\u001b[39m\n\u001b[31mCustom areas at this point·\u001b[39m\n\u001b[31mBoundary points may match several areas. Postal/place results and private custom areas have separate sources and permissions.·\u001b[39m\n\u001b[31mCheck permitted boundariesCancel boundary lookupClear boundary matches·\u001b[39m\n\u001b[31mPrivate boundary matches cleared after access changed.·\u001b[39m\n\u001b[31mPlan your way.·\u001b[39m\n\u001b[31mStops are visited in the order shown.·\u001b[39m\n\u001b[31mCheck routing availability\u001b[39m\n\u001b[31mTravel mode\u001b[39m\n\u001b[31mCar\u001b[39m\n\u001b[31mTruck\u001b[39m\n\u001b[31mBicycle\u001b[39m\n\u001b[31mWalking\u001b[39m\n\u001b[31mMotorcycle · unavailable\u001b[39m\n\u001b[31mTransit · unavailable\u001b[39m\n\u001b[31mStart\u001b[39m\n\u001b[31mLongitude\u001b[39m\n\u001b[31mLatitude·\u001b[39m\n\u001b[31mManual coordinate·\u001b[39m\n\u001b[31mPick on map\u001b[39m\n\u001b[31m↑\u001b[39m\n\u001b[31m↓\u001b[39m\n\u001b[31mRemove\u001b[39m\n\u001b[31mDestination\u001b[39m\n\u001b[31mLongitude\u001b[39m\n\u001b[31mLatitude·\u001b[39m\n\u001b[31mManual coordinate·\u001b[39m\n\u001b[31mPick on map\u001b[39m\n\u001b[31m↑\u001b[39m\n\u001b[31m↓\u001b[39m\n\u001b[31mRemove\u001b[39m\n\u001b[31mAdd stop\u001b[39m\n\u001b[31mExclude ferries\u001b[39m\n\u001b[31mCalculate directions\u001b[39m\n\u001b[31mCancel directions\u001b[39m\n\u001b[31mClear route·\u001b[39m\n\u001b[31mChoose your stops, then calculate directions. Routing availability is checked automatically.·\u001b[39m\n\u001b[31mPrivate saved route cleared after access changed.·\u001b[39m\n\u001b[31mCheck saved route access\u001b[39m\n\u001b[31mPostal boundaries\u001b[39m\n\u001b[31mIndian PIN\u001b[39m\n\u001b[31mSearch PIN\u001b[39m\n\u001b[31mInclude corner contacts\u001b[39m\n\u001b[31mFind PIN on map·\u001b[39m\n\u001b[31mSearch a six-digit PIN to explore its boundary and exact neighbours.·\u001b[39m\n\u001b[31mSelected PIN\u001b[39m\n\u001b[31mEdge neighbour\u001b[39m\n\u001b[31mCorner contact · dashed\u001b[39m\n\u001b[31mCompare saved areas·\u001b[39m\n\u001b[31mCompare exact saved boundaries. Nearby shapes are distinct from touching boundaries.·\u001b[39m\n\u001b[31mRefresh analysis areas\u001b[39m\n\u001b[31mTarget area\u001b[39m\n\u001b[31mChoose a target\u001b[39m\n\u001b[31mAreas to compare\u001b[39m\n\u001b[31mAnalyze saved areas·\u001b[39m\n\u001b[31mPrivate analysis cleared. Refresh areas to check access.·\u001b[39m\n\u001b[31mRouting analyses\u001b[39m\n\u001b[31mMap availability\u001b[39m\n\u001b[31m200 m\u001b[39m\n\u001b[31mMapsService self-authored synthetic fixture; no actual India coverage\u001b[39m\n\u001b[31mStreets map ready.\u001b[39m\n\u001b[31mRetry map\u001b[39m\n\u001b[31m77.603000, 12.977000 · z15.00 · bearing 0.0°\u001b[39m\n\u001b[31mFEATURE DETAILS\u001b[39m\n\u001b[31mDiscover this place·\u001b[39m\n\u001b[31mFilters changed. Select a visible feature.·\u001b[39m\n\u001b[31mBrowse visible features·\u001b[39m\n\u001b[31mDetails describe the selected display feature. Missing attributes stay unknown. Features outside loaded tiles may be unavailable; tile selection does not establish a deletion.\"\u001b[39m\n    at /Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p08-nine/tests/e2e/maps-live/p05-authorization.spec.ts:1942:27",
+                        "location": {
+                          "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p08-nine/tests/e2e/maps-live/p05-authorization.spec.ts",
+                          "column": 27,
+                          "line": 1942
+                        },
+                        "snippet": "  1940 |    for(const r of canaryRequests)expect(r.path,'draft bytes only reach private area endpoints').toMatch(/^\\/api\\/v1\\/(?:areas|area-editor)(?:\\/|$)/);\n  1941 |    // The expiry message explained the safe, same-account recovery path.\n> 1942 |    expect(expiredMessage).toMatch(/Unsaved area drafts stay only in this tab for the same account/);\n       |                           ^\n  1943 |    Object.assign(observations,{editor_d_hash:actorHash(D.subject).slice(0,12),timeline,cleared_ms_after_expiry:clearedMs,private_ui:{layer_cleared:true,search_cleared:true,pixels:0,explanation:true},\n  1944 |     expired_save:{created:0,save_controls:0,access_check:'disabled'},storage:stored,canary_requests:canaryRequests,\n  1945 |     same_editor:{resumed_area_hash:fingerprint(resumed),owner_matches:true,name_matches:true},other_account:{discarded:true,b_owned_delta:0}});"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p08-nine/tests/e2e/maps-live/p05-authorization.spec.ts",
+                            "column": 27,
+                            "line": 1942
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: \u001b[32m/Unsaved area drafts stay only in this tab for the same account/\u001b[39m\nReceived string:  \u001b[31m\"Skip to public map\u001b[39m\n\u001b[31mA\u001b[39m\n\u001b[31matlas\u001b[39m\n\u001b[31mINDIA\u001b[39m\n\u001b[31mYour world, in detail\u001b[39m\n\u001b[31mSign in\u001b[39m\n\u001b[31mSkip to map\u001b[39m\n\u001b[31mSkip to map tools\u001b[39m\n\u001b[31mSkip to feature details\u001b[39m\n\u001b[31mEXPLORE THE MAP\u001b[39m\n\u001b[31mA closer look.·\u001b[39m\n\u001b[31mChoose what you see. Select a place to discover its details.·\u001b[39m\n\u001b[31mOn the map, use arrow keys to pan, +/− to zoom, and Shift + arrows to rotate or tilt. Use coordinate fields and Browse visible features for a keyboard alternative.·\u001b[39m\n\u001b[31mMap style\u001b[39m\n\u001b[31mStreets\u001b[39m\n\u001b[31mDark\u001b[39m\n\u001b[31mElevation\u001b[39m\n\u001b[31mTerrain\u001b[39m\n\u001b[31mHillshade·\u001b[39m\n\u001b[31mElevation available. Select Terrain or Hillshade.·\u001b[39m\n\u001b[31mNo elevation overlay selected.·\u001b[39m\n\u001b[31mCheck elevation·\u001b[39m\n\u001b[31mOwned analytic elevation fixture · 2026-11-06 · Owned synthetic elevation fixture · Owned synthetic reference·\u001b[39m\n\u001b[31mSource spacing: 225 m. Native elevation detail ends at z14; higher map zoom enlarges existing samples. Encoding step 0.1 m describes byte quantization; source accuracy is unverified.·\u001b[39m\n\u001b[31mOwned mathematical heights; no geographic accuracy claim·\u001b[39m\n\u001b[31mLayers\u001b[39m\n\u001b[31mRoads\u001b[39m\n\u001b[31mPlaces of interest\u001b[39m\n\u001b[31mMy areas\u001b[39m\n\u001b[31mSign in required\u001b[39m\n\u001b[31mRefresh private areas·\u001b[39m\n\u001b[31mPrivate areas cleared. Check access to show them again.·\u001b[39m\n\u001b[31mState\u001b[39m\n\u001b[31mAll state boundaries\u001b[39m\n\u001b[31mHide state boundaries\u001b[39m\n\u001b[31mSynthetic Boundary\u001b[39m\n\u001b[31mHighway classes\u001b[39m\n\u001b[31mGo to coordinates\u001b[39m\n\u001b[31mLongitude\u001b[39m\n\u001b[31mLatitude\u001b[39m\n\u001b[31mShow coordinate\u001b[39m\n\u001b[31mPick on map·\u001b[39m\n\u001b[31mLongitude first, then latitude.·\u001b[39m\n\u001b[31mLocate meClear location·\u001b[39m\n\u001b[31mYour location is used only when you choose Locate me.·\u001b[39m\n\u001b[31mCreate public view link\u001b[39m\n\u001b[31mSelect a road section.·\u001b[39m\n\u001b[31mChoose a road explicitly, then keep a point, a partial interval, or its whole mapped extent.·\u001b[39m\n\u001b[31mOpen road selector·\u001b[39m\n\u001b[31mPrivate road section cleared after access changed.·\u001b[39m\n\u001b[31mOpen area studio·\u001b[39m\n\u001b[31mNo saved area selected.·\u001b[39m\n\u001b[31mFind a place.\u001b[39m\n\u001b[31mPlace, address, PIN or coordinate·\u001b[39m\n\u001b[31mCoordinates: lonlat:77.6,12.98. Suggestions appear after submit. Advanced autocomplete is unavailable.·\u001b[39m\n\u001b[31mSearch places\u001b[39m\n\u001b[31mCancel searchClear search\u001b[39m\n\u001b[31mReverse lookup and nearby places·\u001b[39m\n\u001b[31mSubmit a place, address, six-digit PIN or explicit coordinate.·\u001b[39m\n\u001b[31mFind saved areas\u001b[39m\n\u001b[31mSaved area name\u001b[39m\n\u001b[31mSearch my areas\u001b[39m\n\u001b[31mCancel private search·\u001b[39m\n\u001b[31mPrivate search cleared after access changed.·\u001b[39m\n\u001b[31mCustom areas at this point·\u001b[39m\n\u001b[31mBoundary points may match several areas. Postal/place results and private custom areas have separate sources and permissions.·\u001b[39m\n\u001b[31mCheck permitted boundariesCancel boundary lookupClear boundary matches·\u001b[39m\n\u001b[31mPrivate boundary matches cleared after access changed.·\u001b[39m\n\u001b[31mPlan your way.·\u001b[39m\n\u001b[31mStops are visited in the order shown.·\u001b[39m\n\u001b[31mCheck routing availability\u001b[39m\n\u001b[31mTravel mode\u001b[39m\n\u001b[31mCar\u001b[39m\n\u001b[31mTruck\u001b[39m\n\u001b[31mBicycle\u001b[39m\n\u001b[31mWalking\u001b[39m\n\u001b[31mMotorcycle · unavailable\u001b[39m\n\u001b[31mTransit · unavailable\u001b[39m\n\u001b[31mStart\u001b[39m\n\u001b[31mLongitude\u001b[39m\n\u001b[31mLatitude·\u001b[39m\n\u001b[31mManual coordinate·\u001b[39m\n\u001b[31mPick on map\u001b[39m\n\u001b[31m↑\u001b[39m\n\u001b[31m↓\u001b[39m\n\u001b[31mRemove\u001b[39m\n\u001b[31mDestination\u001b[39m\n\u001b[31mLongitude\u001b[39m\n\u001b[31mLatitude·\u001b[39m\n\u001b[31mManual coordinate·\u001b[39m\n\u001b[31mPick on map\u001b[39m\n\u001b[31m↑\u001b[39m\n\u001b[31m↓\u001b[39m\n\u001b[31mRemove\u001b[39m\n\u001b[31mAdd stop\u001b[39m\n\u001b[31mExclude ferries\u001b[39m\n\u001b[31mCalculate directions\u001b[39m\n\u001b[31mCancel directions\u001b[39m\n\u001b[31mClear route·\u001b[39m\n\u001b[31mChoose your stops, then calculate directions. Routing availability is checked automatically.·\u001b[39m\n\u001b[31mPrivate saved route cleared after access changed.·\u001b[39m\n\u001b[31mCheck saved route access\u001b[39m\n\u001b[31mPostal boundaries\u001b[39m\n\u001b[31mIndian PIN\u001b[39m\n\u001b[31mSearch PIN\u001b[39m\n\u001b[31mInclude corner contacts\u001b[39m\n\u001b[31mFind PIN on map·\u001b[39m\n\u001b[31mSearch a six-digit PIN to explore its boundary and exact neighbours.·\u001b[39m\n\u001b[31mSelected PIN\u001b[39m\n\u001b[31mEdge neighbour\u001b[39m\n\u001b[31mCorner contact · dashed\u001b[39m\n\u001b[31mCompare saved areas·\u001b[39m\n\u001b[31mCompare exact saved boundaries. Nearby shapes are distinct from touching boundaries.·\u001b[39m\n\u001b[31mRefresh analysis areas\u001b[39m\n\u001b[31mTarget area\u001b[39m\n\u001b[31mChoose a target\u001b[39m\n\u001b[31mAreas to compare\u001b[39m\n\u001b[31mAnalyze saved areas·\u001b[39m\n\u001b[31mPrivate analysis cleared. Refresh areas to check access.·\u001b[39m\n\u001b[31mRouting analyses\u001b[39m\n\u001b[31mMap availability\u001b[39m\n\u001b[31m200 m\u001b[39m\n\u001b[31mMapsService self-authored synthetic fixture; no actual India coverage\u001b[39m\n\u001b[31mStreets map ready.\u001b[39m\n\u001b[31mRetry map\u001b[39m\n\u001b[31m77.603000, 12.977000 · z15.00 · bearing 0.0°\u001b[39m\n\u001b[31mFEATURE DETAILS\u001b[39m\n\u001b[31mDiscover this place·\u001b[39m\n\u001b[31mFilters changed. Select a visible feature.·\u001b[39m\n\u001b[31mBrowse visible features·\u001b[39m\n\u001b[31mDetails describe the selected display feature. Missing attributes stay unknown. Features outside loaded tiles may be unavailable; tile selection does not establish a deletion.\"\u001b[39m\n\n  1940 |    for(const r of canaryRequests)expect(r.path,'draft bytes only reach private area endpoints').toMatch(/^\\/api\\/v1\\/(?:areas|area-editor)(?:\\/|$)/);\n  1941 |    // The expiry message explained the safe, same-account recovery path.\n> 1942 |    expect(expiredMessage).toMatch(/Unsaved area drafts stay only in this tab for the same account/);\n       |                           ^\n  1943 |    Object.assign(observations,{editor_d_hash:actorHash(D.subject).slice(0,12),timeline,cleared_ms_after_expiry:clearedMs,private_ui:{layer_cleared:true,search_cleared:true,pixels:0,explanation:true},\n  1944 |     expired_save:{created:0,save_controls:0,access_check:'disabled'},storage:stored,canary_requests:canaryRequests,\n  1945 |     same_editor:{resumed_area_hash:fingerprint(resumed),owner_matches:true,name_matches:true},other_account:{discarded:true,b_owned_delta:0}});\n    at /Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p08-nine/tests/e2e/maps-live/p05-authorization.spec.ts:1942:27"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-17T08:23:30.021Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p08-nine/tests/e2e/maps-live/p05-authorization.spec.ts",
+                            "line": 351,
+                            "column": 6
+                          }
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "p05-t029-p08-t036-observations",
+                          "contentType": "application/json",
+                          "body": "ewogICJmaXh0dXJlIjogewogICAgImNvbXBvc2l0aW9uIjogImphdmFfZ29fcmV2aWV3IiwKICAgICJhY3RvcnMiOiBbCiAgICAgICJhbm9ueW1vdXMiLAogICAgICAidmlld2VyIiwKICAgICAgImVkaXRvci1hIiwKICAgICAgImVkaXRvci1iIiwKICAgICAgInB1Ymxpc2hlciIsCiAgICAgICJyZXZva2VkIiwKICAgICAgIm1hY2hpbmUiCiAgICBdLAogICAgInN1YmplY3RzX2Rpc3RpbmN0IjogNSwKICAgICJyZXNvdXJjZXMiOiB7CiAgICAgICJhX3ByaXZhdGUiOiAiNGRhOGIwYjktMGZhYS04ZDNmLTllZjMtYjEzMzZkN2U4ZjZjIiwKICAgICAgImdyYW50ZWQiOiAiNGE2NTI1ZjAtOTlmZS04MWFjLThiODQtMTk0OTQxYzY2NTZiIiwKICAgICAgImdyYW50ZWRfdG8iOiBbCiAgICAgICAgInZpZXdlciIsCiAgICAgICAgInJldm9rZWQiCiAgICAgIF0sCiAgICAgICJwdWJsaWMiOiAib3duZWQgc3ludGhldGljIHB1YmxpYyBzbmFwc2hvdCBhbmQgUElOIDEyMzQ1NiIKICAgIH0sCiAgICAicmVhZF9tYXRyaXgiOiB7CiAgICAgICJlZGl0b3ItYSI6IHsKICAgICAgICAiYV9wcml2YXRlIjogMjAwLAogICAgICAgICJncmFudGVkIjogMjAwCiAgICAgIH0sCiAgICAgICJlZGl0b3ItYiI6IHsKICAgICAgICAiYV9wcml2YXRlIjogNDA0LAogICAgICAgICJncmFudGVkIjogNDA0CiAgICAgIH0sCiAgICAgICJ2aWV3ZXIiOiB7CiAgICAgICAgImFfcHJpdmF0ZSI6IDQwNCwKICAgICAgICAiZ3JhbnRlZCI6IDIwMAogICAgICB9LAogICAgICAicHVibGlzaGVyIjogewogICAgICAgICJhX3ByaXZhdGUiOiA0MDQsCiAgICAgICAgImdyYW50ZWQiOiA0MDQKICAgICAgfSwKICAgICAgInJldm9rZWQiOiB7CiAgICAgICAgImFfcHJpdmF0ZSI6IDQwNCwKICAgICAgICAiZ3JhbnRlZCI6IDIwMAogICAgICB9LAogICAgICAiYW5vbnltb3VzIjogewogICAgICAgICJhX3ByaXZhdGUiOiA0MDEsCiAgICAgICAgImdyYW50ZWQiOiA0MDEKICAgICAgfQogICAgfSwKICAgICJyZXZva2VkX3Nlc3Npb25fcmVwbGF5IjogNDAxLAogICAgInB1Ymxpc2hlciI6IHsKICAgICAgIm90cF9vbmx5IjogNDA0LAogICAgICAib3RwX2FuZF9wYXNzd29yZCI6IDIwMCwKICAgICAgInB1YmxpY2F0aW9uIjogInB1Ymxpc2hlZCIsCiAgICAgICJyZXF1ZXN0X2lkcyI6IFsKICAgICAgICAiZjhkM2Y5OWM3OThhMzQ4NzIyZTA2ODNmOWIwZDM3ZTIiLAogICAgICAgICJiNGUyNzNlOTY4ZjYyZGVlMWQzMDk0MWIxMTY3MDk2ZCIKICAgICAgXQogICAgfSwKICAgICJtYWNoaW5lIjogewogICAgICAic2NvcGUiOiAiam9iczpleGVjdXRlIiwKICAgICAgImV4ZWN1dGVkIjogMjAwLAogICAgICAicmVxdWVzdF9pZCI6ICIyZDM5YTdmNTUzY2JiMWE1YWExMjllZTYxNWRjMTEyZCIsCiAgICAgICJyZXN1bHRfdmlzaWJsZV90b19pbml0aWF0b3IiOiAyMDAsCiAgICAgICJleHBlY3RlZF9kb2N1bWVudCI6IHRydWUsCiAgICAgICJtaXhlZF9jcmVkZW50aWFscyI6IDQwMCwKICAgICAgIndyb25nX2NyZWRlbnRpYWwiOiA0MDEsCiAgICAgICJwZXJzb25fcmVhZCI6IDQwMCwKICAgICAgInBlcnNvbl9yZWFkX2NvZGUiOiAiTUlYRURfQ1JFREVOVElBTF9SRUZVU0VEIiwKICAgICAgImdyYW50X3Jldm9rZWQiOiA0MDQsCiAgICAgICJqYXZhX3Nlc3Npb25fcmV2b2tlZCI6IDQwNCwKICAgICAgImRlbmllZF9yZXN1bHRzIjogMCwKICAgICAgInN1Y2Nlc3NmdWxfY29tcGxldGlvbl9hdWRpdHMiOiAxCiAgICB9CiAgfSwKICAiaWRsZV9ib3VuZF9tcyI6IDMwMDAwMCwKICAiY2xpZW50X2JvdW5kX21zIjogODAwMAp9"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p08-nine/evidence/integration/java-identity/browser/20261117T082326.699335Z/artifacts/p05-authorization-original-70a75-e-draft-only-for-its-editor-chromium-desktop/error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p08-nine/evidence/integration/java-identity/browser/20261117T082326.699335Z/artifacts/p05-authorization-original-70a75-e-draft-only-for-its-editor-chromium-desktop/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p08-nine/tests/e2e/maps-live/p05-authorization.spec.ts",
+                        "column": 27,
+                        "line": 1942
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "85a6b2c8a4afeafdc202-31b8f5f494318277b017",
+              "file": "p05-authorization.spec.ts",
+              "line": 1837,
+              "column": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "message": "Testing stopped early after 1 maximum allowed failures."
+    }
+  ],
+  "stats": {
+    "startTime": "2026-11-17T08:23:29.520Z",
+    "duration": 369012.95200000005,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

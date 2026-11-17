@@ -1,3 +1,15 @@
+## Nine P05 and P08 authorization and area procedures — 17 November 2026
+
+PR #24 reverified P05-T023, T024, T029, T030, T031 and P08-T026, T032,
+T033, T036 on the owned Java/Go and PostgreSQL composition. Saved-area writes
+that return a private document now require read and edit access before
+committing. The review also verified response/revoke ordering, idle-expiry
+refusal and draft cleanup across account changes.
+
+The ledger records **453/507 scoped**, **114/168 delivery**, and **54 open**.
+P13-T025 retains its release cutover and rollback prerequisites.
+[Review](execution/maps-priority/pr-24-review/DECISIONS.md) · [Acceptance check](execution/maps-priority/pr-24-review/finish.json)
+
 ## Eight P05 and cross-service authorization procedures — 17 November 2026
 
 The PR #22 review verified P05-T002, T004, T011, T018, T019, T020, T026 and

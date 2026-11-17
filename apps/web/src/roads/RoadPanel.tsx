@@ -5,7 +5,7 @@ import './roads.css';
 import {useMetadata} from '../metadata/useMetadata';
 import {Inspector} from '../metadata/Inspector';
 import {usePrivateScope} from '../Session';
-import type {PrivateClearReason} from '../session-controller';
+import {discardsAccountWork,type PrivateClearReason} from '../session-controller';
 import {readPrivateReference,rememberPrivateReference} from '../map/view-state';
 
 type RoadOperation='roads'|'next'|'catalog'|'load'|'restore'|'preview'|'save'|'retry';
@@ -18,7 +18,7 @@ export function RoadPanel({map,onPointPick,onPrivateFocus}:{map:MapGL|null;onPoi
  const restoreAttempted=useRef(false);
  const privateVisible=useRef(open);privateVisible.current=open&&!privateHidden;
  function clearPrivate(reason:PrivateClearReason='authority_unavailable'){
-  privateVisible.current=false;latest.current={open:false,value:null,current:null,roads:{items:[]}};epoch.current++;controller.current?.abort();if(reason==='authority_changed'||reason==='signed_out')pending.current=null;running.current=false;fit.current=false;
+  privateVisible.current=false;latest.current={open:false,value:null,current:null,roads:{items:[]}};epoch.current++;controller.current?.abort();if(discardsAccountWork(reason))pending.current=null;running.current=false;fit.current=false;
   if(reason!=='inactive')rememberPrivateReference('road',null);
   for(const source of ['road-section-selection','loaded-road-feature'])try{(map?.getSource(source) as GeoJSONSource|undefined)?.setData({type:'FeatureCollection',features:[]});}catch{/* Removed maps cannot show private sources. */}
   setPrivateHidden(true);setOpen(false);setPicking(false);setBusy(false);setUncertain(!!pending.current);setRoads({items:[]});setRoad('');setCurrent(null);setEdge('');setSpans([]);setValue(null);setReference('');setMessage('Private road section cleared after access changed.');

@@ -1,0 +1,244 @@
+{
+  "browser_exit": 0,
+  "stack_exit": 0,
+  "browser_runs": [
+    {
+      "grep": "original (P05-T0(01|03|14|15|17|21|23|24|29|30|31)|P08-T0(26|32|33|36))",
+      "exit": 0
+    }
+  ],
+  "before-cleanup": {
+    "row_counts": [
+      "11",
+      "7",
+      "3"
+    ]
+  },
+  "cleanup": {
+    "volume": 0,
+    "network": 0,
+    "containers": 0
+  },
+  "ready": {
+    "project": "maps-review-p0508nine",
+    "edge_image": "sha256:22850ef2143c7df04d28eab788ea533fb4e637ab8c986cd13e5ceaa84c69da6e"
+  },
+  "service-diagnostics": [
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "identity"
+    },
+    {
+      "service": "proxy",
+      "status": 502,
+      "duration": 0.004635958
+    },
+    {
+      "service": "proxy",
+      "status": 502,
+      "duration": 0.001722375
+    },
+    {
+      "service": "proxy",
+      "status": 502,
+      "duration": 0.000639167
+    }
+  ]
+}

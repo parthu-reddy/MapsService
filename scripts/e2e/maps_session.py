@@ -21,7 +21,8 @@ def live_fixture_inputs(root=ROOT):
 def inputs_changed(before,root=ROOT):
  return any(not (root/name).is_file() or hashlib.sha256((root/name).read_bytes()).hexdigest()!=digest for name,digest in before.items())
 def main():
- parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--base',choices=['/','/maps-service/'],default='/');parser.add_argument('--project',action='append');parser.add_argument('--origin',help='Already configured, browser-trusted HTTPS preview origin');parser.add_argument('--live-stack',action='store_true',help='Real owned synthetic Docker identity/domain journey');parser.add_argument('--grep');args=parser.parse_args()
+ parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--base',choices=['/','/maps-service/'],default='/');parser.add_argument('--project',action='append');parser.add_argument('--origin',help='Already configured, browser-trusted HTTPS preview origin');parser.add_argument('--live-stack',action='store_true',help='Real owned synthetic Docker identity/domain journey');parser.add_argument('--grep');parser.add_argument('--budget-seconds',type=int,default=240,help='Live browser global bound; raise only for a selection whose product timer needs it (max 1200)');args=parser.parse_args()
+ assert 30<=args.budget_seconds<=1200,'budget out of range'
  if args.origin:
   origin=urllib.parse.urlsplit(args.origin)
   if origin.scheme!='https' or origin.username or origin.password or origin.path not in ('','/') or origin.query or origin.fragment:parser.error('origin must be a clean HTTPS origin')
@@ -49,10 +50,10 @@ def main():
   if args.live_stack:sources+=live_fixture_inputs()
   before=fingerprint(sources);web=ROOT/'.tools/local-identity/web';before_web=fingerprint(web.rglob('*'),web) if args.live_stack else {}
   with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
-  env=dict(os.environ,MAPS_E2E_RUN_DIR=str(run),MAPS_SESSION_ORIGIN=args.origin or f'https://127.0.0.1:{port}',MAPS_SESSION_BASE=args.base,MAPS_SESSION_TRUSTED_HTTPS='1' if args.origin else '0',PLAYWRIGHT_BROWSERS_PATH=os.environ.get('PLAYWRIGHT_BROWSERS_PATH',str(ROOT/'.tools/playwright-browsers')))
+  env=dict(os.environ,MAPS_E2E_RUN_DIR=str(run),MAPS_SESSION_ORIGIN=args.origin or f'https://127.0.0.1:{port}',MAPS_SESSION_BASE=args.base,MAPS_LIVE_GLOBAL_TIMEOUT_MS=str(args.budget_seconds*1000),MAPS_SESSION_TRUSTED_HTTPS='1' if args.origin else '0',PLAYWRIGHT_BROWSERS_PATH=os.environ.get('PLAYWRIGHT_BROWSERS_PATH',str(ROOT/'.tools/playwright-browsers')))
   if args.live_stack:env['MAPS_LIVE_TEST_PHONE']='9000'+str(secrets.randbelow(1000000)).zfill(6)
   def call(name,argv,cwd=ROOT,extra=None):
-   result=owned_run(list(map(str,argv)),cwd=cwd,env=dict(env,**(extra or {})),timeout=250)
+   result=owned_run(list(map(str,argv)),cwd=cwd,env=dict(env,**(extra or {})),timeout=args.budget_seconds+10)
    (run/(name+'.log')).write_text(result.stdout+result.stderr);commands.append(dict(name=name,exit_code=result.returncode))
    if result.returncode:raise RuntimeError(name+' failed; evidence retained')
    return result.stdout

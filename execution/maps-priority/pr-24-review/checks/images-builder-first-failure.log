@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr24-review/.tools/pr24-review/rebuild.py", line 24, in <module>
+    sh('docker','build','--quiet','--label','maps.review.source='+commit,'--tag',tag,directory)
+    ~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-pr24-review/.tools/pr24-review/images.py", line 30, in sh
+    raise RuntimeError(result.stderr.strip())
+RuntimeError: ERROR: failed to build: failed to update builder last activity time: open /Users/parthureddy/.docker/buildx/activity/.tmp-desktop-linux853618920: operation not permitted

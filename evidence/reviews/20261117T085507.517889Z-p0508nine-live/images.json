@@ -1,0 +1,63 @@
+{
+  "maps_branch": "codex/maps-p05-p08-nine",
+  "maps_head": "64e3c611543c4098226c9ab1bf979cb1a816e785",
+  "maps_dirty_paths": [
+    "M tests/e2e/maps-live/p05-authorization.spec.ts"
+  ],
+  "java": {
+    "identity": {
+      "repository": "IdentityService-p10-t025",
+      "head": "c649c7e2a2c9e8eda3ee6af1b9d5b08212259239",
+      "jar_sha256": "b34cd030baa4553d6757047401b9d5ab0dafe63391991ae34879e84d84a9e65d",
+      "image": "maps-p0508nine-identity:review",
+      "image_id": "sha256:2a37039e8b03eb91e1345a48d2a9f3b0d4e12e15b9370f7f8206f94950412e1c",
+      "entrypoint": [
+        "sh",
+        "-c",
+        "java $JAVA_OPTS org.springframework.boot.loader.launch.JarLauncher"
+      ]
+    },
+    "gateway": {
+      "repository": "ApiGateway-p10-t025",
+      "head": "a0078c5637969dceb4e6fdc84b01a210ba285e13",
+      "jar_sha256": "b93905d3eb58ee36b52a8d43ec75ed617b85c4a4221281d6f2582abfa871c60c",
+      "image": "maps-p0508nine-gateway:review",
+      "image_id": "sha256:e362de59472e483603df4bf07bae3e46b55dc4c3525cdf1007684259a8f913c1",
+      "entrypoint": [
+        "sh",
+        "-c",
+        "java $JAVA_OPTS org.springframework.boot.loader.launch.JarLauncher"
+      ]
+    }
+  },
+  "go": {
+    "edge": {
+      "binary_sha256": "ef25721924b6d3809e36669444a36e493ad2013def086dfeabd82502bf7a2d3a",
+      "base": "maps-seven-edge:review",
+      "base_id": "sha256:35d8d1d5bff516a34a88585b18f40b3f7a81a0c48a71f70532e35042e1addfb9",
+      "image": "maps-p0508nine-edge:review",
+      "image_id": "sha256:22850ef2143c7df04d28eab788ea533fb4e637ab8c986cd13e5ceaa84c69da6e"
+    },
+    "public": {
+      "binary_sha256": "39da5653e1a9f1ca41d074394c4cb4582ddb021ed76c81827d3e571deb248291",
+      "base": "maps-pr17-public:review",
+      "base_id": "sha256:fd94233ef277d28b6a1214d65187e688f776dd2fa3d224716949b2d3afe8b410",
+      "image": "maps-p0508nine-public:review",
+      "image_id": "sha256:a0a8f6d65246f0cae97e2163beead5941bfc21e38a74c4f0c986b728f44437d8"
+    },
+    "routing": {
+      "binary_sha256": "d77c2e58d9284ec7a9e5325d2f4a8d5a9eeed591d5948b83c68523e61e187188",
+      "base": "maps-pr17-routing:review",
+      "base_id": "sha256:8642fc129845ce0864d12a5e84bb386a353c6ccdd300abb2159b74c168389ee6",
+      "image": "maps-p0508nine-routing:review",
+      "image_id": "sha256:eb40a457aa67a2bf14c0bd8d5c7118dc7a18bf4d00d04f21edea64fbc321ed6d"
+    },
+    "spatial": {
+      "binary_sha256": "3f9ffa3265fdd44235295379d1123f340403ec778a31d80a50a0a8fce031ccc1",
+      "base": "maps-pr17-spatial:review",
+      "base_id": "sha256:f5d27d43a20928bd695b67251d8e1a34fd918972bef348106c4330e7c4b0b135",
+      "image": "maps-p0508nine-spatial:review",
+      "image_id": "sha256:beff2fd86e0500910ce53d8a185c762ccb5367b5f727a96ab61dcf637cf4ebba"
+    }
+  }
+}

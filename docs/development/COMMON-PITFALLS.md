@@ -81,6 +81,9 @@ from prevention that still depends on following the instructions.
 | [CP-048](#cp-048-record-acceptance-receipts-last) | Acceptance evidence | Write every supporting report before the recorder; run `--finish` last and rerun both after any edit. |
 | [CP-049](#cp-049-compare-every-authority-loss-with-an-unknown-id) | Non-disclosure | For each ID-addressed path, compare revoked grant, inactive actor, ended session and unknown ID: same status and normalized body. |
 | [CP-050](#cp-050-assert-every-recorded-oracle) | Acceptance assertions | An oracle written only to observations cannot fail; assert it, and make positive controls exercise what they vouch for. |
+| [CP-051](#cp-051-force-only-orders-a-barrier-really-controls) | Concurrency tests | A row-lock barrier orders only what waits on it; a later transaction's place against a queued waiter is scheduler choice. |
+| [CP-052](#cp-052-fit-real-product-timers-inside-the-harness-bound) | Harness bounds | A test longer than the global bound is reported skipped, not failed; size an explicit budget to the product timer. |
+| [CP-053](#cp-053-check-a-notice-survives-the-next-poll-and-probes-ignore-echoed-input) | UI state and probes | A notice can be erased by the next poll; a body pattern can match the request path the server echoes. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -2516,6 +2519,15 @@ retain their scope.
 
 ## CP-022: Recheck related authority before receipt replay
 
+
+**PR #24 saved-area response recurrence, 17 November 2026.** A document-returning
+HTTP write accepted an edit-only grant, committed, then returned 404 because it
+could not read the private view. Require the view's private-read policy together
+with edit under the existing lock before effects or receipt lookup. Recheck the
+view again at response authorization because the grant can change after commit.
+Keep trusted policy out of serialized command bytes.
+[Review](../../execution/maps-priority/pr-24-review/DECISIONS.md)
+
 **OG07 native-upgrade recurrence, 25 October 2026:** putting source-revision
 validation in the new pre-replay guard changed the existing mismatched-command
 response from idempotency conflict to stale revision. The [first native queue
@@ -3756,6 +3768,14 @@ engine-stage queue visibility.
 
 ## CP-044: Recheck and clear every private representation
 
+
+**PR #24 draft recurrence, 17 November 2026.** The alternate path that joins a
+sign-in from another tab published the new account without the normal draft
+discard. The studio cleared its document but retained disabled coordinate
+fields. Apply the account change check at every authenticated entry and clear
+dependent form state, active drawing and temporary exports with the document.
+[Review](../../execution/maps-priority/pr-24-review/DECISIONS.md)
+
 **Recovery review admission, 4 November 2026.** Cancellation between claiming a
 scope's review slot and registering its cleanup left a stale slot after the
 call returned. Take one admission decision under the same lock that records
@@ -4256,6 +4276,15 @@ retained first-failure record rather than replacing it. Evidence:
 
 ## CP-048: Record acceptance receipts last
 
+
+**PR #24 recurrence, 17 November 2026.** The final browser reports existed in
+the submitting checkout but were omitted from its commit. The finish checker
+audited the manifest's direct artifacts and did not recurse into the supporting
+verification. Check nested report paths and digests in a clean checkout before
+crediting the receipts. Recover historical files by exact digest and write new
+active receipts for new source or runtime evidence.
+[Review](../../execution/maps-priority/pr-24-review/DECISIONS.md)
+
 **PR #22, 17 November 2026:** after running the recorder and `acceptance_batch.py --finish`, I
 added regression notes to `p05-xc-nine/VERIFICATION.json`. Eight receipts pinned the earlier
 digest, so the submitted `--finish` became invalid (`supporting report bytes changed`). The
@@ -4285,3 +4314,44 @@ could not fail. The review added assertions for correlation on each worker call,
 receipt match, and a real read of the published revision on its own route. Prevention rule:
 every independent oracle needs an `expect`, and a positive control must exercise the thing it
 vouches for.
+
+## CP-051: Force only orders a barrier really controls
+
+
+**PR #24 recurrence, 17 November 2026.** A successful replay completed wholly
+before revoke and did not exercise overlapping response authorization. Hold
+the actual saved snapshot SQL after it has acquired its current grant lock,
+observe that it blocks the revoke, and check the captured epoch and response.
+Use a native HTTP writer gate to exercise bytes withheld across revoke.
+[Review](../../execution/maps-priority/pr-24-review/DECISIONS.md)
+
+**Batch maps-p05-p08-nine, 17 November 2026:** P05-T031 held the area's authority row and
+queued a replay before a revoke. The replay's receipt transaction committed first, but its
+response is authorised by a new `GetSavedView` transaction (`internal/areas/saved_http.go`).
+Whether that read or the queued revoke took the row next was Postgres scheduling: two runs
+answered 404 and the final evidence run answered 200
+([run record](../../execution/maps-priority/p05-p08-nine/first-failure-later.json)).
+Prevention rule: assert a single order only when every participant waits on the barrier you
+release. For a later transaction, accept each defined outcome with its full oracle, record
+which one happened, and keep the required orders forced by a barrier that controls them.
+
+## CP-052: Fit real product timers inside the harness bound
+
+**Batch maps-p05-p08-nine, 17 November 2026:** the combined P05-T029/P08-T036 test waits for
+the fixed 5-minute relay idle bound (`internal/identity/java_relay.go`). The live config's
+240 s `globalTimeout` ended the run first and Playwright reported the test as *skipped*, with
+no error. Prevention rule: before writing a test that waits on a product timer, compare the
+timer with every enclosing bound (test, global, runner subprocess). Raise only an explicit,
+capped budget (`scripts/e2e/maps_session.py --budget-seconds`); never shorten the product
+timer. Treat any skipped test in a delivery run as a failure to diagnose.
+
+## CP-053: Check a notice survives the next poll, and probes ignore echoed input
+
+**Batch maps-p05-p08-nine, 17 November 2026:** after an idle expiry the session controller
+showed the notice telling users how to keep a draft, but the next 5 s anonymous poll published
+an empty message (`apps/web/src/session-controller.ts`). A unit test that stopped after one
+refresh could not see it. Separately, the P05-T030 catalogue probe matched `public_fixture`
+in a Gateway 404 body that only echoed the requested path. Prevention rule: assert a user
+notice after at least one further poll cycle, and a notice that blocks reopening must not be
+made sticky. Strip the request path and query from a response body before matching leak or
+catalogue patterns, and keep canary checks on the raw body.

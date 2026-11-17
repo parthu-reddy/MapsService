@@ -4,6 +4,7 @@ import {TerraDraw,TerraDrawPolygonMode,TerraDrawSelectMode} from 'terra-draw';
 import {TerraDrawMapLibreGLAdapter} from 'terra-draw-maplibre-gl-adapter';
 import type {Feature,Polygon} from 'geojson';
 import {useSession} from '../Session';
+import type {PrivateClearReason} from '../session-controller';
 import {mapsIdentity} from '../auth-lifecycle';
 import {verifyAssets} from '../map-assets/load';
 import {AreaDocument,type AreaFeature} from './document';
@@ -112,7 +113,25 @@ export function AreaStudio({releaseURL,workspaceMap}:{releaseURL:string;workspac
  function accept(){const p=preview;if(!p||p.revision!==localRevision.current)return;const before=repairBefore.current;action(()=>{const feature:AreaFeature={type:'Feature',id:crypto.randomUUID(),properties:{},geometry:p.value.document.geometry};if(p.kind==='repair'&&doc.current)doc.current.replaceShape(feature);else doc.current=AreaDocument.create(feature);const {geometry:_,...fields}=p.value.document;metadata.current=fields;metadataRaw.current=p.value.metadata_json;setName(fields.name);},p.kind==='repair'?'Repair accepted as a new draft; previous shape is retained in history.':'Imported document is now the draft.');if(p.kind==='repair'&&before){const after=inputJSON();acceptedRepair.current={before,after,preview:p.value.preview_sha256!};setRepairHistory(h=>retainRepair(h,{before,after,reason:p.value.reason}));}else acceptedRepair.current=null;}
  function vertexEdit(operation:VertexOperation){action(()=>{const d=doc.current;if(!d)throw Error('No draft');const features=d.draft().editorFeatures,f=features.find(f=>f.id===ring);if(!f)throw Error('Select a ring');f.geometry=editRingVertex(f.geometry,vertex,operation);d.replaceEditor(features);},'Vertex edit applied to the draft.');}
  function loadSaved(value:Result){privateDraft.current=true;acceptedRepair.current=null;action(()=>{doc.current=AreaDocument.create({type:'Feature',id:crypto.randomUUID(),properties:{},geometry:value.document.geometry});const {geometry:_,...fields}=value.document;metadata.current=fields;metadataRaw.current=value.metadata_json;setName(fields.name);},'Saved canonical area loaded.');setResult(value);}
- const savedControls=useSavedAreas({open,locked:drawing,version:revision,getDraft:inputJSON,getRepair:()=>acceptedRepair.current?.after===inputJSON()?acceptedRepair.current:null,loadDraft:loadSaved,onPrivateClear:()=>{if(!privateDraft.current){if(mapsIdentity){acceptedRepair.current=null;invalidate();}return;}privateDraft.current=false;acceptedRepair.current=null;doc.current=null;metadata.current={name:"Untitled area",attributes:{}};metadataRaw.current='{"attributes":{}}';setName("Untitled area");setImportText("");setRepairHistory([]);refresh("Private saved draft cleared after access changed.");},map:workspaceMap});
+ function clearSavedDraft(reason:PrivateClearReason){
+  if(reason!=='account_changed'&&!privateDraft.current){
+   if(mapsIdentity){acceptedRepair.current=null;invalidate();}
+   return;
+  }
+  finishDrawing();
+  resources.current.dispose();
+  privateDraft.current=false;
+  acceptedRepair.current=null;
+  doc.current=null;
+  metadata.current={name:'Untitled area',attributes:{}};
+  metadataRaw.current='{"attributes":{}}';
+  setName(metadata.current.name);
+  setImportText('');
+  setRepairHistory([]);
+  setRing('');setPart('');setVertex(0);setLon('');setLat('');
+  refresh(reason==='account_changed'?'Previous account draft discarded.':'Private saved draft cleared after access changed.');
+ }
+ const savedControls=useSavedAreas({open,locked:drawing,version:revision,getDraft:inputJSON,getRepair:()=>acceptedRepair.current?.after===inputJSON()?acceptedRepair.current:null,loadDraft:loadSaved,onPrivateClear:clearSavedDraft,map:workspaceMap});
  function close(){invalidate();resources.current.dispose();finishDrawing();setOpen(false);queueMicrotask(()=>opener.current?.focus());}
  return <><button ref={opener} onClick={()=>setOpen(true)}>Open area studio</button><p role="status" aria-label="Area overlay status">{savedControls.overlayStatus}</p>{open&&<dialog ref={dialog} className="area-studio" aria-label="Area studio" onKeyDownCapture={e=>{
   if(e.key!=='Tab')return;

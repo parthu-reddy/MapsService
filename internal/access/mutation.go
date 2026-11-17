@@ -23,6 +23,9 @@ type Mutation struct {
 	// Guard validates/locks related current authority before both receipt replay
 	// and a new effect. It must perform no domain writes and is not request data.
 	Guard Effect `json:"-"`
+	// RequirePrivateRead is for mutations whose success includes a private view.
+	// This trusted policy does not change the identity of existing receipts.
+	RequirePrivateRead bool `json:"-"`
 }
 
 // Receipt deliberately contains no cached domain payload. Authorize current
@@ -37,6 +40,7 @@ type mutation struct {
 	keyHash, actorHash, requestHash string
 	receipt                         Receipt
 	guard                           Effect
+	requirePrivateRead              bool
 }
 
 var keyPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{16,128}$`)
@@ -65,7 +69,7 @@ func (s Store) Mutate(ctx context.Context, p Identity, c Mutation, effect Effect
 	if err != nil {
 		return Receipt{}, ErrDenied
 	}
-	m := &mutation{keyHash: hash([]byte(key)), requestHash: hash(raw), guard: c.Guard}
+	m := &mutation{keyHash: hash([]byte(key)), requestHash: hash(raw), guard: c.Guard, requirePrivateRead: c.RequirePrivateRead}
 	if c.Action == "create" {
 		err = s.create(ctx, p, c.ID, c.Kind, effect, m)
 	} else {

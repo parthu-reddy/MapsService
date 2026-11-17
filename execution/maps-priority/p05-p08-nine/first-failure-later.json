@@ -1,0 +1,120 @@
+{
+  "first_failure": "first-failure.json",
+  "later_runs": [
+    {
+      "run": "evidence/integration/java-identity/browser/20261117T074342.185352Z",
+      "playwright_sha256": "1d733ccc7d7160b206d4a6a508e1c00de8e2bf6d7df97cbb7800b98e098e053b",
+      "selection": "nine",
+      "passed": [
+        "P05-T023",
+        "P05-T031",
+        "P05-T024"
+      ],
+      "failed": "P05-T030",
+      "location": "tests/e2e/maps-live/p05-authorization.spec.ts:1654",
+      "observed": "an ingress path returned a body matching the catalogue pattern",
+      "cause": "diagnosed in the next run"
+    },
+    {
+      "run": "evidence/integration/java-identity/browser/20261117T074727.353911Z",
+      "playwright_sha256": "be45387b43a9ac207314e387160df00f954f362d3f89d3f4f5674e94b940d5ea",
+      "selection": "P05-T030 with body excerpt diagnostics",
+      "failed": "P05-T030",
+      "observed": "Gateway 404 application/json body echoes the requested path, which itself contains public_fixture",
+      "cause": "test defect: catalogue pattern matched the echoed probe path; no catalogue data was served",
+      "correction": "strip the requested path from the body before matching; canary leak check still uses the raw body"
+    },
+    {
+      "run": "evidence/integration/java-identity/browser/20261117T074951.964742Z",
+      "playwright_sha256": "998cf5bd4346b7467329fe9f75e2d25d875b98d713684580c005b1d57f066afb",
+      "selection": "P05-T030",
+      "result": "passed"
+    },
+    {
+      "run": "evidence/integration/java-identity/browser/20261117T075209.197068Z",
+      "playwright_sha256": "28d03c649011cadea538fa9ee2edfab1c222710c725d6d9733f11a237934c313",
+      "selection": "nine",
+      "passed": [
+        "P05-T023",
+        "P05-T031",
+        "P05-T024",
+        "P05-T030",
+        "P08-T026",
+        "P08-T032",
+        "P08-T033"
+      ],
+      "skipped": "P05-T029+P08-T036",
+      "cause": "harness bound: maps-live.config.ts globalTimeout 240 s and maps_session.py 250 s call bound are shorter than the fixed 5-minute relay idle bound (java_relay.go)",
+      "correction": "opt-in maps_session.py --budget-seconds (default 240, max 1200); product timers unchanged"
+    },
+    {
+      "run": "evidence/integration/java-identity/browser/20261117T075841.060555Z",
+      "playwright_sha256": "a29e5c13dcf533657a4e21a17f7b54bea59618f7f92edaec792ce9930533d490",
+      "selection": "P05-T029+P08-T036",
+      "failed_at": "tests/e2e/maps-live/p05-authorization.spec.ts:1891",
+      "observed": "expiry and private layer/search clear passed; Save area button absent after expiry",
+      "cause": "test defect: useSavedAreas withholds all save controls while private content is hidden, leaving a disabled Check saved area access",
+      "correction": "assert the withheld controls and disabled access check"
+    },
+    {
+      "run": "evidence/integration/java-identity/browser/20261117T080631.100918Z",
+      "playwright_sha256": "a160b8feac69a24b38d04f66319d4dff697dc3c163db146356ec8aa52bb3f94c",
+      "selection": "P05-T029+P08-T036",
+      "failed_at": "tests/e2e/maps-live/p05-authorization.spec.ts:1910",
+      "observed": "after same-editor re-authentication the original tab still withheld save controls",
+      "cause": "test defect: the product resume step is an explicit Check saved area access click",
+      "correction": "click it before saving"
+    },
+    {
+      "run": "evidence/integration/java-identity/browser/20261117T081447.139118Z",
+      "playwright_sha256": "acd048afca2050da9794dd1312d33d56096ef66f3e7701f0412edf027dd5a9d0",
+      "selection": "P05-T029+P08-T036",
+      "failed_at": "tests/e2e/maps-live/p05-authorization.spec.ts:1927",
+      "observed": "same-editor resume saved revision 1; other-account page showed no Previous account draft discarded text",
+      "cause": "the controller notice is cleared after the new session validates (reopen() refuses while a controller message is set, so it cannot be sticky); the studio retains its own status",
+      "correction": "assert the studio status; a sticky controller message was tried and reverted before any run"
+    },
+    {
+      "run": "evidence/integration/java-identity/browser/20261117T082326.699335Z",
+      "playwright_sha256": "9ee28d78edec36eb507447af22dca76fee14deaea1b22bbcab01ace0bfc57e14",
+      "selection": "P05-T029+P08-T036",
+      "failed_at": "tests/e2e/maps-live/p05-authorization.spec.ts:1942",
+      "observed": "every step passed except the expiry notice, absent from the page text captured within 8 s of expiry",
+      "cause": "product defect: the next anonymous 5 s poll published an empty message when the previous snapshot was already unauthenticated",
+      "correction": "session-controller keeps the notice once the tab has held an account, until an authenticated check"
+    },
+    {
+      "run": "evidence/integration/java-identity/browser/20261117T083233.684818Z",
+      "playwright_sha256": "fe0c5c58b74252b19514f3f651cd17f454acc286bb7b3b769809fc16395c707e",
+      "selection": "P05-T029+P08-T036",
+      "failed_at": "tests/e2e/maps-live/p05-authorization.spec.ts:64 (beforeAll createArea for editor A)",
+      "observed": "401 on the first API area create; no browser step ran",
+      "cause": "unknown: stack diagnostics retained only identity entries and proxy 502s; UI changes cannot affect this API-only setup",
+      "retry": "selective retry 20261117T083524.468700Z passed with no change"
+    },
+    {
+      "run": "evidence/integration/java-identity/browser/20261117T083524.468700Z",
+      "playwright_sha256": "f9e39191cce471c5dc3b07261fe9a91b38c58a9107e7ff65d8a24967430ee496",
+      "selection": "P05-T029+P08-T036",
+      "result": "passed"
+    },
+    {
+      "run": "evidence/integration/java-identity/browser/20261117T085318.627215Z",
+      "playwright_sha256": "3a4ec0bd7c8c8afc70c5e4c8d73c0d09a4816458ed259ede0997974346e6b60b",
+      "selection": "final evidence on a2b43fe5",
+      "passed": [
+        "P05-T001",
+        "P05-T003",
+        "P05-T014",
+        "P05-T015",
+        "P05-T017",
+        "P05-T021",
+        "P05-T023"
+      ],
+      "failed_at": "tests/e2e/maps-live/p05-authorization.spec.ts:1495",
+      "observed": "P05-T031 extra order (replay receipt lookup queued first): replay answered 200, not 404",
+      "cause": "test assumption wrong: the post-commit GetSavedView is a new transaction whose lock order against the queued revoke is Postgres scheduling, not a defined order; runs 2 and 5 happened to answer 404",
+      "correction": "accept both defined branches with full per-branch oracles, record the branch, and assert a following replay is 404; the original required orders (r1, p1 revoke-first; r2 and authorised replay response-first) remain forced"
+    }
+  ]
+}

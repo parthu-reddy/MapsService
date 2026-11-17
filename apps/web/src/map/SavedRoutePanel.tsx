@@ -5,7 +5,7 @@ import {readPrivateReference,rememberPrivateReference} from './view-state';
 import {routeDistance,routeTime,type DirectionSet} from './directions';
 import {Inspector} from '../metadata/Inspector';
 import {usePrivateScope} from '../Session';
-import type {PrivateClearReason} from '../session-controller';
+import {discardsAccountWork,type PrivateClearReason} from '../session-controller';
 export function SavedRoutePanel({map,requested,calculation,onPrivateFocus}:{onPrivateFocus?:()=>void;calculation?:{set:DirectionSet;alternative:number}|null;map:MapGL|null;requested?:{id:string;sequence:number}|null}){
  const [id,setID]=useState(()=>readPrivateReference('route')??''),[value,setValue]=useState<SavedRoute|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('Load a saved route by its reference. Access is checked each time.');
  const [name,setName]=useState(''),[pending,setPending]=useState(false),[historical,setHistorical]=useState(false),[history,setHistory]=useState('1');const rename=useRef<RouteMutation|null>(null);
@@ -13,7 +13,7 @@ export function SavedRoutePanel({map,requested,calculation,onPrivateFocus}:{onPr
  const epoch=useRef(0),work=useRef<AbortController|null>(null),fit=useRef(false),latest=useRef(value);latest.current=value;
  function clear(text:string,keepCommand=false){epoch.current++;work.current?.abort();latest.current=null;fit.current=false;try{(map?.getSource('saved-route-selection') as GeoJSONSource|undefined)?.setData({type:'FeatureCollection',features:[]});}catch{/* A removed map cannot retain a visible private source. */}setBusy(false);setValue(null);if(!keepCommand){rename.current=null;commandOwner.current=null;commandRoute.current=null;}setPending(!!rename.current);setName('');setMessage(text);}
  function hide(reason:PrivateClearReason){
-  clear('Private saved route cleared after access changed.',reason!=='authority_changed'&&reason!=='signed_out'&&!!rename.current);
+  clear('Private saved route cleared after access changed.',!discardsAccountWork(reason)&&!!rename.current);
   setPrivateHidden(true);setID('');setHistory('1');setHistorical(false);if(reason!=='inactive')rememberPrivateReference('route',null);
  }
  const session=usePrivateScope({clear:hide,validate:async signal=>{
