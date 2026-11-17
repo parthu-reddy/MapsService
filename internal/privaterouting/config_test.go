@@ -33,6 +33,7 @@ func TestPrivateRoutingConfigurationRequiresExplicitSyntheticPins(t *testing.T) 
 	}
 	for _, bad := range []string{
 		strings.Replace(raw, `"synthetic"`, `"production"`, 1),
+		strings.TrimSuffix(raw, "}") + `,"reviewed_road_publication":true}`,
 		strings.Replace(raw, `"version":1`, `"version":1,"version":1`, 1),
 		strings.Replace(raw, `"synthetic"`, `"synthetic","recovery_complete":true`, 1),
 		strings.Replace(raw, `"database_file":"`, `"database_file":"relative/`, 1),

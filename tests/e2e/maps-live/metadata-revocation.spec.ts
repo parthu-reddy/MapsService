@@ -1,8 +1,10 @@
 import {randomUUID} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
+import path from 'node:path';
 import {test,expect,type APIResponse,type BrowserContext} from '@playwright/test';
 import {VectorTile} from '@mapbox/vector-tile';
 import {PbfReader} from 'pbf';
-import {fixtureOwner,origin,phone,authority,uuid,command,signIn,session,sql,scalar} from './fixtures';
+import {fixtureOwner,origin,phone,authority,uuid,command,signIn,session,sql,scalar,root} from './fixtures';
 
 // Original P10-T025 on the owned Java/Go composition. Every request goes through
 // Caddy, the Java Gateway and the Go edge with real ordinary-OTP sessions. Fixture
@@ -27,20 +29,25 @@ function paced(ctx:BrowserContext){
  }
  return ctx;
 }
-async function authenticate(ctx:BrowserContext,index:number,name:string):Promise<Actor>{
+async function login(ctx:BrowserContext,phoneNumber:string,password?:string){
  const initial=await session(ctx);
  const headers={Origin:origin,'X-CSRF-Token':initial.csrf};
- expect((await ctx.request.post(origin+'/api/v1/maps-session/otp',{headers,data:{phone_number:number(index)}})).status()).toBe(200);
- let otp=await command(['exec',project+'-identity-cache-1','redis-cli','--raw','GET','OTP:'+number(index)+':LOGIN']);
+ expect((await ctx.request.post(origin+'/api/v1/maps-session/otp',{headers,data:{phone_number:phoneNumber}})).status()).toBe(200);
+ let otp=await command(['exec',project+'-identity-cache-1','redis-cli','--raw','GET','OTP:'+phoneNumber+':LOGIN']);
  if(!/^\d{6}$/.test(otp))throw Error('Owned actor verification code unavailable');
- const login=await ctx.request.post(origin+'/api/v1/maps-session/login',{headers,data:{phone_number:number(index),otp}});
+ const response=await ctx.request.post(origin+'/api/v1/maps-session/login',{headers,data:{
+  phone_number:phoneNumber,otp,...(password===undefined?{}:{publisher_password:password}),
+ }});
  otp='';
- expect(login.status()).toBe(200);
+ return response.status();
+}
+async function authenticate(ctx:BrowserContext,index:number,name:string):Promise<Actor>{
+ expect(await login(ctx,number(index))).toBe(200);
  const current=await session(ctx);
  expect(current.authenticated).toBe(true);expect(current.subject).toMatch(uuid);
  return {name,ctx,subject:current.subject,csrf:current.csrf};
 }
-async function provision(subject:string,role:'viewer'|'editor',roadPermissions:string[]){
+async function provision(subject:string,role:'viewer'|'editor'|'publisher',roadPermissions:string[]){
  expect(subject).toMatch(uuid);
  await sql(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${subject}','${role}',true);
   INSERT INTO routing.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${subject}','${role}',true);
@@ -299,6 +306,89 @@ test('original P10-T025 revocation invalidates new route, map, export and histor
   observations.summary={requests:rows.length,
    recipient_after_revoke:Object.fromEntries(Object.entries(after).map(([k,v])=>[k,v.status])),
    denied_representations:denied.length};
+
+  // The other original path withdraws a published record from fresh public
+  // reads. Use a separate Java publisher and the real bound path used above.
+  const credentials=JSON.parse(await readFile(path.join(root,'.tools/p10-review/control/publisher-login.json'),'utf8')) as {phone:string;subject:string;password:string};
+  expect(credentials.subject).toMatch(uuid);
+  const weak=await open(),strong=await open();
+  const wrongPassword=await login(strong,credentials.phone,randomUUID());
+  expect(wrongPassword).toBe(401);
+  expect((await session(strong)).authenticated).toBe(false);
+  expect(await login(weak,credentials.phone)).toBe(200);
+  expect(await login(strong,credentials.phone,credentials.password)).toBe(200);
+  const current=await session(strong),weakView=await session(weak);
+  expect(current.subject).toBe(credentials.subject);
+  expect(weakView.subject).toBe(current.subject);
+  const publisher:Actor={name:'publisher',ctx:strong,subject:current.subject,csrf:current.csrf};
+  const otpOnly:Actor={name:'otp_only_publisher',ctx:weak,subject:weakView.subject,csrf:weakView.csrf};
+  await provision(publisher.subject,'publisher',['read']);
+  // The section has no owner grant API. Existing fixture SQL grants the parent
+  // only. Create, publish, and withdraw the actual record through product routes.
+  await sql(`INSERT INTO routing.resource_grants(resource_id,issuer,subject,permissions) VALUES
+    ('${sectionId}','${authority}','${publisher.subject}',ARRAY['read','edit']);`);
+  const publicCanary='p10t025-published-'+randomUUID();
+  const created=await strong.request.post(origin+'/api/v1/road-metadata/records',{
+   headers:headersFor(publisher),
+   data:{schema_version:1,subject_kind:'road_section',subject_id:sectionId,subject_revision:String(sectionRevision),
+    attributes:{title:'Publication withdrawal test',note:publicCanary}},
+  });
+  expect(created.status()).toBe(200);
+  const publishedID=(await created.json()).resource_id;
+  expect(publishedID).toMatch(uuid);
+  const recordURL=origin+'/api/v1/road-metadata/records/'+publishedID;
+  const publicURL=origin+'/api/v1/inspection/public-routes/'+directions.save_selection+'/0';
+  const change=(actor:Actor,action:'publish'|'withdraw',etag:string,extra:Record<string,string>={})=>
+   actor.ctx.request.post(recordURL+'/'+action,{data:{},headers:headersFor(actor,{'If-Match':etag,'X-Change-Reason':'P10-T025 review',...extra})});
+  const epochState=()=>scalar(`SELECT revision,epoch,visibility,publication FROM routing.resource_authorities WHERE id='${publishedID}'`);
+  const readPublic=async(ctx:BrowserContext)=>{
+   const response=await ctx.request.get(publicURL,{headers:{'If-None-Match':'*','Cache-Control':'max-stale=3600'}});
+   const body=await response.text();
+   expect(response.status()).toBe(200);
+   expect(response.headers()['cache-control']).toMatch(/no-store/);
+   return {body,request_id:response.headers()['x-request-id'],status:response.status(),cache_control:response.headers()['cache-control']};
+  };
+  expect((await readPublic(anonymous.ctx)).body).not.toContain(publicCanary);
+  const draftETag=created.headers()['etag'];
+  expect(draftETag).toBeTruthy();
+  const draftState=await epochState();
+  const weakPublish=await change(otpOnly,'publish',draftETag,{'X-User-Roles':'publisher','X-Maps-MFA':'true'});
+  expect(weakPublish.status()).toBe(404);
+  expect(await epochState()).toBe(draftState);
+  const published=await change(publisher,'publish',draftETag);
+  expect(published.status()).toBe(200);
+  const publishReceipt=await published.json();
+  const publishedState=await epochState();
+  expect(publishedState.split('|').slice(2)).toEqual(['public','published']);
+  const publicWarm=await readPublic(anonymous.ctx);
+  expect(publicWarm.body).toContain(publicCanary);
+  expect(publicWarm.body).toContain(publishedID);
+  expect(publicWarm.body).not.toContain(noteCanary);
+  const warmRecipient=await readPublic(recipient.ctx);
+  expect(warmRecipient.body).toContain(publicCanary);
+  const weakWithdraw=await change(otpOnly,'withdraw',published.headers()['etag']);
+  expect(weakWithdraw.status()).toBe(404);
+  expect(await epochState()).toBe(publishedState);
+  const withdrawn=await change(publisher,'withdraw',published.headers()['etag']);
+  expect(withdrawn.status()).toBe(200);
+  const withdrawnReceipt=await withdrawn.json();
+  expect(withdrawnReceipt.epoch).toBe(publishReceipt.epoch+1);
+  const publicReplay=await readPublic(anonymous.ctx);
+  const recipientReplay=await readPublic(recipient.ctx);
+  for(const replay of [publicReplay,recipientReplay]){
+   expect(replay.body).not.toContain(publicCanary);
+   expect(replay.body).not.toContain(publishedID);
+  }
+  expect((await epochState()).split('|')).toEqual([String(withdrawnReceipt.revision),String(withdrawnReceipt.epoch),'private','draft']);
+  const ownHistory=await strong.request.get(recordURL+'/history');
+  expect(ownHistory.status()).toBe(200);
+  expect((await recipient.ctx.request.get(recordURL+'/history')).status()).toBe(404);
+  const abandonBody=({body: _body,...safe}:Awaited<ReturnType<typeof readPublic>>)=>safe;
+  observations.publication_withdrawal={wrong_password:wrongPassword,otp_only_publish:weakPublish.status(),otp_only_withdraw:weakWithdraw.status(),
+   publish_epoch:publishReceipt.epoch,withdraw_epoch:withdrawnReceipt.epoch,public_warm:abandonBody(publicWarm),
+   recipient_warm:abandonBody(warmRecipient),public_replay:abandonBody(publicReplay),recipient_replay:abandonBody(recipientReplay),
+   owner_history:ownHistory.status(),public_content_removed:true};
+
  }finally{
   for(const ctx of contexts)await ctx.close().catch(()=>{});
   await info.attach('p10-t025-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});

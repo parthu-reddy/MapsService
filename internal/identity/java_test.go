@@ -342,10 +342,28 @@ func TestJavaRequestAdmissionCountsCancelledHandlersUntilTheyExit(t *testing.T) 
 func TestJavaClientStrictCurrentDecision(t *testing.T) {
 	f, _ := javaTLS(t)
 	d, err := f.client.validate(context.Background(), "actor-a")
-	if err != nil || d.subject != "11111111-1111-4111-8111-111111111111" || !d.expires.After(time.Now()) {
+	if err != nil || d.subject != "11111111-1111-4111-8111-111111111111" || d.mfa || !d.expires.After(time.Now()) {
 		t.Fatal("current TLS result", err)
 	}
+	publisher := func(v map[string]any) {
+		v["authentication"] = map[string]any{
+			"mfa": true, "methods": []string{"otp", "password"},
+			"authenticated_at": f.exp.Add(-15*time.Minute - time.Second).Format(time.RFC3339Nano),
+		}
+	}
+	f.mutate = publisher
+	if d, err := f.client.validate(context.Background(), "publisher"); err != nil || !d.mfa {
+		t.Fatal("fresh, bound two-factor decision refused", err)
+	}
 	for name, mutate := range map[string]func(map[string]any){
+		"stale-mfa": func(v map[string]any) {
+			publisher(v)
+			v["authentication"].(map[string]any)["authenticated_at"] = time.Now().Add(-6 * time.Minute).UTC().Format(time.RFC3339Nano)
+		},
+		"wrong-factor": func(v map[string]any) {
+			publisher(v)
+			v["authentication"].(map[string]any)["methods"] = []string{"otp", "otp"}
+		},
 		"wrong-nonce": func(v map[string]any) { v["nonce"] = "unrelated" }, "wrong-audience": func(v map[string]any) { v["audience"] = "other" },
 		"wrong-authority": func(v map[string]any) { v["authority"] = "https://other.test" }, "unknown-field": func(v map[string]any) { v["roles"] = []string{"ADMIN"} },
 		"stale": func(v map[string]any) {
