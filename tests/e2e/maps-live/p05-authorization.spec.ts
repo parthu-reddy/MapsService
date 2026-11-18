@@ -64,7 +64,12 @@ function mutationHeaders(csrf?:string,requestOrigin=origin,extra:Record<string,s
 }
 async function createArea(actor:Actor,name:string,attributes:Record<string,string>={}){
  const response=await actor.ctx.request.post(origin+'/api/v1/areas',{data:{name,geometry:polygon,attributes},headers:mutationHeaders(actor.csrf)});
- expect(response.status()).toBe(200);
+ let refusal='none';
+ if(response.status()!==200){
+  const body=await response.json().catch(()=>({}));
+  refusal=[body.code,body.error,body.error?.code].find(v=>typeof v==='string'&&/^[A-Za-z_]{3,64}$/.test(v))??'not_publicly_coded';
+ }
+ expect(response.status(),'area create '+refusal+' edge_request_id='+Boolean(requestID(response))).toBe(200);
  const view=await response.json();
  expect(view.id).toMatch(uuid);expect(view.revision).toBe(1);
  return view as {id:string;revision:number;etag:string;document_json:string};
@@ -308,8 +313,12 @@ async function keepActive(...actors:Actor[]){
 // --- Owned-fixture credential, rotation, readiness and untrusted-client helpers (P05-T005..T009, T013, T027, P03) ---
 const relayCookie='__Host-maps-'+hostCookieSuffix;
 const controlDir=path.join(root,'.tools/p05-complete/control');
-const playwrightImage='mcr.microsoft.com/playwright@sha256:f609973e8fd93f38a5ddfd706a65805294247dae8d81b2541c0afe2787746197';
-const localPrivate='/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService/.tools/local-identity/private';
+const portableReview=process.env.MAPS_REVIEW_FIXTURE_PROFILE==='pr25-portable';
+const playwrightImage=portableReview
+ ? 'mcr.microsoft.com/playwright@sha256:ee15712262f017b8157421b212b12099146645f44b1bc5c0514cbbe6a229b1d0'
+ : 'mcr.microsoft.com/playwright@sha256:f609973e8fd93f38a5ddfd706a65805294247dae8d81b2541c0afe2787746197';
+const localPrivate=path.join(root,'.tools/local-identity/private');
+const fixtureSecretProject=portableReview?project:'maps-local-identity';
 function runInput(args:string[],input:string,timeout=45000){
  return new Promise<string>((done,fail)=>{
   const child=spawn('docker',args,{stdio:['pipe','pipe','pipe']});let out='';
@@ -331,9 +340,9 @@ async function credentialFixture(actor:Actor,variant:string):Promise<{variant:st
  const image=await command(['inspect','--format','{{.Image}}',project+'-edge-1']);
  const out=await runInput(['run','--rm','-i','--network','container:'+project+'-edge-1','--user','0','--read-only','--cap-drop','ALL','--cap-add','DAC_READ_SEARCH','--tmpfs','/tmp:rw,size=8m',
   '--label','maps.local.feature=p05-credential-fixture','-e','MAPS_OWNED_FIXTURE_CREDENTIAL=1','-e','MAPS_FIXTURE_ADAPTER_CONFIG=/run/review/java-adapter.json',
-  '-e','MAPS_FIXTURE_SIGNING_KEY=/run/identity/identity-signing-key.pem','-v','maps-local-identity_edge_secrets:/run/maps:ro',
+  '-e','MAPS_FIXTURE_SIGNING_KEY=/run/identity/identity-signing-key.pem','-v',fixtureSecretProject+'_edge_secrets:/run/maps:ro',
   '-v',path.join(root,'.tools/local-identity/private/java-adapter.json')+':/run/review/java-adapter.json:ro',
-  '-v','maps-local-identity_identity_secrets:/run/identity:ro','-v',path.join(controlDir,'identity-fixture.test')+':/fixture/identity.test:ro',
+  '-v',fixtureSecretProject+'_identity_secrets:/run/identity:ro','-v',path.join(controlDir,'identity-fixture.test')+':/fixture/identity.test:ro',
   '--entrypoint','/fixture/identity.test',image,'-test.run','^TestOwnedFixtureCredentialSubstitution$'],JSON.stringify({cookie:cookie.value,variant}));
  const line=out.split('\n').find(l=>l.startsWith('MAPS_FIXTURE_CREDENTIAL '));
  const reason=out.match(/fixture_credential_test\.go:\d+: (fixture request refused|owned review adapter configuration required|relay store unavailable|live relay required|variant unavailable|generation unavailable|relay replacement refused|relay replacement not observed)/)?.[0];
@@ -939,7 +948,7 @@ test.describe('original P05 shared actors',()=>{
    const fixturePath=`/public_fixture/${privateTile.z}/${privateTile.x}/${privateTile.y}?revision=${fixtureRevision}`;
    const martinScript=`const out={};const g=async(p)=>{const r=await fetch('http://martin:3000'+p);const b=Buffer.from(await r.arrayBuffer());out[p]={status:r.status,type:r.headers.get('content-type'),bytes:b.length,body:p==='/catalog'?JSON.parse(b.toString()):undefined,b64:p.includes('?revision=')&&r.status===200?b.toString('base64'):undefined};};
 for(const p of ['/catalog','${fixturePath}','/public_fixture/${privateTile.z}/${privateTile.x}/${privateTile.y}','/area_revisions/0/0/0','/spatial.area_revisions/0/0/0','/areas/0/0/0','/resource_authorities','/spatial.resource_authorities/0/0/0','/delivery_jobs','/area_records/0/0/0'])await g(p);console.log(JSON.stringify(out));`;
-   const playwright='mcr.microsoft.com/playwright@sha256:f609973e8fd93f38a5ddfd706a65805294247dae8d81b2541c0afe2787746197';
+   const playwright=playwrightImage;
    const martinRaw=await command(['run','--rm','--network',project+'_app','--label','maps.local.feature=p05-martin-probe','--read-only','--cap-drop','ALL','--entrypoint','node',playwright,'-e',martinScript]);
    const martin=JSON.parse(martinRaw.split('\n').filter(Boolean).pop()!);
    const sources=Object.keys(martin['/catalog'].body.tiles).sort();
@@ -1761,7 +1770,7 @@ for(const p of ['/catalog','${fixturePath}','/public_fixture/${privateTile.z}/${
      ['public-private-table','http://public:8792/area_revisions/0/0/0'],
      ['martin','http://martin:3000/catalog'],['spatial','http://spatial:8781/'],['routing','http://routing:8782/'],['identity','https://identity:8446/'],
      ['database','http://database:5432/'],['identity-database','http://identity-database:5432/'],['identity-cache','http://identity-cache:6379/'],['assets','http://assets:8793/'],
-     ['analysis-matrix','http://analysis-matrix:8000/'],
+     ['analysis-matrix','http://analysis-matrix:8792/healthz'],
     ],
     ingress:['/catalog','/public/'+pub.revision+'/catalog','/public/'+pub.revision+'/public_fixture/0/0/0.mvt','/api/v1/catalog','/api/v1/tiles/catalog','/actuator/health','/actuator/env','/metrics','/healthz','/readyz',
      '/maps-service/api/v1/areas/'+area.id,'/api/v1/internal/admin/users','/api/v1/areas/'+area.id+'?sql=SELECT','/api/v1/areas/overlay/0/0/0?query=1'],
@@ -1772,7 +1781,12 @@ const run=async(url,method='GET',headers={})=>{const c=new AbortController();con
 await Promise.all(probes.direct.map(async([name,url,method])=>{out.direct[name]=await run(url,method,forged);}));
 await Promise.all(probes.ingress.map(async p=>{out.ingress[p]=await run('https://maps-review.test'+p,'GET',forged);}));
 console.log(JSON.stringify(out));`;
-   const playwright='mcr.microsoft.com/playwright@sha256:f609973e8fd93f38a5ddfd706a65805294247dae8d81b2541c0afe2787746197';
+   const playwright=playwrightImage;
+   // A missing worker must not masquerade as private-network isolation. Use
+   // the same real endpoint from routing's namespace before the denial probe.
+   const positiveScript="fetch('http://analysis-matrix:8792/healthz',{signal:AbortSignal.timeout(4000)}).then(r=>{console.log(r.status);process.exitCode=r.status===200?0:1}).catch(()=>{process.exitCode=1})";
+   const positive=await runProbe('docker',['run','--rm','--network','container:'+project+'-routing-1','--read-only','--cap-drop','ALL','--entrypoint','node',playwright,'-e',positiveScript],{timeout:15000,maxBuffer:4096});
+   expect(positive.stdout.trim(),'real private worker positive control').toBe('200');
    const {stdout:raw}=await runProbe('docker',['run','--rm','--network',project+'_ingress','--label','maps.local.feature=p05-t030-untrusted-client','--read-only','--cap-drop','ALL','--entrypoint','node',playwright,'-e',script],{timeout:60000,maxBuffer:1<<20});
    type Probe={status?:number;type?:string;bytes?:number;leak?:boolean;catalogue?:boolean;error?:string};
    const out=JSON.parse(raw.split('\n').filter(Boolean).pop()!) as {direct:Record<string,Probe>;ingress:Record<string,Probe>};

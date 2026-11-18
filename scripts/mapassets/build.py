@@ -29,22 +29,22 @@ def sprite(scale):
         return struct.pack('>I',len(body))+kind+body+struct.pack('>I',zlib.crc32(kind+body)&0xffffffff)
     return b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',size,size,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(bytes(raw),9))+chunk(b'IEND',b'')
 
-def build(out):
+def build(out, fonts=FONTS, glyphs=GLYPHS):
     out.mkdir(parents=True, exist_ok=False)
     files = {}
     def write(name, body, mime):
         p=out/name; p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(body)
         files[name]={'sha256':sha(p),'content_type':mime}
     def js(name, value): write(name,(json.dumps(value,indent=2,ensure_ascii=False)+'\n').encode(),'application/json')
-    lock=json.loads((FONTS/'font-lock.json').read_text())
+    lock=json.loads((fonts/'font-lock.json').read_text())
     for row in lock['files']:
-        p=FONTS/row['file']
+        p=fonts/row['file']
         if sha(p)!=row['sha256']: raise ValueError('Changed pinned font '+row['file'])
         write('fonts/'+p.name,p.read_bytes(),'font/ttf' if p.suffix=='.ttf' else 'text/plain; charset=utf-8')
     js('fonts/font-lock.json',lock)
-    prior=json.loads((GLYPHS/'report.json').read_text())
+    prior=json.loads((glyphs/'report.json').read_text())
     for start in [0,2304,3072]:
-        name='glyph-'+str(start)+'.bin';p=GLYPHS/name
+        name='glyph-'+str(start)+'.bin';p=glyphs/name
         if sha(p)!=prior['artifacts_sha256'][name]:raise ValueError('Changed native glyph generation')
         write(f'glyphs/{start}-{start+255}.pbf',p.read_bytes(),'application/x-protobuf')
     for scale in [1,2]:
@@ -78,4 +78,6 @@ def build(out):
 
 if __name__=='__main__':
     import argparse
-    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('output',type=Path);a=ap.parse_args();build(a.output.resolve());print(sha(a.output/'manifest.json'))
+    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('output',type=Path)
+    ap.add_argument('--fonts',type=Path,default=FONTS);ap.add_argument('--glyphs',type=Path,default=GLYPHS)
+    a=ap.parse_args();build(a.output.resolve(),a.fonts,a.glyphs);print(sha(a.output/'manifest.json'))

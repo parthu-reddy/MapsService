@@ -64,7 +64,7 @@ func (l Lease) InspectRoadInventory(ctx context.Context, raw []byte, seal RoadIn
 			slog.Error("native_road_inventory_failed", "operation", "native_road_inventory", "stage", stage, "run_id", run, "duration_seconds", time.Since(started).Seconds(), "error_kind", cause)
 		}
 	}()
-	if l.pool == nil || l.pool.root == nil || !digestPattern.MatchString(seal.SourceSHA256) || seal.Graph != l.GraphRelease || seal.SourceSHA256 != l.pool.manifest.SourceSHA || seal.EngineImage != EngineImage || !digestPattern.MatchString(seal.ToolSHA256) || !digestPattern.MatchString(seal.OutputSHA256) {
+if l.pool == nil || l.pool.root == nil || !digestPattern.MatchString(seal.SourceSHA256) || seal.Graph != l.GraphRelease || seal.SourceSHA256 != l.pool.manifest.SourceSHA || seal.EngineImage != l.pool.manifest.Engine || !approvedEngine(seal.EngineImage) || !digestPattern.MatchString(seal.ToolSHA256) || !digestPattern.MatchString(seal.OutputSHA256) {
 		return RoadCatalogEvidence{}, ErrInvalid
 	}
 	stage = "graph_integrity"
