@@ -1,6 +1,6 @@
 # Common pitfalls
 
-Last updated: 17 November 2026. This rolling index shares observed mistakes across
+Last updated: 18 November 2026. This rolling index shares observed mistakes across
 implementation units and sessions. It is not a unit-completion or acceptance claim.
 
 ## Read and maintain this index
@@ -4320,6 +4320,15 @@ every independent oracle needs an `expect`, and a positive control must exercise
 vouches for.
 
 ## CP-051: Force only orders a barrier really controls
+
+**PR 25 snapshot recurrence, 18 November 2026.** A quota UPSERT correctly
+waited on an uncommitted insert and refused after it committed, but a sibling
+read in the same SQL statement could not see that conflict row. Its default
+60-second Retry-After differed from the actual 37-second reset. Observe the
+real PostgreSQL lock wait, then test the response against an independent
+window oracle. Keep the row locked while using a fresh statement snapshot
+for the refusal hint. Sequential refusal tests and post-race reads do not
+cover this schedule. [Review and retained red/green checks](../../execution/maps-priority/pr-25-review/DECISIONS.md).
 
 
 **PR #24 recurrence, 17 November 2026.** A successful replay completed wholly

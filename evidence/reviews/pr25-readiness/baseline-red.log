@@ -1,0 +1,32 @@
+=== RUN   TestJavaReadinessRequiresExactPeerRefusal
+=== RUN   TestJavaReadinessRequiresExactPeerRefusal/generic_success
+    java_readiness_test.go:42: unexpected response satisfied readiness
+=== RUN   TestJavaReadinessRequiresExactPeerRefusal/peer_denied
+    java_readiness_test.go:42: unexpected response satisfied readiness
+=== RUN   TestJavaReadinessRequiresExactPeerRefusal/redirect
+    java_readiness_test.go:42: unexpected response satisfied readiness
+=== RUN   TestJavaReadinessRequiresExactPeerRefusal/missing_active
+    java_readiness_test.go:42: unexpected response satisfied readiness
+=== RUN   TestJavaReadinessRequiresExactPeerRefusal/wrong_version
+    java_readiness_test.go:42: unexpected response satisfied readiness
+=== RUN   TestJavaReadinessRequiresExactPeerRefusal/active
+    java_readiness_test.go:42: unexpected response satisfied readiness
+=== RUN   TestJavaReadinessRequiresExactPeerRefusal/wrong_content_type
+    java_readiness_test.go:42: unexpected response satisfied readiness
+=== RUN   TestJavaReadinessRequiresExactPeerRefusal/encoded
+    java_readiness_test.go:42: unexpected response satisfied readiness
+=== RUN   TestJavaReadinessRequiresExactPeerRefusal/truncated
+    java_readiness_test.go:42: unexpected response satisfied readiness
+--- FAIL: TestJavaReadinessRequiresExactPeerRefusal (0.13s)
+    --- FAIL: TestJavaReadinessRequiresExactPeerRefusal/generic_success (0.02s)
+    --- FAIL: TestJavaReadinessRequiresExactPeerRefusal/peer_denied (0.01s)
+    --- FAIL: TestJavaReadinessRequiresExactPeerRefusal/redirect (0.02s)
+    --- FAIL: TestJavaReadinessRequiresExactPeerRefusal/missing_active (0.01s)
+    --- FAIL: TestJavaReadinessRequiresExactPeerRefusal/wrong_version (0.01s)
+    --- FAIL: TestJavaReadinessRequiresExactPeerRefusal/active (0.01s)
+    --- FAIL: TestJavaReadinessRequiresExactPeerRefusal/wrong_content_type (0.01s)
+    --- FAIL: TestJavaReadinessRequiresExactPeerRefusal/encoded (0.01s)
+    --- FAIL: TestJavaReadinessRequiresExactPeerRefusal/truncated (0.02s)
+FAIL
+FAIL	mapsservice.local/maps/internal/identity	0.161s
+FAIL

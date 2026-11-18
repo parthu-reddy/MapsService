@@ -97,6 +97,14 @@ func javaTLS(t *testing.T) (*javaFixture, JavaClientConfig) {
 			_, _ = w.Write([]byte(`{"version":1,"active":false,"code":"UNAVAILABLE"}`))
 			return
 		}
+if r.URL.Path == "/internal/maps/v1/validate" && r.Method == http.MethodGet {
+if r.ContentLength != 0 || r.Header.Get("Authorization") != "" || r.Header.Get("Cookie") != "" {
+t.Error("readiness probe sent a body or credential")
+}
+w.WriteHeader(http.StatusMethodNotAllowed)
+_, _ = w.Write([]byte(`{"version":1,"active":false,"code":"METHOD_NOT_ALLOWED"}`))
+return
+}
 		var request map[string]any
 		if json.NewDecoder(r.Body).Decode(&request) != nil {
 			w.WriteHeader(400)
@@ -1081,8 +1089,8 @@ func TestActorAdmissionRetryAfterIsTheWindowReset(t *testing.T) {
 	}
 }
 
-// P03-T008: edge readiness follows an authenticated Identity TLS session without
-// sending a credential, and fails closed once the listener is gone.
+// P03-T008: transport readiness requires an application peer decision without
+// sending a credential, and fails closed on application failure or listener loss.
 func TestJavaReadinessFollowsIdentityReachability(t *testing.T) {
 	f, a, _, _, _ := adapterFixture(t)
 	checks := a.ReadinessChecks()
@@ -1091,12 +1099,20 @@ func TestJavaReadinessFollowsIdentityReachability(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
-	if err := checks[1].Run(ctx); err != nil || f.calls.Load() != 0 {
-		t.Fatal("reachable Identity was not ready or received a request")
+if err := checks[1].Run(ctx); err != nil || f.calls.Load() != 1 {
+t.Fatal("reachable Identity did not answer the credential-free probe")
 	}
 	if checks[0].Run(ctx) == nil {
 		t.Fatal("missing relay database reported ready")
 	}
+f.unavailable.Store(true)
+if checks[1].Run(ctx) == nil {
+t.Fatal("live TLS with unavailable application reported ready")
+}
+f.unavailable.Store(false)
+if checks[1].Run(ctx) != nil {
+t.Fatal("recovered application did not become ready")
+}
 	f.server.Close()
 	if checks[1].Run(ctx) == nil {
 		t.Fatal("stopped Identity reported ready")

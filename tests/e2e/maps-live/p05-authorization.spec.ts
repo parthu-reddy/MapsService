@@ -2657,8 +2657,11 @@ test('original P03-T008 transient dependency outage recovers without permission 
    const container=project+'-'+service+'-1';
    const stoppedAt=Date.now();
    await command(['stop','--timeout','10',container]);stopped.add(service);
-   // Readiness reflects the outage at the owning component within the edge's 3 s maximum result age.
-   await expect.poll(async()=>{const r=await readiness();return r.edge.status!==200||r.identity!=='healthy'||r.identity_database!=='healthy'||r.database!=='healthy';},{timeout:60000,intervals:[1000]}).toBe(true);
+   // Edge owns its databases and Identity application transport. Identity's
+   // internal DB/cache health belongs to its own health surface, not a TLS probe.
+   await expect.poll(async()=>{const r=await readiness();return service==='identity-database'
+    ? r.identity_database!=='healthy'
+    : r.edge.status===503;},{timeout:60000,intervals:[1000]}).toBe(true);
    const during=await readiness();
    const requests=await probe();
    // Affected work fails safely: no private bytes, no write, no downgrade to anonymous or another actor.
@@ -2722,7 +2725,8 @@ const call=(base,method,p,headers)=>new Promise(done=>{const u=new URL(base);con
   const headerText=JSON.stringify(s.headers);
   done({status:s.statusCode,location:s.headers.location??null,bytes:text.length,origins:urls,attacker:text.includes(attacker)||headerText.includes(attacker)||headerText.includes('8443'),
    set_cookie:Array.isArray(s.headers['set-cookie'])?s.headers['set-cookie'].length:0});});});
- r.on('timeout',()=>r.destroy(Error('timeout')));r.on('error',e=>done({error:e.code||e.message}));if(method==='POST')r.write('{}');r.end();});
+ r.on('timeout',()=>r.destroy(Error('timeout')));r.on('error',e=>done({error:e.code||e.message}));if(method==='POST')r.write('{}');r.end();})
+ .then(async result=>{await new Promise(resolve=>setTimeout(resolve,60));return result;});
 (async()=>{const out={ingress:{},gateway:{}};
  for(const [name,h] of Object.entries(variants)){for(const p of assets)out.ingress[name+' GET '+p]=await call('https://maps-review.test','GET',p,h);
   for(const [m,p] of auth)out.ingress[name+' '+m+' '+p]=await call('https://maps-review.test',m,p,h);
@@ -2735,6 +2739,15 @@ const call=(base,method,p,headers)=>new Promise(done=>{const u=new URL(base);con
   const out=JSON.parse(stdout.trim().split('\n').pop()!) as {ingress:Record<string,Result>;gateway:Record<string,Result>};
   const trusted=new Set(['https://maps-review.test']);
   for(const [scope,entries] of Object.entries(out))for(const [name,v] of Object.entries(entries)){
+   // Explicitly unconfigured Host variants may be rejected before HTTP.
+   // Every other probe must reach the origin boundary, not pass on a socket
+   // failure or a quota denial that never exercised the intended handler.
+   const hostRejection=scope==='ingress'&&/^host(?:_suffix|_port)? /.test(name);
+   if(!hostRejection){
+    expect(v.error,scope+' '+name+' transport').toBeUndefined();
+    expect(v.status,scope+' '+name+' HTTP response').toBeDefined();
+   }
+   expect(v.status,scope+' '+name+' must not be masked by admission').not.toBe(429);
    expect(v.attacker??false,scope+' '+name+' reflects the attacker origin').toBe(false);
    if(v.location)expect(v.location.startsWith('/')&&!v.location.startsWith('//')||v.location.startsWith('https://maps-review.test/'),scope+' '+name+' redirect').toBe(true);
    if((v.status??0)>=300&&(v.status??0)<400)expect(v.location,scope+' '+name+' redirect target').toBeTruthy();

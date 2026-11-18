@@ -1,0 +1,6 @@
+=== RUN   TestActorAdmissionConcurrentInsert
+    java_admission_native_test.go:122: concurrent refusal retry=60 expected=37 used=1 failed=false
+--- FAIL: TestActorAdmissionConcurrentInsert (0.05s)
+FAIL
+FAIL	mapsservice.local/maps/internal/identity	0.098s
+FAIL
