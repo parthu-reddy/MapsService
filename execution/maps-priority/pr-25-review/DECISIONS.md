@@ -161,4 +161,14 @@ be rerun on that owned composition (or an equivalently provisioned, verified
 isolated composition), followed by source-bound evidence review, before merge.
 
 No original acceptance count delta was added, no production action was taken,
-and no signed-in UI or full-stack browser behavior was verified here.
+and no signed-in UI or full-stack browser behavior was verified in that initial
+component-check phase.
+
+## Final handoff status
+
+The later portable fixture produced partial browser results, not acceptance.
+See `PORTABLE-FIXTURE.md` for exact evidence directories, the confirmed
+shared-client sign-in quota collision, the unresolved earlier setup 401, and
+the replacement one-procedure runner usage. The user stopped testing and
+delegated verification to another agent. Final runner changes are untested;
+no merge recommendation or new acceptance credit is issued.

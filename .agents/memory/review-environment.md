@@ -26,3 +26,16 @@ not on an unavailable declared toolchain.
 **How to apply:** distinguish this environment failure from a product failure.
 Keep checksum verification enabled; do not downgrade the module's Go version
 or silently substitute the host toolchain.
+
+Native review fixtures must use architecture-specific immutable image pins
+and their actual source/artifact hashes, not the original host's receipts.
+Rust database clients may require their own explicit CA flag even when a
+libpq connection URL already supplies a CA path; retain full TLS verification.
+
+**Why:** the imported review originated on macOS/ARM but runs here on
+Linux/AMD64. Reusing architecture pins or assuming identical PostgreSQL client
+options caused repeated fixture setup failures unrelated to product behavior.
+
+**How to apply:** check the exact native client's supported TLS options and
+platform manifest before rebuilding a fixture. Never replace real workers
+with mocks or weaken certificate checks to make review setup pass.

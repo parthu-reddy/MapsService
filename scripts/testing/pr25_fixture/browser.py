@@ -14,6 +14,7 @@ import time
 import actors
 import bootstrap
 import core
+from inventory import SCENARIOS
 
 ROOT, WORK = bootstrap.ROOT, bootstrap.WORK
 NAME = core.PROJECT + "-chromium"
@@ -25,8 +26,10 @@ def call(command, **options):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--grep", required=True)
-    parser.add_argument("--client-ip", default="172.30.249.100")
+    parser.add_argument("--procedure", required=True, choices=sorted(SCENARIOS),
+                        help="Run exactly one original procedure per real client.")
+    parser.add_argument("--client-ip", required=True,
+                        help="Unused review client address; do not reuse within one hour.")
     parser.add_argument("--budget-seconds", type=int, default=1200)
     args = parser.parse_args()
     if not 30 <= args.budget_seconds <= 1200:
@@ -39,6 +42,15 @@ def main():
         raise RuntimeError("the owned full fixture is not ready")
     if call(["docker", "inspect", NAME]).returncode == 0:
         raise RuntimeError("another review browser is present; refusing to replace it")
+    # OTP and login each spend one of the Gateway's 30 hourly sign-in
+    # requests. Browser contexts do not isolate that real-client bucket.
+    # Reserve even failed attempts conservatively; never reset production limits.
+    leases = WORK / "browser-client-leases"
+    leases.mkdir(exist_ok=True)
+    lease = leases / str(ip)
+    if lease.exists() and time.time() - lease.stat().st_mtime < 3600:
+        raise RuntimeError("review client already reserved within the last hour; choose an unused address")
+    lease.write_text(args.procedure + "\n")
     certutil = Path(shutil.which("certutil") or "").resolve()
     if not certutil.is_file() or not str(certutil).startswith("/nix/store/"):
         raise RuntimeError("the immutable Nix NSS trust tool is required")
@@ -106,7 +118,7 @@ exec node /fixture/browser.cjs
                "MAPS_LIVE_COMPOSE_PROJECT": core.PROJECT, "MAPS_REVIEW_FIXTURE_PROFILE": "pr25-portable"}
         result = subprocess.run([
             "python3", "scripts/e2e/maps_session.py", "--origin", core.ORIGIN, "--live-stack",
-            "--project", "chromium-desktop", "--grep", args.grep,
+            "--project", "chromium-desktop", "--grep", r"original " + args.procedure + r"\b",
             "--budget-seconds", str(args.budget_seconds),
         ], env=env, timeout=args.budget_seconds + 160)
         raise SystemExit(result.returncode)

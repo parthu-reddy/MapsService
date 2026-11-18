@@ -2202,7 +2202,9 @@ console.log(JSON.stringify(out));`;
    expect(reach.status).toBe(404);
    const baseline=await fetches();expect(baseline).toBe(1);
    // The first variant's actor also carries the positive control (a valid re-sign keeps its relay usable);
-   // this keeps the group inside the Gateway's 30-per-hour per-client sign-in budget.
+   // A standalone T008 run (including shared setup) stays inside the Gateway's
+   // 30-request/hour client sign-in budget. Combining T005..T008 does not:
+   // each OTP and login counts separately. Use a fresh real client per procedure.
    let control:{actor:Actor;area:string}|undefined=await credentialSubject('t008-unknown_kid');
    observations.control=await presentCredential(control.actor,'valid',control.area,null);
    const variants:[string,string][]=[['unknown_kid','key_id'],['untrusted_key','signature'],['alg_none','algorithm'],['alg_hs256','algorithm'],['jku','header'],['x5u','header'],['jwk','header']];
