@@ -1,3 +1,19 @@
+## PR 25 backend review — 18 November 2026
+
+Merge held pending current composed verification. A deterministic PostgreSQL
+conflict reproduced the relay returning Retry-After 60 when its actual reset
+was 37 seconds; the transaction/snapshot fix passes the same race regression.
+Identity transport readiness now requires the exact application peer response,
+not only a TLS handshake. Outage assertions now check the owning boundary,
+and forwarded-origin probes no longer accept transport/admission failures.
+
+Affected Go race tests, all-package compilation and contract consistency passed
+locally. The native SQL check used disposable PostgreSQL 17.5, not the original
+PostGIS image. The original macOS-owned Java/Go browser fixture is unavailable
+in this imported checkout; patched full-stack acceptance remains unverified.
+The counts below are retained submitting-branch results, not new acceptance
+credit for the repaired source. [Review and remaining gate](execution/maps-priority/pr-25-review/DECISIONS.md).
+
 ## Nine P05 credential, CORS and rate-limit and P03 recovery procedures — 17 November 2026
 
 Batch maps-p05-p03-nine verified P05-T005, T006, T007, T008, T009, T013, T027

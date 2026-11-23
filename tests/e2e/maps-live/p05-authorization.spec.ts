@@ -64,7 +64,12 @@ function mutationHeaders(csrf?:string,requestOrigin=origin,extra:Record<string,s
 }
 async function createArea(actor:Actor,name:string,attributes:Record<string,string>={}){
  const response=await actor.ctx.request.post(origin+'/api/v1/areas',{data:{name,geometry:polygon,attributes},headers:mutationHeaders(actor.csrf)});
- expect(response.status()).toBe(200);
+ let refusal='none';
+ if(response.status()!==200){
+  const body=await response.json().catch(()=>({}));
+  refusal=[body.code,body.error,body.error?.code].find(v=>typeof v==='string'&&/^[A-Za-z_]{3,64}$/.test(v))??'not_publicly_coded';
+ }
+ expect(response.status(),'area create '+refusal+' edge_request_id='+Boolean(requestID(response))).toBe(200);
  const view=await response.json();
  expect(view.id).toMatch(uuid);expect(view.revision).toBe(1);
  return view as {id:string;revision:number;etag:string;document_json:string};
@@ -309,7 +314,7 @@ async function keepActive(...actors:Actor[]){
 const relayCookie='__Host-maps-'+hostCookieSuffix;
 const controlDir=path.join(root,'.tools/p05-complete/control');
 const playwrightImage='mcr.microsoft.com/playwright@sha256:f609973e8fd93f38a5ddfd706a65805294247dae8d81b2541c0afe2787746197';
-const localPrivate='/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService/.tools/local-identity/private';
+const localPrivate=path.join(root,'.tools/local-identity/private');
 function runInput(args:string[],input:string,timeout=45000){
  return new Promise<string>((done,fail)=>{
   const child=spawn('docker',args,{stdio:['pipe','pipe','pipe']});let out='';
@@ -939,7 +944,7 @@ test.describe('original P05 shared actors',()=>{
    const fixturePath=`/public_fixture/${privateTile.z}/${privateTile.x}/${privateTile.y}?revision=${fixtureRevision}`;
    const martinScript=`const out={};const g=async(p)=>{const r=await fetch('http://martin:3000'+p);const b=Buffer.from(await r.arrayBuffer());out[p]={status:r.status,type:r.headers.get('content-type'),bytes:b.length,body:p==='/catalog'?JSON.parse(b.toString()):undefined,b64:p.includes('?revision=')&&r.status===200?b.toString('base64'):undefined};};
 for(const p of ['/catalog','${fixturePath}','/public_fixture/${privateTile.z}/${privateTile.x}/${privateTile.y}','/area_revisions/0/0/0','/spatial.area_revisions/0/0/0','/areas/0/0/0','/resource_authorities','/spatial.resource_authorities/0/0/0','/delivery_jobs','/area_records/0/0/0'])await g(p);console.log(JSON.stringify(out));`;
-   const playwright='mcr.microsoft.com/playwright@sha256:f609973e8fd93f38a5ddfd706a65805294247dae8d81b2541c0afe2787746197';
+   const playwright=playwrightImage;
    const martinRaw=await command(['run','--rm','--network',project+'_app','--label','maps.local.feature=p05-martin-probe','--read-only','--cap-drop','ALL','--entrypoint','node',playwright,'-e',martinScript]);
    const martin=JSON.parse(martinRaw.split('\n').filter(Boolean).pop()!);
    const sources=Object.keys(martin['/catalog'].body.tiles).sort();
@@ -1761,7 +1766,7 @@ for(const p of ['/catalog','${fixturePath}','/public_fixture/${privateTile.z}/${
      ['public-private-table','http://public:8792/area_revisions/0/0/0'],
      ['martin','http://martin:3000/catalog'],['spatial','http://spatial:8781/'],['routing','http://routing:8782/'],['identity','https://identity:8446/'],
      ['database','http://database:5432/'],['identity-database','http://identity-database:5432/'],['identity-cache','http://identity-cache:6379/'],['assets','http://assets:8793/'],
-     ['analysis-matrix','http://analysis-matrix:8000/'],
+     ['analysis-matrix','http://analysis-matrix:8792/healthz'],
     ],
     ingress:['/catalog','/public/'+pub.revision+'/catalog','/public/'+pub.revision+'/public_fixture/0/0/0.mvt','/api/v1/catalog','/api/v1/tiles/catalog','/actuator/health','/actuator/env','/metrics','/healthz','/readyz',
      '/maps-service/api/v1/areas/'+area.id,'/api/v1/internal/admin/users','/api/v1/areas/'+area.id+'?sql=SELECT','/api/v1/areas/overlay/0/0/0?query=1'],
@@ -1772,7 +1777,12 @@ const run=async(url,method='GET',headers={})=>{const c=new AbortController();con
 await Promise.all(probes.direct.map(async([name,url,method])=>{out.direct[name]=await run(url,method,forged);}));
 await Promise.all(probes.ingress.map(async p=>{out.ingress[p]=await run('https://maps-review.test'+p,'GET',forged);}));
 console.log(JSON.stringify(out));`;
-   const playwright='mcr.microsoft.com/playwright@sha256:f609973e8fd93f38a5ddfd706a65805294247dae8d81b2541c0afe2787746197';
+   const playwright=playwrightImage;
+   // A missing worker must not masquerade as private-network isolation. Use
+   // the same real endpoint from routing's namespace before the denial probe.
+   const positiveScript="fetch('http://analysis-matrix:8792/healthz',{signal:AbortSignal.timeout(4000)}).then(r=>{console.log(r.status);process.exitCode=r.status===200?0:1}).catch(()=>{process.exitCode=1})";
+   const positive=await runProbe('docker',['run','--rm','--network','container:'+project+'-routing-1','--read-only','--cap-drop','ALL','--entrypoint','node',playwright,'-e',positiveScript],{timeout:15000,maxBuffer:4096});
+   expect(positive.stdout.trim(),'real private worker positive control').toBe('200');
    const {stdout:raw}=await runProbe('docker',['run','--rm','--network',project+'_ingress','--label','maps.local.feature=p05-t030-untrusted-client','--read-only','--cap-drop','ALL','--entrypoint','node',playwright,'-e',script],{timeout:60000,maxBuffer:1<<20});
    type Probe={status?:number;type?:string;bytes?:number;leak?:boolean;catalogue?:boolean;error?:string};
    const out=JSON.parse(raw.split('\n').filter(Boolean).pop()!) as {direct:Record<string,Probe>;ingress:Record<string,Probe>};
@@ -2188,7 +2198,9 @@ console.log(JSON.stringify(out));`;
    expect(reach.status).toBe(404);
    const baseline=await fetches();expect(baseline).toBe(1);
    // The first variant's actor also carries the positive control (a valid re-sign keeps its relay usable);
-   // this keeps the group inside the Gateway's 30-per-hour per-client sign-in budget.
+   // A standalone T008 run (including shared setup) stays inside the Gateway's
+   // 30-request/hour client sign-in budget. Combining T005..T008 does not:
+   // each OTP and login counts separately. Use a fresh real client per procedure.
    let control:{actor:Actor;area:string}|undefined=await credentialSubject('t008-unknown_kid');
    observations.control=await presentCredential(control.actor,'valid',control.area,null);
    const variants:[string,string][]=[['unknown_kid','key_id'],['untrusted_key','signature'],['alg_none','algorithm'],['alg_hs256','algorithm'],['jku','header'],['x5u','header'],['jwk','header']];
@@ -2657,8 +2669,11 @@ test('original P03-T008 transient dependency outage recovers without permission 
    const container=project+'-'+service+'-1';
    const stoppedAt=Date.now();
    await command(['stop','--timeout','10',container]);stopped.add(service);
-   // Readiness reflects the outage at the owning component within the edge's 3 s maximum result age.
-   await expect.poll(async()=>{const r=await readiness();return r.edge.status!==200||r.identity!=='healthy'||r.identity_database!=='healthy'||r.database!=='healthy';},{timeout:60000,intervals:[1000]}).toBe(true);
+   // Edge owns its databases and Identity application transport. Identity's
+   // internal DB/cache health belongs to its own health surface, not a TLS probe.
+   await expect.poll(async()=>{const r=await readiness();return service==='identity-database'
+    ? r.identity_database!=='healthy'
+    : r.edge.status===503;},{timeout:60000,intervals:[1000]}).toBe(true);
    const during=await readiness();
    const requests=await probe();
    // Affected work fails safely: no private bytes, no write, no downgrade to anonymous or another actor.
@@ -2722,7 +2737,8 @@ const call=(base,method,p,headers)=>new Promise(done=>{const u=new URL(base);con
   const headerText=JSON.stringify(s.headers);
   done({status:s.statusCode,location:s.headers.location??null,bytes:text.length,origins:urls,attacker:text.includes(attacker)||headerText.includes(attacker)||headerText.includes('8443'),
    set_cookie:Array.isArray(s.headers['set-cookie'])?s.headers['set-cookie'].length:0});});});
- r.on('timeout',()=>r.destroy(Error('timeout')));r.on('error',e=>done({error:e.code||e.message}));if(method==='POST')r.write('{}');r.end();});
+ r.on('timeout',()=>r.destroy(Error('timeout')));r.on('error',e=>done({error:e.code||e.message}));if(method==='POST')r.write('{}');r.end();})
+ .then(async result=>{await new Promise(resolve=>setTimeout(resolve,60));return result;});
 (async()=>{const out={ingress:{},gateway:{}};
  for(const [name,h] of Object.entries(variants)){for(const p of assets)out.ingress[name+' GET '+p]=await call('https://maps-review.test','GET',p,h);
   for(const [m,p] of auth)out.ingress[name+' '+m+' '+p]=await call('https://maps-review.test',m,p,h);
@@ -2735,6 +2751,15 @@ const call=(base,method,p,headers)=>new Promise(done=>{const u=new URL(base);con
   const out=JSON.parse(stdout.trim().split('\n').pop()!) as {ingress:Record<string,Result>;gateway:Record<string,Result>};
   const trusted=new Set(['https://maps-review.test']);
   for(const [scope,entries] of Object.entries(out))for(const [name,v] of Object.entries(entries)){
+   // Explicitly unconfigured Host variants may be rejected before HTTP.
+   // Every other probe must reach the origin boundary, not pass on a socket
+   // failure or a quota denial that never exercised the intended handler.
+   const hostRejection=scope==='ingress'&&/^host(?:_suffix|_port)? /.test(name);
+   if(!hostRejection){
+    expect(v.error,scope+' '+name+' transport').toBeUndefined();
+    expect(v.status,scope+' '+name+' HTTP response').toBeDefined();
+   }
+   expect(v.status,scope+' '+name+' must not be masked by admission').not.toBe(429);
    expect(v.attacker??false,scope+' '+name+' reflects the attacker origin').toBe(false);
    if(v.location)expect(v.location.startsWith('/')&&!v.location.startsWith('//')||v.location.startsWith('https://maps-review.test/'),scope+' '+name+' redirect').toBe(true);
    if((v.status??0)>=300&&(v.status??0)<400)expect(v.location,scope+' '+name+' redirect target').toBeTruthy();

@@ -270,21 +270,36 @@ func (s *PostgresRelayStore) AdmitActor(ctx context.Context, actor, operation st
 	if limit < 1 || limit > 10000 || len(actor) != 64 {
 		return 0, access.ErrUnavailable
 	}
-	// A refused attempt leaves the row unchanged, so the outer read sees the
-	// window that refused it. Its end is the actual reset a client must wait for.
+	// Keep the conflict row locked until the reset is read. An INSERT that waits
+	// for another transaction can refuse on a row absent from its own statement
+	// snapshot. A second statement in this transaction sees that committed row;
+	// a sibling read in the INSERT's CTE does not.
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return 0, access.ErrUnavailable
+	}
+	defer tx.Rollback(context.Background())
 	var admitted bool
 	var retry int
-	err := s.pool.QueryRow(ctx, `WITH attempt AS (
+	err = tx.QueryRow(ctx, `WITH attempt AS (
 INSERT INTO platform.browser_identity_admission(actor_hash,operation,window_start,used)
 VALUES($1,$2,date_trunc('minute',clock_timestamp()),1)
 ON CONFLICT(actor_hash,operation) DO UPDATE SET
 window_start=greatest(browser_identity_admission.window_start,excluded.window_start),
 used=CASE WHEN browser_identity_admission.window_start<excluded.window_start THEN 1 ELSE browser_identity_admission.used+1 END
 WHERE browser_identity_admission.window_start<excluded.window_start OR browser_identity_admission.used<$3
-RETURNING used) SELECT (SELECT count(*) FROM attempt)=1,
-coalesce((SELECT ceil(extract(epoch FROM window_start+interval '1 minute'-clock_timestamp()))::int
-FROM platform.browser_identity_admission WHERE actor_hash=$1 AND operation=$2),60)`, actor, operation, limit).Scan(&admitted, &retry)
+RETURNING used) SELECT (SELECT count(*) FROM attempt)=1`, actor, operation, limit).Scan(&admitted)
 	if err != nil {
+		return 0, access.ErrUnavailable
+	}
+	if !admitted {
+		err = tx.QueryRow(ctx, `SELECT ceil(extract(epoch FROM window_start+interval '1 minute'-clock_timestamp()))::int
+FROM platform.browser_identity_admission WHERE actor_hash=$1 AND operation=$2`, actor, operation).Scan(&retry)
+		if err != nil {
+			return 0, access.ErrUnavailable
+		}
+	}
+	if tx.Commit(ctx) != nil {
 		return 0, access.ErrUnavailable
 	}
 	if admitted {

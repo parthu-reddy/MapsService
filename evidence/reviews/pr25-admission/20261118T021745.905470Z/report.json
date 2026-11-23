@@ -1,0 +1,37 @@
+{
+  "status": "passed",
+  "baseline_ref": null,
+  "inputs_sha256": {
+    "internal/identity/java_admission_native_test.go": "37881f899a1af813afda9833c910a1d7fd02af1e22c987e50d57c5d51f8f4c79",
+    "internal/identity/java_store.go": "0487ebceba5fd357bde9167602dc4d9a4d944899244eae1ac2a95b8f7b12a563",
+    "internal/platform/database/sql/migrations/0032_browser_identity_relays.sql": "99076fc61bd95c74d3d226ab162f04cc3615d63a582ab8852c13b50ddb7debac"
+  },
+  "commands": [
+    {
+      "name": "postgres-version",
+      "exit_code": 0
+    },
+    {
+      "name": "initialize",
+      "exit_code": 0
+    },
+    {
+      "name": "start",
+      "exit_code": 0
+    },
+    {
+      "name": "schema",
+      "exit_code": 0
+    },
+    {
+      "name": "regression",
+      "exit_code": 0
+    },
+    {
+      "name": "cleanup",
+      "exit_code": 0
+    }
+  ],
+  "scope": "Run the PR25 conflict regression on an owned socket-only PostgreSQL cluster.",
+  "production_ready": false
+}
