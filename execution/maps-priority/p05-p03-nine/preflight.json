@@ -1,0 +1,83 @@
+{
+  "status": "preflight_valid",
+  "batch_complete": false,
+  "targets": [
+    {
+      "scenario_id": "P05-T005",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verify the original procedure on the owned Java/Go stack and record its receipt."
+      ]
+    },
+    {
+      "scenario_id": "P05-T006",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verify the original procedure on the owned Java/Go stack and record its receipt."
+      ]
+    },
+    {
+      "scenario_id": "P05-T007",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verify the original procedure on the owned Java/Go stack and record its receipt."
+      ]
+    },
+    {
+      "scenario_id": "P05-T008",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verify the original procedure on the owned Java/Go stack and record its receipt."
+      ]
+    },
+    {
+      "scenario_id": "P05-T009",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verify the original procedure on the owned Java/Go stack and record its receipt."
+      ]
+    },
+    {
+      "scenario_id": "P05-T013",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verify the original procedure on the owned Java/Go stack and record its receipt."
+      ]
+    },
+    {
+      "scenario_id": "P05-T027",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verify the original procedure on the owned Java/Go stack and record its receipt."
+      ]
+    },
+    {
+      "scenario_id": "P03-T008",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verify the original procedure on the owned Java/Go stack and record its receipt."
+      ]
+    },
+    {
+      "scenario_id": "P03-T010",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Verify the original procedure on the owned Java/Go stack and record its receipt."
+      ]
+    }
+  ],
+  "acceptance_passes_added": 0,
+  "counts": {
+    "current_passed": 453,
+    "new_passed": 114,
+    "remaining": 54
+  },
+  "net_acceptance_count_change": 0,
+  "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "preflight",
+  "run_id": "4c62685c4e9a7d1c4b2ebea1c4989c5e",
+  "duration_seconds": 0.011287583969533443,
+  "error_kind": "none"
+}

@@ -1,0 +1,4 @@
+=== RUN   TestActorAdmissionConcurrentInsert
+--- PASS: TestActorAdmissionConcurrentInsert (3.62s)
+PASS
+ok  	mapsservice.local/maps/internal/identity	4.681s

@@ -8,7 +8,7 @@ import path from 'node:path';
 import {test,expect,type APIResponse,type BrowserContext,type Page} from '@playwright/test';
 import {VectorTile} from '@mapbox/vector-tile';
 import {PbfReader} from 'pbf';
-import {fixtureOwner,origin,phone,authority,uuid,command,session,sql,scalar,signIn,identityFault,root} from './fixtures';
+import {fixtureOwner,origin,phone,authority,uuid,command,session,sql,scalar,signIn,identityFault,root,logout} from './fixtures';
 
 // Original P05 acceptance on the owned Java/Go composition. Every request goes
 // through the real Caddy ingress, Java Gateway and Go edge. Fixture SQL is
@@ -34,9 +34,12 @@ const delta=(before:Counts,after:Counts)=>Object.fromEntries(tables.map(t=>[t,af
 async function eventsBy(subject:string,resource?:string){
  return Number(await scalar(`SELECT count(*) FROM spatial.permission_events WHERE actor_hash='${actorHash(subject)}'${resource?` AND resource_id='${resource}'`:''}`));
 }
+// Idempotent per actor: a later browser group on the same owned stack re-provisions the same synthetic subjects.
 async function provision(subject:string,role:'viewer'|'editor'|'publisher'){
  expect(subject).toMatch(uuid);
- await sql(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${subject}','${role}',true)`);
+ await sql(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${subject}','${role}',true)
+  ON CONFLICT (issuer,subject) DO UPDATE SET role=EXCLUDED.role,approved=true,active=true,epoch=spatial.actor_authorities.epoch+1
+  WHERE (spatial.actor_authorities.role,spatial.actor_authorities.approved,spatial.actor_authorities.active) IS DISTINCT FROM (EXCLUDED.role,true,true)`);
 }
 const number=(index:number)=>'9000'+String((Number(phone.slice(4))+index)%1000000).padStart(6,'0');
 async function authenticate(ctx:BrowserContext,index:number,name:string,publisherLogin?:{phone:string;password?:string}):Promise<Actor>{
@@ -61,7 +64,12 @@ function mutationHeaders(csrf?:string,requestOrigin=origin,extra:Record<string,s
 }
 async function createArea(actor:Actor,name:string,attributes:Record<string,string>={}){
  const response=await actor.ctx.request.post(origin+'/api/v1/areas',{data:{name,geometry:polygon,attributes},headers:mutationHeaders(actor.csrf)});
- expect(response.status()).toBe(200);
+ let refusal='none';
+ if(response.status()!==200){
+  const body=await response.json().catch(()=>({}));
+  refusal=[body.code,body.error,body.error?.code].find(v=>typeof v==='string'&&/^[A-Za-z_]{3,64}$/.test(v))??'not_publicly_coded';
+ }
+ expect(response.status(),'area create '+refusal+' edge_request_id='+Boolean(requestID(response))).toBe(200);
  const view=await response.json();
  expect(view.id).toMatch(uuid);expect(view.revision).toBe(1);
  return view as {id:string;revision:number;etag:string;document_json:string};
@@ -77,8 +85,11 @@ async function enqueueExport(actor:Actor,resource:string){
 }
 async function provePublisher(publisher:Actor,otpOnly:Actor){
  const road='71000000-0000-4000-8000-000000000001';
- await sql(`INSERT INTO routing.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${publisher.subject}','publisher',true);
-  INSERT INTO routing.resource_grants(resource_id,issuer,subject,permissions) VALUES('${road}','${authority}','${publisher.subject}',ARRAY['read','edit']);`);
+ await sql(`INSERT INTO routing.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${publisher.subject}','publisher',true)
+  ON CONFLICT DO NOTHING;
+  -- The publisher is one fixed synthetic subject; a later browser group on the same stack finds these rows already present.
+  INSERT INTO routing.resource_grants(resource_id,issuer,subject,permissions) VALUES('${road}','${authority}','${publisher.subject}',ARRAY['read','edit'])
+  ON CONFLICT DO NOTHING;`);
  const sectionID=await saveSection(publisher);
  const created=await publisher.ctx.request.post(origin+'/api/v1/road-metadata/records',{
   headers:mutationHeaders(publisher.csrf),
@@ -299,6 +310,130 @@ async function keepActive(...actors:Actor[]){
   expect(response.status(),actor.name+' activity').toBe(200);
  }
 }
+// --- Owned-fixture credential, rotation, readiness and untrusted-client helpers (P05-T005..T009, T013, T027, P03) ---
+const relayCookie='__Host-maps-'+hostCookieSuffix;
+const controlDir=path.join(root,'.tools/p05-complete/control');
+const playwrightImage='mcr.microsoft.com/playwright@sha256:f609973e8fd93f38a5ddfd706a65805294247dae8d81b2541c0afe2787746197';
+const localPrivate=path.join(root,'.tools/local-identity/private');
+function runInput(args:string[],input:string,timeout=45000){
+ return new Promise<string>((done,fail)=>{
+  const child=spawn('docker',args,{stdio:['pipe','pipe','pipe']});let out='';
+  const timer=setTimeout(()=>{child.kill('SIGTERM');fail(Error('Owned fixture tool timed out'));},timeout);
+  // Only the tool's fixed refusal strings are kept (file:line: message); nothing else from stderr.
+  child.stdout.on('data',d=>{out+=d;});child.stderr.on('data',()=>{});
+  child.on('error',()=>{clearTimeout(timer);fail(Error('Owned fixture tool unavailable'));});
+  child.on('exit',()=>{clearTimeout(timer);done(out);});
+  child.stdin.on('error',()=>{});child.stdin.end(input);
+ });
+}
+type CredentialView={generation_fp:string;credential_fp:string;credential_expires:string;expires:string;last_activity:string;alg?:string;kid?:string;typ?:string;
+ header_fields?:string[];claim_fields?:string[];iss?:string;aud?:string;iat?:number;exp?:number;subject_matches_relay?:boolean;session_matches_relay?:boolean};
+// Replaces only the server-held Java credential behind this actor's live relay (owned review stack only).
+async function credentialFixture(actor:Actor,variant:string):Promise<{variant:string;before:CredentialView;after?:CredentialView}>{
+ requireReview();
+ const cookie=(await actor.ctx.cookies(origin)).find(c=>c.name===relayCookie);
+ if(!cookie)throw Error('Relay cookie missing');
+ const image=await command(['inspect','--format','{{.Image}}',project+'-edge-1']);
+ const out=await runInput(['run','--rm','-i','--network','container:'+project+'-edge-1','--user','0','--read-only','--cap-drop','ALL','--cap-add','DAC_READ_SEARCH','--tmpfs','/tmp:rw,size=8m',
+  '--label','maps.local.feature=p05-credential-fixture','-e','MAPS_OWNED_FIXTURE_CREDENTIAL=1','-e','MAPS_FIXTURE_ADAPTER_CONFIG=/run/review/java-adapter.json',
+  '-e','MAPS_FIXTURE_SIGNING_KEY=/run/identity/identity-signing-key.pem','-v','maps-local-identity_edge_secrets:/run/maps:ro',
+  '-v',path.join(root,'.tools/local-identity/private/java-adapter.json')+':/run/review/java-adapter.json:ro',
+  '-v','maps-local-identity_identity_secrets:/run/identity:ro','-v',path.join(controlDir,'identity-fixture.test')+':/fixture/identity.test:ro',
+  '--entrypoint','/fixture/identity.test',image,'-test.run','^TestOwnedFixtureCredentialSubstitution$'],JSON.stringify({cookie:cookie.value,variant}));
+ const line=out.split('\n').find(l=>l.startsWith('MAPS_FIXTURE_CREDENTIAL '));
+ const reason=out.match(/fixture_credential_test\.go:\d+: (fixture request refused|owned review adapter configuration required|relay store unavailable|live relay required|variant unavailable|generation unavailable|relay replacement refused|relay replacement not observed)/)?.[0];
+ if(!line)throw Error('Credential fixture refused '+variant+' ('+(reason??'no fixed reason')+')');
+ return JSON.parse(line.slice('MAPS_FIXTURE_CREDENTIAL '.length));
+}
+async function containerLogs(service:string){
+ const {stdout,stderr}=await runProbe('docker',['logs',project+'-'+service+'-1'],{timeout:20000,maxBuffer:64<<20});
+ return (stdout+'\n'+stderr).split('\n');
+}
+// Java's fixed per-refusal line (IdentityService MapsSessionTokens.refuse): check name and opaque correlation only.
+async function verifierRefusals(){
+ return (await containerLogs('identity')).flatMap(l=>{const m=/maps_credential operation=verify stage=([a-z_]+) cause=rejected correlation=([0-9a-f]{32}|none)/.exec(l);return m?[{stage:m[1],correlation:m[2]}]:[];});
+}
+const jwtShape=/eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/;
+// Presents the forged relay credential to protected read and write paths and returns safe observations.
+async function presentCredential(actor:Actor,variant:string,resource:string,expectedStage:string|null){
+ const before=await counts(),mark=(await verifierRefusals()).length;
+ const fixture=await credentialFixture(actor,variant);
+ const read=await actor.ctx.request.get(origin+'/api/v1/areas/'+resource),readRaw=await body(read);
+ const write=await actor.ctx.request.post(origin+'/api/v1/areas',{data:{name:'P05 credential '+variant,geometry:polygon,attributes:{}},headers:mutationHeaders(actor.csrf)});
+ const writeRaw=await body(write);
+ const view=await session(actor.ctx);
+ const refusals=(await verifierRefusals()).slice(mark),after=await counts();
+ const changed=delta(before,after);
+ const result={variant,expected_stage:expectedStage,fixture:{before:{kid:fixture.before.kid,alg:fixture.before.alg},after:fixture.after&&{kid:fixture.after.kid,alg:fixture.after.alg,
+   header_fields:fixture.after.header_fields,iss:fixture.after.iss,aud:fixture.after.aud,iat:fixture.after.iat,exp:fixture.after.exp,credential_fp:fixture.after.credential_fp}},
+  read:{status:read.status(),code:errorCode(readRaw),request_id:requestID(read),cache_control:read.headers()['cache-control']??null,bytes:readRaw.length},
+  write:{status:write.status(),code:errorCode(writeRaw),request_id:requestID(write)},session_authenticated:view.authenticated,
+  verifier_refusals:refusals.map(r=>r.stage),correlated_request_ids:[read,write].map(r=>requestID(r)).filter(id=>id&&refusals.some(x=>x.correlation===id?.replace(/-/g,''))).length,
+  table_delta:changed};
+ for(const raw of [readRaw,writeRaw])expect(jwtShape.test(raw.toString()),'no credential in a response').toBe(false);
+ if(expectedStage===null){
+  expect(read.status(),variant).toBe(200);expect((JSON.parse(readRaw.toString())).id).toBe(resource);
+  expect(write.status(),variant).toBe(200);expect(changed.area_records).toBe(1);
+  expect(view.authenticated).toBe(true);expect(refusals).toEqual([]);
+ }else{
+  for(const [name,r,raw] of [['read',read,readRaw],['write',write,writeRaw]] as const){
+   expect(r.status(),variant+' '+name).toBe(401);
+   expect(errorCode(raw),variant+' '+name).toBe('SIGN_IN_REQUIRED');
+   expect(leaks(raw,[resource,expectedStage,'issuer','audience','kid','alg']),variant+' '+name+' redaction').toEqual([]);
+  }
+  expect(read.headers()['cache-control']).toMatch(/\bno-store\b/);
+  expect(view.authenticated,variant+' session').toBe(false);
+  expect(changed,variant+' no protected read or mutation effect').toEqual(noChange());
+  // Every Java refusal in this window is the targeted check; read, write and session each reached it.
+  expect(refusals.length,variant+' verifier reached').toBeGreaterThanOrEqual(3);
+  expect(new Set(refusals.map(r=>r.stage)),variant).toEqual(new Set([expectedStage]));
+ }
+ return result;
+}
+// After a refusal the session stays signed out: a following read is refused again and nothing is extended.
+async function expectRelayEnded(actor:Actor,resource:string){
+ const r=await actor.ctx.request.get(origin+'/api/v1/areas/'+resource),raw=await body(r);
+ expect(r.status(),'refused session stays refused').toBe(401);
+ expect(errorCode(raw)).toBe('SIGN_IN_REQUIRED');
+ expect((await session(actor.ctx)).authenticated).toBe(false);
+ return {read_after:r.status(),authenticated_after:false};
+}
+async function identityRotation(state:'old-only'|'overlap'|'revoked'){
+ requireReview();
+ const volume=project+'_rotation_keys',image=await command(['inspect','--format','{{.Image}}',project+'-database-1']);
+ if(await command(['volume','inspect','--format','{{index .Labels "com.docker.compose.project"}}',volume])!==project)throw Error('Owned rotation volume required');
+ const yml=state==='old-only'?'':['identity:','  maps:','    signing-key-id: local-2','    private-key: file:/run/maps-rotation/local-2-private.pem',
+  '    verification-key: file:/run/maps-rotation/local-2-public.pem',...(state==='overlap'?['    verification-keys:','      local-1: file:/run/maps/identity-verify-key.pem']:[]),''].join('\n');
+ await runInput(['run','--rm','-i','--network','none','--user','0','--label','maps.local.feature=p05-key-rotation','--mount','type=volume,src='+volume+',dst=/rotation',
+  '--entrypoint','/bin/sh',image,'-c',state==='old-only'?'rm -f /rotation/application-maps.yml':'cat > /rotation/application-maps.yml.next && chmod 0444 /rotation/application-maps.yml.next && mv /rotation/application-maps.yml.next /rotation/application-maps.yml'],yml);
+ const started=performance.now();
+ await command(['restart','--timeout','10',project+'-identity-1']);
+ await expect.poll(async()=>command(['inspect','--format','{{.State.Health.Status}}',project+'-identity-1']),{timeout:180000,intervals:[2000]}).toBe('healthy');
+ return {state,restart_to_healthy_ms:Math.round(performance.now()-started),
+  configuration:state==='old-only'?{signing:'local-1',verification:['local-1']}:{signing:'local-2',verification:state==='overlap'?['local-1','local-2']:['local-2']}};
+}
+// Edge /readyz over its gateway-only mutual TLS listener, from inside the private app network.
+async function edgeReadiness(){
+ const script=`const https=require('https'),fs=require('fs');const r=https.request({host:'edge',port:8780,path:'/readyz',servername:'edge',ca:fs.readFileSync('/certs/edge-ca.pem'),cert:fs.readFileSync('/certs/gateway-client.pem'),key:fs.readFileSync('/certs/gateway-client-key.pem'),timeout:4000},s=>{let b='';s.on('data',d=>b+=d);s.on('end',()=>{let code=null;try{code=JSON.parse(b).code??JSON.parse(b).status??null}catch{}console.log(JSON.stringify({status:s.statusCode,code}))})});r.on('timeout',()=>r.destroy(Error('timeout')));r.on('error',e=>console.log(JSON.stringify({error:e.code||e.message})));r.end();`;
+ const {stdout}=await runProbe('docker',['run','--rm','--network',project+'_app','--user','0','--read-only','--cap-drop','ALL','--label','maps.local.feature=p03-readiness-probe',
+  ...['edge-ca.pem','gateway-client.pem','gateway-client-key.pem'].flatMap(f=>['-v',path.join(localPrivate,f)+':/certs/'+f+':ro']),'--entrypoint','node',playwrightImage,'-e',script],{timeout:30000});
+ return JSON.parse(stdout.trim().split('\n').pop()!) as {status?:number;code?:string;error?:string};
+}
+async function health(service:string){return command(['inspect','--format','{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}',project+'-'+service+'-1']);}
+async function sentinelDigest(){
+ const {volume}=JSON.parse(await readFile(path.join(controlDir,'sentinel.json'),'utf8')) as {volume:string};
+ if(await command(['volume','inspect','--format','{{index .Labels "maps.local.owner"}}',volume])!==project)throw Error('Owned sentinel volume required');
+ const image=await command(['inspect','--format','{{.Image}}',project+'-database-1']);
+ const out=await command(['run','--rm','--network','none','--read-only','--label','maps.local.feature=p03-sentinel-check','--mount','type=volume,src='+volume+',dst=/sentinel,readonly',
+  '--entrypoint','/bin/sh',image,'-c','sha256sum /sentinel/user-data.bin; cat /sentinel/user-data.sha256']);
+ const [actual,recorded]=out.split('\n').map(l=>l.split(/\s+/)[0]);
+ return {volume,sha256:actual,matches_recorded:actual===recorded&&/^[0-9a-f]{64}$/.test(actual)};
+}
+async function untrustedClient(network:string,script:string,timeout=90000){
+ const {stdout}=await runProbe('docker',['run','--rm','--network',project+'_'+network,'--label','maps.local.feature=p05-untrusted-client','--read-only','--cap-drop','ALL',
+  '--entrypoint','node',playwrightImage,'-e',script],{timeout,maxBuffer:8<<20});
+ return JSON.parse(stdout.trim().split('\n').pop()!);
+}
 // P08 hole/island fixture: self-authored, with an independent GeographicLib metric oracle.
 async function holeIsland(){
  const fixture=JSON.parse(await readFile(path.join(root,'tests/fixtures/areas/geometry.json'),'utf8'));
@@ -472,7 +607,8 @@ test.describe('original P05 shared actors',()=>{
     grant_revoked:deniedGrant.status(),java_session_revoked:deniedLogout.status(),denied_results:0,successful_completion_audits:1}});
 
  });
- test.afterAll(async()=>{for(const ctx of contexts)await ctx.close();});
+ // Sign every shared actor out so a later browser group's beforeAll is not refused by the Java session limit.
+ test.afterAll(async()=>{for(const ctx of contexts){await logout(ctx).catch(()=>{});await ctx.close();}});
 
  // P05-T011 and P05-T004 run first so the beforeAll publisher sessions are still inside
  // the Identity publisher freshness window (MapsSessionTokens.PUBLISHER_FRESHNESS, 5 minutes).
@@ -808,7 +944,7 @@ test.describe('original P05 shared actors',()=>{
    const fixturePath=`/public_fixture/${privateTile.z}/${privateTile.x}/${privateTile.y}?revision=${fixtureRevision}`;
    const martinScript=`const out={};const g=async(p)=>{const r=await fetch('http://martin:3000'+p);const b=Buffer.from(await r.arrayBuffer());out[p]={status:r.status,type:r.headers.get('content-type'),bytes:b.length,body:p==='/catalog'?JSON.parse(b.toString()):undefined,b64:p.includes('?revision=')&&r.status===200?b.toString('base64'):undefined};};
 for(const p of ['/catalog','${fixturePath}','/public_fixture/${privateTile.z}/${privateTile.x}/${privateTile.y}','/area_revisions/0/0/0','/spatial.area_revisions/0/0/0','/areas/0/0/0','/resource_authorities','/spatial.resource_authorities/0/0/0','/delivery_jobs','/area_records/0/0/0'])await g(p);console.log(JSON.stringify(out));`;
-   const playwright='mcr.microsoft.com/playwright@sha256:f609973e8fd93f38a5ddfd706a65805294247dae8d81b2541c0afe2787746197';
+   const playwright=playwrightImage;
    const martinRaw=await command(['run','--rm','--network',project+'_app','--label','maps.local.feature=p05-martin-probe','--read-only','--cap-drop','ALL','--entrypoint','node',playwright,'-e',martinScript]);
    const martin=JSON.parse(martinRaw.split('\n').filter(Boolean).pop()!);
    const sources=Object.keys(martin['/catalog'].body.tiles).sort();
@@ -1630,7 +1766,7 @@ for(const p of ['/catalog','${fixturePath}','/public_fixture/${privateTile.z}/${
      ['public-private-table','http://public:8792/area_revisions/0/0/0'],
      ['martin','http://martin:3000/catalog'],['spatial','http://spatial:8781/'],['routing','http://routing:8782/'],['identity','https://identity:8446/'],
      ['database','http://database:5432/'],['identity-database','http://identity-database:5432/'],['identity-cache','http://identity-cache:6379/'],['assets','http://assets:8793/'],
-     ['analysis-matrix','http://analysis-matrix:8000/'],
+     ['analysis-matrix','http://analysis-matrix:8792/healthz'],
     ],
     ingress:['/catalog','/public/'+pub.revision+'/catalog','/public/'+pub.revision+'/public_fixture/0/0/0.mvt','/api/v1/catalog','/api/v1/tiles/catalog','/actuator/health','/actuator/env','/metrics','/healthz','/readyz',
      '/maps-service/api/v1/areas/'+area.id,'/api/v1/internal/admin/users','/api/v1/areas/'+area.id+'?sql=SELECT','/api/v1/areas/overlay/0/0/0?query=1'],
@@ -1641,7 +1777,12 @@ const run=async(url,method='GET',headers={})=>{const c=new AbortController();con
 await Promise.all(probes.direct.map(async([name,url,method])=>{out.direct[name]=await run(url,method,forged);}));
 await Promise.all(probes.ingress.map(async p=>{out.ingress[p]=await run('https://maps-review.test'+p,'GET',forged);}));
 console.log(JSON.stringify(out));`;
-   const playwright='mcr.microsoft.com/playwright@sha256:f609973e8fd93f38a5ddfd706a65805294247dae8d81b2541c0afe2787746197';
+   const playwright=playwrightImage;
+   // A missing worker must not masquerade as private-network isolation. Use
+   // the same real endpoint from routing's namespace before the denial probe.
+   const positiveScript="fetch('http://analysis-matrix:8792/healthz',{signal:AbortSignal.timeout(4000)}).then(r=>{console.log(r.status);process.exitCode=r.status===200?0:1}).catch(()=>{process.exitCode=1})";
+   const positive=await runProbe('docker',['run','--rm','--network','container:'+project+'-routing-1','--read-only','--cap-drop','ALL','--entrypoint','node',playwright,'-e',positiveScript],{timeout:15000,maxBuffer:4096});
+   expect(positive.stdout.trim(),'real private worker positive control').toBe('200');
    const {stdout:raw}=await runProbe('docker',['run','--rm','--network',project+'_ingress','--label','maps.local.feature=p05-t030-untrusted-client','--read-only','--cap-drop','ALL','--entrypoint','node',playwright,'-e',script],{timeout:60000,maxBuffer:1<<20});
    type Probe={status?:number;type?:string;bytes?:number;leak?:boolean;catalogue?:boolean;error?:string};
    const out=JSON.parse(raw.split('\n').filter(Boolean).pop()!) as {direct:Record<string,Probe>;ingress:Record<string,Probe>};
@@ -1984,6 +2125,289 @@ console.log(JSON.stringify(out));`;
    await info.attach('p05-t029-p08-t036-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});
   }
  });
+
+ // P05-T005..T008: each forged credential is the relay's own live credential with one targeted change,
+ // presented through Caddy, the Java Gateway and the Go edge to the Java verifier. Fresh actors keep
+ // their real credential inside its 15-minute lifetime; the shared matrix stays untouched.
+ let credentialActor=0;
+ async function credentialSubject(name:string){
+  const actor=await authenticate(await openContext(),80+credentialActor++,name);await provision(actor.subject,'editor');
+  const area=await createArea(actor,'P05 '+name+' '+randomUUID(),{fixture:name});
+  // The expired variant needs exp=now-1 strictly after the relay's creation second.
+  await new Promise(r=>setTimeout(r,2100));
+  return {actor,area:area.id};
+ }
+ test('original P05-T005 incorrect JWT issuer is rejected',async({},info)=>{
+  test.setTimeout(150000);
+  const observations:Record<string,unknown>={fixture:matrix,composition:'java_go_review'};
+  try{
+   const {actor,area}=await credentialSubject('t005-editor');
+   observations.trusted_issuer=authority;
+   observations.control=await presentCredential(actor,'valid',area,null);
+   observations.untrusted_issuer=await presentCredential(actor,'issuer',area,'issuer');
+   expect((observations.untrusted_issuer as any).fixture.after.iss).toBe('https://untrusted-issuer.maps-review.test/maps');
+   expect((observations.untrusted_issuer as any).fixture.after.kid).toBe((observations.control as any).fixture.after.kid);
+   observations.relay_after_refusal=await expectRelayEnded(actor,area);
+  }finally{await info.attach('p05-t005-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
+ });
+ test('original P05-T006 incorrect JWT audience is rejected',async({},info)=>{
+  test.setTimeout(150000);
+  const observations:Record<string,unknown>={fixture:matrix,composition:'java_go_review'};
+  try{
+   const {actor,area}=await credentialSubject('t006-editor');
+   // The same trusted issuer and key; only the audience differs from this application's (maps-local).
+   observations.intended_audience=await presentCredential(actor,'valid',area,null);
+   expect((observations.intended_audience as any).fixture.after.aud).toBe('maps-local');
+   observations.other_service_audience=await presentCredential(actor,'audience',area,'audience');
+   expect((observations.other_service_audience as any).fixture.after.aud).toBe('food-delivery');
+   expect((observations.other_service_audience as any).fixture.after.iss).toBe(authority);
+   observations.relay_after_refusal=await expectRelayEnded(actor,area);
+  }finally{await info.attach('p05-t006-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
+ });
+ test('original P05-T007 expired or not-yet-valid session cannot mutate',async({},info)=>{
+  test.setTimeout(180000);
+  const observations:Record<string,unknown>={fixture:matrix,composition:'java_go_review',
+   clock_policy:{source:'IdentityService docs/maps-identity.md and MapsSessionTokens',skew_seconds:0,issued_at:'inclusive (iat == now is current)',expiry:'exclusive (exp == now is expired)',
+    equality_pinned_by:'MapsSessionTokensTest.eachRefusalLogsOnlyTheFirstFailedCheck and lifetimeIsBoundedByAbsoluteSessionExpiryAndEqualityIsInactive'}};
+  try{
+   const control=await credentialSubject('t007-control');
+   observations.inside_policy=await presentCredential(control.actor,'valid',control.area,null);
+   for(const [variant,stage] of [['expired','expired'],['premature','premature']] as const){
+    // One fresh actor per variant: a refused credential ends its relay.
+    const {actor,area}=await credentialSubject('t007-'+variant);
+    const presented=await presentCredential(actor,variant,area,stage);
+    const now=Math.floor(Date.now()/1000),claims=presented.fixture.after!;
+    if(variant==='expired')expect(claims.exp!).toBeLessThan(now);else expect(claims.iat!).toBeGreaterThan(now);
+    // No implicit extension: an explicit refresh and an activity ping cannot renew the outside-policy credential.
+    const refresh=await actor.ctx.request.post(origin+'/api/v1/maps-session/refresh',{data:'',headers:{Origin:origin,'X-CSRF-Token':actor.csrf}});
+    const activity=await actor.ctx.request.post(origin+'/api/v1/maps-session/activity',{data:'',headers:{Origin:origin,'X-CSRF-Token':actor.csrf}});
+    expect(refresh.status(),variant+' refresh').toBe(401);expect(activity.status(),variant+' activity').toBe(401);
+    const ended=await expectRelayEnded(actor,area);
+    observations[variant]={...presented,refresh:refresh.status(),activity:activity.status(),no_extension:ended,
+     claim_offset_seconds:variant==='expired'?claims.exp!-now:claims.iat!-now};
+   }
+  }finally{await info.attach('p05-t007-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
+ });
+ test('original P05-T008 unknown signing key and algorithm substitution fail closed',async({},info)=>{
+  test.setTimeout(240000);
+  const observations:Record<string,unknown>={fixture:matrix,composition:'java_go_review'};
+  try{
+   const fetches=async()=>(await containerLogs('keys-canary')).filter(l=>l.startsWith('KEY_FETCH')).length;
+   // Positive canary control: the listener is reachable from Identity's network and logs any fetch.
+   const reach=await untrustedClient('identity_data',`fetch('http://keys-canary.maps-review.test:8080/reachability').then(r=>console.log(JSON.stringify({status:r.status})),e=>console.log(JSON.stringify({error:e.cause?.code||e.name})))`,30000);
+   expect(reach.status).toBe(404);
+   const baseline=await fetches();expect(baseline).toBe(1);
+   // The first variant's actor also carries the positive control (a valid re-sign keeps its relay usable);
+   // A standalone T008 run (including shared setup) stays inside the Gateway's
+   // 30-request/hour client sign-in budget. Combining T005..T008 does not:
+   // each OTP and login counts separately. Use a fresh real client per procedure.
+   let control:{actor:Actor;area:string}|undefined=await credentialSubject('t008-unknown_kid');
+   observations.control=await presentCredential(control.actor,'valid',control.area,null);
+   const variants:[string,string][]=[['unknown_kid','key_id'],['untrusted_key','signature'],['alg_none','algorithm'],['alg_hs256','algorithm'],['jku','header'],['x5u','header'],['jwk','header']];
+   for(const [variant,stage] of variants){
+    const {actor,area}=control??await credentialSubject('t008-'+variant);control=undefined;
+    const presented=await presentCredential(actor,variant,area,stage);
+    if(variant==='unknown_kid')expect(presented.fixture.after!.kid).toBe('maps-unknown-signing-key');
+    if(variant.startsWith('alg_'))expect(presented.fixture.after!.alg).toBe(variant==='alg_none'?'none':'HS256');
+    if(['jku','x5u','jwk'].includes(variant))expect(presented.fixture.after!.header_fields).toContain(variant);
+    observations[variant]={...presented,relay_after_refusal:await expectRelayEnded(actor,area)};
+   }
+   const after=await fetches();
+   expect(after,'no token-supplied key URL was fetched').toBe(baseline);
+   observations.key_url_fetches={canary_control:baseline,after_variants:after,token_supplied_fetches:after-baseline};
+  }finally{await info.attach('p05-t008-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
+ });
+ test('original P05-T013 credentialed CORS allows only configured origins',async({},info)=>{
+  test.setTimeout(120000);
+  const observations:Record<string,unknown>={fixture:matrix,composition:'java_go_review'};
+  try{
+   await keepActive(A);
+   const foreign='https://attacker.maps-review.example',canary='T013-'+randomUUID();
+   const area=await createArea(A,'P05-T013 '+randomUUID(),{t013:canary});
+   const pub=await publicFixture(anonymous);
+   const cors=(r:APIResponse)=>{const h=r.headers();return {status:r.status(),allow_origin:h['access-control-allow-origin']??null,allow_credentials:h['access-control-allow-credentials']??null,
+    allow_methods:h['access-control-allow-methods']??null,allow_headers:h['access-control-allow-headers']??null,expose_headers:h['access-control-expose-headers']??null,vary:h['vary']??null};};
+   const preflight=(ctx:BrowserContext,url:string,from:string,method:string,headers?:string)=>ctx.request.fetch(origin+url,{method:'OPTIONS',headers:{Origin:from,
+    'Access-Control-Request-Method':method,...(headers?{'Access-Control-Request-Headers':headers}:{})}});
+   const privateHeaders='content-type,idempotency-key,x-csrf-token';
+   const results:Record<string,ReturnType<typeof cors>>={};
+   const record=async(name:string,r:Promise<APIResponse>)=>{const v=await r;results[name]=cors(v);return v;};
+   const before=await counts();
+   // Preflights: private credentialed routes are same-origin only; public routes are credential-free.
+   await record('private-preflight-approved',preflight(A.ctx,'/api/v1/areas',origin,'POST',privateHeaders));
+   await record('private-preflight-unapproved',preflight(A.ctx,'/api/v1/areas',foreign,'POST',privateHeaders));
+   await record('private-put-preflight-unapproved',preflight(A.ctx,'/api/v1/areas/'+area.id,foreign,'PUT',privateHeaders));
+   await record('public-asset-preflight-approved',preflight(anonymous,'/public/'+pub.revision+'/basemap.json',origin,'GET'));
+   await record('public-asset-preflight-unapproved',preflight(anonymous,'/public/'+pub.revision+'/basemap.json',foreign,'GET'));
+   await record('public-directions-preflight-approved',preflight(anonymous,'/api/v1/routes/directions',origin,'POST','content-type'));
+   await record('public-directions-preflight-unapproved',preflight(anonymous,'/api/v1/routes/directions',foreign,'POST','content-type'));
+   // Actual credentialed requests carrying A's cookie.
+   const approvedRead=await record('private-read-approved',A.ctx.request.get(origin+'/api/v1/areas/'+area.id,{headers:{Origin:origin}}));
+   const foreignRead=await record('private-read-unapproved',A.ctx.request.get(origin+'/api/v1/areas/'+area.id,{headers:{Origin:foreign}}));
+   const foreignWrite=await record('private-write-unapproved',A.ctx.request.post(origin+'/api/v1/areas',{data:{name:'T013 foreign '+canary,geometry:polygon,attributes:{}},headers:mutationHeaders(A.csrf,foreign)}));
+   const foreignSession=await record('session-unapproved',A.ctx.request.get(origin+'/api/v1/maps-session/session',{headers:{Origin:foreign}}));
+   await record('public-asset-approved',anonymous.request.get(origin+'/public/'+pub.revision+'/basemap.json',{headers:{Origin:origin}}));
+   await record('public-asset-unapproved',anonymous.request.get(origin+'/public/'+pub.revision+'/basemap.json',{headers:{Origin:foreign}}));
+   const after=await counts();
+   observations.results=results;
+   // No wildcard origin and no credentialed CORS grant anywhere.
+   for(const [name,v] of Object.entries(results)){
+    expect(v.allow_origin,name).not.toBe('*');
+    expect(v.allow_credentials,name).toBeNull();
+   }
+   // An unapproved origin receives no CORS grant, no private bytes and no mutation.
+   for(const name of Object.keys(results).filter(n=>n.endsWith('-unapproved')))expect(results[name].allow_origin,name).toBeNull();
+   for(const name of ['private-preflight-unapproved','private-put-preflight-unapproved','public-asset-preflight-unapproved','public-directions-preflight-unapproved'])
+    expect(results[name].status,name).toBeGreaterThanOrEqual(400);
+   expect(foreignRead.status()).toBe(403);expect(leaks(await body(foreignRead),[canary,area.id])).toEqual([]);
+   expect(foreignWrite.status()).toBe(403);expect(delta(before,after)).toEqual(noChange());
+   expect(leaks(await body(foreignSession),[A.csrf,A.subject])).toEqual([]);
+   // The configured origin reads its own data same-origin, with no CORS grant for private responses.
+   expect(approvedRead.status()).toBe(200);expect(results['private-read-approved'].allow_origin).toBeNull();
+   expect(results['private-preflight-approved'].allow_origin).toBeNull();expect(results['private-preflight-approved'].status).toBeGreaterThanOrEqual(400);
+   // Public credential-free routes grant the configured origin only the methods/headers those routes need.
+   expect(results['public-asset-preflight-approved'].allow_origin).toBe(origin);
+   expect(results['public-asset-approved'].allow_origin).toBe(origin);
+   const methods=(v:string|null)=>(v??'').split(',').map(m=>m.trim().toUpperCase()).filter(Boolean).sort();
+   expect(methods(results['public-asset-preflight-approved'].allow_methods)).toEqual(['GET','HEAD']);
+   observations.public_directions_preflight_approved=results['public-directions-preflight-approved'];
+   if(results['public-directions-preflight-approved'].status<400){
+    expect(methods(results['public-directions-preflight-approved'].allow_methods)).toEqual(['POST']);
+    expect(methods(results['public-directions-preflight-approved'].allow_headers)).toEqual(['CONTENT-TYPE']);
+   }
+  }finally{await info.attach('p05-t013-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
+ });
+ test('original P05-T027 rate limits cover identity network and expensive operations',async({},info)=>{
+  test.setTimeout(260000);
+  const observations:Record<string,unknown>={fixture:matrix,composition:'java_go_review',
+   adopted:{actor_export:{owner:'Go relay platform.browser_identity_admission (internal/identity/java_relay.go identityQuota)',limit:60,window:'fixed minute (PostgreSQL date_trunc)',code:'ADMISSION_EXCEEDED'},
+    actor_expensive:{owner:'Go edge httpapi.Controls Expensive (DefaultControlPolicy)',limit:60,window:'60 s from the first admitted request',code:'RATE_LIMITED'},
+    client_private:{owner:'Java ApiGateway MapsGatewayFilter private-client-requests-per-second',limit:30,window:'1 s',code:'ADMISSION_EXCEEDED',trusted_proxy:'172.30.249.10/32 (Caddy)'}}};
+  try{
+   const X=await authenticate(await openContext(),60,'t027-editor');await provision(X.subject,'editor');
+   const area=await createArea(X,'P05-T027 '+randomUUID(),{t027:'x'});
+   const other=await createArea(B,'P05-T027 other '+randomUUID(),{t027:'b'});
+   // Extra connections that carry X's relay cookie: the quota is the verified actor's, not the connection's.
+   const cookie=(await X.ctx.cookies(origin)).find(c=>c.name===relayCookie)!;
+   const connections=[X.ctx];
+   for(let i=0;i<2;i++){const ctx=paced(await openContext());await ctx.addCookies([cookie]);connections.push(ctx);}
+   const forgedVariants:Record<string,string>[]=[{},{'X-Forwarded-For':'203.0.113.7'},{'X-Real-IP':'198.51.100.9'},{Forwarded:'for=192.0.2.44'},{'True-Client-IP':'203.0.113.99','CF-Connecting-IP':'203.0.113.98'},{'X-Forwarded-For':'10.0.0.1, 172.30.249.10'}];
+   const exportURL=origin+'/api/v1/resources/'+area.id+'/export';
+   // Start inside a fresh fixed minute so the whole 60-request budget falls in one relay window.
+   const dbSecond=async()=>Number(await scalar(`SELECT extract(second FROM clock_timestamp())::int`));
+   for(let s=await dbSecond();s<1||s>3;s=await dbSecond())await new Promise(r=>setTimeout(r,400));
+   const firstAt=Date.now();
+   const sent:{i:number;status:number;code:string|null;retry:string|null}[]=[];
+   for(let i=0;i<61;i++){
+    const r=await connections[i%3].request.get(exportURL,{headers:forgedVariants[i%forgedVariants.length]});
+    const raw=await body(r);sent.push({i,status:r.status(),code:r.status()===200?null:errorCode(raw),retry:r.headers()['retry-after']??null});
+   }
+   expect(sent.slice(0,60).every(x=>x.status===200),'60 requests admitted across connections and spoofed headers').toBe(true);
+   const refused=sent[60];
+   expect(refused.status).toBe(429);expect(refused.code).toBe('ADMISSION_EXCEEDED');
+   const dbRemaining=Number(await scalar(`SELECT ceil(extract(epoch FROM date_trunc('minute',clock_timestamp())+interval '1 minute'-clock_timestamp()))::int`));
+   const hint=Number(refused.retry);
+   expect(Math.abs(hint-dbRemaining),'Retry-After is the relay window reset').toBeLessThanOrEqual(1);
+   // Spoofed client headers on fresh connections cannot obtain a new actor budget.
+   const spoofed=[];
+   for(const v of forgedVariants.slice(1)){const r=await connections[2].request.get(exportURL,{headers:v});spoofed.push(r.status());}
+   expect(spoofed.every(s=>s===429)).toBe(true);
+   // Another actor keeps its own capacity on the same expensive operation.
+   const fair=await B.ctx.request.get(origin+'/api/v1/resources/'+other.id+'/export');
+   expect(fair.status(),'other actor capacity').toBe(200);
+   // Follow each advertised reset; a hint must never be early for the limiter that gave it.
+   const recovery:{after_ms:number;status:number;code:string|null;retry:string|null}[]=[];
+   let wait=hint;
+   for(let attempt=0;attempt<4;attempt++){
+    await new Promise(r=>setTimeout(r,wait*1000+300));
+    const r=await X.ctx.request.get(exportURL),raw=await body(r);
+    const entry={after_ms:Date.now()-firstAt,status:r.status(),code:r.status()===200?null:errorCode(raw),retry:r.headers()['retry-after']??null};
+    recovery.push(entry);
+    if(r.status()===200)break;
+    expect(r.status()).toBe(429);
+    // The relay window has reset; the only remaining limiter is the edge's rolling actor window.
+    expect(entry.code,'relay hint was accurate').toBe('RATE_LIMITED');
+    wait=Number(entry.retry);
+    expect(wait).toBeGreaterThanOrEqual(1);
+    expect(entry.after_ms+wait*1000).toBeLessThanOrEqual(61000+1500);
+   }
+   expect(recovery.at(-1)!.status,'recovered after the real reset').toBe(200);
+   expect(recovery.at(-1)!.after_ms).toBeGreaterThanOrEqual(hint*1000);
+   observations.actor={sent_admitted:60,refused,relay_window_remaining_s:dbRemaining,spoofed_statuses:spoofed,other_actor:fair.status(),recovery,connections:3,
+    header_variants:forgedVariants.map(v=>Object.keys(v).join('+')||'none')};
+   // Client/IP quota at the Java Gateway: one untrusted client floods a private route with rotating forged
+   // forwarding headers; a second client on the same ingress keeps capacity; the flood recovers after 1 s.
+   const flood=`const forged=${JSON.stringify(forgedVariants)};const out={statuses:{},retry:{},recovered:null};const until=Date.now()+3000;let n=0;
+const one=async(h)=>{const r=await fetch('https://maps-review.test/api/v1/areas/overlay/0/0/0',{headers:h});out.statuses[r.status]=(out.statuses[r.status]||0)+1;if(r.status===429){const v=r.headers.get('retry-after');out.retry[v]=(out.retry[v]||0)+1;}await r.arrayBuffer();};
+while(Date.now()<until){await Promise.all(Array.from({length:20},()=>one(forged[n++%forged.length])));}
+await new Promise(r=>setTimeout(r,1100));const r=await fetch('https://maps-review.test/api/v1/areas/overlay/0/0/0');out.recovered=r.status;console.log(JSON.stringify(out));`;
+   const bystander=`const out=[];await new Promise(r=>setTimeout(r,1500));for(let i=0;i<5;i++){const r=await fetch('https://maps-review.test/api/v1/areas/overlay/0/0/0');out.push(r.status);await new Promise(r=>setTimeout(r,250));}console.log(JSON.stringify({statuses:out}));`;
+   const cert=path.join(controlDir,'browser-test-ca.crt');
+   const client=(script:string)=>runProbe('docker',['run','--rm','--network',project+'_ingress','--label','maps.local.feature=p05-t027-client','--read-only','--cap-drop','ALL',
+    '-e','NODE_EXTRA_CA_CERTS=/fixture/root.crt','-v',cert+':/fixture/root.crt:ro','--entrypoint','node',playwrightImage,'-e',script],{timeout:60000,maxBuffer:1<<20}).then(r=>JSON.parse(r.stdout.trim().split('\n').pop()!));
+   const [flooded,second]=await Promise.all([client(flood),client(bystander)]);
+   const admitted=Object.entries(flooded.statuses).filter(([s])=>s!=='429').reduce((a,[,c])=>a+(c as number),0);
+   expect(flooded.statuses['429'],'forged forwarding headers cannot mint client buckets').toBeGreaterThan(0);
+   expect(admitted,'at most 30 per second for one client across 3+ s').toBeLessThanOrEqual(30*5);
+   expect(Object.keys(flooded.retry)).toEqual(['1']);
+   expect(flooded.recovered).toBe(401);
+   expect(second.statuses.every((s:number)=>s===401),'second client keeps capacity').toBe(true);
+   observations.client={flood:flooded,admitted_non_429:admitted,bystander:second.statuses};
+  }finally{await info.attach('p05-t027-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});}
+ });
+ // P05-T009 restarts Identity three times; it runs last in its own browser group.
+ test('original P05-T009 signing-key rotation preserves valid session policy',async({},info)=>{
+  test.setTimeout(600000);
+  const observations:Record<string,unknown>={fixture:matrix,composition:'java_go_review',
+   policy:{source:'IdentityService docs/maps-identity.md (Credential time, key rotation and refusal diagnostics)',states:['old-only','overlap','revoked']}};
+  let rotated=false;
+  try{
+   const readOwn=async(actor:Actor,id:string)=>(await actor.ctx.request.get(origin+'/api/v1/areas/'+id)).status();
+   const kidOf=async(actor:Actor)=>(await credentialFixture(actor,'report')).before.kid;
+   // Old-only: the configured local-1 key signs and verifies.
+   const old=await authenticate(await openContext(),70,'t009-old-session');await provision(old.subject,'editor');
+   const oldArea=await createArea(old,'P05-T009 old '+randomUUID(),{t009:'old'});
+   await permission(A,granted.id,granted.revision,'grant',old.subject,['read']);
+   expect(await kidOf(old)).toBe('local-1');
+   const states:Record<string,unknown>={'old-only':{old_session_kid:'local-1',old_read:await readOwn(old,oldArea.id)}};
+   rotated=true;
+   await keepActive(old);
+   // Overlap: local-2 signs; local-1 credentials still verify.
+   states.overlap=await identityRotation('overlap');
+   await expect.poll(async()=>readOwn(old,oldArea.id),{timeout:30000,intervals:[1000]}).toBe(200);
+   const fresh=await authenticate(await openContext(),71,'t009-new-session');await provision(fresh.subject,'editor');
+   const freshArea=await createArea(fresh,'P05-T009 new '+randomUUID(),{t009:'new'});
+   expect(await kidOf(fresh)).toBe('local-2');expect(await kidOf(old)).toBe('local-1');
+   const overlapGrants={old_on_granted:(await old.ctx.request.get(origin+'/api/v1/resources/'+granted.id)).status(),
+    fresh_on_granted:(await fresh.ctx.request.get(origin+'/api/v1/resources/'+granted.id)).status(),fresh_on_old_private:await readOwn(fresh,oldArea.id),old_on_fresh_private:await readOwn(old,freshArea.id)};
+   expect(overlapGrants).toEqual({old_on_granted:200,fresh_on_granted:404,fresh_on_old_private:404,old_on_fresh_private:404});
+   Object.assign(states.overlap as object,{old_kid:'local-1',new_kid:'local-2',old_read:200,new_read:await readOwn(fresh,freshArea.id),grants:overlapGrants});
+   expect((states.overlap as any).new_read).toBe(200);
+   // Revoked: local-1 is removed from the verification set. Both relays stay inside their idle bound.
+   await keepActive(old,fresh);
+   states.revoked=await identityRotation('revoked');
+   await expect.poll(async()=>readOwn(fresh,freshArea.id),{timeout:30000,intervals:[1000]}).toBe(200);
+   const before=await counts(),mark=(await verifierRefusals()).length;
+   const oldRead=await old.ctx.request.get(origin+'/api/v1/areas/'+oldArea.id),oldRaw=await body(oldRead);
+   const oldWrite=await old.ctx.request.post(origin+'/api/v1/areas',{data:{name:'T009 revoked',geometry:polygon,attributes:{}},headers:mutationHeaders(old.csrf)});
+   const oldGranted=await old.ctx.request.get(origin+'/api/v1/resources/'+granted.id);
+   const refusals=(await verifierRefusals()).slice(mark);
+   expect([oldRead.status(),oldWrite.status(),oldGranted.status()]).toEqual([401,401,401]);
+   expect(errorCode(oldRaw)).toBe('SIGN_IN_REQUIRED');expect(jwtShape.test(oldRaw.toString())).toBe(false);
+   expect(delta(before,await counts())).toEqual(noChange());
+   expect(new Set(refusals.map(r=>r.stage))).toEqual(new Set(['key_id']));
+   const revokedGrants={fresh_read:await readOwn(fresh,freshArea.id),fresh_on_granted:(await fresh.ctx.request.get(origin+'/api/v1/resources/'+granted.id)).status(),fresh_on_old_private:await readOwn(fresh,oldArea.id)};
+   expect(revokedGrants).toEqual({fresh_read:200,fresh_on_granted:404,fresh_on_old_private:404});
+   const relogin=await authenticate(await openContext(),72,'t009-after-revocation');
+   expect(await kidOf(relogin)).toBe('local-2');
+   Object.assign(states.revoked as object,{old_session:{read:oldRead.status(),write:oldWrite.status(),granted:oldGranted.status(),verifier:[...new Set(refusals.map(r=>r.stage))]},
+    new_session:revokedGrants,relogin_kid:'local-2',table_delta:'none'});
+   observations.states=states;
+  }finally{
+   if(rotated)observations.restored=await identityRotation('old-only').catch(()=>'restore failed');
+   await info.attach('p05-t009-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});
+  }
+ });
 });
 
 test('original P05-T010 login regenerates the session and logout prevents replay',async({page,context,browser},info)=>{
@@ -2186,5 +2610,186 @@ test('original P05-T025 Identity outage never downgrades protected reads to anon
   if(paused)await identityFault('unpause');
   for(const ctx of contexts)await ctx.close();
   await info.attach('p05-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});
+ }
+});
+
+// P03 recovery and origin integrity on the same owned Java/Go composition.
+async function compositionIdentity(){
+ const services=['proxy','gateway','edge','identity','identity-database','identity-cache','database','spatial','routing','public','assets','martin'];
+ const images:Record<string,string>={};
+ for(const s of services)images[s]=await command(['inspect','--format','{{.Image}}',project+'-'+s+'-1']);
+ const info=await command(['info','--format','{{.OSType}}/{{.Architecture}} {{.ServerVersion}} {{.KernelVersion}}']);
+ return {docker:info,images,receipt:'.tools/p05-complete/control/images.json'};
+}
+test('original P03-T008 transient dependency outage recovers without permission bypass',async({browser},info)=>{
+ test.setTimeout(600000);
+ requireReview();
+ await fixtureOwner();
+ const observations:Record<string,unknown>={composition:'java_go_review'};
+ const contexts:BrowserContext[]=[];
+ const stopped=new Set<string>();
+ try{
+  observations.environment=await compositionIdentity();
+  const open=async()=>{const ctx=paced(await browser.newContext({ignoreHTTPSErrors:false}));contexts.push(ctx);return ctx;};
+  const owner=await authenticate(await open(),90,'p03-owner');await provision(owner.subject,'editor');
+  const other=await authenticate(await open(),91,'p03-ungranted');await provision(other.subject,'editor');
+  const anonymous=await open();
+  const canary='P03-T008-'+randomUUID();
+  const area=await createArea(owner,'P03-T008 '+randomUUID(),{p03:canary});
+  const rowState=()=>scalar(`SELECT r.current_revision||'|'||md5(v.document::text)||'|'||(SELECT count(*) FROM spatial.area_revisions WHERE area_id=r.id)||'|'||a.epoch FROM spatial.area_records r JOIN spatial.area_revisions v ON v.area_id=r.id AND v.revision=r.current_revision JOIN spatial.resource_authorities a ON a.id=r.id WHERE r.id='${area.id}'`);
+  const sentinelBefore=await sentinelDigest();expect(sentinelBefore.matches_recorded).toBe(true);
+  const stateBefore=await rowState();
+  const pub=await publicFixture(anonymous);
+  const publicURL=origin+'/public/'+pub.revision+'/tiles/'+pub.tile.z+'/'+pub.tile.x+'/'+pub.tile.y+'.mvt';
+  const probe=async()=>{
+   const read=await owner.ctx.request.get(origin+'/api/v1/areas/'+area.id,{timeout:20000}),readRaw=await body(read);
+   const before=await counts().catch(()=>null);
+   const write=await owner.ctx.request.put(origin+'/api/v1/areas/'+area.id,{data:{name:'P03 outage write',geometry:polygon,attributes:{p03:canary}},timeout:20000,
+    headers:mutationHeaders(owner.csrf,origin,{'If-Match':area.etag})});
+   const foreign=await other.ctx.request.get(origin+'/api/v1/areas/'+area.id,{timeout:20000}),foreignRaw=await body(foreign);
+   const anon=await anonymous.request.get(origin+'/api/v1/resources/'+area.id,{timeout:20000}),anonRaw=await body(anon);
+   const publicTile=await anonymous.request.get(publicURL,{headers:{'Accept-Encoding':'identity'},timeout:20000});
+   // The owner may read its own canary; it must never reach the ungranted or anonymous caller, nor any failed owner read.
+   for(const raw of [foreignRaw,anonRaw,...(read.status()===200?[]:[readRaw])])expect(leaks(raw,[canary])).toEqual([]);
+   return {owner_read:{status:read.status(),code:errorCode(readRaw),cache:read.headers()['cache-control']??null},owner_write:{status:write.status(),code:errorCode(await body(write))},
+    ungranted_read:{status:foreign.status(),code:errorCode(foreignRaw)},anonymous_read:{status:anon.status(),code:errorCode(anonRaw)},public_tile:publicTile.status(),counts_before:before};
+  };
+  const readiness=async()=>({edge:await edgeReadiness(),identity:await health('identity'),identity_database:await health('identity-database'),database:await health('database')});
+  const healthy=await readiness();
+  expect(healthy.edge.status).toBe(200);
+  expect([healthy.identity,healthy.identity_database,healthy.database]).toEqual(['healthy','healthy','healthy']);
+  const baseline=await probe();
+  expect([baseline.owner_read.status,baseline.ungranted_read.status,baseline.public_tile]).toEqual([200,404,200]);
+  // The baseline PUT used the creation ETag and committed revision 2; outages must not add a revision.
+  expect(baseline.owner_write.status).toBe(200);
+  const committed=await rowState();
+  observations.baseline={readiness:healthy,requests:baseline,row:committed};
+  const variants:Record<string,unknown>={};
+  for(const service of ['identity','identity-database','database']){
+   const container=project+'-'+service+'-1';
+   const stoppedAt=Date.now();
+   await command(['stop','--timeout','10',container]);stopped.add(service);
+   // Edge owns its databases and Identity application transport. Identity's
+   // internal DB/cache health belongs to its own health surface, not a TLS probe.
+   await expect.poll(async()=>{const r=await readiness();return service==='identity-database'
+    ? r.identity_database!=='healthy'
+    : r.edge.status===503;},{timeout:60000,intervals:[1000]}).toBe(true);
+   const during=await readiness();
+   const requests=await probe();
+   // Affected work fails safely: no private bytes, no write, no downgrade to anonymous or another actor.
+   expect(requests.owner_read.status,service+' owner read').toBe(503);
+   expect(requests.owner_read.code).toBe('AUTHORITY_UNAVAILABLE');
+   expect(requests.owner_read.cache).toMatch(/\bno-store\b/);
+   expect(requests.owner_write.status,service+' owner write').toBe(503);
+   expect([503,404],service+' ungranted').toContain(requests.ungranted_read.status);
+   expect([401,503],service+' anonymous').toContain(requests.anonymous_read.status);
+   await command(['start',container]);stopped.delete(service);
+   await expect.poll(async()=>health(service),{timeout:180000,intervals:[2000]}).toBe('healthy');
+   const attempts:number[]=[];let consecutive=0;
+   await expect.poll(async()=>{const r=await owner.ctx.request.get(origin+'/api/v1/areas/'+area.id);attempts.push(r.status());consecutive=r.status()===200?consecutive+1:0;return consecutive;},{timeout:90000,intervals:[1000]}).toBeGreaterThanOrEqual(3);
+   await expect.poll(async()=>(await edgeReadiness()).status,{timeout:30000,intervals:[1000]}).toBe(200);
+   const recovered=await probe();
+   expect(recovered.owner_read.status).toBe(200);
+   expect(recovered.ungranted_read.status,'grant still enforced').toBe(404);
+   expect(recovered.anonymous_read.status).toBe(401);
+   // The stale-ETag write is refused: the outage did not lose or duplicate the committed revision.
+   expect(recovered.owner_write.status).toBe(412);
+   expect(await rowState(),'authorized user state intact').toBe(committed);
+   const sentinel=await sentinelDigest();
+   expect(sentinel).toEqual(sentinelBefore);
+   variants[service]={stopped_ms:Date.now()-stoppedAt,readiness_during:during,requests_during:requests,recovery_attempts:attempts,readiness_after:await readiness(),
+    requests_after:recovered,row_unchanged:true,sentinel_unchanged:true,manual_data_deletion:false};
+  }
+  observations.variants=variants;
+  observations.sentinel=sentinelBefore;
+ }finally{
+  for(const service of stopped)await command(['start',project+'-'+service+'-1']).catch(()=>{});
+  for(const ctx of contexts)await ctx.close();
+  await info.attach('p03-t008-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});
+ }
+});
+test('original P03-T010 untrusted forwarded headers cannot select external origin',async({browser},info)=>{
+ test.setTimeout(240000);
+ requireReview();
+ await fixtureOwner();
+ const observations:Record<string,unknown>={composition:'java_go_review'};
+ const contexts:BrowserContext[]=[];
+ try{
+  observations.environment=await compositionIdentity();
+  const sentinelBefore=await sentinelDigest();expect(sentinelBefore.matches_recorded).toBe(true);
+  const anonymous=paced(await browser.newContext());contexts.push(anonymous);
+  const pub=await publicFixture(anonymous);
+  const config=JSON.parse(await (await anonymous.request.get(origin+'/owned-overlay-client/config.json')).text()) as {tilejson:string;styles:Record<string,string>};
+  const assetPaths=[new URL(config.tilejson).pathname,new URL(config.styles.streets).pathname,'/owned-overlay-client/config.json','/terrain/capabilities.json','/api/v1/capabilities'];
+  const authPaths:[string,string][]=[['GET','/api/v1/maps-session/session'],['GET','/api/v1/maps-session/logout-status'],['POST','/api/v1/maps-session/otp'],['POST','/api/v1/maps-session/login'],['POST','/api/v1/maps-session/logout'],['POST','/api/v1/maps-session/refresh'],['GET','/']];
+  const attacker='attacker.maps-review.example';
+  const variants:Record<string,Record<string,string>>={
+   control:{},host:{Host:attacker},host_suffix:{Host:'maps-review.test.'+attacker},host_port:{Host:'maps-review.test:8443'},
+   forwarded_host:{'X-Forwarded-Host':attacker},forwarded_proto:{'X-Forwarded-Proto':'http'},forwarded_port:{'X-Forwarded-Port':'8443','X-Forwarded-Host':attacker+':8443'},
+   rfc7239:{Forwarded:'host='+attacker+';proto=http;for=203.0.113.5'},combined:{'X-Forwarded-Host':attacker,'X-Forwarded-Proto':'http','X-Original-Host':attacker,'X-Host':attacker,'X-Forwarded-Server':attacker},
+  };
+  const script=`const https=require('https'),http=require('http'),fs=require('fs');const ca=fs.readFileSync('/fixture/root.crt');
+const variants=${JSON.stringify(variants)},assets=${JSON.stringify(assetPaths)},auth=${JSON.stringify(authPaths)},attacker=${JSON.stringify(attacker)};
+const call=(base,method,p,headers)=>new Promise(done=>{const u=new URL(base);const lib=u.protocol==='https:'?https:http;
+ const r=lib.request({host:u.hostname,port:u.port||(u.protocol==='https:'?443:80),servername:u.protocol==='https:'?'maps-review.test':undefined,ca,method,path:p,timeout:6000,
+  headers:{...(method==='POST'?{'Content-Type':'application/json',Origin:'https://maps-review.test'}:{}),...headers}},s=>{let b=[];s.on('data',d=>b.push(d));s.on('end',()=>{
+  const text=Buffer.concat(b).toString('utf8');const urls=[...new Set((text.match(/https?:\\/\\/[A-Za-z0-9.:-]+/g)||[]))];
+  const headerText=JSON.stringify(s.headers);
+  done({status:s.statusCode,location:s.headers.location??null,bytes:text.length,origins:urls,attacker:text.includes(attacker)||headerText.includes(attacker)||headerText.includes('8443'),
+   set_cookie:Array.isArray(s.headers['set-cookie'])?s.headers['set-cookie'].length:0});});});
+ r.on('timeout',()=>r.destroy(Error('timeout')));r.on('error',e=>done({error:e.code||e.message}));if(method==='POST')r.write('{}');r.end();})
+ .then(async result=>{await new Promise(resolve=>setTimeout(resolve,60));return result;});
+(async()=>{const out={ingress:{},gateway:{}};
+ for(const [name,h] of Object.entries(variants)){for(const p of assets)out.ingress[name+' GET '+p]=await call('https://maps-review.test','GET',p,h);
+  for(const [m,p] of auth)out.ingress[name+' '+m+' '+p]=await call('https://maps-review.test',m,p,h);
+  for(const p of assets.filter(p=>!p.startsWith('/owned-overlay-client')))out.gateway[name+' GET '+p]=await call('http://gateway:8080','GET',p,h);}
+ console.log(JSON.stringify(out));})();`;
+  const cert=path.join(controlDir,'browser-test-ca.crt');
+  const {stdout}=await runProbe('docker',['run','--rm','--network',project+'_ingress','--label','maps.local.feature=p03-t010-untrusted-client','--read-only','--cap-drop','ALL',
+   '-v',cert+':/fixture/root.crt:ro','--entrypoint','node',playwrightImage,'-e',script],{timeout:120000,maxBuffer:8<<20});
+  type Result={status?:number;location?:string|null;bytes?:number;origins?:string[];attacker?:boolean;error?:string;set_cookie?:number};
+  const out=JSON.parse(stdout.trim().split('\n').pop()!) as {ingress:Record<string,Result>;gateway:Record<string,Result>};
+  const trusted=new Set(['https://maps-review.test']);
+  for(const [scope,entries] of Object.entries(out))for(const [name,v] of Object.entries(entries)){
+   // Explicitly unconfigured Host variants may be rejected before HTTP.
+   // Every other probe must reach the origin boundary, not pass on a socket
+   // failure or a quota denial that never exercised the intended handler.
+   const hostRejection=scope==='ingress'&&/^host(?:_suffix|_port)? /.test(name);
+   if(!hostRejection){
+    expect(v.error,scope+' '+name+' transport').toBeUndefined();
+    expect(v.status,scope+' '+name+' HTTP response').toBeDefined();
+   }
+   expect(v.status,scope+' '+name+' must not be masked by admission').not.toBe(429);
+   expect(v.attacker??false,scope+' '+name+' reflects the attacker origin').toBe(false);
+   if(v.location)expect(v.location.startsWith('/')&&!v.location.startsWith('//')||v.location.startsWith('https://maps-review.test/'),scope+' '+name+' redirect').toBe(true);
+   if((v.status??0)>=300&&(v.status??0)<400)expect(v.location,scope+' '+name+' redirect target').toBeTruthy();
+   if((v.status??0)>=200&&(v.status??0)<300)for(const o of v.origins??[])
+    expect(trusted.has(o)||!/maps-review|attacker|localhost|gateway|edge|public|assets/.test(o),scope+' '+name+' generated origin '+o).toBe(true);
+  }
+  // Trusted-origin control: generated asset URLs name the configured origin.
+  for(const p of assetPaths.slice(0,2)){
+   const v=out.ingress['control GET '+p];expect(v.status,p).toBe(200);
+   expect(v.origins,p).toContain('https://maps-review.test');
+  }
+  // An unconfigured Host never reaches the application.
+  for(const p of assetPaths){const v=out.ingress['host GET '+p];expect(v.status===undefined||v.status>=400||v.bytes===0,'host '+p).toBe(true);}
+  // Rendered sign-in with a hostile return parameter stays on the configured origin and sends no request elsewhere.
+  const ctx=await browser.newContext();contexts.push(ctx);
+  const page=await ctx.newPage(),foreignRequests:string[]=[];
+  page.on('request',r=>{const u=new URL(r.url());if(u.origin!==origin&&!u.protocol.startsWith('data')&&!u.protocol.startsWith('blob'))foreignRequests.push(u.origin);});
+  await page.goto(origin+'/?return=https://'+attacker+'/steal&next=//'+attacker+'/x&redirect_uri=https://'+attacker);
+  await signIn(page,number(92));
+  const signedIn=new URL(page.url());
+  expect(signedIn.origin).toBe(origin);
+  expect(foreignRequests).toEqual([]);
+  const after=await session(ctx);expect(after.authenticated).toBe(true);
+  const sentinelAfter=await sentinelDigest();expect(sentinelAfter).toEqual(sentinelBefore);
+  const summary:Record<string,unknown>={};
+  for(const [scope,entries] of Object.entries(out))for(const [name,v] of Object.entries(entries))summary[scope+' '+name]={status:v.status??null,error:v.error??null,location:v.location??null,origins:v.origins??[],bytes:v.bytes??null};
+  Object.assign(observations,{attacker_origin:attacker,variants:Object.keys(variants),results:summary,rendered_sign_in:{final_origin:signedIn.origin,foreign_requests:foreignRequests,authenticated:true},
+   sentinel:{before:sentinelBefore,after:sentinelAfter},public_revision:pub.revision});
+ }finally{
+  for(const ctx of contexts)await ctx.close();
+  await info.attach('p03-t010-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});
  }
 });

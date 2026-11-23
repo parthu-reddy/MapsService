@@ -1,3 +1,33 @@
+## PR 25 backend review — 18 November 2026
+
+Merge held pending current composed verification. A deterministic PostgreSQL
+conflict reproduced the relay returning Retry-After 60 when its actual reset
+was 37 seconds; the transaction/snapshot fix passes the same race regression.
+Identity transport readiness now requires the exact application peer response,
+not only a TLS handshake. Outage assertions now check the owning boundary,
+and forwarded-origin probes no longer accept transport/admission failures.
+
+Affected Go race tests, all-package compilation and contract consistency passed
+locally. The native SQL check used disposable PostgreSQL 17.5, not the original
+PostGIS image. The original macOS-owned Java/Go browser fixture is unavailable
+in this imported checkout; patched full-stack acceptance remains unverified.
+The counts below are retained submitting-branch results, not new acceptance
+credit for the repaired source. [Review and remaining gate](execution/maps-priority/pr-25-review/DECISIONS.md).
+
+## Nine P05 credential, CORS and rate-limit and P03 recovery procedures — 17 November 2026
+
+Batch maps-p05-p03-nine verified P05-T005, T006, T007, T008, T009, T013, T027
+and P03-T008, T010 on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS
+composition. Forged issuer, audience, time, key and algorithm credentials now
+reach the Java verifier, which logs the refusing check without token text.
+No token-supplied key URL is fetched, and signing-key overlap and revocation
+follow the documented restart rule. Fixes: Java refusal-stage diagnostics
+(IdentityService d964ac8), one CORS origin and route-specific public preflights
+(ApiGateway 99344d3), an accurate relay Retry-After, and Java-mode edge readiness.
+
+The ledger records **462/507 scoped**, **123/168 delivery**, and **45 open**.
+[Verification](execution/maps-priority/p05-p03-nine/VERIFICATION.json) · [Acceptance check](execution/maps-priority/p05-p03-nine/finish.json) · [First failures](execution/maps-priority/p05-p03-nine/first-failure.json)
+
 ## Nine P05 and P08 authorization and area procedures — 17 November 2026
 
 PR #24 reverified P05-T023, T024, T029, T030, T031 and P08-T026, T032,

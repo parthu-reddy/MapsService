@@ -1,0 +1,524 @@
+{
+  "fixture": {
+    "composition": "java_go_review",
+    "actors": [
+      "anonymous",
+      "viewer",
+      "editor-a",
+      "editor-b",
+      "publisher",
+      "revoked",
+      "machine"
+    ],
+    "subjects_distinct": 5,
+    "resources": {
+      "a_private": "e520c717-9008-8b2b-94b6-0609e8c4174f",
+      "granted": "a8f5c9c4-a9f5-8c0a-8370-2283551b9b13",
+      "granted_to": [
+        "viewer",
+        "revoked"
+      ],
+      "public": "owned synthetic public snapshot and PIN 123456"
+    },
+    "read_matrix": {
+      "editor-a": {
+        "a_private": 200,
+        "granted": 200
+      },
+      "editor-b": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "viewer": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "publisher": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "revoked": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "anonymous": {
+        "a_private": 401,
+        "granted": 401
+      }
+    },
+    "revoked_session_replay": 401,
+    "publisher": {
+      "otp_only": 404,
+      "otp_and_password": 200,
+      "publication": "published",
+      "request_ids": [
+        "5b1f081c1462105cc31f5dc484b61e98",
+        "4cb2119fa46dd003cd1504964a0e9371"
+      ]
+    },
+    "machine": {
+      "scope": "jobs:execute",
+      "executed": 200,
+      "request_id": "80f10f648df9440191caea6d7bc83331",
+      "result_visible_to_initiator": 200,
+      "expected_document": true,
+      "mixed_credentials": 400,
+      "wrong_credential": 401,
+      "person_read": 400,
+      "person_read_code": "MIXED_CREDENTIAL_REFUSED",
+      "grant_revoked": 404,
+      "java_session_revoked": 404,
+      "denied_results": 0,
+      "successful_completion_audits": 1
+    }
+  },
+  "composition": "java_go_review",
+  "control": {
+    "variant": "valid",
+    "expected_stage": null,
+    "fixture": {
+      "before": {
+        "kid": "local-1",
+        "alg": "RS256"
+      },
+      "after": {
+        "kid": "local-1",
+        "alg": "RS256",
+        "header_fields": [
+          "alg",
+          "kid",
+          "typ"
+        ],
+        "iss": "https://identity.local/maps",
+        "aud": "maps-local",
+        "iat": 1794930865,
+        "exp": 1794931765,
+        "credential_fp": "397c741f8568"
+      }
+    },
+    "read": {
+      "status": 200,
+      "code": null,
+      "request_id": "b831e99f94bb126291319c047fe42208",
+      "cache_control": "private, no-store",
+      "bytes": 1072
+    },
+    "write": {
+      "status": 200,
+      "code": null,
+      "request_id": "79764f718080d4b3b624ac382ec9d6a7"
+    },
+    "session_authenticated": true,
+    "verifier_refusals": [],
+    "correlated_request_ids": 0,
+    "table_delta": {
+      "area_records": 1,
+      "area_revisions": 1,
+      "permission_events": 1,
+      "mutation_outbox": 1,
+      "mutation_receipts": 1,
+      "resource_authorities": 1,
+      "resource_grants": 0
+    }
+  },
+  "unknown_kid": {
+    "variant": "unknown_kid",
+    "expected_stage": "key_id",
+    "fixture": {
+      "before": {
+        "kid": "local-1",
+        "alg": "RS256"
+      },
+      "after": {
+        "kid": "maps-unknown-signing-key",
+        "alg": "RS256",
+        "header_fields": [
+          "alg",
+          "kid",
+          "typ"
+        ],
+        "iss": "https://identity.local/maps",
+        "aud": "maps-local",
+        "iat": 1794930865,
+        "exp": 1794931765,
+        "credential_fp": "20a27696999e"
+      }
+    },
+    "read": {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "ccbaf7efa85e41fbafb2a16b552bde77",
+      "cache_control": "private, no-store",
+      "bytes": 28
+    },
+    "write": {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "4fdefe7f0a0476c1a11b8f763bee08e5"
+    },
+    "session_authenticated": false,
+    "verifier_refusals": [
+      "key_id",
+      "key_id",
+      "key_id"
+    ],
+    "correlated_request_ids": 2,
+    "table_delta": {
+      "area_records": 0,
+      "area_revisions": 0,
+      "permission_events": 0,
+      "mutation_outbox": 0,
+      "mutation_receipts": 0,
+      "resource_authorities": 0,
+      "resource_grants": 0
+    },
+    "relay_after_refusal": {
+      "read_after": 401,
+      "authenticated_after": false
+    }
+  },
+  "untrusted_key": {
+    "variant": "untrusted_key",
+    "expected_stage": "signature",
+    "fixture": {
+      "before": {
+        "kid": "local-1",
+        "alg": "RS256"
+      },
+      "after": {
+        "kid": "local-1",
+        "alg": "RS256",
+        "header_fields": [
+          "alg",
+          "kid",
+          "typ"
+        ],
+        "iss": "https://identity.local/maps",
+        "aud": "maps-local",
+        "iat": 1794930870,
+        "exp": 1794931770,
+        "credential_fp": "9671b294ff0f"
+      }
+    },
+    "read": {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "09ab2f0f9d267b1cad3d6aaf334a1ea8",
+      "cache_control": "private, no-store",
+      "bytes": 28
+    },
+    "write": {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "1e3f1c931e5d6b469325cf6bc97c05ec"
+    },
+    "session_authenticated": false,
+    "verifier_refusals": [
+      "signature",
+      "signature",
+      "signature"
+    ],
+    "correlated_request_ids": 2,
+    "table_delta": {
+      "area_records": 0,
+      "area_revisions": 0,
+      "permission_events": 0,
+      "mutation_outbox": 0,
+      "mutation_receipts": 0,
+      "resource_authorities": 0,
+      "resource_grants": 0
+    },
+    "relay_after_refusal": {
+      "read_after": 401,
+      "authenticated_after": false
+    }
+  },
+  "alg_none": {
+    "variant": "alg_none",
+    "expected_stage": "algorithm",
+    "fixture": {
+      "before": {
+        "kid": "local-1",
+        "alg": "RS256"
+      },
+      "after": {
+        "kid": "local-1",
+        "alg": "none",
+        "header_fields": [
+          "alg",
+          "kid",
+          "typ"
+        ],
+        "iss": "https://identity.local/maps",
+        "aud": "maps-local",
+        "iat": 1794930873,
+        "exp": 1794931773,
+        "credential_fp": "ccc9174f6d6f"
+      }
+    },
+    "read": {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "e7946f1d47bc25cc9e86cc4dca0fe86d",
+      "cache_control": "private, no-store",
+      "bytes": 28
+    },
+    "write": {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "bda4a31a388781b99a6ec597ff5c8aa9"
+    },
+    "session_authenticated": false,
+    "verifier_refusals": [
+      "algorithm",
+      "algorithm",
+      "algorithm"
+    ],
+    "correlated_request_ids": 2,
+    "table_delta": {
+      "area_records": 0,
+      "area_revisions": 0,
+      "permission_events": 0,
+      "mutation_outbox": 0,
+      "mutation_receipts": 0,
+      "resource_authorities": 0,
+      "resource_grants": 0
+    },
+    "relay_after_refusal": {
+      "read_after": 401,
+      "authenticated_after": false
+    }
+  },
+  "alg_hs256": {
+    "variant": "alg_hs256",
+    "expected_stage": "algorithm",
+    "fixture": {
+      "before": {
+        "kid": "local-1",
+        "alg": "RS256"
+      },
+      "after": {
+        "kid": "local-1",
+        "alg": "HS256",
+        "header_fields": [
+          "alg",
+          "kid",
+          "typ"
+        ],
+        "iss": "https://identity.local/maps",
+        "aud": "maps-local",
+        "iat": 1794930877,
+        "exp": 1794931777,
+        "credential_fp": "6c5f75828321"
+      }
+    },
+    "read": {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "fb8455a1f76149fcec25f5acedb8282d",
+      "cache_control": "private, no-store",
+      "bytes": 28
+    },
+    "write": {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "ff6ce1f71d606522acea1c36c752aab6"
+    },
+    "session_authenticated": false,
+    "verifier_refusals": [
+      "algorithm",
+      "algorithm",
+      "algorithm"
+    ],
+    "correlated_request_ids": 2,
+    "table_delta": {
+      "area_records": 0,
+      "area_revisions": 0,
+      "permission_events": 0,
+      "mutation_outbox": 0,
+      "mutation_receipts": 0,
+      "resource_authorities": 0,
+      "resource_grants": 0
+    },
+    "relay_after_refusal": {
+      "read_after": 401,
+      "authenticated_after": false
+    }
+  },
+  "jku": {
+    "variant": "jku",
+    "expected_stage": "header",
+    "fixture": {
+      "before": {
+        "kid": "local-1",
+        "alg": "RS256"
+      },
+      "after": {
+        "kid": "local-1",
+        "alg": "RS256",
+        "header_fields": [
+          "alg",
+          "jku",
+          "kid",
+          "typ"
+        ],
+        "iss": "https://identity.local/maps",
+        "aud": "maps-local",
+        "iat": 1794930880,
+        "exp": 1794931780,
+        "credential_fp": "ebc0e529b4ce"
+      }
+    },
+    "read": {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "a71ba603674722eaace9fcde89ce500d",
+      "cache_control": "private, no-store",
+      "bytes": 28
+    },
+    "write": {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "37395112b732d8065a82e47001e372a7"
+    },
+    "session_authenticated": false,
+    "verifier_refusals": [
+      "header",
+      "header",
+      "header"
+    ],
+    "correlated_request_ids": 2,
+    "table_delta": {
+      "area_records": 0,
+      "area_revisions": 0,
+      "permission_events": 0,
+      "mutation_outbox": 0,
+      "mutation_receipts": 0,
+      "resource_authorities": 0,
+      "resource_grants": 0
+    },
+    "relay_after_refusal": {
+      "read_after": 401,
+      "authenticated_after": false
+    }
+  },
+  "x5u": {
+    "variant": "x5u",
+    "expected_stage": "header",
+    "fixture": {
+      "before": {
+        "kid": "local-1",
+        "alg": "RS256"
+      },
+      "after": {
+        "kid": "local-1",
+        "alg": "RS256",
+        "header_fields": [
+          "alg",
+          "kid",
+          "typ",
+          "x5u"
+        ],
+        "iss": "https://identity.local/maps",
+        "aud": "maps-local",
+        "iat": 1794930884,
+        "exp": 1794931784,
+        "credential_fp": "fddd8b7c4bdd"
+      }
+    },
+    "read": {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "6165391b3f30f212b3f7772317a73195",
+      "cache_control": "private, no-store",
+      "bytes": 28
+    },
+    "write": {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "49f10e1f8b76a2453de8451b1faf1e81"
+    },
+    "session_authenticated": false,
+    "verifier_refusals": [
+      "header",
+      "header",
+      "header"
+    ],
+    "correlated_request_ids": 2,
+    "table_delta": {
+      "area_records": 0,
+      "area_revisions": 0,
+      "permission_events": 0,
+      "mutation_outbox": 0,
+      "mutation_receipts": 0,
+      "resource_authorities": 0,
+      "resource_grants": 0
+    },
+    "relay_after_refusal": {
+      "read_after": 401,
+      "authenticated_after": false
+    }
+  },
+  "jwk": {
+    "variant": "jwk",
+    "expected_stage": "header",
+    "fixture": {
+      "before": {
+        "kid": "local-1",
+        "alg": "RS256"
+      },
+      "after": {
+        "kid": "local-1",
+        "alg": "RS256",
+        "header_fields": [
+          "alg",
+          "jwk",
+          "kid",
+          "typ"
+        ],
+        "iss": "https://identity.local/maps",
+        "aud": "maps-local",
+        "iat": 1794930887,
+        "exp": 1794931787,
+        "credential_fp": "a14197b06ff5"
+      }
+    },
+    "read": {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "1e9502a35c21056c113bc665a777f83a",
+      "cache_control": "private, no-store",
+      "bytes": 28
+    },
+    "write": {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "fbb5c50e04a4a56517da4302777d1c36"
+    },
+    "session_authenticated": false,
+    "verifier_refusals": [
+      "header",
+      "header",
+      "header"
+    ],
+    "correlated_request_ids": 2,
+    "table_delta": {
+      "area_records": 0,
+      "area_revisions": 0,
+      "permission_events": 0,
+      "mutation_outbox": 0,
+      "mutation_receipts": 0,
+      "resource_authorities": 0,
+      "resource_grants": 0
+    },
+    "relay_after_refusal": {
+      "read_after": 401,
+      "authenticated_after": false
+    }
+  },
+  "key_url_fetches": {
+    "canary_control": 1,
+    "after_variants": 1,
+    "token_supplied_fetches": 0
+  }
+}

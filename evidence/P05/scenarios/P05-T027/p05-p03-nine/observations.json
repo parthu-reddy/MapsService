@@ -1,0 +1,152 @@
+{
+  "fixture": {
+    "composition": "java_go_review",
+    "actors": [
+      "anonymous",
+      "viewer",
+      "editor-a",
+      "editor-b",
+      "publisher",
+      "revoked",
+      "machine"
+    ],
+    "subjects_distinct": 5,
+    "resources": {
+      "a_private": "44314821-574c-8cf2-8b9c-056016cf6e7b",
+      "granted": "219d604b-0576-8e4b-b718-18e1d1f59881",
+      "granted_to": [
+        "viewer",
+        "revoked"
+      ],
+      "public": "owned synthetic public snapshot and PIN 123456"
+    },
+    "read_matrix": {
+      "editor-a": {
+        "a_private": 200,
+        "granted": 200
+      },
+      "editor-b": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "viewer": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "publisher": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "revoked": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "anonymous": {
+        "a_private": 401,
+        "granted": 401
+      }
+    },
+    "revoked_session_replay": 401,
+    "publisher": {
+      "otp_only": 404,
+      "otp_and_password": 200,
+      "publication": "published",
+      "request_ids": [
+        "d44c0efb8f9791ded5a160cc7a9cd6a6",
+        "7e8313324fe7aa40e26d379621333acb"
+      ]
+    },
+    "machine": {
+      "scope": "jobs:execute",
+      "executed": 200,
+      "request_id": "cd4f40e2c6125cfe9708900f2a234584",
+      "result_visible_to_initiator": 200,
+      "expected_document": true,
+      "mixed_credentials": 400,
+      "wrong_credential": 401,
+      "person_read": 400,
+      "person_read_code": "MIXED_CREDENTIAL_REFUSED",
+      "grant_revoked": 404,
+      "java_session_revoked": 404,
+      "denied_results": 0,
+      "successful_completion_audits": 1
+    }
+  },
+  "composition": "java_go_review",
+  "adopted": {
+    "actor_export": {
+      "owner": "Go relay platform.browser_identity_admission (internal/identity/java_relay.go identityQuota)",
+      "limit": 60,
+      "window": "fixed minute (PostgreSQL date_trunc)",
+      "code": "ADMISSION_EXCEEDED"
+    },
+    "actor_expensive": {
+      "owner": "Go edge httpapi.Controls Expensive (DefaultControlPolicy)",
+      "limit": 60,
+      "window": "60 s from the first admitted request",
+      "code": "RATE_LIMITED"
+    },
+    "client_private": {
+      "owner": "Java ApiGateway MapsGatewayFilter private-client-requests-per-second",
+      "limit": 30,
+      "window": "1 s",
+      "code": "ADMISSION_EXCEEDED",
+      "trusted_proxy": "172.30.249.10/32 (Caddy)"
+    }
+  },
+  "actor": {
+    "sent_admitted": 60,
+    "refused": {
+      "i": 60,
+      "status": 429,
+      "code": "ADMISSION_EXCEEDED",
+      "retry": "52"
+    },
+    "relay_window_remaining_s": 51,
+    "spoofed_statuses": [
+      429,
+      429,
+      429,
+      429,
+      429
+    ],
+    "other_actor": 200,
+    "recovery": [
+      {
+        "after_ms": 61505,
+        "status": 200,
+        "code": null,
+        "retry": null
+      }
+    ],
+    "connections": 3,
+    "header_variants": [
+      "none",
+      "X-Forwarded-For",
+      "X-Real-IP",
+      "Forwarded",
+      "True-Client-IP+CF-Connecting-IP",
+      "X-Forwarded-For"
+    ]
+  },
+  "client": {
+    "flood": {
+      "statuses": {
+        "401": 90,
+        "429": 7290
+      },
+      "retry": {
+        "1": 7290
+      },
+      "recovered": 401
+    },
+    "admitted_non_429": 90,
+    "bystander": [
+      401,
+      401,
+      401,
+      401,
+      401
+    ]
+  }
+}

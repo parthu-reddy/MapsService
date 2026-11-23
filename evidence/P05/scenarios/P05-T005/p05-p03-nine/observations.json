@@ -1,0 +1,181 @@
+{
+  "fixture": {
+    "composition": "java_go_review",
+    "actors": [
+      "anonymous",
+      "viewer",
+      "editor-a",
+      "editor-b",
+      "publisher",
+      "revoked",
+      "machine"
+    ],
+    "subjects_distinct": 5,
+    "resources": {
+      "a_private": "44314821-574c-8cf2-8b9c-056016cf6e7b",
+      "granted": "219d604b-0576-8e4b-b718-18e1d1f59881",
+      "granted_to": [
+        "viewer",
+        "revoked"
+      ],
+      "public": "owned synthetic public snapshot and PIN 123456"
+    },
+    "read_matrix": {
+      "editor-a": {
+        "a_private": 200,
+        "granted": 200
+      },
+      "editor-b": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "viewer": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "publisher": {
+        "a_private": 404,
+        "granted": 404
+      },
+      "revoked": {
+        "a_private": 404,
+        "granted": 200
+      },
+      "anonymous": {
+        "a_private": 401,
+        "granted": 401
+      }
+    },
+    "revoked_session_replay": 401,
+    "publisher": {
+      "otp_only": 404,
+      "otp_and_password": 200,
+      "publication": "published",
+      "request_ids": [
+        "d44c0efb8f9791ded5a160cc7a9cd6a6",
+        "7e8313324fe7aa40e26d379621333acb"
+      ]
+    },
+    "machine": {
+      "scope": "jobs:execute",
+      "executed": 200,
+      "request_id": "cd4f40e2c6125cfe9708900f2a234584",
+      "result_visible_to_initiator": 200,
+      "expected_document": true,
+      "mixed_credentials": 400,
+      "wrong_credential": 401,
+      "person_read": 400,
+      "person_read_code": "MIXED_CREDENTIAL_REFUSED",
+      "grant_revoked": 404,
+      "java_session_revoked": 404,
+      "denied_results": 0,
+      "successful_completion_audits": 1
+    }
+  },
+  "composition": "java_go_review",
+  "trusted_issuer": "https://identity.local/maps",
+  "control": {
+    "variant": "valid",
+    "expected_stage": null,
+    "fixture": {
+      "before": {
+        "kid": "local-1",
+        "alg": "RS256"
+      },
+      "after": {
+        "kid": "local-1",
+        "alg": "RS256",
+        "header_fields": [
+          "alg",
+          "kid",
+          "typ"
+        ],
+        "iss": "https://identity.local/maps",
+        "aud": "maps-local",
+        "iat": 1794930726,
+        "exp": 1794931626,
+        "credential_fp": "c99d4d4a76ac"
+      }
+    },
+    "read": {
+      "status": 200,
+      "code": null,
+      "request_id": "94e364537b00dc91ad01ae94f41a0a1a",
+      "cache_control": "private, no-store",
+      "bytes": 1057
+    },
+    "write": {
+      "status": 200,
+      "code": null,
+      "request_id": "2990f81395cb6de19ff5eddbd0a094cb"
+    },
+    "session_authenticated": true,
+    "verifier_refusals": [],
+    "correlated_request_ids": 0,
+    "table_delta": {
+      "area_records": 1,
+      "area_revisions": 1,
+      "permission_events": 1,
+      "mutation_outbox": 1,
+      "mutation_receipts": 1,
+      "resource_authorities": 1,
+      "resource_grants": 0
+    }
+  },
+  "untrusted_issuer": {
+    "variant": "issuer",
+    "expected_stage": "issuer",
+    "fixture": {
+      "before": {
+        "kid": "local-1",
+        "alg": "RS256"
+      },
+      "after": {
+        "kid": "local-1",
+        "alg": "RS256",
+        "header_fields": [
+          "alg",
+          "kid",
+          "typ"
+        ],
+        "iss": "https://untrusted-issuer.maps-review.test/maps",
+        "aud": "maps-local",
+        "iat": 1794930726,
+        "exp": 1794931626,
+        "credential_fp": "e2db1346f534"
+      }
+    },
+    "read": {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "408127d1dcb2b9dc801bee4f27f950a9",
+      "cache_control": "private, no-store",
+      "bytes": 28
+    },
+    "write": {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "d82a9d2e7ab9bf1de9987aa2356ac96a"
+    },
+    "session_authenticated": false,
+    "verifier_refusals": [
+      "issuer",
+      "issuer",
+      "issuer"
+    ],
+    "correlated_request_ids": 2,
+    "table_delta": {
+      "area_records": 0,
+      "area_revisions": 0,
+      "permission_events": 0,
+      "mutation_outbox": 0,
+      "mutation_receipts": 0,
+      "resource_authorities": 0,
+      "resource_grants": 0
+    }
+  },
+  "relay_after_refusal": {
+    "read_after": 401,
+    "authenticated_after": false
+  }
+}

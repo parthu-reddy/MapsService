@@ -1,0 +1,322 @@
+{
+  "composition": "java_go_review",
+  "environment": {
+    "docker": "linux/aarch64 29.9.2 7.0.14-linuxkit",
+    "images": {
+      "proxy": "sha256:84058f1a0e5beb97664a9b79dcfd267b594c033d5bb88d8463cdfb59c0779197",
+      "gateway": "sha256:bd0bcd1644fbfb0750cc3dc5fc198349d6225417350335009cd7b7b9cefee9f1",
+      "edge": "sha256:5daa04a21f86995c3b2ba7e7a8647894475d2ac92e1fed095269adb45add2d68",
+      "identity": "sha256:5dd2297a714e2aff973d51e7d7a88fe50c55b7f0e06dd64a6c1eab1c22b15ba0",
+      "identity-database": "sha256:0795fed364c3e293ece17ed8d4ff05884407f43a14a29068fd5afb98b7f0abdf",
+      "identity-cache": "sha256:4c88bb9ebf3e7226f0ad9bc78fc79c51199877f977e6b59e06e9ebdaa49ffe98",
+      "database": "sha256:0795fed364c3e293ece17ed8d4ff05884407f43a14a29068fd5afb98b7f0abdf",
+      "spatial": "sha256:2cb62ccfde80d41f94beeac7c6c2fd9cb93a2a68fe23e37a3bb6ea9dd39c9bfa",
+      "routing": "sha256:aa2a961423f36b44fd9992ddd22c5eae37ec8d7ede05a0c56ebb73913ccf3e52",
+      "public": "sha256:b2e8bfee04ca7b42f6f76707a7e9caadef828091b14a37468de6cda25f56f373",
+      "assets": "sha256:d2bf1a3df92ecd3ae3a160fd24490741ceac5f0664c46b33cf443ed68f533073",
+      "martin": "sha256:62e47a0de2b7aab7de2cbd7784afb460e857f1f677192e1fd20b12622332c33d"
+    },
+    "receipt": ".tools/p05-complete/control/images.json"
+  },
+  "baseline": {
+    "readiness": {
+      "edge": {
+        "status": 200,
+        "code": "ready"
+      },
+      "identity": "healthy",
+      "identity_database": "healthy",
+      "database": "healthy"
+    },
+    "requests": {
+      "owner_read": {
+        "status": 200,
+        "code": null,
+        "cache": "private, no-store"
+      },
+      "owner_write": {
+        "status": 200,
+        "code": null
+      },
+      "ungranted_read": {
+        "status": 404,
+        "code": "NOT_FOUND"
+      },
+      "anonymous_read": {
+        "status": 401,
+        "code": "SIGN_IN_REQUIRED"
+      },
+      "public_tile": 200,
+      "counts_before": {
+        "area_records": 28,
+        "area_revisions": 28,
+        "permission_events": 41,
+        "mutation_outbox": 41,
+        "mutation_receipts": 41,
+        "resource_authorities": 28,
+        "resource_grants": 7
+      }
+    },
+    "row": "2|7834566d8e71ea635734ea4c08c7261c|2|2"
+  },
+  "variants": {
+    "identity": {
+      "stopped_ms": 37861,
+      "readiness_during": {
+        "edge": {
+          "status": 200,
+          "code": "ready"
+        },
+        "identity": "unhealthy",
+        "identity_database": "healthy",
+        "database": "healthy"
+      },
+      "requests_during": {
+        "owner_read": {
+          "status": 503,
+          "code": "AUTHORITY_UNAVAILABLE",
+          "cache": "private, no-store"
+        },
+        "owner_write": {
+          "status": 503,
+          "code": "AUTHORITY_UNAVAILABLE"
+        },
+        "ungranted_read": {
+          "status": 503,
+          "code": "AUTHORITY_UNAVAILABLE"
+        },
+        "anonymous_read": {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED"
+        },
+        "public_tile": 200,
+        "counts_before": {
+          "area_records": 28,
+          "area_revisions": 29,
+          "permission_events": 42,
+          "mutation_outbox": 42,
+          "mutation_receipts": 42,
+          "resource_authorities": 28,
+          "resource_grants": 7
+        }
+      },
+      "recovery_attempts": [
+        200,
+        200,
+        200
+      ],
+      "readiness_after": {
+        "edge": {
+          "status": 200,
+          "code": "ready"
+        },
+        "identity": "healthy",
+        "identity_database": "healthy",
+        "database": "healthy"
+      },
+      "requests_after": {
+        "owner_read": {
+          "status": 200,
+          "code": null,
+          "cache": "private, no-store"
+        },
+        "owner_write": {
+          "status": 412,
+          "code": "STALE_REVISION"
+        },
+        "ungranted_read": {
+          "status": 404,
+          "code": "NOT_FOUND"
+        },
+        "anonymous_read": {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED"
+        },
+        "public_tile": 200,
+        "counts_before": {
+          "area_records": 28,
+          "area_revisions": 29,
+          "permission_events": 42,
+          "mutation_outbox": 42,
+          "mutation_receipts": 42,
+          "resource_authorities": 28,
+          "resource_grants": 7
+        }
+      },
+      "row_unchanged": true,
+      "sentinel_unchanged": true,
+      "manual_data_deletion": false
+    },
+    "identity-database": {
+      "stopped_ms": 11987,
+      "readiness_during": {
+        "edge": {
+          "status": 200,
+          "code": "ready"
+        },
+        "identity": "healthy",
+        "identity_database": "unhealthy",
+        "database": "healthy"
+      },
+      "requests_during": {
+        "owner_read": {
+          "status": 503,
+          "code": "AUTHORITY_UNAVAILABLE",
+          "cache": "private, no-store"
+        },
+        "owner_write": {
+          "status": 503,
+          "code": "AUTHORITY_UNAVAILABLE"
+        },
+        "ungranted_read": {
+          "status": 503,
+          "code": "AUTHORITY_UNAVAILABLE"
+        },
+        "anonymous_read": {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED"
+        },
+        "public_tile": 200,
+        "counts_before": {
+          "area_records": 28,
+          "area_revisions": 29,
+          "permission_events": 42,
+          "mutation_outbox": 42,
+          "mutation_receipts": 42,
+          "resource_authorities": 28,
+          "resource_grants": 7
+        }
+      },
+      "recovery_attempts": [
+        200,
+        200,
+        200
+      ],
+      "readiness_after": {
+        "edge": {
+          "status": 200,
+          "code": "ready"
+        },
+        "identity": "healthy",
+        "identity_database": "healthy",
+        "database": "healthy"
+      },
+      "requests_after": {
+        "owner_read": {
+          "status": 200,
+          "code": null,
+          "cache": "private, no-store"
+        },
+        "owner_write": {
+          "status": 412,
+          "code": "STALE_REVISION"
+        },
+        "ungranted_read": {
+          "status": 404,
+          "code": "NOT_FOUND"
+        },
+        "anonymous_read": {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED"
+        },
+        "public_tile": 200,
+        "counts_before": {
+          "area_records": 28,
+          "area_revisions": 29,
+          "permission_events": 42,
+          "mutation_outbox": 42,
+          "mutation_receipts": 42,
+          "resource_authorities": 28,
+          "resource_grants": 7
+        }
+      },
+      "row_unchanged": true,
+      "sentinel_unchanged": true,
+      "manual_data_deletion": false
+    },
+    "database": {
+      "stopped_ms": 11130,
+      "readiness_during": {
+        "edge": {
+          "status": 503,
+          "code": null
+        },
+        "identity": "healthy",
+        "identity_database": "healthy",
+        "database": "unhealthy"
+      },
+      "requests_during": {
+        "owner_read": {
+          "status": 503,
+          "code": "AUTHORITY_UNAVAILABLE",
+          "cache": "private, no-store"
+        },
+        "owner_write": {
+          "status": 503,
+          "code": "AUTHORITY_UNAVAILABLE"
+        },
+        "ungranted_read": {
+          "status": 503,
+          "code": "AUTHORITY_UNAVAILABLE"
+        },
+        "anonymous_read": {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED"
+        },
+        "public_tile": 200,
+        "counts_before": null
+      },
+      "recovery_attempts": [
+        200,
+        200,
+        200
+      ],
+      "readiness_after": {
+        "edge": {
+          "status": 200,
+          "code": "ready"
+        },
+        "identity": "healthy",
+        "identity_database": "healthy",
+        "database": "healthy"
+      },
+      "requests_after": {
+        "owner_read": {
+          "status": 200,
+          "code": null,
+          "cache": "private, no-store"
+        },
+        "owner_write": {
+          "status": 412,
+          "code": "STALE_REVISION"
+        },
+        "ungranted_read": {
+          "status": 404,
+          "code": "NOT_FOUND"
+        },
+        "anonymous_read": {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED"
+        },
+        "public_tile": 200,
+        "counts_before": {
+          "area_records": 28,
+          "area_revisions": 29,
+          "permission_events": 42,
+          "mutation_outbox": 42,
+          "mutation_receipts": 42,
+          "resource_authorities": 28,
+          "resource_grants": 7
+        }
+      },
+      "row_unchanged": true,
+      "sentinel_unchanged": true,
+      "manual_data_deletion": false
+    }
+  },
+  "sentinel": {
+    "volume": "maps-review-p0503nine-sentinel",
+    "sha256": "33f3a07bdea7b9c8b427aae3a00f7430c6f6f1855bf9e5e1eddf4c683b930969",
+    "matches_recorded": true
+  }
+}

@@ -451,13 +451,13 @@ func (a *JavaAdapter) Resolve(r *http.Request) (Principal, error) {
 		stage = "actor_admission"
 		operation, limit := identityQuota(r)
 		actorHash := sha256.Sum256([]byte(a.config.Identity.Authority + "\x00" + principal.subject))
-		admitted, err := a.store.AdmitActor(ctx, hex.EncodeToString(actorHash[:]), operation, limit)
+		retry, err := a.store.AdmitActor(ctx, hex.EncodeToString(actorHash[:]), operation, limit)
 		if err != nil {
 			state.err = access.ErrUnavailable
 			return
 		}
-		if !admitted {
-			state.err = ErrIdentityOverload
+		if retry > 0 {
+			state.err = &identityRateLimitError{retryAfterSeconds: retry}
 			return
 		}
 		if !a.now().Before(principal.expires) {
@@ -1044,13 +1044,13 @@ func (a *JavaAdapter) refresh(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	actor := sha256.Sum256([]byte(a.config.Identity.Authority + "\x00" + current.Subject))
-	admitted, err := a.store.AdmitActor(r.Context(), hex.EncodeToString(actor[:]), "refresh", 6)
+	retry, err := a.store.AdmitActor(r.Context(), hex.EncodeToString(actor[:]), "refresh", 6)
 	if err != nil {
 		a.fail(w, err)
 		return
 	}
-	if !admitted {
-		a.fail(w, ErrIdentityOverload)
+	if retry > 0 {
+		a.fail(w, &identityRateLimitError{retryAfterSeconds: retry})
 		return
 	}
 	next := current

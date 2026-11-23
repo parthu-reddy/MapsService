@@ -1,0 +1,254 @@
+{
+  "config": {
+    "argv": [
+      "/usr/local/bin/node",
+      "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/tests/e2e/node_modules/@playwright/test/cli.js",
+      "test",
+      "--config",
+      "maps-live.config.ts",
+      "--project",
+      "chromium-desktop",
+      "--grep",
+      "original P05-T005"
+    ],
+    "configFile": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/tests/e2e/maps-live.config.ts",
+    "rootDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/tests/e2e/maps-live",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 300000,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 1,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/evidence/integration/java-identity/browser/20261117T151901.088431Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-desktop",
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/evidence/integration/java-identity/browser/20261117T151901.088431Z/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium-desktop",
+        "testDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/tests/e2e/maps-live",
+        "snapshotDir": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/tests/e2e/maps-live",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 120000,
+        "use": {
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 1000
+          },
+          "locale": "en-US",
+          "timezoneId": "Asia/Kolkata",
+          "trace": "off",
+          "screenshot": "off",
+          "video": "off",
+          "actionTimeout": 6000,
+          "navigationTimeout": 15000,
+          "launchOptions": {
+            "chromiumSandbox": true,
+            "args": [
+              "--use-gl=angle",
+              "--use-angle=swiftshader"
+            ]
+          },
+          "ignoreHTTPSErrors": false,
+          "browserName": "chromium",
+          "channel": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium-desktop"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/evidence/integration/java-identity/browser/20261117T151901.088431Z/playwright.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/evidence/integration/java-identity/browser/20261117T151901.088431Z/junit.xml"
+        }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/evidence/integration/java-identity/browser/20261117T151901.088431Z/html",
+          "open": "never"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "p05-authorization.spec.ts",
+      "file": "p05-authorization.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "original P05 shared actors",
+          "file": "p05-authorization.spec.ts",
+          "line": 482,
+          "column": 6,
+          "specs": [
+            {
+              "title": "original P05-T005 incorrect JWT issuer is rejected",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 150000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/tests/e2e/maps-live/p05-authorization.spec.ts",
+                        "line": 482,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 4463,
+                      "error": {
+                        "message": "Error: restored credential\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m401\u001b[39m",
+                        "stack": "Error: restored credential\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m401\u001b[39m\n    at restoreCredential (/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/tests/e2e/maps-live/p05-authorization.spec.ts:386:43)\n    at /Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/tests/e2e/maps-live/p05-authorization.spec.ts:2131:4",
+                        "location": {
+                          "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/tests/e2e/maps-live/p05-authorization.spec.ts",
+                          "column": 43,
+                          "line": 386
+                        },
+                        "snippet": "  384 |  await credentialFixture(actor,'valid');\n  385 |  const r=await actor.ctx.request.get(origin+'/api/v1/areas/'+resource);\n> 386 |  expect(r.status(),'restored credential').toBe(200);\n      |                                           ^\n  387 | }\n  388 | async function identityRotation(state:'old-only'|'overlap'|'revoked'){\n  389 |  requireReview();"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/tests/e2e/maps-live/p05-authorization.spec.ts",
+                            "column": 43,
+                            "line": 386
+                          },
+                          "message": "Error: restored credential\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m401\u001b[39m\n\n  384 |  await credentialFixture(actor,'valid');\n  385 |  const r=await actor.ctx.request.get(origin+'/api/v1/areas/'+resource);\n> 386 |  expect(r.status(),'restored credential').toBe(200);\n      |                                           ^\n  387 | }\n  388 | async function identityRotation(state:'old-only'|'overlap'|'revoked'){\n  389 |  requireReview();\n    at restoreCredential (/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/tests/e2e/maps-live/p05-authorization.spec.ts:386:43)\n    at /Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/tests/e2e/maps-live/p05-authorization.spec.ts:2131:4"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-17T15:19:04.002Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/tests/e2e/maps-live/p05-authorization.spec.ts",
+                            "line": 482,
+                            "column": 6
+                          }
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "p05-t005-observations",
+                          "contentType": "application/json",
+                          "body": "ewogICJmaXh0dXJlIjogewogICAgImNvbXBvc2l0aW9uIjogImphdmFfZ29fcmV2aWV3IiwKICAgICJhY3RvcnMiOiBbCiAgICAgICJhbm9ueW1vdXMiLAogICAgICAidmlld2VyIiwKICAgICAgImVkaXRvci1hIiwKICAgICAgImVkaXRvci1iIiwKICAgICAgInB1Ymxpc2hlciIsCiAgICAgICJyZXZva2VkIiwKICAgICAgIm1hY2hpbmUiCiAgICBdLAogICAgInN1YmplY3RzX2Rpc3RpbmN0IjogNSwKICAgICJyZXNvdXJjZXMiOiB7CiAgICAgICJhX3ByaXZhdGUiOiAiNTU4YTc3NDctZjE1My04ZWEzLWExN2QtNGU1MjBlMDMwNjE4IiwKICAgICAgImdyYW50ZWQiOiAiZWNhZTM2NWUtMGU1ZC04NGRjLWFkZTUtNWE2NTgwOGZjYmY5IiwKICAgICAgImdyYW50ZWRfdG8iOiBbCiAgICAgICAgInZpZXdlciIsCiAgICAgICAgInJldm9rZWQiCiAgICAgIF0sCiAgICAgICJwdWJsaWMiOiAib3duZWQgc3ludGhldGljIHB1YmxpYyBzbmFwc2hvdCBhbmQgUElOIDEyMzQ1NiIKICAgIH0sCiAgICAicmVhZF9tYXRyaXgiOiB7CiAgICAgICJlZGl0b3ItYSI6IHsKICAgICAgICAiYV9wcml2YXRlIjogMjAwLAogICAgICAgICJncmFudGVkIjogMjAwCiAgICAgIH0sCiAgICAgICJlZGl0b3ItYiI6IHsKICAgICAgICAiYV9wcml2YXRlIjogNDA0LAogICAgICAgICJncmFudGVkIjogNDA0CiAgICAgIH0sCiAgICAgICJ2aWV3ZXIiOiB7CiAgICAgICAgImFfcHJpdmF0ZSI6IDQwNCwKICAgICAgICAiZ3JhbnRlZCI6IDIwMAogICAgICB9LAogICAgICAicHVibGlzaGVyIjogewogICAgICAgICJhX3ByaXZhdGUiOiA0MDQsCiAgICAgICAgImdyYW50ZWQiOiA0MDQKICAgICAgfSwKICAgICAgInJldm9rZWQiOiB7CiAgICAgICAgImFfcHJpdmF0ZSI6IDQwNCwKICAgICAgICAiZ3JhbnRlZCI6IDIwMAogICAgICB9LAogICAgICAiYW5vbnltb3VzIjogewogICAgICAgICJhX3ByaXZhdGUiOiA0MDEsCiAgICAgICAgImdyYW50ZWQiOiA0MDEKICAgICAgfQogICAgfSwKICAgICJyZXZva2VkX3Nlc3Npb25fcmVwbGF5IjogNDAxLAogICAgInB1Ymxpc2hlciI6IHsKICAgICAgIm90cF9vbmx5IjogNDA0LAogICAgICAib3RwX2FuZF9wYXNzd29yZCI6IDIwMCwKICAgICAgInB1YmxpY2F0aW9uIjogInB1Ymxpc2hlZCIsCiAgICAgICJyZXF1ZXN0X2lkcyI6IFsKICAgICAgICAiN2Q3ZDYyZTMwMTQ1NTFlZmExNTk0NGQ1OGNhNDlhM2EiLAogICAgICAgICIzMGMxZTdkYTM0NjM2OTY1NWQwMmQwOTBkZjg2MGRlNCIKICAgICAgXQogICAgfSwKICAgICJtYWNoaW5lIjogewogICAgICAic2NvcGUiOiAiam9iczpleGVjdXRlIiwKICAgICAgImV4ZWN1dGVkIjogMjAwLAogICAgICAicmVxdWVzdF9pZCI6ICJjZjUyM2NkMWI5OTgxZTkyYWY2OWQxMDFhMDc0MTI0YyIsCiAgICAgICJyZXN1bHRfdmlzaWJsZV90b19pbml0aWF0b3IiOiAyMDAsCiAgICAgICJleHBlY3RlZF9kb2N1bWVudCI6IHRydWUsCiAgICAgICJtaXhlZF9jcmVkZW50aWFscyI6IDQwMCwKICAgICAgIndyb25nX2NyZWRlbnRpYWwiOiA0MDEsCiAgICAgICJwZXJzb25fcmVhZCI6IDQwMCwKICAgICAgInBlcnNvbl9yZWFkX2NvZGUiOiAiTUlYRURfQ1JFREVOVElBTF9SRUZVU0VEIiwKICAgICAgImdyYW50X3Jldm9rZWQiOiA0MDQsCiAgICAgICJqYXZhX3Nlc3Npb25fcmV2b2tlZCI6IDQwNCwKICAgICAgImRlbmllZF9yZXN1bHRzIjogMCwKICAgICAgInN1Y2Nlc3NmdWxfY29tcGxldGlvbl9hdWRpdHMiOiAxCiAgICB9CiAgfSwKICAiY29tcG9zaXRpb24iOiAiamF2YV9nb19yZXZpZXciLAogICJ0cnVzdGVkX2lzc3VlciI6ICJodHRwczovL2lkZW50aXR5LmxvY2FsL21hcHMiLAogICJjb250cm9sIjogewogICAgInZhcmlhbnQiOiAidmFsaWQiLAogICAgImV4cGVjdGVkX3N0YWdlIjogbnVsbCwKICAgICJmaXh0dXJlIjogewogICAgICAiYmVmb3JlIjogewogICAgICAgICJraWQiOiAibG9jYWwtMSIsCiAgICAgICAgImFsZyI6ICJSUzI1NiIKICAgICAgfSwKICAgICAgImFmdGVyIjogewogICAgICAgICJraWQiOiAibG9jYWwtMSIsCiAgICAgICAgImFsZyI6ICJSUzI1NiIsCiAgICAgICAgImhlYWRlcl9maWVsZHMiOiBbCiAgICAgICAgICAiYWxnIiwKICAgICAgICAgICJraWQiLAogICAgICAgICAgInR5cCIKICAgICAgICBdLAogICAgICAgICJpc3MiOiAiaHR0cHM6Ly9pZGVudGl0eS5sb2NhbC9tYXBzIiwKICAgICAgICAiYXVkIjogIm1hcHMtbG9jYWwiLAogICAgICAgICJpYXQiOiAxNzk0OTI4NzU3LAogICAgICAgICJleHAiOiAxNzk0OTI5NjU3LAogICAgICAgICJjcmVkZW50aWFsX2ZwIjogIjlhOWIxZTNjOWIyMSIKICAgICAgfQogICAgfSwKICAgICJyZWFkIjogewogICAgICAic3RhdHVzIjogMjAwLAogICAgICAiY29kZSI6IG51bGwsCiAgICAgICJyZXF1ZXN0X2lkIjogIjk2YTIxYmQwMjhkMmY5MWQyMjRlNWM4OTlkOGUwYzRjIiwKICAgICAgImNhY2hlX2NvbnRyb2wiOiAicHJpdmF0ZSwgbm8tc3RvcmUiLAogICAgICAiYnl0ZXMiOiAxMDU3CiAgICB9LAogICAgIndyaXRlIjogewogICAgICAic3RhdHVzIjogMjAwLAogICAgICAiY29kZSI6IG51bGwsCiAgICAgICJyZXF1ZXN0X2lkIjogIjlhNTIyMWFjODA3MmFiMTUxMmQ2Mjg3YjA5YmQzNmQxIgogICAgfSwKICAgICJzZXNzaW9uX2F1dGhlbnRpY2F0ZWQiOiB0cnVlLAogICAgInZlcmlmaWVyX3JlZnVzYWxzIjogW10sCiAgICAiY29ycmVsYXRlZF9yZXF1ZXN0X2lkcyI6IDAsCiAgICAidGFibGVfZGVsdGEiOiB7CiAgICAgICJhcmVhX3JlY29yZHMiOiAxLAogICAgICAiYXJlYV9yZXZpc2lvbnMiOiAxLAogICAgICAicGVybWlzc2lvbl9ldmVudHMiOiAxLAogICAgICAibXV0YXRpb25fb3V0Ym94IjogMSwKICAgICAgIm11dGF0aW9uX3JlY2VpcHRzIjogMSwKICAgICAgInJlc291cmNlX2F1dGhvcml0aWVzIjogMSwKICAgICAgInJlc291cmNlX2dyYW50cyI6IDAKICAgIH0KICB9LAogICJ1bnRydXN0ZWRfaXNzdWVyIjogewogICAgInZhcmlhbnQiOiAiaXNzdWVyIiwKICAgICJleHBlY3RlZF9zdGFnZSI6ICJpc3N1ZXIiLAogICAgImZpeHR1cmUiOiB7CiAgICAgICJiZWZvcmUiOiB7CiAgICAgICAgImtpZCI6ICJsb2NhbC0xIiwKICAgICAgICAiYWxnIjogIlJTMjU2IgogICAgICB9LAogICAgICAiYWZ0ZXIiOiB7CiAgICAgICAgImtpZCI6ICJsb2NhbC0xIiwKICAgICAgICAiYWxnIjogIlJTMjU2IiwKICAgICAgICAiaGVhZGVyX2ZpZWxkcyI6IFsKICAgICAgICAgICJhbGciLAogICAgICAgICAgImtpZCIsCiAgICAgICAgICAidHlwIgogICAgICAgIF0sCiAgICAgICAgImlzcyI6ICJodHRwczovL3VudHJ1c3RlZC1pc3N1ZXIubWFwcy1yZXZpZXcudGVzdC9tYXBzIiwKICAgICAgICAiYXVkIjogIm1hcHMtbG9jYWwiLAogICAgICAgICJpYXQiOiAxNzk0OTI4NzU3LAogICAgICAgICJleHAiOiAxNzk0OTI5NjU3LAogICAgICAgICJjcmVkZW50aWFsX2ZwIjogIjk4MzhkYzFkY2ZmYyIKICAgICAgfQogICAgfSwKICAgICJyZWFkIjogewogICAgICAic3RhdHVzIjogNDAxLAogICAgICAiY29kZSI6ICJTSUdOX0lOX1JFUVVJUkVEIiwKICAgICAgInJlcXVlc3RfaWQiOiAiM2M1ZjUxMTUzM2FhZmMwNzcwYmZmNmVhMWVkNmMyNTciLAogICAgICAiY2FjaGVfY29udHJvbCI6ICJwcml2YXRlLCBuby1zdG9yZSIsCiAgICAgICJieXRlcyI6IDI4CiAgICB9LAogICAgIndyaXRlIjogewogICAgICAic3RhdHVzIjogNDAxLAogICAgICAiY29kZSI6ICJTSUdOX0lOX1JFUVVJUkVEIiwKICAgICAgInJlcXVlc3RfaWQiOiAiZmI1ZTEzNzMzNjRmYjQ3YjA5NGRmMGJkODhjNWEzZWIiCiAgICB9LAogICAgInNlc3Npb25fYXV0aGVudGljYXRlZCI6IGZhbHNlLAogICAgInZlcmlmaWVyX3JlZnVzYWxzIjogWwogICAgICAiaXNzdWVyIiwKICAgICAgImlzc3VlciIsCiAgICAgICJpc3N1ZXIiCiAgICBdLAogICAgImNvcnJlbGF0ZWRfcmVxdWVzdF9pZHMiOiAyLAogICAgInRhYmxlX2RlbHRhIjogewogICAgICAiYXJlYV9yZWNvcmRzIjogMCwKICAgICAgImFyZWFfcmV2aXNpb25zIjogMCwKICAgICAgInBlcm1pc3Npb25fZXZlbnRzIjogMCwKICAgICAgIm11dGF0aW9uX291dGJveCI6IDAsCiAgICAgICJtdXRhdGlvbl9yZWNlaXB0cyI6IDAsCiAgICAgICJyZXNvdXJjZV9hdXRob3JpdGllcyI6IDAsCiAgICAgICJyZXNvdXJjZV9ncmFudHMiOiAwCiAgICB9CiAgfQp9"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/evidence/integration/java-identity/browser/20261117T151901.088431Z/artifacts/p05-authorization-original-55c75-rect-JWT-issuer-is-rejected-chromium-desktop/error-context.md"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/evidence/integration/java-identity/browser/20261117T151901.088431Z/artifacts/p05-authorization-original-55c75-rect-JWT-issuer-is-rejected-chromium-desktop/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-p05-p03-nine/tests/e2e/maps-live/p05-authorization.spec.ts",
+                        "column": 43,
+                        "line": 386
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "85a6b2c8a4afeafdc202-aa1f7e9b4ba2cb2e197a",
+              "file": "p05-authorization.spec.ts",
+              "line": 2121,
+              "column": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "message": "Testing stopped early after 1 maximum allowed failures."
+    }
+  ],
+  "stats": {
+    "startTime": "2026-11-17T15:19:03.492Z",
+    "duration": 17877.011,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}
