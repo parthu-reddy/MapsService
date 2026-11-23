@@ -33,7 +33,8 @@ checks a subsequent, non-concurrent retry hint. The browser test makes 61
 sequential requests. The new distinct native test observes the actual
 PostgreSQL lock wait before releasing the conflicting insert.
 
-`scripts/testing/review_pr25_admission.py` runs that test on a socket-only
+`scripts/testing/relay_admission_native.py` (originally
+`review_pr25_admission.py`) runs that test on a socket-only
 disposable PostgreSQL cluster using the real relay migration and `maps_relay`
 role. It does not use project or production credentials. Its baseline overlay
 does not edit the working tree.
@@ -167,8 +168,59 @@ component-check phase.
 ## Final handoff status
 
 The later portable fixture produced partial browser results, not acceptance.
-See `PORTABLE-FIXTURE.md` for exact evidence directories, the confirmed
+`PORTABLE-FIXTURE.md` (removed in the final review below; see git history)
+recorded the exact evidence directories, the confirmed
 shared-client sign-in quota collision, the unresolved earlier setup 401, and
 the replacement one-procedure runner usage. The user stopped testing and
 delegated verification to another agent. Final runner changes are untested;
 no merge recommendation or new acceptance credit is issued.
+
+## Final review and merge decision (2026-11-23)
+
+**Merge.** This review kept the fixes above, replaced the readiness probe and
+removed code that is not production code. Everything below was then rerun on
+the owned composition against the exact commits being merged.
+
+Changes in `8f1d140`:
+
+- Readiness now calls a dedicated Identity operation. IdentityService
+  `3e7c80a` adds `GET /internal/maps/v1/ready` for the allowed mTLS peer only:
+  no credential, store, cache or log line, and an exact
+  `{"version":1,"ready":true}` body. The edge requires exactly that. The 405
+  probe on `validate` worked, but it logged a refusal and counted a
+  METHOD_NOT_ALLOWED metric in Identity on every readiness tick. Pointing the
+  probe back at `validate` turns both readiness tests red.
+- Removed: the Replit and agent-memory files, the portable `pr25_fixture`
+  harness, its test, its profile hooks in `maps_session.py` and the P05 spec,
+  and the build-script options only that harness used.
+- Removed: the half-applied amd64 engine variant. Saved routes and profile
+  candidates still seal against the single `EngineImage`, so an amd64-sealed
+  bundle would be refused downstream.
+- The admission runner is now `scripts/testing/relay_admission_native.py`.
+
+Java heads: IdentityService `60793156` (PR 4; merges main, 285 tests pass) and
+ApiGateway `28d3a6eb` (PR 3; merges main, 142 tests pass).
+
+Owned-fixture runs, all on MapsService `8f1d140` with those Java heads.
+Images were rebuilt from clean heads.
+
+| Run | Procedures | Result |
+| --- | --- | --- |
+| `20261123T175705` (first) | P05-T005/6/7/13/27 | Failed in shared setup: the publisher's "Open road selector" stayed disabled past the 6 s click limit (session not yet rendered authenticated). No service diagnostics in that window; web code unchanged since PR 25. Retained. |
+| `20261123T180515` (selective retry) | P05-T005/6/7/13/27 | 5/5 passed |
+| `20261123T175737` | P05-T008 | Passed |
+| `20261123T175849` | P05-T009 | Passed |
+| `20261123T180118` | P03-T008, P03-T010 | Passed, with the strengthened owning-component and paced, no-429 assertions |
+| `20261123T181051` (regression) | P05 shared group, XC-T021, P08 | 23/24. P05-T012 hit the Gateway's shared sign-in quota (429). This matches the PR 25 baseline `20261117T160014`. |
+| `20261123T181828` (isolated regression) | P05-T010/12/25 | 3/3 passed |
+
+P05-T030's new analysis-matrix positive control passed in the regression group.
+
+- Native admission: `TestActorAdmissionConcurrentInsert` passed on a
+  disposable PostgreSQL 17. With the submitted `java_store.go` overlaid it
+  failed with `retry=60 expected=12`.
+- CI on `8f1d140` passed twice. The admission step ran
+  `relay_admission_native.py` and exited 0.
+
+No acceptance-count change: the nine PR 25 receipts stand at 462/507, 123/168
+and 45 open. This run re-verifies them on the merged sources.
