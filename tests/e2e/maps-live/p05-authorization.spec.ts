@@ -313,12 +313,8 @@ async function keepActive(...actors:Actor[]){
 // --- Owned-fixture credential, rotation, readiness and untrusted-client helpers (P05-T005..T009, T013, T027, P03) ---
 const relayCookie='__Host-maps-'+hostCookieSuffix;
 const controlDir=path.join(root,'.tools/p05-complete/control');
-const portableReview=process.env.MAPS_REVIEW_FIXTURE_PROFILE==='pr25-portable';
-const playwrightImage=portableReview
- ? 'mcr.microsoft.com/playwright@sha256:ee15712262f017b8157421b212b12099146645f44b1bc5c0514cbbe6a229b1d0'
- : 'mcr.microsoft.com/playwright@sha256:f609973e8fd93f38a5ddfd706a65805294247dae8d81b2541c0afe2787746197';
+const playwrightImage='mcr.microsoft.com/playwright@sha256:f609973e8fd93f38a5ddfd706a65805294247dae8d81b2541c0afe2787746197';
 const localPrivate=path.join(root,'.tools/local-identity/private');
-const fixtureSecretProject=portableReview?project:'maps-local-identity';
 function runInput(args:string[],input:string,timeout=45000){
  return new Promise<string>((done,fail)=>{
   const child=spawn('docker',args,{stdio:['pipe','pipe','pipe']});let out='';
@@ -340,9 +336,9 @@ async function credentialFixture(actor:Actor,variant:string):Promise<{variant:st
  const image=await command(['inspect','--format','{{.Image}}',project+'-edge-1']);
  const out=await runInput(['run','--rm','-i','--network','container:'+project+'-edge-1','--user','0','--read-only','--cap-drop','ALL','--cap-add','DAC_READ_SEARCH','--tmpfs','/tmp:rw,size=8m',
   '--label','maps.local.feature=p05-credential-fixture','-e','MAPS_OWNED_FIXTURE_CREDENTIAL=1','-e','MAPS_FIXTURE_ADAPTER_CONFIG=/run/review/java-adapter.json',
-  '-e','MAPS_FIXTURE_SIGNING_KEY=/run/identity/identity-signing-key.pem','-v',fixtureSecretProject+'_edge_secrets:/run/maps:ro',
+  '-e','MAPS_FIXTURE_SIGNING_KEY=/run/identity/identity-signing-key.pem','-v','maps-local-identity_edge_secrets:/run/maps:ro',
   '-v',path.join(root,'.tools/local-identity/private/java-adapter.json')+':/run/review/java-adapter.json:ro',
-  '-v',fixtureSecretProject+'_identity_secrets:/run/identity:ro','-v',path.join(controlDir,'identity-fixture.test')+':/fixture/identity.test:ro',
+  '-v','maps-local-identity_identity_secrets:/run/identity:ro','-v',path.join(controlDir,'identity-fixture.test')+':/fixture/identity.test:ro',
   '--entrypoint','/fixture/identity.test',image,'-test.run','^TestOwnedFixtureCredentialSubstitution$'],JSON.stringify({cookie:cookie.value,variant}));
  const line=out.split('\n').find(l=>l.startsWith('MAPS_FIXTURE_CREDENTIAL '));
  const reason=out.match(/fixture_credential_test\.go:\d+: (fixture request refused|owned review adapter configuration required|relay store unavailable|live relay required|variant unavailable|generation unavailable|relay replacement refused|relay replacement not observed)/)?.[0];

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the PR25 conflict regression on an owned socket-only PostgreSQL cluster.
+"""Run the relay actor-admission concurrency test on an owned socket-only PostgreSQL cluster.
 
 No imported or production database is used. The real relay migration supplies
 the table/role permissions. --baseline-ref uses a temporary Go build overlay,
@@ -26,7 +26,7 @@ def main():
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
-    output = args.output or ROOT / "evidence/reviews/pr25-admission" / stamp
+    output = args.output or ROOT / "evidence/integration/relay-admission" / stamp
     output.mkdir(parents=True, exist_ok=False)
     commands = []
     status = "failed"
@@ -45,7 +45,7 @@ def main():
             raise RuntimeError(name + " failed; evidence retained")
         return result
 
-    with tempfile.TemporaryDirectory(prefix="maps-pr25-") as directory:
+    with tempfile.TemporaryDirectory(prefix="maps-relay-admission-") as directory:
         private = Path(directory)
         cluster, sockets = private / "db", private / "socket"
         sockets.mkdir(mode=0o700)

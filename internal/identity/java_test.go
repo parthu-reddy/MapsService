@@ -97,14 +97,13 @@ func javaTLS(t *testing.T) (*javaFixture, JavaClientConfig) {
 			_, _ = w.Write([]byte(`{"version":1,"active":false,"code":"UNAVAILABLE"}`))
 			return
 		}
-if r.URL.Path == "/internal/maps/v1/validate" && r.Method == http.MethodGet {
-if r.ContentLength != 0 || r.Header.Get("Authorization") != "" || r.Header.Get("Cookie") != "" {
-t.Error("readiness probe sent a body or credential")
-}
-w.WriteHeader(http.StatusMethodNotAllowed)
-_, _ = w.Write([]byte(`{"version":1,"active":false,"code":"METHOD_NOT_ALLOWED"}`))
-return
-}
+		if r.URL.Path == "/internal/maps/v1/ready" && r.Method == http.MethodGet {
+			if r.ContentLength != 0 || r.Header.Get("Authorization") != "" || r.Header.Get("Cookie") != "" {
+				t.Error("readiness probe sent a body or credential")
+			}
+			_, _ = w.Write([]byte(`{"version":1,"ready":true}`))
+			return
+		}
 		var request map[string]any
 		if json.NewDecoder(r.Body).Decode(&request) != nil {
 			w.WriteHeader(400)
@@ -1069,7 +1068,9 @@ type windowResetRelays struct {
 	retry int
 }
 
-func (s *windowResetRelays) AdmitActor(context.Context, string, string, int) (int, error) { return s.retry, nil }
+func (s *windowResetRelays) AdmitActor(context.Context, string, string, int) (int, error) {
+	return s.retry, nil
+}
 
 // P05-T027: a refused actor quota advertises the store's actual window reset,
 // not a fixed one-second hint that a compliant client would retry into.
@@ -1099,20 +1100,20 @@ func TestJavaReadinessFollowsIdentityReachability(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
-if err := checks[1].Run(ctx); err != nil || f.calls.Load() != 1 {
-t.Fatal("reachable Identity did not answer the credential-free probe")
+	if err := checks[1].Run(ctx); err != nil || f.calls.Load() != 1 {
+		t.Fatal("reachable Identity did not answer the credential-free probe")
 	}
 	if checks[0].Run(ctx) == nil {
 		t.Fatal("missing relay database reported ready")
 	}
-f.unavailable.Store(true)
-if checks[1].Run(ctx) == nil {
-t.Fatal("live TLS with unavailable application reported ready")
-}
-f.unavailable.Store(false)
-if checks[1].Run(ctx) != nil {
-t.Fatal("recovered application did not become ready")
-}
+	f.unavailable.Store(true)
+	if checks[1].Run(ctx) == nil {
+		t.Fatal("live TLS with unavailable application reported ready")
+	}
+	f.unavailable.Store(false)
+	if checks[1].Run(ctx) != nil {
+		t.Fatal("recovered application did not become ready")
+	}
 	f.server.Close()
 	if checks[1].Run(ctx) == nil {
 		t.Fatal("stopped Identity reported ready")

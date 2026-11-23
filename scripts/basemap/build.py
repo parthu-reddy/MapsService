@@ -56,7 +56,7 @@ def bundle_inputs(bundle):
         raise ValueError('unexpected input role')
     return bundle, m
 
-def build(bundle, output, platform='linux/arm64', osmium=None, worker_user=None):
+def build(bundle, output, platform='linux/arm64'):
     # Fail closed before creating a candidate when the bundle is incomplete.
     bundle, source = bundle_inputs(bundle)
     output = output.absolute()
@@ -64,7 +64,7 @@ def build(bundle, output, platform='linux/arm64', osmium=None, worker_user=None)
     output.mkdir(parents=True, mode=0o700)  # Never reuse, overwrite or clean an output.
     report = dict(status='failed', started_at_utc=now(), commands=[], errors=[], production_ready=False,
                   scope='Tiny synthetic regional source-engineering archive; inactive only. No serving, styles, browser, actual-source admission or capacity acceptance.',
-                  platform=platform, worker_user=worker_user, source_release=source['release_id'])
+                  platform=platform, source_release=source['release_id'])
     paths = [Path(__file__), ROOT/'scripts/basemap/convert.py', ROOT/'scripts/basemap/decode.mjs',
              ROOT/'pipelines/basemap/MapsProfile.java', ROOT/'pipelines/basemap/schema.v1.json',
              ROOT/'pipelines/basemap/build-policy.v1.json', ROOT/'pipelines/basemap/worker.sh', ROOT/'config/technology/P02-candidates.json',
@@ -99,14 +99,7 @@ def build(bundle, output, platform='linux/arm64', osmium=None, worker_user=None)
         for filename in FILES | {'build-inputs.json'}: shutil.copyfile(bundle/filename,snapshot/filename)
         # Recheck frozen copies to catch changes between inspection and copy.
         bundle_inputs(snapshot)
-        if osmium is not None:
-            # Explicit native converter for portable review environments. The
-            # original Python converter remains the default fixture contract.
-            call('converter-version',[str(osmium),'--version'])
-            call('convert',[str(osmium),'cat',str(snapshot/'source.osm'),
-                            '--output',str(snapshot/'source.osm.pbf')])
-        else:
-            call('convert',[str(ROOT/'.tools/pyosmium/bin/python'),str(ROOT/'scripts/basemap/convert.py'),str(snapshot/'source.osm'),str(snapshot/'source.osm.pbf')])
+        call('convert',[str(ROOT/'.tools/pyosmium/bin/python'),str(ROOT/'scripts/basemap/convert.py'),str(snapshot/'source.osm'),str(snapshot/'source.osm.pbf')])
         report['pbf_sha256'] = sha(snapshot/'source.osm.pbf')
         frozen = output/'profile'; frozen.mkdir()
         for filename in ['MapsProfile.java','schema.v1.json','build-policy.v1.json','worker.sh']:
@@ -127,8 +120,6 @@ def build(bundle, output, platform='linux/arm64', osmium=None, worker_user=None)
                 '--output=/output/basemap.mbtiles','--bounds='+','.join(map(str,policy['bounds'])),
                 '--minzoom='+str(policy['minzoom']),'--maxzoom='+str(policy['maxzoom']),
                 '--threads='+str(policy['threads'])]
-        if worker_user is not None:
-            argv[2:2] = ['--user',worker_user]
         call('create-worker',argv); created = True
         _, build_code = call('build-archive',['docker','start','--attach',name],timeout=limits['build_seconds'],required=False)
         raw,_ = call('worker-state',['docker','inspect','--format','{{json .State}}',name]); state = json.loads(raw)
@@ -186,10 +177,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--bundle',type=Path,required=True); ap.add_argument('--output',type=Path,required=True)
     ap.add_argument('--platform',choices=['linux/arm64','linux/amd64'],default='linux/arm64')
-    ap.add_argument('--osmium',type=Path,help='Explicit native osmium converter executable')
-    ap.add_argument('--worker-user',help='Explicit UID:GID for owned native output files')
     a = ap.parse_args()
-    try: report = build(a.bundle,a.output,a.platform,a.osmium,a.worker_user)
+    try: report = build(a.bundle,a.output,a.platform)
     except (ValueError,OSError,KeyError) as e:
         print(json.dumps(dict(status='rejected',error=str(e)))); return 1
     print(json.dumps(dict(status=report['status'],errors=report['errors'],evidence=str(a.output))))

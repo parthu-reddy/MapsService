@@ -10,9 +10,6 @@ from browser_inventory import verify
 def fingerprint(paths,root=ROOT):
  return {str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in paths if p.is_file()}
 def live_fixture_inputs(root=ROOT):
- if os.environ.get('MAPS_REVIEW_FIXTURE_PROFILE')=='pr25-portable':
-  from pr25_fixture.inventory import fixture_inputs
-  return fixture_inputs(root)
  paths=[root/'tests/fixtures/areas/repair-consent.json',
         *[root/'tests/fixtures/local-stack/postal'/(role+'.json') for role in ['directory','boundaries','coverage']],
         root/'.tools/local-identity/private/java-adapter.json',root/'.tools/local-identity/private/areas-config.json',
@@ -30,32 +27,23 @@ def main():
   origin=urllib.parse.urlsplit(args.origin)
   if origin.scheme!='https' or origin.username or origin.password or origin.path not in ('','/') or origin.query or origin.fragment:parser.error('origin must be a clean HTTPS origin')
   args.origin=args.origin.rstrip('/')
- profile=os.environ.get('MAPS_REVIEW_FIXTURE_PROFILE')
- if profile not in (None,'pr25-portable'):parser.error('unknown review fixture profile')
- if profile and not args.live_stack:parser.error('review fixture profile requires the live stack')
  images={};tunnel_tool={}
  if args.live_stack:
   project=os.environ.get('MAPS_LIVE_COMPOSE_PROJECT','maps-local-identity')
   if not re.fullmatch(r'maps-(?:local-identity|review-[a-z0-9]+)',project):parser.error('owned Maps Compose project required')
   local_review=project.startswith('maps-review-') and args.origin=='https://maps-review.test'
-  if profile and not (local_review and project=='maps-review-p0503nine' and args.project==['chromium-desktop'] and args.grep):parser.error('explicit owned desktop review selection required')
   if not local_review and (not args.origin or not re.fullmatch(r'https://[a-z0-9-]+\.trycloudflare\.com',args.origin)):parser.error('live stack requires its configured trusted HTTPS origin')
   private=ROOT/'.tools/local-identity/private'
   if json.loads((private/'java-adapter.json').read_text())['public_origin']!=args.origin or json.loads((private/'areas-config.json').read_text())['mode']!='synthetic':parser.error('owned synthetic fixture and exact origin required')
   services=['edge','gateway','identity','identity-database','identity-cache','database','spatial','routing','proxy','public','assets','martin']
   services+=['analysis-'+name for name in ['matrix','isochrones','match','optimise']]
-  if profile:services+=['keys-canary']
   proof=subprocess.run(['docker','inspect','--format','{{index .Config.Labels "com.docker.compose.project"}} {{.Image}}',*[project+'-'+s+'-1' for s in services]],capture_output=True,text=True,timeout=15)
   lines=proof.stdout.splitlines()
   if proof.returncode or len(lines)!=len(services) or any(not re.fullmatch(project+r' sha256:[0-9a-f]{64}',v) for v in lines):parser.error('owned local Docker image inventory required')
   images={service:line.split()[1] for service,line in zip(services,lines)}
-  if profile:
-   from pr25_fixture.inventory import verify_images
-   verify_images(images,ROOT)
  install_cancellation()
  run=ROOT/'evidence/integration/java-identity/browser'/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run.mkdir(parents=True)
  children=[];commands=[];status='failed';passed_cells=0;errors=[]
- if profile:commands.append(dict(name='explicit-review-fixture-profile',profile=profile,scoped_procedures=9,real_private_analysis_workers_required=True))
  with tempfile.TemporaryDirectory(prefix='maps-browser-') as private:
   private=Path(private);pkg=ROOT/'tests/e2e'
   sources=[Path(__file__),ROOT/'scripts/dev/owned_process.py',ROOT/'scripts/testing/browser_inventory.py',pkg/'package.json',pkg/'package-lock.json',pkg/'playwright.config.ts',pkg/'maps-session.config.ts',pkg/'maps-live.config.ts',pkg/'serve-session.mjs',pkg/'session-vite.config.ts',*list((pkg/'session-app').rglob('*')),*list((ROOT/'apps/web/src').rglob('*.ts')),*list((ROOT/'apps/web/src').rglob('*.tsx')),*list((pkg/('maps-live' if args.live_stack else 'maps-session')).glob('*.ts'))]
@@ -100,9 +88,6 @@ def main():
    for project in args.project or []:argv+=['--project',project]
    if args.grep:argv+=['--grep',args.grep]
    planned=json.loads(call('browser-list',[*argv,'--list','--reporter=json'],pkg));(run/'planned-inventory.json').write_text(json.dumps(planned,indent=2)+'\n')
-   if profile:
-    from pr25_fixture.inventory import verify_selection
-    verify_selection(planned)
    call('browser',argv,pkg);passed_cells=verify(planned,json.loads((run/'playwright.json').read_text()));status='passed'
   finally:
    for child,log in reversed(children):
@@ -114,7 +99,6 @@ def main():
     elif child.stdout is not None:child.stdout.close()
    if inputs_changed(before) or args.live_stack and inputs_changed(before_web,web):status='failed';errors.append('input_drift')
    scope='Rendered real Java/Redis/DB/gateway/Go private-area journey; local synthetic operator grant setup is separate; no production acceptance.' if args.live_stack else __doc__
-   if profile:scope+=' Explicit source-bound Linux PR25 fixture; only its nine named procedures. No analysis-result correctness acceptance.'
    (run/'report.json').write_text(json.dumps(dict(status=status,passed_cells=passed_cells,errors=errors,base=args.base,commands=commands,scope=scope,origin=env['MAPS_SESSION_ORIGIN'],certificate_exception=False,owned_tunnel_stopped=not args.origin,tunnel_tool=tunnel_tool,selection=dict(projects=args.project,grep=args.grep,live_stack=args.live_stack),inputs_sha256=before,browser_package_version=json.loads((pkg/'node_modules/@playwright/test/package.json').read_text())['version'],browser_revisions=json.loads((pkg/'node_modules/playwright-core/browsers.json').read_text()),docker_images=images,served_web_sha256=before_web,production_ready=False),indent=2)+'\n')
  print(run/'report.json')
  if status!='passed':raise SystemExit(1)

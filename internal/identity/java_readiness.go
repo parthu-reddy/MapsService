@@ -28,12 +28,13 @@ func (a *JavaAdapter) ReadinessChecks() []readiness.Check {
 	}
 }
 
-// reachable requires the application's exact credential-free method refusal.
-// A TLS handshake alone does not prove application peer admission (in TLS 1.3
-// the client's handshake can finish before it receives a server rejection).
-// This is transport readiness, NOT Identity database/cache or session health.
+// reachable requires Java's exact credential-free readiness answer from
+// GET /internal/maps/v1/ready. Only an allowed mTLS peer reaches it, so a TLS
+// handshake alone (which in TLS 1.3 can finish before the server rejects the
+// client) or an unrelated listener cannot satisfy it. This is transport and
+// peer-admission readiness, NOT Identity database/cache or session health.
 func (c *JavaClient) reachable(ctx context.Context) error {
-	request, err := http.NewRequestWithContext(ctx, http.MethodGet, c.base+"/internal/maps/v1/validate", nil)
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, c.base+"/internal/maps/v1/ready", nil)
 	if err != nil {
 		return readiness.ErrUnavailable
 	}
@@ -45,15 +46,14 @@ func (c *JavaClient) reachable(ctx context.Context) error {
 	defer response.Body.Close()
 	media, _, mediaErr := mime.ParseMediaType(response.Header.Get("Content-Type"))
 	raw, readErr := io.ReadAll(io.LimitReader(response.Body, 1025))
-	var refusal struct {
-		Version *int   `json:"version"`
-		Active  *bool  `json:"active"`
-		Code    string `json:"code"`
+	var answer struct {
+		Version *int  `json:"version"`
+		Ready   *bool `json:"ready"`
 	}
-	if response.StatusCode != http.StatusMethodNotAllowed || mediaErr != nil || media != "application/json" ||
+	if response.StatusCode != http.StatusOK || mediaErr != nil || media != "application/json" ||
 		response.Header.Get("Content-Encoding") != "" || readErr != nil || len(raw) > 1024 || ctx.Err() != nil ||
-		httpapi.StrictObject(raw, &refusal) != nil || refusal.Version == nil || *refusal.Version != 1 ||
-		refusal.Active == nil || *refusal.Active || refusal.Code != "METHOD_NOT_ALLOWED" {
+		httpapi.StrictObject(raw, &answer) != nil || answer.Version == nil || *answer.Version != 1 ||
+		answer.Ready == nil || !*answer.Ready {
 		return readiness.ErrUnavailable
 	}
 	return nil

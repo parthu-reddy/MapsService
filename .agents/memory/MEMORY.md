@@ -1,1 +1,0 @@
-- [Review environment constraints](review-environment.md) — authenticated GitHub access and Go toolchain verification in imported checkouts.

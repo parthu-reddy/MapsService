@@ -40,7 +40,7 @@ func run(ctx context.Context, args []string, out io.Writer) int {
 	}
 	flags := flag.NewFlagSet("maps-graph", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
-var rootPath, acquiredPath, manifestPath, configPath, profilePath, listen, directionsPath, engineImage string
+	var rootPath, acquiredPath, manifestPath, configPath, profilePath, listen, directionsPath string
 	var nativeTransport bool
 	flags.StringVar(&rootPath, "root", "", "owned output/candidate root")
 	flags.StringVar(&acquiredPath, "acquired-root", "", "acquired-object root")
@@ -50,8 +50,7 @@ var rootPath, acquiredPath, manifestPath, configPath, profilePath, listen, direc
 	flags.StringVar(&listen, "listen", "127.0.0.1:8792", "internal candidate probe listener")
 	flags.StringVar(&directionsPath, "directions-config-root", "", "optional read-only synthetic directions configuration root")
 	flags.BoolVar(&nativeTransport, "native-transport", false, "private isolated synthetic analysis worker protocol")
-flags.StringVar(&engineImage, "engine-image", "", "explicit immutable engine pin for seal only")
-if flags.Parse(args[1:]) != nil || flags.NArg() != 0 || rootPath == "" || (directionsPath != "" && args[0] != "serve") || (engineImage != "" && args[0] != "seal") {
+	if flags.Parse(args[1:]) != nil || flags.NArg() != 0 || rootPath == "" || (directionsPath != "" && args[0] != "serve") {
 		return fail(routinggraph.ErrInvalid)
 	}
 	root, err := os.OpenRoot(rootPath)
@@ -89,10 +88,7 @@ if flags.Parse(args[1:]) != nil || flags.NArg() != 0 || rootPath == "" || (direc
 	case "seal", "verify":
 		var m routinggraph.Manifest
 		if args[0] == "seal" {
-if engineImage == "" {
-engineImage = routinggraph.EngineImage
-}
-m, err = routinggraph.SealForEngine(ctx, root, engineImage)
+			m, err = routinggraph.Seal(ctx, root)
 		} else {
 			m, err = routinggraph.Verify(ctx, root)
 		}

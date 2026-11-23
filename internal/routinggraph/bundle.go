@@ -19,7 +19,6 @@ import (
 
 const Version = "routing-graph-v1"
 const EngineImage = "ghcr.io/valhalla/valhalla:3.9.1@sha256:abd5743085e7ba902cbce443e788ac76830252ae63f8cff2f6f7c63c31b912e4"
-const AMD64EngineImage = "ghcr.io/valhalla/valhalla:3.9.1@sha256:18cb42988e03c70dc4bc4ca095a259ec4db5e5df928be65956fc1c64c280b47a"
 const ByteLimit int64 = 32 << 20
 const FileLimit = 64
 const MetadataLimit = 64 << 10
@@ -293,8 +292,8 @@ func identity(m Manifest) string {
 	return "sha256:" + ingestion.Digest(raw)
 }
 
-func inspect(ctx context.Context, root *os.Root, engine string) (Manifest, error) {
-m := Manifest{Version: Version, Engine: engine, GraphFormat: "valhalla-3.9.1", ProductionAdmitted: false}
+func inspect(ctx context.Context, root *os.Root) (Manifest, error) {
+	m := Manifest{Version: Version, Engine: EngineImage, GraphFormat: "valhalla-3.9.1", ProductionAdmitted: false}
 	files, total, err := inventory(ctx, root)
 	if err != nil {
 		return m, err
@@ -335,17 +334,7 @@ m := Manifest{Version: Version, Engine: engine, GraphFormat: "valhalla-3.9.1", P
 
 // Seal never overwrites an existing manifest, successful candidate or failure.
 func Seal(ctx context.Context, root *os.Root) (Manifest, error) {
-return SealForEngine(ctx, root, EngineImage)
-}
-
-// SealForEngine binds the candidate identity to an explicitly selected immutable
-// engine variant. Only the two existing platform pins are supported; this is
-// not an arbitrary-image or mutable-tag admission mechanism.
-func SealForEngine(ctx context.Context, root *os.Root, engine string) (Manifest, error) {
-if !approvedEngine(engine) {
-return Manifest{}, ErrInvalid
-}
-m, err := inspect(ctx, root, engine)
+	m, err := inspect(ctx, root)
 	if err != nil {
 		return m, err
 	}
@@ -354,20 +343,16 @@ m, err := inspect(ctx, root, engine)
 	return m, err
 }
 
-func approvedEngine(engine string) bool {
-return engine == EngineImage || engine == AMD64EngineImage
-}
-
 func Verify(ctx context.Context, root *os.Root) (Manifest, error) {
 	var m Manifest
 	raw, err := Read(root, "manifest.json", MetadataLimit)
 	if err != nil || decode(raw, &m) != nil {
 		return m, ErrInvalid
 	}
-if m.Version != Version || !approvedEngine(m.Engine) || m.GraphFormat != "valhalla-3.9.1" || m.ProductionAdmitted || m.Release != identity(m) {
+	if m.Version != Version || m.Engine != EngineImage || m.GraphFormat != "valhalla-3.9.1" || m.ProductionAdmitted || m.Release != identity(m) {
 		return m, ErrInvalid
 	}
-actual, err := inspect(ctx, root, m.Engine)
+	actual, err := inspect(ctx, root)
 	if err != nil {
 		return m, err
 	}
