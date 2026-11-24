@@ -1,0 +1,6 @@
+--- FAIL: TestJavaReadinessRequiresExactReadyAnswer (0.17s)
+    --- FAIL: TestJavaReadinessRequiresExactReadyAnswer/oversize (0.01s)
+        java_readiness_test.go:56: ready=true, want false
+FAIL
+FAIL	mapsservice.local/maps/internal/identity	0.690s
+FAIL

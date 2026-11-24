@@ -1,3 +1,38 @@
+## Java-combined code and in-process tests — 24 November 2026
+
+Nine engineering targets received reviewed code and/or new red→green in-process
+regressions: P05-T028, P15-T005, P05-T022, XC-T013, P15-T007, P10-T023,
+XC-T002, P15-T024 and P12-T030. The Go edge now applies header-only declared
+body admission across metadata, relations, grants/jobs, saved routes and road
+routes before Java identity. Added tests cover actor authority isolation,
+forwarded-host/origin trust, public upstream hygiene, metadata representation
+non-disclosure, current inspection reads, independent public transport and
+fail-closed Java readiness.
+
+Scoped race tests, vet, `make contracts-test` (16/16), `make contracts-check`
+and `make doctor` passed with the pinned toolchain. First environment failures
+and all fault-injection evidence are retained. No original procedure closed:
+counts remain **462/507 scoped**, **123/168 delivery**, and **45 open**;
+`production_ready` remains false.
+[Engineering handoff](execution/maps-priority/20261124T085933Z-code-and-tests/HANDOFF.md) ·
+[Review PR #28](https://github.com/parthu-reddy/MapsService/pull/28).
+Final head and CI are reported in the PR delivery conversation.
+
+The PR 28 review made each edge body limit a single constant, shared with
+the decoder that enforces it. It also added in-process composition tests over
+the real edge handlers:
+
+- 30 body routes, refused before identity with 0 bytes read;
+- the 30-route P15-T005 private-read matrix, which gives that target distinct
+  coverage;
+- an AST check that every mounted route is classified.
+
+Six mutations were observed red. An owned E2E through proxy → ApiGateway →
+edge → Java passed 34/34. It found a pre-existing ApiGateway defect outside
+this PR: a chunked body that crosses the limit mid-stream reaches the edge as
+a terminated prefix.
+[Review](execution/maps-priority/pr-28-review/DECISIONS.md).
+
 ## Request-size policy engineering — 24 November 2026
 
 The Java-backed Go edge now refuses a declared area-editor or saved-area body

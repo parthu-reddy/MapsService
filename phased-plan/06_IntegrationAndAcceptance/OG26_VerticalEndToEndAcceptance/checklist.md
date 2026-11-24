@@ -32,3 +32,8 @@ Coordinate the linked procedures in validation.md with their primary owners. Do 
 - [ ] Preserve failures and record pass/fail/blocked truthfully.
 - [ ] Update implementation progress and source milestone acceptance references.
 - [ ] After actual whole-unit completion, record observed mistakes and improvements.
+
+
+## Engineering-only code and tests checkpoint — 24 November 2026
+
+- [x] `P12-T030` supporting assertion — **in-process verified; original procedure still open**. Oversize and post-deadline Java readiness answers cannot report ready. Persistent acknowledged-state restart acceptance remains unexecuted. [Handoff](../../../execution/maps-priority/20261124T085933Z-code-and-tests/HANDOFF.md).

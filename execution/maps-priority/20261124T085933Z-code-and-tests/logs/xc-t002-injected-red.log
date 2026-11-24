@@ -1,0 +1,5 @@
+--- FAIL: TestInspectionAlwaysUsesCurrentReaderDecision (0.00s)
+    http_test.go:101: read 2 revived withdrawn publication: 200 {"target":"areas/10000000-0000-4000-8000-000000000001/1","items":null,"truncated":false,"effective_at":""}
+FAIL
+FAIL	mapsservice.local/maps/internal/inspection	0.371s
+FAIL

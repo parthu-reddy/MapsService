@@ -1,0 +1,278 @@
+{
+  "schema_version": 1,
+  "batch_id": "20261124T085933Z-code-and-tests",
+  "recorded_at_utc": "2026-11-24T14:47:53Z",
+  "status": "engineering_complete_pr_open",
+  "engineering_only_reason": "user restricted session to code changes and in-process tests",
+  "repository": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-code-tests-20261124",
+  "branch": "codex/maps-java-combined-code-tests",
+  "baseline_source": "9cb1dcc56f4996fdc65446058949db07b24452b0",
+  "frozen_ledger_sha256": "2ccb975c0f16bbfee0b8400f92783c6f895914b6314bdb9909e1fc2ddcb8e98d",
+  "floor_required": 9,
+  "floor_satisfied": 9,
+  "target_ids": [
+    "P05-T028",
+    "P15-T005",
+    "P05-T022",
+    "XC-T013",
+    "P15-T007",
+    "P10-T023",
+    "XC-T002",
+    "P15-T024",
+    "P12-T030"
+  ],
+  "excluded_target_ids": [
+    "P15-T003",
+    "XC-T010",
+    "P13-T025",
+    "P13-T028",
+    "P08-T041",
+    "P10-T043"
+  ],
+  "acceptance": {
+    "original_procedures_closed": 0,
+    "current_passed": 462,
+    "active_total": 507,
+    "new_passed": 123,
+    "delivery_target": 168,
+    "remaining": 45,
+    "production_ready": false,
+    "acceptance_batch_invoked": false,
+    "reason": "Engineering-only schema; no original runtime procedure was executed."
+  },
+  "toolchain": {
+    "go": "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+    "go_version": "go version go1.27.3 darwin/arm64",
+    "python_retry": "/opt/homebrew/bin/python3 (Python 3.15.2)",
+    "required_gitignored_manifest": {
+      "path": "evidence/P00/P00-W01/manifest.json",
+      "sha256": "f57a1a60288d27872e17978c1c7b236ace164b1d43d55731a3cb937dc338c7b4",
+      "committed": false
+    }
+  },
+  "targets": [
+    {
+      "scenario_id": "P05-T028",
+      "production_entry_point": "internal/identity/java_relay.go:JavaAdapter.GuardBody; internal/edge/areas.go and routing.go mounts",
+      "test": "TestJavaGuardBodyAdmissionIsHeaderOnlyAcrossDomains",
+      "red": "logs/p05-t028-first-red.log",
+      "red_exit": 1,
+      "red_reason": "Compilation failed because JavaAdapter.GuardBody did not exist.",
+      "green": "logs/p05-t028-green.log",
+      "green_exit": 0,
+      "remaining": "Full actor/resource matrix and compressed/uncompressed L−1/L/L+1 original procedures with actual parser/worker instrumentation."
+    },
+    {
+      "scenario_id": "P15-T005",
+      "production_entry_point": "internal/edge/areas.go:mountAreaResources; internal/delivery/handler.go:Handler.serveHTTP; internal/metadata/http.go:EditorHandler",
+      "test": "TestJavaGuardBodyAdmissionIsHeaderOnlyAcrossDomains; TestAreaResourceRepresentationsRequireJavaAndExplicitRepository; TestMetadataHandlerActorRepresentationMatrix",
+      "red": "logs/p05-t028-first-red.log; logs/p10-t023-injected-red.log",
+      "red_exit": 1,
+      "green": "logs/p05-t028-green.log; logs/p10-t023-restored-green.log",
+      "green_exit": 0,
+      "remaining": "Complete actor×operation×visibility derivative and tenant-switch matrix over actual product representations and caches."
+    },
+    {
+      "scenario_id": "P05-T022",
+      "production_entry_point": "internal/identity/java_relay.go:JavaAdapter.Resolve and javaRequestState",
+      "test": "TestJavaAlternatingActorsNeverShareRequestAuthority",
+      "injected_defect": "Changed session-state lookup to digest a truncated cookie.",
+      "red": "logs/p05-t022-injected-red.log",
+      "red_exit": 1,
+      "green": "logs/p05-t022-restored-green.log",
+      "green_exit": 0,
+      "remaining": "Alternating actors through the real shared connection pool/cache and tenant context."
+    },
+    {
+      "scenario_id": "XC-T013",
+      "production_entry_point": "internal/identity/java_relay.go:JavaAdapter.GuardWithBodyAdmission; ApiGateway MapsGatewayFilter.filter and MapsCorsFilter.filter",
+      "test": "TestJavaGuardForwardedHostCannotChooseAuthorityOrOrigin",
+      "injected_defect": "Used X-Forwarded-Host instead of configured PublicOrigin for Origin policy.",
+      "red": "logs/xc-t013-injected-red.log",
+      "red_exit": 1,
+      "green": "logs/xc-t013-restored-green.log",
+      "green_exit": 0,
+      "remaining": "Deployed proxy/base-path fixture with actual redirects, public assets, cookie mutation and telemetry."
+    },
+    {
+      "scenario_id": "P15-T007",
+      "production_entry_point": "internal/publicmaps/hosting.go:Hosting.fetch; internal/identity/java_relay.go:JavaAdapter.trustedPeer",
+      "test": "TestPublicLiveBoundary",
+      "injected_defect": "Injected X-User-Roles into the public live upstream request.",
+      "red": "logs/p15-t007-injected-red.log",
+      "red_exit": 1,
+      "green": "logs/p15-t007-restored-green.log",
+      "green_exit": 0,
+      "remaining": "Deployed staging ingress/network/database grants and Martin source direct-access boundary."
+    },
+    {
+      "scenario_id": "P10-T023",
+      "production_entry_point": "internal/metadata/http.go:EditorHandler",
+      "test": "TestMetadataHandlerActorRepresentationMatrix",
+      "injected_defect": "Replaced the current resolver identity with nil.",
+      "red": "logs/p10-t023-injected-red.log",
+      "red_exit": 1,
+      "green": "logs/p10-t023-restored-green.log",
+      "green_exit": 0,
+      "remaining": "Real anonymous/viewer/editor/publisher/revoked/expired identities, separate public/private records and all product representations."
+    },
+    {
+      "scenario_id": "XC-T002",
+      "production_entry_point": "internal/inspection/http.go:Handler and current metadata readers",
+      "test": "TestInspectionAlwaysUsesCurrentReaderDecision",
+      "injected_defect": "Suppressed access.ErrNotFound so a withdrawn value could remain visible.",
+      "red": "logs/xc-t002-injected-red.log",
+      "red_exit": 1,
+      "green": "logs/xc-t002-restored-green.log",
+      "green_exit": 0,
+      "remaining": "Real publication, primed route/search/export projections and delayed outbox delivery across replicas."
+    },
+    {
+      "scenario_id": "P15-T024",
+      "production_entry_point": "internal/publicmaps/hosting.go:Hosting.ServeHTTP",
+      "test": "TestPublicSnapshotGuards/IndependentSecondOriginTransport",
+      "injected_defect": "Replaced http.ServeContent with an unconditional full-body 200 response.",
+      "red": "logs/p15-t024-injected-red.log",
+      "red_exit": 1,
+      "green": "logs/p15-t024-restored-green.log",
+      "green_exit": 0,
+      "remaining": "Independent deployed second-origin client and scoped machine-credential rotation/revocation/quota lifecycle."
+    },
+    {
+      "scenario_id": "P12-T030",
+      "production_entry_point": "internal/identity/java_readiness.go:JavaClient.reachable; internal/releasepool/http.go readiness",
+      "test": "TestJavaReadinessRequiresExactReadyAnswer/oversize; TestJavaReadinessRejectsLateSuccess",
+      "injected_defect": "Raised the Java readiness response limit.",
+      "red": "logs/p12-t030-injected-red.log",
+      "red_exit": 1,
+      "green": "logs/p12-t030-restored-green.log",
+      "green_exit": 0,
+      "remaining": "Actual persistent services and acknowledged-state API/DB/cache/engine restart journeys."
+    }
+  ],
+  "fault_injection_command_template": "GO test PACKAGE -run '^TEST$' -count=1, where GO is the pinned Go binary; production was restored from its known-good copy before the green run.",
+  "fault_injection_summary": "logs/fault-injection-summary.log",
+  "restored_production_sha256": {
+    "internal/identity/java_relay.go": "c0237d205d40d42b3b4797936cccefb6a3227a877d12364892179ec0837d41ea",
+    "internal/publicmaps/hosting.go": "2e14776e77de9518623ea855811425f132b395ddb2ede3d354104a343b6b4582",
+    "internal/metadata/http.go": "2524cec3de7fb9c0108459c78bb44cbc978c01621790b7c56481f4181a5c9d7d",
+    "internal/inspection/http.go": "f7e7bead9db41e339298f79d2adb689c47f4382bea0fa21e96dfffa757bf19eb",
+    "internal/identity/java_readiness.go": "b11e3f794f445544a6b04eddbb3c9c559ccb1d29bb99dd9f8c33a91e3ed75893"
+  },
+  "verification": [
+    {
+      "name": "P05-T028 failing-first test",
+      "command": "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go test ./internal/identity -run '^TestJavaGuardBodyAdmissionIsHeaderOnlyAcrossDomains$' -count=1",
+      "exit_code": 1,
+      "shell_wall_seconds": 0.993,
+      "evidence": "logs/p05-t028-first-red.log"
+    },
+    {
+      "name": "P05-T028 fixed test and affected edge regressions",
+      "command": "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go test ./internal/identity ./internal/edge -run '^(TestJavaGuardBodyAdmissionIsHeaderOnlyAcrossDomains|TestJavaGuardAreaAdmissionIsHeaderOnlyBeforeAuthority|TestJavaGuardAreaBodyOverflowRefusedByHandlerBeforeParsing|TestRoutingCompositionRequiresJavaAndExplicitDomains|TestAreaResourceRepresentationsRequireJavaAndExplicitRepository)$' -count=1",
+      "exit_code": 0,
+      "shell_wall_seconds": 8.104,
+      "package_results": {"internal/identity": "ok 0.979s", "internal/edge": "ok 0.516s"},
+      "evidence": "logs/p05-t028-green.log"
+    },
+    {
+      "name": "Initial focused regressions",
+      "command": "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go test ./internal/identity ./internal/metadata ./internal/inspection ./internal/publicmaps -run '^(TestJavaAlternatingActorsNeverShareRequestAuthority|TestJavaGuardForwardedHostCannotChooseAuthorityOrOrigin|TestJavaReadinessRequiresExactReadyAnswer|TestJavaReadinessRejectsLateSuccess|TestMetadataHandlerActorRepresentationMatrix|TestInspectionAlwaysUsesCurrentReaderDecision|TestPublicSnapshotGuards|TestPublicLiveBoundary)$' -count=1",
+      "exit_code": 0,
+      "shell_wall_seconds": 2.645,
+      "package_results": {"internal/identity": "ok 0.598s", "internal/metadata": "ok 0.423s", "internal/inspection": "ok 0.419s", "internal/publicmaps": "ok 0.451s"},
+      "evidence": "logs/new-regressions-initial-green.log"
+    },
+    {
+      "name": "Scoped race regressions",
+      "command": "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go test -race ./internal/identity ./internal/edge ./internal/metadata ./internal/inspection ./internal/publicmaps -run '^(TestJavaGuardBodyAdmissionIsHeaderOnlyAcrossDomains|TestJavaGuardAreaAdmissionIsHeaderOnlyBeforeAuthority|TestJavaGuardAreaBodyOverflowRefusedByHandlerBeforeParsing|TestJavaDomainGuardReusesCurrentDecisionAndRejectsBeforeDomainWork|TestJavaResolveSharesOneCurrentDecisionAndKeepsPassiveActivityReadOnly|TestJavaAlternatingActorsNeverShareRequestAuthority|TestJavaGuardForwardedHostCannotChooseAuthorityOrOrigin|TestJavaRejectsWrongPeerMixedDuplicateAndForeignCsrfBeforeAuthority|TestJavaReadinessRequiresExactReadyAnswer|TestJavaReadinessRejectsLateSuccess|TestJavaReadinessHonorsCancellation|TestRoutingCompositionRequiresJavaAndExplicitDomains|TestAreaResourceRepresentationsRequireJavaAndExplicitRepository|TestMetadataHandlerActorRepresentationMatrix|TestInspectionCursorScopeAndRefusals|TestInspectionAlwaysUsesCurrentReaderDecision|TestPublicSnapshotGuards|TestPublicLiveBoundary)$' -count=1",
+      "exit_code": 0,
+      "shell_wall_seconds": 16.965,
+      "package_results": {"internal/identity": "ok 8.465s", "internal/edge": "ok 1.616s", "internal/metadata": "ok 1.489s", "internal/inspection": "ok 1.445s", "internal/publicmaps": "ok 1.538s"},
+      "evidence": "logs/scoped-race.log"
+    },
+    {
+      "name": "Scoped Go vet",
+      "command": "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go vet ./internal/identity ./internal/edge ./internal/metadata ./internal/inspection ./internal/publicmaps",
+      "exit_code": 0,
+      "shell_wall_seconds": 1.525,
+      "evidence": "logs/scoped-vet.log"
+    },
+    {
+      "name": "Contract tests first environment failure",
+      "command": "make contracts-test",
+      "exit_code": 2,
+      "shell_wall_seconds": 0.830,
+      "result": "15/16 passed; P00-T012 failed under /usr/bin/python3 3.9.6 because hashlib.file_digest is unavailable.",
+      "evidence": "logs/contracts-test.log"
+    },
+    {
+      "name": "Contract tests with Homebrew Python 3.15.2",
+      "command": "PATH=/opt/homebrew/bin:$PATH make contracts-test",
+      "exit_code": 0,
+      "result": "16/16 passed; application_service_tests_executed=0; ignored run evidence/P00/runs/20261124T092602.286561Z.",
+      "evidence": "logs/contracts-test-retry-python315.log"
+    },
+    {
+      "name": "Contract consistency",
+      "command": "PATH=/opt/homebrew/bin:$PATH make contracts-check",
+      "exit_code": 0,
+      "result": "passed with no consistency errors",
+      "evidence": "logs/contracts-check.log"
+    },
+    {
+      "name": "Doctor first environment failure",
+      "command": "make doctor",
+      "exit_code": 2,
+      "result": "Go was absent from PATH; no application service was started.",
+      "evidence": "logs/doctor.log"
+    },
+    {
+      "name": "Doctor with pinned Go and Homebrew Python",
+      "command": "PATH=/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin:/opt/homebrew/bin:$PATH make doctor",
+      "exit_code": 0,
+      "shell_wall_seconds": 0.639,
+      "result": "passed; go1.27.3 darwin/arm64; ignored run evidence/P03/lifecycle-commands/20261124T092613.746649Z",
+      "evidence": "logs/doctor-retry-pinned-go.log"
+    }
+  ],
+  "not_applicable": {
+    "typescript": "No TypeScript files changed.",
+    "java": "No Java files changed; no Java repository PR or SHA was created.",
+    "browser_composed_load_recovery": "Prohibited by this engineering-only batch and not run."
+  },
+  "changed_repositories": {
+    "MapsService": {
+      "production": [
+        "internal/identity/java_relay.go",
+        "internal/edge/areas.go",
+        "internal/edge/routing.go"
+      ],
+      "tests": [
+        "internal/identity/java_area_contract_test.go",
+        "internal/identity/java_test.go",
+        "internal/identity/java_readiness_test.go",
+        "internal/metadata/http_test.go",
+        "internal/inspection/http_test.go",
+        "internal/publicmaps/hosting_test.go"
+      ]
+    }
+  },
+  "pr": {
+    "number": 28,
+    "url": "https://github.com/parthu-reddy/MapsService/pull/28",
+    "state": "OPEN",
+    "base": "main"
+  },
+  "implementation_head_sha": "8fe6308f081877605ebf52816f5a820248e7bb2e",
+  "head_sha_note": "The final record-linking commit necessarily follows the implementation SHA; the exact final head and CI result are in the PR delivery conversation.",
+  "ci": {
+    "workflow": "foundation-checks",
+    "check": "verify",
+    "pr_checks_url": "https://github.com/parthu-reddy/MapsService/pull/28/checks",
+    "initial_run_url": "https://github.com/parthu-reddy/MapsService/actions/runs/45419258341",
+    "status": "TRACKED_IN_PR_DELIVERY_CONVERSATION"
+  },
+  "merge_performed": false,
+  "handoff": "execution/maps-priority/20261124T085933Z-code-and-tests/HANDOFF.md"
+}

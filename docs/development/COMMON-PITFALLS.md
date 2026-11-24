@@ -4415,3 +4415,27 @@ Never raise a declared product limit to make a run fit.
 see the combination. Prevention rule: assert exact single-valued CORS headers on the composed
 path. Narrow public preflight methods per route. Before removing a method from a framework CORS
 list, check same-origin requests behind the proxy, which Spring evaluates as CORS.
+
+## CP-058: Attribute each refusal to the hop that sent it, and test limits at every hop
+
+**PR 28 review, 24 November 2026:** the first E2E run of the edge body limits reported 20
+failures, and almost all of them were oracle errors. The ApiGateway (`MapsGatewayFilter.maxBody`)
+refuses many oversize bodies itself, answering `{"code":…}` with no `X-Request-ID`, while the
+edge answers `{"error":{"code":…}}`. Three other mistakes added to the count:
+
+- a body that is not JSON is refused at byte 1, so it never exercises a streaming limit;
+- Python `http.client` loses a response that arrives early to the reset while it is still
+  uploading;
+- an unprovisioned subject gets domain 401/404 before any body is read.
+
+The real defect appeared only at a hop boundary. A chunked body that crosses the gateway limit
+mid-stream reached the edge as a terminated prefix.
+
+Prevention rules:
+
+- Classify every response by the hop that sent it (request id plus log correlation), and compare
+  each hop's limit.
+- Use filler that is valid JSON up to the limit, such as an unterminated string.
+- Use a client that reads a response while it uploads, such as curl.
+- Provision actors the way the live suite does.
+- Prove the E2E gate by mutating a mount and watching it go red.

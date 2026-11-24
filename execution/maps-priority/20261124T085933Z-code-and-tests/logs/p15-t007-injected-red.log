@@ -1,0 +1,5 @@
+--- FAIL: TestPublicLiveBoundary (0.00s)
+    hosting_test.go:245: client-selected X-User-Roles reached the public upstream
+FAIL
+FAIL	mapsservice.local/maps/internal/publicmaps	0.426s
+FAIL

@@ -156,3 +156,9 @@ with verified hashes. Exact scope and first failures are in implementation.md.
 No full scenario is newly checked. Product adapters, organisation switching,
 physical/source/production acceptance remain open; no new human action or
 whole-unit lessons file is due. Next safe package: P06-W01 / OG08.
+
+
+## Engineering-only code and tests checkpoint — 24 November 2026
+
+- [x] `P05-T028` supporting assertion — **in-process verified; original procedure still open**. Declared oversize metadata, relation, grant/job, saved-route, road-selection and road-metadata bodies now return 413 before Java/domain invocation with zero body reads; exact-limit and streamed controls retain their owning-handler behavior. [Handoff](../../../execution/maps-priority/20261124T085933Z-code-and-tests/HANDOFF.md).
+- [x] `P05-T022` supporting assertion — **in-process verified; original procedure still open**. A→B→A requests through one adapter validate each relay and return only the current subject. [Handoff](../../../execution/maps-priority/20261124T085933Z-code-and-tests/HANDOFF.md).

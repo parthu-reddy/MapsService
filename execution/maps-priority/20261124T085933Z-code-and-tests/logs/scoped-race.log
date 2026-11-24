@@ -1,0 +1,5 @@
+ok  	mapsservice.local/maps/internal/identity	8.465s
+ok  	mapsservice.local/maps/internal/edge	1.616s
+ok  	mapsservice.local/maps/internal/metadata	1.489s
+ok  	mapsservice.local/maps/internal/inspection	1.445s
+ok  	mapsservice.local/maps/internal/publicmaps	1.538s

@@ -360,6 +360,19 @@ func (a *JavaAdapter) Guard(next http.Handler) http.Handler {
 	return a.GuardWithBodyAdmission(next, nil)
 }
 
+// GuardBody applies the domain's declared wire-size limit before identity
+// resolution without consuming the body. Streamed and decoded limits remain in
+// the authorized domain handler.
+func (a *JavaAdapter) GuardBody(next http.Handler, limit int64) http.Handler {
+	return a.GuardWithBodyAdmission(next, func(w http.ResponseWriter, r *http.Request) bool {
+		if r.ContentLength > limit {
+			httpapi.Fail(w, r, http.StatusRequestEntityTooLarge, "PAYLOAD_TOO_LARGE", "The request body is unavailable.")
+			return false
+		}
+		return true
+	})
+}
+
 // GuardWithBodyAdmission lets a domain refuse a request from its headers
 // before current identity resolution. The callback must not read the body, so
 // unauthenticated clients cannot make the edge buffer bytes. It does not grant access.

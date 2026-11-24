@@ -193,7 +193,7 @@ func Handler(store Store, selections *Selections, resolve func(*http.Request) ac
 				Scope        scopeInput `json:"scope"`
 				Record       string     `json:"record_json"`
 			}
-			if !httpapi.DecodeObjectLimit(w, r, &body, 400000) {
+			if !httpapi.DecodeObjectLimit(w, r, &body, AnnotationBytes) {
 				return
 			}
 			scope, valid := body.Scope.scope()

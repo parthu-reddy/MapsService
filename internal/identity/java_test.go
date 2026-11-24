@@ -496,6 +496,41 @@ func TestJavaResolveSharesOneCurrentDecisionAndKeepsPassiveActivityReadOnly(t *t
 		t.Fatal("positive decision cached across requests")
 	}
 }
+func TestJavaAlternatingActorsNeverShareRequestAuthority(t *testing.T) {
+	f, a, store, cookieA, stateA := adapterFixture(t)
+	cookieB, _ := wireRandom()
+	stateB := stateA
+	stateB.Credential = "actor-b"
+	stateB.Subject = "33333333-3333-4333-8333-333333333333"
+	stateB.SessionID = "44444444-4444-4444-8444-444444444444"
+	if err := store.Create(context.Background(), digest(cookieB), stateB); err != nil {
+		t.Fatal(err)
+	}
+	handler := a.Guard(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		p, err := a.Resolve(r)
+		if err != nil {
+			t.Error(err)
+			w.WriteHeader(http.StatusServiceUnavailable)
+			return
+		}
+		w.Header().Set("X-Test-Subject", p.subject)
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	before := f.calls.Load()
+	for i, step := range []struct {
+		cookie, subject string
+	}{{cookieA, stateA.Subject}, {cookieB, stateB.Subject}, {cookieA, stateA.Subject}} {
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, peerRequest(f, a, "GET", "/api/v1/resources/same", step.cookie))
+		if w.Code != http.StatusNoContent || w.Header().Get("X-Test-Subject") != step.subject {
+			t.Fatalf("step %d returned status=%d subject=%q, want %q", i, w.Code, w.Header().Get("X-Test-Subject"), step.subject)
+		}
+		if got := f.calls.Load() - before; got != int32(i+1) {
+			t.Fatalf("step %d used %d total Java decisions, want %d", i, got, i+1)
+		}
+	}
+}
+
 func TestJavaHeldActorDoesNotBlockOtherActorOrLogoutAndLateResultCannotRecreateRelay(t *testing.T) {
 	f, a, store, cookie, state := adapterFixture(t)
 	f.held = make(chan struct{}, 1)
@@ -962,6 +997,52 @@ func TestJavaRejectsWrongPeerMixedDuplicateAndForeignCsrfBeforeAuthority(t *test
 		t.Fatal("duplicate CSRF authorized")
 	}
 }
+func TestJavaGuardForwardedHostCannotChooseAuthorityOrOrigin(t *testing.T) {
+	f, a, _, cookie, state := adapterFixture(t)
+	domainCalls := 0
+	handler := a.Guard(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		domainCalls++
+		p, err := a.Resolve(r)
+		if err != nil || p.subject != state.Subject {
+			t.Error("forwarded fields changed the resolved actor")
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	f.handle = func(_ http.ResponseWriter, _ *http.Request, request map[string]any) bool {
+		for _, field := range []string{"host", "forwarded", "x_forwarded_host", "origin"} {
+			if _, ok := request[field]; ok {
+				t.Errorf("client-selected %s reached Java authority", field)
+			}
+		}
+		return false
+	}
+	r := peerRequest(f, a, "POST", "/api/v1/resources", cookie)
+	r.Host = "attacker.invalid"
+	r.Header.Set("Origin", a.config.PublicOrigin)
+	r.Header.Set("X-CSRF-Token", state.CSRF)
+	r.Header.Set("Forwarded", "host=attacker.invalid;proto=http")
+	r.Header.Set("X-Forwarded-Host", "attacker.invalid")
+	r.Header.Set("X-Forwarded-Proto", "http")
+	r.Header.Set("X-Forwarded-For", "192.0.2.1")
+	before := f.calls.Load()
+	w := httptest.NewRecorder()
+	handler.ServeHTTP(w, r)
+	if w.Code != http.StatusNoContent || domainCalls != 1 || f.calls.Load() != before+1 {
+		t.Fatalf("forwarded host changed trusted request processing: status=%d domain=%d authority=%d", w.Code, domainCalls, f.calls.Load()-before)
+	}
+
+	r = peerRequest(f, a, "POST", "/api/v1/resources", cookie)
+	r.Header.Set("Origin", "https://attacker.invalid")
+	r.Header.Set("X-Forwarded-Host", a.config.PublicOrigin)
+	r.Header.Set("X-CSRF-Token", state.CSRF)
+	before = f.calls.Load()
+	w = httptest.NewRecorder()
+	handler.ServeHTTP(w, r)
+	if w.Code != http.StatusForbidden || domainCalls != 1 || f.calls.Load() != before || w.Header().Get("Access-Control-Allow-Origin") != "" {
+		t.Fatal("forwarded host replaced the configured Origin policy")
+	}
+}
+
 func TestJavaRelayCipherBindsLookupAndGenerationWithoutPlaintextStorage(t *testing.T) {
 	_, _, _, _, state := adapterFixture(t)
 	block, err := aes.NewCipher(make([]byte, 32))

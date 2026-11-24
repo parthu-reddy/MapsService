@@ -13130,6 +13130,33 @@
       "report": "evidence/P13/managed-composed-host/20261029T163959.306952Z/completion-summary.json",
       "full_scenario_passed": false,
       "remaining": "Retained/multi-engine ownership, complete physical/source/shared/saved/session/in-flight references, effective reserve and policy-bound physical collector/deployed acceptance."
+    },
+    {
+      "scenario_ids": [
+        "P05-T028",
+        "P15-T005",
+        "P05-T022",
+        "XC-T013",
+        "P15-T007",
+        "P10-T023",
+        "XC-T002",
+        "P15-T024",
+        "P12-T030"
+      ],
+      "status": "partial_implementation_verified",
+      "report": "execution/maps-priority/20261124T085933Z-code-and-tests/HANDOFF.md",
+      "full_scenarios_passed": false,
+      "remaining": {
+        "P05-T028": "Full actor/resource matrix and compressed/uncompressed L−1/L/L+1 original procedures with actual parser/worker instrumentation.",
+        "P15-T005": "Complete actor×operation×visibility derivative and tenant-switch matrix over actual product representations and caches.",
+        "P05-T022": "Alternating actors through the real shared connection pool/cache and tenant context.",
+        "XC-T013": "Deployed proxy/base-path fixture with actual redirects, public assets, cookie mutation and telemetry.",
+        "P15-T007": "Deployed staging ingress/network/database grants and Martin source direct-access boundary.",
+        "P10-T023": "Real anonymous/viewer/editor/publisher/revoked/expired identities, separate public/private records and all product representations.",
+        "XC-T002": "Real publication, primed route/search/export projections and delayed outbox delivery across replicas.",
+        "P15-T024": "Independent deployed second-origin client and scoped machine-credential rotation/revocation/quota lifecycle.",
+        "P12-T030": "Actual persistent services and acknowledged-state API/DB/cache/engine restart journeys."
+      }
     }
   ],
   "checkpoint_at_utc": "2026-11-14T06:47:25.033065+00:00",

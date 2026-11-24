@@ -3,6 +3,7 @@ package identity
 import (
 	"context"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 )
@@ -31,6 +32,7 @@ func TestJavaReadinessRequiresExactReadyAnswer(t *testing.T) {
 		{"wrong content type", exact, "text/html", "", 200, false},
 		{"encoded", exact, "application/json", "gzip", 200, false},
 		{"truncated", `{"version":1,"ready":`, "application/json", "", 200, false},
+		{"oversize", exact + strings.Repeat(" ", 1025), "application/json", "", 200, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f, _ := javaTLS(t)
@@ -54,6 +56,20 @@ func TestJavaReadinessRequiresExactReadyAnswer(t *testing.T) {
 				t.Fatalf("ready=%v, want %v", got, tc.ready)
 			}
 		})
+	}
+}
+
+func TestJavaReadinessRejectsLateSuccess(t *testing.T) {
+	f, _ := javaTLS(t)
+	f.server.Config.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		<-r.Context().Done()
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"version":1,"ready":true}`))
+	})
+	ctx, cancel := context.WithTimeout(context.Background(), 25*time.Millisecond)
+	defer cancel()
+	if f.client.reachable(ctx) == nil {
+		t.Fatal("readiness accepted a success written after its deadline")
 	}
 }
 

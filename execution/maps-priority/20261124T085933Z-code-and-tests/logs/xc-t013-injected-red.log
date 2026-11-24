@@ -1,0 +1,6 @@
+{"time":"2026-11-24T14:52:55.318985+05:30","level":"INFO","msg":"maps identity operation","event":"maps_identity","operation":"domain","stage":"request","cause":"refused","request_id":"a056a28ed6ebc5d868163c80076e49c8","elapsed_ms":0}
+--- FAIL: TestJavaGuardForwardedHostCannotChooseAuthorityOrOrigin (0.01s)
+    java_test.go:1031: forwarded host changed trusted request processing: status=403 domain=0 authority=0
+FAIL
+FAIL	mapsservice.local/maps/internal/identity	0.585s
+FAIL
