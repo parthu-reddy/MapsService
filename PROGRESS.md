@@ -1,3 +1,22 @@
+## Java-combined code and in-process tests — 24 November 2026
+
+Nine engineering targets received reviewed code and/or new red→green in-process
+regressions: P05-T028, P15-T005, P05-T022, XC-T013, P15-T007, P10-T023,
+XC-T002, P15-T024 and P12-T030. The Go edge now applies header-only declared
+body admission across metadata, relations, grants/jobs, saved routes and road
+routes before Java identity. Added tests cover actor authority isolation,
+forwarded-host/origin trust, public upstream hygiene, metadata representation
+non-disclosure, current inspection reads, independent public transport and
+fail-closed Java readiness.
+
+Scoped race tests, vet, `make contracts-test` (16/16), `make contracts-check`
+and `make doctor` passed with the pinned toolchain. First environment failures
+and all fault-injection evidence are retained. No original procedure closed:
+counts remain **462/507 scoped**, **123/168 delivery**, and **45 open**;
+`production_ready` remains false.
+[Engineering handoff](execution/maps-priority/20261124T085933Z-code-and-tests/HANDOFF.md).
+PR and final CI are tracked in the execution checkpoint.
+
 ## Request-size policy engineering — 24 November 2026
 
 The Java-backed Go edge now refuses a declared area-editor or saved-area body

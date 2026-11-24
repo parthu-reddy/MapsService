@@ -1,0 +1,6 @@
+--- FAIL: TestPublicSnapshotGuards (0.01s)
+    --- FAIL: TestPublicSnapshotGuards/IndependentSecondOriginTransport (0.00s)
+        hosting_test.go:222: single archive range changed: status=200 headers=map[Access-Control-Allow-Origin:[*] Access-Control-Expose-Headers:[ETag, Content-Range, Accept-Ranges, Content-Encoding] Cache-Control:[public, max-age=31536000, immutable, no-transform] Content-Type:[application/vnd.pmtiles] Etag:["aad500e37e55c6614357da916b7eaa9f675e3c1d770b64b0c2666630fbb2b157"] X-Content-Type-Options:[nosniff]] bytes=504d54696c6573030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+FAIL
+FAIL	mapsservice.local/maps/internal/publicmaps	0.535s
+FAIL

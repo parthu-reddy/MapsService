@@ -56,7 +56,7 @@ func HandlerWithAreasAndRoutingSearch(auth *identity.JavaAdapter, repo *areas.Re
 	if _, err := rand.Read(relationKey[:]); err == nil {
 		if pool, ok := repo.Authority.DB.(*pgxpool.Pool); ok {
 			if analyzer, err := relations.New(pool, relationKey[:], true); err == nil {
-				mux.Handle("POST /api/v1/spatial/relations", auth.Guard(relations.CurrentHandler(analyzer, resolve)))
+				mux.Handle("POST /api/v1/spatial/relations", auth.GuardBody(relations.CurrentHandler(analyzer, resolve), relations.ByteLimit))
 			}
 		}
 	}
@@ -66,7 +66,7 @@ func HandlerWithAreasAndRoutingSearch(auth *identity.JavaAdapter, repo *areas.Re
 }
 
 func mountAreaMetadata(mux *http.ServeMux, auth *identity.JavaAdapter, store metadata.SpatialStore, resolve func(*http.Request) access.Identity) {
-	notes := auth.Guard(metadata.Handler(store, resolve))
+	notes := auth.GuardBody(metadata.Handler(store, resolve), metadata.RecordBytes)
 	for _, route := range []string{
 		"GET /api/v1/metadata/areas/{id}",
 		"POST /api/v1/metadata/records",
@@ -129,7 +129,6 @@ func mountAreaResources(mux *http.ServeMux, auth *identity.JavaAdapter, store ac
 		}
 		mux.Handle("POST /api/v1/machine/resource-jobs/{id}/execute", auth.WrapMachineExports(handler))
 	}
-	guarded := auth.Guard(handler)
 	for _, route := range []string{
 		"GET /api/v1/resources",
 		"GET /api/v1/search/resources",
@@ -137,13 +136,13 @@ func mountAreaResources(mux *http.ServeMux, auth *identity.JavaAdapter, store ac
 		"GET /api/v1/resources/{id}/history",
 		"GET /api/v1/resources/{id}/export",
 		"GET /api/v1/resources/{id}/tiles/{z}/{x}/{y}",
-		"POST /api/v1/resources/{id}/export-jobs",
-		"POST /api/v1/resource-grants/{kind}/{id}",
 		"GET /api/v1/resource-jobs",
 		"GET /api/v1/resource-jobs/{id}",
 		"GET /api/v1/resource-jobs/{id}/download",
-		"POST /api/v1/resource-jobs/{id}/execute",
 	} {
-		mux.Handle(route, guarded)
+		mux.Handle(route, auth.Guard(handler))
 	}
+	mux.Handle("POST /api/v1/resource-grants/{kind}/{id}", auth.GuardBody(handler, 4096))
+	mux.Handle("POST /api/v1/resources/{id}/export-jobs", auth.GuardBody(handler, 0))
+	mux.Handle("POST /api/v1/resource-jobs/{id}/execute", auth.GuardBody(handler, 0))
 }

@@ -30,35 +30,37 @@ func HandlerWithRouting(auth *identity.JavaAdapter, runtime *privaterouting.Runt
 		return p
 	}
 	mux := http.NewServeMux()
-	saved := auth.Guard(savedroutes.Handler(runtime.Saved, runtime.Selections, resolve))
+	savedDomain := savedroutes.Handler(runtime.Saved, runtime.Selections, resolve)
+	saved := auth.GuardBody(savedDomain, 4096)
 	for _, route := range []string{
 		"POST /api/v1/saved-routes",
 		"GET /api/v1/saved-routes/{id}", "GET /api/v1/saved-routes/{id}/revisions/{revision}",
 		"POST /api/v1/saved-routes/{id}/name", "POST /api/v1/saved-routes/{id}/path",
 		"POST /api/v1/saved-routes/{id}/archive", "POST /api/v1/saved-routes/{id}/restore",
-		"POST /api/v1/saved-routes/{id}/annotations", "POST /api/v1/saved-routes/{id}/annotations/{note}/remove",
+		"POST /api/v1/saved-routes/{id}/annotations/{note}/remove",
 	} {
 		mux.Handle(route, saved)
 	}
+	mux.Handle("POST /api/v1/saved-routes/{id}/annotations", auth.GuardBody(savedDomain, 400000))
 	readers := map[string]inspection.Reader{"saved-routes": routeinspection.Saved(runtime.Saved)}
 	if runtime.Roads != nil {
 		readers["road-sections"] = runtime.Roads.PrivateSectionReader()
-		sections := auth.Guard(roads.Handler(*runtime.Roads, resolve))
+		sections := auth.GuardBody(roads.Handler(*runtime.Roads, resolve), 65536)
 		for _, route := range []string{"GET /api/v1/roads/catalog", "GET /api/v1/roads/catalog/{id}", "GET /api/v1/roads/sections/{id}", "POST /api/v1/roads/preview", "POST /api/v1/roads/sections"} {
 			mux.Handle(route, sections)
 		}
-		metadata := auth.Guard(roads.MetadataHandler(*runtime.Roads, resolve))
+		roadMetadata := auth.GuardBody(roads.MetadataHandler(*runtime.Roads, resolve), 65536)
 		for _, route := range []string{
 			"GET /api/v1/road-metadata/sections/{id}", "POST /api/v1/road-metadata/records",
 			"GET /api/v1/road-metadata/records/{id}", "GET /api/v1/road-metadata/records/{id}/{revision}", "PUT /api/v1/road-metadata/records/{id}",
 			"GET /api/v1/road-metadata/templates", "POST /api/v1/road-metadata/templates",
 			"GET /api/v1/road-metadata/templates/{id}/{revision}", "PUT /api/v1/road-metadata/templates/{id}", "POST /api/v1/road-metadata/templates/{id}/retire",
 		} {
-			mux.Handle(route, metadata)
+			mux.Handle(route, roadMetadata)
 		}
 		if runtime.ReviewedRoadPublication {
-			mux.Handle("POST /api/v1/road-metadata/records/{id}/publish", metadata)
-			mux.Handle("POST /api/v1/road-metadata/records/{id}/withdraw", metadata)
+			mux.Handle("POST /api/v1/road-metadata/records/{id}/publish", roadMetadata)
+			mux.Handle("POST /api/v1/road-metadata/records/{id}/withdraw", roadMetadata)
 		}
 	}
 	if runtime.RoadInspection != nil {

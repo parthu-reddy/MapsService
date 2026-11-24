@@ -2,6 +2,7 @@ package publicmaps
 
 import (
 	"bytes"
+	"compress/gzip"
 	"context"
 	"encoding/json"
 	"io"
@@ -169,6 +170,58 @@ func TestPublicSnapshotGuards(t *testing.T) {
 			t.Fatal("unexpected credential preflight")
 		}
 	})
+	t.Run("IndependentSecondOriginTransport", func(t *testing.T) {
+		request := func(method, path string, headers map[string]string) *httptest.ResponseRecorder {
+			r := httptest.NewRequest(method, path, nil)
+			r.Header.Set("Origin", "https://client-two.example")
+			for name, value := range headers {
+				r.Header.Set(name, value)
+			}
+			w := httptest.NewRecorder()
+			h.ServeHTTP(w, r)
+			if values := w.Header().Values("Access-Control-Allow-Origin"); len(values) != 1 || values[0] != "*" {
+				t.Fatalf("%s %s returned CORS values %q", method, path, values)
+			}
+			if w.Header().Get("Access-Control-Allow-Credentials") != "" {
+				t.Fatal("independent public client received credentialed CORS")
+			}
+			return w
+		}
+
+		metadata := request("GET", url+"schema.json", nil)
+		if metadata.Code != 200 || metadata.Header().Get("Content-Type") != "application/json" || metadata.Header().Get("Cache-Control") != "public, max-age=31536000, immutable, no-transform" || !bytes.Equal(metadata.Body.Bytes(), schema) {
+			t.Fatalf("second-origin metadata transport changed: %d %v", metadata.Code, metadata.Header())
+		}
+		etag := metadata.Header().Get("ETag")
+		for _, validator := range []string{etag, "W/" + etag} {
+			conditional := request("GET", url+"schema.json", map[string]string{"If-None-Match": validator})
+			if conditional.Code != 304 || conditional.Body.Len() != 0 || conditional.Header().Get("ETag") != etag {
+				t.Fatalf("validator %q did not produce an empty identity-preserving 304", validator)
+			}
+		}
+		head := request("HEAD", url+"basemap.json", nil)
+		if head.Code != 200 || head.Body.Len() != 0 || head.Header().Get("Content-Type") != "application/json" {
+			t.Fatal("independent HEAD returned a body or wrong representation")
+		}
+
+		compressed := request("GET", url+"tiles/0/0/0.mvt", map[string]string{"Accept-Encoding": "gzip"})
+		if compressed.Code != 200 || compressed.Header().Get("Content-Type") != "application/vnd.mapbox-vector-tile" || compressed.Header().Get("Content-Encoding") != "gzip" || compressed.Header().Get("Vary") != "Accept-Encoding" {
+			t.Fatal("encoded tile transport changed")
+		}
+		zr, err := gzip.NewReader(bytes.NewReader(compressed.Body.Bytes()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		decoded, err := io.ReadAll(zr)
+		if err != nil || zr.Close() != nil || !bytes.Equal(decoded, tile) {
+			t.Fatal("encoded tile did not preserve exact bytes")
+		}
+
+		ranged := request("GET", url+"basemap.pmtiles", map[string]string{"Range": "bytes=8-19"})
+		if ranged.Code != 206 || ranged.Header().Get("Content-Range") != "bytes 8-19/127" || ranged.Header().Get("Accept-Ranges") != "bytes" || ranged.Header().Get("Content-Type") != "application/vnd.pmtiles" || !bytes.Equal(ranged.Body.Bytes(), archive[8:20]) {
+			t.Fatalf("single archive range changed: status=%d headers=%v bytes=%x", ranged.Code, ranged.Header(), ranged.Body.Bytes())
+		}
+	})
 	t.Run("UpstreamRedirectDenied", func(t *testing.T) {
 		redir := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { http.Redirect(w, r, "http://private.invalid", 302) }))
 		defer redir.Close()
@@ -182,17 +235,30 @@ func TestPublicSnapshotGuards(t *testing.T) {
 
 // Requests carry no private cookies, credentials, forwarded host, or query to Martin.
 func TestPublicLiveBoundary(t *testing.T) {
-	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.String() != "/public_fixture/0/0/0?revision=2" || r.Header.Get("Cookie") != "" || r.Header.Get("Authorization") != "" {
-			t.Error("unsafe upstream authority")
+	var up *httptest.Server
+	up = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.String() != "/public_fixture/0/0/0?revision=2" || r.Host != strings.TrimPrefix(up.URL, "http://") {
+			t.Error("client selected the upstream address or query")
+		}
+		for _, header := range []string{"Cookie", "Authorization", "X-User-Id", "X-User-Roles", "X-Forwarded-Host", "X-Forwarded-For", "X-Forwarded-Proto", "Forwarded"} {
+			if len(r.Header.Values(header)) != 0 {
+				t.Errorf("client-selected %s reached the public upstream", header)
+			}
 		}
 		_, _ = io.Copy(w, strings.NewReader("mvt"))
 	}))
 	defer up.Close()
 	h := &Hosting{base: "", live: true, martin: up.URL, client: up.Client()}
 	r := httptest.NewRequest("GET", "/public/live/fixtures/2/0/0/0.mvt", nil)
+	r.Host = "attacker.invalid"
 	r.Header.Set("Cookie", "private=secret")
 	r.Header.Set("Authorization", "Bearer secret")
+	r.Header.Set("X-User-Id", "private-actor")
+	r.Header.Set("X-User-Roles", "admin")
+	r.Header.Set("X-Forwarded-Host", "attacker.invalid")
+	r.Header.Set("X-Forwarded-For", "192.0.2.1")
+	r.Header.Set("X-Forwarded-Proto", "http")
+	r.Header.Set("Forwarded", "host=attacker.invalid;proto=http")
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, r)
 	if w.Code != 200 || w.Body.String() != "mvt" || w.Header().Get("Cache-Control") != "no-store" {

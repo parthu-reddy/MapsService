@@ -1,0 +1,5 @@
+# mapsservice.local/maps/internal/identity [mapsservice.local/maps/internal/identity.test]
+internal/identity/java_area_contract_test.go:164:8: a.GuardBody undefined (type *JavaAdapter has no field or method GuardBody)
+internal/identity/java_area_contract_test.go:191:5: a.GuardBody undefined (type *JavaAdapter has no field or method GuardBody)
+FAIL	mapsservice.local/maps/internal/identity [build failed]
+FAIL

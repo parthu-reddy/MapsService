@@ -124,6 +124,83 @@ func TestJavaGuardAreaAdmissionIsHeaderOnlyBeforeAuthority(t *testing.T) {
 	}
 }
 
+func TestJavaGuardBodyAdmissionIsHeaderOnlyAcrossDomains(t *testing.T) {
+	f, a, _, cookie, state := adapterFixture(t)
+	for _, tc := range []struct {
+		name, path string
+		limit      int64
+	}{
+		{"metadata", "/api/v1/metadata/records", 65536},
+		{"spatial-relation", "/api/v1/spatial/relations", 1048576},
+		{"resource-grant", "/api/v1/resource-grants/area/11111111-1111-4111-8111-111111111111", 4096},
+		{"export-job", "/api/v1/resources/11111111-1111-4111-8111-111111111111/export-jobs", 0},
+		{"saved-route", "/api/v1/saved-routes", 4096},
+		{"saved-route-annotation", "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/annotations", 400000},
+		{"road-selection", "/api/v1/roads/preview", 65536},
+		{"road-metadata", "/api/v1/road-metadata/records", 65536},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, overflow := range []bool{false, true} {
+				name, size, wantStatus, wantAuthority, wantDomain := "exact-limit", tc.limit, 204, int32(1), 1
+				if overflow {
+					name, size, wantStatus, wantAuthority, wantDomain = "declared-overflow", tc.limit+(1<<20), 413, 0, 0
+				}
+				t.Run(name, func(t *testing.T) {
+					wire := bytes.Repeat([]byte(" "), int(size))
+					var read int64
+					r := areaBodyRequest(f, a, "POST", tc.path, cookie, state.CSRF, "", wire, true, &read)
+					domainCalls, readBeforeDomain := 0, int64(-1)
+					downstream := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+						domainCalls++
+						readBeforeDomain = read
+						got, err := io.ReadAll(r.Body)
+						if err != nil || !bytes.Equal(got, wire) {
+							t.Error("admitted body changed before the domain handler")
+						}
+						w.WriteHeader(http.StatusNoContent)
+					})
+					before := f.calls.Load()
+					w := httptest.NewRecorder()
+					a.GuardBody(downstream, tc.limit).ServeHTTP(w, r)
+					if delta := f.calls.Load() - before; w.Code != wantStatus || domainCalls != wantDomain || delta != wantAuthority {
+						t.Fatalf("status=%d domain=%d authority=%d; want %d/%d/%d", w.Code, domainCalls, delta, wantStatus, wantDomain, wantAuthority)
+					}
+					if domainCalls == 1 && readBeforeDomain != 0 {
+						t.Fatalf("guard consumed %d bytes before domain admission", readBeforeDomain)
+					}
+					if domainCalls == 0 {
+						if read != 0 {
+							t.Fatalf("declared overflow consumed %d bytes before refusal", read)
+						}
+						if !strings.Contains(w.Body.String(), `"code":"PAYLOAD_TOO_LARGE"`) || w.Header().Get("Cache-Control") != "private, no-store" || w.Header().Get("X-Request-ID") == "" {
+							t.Fatal("overflow response lost its code, privacy policy or request correlation")
+						}
+					}
+				})
+			}
+		})
+	}
+
+	t.Run("streamed-overflow-remains-domain-owned", func(t *testing.T) {
+		const limit = int64(65536)
+		wire := bytes.Repeat([]byte(" "), int(limit)+(1<<20))
+		var read int64
+		r := areaBodyRequest(f, a, "POST", "/api/v1/metadata/records", cookie, state.CSRF, "", wire, false, &read)
+		before := f.calls.Load()
+		w := httptest.NewRecorder()
+		a.GuardBody(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if read != 0 {
+				t.Error("guard read a streamed body before authority")
+			}
+			_, _ = io.CopyN(io.Discard, r.Body, limit+1)
+			http.Error(w, "domain refusal", http.StatusRequestEntityTooLarge)
+		}), limit).ServeHTTP(w, r)
+		if w.Code != 413 || f.calls.Load() != before+1 || read != limit+1 {
+			t.Fatalf("status=%d authority=%d read=%d; streamed overflow must reach the bounded domain after one decision", w.Code, f.calls.Load()-before, read)
+		}
+	})
+}
+
 // Overflow that headers cannot reveal (streamed or decoded size) is refused by
 // the real domain handlers after one authority decision and before parsing.
 // Bodies at exactly the limit parse without truncation.

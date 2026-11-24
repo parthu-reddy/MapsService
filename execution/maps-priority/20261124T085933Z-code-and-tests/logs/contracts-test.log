@@ -1,0 +1,11 @@
+python3 tools/run_phase0.py
+{
+  "passed": false,
+  "contract_cases": 16,
+  "failed_cases": [
+    "P00-T012"
+  ],
+  "run": "evidence/P00/runs/20261124T092518.093819Z",
+  "application_service_tests_executed": 0
+}
+make: *** [contracts-test] Error 1

@@ -80,3 +80,11 @@ Coordinate the linked procedures in validation.md with their primary owners. Do 
   [Evidence](../../../evidence/acceptance/supply-chain/20261104T021906.680631Z-p15-t002/review.json).
 - [ ] Original P15-T002 acceptance still requires the complete exact-digest
   production architecture and current integrated trust evidence.
+
+
+## Engineering-only code and tests checkpoint — 24 November 2026
+
+- [x] `P15-T005` supporting assertions — **in-process verified; original procedure still open**. Expanded derivative-route body admission uses each owning limit, and the metadata actor/representation matrix checks private-projection boundaries. [Handoff](../../../execution/maps-priority/20261124T085933Z-code-and-tests/HANDOFF.md).
+- [x] `P15-T007` supporting assertion — **in-process verified; original procedure still open**. The live public upstream receives only its configured URL, without client cookies, credentials, roles, host or forwarding headers. [Handoff](../../../execution/maps-priority/20261124T085933Z-code-and-tests/HANDOFF.md).
+- [x] `P15-T024` supporting assertion — **in-process verified; original procedure still open**. A second-origin credentialless client receives exact MIME/CORS/cache/encoding behavior, HEAD, strong/weak 304 and a valid single-range 206. [Handoff](../../../execution/maps-priority/20261124T085933Z-code-and-tests/HANDOFF.md).
+- [x] `XC-T013` supporting assertion — **in-process verified; original procedure still open**. Forwarded host fields cannot choose Java authority or replace the configured Origin policy. [Handoff](../../../execution/maps-priority/20261124T085933Z-code-and-tests/HANDOFF.md).

@@ -154,3 +154,8 @@ Current component and affected-regression outcomes: `evidence/acceptance/maps-pr
 - [ ] Original actual Java-derived product/representation variants and whole-unit acceptance remain pending; component/native fixture passes do not close original checkboxes.
 
 - [x] Scoped engineering evidence — Explicit abandonment of hidden uncertain metadata commands. [Run report](../../../evidence/P10/editor-browser-runs/20261103T204322.053432Z/report.json).
+
+
+## Engineering-only code and tests checkpoint — 24 November 2026
+
+- [x] `P10-T023` supporting assertion — **in-process verified; original procedure still open**. Direct/revision/list/history/write/template/public routes forward the current resolver identity; denied and unknown records share exact non-disclosing 404 envelopes, and public projections omit private revision fields. [Handoff](../../../execution/maps-priority/20261124T085933Z-code-and-tests/HANDOFF.md).

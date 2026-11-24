@@ -64,3 +64,47 @@ func TestInspectionCursorScopeAndRefusals(t *testing.T) {
 		t.Fatal("invalid request reached provider", calls)
 	}
 }
+
+func TestInspectionAlwaysUsesCurrentReaderDecision(t *testing.T) {
+	const id = "10000000-0000-4000-8000-000000000001"
+	calls := 0
+	h, err := Handler([]byte(strings.Repeat("w", 32)), func(*http.Request) access.Identity { return nil }, map[string]Reader{
+		"areas": func(_ context.Context, _ access.Identity, parts []string, at time.Time, _ string) (metadata.Enrichment, error) {
+			calls++
+			if len(parts) != 2 || parts[0] != id || parts[1] != "1" {
+				t.Fatal("inspection target changed")
+			}
+			if calls > 1 {
+				return metadata.Enrichment{}, access.ErrNotFound
+			}
+			v := metadata.NewEnrichment(at)
+			if !v.Append(metadata.Projection{ID: id, Revision: 1, DocumentJSON: `{"publication":"withdrawing-canary"}`, Matches: []metadata.Match{}}) {
+				t.Fatal("fixture projection exceeds the enrichment contract")
+			}
+			return v, nil
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := "/api/v1/inspection/areas/" + id + "/1"
+	for i := 0; i < 3; i++ {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, path, nil))
+		if i == 0 {
+			if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), "withdrawing-canary") {
+				t.Fatalf("initial publication was not projected: %d %s", w.Code, w.Body.String())
+			}
+			continue
+		}
+		if w.Code != http.StatusNotFound || w.Body.String() != "{\"code\":\"NOT_FOUND\"}\n" || strings.Contains(w.Body.String(), "withdrawing-canary") {
+			t.Fatalf("read %d revived withdrawn publication: %d %s", i+1, w.Code, w.Body.String())
+		}
+		if w.Header().Get("Cache-Control") != "private, no-store" {
+			t.Fatal("withdrawn response became publicly cacheable")
+		}
+	}
+	if calls != 3 {
+		t.Fatalf("reader calls=%d, want one current decision per request", calls)
+	}
+}

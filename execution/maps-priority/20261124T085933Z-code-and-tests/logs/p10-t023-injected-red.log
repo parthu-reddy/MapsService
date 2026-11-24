@@ -1,0 +1,102 @@
+--- FAIL: TestMetadataHandlerActorRepresentationMatrix (0.00s)
+    --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-current (0.00s)
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-current/allowed (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-current/operation_denied (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-current/resource_unavailable (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+    --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-revision (0.00s)
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-revision/allowed (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-revision/operation_denied (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-revision/resource_unavailable (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+    --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-list (0.00s)
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-list/allowed (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-list/operation_denied (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-list/resource_unavailable (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+    --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-history (0.00s)
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-history/allowed (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-history/operation_denied (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-history/resource_unavailable (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+    --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-create (0.00s)
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-create/allowed (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-create/operation_denied (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-create/resource_unavailable (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+    --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-replace (0.00s)
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-replace/allowed (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-replace/operation_denied (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-replace/resource_unavailable (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+    --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-publish (0.00s)
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-publish/allowed (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-publish/operation_denied (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-publish/resource_unavailable (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+    --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-withdraw (0.00s)
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-withdraw/allowed (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-withdraw/operation_denied (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/record-withdraw/resource_unavailable (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+    --- FAIL: TestMetadataHandlerActorRepresentationMatrix/template-list (0.00s)
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/template-list/allowed (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/template-list/operation_denied (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/template-list/resource_unavailable (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+    --- FAIL: TestMetadataHandlerActorRepresentationMatrix/template-read (0.00s)
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/template-read/allowed (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/template-read/operation_denied (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/template-read/resource_unavailable (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+    --- FAIL: TestMetadataHandlerActorRepresentationMatrix/template-create (0.00s)
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/template-create/allowed (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/template-create/operation_denied (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/template-create/resource_unavailable (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+    --- FAIL: TestMetadataHandlerActorRepresentationMatrix/template-revise (0.00s)
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/template-revise/allowed (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/template-revise/operation_denied (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/template-revise/resource_unavailable (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+    --- FAIL: TestMetadataHandlerActorRepresentationMatrix/template-retire (0.00s)
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/template-retire/allowed (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/template-retire/operation_denied (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/template-retire/resource_unavailable (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+    --- FAIL: TestMetadataHandlerActorRepresentationMatrix/public-projection (0.00s)
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/public-projection/allowed (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/public-projection/operation_denied (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+        --- FAIL: TestMetadataHandlerActorRepresentationMatrix/public-projection/resource_unavailable (0.00s)
+            http_test.go:130: resolver calls=0, want one current identity
+FAIL
+FAIL	mapsservice.local/maps/internal/metadata	0.374s
+FAIL

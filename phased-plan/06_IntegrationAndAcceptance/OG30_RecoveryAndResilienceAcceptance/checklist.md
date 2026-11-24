@@ -90,3 +90,8 @@ Current original-18 reconciliation: P15-T018, P15-T019 and XC-T009 now pass thei
   independent histories, missing-history fences, native corridor changes and
   exact historical road export in the owned fixture. Original integrated
   procedures remain open.
+
+
+## Engineering-only code and tests checkpoint — 24 November 2026
+
+- [x] `XC-T002` supporting assertion — **in-process verified; original procedure still open**. Sequential inspection calls re-invoke the current reader; withdrawn values return the non-disclosing 404 instead of handler-cached publication data. [Handoff](../../../execution/maps-priority/20261124T085933Z-code-and-tests/HANDOFF.md).
