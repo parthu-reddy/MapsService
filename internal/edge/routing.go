@@ -7,6 +7,8 @@ import (
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/identity"
 	"mapsservice.local/maps/internal/inspection"
+	"mapsservice.local/maps/internal/metadata"
+	"mapsservice.local/maps/internal/platform/httpapi"
 	"mapsservice.local/maps/internal/privaterouting"
 	"mapsservice.local/maps/internal/roads"
 	"mapsservice.local/maps/internal/routeinspection"
@@ -31,7 +33,7 @@ func HandlerWithRouting(auth *identity.JavaAdapter, runtime *privaterouting.Runt
 	}
 	mux := http.NewServeMux()
 	savedDomain := savedroutes.Handler(runtime.Saved, runtime.Selections, resolve)
-	saved := auth.GuardBody(savedDomain, 4096)
+	saved := auth.GuardBody(savedDomain, httpapi.ObjectBytes)
 	for _, route := range []string{
 		"POST /api/v1/saved-routes",
 		"GET /api/v1/saved-routes/{id}", "GET /api/v1/saved-routes/{id}/revisions/{revision}",
@@ -41,15 +43,15 @@ func HandlerWithRouting(auth *identity.JavaAdapter, runtime *privaterouting.Runt
 	} {
 		mux.Handle(route, saved)
 	}
-	mux.Handle("POST /api/v1/saved-routes/{id}/annotations", auth.GuardBody(savedDomain, 400000))
+	mux.Handle("POST /api/v1/saved-routes/{id}/annotations", auth.GuardBody(savedDomain, savedroutes.AnnotationBytes))
 	readers := map[string]inspection.Reader{"saved-routes": routeinspection.Saved(runtime.Saved)}
 	if runtime.Roads != nil {
 		readers["road-sections"] = runtime.Roads.PrivateSectionReader()
-		sections := auth.GuardBody(roads.Handler(*runtime.Roads, resolve), 65536)
+		sections := auth.GuardBody(roads.Handler(*runtime.Roads, resolve), httpapi.RoadObjectBytes)
 		for _, route := range []string{"GET /api/v1/roads/catalog", "GET /api/v1/roads/catalog/{id}", "GET /api/v1/roads/sections/{id}", "POST /api/v1/roads/preview", "POST /api/v1/roads/sections"} {
 			mux.Handle(route, sections)
 		}
-		roadMetadata := auth.GuardBody(roads.MetadataHandler(*runtime.Roads, resolve), 65536)
+		roadMetadata := auth.GuardBody(roads.MetadataHandler(*runtime.Roads, resolve), metadata.RecordBytes)
 		for _, route := range []string{
 			"GET /api/v1/road-metadata/sections/{id}", "POST /api/v1/road-metadata/records",
 			"GET /api/v1/road-metadata/records/{id}", "GET /api/v1/road-metadata/records/{id}/{revision}", "PUT /api/v1/road-metadata/records/{id}",

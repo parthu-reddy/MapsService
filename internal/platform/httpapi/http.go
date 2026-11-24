@@ -64,9 +64,13 @@ func RejectQuery(w http.ResponseWriter, r *http.Request, allowed ...string) bool
 	return false
 }
 
+// ObjectBytes is the request-body limit of DecodeObject. Edge admission uses
+// the same constant so a declared oversize body is refused before identity.
+const ObjectBytes = 4096
+
 // DecodeObject rejects duplicate keys, unknown fields, trailing data and large input.
 func DecodeObject(w http.ResponseWriter, r *http.Request, target any) bool {
-	return DecodeObjectLimit(w, r, target, 4096)
+	return DecodeObjectLimit(w, r, target, ObjectBytes)
 }
 
 // DecodeObjectLimit shares the strict object grammar with explicitly bounded

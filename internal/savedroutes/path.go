@@ -19,6 +19,10 @@ import (
 )
 
 const MaxPathBytes = 524288
+
+// AnnotationBytes bounds an annotation request envelope, which embeds a
+// metadata record. Every other saved-route write uses httpapi.ObjectBytes.
+const AnnotationBytes = 400000
 const MaxAnnotations = 100
 const FractionScale = 1000000
 

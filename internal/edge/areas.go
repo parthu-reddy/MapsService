@@ -14,6 +14,7 @@ import (
 	"mapsservice.local/maps/internal/identity"
 	"mapsservice.local/maps/internal/inspection"
 	"mapsservice.local/maps/internal/metadata"
+	"mapsservice.local/maps/internal/platform/httpapi"
 	"mapsservice.local/maps/internal/privaterouting"
 	"mapsservice.local/maps/internal/relations"
 	"mapsservice.local/maps/internal/savedroutes"
@@ -142,7 +143,7 @@ func mountAreaResources(mux *http.ServeMux, auth *identity.JavaAdapter, store ac
 	} {
 		mux.Handle(route, auth.Guard(handler))
 	}
-	mux.Handle("POST /api/v1/resource-grants/{kind}/{id}", auth.GuardBody(handler, 4096))
-	mux.Handle("POST /api/v1/resources/{id}/export-jobs", auth.GuardBody(handler, 0))
-	mux.Handle("POST /api/v1/resource-jobs/{id}/execute", auth.GuardBody(handler, 0))
+	mux.Handle("POST /api/v1/resource-grants/{kind}/{id}", auth.GuardBody(handler, httpapi.ObjectBytes))
+	mux.Handle("POST /api/v1/resources/{id}/export-jobs", auth.GuardBody(handler, httpapi.EmptyBodyBytes))
+	mux.Handle("POST /api/v1/resource-jobs/{id}/execute", auth.GuardBody(handler, httpapi.EmptyBodyBytes))
 }

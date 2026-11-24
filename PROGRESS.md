@@ -18,6 +18,21 @@ counts remain **462/507 scoped**, **123/168 delivery**, and **45 open**;
 [Review PR #28](https://github.com/parthu-reddy/MapsService/pull/28).
 Final head and CI are reported in the PR delivery conversation.
 
+The PR 28 review made each edge body limit a single constant, shared with
+the decoder that enforces it. It also added in-process composition tests over
+the real edge handlers:
+
+- 30 body routes, refused before identity with 0 bytes read;
+- the 30-route P15-T005 private-read matrix, which gives that target distinct
+  coverage;
+- an AST check that every mounted route is classified.
+
+Six mutations were observed red. An owned E2E through proxy → ApiGateway →
+edge → Java passed 34/34. It found a pre-existing ApiGateway defect outside
+this PR: a chunked body that crosses the limit mid-stream reaches the edge as
+a terminated prefix.
+[Review](execution/maps-priority/pr-28-review/DECISIONS.md).
+
 ## Request-size policy engineering — 24 November 2026
 
 The Java-backed Go edge now refuses a declared area-editor or saved-area body

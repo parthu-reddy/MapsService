@@ -237,6 +237,9 @@ func BoundBody(w http.ResponseWriter, r *http.Request, wireLimit, expandedLimit 
 	return true
 }
 
+// EmptyBodyBytes is the declared-length limit of routes that require EmptyBody.
+const EmptyBodyBytes = 0
+
 // EmptyBody accepts a known empty request or a streaming request that reaches
 // EOF before sending a byte. Limit the read to one byte before any mutation.
 func EmptyBody(r *http.Request) bool {

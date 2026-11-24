@@ -9,10 +9,12 @@ import (
 	"net/http"
 )
 
+// RoadObjectBytes is the request-body limit of DecodeRoadObject.
+const RoadObjectBytes = 65536
+
 // DecodeRoadObject bounds explicit selections independently of trace/route bodies.
 func DecodeRoadObject(w http.ResponseWriter, r *http.Request, target any) bool {
-	const limit = 65536
-	if !BoundBody(w, r, limit, limit) {
+	if !BoundBody(w, r, RoadObjectBytes, RoadObjectBytes) {
 		return false
 	}
 	media, _, e := mime.ParseMediaType(r.Header.Get("Content-Type"))
@@ -20,12 +22,12 @@ func DecodeRoadObject(w http.ResponseWriter, r *http.Request, target any) bool {
 		Fail(w, r, 415, "UNSUPPORTED_MEDIA_TYPE", "Use application/json.")
 		return false
 	}
-	raw, e := io.ReadAll(io.LimitReader(r.Body, limit+1))
+	raw, e := io.ReadAll(io.LimitReader(r.Body, RoadObjectBytes+1))
 	if e != nil {
 		Fail(w, r, 400, "MALFORMED_REQUEST", "The request body could not be read.")
 		return false
 	}
-	if len(raw) > limit {
+	if len(raw) > RoadObjectBytes {
 		Fail(w, r, 413, "PAYLOAD_TOO_LARGE", "The road selection body exceeds 65536 bytes.")
 		return false
 	}
