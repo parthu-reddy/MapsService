@@ -1,11 +1,13 @@
 ## Request-size policy engineering — 24 November 2026
 
-The Java-backed Go edge now applies the existing area request limits before
-resolving current identity on area-editor and saved-area writes. The focused
-test failed on the old ordering and passed with raw and gzip editor boundaries
-and saved-area controls. The affected race suites, vet and contract consistency
-passed. The phase-zero contract runner lacks a prerequisite manifest in this
-checkout; the non-starting doctor timed out at the Docker memory query.
+The Java-backed Go edge now refuses a declared area-editor or saved-area body
+above the limit before resolving current identity, without reading the body.
+Streamed and gzip-expanded overflow is refused by the domain handlers after
+one decision, inside their concurrency permits and before parsing. The PR 27
+review replaced a submitted admission that buffered up to 10 MB from anonymous
+clients before identity. Affected race suites, vet, `make contracts-test`
+(16/16) and `make contracts-check` passed.
+[Review](execution/maps-priority/pr-27-review/DECISIONS.md).
 
 P05-T028 remains open: no original procedure closed. Totals remain **462/507
 scoped**, **123/168 delivery**, and **45 open**.

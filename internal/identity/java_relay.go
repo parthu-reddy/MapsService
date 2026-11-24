@@ -360,8 +360,9 @@ func (a *JavaAdapter) Guard(next http.Handler) http.Handler {
 	return a.GuardWithBodyAdmission(next, nil)
 }
 
-// GuardWithBodyAdmission lets a domain apply its own bounded transport policy
-// before current identity resolution. An admission callback does not grant access.
+// GuardWithBodyAdmission lets a domain refuse a request from its headers
+// before current identity resolution. The callback must not read the body, so
+// unauthenticated clients cannot make the edge buffer bytes. It does not grant access.
 func (a *JavaAdapter) GuardWithBodyAdmission(next http.Handler, admit func(http.ResponseWriter, *http.Request) bool) http.Handler {
 	return a.Wrap(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "private, no-store")

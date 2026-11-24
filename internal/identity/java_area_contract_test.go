@@ -14,67 +14,90 @@ import (
 	"time"
 )
 
-func TestJavaGuardAreaBodyAdmissionPrecedesAuthority(t *testing.T) {
+type countedBody struct {
+	r    io.Reader
+	read *int64
+}
+
+func (c countedBody) Read(p []byte) (int, error) {
+	n, err := c.r.Read(p)
+	*c.read += int64(n)
+	return n, err
+}
+func (countedBody) Close() error { return nil }
+
+func gzipBytes(t *testing.T, payload []byte) []byte {
+	t.Helper()
+	var compressed bytes.Buffer
+	zw := gzip.NewWriter(&compressed)
+	if _, err := zw.Write(payload); err != nil {
+		t.Fatal(err)
+	}
+	if err := zw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return compressed.Bytes()
+}
+
+// areaBodyRequest builds a browser-shaped area mutation whose body records the
+// bytes the edge consumes. knownLength=false sends it without Content-Length.
+func areaBodyRequest(f *javaFixture, a *JavaAdapter, method, path, cookie, csrf, encoding string, wire []byte, knownLength bool, read *int64) *http.Request {
+	r := peerRequest(f, a, method, path, cookie)
+	r.Body = countedBody{bytes.NewReader(wire), read}
+	r.ContentLength = -1
+	if knownLength {
+		r.ContentLength = int64(len(wire))
+	}
+	r.Header.Set("Content-Type", "application/json")
+	r.Header.Set("Origin", a.config.PublicOrigin)
+	r.Header.Set("X-CSRF-Token", csrf)
+	if encoding != "" {
+		r.Header.Set("Content-Encoding", encoding)
+	}
+	return r
+}
+
+// Pre-authority admission is header-only: refusals before identity read zero
+// body bytes, and admitted bodies reach the domain handler unread and unchanged.
+func TestJavaGuardAreaAdmissionIsHeaderOnlyBeforeAuthority(t *testing.T) {
 	f, a, _, cookie, state := adapterFixture(t)
-	const limit = 10_000_000 // config/contracts/limits.v1.json
+	const limit = areas.RequestBytes // config/contracts/limits.v1.json
+	raw := func(n int) []byte { return []byte(strings.Repeat(" ", n-1) + "x") }
 	testCases := []struct {
 		name, method, path, encoding string
 		admit                        func(http.ResponseWriter, *http.Request) bool
-		size, status                 int
+		wire                         []byte
 		knownLength, anonymous       bool
+		status                       int
 		wantAuthority                int32
 	}{
-		{"editor/raw/under", "POST", "/api/v1/area-editor/validate", "", areas.AdmitEditorBody, limit - 1, 204, false, false, 1},
-		{"editor/raw/limit", "POST", "/api/v1/area-editor/validate", "", areas.AdmitEditorBody, limit, 204, true, false, 1},
-		{"editor/raw/known-overflow", "POST", "/api/v1/area-editor/validate", "", areas.AdmitEditorBody, limit + 1, 413, true, false, 0},
-		{"editor/raw/streamed-overflow", "POST", "/api/v1/area-editor/validate", "", areas.AdmitEditorBody, limit + 1, 413, false, false, 0},
-		{"editor/gzip/under", "POST", "/api/v1/area-editor/import", "gzip", areas.AdmitEditorBody, limit - 1, 204, true, false, 1},
-		{"editor/gzip/limit", "POST", "/api/v1/area-editor/import", "gzip", areas.AdmitEditorBody, limit, 204, true, false, 1},
-		{"editor/gzip/expanded-overflow", "POST", "/api/v1/area-editor/repair", "gzip", areas.AdmitEditorBody, limit + 1, 413, true, false, 0},
-		{"editor/gzip/no-session", "POST", "/api/v1/area-editor/import", "gzip", areas.AdmitEditorBody, 64, 401, true, true, 0},
-		{"saved/create/overflow", "POST", "/api/v1/areas", "", areas.AdmitSavedBody, limit + 1, 413, true, false, 0},
-		{"saved/replace/overflow", "PUT", "/api/v1/areas/11111111-1111-4111-8111-111111111111", "", areas.AdmitSavedBody, limit + 1, 413, false, false, 0},
-		{"saved/gzip/still-unsupported", "POST", "/api/v1/areas", "gzip", areas.AdmitSavedBody, 64, 415, true, false, 0},
+		{"editor/raw/under", "POST", "/api/v1/area-editor/validate", "", areas.AdmitEditorBody, raw(limit - 1), true, false, 204, 1},
+		{"editor/raw/limit", "POST", "/api/v1/area-editor/validate", "", areas.AdmitEditorBody, raw(limit), true, false, 204, 1},
+		{"editor/raw/declared-overflow", "POST", "/api/v1/area-editor/validate", "", areas.AdmitEditorBody, raw(limit + 1), true, false, 413, 0},
+		{"editor/gzip/passes-encoded", "POST", "/api/v1/area-editor/import", "gzip", areas.AdmitEditorBody, gzipBytes(t, raw(limit)), true, false, 204, 1},
+		{"editor/anonymous/within-limit", "POST", "/api/v1/area-editor/validate", "", areas.AdmitEditorBody, raw(limit), true, true, 401, 0},
+		{"editor/anonymous/streamed-overflow", "POST", "/api/v1/area-editor/validate", "", areas.AdmitEditorBody, raw(limit + 1), false, true, 401, 0},
+		{"editor/anonymous/declared-overflow", "POST", "/api/v1/area-editor/repair", "", areas.AdmitEditorBody, raw(limit + 1), true, true, 413, 0},
+		{"saved/create/declared-overflow", "POST", "/api/v1/areas", "", areas.AdmitSavedBody, raw(limit + 1), true, false, 413, 0},
+		{"saved/replace/declared-overflow", "PUT", "/api/v1/areas/11111111-1111-4111-8111-111111111111", "", areas.AdmitSavedBody, raw(limit + 1), true, false, 413, 0},
+		{"saved/gzip/still-unsupported", "POST", "/api/v1/areas", "gzip", areas.AdmitSavedBody, gzipBytes(t, raw(64)), true, false, 415, 0},
+		{"saved/anonymous/within-limit", "POST", "/api/v1/areas", "", areas.AdmitSavedBody, raw(limit), true, true, 401, 0},
 	}
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			payload := strings.Repeat(" ", tc.size-1) + "x"
-			var wire io.Reader = strings.NewReader(payload)
-			wireSize := tc.size
-			if tc.encoding == "gzip" {
-				var compressed bytes.Buffer
-				zw := gzip.NewWriter(&compressed)
-				if _, err := io.WriteString(zw, payload); err != nil {
-					t.Fatal(err)
-				}
-				if err := zw.Close(); err != nil {
-					t.Fatal(err)
-				}
-				wireSize, wire = compressed.Len(), &compressed
-			}
 			relayCookie := cookie
 			if tc.anonymous {
 				relayCookie = ""
 			}
-			r := peerRequest(f, a, tc.method, tc.path, relayCookie)
-			r.Body = io.NopCloser(wire)
-			r.ContentLength = -1
-			if tc.knownLength {
-				r.ContentLength = int64(wireSize)
-			}
-			r.Header.Set("Content-Type", "application/json")
-			r.Header.Set("Origin", a.config.PublicOrigin)
-			r.Header.Set("X-CSRF-Token", state.CSRF)
-			if tc.encoding != "" {
-				r.Header.Set("Content-Encoding", tc.encoding)
-			}
-			calls := 0
+			var read int64
+			r := areaBodyRequest(f, a, tc.method, tc.path, relayCookie, state.CSRF, tc.encoding, tc.wire, tc.knownLength, &read)
+			calls, readBeforeDomain := 0, int64(-1)
 			downstream := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				calls++
-				defer r.Body.Close()
+				readBeforeDomain = read
 				got, err := io.ReadAll(r.Body)
-				if err != nil || string(got) != payload || r.Header.Get("Content-Encoding") != "" || r.ContentLength != int64(tc.size) {
-					t.Error("admitted body did not reach the handler intact and decoded")
+				if err != nil || !bytes.Equal(got, tc.wire) || r.Header.Get("Content-Encoding") != tc.encoding {
+					t.Error("admitted body did not reach the handler unchanged")
 				}
 				w.WriteHeader(http.StatusNoContent)
 			})
@@ -88,11 +111,76 @@ func TestJavaGuardAreaBodyAdmissionPrecedesAuthority(t *testing.T) {
 			if delta := f.calls.Load() - before; w.Code != tc.status || calls != wantCalls || delta != tc.wantAuthority {
 				t.Fatalf("status=%d domain=%d authority=%d; want %d/%d/%d", w.Code, calls, delta, tc.status, wantCalls, tc.wantAuthority)
 			}
+			if calls == 1 && readBeforeDomain != 0 {
+				t.Fatalf("guard consumed %d body bytes before the domain handler", readBeforeDomain)
+			}
+			if calls == 0 && read != 0 {
+				t.Fatalf("refusal before the domain handler consumed %d body bytes", read)
+			}
 			if tc.status == http.StatusRequestEntityTooLarge && (!strings.Contains(w.Body.String(), `"code":"PAYLOAD_TOO_LARGE"`) || w.Header().Get("Cache-Control") != "private, no-store" || w.Header().Get("X-Request-ID") == "") {
 				t.Fatal("overflow response lost its code, privacy policy or request correlation")
 			}
 		})
 	}
+}
+
+// Overflow that headers cannot reveal (streamed or decoded size) is refused by
+// the real domain handlers after one authority decision and before parsing.
+// Bodies at exactly the limit parse without truncation.
+func TestJavaGuardAreaBodyOverflowRefusedByHandlerBeforeParsing(t *testing.T) {
+	f, a, _, cookie, state := adapterFixture(t)
+	const limit = areas.RequestBytes
+	document := `{"name":"contract","attributes":{},"geometry":{"type":"Polygon","coordinates":[[[77,12],[77.1,12],[77.1,12.1],[77,12.1],[77,12]]]}}`
+	padded := func(n int) []byte { return []byte(strings.Repeat(" ", n-len(document)) + document) }
+	editor := a.GuardWithBodyAdmission(areas.EditorHandler(nil), areas.AdmitEditorBody)
+	testCases := []struct {
+		name, encoding string
+		wire           []byte
+		knownLength    bool
+		status         int
+		code           string
+	}{
+		// A nil validator answers 503 only after the whole document decoded.
+		{"raw/limit/parsed-untruncated", "", padded(limit), true, 503, "VALIDATION_UNAVAILABLE"},
+		{"raw/streamed-limit/parsed-untruncated", "", padded(limit), false, 503, "VALIDATION_UNAVAILABLE"},
+		{"raw/streamed-overflow", "", padded(limit + 1<<20), false, 413, "PAYLOAD_TOO_LARGE"},
+		{"gzip/limit/parsed-untruncated", "gzip", gzipBytes(t, padded(limit)), true, 503, "VALIDATION_UNAVAILABLE"},
+		{"gzip/expanded-overflow", "gzip", gzipBytes(t, padded(limit+1)), true, 413, "PAYLOAD_TOO_LARGE"},
+	}
+	for _, tc := range testCases {
+		t.Run("editor/"+tc.name, func(t *testing.T) {
+			var read int64
+			r := areaBodyRequest(f, a, "POST", "/api/v1/area-editor/validate", cookie, state.CSRF, tc.encoding, tc.wire, tc.knownLength, &read)
+			before := f.calls.Load()
+			w := httptest.NewRecorder()
+			editor.ServeHTTP(w, r)
+			if delta := f.calls.Load() - before; w.Code != tc.status || !strings.Contains(w.Body.String(), `"code":"`+tc.code+`"`) || delta != 1 {
+				t.Fatalf("status=%d authority=%d body=%.200s; want %d %s after one decision", w.Code, delta, w.Body.String(), tc.status, tc.code)
+			}
+			if read > limit+1 {
+				t.Fatalf("handler consumed %d wire bytes; the bound is %d", read, limit+1)
+			}
+		})
+	}
+	t.Run("saved/create/streamed-overflow", func(t *testing.T) {
+		repo := &javaAreaRepository{expectedIssuer: a.config.Identity.Authority, expectedSubject: state.Subject}
+		saved := a.GuardWithBodyAdmission(areas.SavedHandler(repo, func(r *http.Request) access.Identity {
+			p, err := a.Resolve(r)
+			if err != nil {
+				return nil
+			}
+			return p
+		}), areas.AdmitSavedBody)
+		var read int64
+		r := areaBodyRequest(f, a, "POST", "/api/v1/areas", cookie, state.CSRF, "", padded(limit+1<<20), false, &read)
+		r.Header.Set("Idempotency-Key", "java-area-overflow-key-0001")
+		before := f.calls.Load()
+		w := httptest.NewRecorder()
+		saved.ServeHTTP(w, r)
+		if delta := f.calls.Load() - before; w.Code != 413 || !strings.Contains(w.Body.String(), `"code":"PAYLOAD_TOO_LARGE"`) || repo.calls != 0 || delta != 1 || read > limit+1 {
+			t.Fatalf("status=%d repo=%d authority=%d read=%d", w.Code, repo.calls, delta, read)
+		}
+	})
 }
 
 // The Java authority is the existing protocol fixture over actual mTLS;
