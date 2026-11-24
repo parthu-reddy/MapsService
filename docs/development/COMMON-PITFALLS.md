@@ -91,6 +91,18 @@ from prevention that still depends on following the instructions.
 
 ## CP-001: Isolate the boundary being tested
 
+**Java-backed area admission, 24 November 2026:** standalone body-control
+fixtures did not prove the Java-backed route rejects before current-authority
+resolution. Assert both the 413 and zero authority and downstream calls at
+the actual Go guard; a late 413 alone does not prove ordering. Preserve the
+unchanged endpoint encoding rules and successful within-limit controls.
+Pre-authority checks must be header-only: the first fix buffered whole bodies
+before identity and outside the handlers' concurrency permits, so anonymous
+clients could force about 10 MB reads that `main` refused after reading 0
+bytes. Count the body bytes read before every pre-identity refusal, and size
+overflow bodies well past `limit+1` so an uncapped read is visible.
+[Engineering evidence](../../execution/maps-priority/20261124-request-policy-engineering/HANDOFF.md) ·
+[Review](../../execution/maps-priority/pr-27-review/DECISIONS.md).
 
 **Road note publisher fixture, 17 November 2026:** an approved authenticated
 publisher with section edit received 404 when the underlying road allowed only

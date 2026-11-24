@@ -1,0 +1,14 @@
+test_blocker_stays_unfinished_and_requires_existing_evidence (test_acceptance_batch.AcceptanceBatch.test_blocker_stays_unfinished_and_requires_existing_evidence) ... ok
+test_campaign_requires_delivery_plan_or_explicit_engineering_reason (test_acceptance_batch.AcceptanceBatch.test_campaign_requires_delivery_plan_or_explicit_engineering_reason) ... ok
+test_ci_or_component_success_cannot_complete_an_open_target (test_acceptance_batch.AcceptanceBatch.test_ci_or_component_success_cannot_complete_an_open_target) ... ok
+test_claimed_pass_with_unchanged_counts_refuses (test_acceptance_batch.AcceptanceBatch.test_claimed_pass_with_unchanged_counts_refuses) ... ok
+test_current_passed_target_requires_full_existing_manifest_hash_audit (test_acceptance_batch.AcceptanceBatch.test_current_passed_target_requires_full_existing_manifest_hash_audit) ... ok
+test_duplicate_targets_and_changed_baseline_bytes_refuse (test_acceptance_batch.AcceptanceBatch.test_duplicate_targets_and_changed_baseline_bytes_refuse) ... ok
+test_missing_or_corrupt_acceptance_evidence_cannot_complete (test_acceptance_batch.AcceptanceBatch.test_missing_or_corrupt_acceptance_evidence_cannot_complete) ... ok
+test_omitted_original_criteria_and_changed_dependencies_refuse (test_acceptance_batch.AcceptanceBatch.test_omitted_original_criteria_and_changed_dependencies_refuse) ... ok
+test_preflight_keeps_complete_procedure_and_does_not_mutate_counts (test_acceptance_batch.AcceptanceBatch.test_preflight_keeps_complete_procedure_and_does_not_mutate_counts) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.022s
+
+OK

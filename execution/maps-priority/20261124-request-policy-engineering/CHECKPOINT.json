@@ -1,0 +1,259 @@
+{
+  "source": "05a0854d6ccce1f8628748e8ae4c2d1fb7fd3025",
+  "scope": "engineering_only",
+  "remaining_blockers": [
+    "Original all-actor, all-exposed-path and owned parser/worker acceptance criteria remain unverified.",
+    "P00-W01 prerequisite manifest missing.",
+    "The doctor cannot finish its Docker memory inquiry here."
+  ],
+  "acceptance_passes_added": 0,
+  "baseline_counts": {
+    "current_passed": 462,
+    "new_passed": 123,
+    "remaining": 45
+  },
+  "ledger_sha256": "2ccb975c0f16bbfee0b8400f92783c6f895914b6314bdb9909e1fc2ddcb8e98d",
+  "active_batch_sha256": "9218a3842b0ff2cd847cd3a6f9f14b5ab78b1130ceff5fe9b4e0c2fa978e0043",
+  "repository": {
+    "name": "MapsService",
+    "head": "05a0854d6ccce1f8628748e8ae4c2d1fb7fd3025",
+    "staged_changes": false,
+    "commits_created": false,
+    "change_files_sha256": {
+      "PROGRESS.md": "ad3460588310d9c8b0c2d7b767599b464261eaab61098753c4435290063f2cd7",
+      "docs/development/COMMON-PITFALLS.md": "9dfae1e28b897d10ae550607dbc74aea7abf6bfab416b8d0cfd0e48d17941d66",
+      "internal/edge/areas.go": "145a452b4c45de64c3e7ea666cc3eec4fcf0dd92da98815b0b18fe029f7c6161",
+      "internal/identity/java_area_contract_test.go": "73ac42cc4587e2ea3d6686c9cc586808ce4049ba6940770c2329a5f9a8bb3076",
+      "internal/identity/java_relay.go": "2d69389978e51fcba45ef8d94a1aa45822d7af460a4b0d91a869dfdad2b45fda",
+      "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md": "0db00b141c672ad6fa4cc2e8a9b1a38a7cf987f2f7d68971eb3468b7ed425c1d",
+      "internal/areas/admission.go": "8aca2ec0a945a4f252c2651dc0a20f12df6a79374c1dcecd152bf33f95bb8c68"
+    },
+    "diff_stat_file": "CHANGES.stat.txt",
+    "diff_sha256": "07cd132034692ffe3132fcf0d4977b49cffeac88c7aaad218b7b17a52d69014e",
+    "diff_scope": "Tracked files plus the new application file; execution record bytes are separately hashed in FILES.sha256."
+  },
+  "dependency_repositories_changed": [],
+  "go": "go1.27.3 linux/amd64 (GOSUMDB=sum.golang.org)",
+  "gates": {
+    "first-build-failure": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-race",
+        "-count=1",
+        "-timeout=30s",
+        "./internal/identity",
+        "-run",
+        "^TestJavaGuardAreaBodyAdmissionPrecedesAuthority$/known-overflow"
+      ],
+      "exit": 1,
+      "wall_seconds_shell_resolution": 10,
+      "output": "gates/first-build-failure.jsonl",
+      "output_sha256": "e5ff9107f43f1634b1843e22c866ad71cacf02e712ae52e1e6bfca742b140f32",
+      "counts": {},
+      "skipped": [],
+      "packages": {
+        "mapsservice.local/maps/internal/identity": {
+          "outcome": "fail",
+          "elapsed_seconds": 0
+        }
+      }
+    },
+    "red": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-race",
+        "-count=1",
+        "-timeout=30s",
+        "./internal/identity",
+        "-run",
+        "^TestJavaGuardAreaBodyAdmissionPrecedesAuthority$"
+      ],
+      "exit": 1,
+      "wall_seconds_shell_resolution": 6,
+      "output": "gates/red.jsonl",
+      "output_sha256": "46419e7a76951cc1571d1efcc70ca43a925283dfcb1b7938c7fdc9902c1b8dd3",
+      "counts": {
+        "fail_subtests": 9,
+        "pass_subtests": 2,
+        "fail_methods": 1
+      },
+      "skipped": [],
+      "packages": {
+        "mapsservice.local/maps/internal/identity": {
+          "outcome": "fail",
+          "elapsed_seconds": 3.145
+        }
+      }
+    },
+    "green": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-race",
+        "-count=1",
+        "-timeout=30s",
+        "./internal/identity",
+        "-run",
+        "^TestJavaGuardAreaBodyAdmissionPrecedesAuthority$"
+      ],
+      "exit": 0,
+      "wall_seconds_shell_resolution": 7,
+      "output": "gates/green.jsonl",
+      "output_sha256": "e794102cb3fabdcb40bfee7d273a9b33c34cef09e56bf6974fab49cfd0cdaa2b",
+      "counts": {
+        "pass_subtests": 11,
+        "pass_methods": 1
+      },
+      "skipped": [],
+      "packages": {
+        "mapsservice.local/maps/internal/identity": {
+          "outcome": "pass",
+          "elapsed_seconds": 4.729
+        }
+      }
+    },
+    "race": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-race",
+        "-count=1",
+        "-timeout=90s",
+        "./internal/identity",
+        "./internal/edge",
+        "./internal/areas",
+        "./internal/platform/httpapi",
+        "./cmd/maps-edge"
+      ],
+      "exit": 0,
+      "wall_seconds_shell_resolution": 31,
+      "output": "gates/race.jsonl",
+      "output_sha256": "a3a976a92dbf8328348398e6df610f0dfce0b62fb3d8bf568edb3ec4cddcd41c",
+      "counts": {
+        "pass_subtests": 219,
+        "pass_methods": 85,
+        "skip_methods": 4
+      },
+      "skipped": [
+        "mapsservice.local/maps/internal/identity:TestOwnedFixtureCredentialSubstitution",
+        "mapsservice.local/maps/internal/identity:TestActorAdmissionConcurrentInsert",
+        "mapsservice.local/maps/internal/identity:TestJavaProducerContract",
+        "mapsservice.local/maps/internal/identity:TestJavaRelayPostgres"
+      ],
+      "packages": {
+        "mapsservice.local/maps/internal/edge": {
+          "outcome": "pass",
+          "elapsed_seconds": 1.099
+        },
+        "mapsservice.local/maps/internal/identity": {
+          "outcome": "pass",
+          "elapsed_seconds": 11.216
+        },
+        "mapsservice.local/maps/internal/platform/httpapi": {
+          "outcome": "pass",
+          "elapsed_seconds": 1.701
+        },
+        "mapsservice.local/maps/cmd/maps-edge": {
+          "outcome": "pass",
+          "elapsed_seconds": 1.033
+        },
+        "mapsservice.local/maps/internal/areas": {
+          "outcome": "pass",
+          "elapsed_seconds": 16.695
+        }
+      }
+    },
+    "vet": {
+      "command": [
+        "go",
+        "vet",
+        "./internal/identity",
+        "./internal/edge",
+        "./internal/areas",
+        "./internal/platform/httpapi",
+        "./cmd/maps-edge"
+      ],
+      "exit": 0,
+      "wall_seconds_shell_resolution": 28,
+      "output": "gates/vet.output.txt",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "contracts-test": {
+      "command": [
+        "make",
+        "contracts-test"
+      ],
+      "exit": 2,
+      "wall_seconds_shell_resolution": 1,
+      "output": "gates/contracts-test.output.txt",
+      "output_sha256": "b1e8740541a9ee756946e4671a9b068cd32f0ff6098f9a7075fe9c79453dce53",
+      "counts": {
+        "ran": 16,
+        "passed": 15,
+        "errors": 1
+      },
+      "limitation": "P00-W01 prerequisite manifest is absent from the pinned tracked source; no canonical receipt was written."
+    },
+    "contracts-check": {
+      "command": [
+        "make",
+        "contracts-check"
+      ],
+      "exit": 0,
+      "wall_seconds_shell_resolution": 0,
+      "output": "gates/contracts-check.output.txt",
+      "output_sha256": "9bc1bb1a5129172ec2abe6bacf2fc3d2f50e3a20aaa8045ae47b7dc9c132bb72"
+    },
+    "doctor": {
+      "command": [
+        "make",
+        "doctor"
+      ],
+      "exit": 2,
+      "wall_seconds_shell_resolution": 9,
+      "output": "gates/doctor.output.txt",
+      "output_sha256": "bf4ba204c89712643b4c22b7e863f38cc740a90ea3c56711e7c79449670c25fb",
+      "limitation": "docker info exited 124 (eight-second timeout); no application/dependency was started."
+    },
+    "preflight": {
+      "command": [
+        "python3",
+        "scripts/testing/acceptance_batch.py",
+        "--plan",
+        "execution/maps-priority/20261124-request-policy-engineering/PLAN.json"
+      ],
+      "exit": 0,
+      "duration_seconds": 0.011804593999954704,
+      "status": "preflight_valid",
+      "batch_complete": false
+    },
+    "validator-unit": {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/foundation",
+        "-p",
+        "test_acceptance_batch.py",
+        "-v"
+      ],
+      "exit": 0,
+      "counts": {
+        "passed": 9
+      },
+      "test_reported_seconds": 0.022
+    }
+  },
+  "not_run": [
+    "TypeScript/Java suites (unchanged repos and code)",
+    "Native tests and dependency/application startups (excluded)"
+  ]
+}

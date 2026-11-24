@@ -1,0 +1,11 @@
+python3 scripts/dev/lifecycle.py doctor
+{
+  "status": "failed",
+  "evidence": "evidence/P03/lifecycle-commands/20261124T025445.637166Z",
+  "errors": [
+    "TimeoutExpired: Command '['docker', 'info', '--format', '{{.MemTotal}}']' timed out after 8 seconds"
+  ],
+  "doctor": null,
+  "owner": null
+}
+make: *** [Makefile:11: doctor] Error 1

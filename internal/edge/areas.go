@@ -41,12 +41,12 @@ func HandlerWithAreasAndRoutingSearch(auth *identity.JavaAdapter, repo *areas.Re
 		}
 		return p
 	}
-	guarded := auth.Guard(repo.SavedHandler(resolve))
+	guarded := auth.GuardWithBodyAdmission(repo.SavedHandler(resolve), areas.AdmitSavedBody)
 	mux := http.NewServeMux()
 	mux.Handle("/api/v1/areas", guarded)
 	mux.Handle("/api/v1/areas/", guarded)
 	mux.Handle("GET /api/v1/areas/overlay/{z}/{x}/{y}", auth.Guard(areas.OverlayHandler(*repo, resolve)))
-	editor := auth.Guard(areas.EditorHandler(repo.Validator))
+	editor := auth.GuardWithBodyAdmission(areas.EditorHandler(repo.Validator), areas.AdmitEditorBody)
 	for _, action := range []string{"import", "validate", "repair"} {
 		mux.Handle("/api/v1/area-editor/"+action, editor)
 	}

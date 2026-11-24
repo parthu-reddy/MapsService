@@ -1,3 +1,18 @@
+## Request-size policy engineering — 24 November 2026
+
+The Java-backed Go edge now refuses a declared area-editor or saved-area body
+above the limit before resolving current identity, without reading the body.
+Streamed and gzip-expanded overflow is refused by the domain handlers after
+one decision, inside their concurrency permits and before parsing. The PR 27
+review replaced a submitted admission that buffered up to 10 MB from anonymous
+clients before identity. Affected race suites, vet, `make contracts-test`
+(16/16) and `make contracts-check` passed.
+[Review](execution/maps-priority/pr-27-review/DECISIONS.md).
+
+P05-T028 remains open: no original procedure closed. Totals remain **462/507
+scoped**, **123/168 delivery**, and **45 open**.
+[Engineering handoff](execution/maps-priority/20261124-request-policy-engineering/HANDOFF.md).
+
 ## PR 25 backend review — 18 November 2026
 
 Merge held pending current composed verification. A deterministic PostgreSQL
