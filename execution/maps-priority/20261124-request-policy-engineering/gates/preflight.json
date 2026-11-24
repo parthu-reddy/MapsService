@@ -1,0 +1,31 @@
+{
+  "status": "preflight_valid",
+  "batch_complete": false,
+  "targets": [
+    {
+      "scenario_id": "P05-T028",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+        "Use compressed and uncompressed bodies at L\u22121, L and L+1 byte limits.",
+        "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed.",
+        "Submit each with known parser/worker instrumentation.",
+        "Within-limit requests proceed only with valid permission; excess bytes return 413 PAYLOAD_TOO_LARGE before costly parsing; no truncation occurs."
+      ]
+    }
+  ],
+  "acceptance_passes_added": 0,
+  "counts": {
+    "current_passed": 462,
+    "new_passed": 123,
+    "remaining": 45
+  },
+  "net_acceptance_count_change": 0,
+  "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "preflight",
+  "run_id": "56f6074e30a750e390b1d534f53046f8",
+  "duration_seconds": 0.011804593999954704,
+  "error_kind": "none"
+}

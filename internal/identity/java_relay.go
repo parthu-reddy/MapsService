@@ -357,11 +357,20 @@ func (a *JavaAdapter) wrap(next http.Handler, machine bool) http.Handler {
 // Explicit construction is required; the identity-only binary admits no editor
 // or data release merely because a browser has signed in.
 func (a *JavaAdapter) Guard(next http.Handler) http.Handler {
+	return a.GuardWithBodyAdmission(next, nil)
+}
+
+// GuardWithBodyAdmission lets a domain apply its own bounded transport policy
+// before current identity resolution. An admission callback does not grant access.
+func (a *JavaAdapter) GuardWithBodyAdmission(next http.Handler, admit func(http.ResponseWriter, *http.Request) bool) http.Handler {
 	return a.Wrap(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "private, no-store")
 		w.Header().Add("Vary", "Origin")
 		if origins := r.Header.Values("Origin"); len(origins) > 0 && (len(origins) != 1 || origins[0] != a.config.PublicOrigin) {
 			deny(w, http.StatusForbidden)
+			return
+		}
+		if admit != nil && !admit(w, r) {
 			return
 		}
 		p, err := a.Resolve(r)

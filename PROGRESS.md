@@ -1,3 +1,16 @@
+## Request-size policy engineering — 24 November 2026
+
+The Java-backed Go edge now applies the existing area request limits before
+resolving current identity on area-editor and saved-area writes. The focused
+test failed on the old ordering and passed with raw and gzip editor boundaries
+and saved-area controls. The affected race suites, vet and contract consistency
+passed. The phase-zero contract runner lacks a prerequisite manifest in this
+checkout; the non-starting doctor timed out at the Docker memory query.
+
+P05-T028 remains open: no original procedure closed. Totals remain **462/507
+scoped**, **123/168 delivery**, and **45 open**.
+[Engineering handoff](execution/maps-priority/20261124-request-policy-engineering/HANDOFF.md).
+
 ## PR 25 backend review — 18 November 2026
 
 Merge held pending current composed verification. A deterministic PostgreSQL

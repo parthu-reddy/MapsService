@@ -31,6 +31,7 @@ task is blocked.
   - Historical scoped proof remains at `evidence/P05/P05-W03/manifest.json`; it is not combined Java-path acceptance.
 - [ ] **P05-W04 — Compose Java gateway controls with existing Maps audit, CSRF/CORS and operation limits**
   - [ ] Revised acceptance: Java/Go trust and control owners are explicit; mutations audit once; CSRF, replay, origin and payload limits retain safe correlated failures.
+  - [x] Area-editor and saved-area Go guards reject excess bytes before current-authority lookup — in-process verified; original procedure still open. [Engineering handoff](../../../execution/maps-priority/20261124-request-policy-engineering/HANDOFF.md).
   - Historical scoped proof remains at `evidence/P05/P05-W04/manifest.json`; it is not combined Java-path acceptance.
 - [ ] **P05-W05 — Verify combined Java identity/gateway and Maps revocation, account state, cache isolation and recovery**
   - [ ] Revised acceptance: Java session or account revocation and current Maps grant revocation deny protected access; private UI clears within the defined bound while public maps remain available.

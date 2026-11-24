@@ -1,0 +1,9 @@
+ PROGRESS.md                                        | 13 ++++
+ docs/development/COMMON-PITFALLS.md                |  6 ++
+ internal/edge/areas.go                             |  4 +-
+ internal/identity/java_area_contract_test.go       | 85 +++++++++++++++++++++-
+ internal/identity/java_relay.go                    |  9 +++
+ .../checklist.md                                   |  1 +
+ 6 files changed, 115 insertions(+), 3 deletions(-)
+ /dev/null => internal/areas/admission.go | 29 +++++++++++++++++++++++++++++
+ 1 file changed, 29 insertions(+)

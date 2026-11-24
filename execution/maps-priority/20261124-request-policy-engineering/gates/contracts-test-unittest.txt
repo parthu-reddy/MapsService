@@ -1,0 +1,39 @@
+test_P00_T001_traceability_and_injected_omission (test_phase0_contracts.Phase0Contracts.test_P00_T001_traceability_and_injected_omission) ... ok
+test_P00_T002_permission_actor_operation_matrix (test_phase0_contracts.Phase0Contracts.test_P00_T002_permission_actor_operation_matrix) ... ok
+test_P00_T003_generic_metadata_and_subject_scopes (test_phase0_contracts.Phase0Contracts.test_P00_T003_generic_metadata_and_subject_scopes) ... ok
+test_P00_T004_descriptive_metadata_is_not_engine_control (test_phase0_contracts.Phase0Contracts.test_P00_T004_descriptive_metadata_is_not_engine_control) ... ok
+test_P00_T005_edge_corner_and_exact_positive_gap (test_phase0_contracts.Phase0Contracts.test_P00_T005_edge_corner_and_exact_positive_gap) ... ok
+test_P00_T006_overlap_containment_identical_precede_touch (test_phase0_contracts.Phase0Contracts.test_P00_T006_overlap_containment_identical_precede_touch) ... ok
+test_P00_T007_covers_ambiguity_hole_and_partial_area (test_phase0_contracts.Phase0Contracts.test_P00_T007_covers_ambiguity_hole_and_partial_area) ... ok
+test_P00_T008_measurement_operands_and_source_stretch (test_phase0_contracts.Phase0Contracts.test_P00_T008_measurement_operands_and_source_stretch) ... ok
+test_P00_T009_future_activation_cannot_pass_as_core (test_phase0_contracts.Phase0Contracts.test_P00_T009_future_activation_cannot_pass_as_core) ... ok
+test_P00_T010_unknown_source_blocks_only_actual_admission (test_phase0_contracts.Phase0Contracts.test_P00_T010_unknown_source_blocks_only_actual_admission) ... ok
+test_P00_T011_graph_cycle_unknown_dependency_and_ready_order (test_phase0_contracts.Phase0Contracts.test_P00_T011_graph_cycle_unknown_dependency_and_ready_order) ... ok
+test_P00_T012_evidence_free_stale_tampered_and_escaped_proof (test_phase0_contracts.Phase0Contracts.test_P00_T012_evidence_free_stale_tampered_and_escaped_proof) ... ok
+test_P00_T013_lessons_lifecycle_examples (test_phase0_contracts.Phase0Contracts.test_P00_T013_lessons_lifecycle_examples) ... ERROR
+test_P00_T014_resume_preserves_failures_and_active_release (test_phase0_contracts.Phase0Contracts.test_P00_T014_resume_preserves_failures_and_active_release) ... ok
+test_P00_T015_requirement_origin_is_not_relabelled (test_phase0_contracts.Phase0Contracts.test_P00_T015_requirement_origin_is_not_relabelled) ... ok
+test_P00_T016_inclusive_limits_and_actual_metadata_boundaries (test_phase0_contracts.Phase0Contracts.test_P00_T016_inclusive_limits_and_actual_metadata_boundaries) ... ok
+
+======================================================================
+ERROR: test_P00_T013_lessons_lifecycle_examples (test_phase0_contracts.Phase0Contracts.test_P00_T013_lessons_lifecycle_examples)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/runner/workspace/MapsDependenciesClones.nosync/MapsService/tests/contract/test_phase0_contracts.py", line 252, in test_P00_T013_lessons_lifecycle_examples
+    proof=json.loads(proof_path.read_text())
+                     ~~~~~~~~~~~~~~~~~~~~^^
+  File "/nix/store/qzc04a3npl70cyyy6flnnrb2ig3kayxm-python3-3.13.11/lib/python3.13/pathlib/_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/qzc04a3npl70cyyy6flnnrb2ig3kayxm-python3-3.13.11/lib/python3.13/pathlib/_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/qzc04a3npl70cyyy6flnnrb2ig3kayxm-python3-3.13.11/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/workspace/MapsDependenciesClones.nosync/MapsService/evidence/P00/P00-W01/manifest.json'
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.072s
+
+FAILED (errors=1)

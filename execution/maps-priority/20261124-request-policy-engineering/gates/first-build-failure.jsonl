@@ -1,0 +1,15 @@
+go: downloading github.com/coreos/go-oidc/v3 v3.21.0
+go: downloading github.com/jackc/pgx/v5 v5.11.0
+go: downloading golang.org/x/oauth2 v0.36.0
+go: downloading github.com/go-jose/go-jose/v4 v4.1.6
+go: downloading github.com/jackc/pgpassfile v1.0.0
+go: downloading github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761
+go: downloading golang.org/x/text v0.41.0
+go: downloading github.com/jackc/puddle/v2 v2.2.2
+go: downloading golang.org/x/sync v0.22.0
+{"ImportPath":"mapsservice.local/maps/internal/identity [mapsservice.local/maps/internal/identity.test]","Action":"build-output","Output":"# mapsservice.local/maps/internal/identity [mapsservice.local/maps/internal/identity.test]\n"}
+{"ImportPath":"mapsservice.local/maps/internal/identity [mapsservice.local/maps/internal/identity.test]","Action":"build-output","Output":"internal/identity/java_area_contract_test.go:88:95: invalid operation: delta != tc.wantAuthority (mismatched types int32 and int64)\n"}
+{"ImportPath":"mapsservice.local/maps/internal/identity [mapsservice.local/maps/internal/identity.test]","Action":"build-fail"}
+{"Time":"2026-11-24T02:53:27.025277627Z","Action":"start","Package":"mapsservice.local/maps/internal/identity"}
+{"Time":"2026-11-24T02:53:27.025363739Z","Action":"output","Package":"mapsservice.local/maps/internal/identity","Output":"FAIL\tmapsservice.local/maps/internal/identity [build failed]\n","OutputType":"frame"}
+{"Time":"2026-11-24T02:53:27.025429293Z","Action":"fail","Package":"mapsservice.local/maps/internal/identity","Elapsed":0,"FailedBuild":"mapsservice.local/maps/internal/identity [mapsservice.local/maps/internal/identity.test]"}
