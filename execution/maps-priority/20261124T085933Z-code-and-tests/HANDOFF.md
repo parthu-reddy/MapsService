@@ -2,6 +2,8 @@
 
 ## Delivery status
 
+Review PR: [MapsService #28](https://github.com/parthu-reddy/MapsService/pull/28), opened against `main` and not merged. The implementation commit tested by the local gates is `8fe6308f081877605ebf52816f5a820248e7bb2e`; the PR head and final CI result are reported in its delivery conversation because this record-linking commit necessarily has a later SHA.
+
 Nine of the 15 open `java_combined` targets received production changes and/or genuinely new in-process regression coverage. Baseline source is `9cb1dcc56f4996fdc65446058949db07b24452b0`; the [frozen ledger](FROZEN-LEDGER.json) SHA-256 is `2ccb975c0f16bbfee0b8400f92783c6f895914b6314bdb9909e1fc2ddcb8e98d`. [PLAN.json](PLAN.json) retains all 15 verbatim original procedures, criterion hashes, dependencies, production entry points and existing coverage. [CHECKPOINT.json](CHECKPOINT.json) records commands, exits, timings, hashes and red→green evidence.
 
 This was an engineering-only batch because the user restricted the session to code changes and in-process tests. The delivery-schema acceptance runner was not invoked. No original procedure was closed, no canonical scenario receipt was promoted, and no status or acceptance count changed: **462/507 scoped, 123/168 delivery, 45 open; `production_ready: false`**.

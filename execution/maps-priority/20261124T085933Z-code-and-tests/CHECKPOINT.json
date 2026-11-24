@@ -2,7 +2,7 @@
   "schema_version": 1,
   "batch_id": "20261124T085933Z-code-and-tests",
   "recorded_at_utc": "2026-11-24T14:47:53Z",
-  "status": "engineering_complete_pr_pending",
+  "status": "engineering_complete_pr_open",
   "engineering_only_reason": "user restricted session to code changes and in-process tests",
   "repository": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-code-tests-20261124",
   "branch": "codex/maps-java-combined-code-tests",
@@ -258,9 +258,21 @@
       ]
     }
   },
-  "pr": null,
-  "head_sha": null,
-  "ci": "pending",
+  "pr": {
+    "number": 28,
+    "url": "https://github.com/parthu-reddy/MapsService/pull/28",
+    "state": "OPEN",
+    "base": "main"
+  },
+  "implementation_head_sha": "8fe6308f081877605ebf52816f5a820248e7bb2e",
+  "head_sha_note": "The final record-linking commit necessarily follows the implementation SHA; the exact final head and CI result are in the PR delivery conversation.",
+  "ci": {
+    "workflow": "foundation-checks",
+    "check": "verify",
+    "pr_checks_url": "https://github.com/parthu-reddy/MapsService/pull/28/checks",
+    "initial_run_url": "https://github.com/parthu-reddy/MapsService/actions/runs/45419258341",
+    "status": "TRACKED_IN_PR_DELIVERY_CONVERSATION"
+  },
   "merge_performed": false,
   "handoff": "execution/maps-priority/20261124T085933Z-code-and-tests/HANDOFF.md"
 }

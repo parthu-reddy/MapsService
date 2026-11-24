@@ -14,8 +14,9 @@ and `make doctor` passed with the pinned toolchain. First environment failures
 and all fault-injection evidence are retained. No original procedure closed:
 counts remain **462/507 scoped**, **123/168 delivery**, and **45 open**;
 `production_ready` remains false.
-[Engineering handoff](execution/maps-priority/20261124T085933Z-code-and-tests/HANDOFF.md).
-PR and final CI are tracked in the execution checkpoint.
+[Engineering handoff](execution/maps-priority/20261124T085933Z-code-and-tests/HANDOFF.md) ·
+[Review PR #28](https://github.com/parthu-reddy/MapsService/pull/28).
+Final head and CI are reported in the PR delivery conversation.
 
 ## Request-size policy engineering — 24 November 2026
 
